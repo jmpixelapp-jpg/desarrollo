@@ -2074,3 +2074,10 @@ El archivo publicado contiene **402 filas / 67 variantes / 30 grupos lingüísti
 **CI global:** Type-check/build de Áreas 1 y 2 correctos; Área 3 no compila por cinco errores TypeScript de valores potencialmente `undefined` en `3/src/multilingual-corpus-readiness.ts` (líneas 176, 180 y 182). Área 1 1005/1008; los tres fallos corresponden a las mismas verificaciones previas CLDR/UCD (hashes XML suplementarios, conteo UCD 28 esperado frente a 29 y digest placeholder de `auxiliary/LineBreakTest.txt`). Área 2 893/893; auditoría transversal del corpus asistido 30/97 correcta. Las pruebas de Área 3 y la integración cruzada se omitieron por el fallo de compilación de Área 3. Workflow FAILURE; no se declara CI global verde.
 
 El lote de grafemas es una propuesta asistida y permanece en `drafts/`. El verificador acredita estructura e integridad, no corrección normativa de los límites; no es gold ni corpus empírico, no se registra en manifiestos ni modifica G-DATA-30.
+
+
+## Actualización 2026-12-01 — procedimiento de captación original LNG-011B.22
+
+Se publicó docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md, con la recepción por idioma/variante, requisitos de corpus por tag, pauta específica de captación para los 30 idiomas, control de derechos/privacidad, revisión humana y flujo de staging/auditoría. La entrega es documental/operativa: no incorpora datos nuevos ni cambia manifiestos. Borradores asistidos por IA, fixtures y metadata siguen excluidos del conteo empírico. **Estado oficial conservador: 0/30 paquetes completos acreditados; G-DATA-30 BLOQUEADA.** Próximo paso: recibir material original humano con cesión directa y revisión independiente; luego ingresarlo y verificarlo mediante las herramientas existentes.
+
+Commit: ea2a104f84cd60dfe4042b363662cbe3e484ac74.

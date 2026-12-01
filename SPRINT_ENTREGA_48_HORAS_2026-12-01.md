@@ -1,3 +1,7 @@
+## Cobertura de recursos base 30/30 — CI #4213
+
+La salida de ingesta ahora separa expresamente la cobertura de los 30 idiomas base de las 97 variantes declaradas. CI #4213 informa **30/30 idiomas base con léxico y ortografía almacenados**: 2 recursos léxicos/48 entradas y 1 recurso ortográfico/6 muestras por idioma (1.440 entradas y 180 muestras en total). Todos esos recursos siguen pendientes de revisión; no se declaran aprobados. La ingesta global permanece `partial` porque todavía faltan familias/variantes y no hay documentos de corpus literario/diálogo.
+
 # Sprint obligatorio de entrega — 48 horas
 
 **Inicio:** 1 de diciembre de 2026.  

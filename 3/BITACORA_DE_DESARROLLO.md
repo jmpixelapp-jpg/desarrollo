@@ -2800,3 +2800,12 @@ El commit funcional `241e9443776bd20fd5d174a68d12310e013d409f` pasó typecheck/b
 La primera suite detectó que la auditoría de agencia genera tres hallazgos válidos en el caso completo y dos en el caso parcial, no uno por fuente. Se corrigieron las cardinalidades esperadas sin debilitar las verificaciones de procedencia. En el commit `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`, Área 3 #46541022117 pasó typecheck/build y **1067/1067** pruebas.
 
 Área 2→3 #46541022084 sigue fallando en 14 pruebas externas a estos módulos (contratos/versiones de handlers y event graph, entre otras); las pruebas de Área 3 ejecutadas dentro de ese job informan cero fallos. La matriz global #46541022126 estaba en curso.
+
+
+## 2026-11-30 — Objetivos, decisiones y consecuencias registrados en dispatcher
+
+**Operación nueva:** `character-goal-decision-audit`, con payload obligatorio de cobertura y tres colecciones anotadas (`goals`, `decisions`, `consequences`). Reutiliza la auditoría y adaptador de hallazgos ya existentes, sin duplicar su lógica.
+
+**Prueba:** `character-goal-decision-workflow.integration.test.mjs` ejecuta el executor/registro reales y verifica estados candidate/unreviewed y propagación de cobertura parcial.
+
+**Alcance:** el vínculo entre objetivo, decisión y consecuencia es dato estructurado de entrada; no se infiere intención ni causalidad desde el texto. CI pendiente.

@@ -1463,3 +1463,17 @@ El lote tipográfico sigue fuera de \`manifest.resources\`, con revisión nativa
 - **Pruebas añadidas:** 13 casos unitarios, tres casos de staging y recorrido de los 30 paquetes con hash, bytes y contenido Unicode.
 - **Validación:** CI pendiente de confirmar; no se declara suite verde.
 - **Gate:** sin promoción de datos; G-DATA-30 permanece BLOQUEADA.
+
+
+## CI de adquisición: verificación real en 30 paquetes — 2026-12-01
+
+Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582265331 (commit probado a42d1e72a5b4da05d6563484c104e3a3e8e5a35e).
+
+- Type-check y build de las tres áreas: **correctos**.
+- Área 1: **968/971** pruebas. Las pruebas nuevas del léxico y ortografía Unicode, las validaciones de staging y las dos comprobaciones de recursos reales en los 30 idiomas pasaron. Se verificaron 60 JSONL léxicos / 1.440 filas y 30 JSONL Unicode / 180 muestras; bytes, SHA-256, UTF-8, estructura, codepoints y unicidad.
+- Área 2: **855/855**.
+- Área 3: **1185/1190**; permanecen cinco fallos en pruebas del contrato de idiomas/variantes (595, 600, 601, 602, 617), fuera de esta modificación de Área 1.
+- Integración entre áreas: **21/21**.
+- El workflow general queda **FAILURE**, no verde. Los tres fallos restantes de Área 1 son previos y están en verificación de referencias CLDR/UCD: prueba 320 (hashes de XML suplementarios CLDR), y 941/943 (manifiesto y verificación de archivos UCD). No se alteraron ni corrigieron esos recursos externos.
+
+Las nuevas pruebas no aprobaron los datos: el resultado solo demuestra integridad estructural y de bytes. Los 1.440 registros léxicos y 180 muestras Unicode siguen siendo contenido original asistido por IA con revisión nativa pendiente. G-DATA-30 permanece BLOQUEADA; 0/30 READY_OFFLINE.

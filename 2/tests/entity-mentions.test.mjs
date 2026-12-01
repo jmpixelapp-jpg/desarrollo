@@ -186,3 +186,24 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     operation: "rewrite-manuscript"
   }), /no disponible/u);
 });
+
+
+test("usa el case-fold turco del proyecto y conserva offsets UTF-16",()=>{
+  const text="😀 İPEK llegó.";
+  const result=discoverEntityMentions({
+    snapshot:snapshot(text,{language:"tr"}),
+    entities:[entity("ipek","İpek")]
+  });
+  assert.equal(result.findings.length,1);
+  assert.equal(result.findings[0].evidence[0].start,3);
+  assert.equal(result.findings[0].evidence[0].end,7);
+  assert.equal(result.findings[0].evidence[0].excerpt,"İPEK");
+});
+
+test("el extractor de menciones no depende de normalizadores de texto del runtime",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const source=await readFile(new URL("../src/entity-mentions.ts",import.meta.url),"utf8");
+  for(const forbidden of ["Intl.Segmenter",".normalize(",".toLowerCase(",".toLocaleLowerCase(")){
+    assert.equal(source.includes(forbidden),false,forbidden);
+  }
+});

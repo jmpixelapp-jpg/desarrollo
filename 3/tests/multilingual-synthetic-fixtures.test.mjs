@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
+import { assessMultilingualCorpusReadiness, MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT, MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT, MULTILINGUAL_CORPUS_MIN_GENRES } from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
 const root = new URL("../fixtures/synthetic-multilingual/", import.meta.url);
@@ -121,5 +121,26 @@ test("fixture script metadata matches each language and Chinese script tag", asy
       : scriptByLanguage[row.language];
     assert.equal(row.script, expectedScript, row.variantTag);
     assert.equal(row.text, row.text.normalize("NFC"), row.variantTag + " should be NFC-normalized");
+  }
+});
+
+
+test("target scope contains 97 unique BCP-47 tags and readiness thresholds are explicit", () => {
+  const scope = createTargetCorpusVariantScope();
+  const allTags = Object.values(scope).flat();
+  assert.equal(allTags.length, 97);
+  assert.equal(new Set(allTags).size, 97);
+  assert.equal(MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT, 3);
+  assert.equal(MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT, 3);
+  assert.equal(MULTILINGUAL_CORPUS_MIN_GENRES, 2);
+  assert.deepEqual(scope.no, ["no", "no-NO", "nb", "nb-NO", "nn", "nn-NO"]);
+});
+
+test("every fixture tag is scoped under its matching base language", async () => {
+  const rows = [...await parseJsonl(baseFile), ...await parseJsonl(regionalFile)];
+  const scope = createTargetCorpusVariantScope();
+  for (const row of rows) {
+    assert.ok(scope[row.language]?.includes(row.variantTag),
+      row.variantTag + " must be scoped under " + row.language);
   }
 });

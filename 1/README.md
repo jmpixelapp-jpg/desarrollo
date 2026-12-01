@@ -1,3 +1,8 @@
+## Índice y estado
+
+- [Índice operativo](INDICE_OPERATIVO.md)
+- [Estado inicial de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
+
 # Carpeta 1 — Runtime funcional de los 30 idiomas
 
 **Fase 1 · Prioridad máxima.** El objetivo no es solo listar idiomas: el programa debe procesar realmente textos en los 30 idiomas dentro del runtime principal.

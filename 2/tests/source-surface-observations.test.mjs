@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { observeNarrativeSourceSurface } from "../dist/index.js";
+
+function snapshot(language, text, overrides = {}) {
+  return {
+    projectId: "project-1",
+    documentId: "document-1",
+    revision: 7,
+    language,
+    text,
+    sourceFormat: "txt",
+    ...overrides
+  };
+}
+
+const LANGUAGE_SAMPLES = [
+  ["en", "The cat.", "latin"],
+  ["zh", "中文。", "han"],
+  ["es", "El niño.", "latin"],
+  ["fr", "Élève.", "latin"],
+  ["de", "Straße.", "latin"],
+  ["ru", "Привет.", "cyrillic"],
+  ["ja", "日本語かなカナ。", "han"],
+  ["pt", "Coração.", "latin"],
+  ["it", "L'azione.", "latin"],
+  ["ar", "مرحبا!", "arabic"],
+  ["ko", "한국어.", "hangul"],
+  ["nl", "De jongen.", "latin"],
+  ["hi", "नमस्ते।", "devanagari"],
+  ["bn", "বাংলা।", "bengali"],
+  ["ur", "اردو۔", "arabic"],
+  ["tr", "Türkçe.", "latin"],
+  ["pl", "Żółć.", "latin"],
+  ["sv", "Åäö.", "latin"],
+  ["fa", "فارسی.", "arabic"],
+  ["id", "Bahasa.", "latin"],
+  ["vi", "Tiếng Việt.", "latin"],
+  ["el", "Ελληνικά.", "greek"],
+  ["he", "שלום!", "hebrew"],
+  ["uk", "Україна.", "cyrillic"],
+  ["ro", "Știință.", "latin"],
+  ["cs", "Příliš.", "latin"],
+  ["th", "ภาษาไทย.", "thai"],
+  ["da", "Rødgrød.", "latin"],
+  ["no", "Bokmål.", "latin"],
+  ["ta", "தமிழ்.", "tamil"]
+];
+
+test("acepta los 30 códigos declarados y observa la escritura correspondiente", () => {
+  assert.equal(LANGUAGE_SAMPLES.length, 30);
+  for (const [language, text, expectedScript] of LANGUAGE_SAMPLES) {
+    const result = observeNarrativeSourceSurface(snapshot(language, text));
+    assert.equal(result.status, "complete", language);
+    assert.equal(result.declaredLanguage, language, language);
+    assert.ok(result.counts.scripts[expectedScript] > 0, language);
+    assert.equal(result.observations.map(item => item.surface).join(""), text, language);
+    assert.ok(result.observations.every(item => item.end > item.start), language);
+  }
+});
+
+test("preserva offsets UTF-16 y fragmentos literales con pares sustitutos y marcas combinantes", () => {
+  const text = "a😀e\u0301猫";
+  const result = observeNarrativeSourceSurface(snapshot("en", text));
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.observations.map(item => [item.start, item.end, item.surface]), [
+    [0, 1, "a"], [1, 3, "😀"], [3, 4, "e"], [4, 5, "\u0301"], [5, 6, "猫"]
+  ]);
+  for (const item of result.observations) {
+    assert.equal(text.slice(item.start, item.end), item.surface);
+  }
+  assert.equal(result.counts.codePoints, 5);
+  assert.equal(result.counts.utf16Units, text.length);
+  assert.equal(result.observations[3].category, "combining-mark");
+});
+
+test("distingue números, puntuación, espacios, controles y dirección fuerte", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ar", "١٢، مرحبا"));
+  assert.equal(result.counts.categories.number, 2);
+  assert.equal(result.counts.categories.punctuation, 1);
+  assert.equal(result.counts.categories.whitespace, 1);
+  assert.equal(result.counts.strongDirections.rtl, 5);
+  assert.equal(result.declaredDirection, "rtl");
+});
+
+test("declara parcialidad y rango exacto al agotar el presupuesto", () => {
+  const result = observeNarrativeSourceSurface(snapshot("es", "abc😀def"), { maxCodePoints: 3 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.processedTextUnits, 3);
+  assert.deepEqual(result.unprocessedRange, { start: 3, end: 8 });
+  assert.equal(result.omissions.length, 1);
+  assert.equal(result.observations.map(item => item.surface).join(""), "abc");
+});
+
+test("preserva y marca sustitutos UTF-16 aislados sin inventar un carácter", () => {
+  const text = "x\ud800y";
+  const result = observeNarrativeSourceSurface(snapshot("en", text));
+  assert.equal(result.status, "complete");
+  assert.equal(result.counts.malformedSurrogates, 1);
+  assert.equal(result.observations[1].surface, "\ud800");
+  assert.equal(result.observations[1].wellFormedUnicodeScalar, false);
+  assert.equal(text.slice(result.observations[1].start, result.observations[1].end), "\ud800");
+});
+
+test("rechaza objetos con getters, idiomas desconocidos y presupuestos inválidos", () => {
+  const hostile = snapshot("en", "abc");
+  Object.defineProperty(hostile, "text", { enumerable: true, get() { throw new Error("no ejecutar"); } });
+  assert.throws(() => observeNarrativeSourceSurface(hostile), /propiedad ausente o ejecutable/);
+  assert.throws(() => observeNarrativeSourceSurface(snapshot("xx", "abc")), /catálogo de 30 idiomas/);
+  assert.throws(() => observeNarrativeSourceSurface(snapshot("en", "abc"), { maxCodePoints: 0 }), /maxCodePoints/);
+  assert.throws(() => observeNarrativeSourceSurface(snapshot("en", "abc"), { maxCodePoints: 250001 }), /maxCodePoints/);
+});
+
+test("un texto vacío produce adquisición completa sin fabricar observaciones", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ta", ""));
+  assert.equal(result.status, "complete");
+  assert.equal(result.counts.codePoints, 0);
+  assert.equal(result.processedTextUnits, 0);
+  assert.deepEqual(result.observations, []);
+  assert.deepEqual(result.scriptRuns, []);
+  assert.equal(result.unprocessedRange, null);
+});

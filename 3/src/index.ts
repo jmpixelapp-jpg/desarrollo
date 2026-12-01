@@ -105,3 +105,5 @@ export * from "./narrative-global-coherence-transport.js";
 export * from "./multilingual-surface-analysis.js";
 export * from "./multilingual-corpus-readiness.js";
 export * from "./multilingual-interpretation-evaluation.js";
+
+export * from "./multilingual-corpus-target-variants.js";

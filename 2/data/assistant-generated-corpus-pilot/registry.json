@@ -1,0 +1,418 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97",
+  "title": "Corpus piloto original asistido por IA para pruebas de adquisición superficial",
+  "createdAt": "2026-12-01",
+  "creatorReference": "assistant:openai-gpt-6",
+  "authorshipClass": "assistant-generated-original-draft",
+  "origin": "project-created-ai-assisted",
+  "thirdPartyContentUsed": false,
+  "thirdPartySources": [],
+  "humanAuthored": false,
+  "humanReviewStatus": "pending-native-speaker-review",
+  "goldStatus": "not-gold",
+  "empiricalStatus": "non-human-empirical",
+  "productIntakeEligible": false,
+  "variantTextPolicy": "neutral-base-language-text-not-dialect-specific",
+  "sampleReuseAcrossVariants": true,
+  "intendedUse": [
+    "internal-software-qa",
+    "surface-extractor-regression",
+    "offset-and-unicode-validation",
+    "per-variant-routing-tests"
+  ],
+  "prohibitedClaims": [
+    "human-authored-corpus",
+    "gold-evaluation-corpus",
+    "dialect-validation",
+    "native-speaker-validation",
+    "G-DATA-30-complete",
+    "G-EXTRACT-30-complete"
+  ],
+  "targetBaseLanguageCount": 30,
+  "targetVariantCount": 97,
+  "expectedDocumentCount": 291,
+  "expectedDocumentsPerVariant": 3,
+  "families": [
+    "fiction",
+    "memoir",
+    "dialogue"
+  ],
+  "resource": {
+    "path": "2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl",
+    "format": "jsonl",
+    "utf8ByteLength": 251882,
+    "sha256": "fdab113c596092a650c97e5e4c93bd330f7119e1508a7560a0d231428a32c347",
+    "rowCount": 291
+  },
+  "languages": [
+    {
+      "baseLanguage": "en",
+      "variantTags": [
+        "en",
+        "en-US",
+        "en-GB",
+        "en-CA",
+        "en-AU"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTags": [
+        "zh",
+        "zh-Hans",
+        "zh-Hant",
+        "zh-Hans-CN",
+        "zh-Hant-TW",
+        "zh-Hant-HK",
+        "zh-CN",
+        "zh-TW",
+        "zh-HK"
+      ],
+      "expectedSourceScripts": [
+        "han"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTags": [
+        "es",
+        "es-ES",
+        "es-MX",
+        "es-AR",
+        "es-419"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "fr",
+      "variantTags": [
+        "fr",
+        "fr-FR",
+        "fr-CA",
+        "fr-BE"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "de",
+      "variantTags": [
+        "de",
+        "de-DE",
+        "de-AT",
+        "de-CH"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ru",
+      "variantTags": [
+        "ru",
+        "ru-RU",
+        "ru-UA"
+      ],
+      "expectedSourceScripts": [
+        "cyrillic"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ja",
+      "variantTags": [
+        "ja",
+        "ja-JP"
+      ],
+      "expectedSourceScripts": [
+        "han",
+        "hiragana"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "pt",
+      "variantTags": [
+        "pt",
+        "pt-BR",
+        "pt-PT"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "it",
+      "variantTags": [
+        "it",
+        "it-IT",
+        "it-CH"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTags": [
+        "ar",
+        "ar-EG",
+        "ar-SA",
+        "ar-MA",
+        "ar-AE"
+      ],
+      "expectedSourceScripts": [
+        "arabic"
+      ],
+      "direction": "rtl"
+    },
+    {
+      "baseLanguage": "ko",
+      "variantTags": [
+        "ko",
+        "ko-KR",
+        "ko-KP"
+      ],
+      "expectedSourceScripts": [
+        "hangul"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "nl",
+      "variantTags": [
+        "nl",
+        "nl-NL",
+        "nl-BE"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "hi",
+      "variantTags": [
+        "hi",
+        "hi-IN"
+      ],
+      "expectedSourceScripts": [
+        "devanagari"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "bn",
+      "variantTags": [
+        "bn",
+        "bn-BD",
+        "bn-IN"
+      ],
+      "expectedSourceScripts": [
+        "bengali"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ur",
+      "variantTags": [
+        "ur",
+        "ur-PK",
+        "ur-IN"
+      ],
+      "expectedSourceScripts": [
+        "arabic"
+      ],
+      "direction": "rtl"
+    },
+    {
+      "baseLanguage": "tr",
+      "variantTags": [
+        "tr",
+        "tr-TR"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "pl",
+      "variantTags": [
+        "pl",
+        "pl-PL"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "sv",
+      "variantTags": [
+        "sv",
+        "sv-SE",
+        "sv-FI"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "fa",
+      "variantTags": [
+        "fa",
+        "fa-IR",
+        "fa-AF"
+      ],
+      "expectedSourceScripts": [
+        "arabic"
+      ],
+      "direction": "rtl"
+    },
+    {
+      "baseLanguage": "id",
+      "variantTags": [
+        "id",
+        "id-ID"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "vi",
+      "variantTags": [
+        "vi",
+        "vi-VN"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "el",
+      "variantTags": [
+        "el",
+        "el-GR",
+        "el-CY"
+      ],
+      "expectedSourceScripts": [
+        "greek"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "he",
+      "variantTags": [
+        "he",
+        "he-IL"
+      ],
+      "expectedSourceScripts": [
+        "hebrew"
+      ],
+      "direction": "rtl"
+    },
+    {
+      "baseLanguage": "uk",
+      "variantTags": [
+        "uk",
+        "uk-UA"
+      ],
+      "expectedSourceScripts": [
+        "cyrillic"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ro",
+      "variantTags": [
+        "ro",
+        "ro-RO",
+        "ro-MD"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "cs",
+      "variantTags": [
+        "cs",
+        "cs-CZ"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "th",
+      "variantTags": [
+        "th",
+        "th-TH"
+      ],
+      "expectedSourceScripts": [
+        "thai"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "da",
+      "variantTags": [
+        "da",
+        "da-DK"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTags": [
+        "no",
+        "no-NO",
+        "nb",
+        "nb-NO",
+        "nn",
+        "nn-NO"
+      ],
+      "expectedSourceScripts": [
+        "latin"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "baseLanguage": "ta",
+      "variantTags": [
+        "ta",
+        "ta-IN",
+        "ta-LK",
+        "ta-SG"
+      ],
+      "expectedSourceScripts": [
+        "tamil"
+      ],
+      "direction": "ltr"
+    }
+  ]
+}

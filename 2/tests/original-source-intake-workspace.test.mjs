@@ -264,7 +264,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.5.0");
+  assert.equal(report.version,"0.6.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantConflictSlotCount,2);
@@ -318,7 +318,7 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.5.0");
+  assert.equal(report.version,"0.6.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
@@ -390,7 +390,7 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   });
   const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
-  assert.equal(report.version,"0.5.0");
+  assert.equal(report.version,"0.6.0");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
@@ -439,6 +439,26 @@ test("un resourceId declarado en un slot vacío también bloquea su reutilizaci�
   assert.equal(serialized.includes(sharedResourceId),false);
   assert.equal(serialized.includes(empty.rows[0].text),false);
   assert.equal(serialized.includes(regional.rows[0].text),false);
+});
+
+test("una declaración resourceId sin payload impide clasificar el lote como vacío",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{resourceId:"declared-resource-without-payload"});
+  await writeFile(join(f.workspace,"targets","en","literary-corpus","documents.jsonl"),"");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(report.version,"0.6.0");
+  assert.equal(report.status,"blocked");
+  assert.equal(slot.status,"blocked");
+  assert.equal(report.blockedSlotCount,1);
+  assert.equal(report.notReceivedSlotCount,193);
+  assert.equal(auditExitCode(report),2);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  assert.equal(JSON.stringify(report).includes("declared-resource-without-payload"),false);
 });
 
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{

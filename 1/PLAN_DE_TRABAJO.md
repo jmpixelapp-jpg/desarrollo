@@ -1531,3 +1531,16 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 - [ ] Ejecutar CI y registrar resultado real de las cuatro pruebas nuevas.
 - [ ] Obtener revisión competente independiente de límites complejos antes de cualquier gold.
 - [ ] Continuar con word-segmentation por variante; mantener G-DATA-30 bloqueada.
+
+
+## Resultado CI de LNG-011B.21 — sondas candidatas de grafemas
+
+- [x] Type-check/build de Área 1 y Área 2.
+- [x] Cuatro pruebas nuevas aprobadas (casos 443–446).
+- [x] Auditoría transversal del corpus asistido 30 idiomas/97 variantes aprobada.
+- [x] Datos: 402 filas, 67 tags, SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`.
+- [ ] Resolver tres fallos CLDR/UCD anteriores de Área 1 sin cambiar hashes/conteos sin evidencia de origen.
+- [ ] Coordinar con Área 3 cinco errores de tipos por valores posiblemente undefined en `3/src/multilingual-corpus-readiness.ts`; Área 1 no debe modificar esa carpeta.
+- [ ] Reejecutar CI cuando Área 3 corrija el build; en esta ejecución se omitieron su suite y la integración.
+- [ ] Continuar con word-segmentation en los 97 tags; mantener las fronteras de grafemas como propuestas no gold.
+- [ ] Mantener G-DATA-30 bloqueada hasta la aceptación completa.

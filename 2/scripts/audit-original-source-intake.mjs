@@ -168,14 +168,20 @@ export async function auditOriginalSourceIntake({
         const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
         if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
         const resource=parseJson(resourceText,"resource.json");
+        if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
+          throw new Error("resource.json requiere un resourceId no vacío.");
+        }
+        // Registrar la identidad declarada antes de validar bytes/importar: un recurso
+        // defectuoso también debe bloquear otra variante que reclame el mismo resourceId.
+        const resourceOccurrence=resourceOccurrences.get(resource.resourceId)??{tags:new Set(),slots:new Set()};
+        resourceOccurrence.tags.add(target.languageTag);
+        resourceOccurrence.slots.add(slotIdentity(target.languageTag,family));
+        resourceOccurrences.set(resource.resourceId,resourceOccurrence);
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
            !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
            resource.variantTags[0]!==target.languageTag||
            resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
           throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
-        }
-        if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
-          throw new Error("resource.json requiere un resourceId no vacío.");
         }
         const decoded=new TextDecoder("utf-8",{fatal:true}).decode(raw.bytes);
         if(decoded.startsWith("\uFEFF"))throw new Error("documents.jsonl no admite BOM UTF-8.");
@@ -193,10 +199,6 @@ export async function auditOriginalSourceIntake({
         });
         const coverage=ingestion.variantResults.find(item=>item.languageTag===target.languageTag);
         if(!coverage)throw new Error("El importador no devolvió cobertura para el tag de la fuente.");
-        const resourceOccurrence=resourceOccurrences.get(resource.resourceId)??{tags:new Set(),slots:new Set()};
-        resourceOccurrence.tags.add(target.languageTag);
-        resourceOccurrence.slots.add(slotIdentity(target.languageTag,family));
-        resourceOccurrences.set(resource.resourceId,resourceOccurrence);
         for(const document of ingestion.documents){
           const slot=slotIdentity(document.languageTag,family);
           const sourceOccurrence=sourceOccurrences.get(document.sourceId)??{tags:new Set(),slots:new Set()};

@@ -57,7 +57,7 @@ const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 
 // Partículas e intensificadores cuya repetición con coma suele ser enfática.
 // Lista intencionalmente pequeña: no se extrapola a cualquier repetición léxica.
-const EMPHATIC_REPETITIONS: Readonly<Record<EngineLanguage, ReadonlySet<string>>> = {
+const EMPHATIC_REPETITIONS: Readonly<Partial<Record<EngineLanguage, ReadonlySet<string>>>> = {
   es: new Set(["no", "sí", "muy"]),
   pt: new Set(["não", "sim", "muito", "tão"]),
   en: new Set(["no", "yes", "yeah", "very", "so"]),
@@ -131,7 +131,7 @@ function validateInput(input: TextQualityInput): void {
   if (typeof input.projectId !== "string" || !input.projectId.trim()) fail("projectId debe ser un texto no vacío.");
   if (typeof input.documentId !== "string" || !input.documentId.trim()) fail("documentId debe ser un texto no vacío.");
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) fail("revision debe ser un entero no negativo.");
-  if (!["es", "pt", "en", "und"].includes(input.language)) fail("language no está admitido.");
+  if (typeof input.language !== "string" || !["en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta", "und"].includes(input.language)) fail("language no está admitido.");
   if (!["txt", "md", "epub", "pdf", "docx", "html", "unknown"].includes(input.sourceFormat)) fail("sourceFormat no está admitido.");
   if (typeof input.text !== "string") fail("text debe ser una cadena.");
   if (input.text.length > MAX_TEXT_QUALITY_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
@@ -275,7 +275,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       // La lista acotada evita clasificar como error ciertos intensificadores duplicados.
       const likelyEmphaticRepetition = between.includes(",") &&
         previousToken === currentToken &&
-        EMPHATIC_REPETITIONS[input.language].has(currentToken);
+        (EMPHATIC_REPETITIONS[input.language]?.has(currentToken) ?? false);
       if (/^[ \t,;:]+$/u.test(between) &&
           previousToken === currentToken &&
           !likelyEmphaticRepetition) {
@@ -427,7 +427,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     };
     const followsDialogueDash = /[.!?][\])}"'’»”]*\s+—\s*$/u.test(prefix);
     if ((followsClosedQuote || followsDialogueDash) &&
-        attributionVerbs[input.language].test(text.slice(start))) continue;
+        (attributionVerbs[input.language]?.test(text.slice(start)) ?? false)) continue;
     add("lowercase-sentence-start", start, start + letter.length,
       "La oración podría comenzar con mayúscula; la regla es heurística y debe respetar nombres, estilo y convenciones del idioma.",
       letter.toLocaleUpperCase(locale(input.language)));

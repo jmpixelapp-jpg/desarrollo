@@ -1,3 +1,14 @@
+### 2026-11-30 — Fuente ONU clasificada para evaluación paralela
+
+- Se incorporó al registro la fuente United Nations Parallel Corpus: registros oficiales/documentos parlamentarios declarados de dominio público, seis idiomas oficiales, traducciones humanas alineadas por oración y cobertura temporal 1990–2014.
+- Se limita explícitamente a candidato para evaluación de alineación/traducción; las versiones traducidas no cuentan como producción monolingüe original para el umbral de corpus. No se descargó ni incorporó. Derechos, release y metadatos deben revisarse antes de uso.
+- La consulta de la ficha oficial también sirve para identificar un posible subcorpus de evaluación en ar/zh/en/fr/ru/es, pero no cambia el conteo de adquisición 0/30.
+
+### 2026-11-30 — CI de Área 3 para el HEAD de documentación
+
+- Área 3 SUCCESS en commit `2d7b8d14cb870ffd7bd9619597f9f862db8394ff`: [workflow #46550627608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550627608). Typecheck y build/tests aprobados.
+- Las integraciones cruzadas para ese HEAD seguían en ejecución al momento de la consulta; no se declara éxito global.
+
 ### 2026-11-30 — CI final del evaluador gold y readiness de corpus
 
 - **Área 3:** [workflow #46550535186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550535186), commit `b1a4151dd3ba30805f4133546d16ec975e4a94cf`, terminó **SUCCESS**: typecheck y build/tests aprobados.

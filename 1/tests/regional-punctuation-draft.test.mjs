@@ -8,6 +8,7 @@ import { buildRegionalPunctuationDraft } from "../scripts/create-regional-punctu
 
 const languageCodes=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const traditionalChinese=new Set(["zh-Hant","zh-Hant-TW","zh-Hant-HK","zh-TW","zh-HK"]);
+const additionalVariantCounts={en:4,zh:8,es:4,fr:3,de:3,ru:2,ja:1,pt:2,it:2,ar:4,ko:2,nl:2,hi:1,bn:2,ur:2,tr:1,pl:1,sv:2,fa:2,id:1,vi:1,el:2,he:1,uk:1,ro:2,cs:1,th:1,da:1,no:5,ta:3};
 const sampleTypes=["statement","question","quotation","dialogue","number-date","ellipsis"];
 
 function fixture() {
@@ -15,7 +16,7 @@ function fixture() {
  const manifests={};
  const baseSamples={};
  for(const code of languageCodes) {
-  const tags=[code,...(code==="zh"?["zh-Hans","zh-Hant","zh-Hans-CN","zh-Hant-TW","zh-Hant-HK","zh-CN","zh-TW","zh-HK"]: [code+"-R1"])];
+  const tags=[code,...(code==="zh"?["zh-Hans","zh-Hant","zh-Hans-CN","zh-Hant-TW","zh-Hant-HK","zh-CN","zh-TW","zh-HK"]:Array.from({length:additionalVariantCounts[code]},(_,i)=>code+"-R"+(i+1)))];
   manifests[code]={baseLanguage:code,targetVariantTags:tags};
   const rows=sampleTypes.map((sampleType,i)=>({
    schemaVersion:"1.0.0",sampleId:code+"-base-"+i,languageTag:code,variantTag:code,
@@ -32,9 +33,9 @@ function fixture() {
 
 test("crea seis muestras tipográficas por variante compatible y excluye chino tradicional de fuente Hans",()=>{
  const result=buildRegionalPunctuationDraft(fixture());
- assert.equal(result.registry.additionalVariantCount,30+7);
+ assert.equal(result.registry.additionalVariantCount,62);
  assert.equal(result.registry.excludedVariantCount,5);
- assert.equal(result.registry.totalSamples,(30+7)*6);
+ assert.equal(result.registry.totalSamples,62*6);
  assert.equal(result.files.reduce((sum,file)=>sum+file.sampleCount,0),result.registry.totalSamples);
  assert.equal(result.registry.packageIntegration,false);
  assert.equal(result.registry.empiricalStatus,"not-empirical-corpus");

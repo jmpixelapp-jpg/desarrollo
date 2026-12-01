@@ -520,6 +520,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
 
   const variants=[...variantRows.values()].map(row=>Object.freeze({
     ...row,
+    unhandledResourceFamilies:Object.freeze({...row.unhandledResourceFamilies}),
     status:row.documentCount===0?"not-received":row.status
   })).sort((a,b)=>a.language.localeCompare(b.language)||a.languageTag.localeCompare(b.languageTag));
   const anyMissing=variants.some(item=>item.status==="not-received"||item.status==="partial");

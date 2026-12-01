@@ -2476,7 +2476,7 @@ Se añadió `narrative-context-gap-audit`, que requiere `options.dependencies` c
 Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`. Cobertura actual: **20 fuentes ejecutables y 7 adaptadores restantes**. CI pendiente.
 
 
-## 2026-12-01 — Validación completa de las fuentes 18–20
+## 2026-11-30 — Validación completa de las fuentes 18–20
 
 El snapshot que contiene flujo conversacional, calidad del diálogo y dependencias de contexto pasó las tres puertas:
 - Área 3 #46543016040: **1077/1077** pruebas, TypeScript/build correctos, 0 fallos y 0 omitidas.
@@ -2498,7 +2498,7 @@ Se establece el orden rector: **primero obtención/preservación verificable de 
 
 **Próxima acción obligatoria:** auditar el primer pendiente de obtención en la matriz de 30 idiomas y trabajar en él con fixtures, pruebas y documentación verificables.
 
-## 2026-12-01 — Corrección de validación multilingüe y CI
+## 2026-11-30 — Corrección de validación multilingüe y CI
 
 La ampliación del tipo reveló dos mapas de reglas textuales que exigían claves para cada miembro del nuevo union. Se cambiaron a mapas parciales y se abstienen de ejecutar reglas no implementadas en el idioma. CI también detectó un test heredado que marcaba francés como inválido; se actualizó para usar `xx`. Se añadieron smoke tests para los 30 códigos en el consumidor y el analizador de calidad textual.
 
@@ -2511,7 +2511,7 @@ La ampliación del tipo reveló dos mapas de reglas textuales que exigían clave
 
 Propuesta de contrato coordinado: `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md`.
 
-## 2026-12-01 — E2E de adquisición TXT en los 30 idiomas añadido
+## 2026-11-30 — E2E de adquisición TXT en los 30 idiomas añadido
 
 Se añadió una prueba de integración real en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`: usa el lector de bytes de Área 1, el segmentador estructural y el modelo canónico; verifica texto exacto, reconstrucción, cero unidades descubiertas, ida/vuelta byte↔UTF-16 y recepción por el resolver de Área 3 para los 30 fixtures.
 
@@ -2521,25 +2521,25 @@ Se añadió una prueba de integración real en `tests/integration/areas-1-3.mult
 
 **Estado de la nueva E2E:** añadida, pendiente de ejecución por el bloqueo de compilación de Área 2. Cobertura limitada a TXT UTF-8 y código de idioma explícito; no demuestra autodetección, OCR ni formatos restantes. Puerta A continúa abierta.
 
-## 2026-12-01 — Confirmación adicional de CI local
+## 2026-11-30 — Confirmación adicional de CI local
 
 Área 3 volvió a pasar en #46545117664: typecheck/build correctos, **1082/1082** pruebas, 0 fallidas. El workflow Área 2→3 #46545123501 sigue bloqueado antes de las suites por `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). La E2E TXT 30 idiomas en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` sigue añadida pero no ejecutada.
 
-## 2026-12-01 — Hallazgo adicional de adquisición: UTF-32 bloqueado antes del snapshot
+## 2026-11-30 — Hallazgo adicional de adquisición: UTF-32 bloqueado antes del snapshot
 
 Se identificó que Área 1 declara soporte de lectura y offset mapping UTF-32LE/BE, pero `1/src/canonical-document-model.ts` excluye UTF-32 en validadores de encoding/BOM y su cálculo de BOM no contempla 4 bytes. Área 2 `2/src/canonical-document-adapter.ts` también excluye UTF-32 en los tipos de encoding/BOM. Se documentó propuesta, riesgos y pruebas en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Es un bloqueo de adquisición/canonicalización, no se modifica fuera de Área 3.
 
-## 2026-12-01 — Última verificación del snapshot documental
+## 2026-11-30 — Última verificación del snapshot documental
 
 Área 3 #46545401672: SUCCESS, typecheck/build correctos y **1082/1082** pruebas aprobadas. Área 2→3 #46545401537: sigue bloqueada antes de tests por TS2322 en `2/src/narrative-graph-envelope.ts:717`. La E2E TXT de 30 idiomas sigue pendiente de ejecución; UTF-32 canonical está documentado como brecha de Área 1/2.
 
-## 2026-12-01 — Corrección de evidencia de adquisición
+## 2026-11-30 — Corrección de evidencia de adquisición
 
 Se retiró `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` porque importaba `../../../1/dist/index.js`, vulnerando la independencia entre áreas. Se amplió `tests/multilingual-document-snapshot.test.mjs` con round-trip JSON de un DTO upstream simulado, fidelidad de texto y comprobaciones UTF-16. Esto es prueba de contrato del consumidor, **no prueba del lector real de Área 1**. Los 30 códigos se aceptan en el consumidor; LANG-01 permanece sin validar para todos hasta tener fixtures reales de salida del productor y una E2E válida.
 
 Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e integración 2→3 correctas; falla solo un test unitario de Área 2 por versión esperada obsoleta (0.12.26 frente a 0.12.27). El error TS2322 documentado anteriormente no aparece en este run y queda como antecedente histórico, no como bloqueo actual confirmado.
 
-## CI verificada del snapshot — 2026-12-01 (commit `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`)
+## CI verificada del snapshot — 2026-11-30 (commit `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`)
 
 - Área 3 #46545993745: **SUCCESS**, typecheck correcto, **1083/1083** pruebas aprobadas.
 - Integración 2→3 #46545993509: typecheck/build de ambas áreas correctos; suite Área 3 correcta; prueba real 2→3 correcta. El workflow termina FAILURE porque la suite unitaria de Área 2 tiene 1 fallo: `2/tests/domain-extraction-audit-adapter.test.mjs:200`, espera versión `0.12.26` pero el código entrega `0.12.27`.
@@ -2601,7 +2601,7 @@ Se modificó `src/multilingual-interpretation-evaluation.ts` para incluir una ma
 La implementación no incorpora textos externos ni cambia el estado de adquisición. Se deben ejecutar typecheck/build/tests en CI antes de considerar cerrado el cambio.
 
 
-## Evaluación de interpretación 30 idiomas 0.2.0 — CI validada 2026-12-01
+## Evaluación de interpretación 30 idiomas 0.2.0 — CI validada 2026-11-30
 
 - Código: `src/multilingual-interpretation-evaluation.ts`, versión 0.2.0; cada informe enumera los 30 idiomas y expone estado `not-evaluated`, `partial` o `measured` por idioma, con cobertura limitada a fenómenos gold presentes.
 - Pruebas añadidas: 2 escenarios de cobertura 30 idiomas; no convierten ausencia de gold en métricas.
@@ -2613,7 +2613,7 @@ La implementación no incorpora textos externos ni cambia el estado de adquisici
 **Interpretación de resultado:** se valida el software y sus fixtures, no la calidad lingüística con datos auténticos. Corpus reales completos acreditados: **0/30**. Puerta A sigue abierta; no se declara interpretación real medida para ningún idioma.
 
 
-## Corrección de validez de cobertura gold — 2026-12-01
+## Corrección de validez de cobertura gold — 2026-11-30
 
 Se identificó que el evaluador equiparaba cero anotaciones positivas con falta de revisión. Se añadió declaración explícita de revisión gold por unidad, referencias de dos revisores, estado adjudicado/pendiente y contadores por idioma/fenómeno. Esto permite representar negativos exhaustivamente adjudicados sin inflar el número de positivos y conserva como no evaluados los grupos pendientes.
 
@@ -2627,7 +2627,7 @@ La nueva versión del evaluador es **0.3.0**. El workflow de Área 3 sobre el c�
 La adquisición sigue en 0/30. No hay anotaciones gold reales recibidas ni métricas lingüísticas reales en este cambio.
 
 
-## Readiness de adquisición 0.3.0 — control de duplicados y particiones (2026-12-01)
+## Readiness de adquisición 0.3.0 — control de duplicados y particiones (2026-11-30)
 
 Se endureció `src/multilingual-corpus-readiness.ts`:
 - agrupa registros/extractos por `sourceDocumentId`;
@@ -2646,7 +2646,7 @@ La puerta estructural no certifica originales ni hashes; corpus auténticos reci
 La integración global del commit de código/pruebas `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1126/1126** e integración cruzada **21/21**, cero fallos ([workflow #46554548817](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548817)). La integración Área 2→3 también terminó SUCCESS: **715/715**, **1126/1126**, **15/15** ([#46554548822](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548822)).
 
 
-## Readiness 0.4.0 — cobertura de adquisición por variante (2026-12-01)
+## Readiness 0.4.0 — cobertura de adquisición por variante (2026-11-30)
 
 Se amplió `src/multilingual-corpus-readiness.ts` para aceptar `targetVariantTagsByLanguage`, validar tags BCP 47 declarados por el productor, rechazar registros fuera del alcance y reportar `targetVariantTags`, `coveredVariantTags` y `missingVariantTags`. Una variante ausente añade un bloqueo explícito; si no se declara el alcance, el reporte indica `not-scoped` en lugar de presumir cobertura. Se añadieron pruebas para variantes completas, ausentes, fuera de alcance y declaraciones duplicadas.
 
@@ -2660,7 +2660,7 @@ Se amplió `src/multilingual-corpus-readiness.ts` para aceptar `targetVariantTag
 La integración global del commit de código/pruebas `c1a3a2c9d785f5881c2330a31191d877008961e1` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1129/1129**, integración cruzada **21/21**, cero fallos (workflow [#46555196084](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196084)). Integración Área 2→3: **715/715 + 1129/1129 + 15/15**, cero fallos ([#46555196076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196076)).
 
 
-## Readiness 0.5.0 — alcance de variantes obligatorio (2026-12-01)
+## Readiness 0.5.0 — alcance de variantes obligatorio (2026-11-30)
 
 Se corrigió una brecha de la versión 0.4.0: un idioma podía conservar `candidate-ready` con `variantCoverage = not-scoped`. Ahora la falta de `targetVariantTagsByLanguage` añade `target-variant-scope-not-declared` y bloquea `candidate-ready`. Para 30/30 el productor debe declarar el alcance de cada idioma desde los manifiestos de Área 1. Los tests sintéticos de control se ajustaron para declarar explícitamente las 30 listas y se añadió un caso negativo con tres documentos que aparentaban cumplir umbrales pero carecían de alcance.
 
@@ -2720,9 +2720,9 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 
 **Conteo:** 0 originales recibidos; 0 snapshots; 0 digests verificados por Área 3; 0/30 idiomas acreditados.
 
-## Evaluación de nuevas fuentes hi/ro/ta y auditoría de handoff — 2026-12-01
+## Evaluación de nuevas fuentes hi/ro/ta y auditoría de handoff — 2026-11-30
 
-- Nuevo documento: `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` (creado en commit `60d88f314e5d4e4d41459cb42bb75e391c115d72`).
+- Nuevo documento: `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` (creado en commit `60d88f314e5d4e4d41459cb42bb75e391c115d72`).
 - IIT Bombay Hindi v2.0: 45.075.242 oraciones monolingües declaradas; CC BY-NC 4.0 para la compilación y licencias independientes para corpus de origen. Solo candidato de evaluación no comercial sujeto a auditoría por fuente.
 - ELRC_1144 rumano: corpus monolingüe cultural con distribución ZIP y acceso público catalogado; no se encontró licencia explícita del contenido. Bloqueado por derechos.
 - Thamizhmalai: tarjeta declara Apache-2.0, pero la recopilación de páginas públicas no acredita los derechos de textos subyacentes. Bloqueado por procedencia.
@@ -2731,7 +2731,7 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Cambios solo documentales en Área 3. No se descargaron datos, no se incorporaron recursos, no se modificó código ni se ejecutaron tests/build/typecheck.
 - Conteos sin cambio: recursos propios Área 1 0; READY_OFFLINE 0/30; corpus reales acreditados por Área 3 0/30; Puerta A abierta; interpretación profunda bloqueada.
 
-## Auditoría UD 2.19: presencia nominal en los 30 idiomas — 2026-12-01
+## Auditoría UD 2.19: presencia nominal en los 30 idiomas — 2026-11-30
 
 - Nuevo informe `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` (commit `7527637adf07fc06d7ff4f33b0da7c85de673e68`).
 - CLARIN enumera los 30 nombres objetivo en UD 2.19; el release oficial indica 402 treebanks/226 lenguas.

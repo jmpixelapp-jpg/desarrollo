@@ -113,3 +113,4 @@ export * from "./multilingual-corpus-target-readiness.js";
 export * from "./multilingual-corpus-area1-jsonl-adapter.js";
 
 export * from "./multilingual-text-integrity.js";
+export * from "./multilingual-source-intake.js";

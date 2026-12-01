@@ -250,3 +250,8 @@ Consultar `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md` después de
 ## Nuevas fuentes candidatas — ocho idiomas sin presencia en Common Corpus/MOT
 
 Antes de continuar la adquisición de hi, sv, he, ro, cs, da, no y ta, leer `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. Es una lista de rutas de búsqueda, no corpus admitidos. Confirmar derechos por documento/release, originalidad, idioma/variante y fuente/titular. No usar JRC-Acquis ni columnas machine-translated de ParlSpeech como corpus monolingüe original. Área 1 debe proporcionar mecanismo de intake y generar extracción/digests; Área 3 no descarga ni vuelve a extraer. Mantener 0/30 hasta readiness y revisión independiente.
+
+
+## Dependencia pendiente — paquete de adquisición Área 1
+
+Consultar `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` antes de continuar con ingesta real. Solicitar al productor Área 1 el mecanismo de entrega autorizado, inventario existente, esquema, originales/snapshots/digests, reporte de extracción y mapa de variantes. No suplir su responsabilidad desde Área 3 ni afirmar adquisición mientras el paquete no llegue y se audite.

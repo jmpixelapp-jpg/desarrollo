@@ -3133,3 +3133,15 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Ampliada `tests/multilingual-corpus-acquisition-tracker.test.mjs` con regresiones para la exclusión absoluta y el umbral por variante.
 - Commits: `ae06f0976f49728cb5228c56a8b43d288a8727cb` (plan), `576631230e337bc129c8485f52157560abe805c4` (brief), `a5bd571ca97aaa7f0055b934ac7f71f3712deb31` (test).
 - La documentación no acredita contactos, encargos ni recepción. Datos humanos verificados: 0 documentos; 0/97 variantes aceptadas; 0/291 documentos mínimos recibidos. Fase B permanece bloqueada.
+
+
+## Auditoría ampliada de precedencia y CI — 2026-12-01
+
+- Se antepuso la regla vigente de origen exclusivo al inicio de `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md` y `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. Las menciones y tareas antiguas sobre UD, Leipzig, OPUS, Common Voice, CLDR, Wikipedia, Common Corpus, MOT y otros recursos se conservan como historial, pero quedan canceladas y no pueden ejecutarse.
+- Se amplió `tests/multilingual-corpus-acquisition-tracker.test.mjs` para comprobar que la regla aparece al principio de esos documentos y que el plan/brief no contradicen el origen exclusivo ni el mínimo 97 × 3.
+- La primera ejecución de la prueba nueva falló por una aserción que no contemplaba el énfasis Markdown del brief. Se corrigió para buscar el texto sin depender de los asteriscos Markdown. La corrección está incluida en el head actual `307792f838864c3042e5f4f088556e6569490f4a`.
+- CI del head `307792f838864c3042e5f4f088556e6569490f4a`: Área 3 SUCCESS — [#46569690929](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690929). Build, typecheck y suite de Área 3 pasaron, incluida la regresión documental.
+- Integración Área 2→3 FAILURE — [#46569690967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690967): falla el test de Área 2 `ingiere JSONL staged de Área 1 y reporta extracción sin publicar textos` (esperaba 3, recibió 0); la suite de Área 3 y la integración real Área 2→3 sí pasaron. No se cambió código ni tests de Área 2/1.
+- Integración global FAILURE — [#46569690952](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690952): Área 1 vuelve a fallar en `attributeValueValidity.xml` por SHA-256 no coincidente; Área 2 repite el conteo esperado 3/observado 0; Área 3 e integración real finalizaron SUCCESS. No se tocó el XML, su hash ni pruebas de otras carpetas.
+- El PR #79 sigue abierto y no integrado. La comparación reporta rama divergida: 15 commits por delante y 5 por detrás de `main`; GitHub informa `mergeable=false` en esta consulta. No se intenta merge ni se modifica la rama base desde Área 3.
+- Los cambios siguen limitados a `3/`. Adquisición real: 0 documentos humanos recibidos/verificados, 0/97 variantes aceptadas, 0/291 documentos mínimos. Fase B continúa bloqueada.

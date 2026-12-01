@@ -109,3 +109,10 @@ No copiar estos documentos al intake productivo ni agregarlos a `manifest.resour
 3. Revisar limitaciones de los extractores con pruebas reproducibles; mantener estado partial si no completan.
 4. No convertir la cobertura técnica de los borradores en cobertura humana o regional.
 5. Seguir priorizando la adquisición de originales humanos propios y la revisión auténtica requerida por las puertas P0, sin inventar firmas ni aprobaciones.
+
+
+## DATA-18.1 — regresiones numéricas mixtas y offsets parciales
+
+Paquete 0.12.66, suite Área 2 **893/893**, auditor QA success, integración 2→3 15/15 y cruzada 21/21. Los casos nuevos verifican `📚 12/٣٤ y ５６` (secuencia mixta ASCII/árabe y secuencia fullwidth con offsets UTF-16 correctos) y presupuesto de dos candidatos con rango parcial exacto [6,8).
+
+Ficha: `DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md`; reporte de CI: `../reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`. No cambia el corpus QA ni las puertas oficiales.

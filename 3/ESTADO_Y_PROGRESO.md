@@ -3170,3 +3170,11 @@ Esta mejora no acredita ningún original recibido. Conteo humano: 0 documentos; 
 - Integración global — [workflow #46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240): compilación/typecheck global SUCCESS; suite unitaria de Área 1 marcada FAILURE. El job aún no había cerrado al documentar esta consulta; no se atribuye una causa sin log final confirmado.
 - PR #79: abierto, no integrado; GitHub informa `mergeable=true` en la última lectura, aunque la comparación de refs sigue divergida. No se hizo merge.
 - Adquisición real sin cambios: 0 originales humanos recibidos, 0/97 variantes aceptadas y 0/291 documentos mínimos. La prueba verde de Área 3 acredita software, no datos adquiridos.
+
+
+### Detalle final de fallos de integración del head de código — 2026-12-01
+
+- En [workflow global #46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240), build/typecheck y suites/integración de Área 3 finalizaron SUCCESS. Área 1 falló en dos verificaciones: `attributeValueValidity.xml` carece de identidad supplemental o aviso de procedencia/licencia; y la verificación de archivos UCD falla para byte length/SHA-256/Git blob/licencia. Área 2 falló porque el test de intake staged espera 3 registros y recibe 0. Estos archivos y pruebas están fuera de `3/`; no se tocaron.
+- [Workflow Área 2→3 #46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258): fallo del mismo test de Área 2 (3 esperados, 0 recibidos); suite de Área 3 e integración real Área 2→3 SUCCESS.
+- [Workflow Área 3 #46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369): SUCCESS completo.
+- La nueva política en Área 3 es más estricta que el contrato de datos que actualmente entrega Área 1: el DTO debe proporcionar modo de creación específico, referencia privada al encargo/tarea y declaración de originalidad. Hasta que el productor de Área 1 incluya esos campos, sus registros no pasarán readiness. Esta dependencia queda explícita; no se falsifica compatibilidad.

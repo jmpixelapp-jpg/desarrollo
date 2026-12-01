@@ -2440,3 +2440,7 @@ Se añadió una prueba de integración real en `tests/integration/areas-1-3.mult
 **CI cruzada:** Área 2→3 #46544741014 y global #46544740756 fallan antes de ejecutar suites por error de compilación en `2/src/narrative-graph-envelope.ts:717`: `readonly JsonValue[]` no es asignable a `JsonValue`. El archivo está fuera de Área 3 y no se modifica.
 
 **Estado de la nueva E2E:** añadida, pendiente de ejecución por el bloqueo de compilación de Área 2. Cobertura limitada a TXT UTF-8 y código de idioma explícito; no demuestra autodetección, OCR ni formatos restantes. Puerta A continúa abierta.
+
+## 2026-12-01 — Confirmación adicional de CI local
+
+Área 3 volvió a pasar en #46545117664: typecheck/build correctos, **1082/1082** pruebas, 0 fallidas. El workflow Área 2→3 #46545123501 sigue bloqueado antes de las suites por `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). La E2E TXT 30 idiomas en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` sigue añadida pero no ejecutada.

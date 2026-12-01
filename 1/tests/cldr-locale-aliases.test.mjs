@@ -47,6 +47,6 @@ test("identity-only CLDR XML files are preserved but never classified as regiona
     assert.ok(xml.includes("SPDX-License-Identifier: Unicode-3.0"), item.name + " SPDX");
     const remainder = xml.split("</identity>")[1];
     assert.ok(remainder !== undefined, item.name + " identity");
-    assert.equal(remainder.replace(/<\\/ldml>\\s*$/, "").trim(), "", item.name + " no locale payload");
+    assert.equal(remainder.replace("</ldml>", "").trim(), "", item.name + " no locale payload");
   }
 });

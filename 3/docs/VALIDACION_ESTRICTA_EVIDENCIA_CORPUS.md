@@ -71,3 +71,12 @@ Solo se admiten estructuralmente:
 La clasificación `deidentified` sigue exigiendo `piiDisposition = redacted`. Esta puerta no acredita que una declaración de titularidad o permiso sea auténtica: requiere revisión documental privada y verificación independiente. Los fixtures de prueba continúan siendo sintéticos y no cuentan como corpus.
 
 La versión del evaluador se mantiene en 0.5.0 hasta que la implementación de versión se actualice de forma coordinada; este cambio endurece la política de admisión sin alterar el contrato serializado.
+
+
+## Regresión detectada y corrección — 2026-12-01
+
+La primera ejecución de CI tras endurecer la admisión encontró:
+- una aserción de regresión que esperaba los identificadores históricos de diagnóstico para derechos/clasificación; se conservaron esos identificadores para compatibilidad, manteniendo además el nuevo motivo específico de exclusión de terceros;
+- una prueba preexistente de expansión regional que infería incorrectamente el idioma base de etiquetas chinas con subtag de escritura (`zh-Hans`, `zh-Hant`). La prueba ahora reconoce `zh` como idioma base, sin cambiar los textos ni su estado.
+
+El typecheck de Área 3 pasó. La suite detectó inicialmente 2 fallos de prueba; las dos causas se corrigieron en commits posteriores. Pendiente una nueva ejecución completa de CI sobre el último HEAD para certificar el resultado.

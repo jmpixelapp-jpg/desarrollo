@@ -116,15 +116,15 @@ test("procesa coincidencias tailandesas a través de grafemas con marcas combina
   assert.equal(result.unresolvedRuns.length, 0);
 });
 
-test("conserva secuencias desconocidas de escrituras sin separación por espacios", () => {
+test("conserva secuencias desconocidas junto a coincidencias léxicas japonesas", () => {
   const text = "山中の物語";
   const result = observeNarrativeTextUnits(snapshot("ja", text));
   assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
     ["unresolved-script-run", "山中"],
     ["lexicon-word-candidate", "の"],
-    ["unresolved-script-run", "物語"]
+    ["lexicon-word-candidate", "物語"]
   ]);
-  assert.equal(result.unresolvedRuns.length, 2);
+  assert.equal(result.unresolvedRuns.length, 1);
 });
 
 test("etiqueta vietnamita como sílabas ortográficas y no como palabras confirmadas", () => {

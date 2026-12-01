@@ -1,0 +1,49 @@
+# Evaluación de interpretación multilingüe contra gold adjudicado
+
+**Implementación:** `src/multilingual-interpretation-evaluation.ts`  
+**Pruebas:** `tests/multilingual-interpretation-evaluation.test.mjs`  
+**Versión:** 0.1.0  
+**Estado:** infraestructura de evaluación implementada; corpus y métricas lingüísticas reales aún no disponibles.
+
+## Propósito
+
+Medir por separado cada idioma y fenómeno si las salidas de interpretación del motor coinciden con anotaciones gold revisadas. Está diseñada para pronombres/correferencia, morfología, sintaxis, roles semánticos, entidades, diálogo, temporalidad u otros fenómenos, pero no presupone que esos analizadores estén implementados.
+
+## Condiciones de entrada
+
+- Solo documentos de partición `test`, no usados para desarrollo ni ajuste.
+- Documento original confirmado, con SHA-256 original y canónico verificados.
+- Derechos y privacidad aprobados.
+- Cada gold debe tener idioma, fenómeno, etiqueta, offsets UTF-16 absolutos, dos revisores distintos y adjudicación.
+- Cada predicción debe referirse al mismo documento, idioma, fenómeno y rango UTF-16.
+- Cada unidad documento/fenómeno debe declarar `analyzed` o `abstained`; toda abstención necesita motivo.
+- No se permiten documentos duplicados en test ni predicciones para unidades abstendidas.
+
+## Métricas
+
+El emparejamiento es exacto por documento, idioma, fenómeno, etiqueta y span UTF-16:
+- TP: predicción `supported` o `candidate` con coincidencia gold exacta.
+- FP: predicción positiva sin coincidencia exacta.
+- FN: anotación gold sin predicción positiva exacta.
+- Precision, recall y F1 se calculan por idioma/fenómeno; se devuelven null cuando no hay denominador.
+- `candidate` se cuenta como positivo pero se informa separado de `supported`.
+- `ambiguous` e `insufficient-evidence` se informan separadamente y no cuentan como predicciones positivas.
+- Coverage mide unidades analizadas respecto de unidades declaradas; las abstenciones no se ocultan dentro de precisión/recall.
+
+No hay alineación aproximada de spans ni tolerancia implícita: cualquier normalización o desplazamiento de offsets requiere un contrato y prueba independiente.
+
+## Estados
+
+- `complete`: hay gold y cobertura 100 % para todos los grupos informados.
+- `partial`: hay gold, pero algún grupo tiene cobertura parcial o carece de gold.
+- `not-evaluated`: no existen grupos o no hay anotaciones gold.
+
+Ningún estado se extrapola a otros idiomas, variantes, géneros, fuentes o fenómenos. Un idioma con 1 fenómeno medido no se declara comprendido globalmente.
+
+## Límites
+
+El evaluador no lee documentos ni autentica hashes, licencias, privacidad, procedencia o revisores. Depende de la verificación previa de Área 1 y de los revisores gold. No entrena ni modifica analizadores. No se ha cargado ningún corpus real en esta entrega; las pruebas usan fixtures sintéticos y solo demuestran el cálculo y el rechazo de entradas inválidas.
+
+## Criterio de uso real
+
+Primero se debe completar el puente de evidencia de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`, recibir documentos originales autorizados en test y gold adjudicado por fenómeno. Publicar siempre métricas por idioma, variante, fenómeno y género; no agregar los 30 idiomas en un único promedio que oculte ausencia de cobertura.

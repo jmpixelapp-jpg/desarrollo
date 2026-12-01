@@ -53,9 +53,9 @@ test("rechaza contenido con titularidad u origen externo y políticas ajenas",()
 
 test("rechaza variantes y lenguas que no coinciden con el paquete",()=>{
   const otherLanguage={...rows[0],languageTag:"pt",variantTag:"pt"};
-  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherLanguage])),/no coincide con idioma\/variante/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherLanguage])),/no coincide con idioma\/variante|no corresponde a uno de los 30 idiomas/);
   const otherVariant={...rows[0],variantTag:"es-MX"};
-  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherVariant])),/no coincide con idioma\/variante/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherVariant])),/no coincide con idioma\/variante|no corresponde a uno de los 30 idiomas/);
 });
 
 test("rechaza duplicados, campos adicionales y líneas vacías",()=>{

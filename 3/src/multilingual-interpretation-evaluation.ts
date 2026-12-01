@@ -169,16 +169,19 @@ export function evaluateMultilingualInterpretation(
   }
 
   const goldKeys = new Set<string>();
+  const goldIds = new Set<string>();
   const goldCounts = new Map<string, number>();
   for (const gold of goldAnnotations) {
     const record = recordMap.get(gold.recordId);
-    if (!record || record.language !== gold.language || !validText(gold.phenomenon) ||
+    if (!record || !validText(gold.annotationId) || goldIds.has(gold.annotationId) ||
+        record.language !== gold.language || !validText(gold.phenomenon) ||
         !validText(gold.label) || !validOffset(gold.start, gold.end, record.textLengthUtf16) ||
         gold.adjudicated !== true || !Array.isArray(gold.reviewerReferences) ||
         new Set(gold.reviewerReferences.filter(validText)).size < 2 ||
         !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon))) {
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");
     }
+    goldIds.add(gold.annotationId);
     const key = findingKey(gold.recordId, gold.language, gold.phenomenon, gold.label, gold.start, gold.end);
     if (goldKeys.has(key)) throw new TypeError("Anotación gold duplicada.");
     goldKeys.add(key);
@@ -282,8 +285,11 @@ export function evaluateMultilingualInterpretation(
     });
   }).sort((left, right) => left.language.localeCompare(right.language) || left.phenomenon.localeCompare(right.phenomenon));
 
-  const status = metrics.length === 0 ? "not-evaluated" as const :
-    metrics.every((metric) => metric.coverage === 1) ? "complete" as const : "partial" as const;
+  const status = metrics.length === 0 || metrics.every((metric) => metric.goldPositiveCount === 0)
+    ? "not-evaluated" as const
+    : metrics.every((metric) => metric.coverage === 1 && metric.goldPositiveCount > 0)
+      ? "complete" as const
+      : "partial" as const;
   return Object.freeze({
     version: MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION,
     status,

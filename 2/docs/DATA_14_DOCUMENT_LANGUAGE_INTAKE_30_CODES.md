@@ -1,7 +1,7 @@
 # DATA-14 — Contrato separado de adquisición de fuente para 30 idiomas
 
 **Área:** 2 — adquisición de señales de fuente  
-**Versión:** 0.12.54  
+**Versión:** 0.12.55  
 **Fecha:** 2026-12-01
 
 ## Problema y primera corrección
@@ -29,7 +29,7 @@ Esto acredita que la **capa estructural de observación de superficie** puede re
 
 ## Siguiente bloqueo P0
 
-El lote `source-acquisition-batch` mantiene `evidenceAssurance: caller-attested-not-authenticated`. Un hash acredita integridad del contenido observado, no la identidad de un autor ni de un revisor. Diseñar atestaciones firmadas de primera parte y registro de claves controlado por el proyecto, con claves privadas fuera de Git y sin proveedores externos. No aceptar referencias declaradas como autoría autenticada.
+La ruta ordinaria de source-acquisition-batch mantiene evidenceAssurance: caller-attested-not-authenticated. Existe ya una ruta Ed25519 de primera parte para recursos JSONL, conectada al importador y a la CLI de Área 2; solo esa ruta eleva la garantía a first-party-ed25519-signatures-verified. La firma no demuestra identidad civil ni competencia lingüística, por lo que el trust store y la revisión humana deben administrarse por separado.
 
 G-DATA-30 permanece 0/30. G-EXTRACT-30 permanece 0/30. La interpretación continúa BLOQUEADA.
 
@@ -51,20 +51,19 @@ Los workflows completos siguen en rojo por los fallos de las suites propietarias
 
 **Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.
 
+## DATA-14.3 — atestaciones criptográficas integradas al corpus JSONL y a la CLI (2026-12-01)
 
-## DATA-14.2 — atestaciones criptográficas de primera parte (2026-12-01)
+La ruta Ed25519 ya se aplica al recurso JSONL completo, no solo a snapshots aislados. La implementación en source-corpus-jsonl-ingestion.ts:
 
-Se implementó una ruta adicional de recepción firmada en `src/source-acquisition-batch.ts`:
+- Genera un payload canónico que vincula proyecto, idioma, variantes, manifiesto, estado de revisión y SHA-256/longitud de los bytes originales, sin incluir el texto literal.
+- Permite firmar como creador y como cada revisor declarado.
+- Recalcula el hash del archivo recibido, comprueba la decodificación UTF-8 y valida las filas antes de verificar las firmas.
+- Rechaza claves desconocidas o revocadas, roles/firmantes incorrectos, firmas ausentes/duplicadas y payload alterado.
+- Conserva la vía ordinaria como caller-attested-not-authenticated; solo la vía firmada emite first-party-ed25519-signatures-verified.
 
-- `createSourceAcquisitionAttestationPayload` genera el payload canónico, sin incluir el texto literal; vincula el hash y longitud UTF-8 del snapshot y sus metadatos de procedencia.
-- `signSourceAcquisitionBatchDocument` permite al creador y a cada revisor firmar con Ed25519 a través del módulo integrado `node:crypto`.
-- `observeVerifiedSourceAcquisitionBatch` exige exactamente una firma del creador y una por cada revisor, verificadas contra un trust store público Ed25519 asociado al proyecto. Rechaza claves desconocidas/revocadas, roles incorrectos, firmas ausentes/duplicadas y payloads manipulados.
-- La ruta anterior permanece explícitamente `caller-attested-not-authenticated`; la nueva ruta solo eleva la garantía de sus documentos firmados.
+La CLI de los 30 paquetes acepta un trust store público separado y sobres de firma externos al repositorio. Los recursos cuyo manifiesto declara approved solo cuentan como aprobados en G-DATA cuando se verifican sus firmas. Una firma ausente o inválida bloquea el recurso sin fallback. La documentación operativa está en DATA_14_3_SIGNED_JSONL_INTAKE_0.1.0.md.
 
-**Límites:** la firma prueba posesión de la clave registrada, no identidad civil ni competencia lingüística. La administración del trust store es externa a este lote y requiere un proceso de proyecto seguro. El lote no recalcula aquí el hash del archivo original porque no recibe sus bytes; la verificación de `sourceSha256` debe suceder en la frontera que recibe el archivo. Las claves privadas no se almacenan en Git.
+Las pruebas usan documentos y claves sintéticas, no incorporan corpus humano ni aumentan cobertura.
 
-Documento técnico: [SOURCE_ACQUISITION_ATTESTATIONS_0.1.0.md](SOURCE_ACQUISITION_ATTESTATIONS_0.1.0.md).
+**Puertas sin cambio:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
 
-La suite añade pruebas con pares de claves sintéticas efímeras. Estas pruebas validan el software, no incorporan corpus humano y no alteran cobertura. **G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.** La validación de CI se registra únicamente después de completarse los workflows del commit correspondiente.
-
-undefined

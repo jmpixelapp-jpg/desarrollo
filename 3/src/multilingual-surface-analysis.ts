@@ -56,7 +56,7 @@ const CJK_TERMINATORS = [".", "!", "?", "。", "！", "？", "…"];
 
 export const MULTILINGUAL_LANGUAGE_PROFILES: Readonly<Record<LanguageSurfaceProfile["language"], LanguageSurfaceProfile>> = Object.freeze({
   en: profile("en", ["Latn"], "ltr", "space-delimited", LATIN_TERMINATORS),
-  zh: profile("zh", ["Hans", "Hant", "Hani"], "ltr", "script-segmented", CJK_TERMINATORS, ["El código zh no distingue por sí solo mandarín/cantonés ni escritura simplificada/tradicional."]),
+  zh: profile("zh", ["Hani"], "ltr", "script-segmented", CJK_TERMINATORS, ["El código zh no distingue por sí solo mandarín/cantonés ni escritura simplificada/tradicional."]),
   es: profile("es", ["Latn"], "ltr", "space-delimited", LATIN_TERMINATORS),
   fr: profile("fr", ["Latn"], "ltr", "space-delimited", LATIN_TERMINATORS),
   de: profile("de", ["Latn"], "ltr", "space-delimited", LATIN_TERMINATORS),
@@ -148,13 +148,6 @@ export function analyzeMultilingualSurface(input: MultilingualSurfaceInput): Ope
     }
   }
 
-  // Han is one Unicode script; Hans/Hant are writing-system variants, not
-  // distinguishable from code points alone. Keep one canonical observed key.
-  if (observed.Hani !== undefined) {
-    observed.Hans = observed.Hani;
-    observed.Hant = observed.Hani;
-    delete observed.Hani;
-  }
   const observedScripts = Object.entries(observed)
     .filter(([, count]) => (count ?? 0) > 0)
     .map(([script]) => script as ScriptCode);
@@ -166,7 +159,7 @@ export function analyzeMultilingualSurface(input: MultilingualSurfaceInput): Ope
   );
   const unexpectedScripts = selected
     ? observedScripts.filter(script => !expected.includes(script) &&
-      !(["Hans", "Hant"].includes(script) && expected.some(item => ["Hani", "Hans", "Hant"].includes(item))))
+      !(script === "Hani" && expected.includes("Hani")))
     : [];
   const scriptAssessment: ScriptAssessment = letterCount === 0
     ? "insufficient-evidence"

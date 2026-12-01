@@ -3187,3 +3187,11 @@ El último CI consultado antes de estos commits dio SUCCESS para Área 3 y para 
 
 **Contadores empíricos sin cambios:** 0 documentos humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha y Fase B bloqueada.
 
+## Continuación — controles de exclusión en ingesta (2026-12-01)
+
+La prueba de integración Área 1→3 ahora verifica explícitamente que obra preexistente, dominio público, licencias abiertas y traducciones derivadas no pueden incrementar el conteo de registros aceptados. Las fixtures son pruebas de contrato, no datos empíricos. Se mantiene el alcance de cambios exclusivamente dentro de `3/`.
+
+Último estado de CI consultado antes de esta ampliación (head `48a2e81d`): Área 3 SUCCESS; contrato Área 2→3 SUCCESS; integración global IN_PROGRESS. La nueva ampliación aún requiere su propio CI.
+
+**Adquisición real:** 0 documentos humanos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha; Fase B bloqueada.
+

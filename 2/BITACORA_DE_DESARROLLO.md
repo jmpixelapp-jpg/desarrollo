@@ -2462,3 +2462,20 @@ En la revisión del nuevo preflight se detectó una discrepancia: los contadores
 **Validación:** commit de código `94c5cb64977e5d1c59eb66c2b8a83caeaffe7df4`; prueba `f79182813e82612bbb266c389e1192094b1cc039`; versión `a4239e26191484d3adaae71d5438327963eb4b36`; ficha `ebd6ef99efe61123a671667dc5153b7a349bc25c`; estado `65c21056c33267807b890ab08bde5f12c7fb3237`; plan `38a10d9bd533e3b4071c3a7a2f82a2e3793c0c44`. CI del HEAD DATA-28 todavía no verificada en este registro: no se declara aprobación de build/typecheck/tests.
 
 **Resultado de adquisición:** no se recibió ni creó corpus. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Siguiente paso operativo: originales internos reales por cada tag/familia, procedencia/derechos/privacidad, revisión humana independiente, registro en Área 1 e ingesta Ed25519 en Área 2. Los espacios sin originales permanecen not-received.
+## DATA-29 — registrar resourceId antes de validar bytes o importar (2026-12-01)
+
+**Objetivo:** impedir que una identidad declarada en un recurso fallido desaparezca del control de duplicados y permita que otro tag BCP 47 use el mismo resourceId.
+
+**Hallazgo reproducido:** en DATA-28, el mapa de resourceId se actualizaba después de la llamada al importador. Cuando el primer JSONL tenía un SHA-256 incorrecto, el slot quedaba bloqueado, pero el identificador no llegaba al mapa. Una segunda variante con el mismo resourceId y un payload válido podía superar el control transversal.
+
+**Implementación:** se movió el registro de resourceId inmediatamente después de parsear resource.json y validar que el ID sea no vacío. Ocurre antes de validar familia/tag/ruta, UTF-8, byteLength, SHA-256 y antes de extraer documentos. La detección continúa usando tags y slots, y no emite IDs privados al reporte. El importador de corpus no se altera: sigue verificando metadatos completos y hash/longitud exactos.
+
+**Prueba:** se añade un caso con primer payload de hash incorrecto y segundo payload válido, resourceId compartido y sourceId/texto diferentes. Exige ambos slots blocked, un grupo de colisión, dos slots afectados y reporte libre de ID y textos.
+
+**Archivos:** scripts/audit-original-source-intake.mjs; tests/original-source-intake-workspace.test.mjs; package.json (0.12.77); docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md; ESTADO_Y_PROGRESO.md; PLAN_DE_TRABAJO.md; BITACORA_DE_DESARROLLO.md; docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md; INSTRUCCIONES_IA.md.
+
+**Commits:** código 9df3b49d87c409f6b5417310d42e328d5b407fab; prueba 22cae36d9c961e419cb8780514760ea53442adc0; versión 24c38e7e07fa68e803dffade293945906ec1f775; ficha dc9e45ef0608c18c91f3be350e891a236201e87a; estado 8a34ae24ec31d471ba725916c2ab78a1bb3e1d2f; plan a32173a3dcee794c9342805e77e3cef3de9d4bda.
+
+**Validación:** los archivos quedaron comprometidos; no se obtuvo un estado CI verificable para el HEAD DATA-29 al documentar. Por ello no se declara que build, typecheck o suite hayan pasado.
+
+**Efecto en adquisición:** no se recibió ni generó corpus. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

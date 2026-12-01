@@ -3249,3 +3249,12 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - CI de Área 3 para el commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`: **SUCCESS**. El job `Area 3 TypeScript build and tests` terminó correctamente; incluye typecheck/build y la suite del área.
 - Las integraciones cruzadas para el mismo head seguían ejecutándose; sus fallos preliminares corresponden a suites de Área 1 y Área 2, no a la suite de Área 3. No se declara éxito global.
 - El PR #79 permanece abierto/no integrado. No se modificó ninguna ruta fuera de `3/`.
+
+
+## Resultado final de integraciones cruzadas del head de segmentación — 2026-12-01
+
+- Área 3: **SUCCESS** en [workflow #46574797857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46574797857), commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`.
+- Integración Área 2→3: **FAILURE** fuera de Área 3. Falla `2/tests/area1-live-lexicon-ingestion.test.mjs`: para inglés el test espera 48 recursos y recibe 80. La suite de Área 3 incluida en el workflow terminó correctamente.
+- Integración global: **FAILURE** fuera de Área 3. Área 1 falla en verificación SHA-256 de `attributeValueValidity.xml` (esperado `4ad586...`, actual `146734...`) y en el test de UCD (29 frente a 28). Área 2 repite la discrepancia 48/80 del test de ingesta léxica. No se modificó ninguna carpeta fuera de `3/`.
+- PR #79 sigue abierto y sin integrar. No se realizó merge.
+- Corpus humano real: 0 documentos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos. La CI de Área 3 valida código, no corpus humano.

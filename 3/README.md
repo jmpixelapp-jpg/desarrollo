@@ -1,22 +1,21 @@
-## Índice y estado
-
-- [Índice operativo](INDICE_OPERATIVO.md)
-- [Estado inicial de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
-- La extracción narrativa que todavía reside en 2/src está identificada para migración lógica/ubicación en [REUBICACION_RESPONSABILIDADES.md](../2/docs/REUBICACION_RESPONSABILIDADES.md); no se duplicará código.
-
 # Carpeta 3 — Comprensión de escritos en los 30 idiomas
 
 **Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende los escritos adquiridos: lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad.
 
-- [Plan operativo y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md)
-- [Arquitectura maestra y lista fija de 30 idiomas](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+## Punto de entrada
+
+- [Índice operativo](INDICE_OPERATIVO.md)
+- [Mandato de trabajo](INSTRUCCIONES_IA.md)
+- [Plan y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md)
+- [Arquitectura maestra y lista fija](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+- [Estado de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
+- [Contrato DTO desde Área 2](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md)
 - [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
-- [Contrato de integración](CONTRATO_INTEGRACION.md)
 
 ## Estado conocido
 
 Hay análisis descriptivo y reglas experimentales con pruebas sintéticas. Eso no acredita comprensión lingüística o narrativa completa en los 30 idiomas. COMPRENSIÓN-30 exige resultados integrados, trazables y evaluados por idioma/fenómeno.
 
-## Límite de responsabilidad
+## Responsabilidad
 
-Carpeta 3 consume capacidades de Área 1 y datos versionados de Área 2. No vuelve a adquirir fuentes ni implementa el runtime lingüístico base.
+Comprensión lingüística y literaria de los datos adquiridos. La extracción de menciones y relaciones que aún reside físicamente en 2/src está documentada para migración segura en [REUBICACION_RESPONSABILIDADES.md](../2/docs/REUBICACION_RESPONSABILIDADES.md). No se duplicará código ni se romperán dependencias con movimientos improvisados.

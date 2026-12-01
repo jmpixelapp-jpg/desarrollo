@@ -417,3 +417,23 @@ Pruebas: `tests/multilingual-human-response-coverage.test.mjs`, con cobertura de
 Se corrigió el auditor de respuestas para que el estado del digest no dependa del booleano declarado por quien entrega el recibo. El proceso recalcula SHA-256 y longitud sobre el archivo privado; solo si ambos coinciden entrega internamente `digestIndependentlyVerified=true` al validador estructural. Si no coinciden o el archivo no está disponible, la evaluación recibe `false` y el registro queda bloqueado.
 
 Así, una declaración falsa de verificación no puede invalidar una coincidencia calculada por el propio auditor ni, en sentido contrario, hacer pasar un archivo alterado. La prueba de regresión cubre expresamente un recibo que declara `false` pese a que el archivo coincide: prevalecen los bytes recalculados. Esta mejora solo cubre integridad de archivo, no autenticidad ni admisión.
+
+
+## 42. Revisión lingüística independiente en dos etapas — 2026-12-01
+
+Se añadió `src/multilingual-linguistic-review.ts` para validar metadatos de revisión por respuesta y variante, sin cargar el texto privado. Cada revisión requiere identificador, respuesta, idioma/variante exactos, revisor, rol, decisión, fecha UTC, versión de guía, referencia de evidencia y declaraciones explícitas de ausencia de conflicto e independencia.
+
+El flujo exige dos roles primarios (`reviewer-1` y `reviewer-2`) con referencias de revisor distintas. Opcionalmente recibe la referencia privada del autor y, si se proporciona, impide que alguno de los revisores coincida con ella. Ambos deben revisar la misma respuesta, variante y versión de guía.
+
+Decisiones admitidas: `accept`, `revise`, `reject`, `abstain`.
+
+- Dos aceptaciones: `two-reviewer-agreement-awaiting-admission`.
+- Dos rechazos: `rejected-by-review-consensus`.
+- Desacuerdo: `awaiting-adjudication`, exige una tercera persona con rol `adjudicator`.
+- Adjudicación: `adjudicated-awaiting-admission`, mantiene admisión separada.
+- Abstención: no se interpreta como aprobación o rechazo.
+- Revisor duplicado, guía distinta, variante distinta, conflicto declarado o adjudicación innecesaria: bloqueado.
+
+La función no certifica que las personas sean realmente independientes, que hayan leído el original, ni que su criterio lingüístico sea correcto. Las referencias de evidencia deben apuntar a registros privados auditables. Aun con dos aceptaciones o adjudicación favorable, `admittedToCorpus=false` y `countsAsHumanCorpus=false`: hace falta un procedimiento de admisión separado con trazabilidad y aprobación autorizada.
+
+Pruebas: `tests/multilingual-linguistic-review.test.mjs`, con consenso positivo/negativo, desacuerdo, adjudicación, abstención, conflicto de interés, identidad de revisor duplicada, autor/revisor coincidente y consistencia de variante/guía.

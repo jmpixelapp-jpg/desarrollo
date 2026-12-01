@@ -1,0 +1,52 @@
+# Bloqueo externo de integración — Área 2 / narrative graph envelope
+
+**Detectado:** 2026-12-01  
+**Ruta externa:** `2/src/narrative-graph-envelope.ts`, cerca de la línea 717  
+**Workflow afectado:** Área 2→3 y global 1→2→3  
+**Estado:** bloqueado, requiere corrección por el área propietaria.
+
+## Evidencia observada
+
+La compilación TypeScript de Área 2 falla con:
+
+```
+src/narrative-graph-envelope.ts(717,5): error TS2322:
+Type 'readonly JsonValue[]' is not assignable to type 'JsonValue'.
+The type 'readonly JsonValue[]' is 'readonly' and cannot be assigned to the mutable type 'JsonValue[]'.
+```
+
+El código inspeccionado declara:
+
+```ts
+type JsonPrimitive = string | number | boolean | null;
+type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
+```
+
+y `deepFreezeJson` retorna `Object.freeze(value)`. El tipo de retorno de `Object.freeze` para arrays es readonly, incompatible con la rama mutable `JsonValue[]`.
+
+## Cambio sugerido al área propietaria
+
+Elegir y aplicar una sola estrategia coherente en Área 2:
+
+1. Definir el árbol JSON como recursivamente readonly (`readonly JsonValue[]` y propiedades readonly), si el sobre y sus consumidores deben ser inmutables; o
+2. Hacer que `deepFreezeJson` sea una función de efecto que retorna `void`, congelar el objeto in situ y devolver por separado el valor original ya validado, evitando declarar que un array congelado es mutable.
+
+La primera opción representa mejor la semántica del envelope inmutable, pero debe revisarse el uso de `JsonValue` en todo el módulo antes de adoptarla.
+
+## Riesgos
+
+- Cambiar solo el cast para silenciar TS puede ocultar una contradicción real entre inmutabilidad runtime y mutabilidad de tipos.
+- Hacer readonly el tipo puede exigir ajustar firmas que consumen JSON mutable.
+- La solución debe mantener validación profunda, rechazo de ciclos, presupuestos, serialización JSON y ausencia de referencias mutables compartidas.
+
+## Pruebas de aceptación
+
+- typecheck/build de Área 2;
+- tests de envelope: arrays y objetos anidados quedan congelados;
+- rechazo de ciclos, valores no serializables y límites excedidos;
+- `JSON.stringify` conserva los datos esperados;
+- pruebas Área 2→3 y global 1→2→3 alcanzan las suites de integración y pasan.
+
+## Límite de Área 3
+
+La ruta está fuera de `3/`. Se documenta para coordinación, sin modificarla. Mientras siga fallando el typecheck, la nueva E2E de adquisición de 30 idiomas no puede ejecutarse en el workflow global. La suite local de Área 3 es independiente y ya pasó en CI #46544740772 (1082/1082).

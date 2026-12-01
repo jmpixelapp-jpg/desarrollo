@@ -1167,3 +1167,18 @@ Se implementa el primer bloque de infraestructura de adquisición propia:
 **Estado real:** plantilla 30/30; recursos reales 0; paquetes READY_OFFLINE 0/30. Las plantillas no son datos ni avance de adquisición. El material CLDR 30/30 sigue siendo solo referencia externa; no entra en los paquetes funcionales.
 
 **Siguiente acción:** ejecutar/cerrar CI de la nueva suite; luego realizar adquisición/creación y revisión por familias/variantes. Piloto recomendado: es, zh-Hans/zh-Hant y ar con manejo RTL, pero no promover el piloto a completo hasta cubrir todos los requisitos del paquete y todas las variantes objetivo.
+
+
+## 2026-11-30 — CI de paquetes propios 30 idiomas: Área 1 validada
+
+- **Workflow:** [Cross-area contract integration #46550627567](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550627567).
+- **Commit evaluado:** `2d7b8d14cb870ffd7bd9619597f9f862db8394ff`.
+- **Typecheck/build:** Áreas 1, 2 y 3 aprobaron.
+- **Área 1:** **886/886** pruebas, 0 fallos. Incluye el nuevo validador `language-data-package.ts`, las reglas de origen/titularidad/privacidad/revisión/gold, la integridad SHA-256 por streaming, las 30 plantillas, las variantes contra el catálogo y el auditor local. La prueba `el auditor no confunde las plantillas vacías con datos adquiridos y bloquea G-DATA-30` pasó (caso 726 del runner).
+- **Auditor:** la suite prueba que las 30 plantillas vacías se clasifican como PENDING; READY_OFFLINE 0/30; G-DATA-30 permanece BLOQUEADA. Ninguna plantilla cuenta como dato real.
+- **Área 2:** **688/689** pruebas; falló una prueba de la política de imports estáticos. El log sitúa el problema en `2/tests/own-development-policy.test.mjs:44`: el escáner extrajo el texto `], key:` de `2/src/verbal-ellipsis-candidates.ts` y lo interpretó como si fuera un módulo externo. No se atribuye ese fallo a Área 1 ni se modifica la carpeta 2 desde aquí.
+- **Área 3:** **1115/1115** pruebas, 0 fallos.
+- **Integración real 1→2→3:** **21/21** pruebas, 0 fallos.
+- **Resultado global:** workflow `failure` únicamente por el test de Área 2; las suites de Área 1/3 y la integración cruzada pasaron.
+- **Conclusión de Área 1:** el esquema, sus controles y el auditor local quedan validados por CI en este snapshot. **No** significa que se hayan adquirido recursos lingüísticos reales: recursos propios dentro de los paquetes **0**, paquetes READY_OFFLINE **0/30**, G-DATA-30 **BLOQUEADA**.
+- **Próximo trabajo:** mantener la propiedad de esta carpeta y comenzar a incorporar corpus/recursos originales o encargados con derechos del proyecto, por idioma y variante, hasta cumplir familias, revisión doble, gold y hashes. No iniciar LNG-012.

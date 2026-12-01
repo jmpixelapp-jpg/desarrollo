@@ -103,6 +103,18 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 
 **Límite:** no es lematizador, analizador morfológico o sintáctico. No afirma palabras confirmadas para unidades ortográficas ni para las coincidencias del léxico semilla. Fixtures sintéticas no acreditan G-EXTRACT-30. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.
 
+### DATA-08 — límites literales de cita y discurso visible (prototipo parcial 0.1.0)
+
+- [~] `src/source-quote-observations.ts`: recupera delimitadores y spans de cita candidatos con offsets UTF-16, fragmento literal, anidamiento, cierres huérfanos y aperturas no cerradas.
+- [x] Exportar `observeNarrativeQuoteBoundaries` desde `src/index.ts`; mantenerlo como productor separado de interpretación.
+- [x] Añadir diez grupos de pruebas sintéticas, incluida una muestra de contrato por cada código declarado.
+- [ ] Obtener corpus originales propios por idioma/variante con anotaciones gold revisadas de citas, anidamiento, apóstrofos y límites incompletos.
+- [ ] Medir precisión, recall, F1 cuando corresponda, exactitud de offsets y falsos positivos/negativos por idioma/variante.
+- [ ] Ampliar estilos y reglas regionales solo con evidencia revisada y documentar abstenciones.
+- [ ] Completar turnos visibles y marcadores de habla/pensamiento como señales separadas sin resolver hablantes implícitos.
+
+**Límite:** las comillas son delimitadores tipográficos candidatos; no prueban diálogo ni pensamiento, y no identifican hablantes/destinatarios. Las muestras son sintéticas. DATA-08 y G-EXTRACT-30 siguen sin validación integral 30/30. Ficha: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
+
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 
 No priorizar hasta que Área 1 haya superado G-DATA-30 y Área 2 G-EXTRACT-30. Después abordar con corpus y evaluación por idioma:

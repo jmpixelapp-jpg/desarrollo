@@ -1697,3 +1697,41 @@ Después de que el paquete 0.12.32 de Área 2 superara CI global y 2→3 en el c
 
 Esta ruta es de propiedad de Área 3 y está fuera del alcance de esta carpeta. No se modificó ni se intentó corregir. Los cambios de Área 2 permanecen validados en el snapshot previo; la nueva integración compartida debe repetirse después de que Área 3 corrija ese tipo y su CI vuelva a pasar.
 
+
+
+## 2026-11-30 — DATA-08: adquisición de límites literales de cita 0.1.0
+
+**ID estable:** `2-DATA-08-QUOTE-BOUNDARIES-30-001`. **Prioridad:** P0 adquisición. **Paquete:** 0.12.33.
+
+### Objetivo
+
+Añadir una señal observable de diálogo/discurso que aún faltaba en Área 2: recuperar delimitadores tipográficos y spans de citas visibles sin convertirlos en interpretación narrativa. La tarea permanece dentro de `2/` y cumple PROPIO-01: algoritmo propio, sin dependencias funcionales externas.
+
+### Archivos y cambios
+
+- `src/source-quote-observations.ts`: nuevo productor `observeNarrativeQuoteBoundaries`; catálogo parcial de comillas dobles ASCII/fullwidth, curvas, bajas/altas, simples curvas, guillemets, pares japoneses y doble prime. Se añade una regla de guillemets invertidos solo para código declarado `da`.
+- Conservación de span literal completo y contenido, offsets UTF-16, proyecto/documento/revisión, ID de pareja, profundidad, aperturas no cerradas, cierres huérfanos, contadores y omisiones.
+- Presupuestos de texto, puntos de código y marcas; ejecución parcial y `unprocessedRange` sin consumir el siguiente delimitador.
+- `src/index.ts`: exportación pública.
+- `tests/source-quote-observations.test.mjs`: diez grupos sintéticos.
+- `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`: contrato, tabla de estilos, algoritmo, límites, pruebas y trabajo pendiente.
+- Sincronización de prioridad, matriz, backlog, plan, estado, inventario y esta bitácora. `package.json` se actualiza a 0.12.33.
+
+### Decisiones y límites
+
+1. Los delimitadores solo producen candidatos tipográficos; no se infiere diálogo, pensamiento, título ni cita editorial.
+2. No se asignan hablantes, destinatarios, narrador, verbos de habla o turnos.
+3. Las comillas simples curvas son ambiguas: la apertura interna similar a apóstrofo se omite mediante una heurística aproximada y el cierre simple huérfano no se cuenta como cierre seguro.
+4. Los 30 códigos declarados se admiten como entrada, pero una muestra sintética por código no acredita reglas regionales, variantes BCP 47 ni cobertura lingüística.
+5. Se conservan spans sin normalización y los presupuestos generan parcialidad explícita.
+
+### Validación ejecutada
+
+- TypeScript global 5.8.3 en compilación estricta aislada del productor: **aprobada**.
+- `node --test tests/source-quote-observations.test.mjs` en la copia aislada: **10/10 aprobadas**.
+- Suite completa de Área 2, build global, integración y CI del commit: **no ejecutados todavía** en este hito.
+- Corpus propios auténticos, anotaciones gold y métricas por idioma/variante: **no disponibles/no validados**.
+
+### Estado de las puertas y siguiente paso
+
+G-DATA-30 continúa 0/30 según el registro consultado; G-EXTRACT-30 continúa 0/30 integral validado. DATA-08 es un prototipo técnico sin validación real 30/30. La Fase 2 permanece BLOQUEADA. Continuar creando corpus propios autorizados y revisados por cada idioma/variante, anotar citas/estilos/apóstrofos/casos anidados, medir exactitud de spans y extender después turnos/marcadores explícitos sin resolver hablantes.

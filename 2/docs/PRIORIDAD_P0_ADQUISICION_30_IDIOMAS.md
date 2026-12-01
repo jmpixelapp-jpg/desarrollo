@@ -227,3 +227,14 @@ Se incorporó `src/source-text-units.ts` 0.1.0, como capa propia integrada en `o
 El resultado conserva el span literal, offsets UTF-16, documento/revisión, estrategia, base de segmentación, límites, advertencias y omisiones. Las coincidencias son candidatos, no palabras confirmadas. El léxico inicial CJK/Thai es pequeño y requiere procedencia/revisión/medición. Los fixtures de los 30 códigos no cuentan como corpus gold.
 
 G-DATA-30 y G-EXTRACT-30 siguen sujetos a evidencia real 30/30; esta subcapacidad no cambia sus estados. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.
+
+
+## 15. DATA-08 — observación propia de límites de cita (2026-11-30)
+
+Se incorpora `src/source-quote-observations.ts` 0.1.0 para adquirir delimitadores y spans literales de cita desde el snapshot fuente. Conserva offsets UTF-16, contenido, estilo tipográfico, anidamiento, aperturas incompletas y cierres huérfanos; los presupuestos producen estado parcial y rango pendiente. La API pública es `observeNarrativeQuoteBoundaries`.
+
+La primera implementación cubre un subconjunto explícito de comillas ASCII/fullwidth, curvas, guillemets, japonesas y una regla inicial de guillemets invertidos para el código declarado `da`. El catálogo es parcial y no detecta locale/variante. No confirma que un span sea diálogo, pensamiento o cita editorial; tampoco resuelve hablantes, destinatarios ni turnos.
+
+Se añadieron diez grupos de pruebas técnicas con fixtures sintéticas, incluyendo una muestra por cada código base, anidamiento, UTF-16 suplementario, límites y casos ambiguos. **No son corpus gold ni validación lingüística real.** Se documentan requisitos pendientes de corpus originales, revisión competente y métricas en `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
+
+**Estado de puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; DATA-08 sin validación 30/30; interpretación BLOQUEADA. La nueva subcapacidad no cambia ningún estado global.

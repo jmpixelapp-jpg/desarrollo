@@ -370,3 +370,18 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 El Motor Literario completo debe ser construido por el propio proyecto. Las capacidades funcionales se desarrollan internamente; no se aceptan programas, bibliotecas, frameworks, SDK, paquetes de dominio, binarios, servicios, APIs, modelos preentrenados ni motores externos como implementación o sustitución. Las dependencias de runtime funcionales son cero. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura declarada, no software de dominio propio. Cualquier dependencia externa nueva requiere autorización expresa y documentación.
 
 Cada capacidad del inventario debe poder señalar su algoritmo propio, archivos fuente, pruebas, recursos y procedencia. Un wrapper o adaptador alrededor de software ajeno no satisface la propiedad del desarrollo. Los corpus y fixtures propios son preferentes; el material externo de evaluación exige revisión de derechos/licencia y registro de su procedencia. La política operativa completa para Área 2 está en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; la auditoría de cumplimiento sigue la tarea `OWN-02-01`.
+
+
+## Capacidad P0 parcial — DATA-08 observación de límites de cita (0.1.0)
+
+| Campo | Registro |
+|---|---|
+| ID | `2-DATA-08-QUOTE-BOUNDARIES-30-001` |
+| Módulo/API | `src/source-quote-observations.ts` / `observeNarrativeQuoteBoundaries` |
+| Señal | Delimitadores y spans tipográficos candidatos, contenido literal, anidamiento, aperturas/cierres incompletos |
+| Evidencia | Offsets UTF-16, fragmento literal, proyecto/documento/revisión y estado parcial |
+| Pruebas | 10 grupos sintéticos; incluye ejemplos de contrato para los 30 códigos base |
+| Estado | Prototipo técnico parcial; sin corpus gold, revisión lingüística ni métricas 30/30 |
+| No cubre | Identificación de diálogo, turnos, hablantes, destinatarios, intención, semántica o canon |
+
+DATA-08 no cambia G-DATA-30 (0/30) ni G-EXTRACT-30 (0/30 integral validado). La interpretación sigue BLOQUEADA hasta que ambas puertas se acrediten 30/30.

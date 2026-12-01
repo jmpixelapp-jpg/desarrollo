@@ -1037,3 +1037,12 @@ Se añadió `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`; la ficha 0.1.0 quedó m
 Tras la validación exitosa del paquete 0.12.32 en el commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`, Área 3 publicó cambios posteriores en `main`. La CI independiente de Área 3 #46554326869, sobre el HEAD compartido `d589fd3c1ac3a56ecf19796dbdbf0c9e2981b5d0`, falla en typecheck con seis errores TS18048: `representative` podría ser `undefined` en `3/src/multilingual-corpus-readiness.ts`, líneas 273, 274, 276, 278, 279 y 281.
 
 **Responsabilidad:** Carpeta 3; fuera del alcance de escritura de Área 2. No se modifica ni se intenta corregir ese archivo. El paquete 0.12.32 de Área 2 ya pasó build/typecheck, sus pruebas 715/715, Área 3 1123/1123 e integración global 21/21 en el snapshot `1ce7d5b`. El fallo posterior de Área 3 no debe atribuirse a los módulos de Área 2. La integración del HEAD actual queda pendiente hasta que el propietario de Área 3 corrija y reejecute su typecheck.
+
+
+## 2026-11-30 — DATA-08: primer extractor propio de límites de cita (paquete 0.12.33)
+
+**ID:** `2-DATA-08-QUOTE-BOUNDARIES-30-001`. Se añadió `src/source-quote-observations.ts` 0.1.0 y su exportación pública. El productor obtiene spans de cita tipográfica candidatos, contenido literal, delimitadores, profundidad de anidamiento, cierres huérfanos y aperturas no cerradas. Mantiene proyecto/documento/revisión y offsets UTF-16 del snapshot, con presupuestos y rango no procesado. Se añadieron `tests/source-quote-observations.test.mjs` y `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`; el paquete pasa a 0.12.33.
+
+**Prueba focalizada:** compilación estricta aislada del módulo con TypeScript global 5.8.3 y **10/10 pruebas** de Node aprobadas. Los tests incluyen fixtures sintéticas en los 30 códigos declarados, anidamiento, estilos de delimitador, apóstrofos ambiguos, aperturas/cierres incompletos, offsets UTF-16 y presupuestos. No se ejecutó aquí la suite completa del paquete ni CI del repositorio; la validación integral del snapshot queda pendiente.
+
+**Límites:** el catálogo de comillas es parcial, recibe idioma declarado y no detecta locale/variante. No confirma diálogo/pensamiento ni asigna hablantes; fixtures no equivalen a corpus reales ni gold. G-DATA-30 sigue **0/30**, G-EXTRACT-30 **0/30 integral validado**, DATA-08 sin aceptación 30/30 y Fase 2 de interpretación **BLOQUEADA**.

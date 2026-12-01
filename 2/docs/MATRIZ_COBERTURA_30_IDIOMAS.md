@@ -103,6 +103,21 @@ El estado `complete` de la operación indica que se procesó el texto bajo el su
 
 El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos desconocidos se conservan sin fragmentar. Todos los tests usan fixtures sintéticas. No se promueve ningún idioma; DATA-03 y G-EXTRACT-30 siguen sin validación integral 30/30.
 
+## 0.4 Subcapacidad DATA-08 — límites literales de cita
+
+**Implementación:** `src/source-quote-observations.ts` 0.1.0. **API:** `observeNarrativeQuoteBoundaries`. **Estado:** PROTOTIPO TÉCNICO PARCIAL / SIN VALIDACIÓN 30/30.
+
+| Señal | Evidencia recuperada | Límite |
+|---|---|---|
+| Citas completas | Span literal, contenido, delimitadores y offsets UTF-16 | Candidato tipográfico; no identifica diálogo ni cita semántica |
+| Anidamiento | Profundidad y vínculo de pareja | No resuelve cambios de voz ni atribución |
+| Límites incompletos | Apertura no cerrada al final o al presupuesto | No determina causa editorial |
+| Cierres huérfanos | Marca de cierre sin apertura asociada | Incidencia tipográfica candidata |
+| Variantes de comillas | Subconjunto ASCII, fullwidth, curvas, guillemets y japonesas | No cubre todas las convenciones regionales |
+| 30 códigos declarados | Una fixture sintética por código | No acredita idioma, locale, variante ni corpus real |
+
+Diez grupos de pruebas técnicas validan la reconstrucción literal y los límites del contrato. Las fixtures son sintéticas; no hay corpus gold, revisión competente ni métricas por variante. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 permanece 0/30 integral.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
@@ -184,7 +199,7 @@ Estado inicial conservador: **0/30 idiomas con adquisición integral de señales
 | DATA-05 | Morfología | Flexión, derivación y rasgos, con fuente y versión | PENDIENTE 30/30 |
 | DATA-06 | Estructuras gramaticales candidatas | Frases, cláusulas, constituyentes/dependencias cuando exista recurso | PENDIENTE 30/30 |
 | DATA-07 | Menciones | Nombres, nominales, pronombres, descripciones, entidades, objetos y lugares como spans | PENDIENTE 30/30 |
-| DATA-08 | Diálogo y discurso | Citas, turnos visibles, marcadores de habla/pensamiento y atribución explícita | PENDIENTE 30/30 |
+| DATA-08 | Diálogo y discurso | Citas, turnos visibles, marcadores de habla/pensamiento y atribución explícita | PROTOTIPO TÉCNICO 0.1.0; SIN VALIDACIÓN 30/30 |
 | DATA-09 | Señales de acción/evento | Verbos, predicados, perífrasis, nominalizaciones y marcadores como candidatos | PENDIENTE 30/30 |
 | DATA-10 | Señales temporales/espaciales | Fechas, duraciones, deícticos, topónimos y expresiones espaciales | PENDIENTE 30/30 |
 | DATA-11 | Discurso y perspectiva | Negación, modalidad, aspecto, evidencialidad, condición, rumor y cita | PENDIENTE 30/30 |

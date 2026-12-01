@@ -92,6 +92,16 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 **Límite:** las salidas son candidatos ortográficos/silábicos o coincidencias provisionales, no segmentación lingüística validada. El bootstrap CJK/Thai no cubre un vocabulario real completo; no abre G-EXTRACT-30. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.
 
+### Avance P0 — observación propia de límites de cita (DATA-08)
+
+- [~] Implementar `src/source-quote-observations.ts` 0.1.0 con delimitadores tipográficos visibles, spans literales, offsets UTF-16, anidamiento y estados de apertura/cierre incompletos.
+- [x] Exportar la API y añadir diez grupos de pruebas sintéticas; una muestra por cada uno de los 30 códigos declarados.
+- [ ] Crear corpus originales propios y gold revisado por idioma/variante; anotar citas editoriales, diálogo, pensamiento, títulos, apóstrofos, anidamiento y límites incompletos.
+- [ ] Medir precisión/recall/F1, exactitud de límites, falsos positivos/negativos y abstención por idioma/variante.
+- [ ] Ampliar convenciones tipográficas documentadas sin inferir identidad, hablantes ni significado del discurso.
+
+**Límite:** este productor encuentra delimitadores candidatos, no determina que el texto sea diálogo o pensamiento ni atribuye hablantes. Los tests son sintéticos; DATA-08 no está validado 30/30. Ficha: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)

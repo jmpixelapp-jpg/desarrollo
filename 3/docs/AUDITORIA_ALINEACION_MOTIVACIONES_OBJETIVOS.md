@@ -25,6 +25,10 @@ Contrastar las fases anotadas de una motivación con la fase de un objetivo rela
 
 Las dos primeras no prueban una contradicción. Puede haber subobjetivos, cambios de alcance, ironía, una anotación desfasada o una evolución narrativa válida. Se conservan ambas evidencias y la revisión humana decide.
 
+## Validación de anotaciones
+
+Las fases y estados de objetivos y motivaciones se validan contra los catálogos admitidos. Valores desconocidos o estados fuera de `supported/ambiguous` producen error de entrada; no se descartan silenciosamente como si fueran anotaciones ambiguas.
+
 ## Límites e integración
 
 El módulo consume tipos de objetivo y motivación ya anotados; no extrae entidades, estados ni relaciones del texto. La comparación temporal usa offsets estrictos del snapshot como orden de aparición, que puede diferir de la cronología narrativa. La integración con el productor upstream de Carpeta 2 continúa pendiente. No se activa una nueva capability de runtime ni se modifica el manuscrito.

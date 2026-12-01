@@ -2,6 +2,31 @@
 
 Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.
 
+## PRIORIDAD MÁXIMA ACTUAL — HACER FUNCIONAR EL PROGRAMA EN LOS 30 IDIOMAS
+
+La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
+
+**RUNTIME-30: 0/30 aceptados** al 2026-12-01. Inglés, español y portugués cuentan solo como prototipos parciales; los otros 27 no tienen recorrido integrado demostrado. No contar tipos, enums, perfiles, manifests, tests de aceptación de código o funciones aisladas.
+
+### Camino de entrega por idioma
+
+Para cada idioma:
+1. Identificar su escritura, variantes BCP 47 y particularidades que afecten adquisición.
+2. Implementar reglas y procesamiento propio para la entrada de texto real.
+3. Conectar el perfil al recorrido integrado del motor.
+4. Extraer señales observables: script/mezcla, dirección aproximada, grafemas, offsets, estructura, unidades ortográficas, puntuación, citas y números; conservar unresolved/abstenciones.
+5. Añadir pruebas individuales de contenido/escritura y pruebas de integración que ejerciten el recorrido real.
+6. Ejecutar typecheck, build y suite; registrar commit y CI.
+7. Solo entonces cambiar el estado del idioma y aumentar RUNTIME-30.
+
+### Orden de grupos
+
+Latinos y vietnamita (en, es, pt, fr, de, it, nl, tr, pl, sv, id, vi, ro, cs, da, no); cirílico/griego (ru, uk, el); CJK/coreano (zh, ja, ko); RTL (ar, ur, fa, he); índicos (hi, bn, ta); tailandés (th). Cada idioma se valida individualmente; el grupo no se suma de una sola vez.
+
+No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime, y no usar contenido/programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
+
+G-DATA-30, G-EXTRACT-30 e interpretación permanecen como contadores independientes. RUNTIME-30 acredita implementación funcional básica, no validez lingüística empírica integral ni interpretación correcta.
+
 ## Objetivo y límites
 ## Misión exclusiva
 Construir el subsistema que comprende y organiza lo que ocurre en la obra a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.

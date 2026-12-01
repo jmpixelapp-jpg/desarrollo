@@ -3503,3 +3503,10 @@ No se modificaron archivos ni pruebas de Áreas 1 o 2. La exigencia añadida por
 - Estado CI del head anterior `51105420668699c3f0dccae4b476f9d6c0d11d69`: suite Área 3 SUCCESS; integración narrativa Área 2→3 SUCCESS; integración global FAILURE por `attributeValueValidity.xml` en la verificación CLDR de Área 1. La suite de 1.162 pruebas y 21 integraciones observadas en ese workflow terminó sin fallos, pero el trabajo global permanece bloqueado por la prueba específica de CLDR. No se atribuye ese fallo al código de Área 3 ni se modifica la fuente externa.
 - Pendiente: esperar CI del nuevo head y que Área 1 resuelva su verificación de procedencia/licencia en su propio ámbito. La adquisición empírica sigue en 0 documentos humanos verificados, 0/97 variantes y 0/30 idiomas; Fase B continúa bloqueada.
 
+## Continuación — exclusiones comprobadas en el límite de ingesta (2026-12-01)
+
+- Se amplió la prueba de integración del adaptador Área 1→3 para cubrir cuatro clases inadmisibles: obra preexistente, material de dominio público, material con licencia abierta y traducción derivada. En cada caso, el registro debe quedar fuera del conteo aceptado y mostrar el motivo de rechazo correspondiente.
+- Las pruebas utilizan fixtures de control no empíricas; no crean ni incorporan textos al corpus.
+- Estado de checks observado en el head previo `48a2e81d03147c69540991c40b80697e4049577c`: build y pruebas de Área 3 SUCCESS; verificación de productores Área 2/consumidores Área 3 SUCCESS; integración global todavía IN_PROGRESS al consultar. No se atribuye resultado final hasta que el workflow concluya.
+- Sin cambios en Área 1, Área 2 ni fuera de `3/`. Conteo de adquisición auténtica sin cambios: 0 documentos humanos verificados; 0/97 variantes; 0/30 idiomas completos.
+

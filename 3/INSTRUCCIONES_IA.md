@@ -215,3 +215,8 @@ No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantene
 Se amplió `src/multilingual-interpretation-evaluation.ts` para que cada ejecución informe siempre los 30 idiomas objetivo en `languageCoverage`, incluso cuando no existan documentos/unidades/gold. Distingue `not-evaluated`, `partial` y `measured`; este último solo se refiere a los fenómenos presentes con gold y cobertura completa, nunca a competencia global del idioma.
 
 No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantener el gate de adquisición, los derechos y el gold humano como condiciones obligatorias.
+
+
+## Cambio obligatorio del contrato gold por unidad
+
+Para toda unidad de interpretación, declarar `goldReviewStatus`, `goldReviewerReferences` con dos personas distintas y `goldAdjudicated`. No inferir revisión completa a partir de cero anotaciones. El evaluador informa unidades gold revisadas y pendientes por idioma/fenómeno. Mantener resultados no evaluados cuando el alcance gold está pendiente.

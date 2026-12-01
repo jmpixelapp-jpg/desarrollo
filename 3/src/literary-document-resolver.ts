@@ -11,6 +11,12 @@ export type LiteraryDocumentSnapshotProvider = (
   documentIds: readonly string[]
 ) => readonly DocumentSnapshot[] | Promise<readonly DocumentSnapshot[]>;
 
+const ENGINE_LANGUAGES = new Set([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta", "und"
+]);
+
 const SOURCE_FORMATS = new Set([
   "txt", "md", "epub", "pdf", "docx", "html", "unknown"
 ]);
@@ -29,8 +35,8 @@ function assertSnapshot(value: unknown, projectId: string, documentId: string): 
   if (!Number.isSafeInteger(snapshot.revision) || (snapshot.revision as number) < 0) {
     throw new TypeError("La revisión del snapshot debe ser un entero seguro no negativo.");
   }
-  if (typeof snapshot.language !== "string" || !["es", "pt", "en", "und"].includes(snapshot.language)) {
-    throw new TypeError("El idioma del snapshot no pertenece al contrato local vigente.");
+  if (typeof snapshot.language !== "string" || !ENGINE_LANGUAGES.has(snapshot.language)) {
+    throw new TypeError("El idioma del snapshot no pertenece al catálogo de 30 idiomas ni es und.");
   }
   if (typeof snapshot.text !== "string") {
     throw new TypeError("El texto del snapshot debe ser una cadena.");

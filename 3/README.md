@@ -296,3 +296,6 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 
 
 **Anotación gold:** se añadió un contrato por span con tareas lingüísticas, offsets UTF-16, versión de directrices y trazabilidad del anotador. Valida la vinculación a la variante y límites Unicode; no califica la corrección ni sustituye la adjudicación humana. Véase la sección 28 del procedimiento operativo.
+
+
+**Protocolo de anotación gold:** `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` define las nueve tareas, revisión independiente, abstención, spans y riesgos de escritura de los 30 idiomas. Es una guía de trabajo pendiente de anexos humanos; no constituye gold ni cobertura empírica.

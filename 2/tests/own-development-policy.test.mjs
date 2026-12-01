@@ -49,14 +49,17 @@ test("el paquete no declara dependencias funcionales de runtime ni nuevas herram
   assert.equal(manifest.engines?.node, ">=22.13.0");
 });
 
-test("todos los imports estáticos de producto apuntan a módulos propios", async () => {
+test("los imports de producto son propios salvo infraestructura Node explícitamente permitida", async () => {
   const files = await collectTypeScriptFiles(sourceRoot);
+  const allowedNodeBuiltins = new Set(["node:crypto"]);
   assert.ok(files.length > 0, "debe existir al menos un módulo TypeScript");
   for (const file of files) {
     const source = await readFile(file, "utf8");
     for (const specifier of getStaticImportSpecifiers(source)) {
       assert.ok(
-        specifier.startsWith("./") || specifier.startsWith("../"),
+        specifier.startsWith("./") ||
+          specifier.startsWith("../") ||
+          allowedNodeBuiltins.has(specifier),
         file + " importa un módulo externo no permitido: " + specifier
       );
     }

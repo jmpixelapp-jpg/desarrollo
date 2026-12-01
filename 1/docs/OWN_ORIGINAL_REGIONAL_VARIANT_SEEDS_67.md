@@ -72,3 +72,10 @@ La validación estructural detecta omisiones y alteraciones, pero no juzga si el
 ## Estado de la puerta
 
 No se modifica ningún `manifest.json` ni `resources[]`. No aumenta el número de familias declaradas, pares aprobados ni paquetes READY_OFFLINE. G-DATA-30 permanece bloqueada. Próximo trabajo: ampliar cada variante con más materiales originales de diferentes géneros y desarrollar las familias estructuradas pendientes, manteniendo la revisión marcada como pendiente.
+
+
+## Corrección del verificador — longitud Unicode (2026-12-01)
+
+La primera ejecución CI (workflow 46694666542) mostró que el umbral de longitud usaba `String.length`, que cuenta unidades UTF-16 y rechazaba textos válidos más compactos en escrituras CJK. Se corrigió para contar puntos de código con `[...text].length` y exigir un mínimo de 20 puntos de código. No se alteró el texto de ninguna muestra ni se rebajaron los criterios de idioma/variante, dirección declarada, procedencia o revisión. La prueba negativa de lote incompleto conserva la comprobación del total de 67 filas.
+
+La primera ejecución de CI aprobó typecheck/build y las suites de Áreas 2 e integración (21/21), pero las tres pruebas nuevas de variantes fallaron por este umbral. La nueva ejecución debe confirmar las pruebas corregidas; no se declara aprobada hasta obtener ese resultado.

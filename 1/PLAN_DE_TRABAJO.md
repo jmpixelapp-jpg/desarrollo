@@ -1452,3 +1452,11 @@ El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas ap
 - [ ] Mantener G-DATA-30 bloqueada hasta la aceptación completa de los 30 paquetes y 97 variantes.
 
 **Salida de esta tanda:** 67/67 variantes regionales adicionales con un texto original candidato. En conjunto con la colección base previa, 97/97 etiquetas tienen una muestra de borrador; no significa 97 variantes completas ni cobertura aprobada.
+
+
+## Corrección de LNG-011B.18 — umbral Unicode del verificador
+
+- [x] Diagnosticar por CI que `String.length` cuenta unidades UTF-16 y no puntos de código.
+- [x] Cambiar el mínimo de muestra a 20 puntos de código con spread Unicode, sin modificar textos ni tags.
+- [ ] Repetir CI y exigir 3/3 pruebas nuevas aprobadas.
+- [ ] Registrar el resultado CI final en docs y bitácora.

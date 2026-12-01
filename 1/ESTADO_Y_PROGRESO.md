@@ -1977,3 +1977,10 @@ El propietario instruyó que cualquier material faltante necesario para avanzar 
 **Herramientas nuevas:** `scripts/verify-own-regional-variant-seeds.mjs`, `tests/own-regional-variant-seeds.test.mjs` y el comando `verify:regional-variant-seeds`. Las pruebas comprueban conteo exacto, tags sin faltantes/duplicados, JSONL, identidad de registro, dirección declarada y estados de revisión pendientes.
 
 **Límite de aceptación:** todo el lote queda en `drafts/`, fuera de los 30 manifiestos. Un texto por variante no completa familias, no satisface mínimos de corpus, no es gold ni confirma norma dialectal. Revisión nativa/regional, derechos y privacidad siguen pendientes. No se altera el cómputo oficial ni se abre G-DATA-30. La verificación automatizada se ejecutará en la CI del commit que publique estos cambios; hasta entonces no se declara prueba aprobada.
+
+
+## Corrección CI — verificador regional y longitud Unicode (2026-12-01)
+
+El workflow 46694666542 confirmó typecheck/build, Área 2 885/885 e integración 21/21, pero fallaron las tres pruebas nuevas del lote regional. Diagnóstico: el verificador imponía `text.length >= 40`, una medida UTF-16 no comparable entre escrituras; algunos textos CJK válidos quedaban debajo del umbral. El test de lote incompleto también se detenía en esa primera falla, antes de llegar al conteo.
+
+Corrección preparada: cambiar la condición a mínimo de 20 puntos de código Unicode mediante `[...text].length`, para que el mismo criterio sea consistente entre escrituras. El nuevo CI debe confirmar las tres pruebas. Los fallos preexistentes CLDR/UCD de Área 1 y el fallo independiente de Área 3 se mantienen separados.

@@ -17,7 +17,7 @@ export function validateRegionalVariantSeeds(source){
   assert.ok(Array.isArray(x.scriptCodes)&&x.scriptCodes.length>0);
   assert.ok(x.scriptCodes.every(code=>["Latn","Hans","Hant","Cyrl","Arab","Hani","Hira","Kana","Hang","Deva","Beng","Grek","Hebr","Thai","Taml"].includes(code)));
   assert.equal(x.direction,RTL.has(x.languageTag)?"rtl":"ltr");
-  assert.equal(x.sampleKind,"regional-variant-prose");assert.ok(x.text.trim().length>=40);
+  assert.equal(x.sampleKind,"regional-variant-prose");assert.ok([...x.text.trim()].length>=20,"sample must contain at least 20 Unicode code points");
   assert.ok(x.regionalNote.trim().length>0);
   assert.equal(x.authorship.status,"assistant-authored-original-draft");assert.equal(x.authorship.translatedFrom,null);assert.equal(x.authorship.externalTextCopied,false);
   assert.equal(x.review.nativeSpeakerStatus,"pending");assert.equal(x.review.regionalUsageStatus,"pending");

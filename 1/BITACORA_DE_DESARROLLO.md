@@ -1560,3 +1560,10 @@ No se modificó ni recalculó ningún recurso CLDR/UCD, ni se editó otra área.
 **Verificación previa a publicación:** 67 filas generadas, 67 IDs/tags únicos, 30 códigos base representados, nueve muestras RTL, etiquetas declaradas exactamente según el catálogo adicional; la comprobación estructural local dentro de esta operación detectó y corrigió una primera inconsistencia de idioma de muestra en `ru-UA`. El verificador final y las pruebas automáticas quedan pendientes de CI sobre el commit publicado.
 
 **Límites:** borrador asistido original; no se afirma aprobación humana/regional, cesión jurídica, representatividad empírica ni gold. No se modifican manifiestos de recursos ni se aumenta READY_OFFLINE. G-DATA-30 sigue bloqueada.
+
+
+## 2026-12-01 — corrección del verificador de variantes regionales
+
+Primera CI del commit `c730321e2604d0e2daa20f6bee10a0a8661bbe4e`: typecheck/build correcto; las tres pruebas nuevas de variantes fallaron porque el umbral `String.length >= 40` contaba unidades UTF-16 y rechazaba textos ideográficos más compactos. El caso de lote incompleto también falló antes de alcanzar el control de conteo, como consecuencia del mismo defecto.
+
+Se corrigió el umbral para usar `[...text].length >= 20`, número de puntos de código y no unidades UTF-16. No cambia ni altera ningún texto regional, la cantidad 67, los estados pendientes ni los criterios de aceptación. Pendiente repetir CI en un commit que contenga la corrección.

@@ -649,3 +649,14 @@ La matriz comprueba:
 Se corrigió además una muestra de prueba bengalí que contenía accidentalmente una palabra en escritura devanagari. La corrección es únicamente de fixture y no constituye una anotación gold ni una afirmación de validación externa.
 
 **Límites:** esta matriz verifica contratos técnicos y comportamientos superficiales; no implementa segmentación morfológica, bidi rendering, detección de lengua, normalización automática, corrector ortográfico ni reglas regionales completas. Las muestras son fixtures creados para pruebas, no datos humanos ni evidencia de naturalidad. No se modifica texto del usuario ni se generan correcciones automáticas.
+
+
+## 56. Expansión cuantitativa de textos sintéticos originales — 2026-12-01
+
+Se creó \`data/synthetic-expansion-30/batch-001.jsonl\` con **60 textos nuevos**, dos por cada uno de los 30 idiomas base. Cada idioma recibe una muestra de explicación procedimental y otra de coordinación comunitaria. Los textos se redactaron directamente para este proyecto; no se tradujeron desde una semilla común ni se incorporó material de terceros.
+
+Metadatos de control: \`project-authored-synthetic-expansion-text\`, autoría original del proyecto, \`independentLanguageReview: pending\`, \`linguisticAssessment: not-assessed\`, \`synthetic: true\`, \`countsAsHumanCorpus: false\`, \`countsAsValidatedLanguageExample: false\`, \`thirdPartyMaterial: false\`.
+
+La prueba \`tests/multilingual-synthetic-expansion-30.test.mjs\` comprueba 60 registros, cobertura exacta de 30 idiomas, dos textos por idioma, tareas distintas, IDs únicos y banderas de procedencia.
+
+**Contabilidad sin mezclar categorías:** este lote aumenta en 60 el inventario de textos sintéticos originales. No aumenta el contador de respuestas humanas auténticas, textos revisados por especialistas ni registros admitidos al corpus. La revisión lingüística independiente sigue pendiente; las muestras no deben presentarse como datos humanos ni como gold aprobado.

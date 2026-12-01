@@ -285,6 +285,20 @@ test("rejects malformed BCP 47 tags and non-canonical ISO 15924 script codes", (
   assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("gold-script-invalid")));
 });
 
+test("rejects an explicit BCP 47 script that conflicts with the declared ISO 15924 script", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("zh", 0, { variantTag: "zh-Hans-CN", scripts: ["Hant"] }),
+      record("zh", 1, { variantTag: "zh-Hant-TW", scripts: ["Hans"] })
+    ]
+  });
+  const chinese = report.languages.find(item => item.language === "zh");
+  assert.equal(chinese.rejectedRecords.length, 2);
+  assert.ok(chinese.rejectedRecords.every(item =>
+    item.reasons.includes("gold-script-does-not-match-variant-tag")
+  ));
+});
+
 test("accepts well-formed regional, script, extension and private-use BCP 47 tags", () => {
   const records = [
     record("zh", 0, { variantTag: "zh-Hans-CN", scripts: ["Hans"] }),

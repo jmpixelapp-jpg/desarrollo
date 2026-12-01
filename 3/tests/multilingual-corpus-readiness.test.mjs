@@ -96,6 +96,7 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
           sourceSha256: fixtureHash(suffix + "-source-bytes"),
           canonicalTextSha256: fixtureHash(suffix + "-canonical-bytes"),
           snapshotReference: suffix + "-snapshot",
+          scripts: variantTag.includes("-Hans") ? ["Hans"] : variantTag.includes("-Hant") ? ["Hant"] : ["Latn"],
           variantTag
         }));
       }

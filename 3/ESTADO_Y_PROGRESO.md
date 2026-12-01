@@ -3053,3 +3053,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Documentación: `docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md`.
 - Commits de los artefactos: corpus `86f503339564685534627609535aed00a8c6816d`; manifiesto `67b918f25f97a038b49b0ddb51645d82dc395304`; test `39c1bd382c7fc9266d4e5f13ff4e7435b7dc0fc3`; documentación `881f2628616f8064651054f8779da493a9d60952`.
 - CI de este avance: pendiente de consulta; no se declara aún suite aprobada.
+
+
+## Validación del corpus semilla original — 2026-11-30
+
+- La primera ejecución encontró un umbral de longitud inadecuado para caracteres CJK en el test nuevo (el texto zh no alcanzaba 70 unidades). Se ajustó la prueba a contar puntos de código Unicode y exigir 40, sin modificar los textos ni debilitar la verificación de digest.
+- Commit correctivo: `0ef80371d177874b5fc95907ab3d4f7ac3762c11`.
+- CI Área 3: **SUCCESS**, workflow [#46565672870](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565672870); typecheck y build/tests aprobados.
+- Integración Área 2→3: **SUCCESS**, workflow [#46565672797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565672797).
+- Integración global 1→2→3: **SUCCESS**, workflow [#46565673004](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565673004).
+- La aprobación es técnica: verifica estructura, cobertura declarada y SHA-256. No acredita corrección nativa ni corpus empírico real.

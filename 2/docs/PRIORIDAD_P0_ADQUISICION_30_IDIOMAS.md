@@ -198,3 +198,14 @@ Se añadió `src/source-surface-observations.ts` 0.1.0 como primer paso de adqui
 **No es validación integral 30/30:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no ha sido evaluado con corpus gold reales por idioma. G-DATA-30 continúa 0/30 y G-EXTRACT-30 continúa 0/30 integralmente validado. La Fase 2 sigue bloqueada. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
 
 La auditoría de propiedad OWN-02-01 se registró parcialmente cerrada en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`. Los módulos inspeccionados no muestran delegación a paquetes/servicios externos, pero el árbol transitivo, la procedencia de tablas embebidas y la sustitución de APIs Unicode del runtime por algoritmos propios siguen pendientes (OWN-02-02).
+
+
+## 15. Segmentación propia de grafemas DATA-02 — 2026-11-30
+
+Se incorporó `src/grapheme-segmentation.ts` 0.1.0, con tablas internas y reglas seleccionadas de límites de grafema. Conserva superficie literal y offsets UTF-16; cubre inicialmente marcas combinantes, CR/LF, Hangul, ZWJ/emoji, pares de indicadores regionales y conjunciones Indic seleccionadas. La API se integra en `observeNarrativeSourceSurface`, que devuelve tanto puntos de código como clusters de grafema.
+
+**Estado:** IMPLEMENTACIÓN PARCIAL; no equivale a UAX #29 completo ni cubre todo Unicode. Incluye doce grupos de pruebas sintéticas, una muestra por cada uno de los 30 códigos, sin corpus gold auténtico. La operación admite los 30 códigos declarados, pero no demuestra soporte real validado por idioma o variante.
+
+La auditoría de Área 1 más reciente inspeccionó las plantillas propias de los 30 idiomas: cada manifiesto revisado conserva `resources: []`; su README declara expresamente 0/30 paquetes completos. Por tanto, G-DATA-30 permanece 0/30. G-EXTRACT-30 sigue 0/30 integral, aunque ya existan extractores parciales. La interpretación sigue BLOQUEADA hasta superar ambas puertas 30/30.
+
+Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`. Próximo trabajo: ampliar propiedades/rangos propios, segmentación de palabras, corpus originales propios por variante, revisión humana, métricas y regresión.

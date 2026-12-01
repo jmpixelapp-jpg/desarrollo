@@ -47,3 +47,10 @@ Los 30 perfiles tienen metadatos iniciales de script, dirección, modelo de toke
 4. Desarrollar recursos morfológicos internos por lengua/variante con procedencia y licencia verificadas.
 5. Implementar sintaxis y semántica solo cuando existan datos gold representativos y evaluaciones por fenómeno.
 6. Publicar precisión/recall, cobertura, abstenciones y límites por idioma; no extrapolar métricas entre lenguas.
+
+
+## Mejora 2026-12-01 — secuencias mixtas de puntuación
+
+El analizador de puntuación versión 0.2.0 agrupa secuencias adyacentes de signos, incluso cuando son distintos (por ejemplo, `?!` o `؟!`). Las secuencias convencionales `...`, `…` y `……` se preservan sin hallazgo. Las demás se notifican como candidatos editoriales, nunca como errores confirmados ni como correcciones automáticas.
+
+La detección conserva offsets UTF-16 del texto original y no altera el manuscrito. Se añadieron pruebas sintéticas propias para español, inglés, árabe e hindi, incluyendo texto suplementario Unicode y preservación de elipsis. Estas pruebas son regresión técnica; no constituyen corpus humano ni validación lingüística de los 30 idiomas.

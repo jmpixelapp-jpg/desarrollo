@@ -285,6 +285,37 @@ export function assessMultilingualCorpusReadiness(
     }
   }
 
+  // Exact byte/text duplicates must also be detected across base languages.
+  // A per-language-only check could otherwise admit one copied document under
+  // several language identities and inflate multilingual coverage.
+  const crossLanguageReasons = new Map<string, string[]>();
+  const markCrossLanguageDuplicates = (
+    digestField: "sourceSha256" | "canonicalTextSha256",
+    reason: string
+  ): void => {
+    const digestLanguages = new Map<string, Set<CorpusLanguage>>();
+    for (const record of records) {
+      const digest = record[digestField];
+      if (!HASH_PATTERN.test(digest)) continue;
+      const languagesForDigest = digestLanguages.get(digest) ?? new Set<CorpusLanguage>();
+      languagesForDigest.add(record.language);
+      digestLanguages.set(digest, languagesForDigest);
+    }
+    const duplicated = new Set(
+      [...digestLanguages.entries()]
+        .filter(([, languagesForDigest]) => languagesForDigest.size > 1)
+        .map(([digest]) => digest)
+    );
+    for (const record of records) {
+      if (!duplicated.has(record[digestField])) continue;
+      const reasons = crossLanguageReasons.get(record.recordId) ?? [];
+      reasons.push(reason);
+      crossLanguageReasons.set(record.recordId, reasons);
+    }
+  };
+  markCrossLanguageDuplicates("sourceSha256", "duplicate-source-content-across-languages");
+  markCrossLanguageDuplicates("canonicalTextSha256", "duplicate-canonical-content-across-languages");
+
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);
     const targetVariants = targetVariantTagsByLanguage.get(language);
@@ -341,7 +372,7 @@ export function assessMultilingualCorpusReadiness(
     }
 
     for (const record of languageRecords) {
-      const reasons = [...recordReasons(record), ...(crossRecordReasons.get(record.recordId) ?? [])];
+      const reasons = [...recordReasons(record), ...(crossRecordReasons.get(record.recordId) ?? []), ...(crossLanguageReasons.get(record.recordId) ?? [])];
       if (targetVariants && !targetVariants.includes(record.variantTag)) {
         reasons.push("variant-not-in-declared-target-scope");
       }

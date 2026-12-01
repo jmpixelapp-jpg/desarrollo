@@ -58,6 +58,7 @@ async function main() {
   const names = new Set();
   const paths = new Set();
   let totalBytes = 0;
+  const shaMismatches = [];
   for (const descriptor of manifest.files) {
     if (names.has(descriptor.name) || paths.has(descriptor.path)) {
       throw new Error("Nombre o ruta duplicados: " + descriptor.name);
@@ -82,7 +83,7 @@ async function main() {
       throw new Error(descriptor.name + ": byteLength esperado " + descriptor.bytes + "; recibido " + bytes.byteLength);
     }
     const digest = createHash("sha256").update(bytes).digest("hex");
-    if (digest !== descriptor.sha256) throw new Error(descriptor.name + ": SHA-256 no coincide.");
+    if (digest !== descriptor.sha256) shaMismatches.push({ name: descriptor.name, expected: descriptor.sha256, actual: digest });
     const xml = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const hasCopyrightNotice = xml.includes("Copyright") || xml.includes("©");
     const hasTermsNotice = /For terms[\\s\\S]{0,32}of use/i.test(xml);
@@ -97,6 +98,10 @@ async function main() {
       throw new Error(descriptor.name + ": falta SPDX Unicode-3.0.");
     }
     totalBytes += bytes.byteLength;
+  }
+  if (shaMismatches.length > 0) {
+    console.error("CLDR supplemental SHA diagnostics:", JSON.stringify(shaMismatches, null, 2));
+    throw new Error("Hay SHA-256 suplementarios que no coinciden con el manifiesto.");
   }
   if (totalBytes !== manifest.summary?.totalBytes ||
       manifest.summary?.fileCount !== EXPECTED_COUNT) {

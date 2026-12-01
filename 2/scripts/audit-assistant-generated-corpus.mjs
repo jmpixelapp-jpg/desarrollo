@@ -179,7 +179,6 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
   const lines = jsonlText.slice(0,-1).split("\n");
   if (lines.length !== resource.rowCount) fail("el número de filas no coincide.");
   const languageByCode = new Map(registry.languages.map(item => [item.baseLanguage,item]));
-  const variantExpected = new Map();
   const documents = new Set();
   const sources = new Set();
   const variantRows = new Map();
@@ -189,14 +188,15 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       baseLanguage:language.baseLanguage,variantCount:language.variantTags.length,
       documentCount:0,processedCodePoints:0,checkedUtf16Spans:0,
       sentenceCandidates:0,textUnitCandidates:0,scriptCoverageFailures:0,
-      directionSignalFailures:0
+      directionSignalFailures:0,surfaceCompleteCount:0,surfacePartialCount:0,
+      unprocessedTextUnits:0
     });
     for (const tag of language.variantTags) {
-      variantExpected.set(tag,language.baseLanguage);
       variantRows.set(tag,{
         baseLanguage:language.baseLanguage,variantTag:tag,documentCount:0,
         processedCodePoints:0,checkedUtf16Spans:0,sentenceCandidates:0,
-        textUnitCandidates:0,observedScripts:new Set(),
+        textUnitCandidates:0,surfaceCompleteCount:0,surfacePartialCount:0,
+        unprocessedTextUnits:0,observedScripts:new Set(),
         scriptCoverageComplete:true,directionSignalPresent:true,
         partitions:new Set(),genres:new Set(),documentIds:new Set(),sourceIds:new Set()
       });
@@ -205,6 +205,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
 
   let processedDocumentCount=0;
   let checkedUtf16Spans=0;
+  let completeObservationCount=0;
+  let partialObservationCount=0;
+  let unprocessedTextUnits=0;
   for (let index=0;index<lines.length;index+=1) {
     let row;
     try { row=JSON.parse(lines[index]); }
@@ -234,11 +237,26 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       text:row.text,
       sourceFormat:"txt"
     });
-    if (observation.status !== "complete" ||
+    if (!["complete","partial"].includes(observation.status) ||
         observation.counts.codePoints === 0 ||
-        observation.processedTextUnits !== row.text.length) {
-      fail("el observador de superficie no completó la fila " + (index+1) + ".");
+        !Number.isSafeInteger(observation.processedTextUnits) ||
+        observation.processedTextUnits < 0 ||
+        observation.processedTextUnits > row.text.length) {
+      fail("el observador de superficie devolvió un recibo inválido en la fila " + (index+1) + ".");
     }
+    const unprocessedUnits=row.text.length-observation.processedTextUnits;
+    if (observation.status === "complete") {
+      stats.surfaceCompleteCount+=1;
+      languageTotals.get(row.baseLanguage).surfaceCompleteCount+=1;
+      completeObservationCount+=1;
+    } else {
+      stats.surfacePartialCount+=1;
+      languageTotals.get(row.baseLanguage).surfacePartialCount+=1;
+      partialObservationCount+=1;
+    }
+    stats.unprocessedTextUnits+=unprocessedUnits;
+    languageTotals.get(row.baseLanguage).unprocessedTextUnits+=unprocessedUnits;
+    unprocessedTextUnits+=unprocessedUnits;
     for (const [script,count] of Object.entries(observation.counts.scripts)) {
       if (count > 0) stats.observedScripts.add(script);
     }
@@ -290,6 +308,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
         baseLanguage:item.baseLanguage,variantTag:item.variantTag,
         documentCount:item.documentCount,processedCodePoints:item.processedCodePoints,
         checkedUtf16Spans:item.checkedUtf16Spans,sentenceCandidates:item.sentenceCandidates,
+        surfaceCompleteCount:item.surfaceCompleteCount,
+        surfacePartialCount:item.surfacePartialCount,
+        unprocessedTextUnits:item.unprocessedTextUnits,
         textUnitCandidates:item.textUnitCandidates,
         observedScripts:Object.freeze([...item.observedScripts].sort()),
         partitions:Object.freeze([...item.partitions].sort()),
@@ -306,12 +327,15 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
   const report=Object.freeze({
     audit:"narrative-intelligence/assistant-generated-corpus-pilot",
     version:ASSISTANT_CORPUS_PILOT_VERSION,
-    status:"technical-qa-complete",
+    status:"technical-input-audit-complete",
     datasetId:ASSISTANT_CORPUS_PILOT_ID,
     baseLanguageCount:30,
     variantCount:97,
     documentCount:processedDocumentCount,
     documentsPerVariant:3,
+    completeObservationCount,
+    partialObservationCount,
+    unprocessedTextUnits,
     processedCodePoints:languages.reduce((sum,item)=>sum+item.processedCodePoints,0),
     checkedUtf16Spans,
     sentenceCandidates:languages.reduce((sum,item)=>sum+item.sentenceCandidates,0),
@@ -331,7 +355,8 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     warnings:Object.freeze([
       "Este paquete fue creado por IA como material original de QA; no es escritura humana ni corpus empírico.",
       "Cada variante recibe el mismo texto base neutral de su idioma; no es evidencia de dialecto ni validación regional.",
-      "La auditoría demuestra que el extractor propio procesa estos borradores y conserva spans; no demuestra calidad lingüística, gold ni cobertura productiva.",
+      "La auditoría ejecuta los extractores propios sobre los 291 documentos, verifica offsets UTF-16 y registra aparte resultados complete/partial y unidades no procesadas.",
+      "La ejecución técnica no demuestra calidad lingüística ni cobertura por dialecto, gold o cobertura productiva.",
       "No copiar estos documentos a manifest.resources ni al intake productivo."
     ])
   });

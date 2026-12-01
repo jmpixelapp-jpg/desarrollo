@@ -1993,3 +1993,33 @@ Se añadió `data/own-language-packs/drafts/own-regional-variant-supplement-134-
 Se añadieron `scripts/verify-own-regional-variant-supplement.mjs`, `tests/own-regional-variant-supplement.test.mjs`, `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md` y el comando `verify:regional-variant-supplements`. El verificador exige 134 filas, 67 tags, dos clases exactas por etiqueta, IDs únicos, texto medible por puntos de código Unicode, procedencia y revisión pendiente.
 
 Los materiales se mantienen en `drafts/`. No son corpus empírico, no satisfacen independencia de fuentes ni gold, no se incorporan a los manifiestos y no modifican G-DATA-30. CI del nuevo commit y de la corrección del verificador de longitud Unicode: pendiente.
+
+## Evidencia CI — AUT-DATA-30 / LNG-011B.18–19 (2026-12-01)
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46696533948  
+**HEAD probado:** `f1be208209c51e006d0ac836c23ccc3ec76e5ba0`.
+
+### Resultado de Área 1
+
+- Type-check y build de las áreas 1, 2 y 3: correctos.
+- Suite de Área 1: **997/1000** pruebas aprobadas.
+- Las seis pruebas nuevas de los lotes regionales pasaron:
+  - casos 811–813: cobertura de 67/67 tags, identidad/estado pendiente y rechazo de lote regional incompleto;
+  - casos 814–816: 134 textos, dos clases por cada tag y rechazo de suplemento incompleto.
+- También pasaron las pruebas de las 90 muestras base (casos 808–810).
+- Los tres fallos de Área 1 son verificaciones preexistentes de referencias externas CLDR/UCD, no de los textos propios:
+  1. caso 320, hashes de varios XML del snapshot CLDR suplementario distintos de los fijados en el inventario (incluye `attributeValueValidity.xml`, `characters.xml` y `coverageLevels.xml`);
+  2. caso 970, el test del manifiesto UCD espera 28 recursos y el inventario leído devuelve 29;
+  3. caso 972, `auxiliary/LineBreakTest.txt` conserva SHA-256 provisional de ceros, frente al digest calculado `fd9ff9eca411080085b41471bba79ae19d9db2e16924f9770b8509f1affd3f95`.
+- No se alteraron los snapshots CLDR/UCD durante esta entrega.
+
+### Resultado de las otras áreas y del contrato
+
+- Área 2: **887/889**; dos fallos en el piloto de auditoría de corpus asistido por IA. Su mensaje de identidad/variante requiere coordinación con la carpeta propietaria; no se editó Área 2.
+- Área 3: **1202/1206**; permanecen cuatro fallos en los tests de readiness/report y contrato de locale que están bajo su propiedad. Los tests de readiness siguen esperando recursos admitidos para candidate-ready; los borradores de Área 1 están deliberadamente fuera de `manifest.resources`.
+- Integración real entre áreas: **21/21** aprobada.
+- Workflow global: **FAILURE**. No se declara CI global verde.
+
+### Conclusión
+
+Las seis pruebas nuevas de los borradores regionales y las tres pruebas de la colección base pasaron en el HEAD indicado. El resultado demuestra estructura, cobertura declarada, campos de texto y procedencia pendiente, no calidad lingüística nativa ni derechos aprobados. Los borradores continúan sin ser corpus humano empírico ni gold; G-DATA-30 no cambia.

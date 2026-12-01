@@ -2639,3 +2639,8 @@ Se endureció `src/multilingual-corpus-readiness.ts`:
 Se añadieron pruebas para contenido duplicado, fuga de particiones, metadatos fuente incoherentes y extractos legítimos de una misma fuente. El CI de Área 3 para commit `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS: **1126/1126, cero fallos** ([#46554548922](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548922)). Integración Área 2→3 del mismo commit SUCCESS: Área 2 **715/715**, Área 3 **1126/1126**, integración **15/15** ([#46554548822](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548822)). La integración global seguía en ejecución en la última consulta.
 
 La puerta estructural no certifica originales ni hashes; corpus auténticos recibidos/verificados continúa **0/30**.
+
+
+### Confirmación de integración global — readiness 0.3.0
+
+La integración global del commit de código/pruebas `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1126/1126** e integración cruzada **21/21**, cero fallos ([workflow #46554548817](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548817)). La integración Área 2→3 también terminó SUCCESS: **715/715**, **1126/1126**, **15/15** ([#46554548822](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548822)).

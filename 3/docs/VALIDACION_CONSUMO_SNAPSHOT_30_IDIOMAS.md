@@ -76,3 +76,9 @@ Se añadió `tests/integration/areas-1-3.multilingual-text-ingestion.integration
 Incluye además una prueba mixta con emoji no-BMP, secuencia ZWJ, marca combinante, tamil, tailandés, árabe, hebreo y Han.
 
 **Alcance:** evidencia de adquisición TXT UTF-8 con idioma suministrado por el fixture. No valida detección automática de idioma/variante, OCR, PDF/DOCX/EPUB, segmentación lingüística específica ni formatos/codificaciones alternativos. La prueba E2E está añadida pero aún no ejecutada: el workflow global actual se detiene antes de los tests porque Área 2 no compila (`2/src/narrative-graph-envelope.ts:717`, incompatibilidad `readonly JsonValue[]`/ `JsonValue`). No atribuir este bloqueo a Área 3 ni declarar la prueba aprobada hasta que se ejecute.
+
+## Confirmación posterior de CI — 2026-12-01
+
+La CI local de Área 3 volvió a pasar en el snapshot documental que incluye la matriz de 30 idiomas: workflow #46545117664, **SUCCESS**, typecheck/build correctos, **1082/1082** pruebas aprobadas y 0 fallidas. La prueba anidada de adquisición real `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` no forma parte de esa suite local.
+
+El workflow Área 2→3 #46545123501 sigue fallando antes de ejecutar pruebas por el mismo error externo en `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). Por ello, la nueva E2E de adquisición TXT sigue pendiente de ejecución.

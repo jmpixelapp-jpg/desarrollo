@@ -3423,3 +3423,14 @@ Se implementó `src/multilingual-text-integrity.ts`, exportado desde `src/index.
 Se añadieron pruebas sintéticas en `tests/multilingual-text-integrity.test.mjs` y documentación en `docs/INTEGRIDAD_UNICODE_MULTILINGUE.md`. Se actualizaron las instrucciones de continuidad y el plan. No se propone la eliminación automática de controles RTL ni ZWJ/ZWNJ, que pueden ser legítimos en varios sistemas de escritura. No se incorporaron paquetes, corpus ni recursos de terceros.
 
 Commits de implementación/pruebas/exportación/documentación: `83a38d1`, `90b45c5`, `d7ebb39`, `11318bc`, `d6cafc7`. La confirmación CI del HEAD documental queda pendiente; no se declara suite aprobada hasta consultar el workflow.
+
+
+## 2026-12-01 — Intake de originales humanos encargados al proyecto
+
+Se implementó `src/multilingual-source-intake.ts`, exportado desde `src/index.ts`. El módulo separa fixtures sintéticos, textos asistidos no revisados y originales humanos encargados directamente. Los dos primeros quedan excluidos de evidencia empírica. Para un original humano exige referencias privadas al artefacto/custodia, autoría, concesión directa de derechos y declaración de originalidad; privacidad aprobada; dos referencias de revisión distintas; SHA-256 de formato válido, longitud positiva, fecha UTC, digest declarado verificado, no procedencia de terceros y no traducción desde semilla compartida.
+
+El resultado máximo es `awaiting-independent-verification`, nunca admitido. El validador no abre el archivo, no recalcula el digest, no autentica personas ni revisa contratos; sus campos son declaraciones pendientes de comprobación externa. Se añadió `tests/multilingual-source-intake.test.mjs` con fixtures sintéticos para exclusiones, flujo candidato, terceros, traducciones, derechos, privacidad, revisores y campos inválidos; y `docs/INTAKE_ORIGINALES_HUMANOS_MULTILINGUES.md`.
+
+Commits: implementación `d456be640b825aaf35c5928dbadb43a0277103fa`; pruebas `e2467643f76c2ab32e203c5f21555d7e98ef1bc8`; corrección de entrada ausente `96dde66528648ebb3f6b7fcc643ebdecd2af2d11`; prueba de entrada ausente `d7962c2be1e561022c7b40c530c9b0cc05ae69aa`; exportación pública `c07fc0c1e2646c223d161fd0e0dcd871340f957b`; documentación `3dedcb6e1060a66610531c8cdf192e0e9e7e6c7f`.
+
+No se recibió ni incorporó ningún documento humano. No se usaron datos ni software de terceros. CI del HEAD completo queda pendiente de comprobación.

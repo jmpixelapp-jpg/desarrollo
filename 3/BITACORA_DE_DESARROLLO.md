@@ -1,3 +1,11 @@
+### 2026-11-30 — Correcciones de tipado y criterios de licencia del corpus
+
+- **Hallazgo de CI:** el primer typecheck del nuevo perfil superficial falló porque el tipo de scripts observables incluía alias Hans/Hant, aunque el conteo Unicode solo puede observar el bloque Han. Se eliminó esa falsa distinción y se conservó Hani como script observado; simplificado/tradicional sigue siendo una variante que requiere gold externo.
+- **Hallazgo de pruebas:** el primer test de mezcla de escrituras reveló que el bloque Han se etiquetaba como Hans por orden del mapa de regex. Se normalizó la observación a Hani, sin duplicar el conteo ni inventar una detección de Hans/Hant.
+- **Muestra Urdu:** se corrigió un carácter bengalí accidental en la muestra de humo para que el fixture sea exclusivamente Urdu/árabe.
+- **Licencias:** se registró UD 2.19 (402 treebanks/226 lenguas) y su política de licencias por treebank, incluidas restricciones NC y derechos del texto fuente; se documentó que las condiciones de Leipzig deben comprobarse por release y no extrapolarse a fuentes subyacentes. No se descargó ni incorporó material.
+- **Pruebas:** la primera ejecución de CI identificó fallos; los cambios anteriores los corrigen. El workflow del commit posterior está en ejecución y todavía no se declara aprobado.
+
 ### 2026-11-30 — Primer analizador propio de superficie para 30 idiomas y registro de corpus
 
 - **Objetivo:** comenzar interpretación multilingüe sobre snapshots exactos y avanzar investigación de adquisición real sin falsear cobertura.

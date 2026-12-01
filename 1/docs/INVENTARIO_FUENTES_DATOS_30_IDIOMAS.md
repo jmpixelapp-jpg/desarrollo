@@ -111,3 +111,8 @@ La tarea de mapeo de candidatos está completada parcialmente para UD 2.19 (30 i
 - Mozilla Common Voice — datasets, licencias y condiciones de uso: https://common-voice.github.io/common-voice-docs/en/datasets/
 
 **Fuentes revisadas el 2026-11-30.** Los releases, los treebanks, las licencias y la disponibilidad pueden cambiar; cualquier incorporación debe fijar commit/versión inmutable, fecha y checksum antes de declararse reproducible.
+
+
+## Auditoría por repositorio
+
+La auditoría de licencias por treebank, con README/LICENSE blob SHAs, límites por idioma y derechos de fuente pendientes, está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. El reconocimiento general de UD 2.19 es solo una lista de candidatos; no equivale a aprobación, descarga o paquete completo.

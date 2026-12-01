@@ -321,7 +321,7 @@ export async function main(argv=process.argv.slice(2)) {
   const args=parseArguments(argv);
   if(args.help) { process.stdout.write(printHelp()+"\n"); return 0; }
   const report=await scanArea1Packages({area1Root:args.area1Root,projectId:args.projectId});
-  const json=JSON.stringify(report,null,2)+"\n";
+  const exitCode=ingestionExitCode(report.status);\n  const json=JSON.stringify({...report,cliExitCode:exitCode},null,2)+"\n";
   if(args.output) {
     await mkdir(dirname(args.output),{recursive:true});
     await writeFile(args.output,json,{encoding:"utf8",mode:0o600});

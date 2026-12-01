@@ -1959,3 +1959,10 @@ La versión del paquete pasa de 0.12.38 a 0.12.39. El alcance sigue limitado a `
 **Estado de datos verificado en `main`:** se inspeccionaron individualmente los 30 manifiestos actuales. Todos conservan `packageVersion: 0.0.0` y `resources: []`. Suman 97 tags objetivo; hay 0 recursos corpus declarados y 0 documentos recibibles en el repositorio. No se cambia el estado de ninguna variante.
 
 **Puertas:** G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; Fase 2 BLOQUEADA. La prueba de código no equivale a recepción real. Typecheck/build/suite/CI del nuevo commit deben comprobarse después de publicar.
+
+
+## DATA-11 0.2.0 — corrección de inicialización de código de salida
+
+La primera ejecución CI del commit `dff0e1269afbddcceef08d48415d782c2d8c5cbb` encontró que `main()` usaba `exitCode` en la escritura/respuesta sin inicializarlo. Se corrigió calculándolo mediante `ingestionExitCode(report.status)` antes de serializar el informe. El JSON guardado ahora incluye `cliExitCode`, el resumen stdout incluye `exitCode` y el proceso devuelve esa misma variable. Las pruebas de recorrido CLI vacío/parcial ya cubren la ruta afectada.
+
+Esta corrección no cambia la tabla de estados ni los datos. La CI del nuevo commit debe confirmar typecheck/build y la suite completa de Área 2 antes de declarar cierre.

@@ -923,3 +923,10 @@ Los detalles de los workflows, fallos externos y límite de originalidad están 
 - [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que existan recursos y extracción gold demostrables en todos los idiomas/variantes. No iniciar interpretación.
 
 Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus ni avance lingüístico.
+
+
+## Corrección de DATA-11 0.2.0 — inicialización del código CLI
+
+- [x] Corregir la falta de inicialización de `exitCode` antes de generar el informe/resumen.
+- [x] Mantener el mapeo fail-closed y los informes de empty/partial.
+- [ ] Confirmar CI del commit correctivo y registrar resultados exactos.

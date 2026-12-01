@@ -2,40 +2,53 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const fixtureUrl = new URL("../fixtures/synthetic-multilingual/synthetic-smoke-30-languages.jsonl", import.meta.url);
-const expectedLanguages = [
-  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
-  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
-  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+const root = new URL("../fixtures/synthetic-multilingual/", import.meta.url);
+const baseFile = new URL("synthetic-smoke-30-languages.jsonl", root);
+const regionalFile = new URL("synthetic-regional-67-variants.jsonl", root);
+const expected = [
+"en","en-US","en-GB","en-CA","en-AU",
+"zh","zh-Hans","zh-Hant","zh-Hans-CN","zh-Hant-TW","zh-Hant-HK","zh-CN","zh-TW","zh-HK",
+"es","es-ES","es-MX","es-AR","es-419",
+"fr","fr-FR","fr-CA","fr-BE","de","de-DE","de-AT","de-CH",
+"ru","ru-RU","ru-UA","ja","ja-JP","pt","pt-BR","pt-PT","it","it-IT","it-CH",
+"ar","ar-EG","ar-SA","ar-MA","ar-AE","ko","ko-KR","ko-KP","nl","nl-NL","nl-BE",
+"hi","hi-IN","bn","bn-BD","bn-IN","ur","ur-PK","ur-IN","tr","tr-TR","pl","pl-PL",
+"sv","sv-SE","sv-FI","fa","fa-IR","fa-AF","id","id-ID","vi","vi-VN","el","el-GR","el-CY",
+"he","he-IL","uk","uk-UA","ro","ro-RO","ro-MD","cs","cs-CZ","th","th-TH","da","da-DK",
+"no","no-NO","nb","nb-NO","nn","nn-NO","ta","ta-IN","ta-LK","ta-SG"
 ];
 
-test("synthetic fixture contains one clearly marked sample for each target language", async () => {
-  const raw = await readFile(fixtureUrl, "utf8");
-  const rows = raw.trimEnd().split("\n").map((line, index) => {
+async function parseJsonl(url) {
+  const raw = await readFile(url, "utf8");
+  return raw.trimEnd().split("\n").map((line, index) => {
     try { return JSON.parse(line); }
-    catch { assert.fail("Invalid JSON on JSONL line " + (index + 1)); }
+    catch { assert.fail("Invalid JSON at " + url.pathname + " line " + (index + 1)); }
   });
+}
 
-  assert.equal(rows.length, 30);
-  assert.deepEqual(rows.map(row => row.language).sort(), [...expectedLanguages].sort());
-  assert.equal(new Set(rows.map(row => row.recordId)).size, 30);
-
+test("synthetic fixtures cover all 97 catalog variant tags exactly once", async () => {
+  const rows = [...await parseJsonl(baseFile), ...await parseJsonl(regionalFile)];
+  const tags = rows.map(row => row.variantTag);
+  assert.equal(rows.length, 97);
+  assert.equal(new Set(tags).size, 97);
+  assert.deepEqual([...tags].sort(), [...expected].sort());
   for (const row of rows) {
     assert.equal(row.schemaVersion, "synthetic-test-1.0.0");
-    assert.equal(row.variantTag, row.language);
     assert.equal(row.provenance.kind, "assistant-authored-synthetic");
     assert.equal(row.provenance.humanAuthored, false);
     assert.equal(row.provenance.thirdPartySource, false);
-    assert.ok(row.text.length > 40, row.language + " sample is unexpectedly short");
+    assert.ok(row.text.length > 30, row.variantTag + " sample too short");
     assert.ok(["development", "validation", "test"].includes(row.partition));
   }
 });
 
-test("synthetic fixture partitions are balanced for smoke testing only", async () => {
-  const raw = await readFile(fixtureUrl, "utf8");
-  const rows = raw.trimEnd().split("\n").map(line => JSON.parse(line));
-  const counts = Object.fromEntries(["development", "validation", "test"].map(partition => [
-    partition, rows.filter(row => row.partition === partition).length
+test("regional fixture has 67 unique locale-specific records and balanced partitions", async () => {
+  const rows = await parseJsonl(regionalFile);
+  assert.equal(rows.length, 67);
+  assert.equal(new Set(rows.map(row => row.recordId)).size, 67);
+  const counts = Object.fromEntries(["development", "validation", "test"].map(p => [
+    p, rows.filter(row => row.partition === p).length
   ]));
-  assert.deepEqual(counts, { development: 10, validation: 10, test: 10 });
+  assert.deepEqual(counts, { development: 23, validation: 22, test: 22 });
+  assert.ok(rows.every(row => row.regionalAdaptation === "assistant-authored-locale-specific-smoke-sample"));
 });

@@ -31,4 +31,4 @@ Las pruebas unitarias utilizan fixtures sintéticas solo para validar comportami
 
 ## DATA-12.1 — referencias completas de procedencia
 
-La validación exige referencias del expediente con prefijos `owner-instruction:`, `assistant-authored:` y `project-original:`, además de fecha parseable. También decodifica los bytes con UTF-8 fatal y exige igualdad exacta con el texto leído. Esto comprueba la coherencia formal de los metadatos; no certifica la verdad del expediente ni sustituye una revisión humana.
+La validación exige referencias del expediente con prefijos `owner-instruction:`, `assistant-authored:` y `project-original:`, además de fecha parseable. La entrada CLI decodifica los bytes con UTF-8 fatal antes de invocar el módulo; el módulo exige que SHA-256 y longitud UTF-8 del texto coincidan con los bytes leídos. Esto comprueba la coherencia formal de los metadatos; no certifica la verdad del expediente ni sustituye una revisión humana.

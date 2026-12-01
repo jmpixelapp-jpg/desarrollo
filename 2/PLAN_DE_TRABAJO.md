@@ -957,3 +957,6 @@ Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus n
 - [x] Exigir coincidencia exacta entre bytes y decodificación UTF-8 estricta.
 - [x] Mostrar en el resumen CLI los conteos separados de corpus y léxico.
 - [ ] Confirmar CI posterior a DATA-12.1.
+
+
+DATA-12.1 CI detectó que `TextDecoder` no forma parte de las bibliotecas TypeScript configuradas para Área 2. Se eliminó esa referencia del módulo; la CLI conserva la decodificación UTF-8 fatal y el módulo mantiene la doble verificación SHA-256/byteLength.

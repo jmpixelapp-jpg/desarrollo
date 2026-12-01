@@ -1987,3 +1987,6 @@ DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene 
 ## DATA-12.1 — endurecimiento de procedencia y salida CLI
 
 Se añadieron comprobaciones de referencias `owner-instruction:`, `assistant-authored:` y `project-original:`, fecha declarada y decodificación UTF-8 estricta byte a byte. El resumen CLI muestra recursos/entradas léxicas por separado de documentos de corpus. La CI del commit 499ce7f confirmó build/typecheck, Área 2 807/807 e integración real 2→3; la suite de Área 3 falló en su propio caso `zh-Hans`, fuera de este ámbito.
+
+
+DATA-12.1 corrección de compatibilidad TypeScript: `TextDecoder` queda en la capa Node.js de la CLI; el módulo de dominio no depende de tipos DOM. SHA-256 y longitud UTF-8 siguen vinculados a los bytes originales.

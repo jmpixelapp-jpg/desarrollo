@@ -138,9 +138,6 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
   if (input.rawBytes.byteLength !== resource.byteLength || sha256Bytes(input.rawBytes) !== digest) {
     throw new Error("El byteLength/SHA-256 del archivo léxico no coincide con el manifiesto.");
   }
-  if (new TextDecoder("utf-8", { fatal: true }).decode(input.rawBytes) !== input.jsonlText) {
-    throw new Error("El texto JSONL no coincide exactamente con la decodificación UTF-8 de los bytes.");
-  }
   if (utf8ByteLength(input.jsonlText) !== resource.byteLength || sha256Utf8(input.jsonlText) !== digest) {
     throw new Error("El texto JSONL no representa exactamente los bytes declarados.");
   }

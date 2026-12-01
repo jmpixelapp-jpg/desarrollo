@@ -48,7 +48,7 @@ test("no permite convertir una propuesta en gold ni alterar offsets",async()=>{
  const {registry,manifests}=await repositoryInputs();
  const result=buildOwnWordSegmentationDraft({registry,manifests});
  const altered=structuredClone(result.rows);
- altered[0].candidateWordBoundariesUtf16=[0,1];
+ altered[0].candidateBoundariesUtf16[1]+=1;
  assert.throws(()=>validateWordSegmentationDraftText(
   altered.map(row=>JSON.stringify(row)).join("\n")+"\n",result.registry,altered
  ),/no coincide|reconstruyen|no coinciden/u);

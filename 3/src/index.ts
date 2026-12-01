@@ -122,3 +122,5 @@ export * from "./multilingual-gold-annotation.js";
 export * from "./multilingual-locale-review-catalog.js";
 
 export * from "./multilingual-locale-guideline-coverage.js";
+
+export * from "./multilingual-source-intake-batch.js";

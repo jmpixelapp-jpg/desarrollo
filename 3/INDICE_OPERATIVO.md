@@ -1,0 +1,27 @@
+# Índice operativo — Carpeta 3
+
+**Fase 3: COMPRENSIÓN-30.** Se abre tras las puertas RUNTIME-30 y DATA-30.
+
+## Orden de lectura
+1. [Mandato operativo](INSTRUCCIONES_IA.md)
+2. [Responsabilidad y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md)
+3. [Arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+4. [Contrato DTO desde Área 2](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md)
+5. [Mapa de integración de entradas](docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md)
+6. [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
+7. [Matriz de cobertura por idioma](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
+8. [Evaluación multilingüe gold](docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md)
+9. Revisar analizadores, adaptadores, exports y pruebas por dominio.
+
+## Organización de la carpeta
+- src/multilingual-* : interpretación/validación multilingüe y evaluación.
+- src/*-audit.ts: comprensión y auditoría literaria/narrativa.
+- src/*-finding-adapter.ts: adaptación de resultados al formato de hallazgos.
+- docs/: especificaciones por dominio, integración y evaluación.
+- fixtures/ y tests/: QA sintético, evaluación y pruebas.
+
+## Responsabilidad
+Comprender el contenido de los escritos en los 30 idiomas: lenguaje, contexto, referentes, personajes, diálogos, acciones, eventos, relaciones, trama, subtramas, tiempo, causalidad y continuidad. Consumir Área 1 y Área 2; no volver a adquirir fuentes.
+
+## Criterio de cierre
+No confundir style-metrics, conteos, fixtures o una auditoría aislada con comprensión completa. COMPRENSIÓN-30 requiere pruebas específicas y resultados integrados por idioma/fenómeno.

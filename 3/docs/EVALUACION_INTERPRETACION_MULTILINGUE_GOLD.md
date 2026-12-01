@@ -2,7 +2,7 @@
 
 **Implementación:** `src/multilingual-interpretation-evaluation.ts`  
 **Pruebas:** `tests/multilingual-interpretation-evaluation.test.mjs`  
-**Versión:** 0.2.0  
+**Versión:** 0.3.0  
 **Estado:** infraestructura de evaluación implementada; corpus y métricas lingüísticas reales aún no disponibles.
 
 ## Propósito

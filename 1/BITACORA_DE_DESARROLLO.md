@@ -1619,3 +1619,14 @@ La primera CI detectó que una muestra `mixed-script-sample` de `en-CA` terminab
 **Resultados CI:** typecheck/build 3 áreas correctos; Área 1 1001/1004 por tres verificaciones CLDR/UCD previas; Área 2 891/891; Área 3 1215/1221 por seis fallos en sus pruebas de readiness/report/locale; integración entre áreas 21/21. Workflow global FAILURE. No se editó ninguna carpeta fuera de `1/`.
 
 El hash anterior `09353006…` / byteLength 409.576 corresponde a la primera serialización, supersedida; el digest correcto es el de la versión final indicada arriba. No se modifica manifiesto funcional ni G-DATA-30.
+
+
+## 2026-12-01 — LNG-011B.21: 402 sondas candidatas de grafemas
+
+**Datos:** 402 filas JSONL, seis clases × 67 variantes regionales, 30 códigos base. Archivo `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/samples.jsonl`; byteLength 258.052; SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`.
+
+**Clases:** `simple-script-run`, `combining-mark-sequence`, `script-specific-unit`, `punctuation-whitespace-probe`, `emoji-extended-grapheme-probe`, `mixed-script-probe`. Cada fila incorpora texto literal, clusters propuestos y límites UTF-16 candidatos.
+
+**Archivos de soporte:** `scripts/verify-grapheme-segmentation-drafts.mjs`, `tests/grapheme-segmentation-drafts.test.mjs`, `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`, registro `registry.json`, script npm `verify:grapheme-segmentation-drafts`.
+
+**Límite:** el verificador valida integridad de la propuesta, no exactitud normativa de los límites. Los clusters son asistidos, pendientes de revisión competente y no gold. No se incorpora a manifiestos ni se suma a pares aprobados. CI pendiente; no se declara validación hasta verla.

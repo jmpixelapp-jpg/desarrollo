@@ -18,7 +18,7 @@
     "verify:cldr-supplemental-reference": "node scripts/verify-cldr-supplemental-reference-data.mjs",
     "audit:cldr-locale-aliases": "node scripts/audit-cldr-locale-aliases.mjs",
     "verify:ucd-reference": "node scripts/verify-ucd-reference-data.mjs",
-    "verify:lexicon-drafts": "node scripts/verify-lexicon-v0.3-drafts.mjs",
+    "verify:lexicon-drafts": "npm run build && node scripts/verify-lexicon-v0.3-drafts.mjs",
     "verify:punctuation-drafts": "node scripts/verify-punctuation-typography-drafts.mjs"
   },
   "devDependencies": {

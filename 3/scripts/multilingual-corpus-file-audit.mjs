@@ -173,8 +173,8 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
     records.push({ line: index + 1, recordId, status: findings.length === 0 ? "verified-bytes" : "blocked", findings, observations });
   }
   const verifiedCount = records.filter(record => record.status === "verified-bytes").length;
-  const observationCount = records.reduce((sum,row)=>sum+row.observations.length,0);
-  const observedRecordCount = records.filter(row=>row.observations.length>0).length;
+  const observationCount = records.reduce((sum,row)=>sum+(row.observations?.length??0),0);
+  const observedRecordCount = records.filter(row=>(row.observations?.length??0)>0).length;
   return Object.freeze({
     schemaVersion: "multilingual-file-audit-1.0.0",
     status: records.length > 0 && verifiedCount === records.length ? "verified-bytes" : "blocked",

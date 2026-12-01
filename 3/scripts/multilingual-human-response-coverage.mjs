@@ -5,6 +5,7 @@ import { TARGET_CORPUS_LANGUAGES } from "../dist/multilingual-corpus-readiness.j
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { assessMultilingualLinguisticReviews } from "../dist/multilingual-linguistic-review.js";
 import { auditMultilingualHumanResponseManifest } from "./multilingual-human-response-audit.mjs";
+import { auditMultilingualCorpusAdmissionLedger } from "./multilingual-corpus-admission-ledger.mjs";
 
 async function countManifestRows(manifestPath) {
   const bytes = await readFile(manifestPath);
@@ -57,12 +58,18 @@ async function readReviewManifest(reviewManifestPath) {
  * Joins private-byte audit outcomes and optional independent review records
  * to the closed 30-language/97-variant scope. No result is automatic admission.
  */
-export async function buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath) {
-  const [parsed, audit, reviewManifest] = await Promise.all([
+export async function buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath) {
+  const [parsed, audit, reviewManifest, ledgerAudit] = await Promise.all([
     countManifestRows(manifestPath),
     auditMultilingualHumanResponseManifest(manifestPath),
-    readReviewManifest(reviewManifestPath)
+    readReviewManifest(reviewManifestPath),
+    admissionLedgerPath ? auditMultilingualCorpusAdmissionLedger(admissionLedgerPath) : null
   ]);
+  const activeLedgerResponses = new Set(
+    ledgerAudit?.status === "ledger-chain-valid"
+      ? ledgerAudit.responseStates.filter(row => row.status === "active-admission-authorization").map(row => row.responseId)
+      : []
+  );
   const auditByLine = new Map(audit.records.map(record => [record.line, record]));
   const variants = TARGET_CORPUS_LANGUAGES.flatMap(language =>
     TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language].map(variantTag => {
@@ -84,6 +91,9 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
         assessment.status === "adjudicated-awaiting-admission"
       );
       const acceptedReviews = completedReviews.filter(({ assessment }) => assessment.decision === "accept").length;
+      const ledgerActiveAdmissionAuthorizations = assessments.filter(({ receipt, assessment }) =>
+        assessment.decision === "accept" && activeLedgerResponses.has(receipt.responseId)
+      ).length;
       return {
         language,
         variantTag,
@@ -92,6 +102,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
         blockedResponses: rows.length - verifiedRows.length,
         independentlyReviewedResponses: completedReviews.length,
         reviewAcceptedAwaitingAdmission: acceptedReviews,
+        ledgerActiveAdmissionAuthorizations,
         admittedHumanResponses: 0,
         status: completedReviews.length > 0 ? "reviewed-awaiting-admission" :
           verifiedRows.length > 0 ? "awaiting-independent-review" :
@@ -118,7 +129,8 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
   return Object.freeze({
     schemaVersion: "multilingual-human-response-coverage-0.2.0",
     status: parsed.malformed === 0 && blockedCount === 0 && unassignedRows.length === 0 &&
-      reviewManifest.malformed === 0 ? "no-blocked-in-scope-responses" : "review-required",
+      reviewManifest.malformed === 0 && (!ledgerAudit || ledgerAudit.status === "ledger-chain-valid")
+        ? "no-blocked-in-scope-responses" : "review-required",
     summary: {
       targetLanguages: TARGET_CORPUS_LANGUAGES.length,
       targetVariants: variants.length,
@@ -131,6 +143,11 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
       independentlyReviewedResponses: reviewedCount,
       reviewAcceptedAwaitingAdmission: acceptedReviewCount,
       reviewManifestMalformedRows: reviewManifest.malformed,
+      admissionLedgerStatus: ledgerAudit?.status ?? "not-supplied",
+      admissionLedgerEventCount: ledgerAudit?.eventCount ?? 0,
+      ledgerActiveAdmissionAuthorizations: variants.reduce((sum, row) => sum + row.ledgerActiveAdmissionAuthorizations, 0),
+      ledgerDeniedAdmissionAuthorizations: ledgerAudit?.deniedAdmissionCount ?? 0,
+      ledgerRevokedAdmissionAuthorizations: ledgerAudit?.revokedAdmissionCount ?? 0,
       admittedHumanResponses: 0,
       variantsWithReceivedResponses: variants.filter(row => row.receivedResponses > 0).length,
       variantsWithByteVerifiedResponses: variants.filter(row => row.byteVerifiedAwaitingIndependentReview > 0).length,
@@ -146,6 +163,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
         blockedResponses: rows.reduce((sum, row) => sum + row.blockedResponses, 0),
         independentlyReviewedResponses: rows.reduce((sum, row) => sum + row.independentlyReviewedResponses, 0),
         reviewAcceptedAwaitingAdmission: rows.reduce((sum, row) => sum + row.reviewAcceptedAwaitingAdmission, 0),
+        ledgerActiveAdmissionAuthorizations: rows.reduce((sum, row) => sum + row.ledgerActiveAdmissionAuthorizations, 0),
         variantsWithResponses: rows.filter(row => row.receivedResponses > 0).length
       };
     }),
@@ -153,7 +171,9 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
     unassignedRows,
     malformedRows: parsed.malformed,
     countsAsHumanCorpus: false,
-    interpretation: "La verificación de bytes no equivale a revisión independiente ni a admisión. Una revisión completa tampoco admite automáticamente la respuesta. Este informe no certifica identidad, consentimiento legal, originalidad, calidad lingüística ni representatividad."
+    admissionLedgerFindings: ledgerAudit?.findings ?? [],
+    countsAsHumanCorpus: false,
+    interpretation: "La verificación de bytes no equivale a revisión independiente ni a admisión. Las autorizaciones activas del ledger solo cuentan cuando también coinciden respuesta, bytes verificados y revisión aceptada; son autorizaciones registradas, no certificación de admisión material. Este informe conserva admittedHumanResponses=0 y no certifica identidad, consentimiento legal, originalidad, calidad lingüística ni representatividad."
   });
 }
 
@@ -162,14 +182,14 @@ if (invokedPath && import.meta.url === invokedPath) {
   const manifestPath = process.argv[2];
   const reviewManifestPath = process.argv[3];
   if (!manifestPath) {
-    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl]\n");
+    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl] [admission-ledger.jsonl]\n");
     process.exitCode = 2;
   } else {
     try {
-      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath);
+      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath);
       process.stdout.write(JSON.stringify(report, null, 2) + "\n");
       if (report.summary.malformedRows > 0 || report.summary.unassignedResponses > 0 ||
-          report.summary.blockedResponses > 0 || report.summary.reviewManifestMalformedRows > 0) process.exitCode = 1;
+          report.summary.blockedResponses > 0 || report.summary.reviewManifestMalformedRows > 0 || report.summary.admissionLedgerStatus === "ledger-invalid") process.exitCode = 1;
     } catch (error) {
       process.stderr.write(String(error?.message ?? error) + "\n");
       process.exitCode = 2;

@@ -2081,3 +2081,8 @@ El lote de grafemas es una propuesta asistida y permanece en `drafts/`. El verif
 Se publicó docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md, con la recepción por idioma/variante, requisitos de corpus por tag, pauta específica de captación para los 30 idiomas, control de derechos/privacidad, revisión humana y flujo de staging/auditoría. La entrega es documental/operativa: no incorpora datos nuevos ni cambia manifiestos. Borradores asistidos por IA, fixtures y metadata siguen excluidos del conteo empírico. **Estado oficial conservador: 0/30 paquetes completos acreditados; G-DATA-30 BLOQUEADA.** Próximo paso: recibir material original humano con cesión directa y revisión independiente; luego ingresarlo y verificarlo mediante las herramientas existentes.
 
 Commit: ea2a104f84cd60dfe4042b363662cbe3e484ac74.
+
+
+## Actualización 2026-12-01 — LNG-011B.23: cola de trabajo familia × variante
+
+Se incorporó un generador reproducible de matriz de captación que usa los 30 manifiestos y las 14 familias oficiales. El comando es npm --prefix 1 run plan:own-data. Expone 1358 pares esperados con el alcance actual (97 variantes), sin crear datos ni alterar manifiestos. Los estados separan recurso no declarado, revisión pendiente/incorrecta y revisión aprobada aún sin verificación de integridad. Tests añadidos para expansión, clasificación y rechazo de registros inválidos; CI pendiente de evidencia. La matriz no representa adquisición. Estado conservador: 0/30 paquetes completos acreditados; G-DATA-30 BLOQUEADA.

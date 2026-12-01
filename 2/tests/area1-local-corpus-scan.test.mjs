@@ -57,7 +57,7 @@ async function createArea1Root({withResource=false,wrongHash=false}={}) {
         format:"jsonl",byteLength:bytes.byteLength,
         sha256:wrongHash?"0".repeat(64):sha256Bytes(bytes),languageTag:"es-ES",
         variantTags:["es-ES"],observedScripts:["Latn"],direction:"ltr",
-        origin:"project-commissioned",rightsHolderReference:"project",
+        origin:"project-authored",rightsHolderReference:"project",
         rightsGrantReference:"grant:es-001",creatorReference:"creator:es-001",
         sourceReference:"source:es-001",createdAt:"2026-11-30T00:00:00.000Z",
         privacyStatus:"non-personal",

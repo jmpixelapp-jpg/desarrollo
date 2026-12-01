@@ -105,7 +105,7 @@ test("rechaza originales, derechos o privacidad sin aprobar",()=>{
     {rightsBasis:"third-party-license"}
   ]) {
     const rows=validRows();rows[0]={...rows[0],...overrides};
-    assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/falta original|rightsBasis|derechos|privacidad/i);
+    assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/falta original|rightsBasis|derechos|privacidad|titularidad original del proyecto/i);
   }
 });
 

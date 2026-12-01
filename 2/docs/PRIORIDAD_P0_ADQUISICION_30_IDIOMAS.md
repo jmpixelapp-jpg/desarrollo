@@ -569,3 +569,9 @@ Esto valida la integridad del límite de recursos, no añade cobertura de corpus
 Las 97 variantes ejecutan límites de presupuesto para grafemas, citas y números; cada extractor debe conservar el prefijo y dejar cola literal exacta como \`unprocessedRange\`. La CI registra 97 cortes por capa, con 14.578 unidades UTF-16 pendientes para grafemas, 9.215 para citas y 194 para números. Las colas son parciales intencionales y nunca se contabilizan como procesadas.
 
 Esto valida robustez y límites del software, no adquisición lingüística empírica. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
+
+## Enmienda DATA-24 — límites complejos de extracción por variante (2026-12-01)
+
+La suite propia de Área 2 recorre los 97 tags y comprueba CRLF, variation selectors, ZWJ, pares RI, enlaces Indic, citas anidadas, múltiples secuencias numéricas y textos largos. Exige offsets UTF-16 estables y colas literales cuando el presupuesto produce `partial`.
+
+CI 0.12.72: build y suite de Área 2 aprobados, auditor 30/97 aprobado e integración 2→3 aprobada. Los fixtures son QA sintético, no adquisición empírica. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, documentos humanos = 0, interpretación BLOQUEADA.

@@ -3145,3 +3145,18 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Integración global FAILURE — [#46569690952](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690952): Área 1 vuelve a fallar en `attributeValueValidity.xml` por SHA-256 no coincidente; Área 2 repite el conteo esperado 3/observado 0; Área 3 e integración real finalizaron SUCCESS. No se tocó el XML, su hash ni pruebas de otras carpetas.
 - El PR #79 sigue abierto y no integrado. La comparación reporta rama divergida: 15 commits por delante y 5 por detrás de `main`; GitHub informa `mergeable=false` en esta consulta. No se intenta merge ni se modifica la rama base desde Área 3.
 - Los cambios siguen limitados a `3/`. Adquisición real: 0 documentos humanos recibidos/verificados, 0/97 variantes aceptadas, 0/291 documentos mínimos. Fase B continúa bloqueada.
+
+
+## Cierre de brecha en el validador de procedencia — 2026-12-01
+
+La revisión del código encontró que `multilingual-corpus-readiness.ts` aún aceptaba `public-domain` y `open-license` cuando la combinación de derechos/clasificación era coherente. También podía admitir una obra anterior de un titular con permisos aprobados, porque no exigía una evidencia de creación específica para este proyecto.
+
+Corrección implementada:
+- El validador rechaza siempre `public-domain`, `open-license` y `public-nonpersonal`, aunque se declaren permisos/estados aprobados.
+- Cada evidencia debe declarar `projectCreationMode` (`team-created-for-project` o `commissioned-for-project`), `projectCreationReference` y `originalityDeclarationReference`. Las obras preexistentes y los campos ausentes se rechazan.
+- El adaptador Área 1→3 propaga los tres campos; si el productor no los entrega, el validador no admite el documento. Esto requiere que el contrato de producción de Área 1 los suministre antes de cualquier aceptación real.
+- Añadidas pruebas negativas para dominio público, licencia abierta, obra preexistente, ausencia de referencia de encargo y ausencia de declaración de originalidad; y prueba de propagación en el adaptador.
+
+Commits de implementación y pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba02861c1bfa68192338fff15798eba7b4c2`, `60bd7800b9364f626a50cebed44fcdf786fd718d`, `dc591566e930ed33e4d40db9eaf40574f4b889d2`. Los documentos normativos se actualizaron para reflejar el contrato.
+
+Esta mejora no acredita ningún original recibido. Conteo humano: 0 documentos; aceptación: 0/97 variantes; mínimo pendiente: 291. Área 1 deberá adaptar su productor/DTO en su propia carpeta; Área 3 no modifica archivos ajenos a `3/`.

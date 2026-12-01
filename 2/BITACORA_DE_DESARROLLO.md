@@ -2311,3 +2311,25 @@ Paquete actualizado a 0.12.66. CI sobre commit `c13485c4d68fbcf7fc924771d0b5ebf8
 Workflows: [Área 2→3 #46700112719](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112719) · [cruzada #46700112656](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112656). Reporte: `2/reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`; ficha: `2/docs/DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md`.
 
 La cobertura empírica no cambia. Todo el corpus QA sigue AI-assisted y excluido del intake; G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30 y la interpretación permanece BLOQUEADA.
+
+
+## DATA-19 — batería adversarial de Unicode y spans por variante (2026-12-01)
+
+Se corrige una brecha del segmentador propio: U+3099/U+309A (dakuten/handakuten combinantes) y U+FF9E/U+FF9F (equivalentes halfwidth) no estaban en la tabla de extensores. `grapheme-segmentation.ts` los agrega a `EXTEND_RANGES` y `source-surface-observations.ts` los clasifica como marcas combinantes.
+
+El auditor crea sondas QA en memoria para los 97 tags declarados. Los casos cubren combinantes de las escrituras objetivo, Hangul Jamo, conjunciones índicas, dakuten japoneses, emoji modificados/ZWJ, familia emoji, banderas RI, keycap, comillas y comillas abiertas, CRLF/U+2028/U+2029, controles LRM/RLM/aislantes, números mixtos y un surrogate aislado. Exige particiones completas y contiguas de los spans de puntos de código, grafemas y tramos de escritura, además de integridad de todos los spans auxiliares.
+
+CI observada en el workflow [#46702184915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46702184915): build Área 2 success; suite Área 2 **893/893**; auditor success; sondas **97/97 completas**, cero parciales; 13.907 puntos de código, 31.767 spans comprobados, 12.431 grafemas, 291 spans de cita y 291 candidatos numéricos. El build de Área 3 falla en `src/multilingual-corpus-readiness.ts` (TS2345/TS18048/TS2532, líneas 176/180/182), por lo que su suite y la integración 2→3 se saltan. Área 1 presenta tres fallos externos (320, 978, 980). No se modificaron las carpetas 1/ ni 3/.
+
+Reporte íntegro por variante: `2/reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`; ficha: `docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`.
+
+Los datos continúan siendo fixtures de QA asistidos por IA, no humanos, no gold y excluidos del intake productivo. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+
+## DATA-19.1 — integración de sondas adversariales a CI (2026-12-01)
+
+La auditoría `auditAssistantGeneratedCorpus` ejecuta automáticamente una sonda adversarial en memoria para cada variante del registro. El auditor valida estado complete, presencia de scripts esperados, secuencias combinantes específicas (incluidos dakuten japoneses), emoji ZWJ, RI, keycap, CRLF, citas, controles bidi, números y malformed surrogate. Se agregan particiones sin huecos ni solapamientos para puntos de código, grafemas y tramos de escritura.
+
+Se añade reporte con 97 filas de variante en `2/reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`. CI del paquete 0.12.67: build Área 2 success; 893/893 pruebas; auditor success; stress 97 complete, 0 partial; 13.907 puntos de código y 31.767 spans. Build Área 3 falla fuera de Área 2 y fuerza a saltar las etapas downstream de su propia carpeta. No se tocó el código de Área 3.
+
+No se cambia G-DATA-30/G-EXTRACT-30 ni la clasificación del material QA.

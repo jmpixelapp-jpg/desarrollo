@@ -1,0 +1,94 @@
+# DATA-14.3 — Ingesta de corpus JSONL con revisión autenticada
+
+**Área:** 2 — adquisición real de datos originales  
+**Paquete:** 0.12.55 al momento de esta entrega  
+**Fecha:** 2026-12-01  
+**Estado:** código, pruebas y modo de CLI publicados; CI de la iteración actual en comprobación
+
+## Propósito
+
+Conectar la verificación Ed25519 de primera parte con el formato de corpus JSONL que lee la CLI de los 30 paquetes de Área 1. Antes, el importador preservaba `resource.review.status = approved`, pero ese valor era una declaración del manifiesto, no una revisión autenticada. La API de ingesta normal continúa distinguiendo ese estado como `caller-attested-not-authenticated`.
+
+## Flujo firmado de un recurso
+
+1. Se lee el archivo JSONL original desde el paquete local, sin descargarlo ni publicarlo.
+2. El importador recalcula SHA-256 y longitud de los bytes originales, decodifica UTF-8 de forma estricta y comprueba que el texto JSONL represente exactamente esos bytes.
+3. Se valida el manifiesto, las filas JSONL, la autoría propia, titularidad del proyecto, derechos, privacidad, idioma, variante y partición.
+4. Para una revisión `approved`, se exige creador y entre dos y dieciséis revisores únicos, revisión UTC canónica y referencia de adjudicación.
+5. Cada firmante firma el mismo payload canónico con Ed25519. El payload incluye el hash y longitud del archivo y el manifiesto completo relevante, pero no incluye el texto literal.
+6. El importador verifica las firmas contra el trust store público administrado por el proyecto. Se rechazan claves no inscritas, revocadas, duplicadas, roles incorrectos, firmantes inesperados, firmas ausentes o payload alterado.
+
+## API
+
+- `createSourceCorpusJsonlAttestationPayload(input)`: genera el payload canónico que deben firmar las partes.
+- `signSourceCorpusJsonlResource(input, signerReference, keyId, role, privateKeyPem)`: firma como creador o revisor incluido en el manifiesto. Primero vuelve a validar el recurso y sus bytes.
+- `ingestVerifiedSourceCorpusJsonlResource(input, trustStore, attestations)`: recibe bytes, valida el recurso y verifica todas las firmas. Solo entonces devuelve `reviewAssurance: first-party-ed25519-signatures-verified`.
+- `signSourceAcquisitionPayload` y `verifySourceAcquisitionPayloadAttestations`: primitivas compartidas Ed25519 del proyecto para otros formatos de adquisición.
+- `ingestSourceCorpusJsonlResource(input)`: permanece como vía de observación no autenticada y conserva `reviewAssurance: caller-attested-not-authenticated`.
+
+## CLI para los 30 paquetes
+
+Sin parámetros de firma, la CLI puede observar el recurso, pero no cuenta una aprobación declarada como recurso aprobado:
+
+```sh
+npm --prefix 2 run ingest:own-data -- --project-id motor-literario --area1-root ../1
+```
+
+Para autenticar recursos aprobados se añade un trust store público independiente y un directorio privado de sobres de atestación:
+
+```sh
+npm --prefix 2 run ingest:own-data -- --project-id motor-literario --area1-root ../1 --trust-store ../private/trust-store.json --attestations-dir ../private/corpus-attestations
+```
+
+Los dos parámetros deben proporcionarse juntos. Cada sobre de recurso usa el nombre:
+
+`SHA256(UTF8(resourceId)).attestations.json`
+
+y este formato:
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "resourceId": "resource-id",
+  "attestations": [
+    {
+      "keyId": "creator-key",
+      "signerReference": "creator-reference",
+      "role": "creator",
+      "algorithm": "Ed25519",
+      "signatureBase64": "..."
+    }
+  ]
+}
+```
+
+Se exige una firma del creador y una de cada revisor declarado. En modo firmado, un archivo ausente o inválido bloquea el recurso: no se recurre silenciosamente al importador ordinario. Los manifiestos pendientes siguen siendo pendientes y no se autentican por tener un trust store presente.
+
+## Contabilidad de cobertura
+
+- `declaredApprovedCorpusResourceCount`: número de recursos cuyo manifiesto declara `approved`, sin asumir autenticidad.
+- `approvedCorpusResourceCount`: solo recursos aprobados con firmas Ed25519 verificadas.
+- `pendingCorpusResourceCount`: incluye recursos pendientes, aprobados sin firma y recursos declarados aprobados que no superan la verificación.
+- Cada recibo incluye `reviewAssurance` y `authenticatedSignerCount`, sin texto, excerpts ni anotaciones.
+
+La CLI informa `partial` cuando existen recursos corpus sin revisión autenticada. No altera `gateEffect: none` ni cambia automáticamente las puertas P0.
+
+## Seguridad y límites
+
+- Se usa exclusivamente el módulo integrado `node:crypto` de Node.js para Ed25519. No se añade una dependencia externa ni un proveedor de datos.
+- El trust store solo admite claves públicas Ed25519 y debe cargarse desde configuración controlada por el proyecto, separada del lote que se pretende verificar.
+- Las claves privadas se mantienen fuera del repositorio y no se leen durante la ingesta. La función de firma las recibe en memoria en el entorno seguro de quien firma.
+- La firma acredita posesión de una clave privada inscrita y consentimiento sobre el payload. No prueba por sí sola identidad civil, competencia lingüística, autoridad legal ni veracidad material del contenido. La inscripción, custodia y revocación de claves requieren un proceso administrativo del proyecto.
+- El software vuelve a calcular el hash de los bytes del archivo; no basta un SHA declarado por el manifiesto. Aun así, la verificación criptográfica de identidad y la evaluación lingüística humana son controles distintos.
+- Los tests crean textos y pares de claves efímeros para probar el software. No son corpus recibidos, no son anotación gold y no elevan cobertura.
+
+## Estado de adquisición y siguiente tarea
+
+En esta entrega no se han recibido documentos literarios/dialogales originales de autores humanos para los 30 idiomas. La implementación y los tests de integración no sustituyen ese trabajo.
+
+- G-DATA-30: **0/30**.
+- G-EXTRACT-30 integral: **0/30**.
+- Corpus literario/dialogal humano recibido: **0 documentos**.
+- Interpretación: **BLOQUEADA** hasta completar adquisición real y validación por idioma, variante y familia.
+
+Siguiente trabajo: preparar y custodiar el trust store de primera parte; recibir archivos creados originalmente dentro del proyecto, conservarlos en el staging privado de Área 1; obtener firmas reales de creadores y revisores competentes; ejecutar la CLI en las 97 variantes declaradas; corregir incidencias de adquisición y luego medir la extracción con gold independiente. No usar los datos sintéticos de pruebas como evidencia de cobertura.

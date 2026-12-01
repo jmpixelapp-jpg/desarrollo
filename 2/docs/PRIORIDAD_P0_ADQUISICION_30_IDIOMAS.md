@@ -525,3 +525,10 @@ La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC
 Área 2 puede crear internamente muestras originales asistidas por IA para probar el código cuando el propietario lo solicite. El paquete actual `2/data/assistant-generated-corpus-pilot/` contiene 291 borradores para 30 idiomas y 97 tags. Todos se clasifican `assistant-generated-original-draft`, no humanos, pendientes de revisión nativa, no gold y no empíricos. Sus tags regionales usan textos neutrales de idioma base y no constituyen validación dialectal.
 
 Este material queda fuera del intake productivo y no cuenta para G-DATA-30 ni G-EXTRACT-30. Sirve únicamente para QA mecánico de integridad, offsets, escritura/dirección y routing por tag. Ningún texto sintético, generado por IA o fixture puede abrir las puertas oficiales. La recepción empírica y la revisión humana requeridas siguen pendientes y no se falsifican.
+
+
+## Enmienda DATA-18 — pruebas de adquisición superficial sin elevar cobertura empírica (2026-12-01)
+
+El paquete de QA asistido por IA ejecuta también candidatos numéricos en ocho sistemas de dígitos (ASCII, fullwidth, arabic-indic, extended-arabic-indic, devanagari, bengali, thai y tamil). El auditor verifica el sistema esperado por idioma en cada documento y spans de grafemas, citas, delimitadores y números. La CI del paquete 0.12.65 procesó 291/291 documentos, 30 idiomas y 97 tags; 80.472 spans UTF-16 comprobados y 291/291 candidatos numéricos con sistema esperado.
+
+Esto es evidencia de regresión técnica de extractores propios sobre muestras AI-assisted neutrales. No acredita escritura humana, dialectos, revisión nativa, gold ni adquisición integral. El reporte se conserva en `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.

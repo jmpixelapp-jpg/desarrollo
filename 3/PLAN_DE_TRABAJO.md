@@ -2901,3 +2901,14 @@ El resolver de locale debe usar el catálogo target versionado para comprobar pe
 ## Integración del catálogo regional en ingesta
 
 La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE` antes de procesar un registro. No aceptar etiquetas no catalogadas ni cambiar casing/alias automáticamente. Consultar `docs/INGESTA_IDIOMA_VARIANTE.md`. Esta validación no reemplaza revisión de originalidad, derechos, privacidad ni revisión independiente. Confirmar CI del HEAD.
+
+
+## 2026-12-01 — QA de extracción sensible a escrituras
+
+- [x] Añadir observación de proporción de escritura esperada para snapshots largos, sin convertirla en detector de idioma ni bloqueo de admisión.
+- [x] Marcar controles bidi para revisión contextual y ampliar cobertura a ALM/LRM/RLM.
+- [x] Preservar texto original y no eliminar ZWJ/ZWNJ, marcas combinantes ni selectores de variación.
+- [x] Propagar observaciones a informes por variante e idioma y añadir pruebas sintéticas.
+- [x] Documentar límites y no añadir dependencias funcionales externas.
+- [ ] Ejecutar typecheck, build y suite en CI; no hay resultado de ejecución disponible para esta tanda.
+- [ ] Recibir documentos humanos originales autorizados y revisiones independientes; adquisición empírica sigue 0/30 idiomas y 0/97 variantes.

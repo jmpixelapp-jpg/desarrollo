@@ -1242,3 +1242,22 @@ DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene 
 
 
 CI commit e4f1f098: typecheck/build de Área 2, suite Área 2 e integración real 2→3 aprobados; suites de Áreas 1 y 3 continúan con fallos propios.
+
+
+## DATA-13 — estado verificado del intake orthography-unicode (2026-12-01)
+
+**Paquete Área 2:** 0.12.46  
+**Última validación de código:** commit f3d440f
+
+El escáner local de Área 2 procesa ahora tres flujos separados: léxico original, muestras orthography-unicode y corpus literario/dialogal/gold. Para orthography-unicode se verifican 30 archivos JSONL, uno por idioma base y seis muestras por archivo (180 muestras). El parser comprueba archivo regular, ruta bajo el paquete, UTF-8 estricto, byteLength, SHA-256, referencias de titularidad/creador/fuente, privacidad, idioma/variante base, scripts, dirección, esquema de seis tipos, IDs y correspondencia literal entre texto y puntos de código. La salida excluye muestras y notas.
+
+Inventario que el intake recibe estructuralmente:
+- Lexicon: 60 recursos JSONL y 1.440 entradas (30 core × 16; 30 expanded × 32).
+- Orthography-unicode: 30 recursos JSONL y 180 muestras (30 × 6).
+- Corpus literario/dialogal/gold: 0 documentos recibidos por esta entrada.
+
+Todos los recursos léxicos y ortográficos son borradores originales asistidos por IA, con revisión pending. No se presentan como escritura humana, no se promueven a gold y no abren ninguna puerta P0. Cobertura en estas familias: tags base de 30/30 idiomas; 30/97 variantes; 2/14 familias. Las variantes regionales no reciben cobertura por inferencia.
+
+**Puertas:** G-DATA-30 completo = 0/30; G-EXTRACT-30 integral = 0/30. La fase de interpretación continúa BLOQUEADA hasta que exista adquisición original y revisión suficiente en las 14 familias por variante, corpus pertinente y evaluación gold demostrable.
+
+**CI commit f3d440f:** Typecheck/build de Área 2 correcto; suite Área 2 818/818, 0 fallidas; prueba viva de 30 paquetes y 90 recursos aprobada; integración real 2→3 aprobada. El workflow global permanece fallido por pruebas externas: Área 1 reporta discrepancias de integridad CLDR/UCD; Área 3 falla su prueba regional zh-Hans. No se modificaron rutas fuera de 2/.

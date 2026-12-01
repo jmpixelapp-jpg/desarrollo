@@ -3234,3 +3234,10 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - Se reforzó el delimitador para reconocer líneas vacías con espacios/tabuladores y se añadieron punto ASCII y punto de ancho completo a zh/ja. Se conserva el punto de ancho completo nativo y la puntuación CJK existente.
 - Corrección de código en commit `d3f66f3a94d5abd3b4030b9a31bebc8cba17d85d`. Validación CI de este commit pendiente.
 - Los fallos observados antes de este ajuste fueron dos aserciones en la suite de segmentación; no se modifica la expectativa para ocultarlos.
+
+
+## Corrección de escapes del delimitador — 2026-12-01
+
+- El log de CI mostró que el último ajuste aún no separaba párrafos. La inspección directa del TypeScript identificó la causa: el patrón regex contenía barras invertidas duplicadas (`\\\\r`, `\\\\n`, `\\\\t`) y por tanto buscaba texto literal en vez de saltos de línea.
+- Se corrigieron los escapes del patrón a `\\r`, `\\n` y `\\t` en el código fuente. Commit: `5e6907aa9d387a34cb28586f2138aa3b9d2e4a12`.
+- La corrección requiere nueva CI; no se declara resuelta hasta que el test CRLF y la suite completa pasen.

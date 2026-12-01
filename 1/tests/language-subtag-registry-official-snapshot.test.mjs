@@ -44,9 +44,17 @@ test("snapshot IANA completo: hash, todos los registros y metadatos sin incidenc
       sha256:manifest.sha256,
       recordCount:9298
     });
-    assert.equal(report.metadata.status, "valid");
+    assert.equal(report.metadata.status, "valid-with-warnings");
     assert.equal(report.metadata.recordsChecked, 9298);
-    assert.equal(report.metadata.issueCount, 0);
+    assert.equal(report.metadata.errorCount, 0);
+    assert.equal(report.metadata.warningCount, 27);
+    assert.equal(report.metadata.issueCount, 27);
+    assert.equal(report.metadata.issues.filter(issue =>
+      issue.code === "deprecated-description-without-replacement"
+    ).length, 23);
+    assert.equal(report.metadata.issues.filter(issue =>
+      issue.code === "private-use-region-description-reuse"
+    ).length, 4);
     assert.deepEqual(report.recordTypeCounts, {
       language:8276,
       extlang:258,

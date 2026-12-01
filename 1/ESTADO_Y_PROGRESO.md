@@ -2142,3 +2142,8 @@ Publicado un lote candidato para 97/97 variantes: 194 muestras y 388 spans de or
 Workflow 46713702008 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46713702008), HEAD `64d9641f3ffb66d722dfa66bd3c45b64484fd741`: Área 1 build/type-check OK; 1.029/1.032 tests PASS. Las cinco pruebas de `sentence-segmentation` pasan, incluida la reproducción JSONL/registro con las 97 variantes, 194 muestras y 388 spans. Los tres fallos son checks CLDR/UCD anteriores: SHA de XML suplementarios, recuento UCD 29 vs 28 y hash de `LineBreakTest.txt`. Área 2 909/909; auditoría de QA IA 30/97 PASS no empírica; Área 3 build + 1272/1272; integración 21/21. CI global FAILURE por los tres checks previos de Área 1.
 
 Cobertura candidata de sentence-segmentation: 97/97 variantes, 194 muestras, 388 fronteras candidatas. Pendiente de revisión humana y adjudicación; no gold, no corpus empírico, sin integración en manifiestos activos. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.
+
+
+## LNG-011B.29 — recepción de revisión humana independiente
+
+Se añadió un kit reproducible para 194 muestras de sentence-segmentation, cada una ligada al hash exacto del texto y con dos espacios de revisión. Las respuestas requieren revisores opacos distintos, competencia/evidencia referenciadas, declaración de independencia y fecha UTC. Los desacuerdos requieren una tercera persona y una razón/evidencia de adjudicación. El auditor valida offsets UTF-16 y rechaza hashes obsoletos; nunca aprueba gold ni integra el paquete. No se han recibido revisiones humanas: plantillas 194, revisiones reales 0, gold aprobados 0, integración 0. Pruebas y CI pendientes.

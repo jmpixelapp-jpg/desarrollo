@@ -36,3 +36,17 @@ G-DATA-30 permanece 0/30. G-EXTRACT-30 permanece 0/30. La interpretación contin
 ## Propiedad
 
 El catálogo, los tipos, los validadores y las pruebas son desarrollo original dentro del proyecto. No se incorporan paquetes, servicios, corpus ni contenido de terceros.
+
+
+## DATA-14.1 — resultado CI del contrato separado (commit f0b0395, 2026-12-01)
+
+- Typecheck/build de Áreas 1, 2 y 3: correcto en workflow cruzado.
+- Suite de Área 2: **835/835**, 0 fallidas, 0 omitidas.
+- Integración real Área 2→3: **15/15**, 0 fallidas.
+- Integración cruzada 1→2→3: **21/21**, 0 fallidas.
+- Suite Área 3 en los workflows: **1185/1190**, 5 fallidas por validaciones de su catálogo de regiones/variantes (tests 595, 600, 601, 602 y 617).
+- Suite Área 1 en flujo cruzado: **934/937**, 3 fallidas en verificación local XML/UCD/hash/licencia (tests 320, 907 y 909).
+
+Los workflows completos siguen en rojo por los fallos de las suites propietarias de Área 1 y Área 3; la compilación, suite e integración de Área 2 quedan verdes. No se modificó ningún archivo fuera de `2/` en DATA-14.1.
+
+**Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.

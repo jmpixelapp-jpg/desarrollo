@@ -810,3 +810,17 @@ La primera implementación DATA-14 amplió `DocumentSnapshot.language` a los 30 
 - Se retira el caso turco de la prueba de `entity-mentions`: ese extractor sigue usando el snapshot legacy y todavía no declara compatibilidad con todos los idiomas. La prueba de case-fold turco permanece en la unidad Unicode propia, separada de la capacidad de interpretación del motor.
 
 Esta corrección habilita **la observación de superficie de fuentes declaradas en los 30 idiomas**, no los extractores semánticos completos. No acredita adquisición de corpus humano, morfología, sintaxis ni interpretación multilingüe. Las puertas G-DATA-30 y G-EXTRACT-30 siguen cerradas.
+
+
+## DATA-14.1 — resultado CI del contrato separado (commit f0b0395, 2026-12-01)
+
+- Typecheck/build de Áreas 1, 2 y 3: correcto en workflow cruzado.
+- Suite de Área 2: **835/835**, 0 fallidas, 0 omitidas.
+- Integración real Área 2→3: **15/15**, 0 fallidas.
+- Integración cruzada 1→2→3: **21/21**, 0 fallidas.
+- Suite Área 3 en los workflows: **1185/1190**, 5 fallidas por validaciones de su catálogo de regiones/variantes (tests 595, 600, 601, 602 y 617).
+- Suite Área 1 en flujo cruzado: **934/937**, 3 fallidas en verificación local XML/UCD/hash/licencia (tests 320, 907 y 909).
+
+Los workflows completos siguen en rojo por los fallos de las suites propietarias de Área 1 y Área 3; la compilación, suite e integración de Área 2 quedan verdes. No se modificó ningún archivo fuera de `2/` en DATA-14.1.
+
+**Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.

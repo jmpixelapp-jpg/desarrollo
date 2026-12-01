@@ -37,3 +37,15 @@ El modo de adquisición descarga únicamente desde el commit fijado y rechaza ar
 - Release: https://github.com/unicode-org/cldr/tree/release-49
 - Commit inmutable: https://github.com/unicode-org/cldr/commit/96e54b273d2da4ec6fbad350ba19ff23fa24a588
 - Licencia del contenido de datos: `LICENSE` (Unicode-3.0)
+
+## Locales regionales adicionales — 29 archivos
+
+Se incorporaron 29 XML adicionales con datos regionales/script de 18 grupos del catálogo, en `common/main/`, además de los 30 locales base. El detalle de cada archivo, bytes y SHA-256 está en `VARIANT_MANIFEST.json`; la explicación de alcance y exclusiones está en `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+Para comprobar el lote regional sin red:
+
+```sh
+npm --prefix 1 run verify:cldr-variant-reference
+```
+
+No contar como adquisición las 34 etiquetas cuyo XML solo declara identidad ni las 4 etiquetas sin archivo directo. Los XML regionales son referencia externa CLDR Unicode-3.0, fuera de runtime y no constituyen paquetes de datos propios.

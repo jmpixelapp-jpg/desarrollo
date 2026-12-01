@@ -253,3 +253,8 @@ Paquete Área 2: 0.12.63. La auditoría de manifiestos de Área 1 sobre el HEAD 
 DATA-16 no crea cobertura lingüística: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Los recursos lexicon/orthography siguen AI-assisted y pendientes de revisión nativa. Corpus narrativo/dialogal humano recibido = 0. La interpretación permanece BLOQUEADA.
 
 Siguiente paso obligatorio: recibir originales creados dentro del proyecto por autores humanos, por idioma y variante, en staging privado de Área 1; verificar autoría, titularidad, privacidad, hash y firmas reales de creador/revisores con claves privadas fuera de Git; auditar cada familia y cada manifiesto; procesar únicamente literary-corpus/dialogue-corpus/gold-evaluation con parsers propios aprobados; después medir extracción por idioma/variante/familia. No completar con datos externos, traducciones, textos generados presentados como humanos ni fixtures sintéticas. No tocar carpetas 1/ o 3/.
+
+
+### DATA-16.1 — estado de verificación (2026-12-01)
+
+La salida pública por variante normaliza los contadores de familia y evita diferencias de prototipo. El commit correctivo `97056365811b395e11904208a8f1d48f5c7ef54b` pasó build/typecheck, la suite de Área 2 (885/885) y la integración Área 2→3 (15/15). Los workflows globales muestran fallos en suites de otras carpetas; no modificar Áreas 1 ni 3 desde esta continuidad. Cobertura empírica sigue 0/30 y la interpretación permanece bloqueada.

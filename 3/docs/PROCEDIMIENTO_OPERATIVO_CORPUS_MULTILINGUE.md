@@ -587,3 +587,14 @@ Se ampliaron los 30 anexos \`docs/gold-guides/{language}.md\` con una sección 7
 La cola JSONL de 97 variantes sigue siendo la fuente de trabajo granular. El anexo de idioma no autoriza automáticamente ninguna de sus variantes: las preguntas deben concretarse con especialistas para cada tag BCP 47 exacto. Cada decisión conserva \`pass|fail|uncertain\`, justificación y referencia de evidencia minimizada. Se permite abstención por falta de contexto/competencia. Aceptación exige ocho \`pass\`; cualquier incertidumbre bloquea.
 
 La documentación de los 30 idiomas es material original de trabajo del proyecto, no una certificación lingüística. Todos los anexos siguen \`draft-unreviewed\`; no se han generado revisiones humanas, aprobaciones gold ni respuestas humanas por este trabajo.
+
+
+## 51. Fixtures ejecutables del flujo de revisión para 97 variantes — 2026-12-01
+
+Se incorpora \`data/locale-review-workflow-fixtures-97/review-workflow-fixtures.jsonl\` con 776 casos sintéticos: ocho escenarios por cada una de las 97 variantes del catálogo. Los escenarios cubren consenso de aceptación, consenso de rechazo, adjudicación de desacuerdo, abstención, aceptación bloqueada por dimensión incierta, rúbrica incompleta, mezcla de variantes y referencias duplicadas de revisor.
+
+Los fixtures se ejecutan contra la función real \`assessMultilingualLinguisticReviews\` en \`tests/multilingual-locale-review-workflow-fixtures.test.mjs\`; no son meras muestras documentales. Las pruebas exigen coincidencia del estado y decisión esperados, y verifican que ningún resultado de fixture pueda convertirse en corpus humano ni en admisión.
+
+**Límite esencial:** son pruebas del contrato de revisión y de sus controles, no pruebas de competencia lingüística ni ejemplos correctos/incorrectos en los 97 dialectos o variantes. No incluyen fragmentos de respuesta ni texto humano. Cada fixture tiene \`synthetic: true\`, \`fixtureOnly: true\`, \`containsHumanResponse: false\`, \`containsSourceText: false\`, \`countsAsValidatedLanguageExample: false\` y \`countsAsHumanCorpus: false\`. La repetición del escenario por tag verifica el aislamiento de scope BCP 47; no afirma que el caso esté adaptado lingüísticamente a esa región.
+
+Pruebas esperadas: 776 ejecuciones, 97 scopes exactos y ocho escenarios por scope. La validación de naturalidad, ortografía, gramática, pragmática y ajuste regional sigue pendiente de especialistas independientes con evidencia específica de la variante.

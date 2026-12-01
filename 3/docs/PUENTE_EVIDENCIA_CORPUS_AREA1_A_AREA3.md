@@ -190,3 +190,12 @@ El tipo de Área 3 ahora modela `goldReviewReference` como opcional, porque Áre
 Pruebas del adaptador: `tests/multilingual-corpus-area1-jsonl-adapter.test.mjs`. Los fixtures de esa suite son datos sintéticos de prueba y nunca se contabilizan como corpus adquirido.
 
 **Límite actual:** el adaptador está implementado para el contrato JSONL 1.0.0 documentado, pero aún no se ha recibido un lote real de Área 1 para ejecutar una validación end-to-end de adquisición. Tampoco cubre OCR/EPUB/DOCX, anotaciones gold por fenómeno ni otros formatos; esos requieren DTOs específicos.
+
+
+## Reconciliación cerrada del catálogo completo de variantes — Área 3
+
+El adaptador incremental compara ahora el conjunto completo de etiquetas de los 30 manifiestos recibidos contra la instantánea auditada en `src/multilingual-corpus-target-variants.ts`. Rechaza tanto tags ausentes como tags inesperados, aunque el lote incremental en sí solo contenga una variante válida. Esto evita que una lista de manifiestos incompleta o desactualizada reduzca silenciosamente el objetivo de cobertura.
+
+Cuando Área 1 cambie legítimamente el catálogo, el flujo debe detenerse: auditar los 30 manifiestos, revisar el cambio de alcance, actualizar la instantánea de Área 3 y sus pruebas/documentación en el mismo cambio coordinado. No se debe relajar la comparación para aceptar un alcance desconocido.
+
+La comparación solo comprueba consistencia de catálogo; no acredita que existan documentos, autores, permisos ni datos reales. Las pruebas usan fixtures sintéticos de software y no cuentan como adquisición.

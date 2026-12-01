@@ -3063,3 +3063,14 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Integración Área 2→3: **SUCCESS**, workflow [#46565672797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565672797).
 - Integración global 1→2→3: **SUCCESS**, workflow [#46565673004](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565673004).
 - La aprobación es técnica: verifica estructura, cobertura declarada y SHA-256. No acredita corrección nativa ni corpus empírico real.
+
+
+## Corpus original propio — ampliación 60 documentos — 2026-11-30
+
+- Se incorporó `data/corpus-original-seed-30/expansion-60.jsonl`: **60 textos nuevos**, dos por idioma base, compuestos independientemente en 30 idiomas.
+- Acumulado: **90 textos originales redactados**, **3 por cada uno de los 30 idiomas base**.
+- Cobertura por etiquetas: **30/97** (solo códigos base); 67 variantes regionales continúan sin piezas propias específicas.
+- Se amplió `tests/original-seed-corpus-30.test.mjs` para validar 60 registros, IDs únicos, dos documentos por idioma y procedencia/estado de todos los registros.
+- Clasificación honesta: ORIGINAL_AUTHORED_UNREVIEWED. Autoría asistida; titularidad humana y revisión lingüística independientes pendientes.
+- Estos textos no son documentos empíricos recopilados del mundo real, no cuentan para adquisición verificada y no elevan readiness: **0/97**.
+- No se incorporó material de terceros. No se modificó ninguna carpeta fuera de `3/`.

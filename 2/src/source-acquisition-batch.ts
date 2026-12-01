@@ -1098,6 +1098,150 @@ function validateSourceAcquisitionTrustStore(
   return keys;
 }
 
+
+export interface SourceAcquisitionExpectedSigner {
+  readonly signerReference: string;
+  readonly role: SourceAcquisitionAttestationRole;
+}
+
+/**
+ * Firma un payload UTF-8 canónico suministrado por un módulo de adquisición.
+ * Permite que los formatos de corpus vinculen sus bytes y manifiestos sin
+ * duplicar la implementación Ed25519.
+ */
+export function signSourceAcquisitionPayload(
+  payloadValue: unknown,
+  signerReferenceValue: unknown,
+  keyIdValue: unknown,
+  roleValue: unknown,
+  privateKeyPemValue: unknown
+): SourceAcquisitionAttestation {
+  if (typeof payloadValue !== "string" || payloadValue.length === 0 || payloadValue.length > 1_000_000) {
+    throw new TypeError("payload debe ser una cadena UTF-8 no vacía de hasta 1.000.000 unidades.");
+  }
+  const signerReference = requireString(signerReferenceValue, "signerReference", 256);
+  const keyId = requireString(keyIdValue, "keyId", 128);
+  if (!/^[A-Za-z0-9._:-]+$/u.test(keyId)) throw new TypeError("keyId contiene caracteres no permitidos.");
+  if (roleValue !== "creator" && roleValue !== "reviewer") {
+    throw new TypeError("role debe ser creator o reviewer.");
+  }
+  const privateKeyPem = requireString(privateKeyPemValue, "privateKeyPem", 8_192);
+  let privateKey: KeyObject;
+  try {
+    privateKey = createPrivateKey(privateKeyPem);
+  } catch {
+    throw new TypeError("privateKeyPem no contiene una clave privada válida.");
+  }
+  if (privateKey.asymmetricKeyType !== "ed25519") {
+    throw new TypeError("La clave privada debe ser Ed25519.");
+  }
+  let signature: Uint8Array;
+  try {
+    signature = signBytes(null, utf8Encode(payloadValue), privateKey);
+  } catch {
+    throw new Error("No se pudo firmar el payload Ed25519.");
+  }
+  if (signature.length !== 64) throw new Error("La firma Ed25519 generada tiene una longitud inesperada.");
+  return Object.freeze({
+    keyId,
+    signerReference,
+    role: roleValue,
+    algorithm: "Ed25519",
+    signatureBase64: encodeBase64(signature)
+  });
+}
+
+function verifyPayloadAttestations(
+  payloadValue: string,
+  expectedSignerValues: readonly SourceAcquisitionExpectedSigner[],
+  rawAttestations: unknown,
+  trustKeys: ReadonlyMap<string, ValidatedTrustedKey>,
+  label: string
+): number {
+  if (expectedSignerValues.length === 0 || expectedSignerValues.length > 17) {
+    throw new RangeError(label + " requiere entre 1 y 17 firmantes declarados.");
+  }
+  const expectedSigners = new Map<string, SourceAcquisitionAttestationRole>();
+  for (let index = 0; index < expectedSignerValues.length; index += 1) {
+    const item = expectedSignerValues[index]!;
+    const signerReference = requireString(item.signerReference, label + ".expectedSigners[" + index + "].signerReference", 256);
+    if (item.role !== "creator" && item.role !== "reviewer") {
+      throw new TypeError(label + ".expectedSigners[" + index + "].role no es válido.");
+    }
+    if (expectedSigners.has(signerReference)) {
+      throw new Error(label + " contiene referencias de firmante duplicadas.");
+    }
+    expectedSigners.set(signerReference, item.role);
+  }
+  const rawItems = readArray(rawAttestations, label + ".attestations", 17);
+  if (rawItems.length !== expectedSigners.size) {
+    throw new Error(label + " requiere exactamente una firma por cada firmante declarado.");
+  }
+  const attestations = rawItems.map((item, index) => validateAttestation(item, label + ".attestations[" + index + "]"));
+  const seenSigners = new Set<string>();
+  const seenKeyIds = new Set<string>();
+  const payload = utf8Encode(payloadValue);
+  for (const attestation of attestations) {
+    if (seenSigners.has(attestation.signerReference)) {
+      throw new Error(label + " contiene firmas duplicadas para una misma referencia de firmante.");
+    }
+    if (seenKeyIds.has(attestation.keyId)) {
+      throw new Error(label + " contiene keyId repetidos en sus atestaciones.");
+    }
+    seenSigners.add(attestation.signerReference);
+    seenKeyIds.add(attestation.keyId);
+    if (expectedSigners.get(attestation.signerReference) !== attestation.role) {
+      throw new Error(label + " contiene una firma cuyo rol o referencia no corresponde a la declaración.");
+    }
+    const trusted = trustKeys.get(attestation.keyId);
+    if (!trusted || trusted.signerReference !== attestation.signerReference) {
+      throw new Error(label + " contiene una clave no inscrita para el firmante declarado.");
+    }
+    if (trusted.status !== "active") throw new Error(label + " contiene una clave revocada.");
+    if (!trusted.roles.includes(attestation.role)) {
+      throw new Error(label + " contiene una clave sin autorización para el rol declarado.");
+    }
+    let valid = false;
+    try {
+      valid = verifyBytes(null, payload, trusted.publicKey, decodeBase64(attestation.signatureBase64, label));
+    } catch {
+      valid = false;
+    }
+    if (!valid) throw new Error(label + " contiene una firma inválida o un payload alterado.");
+  }
+  for (const signerReference of expectedSigners.keys()) {
+    if (!seenSigners.has(signerReference)) {
+      throw new Error(label + " no contiene la firma obligatoria de " + signerReference + ".");
+    }
+  }
+  return attestations.length;
+}
+
+/**
+ * Verifica firmas sobre un payload de otro módulo del proyecto contra el mismo
+ * trust store Ed25519; el payload no se acepta como dato del trust store.
+ */
+export function verifySourceAcquisitionPayloadAttestations(
+  payloadValue: unknown,
+  expectedSignerValues: readonly SourceAcquisitionExpectedSigner[],
+  rawAttestations: unknown,
+  trustStoreValue: unknown,
+  projectIdValue: unknown
+): number {
+  if (typeof payloadValue !== "string" || payloadValue.length === 0 || payloadValue.length > 1_000_000) {
+    throw new TypeError("payload debe ser una cadena UTF-8 no vacía de hasta 1.000.000 unidades.");
+  }
+  const projectId = requireString(projectIdValue, "projectId", 256);
+  const trustKeys = validateSourceAcquisitionTrustStore(trustStoreValue, projectId);
+  return verifyPayloadAttestations(
+    payloadValue,
+    expectedSignerValues,
+    rawAttestations,
+    trustKeys,
+    "payload"
+  );
+}
+
 function verifyDocumentAttestations(
   document: ValidatedBatchDocument,
   rawAttestations: unknown,

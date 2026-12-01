@@ -170,7 +170,6 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
     variants,
     unassignedRows,
     malformedRows: parsed.malformed,
-    countsAsHumanCorpus: false,
     admissionLedgerFindings: ledgerAudit?.findings ?? [],
     countsAsHumanCorpus: false,
     interpretation: "La verificación de bytes no equivale a revisión independiente ni a admisión. Las autorizaciones activas del ledger solo cuentan cuando también coinciden respuesta, bytes verificados y revisión aceptada; son autorizaciones registradas, no certificación de admisión material. Este informe conserva admittedHumanResponses=0 y no certifica identidad, consentimiento legal, originalidad, calidad lingüística ni representatividad."
@@ -181,6 +180,7 @@ const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1]
 if (invokedPath && import.meta.url === invokedPath) {
   const manifestPath = process.argv[2];
   const reviewManifestPath = process.argv[3];
+  const admissionLedgerPath = process.argv[4];
   if (!manifestPath) {
     process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl] [admission-ledger.jsonl]\n");
     process.exitCode = 2;

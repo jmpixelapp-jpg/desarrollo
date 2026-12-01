@@ -140,3 +140,9 @@ Si el productor omite el mapa, el estado es `not-scoped`: no se afirma cobertura
 A partir de readiness 0.5.0, declarar `targetVariantTagsByLanguage` es requisito para que un idioma alcance `candidate-ready`. La omisión produce el bloqueo `target-variant-scope-not-declared` y `variantCoverage.status = not-scoped`. Para obtener un resultado `candidate-ready-30`, el productor debe proporcionar el alcance explícito para los 30 idiomas, extraído de los manifiestos vigentes de Área 1.
 
 La compatibilidad de lectura de DTOs antiguos se mantiene, pero los datos antiguos sin alcance no superan la Puerta A. El mapa de variantes no debe generarse a partir de los tags observados en los propios registros: eso ocultaría variantes no adquiridas. Esta validación no inventa variantes ni prueba su representatividad; exige que el productor entregue el inventario rector.
+
+## Solicitud de ruta aislada para corpus externos de voz — Common Voice 27.0
+
+Área 3 creó `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md`. El intake de paquetes propios no debe usarse para Common Voice: ese staging requiere recursos creados por el equipo o encargados con derechos a favor del proyecto. Se solicita a Área 1 confirmar/proponer una ruta DTO independiente `external-evaluation-only`, fuera de `own-language-packs`, para MP3+TSV, release/locale/licencia, hashes, integridad de pares, separación de hablantes/prompts y privacidad. La solicitud no implica que la ruta exista ni que Área 1 la haya aprobado.
+
+El DTO externo debe distinguir dataset/release/locale, fuente, waiver CC0 de textos, licencia exacta, digest de medios/transcripciones, métricas de pares huérfanos/duplicados, particiones y controles anti-reidentificación. Excluir datos demográficos. Área 3 solo podrá admitirlo para evaluación externa de voz, nunca como corpus literario ni para cerrar G-DATA-30.

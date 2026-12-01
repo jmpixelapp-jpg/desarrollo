@@ -578,3 +578,12 @@ Cada elemento mantiene \`independentHumanReview: pending\`, \`awaiting-specialis
 Las dimensiones de originalidad y privacidad requieren \`pass\` para aceptar; cualquier \`fail\` o \`uncertain\` en cualquiera de las ocho impide la aceptación global. La rúbrica no puede probar por sí misma la autoría, consentimiento legal, identidad, competencia o independencia del revisor.
 
 Pruebas en \`tests/multilingual-locale-quality-rubric-work-queue.test.mjs\`: cardinalidad 97, cobertura de los 30 idiomas, igualdad exacta con el catálogo de variantes, ocho dimensiones por variante y ausencia de estados aprobados. El archivo no contiene respuestas humanas ni corpus de terceros.
+
+
+## 50. Anexos operativos por lengua para las ocho dimensiones — 2026-12-01
+
+Se ampliaron los 30 anexos \`docs/gold-guides/{language}.md\` con una sección 7 específica por lengua. Cada sección adapta las preguntas de las ocho dimensiones al sistema de escritura y a focos de evaluación pertinentes (por ejemplo, controles RTL y vocalización para escrituras árabes; Hans/Hant y segmentación para chino; tratamientos y partículas para japonés/coreano; segmentación y cortesía para tailandés; separación Bokmål/Nynorsk para noruego). Los puntos son preguntas de investigación, no normas ni afirmaciones de corrección.
+
+La cola JSONL de 97 variantes sigue siendo la fuente de trabajo granular. El anexo de idioma no autoriza automáticamente ninguna de sus variantes: las preguntas deben concretarse con especialistas para cada tag BCP 47 exacto. Cada decisión conserva \`pass|fail|uncertain\`, justificación y referencia de evidencia minimizada. Se permite abstención por falta de contexto/competencia. Aceptación exige ocho \`pass\`; cualquier incertidumbre bloquea.
+
+La documentación de los 30 idiomas es material original de trabajo del proyecto, no una certificación lingüística. Todos los anexos siguen \`draft-unreviewed\`; no se han generado revisiones humanas, aprobaciones gold ni respuestas humanas por este trabajo.

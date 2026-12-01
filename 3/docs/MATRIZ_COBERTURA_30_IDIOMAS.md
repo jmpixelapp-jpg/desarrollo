@@ -222,3 +222,10 @@ El consumidor de Área 3 excluye registros sintéticos, mixtos/desconocidos, dis
 ## Puerta A — alcance de variantes obligatorio (readiness 0.5.0)
 
 La cobertura por código base no es suficiente. Para cada una de las 30 filas de idioma, el productor debe declarar el inventario de variantes objetivo en el manifiesto de Área 1 y exportarlo a `targetVariantTagsByLanguage`. Área 3 compara ese alcance con documentos independientes aceptados y lista faltantes. Sin inventario para un idioma, registrar `target-variant-scope-not-declared`; no marcarlo candidate-ready. No inferir alcance a partir de las variantes presentes en los datos.
+
+
+## Nuevas rutas de fuente para los ocho idiomas sin presencia en Common Corpus/MOT — 2026-11-30
+
+La búsqueda dirigida está detallada en `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. Se identificaron candidatos institucionales para sv (Språkbanken), he (htext/Knesset), cs y da (ParlaMint/ParlSpeech/ParlLawSpeech), no (ParlaMint/Norwegian Parliamentary Debates Dataset), y bibliotecas de obras que requieren evaluación por registro para hi, ro y ta (Wikisource). JRC-Acquis se clasifica como paralelo/traducido, no como original monolingüe sin evidencia del documento fuente.
+
+**No cambia ninguna fila de adquisición:** las rutas son candidatas, no datos recibidos. No hay documentos originales autorizados, snapshots ni digests de Área 1 en esta tanda. LANG-01 sigue pendiente en los 30 idiomas; Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA.

@@ -325,3 +325,26 @@ test("adapter advertises and accepts the gapping operation", () => {
     operation: "verbal-ellipsis-candidates"
   }));
 });
+
+
+test("matches uppercase preposition forms using the project Unicode key view", () => {
+  const result = run("Ana fue AL mercado y Bruno A la tienda.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.sourcePrepositionEvidence.excerpt, "AL");
+  assert.equal(result.findings[0].value.parallelPrepositionEvidence.excerpt, "A");
+});
+
+test("preposition key matching uses the project Unicode view rather than runtime lowercase", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/verbal-ellipsis-candidates.ts", import.meta.url),
+    "utf8"
+  );
+  const start = source.indexOf("function collectPrepositions(");
+  const end = source.indexOf("function findTrailingCoordinator(", start);
+  assert.ok(start >= 0 && end > start);
+  const section = source.slice(start, end);
+  assert.equal(section.includes(".toLowerCase("), false);
+  assert.ok(section.includes("normalizeProjectLookupKey"));
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

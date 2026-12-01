@@ -2858,3 +2858,18 @@ Matriz actualizada: veinte fuentes ejecutables, siete adaptadores sin fuente en 
 Validado el snapshot con flujo conversacional, calidad del diálogo y dependencias de contexto: Área 3 #46543016040, **1077/1077**; Área 2→3 #46543016041, **656/656**; y global 1→2→3 #46543016127, success con suites 861/861, 656/656, 1077/1077 y 21/21. TypeScript/build de Área 3 correctos y sin pruebas omitidas.
 
 La inspección de árbol confirma 27 adaptadores/27 pruebas unitarias, veinte operaciones del workflow y ocho archivos de integración que cubren las fuentes en grupos. Se corrigió el recuento de pruebas en la matriz para que no confunda archivos de prueba con fuentes cubiertas.
+
+
+## 2026-11-30 — Directriz rectora: obtención de datos en 30 idiomas antes de interpretación
+
+**Objetivo:** registrar una instrucción persistente para todas las sesiones futuras de Carpeta 3, con el catálogo exacto de 30 idiomas indicado por el usuario y una secuencia de trabajo no negociable.
+
+**Decisión:** priorizar Fase A (obtención y preservación verificable de datos en inglés, chino mandarín, español, francés, alemán, ruso, japonés, portugués, italiano, árabe, coreano, neerlandés, hindi, bengalí, urdu, turco, polaco, sueco, persa/farsi, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, tailandés, danés, noruego y tamil) antes de Fase B (interpretación lingüística y narrativa correcta de los datos en esos mismos 30 idiomas).
+
+**Archivos documentales:** se crea `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`; se actualizan `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
+
+**Responsabilidades:** Carpeta 3 valida e integra por contratos; no duplica la ingesta de Área 1 ni la propiedad del grafo narrativo de Área 2, y no modifica archivos fuera de `3/`.
+
+**Pruebas/validación:** cambio exclusivamente documental; no se ejecutaron typecheck, build ni tests. No se declara implementación multilingüe nueva ni cobertura 30/30. La Puerta A queda ABIERTA/NO ACREDITADA y la Puerta B BLOQUEADA hasta A.
+
+**Límites y continuación:** la siguiente sesión debe leer la directriz, auditar el primer pendiente real de obtención en la matriz y trabajar en él con código/fixtures/pruebas cuando corresponda. No dedicar prioridad a tareas secundarias mientras la Fase A siga abierta.

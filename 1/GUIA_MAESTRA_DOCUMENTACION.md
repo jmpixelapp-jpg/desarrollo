@@ -69,7 +69,7 @@ Este conteo es deliberadamente conservador. No contar como adquisición los cód
 | LNG-011D | Auditoría total y cierre G-DATA-30 | **Bloqueada** | Evidencia reproducible de que cada una de las 30 fichas cumple todos los criterios. |
 | LNG-012 | Interpretación lingüística correcta | **Bloqueada** | Inicio posterior al cierre formal de G-DATA-30. |
 
-**Siguiente tarea concreta:** LNG-011A.2. Inspeccionar uno por uno los repositorios/treebanks concretos señalados en el inventario. Para cada recurso, revisar README, LICENSE, procedencia y derechos del texto base, versión, idioma/variante, tamaño, géneros/dominios, splits train/dev/test, anotaciones, restricciones de uso y distribución. Registrar aprobado/rechazado/pendiente con justificación. No descargar ni empaquetar una fuente cuyo permiso no esté resuelto.
+**Siguiente tarea concreta:** producción de contenido nuevo para los idiomas según AUT-DATA-30: cuatro textos nuevos por cada uno de los 30 idiomas base (120 filas), luego ampliación específica para las 67 variantes y recursos de morfología/sintaxis. LNG-011A.2 queda como antecedente del inventario externo, no como tarea a repetir al recibir «continúa».
 
 ## 4. Familias de datos que deben cubrirse
 
@@ -192,21 +192,18 @@ Antes de aprobar o incorporar un recurso, registrar al menos:
 
 No subir contenido cuyo permiso no permita su distribución en el repositorio. En ese caso, versionar solo la información legal/técnica que sí esté permitida y documentar una vía de obtención autorizada, sin descargar datos en tiempo de ejecución.
 
-## 11. Instrucción exacta para la próxima sesión
+## 11. Instrucción exacta para la próxima sesión — CONTENIDO, NO HERRAMIENTAS
 
-Al retomar, no iniciar interpretación ni ampliar capacidades secundarias. Continuar así:
+1. Confirmar que la rama sigue en main y revisar el HEAD actual.
+2. Leer docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
+3. Revisar los archivos de datos existentes y sus IDs para evitar duplicados.
+4. Crear el siguiente lote: cuatro textos originales nuevos por cada uno de los 30 idiomas base (120 registros), redactados directamente en cada lengua y en cuatro clases diferentes.
+5. Después ampliar las 67 variantes con contenido específico por tag y crear datos de morfología, sintaxis, léxico, nombres/transliteración, narrativa y diálogo.
+6. Guardar los datos en data/own-language-packs/drafts/ y verificar cobertura, IDs, UTF-8, byteLength y SHA-256.
+7. Añadir pruebas/verificadores solo si hacen falta para ese lote; no crear otro kit vacío como entregable principal.
+8. Actualizar el inventario de contenido creado, el estado, el plan y la bitácora.
 
-1. Confirmar que la rama sigue siendo `main` y que el área propia sigue siendo `1/`.
-2. Leer esta guía y los seis documentos de fuente de verdad del apartado 2.
-3. Abrir `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y continuar **LNG-011A.2**.
-4. Seleccionar el siguiente treebank/dataset de la lista oficial; inspeccionar su repositorio concreto y revisar por separado la licencia de anotación y los derechos del texto fuente.
-5. Registrar una ficha completa por recurso; no aprobarlo hasta verificar variante, contenido, tamaño, géneros, particiones y condiciones.
-6. Actualizar matriz, estado, plan y bitácora en el mismo lote de cambios. Si hay evidencia de adquisición real, añadir manifiesto/checksum y pruebas de integridad.
-7. Ejecutar las validaciones aplicables y documentar el resultado exacto. No afirmar que G-DATA-30 se cerró hasta tener evidencia de los 30 paquetes.
-
-**Siguiente hito verificable:** auditoría individual de recursos candidatos para los 30 idiomas, comenzando por LNG-011A.2; después, adquisición autorizada LNG-011B. La interpretación LNG-012 solo se habilita cuando G-DATA-30 esté cerrada.
-
----
+La revisión humana, los derechos y la privacidad siguen siendo requisitos para aprobar/integrar, pero no detienen la creación de contenido original. La interpretación LNG-012 de producto continúa bloqueada hasta G-DATA-30.
 
 ## 12. Historial de esta guía
 
@@ -237,14 +234,16 @@ La subcapa CLDR 49 está publicada bajo `data/reference/cldr/49/`, con 30/30 loc
 
 ## 15. Paquetes propios de datos lingüísticos — LNG-011B
 
-El esquema y la puerta de aceptación están en `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`. El registro maestro y las 30 plantillas vacías están en `data/own-language-packs/`. El validador TypeScript se encuentra en `src/language-data-package.ts` y su API se exporta desde `src/index.ts`; el auditor local de archivos se encuentra en `scripts/audit-own-language-packages.mjs`; las pruebas están en `tests/language-data-package.test.mjs` y `tests/own-language-package-registry.test.mjs`.
+El esquema y la puerta de aceptación están en `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`. El registro maestro y los 30 manifiestos están en `data/own-language-packs/`. El validador TypeScript se encuentra en `src/language-data-package.ts` y su API se exporta desde `src/index.ts`; el auditor local de archivos se encuentra en `scripts/audit-own-language-packages.mjs`; las pruebas están en `tests/language-data-package.test.mjs` y `tests/own-language-package-registry.test.mjs`.
 
 **Comando:** `npm --prefix 1 run audit:own-data`. Construye el paquete, valida los 30 manifiestos y verifica cada archivo/byteLength/SHA-256 por streaming. El informe distingue READY_OFFLINE, PARTIAL, PENDING y BLOCKED. Las plantillas vacías se informan como PENDING, no como datos.
 
-### Estado inicial de esta capa
+### Estado vigente de esta capa (corrige el estado inicial histórico)
 
-- Plantillas por idioma: 30/30 creadas.
-- Recursos reales dentro de esas plantillas: 0.
+- Manifiestos: 30/30.
+- Recursos activos: tres por idioma base (dos recursos léxicos con 48 entradas y uno de ortografía/Unicode con seis muestras), todos con revisión pendiente.
+- Pares familia × variante declarados e íntegros: 60/1.358.
+- Pares con revisión aprobada: 0; pares sin recurso: 1.298.
 - Paquetes READY_OFFLINE: 0/30.
 - G-DATA-30: BLOQUEADO.
 
@@ -423,12 +422,16 @@ La colección regional contiene 402 sondas candidatas para 67 variantes (seis cl
 Los clusters son propuestas asistidas y no gold; la validación estructural no certifica límites correctos. Lote fuera de manifiestos, G-DATA-30 sin cambios. Siguiente familia de datos: `word-segmentation` para 97 variantes.
 
 
-## 27. Continuidad vigente — LNG-011B.32, revisión de segmentación de palabras
+## 27. Continuidad LNG-011B.32 — revisión de segmentación de palabras
 
-La guía anterior indicaba como siguiente paso `word-segmentation`; ese paso ya fue completado en LNG-011B.27 y `sentence-segmentation` en LNG-011B.28. LNG-011B.29 creó el kit humano de oraciones, LNG-011B.30 añadió sondas de grafemas para los 30 códigos base y LNG-011B.31 sincronizó hashes del kit de oraciones. Esta sección prevalece como siguiente paso vigente.
+El kit de revisión doble se publicó con 194 plantillas y 388 slots vacíos. Sus siete pruebas específicas pasaron en el workflow 46726808596; la suite completa de Área 1 fue 1.047/1.050 con tres fallos heredados CLDR/UCD; Área 2 930/930; Área 3 1.355/1.355; integración 21/21. El kit de oraciones fue sincronizado contra su fuente actual; no se añadieron respuestas humanas. Este trabajo es soporte y no añade contenido lingüístico.
 
-Se añadió `scripts/word-segmentation-review-intake.mjs`, `tests/word-segmentation-review-intake.test.mjs` y `docs/OWN_WORD_SEGMENTATION_REVIEW_INTAKE.md`. El kit `data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/` contiene 194 plantillas para 97 variantes, 2 slots de revisión por muestra (388 en total), hash de texto fuente y spans UTF-16. Las decisiones de revisión requieren dos personas independientes; los desacuerdos requieren un tercer adjudicador distinto. El auditor no puede aprobar gold ni modificar paquetes.
+Corte aprobado: 60/1.358 pares declarados e íntegros; 0 aprobados; 1.298 faltantes; 0/30 READY_OFFLINE; G-DATA-30 BLOQUEADA.
 
-**Estado de adquisición:** 60/1.358 pares familia × variante están declarados y con integridad de bytes verificada; 0 tienen revisión aprobada; 1.298 siguen sin recurso declarado; 0/30 paquetes `READY_OFFLINE`; G-DATA-30 BLOQUEADA. Los lotes de ortografía, grafemas, palabras, oraciones, léxico y puntuación son borradores asistidos o recursos pendientes, no corpus empírico ni gold. No se ha recibido ninguna revisión humana nueva en el kit de palabras.
+## 28. Orden vinculante de continuidad — producir datos lingüísticos
 
-**Siguiente tarea:** auditar en CI los siete tests nuevos y continuar la adquisición de las familias faltantes (`morphology`, `syntax`, `names-transliteration`) junto con corpus originales humanos/derechos/revisión. No iniciar LNG-012 ni declarar datos reales completos por la existencia de plantillas.
+La sesión debe dejar datos nuevos y sustantivos en data/own-language-packs/drafts/. El primer lote pendiente es de cuatro textos nuevos por cada uno de los 30 idiomas base (120 registros); luego se amplía el material para las 67 variantes y se crean datos de morfología, sintaxis, léxico, nombres/transliteración, narrativa y diálogo.
+
+Los conteos se mantienen separados: contenido propio creado, recursos registrados/integrados, recursos con derechos/privacidad revisados, recursos lingüísticamente aprobados, corpus humano empírico y gold adjudicado. Un borrador original asistido sí es producción del proyecto, pero no corpus humano ni aprobado. Las plantillas, kits, documentación, scripts y CI son soporte: nunca sustituyen el lote de contenido.
+
+Fuente operativa única: docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md. Esta sección prevalece sobre tareas históricas de auditoría de treebanks, kits o planificación.

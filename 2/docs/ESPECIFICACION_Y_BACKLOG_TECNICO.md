@@ -4,17 +4,28 @@
 
 ## 0. PROPIO-01 — cumplimiento del desarrollo propio (P0 de gobierno)
 
-Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. El motor debe realizar sus capacidades con código, algoritmos y recursos propios. No resolver funciones mediante paquetes, bibliotecas, frameworks, SDK, programas, binarios, APIs, servicios, modelos preentrenados ni motores de terceros. Las herramientas de infraestructura expresamente reconocidas no son componentes del producto.
+Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No resolver funciones del producto mediante programas, paquetes, bibliotecas, SDK, frameworks, binarios, APIs, servicios, modelos preentrenados ni motores externos.
 
-- [ ] **OWN-02-01 / MANIFIESTOS:** inventariar `package.json` y todos los manifiestos de Área 2; declarar dependencias de runtime y desarrollo.
-- [ ] **OWN-02-01 / LOCKFILES:** localizar lockfiles en todos los formatos, verificar árbol directo/transitivo, versiones y procedencia.
-- [ ] **OWN-02-01 / CÓDIGO:** auditar imports, `require`, `import()` dinámico, carga de módulos, bindings nativos y paquetes integrados.
-- [ ] **OWN-02-01 / PROCESOS Y RED:** buscar ejecución de binarios/procesos, llamadas de red, endpoints, SDK, modelos, servicios y delegación funcional externa.
-- [ ] **OWN-02-01 / DATOS Y RECURSOS:** identificar diccionarios, corpus, modelos, reglas y recursos; clasificar propio, evaluación externa autorizada o pendiente de procedencia.
-- [ ] **OWN-02-01 / INFORME:** documentar evidencia, excepciones de infraestructura, riesgos y brechas. No eliminar ni introducir dependencias durante esta auditoría.
-- [ ] **OWN-02-01 / CIERRE:** demostrar cero dependencias funcionales externas; mantener las herramientas de infraestructura inventariadas. Si falta evidencia, marcar pendiente.
+### OWN-02-01 — auditoría inicial de dependencias y propiedad
 
-**Hallazgo documental inicial:** el manifiesto actual declara cero dependencias de runtime y TypeScript `^5.9.3` como única dependencia directa de desarrollo. La auditoría de imports, recursos, herramientas, lockfiles alternativos y dependencias transitivas no está cerrada.
+- [x] **MANIFIESTOS:** `2/package.json` inspeccionado; cero dependencias de runtime declaradas y TypeScript `^5.9.3` como herramienta directa de desarrollo.
+- [x] **LOCKFILES:** no se encuentra lockfile bajo `2/`; árbol transitivo efectivo no acreditado.
+- [x] **IMPORTS:** revisión estática de 33 módulos previos; imports internos, sin paquetes externos identificados.
+- [x] **PROCESOS/RED:** no se identifican llamadas a procesos, binarios ni red/servicios; expresiones `import()` detectadas son anotaciones de tipos.
+- [x] **TESTS:** 38 pruebas preexistentes y una nueva inspeccionadas; Node built-ins y módulos/helpers locales, sin framework externo.
+- [~] **UNICODE:** se identifican dependencias de runtime `Intl.Segmenter` en dos módulos y `String.normalize`/case conversion en diez módulos; no son paquetes instalados, pero no constituyen algoritmos Unicode propios.
+- [~] **RECURSOS:** sin datasets/modelos externos como archivos en el árbol; léxicos y patrones embebidos pendientes de inventario de autoría/procedencia y revisión por idioma.
+- [~] **CI/ÁRBOL EFECTIVO:** falta lockfile para certificar transitivas y ejecutar CI del paquete en el mismo snapshot de esta auditoría.
+
+**Resultado:** parcialmente cerrado. No se identificó delegación funcional externa en el código inspeccionado; no se certifican dependencias transitivas, procedencia de tablas embebidas ni cumplimiento pleno de algoritmos Unicode. Evidencia: `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`.
+
+### OWN-02-02 — Unicode y segmentación internos
+
+- [ ] Diseñar versión Unicode explícita para las tablas internas; no depender del locale del host.
+- [ ] Implementar segmentación propia de grafemas con casos de marcas combinantes, emoji/ZWJ, indicadores regionales, Hangul y escrituras de los 30 idiomas.
+- [ ] Implementar normalización interna o representación reversible que mantenga la equivalencia con el texto fuente y offsets UTF-16.
+- [ ] Eliminar gradualmente `Intl.Segmenter` y conversiones dependientes del locale después de pruebas de conformidad/regresión.
+- [ ] Medir cobertura y falsos límites en corpus propios revisados; no declarar completitud Unicode por un conjunto pequeño de fixtures.
 
 ## 1. Auditoría funcional de módulos existentes
 - [~] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres. **Avance 0.12.2–0.12.3:** auditoría estática de los 11 módulos, exports, pruebas y grafo de artefactos; falta verificar consumidores runtime y módulos del anfitrión.
@@ -44,6 +55,17 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. El
 - [ ] **G-EXTRACT-30:** abrir solo con los 30 idiomas validados en las familias aplicables, sin promedios y sin sustituir datos reales por fixtures sintéticos.
 
 **Límite de la Fase 1:** obtener datos no es resolverlos. No confirmar identidad/coreferencia, hablantes no explícitos, roles semánticos, eventos, causalidad, cronología, estados del mundo, conocimiento, intención o canon.
+
+### DATA-02/03 — observador de superficie y puntos de código (implementación parcial)
+
+- [~] `src/source-surface-observations.ts`: acepta los 30 códigos declarados y extrae puntos de código, spans UTF-16, superficie literal, escritura/categoría/dirección aproximadas, tramos y contadores mediante tablas internas.
+- [x] `src/index.ts`: export público incorporado.
+- [x] `tests/source-surface-observations.test.mjs`: siete grupos de pruebas sintéticas para los 30 códigos, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad, sustitutos aislados, entradas hostiles y texto vacío.
+- [ ] Evaluar con corpus propios reales y revisión competente; las muestras sintéticas actuales no certifican adquisición por idioma.
+- [ ] Extender tablas y pruebas por variante, script y caracteres fuera de rango.
+- [ ] Integrar de forma controlada con el snapshot canónico después de coordinar cualquier ampliación del contrato común; no ampliar unilateralmente `EngineLanguage`.
+
+**Límite:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no interpreta. G-EXTRACT-30 permanece 0/30 integral validado. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
 
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 

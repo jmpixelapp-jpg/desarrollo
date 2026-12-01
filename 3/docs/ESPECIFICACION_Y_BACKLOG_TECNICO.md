@@ -90,3 +90,15 @@ Esta implementación no cierra LIT-015: todavía faltan consumidores de la taxon
 - [ ] Mantener todos los idiomas pendientes hasta revisar tres documentos independientes por idioma y todas las evidencias requeridas.
 
 Estado: implementación escrita; validación CI pendiente para el commit de esta ampliación. No acredita corpus real ni inicia la Fase B.
+
+
+## P0 — Resultado de CI del gate readiness 0.2.0
+
+El primer intento de CI reportó errores TypeScript por accesos de arreglo potencialmente indefinidos dentro del parser BCP 47. Se corrigieron con un lector de índice seguro; el compilador mantiene sus reglas estrictas.
+
+- Commit correctivo: `adef76233c454a95fdf99d9af959792a18fa0cf2`.
+- Área 3 #46552439233: SUCCESS, 1120/1120.
+- Área 2→3 #46552439047: SUCCESS, 699/699 + 1120/1120 + 15/15.
+- Global 1→2→3 #46552439067: SUCCESS, 892/892 + 699/699 + 1120/1120 + 21/21.
+
+El estado de adquisición no cambia: 0/30. No pasar a interpretación con esta validación técnica.

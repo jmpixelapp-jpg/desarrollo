@@ -75,7 +75,7 @@ test("duplicate intake identity blocks every row carrying that identity", () => 
     record(),
     record({ language: "pt", variantTag: "pt-BR", intakeId: "intake:001", sourceArtifactReference: "private:artifact-002", sourceSha256: "b".repeat(64) })
   ]);
-  assert.equal(report.duplicateIntakeIds, 2);
+  assert.equal(report.duplicateIntakeIdRows, 2);
   assert.equal(report.blockedRows, 2);
   assert.ok(report.items.every(item => item.batchIssues.includes("duplicate-intake-id-in-batch")));
 });

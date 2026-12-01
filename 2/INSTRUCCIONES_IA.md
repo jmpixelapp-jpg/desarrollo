@@ -338,3 +338,15 @@ CI [#46705341634](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4670
 Reporte: \`reports/DATA-22-layer-budgets-97-2026-12-01.json\`; ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`. La compilación de Área 3 continúa fallando fuera de esta carpeta; no tocar esa área desde esta continuidad.
 
 Siguiente trabajo: aplicar presupuestos en puntos de código/grafemas combinantes y entradas largas, anidar citas y agrupar varios números/separadores; comprobar que ningún corte divide surrogate, grafema ni delimitador y siempre registrar la cola literal. No elevar fixtures a corpus humano ni abrir interpretación.
+
+## 23. DATA-24 — regresiones avanzadas de límites por las 97 variantes (2026-12-01)
+
+Paquete: **0.12.72**. La suite `tests/source-acquisition-boundary-regressions.test.mjs` recorre los 97 tags BCP 47 del registro y añade cinco pruebas: límites de CRLF, variation selectors, ZWJ, indicadores regionales y enlaces índicos; citas anidadas completas y con presupuesto; números mixtos y varios separadores; lectura escalar limitada tras emoji; y grafemas en textos largos.
+
+La batería ejecuta 1.067 pasadas de extractores sobre fixtures sintéticos originales (97 tags × 11 pasadas), sin añadir texto al JSONL ni al intake. Exige offsets UTF-16 coherentes, prefijos verificables y colas literales exactas en estados `partial`.
+
+CI [Área 2→3 #46707402776](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46707402776): build/typecheck Área 2, suite Área 2, auditor 30/97 e integración real 2→3: **success**. La suite de Área 3 terminó en failure independiente de esta entrega; no se modificó esa área.
+
+Esto verifica límites del software, no entrada de datos literarios humanos, revisión nativa, cobertura dialectal ni gold. G-DATA-30 = **0/30**, G-EXTRACT-30 integral = **0/30**, documentos humanos recibidos = **0**, gateEffect = `none`, interpretación **BLOQUEADA**. No promover fixtures a manifiestos productivos.
+
+Siguiente prioridad: auditar bytes, codificación, offsets y procedencia de originales propios cuando sean recibidos, manteniendo separados QA sintético, documentos humanos, revisión y gold.

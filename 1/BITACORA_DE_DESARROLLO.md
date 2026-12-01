@@ -1240,3 +1240,9 @@ Se completó la adquisición de los 20 XML publicados en `common/supplemental/` 
 - **Bloqueo:** no hay materiales originales aportados al área ni expedientes de cesión listos para ingreso. El importador existente puede incorporar los archivos cuando estén disponibles; esta sesión no tenía una fuente legítima que pudiera procesar.
 - **Cambios:** se actualizó esta prioridad maestra, el estado y la bitácora para hacer vinculante la regla original-only y conservar el conteo real.
 - **Pruebas:** no se ejecutaron typecheck/build/tests; actualización documental únicamente.
+
+## 2026-11-30 — UCD 18.0 ampliada: LineBreakTest
+
+Se incorporó el archivo fuente `auxiliary/LineBreakTest.txt` del mismo commit inmutable UCD 18.0.0, con Git blob SHA `ee34b281ba67c3c6fd846504e8da24e08cbf8092`, tamaño de árbol 3.178.750 bytes. La selección UCD sube a 29 archivos y 13.392.795 bytes; se ajustaron manifest, test y validador.
+
+El lote ahora incluye datos y conformance tests para grafemas, palabras, oraciones y saltos de línea. `BidiTest.txt` continúa como brecha: no se pudo recibir el archivo completo. No se cuenta como adquirido.

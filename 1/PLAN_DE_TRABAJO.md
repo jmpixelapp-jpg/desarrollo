@@ -1386,3 +1386,25 @@ Type-check y build de las tres áreas: correctos. La nueva suite de puntuación 
 Resultado global: Área 1, 987/990 pruebas; las tres fallidas son las comprobaciones CLDR/UCD preexistentes (320, 960, 962). Área 2, 855/855. Área 3, 1185/1190; permanecen cinco fallos de contrato de idioma/variante (595, 600, 601, 602, 617), fuera de este cambio. Integración entre áreas, 21/21. Workflow general: FAILURE; no se declara CI verde.
 
 El borrador de puntuación sigue unregistered-draft y no aumenta cobertura: no se añadió a ningún manifiesto y sus 180 muestras conservan revisión nativa y confirmación formal de derechos pendientes.
+
+
+### LNG-011B.16 — verificar borradores léxicos v0.3.0 sin promover (2026-12-01)
+
+- [x] Validar 30 borradores con el contrato JSONL léxico compartido.
+- [x] Validar 60 recursos léxicos activos con el mismo contrato.
+- [x] Rechazar solapamientos de conceptos/IDs entre borrador y paquetes activos.
+- [x] Añadir regresión negativa con mutación temporal de un paquete.
+- [x] Mantener 960 filas fuera de manifiestos y conservar packageIntegration=false.
+- [ ] Confirmar ejecución independiente de npm run verify:lexicon-drafts con build previo en el commit más reciente.
+- [ ] Mantener bloqueo de integración hasta que contrato/consumidor de Área 2 acepte nueva versión.
+
+No se han registrado los 960 términos: siguen borradores asistidos por IA y pendientes de revisión nativa.
+
+
+## Verificación cruzada de léxico v0.3.0 — CI 2026-12-01
+
+Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46583625793 (commit probado 2dcef9ca558359839924ccaf901c0814aa13e013).
+
+Type-check/build de las tres áreas: correcto. Área 1: **988/991**; las pruebas nuevas de validación de borradores, los 30 idiomas, el contrato léxico compartido y la mutación negativa de solapamiento pasaron. Tres pruebas ajenas a este cambio siguen fallando en referencias CLDR/UCD (320, 961, 963). Área 2: **855/855**. Área 3: **1185/1190**, con cinco fallos del catálogo de variantes (595, 600, 601, 602, 617). Integración entre áreas: **21/21**. Workflow global: **FAILURE**, no verde.
+
+El verificador confirma 30 archivos de borrador con 32 filas por idioma (960), 60 recursos activos con 48 filas por idioma (1.440), y cero solapamientos de conceptId entre v0.3.0 y el contenido activo. La prueba negativa cambia una copia temporal de un concepto activo a BREAD y confirma que el verificador lo rechaza. v0.3.0 sigue fuera de manifiestos, revisión nativa pendiente; no aumenta la cobertura ni sustituye la integración pendiente con Área 2.

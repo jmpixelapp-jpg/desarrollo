@@ -1276,3 +1276,17 @@ El lote ahora incluye datos y conformance tests para grafemas, palabras, oracion
 - **Revisión lingüística:** pendiente en los 30 recursos; las variantes no base y las otras 13 familias continúan pendientes.
 - **Pruebas no ejecutadas:** auditor local del paquete, typecheck/build y suite integrada. La comprobación previa de datos no se presenta como CI.
 - **Próximo paso:** verificar bytes desde main, ejecutar el auditor en CI/local cuando haya runner Node y continuar con formas flexivas/variantes y otras familias propias.
+
+## Verificación remota posterior a LNG-011B.6 — 2026-11-30
+
+Se recuperaron desde `main` los JSONL y manifiestos de los 30 idiomas y se recalcularon las huellas sobre bytes UTF-8:
+
+- Recursos de expansión presentes: **30/30**.
+- Filas JSON válidas por archivo: **32/32**; total **960/960**.
+- SHA-256 declarado igual al recalculado: **30/30**.
+- byteLength declarado igual a los bytes UTF-8 recalculados: **30/30**.
+- Versiones de manifiesto: `0.0.2`, con dos recursos léxicos en cada paquete.
+- Estado de CI/status checks consultado para el commit `a2a16f644100cb21d19e7af7a7cab8ae9fec0010`: no se devolvieron status checks; no se atribuye una ejecución de CI.
+- No ejecutado en esta sesión: `npm --prefix 1 run audit:own-data` local, typecheck/build ni suite completa.
+
+La comprobación remota confirma que los archivos publicados están presentes e íntegros respecto de sus manifiestos. No certifica exactitud lexicográfica, variante regional ni calidad lingüística. Los 30 recursos permanecen `pending`; G-DATA-30 sigue bloqueada.

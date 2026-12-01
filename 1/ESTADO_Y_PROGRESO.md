@@ -1792,3 +1792,13 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - **Revisión:** 30/30 nuevos recursos pendientes de revisión competente. No hay paquete READY_OFFLINE; G-DATA-30 sigue BLOQUEADA.
 - **No incorporado:** corpus de terceros, paquetes de idiomas descargados, diccionarios o modelos externos.
 - **Pendiente:** verificación remota completa y auditor local `npm --prefix 1 run audit:own-data`.
+
+## Verificación remota — LNG-011B.6
+
+- Recuperación desde `main`: 30/30 recursos JSONL de expansión disponibles.
+- Integridad recalculada: SHA-256 30/30 coincidente y byteLength 30/30 coincidente.
+- Estructura: 32 filas JSON por idioma, 960 registros nuevos.
+- Total léxico acumulado: 48 registros por idioma, 1.440 en conjunto.
+- Revisión humana/lingüística: sigue pendiente. No se marcan paquetes como READY_OFFLINE.
+- CI/status: la consulta al commit no devolvió status checks; no se afirma CI exitosa.
+- Auditor local `audit:own-data`: pendiente de ejecución en Node.

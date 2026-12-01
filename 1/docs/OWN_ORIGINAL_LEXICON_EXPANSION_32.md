@@ -62,3 +62,7 @@ Conceptos: `SKY`, `SUN`, `MOON`, `STAR`, `FIRE`, `EARTH`, `STONE`, `FLOWER`, `LE
 ## Validación registrada
 
 La creación incluyó control de vectores SHA-256, validación de 32 filas JSON por idioma y verificación de que el digest/byteLength calculado coincide con el declarado antes de publicar. Tras la publicación debe comprobarse la recuperación remota de los 30 archivos y luego ejecutar `npm --prefix 1 run audit:own-data` en el entorno Node del proyecto. No se afirma que el auditor local se haya ejecutado en esta sesión.
+
+## Verificación remota de custodia — 2026-11-30
+
+Se recuperaron los 30 archivos desde la rama `main` junto con sus manifiestos. El recálculo sobre UTF-8 confirmó 30/30 SHA-256, 30/30 byteLength y 32 líneas JSON por archivo (960 registros). La verificación no sustituye la revisión lingüística; todos los recursos siguen `pending`. El auditor local `npm --prefix 1 run audit:own-data` no se ejecutó en esta sesión y la consulta de status checks del commit no devolvió resultados.

@@ -1,3 +1,7 @@
+## Nueva etapa — puerta de evidencia de corpus
+
+Se añadió `src/multilingual-corpus-readiness.ts`, exportado desde `src/index.ts`. Es un evaluador estructural de evidencias del productor para los 30 idiomas. Solo puede devolver `candidate-ready` (preparado para revisión independiente), `partial` o `blocked`; nunca certifica por sí mismo adquisición real. Lee `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` para el mapeo del manifiesto LNG-003D 1.1.0 y los campos que Área 1 todavía debe atestiguar. La fuente Common Corpus se registró como candidata de 12/30 códigos visibles, no descargada, no gold y no admitida hasta revisión por documento: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
+
 ## Implementación multilingüe inicial — 30 idiomas
 
 Se añadió `src/multilingual-surface-analysis.ts`, exportado desde `src/index.ts`, con perfiles de escritura/dirección/tokenización y auditoría superficial conservadora. Leer `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md` y `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. No confundir perfiles con detector de idioma ni con corpus real. No inferir gramática/semántica en lenguas sin recursos gold. Los recursos UD/Leipzig/OPUS son candidatos de datos, no dependencias funcionales; verificar licencia por colección antes de descargar/incorporar.

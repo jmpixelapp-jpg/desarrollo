@@ -136,3 +136,42 @@ test("el límite Área 1→3 no convierte metadatos de creación ausentes en evi
   assert.equal(report.languages.find(item => item.language === "es").acceptedDocumentCount, 0);
 });
 
+test("el límite Área 1→3 excluye obra preexistente y materiales públicos o de licencia abierta", () => {
+  const scope = createTargetCorpusVariantScope();
+  const cases = [
+    {
+      label: "obra preexistente",
+      overrides: { projectCreationMode: "pre-existing-work" },
+      expected: "work-not-created-specifically-for-this-project"
+    },
+    {
+      label: "dominio público",
+      overrides: { rightsBasis: "public-domain", dataClassification: "public-nonpersonal" },
+      expected: "third-party-public-or-open-license-material-not-admissible"
+    },
+    {
+      label: "licencia abierta",
+      overrides: { rightsBasis: "open-license", dataClassification: "public-nonpersonal" },
+      expected: "third-party-public-or-open-license-material-not-admissible"
+    },
+    {
+      label: "traducción derivada",
+      overrides: { sourceOrigin: "translated" },
+      expected: "source-is-not-confirmed-original-language"
+    }
+  ];
+  for (const item of cases) {
+    const batch = {
+      schemaVersion: "1.0.0",
+      status: "valid",
+      baseLanguage: "es",
+      targetVariantTags: ["es-ES"],
+      documents: [documentEvidence(item.overrides)]
+    };
+    const report = assessMultilingualCorpusReadiness(adaptArea1CorpusJsonlBatch(batch, scope));
+    const language = report.languages.find(value => value.language === "es");
+    assert.equal(language.acceptedDocumentCount, 0, item.label);
+    assert.ok(language.rejectedRecords[0].reasons.includes(item.expected), item.label);
+  }
+});
+

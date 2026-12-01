@@ -1,0 +1,119 @@
+# Procedimiento operativo del corpus multilingüe original
+
+**Área:** 3 — recepción, validación y preparación  
+**Estado:** especificación operativa; no declara adquisiciones recibidas  
+**Versión:** 1.0.0  
+**Alcance:** 30 idiomas base y 97 etiquetas BCP-47  
+**Procedencia:** únicamente material original creado específicamente para el proyecto; no incorporar corpus, traducciones, ejemplos ni documentos de terceros.
+
+## 1. Objetivo y límites
+
+Este procedimiento convierte la futura recepción de textos humanos originales en un proceso trazable. Área 3 procesa documentos creados para el proyecto y entregados con declaración verificable de autoría y derechos.
+
+Los fixtures redactados por el asistente son **datos sintéticos de ingeniería**. Sirven para comprobar lectura, Unicode, enrutamiento y rechazo de evidencia falsa. No son textos humanos, no representan hablantes regionales y no pueden elevar el estado de readiness.
+
+No se inventarán autores, titulares, fuentes independientes, permisos, revisores, adjudicaciones, hashes, tamaños de archivo ni referencias de snapshots. Todo campo desconocido permanece pendiente.
+
+## 2. Unidad de adquisición
+
+La unidad es un documento original completo o un fragmento autorizado cuyo contexto y límites estén documentados. Cada registro corresponde a un único documento fuente recuperable.
+
+Se conservarán por separado:
+
+1. **Original recibido:** bytes exactos del archivo entregado, sin sobrescritura.
+2. **Snapshot canónico:** texto extraído y normalizado según el contrato, vinculado al original.
+3. **Manifiesto de evidencia:** procedencia, derechos, privacidad, idioma/variante, género, partición y revisiones.
+4. **Historial de transformaciones:** herramienta/versión, fecha, parámetros, incidencias y responsable.
+
+Nunca se sustituye el original por el texto normalizado. Una corrección de extracción genera un snapshot nuevo y conserva la relación entre versiones.
+
+## 3. Condiciones de admisión
+
+Antes de procesar un documento deben existir:
+
+- Texto escrito originalmente en el idioma/variante declarados; no traducción ni adaptación de una fuente ajena.
+- Identidad de registro, documento y titular/autora o autor mediante referencias internas no ambiguas.
+- Declaración verificable de creación original y autorización explícita para los usos del proyecto.
+- Clasificación de datos y evaluación de privacidad; no introducir datos personales innecesarios.
+- Archivo original disponible, tamaño en bytes y SHA-256 calculado sobre los bytes recibidos.
+- Extracción completa y snapshot canónico; SHA-256, longitud UTF-8 en bytes y longitud UTF-16.
+- Etiqueta BCP-47 incluida en el catálogo y código ISO 15924 correcto para cada sistema de escritura.
+- Género y partición asignados según el plan de muestreo, no por rotación automática.
+- Revisión lingüística gold independiente de dos revisores como mínimo y adjudicación registrada cuando haya desacuerdo.
+
+**No admisible:** texto generado por IA, traducción, texto copiado de terceros, documento sin origen recuperable, derechos pendientes, hash no verificado, privacidad pendiente, revisión no realizada o metadatos fabricados.
+
+## 4. Umbral mínimo por variante
+
+El evaluador configura estos mínimos para cada etiqueta BCP-47:
+
+- 3 documentos distintos como mínimo.
+- 3 fuentes/titulares independientes como mínimo.
+- 2 géneros distintos como mínimo.
+- Presencia de development, validation y test.
+- Cada registro original, monolingüe, con idioma base y variante coherentes.
+- Derechos y privacidad aprobados, dos referencias de revisión gold independientes y adjudicación.
+- Integridad de fuente y snapshot verificada.
+
+El reparto entre particiones debe realizarse **por titular/fuente**, no por documento al azar. Los documentos de una misma persona o fuente no se repartirán entre particiones. La asignación se registra en el manifiesto y se congela antes de evaluar.
+
+Estos umbrales son mínimos estructurales, no garantía de representatividad sociolingüística ni suficiencia estadística para entrenar un modelo.
+
+## 5. Flujo de trabajo
+
+| Etapa | Acción | Resultado verificable | Si falla |
+|---|---|---|---|
+| 0. Encargo | Definir idioma, etiqueta, género, extensión y uso autorizado | Ficha de encargo identificada | No recibir como corpus |
+| 1. Entrega | Recibir original y declaración del creador/titular | Original inmutable + manifiesto preliminar | Marcar pendiente |
+| 2. Procedencia | Comprobar originalidad y trazabilidad | Referencias de autoría y derechos | Rechazar o aclarar |
+| 3. Privacidad | Revisar datos personales y minimización | Decisión y referencia de revisión | Bloquear |
+| 4. Integridad | Calcular SHA-256 y tamaño desde los bytes | Digest reproducible | Cuarentena |
+| 5. Extracción | Extraer texto y registrar herramienta | Snapshot y log | Parcial/fallido |
+| 6. Idioma | Revisar idioma base, variante, escritura y género | Etiquetas revisadas | Corregir con trazabilidad |
+| 7. Gold | Obtener dos revisiones independientes y adjudicar | Referencias de revisión | No admitir |
+| 8. Partición | Asignar por titular/fuente | Split sin fuga conocida | Rehacer |
+| 9. Readiness | Ejecutar evaluador y revisar bloqueos | Informe estructural | Mantener bloqueado |
+| 10. Auditoría | Revisar evidencia y muestras | Decisión versionada | No declarar validado |
+
+## 6. Manifiesto por registro
+
+El manifiesto debe mapearse a la interfaz MultilingualCorpusRecordEvidence de src/multilingual-corpus-readiness.ts. Incluye:
+
+- Identidad: recordId, sourceDocumentId, sourceOwnerId, sourceReference.
+- Idioma: language, variantTag, scripts, genre, partition.
+- Naturaleza: sourceOrigin, recordKind, goldBaseLanguages.
+- Derechos/datos: rightsBasis, dataClassification, piiDisposition, estados y referencias de revisión.
+- Integridad: disponibilidad, SHA-256 y tamaños del original y snapshot.
+- Calidad: revisores gold, adjudicación, estado de extracción y referencia del snapshot.
+
+No almacenar secretos ni datos personales de revisores en el manifiesto. Usar identificadores internos con acceso controlado y conservar la evidencia en almacenamiento autorizado, no en fixtures públicos del repositorio.
+
+## 7. Estados y lenguaje permitido
+
+- **Sintético:** generado para pruebas; siempre rechazado como evidencia humana.
+- **Pendiente:** faltan documentos o comprobaciones; no cuenta como admitido.
+- **Rechazado:** incumple una condición no subsanada o carece de autorización.
+- **Parcial/bloqueado:** no alcanza umbrales por idioma o variante.
+- **Candidate-ready:** resultado estructural del evaluador; requiere auditoría humana independiente.
+- **Validado:** solo puede declararse tras auditoría humana documentada.
+
+El evaluador es estructural: no abre archivos, no calcula hashes, no comprueba derechos, no autentica titulares ni revisores y no certifica calidad lingüística.
+
+## 8. Estado inicial
+
+El repositorio contiene 97 fixtures sintéticos (30 base + 67 variantes regionales). **Documentos humanos recibidos: 0; documentos humanos admitidos: 0; variantes con corpus humano validado: 0/97.** Los fixtures no alteran estos contadores.
+
+La creación autónoma de ejemplos sintéticos no sustituye la recepción de documentos humanos escritos por sus titulares. No se afirmará que se ha adquirido data real hasta que exista un original verificable y toda su evidencia.
+
+## 9. Criterios de cierre
+
+Una entrega se considera procesada cuando el original y snapshot están preservados, el manifiesto está completo, los hashes se han recalculado desde bytes, derechos y privacidad tienen aprobación trazable, las revisiones gold están documentadas, el split evita fuga conocida y el evaluador no informa bloqueos estructurales. La auditoría humana final queda registrada por separado.
+
+## 10. Próximas tareas técnicas
+
+1. Incorporar un validador de manifiestos que lea archivos reales y recalcule hashes/tamaños, en vez de confiar en valores declarados.
+2. Añadir staging local ignorado por Git para originales autorizados y evitar subir material sensible al repositorio.
+3. Añadir informe por variante que explique documentos, fuentes, géneros y particiones faltantes.
+4. Añadir pruebas de fuga entre particiones por titular/fuente.
+5. Añadir pruebas de integridad que demuestren que cualquier byte cambiado invalida el digest.
+6. Mantener separados los contadores de fixtures sintéticos, documentos recibidos, documentos admitidos y variantes auditadas.

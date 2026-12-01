@@ -270,6 +270,7 @@ export function assessMultilingualCorpusReadiness(
     const canonicalDigestOwners = new Map<string, Set<string>>();
     for (const [documentId, group] of sourceGroups) {
       const representative = group[0];
+      if (!representative) continue;
       if (HASH_PATTERN.test(representative.sourceSha256)) {
         const owners = sourceDigestOwners.get(representative.sourceSha256) ?? new Set<string>();
         owners.add(documentId);

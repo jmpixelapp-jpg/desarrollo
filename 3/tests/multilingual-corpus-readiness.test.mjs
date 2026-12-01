@@ -501,3 +501,50 @@ test("keeps a provenance reference valid when it consistently identifies one own
   assert.equal(spanish.rejectedRecords.length, 0);
   assert.equal(spanish.acceptedDocumentCount, 3);
 });
+
+test("rejects conflicting canonical snapshots for one source document identity", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "same-original-document",
+        sourceSha256: fixtureHash("same-original-bytes"),
+        canonicalTextSha256: fixtureHash("canonical-version-a"),
+        partition: "development"
+      }),
+      record("es", 1, {
+        sourceDocumentId: "same-original-document",
+        sourceSha256: fixtureHash("same-original-bytes"),
+        canonicalTextSha256: fixtureHash("canonical-version-b"),
+        partition: "development"
+      })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.equal(spanish.rejectedRecords.length, 2);
+  assert.ok(spanish.rejectedRecords.every(item =>
+    item.reasons.includes("source-document-metadata-inconsistent")
+  ));
+});
+
+test("allows repeated records for one source document when original and canonical digests agree", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "same-original-document",
+        sourceSha256: fixtureHash("same-original-bytes"),
+        canonicalTextSha256: fixtureHash("same-canonical-snapshot"),
+        partition: "development"
+      }),
+      record("es", 1, {
+        sourceDocumentId: "same-original-document",
+        sourceSha256: fixtureHash("same-original-bytes"),
+        canonicalTextSha256: fixtureHash("same-canonical-snapshot"),
+        partition: "development"
+      })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.rejectedRecords.length, 0);
+  assert.equal(spanish.acceptedDocumentCount, 1);
+});

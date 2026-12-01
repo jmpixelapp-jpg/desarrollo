@@ -3123,3 +3123,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - El PR #79 sigue abierto y no integrado. Mergeable reportado true, estado `unstable` debido a la comprobación global fallida.
 - La corrección de longitud Unicode quedó validada por las dos suites que incluyen Área 3. Esto es validación de software, no validación lingüística humana ni adquisición empírica.
 - Adquisición real: sin cambios, 0/97 variantes aceptadas y 0/291 documentos humanos verificados.
+
+
+## Corrección de coherencia de adquisición — 2026-12-01
+
+- Auditoría documental detectó dos contradicciones con la regla exclusiva: el plan operativo aún permitía mantener datasets externos como referencia y el brief describía el mínimo como tres documentos por idioma sin fijar claramente el desglose de cada variante.
+- Corregido `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: exclusión absoluta de corpus/obras preexistentes de terceros incluso como referencia; recursos propios separados por cada una de las 97 variantes.
+- Corregido `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`: 3 documentos, 3 fuentes, 2 creadores y 2 géneros por variante; particiones development/validation/test disjuntas; mínimo agregado explícito 291 documentos. Los 30 códigos quedan como agrupadores administrativos, no como sustituto de los 97 encargos por variante.
+- Ampliada `tests/multilingual-corpus-acquisition-tracker.test.mjs` con regresiones para la exclusión absoluta y el umbral por variante.
+- Commits: `ae06f0976f49728cb5228c56a8b43d288a8727cb` (plan), `576631230e337bc129c8485f52157560abe805c4` (brief), `a5bd571ca97aaa7f0055b934ac7f71f3712deb31` (test).
+- La documentación no acredita contactos, encargos ni recepción. Datos humanos verificados: 0 documentos; 0/97 variantes aceptadas; 0/291 documentos mínimos recibidos. Fase B permanece bloqueada.

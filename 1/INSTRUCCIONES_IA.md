@@ -29,20 +29,9 @@ Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraest
 
 Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
 
-## MANDATO PRIORITARIO ACTUAL — PRODUCIR CONTENIDO EN LOS 30 IDIOMAS
+## TAREA VIGENTE DE CARPETA 1 — RUNTIME-30
 
-Cuando el propietario diga «continúa», el entregable principal debe ser contenido lingüístico nuevo en archivos de datos: textos, vocabulario, paradigmas, ejemplos morfológicos/sintácticos, diálogo, narrativa u otros recursos propios. Una tanda que solo añade scripts, pruebas, metadatos, kits vacíos, auditorías o documentación no cuenta como avance de idiomas.
-
-La prioridad rectora y la lista oficial de 30 idiomas, 97 variantes y 14 familias siguen en docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md. La orden concreta está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md y debe leerse antes de escoger la siguiente tarea.
-
-Siguiente lote pendiente: 120 textos nuevos, cuatro por cada uno de los 30 idiomas base, redactados directamente en cada lengua y en cuatro clases distintas. Después se amplía a las 67 variantes con contenido específico por tag y se crean datos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
-
-Contenido original asistido por IA sí cuenta como producción propia creada. No cuenta automáticamente como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE. Derechos, privacidad y revisión competente siguen siendo requisitos para aprobar, pero no detienen la creación.
-
-No iniciar el motor de interpretación multilingüe como capacidad de producto antes de G-DATA-30. Esta restricción no impide crear ahora los datos de morfología, sintaxis y las demás familias necesarias.
-
-
----
+La producción y adquisición de escritos ya no es la tarea principal de esta carpeta: corresponde a Carpeta 2 después de cerrar RUNTIME-30. Aquí se implementa y prueba el runtime multilingüe real. Los recursos y textos sintéticos existentes se conservan como insumos de QA, sin contarlos como idiomas funcionales. Seguir la matriz de aceptación en RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md.
 
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  

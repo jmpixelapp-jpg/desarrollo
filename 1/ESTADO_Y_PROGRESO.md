@@ -1984,3 +1984,12 @@ El propietario instruyó que cualquier material faltante necesario para avanzar 
 El workflow 46694666542 confirmó typecheck/build, Área 2 885/885 e integración 21/21, pero fallaron las tres pruebas nuevas del lote regional. Diagnóstico: el verificador imponía `text.length >= 40`, una medida UTF-16 no comparable entre escrituras; algunos textos CJK válidos quedaban debajo del umbral. El test de lote incompleto también se detenía en esa primera falla, antes de llegar al conteo.
 
 Corrección preparada: cambiar la condición a mínimo de 20 puntos de código Unicode mediante `[...text].length`, para que el mismo criterio sea consistente entre escrituras. El nuevo CI debe confirmar las tres pruebas. Los fallos preexistentes CLDR/UCD de Área 1 y el fallo independiente de Área 3 se mantienen separados.
+
+
+## 2026-12-01 — LNG-011B.19: suplemento de 134 textos para variantes regionales
+
+Se añadió `data/own-language-packs/drafts/own-regional-variant-supplement-134-v0.1.0.jsonl`: dos textos originales por cada una de las 67 variantes adicionales, una micro-narrativa y un diálogo. Junto con el párrafo regional de LNG-011B.18, cada variante tiene tres clases de borrador. Los 30 códigos base ya tenían tres muestras cada uno. Total: **291 textos originales asistidos para 97 etiquetas**.
+
+Se añadieron `scripts/verify-own-regional-variant-supplement.mjs`, `tests/own-regional-variant-supplement.test.mjs`, `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md` y el comando `verify:regional-variant-supplements`. El verificador exige 134 filas, 67 tags, dos clases exactas por etiqueta, IDs únicos, texto medible por puntos de código Unicode, procedencia y revisión pendiente.
+
+Los materiales se mantienen en `drafts/`. No son corpus empírico, no satisfacen independencia de fuentes ni gold, no se incorporan a los manifiestos y no modifican G-DATA-30. CI del nuevo commit y de la corrección del verificador de longitud Unicode: pendiente.

@@ -71,3 +71,27 @@ La referencia CLDR del proyecto queda ampliada a:
 - 1 LICENSE global preservada.
 
 Los 34 archivos regionales que solo declaran identidad y los 4 nombres directos ausentes siguen fuera del conteo de adquisición regional. Los datos suplementarios y regionales no modifican el estado de los paquetes propios: **0/30 READY_OFFLINE**, **0/97 variantes con recursos propios aprobados**, **0/1358 pares family×variant aprobados**. G-DATA-30 y LNG-012 siguen BLOQUEADAS.
+
+## LNG-011B.9 — ampliación al conjunto suplementario completo
+
+La primera tanda de 7 XML quedó ampliada a los **20 XML** que existen en `common/supplemental/` del mismo commit CLDR 49, sin incluir README ni software. Se añadieron:
+
+- `attributeValueValidity.xml`
+- `characters.xml`
+- `coverageLevels.xml`
+- `genderList.xml`
+- `languageGroup.xml`
+- `languageInfo.xml`
+- `metaZones.xml`
+- `pluralRanges.xml`
+- `rgScope.xml`
+- `subdivisions.xml`
+- `supplementalData.xml`
+- `units.xml`
+- `windowsZones.xml`
+
+**Estado actualizado:** 20/20 XML, **2.231.696 bytes**, con SHA-256 individual en `SUPPLEMENTAL_MANIFEST.json`; 4 de los XML tienen SPDX inline y los restantes conservan copyright/aviso de términos de uso bajo la licencia global Unicode-3.0 del snapshot. El verificador y el test ahora comprueban 20 archivos, no 7.
+
+El contenido adicional cubre validez de atributos/subtags, fallback de caracteres, niveles de cobertura CLDR, agrupaciones y matching de idiomas, metazonas, plural ranges, subdivisiones, datos suplementarios (incluidos semana/calendario/moneda/territorio), unidades y mapeos de zonas horarias.
+
+Sigue siendo referencia externa aislada; no es runtime ni paquete lingüístico propio. No cambia 0/30 paquetes completos ni abre G-DATA-30.

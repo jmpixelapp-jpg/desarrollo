@@ -2988,3 +2988,17 @@ Se implementó `src/multilingual-locale-guideline-coverage.ts`, exportado desde 
 Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de alcance único, discordancias, roles repetidos, duplicados y cobertura de 30 idiomas/9 tareas. La etiqueta `approved-structure` solo significa que los campos declarados superan controles estructurales: los identificadores de revisores no autentican personas ni demuestran independencia real. No existe aún ninguna aprobación humana cargada; el resultado real debe permanecer en 0 aprobaciones y 873 pendientes.
 
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+## Prioridad P0 permanente — producción de contenido 30/30 y 97 variantes
+
+Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` al comenzar. No iniciar otra tarea secundaria mientras se pueda avanzar la producción de textos en los 30 idiomas.
+
+- [ ] Mantener lotes consecutivos de textos sintéticos originales que cubran los 30 idiomas en cada entrega; cada idioma debe tener tareas y textos propios, no traducciones de una semilla compartida.
+- [ ] Crear contenido regional específico para las 97 etiquetas BCP-47; no contar filas de cola, referencias base ni placeholders como textos regionales.
+- [ ] Publicar matrices de conteo por idioma y variante: textos producidos, revisados, pendientes y humanos admitidos, sin mezclar categorías.
+- [ ] Ampliar la variedad de tareas, géneros, registros, estructuras y fenómenos en todos los idiomas.
+- [ ] Mantener pruebas automáticas de cobertura 30/30 y de no duplicación/traducción de semilla, procedencia y separación sintético/humano.
+- [ ] Mantener el flujo de recepción humana auténtica separado: consentimiento, derechos, custodia, privacidad, hashes verificados y revisión independiente. Nunca rellenar este contador con textos del asistente.
+
+**Criterio para cerrar cada lote:** contenido no vacío y nuevo para los 30 idiomas, pruebas correspondientes, documentación de rutas/cantidades y resultado CI observado.

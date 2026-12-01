@@ -51,6 +51,9 @@ export interface MultilingualCorpusRecordEvidence {
   readonly canonicalDigestStatus: "verified" | "mismatch" | "not-checked";
   readonly extractionStatus: "complete" | "partial" | "failed";
   readonly snapshotReference: string;
+  /** Optional manifest paths consumed by the byte auditor; relative to the manifest directory. */
+  readonly sourceFile?: string;
+  readonly canonicalTextFile?: string;
 }
 
 export interface CorpusVariantReadiness {

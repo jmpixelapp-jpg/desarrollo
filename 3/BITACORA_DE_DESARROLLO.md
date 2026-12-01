@@ -3509,4 +3509,13 @@ No se modificaron archivos ni pruebas de Áreas 1 o 2. La exigencia añadida por
 - Las pruebas utilizan fixtures de control no empíricas; no crean ni incorporan textos al corpus.
 - Estado de checks observado en el head previo `48a2e81d03147c69540991c40b80697e4049577c`: build y pruebas de Área 3 SUCCESS; verificación de productores Área 2/consumidores Área 3 SUCCESS; integración global todavía IN_PROGRESS al consultar. No se atribuye resultado final hasta que el workflow concluya.
 - Sin cambios en Área 1, Área 2 ni fuera de `3/`. Conteo de adquisición auténtica sin cambios: 0 documentos humanos verificados; 0/97 variantes; 0/30 idiomas completos.
+## Desarrollo lingüístico propio — auditoría ortográfica inicial de 30 idiomas (2026-12-01)
 
+Se inició una línea de implementación lingüística en código, no otra ronda de documentación de procedencia:
+- Nuevo módulo `src/multilingual-language-orthography.ts` con perfiles explícitos para los 30 idiomas objetivo. Registra inventarios ortográficos cuando hay señales útiles, cuenta letras y marcas combinantes, y devuelve abstención cuando el inventario no discrimina la lengua.
+- Se exportó el módulo desde `src/index.ts`.
+- Nueva suite `tests/multilingual-language-orthography.test.mjs`: comprueba 30 perfiles, señales en español, abstención para indonesio, preservación de texto con marcas combinantes y validación de entradas. Las cadenas de prueba son fixtures sintéticas, no corpus ni gold.
+- Se corrigieron perfiles que inicialmente confundían inventario completo de una escritura con señales discriminativas (árabe, coreano, griego, hebreo, tailandés y tamil); ahora se abstienen.
+- Documento técnico: `docs/AUDITORIA_ORTOGRAFICA_30_IDIOMAS.md`.
+
+Alcance honesto: esto es un primer control ortográfico superficial; no implementa aún segmentación, morfología, sintaxis o semántica, ni acredita competencia lingüística de producción. La adquisición humana sigue separada y no se ha incrementado: 0 originales recibidos/verificados, 0/97 variantes READY_OFFLINE, 0/30 idiomas completos. Los siguientes módulos deben desarrollarse por familias lingüísticas y validarse con originales humanos encargados, sin simular datos.

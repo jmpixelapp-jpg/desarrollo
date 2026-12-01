@@ -2032,3 +2032,28 @@ Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
 - Ningún archivo fuera de `2/` fue modificado por esta entrega. No se corrigieron ni ocultaron fallos de otras áreas.
 
 **Estado de producto:** 1.440 borradores léxicos AI-assisted recibidos y estructuralmente verificados; 0 aprobados por hablantes nativos; 0 documentos de corpus literario/dialogal recibidos por este intake; 30/97 variantes y 1/14 familias. La adquisición total y la interpretación siguen bloqueadas.
+
+
+## DATA-13 — implementación, CI y límites del intake orthography-unicode (2026-12-01)
+
+Se añadió el módulo propio source-orthography-unicode-jsonl-ingestion.ts y se conectó al escáner local ingest:own-data. La nueva familia se mantiene separada de lexicon y de los corpus literarios/dialogales. El validador comprueba los 30 archivos declarados por los manifiestos, su longitud y SHA-256, procedencia del proyecto, privacidad, idioma/variante base, escrituras y dirección, seis tipos de muestra, IDs únicos y revisión pending. Además recalcula cada punto de código desde la muestra literal y exige igualdad ordenada con codePoints/codePointCount, sin normalizar ni reescribir el texto. El informe conserva conteos y metadatos, nunca text, noteEs, sampleId ni arrays U+.
+
+Auditoría de datos:
+- Core lexicon: 30 recursos × 16 filas = 480.
+- Expanded lexicon: 30 recursos × 32 filas = 960.
+- Orthography-unicode: 30 recursos × 6 muestras = 180.
+- Total: 90 recursos entre dos familias; todos marcados AI-assisted y revisión pending.
+- Cobertura de las dos familias: 30 tags base de 97; no se infiere cobertura regional.
+- Corpus literario/dialogal/gold recibido en este intake: 0 documentos.
+
+La recepción estructural no es revisión lingüística humana, no prueba representatividad ortográfica, no crea corpus humano y no abre gold. G-DATA-30 y G-EXTRACT-30 integrales permanecen 0/30; interpretación BLOQUEADA.
+
+CI commit f3d440f:
+- typecheck/build Área 2: success.
+- suite Área 2: 818 tests, 818 pass, 0 fail, 0 skipped.
+- prueba viva de intake multifamilia: pass.
+- integración real Área 2→3: pass.
+- workflow 2→3: failure por suite de Área 3 en zh-Hans.
+- workflow cruzado: además falla la suite de Área 1 por discrepancias de hashes CLDR/UCD y conteo UCD; Área 2 queda verde.
+
+Rutas modificadas por DATA-13: únicamente rutas bajo 2/. No se alteró Área 1 ni Área 3.

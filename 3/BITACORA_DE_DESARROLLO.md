@@ -2895,3 +2895,7 @@ Se creó `tests/integration/areas-1-3.multilingual-text-ingestion.integration.te
 ## 2026-12-01 — Confirmación de CI local de Área 3
 
 Se confirmó #46545117664: typecheck/build correctos, **1082/1082 pruebas aprobadas** y cero fallos. La E2E de ingesta real para 30 idiomas está añadida, pero el workflow local no incluye `tests/integration/`; el workflow cruzado #46545123501 se detiene antes de las suites por el error externo TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se documentó el análisis y la propuesta en `docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md`. La Puerta A permanece abierta.
+
+## 2026-12-01 — Auditoría de codificación: UTF-32 no atraviesa canonicalización
+
+Se detectó desalineación entre el lector de Área 1 (UTF-32LE/BE admitido) y el modelo canónico de Área 1 (validadores de encoding/BOM y expectedBom excluyen UTF-32). El adaptador canónico de Área 2 también limita los tipos de encoding/BOM. Se crea `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md` con rutas, causa, propuesta, riesgos y aceptación. No se editan archivos fuera de `3/`.

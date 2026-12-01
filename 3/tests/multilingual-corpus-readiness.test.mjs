@@ -425,8 +425,8 @@ test("rechaza corpus preexistentes de terceros aunque sean de dominio público o
   assert.equal(spanish.rejectedRecords.length, 2);
   assert.ok(spanish.rejectedRecords.every(item =>
     item.reasons.includes("third-party-or-uncommissioned-source-not-admissible") &&
-    item.reasons.includes("rights-basis-invalid-or-not-project-owned") &&
-    item.reasons.includes("data-classification-invalid-or-not-project-owned")
+    item.reasons.includes("rights-basis-invalid-or-synthetic") &&
+    item.reasons.includes("data-classification-invalid-or-synthetic")
   ));
 });
 

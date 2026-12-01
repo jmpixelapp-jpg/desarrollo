@@ -90,6 +90,7 @@ export function validateMultilingualGoldAnnotation(
   }
   const value = annotation as Partial<MultilingualGoldAnnotation>;
   if (!nonEmpty(value.annotationId)) errors.push("annotation-id-invalid");
+  if (!nonEmpty(value.reviewUnitId)) errors.push("annotation-review-unit-invalid");
   if (value.recordId !== corpusRecord.recordId) errors.push("annotation-record-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");

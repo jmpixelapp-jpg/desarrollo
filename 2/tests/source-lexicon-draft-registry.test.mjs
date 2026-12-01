@@ -248,6 +248,6 @@ test("rechaza bytes UTF-8 inválidos aunque byteLength y Git blob SHA-1 coincida
   };
   assert.throws(
     ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,registry,files}),
-    /no es UTF-8 válido|byteLength|Git blob SHA-1/
+    /UTF-8 inválido|byteLength|Git blob SHA-1/
   );
 });

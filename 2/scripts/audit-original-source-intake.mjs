@@ -112,6 +112,7 @@ function emptySlot(target,family){
     crossVariantDuplicateSourceCount:0,
     crossVariantDuplicateTextCount:0,
     crossVariantDuplicateResourceCount:0,
+    duplicateResourceIdCount:0,
     error:null,
     documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
     resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
@@ -273,7 +274,7 @@ export async function auditOriginalSourceIntake({
     const reasons=[];
     if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
     if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
-    if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre slots de ingesta; cada familia/tag requiere una identidad de recurso independiente.");
+    if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre slots de ingesta (variantes o familias); cada slot requiere una identidad de recurso independiente.");
     return Object.freeze({
       ...item,
       status:"blocked",
@@ -281,6 +282,7 @@ export async function auditOriginalSourceIntake({
       crossVariantDuplicateSourceCount:conflict.sourceCount,
       crossVariantDuplicateTextCount:conflict.textCount,
       crossVariantDuplicateResourceCount:conflict.resourceCount,
+      duplicateResourceIdCount:conflict.resourceCount,
       missingRequirements:[...item.missingRequirements,...reasons],
       error:[item.error,...reasons].filter(Boolean).join(" ")
     });
@@ -299,7 +301,7 @@ export async function auditOriginalSourceIntake({
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.3.0",
+    version:"0.4.0",
     status,
     projectId,
     baseLanguageCount:30,
@@ -314,6 +316,7 @@ export async function auditOriginalSourceIntake({
     crossVariantDuplicateSourceGroupCount,
     crossVariantDuplicateTextGroupCount,
     crossVariantDuplicateResourceGroupCount,
+    duplicateResourceIdGroupCount:crossVariantDuplicateResourceGroupCount,
     crossVariantConflictSlotCount,
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
@@ -335,7 +338,7 @@ export async function auditOriginalSourceIntake({
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0
-        ?["Se detectaron reutilizaciones de fuente/texto entre tags o de resourceId entre slots; los slots afectados se bloquean."]
+        ?["Se detectaron reutilizaciones de fuente/texto entre tags o de resourceId entre slots de ingesta (incluidas familias); los slots afectados se bloquean."]
         :[])
     ]),
     omissions:Object.freeze([
@@ -399,6 +402,7 @@ export async function main(argv=process.argv.slice(2)){
       crossVariantDuplicateSourceGroupCount:report.crossVariantDuplicateSourceGroupCount,
       crossVariantDuplicateTextGroupCount:report.crossVariantDuplicateTextGroupCount,
       crossVariantDuplicateResourceGroupCount:report.crossVariantDuplicateResourceGroupCount,
+      duplicateResourceIdGroupCount:report.duplicateResourceIdGroupCount,
       crossVariantConflictSlotCount:report.crossVariantConflictSlotCount,
       pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
       pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,

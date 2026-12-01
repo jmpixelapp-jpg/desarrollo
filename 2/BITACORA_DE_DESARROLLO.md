@@ -2298,3 +2298,16 @@ La suite de Área 2 se amplía a **891/891**. Los dos workflows de integración 
 Reporte íntegro, con desglose de 30 idiomas y 97 variantes: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. Ficha: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
 
 No se altera la cobertura de producto: los textos siguen AI-assisted, neutrales por variante, no humanos, no gold y excluidos del intake. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+
+## DATA-18.1 — regresiones de dígitos mezclados y offsets exactos (2026-12-01)
+
+Se agregan dos regresiones a `tests/assistant-generated-corpus-pilot.test.mjs`:
+1. Entrada `📚 12/٣٤ y ５６`: comprueba que la primera secuencia devuelve span UTF-16 [3,8), sistemas ASCII y arábigo-índico mezclados, y que la segunda devuelve [11,13) en fullwidth.
+2. Entrada `12 ٣٤ ５６` con `maxCandidates: 2`: comprueba estado `partial`, `processedTextUnits: 6` y rango pendiente [6,8) que conserva la secuencia fullwidth sin procesarla.
+
+Paquete actualizado a 0.12.66. CI sobre commit `c13485c4d68fbcf7fc924771d0b5ebf835fc7d61`: build/typecheck success; Área 2 **893/893**; auditor de corpus success; integración 2→3 **15/15**; integración cruzada **21/21**. Los workflows globales fallan por tests de otras áreas: Área 1 (320, 974, 976) y Área 3 (564, 568, 571, 584, 593, 597, 627); no se tocaron 1/ ni 3/.
+
+Workflows: [Área 2→3 #46700112719](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112719) · [cruzada #46700112656](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112656). Reporte: `2/reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`; ficha: `2/docs/DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md`.
+
+La cobertura empírica no cambia. Todo el corpus QA sigue AI-assisted y excluido del intake; G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30 y la interpretación permanece BLOQUEADA.

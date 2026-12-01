@@ -2530,3 +2530,12 @@ Los resultados prueban el contrato y las suites técnicas; no convierten fixture
 - [x] Aprobar integración global: Área 1 892/892, Área 2 715/715, Área 3 1122/1122 y 21/21.
 
 La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de Área 1, derechos/custodia verificados y gold adjudicado por idioma/variante/fenómeno. Estado corpus real: 0/30.
+
+
+## Siguiente bloqueo de interpretación — alcance gold completo
+
+- [x] Distinguir un grupo sin anotaciones porque no se revisó de un negativo exhaustivamente adjudicado.
+- [x] Registrar dos revisores distintos y adjudicación a nivel de unidad documento/fenómeno.
+- [x] Exponer unidades gold revisadas y pendientes por idioma/fenómeno.
+- [ ] Recibir anotaciones gold reales de Área 1/revisores competentes para el piloto es/zh/ar.
+- [ ] Validar integridad, derechos, partición test y offsets con originales autorizados antes de publicar métricas lingüísticas.

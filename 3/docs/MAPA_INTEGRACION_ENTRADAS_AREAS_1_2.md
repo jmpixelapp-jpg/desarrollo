@@ -308,3 +308,9 @@ En el commit de ampliación del consumidor, `EngineLanguage` y el resolver local
 **Límite:** esta prueba valida solo el límite consumidor. No acredita la lectura/decodificación ni segmentación de los archivos fuente en Área 1. La ficha `docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md` separa los resultados y enumera las capacidades de ingesta que siguen pendientes según la matriz de Área 1.
 
 **Divergencia contractual pendiente:** `CONTRATO_INTEGRACION.md` y los contratos locales de Áreas 1 y 2 siguen declarando el enum de cuatro idiomas. Área 3 no modifica esas áreas ni el contrato común. Se requiere una actualización coordinada de contrato para admitir los 30 códigos y, por separado, preservar tags BCP 47/variantes sin reducirlos al idioma base.
+
+## 8. Prueba E2E de ingesta real TXT para 30 idiomas
+
+Se añadió `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`: recorre 30 muestras UTF-8 desde `readTextDocument` de Área 1, valida segmentación/modelo canónico, reconstrucción exacta, cobertura, offset byte↔UTF-16 y entrega el texto al resolver de snapshots de Área 3.
+
+La prueba no invoca Área 2 porque su adaptador conserva todavía el enum de cuatro idiomas; esta exclusión queda documentada como bloqueo de contrato, no como validación completa 1→2→3. El workflow global compila Área 2 antes de ejecutar las pruebas y actualmente se detiene en `2/src/narrative-graph-envelope.ts:717` por una incompatibilidad de tipos readonly; por tanto, la nueva prueba E2E está añadida y pendiente de ejecución.

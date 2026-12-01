@@ -116,3 +116,12 @@ Carpeta 3 amplía su misión para cubrir tres flujos explícitos:
 3. Traducción literaria: coordinar la traducción de un libro completo entre cualquiera de los 870 pares direccionales; consumir estructura de Carpeta 1 y contexto narrativo de Carpeta 2; mantener glosario y decisiones por proyecto; producir un documento destino separado; auditar cobertura, fidelidad, voz, estilo, terminología, formato y omisiones.
 La traducción debe conservar el original y enlazar segmentos fuente/destino para revisión. Los pasajes ambiguos deben ofrecer alternativas o pedir criterio, no resolverlos inventando. La salida debe identificar el motor/recursos usados, su versión, configuración, cobertura y limitaciones.
 **Importante:** las capacidades actuales de text-quality y style-metrics son experimentales y solo parciales en español/portugués. No representan soporte completo ni traducción implementada. La nueva capacidad de traducción y asistencia de escritura requiere diseño, código, evaluación y pruebas independientes.
+
+
+## 8. Orden rector de ejecución — obtención antes de interpretación
+
+La prioridad de implementación queda fijada así: **(1) obtener y preservar correctamente los datos de los 30 idiomas; (2) una vez verificada esa obtención 30/30, interpretar correctamente esos datos en los 30 idiomas.** La directriz operativa, catálogo, responsabilidades y puertas de aceptación se mantienen en `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`.
+
+La Fase A incluye adquisición fiel, decodificación, Unicode, detección/variante, segmentación, offsets, estructura y auditoría de cobertura. La Fase B incluye comprensión morfológica, sintáctica, semántica y narrativa. La detección de idioma no equivale a obtención completa; obtener texto no equivale a interpretarlo correctamente. No se puede marcar la Fase A completa sin pruebas independientes 30/30, ni comenzar a declarar la Fase B completa sin su propia evaluación 30/30.
+
+**Estado de esta actualización:** directriz documental; no acredita soporte técnico nuevo ni cambia estados de cobertura existentes.

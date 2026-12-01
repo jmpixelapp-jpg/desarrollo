@@ -62,7 +62,7 @@ function trimSpan(text: string, start: number, end: number): TextSpan | undefine
 function splitParagraphs(text: string): TextSpan[] {
   const result: TextSpan[] = [];
   // Separar en líneas vacías, admitiendo espacios en la línea separadora.
-  const separators = /(?:\\r\\n|\\r|\\n)[\\t ]*(?:\\r\\n|\\r|\\n)(?:[\\t ]*(?:\\r\\n|\\r|\\n))*/gu;
+  const separators = /(?:\r\n|\r|\n)[\t ]*(?:\r\n|\r|\n)(?:[\t ]*(?:\r\n|\r|\n))*/gu;
   let start = 0;
   for (const match of text.matchAll(separators)) {
     const boundary = match.index ?? start;

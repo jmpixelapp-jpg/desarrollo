@@ -1,0 +1,60 @@
+# Solicitud técnica a Área 1 — ruta aislada de evaluación externa Common Voice 27.0
+
+**Fecha:** 2026-11-30  
+**Solicitante:** Área 3 (literary-quality)  
+**Destinatario:** Área 1 (ingestion)  
+**Estado:** solicitud documental; no presupone aprobación ni cambios en Área 1.
+
+## 1. Motivo
+
+El catálogo oficial de Mozilla Data Collective lista Common Voice Scripted Speech 27.0 en los 30 idiomas objetivo, con licencia CC0-1.0 en los registros consultados. Los paquetes contienen clips de voz y transcripciones breves. Área 3 identifica valor potencial para evaluación complementaria de audio/transcripción, pero no son corpus literarios ni documentos largos.
+
+El intake existente de paquetes propios de Área 1 está limitado a recursos creados por el equipo o recibidos por encargo con derechos documentados a favor del proyecto. Por tanto, **no debe usarse `stage:own-data` para Common Voice** ni registrar estos datos como `owned-language-pack`.
+
+## 2. Solicitudes concretas
+
+1. Confirmar si Área 1 puede diseñar una ruta separada, aislada y opt-in para datasets externos de evaluación, sin modificar ni contaminar `data/own-language-packs`.
+2. Si no existe, proponer contrato DTO independiente para `external-evaluation-only`, con origen, release, locale, licencia, fecha, URL oficial, dataset id y versión de términos.
+3. Mantener los MP3 y TSV originales inmutables en almacenamiento de evaluación autorizado; preservar bytes y calcular SHA-256, byteLength y número real de registros/clips.
+4. Verificar correspondencia entre cada fila TSV y su MP3; registrar clips faltantes, referencias rotas, duplicados exactos, duplicados de texto, transcripciones vacías y errores de lectura.
+5. Conservar el locale original sin colapsar variantes: `zh-CN`, `zh-TW`, `zh-HK`, `nb-NO`, `nn-NO`, `sv-SE`, etc. No inferir dialecto real solo por locale.
+6. Separar train/dev/test evitando fuga por hablante/contribuidor, prompt/texto y clip duplicado. El test debe contener voces y frases no vistas en train/dev. No reconstruir identidad real de hablantes.
+7. Excluir campos demográficos del DTO. Si un campo pseudónimo técnico resulta indispensable para evitar fuga, documentar su finalidad, minimización, retención y prohibición de reidentificación.
+8. Adjuntar ficha oficial individual de cada locale, términos/licencia exactos, release, fecha de adquisición y evidencia de waiver CC0 de los textos cuando corresponda.
+9. Emitir reporte de privacidad que confirme la prohibición de intentar identificar a hablantes y el tratamiento de cualquier dato de voz como dato potencialmente identificable.
+10. Mantener cada recurso etiquetado `external-evaluation-only`; no permitir que alimente paquetes propios, entrenamiento comercial, producto o corpus literario sin una revisión y autorización separadas.
+
+## 3. Campos mínimos propuestos para DTO externo
+
+- `schemaVersion`, `datasetId`, `datasetName`, `release`, `datasetLocale`, `baseLanguage`, `variantTag`.
+- `sourceReference`, `sourceRetrievedAt`, `sourceTermsReference`, `licenseId`, `licenseEvidenceReference`, `textWaiverEvidenceReference`.
+- `mediaFormat`, `transcriptFormat`, `mediaSha256`, `mediaByteLength`, `transcriptSha256`, `transcriptByteLength`.
+- `clipCount`, `transcriptRowCount`, `matchedPairCount`, `missingMediaCount`, `orphanMediaCount`, `duplicateMediaCount`, `duplicateTextCount`.
+- `partition`, `speakerLeakageCheck`, `promptLeakageCheck`, `transcriptReviewStatus`, `privacyReviewReference`.
+- `usageClass = external-evaluation-only`; no propiedad de Área 1 ni `READY_OFFLINE` propio.
+
+Los nombres son propuesta para discusión, no un contrato existente ni un cambio del manifiesto LNG-003D.
+
+## 4. Condiciones de aceptación de Área 3
+
+Área 3 solo evaluará la ruta cuando reciba:
+- DTO versionado y completo;
+- fichas oficiales y términos de cada dataset;
+- hashes verificados por Área 1 desde bytes descargados;
+- reporte de integridad MP3↔TSV;
+- locales/variantes revisados;
+- separación por voz y texto sin fugas;
+- privacidad revisada y datos demográficos excluidos;
+- evidencia de transcripción de referencia y revisión lingüística.
+
+El resultado de Área 3 será una decisión de admisión **para evaluación externa de voz**, nunca adquisición de corpus literario ni cierre de G-DATA-30.
+
+## 5. Estado
+
+- Solicitud creada: sí.
+- Aprobación de Área 1: pendiente.
+- Ruta externa implementada: no verificado.
+- Descargas Common Voice realizadas: 0.
+- Recursos Common Voice recibidos: 0.
+- Paquetes propios READY_OFFLINE: 0/30.
+- G-DATA-30: bloqueada.

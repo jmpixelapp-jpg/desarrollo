@@ -295,3 +295,7 @@ Leer `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y la ampliac
 ## Restricción Common Voice — no espejar ni redistribuir
 
 La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` incluye addendum de términos: fichas Common Voice 27.0 consultadas prohíben identificar hablantes y re-host/re-share. No crear espejos, repositorios ni almacenamiento compartido; no usar paquetes propios. Obtener aclaración escrita del steward por locale/release antes de cualquier procesamiento. Solo si se autoriza, permitir evaluación local privada/temporal con retención/eliminación conforme a los términos. Registrar `blocked-terms-review` hasta entonces. CC0 no sustituye las condiciones específicas de la ficha.
+
+## Plan operativo de corpus propios para 30 idiomas
+
+Leer y continuar `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. El plan fija el flujo de encargo/creación de documentos originales con derechos expresos a favor del proyecto, mínimo inicial de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, test documental aislado, doble revisión y adjudicación. La matriz comienza en `NOT_REQUESTED`; no afirmar que se contactó o contrató a nadie. Área 1 es responsable de staging/hash/auditoría; Área 3 evalúa DTO. No usar fuentes externas como corpus propios.

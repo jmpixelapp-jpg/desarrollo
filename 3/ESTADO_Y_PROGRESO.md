@@ -3093,3 +3093,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## Integridad Unicode multilingüe — 2026-12-01
+
+- Se añadió `src/multilingual-text-integrity.ts` y su exportación pública. Inspecciona secuencias Unicode inválidas, NFC sin mutación, controles RTL/invisibles, U+FFFD y mezcla de finales de línea, preservando offsets UTF-16.
+- Pruebas sintéticas propias: `tests/multilingual-text-integrity.test.mjs`. Se corrigieron los casos de conteo escalar y fixture de saltos de línea antes de cerrar la tanda.
+- Documentación: `docs/INTEGRIDAD_UNICODE_MULTILINGUE.md`.
+- No se incorporaron corpus ni software de terceros. Esto es infraestructura de preservación/diagnóstico, no corpus auténtico ni interpretación lingüística.
+- CI del HEAD actual no se pudo confirmar mediante los estados disponibles; typecheck/build/suite quedan pendientes de verificación. No declarar validación técnica hasta obtener un workflow exitoso.

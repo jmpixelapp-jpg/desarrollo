@@ -30,10 +30,10 @@ export const NARRATIVE_GRAPH_FAMILY_IDS = Object.freeze([
 
 export type NarrativeGraphFamilyId = (typeof NARRATIVE_GRAPH_FAMILY_IDS)[number];
 
-const FAMILY_ARTIFACT_IDS: Readonly<Record<NarrativeGraphFamilyId, string>> = Object.freeze({
+const FAMILY_ARTIFACT_IDS = Object.freeze({
   "action-relation": "narrative.action-relation-graphs",
   "object-event": "narrative.object-event-graphs"
-});
+} as const);
 
 const ENVELOPE_LIMITATIONS = Object.freeze([
   "El sobre conserva cada familia por separado; no aplana ni fusiona nodos, aristas, identidades o afirmaciones entre familias.",
@@ -683,9 +683,13 @@ function cloneJsonValue(
   try {
     if (Array.isArray(value)) {
       const items = readArray(value, label, 100_000);
-      return items.map((item, index) =>
-        cloneJsonValue(item, label + "[" + index + "]", budget, depth + 1)
-      );
+      const clonedItems: JsonValue[] = [];
+      for (let index = 0; index < items.length; index += 1) {
+        clonedItems.push(cloneJsonValue(
+          items[index], label + "[" + index + "]", budget, depth + 1
+        ));
+      }
+      return clonedItems;
     }
     const record = readRecord(value, label);
     const output: Record<string, JsonValue> = {};

@@ -1321,3 +1321,10 @@ Crear un contrato serializable común que transporte sin mezclar los dos agregad
 
 ### Límites y siguiente paso
 El contrato no autentica revisores ni añade persistencia, CAS, recuperación, retención, sincronización, nuevas familias narrativas, inferencia semántica ni cobertura de los 30 idiomas/870 pares. Siguiente paso después de validar: diseñar una familia de estados o conocimiento con evidencia y revisión propias; la conexión a backend durable corresponde al host.
+
+
+### Corrección posterior a la primera CI — 0.12.27
+
+La ejecución inicial de Área 2→3 y la global 1→2→3 se detuvo en el paso de typecheck antes de ejecutar suites. Ambas identificaron los mismos tres errores del módulo nuevo: array readonly incompatible con el tipo JSON mutable (TS2322, línea 713) y dos IDs de artefacto ensanchados a \`string\` en las entradas discriminadas (TS2322, líneas 771 y 779).
+
+Corrección aplicada: la copia defensiva de arrays ahora construye explícitamente \`JsonValue[]\`; el mapa de IDs de artefactos conserva los literales mediante \`as const\`. No se cambia la semántica del contrato. La validación debe repetirse sobre el siguiente SHA; no se cuentan las suites como ejecutadas en la primera corrida.

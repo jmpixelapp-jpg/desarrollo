@@ -1558,3 +1558,14 @@ Resultados por estrategia:
 Los workflows globales siguen en failure por compilación de Área 3 (TS2345/TS18048/TS2532 en src/multilingual-corpus-readiness.ts) y tres pruebas de Área 1 (320, 978, 980). No se modificaron 1/ ni 3/. Ficha: docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md. Reporte: reports/DATA-20-text-unit-probes-97-2026-12-01.json.
 
 Límite: estas salidas siguen siendo candidatos, no palabras confirmadas. Los léxicos pequeños son provisionales, los tramos unresolved son una abstención deliberada y los probes son QA sintético. G-DATA-30 y G-EXTRACT-30 integral siguen 0/30; corpus humano recibido 0; interpretación BLOQUEADA.
+
+
+## DATA-21 — prueba de presupuesto parcial por las 97 variantes (2026-12-01)
+
+Paquete Área 2: **0.12.69**. Se añade una segunda pasada de unidades textuales por cada tag con \`maxUnits: 1\`. La prueba exige un único span inicial y una cola pendiente que comience exactamente donde termina ese span, finalice en \`text.length\`, no esté vacía y coincida literalmente con el texto de origen. Se comprueba además la partición exacta del prefijo.
+
+CI [#46704554145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704554145): build Área 2 success; suite 893/893; auditor success; procesamiento completo 97/97 complete; presupuesto limitado 97/97 partial esperados; 9.672 unidades UTF-16 pendientes agregadas; 97 spans de prefijo comprobados; 1.709 candidatos y 11 unresolved conservados.
+
+El workflow reporta fallo solo por la compilación de Área 3 (TS2345/TS18048/TS2532 en su archivo \`src/multilingual-corpus-readiness.ts\`); sus pruebas e integración se saltaron. No se modificó Área 3. Reporte DATA-21: \`reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`.
+
+Los resultados partial son deliberados por el límite de una unidad, no un fallo de la pasada completa. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30, corpus humano recibido = 0, interpretación BLOQUEADA.

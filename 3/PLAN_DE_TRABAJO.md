@@ -2842,3 +2842,15 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [ ] Confirmar typecheck, build y suite completa en CI para el HEAD de esta tanda.
 - [ ] Continuar con análisis ortográfico y morfológico específico por idioma sin presentar heurísticas como validación humana.
 
+
+## Intake de originales humanos propios — 2026-12-01
+
+- [x] Añadir clasificador que excluye fixtures sintéticos y textos asistidos no revisados del corpus empírico.
+- [x] Exigir referencias privadas de original y custodia, autoría, concesión directa de derechos, originalidad, privacidad aprobada, dos revisiones independientes, SHA-256, longitud y fecha de recepción.
+- [x] Bloquear materiales de terceros y traducciones desde una semilla compartida.
+- [x] Limitar el resultado máximo a `awaiting-independent-verification`; el módulo no puede admitir documentos ni autenticar declaraciones.
+- [x] Añadir pruebas con fixtures sintéticos y documentación de límites.
+- [ ] Ejecutar typecheck/build/tests en CI para el HEAD resultante; no declarar validación técnica hasta observar el workflow.
+- [ ] Definir con Área 1 el flujo privado de recepción, cálculo independiente de digest y DTO, sin modificar su código desde Carpeta 3.
+- [ ] Recibir documentos humanos originales realmente encargados y verificar cada referencia fuera del repositorio público.
+- [ ] Mantener corpus empírico admitido en 0 y readiness 0/97 hasta superar todas las revisiones.

@@ -6,7 +6,11 @@ const review = (role, reviewerReference, decision = "accept") => ({
   reviewId: "review:" + role, responseId: "response:es-mx:001", language: "es", variantTag: "es-MX",
   reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
   guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
-  conflictOfInterest: false, independentReviewAttestation: true
+  conflictOfInterest: false, independentReviewAttestation: true,
+  qualityDimensions: {
+    naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
+    pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
+  }
 });
 const evidence = (overrides = {}) => ({
   responseId: "response:es-mx:001", language: "es", variantTag: "es-MX",

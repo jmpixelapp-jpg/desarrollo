@@ -193,7 +193,8 @@ export function auditCharacterMemoryContinuity(
       } else if (event.eventKind === "forgotten") {
         available = false;
         forgottenAt = event;
-      } else if (event.eventKind === "used" || event.eventKind === "recalled") {
+      } else if ((event.eventKind === "used" || event.eventKind === "recalled") &&
+          event.useMode === "relied-on") {
         if (firstFormation &&
             event.chronologyOrder < firstFormation.chronologyOrder &&
             !unorderedFormationOrders.some(order => order <= event.chronologyOrder)) {

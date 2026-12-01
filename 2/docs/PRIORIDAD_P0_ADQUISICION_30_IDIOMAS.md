@@ -620,3 +620,8 @@ Sin adquisición real nueva: G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; cor
 El preflight ya no limita la unicidad de resourceId a tags diferentes: bloquea también un mismo ID usado por literatura y diálogo del mismo tag. La identidad del recurso debe ser global entre slots del staging. Se introducen duplicateResourceIdGroupCount/duplicateResourceIdCount como nombres canónicos y se mantienen los campos crossVariantDuplicateResource* como alias. Informe v0.4.0; prueba específica con fuente/recurso/textos distintos excepto el resourceId compartido.
 
 Esto no amplía cobertura ni recibe datos humanos. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus literario/dialogal humano 0, interpretación BLOQUEADA. No cerrar la prioridad técnica con más fixtures: siguiente paso útil sigue siendo originales internos reales por tag/familia, revisión humana independiente, registro en Área 1 e ingesta firmada Ed25519 en Área 2. No utilizar contenido ni software de terceros.
+### DATA-30.1 — identidad declarada sin payload (2026-12-01)
+
+Cuando documents.jsonl está vacío, el preflight ahora inspecciona resource.json. Si no existe, el slot continúa not-received; si existe y contiene resourceId no vacío, lo bloquea por falta de payload y registra la identidad para evitar su reutilización en cualquier otro slot. No se confunde una plantilla vacía con una fuente recibida. Nueva regresión que combina slot vacío declarado y segundo slot con el mismo resourceId y payload válido: ambos quedan blocked. Informe 0.5.0; paquete 0.12.79.
+
+No se recibe corpus ni cambian los gates. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI del nuevo HEAD todavía pendiente de verificación.

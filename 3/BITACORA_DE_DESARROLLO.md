@@ -2851,3 +2851,10 @@ La prueba `conversation-flow-dialogue-quality-workflow.integration.test.mjs` ver
 Se incorporó `narrative-context-gap-audit` al dispatcher, consumiendo `options.dependencies` estructurados y reutilizando auditor/adaptador existentes. La fuente distingue datos marcados como missing, introducidos tarde o retenidos intencionalmente; unknown no se convierte en ausencia. La prueba `narrative-context-gap-workflow.integration.test.mjs` ejecuta executor/registro reales y comprueba la propagación parcial de dependencias ambiguas.
 
 Matriz actualizada: veinte fuentes ejecutables, siete adaptadores sin fuente en workflow. CI pendiente.
+
+
+## 2026-12-01 — CI verde para workflow de veinte fuentes
+
+Validado el snapshot con flujo conversacional, calidad del diálogo y dependencias de contexto: Área 3 #46543016040, **1077/1077**; Área 2→3 #46543016041, **656/656**; y global 1→2→3 #46543016127, success con suites 861/861, 656/656, 1077/1077 y 21/21. TypeScript/build de Área 3 correctos y sin pruebas omitidas.
+
+La inspección de árbol confirma 27 adaptadores/27 pruebas unitarias, veinte operaciones del workflow y ocho archivos de integración que cubren las fuentes en grupos. Se corrigió el recuento de pruebas en la matriz para que no confunda archivos de prueba con fuentes cubiertas.

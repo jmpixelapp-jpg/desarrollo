@@ -3114,3 +3114,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Material humano recibido/admitido: sin cambios; corpus empírico 0, readiness 0/97, terceros incorporados 0.
 - CI/typecheck/build/tests del HEAD de esta tanda: pendiente de consulta; no se declara aprobación.
 - Las instrucciones históricas de adquisición de corpus externos quedan subordinadas y anuladas por `docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`.
+
+
+## Corrección y validación del intake — 2026-12-01
+
+- Primer CI identificó un bug de validación de códigos de idioma de dos caracteres y dos discrepancias de expectativas/fixtures; se corrigieron tras inspeccionar los logs.
+- Se extendieron dos textos de prueba CJK para cumplir el umbral de longitud del test; siguen identificados como material asistido no revisado, no empírico.
+- En el commit de código `982bbc920baf962549764b8b38f7c1f328782ca0`, GitHub Actions completó type-check, build y suite: **1.172 pruebas, 1.172 pasaron, 0 fallaron**.
+- El commit documental posterior `0a428861612f48580db900b125d3840e0a82a172` tiene workflow propio; consultar su conclusión antes de afirmar CI verde para el HEAD exacto.
+- Corpus humano empírico admitido: 0; readiness: 0/97; material de terceros incorporado: 0.

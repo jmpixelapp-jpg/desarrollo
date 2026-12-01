@@ -1696,3 +1696,16 @@ No se han modificado manifiestos activos ni contadores G-DATA-30. Los 372 regist
 Para resolver la exclusión por escritura del lote Hans se creó un conjunto separado de seis muestras originales para cada una de las cinco etiquetas Hant/TW/HK: 30 filas en total. Los textos se escribieron directamente en caracteres tradicionales y se cubren los seis tipos del contrato. Se mantienen como borrador IA, no empírico, pendiente de revisión lingüística nativa y derechos; sin afirmaciones de diferencias normativas entre regiones y sin integración a manifiestos.
 
 **Integridad:** `samples.jsonl`, 22.489 bytes UTF-8, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Se añadieron generador, pruebas por variante y prueba byte a byte del registro/archivo. La primera ejecución detectó un digest incorrecto, corregido en el índice con el valor calculado por CI/Node; la ejecución del commit corregido queda pendiente. Con el suplemento Hant, la cobertura candidata combinada de puntuación/tipografía asciende a 67 variantes y 402 muestras (372 + 30), pero las 402 siguen sin estatus humano/empírico.
+
+
+## Evidencia CI — cierre LNG-011B.25 / LNG-011B.26 (workflow 46709093229)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46709093229 — HEAD probado `cdc67c491439b945019fab94f245c37d93eee72c`.
+
+Área 1 compilación/type-check: PASS. La suite ejecutó 1.023 pruebas: 1.020 PASS y 3 FAIL. Las pruebas nuevas de puntuación regional pasaron: la generación y cobertura por las 62 variantes compatibles; reproducción byte a byte de los dos JSONL y registro; y suplemento Hant: seis muestras para cada una de las cinco variantes, validación de las 30 muestras contra el contrato y comparación del archivo publicado/registro/SHA-256 (tests 990–992). Los hashes del lote regional y del suplemento Hant quedan comprobados por CI.
+
+Los tres fallos restantes de Área 1 son verificaciones previas CLDR/UCD: SHA de XML suplementarios, expectativa del manifiesto UCD (29 frente a 28) y digest del archivo auxiliar `LineBreakTest.txt`. No pertenecen a los nuevos lotes de puntuación.
+
+Área 2: 898/898 PASS y auditoría de material de QA IA 30 idiomas/97 variantes PASS, con clasificación no empírica conservada. Área 3: build PASS y 1248/1248 PASS. Integración cruzada: 21/21 PASS. La ejecución global quedó FAILURE únicamente por las tres pruebas de Área 1 ya indicadas.
+
+Los 402 registros de puntuación/tipografía (372 para 62 variantes + 30 Hant) siguen siendo borradores originales asistidos, con revisión humana y derechos pendientes; no son corpus empírico ni están integrados en los paquetes activos. G-DATA-30 no cambia.

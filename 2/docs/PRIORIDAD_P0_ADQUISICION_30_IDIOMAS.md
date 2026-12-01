@@ -209,3 +209,12 @@ Se incorporó `src/grapheme-segmentation.ts` 0.1.0, con tablas internas y reglas
 La auditoría de Área 1 más reciente inspeccionó las plantillas propias de los 30 idiomas: cada manifiesto revisado conserva `resources: []`; su README declara expresamente 0/30 paquetes completos. Por tanto, G-DATA-30 permanece 0/30. G-EXTRACT-30 sigue 0/30 integral, aunque ya existan extractores parciales. La interpretación sigue BLOQUEADA hasta superar ambas puertas 30/30.
 
 Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`. Próximo trabajo: ampliar propiedades/rangos propios, segmentación de palabras, corpus originales propios por variante, revisión humana, métricas y regresión.
+
+
+## 16. Estructura superficial DATA-01 — 2026-11-30
+
+Se añadió `src/source-structure-observations.ts` 0.1.0. Recupera líneas, saltos, párrafos, líneas vacías y candidatos de segmento por puntuación (incluyendo signos terminales de varias escrituras) con spans UTF-16 y preservación literal. Se integra en `observeNarrativeSourceSurface`, que ahora reúne estructura, puntos de código y grafemas.
+
+La puntuación produce candidatos, no oraciones confirmadas. No se resuelven abreviaturas, cláusulas, hablantes ni sintaxis. Los tests son sintéticos y no cuentan como corpus gold. G-DATA-30 y G-EXTRACT-30 continúan 0/30 integral; interpretación bloqueada.
+
+Ficha técnica: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.

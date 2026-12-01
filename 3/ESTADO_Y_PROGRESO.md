@@ -2489,3 +2489,10 @@ Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e
 - No se encontró evidencia suficiente para declarar adquisición real 30/30. Las pruebas de DTO serializado del consumidor siguen siendo pruebas de contrato con fixture, no ejecución del lector productor.
 - **Estado de puertas:** Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA.
 - **Siguiente tarea prioritaria:** solicitar/coordinar la ampliación de canonicalización UTF-32 en Áreas 1 y 2 y exigir fixture serializado trazable del productor. En Área 3, mantener prueba de consumo por contrato y no reintroducir imports de módulos privados.
+
+## Resultado del guardrail de desarrollo propio — CI 2026-11-30/12-01
+
+- Workflow Área 3 #46547545851: **SUCCESS**; typecheck/build aprobados y **1085/1085 pruebas aprobadas, 0 fallos**. La suite incluye la prueba de imports externos prohibidos y sus casos de regresión.
+- Integración Área 2→3 #46547545876: **SUCCESS**.
+- Integración global #46547545859: pendiente al momento de esta actualización.
+- Esto valida el guardrail de imports directos de Área 3; no equivale a auditoría de dependencias transitivas, procesos, red, binarios o licencias.

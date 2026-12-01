@@ -39,30 +39,40 @@ jobs:
             npm install --prefix "$area" --no-audit --no-fund
           done
 
-      - name: Type-check and build each area
-        id: build
+      - name: Type-check and build Folder 1 independently
+        id: build_area1
         run: |
-          for area in 1 2 3; do
-            npm run typecheck --prefix "$area"
-            npm run build --prefix "$area"
-          done
+          npm run typecheck --prefix 1
+          npm run build --prefix 1
+
+      - name: Type-check and build Folder 2 independently
+        id: build_area2
+        run: |
+          npm run typecheck --prefix 2
+          npm run build --prefix 2
+
+      - name: Type-check and build Folder 3 independently
+        id: build_area3
+        run: |
+          npm run typecheck --prefix 3
+          npm run build --prefix 3
 
       - name: Run Folder 1 unit suite
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build_area1.outcome == 'success' }}
         run: npm test --prefix 1
 
       - name: Run Folder 2 unit suite
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2
 
       - name: Audit original AI-assisted QA corpus (30 languages / 97 variants)
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run audit:assistant-corpus --prefix 2
 
       - name: Run Folder 3 unit suite
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build_area3.outcome == 'success' }}
         run: npm test --prefix 3
 
       - name: Run real cross-area integration tests
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build_area1.outcome == 'success' && steps.build_area2.outcome == 'success' && steps.build_area3.outcome == 'success' }}
         run: node --test 3/tests/integration/*.test.mjs

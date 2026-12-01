@@ -1,4 +1,8 @@
-# Carpeta 2 — Obtención de datos originales
+# Área 2 — Construcción del mundo e inteligencia narrativa
+
+**Responsabilidad de producto:** modelar universos, entidades, lugares, mapas, relaciones, eventos, cronologías y conocimiento narrativo. La ingesta multilingüe de corpus es una línea técnica de esta área, no su definición completa. Consulta [su alcance completo](PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md), la [arquitectura de las tres áreas](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md) y la [auditoría de brechas](../AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md).
+
+---
 
 **SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).
 

@@ -391,3 +391,5 @@ Paquete **0.12.75**. El preflight de recepción ahora compara los 194 slots y bl
 El informe pasa a versión **0.2.0** y emite únicamente contadores de grupos/slots en conflicto, nunca `sourceId`, hashes del texto ni manuscritos. Se añaden pruebas negativas para ambos tipos de duplicación. No se rechaza que el mismo autor interno escriba en varios idiomas: se contrasta identidad de la fuente, no del autor.
 
 Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`. Este control no detecta paráfrasis/traducciones encubiertas ni autentica autoría/competencia/derechos; siguen necesarias revisión humana independiente y firmas Ed25519. No abre puertas P0.
+
+**CI DATA-27:** workflow Área 2→3 #46717402787 aprobado: Área 2 **920/920**, auditor QA success, Área 3 **1294/1294** e integración 2→3 **15/15**. Workflow cruzado #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294 e integración 1→2→3 21/21; Área 1 falló tests 320/870/1009/1011. No corresponden a Área 2. G-DATA-30 y G-EXTRACT-30 no se modifican.

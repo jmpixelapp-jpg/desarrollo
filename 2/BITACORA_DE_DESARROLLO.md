@@ -2442,4 +2442,4 @@ Se reforzó `scripts/audit-original-source-intake.mjs`: el preflight acumula en 
 
 Se agregaron dos pruebas negativas al archivo `tests/original-source-intake-workspace.test.mjs`: sourceId compartido con textos diferentes y texto compartido con sourceIds diferentes. Ambas exigen que se bloqueen los dos slots y que el informe no filtre los valores comparados. `package.json` pasa a **0.12.75**.
 
-CI: pendiente de ejecución para el commit de DATA-27. No se ha tocado Área 1/3. Los conflictos no alteran ni abren gates; los slots vacíos continúan not-received y las revisiones/firmas permanecen separadas.
+CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787): builds 2/3 success, suite Área 2 **920/920**, auditor QA success, suite Área 3 **1294/1294**, integración 2→3 **15/15**. CI cruzada #46717402704: builds 1/2/3 success; Área 2 920/920; Área 3 1294/1294; integración 1→2→3 21/21; Área 1 1035/1039 (fallos 320/870/1009/1011, fuera de esta entrega). No se ha tocado Área 1/3. Los conflictos no alteran ni abren gates; los slots vacíos continúan not-received y las revisiones/firmas permanecen separadas.

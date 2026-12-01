@@ -1210,6 +1210,6 @@ CI #46714559310: Área 2/3 builds success; Área 2 918/918; auditor success; Ár
 
 Se añade al preflight DATA-26 una comprobación global para que el mismo `sourceId` o el mismo texto exacto no se reutilice entre tags BCP 47. Si existe un conflicto, se bloquean todos los slots que lo contienen, y el informe v0.2.0 expone solo contadores. Esto impide acreditar una variante adicional por copiar el contenido/identidad de otra.
 
-Pruebas: dos casos negativos nuevos (ID de fuente duplicado con textos distintos; texto idéntico con IDs diferentes). CI pendiente para el commit de esta ficha.
+Pruebas: dos casos negativos nuevos (ID de fuente duplicado con textos distintos; texto idéntico con IDs diferentes). CI #46717402787: Área 2 920/920; auditor success; Área 3 1294/1294; integración 2→3 15/15. CI cruzada #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294, integración 1→2→3 21/21; Área 1 falla en tests 320/870/1009/1011 (externos).
 
 Límite: no detecta paráfrasis ni traducción encubierta; no autentica titularidad, autoría o competencia. La siguiente etapa sigue siendo recibir originales internos independientes por variante y completar revisión/firma, no generar más fixtures. G-DATA-30/G-EXTRACT-30 siguen cerradas.

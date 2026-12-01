@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-01  
 **Área:** 2 — adquisición de señales de fuente  
 **Paquete:** 0.12.75  
-**Estado:** implementación en rama; validación CI pendiente.
+**Estado:** implementado; CI específica Área 2→3 aprobada.
 
 ## 1. Riesgo que se corrige
 
@@ -66,3 +66,22 @@ No modifica Área 1, manifiestos, documentos locales ni recursos de terceros. El
 ## 6. Estado real
 
 El control adicional endurece la integridad del lote, pero no crea corpus. Los espacios vacíos continúan siendo `not-received`; ninguna plantilla ni muestra asistida por IA se convierte en una recepción humana por esta mejora.
+
+
+## 7. Validación CI
+
+Workflow específico [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787):
+- Build/typecheck Área 2: **success**.
+- Build/typecheck Área 3: **success**.
+- Suite Área 2: **920/920**, incluidos los dos casos nuevos de duplicación.
+- Auditor QA 30 idiomas / 97 variantes: **success**.
+- Suite Área 3: **1294/1294**.
+- Integración real 2→3: **15/15**.
+
+Workflow cruzado [#46717402704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402704):
+- Builds de Áreas 1/2/3: **success**.
+- Suite Área 2: **920/920**.
+- Auditor QA: **success**.
+- Suite Área 3: **1294/1294**.
+- Integración cruzada 1→2→3: **21/21**.
+- Suite de Área 1: **1035/1039**; fallos 320, 870, 1009 y 1011 (verificación de XML, kit de revisión humano, UCD y hashes/licencias). Son fallos de Área 1; no se modificó esa carpeta.

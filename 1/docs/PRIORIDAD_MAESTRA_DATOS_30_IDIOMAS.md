@@ -420,3 +420,10 @@ El verificador comprueba 67 tags exactos, 402 filas, seis tipos por tag, IDs ún
 CI 46699327222, HEAD probado `1e095324bd84cf14edca2bcc349e0331c70e3ff7`: typecheck/build correctos y los cuatro tests nuevos pasaron (819–822). Se corrigió un espacio final detectado por el contrato y se recalcularon codePoints y digests. Archivo final: 402 filas, 67 tags, 409.466 bytes, SHA-256 `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`.
 
 Área 1 quedó 1001/1004 por tres fallos CLDR/UCD preexistentes; Área 2 891/891; Área 3 1215/1221 por seis fallos de su carpeta; integración 21/21. Workflow general FAILURE. Esta entrega sigue como borrador no registrado, con revisión/derechos pendientes; no modifica cobertura aprobada ni G-DATA-30.
+
+
+## LNG-011B.21 — sondas de grafemas para 67 variantes (2026-12-01)
+
+Se creó un lote de 402 propuestas (seis clases por cada una de las 67 variantes regionales adicionales) en `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/`. Las filas almacenan `candidateClusters` y `candidateBoundariesUtf16`, cuya consistencia se comprueba sin depender de un runtime segmentador. Detalles: `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`.
+
+El lote es material original asistido y no gold. La validación estructural no demuestra que los clusters sean límites normativos. Revisión independiente pendiente; no se agrega a manifiestos ni cambia G-DATA-30. Verificador `verify:grapheme-segmentation-drafts`; CI pendiente.

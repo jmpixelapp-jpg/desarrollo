@@ -1,0 +1,124 @@
+{
+  "reportId": "DATA-18.1-MIXED-NUMERAL-REGRESSION-CI-2026-12-01",
+  "generatedAt": "2026-12-01",
+  "project": "jmpixelapp-jpg/desarrollo",
+  "branch": "main",
+  "packageVersion": "0.12.66",
+  "sourceCommit": "c13485c4d68fbcf7fc924771d0b5ebf835fc7d61",
+  "changes": {
+    "testFile": "2/tests/assistant-generated-corpus-pilot.test.mjs",
+    "testsAdded": 2,
+    "cases": [
+      {
+        "name": "mixed numeral systems after emoji",
+        "text": "📚 12/٣٤ y ５６",
+        "expectedCandidates": [
+          {
+            "start": 3,
+            "end": 8,
+            "surface": "12/٣٤",
+            "digitSystems": [
+              "ascii",
+              "arabic-indic"
+            ],
+            "mixedDigitSystems": true
+          },
+          {
+            "start": 11,
+            "end": 13,
+            "surface": "５６",
+            "digitSystems": [
+              "fullwidth"
+            ],
+            "mixedDigitSystems": false
+          }
+        ]
+      },
+      {
+        "name": "numeric scan budget partial range",
+        "text": "12 ٣٤ ５６",
+        "maxCandidates": 2,
+        "expectedProcessedTextUnits": 6,
+        "expectedUnprocessedRange": {
+          "start": 6,
+          "end": 8
+        }
+      }
+    ],
+    "productionDataChanged": false,
+    "officialIntakeChanged": false,
+    "thirdPartyContentUsed": false
+  },
+  "workflows": {
+    "area2To3": {
+      "runId": 46700112719,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112719",
+      "result": "failure-external-area3-suite",
+      "buildAndTypecheck": "success",
+      "area2UnitTests": {
+        "passed": 893,
+        "failed": 0,
+        "total": 893
+      },
+      "assistantCorpusAudit": "success",
+      "area2To3Integration": {
+        "passed": 15,
+        "failed": 0,
+        "total": 15
+      },
+      "area3UnitTests": {
+        "passed": 1215,
+        "failed": 7,
+        "total": 1222,
+        "failingTests": [
+          "564 — candidate-ready-30: mínimo de tres originales en 97 variantes",
+          "568 — independent-document count for excerpts",
+          "571 — case/Unicode normalization variants are not distinct genres",
+          "584 — tres fuentes independientes por variante",
+          "593 — repeated source document digest agreement",
+          "597 — repeated snapshot reference for same document",
+          "627 — runtime language code contract"
+        ]
+      }
+    },
+    "crossArea": {
+      "runId": 46700112656,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112656",
+      "result": "failure-external-area1-and-area3-suites",
+      "buildAndTypecheck": "success",
+      "area2UnitTests": {
+        "passed": 893,
+        "failed": 0,
+        "total": 893
+      },
+      "assistantCorpusAudit": "success",
+      "area1UnitTests": {
+        "passed": 1001,
+        "failed": 3,
+        "total": 1004,
+        "failingTests": [
+          "320 — supplemental XML hash/byte/root/license verification",
+          "974 — UCD 18.0.0 manifest reference-only",
+          "976 — UCD file byte length/SHA-256/Git blob/license checks"
+        ]
+      },
+      "area3UnitTests": {
+        "passed": 1215,
+        "failed": 7,
+        "total": 1222
+      },
+      "crossIntegration": {
+        "passed": 21,
+        "failed": 0,
+        "total": 21
+      }
+    }
+  },
+  "officialGates": {
+    "gData30": "0/30",
+    "gExtract30": "0/30",
+    "humanCorpusDocumentsReceived": 0,
+    "interpretation": "BLOCKED",
+    "gateEffect": "none"
+  }
+}

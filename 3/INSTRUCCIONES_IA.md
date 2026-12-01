@@ -14,11 +14,13 @@
 Cuando el usuario diga «trabaja en la carpeta 3», «continúa en la carpeta 3» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
 1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `CONTRATO_INTEGRACION.md`.
-3. `PLAN_DE_TRABAJO.md`.
-4. `ESTADO_Y_PROGRESO.md`.
-5. `BITACORA_DE_DESARROLLO.md`.
-6. `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md` antes de crear o modificar cualquier puente entre carpetas.
+2. `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` (mandato del propietario; leer antes de cualquier decisión técnica).
+3. `CONTRATO_INTEGRACION.md`.
+4. `PLAN_DE_TRABAJO.md`.
+5. `ESTADO_Y_PROGRESO.md`.
+6. `BITACORA_DE_DESARROLLO.md`.
+7. `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+8. `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md` antes de crear o modificar cualquier puente entre carpetas.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 

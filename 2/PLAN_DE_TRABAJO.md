@@ -1236,3 +1236,10 @@ Se cierra un caso no cubierto por DATA-28/29: un mismo resourceId no puede compa
 El informe pasa a 0.4.0: duplicateResourceIdGroupCount y duplicateResourceIdCount son los campos canónicos; los campos crossVariantDuplicateResource* se mantienen como alias de compatibilidad, ahora con alcance por slots. Prueba con resourceId compartido por literatura/diálogo, pero sourceId y texto distintos; exige bloquear ambos slots y coherencia del resumen por idioma. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
 
 CI de DATA-30 pendiente de verificación. No declarar validación sin ejecución real. Sin cambio empírico: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+### DATA-30.1 — declaraciones de resourceId con payload vacío (paquete 0.12.79)
+
+El preflight ahora inspecciona resource.json cuando documents.jsonl está vacío. Sin resource.json, mantiene not-received para las plantillas sin datos. Con un resource.json parseable y un resourceId no vacío, bloquea el slot porque falta payload y registra la identidad para que no pueda reutilizarse en otra variante/familia. Un ID ausente o inválido bloquea el slot, sin inferir identidad por nombre o contenido.
+
+Informe 0.5.0. Regresión: resourceId declarado en slot vacío más mismo ID en otro slot con payload válido; ambos blocked y reporte sin IDs ni textos. El staging totalmente vacío debe seguir informando 194 not-received. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
+
+CI del HEAD 0.12.79 pendiente de consulta; no atribuir resultados no observados. Sin corpus nuevo, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

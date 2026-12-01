@@ -97,3 +97,15 @@ La licencia del software/índice no se asume como licencia del corpus. Una etiqu
 
 La FAQ oficial de Leipzig explica que gran parte del material procede de documentos web protegidos, que se divide en oraciones y se ordena aleatoriamente para no reconstruir la estructura original; los textos completos no están disponibles en esa colección. Por ello, aunque puede ser útil para distribución léxica, ortografía de superficie, coocurrencias o análisis de oración, **no es una fuente suficiente para continuidad, trama, correferencia entre capítulos, voz sostenida ni interpretación narrativa de documentos completos**. Para esas tareas se necesitan obras/documentos completos con derechos compatibles y referencias recuperables. Fuente: https://wortschatz.uni-leipzig.de/de/documentation/faq.
 
+
+## Fuente adicional: United Nations Parallel Corpus
+
+**Referencia:** https://www.un.org/dgacm/content/uncorpus  
+La ONU describe su corpus paralelo v1.0 como registros oficiales y documentos parlamentarios en dominio público, principalmente en sus seis idiomas oficiales: árabe, chino, inglés, francés, ruso y español. El contenido cubre 1990–2014 y contiene traducciones humanas alineadas a nivel de oración.
+
+**Uso candidato:** evaluación de alineación y consistencia de traducción en seis de los 30 idiomas, con etiqueta explícita de documento traducido y dirección fuente/destino.
+
+**No usar como corpus monolingüe original para todos los idiomas:** las versiones paralelas traducidas no son evidencia de producción originalmente escrita en cada lengua. Debe distinguirse qué versión es el documento fuente y cuáles son traducciones. No sirve por sí solo para cubrir géneros literarios o variantes regionales.
+
+**Estado:** no descargado ni incorporado. Revisar licencia, versión, derechos, atribución y metadatos por documento antes de admisión. La condición de dominio público declarada por la ONU es un candidato fuerte, pero no reemplaza el control de procedencia y custodia definido para el proyecto.
+

@@ -32,7 +32,8 @@ export interface UnregisteredLexiconDraftFile {
 export interface UnregisteredLexiconDraftRegistryInput {
   readonly registry: unknown;
   readonly files: readonly UnregisteredLexiconDraftFile[];
-  readonly activeConceptIdsByLanguage?: Readonly<Record<string, readonly string[]>>;
+  readonly activeConceptIdsByLanguage: Readonly<Record<string, readonly string[]>>;
+  readonly packageManifestResourcePathsByLanguage: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface UnregisteredLexiconDraftLanguageResult {
@@ -51,7 +52,7 @@ export interface UnregisteredLexiconDraftLanguageResult {
 export interface UnregisteredLexiconDraftRegistryResult {
   readonly ingestion: "narrative-intelligence/unregistered-lexicon-draft-registry";
   readonly version: "0.1.0";
-  readonly status: "verified-unregistered-draft";
+  readonly status: "verified-unregistered-draft" | "partial-unregistered-draft";
   readonly registryId: "own-lexicon-draft-v0.3.0-30-languages";
   readonly packageIntegration: false;
   readonly languageCount: 30;
@@ -63,6 +64,9 @@ export interface UnregisteredLexiconDraftRegistryResult {
   readonly activeOverlapCheckStatus: "complete" | "partial";
   readonly activeOverlapCheckedLanguageCount: number;
   readonly activeConceptOverlapCount: number;
+  readonly manifestReferenceCheckStatus: "complete" | "partial";
+  readonly manifestReferenceCheckedLanguageCount: number;
+  readonly activeManifestDraftReferenceCount: 0;
   readonly languages: readonly UnregisteredLexiconDraftLanguageResult[];
   readonly warnings: readonly string[];
   readonly gateEffect: "none";
@@ -446,10 +450,13 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
   }
   if (filesByLanguage.size !== 30) throw new Error("La lista no contiene exactamente 30 idiomas únicos.");
 
-  const activeMap = input.activeConceptIdsByLanguage ?? Object.create(null) as Record<string, readonly string[]>;
+  const activeMap = input.activeConceptIdsByLanguage;
   if (!isRecord(activeMap)) throw new TypeError("activeConceptIdsByLanguage debe ser un objeto plano.");
+  const manifestMap = input.packageManifestResourcePathsByLanguage;
+  if (!isRecord(manifestMap)) throw new TypeError("packageManifestResourcePathsByLanguage debe ser un objeto plano.");
   const results: UnregisteredLexiconDraftLanguageResult[] = [];
   let checkedActiveLanguages = 0;
+  let checkedManifestLanguages = 0;
   let totalEntries = 0;
   let totalOverlap = 0;
   for (let index = 0; index < LANGUAGES.length; index += 1) {
@@ -457,6 +464,27 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
     const registryEntry = registryEntries[index]!;
     const bytes = filesByLanguage.get(language);
     if (!bytes) throw new Error("Falta el archivo de borrador del idioma " + language + ".");
+    const rawManifestPaths = manifestMap[language];
+    if (Array.isArray(rawManifestPaths)) {
+      const registryPath = string(registryEntry.relativePath, language + ".draftRelativePath", 512);
+      const packagePrefix = "packages/" + language + "/";
+      if (!registryPath.startsWith(packagePrefix)) {
+        throw new Error(language + ": la ruta del borrador no está confinada al paquete esperado.");
+      }
+      const packageRelativePath = registryPath.slice(packagePrefix.length);
+      const manifestPaths = new Set<string>();
+      for (let pathIndex = 0; pathIndex < rawManifestPaths.length; pathIndex += 1) {
+        const manifestPath = string(rawManifestPaths[pathIndex], language + ".manifestResourcePaths[" + pathIndex + "]", 512);
+        if (manifestPaths.has(manifestPath)) {
+          throw new Error(language + ": el manifiesto contiene rutas de recurso duplicadas.");
+        }
+        manifestPaths.add(manifestPath);
+      }
+      if (manifestPaths.has(packageRelativePath)) {
+        throw new Error(language + ": el manifiesto activo referencia el borrador que se declara no registrado.");
+      }
+      checkedManifestLanguages += 1;
+    }
     const activeValues = activeMap[language];
     const activeIds = new Set<string>();
     if (Array.isArray(activeValues)) {
@@ -477,10 +505,14 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
   if (totalEntries !== 960) throw new Error("El total de entradas del borrador no coincide con 960.");
   if (totalOverlap !== 0) throw new Error("La expansión léxica contiene solapamientos con el léxico activo.");
 
+  const activeOverlapComplete = checkedActiveLanguages === 30;
+  const manifestReferenceCheckComplete = checkedManifestLanguages === 30;
+  const fullyVerified = activeOverlapComplete && manifestReferenceCheckComplete;
+
   return Object.freeze({
     ingestion: "narrative-intelligence/unregistered-lexicon-draft-registry",
     version: "0.1.0",
-    status: "verified-unregistered-draft",
+    status: fullyVerified ? "verified-unregistered-draft" : "partial-unregistered-draft",
     registryId: "own-lexicon-draft-v0.3.0-30-languages",
     packageIntegration: false,
     languageCount: 30,
@@ -489,9 +521,12 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
     entriesPerLanguage: ENTRIES_PER_LANGUAGE,
     reviewStatus: REVIEW_PENDING,
     authorship: AUTHORSHIP,
-    activeOverlapCheckStatus: checkedActiveLanguages === 30 ? "complete" : "partial",
+    activeOverlapCheckStatus: activeOverlapComplete ? "complete" : "partial",
     activeOverlapCheckedLanguageCount: checkedActiveLanguages,
     activeConceptOverlapCount: totalOverlap,
+    manifestReferenceCheckStatus: manifestReferenceCheckComplete ? "complete" : "partial",
+    manifestReferenceCheckedLanguageCount: checkedManifestLanguages,
+    activeManifestDraftReferenceCount: 0,
     languages: Object.freeze(results),
     warnings: Object.freeze([
       "Los 30 archivos se validaron como borradores propios asistidos por IA, separados de los manifiestos funcionales.",
@@ -501,6 +536,9 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
       checkedActiveLanguages === 30
         ? "La comparación de conceptId se ejecutó contra los léxicos activos de los 30 idiomas y no encontró solapamientos."
         : "La comparación de conceptId con los léxicos activos fue parcial; faltan " + (30 - checkedActiveLanguages) + " idiomas en el mapa de conceptos activos.",
+      checkedManifestLanguages === 30
+        ? "Se comprobaron los 30 manifiestos activos; ninguno referencia la ruta JSONL de su borrador v0.3.0."
+        : "La comprobación de referencias a manifiestos fue parcial; faltan " + (30 - checkedManifestLanguages) + " manifiestos.",
       "Esta auditoría no altera G-DATA-30, G-EXTRACT-30 ni habilita interpretación."
     ]),
     gateEffect: "none"

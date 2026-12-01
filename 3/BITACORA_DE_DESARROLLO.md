@@ -3236,3 +3236,19 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Validación:** no se descargó contenido; no se seleccionaron documentos; no se calcularon hashes; no se ejecutó el intake ni se modificó código. Investigación documental únicamente. No se afirma CI ni pruebas técnicas.
 
 **Estado:** rutas candidatas documentadas 8/8; documentos autorizados/admitidos 0; corpus reales 0/30. Puerta A abierta.
+
+## 2026-12-01 — Evaluación de candidatos hindi, rumano y tamil; comprobación de handoff Área 1
+
+**Objetivo:** ampliar la investigación de obtención real sin confundir colecciones públicas con recursos propios ni aceptar licencias de compilación como derechos sobre textos fuente.
+
+**Archivos:** nuevo `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`; actualización de `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`, `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md` y `ESTADO_Y_PROGRESO.md`.
+
+**Investigación:** IITB Hindi v2.0 declara 45.075.242 oraciones y CC BY-NC 4.0 para la compilación, con licencias propias por fuente; ELRC_1144 describe un corpus rumano cultural público pero no muestra licencia del texto; Thamizhmalai declara Apache-2.0 sin trazabilidad suficiente de cada obra web; Tamil Literature Corpus declara CC BY-NC-SA 4.0 y 4.839.830 palabras con permisos de colaboradores por confirmar.
+
+**Auditoría de dependencias:** se leyó el intake de Área 1 y se consultaron README, registro maestro y manifiestos hi/ro/ta. Las tres fichas tienen `resources: []`; el registro sigue `tracking-only`. El pipeline de Área 1 solo incorpora recursos creados por el equipo o encargados con derechos documentados a favor del proyecto. No se encontró evidencia real para recepción en Área 3.
+
+**Decisiones:** no descargar ni incorporar los candidatos mientras no se acrediten derechos, procedencia y finalidad. No usar corpus externos para poblar paquetes propios. No modificar código ni contratos compartidos. Mantener 0/30 y las puertas bloqueadas.
+
+**Pruebas y límites:** cambio documental únicamente; no se ejecutaron tests, build ni typecheck. No se calcularon hashes locales porque no hubo descargas. Las cifras y licencias citadas son las declaradas en las fichas públicas y requieren revisión jurídica/documental antes de uso.
+
+**Commit inicial del nuevo informe:** `60d88f314e5d4e4d41459cb42bb75e391c115d72`.

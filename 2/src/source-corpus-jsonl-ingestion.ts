@@ -549,7 +549,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     if (sources.size < MIN_SOURCES) missing.push("Faltan fuentes independientes: mínimo " + MIN_SOURCES + ".");
     if (owners.size < MIN_OWNERS) missing.push("Faltan titulares distintos: mínimo " + MIN_OWNERS + ".");
     if (genres.size < MIN_GENRES) missing.push("Faltan géneros/registros: mínimo " + MIN_GENRES + ".");
-    for (const partition of ["development","validation","test"]) {
+    for (const partition of ["development","validation","test"] as const) {
       if (!partitions.includes(partition)) missing.push("Falta partición " + partition + ".");
     }
     const complete = documents.filter(item => item.extractionStatus === "complete").length;

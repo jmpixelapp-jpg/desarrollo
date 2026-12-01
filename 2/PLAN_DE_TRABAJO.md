@@ -1181,3 +1181,9 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+## DATA-24 — cierre de regresiones complejas de superficie (paquete 0.12.72)
+
+Área 2 incorpora cinco pruebas sobre 97 tags para secuencias CRLF, VS16, ZWJ, RI, enlaces Indic, citas anidadas, números con separadores, offsets después de emoji y textos largos. CI #46707402776 confirmó build y suite de Área 2, auditor y puente real 2→3 en success; la suite de Área 3 falló de forma externa. Evidencia y límites: `docs/DATA_24_ADVANCED_BOUNDARY_REGRESSIONS_97_VARIANTS.md`.
+
+**Siguiente trabajo P0:** priorizar entrada auditable de originales propios: bytes/hash, formato, codificación, identidad de fuente, idioma/tag, derechos y procedencia; rechazar o dejar partial cualquier dato cuya extracción o revisión no pueda demostrarse. Los fixtures de QA no son datos de producto. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, corpus humano recibido = 0, interpretación BLOQUEADA.

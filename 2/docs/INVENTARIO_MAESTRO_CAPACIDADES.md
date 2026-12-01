@@ -491,3 +491,16 @@ Solo procesa literary/dialogue/gold JSONL. Las otras once familias siguen pendie
 **Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
 
 **Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
+
+
+## Enmienda de estado — DATA-12 / DATA-13 (2026-12-01)
+
+La sección histórica que describía manifiestos sin recursos corresponde a un corte anterior y queda supersedida para el estado actual de main. Área 1 publica ahora, por cada uno de los 30 paquetes:
+- 2 recursos lexicon: core 0.1.0 (16 filas) y expanded 0.2.0 (32 filas).
+- 1 recurso orthography-unicode 0.1.0 (6 muestras).
+
+Área 2 recibe estructuralmente 60 recursos léxicos / 1.440 filas y 30 recursos ortográficos / 180 muestras. Los dos flujos están separados; el informe no expone el contenido de las filas. Toda la semilla está declarada como AI-assisted y pending-native-speaker-review. No es corpus humano ni gold.
+
+Cobertura: 30/30 idiomas base, solo 30/97 tags de variante, 2/14 familias. Las otras 67 variantes y 12 familias siguen pendientes. Corpus literario/dialogal humano recibido por el intake: 0 documentos. G-DATA-30 completo = 0/30; G-EXTRACT-30 integral = 0/30. No comenzar interpretación.
+
+Prueba de software: CI commit f3d440f, Área 2 build/typecheck correcto, 818/818 pruebas aprobadas, prueba viva de 90 recursos y prueba real 2→3 aprobadas. Workflow global aún falla en CLDR/UCD (Área 1) y zh-Hans (Área 3). No se deben atribuir esos fallos al paquete 2.

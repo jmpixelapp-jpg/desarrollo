@@ -348,3 +348,9 @@ Nuevo analizador exportado: `src/multilingual-punctuation-analysis.ts`. Leer `do
 ## Validación más reciente — puntuación multilingüe (2026-12-01)
 
 El analizador `multilingual-punctuation-analysis.ts` quedó integrado y validado en Área 3. HEAD documental `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`: type-check, build y 1.180/1.180 pruebas correctas; workflow `46578326837`. Las integraciones cruzadas tienen workflows independientes y deben consultarse por separado.
+
+## Continuidad — contexto regional multilingüe (2026-12-01)
+
+Nuevo módulo exportado: `src/multilingual-locale-context.ts`. Leer `docs/CONTEXTO_REGIONAL_MULTILINGUE.md`. API: `parseMultilingualLocaleTag` y `resolveMultilingualLocaleContext`. Admite el subconjunto `language[-script][-region][-variant...]`, comprueba coincidencia con el idioma base y se abstiene ante extensiones/private-use o etiquetas incompatibles. No infiere dialecto, no aplica reglas regionales y no modifica texto.
+
+Pruebas: `tests/multilingual-locale-context.test.mjs`, sintéticas exclusivamente. Antes de continuar, verificar CI del HEAD que incluye la exportación. Siguiente paso: especificaciones de variantes revisadas por humanos; no inventar diferencias regionales ni utilizar corpus de terceros. Corpus empírico admitido continúa en 0 hasta recepción y verificación independiente de originales propios.

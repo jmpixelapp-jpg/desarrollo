@@ -147,3 +147,60 @@ test("un rechazo consensuado cuenta como revisado pero no como aceptación", asy
   assert.equal(target.reviewAcceptedAwaitingAdmission, 0);
   assert.equal(target.admittedHumanResponses, 0);
 });
+
+
+test("cruza ledger íntegro con bytes y revisión aceptada por responseId", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const { computeAdmissionLedgerEventHash } = await import("../scripts/multilingual-corpus-admission-ledger.mjs");
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-admission-coverage-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ledger = path.join(root, "ledger.jsonl");
+  const row = {
+    eventId: "event:001", sequence: 1, previousEventHash: "0".repeat(64),
+    eventType: "admission-authorized", responseId: "response:0",
+    occurredAt: "2026-12-01T14:00:00Z",
+    payload: {
+      authorizationId: "authorization:001", authorizedByReference: "officer:001",
+      authorReference: "vault:authors/pseudo-0001",
+      reviewerReferences: ["reviewer:001", "reviewer:002"],
+      rationaleReference: "vault:rationale/001", policyVersion: "policy:v1",
+      prerequisitesSatisfied: true, decision: "admit", authorizedAt: "2026-12-01T14:00:00Z"
+    }
+  };
+  row.eventHash = computeAdmissionLedgerEventHash(row);
+  await writeFile(ledger, JSON.stringify(row) + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews, ledger);
+  const target = report.variants.find(item => item.variantTag === "es-MX");
+  assert.equal(report.summary.admissionLedgerStatus, "ledger-chain-valid");
+  assert.equal(target.ledgerActiveAdmissionAuthorizations, 1);
+  assert.equal(target.admittedHumanResponses, 0);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("no cuenta autorizaciones del ledger si no existe revisión positiva verificada", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-admission-empty-review-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ledger = path.join(root, "ledger.jsonl");
+  const { computeAdmissionLedgerEventHash } = await import("../scripts/multilingual-corpus-admission-ledger.mjs");
+  const row = {
+    eventId: "event:001", sequence: 1, previousEventHash: "0".repeat(64),
+    eventType: "admission-authorized", responseId: "response:0",
+    occurredAt: "2026-12-01T14:00:00Z",
+    payload: {
+      authorizationId: "authorization:001", authorizedByReference: "officer:001",
+      authorReference: "vault:authors/pseudo-0001", reviewerReferences: [],
+      rationaleReference: "vault:rationale/001", policyVersion: "policy:v1",
+      prerequisitesSatisfied: true, decision: "admit", authorizedAt: "2026-12-01T14:00:00Z"
+    }
+  };
+  row.eventHash = computeAdmissionLedgerEventHash(row);
+  await writeFile(ledger, JSON.stringify(row) + "\n", "utf8");
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, undefined, ledger);
+  assert.equal(report.summary.ledgerActiveAdmissionAuthorizations, 0);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});

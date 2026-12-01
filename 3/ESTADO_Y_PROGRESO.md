@@ -2844,3 +2844,28 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Estado material sin cambios: creadores confirmados 0; encargos acreditados 0; documentos originales recibidos 0; variantes aceptadas 0/93; paquetes READY_OFFLINE 0/30. Los briefs generales existentes no se consideran enviados.
 - Dependencia abierta: Área 1 debe confirmar responsables, presupuesto/canales, decisiones de alcance para zh/ar/fa/no y ejecutar los encargos/recepción privada. Área 3 solo acepta DTO y evidencia producida por Área 1.
 - Commit de documentación: `0b3f64f4d1885d19d3c3aa331252c358e44337fc`.
+
+## Continuación de adquisición real — catálogo ejecutable de 93 variantes (2026-11-30)
+
+### Trabajo realizado
+
+- Se creó `src/multilingual-corpus-target-variants.ts` con el snapshot tipado e inmutable de los 93 tags `targetVariantTags` de los 30 manifiestos de Área 1 auditados el 2026-11-30.
+- Se añadió `createTargetCorpusVariantScope()` para entregar el catálogo completo a `assessMultilingualCorpusReadiness` mediante `targetVariantTagsByLanguage`, sin alterar la API ni imponer el ámbito completo a evaluaciones parciales ya existentes.
+- Se exportó el catálogo desde `src/index.ts`.
+- Se añadió `tests/multilingual-corpus-target-variants.test.mjs`: comprueba las 30 claves, los 93 tags únicos, la correspondencia del idioma base y que el ámbito serializable sea una copia inmutable.
+- Se documentó la fuente, el uso y el procedimiento obligatorio de reconciliación con Área 1 en `docs/CATALOGO_EJECUTABLE_VARIANTES_OBJETIVO_30_IDIOMAS.md`.
+
+### Verificación y límites
+
+- Los cuatro archivos nuevos/modificados se volvieron a leer desde `main` después de los commits; se verificaron su presencia y los fragmentos de contenido esperados.
+- No se ejecutó `npm test` ni `npm run typecheck` en un entorno local de esta sesión; la prueba nueva queda incorporada a la suite del paquete y requiere ejecución CI/local para registrar resultado.
+- El catálogo es una copia de alcance, no evidencia de corpus: no genera documentos, hashes, derechos ni revisiones lingüísticas.
+- El estado material de adquisición no cambia: 0 documentos originales recibidos, 0/93 variantes con evidencia aceptada y 0/30 paquetes `READY_OFFLINE`.
+- Reconciliación pendiente cuando Área 1 actualice sus manifiestos. Los casos de alcance `zh`, `ar`, `fa` y `no` siguen sujetos a decisión del propietario del catálogo.
+
+### Commits de esta continuación
+
+- `27cfd95669e86315d0e8098ce88142c23d7e5a69` — catálogo ejecutable.
+- `2bc630a513439db3a3e82ffeb7f13262e171902e` — pruebas de catálogo.
+- `7cdc8d5ea4ec5b75f52ec82dca782b41feebbdd9` — exportación pública.
+- `ed1d36782b6571938da49063d9133a95a302e6f6` — documentación del catálogo.

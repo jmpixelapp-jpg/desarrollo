@@ -370,3 +370,8 @@ La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` conti
 ### Textos sintéticos y adaptación regional pendiente
 
 `data/synthetic-evaluation-texts-30/samples.jsonl` incorpora 30 textos originales sintéticos, uno por idioma base, no revisados ni validados. `data/synthetic-regional-evaluation-work-queue-97/work-items.jsonl` contiene 97 tareas regionales con `regionalText: null`, para evitar simular adaptaciones no realizadas. Pruebas en `tests/multilingual-synthetic-evaluation-texts.test.mjs`. Ver secciones 52–53 del procedimiento operativo. Estos artefactos no aumentan los contadores de corpus humano ni validación empírica.
+
+
+### Evaluación contrastiva sintética
+
+`data/synthetic-contrastive-evaluation-30/cases.jsonl` contiene 90 casos originales (ambigüedad, registro y privacidad ficticia), tres por idioma base. Pruebas en `tests/multilingual-synthetic-contrastive-evaluation.test.mjs`. Son estímulos sintéticos no validados; no son respuestas humanas ni adaptaciones regionales. Ver sección 54 del procedimiento operativo.

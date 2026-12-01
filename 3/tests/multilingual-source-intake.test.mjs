@@ -79,6 +79,7 @@ test("rejects malformed hashes, lengths, dates, and missing private custody", ()
 
 test("unknown or null input is blocked and does not claim evidence", () => {
   const result = assessMultilingualSourceIntake(null);
-  assert.equal(result.status, "excluded-synthetic");
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("intake-record-required"));
   assert.equal(result.intakeId, null);
 });

@@ -1395,3 +1395,12 @@ Los 30 borradores se verificaron después del movimiento: 32 filas JSONL cada un
 CI para HEAD `f3d440fff9abd15c244fd52c967abf93bf5004c0`: typecheck/build correcto, Área 2 818/818, integración 21/21; Área 1 931/934 (3 fallos CLDR/UCD) y Área 3 1.156/1.157 (fallo `zh-Hans`). No se tocaron esas áreas.
 
 Estado: paquetes activos = 1.440 filas léxicas en 60 recursos y 180 muestras Unicode; borrador adicional = 960 filas. Todas las filas siguen pendientes de revisión humana; no son corpus ni gold. G-DATA-30 sigue bloqueada; 0/30 READY_OFFLINE.
+
+
+## 2026-12-01 — corrección de SHA-256 del registro léxico v0.3.0
+
+En la auditoría del commit `f5e76165ae3c61f2e46fcf54324540b5577beabf` se detectaron 24 SHA-256 desactualizados en `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`. Se recalcularon sobre el contenido UTF-8 exacto de los 30 JSONL y se corrigieron solo los campos `sha256` del registro; no se modificaron los archivos lingüísticos ni los manifiestos funcionales.
+
+La ejecución `46577337892` confirmó que la prueba `30 borradores v0.3.0 están íntegros y separados del intake funcional` pasó. Área 1 quedó en 932/935 pruebas; sus tres fallos restantes son dos verificaciones UCD (conteo 28/29 y digest pendiente de `auxiliary/LineBreakTest.txt`) y la verificación de hashes del snapshot CLDR suplementario. Área 2 pasó 821/821; Área 3 quedó 1169/1172; la integración cruzada pasó 21/21. Estos resultados pertenecen al commit probado y no equivalen a CI global verde.
+
+El lote v0.3.0 continúa como borrador asistido por IA, fuera de `manifest.resources`, con revisión lingüística y de derechos pendiente. No se incorpora a cobertura aprobada, no se declara corpus humano/gold y no cambia G-DATA-30: 0/30 READY_OFFLINE, gate BLOQUEADO.

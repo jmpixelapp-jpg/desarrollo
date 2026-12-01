@@ -1,0 +1,206 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { observeNarrativeTextUnits } from "../dist/index.js";
+
+function snapshot(language, text, overrides = {}) {
+  return {
+    projectId: "project-units",
+    documentId: "document-units",
+    revision: 4,
+    language,
+    text,
+    sourceFormat: "txt",
+    ...overrides
+  };
+}
+
+const LANGUAGE_SAMPLES = [
+  ["en", "The cat."],
+  ["zh", "我爱猫。"],
+  ["es", "El gato."],
+  ["fr", "Le chat."],
+  ["de", "Die Katze."],
+  ["ru", "Кот дома."],
+  ["ja", "私は猫です。"],
+  ["pt", "O gato."],
+  ["it", "Il gatto."],
+  ["ar", "القط."],
+  ["ko", "고양이 집."],
+  ["nl", "De kat."],
+  ["hi", "बिल्ली।"],
+  ["bn", "বিড়াল।"],
+  ["ur", "بلی۔"],
+  ["tr", "Kedi."],
+  ["pl", "Kot."],
+  ["sv", "Katten."],
+  ["fa", "گربه."],
+  ["id", "Kucing."],
+  ["vi", "Tôi yêu mèo."],
+  ["el", "Η γάτα."],
+  ["he", "חתול."],
+  ["uk", "Кіт."],
+  ["ro", "Pisica."],
+  ["cs", "Kočka."],
+  ["th", "ฉันรักแมว"],
+  ["da", "Katten."],
+  ["no", "Katten."],
+  ["ta", "பூனை."]
+];
+
+test("acepta los 30 códigos y reconstruye exactamente cada texto", () => {
+  assert.equal(LANGUAGE_SAMPLES.length, 30);
+  for (const [language, text] of LANGUAGE_SAMPLES) {
+    const result = observeNarrativeTextUnits(snapshot(language, text));
+    assert.equal(result.status, "complete", language);
+    assert.equal(result.declaredLanguage, language, language);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+    assert.equal(result.processedTextUnits, text.length, language);
+    assert.ok(result.units.every(unit => unit.end > unit.start), language);
+    for (const unit of result.units) {
+      assert.equal(text.slice(unit.start, unit.end), unit.surface, language);
+    }
+  }
+});
+
+test("crea candidatos ortográficos delimitados por espacios y puntuación", () => {
+  const text = "The quick fox, runs!";
+  const result = observeNarrativeTextUnits(snapshot("en", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["orthographic-token-candidate", "The"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "quick"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "fox"],
+    ["punctuation", ","],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "runs"],
+    ["punctuation", "!"]
+  ]);
+});
+
+test("mantiene apóstrofos y guiones internos dentro de un candidato ortográfico", () => {
+  const text = "don't re-enter";
+  const result = observeNarrativeTextUnits(snapshot("en", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["don't", "re-enter"]);
+});
+
+test("usa coincidencia más larga del léxico provisional chino sin inventar el resto", () => {
+  const text = "我爱猫，他在山中。";
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "我"],
+    ["lexicon-word-candidate", "爱"],
+    ["lexicon-word-candidate", "猫"],
+    ["punctuation", "，"],
+    ["lexicon-word-candidate", "他"],
+    ["lexicon-word-candidate", "在"],
+    ["unresolved-script-run", "山中"],
+    ["punctuation", "。"]
+  ]);
+  assert.equal(result.unresolvedRuns[0].surface, "山中");
+  assert.equal(result.algorithmCoverage, "provisional-internal-lexicon");
+});
+
+test("reconoce candidatos japoneses provisionales sin confundirlos con interpretación", () => {
+  const text = "私は猫です。";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["私", "は", "猫", "です"]);
+  assert.equal(result.units.at(-1).surface, "。");
+  assert.ok(result.warnings.some(warning => warning.includes("léxico interno")));
+});
+
+test("procesa coincidencias tailandesas a través de grafemas con marcas combinantes", () => {
+  const text = "ฉันรักแมว";
+  const result = observeNarrativeTextUnits(snapshot("th", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["ฉัน", "รัก", "แมว"]);
+  assert.equal(result.unresolvedRuns.length, 0);
+});
+
+test("conserva secuencias desconocidas de escrituras sin separación por espacios", () => {
+  const text = "山中の物語";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["unresolved-script-run", "山中"],
+    ["lexicon-word-candidate", "の"],
+    ["unresolved-script-run", "物語"]
+  ]);
+  assert.equal(result.unresolvedRuns.length, 2);
+});
+
+test("etiqueta vietnamita como sílabas ortográficas y no como palabras confirmadas", () => {
+  const result = observeNarrativeTextUnits(snapshot("vi", "Tôi yêu mèo."));
+  assert.deepEqual(result.wordCandidates.map(unit => [unit.kind, unit.surface]), [
+    ["syllable-candidate", "Tôi"],
+    ["syllable-candidate", "yêu"],
+    ["syllable-candidate", "mèo"]
+  ]);
+  assert.equal(result.strategy, "space-delimited-syllabic");
+  assert.ok(result.warnings.some(warning => warning.includes("sílabas")));
+});
+
+test("etiqueta unidades coreanas separadas por espacios sin resolver morfología", () => {
+  const result = observeNarrativeTextUnits(snapshot("ko", "고양이 집."));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["고양이", "집"]);
+  assert.equal(result.strategy, "space-delimited-orthographic-unit");
+  assert.ok(result.warnings.some(warning => warning.includes("eojeol")));
+});
+
+test("preserva dirección visual y diacríticos de secuencias árabes y hebreas", () => {
+  for (const [language, text] of [["ar", "مَرْحَبًا"], ["he", "שָׁלוֹם"]]) {
+    const result = observeNarrativeTextUnits(snapshot(language, text));
+    assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+    assert.equal(result.units[0].start, 0, language);
+    assert.equal(result.units[0].end, text.length, language);
+  }
+});
+
+test("mantiene separadores y caracteres suplementarios con offsets UTF-16 absolutos", () => {
+  const text = "😀 cat";
+  const result = observeNarrativeTextUnits(snapshot("en", text));
+  assert.deepEqual(result.units.map(unit => [unit.start, unit.end, unit.surface]), [
+    [0, 2, "😀"], [2, 3, " "], [3, 6, "cat"]
+  ]);
+});
+
+test("el presupuesto maxUnits declara el inicio del primer segmento omitido", () => {
+  const text = "uno dos tres";
+  const result = observeNarrativeTextUnits(snapshot("es", text), { maxUnits: 2 });
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.units.map(unit => unit.surface), ["uno", " "]);
+  assert.deepEqual(result.unprocessedRange, { start: 4, end: text.length });
+  assert.equal(result.processedTextUnits, 4);
+});
+
+test("el presupuesto de texto no corta un grafema", () => {
+  const text = "a\u0301bc";
+  const result = observeNarrativeTextUnits(snapshot("en", text), { maxTextUnits: 1 });
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.units, []);
+  assert.deepEqual(result.unprocessedRange, { start: 0, end: text.length });
+});
+
+test("el presupuesto de puntos de código conserva la cola sin producir spans falsos", () => {
+  const text = "a\u0301bc";
+  const result = observeNarrativeTextUnits(snapshot("en", text), { maxCodePoints: 2 });
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.units, []);
+  assert.deepEqual(result.unprocessedRange, { start: 0, end: text.length });
+});
+
+test("un texto vacío no produce unidades ficticias", () => {
+  const result = observeNarrativeTextUnits(snapshot("ta", ""));
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.units, []);
+  assert.deepEqual(result.wordCandidates, []);
+  assert.equal(result.processedTextUnits, 0);
+});
+
+test("rechaza idioma, getters y presupuestos inválidos", () => {
+  assert.throws(() => observeNarrativeTextUnits(snapshot("xx", "abc")), /catálogo de 30 idiomas/);
+  assert.throws(() => observeNarrativeTextUnits(snapshot("en", "abc"), { maxUnits: 0 }), /maxUnits/);
+  assert.throws(() => observeNarrativeTextUnits(snapshot("en", "abc"), { maxCodePoints: 0 }), /maxCodePoints/);
+  assert.throws(() => observeNarrativeTextUnits(snapshot("en", "abc"), { maxTextUnits: 0 }), /maxTextUnits/);
+  const hostile = snapshot("en", "abc");
+  Object.defineProperty(hostile, "text", { enumerable: true, get() { throw new Error("no ejecutar"); } });
+  assert.throws(() => observeNarrativeTextUnits(hostile), /propiedad ausente o ejecutable/);
+});

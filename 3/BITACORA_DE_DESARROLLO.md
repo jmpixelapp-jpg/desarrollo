@@ -2830,3 +2830,10 @@ La integración de `character-goal-decision-audit` pasó typecheck/build y **106
 Se añadió `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md`. La inspección de árbol confirma 27 adaptadores y 27 pruebas unitarias homónimas. Dieciséis están registrados como fuentes ejecutables del workflow; once aún no lo están. La matriz distingue las integraciones locales del executor real para no presentar una prueba de agregación como integración completa.
 
 Área 3 validó memoria/conocimiento con typecheck/build y **1071/1071 pruebas** (#46542034265); Área 2→3 pasó (#46542060918). La puerta global (#46542060959) conserva un fallo en la prueba de fixture IANA del Área 1, fuera del alcance de esta carpeta. El workflow de la nueva matriz documental sigue pendiente.
+
+
+## 2026-11-30 — Fuente ejecutable de diálogo de personajes
+
+Se registró `character-dialogue-audit` en `editorial-analysis-workflow`, consumiendo `options.events` explícitos y reutilizando auditor/adaptador ya existentes. La prueba `character-dialogue-workflow.integration.test.mjs` usa executor y registro snapshot reales; comprueba el hallazgo candidato y la propagación parcial al excluir una intervención ambigua.
+
+La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` queda en 17 fuentes ejecutables y 10 adaptadores restantes sin fuente en workflow. CI pendiente.

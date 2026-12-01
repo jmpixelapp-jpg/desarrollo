@@ -384,3 +384,29 @@ El directorio del manifiesto debe contener o referenciar exclusivamente archivos
 Un resultado `bytes-verified-awaiting-independent-review` solo acredita coincidencia de bytes y validación estructural del recibo. No acredita que el consentimiento sea jurídicamente suficiente, no autentica autoría, no prueba originalidad y no admite la respuesta al corpus. El resultado mantiene `countsAsHumanCorpus=false`; la revisión independiente, evaluación lingüística y decisión de admisión permanecen separadas.
 
 Se añadieron pruebas con archivos temporales para hash real correcto, alteración de bytes, tamaño incorrecto, consentimiento retirado, ruta fuera del staging, IDs duplicados y ausencia de filtración del contenido privado en el informe. No se añadieron respuestas humanas ni archivos privados al repositorio.
+
+
+## 40. Matriz integrada de respuestas humanas por 30 idiomas y 97 variantes — 2026-12-01
+
+Se añadió `scripts/multilingual-human-response-coverage.mjs`, que combina la auditoría criptográfica de los archivos privados con el catálogo cerrado de 30 idiomas y 97 etiquetas BCP-47. Genera una fila para cada variante, incluso cuando no hay entregas.
+
+Ejecución desde `3/` después de compilar TypeScript:
+
+```sh
+npm run build
+node scripts/multilingual-human-response-coverage.mjs /ruta/privada/manifest.jsonl
+```
+
+El informe separa explícitamente:
+
+- `receivedResponses`: recibos parseables asignados a la variante exacta.
+- `byteVerifiedAwaitingIndependentReview`: archivos cuyos bytes coinciden con SHA-256 y tamaño declarados, y cuyo recibo supera los controles estructurales.
+- `blockedResponses`: recibos/archivos bloqueados.
+- `independentlyReviewedResponses`: permanece en cero; el auditor no inventa revisiones.
+- `admittedHumanResponses`: permanece en cero; este flujo no realiza admisiones.
+
+Las respuestas con idioma o variante fuera del catálogo se conservan en `unassignedRows`; no se reasignan a una etiqueta cercana. El informe agrega los mismos estados por idioma y conserva las 97 filas de cobertura aunque el manifiesto esté vacío.
+
+El estado `awaiting-independent-review` no significa que la respuesta sea lingüísticamente válida ni que el participante esté autenticado. Una coincidencia criptográfica no demuestra consentimiento jurídicamente suficiente, originalidad, representatividad ni derechos. Los contadores de admisión humana se mantienen en cero hasta que exista un proceso de revisión y decisión independiente separado.
+
+Pruebas: `tests/multilingual-human-response-coverage.test.mjs`, con cobertura de manifiesto vacío, asignación exacta de variante, etiqueta no objetivo, consentimiento retirado y agregación de los 30 idiomas.

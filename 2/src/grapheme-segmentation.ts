@@ -381,15 +381,17 @@ export function segmentNarrativeGraphemes(
   const clusters: NarrativeGrapheme[] = [];
   let processedCodePointCount = 0;
   let malformedSurrogateCount = 0;
+  let scalarCursor = 0;
   for (const range of selectedRanges) {
+    while (scalarCursor < scalars.length && scalars[scalarCursor]!.start < range.start) {
+      scalarCursor += 1;
+    }
     let codePointCount = 0;
     let malformedCount = 0;
-    for (const scalar of scalars) {
-      if (scalar.start >= range.end) break;
-      if (scalar.start >= range.start) {
-        codePointCount += 1;
-        if (scalar.malformedSurrogate) malformedCount += 1;
-      }
+    while (scalarCursor < scalars.length && scalars[scalarCursor]!.start < range.end) {
+      if (scalars[scalarCursor]!.malformedSurrogate) malformedCount += 1;
+      codePointCount += 1;
+      scalarCursor += 1;
     }
     processedCodePointCount += codePointCount;
     malformedSurrogateCount += malformedCount;

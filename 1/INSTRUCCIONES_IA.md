@@ -7,15 +7,38 @@
 **Idioma de documentación:** español  
 **Implementación:** TypeScript/JavaScript puro.
 
+## MANDATO PRIORITARIO ACTUAL — DATOS DE LOS 30 IDIOMAS
+
+**Orden obligatorio e inalterable:** primero obtener, verificar, revisar derechos, normalizar y preparar los paquetes de datos lingüísticos de los 30 idiomas; solo cuando los 30 paquetes superen la puerta G-DATA-30 se prioriza la fase de interpretación correcta de esos datos.
+
+La instrucción detallada, la lista exacta de los 30 idiomas, las familias de datos obligatorias, el inventario por idioma, los criterios de aceptación y las etapas LNG-011A–D están en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Léelo al entrar y continúa por la primera brecha de adquisición no resuelta.
+
+**Estado de partida documentado:** catálogo y perfiles descriptivos de 30 idiomas existen; paquetes completos de datos lingüísticos reales acreditados: **0/30**. Los perfiles `metadata-only`, marcadores léxicos pequeños, `Intl.Segmenter` y fixtures sintéticos no cuentan como datos adquiridos. No iniciar nuevas tareas de interpretación/detección/morfología/sintaxis ni afirmar soporte lingüístico completo hasta cerrar G-DATA-30. Se permiten tareas técnicas únicamente cuando sean necesarias para adquirir, verificar, preservar o empaquetar los datos.
+
+---
+
+
+**Repositorio:** `jmpixelapp-jpg/desarrollo`  
+**Carpeta asignada:** `1/`  
+**Identificador del área:** `ingestion`  
+**Rama:** `main`  
+**Idioma de documentación:** español  
+**Implementación:** TypeScript/JavaScript puro.
+
 ## INSTRUCCIÓN DE ARRANQUE PARA LA IA
 
 Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
 1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `CONTRATO_INTEGRACION.md`.
-3. `PLAN_DE_TRABAJO.md`.
-4. `ESTADO_Y_PROGRESO.md`.
-5. `BITACORA_DE_DESARROLLO.md`.
+2. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (mandato prioritario: datos de los 30 idiomas primero).
+3. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
+4. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+5. `CONTRATO_INTEGRACION.md`.
+6. `PLAN_DE_TRABAJO.md`.
+7. `ESTADO_Y_PROGRESO.md`.
+8. `BITACORA_DE_DESARROLLO.md`.
+9. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+10. Los documentos de recursos, corpus, perfiles y segmentación que correspondan a la tarea.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
@@ -149,9 +172,16 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 - No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
 - No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
 
-## 11. Prioridad inmediata
+## 11. Prioridad inmediata — no alterar el orden de los 30 idiomas
 
-Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no contiene implementación, comienza por auditoría de los módulos existentes que correspondan a tu dominio, define arquitectura y contratos internos, y crea una primera capacidad funcional con pruebas. No te limites a escribir planes indefinidamente.
+La prioridad inmediata es **LNG-011: adquisición completa de datos para los 30 idiomas**, no avanzar primero con interpretación. Sigue estrictamente `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`:
+
+1. LNG-011A: inventario de fuentes, licencias, variantes y brechas para los 30.
+2. LNG-011B: adquisición local, checksum, normalización no destructiva y empaquetado por idioma.
+3. LNG-011C: corpus reales autorizados, gold, particiones sin fuga y revisión competente.
+4. LNG-011D: auditoría de los 30 paquetes y cierre de G-DATA-30.
+
+No iniciar LNG-012 ni promover detección, interpretación, morfología, sintaxis, traducción o soporte lingüístico productivo hasta que G-DATA-30 esté formalmente cerrada. No hay excepción por tener catálogo, metadatos o pruebas sintéticas.
 
 
 ## 12. Gobierno del desarrollo integral
@@ -159,4 +189,4 @@ Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. 
 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
-Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+Antes de elegir cualquier tarea, leer `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El gate G-DATA-30 gobierna el orden por encima del orden histórico de tareas lingüísticas. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.

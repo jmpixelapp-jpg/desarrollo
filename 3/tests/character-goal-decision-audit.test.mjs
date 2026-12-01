@@ -239,3 +239,34 @@ test("summarizes every annotated goal phase without collapsing paused, changed o
   assert.equal(summary.goalsResumed, 1);
   assert.equal(summary.goalsUnknown, 1);
 });
+
+
+test("reports equal decision and consequence order as unordered, not valid or unresolved", () => {
+  const result = audit([], [
+    decision("d1", "Mara decide huir.", {
+      consequenceIds: ["c1"], chronologyOrder: 5
+    })
+  ], [consequence("c1", "Mara pierde el mapa.", {
+    decisionIds: ["d1"], chronologyOrder: 5
+  })]);
+  assert.ok(result.signals.some(item =>
+    item.reason === "decision-consequence-chronology-unordered"));
+  assert.ok(!result.signals.some(item =>
+    item.reason === "decision-consequence-order-inconsistent"));
+  assert.ok(!result.signals.some(item =>
+    item.reason === "goal-link-unresolved"));
+});
+
+test("accepts a reciprocal decision-consequence link only when the decision is earlier", () => {
+  const result = audit([], [
+    decision("d1", "Mara decide huir.", {
+      consequenceIds: ["c1"], chronologyOrder: 4
+    })
+  ], [consequence("c1", "Mara pierde el mapa.", {
+    decisionIds: ["d1"], chronologyOrder: 5
+  })]);
+  assert.ok(!result.signals.some(item =>
+    item.reason === "decision-consequence-chronology-unordered" ||
+    item.reason === "decision-consequence-order-inconsistent" ||
+    item.reason === "goal-link-unresolved"));
+});

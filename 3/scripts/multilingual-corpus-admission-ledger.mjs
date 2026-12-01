@@ -1,0 +1,133 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const SHA256 = /^[a-f0-9]{64}$/u;
+const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+const GENESIS = "0".repeat(64);
+const EVENTS = new Set(["admission-authorized", "consent-revoked", "admission-revoked"]);
+
+function canonicalize(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
+  const keys = Object.keys(value).sort();
+  return "{" + keys.map(key => JSON.stringify(key) + ":" + canonicalize(value[key])).join(",") + "}";
+}
+export function computeAdmissionLedgerEventHash(event) {
+  const { eventHash, ...unsigned } = event;
+  return createHash("sha256").update(canonicalize(unsigned), "utf8").digest("hex");
+}
+function validRef(value) {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u.test(value);
+}
+function validUtc(value) {
+  return typeof value === "string" && UTC.test(value) && Number.isFinite(Date.parse(value));
+}
+
+/**
+ * Audits a public-metadata-only append-only JSONL ledger. Hash-chain validity
+ * detects edits/reordering after anchoring; it does not prove event truth,
+ * authority identity, or external timestamp authenticity.
+ */
+export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
+  if (typeof ledgerPath !== "string" || !ledgerPath.trim()) throw new TypeError("Se requiere la ruta del ledger.");
+  const bytes = await readFile(path.resolve(ledgerPath));
+  let source;
+  try { source = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { throw new TypeError("El ledger debe ser UTF-8 válido."); }
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const ids = new Set();
+  const states = new Map();
+  const findings = [];
+  let previous = GENESIS;
+  let validEvents = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    let event;
+    try { event = JSON.parse(lines[index]); }
+    catch { findings.push({ line: index + 1, code: "invalid-json" }); continue; }
+    if (!event || typeof event !== "object" || Array.isArray(event)) {
+      findings.push({ line: index + 1, code: "event-object-required" }); continue;
+    }
+    const rowFindings = [];
+    if (!validRef(event.eventId)) rowFindings.push("valid-event-id-required");
+    if (ids.has(event.eventId)) rowFindings.push("duplicate-event-id");
+    if (validRef(event.eventId)) ids.add(event.eventId);
+    if (event.sequence !== index + 1) rowFindings.push("non-contiguous-sequence");
+    if (event.previousEventHash !== previous) rowFindings.push("previous-hash-mismatch");
+    if (!validRef(event.responseId)) rowFindings.push("valid-response-id-required");
+    if (!validUtc(event.occurredAt)) rowFindings.push("valid-utc-timestamp-required");
+    if (!EVENTS.has(event.eventType)) rowFindings.push("unsupported-event-type");
+    if (!event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) rowFindings.push("payload-object-required");
+    if (!SHA256.test(event.eventHash ?? "")) rowFindings.push("valid-event-hash-required");
+    else if (computeAdmissionLedgerEventHash(event) !== event.eventHash) rowFindings.push("event-hash-mismatch");
+    const state = states.get(event.responseId) ?? { authorized: false, revoked: false, decision: null };
+    if (event.eventType === "admission-authorized") {
+      const p = event.payload ?? {};
+      if (state.authorized) rowFindings.push("duplicate-admission-authorization");
+      if (p.decision !== "admit" && p.decision !== "deny") rowFindings.push("invalid-admission-decision");
+      if (!validRef(p.authorizationId) || !validRef(p.authorizedByReference) ||
+          !validRef(p.rationaleReference) || !validRef(p.policyVersion)) rowFindings.push("admission-evidence-references-required");
+      if (p.authorizedAt !== event.occurredAt) rowFindings.push("authorization-timestamp-mismatch");
+      if (p.authorizedByReference === p.authorReference ||
+          !Array.isArray(p.reviewerReferences) || p.reviewerReferences.includes(p.authorizedByReference)) {
+        rowFindings.push("authorizer-must-be-distinct-from-author-and-reviewers");
+      }
+      if (p.prerequisitesSatisfied !== true) rowFindings.push("admission-prerequisites-not-confirmed");
+      if (!rowFindings.length) {
+        state.authorized = true;
+        state.decision = p.decision;
+      }
+    } else if (event.eventType === "consent-revoked" || event.eventType === "admission-revoked") {
+      if (!state.authorized || state.decision !== "admit" || state.revoked) rowFindings.push("revocation-without-active-admission");
+      if (!validRef(event.payload?.reasonReference)) rowFindings.push("revocation-reason-reference-required");
+      if (!rowFindings.length) state.revoked = true;
+    }
+    if (rowFindings.length) findings.push(...rowFindings.map(code => ({ line: index + 1, code })));
+    else {
+      validEvents += 1;
+      states.set(event.responseId, state);
+    }
+    if (SHA256.test(event.eventHash ?? "")) previous = event.eventHash;
+  }
+  const activeAdmissions = [...states.values()].filter(s => s.authorized && s.decision === "admit" && !s.revoked).length;
+  const deniedAdmissions = [...states.values()].filter(s => s.authorized && s.decision === "deny").length;
+  const revokedAdmissions = [...states.values()].filter(s => s.revoked).length;
+  return Object.freeze({
+    schemaVersion: "multilingual-corpus-admission-ledger-0.1.0",
+    status: findings.length === 0 && validEvents === lines.length ? "ledger-chain-valid" : "ledger-invalid",
+    eventCount: lines.length,
+    validEventCount: validEvents,
+    activeAdmissionCount: findings.length === 0 ? activeAdmissions : 0,
+    deniedAdmissionCount: findings.length === 0 ? deniedAdmissions : 0,
+    revokedAdmissionCount: findings.length === 0 ? revokedAdmissions : 0,
+    finalEventHash: lines.length > 0 && findings.length === 0 ? previous : null,
+    findings: Object.freeze(findings),
+    countsAsHumanCorpus: false,
+    limitations: Object.freeze([
+      "La cadena SHA-256 detecta alteraciones respecto del hash previo, pero no autentica a los firmantes ni demuestra la veracidad de las declaraciones.",
+      "El primer hash debe anclarse fuera del mismo almacenamiento para detectar sustitución completa del ledger.",
+      "El tiempo UTC es declarado por el emisor; requiere sellado temporal externo para autenticidad.",
+      "Este auditor no modifica el corpus y nunca convierte el contador en corpus humano admitido."
+    ])
+  });
+}
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invokedPath && import.meta.url === invokedPath) {
+  const ledgerPath = process.argv[2];
+  if (!ledgerPath) {
+    process.stderr.write("Uso: node scripts/multilingual-corpus-admission-ledger.mjs <ledger.jsonl>\n");
+    process.exitCode = 2;
+  } else {
+    try {
+      const report = await auditMultilingualCorpusAdmissionLedger(ledgerPath);
+      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+      if (report.status !== "ledger-chain-valid") process.exitCode = 1;
+    } catch (error) {
+      process.stderr.write(String(error?.message ?? error) + "\n");
+      process.exitCode = 2;
+    }
+  }
+}

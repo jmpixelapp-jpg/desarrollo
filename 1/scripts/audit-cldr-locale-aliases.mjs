@@ -28,7 +28,7 @@ function likelyTarget(xml, from) {
 function hasLocalPayload(xml) {
   const afterIdentity = xml.split("</identity>")[1];
   if (afterIdentity === undefined) throw new Error("XML no contiene cierre </identity>.");
-  return afterIdentity.replace(/<\\/ldml>\\s*$/, "").trim().length > 0;
+  return afterIdentity.replace(/<\/ldml>\s*$/, "").trim().length > 0;
 }
 
 async function inspectLocale(name) {

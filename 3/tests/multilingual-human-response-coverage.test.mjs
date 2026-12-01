@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { buildMultilingualHumanResponseCoverageReport } from "../scripts/multilingual-human-response-coverage.mjs";
+
+function receipt(bytes, overrides = {}) {
+  return {
+    responseId: "response:es-mx:0001", intakeId: "intake:es-mx:0001",
+    language: "es", variantTag: "es-MX",
+    responseArtifactReference: "vault:responses/0001", privateCustodyReference: "vault:custody/0001",
+    responseSha256: createHash("sha256").update(bytes).digest("hex"), responseByteLength: bytes.byteLength,
+    authorReference: "vault:authors/pseudo-0001", consentRecordReference: "vault/consent/0001",
+    consentScope: "Uso voluntario para evaluación lingüística.", consentStatus: "granted",
+    consentRecordedAt: "2026-12-01T12:00:00Z", originalityAttestationReference: "vault/originality/0001",
+    receivedAt: "2026-12-01T12:10:00Z", digestIndependentlyVerified: true,
+    sourceIsThirdPartyMaterial: false, translatedFromSharedSeed: false, privatePayloadIncluded: false,
+    ...overrides
+  };
+}
+async function makeManifest(t, rows = []) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "human-response-coverage-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "responses"));
+  const lines = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const bytes = Buffer.from(rows[i].text ?? "respuesta privada");
+    const filename = "responses/" + i + ".bin";
+    await writeFile(path.join(root, filename), bytes);
+    lines.push(JSON.stringify({ receipt: receipt(bytes, { responseId: "response:" + i, ...rows[i].overrides }), responseFile: filename }));
+  }
+  const manifest = path.join(root, "manifest.jsonl");
+  await writeFile(manifest, lines.join("\n") + (lines.length ? "\n" : ""), "utf8");
+  return manifest;
+}
+
+test("el manifiesto vacío informa 30 idiomas y 97 variantes sin inventar cobertura", async t => {
+  const manifest = await makeManifest(t);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest);
+  assert.equal(report.summary.targetLanguages, 30);
+  assert.equal(report.summary.targetVariants, 97);
+  assert.equal(report.summary.parseableResponses, 0);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+  assert.equal(report.variants.length, 97);
+  assert.equal(report.variants.every(row => row.status === "no-human-responses-received"), true);
+});
+
+test("asigna una respuesta con bytes verificados solo a su variante exacta", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  const sibling = report.variants.find(row => row.variantTag === "es-AR");
+  assert.equal(target.receivedResponses, 1);
+  assert.equal(target.byteVerifiedAwaitingIndependentReview, 1);
+  assert.equal(target.admittedHumanResponses, 0);
+  assert.equal(target.status, "awaiting-independent-review");
+  assert.equal(sibling.receivedResponses, 0);
+  assert.equal(report.summary.variantsWithByteVerifiedResponses, 1);
+});
+
+test("no asigna variantes ajenas al catálogo y mantiene el registro visible", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-CL" } }]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest);
+  assert.equal(report.summary.unassignedResponses, 1);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+  assert.equal(report.unassignedRows[0].reason, "language-or-variant-outside-target-scope");
+});
+
+test("un consentimiento retirado bloquea la respuesta y no eleva cobertura", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { consentStatus: "withdrawn" } }]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.receivedResponses, 1);
+  assert.equal(target.blockedResponses, 1);
+  assert.equal(target.byteVerifiedAwaitingIndependentReview, 0);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("resume los 30 idiomas sin mezclar respuestas recibidas y verificadas", async t => {
+  const manifest = await makeManifest(t, [
+    { overrides: { language: "pt", variantTag: "pt-BR" } },
+    { overrides: { language: "ar", variantTag: "ar-EG", consentStatus: "pending" } }
+  ]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest);
+  assert.equal(report.languages.length, 30);
+  assert.equal(report.languages.find(row => row.language === "pt").receivedResponses, 1);
+  assert.equal(report.languages.find(row => row.language === "ar").blockedResponses, 1);
+});

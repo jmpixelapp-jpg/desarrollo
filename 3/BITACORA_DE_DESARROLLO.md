@@ -1,3 +1,10 @@
+### 2026-11-30 — CI final del evaluador gold y readiness de corpus
+
+- **Área 3:** [workflow #46550535186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550535186), commit `b1a4151dd3ba30805f4133546d16ec975e4a94cf`, terminó **SUCCESS**: typecheck y build/tests aprobados.
+- El workflow incluye la nueva puerta de readiness de corpus y el evaluador de interpretación gold por idioma/fenómeno, además de la suite preexistente.
+- Los workflows de integración global y Área 2→3 para el mismo commit seguían en ejecución en la última consulta; se registrarán por separado si finalizan.
+- La validación es técnica con fixtures sintéticos; corpus reales acreditados y métricas de interpretación reales siguen 0/30/no disponibles.
+
 ### 2026-11-30 — CI de la evaluación gold multilingüe aprobada
 
 - **Área 3:** workflow [#46550447294](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550447294) en commit `8474691b916513b2aeb84cdf8b78070f6a4f920e` terminó **SUCCESS**. Typecheck y build/tests aprobaron, incluyendo las suites nuevas de readiness de corpus y evaluación gold por idioma/fenómeno.

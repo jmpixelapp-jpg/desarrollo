@@ -3684,3 +3684,15 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Límite:** las diferencias pueden ser perspectivas válidas. No se infiere reciprocidad a partir de nombres ni de similitud textual; la fuente debe compartir expresamente el ID de vínculo y aportar ambos roles.
 - **CI de esta tanda:** pendiente. No declarar validada la implementación hasta que finalicen typecheck, build, tests e integraciones.
 - **Estado COMPRENSIÓN-30:** sin cambios; esta capacidad consume anotaciones estructuradas y no demuestra extracción lingüística automática ni aceptación de idiomas.
+
+
+### 2026-12-01 — Empates cronológicos en enlaces decisión-consecuencia
+
+- **Problema:** el auditor aceptaba `decision.chronologyOrder === consequence.chronologyOrder` como enlace temporal válido. Un empate no prueba precedencia.
+- **Implementación:** `character-goal-decision-audit.ts` pasa a 0.4.0. Solo acepta como cronológicamente válido el orden estricto decisión < consecuencia. Un empate recíproco emite `decision-consequence-chronology-unordered`; no se confunde con referencia rota ni con consecuencia anterior.
+- **Adaptador:** `character-goal-decision-finding-adapter.ts` pasa a 0.4.0 y convierte la nueva señal en candidato informativo de continuidad temporal.
+- **Pruebas:** empate recíproco, orden estricto válido y conversión editorial; la suite del adaptador actualiza su catálogo a once señales.
+- **Documentación:** `docs/AUDITORIA_OBJETIVOS_DECISIONES_CONSECUENCIAS.md` actualizado.
+- **Límite:** la cronología sigue siendo anotada por la fuente; no se infiere a partir del orden del texto, IDs ni orden de entrada.
+- **CI:** pendiente de ejecución y verificación. No declarar esta tanda validada hasta observar typecheck, build y tests.
+- **COMPRENSIÓN-30:** sin cambios; no se afirma extracción lingüística automática ni aceptación de idiomas.

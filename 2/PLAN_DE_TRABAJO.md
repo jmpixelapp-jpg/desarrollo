@@ -1126,3 +1126,16 @@ La inspección de los manifiestos reales de Área 1 confirma 30/30 paquetes y 97
 En el commit de código 3c960d2, typecheck/build de Áreas 2 y 3: correcto; Área 2: 855/855; integración Área 2→3: 15/15; integración cruzada 1→2→3: 21/21. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
 
 El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320, 941, 943) y cinco fallos de variantes regionales de Área 3 (595, 600, 601, 602, 617). Ninguno corresponde a Área 2; la integración cruzada pasó. Registro real: 30 paquetes, 97 variantes y cero recursos de corpus literario/dialogal/gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+
+## DATA-15 — estado de auditoría de lexicon-v0.3.0 (2026-12-01)
+
+- [x] Integrar el registro no registrado y sus 30 archivos en un parser propio de Área 2.
+- [x] Validar 960 filas, rutas, UTF-8, Git blob SHA-1, SHA-256, autoría y revisión pendiente.
+- [x] Comparar los conceptId con 48 conceptos activos por cada idioma; estado complete solo tras comprobar los 30.
+- [x] Integrar el resultado en la CLI sin promocionar el borrador a manifest.resources ni mezclarlo con corpus.
+- [x] Dejar pruebas de parser, regresiones de integridad y auditoría viva.
+- [ ] Recibir revisión lingüística competente para los 960 términos y expediente de variantes antes de solicitar alta coordinada en Área 1.
+- [ ] Continuar la entrada de corpus literario/dialogal original propio para las 97 variantes y la validación gold por familia.
+
+No abrir interpretación; la adquisición empírica sigue bloqueada.

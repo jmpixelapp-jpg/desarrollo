@@ -41,8 +41,8 @@
   "resource": {
     "path": "2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl",
     "format": "jsonl",
-    "utf8ByteLength": 254792,
-    "sha256": "053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9d",
+    "utf8ByteLength": 265421,
+    "sha256": "7663213df3fb94e639d16cd5260521304ea4b4b44dc5d49467b93b99b30812e0",
     "rowCount": 291
   },
   "languages": [
@@ -58,7 +58,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "zh",
@@ -76,7 +77,8 @@
       "expectedSourceScripts": [
         "han"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "fullwidth"
     },
     {
       "baseLanguage": "es",
@@ -90,7 +92,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "fr",
@@ -103,7 +106,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "de",
@@ -116,7 +120,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "ru",
@@ -128,7 +133,8 @@
       "expectedSourceScripts": [
         "cyrillic"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "ja",
@@ -140,7 +146,8 @@
         "han",
         "hiragana"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "fullwidth"
     },
     {
       "baseLanguage": "pt",
@@ -152,7 +159,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "it",
@@ -164,7 +172,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "ar",
@@ -178,7 +187,8 @@
       "expectedSourceScripts": [
         "arabic"
       ],
-      "direction": "rtl"
+      "direction": "rtl",
+      "expectedDigitSystem": "arabic-indic"
     },
     {
       "baseLanguage": "ko",
@@ -190,7 +200,8 @@
       "expectedSourceScripts": [
         "hangul"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "nl",
@@ -202,7 +213,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "hi",
@@ -213,7 +225,8 @@
       "expectedSourceScripts": [
         "devanagari"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "devanagari"
     },
     {
       "baseLanguage": "bn",
@@ -225,7 +238,8 @@
       "expectedSourceScripts": [
         "bengali"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "bengali"
     },
     {
       "baseLanguage": "ur",
@@ -237,7 +251,8 @@
       "expectedSourceScripts": [
         "arabic"
       ],
-      "direction": "rtl"
+      "direction": "rtl",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "tr",
@@ -248,7 +263,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "pl",
@@ -259,7 +275,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "sv",
@@ -271,7 +288,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "fa",
@@ -283,7 +301,8 @@
       "expectedSourceScripts": [
         "arabic"
       ],
-      "direction": "rtl"
+      "direction": "rtl",
+      "expectedDigitSystem": "extended-arabic-indic"
     },
     {
       "baseLanguage": "id",
@@ -294,7 +313,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "vi",
@@ -305,7 +325,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "el",
@@ -317,7 +338,8 @@
       "expectedSourceScripts": [
         "greek"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "he",
@@ -328,7 +350,8 @@
       "expectedSourceScripts": [
         "hebrew"
       ],
-      "direction": "rtl"
+      "direction": "rtl",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "uk",
@@ -339,7 +362,8 @@
       "expectedSourceScripts": [
         "cyrillic"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "ro",
@@ -351,7 +375,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "cs",
@@ -362,7 +387,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "th",
@@ -373,7 +399,8 @@
       "expectedSourceScripts": [
         "thai"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "thai"
     },
     {
       "baseLanguage": "da",
@@ -384,7 +411,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "no",
@@ -399,7 +427,8 @@
       "expectedSourceScripts": [
         "latin"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "ascii"
     },
     {
       "baseLanguage": "ta",
@@ -412,7 +441,8 @@
       "expectedSourceScripts": [
         "tamil"
       ],
-      "direction": "ltr"
+      "direction": "ltr",
+      "expectedDigitSystem": "tamil"
     }
   ]
 }

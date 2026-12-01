@@ -98,7 +98,7 @@ test("regional expansion adds all 47 remaining variant tags as original unreview
   assert.deepEqual([...manifest.variantTags].sort(), [...expectedTags].sort());
   assert.equal(new Set(records.map((record) => record.documentId)).size, 47);
   for (const record of records) {
-    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.equal(record.language, record.variantTag.startsWith("zh-") ? "zh" : record.variantTag.split("-")[0]);
     assert.ok([...record.text].length >= 40, record.variantTag);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.authorship, "assistant-authored; human ownership and linguistic review pending");

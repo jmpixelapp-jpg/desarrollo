@@ -41,3 +41,17 @@ npm test
 
 La prueba comprueba 30 códigos, IDs únicos, ausencia declarada de fuentes de terceros y traducción entre semillas, estado no validado y SHA-256 fijado. El resultado de CI no reemplaza la revisión lingüística.
 ```
+
+
+## Ampliación 1 — 60 textos adicionales
+
+**Fecha:** 2026-11-30. Se añadió `data/corpus-original-seed-30/expansion-60.jsonl` con dos textos nuevos por cada uno de los 30 idiomas base (60 documentos). Los géneros se distribuyen entre misterio y escenas de vida cotidiana. Cada pieza fue compuesta de forma independiente en su idioma; no es traducción de las semillas anteriores.
+
+- Total acumulado: **90 textos originales redactados** (30 iniciales + 60 de ampliación).
+- Cobertura: **3 documentos por cada uno de los 30 códigos base**.
+- Variantes regionales: **30/97 etiquetas base cubiertas**; las 67 variantes regionales restantes no están cubiertas por esta ampliación.
+- Revisión lingüística independiente: pendiente.
+- Corpus empírico del mundo real acreditado por estos archivos: **0**.
+- Readiness de adquisición: **0/97**.
+
+Los 60 registros repiten las salvaguardas de procedencia: autoría asistida, revisión/titularidad humana pendientes, sin fuentes de terceros, sin traducción desde otra semilla y excluidos expresamente de los contadores de corpus empírico. La prueba automatizada comprueba cantidad, unicidad, distribución por idioma y esos estados. El éxito técnico de la prueba no constituye validación lingüística.

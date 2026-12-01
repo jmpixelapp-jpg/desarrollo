@@ -37,3 +37,10 @@ Estas sondas no validan corrección Unicode normativa ni calidad del segmentador
 ## Siguiente paso
 
 Ampliar el inventario estructural y de revisión para las 97 etiquetas; después continuar las familias word/sentence segmentation sin iniciar interpretación lingüística productiva antes del cierre de G-DATA-30.
+
+
+## Resultado CI — 2026-12-01
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700995728 (HEAD `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`). Los cuatro tests del lote pasaron (443–446). Type-check/build de Áreas 1 y 2 correctos; Área 1 1005/1008 por tres fallos preexistentes CLDR/UCD; Área 2 893/893; auditoría del corpus IA 30/97 aprobada. Área 3 no compiló por cinco errores TS2345/TS18048 de tipos posiblemente indefinidos en `3/src/multilingual-corpus-readiness.ts`; no se ejecutaron su suite ni la integración cruzada. CI global FAILURE.
+
+La prueba valida que la propuesta esté bien formada, no que las fronteras sean gold o correctas normativamente. Revisión independiente pendiente. Digest final 258.052 bytes: `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`.

@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
 import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
 import { observeNarrativeSourceStructure } from "./source-structure-observations.js";
+import { observeNarrativeTextUnits } from "./source-text-units.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode =
@@ -71,6 +72,7 @@ export interface SourceSurfaceObservationResult {
   readonly scriptRuns: readonly SourceScriptRun[];
   readonly graphemeSegmentation: import("./grapheme-segmentation.js").GraphemeSegmentationResult;
   readonly sourceStructure: import("./source-structure-observations.js").SourceStructureObservationResult;
+  readonly textUnits: import("./source-text-units.js").SourceTextUnitResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
@@ -433,13 +435,20 @@ export function observeNarrativeSourceSurface(
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
     maxItems: requestedMax
   });
+  const textUnits = observeNarrativeTextUnits(snapshot, {
+    maxUnits: requestedMax,
+    maxCodePoints: requestedMax,
+    maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS
+  });
   const graphemePartial = graphemeSegmentation.status === "partial";
   const structurePartial = sourceStructure.status === "partial";
-  const partial = offset < snapshot.text.length || graphemePartial || structurePartial;
+  const textUnitsPartial = textUnits.status === "partial";
+  const partial = offset < snapshot.text.length || graphemePartial || structurePartial || textUnitsPartial;
   const candidateUnprocessedStarts = [
     offset < snapshot.text.length ? offset : null,
     graphemeSegmentation.unprocessedRange?.start ?? null,
-    sourceStructure.unprocessedRange?.start ?? null
+    sourceStructure.unprocessedRange?.start ?? null,
+    textUnits.unprocessedRange?.start ?? null
   ].filter((value): value is number => value !== null);
   const unprocessedStart = candidateUnprocessedStarts.length > 0
     ? Math.min(...candidateUnprocessedStarts)
@@ -450,7 +459,7 @@ export function observeNarrativeSourceSurface(
   const fullyProcessedUnits = unprocessedStart ?? snapshot.text.length;
   const warnings: string[] = [
     "La escritura se clasifica mediante rangos internos versionados; no equivale a detección de idioma ni de variante.",
-    "Cada observación es un punto de código, no una palabra ni un grafema; no se aplican normalización, tokenización ni análisis gramatical.",
+    "Cada observación es un punto de código; las unidades de texto se obtienen en una capa separada y no equivalen automáticamente a palabras validadas ni a análisis gramatical.",
     "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo."
   ];
   if (malformedSurrogates > 0) {
@@ -477,6 +486,7 @@ export function observeNarrativeSourceSurface(
     scriptRuns: Object.freeze(scriptRuns),
     graphemeSegmentation,
     sourceStructure,
+    textUnits,
     counts: Object.freeze({
       codePoints: observations.length,
       utf16Units: offset,
@@ -486,7 +496,7 @@ export function observeNarrativeSourceSurface(
       strongDirections: Object.freeze({ ...directionCounts })
     }),
     unprocessedRange,
-    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings]),
+    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings, ...textUnits.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

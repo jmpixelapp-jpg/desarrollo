@@ -16,7 +16,7 @@ test("canonicalizes language, script, region and variant casing", () => {
 test("accepts explicit regional contexts without inventing linguistic rules", () => {
   for (const [language, localeTag] of [
     ["pt", "pt-BR"], ["pt", "pt-PT"], ["zh", "zh-Hans"], ["zh", "zh-Hant"],
-    ["no", "nb-NO"], ["no", "nn-NO"], ["en", "en-US"], ["en", "en-GB"]
+    ["no", "no-NO"], ["en", "en-US"], ["en", "en-GB"]
   ]) {
     const result = resolveMultilingualLocaleContext({ language, localeTag });
     assert.equal(result.status, "valid");

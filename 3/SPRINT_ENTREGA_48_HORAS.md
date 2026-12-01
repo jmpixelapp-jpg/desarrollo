@@ -2,10 +2,9 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta interpreta únicamente datos de Carpeta 2 con procedencia e integridad comprobables.
 
-## Avance verificado — 1 de diciembre de 2026
+## CI integrada completada y siguiente incremento
 
-- La CI completa #4189 pasó después de reparar el bloqueo de hashes en Área 1; en esa ejecución la suite de Área 3 y las 21 pruebas de integración cruzada pasaron: [resultado](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46732939108).
-- El workflow actualizado #4193 estaba ejecutando la compilación y posteriormente la suite de Área 3; aún no se declara interpretación sobre un nuevo lote 30/30 hasta comprobar el informe de ingesta y ejecutar los analizadores con ese lote: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
+[GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382) pasó build/typecheck, suite completa de Carpeta 3 y pruebas de integración existentes (incluida la ruta real 1→2→3). Se identificó que el motor `style-metrics` solo aceptaba en/es/pt, aunque el contrato general ya enumeraba los 30 idiomas. Se amplió la métrica descriptiva a los 30 códigos con segmentación de palabras de `Intl.Segmenter` cuando el runtime la ofrece, fallback explícito y finales de oración CJK/árabe/índicos. Se añadió una prueba de integración que consume los 90 borradores de Carpeta 1 y comprueba 3 por idioma. **Validación de este nuevo cambio pendiente en CI #4201.**
 
 ## Trabajo P0
 1. Verificar el contrato de entrada y los formatos de datos emitidos por Carpeta 2.

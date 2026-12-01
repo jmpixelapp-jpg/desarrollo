@@ -2333,3 +2333,21 @@ La auditoría `auditAssistantGeneratedCorpus` ejecuta automáticamente una sonda
 Se añade reporte con 97 filas de variante en `2/reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`. CI del paquete 0.12.67: build Área 2 success; 893/893 pruebas; auditor success; stress 97 complete, 0 partial; 13.907 puntos de código y 31.767 spans. Build Área 3 falla fuera de Área 2 y fuerza a saltar las etapas downstream de su propia carpeta. No se tocó el código de Área 3.
 
 No se cambia G-DATA-30/G-EXTRACT-30 ni la clasificación del material QA.
+
+
+## DATA-20 — auditoría de unidades textuales por las 97 variantes (2026-12-01)
+
+Se agrega al auditor una sonda de unidades textuales por cada tag BCP 47. Valida estado complete, reconstrucción literal, partición de spans UTF-16 sin huecos ni solapamientos, estrategia declarada y preservación de tramos no resueltos.
+
+- Chino (9 variantes): verifica coincidencias propias 我, 爱, 猫, 他, 在 y conserva 山中 sin dividir.
+- Japonés (2): verifica 私, は, 猫, です, の, 物語 y conserva 山中 sin dividir.
+- Tailandés (2): verifica ฉัน, รัก, แมว.
+- Coreano (3): conserva unidades ortográficas/eojeol candidatas.
+- Vietnamita (2): mantiene sílabas candidatas, no palabras confirmadas.
+- Otros idiomas (79 variantes): candidatos ortográficos delimitados por espacios.
+
+CI [#46703475239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46703475239): build Área 2 success; suite 893/893; auditor success; probes 97/97 complete, 0 partial; 1.709 candidatos; 11 tramos unresolved; 3.607 spans comprobados.
+
+El workflow global sigue rojo por errores externos de Área 3 (TS2345/TS18048/TS2532 en src/multilingual-corpus-readiness.ts, líneas 176/180/182) y tres tests de Área 1 (320, 978, 980). No se modificaron esas carpetas. Reporte completo: 2/reports/DATA-20-text-unit-probes-97-2026-12-01.json; ficha: docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md.
+
+El léxico zh/ja/th sigue siendo una semilla provisional y las sondas son QA asistido por IA; no validan dialecto, palabras ni calidad lingüística. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

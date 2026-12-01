@@ -106,7 +106,7 @@ function annotation(documentId, language, languageTag, family, kind, start, end,
 }
 
 test("compara spans exactos y calcula precision, recall y F1 sin ocultar FP/FN", () => {
-  const snapshot = makeSnapshot("en", "chapter-1", "Hi");
+  const snapshot = { ...makeSnapshot("en", "chapter-1", "Hi"), languageTag: "en-US" };
   const gold = [
     annotation("chapter-1", "en", "en-US", "grapheme", "grapheme", 0, 1, "H"),
     annotation("chapter-1", "en", "en-US", "grapheme", "not-a-grapheme", 1, 2, "i", "b")
@@ -114,7 +114,7 @@ test("compara spans exactos y calcula precision, recall y F1 sin ocultar FP/FN",
   const result = evaluateSourceAcquisitionGold({
     projectId: "project-own-data",
     snapshots: [snapshot],
-    goldCorpus: makeCorpus([{ ...snapshot, languageTag: "en-US" }], ["grapheme"], gold)
+    goldCorpus: makeCorpus([snapshot], ["grapheme"], gold)
   });
   const metric = result.metrics[0];
   assert.equal(result.status, "complete");
@@ -192,7 +192,7 @@ test("cada variante necesita su propio mínimo de fuentes y géneros", () => {
     projectId: "project-own-data",
     snapshots,
     goldCorpus: weakened
-  }), /Cada variante es-ES requiere/);
+  }), /cada variante es-es requiere/i);
 });
 
 test("una familia sin señales exige gold vacío adjudicado y no fabrica precision/recall", () => {

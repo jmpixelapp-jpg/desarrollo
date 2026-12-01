@@ -124,6 +124,16 @@ En el snapshot actual de Área 2, `EngineLanguage` en `src/contracts.ts` sigue l
 
 No se registra una etapa ficticia. Se requiere una evolución coordinada/versionada de las tres copias del contrato, adaptadores y consumidores, y después registry + handler + artefacto versionado. Propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Hasta entonces, G-EXTRACT-30 sigue 0/30 integral.
 
+## 0.6 DATA-EVAL-30 — evaluador propio de adquisición con corpus gold
+
+**Módulo:** `src/source-acquisition-gold-evaluation.ts` 0.1.0. **API:** `evaluateSourceAcquisitionGold`. **Estado:** infraestructura de medición implementada; corpus auténticos todavía no incorporados.
+
+El evaluador compara predicciones de superficie contra anotaciones gold adjudicadas en la partición test. Exige corpus creado/encargado para el proyecto, referencias de derechos/procedencia/creador, tres documentos, dos fuentes, dos géneros, train/dev/test, dos revisores y adjudicación. Comprueba revisión, idioma/tag, longitud UTF-16 y que cada excerpt gold sea exactamente el slice del snapshot. Exige una matriz exhaustiva documento test × familia; los ceros deben ser revisados y adjudicados explícitamente.
+
+Informa TP/FP/FN, precisión, recobrado y F1 por idioma, variante y familia, sin promedios entre lenguas. Si falta una lengua aparece como `not-evaluable`; si un extractor trunca, la métrica queda parcial. La palabra `measured` indica que se ejecutó la comparación, nunca que se superó un umbral.
+
+**Límite real:** las diez pruebas añadidas son sintéticas y validan el evaluador, no la calidad de un idioma. En la auditoría simultánea, los 30 manifiestos de Área 1 siguen con `resources: []`; no hay corpus gold reales propios disponibles. G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30. El evaluador no abre puertas y la interpretación continúa bloqueada. Ficha: `SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
@@ -306,3 +316,6 @@ Para cada código base y cada variante implementada, crear `docs/languages/{code
 
 ## 8. Gobierno de la matriz
 Mantener copias idénticas en las tres áreas. La actualización de estado exige enlace a commit, prueba y corpus/versiones. Los 870 pares son registros direccionales independientes; no se permite extrapolar. La lista de 30 idiomas es alcance aprobado; el diseño debe admitir ampliaciones futuras.
+
+
+**Enmienda DATA-EVAL-30:** los mínimos de tres documentos, dos fuentes y dos géneros se aplican por variante BCP 47, no solo en el agregado del corpus. El snapshot de cada documento test debe declarar la misma variante que el gold. La batería final contiene 12 grupos sintéticos; no son un corpus lingüístico.

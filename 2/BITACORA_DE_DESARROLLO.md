@@ -1782,3 +1782,40 @@ Se dejó una propuesta versionada para acordar la migración con Áreas 1 y 3, i
 - Integración Área 2→3 [#46556755625](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755625): **success**; typecheck/build; Área 2 **727/727**, Área 3 **1130/1130**, integración **15/15**.
 
 Las nuevas dos pruebas del agregador están incluidas en las 727 de Área 2. CI confirma compatibilidad técnica del snapshot, no precisión lingüística ni corpus reales. G-DATA-30 y G-EXTRACT-30 permanecen 0/30; interpretación BLOQUEADA.
+
+
+## 2026-11-30 — DATA-EVAL-30: medidor propio de adquisición con gold 0.1.0
+
+**ID:** `2-DATA-EVAL-30-001`. **Paquete:** 0.12.35.
+
+### Objetivo
+
+Crear el instrumento propio para medir si los extractores obtienen del texto lo que una anotación humana competente ha adjudicado, por idioma, variante y familia de señal. El evaluador consume test gold y snapshots en memoria; no genera contenido ni descarga/usa programas o corpora de terceros.
+
+### Archivos
+
+- `src/source-acquisition-gold-evaluation.ts`: validador de corpus, snapshots test, anotaciones, matriz de cobertura y evaluador de predicciones del observador de superficie.
+- `tests/source-acquisition-gold-evaluation.test.mjs`: diez escenarios automatizados.
+- `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`: contrato, familias/etiquetas, partición, métricas, límites y estado.
+- `src/index.ts`: export público.
+- `package.json`: versión 0.12.35.
+- Actualizados matriz, backlog, plan, estado, inventario, prioridad P0 y ficha del observador.
+
+### Criterios de entrada
+
+Solo corpus creados por el proyecto o encargados con derechos al proyecto, con referencias de creador, cesión y procedencia; tres documentos, dos fuentes, dos géneros, una partición test separada, dos revisores, evidencia y adjudicación. Cada documento test debe tener una fila por familia; cero señales requiere `reviewedEmpty`. Se valida idioma/tag, documento/revisión, longitud UTF-16 y slice exacto del excerpt. El evaluador no autentica personas/contratos y no calcula SHA-256; ese control continúa en el intake/auditor de Área 1.
+
+### Familias y salida
+
+Compara spans/etiquetas de Unicode scalar, script-run, grafema, línea, párrafo, candidatos de oración, saltos, líneas vacías, gaps de espacio, unidades textuales, citas completas, aperturas incompletas y delimitadores. Calcula TP/FP/FN, precisión, recobrado y F1 exactos por idioma × tag BCP47 × familia. No mezcla idiomas en una media global. El informe no contiene el texto. `measured` solo declara que se ejecutó el cálculo; no implica umbral ni aceptación.
+
+### Validación y límites
+
+Diez grupos de pruebas sintéticas cubren la lógica, los 30 códigos base y la separación de variantes. No son corpus reales ni evaluación lingüística de los 30 idiomas. La revisión actual de los 30 manifiestos de Área 1 confirma `resources: []` en cada uno; no se ha ejecutado evaluación con material auténtico.
+
+Typecheck/build, suite de Área 2 y CI cruzada del commit 0.12.35: **pendientes** en esta bitácora. G-DATA-30 0/30, G-EXTRACT-30 0/30 integral. Interpretación BLOQUEADA.
+
+
+### Enmienda de revisión previa a CI — control de variantes
+
+Antes de publicar se reforzó DATA-EVAL-30: ahora compara el tag BCP 47 declarado en el snapshot test con el tag adjudicado en el manifiesto, y exige los mínimos de documentos/fuentes/géneros por variante. Se añaden dos pruebas negativas (tag discrepante y variante con corpus insuficiente); suite final: 12 grupos sintéticos. Esta corrección impide etiquetar una muestra de `es-MX` con gold `es-ES`.

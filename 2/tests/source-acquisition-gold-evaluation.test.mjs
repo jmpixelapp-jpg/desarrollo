@@ -1,0 +1,291 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluateSourceAcquisitionGold } from "../dist/index.js";
+
+const LANGUAGES = [
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+];
+
+function makeSnapshot(language, documentId, text = "x", revision = 1) {
+  return {
+    projectId: "project-own-data",
+    documentId,
+    revision,
+    language,
+    languageTag: language,
+    text,
+    sourceFormat: "txt"
+  };
+}
+
+function makeCorpus(snapshots, families, annotations = []) {
+  const documents = [];
+  for (let index = 0; index < snapshots.length; index += 1) {
+    const snapshot = snapshots[index];
+    const languageTag = snapshot.languageTag ?? snapshot.language;
+    const common = {
+      language: snapshot.language,
+      languageTag,
+      revision: snapshot.revision,
+      textLengthUtf16: snapshot.text.length
+    };
+    documents.push({
+      ...common, documentId: snapshot.documentId,
+      sourceId: "source-a", genreId: "genre-a", partition: "test"
+    });
+    documents.push({
+      ...common, documentId: "train-" + snapshot.documentId,
+      sourceId: "source-a", genreId: "genre-a", partition: "train"
+    });
+    documents.push({
+      ...common, documentId: "dev-" + snapshot.documentId,
+      sourceId: "source-b", genreId: "genre-b", partition: "dev"
+    });
+  }
+  const coverage = [];
+  for (const snapshot of snapshots) {
+    for (const family of families) {
+      const count = annotations.filter(item =>
+        item.documentId === snapshot.documentId && item.family === family
+      ).length;
+      coverage.push({
+        documentId: snapshot.documentId,
+        family,
+        expectedAnnotationCount: count,
+        reviewedEmpty: count === 0
+      });
+    }
+  }
+  return {
+    corpusId: "own-corpus-fixture",
+    corpusVersion: "1.0.0",
+    projectId: "project-own-data",
+    origin: "project-created",
+    creatorReferences: ["creator:project-team"],
+    rightsGrantReference: "rights:project-owned",
+    provenanceReference: "source-register:own-corpus-fixture",
+    createdAt: "2026-11-30T10:00:00.000Z",
+    documents,
+    families,
+    coverage,
+    annotations,
+    review: {
+      status: "approved",
+      reviewerReferences: ["reviewer:linguist-a", "reviewer:linguist-b"],
+      reviewedAt: "2026-11-30T11:00:00.000Z",
+      evidenceReference: "review-record:fixture-01",
+      adjudicationReference: "adjudication:fixture-01"
+    }
+  };
+}
+
+function annotation(documentId, language, languageTag, family, kind, start, end, excerpt, suffix = "a") {
+  return {
+    annotationId: documentId + ":" + family + ":" + suffix,
+    documentId,
+    revision: 1,
+    language,
+    languageTag,
+    family,
+    kind,
+    start,
+    end,
+    excerpt
+  };
+}
+
+test("compara spans exactos y calcula precision, recall y F1 sin ocultar FP/FN", () => {
+  const snapshot = makeSnapshot("en", "chapter-1", "Hi");
+  const gold = [
+    annotation("chapter-1", "en", "en-US", "grapheme", "grapheme", 0, 1, "H"),
+    annotation("chapter-1", "en", "en-US", "grapheme", "not-a-grapheme", 1, 2, "i", "b")
+  ];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([{ ...snapshot, languageTag: "en-US" }], ["grapheme"], gold)
+  });
+  const metric = result.metrics[0];
+  assert.equal(result.status, "complete");
+  assert.equal(metric.truePositive, 1);
+  assert.equal(metric.falsePositive, 1);
+  assert.equal(metric.falseNegative, 1);
+  assert.equal(metric.precision, 0.5);
+  assert.equal(metric.recall, 0.5);
+  assert.equal(metric.f1, 0.5);
+  assert.equal(result.gateEffect, "none");
+});
+
+test("genera un informe separado para los 30 códigos base sin promediar ni validarlos", () => {
+  const snapshots = LANGUAGES.map(language => makeSnapshot(language, "doc-" + language));
+  const annotations = snapshots.map(snapshot =>
+    annotation(snapshot.documentId, snapshot.language, snapshot.language, "grapheme", "grapheme", 0, 1, "x")
+  );
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots,
+    goldCorpus: makeCorpus(snapshots, ["grapheme"], annotations)
+  });
+  assert.equal(result.metrics.length, 30);
+  assert.equal(result.languageCoverage.length, 30);
+  assert.ok(result.languageCoverage.every(item => item.status === "measured"));
+  assert.ok(result.metrics.every(item => item.f1 === 1 && item.status === "complete"));
+  assert.equal(result.gateEffect, "none");
+  assert.equal(result.metrics.some(item => "globalAverage" in item), false);
+});
+
+test("mantiene variantes de un mismo idioma como grupos independientes", () => {
+  const esES = { ...makeSnapshot("es", "chapter-es-es"), languageTag: "es-ES" };
+  const esMX = { ...makeSnapshot("es", "chapter-es-mx"), languageTag: "es-MX" };
+  const snapshots = [esES, esMX];
+  const annotations = snapshots.map(snapshot =>
+    annotation(snapshot.documentId, "es", snapshot.languageTag, "grapheme", "grapheme", 0, 1, "x")
+  );
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots,
+    goldCorpus: makeCorpus(snapshots, ["grapheme"], annotations)
+  });
+  assert.deepEqual(result.metrics.map(item => item.languageTag).sort(), ["es-ES", "es-MX"]);
+  assert.equal(result.metrics.length, 2);
+});
+
+test("rechaza un snapshot cuya variante no coincide con la gold", () => {
+  const esES = { ...makeSnapshot("es", "chapter-variant"), languageTag: "es-ES" };
+  const corpus = makeCorpus([esES], ["grapheme"], [
+    annotation("chapter-variant", "es", "es-ES", "grapheme", "grapheme", 0, 1, "x")
+  ]);
+  const wrongSnapshot = { ...esES, languageTag: "es-MX" };
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [wrongSnapshot],
+    goldCorpus: corpus
+  }), /variante|coincide/);
+});
+
+test("cada variante necesita su propio mínimo de fuentes y géneros", () => {
+  const es = { ...makeSnapshot("es", "chapter-es"), languageTag: "es-ES" };
+  const en = { ...makeSnapshot("en", "chapter-en"), languageTag: "en-US" };
+  const snapshots = [es, en];
+  const annotations = snapshots.map(snapshot =>
+    annotation(snapshot.documentId, snapshot.language, snapshot.languageTag, "grapheme", "grapheme", 0, 1, "x")
+  );
+  const corpus = makeCorpus(snapshots, ["grapheme"], annotations);
+  const weakened = {
+    ...corpus,
+    documents: corpus.documents.filter(item =>
+      item.languageTag !== "es-ES" || item.partition === "test"
+    )
+  };
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots,
+    goldCorpus: weakened
+  }), /Cada variante es-ES requiere/);
+});
+
+test("una familia sin señales exige gold vacío adjudicado y no fabrica precision/recall", () => {
+  const snapshot = makeSnapshot("ja", "chapter-ja", "文字だけ");
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["quote-span"], [])
+  });
+  const metric = result.metrics[0];
+  assert.equal(metric.goldCount, 0);
+  assert.equal(metric.predictedCount, 0);
+  assert.equal(metric.precision, null);
+  assert.equal(metric.recall, null);
+  assert.equal(metric.f1, null);
+  assert.equal(metric.status, "complete");
+});
+
+test("propaga los límites del extractor y no etiqueta una métrica parcial como completa", () => {
+  const snapshot = makeSnapshot("es", "long-chapter", "abcdef");
+  const gold = [annotation("long-chapter", "es", "es", "grapheme", "grapheme", 0, 1, "a")];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["grapheme"], gold)
+  }, { maxCodePoints: 1 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.metrics[0].status, "partial");
+  assert.equal(result.languageCoverage.find(item => item.language === "es").status, "partial");
+  assert.ok(result.omissions.length > 0);
+});
+
+test("rechaza spans gold cuyo excerpt no reproduce exactamente el snapshot", () => {
+  const snapshot = makeSnapshot("pt", "chapter-pt", "Olá");
+  const gold = [annotation("chapter-pt", "pt", "pt", "grapheme", "grapheme", 0, 1, "X")];
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["grapheme"], gold)
+  }), /no coincide exactamente/);
+});
+
+test("rechaza gold sin aprobación, doble revisión o adjudicación", () => {
+  const snapshot = makeSnapshot("en", "chapter-review");
+  const corpus = makeCorpus([snapshot], ["grapheme"], [
+    annotation("chapter-review", "en", "en", "grapheme", "grapheme", 0, 1, "x")
+  ]);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots: [snapshot],
+    goldCorpus: { ...corpus, review: { ...corpus.review, status: "pending" } }
+  }), /revisión aprobada/);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots: [snapshot],
+    goldCorpus: { ...corpus, review: { ...corpus.review, reviewerReferences: ["reviewer:only-one"] } }
+  }), /dos revisores/);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots: [snapshot],
+    goldCorpus: { ...corpus, review: { ...corpus.review, adjudicationReference: "" } }
+  }), /adjudicationReference/);
+});
+
+test("rechaza snapshots de otra revisión y documentos fuera de la partición test", () => {
+  const snapshot = makeSnapshot("fr", "chapter-fr");
+  const corpus = makeCorpus([snapshot], ["grapheme"], [
+    annotation("chapter-fr", "fr", "fr", "grapheme", "grapheme", 0, 1, "x")
+  ]);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [{ ...snapshot, revision: 2 }],
+    goldCorpus: corpus
+  }), /no coincide/);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [{ ...snapshot, documentId: "train-chapter-fr" }],
+    goldCorpus: corpus
+  }), /ajeno a la partición test/);
+});
+
+test("rechaza huecos en la matriz de cobertura y anotaciones sin su fila de cobertura", () => {
+  const snapshot = makeSnapshot("de", "chapter-de");
+  const gold = [annotation("chapter-de", "de", "de", "grapheme", "grapheme", 0, 1, "x")];
+  const corpus = makeCorpus([snapshot], ["grapheme"], gold);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: { ...corpus, coverage: [] }
+  }), /cada familia para cada documento test/);
+});
+
+test("rechaza getters y códigos/variantes no pertenecientes al catálogo", () => {
+  const snapshot = makeSnapshot("en", "chapter-safe");
+  const corpus = makeCorpus([snapshot], ["grapheme"], [
+    annotation("chapter-safe", "en", "en", "grapheme", "grapheme", 0, 1, "x")
+  ]);
+  const hostile = { projectId: "project-own-data", snapshots: [snapshot], goldCorpus: corpus };
+  Object.defineProperty(hostile, "snapshots", { enumerable: true, get() { throw new Error("no ejecutar"); } });
+  assert.throws(() => evaluateSourceAcquisitionGold(hostile), /getters/);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([{ ...snapshot, languageTag: "xx-US" }], ["grapheme"], [
+      annotation("chapter-safe", "en", "xx-US", "grapheme", "grapheme", 0, 1, "x")
+    ])
+  }), /coincidir con el idioma base/);
+});

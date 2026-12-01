@@ -261,3 +261,17 @@ Commit: `d5f70936521b78e61b24a5f8e912c1e2355dba2e`.
 - [Integración Área 2→3 #46556755625](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755625): success; typecheck/build; 727 de Área 2, 1130 de Área 3 e integración 15.
 
 **No es validación gold 30/30:** las pruebas nuevas son sintéticas; G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Interpretación BLOQUEADA.
+
+
+## 18. DATA-EVAL-30 — evaluador propio de adquisición con gold 0.1.0 (2026-11-30)
+
+Se añadió `evaluateSourceAcquisitionGold` en `src/source-acquisition-gold-evaluation.ts`. La API compara el observador de superficie con anotaciones gold aprobadas, solo sobre partición test separada. Requiere corpus creado/encargado con derechos, procedencia, autoría, al menos tres documentos, dos fuentes independientes y dos géneros, más dos revisores y adjudicación. Cada familia debe tener cobertura explícita por documento; una ausencia exige adjudicación como vacío.
+
+La salida mide spans y etiquetas exactas, offsets UTF-16, TP/FP/FN, precisión, recobrado y F1 por idioma/tag BCP 47/familia. No promedia entre lenguas y no incluye manuscrito. Un límite agotado produce estado parcial. `measured` no significa `validated`, no define umbrales y no abre G-EXTRACT-30.
+
+Se añadieron diez grupos de pruebas sintéticas. **No se ha evaluado ningún corpus real con este módulo.** La revisión de los 30 manifiestos de Área 1 en el mismo HEAD muestra `resources: []` para todos; G-DATA-30 0/30 y G-EXTRACT-30 0/30 integral. La Fase 2 sigue BLOQUEADA. Ficha: `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
+
+### Control adicional de variante en DATA-EVAL-30
+
+El snapshot de evaluación debe declarar `languageTag` y coincidir con el tag de variante del manifiesto gold. El corpus debe cumplir mínimos de tamaño, fuentes y géneros dentro de cada variante por separado. Esta política no permite que un volumen alto de `es-ES` compense una muestra insuficiente de `es-MX`, ni que se midan ambas como una sola. La suite final contiene 12 grupos sintéticos; G-DATA-30 y G-EXTRACT-30 siguen 0/30.

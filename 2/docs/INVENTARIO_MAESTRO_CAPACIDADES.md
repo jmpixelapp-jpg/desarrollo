@@ -416,3 +416,22 @@ La integración no cambia DATA-08 a validado ni G-DATA-30/G-EXTRACT-30; ambos co
 | Propuesta | `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md` |
 
 No debe afirmarse que el flujo compartido procesa 30 idiomas hasta que los snapshots canónicos puedan transportarlos y el handler ejecutor lo pruebe sobre el mismo SHA.
+
+
+## Capacidad P0 — DATA-EVAL-30 evaluador de extracción gold (0.1.0)
+
+| Campo | Registro |
+|---|---|
+| ID | `2-DATA-EVAL-30-001` |
+| Módulo/API | `src/source-acquisition-gold-evaluation.ts` / `evaluateSourceAcquisitionGold` |
+| Entrada | Snapshots test + corpus propio/encargado + anotaciones adjudicadas |
+| Control gold | Derechos/procedencia, creadores, train/dev/test, dos fuentes/géneros, dos revisores y adjudicación |
+| Medición | TP/FP/FN, precisión/recobrado/F1 exactos por idioma, variante y familia |
+| Salida | 30 filas de cobertura y métricas desagregadas; sin texto fuente ni promedio global |
+| Pruebas | Diez grupos sintéticos; no equivalen a gold real |
+| Estado | Herramienta de evaluación implementada; sin corpora propios incorporados |
+
+No modifica G-DATA-30 ni G-EXTRACT-30. Los manifiestos de Área 1 siguen sin recursos; la ejecución real continúa pendiente.
+
+
+**Enmienda de contrato:** mínimos gold aplicados por cada variante BCP 47; snapshot y manifiesto deben declarar el mismo tag. Suite focalizada final: 12 grupos sintéticos. Continúa sin corpus reales.

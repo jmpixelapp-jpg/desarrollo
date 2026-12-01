@@ -1187,3 +1187,13 @@ La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC
 Área 2 incorpora cinco pruebas sobre 97 tags para secuencias CRLF, VS16, ZWJ, RI, enlaces Indic, citas anidadas, números con separadores, offsets después de emoji y textos largos. CI #46707402776 confirmó build y suite de Área 2, auditor y puente real 2→3 en success; la suite de Área 3 falló de forma externa. Evidencia y límites: `docs/DATA_24_ADVANCED_BOUNDARY_REGRESSIONS_97_VARIANTS.md`.
 
 **Siguiente trabajo P0:** priorizar entrada auditable de originales propios: bytes/hash, formato, codificación, identidad de fuente, idioma/tag, derechos y procedencia; rechazar o dejar partial cualquier dato cuya extracción o revisión no pueda demostrarse. Los fixtures de QA no son datos de producto. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, corpus humano recibido = 0, interpretación BLOQUEADA.
+
+## DATA-25 — auditoría tipográfica de muestras propias (0.12.73)
+
+Se incorpora un observador explícito de signos y un auditor reproducible de 582 borradores distribuidos en 97 tags: 180 muestras base, 372 regionales compatibles y 30 Hant independientes. El auditor valida los 30 manifiestos vigentes, UTF-8, bytes, SHA-256, JSONL, codePoints, seis tipos por tag, identidad y procedencia; emite métricas sin contenido literal.
+
+CI #46711320115: build Área 2 success, **909/909** pruebas, auditor 30/97 success, suite Área 3 1259/1259 e integración real 2→3 15/15. Ficha: `docs/DATA_25_OWN_PUNCTUATION_DRAFT_AUDIT_30_97.md`.
+
+**P0 continúa:** estas muestras son originales AI-assisted, no corpus humano ni empírico; las 62 regionales comparten texto base y no demuestran dialecto. Revisión nativa y derechos pendientes. No añadir a manifests. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, corpus humano = 0, interpretación BLOQUEADA.
+
+Siguiente prioridad: construir verificaciones homólogas para originales literarios/dialogales nuevos sin atribuir procedencia ni titularidad no demostrables; registrar cada fuente con bytes, formato, hash, idioma/tag, permiso y revisión independiente.

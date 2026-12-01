@@ -44,15 +44,15 @@ No iniciar el motor de interpretación multilingüe como capacidad de producto a
 
 Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
-1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (mandato prioritario: datos de los 30 idiomas primero).
-3. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
-4. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-5. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` (fuentes candidatas por idioma).\n6. `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md` (licencias/README por recurso y derechos de origen pendientes).
-6. `CONTRATO_INTEGRACION.md`.
-7. `PLAN_DE_TRABAJO.md`.
-8. `ESTADO_Y_PROGRESO.md`.
-9. `BITACORA_DE_DESARROLLO.md`.
+1. `INSTRUCCIONES_IA.md` (mandato de ejecución).
+2. `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md` (orden vinculante para producir datos en los idiomas).
+3. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (lista de 30 idiomas, 97 variantes, familias y puerta G-DATA-30).
+4. `GUIA_MAESTRA_DOCUMENTACION.md` (estado y mapa de documentos).
+5. `data/own-language-packs/README.md` y `data/own-language-packs/drafts/README.md` (contenido existente y brechas).
+6. `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` (contrato para integrar y aprobar recursos).
+7. `docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md` (solo la vía separada de corpus humano; no bloquea la creación de borradores).
+8. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md` (referencia histórica de candidatos externos; no son la tarea automática de cada sesión).
+9. `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md` (interfaces y continuidad).
 10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
 11. Los documentos de recursos, corpus, perfiles y segmentación que correspondan a la tarea.
 

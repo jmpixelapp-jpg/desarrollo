@@ -148,3 +148,9 @@ Estos datos ayudan a resolver aliases, likely-subtags y convenciones de locale. 
 Se inspeccionaron likelySubtags.xml y supplementalMetadata.xml del commit fijado para los cuatro tags sin archivo directo. Mapeos: zh-CN → zh_Hans_CN; zh-TW → zh_Hant_TW; zh-HK → zh_Hant_HK; no-NO → no_Latn_NO. Los XML de zh_Hans_CN, zh_Hans, zh_Hant_TW, nb_NO y nn_NO solo declaran identidad; zh.xml, zh_Hant.xml, zh_Hant_HK.xml y no.xml contienen datos de locale. No se crea contenido regional ficticio.
 
 Auditoría: `npm --prefix 1 run audit:cldr-locale-aliases`; prueba `tests/cldr-locale-aliases.test.mjs`; detalle `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`. La ejecución CI sigue pendiente de confirmación; la clasificación no cambia los paquetes propios aprobados.
+
+## 12. LNG-011B.9 — conjunto suplementario CLDR 49 completo
+
+La carpeta de datos de referencia conserva ahora los 20 XML suplementarios del release fijado (2.231.696 bytes), no solo la selección inicial de 7. El manifiesto individualiza cada archivo y su SHA-256; el comando offline `npm --prefix 1 run verify:cldr-supplemental-reference` valida 20/20, la estructura y la licencia global Unicode-3.0. Las familias incluyen alias y probable subtags, reglas de plural/ordinal, idioma matching/grupos, character fallback, unidades, subdivisiones, calendarios/semana/moneda/territorio y zonas horarias.
+
+Es referencia externa, no recursos funcionales propios ni corpus literarios. No cambia 0/30.

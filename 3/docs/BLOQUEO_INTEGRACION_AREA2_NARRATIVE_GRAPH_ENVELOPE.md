@@ -50,3 +50,7 @@ La primera opción representa mejor la semántica del envelope inmutable, pero d
 ## Límite de Área 3
 
 La ruta está fuera de `3/`. Se documenta para coordinación, sin modificarla. Mientras siga fallando el typecheck, la nueva E2E de adquisición de 30 idiomas no puede ejecutarse en el workflow global. La suite local de Área 3 es independiente y ya pasó en CI #46544740772 (1082/1082).
+
+## Estado posterior — 2026-12-01
+
+El error TS2322 descrito arriba **no se reprodujo** en el workflow Área 2→3 #46545636433: el typecheck y build de ambas áreas pasaron, así como las pruebas de integración 2→3. Ese run falló únicamente en un test unitario de Área 2 por expectativa de versión obsoleta (`0.12.26` esperada, `0.12.27` real). Esta ficha queda como antecedente técnico, no como bloqueo activo confirmado. Reabrirla solo si un run nuevo vuelve a mostrar exactamente el TS2322.

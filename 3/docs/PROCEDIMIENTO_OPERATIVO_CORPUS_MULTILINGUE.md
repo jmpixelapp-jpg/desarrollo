@@ -264,3 +264,10 @@ Las tareas iniciales son: sentido léxico, entidad nombrada, morfología, sintax
 Los offsets son índices UTF-16 compatibles con `String.slice` de JavaScript. El validador comprueba límites, evita cortar pares sustitutos Unicode, exige coincidencia exacta de idioma/variante con el registro y requiere etiqueta, justificación y trazabilidad de directrices. No copia el texto del span a la anotación.
 
 Cada anotador debe producir una fila independiente. No se sobrescriben juicios discrepantes con la adjudicación: los originales deben conservarse para medir desacuerdo y documentar la resolución. Este primer validador no calcula acuerdo interanotador, no autentica personas, no demuestra independencia y no determina corrección lingüística. La taxonomía de etiquetas y las directrices específicas por idioma/tarea deben versionarse y aprobarse antes de crear gold de producción.
+
+
+### 29. Protocolo común de anotación gold y anexos lingüísticos
+
+La guía `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` define nueve tareas, spans UTF-16 sobre snapshots inmutables, revisión doble independiente, preservación de desacuerdos, abstenciones y riesgos por escritura para los 30 idiomas. La tabla de escrituras es una lista de comprobaciones para especialistas, no un detector ni una especificación normativa aprobada.
+
+Cada variante de las 97 etiquetas necesita un anexo humano con taxonomía, límites de span, casos ambiguos, negativos revisados y reglas de segmentación. Hasta aprobar esos anexos no se debe crear gold de producción. La prioridad P0 de recepción de originales propios no cambia: el trabajo de documentación no sustituye la adquisición.

@@ -49,3 +49,20 @@ El motor mantendrá el tag solicitado y registrará el tag CLDR resuelto y la ca
 Crear una prueba determinista que lea el manifiesto suplementario y los XML regionales para comprobar estas cuatro cadenas: entrada BCP 47 → likely-subtag/alias; destino locale; archivo directo presente o ausente; estado content-bearing frente a identity-only; padre efectivo y motivo de fallback.
 
 La prueba debe impedir que un locale heredado sea contado como datos regionales independientes. La adquisición CLDR sigue siendo externa y fuera de runtime; paquetes propios 0/30 y G-DATA-30 bloqueada.
+
+## 6. Auditoría automatizada incorporada — LNG-011B.8
+
+Se implementó `scripts/audit-cldr-locale-aliases.mjs` y la prueba `tests/cldr-locale-aliases.test.mjs`. El comando reproducible es:
+
+```sh
+npm --prefix 1 run audit:cldr-locale-aliases
+```
+
+La prueba comprueba:
+- Los cuatro destinos likely-subtags CLDR esperados.
+- Los aliases explícitos no_bokmal → nb y no_nynorsk → nn.
+- La ausencia real de los cuatro nombres directos zh_CN.xml, zh_TW.xml, zh_HK.xml y no_NO.xml.
+- La presencia o ausencia de contenido local en los ficheros de la cadena heredada.
+- Que zh-Hant-HK sí se apoya en un archivo regional que contiene datos, mientras zh-CN/zh-TW/no-NO usan herencia y no se cuentan como contenido regional independiente.
+
+La prueba y el comando ya están incorporados en el repositorio; no se declaran aprobados hasta que CI ejecute la suite actualizada. Los contadores de paquetes propios siguen en 0/30 y G-DATA-30 continúa bloqueada.

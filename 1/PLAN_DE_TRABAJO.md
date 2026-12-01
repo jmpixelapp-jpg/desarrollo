@@ -1584,3 +1584,8 @@ El lote de 194 sondas de segmentación de palabras ya supera sus cuatro pruebas 
 ## Continuidad P0 — LNG-011B.28
 
 La familia `sentence-segmentation` tiene ahora una baseline candidata para 97 variantes (194 muestras / 388 spans) con offsets UTF-16 reconstruibles. Cerrar CI de la generación reproducible y las cinco pruebas nuevas. Después, revisión humana por idioma/variante y adjudicación, con atención a abreviaturas, elipsis, diálogo, citas, números y ausencia de terminador en tailandés. Mantener los datos como borrador hasta esa revisión. A continuación abordar morphology, syntax y names/transliteration, manteniendo como prioridad la captación humana autorizada para completar todas las familias y corpus.
+
+
+## Evidencia y siguiente paso — LNG-011B.28
+
+La generación candidata de `sentence-segmentation` para las 97 variantes supera sus cinco pruebas específicas en CI (workflow 46713702008). El test final ya compara registros JSON independientemente del orden de propiedades y valida los bytes declarados. Mantener las 388 fronteras en estado de propuesta. Siguiente trabajo: construir un protocolo de revisión/adjudicación por idioma y variante que capture correcciones de spans, justificación, revisión independiente y derechos; no promover a gold por CI. Después avanzar a morphology/syntax/names-transliteration, sin apartarse de la prioridad de adquirir datos autorizados y completar las 14 familias por variante.

@@ -341,3 +341,7 @@ Se incorporó una selección curada de 28 archivos UCD, 10.214.045 bytes, fijada
 Verificación: `scripts/verify-ucd-reference-data.mjs`, comando `npm --prefix 1 run verify:ucd-reference`, prueba `tests/ucd-reference-data.test.mjs`; detalle `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
 
 Estos datos cubren propiedades de escritura y caracteres, normalización, bidi, shaping, grapheme/word/sentence break y Emoji. No identifican por sí solos idiomas naturales ni aportan léxicos, sintaxis o corpus; quedan fuera de runtime. No cambian 0/30 paquetes propios.
+
+## 26. UCD 18.0.0 — ampliación de LineBreakTest
+
+La selección UCD ahora contiene 29 archivos y 13.392.795 bytes, tras añadir `auxiliary/LineBreakTest.txt`. El verificador `verify:ucd-reference` y la suite esperan 29; `BidiTest.txt` permanece excluido por transferencia incompleta. Ver `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.

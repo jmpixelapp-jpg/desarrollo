@@ -3102,3 +3102,14 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Los fixtures permanecen etiquetados como sintéticos; no se incorporó contenido ni corpus de terceros y no se cambió ningún estado de adquisición.
 - Pruebas: añadidas, todavía no ejecutadas en esta sesión.
 - Estado material: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados; Puerta A abierta y Fase B bloqueada.
+
+
+## 2026-12-01 — Corrección tras primera CI de PR #80
+
+- Typecheck de Área 3: SUCCESS en la primera ejecución.
+- Primera suite: 1157/1159; dos fallos detectados y analizados.
+- Se preservaron los códigos históricos de diagnóstico para no romper consumidores/pruebas existentes.
+- Se corrigió el test regional chino: los subtags de escritura `zh-Hans` y `zh-Hant` pertenecen al idioma base `zh`; no se modifica ningún contenido del corpus.
+- Se corrigieron ambas rutas de test regional afectadas.
+- Nueva ejecución completa sobre el HEAD corregido: pendiente; no se declara suite aprobada.
+- Error de integración Área 2→3 adicional: typecheck de Área 2 falla en `source-orthography-unicode-jsonl-ingestion.ts` (TS18046, propiedades `codePointCount` y `codePoints` de tipo `unknown`). Está fuera de `3/`; se documenta sin modificar Área 2.

@@ -4,6 +4,7 @@ import {
   assessMultilingualCorpusReadiness,
   TARGET_CORPUS_LANGUAGES
 } from "../dist/multilingual-corpus-readiness.js";
+import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
 // Synthetic control-flow fixtures only. They are never corpus data or acquisition evidence.
 function fixtureHash(value) {
@@ -76,6 +77,42 @@ test("reports candidate readiness only when all structural thresholds are met", 
     assert.deepEqual(language.partitions, ["development", "validation", "test"]);
   }
   assert.ok(report.limitations.some(value => /certificación independiente/u.test(value)));
+});
+
+test("requiere el mínimo de tres originales en cada una de las 97 variantes para candidate-ready-30", () => {
+  const scope = createTargetCorpusVariantScope();
+  const records = [];
+  for (const language of TARGET_CORPUS_LANGUAGES) {
+    for (const variantTag of scope[language]) {
+      for (let index = 0; index < 3; index++) {
+        const suffix = variantTag + "-" + index;
+        records.push(record(language, index, {
+          recordId: suffix + "-record",
+          sourceDocumentId: suffix + "-document",
+          sourceReference: suffix + "-source",
+          sourceOwnerId: variantTag + "-owner-" + (index % 2),
+          variantTag
+        }));
+      }
+    }
+  }
+  assert.equal(records.length, 291);
+  const report = assessMultilingualCorpusReadiness({
+    records,
+    targetVariantTagsByLanguage: scope
+  });
+  assert.equal(report.status, "candidate-ready-30");
+  for (const language of report.languages) {
+    assert.equal(language.variantCoverage.variants.length, scope[language.language].length);
+    assert.ok(language.variantCoverage.variants.every(variant =>
+      variant.acceptedDocumentCount === 3 &&
+      variant.distinctSourceCount === 3 &&
+      variant.distinctSourceOwnerCount === 2 &&
+      variant.distinctGenreCount === 2 &&
+      variant.partitions.length === 3 &&
+      variant.blockers.length === 0
+    ), language.language);
+  }
 });
 
 test("does not count translated, unknown, or unapproved source material", () => {

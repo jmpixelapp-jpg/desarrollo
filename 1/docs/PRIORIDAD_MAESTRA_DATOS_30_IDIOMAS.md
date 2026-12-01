@@ -181,20 +181,13 @@ La interpretación no será una única puntuación global para 30 idiomas: cada 
 
 ## 9. Estado actual y siguiente trabajo concreto
 
-La infraestructura existente aporta:
-- catálogo BCP 47 de 30 bases y variantes;
-- perfiles declarativos LNG-002 con `readiness: metadata-only`;
-- parser/validador del registro IANA y auditoría del snapshot fijado;
-- segmentación técnica con `Intl.Segmenter`, dependiente de ICU/CLDR del runtime;
-- manifiesto y evaluador de corpus que validan metadatos/integridad, pero que no incorporan un corpus real.
+La infraestructura, los manifiestos y los verificadores no sustituyen el contenido de idioma. El trabajo inmediato es producir recursos lingüísticos propios en archivos de datos y conservarlos como borradores hasta cumplir el contrato de cada familia.
 
-**No aporta todavía** los 30 paquetes de recursos lingüísticos, diccionarios completos, datos morfológicos/sintácticos ni corpus reales gold. Las pruebas sintéticas y los marcadores léxicos curados son auxiliares, no sustitutos.
+LNG-011A.2 es una tarea histórica de reconocimiento de fuentes, no el siguiente trabajo de cada sesión. El inventario de treebanks y demás fuentes externas se conserva como referencia, pero PROPIO-01 y AUT-DATA-30 gobiernan la producción actual: no importar contenido de terceros ni detenerse a auditar nuevas fuentes externas cuando se puede crear contenido original.
 
-**LNG-011A — reconocimiento inicial de fuentes: PARCIALMENTE COMPLETADO.** Se creó `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. La tabla oficial de Universal Dependencies 2.19 enumera treebanks para los 30 códigos objetivo, pero cada uno requiere revisión separada de licencia, derechos sobre el texto fuente, variante, tamaño, género y splits. CLDR 49, OMW, OPUS-100 y Common Voice son fuentes candidatas complementarias, cada una con límites específicos. No se ha descargado ni incorporado ningún recurso; el estado sigue en 0/30.
+Siguiente tarea obligatoria: producción lingüística directa. Crear cuatro textos originales nuevos por cada uno de los 30 idiomas base (120 registros), con cuatro clases distintas y redacción directa en cada lengua. Después ampliar las 67 variantes con muestras específicas, no con un simple cambio de tag, y producir recursos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo. Guardar en data/own-language-packs/drafts/, con IDs únicos, idioma/tag, autoría asistida, revisión pendiente, byteLength y hashes.
 
-**Siguiente tarea obligatoria: LNG-011A.2 — auditoría de cada recurso y permiso.** Crear fichas por treebank/locale/dataset, inspeccionar `README`, `LICENSE`, metadata, origen textual, tamaño, particiones y condiciones de distribución/uso. Resolver las variantes de cada idioma y registrar brechas de familias de datos. Ningún recurso se aprueba por su mera presencia en un catálogo. Después continuar LNG-011B — adquisición local de recursos autorizados, checksums y normalización; LNG-011C — corpus/gold propios o autorizados y revisión independiente; LNG-011D — auditoría global y cierre G-DATA-30.
-
-No iniciar LNG-012 (interpretación multilingüe completa) mientras G-DATA-30 esté bloqueada. Las mejoras actuales de lector, integridad, Unicode, BCP 47 y adaptadores pueden continuar únicamente cuando sean necesarias para adquirir y verificar los datos, o cuando resuelvan defectos que bloqueen esta prioridad.
+Los borradores asistidos son contenido original creado para el proyecto y se suman al contador de contenido propio producido. No se suman al contador separado de corpus empírico humano, gold o pares aprobados. Derechos, privacidad y revisión competente siguen siendo obligatorios antes de integrar/aprobar. No iniciar el motor de interpretación LNG-012 antes de G-DATA-30; sí crear desde ahora los datos estructurados que ese motor necesitará.
 
 ## 10. Referencias de trabajo
 
@@ -445,3 +438,14 @@ Las publicaciones LNG-011B.27 y B.28 ya proporcionan sondas candidatas de segmen
 LNG-011B.32 añade un kit vacío con 194 plantillas para word-segmentation y 388 slots de revisión independiente. Las revisiones deben estar vinculadas al hash del texto fuente y usar spans UTF-16; cada desacuerdo requiere adjudicación por una tercera persona distinta. La herramienta mantiene `approvedGoldCount=0` y no modifica manifiestos. Las plantillas siguen siendo vacías hasta recibir evidencia humana; no son adquisición real ni gold.
 
 La prioridad siguiente continúa siendo la cobertura por familia y variante, especialmente morphology, syntax, names/transliteration, y la obtención de corpus literarios/de diálogo y gold humanos originales con derechos directos, privacidad y revisión competente. No incorporar contenido de terceros, no contar borradores asistidos como corpus empírico y no iniciar LNG-012 antes de cerrar G-DATA-30.
+
+
+## 11. Orden operativo actual — AUT-DATA-30: contenido antes que herramientas
+
+Cada sesión que continúe el trabajo debe añadir contenido lingüístico nuevo y sustantivo. No se considera avance de idiomas una sesión que solo añade metadatos, scripts, tests, kits vacíos, auditorías o documentación. Las herramientas se implementan para guardar, verificar o proteger un lote concreto.
+
+El primer lote pendiente es 120 textos nuevos: cuatro por cada uno de los 30 idiomas base, escritos directamente en cada lengua y en cuatro clases. A continuación se amplía a las 67 variantes con material específico por tag, y se crean datos estructurados de morfología, sintaxis, léxico, nombres/transliteración, narrativa y diálogo.
+
+En cada entrega textual completa, enumerar los 30 códigos y la cantidad nueva de cada uno. Para las 67 variantes, demostrar que cada muestra fue creada para el tag declarado; un texto base renombrado no cuenta como nueva muestra regional. Los lotes asistidos son contenido propio creado, pero no corpus humano, gold ni recursos aprobados sin la evidencia correspondiente.
+
+Orden de trabajo: contenido nuevo → comprobación mecánica → registro de producción por idioma/tag/familia → documentación → revisión/aprobación cuando exista evidencia. No repetir como siguiente tarea auditorías externas, kits de word/sentence segmentation o verificadores si el contenido puede redactarse directamente.

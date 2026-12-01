@@ -9,6 +9,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   observeNarrativeSourceSurface,
+  observeNarrativeTextUnits,
   sha256Utf8,
   utf8ByteLength
 } from "../dist/index.js";
@@ -254,6 +255,89 @@ function runVariantStressProbe(language,variantTag) {
   });
 }
 
+const NO_SPACE_TEXT_UNIT_PROBES = Object.freeze({
+  zh:"我爱猫，他在山中。",
+  ja:"私は猫です。山中の物語。",
+  th:"ฉันรักแมว"
+});
+const VIETNAMESE_SYLLABLE_PROBE = "Tôi yêu mèo.";
+const KOREAN_EOJEOL_PROBE = "고양이 집.";
+
+function runVariantTextUnitProbe(language,variantTag,sourceText) {
+  let text=sourceText;
+  if(Object.hasOwn(NO_SPACE_TEXT_UNIT_PROBES,language.baseLanguage))
+    text=NO_SPACE_TEXT_UNIT_PROBES[language.baseLanguage];
+  else if(language.baseLanguage==="vi") text=VIETNAMESE_SYLLABLE_PROBE;
+  else if(language.baseLanguage==="ko") text=KOREAN_EOJEOL_PROBE;
+  const result=observeNarrativeTextUnits({
+    projectId:"assistant-generated-corpus-text-unit-qa",
+    documentId:"unit-probe-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text,
+    sourceFormat:"txt"
+  });
+  if(result.status!=="complete"||result.processedTextUnits!==text.length) {
+    fail("el probe de unidades textuales quedó parcial para "+variantTag+".");
+  }
+  const unitSpanCount=assertPartitionSpans(text,result.units,"text-unit partition "+variantTag);
+  const surfaces=result.wordCandidates.map(unit=>unit.surface);
+  let expectedStrategy="whitespace-orthographic";
+  let expectedUnresolved=[];
+  if(language.baseLanguage==="zh") {
+    expectedStrategy="provisional-longest-match-with-unresolved-runs";
+    expectedUnresolved=["山中"];
+    if(JSON.stringify(surfaces)!==JSON.stringify(["我","爱","猫","他","在"])) {
+      fail("el lexicón QA chino no preservó coincidencias y límites esperados para "+variantTag+".");
+    }
+  } else if(language.baseLanguage==="ja") {
+    expectedStrategy="provisional-longest-match-with-unresolved-runs";
+    expectedUnresolved=["山中"];
+    if(JSON.stringify(surfaces)!==JSON.stringify(["私","は","猫","です","の","物語"])) {
+      fail("el lexicón QA japonés no preservó coincidencias y límites esperados para "+variantTag+".");
+    }
+  } else if(language.baseLanguage==="th") {
+    expectedStrategy="provisional-longest-match-with-unresolved-runs";
+    if(JSON.stringify(surfaces)!==JSON.stringify(["ฉัน","รัก","แมว"])) {
+      fail("el lexicón QA tailandés no preservó coincidencias y límites esperados para "+variantTag+".");
+    }
+  } else if(language.baseLanguage==="vi") {
+    expectedStrategy="space-delimited-syllabic";
+    if(result.wordCandidates.length!==3||
+       result.wordCandidates.some(unit=>unit.kind!=="syllable-candidate")) {
+      fail("el probe vietnamita no conserva tres candidatos silábicos para "+variantTag+".");
+    }
+  } else if(language.baseLanguage==="ko") {
+    expectedStrategy="space-delimited-orthographic-unit";
+    if(JSON.stringify(surfaces)!==JSON.stringify(["고양이","집"])||
+       result.wordCandidates.some(unit=>unit.kind!=="orthographic-token-candidate")) {
+      fail("el probe coreano no conserva las dos unidades ortográficas para "+variantTag+".");
+    }
+  } else if(result.wordCandidates.some(unit=>unit.kind!=="orthographic-token-candidate")) {
+    fail("el probe delimitado por espacios emitió una clase de candidato incorrecta para "+variantTag+".");
+  }
+  if(result.strategy!==expectedStrategy) {
+    fail("la estrategia de unidades "+result.strategy+" no coincide con "+expectedStrategy+" para "+variantTag+".");
+  }
+  const unresolved=result.unresolvedRuns.map(unit=>unit.surface);
+  if(JSON.stringify(unresolved)!==JSON.stringify(expectedUnresolved)) {
+    fail("los tramos no resueltos se perdieron o se dividieron incorrectamente para "+variantTag+".");
+  }
+  return Object.freeze({
+    baseLanguage:language.baseLanguage,
+    variantTag,
+    status:"complete",
+    strategy:result.strategy,
+    unitCount:result.counts.units,
+    wordCandidateCount:result.counts.wordCandidates,
+    unresolvedRunCount:result.counts.unresolvedRuns,
+    unresolvedSurfacePreserved:JSON.stringify(unresolved)===JSON.stringify(expectedUnresolved),
+    checkedUnitSpans:unitSpanCount,
+    processedTextUnits:result.processedTextUnits,
+    algorithmCoverage:result.algorithmCoverage
+  });
+}
+
 function validateDocument(row, language, index) {
   assertExactKeys(row, REQUIRED_ROW_KEYS, "La fila " + index);
   if (row.schemaVersion !== "1.0.0" || row.datasetId !== ASSISTANT_CORPUS_PILOT_ID ||
@@ -339,6 +423,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
   let completeObservationCount=0;
   let partialObservationCount=0;
   let unprocessedTextUnits=0;
+  const unitProbeSourceByLanguage=new Map();
   for (let index=0;index<lines.length;index+=1) {
     let row;
     try { row=JSON.parse(lines[index]); }
@@ -347,6 +432,8 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     const language=languageByCode.get(row.baseLanguage);
     if (!language) fail("idioma no declarado en línea " + (index+1) + ".");
     validateDocument(row,language,index+1);
+    if(!unitProbeSourceByLanguage.has(row.baseLanguage))
+      unitProbeSourceByLanguage.set(row.baseLanguage,row.text);
     if (documents.has(row.documentId) || sources.has(row.sourceId)) {
       fail("documentId o sourceId duplicado en línea " + (index+1) + ".");
     }
@@ -444,6 +531,22 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     processedDocumentCount+=1;
   }
 
+  const textUnitProbeSummaries=[];
+  let textUnitProbeCandidateCount=0;
+  let textUnitProbeUnresolvedRunCount=0;
+  let textUnitProbeCheckedSpans=0;
+  for(const language of registry.languages) {
+    for(const tag of language.variantTags) {
+      const sourceText=unitProbeSourceByLanguage.get(language.baseLanguage);
+      if(typeof sourceText!=="string")fail("falta texto QA fuente para el probe de unidades: "+language.baseLanguage+".");
+      const probe=runVariantTextUnitProbe(language,tag,sourceText);
+      textUnitProbeSummaries.push(probe);
+      textUnitProbeCandidateCount+=probe.wordCandidateCount;
+      textUnitProbeUnresolvedRunCount+=probe.unresolvedRunCount;
+      textUnitProbeCheckedSpans+=probe.checkedUnitSpans;
+    }
+  }
+
   const stressProbeSummaries=[];
   let stressProcessedCodePoints=0;
   let stressCheckedSpans=0;
@@ -529,6 +632,13 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     adversarialStressNumericCandidates:stressNumericCandidates,
     adversarialStressCompleteCount:stressProbeSummaries.filter(item=>item.status==="complete").length,
     adversarialStressPartialCount:stressProbeSummaries.filter(item=>item.status==="partial").length,
+    textUnitProbeCount:textUnitProbeSummaries.length,
+    textUnitProbeCompleteCount:textUnitProbeSummaries.filter(item=>item.status==="complete").length,
+    textUnitProbePartialCount:textUnitProbeSummaries.filter(item=>item.status==="partial").length,
+    textUnitProbeCandidateCount,
+    textUnitProbeUnresolvedRunCount,
+    textUnitProbeCheckedSpans,
+    textUnitProbeVariants:Object.freeze(textUnitProbeSummaries),
     adversarialStressVariants:Object.freeze(stressProbeSummaries),
     languages:Object.freeze(languages),
     variants:Object.freeze(variantSummaries),
@@ -548,6 +658,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       "La auditoría ejecuta los extractores propios sobre los 291 documentos, verifica offsets UTF-16 y registra aparte resultados complete/partial y unidades no procesadas.",
       "La auditoría también ejecuta fixtures adversariales de QA por cada uno de los 97 tags para validar grafemas, escrituras combinantes, ZWJ, pares regionales, citas, CRLF, bidi, números y offsets.",
       "Los fixtures adversariales son sintéticos de software, no corpus lingüístico ni dialectal.",
+      "La segmentación no separada usa un lexicón interno pequeño y marca lo desconocido como unresolved; sus coincidencias no son palabras validadas.",
       "La ejecución técnica no demuestra calidad lingüística ni cobertura por dialecto, gold o cobertura productiva.",
       "No copiar estos documentos a manifest.resources ni al intake productivo."
     ])

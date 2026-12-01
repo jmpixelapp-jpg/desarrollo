@@ -58,6 +58,7 @@ test("todos los imports estáticos de producto apuntan a módulos propios", asyn
 test("el código de producto no delega trabajo a procesos, ejecutables o red", async () => {
   const files = await collectTypeScriptFiles(sourceRoot);
   const forbidden = [
+    [/\brequire\s*\(/u, "require"],
     [/\bchild_process\b/u, "child_process"],
     [/\bspawn(?:Sync)?\s*\(/u, "spawn"],
     [/\bexecFile(?:Sync)?\s*\(/u, "execFile"],

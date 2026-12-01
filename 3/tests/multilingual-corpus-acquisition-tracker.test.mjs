@@ -71,7 +71,7 @@ test("el plan y el brief aplican origen exclusivo y el mínimo por cada variante
   assert.match(plan, /La exclusión es absoluta e independiente de que el material sea público, gratuito, de dominio público, CC0 o tenga licencia abierta/);
   assert.doesNotMatch(plan, /datasets externos .* permanecen aislados como referencia/i);
   assert.match(plan, /Para cada una de las 97 variantes se abrirán recursos propios separados/);
-  assert.match(brief, /Para cada una de las 97 variantes BCP 47/);
+  assert.match(brief, /cada una de las 97 variantes BCP 47/);
   assert.match(brief, /97 variantes × 3 documentos = 291 documentos originales nuevos/);
   assert.match(brief, /3 fuentes independientes/);
 });

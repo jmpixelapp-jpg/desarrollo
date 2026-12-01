@@ -207,6 +207,26 @@ test("does not count case or Unicode normalization variants as distinct genres",
   assert.equal(variant.distinctGenreCount, 1);
 });
 
+test("rejects identical source or canonical content claimed as distinct documents within one language", () => {
+  const sharedSource = fixtureHash("same-spanish-original");
+  const sharedCanonical = fixtureHash("same-spanish-canonical");
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceSha256: sharedSource, canonicalTextSha256: sharedCanonical }),
+      record("es", 1, { sourceSha256: sharedSource, canonicalTextSha256: fixtureHash("es-canonical-distinct") }),
+      record("es", 2, { sourceSha256: fixtureHash("es-source-distinct"), canonicalTextSha256: sharedCanonical })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const first = spanish.rejectedRecords.find(item => item.recordId === "es-record-0");
+  const second = spanish.rejectedRecords.find(item => item.recordId === "es-record-1");
+  const third = spanish.rejectedRecords.find(item => item.recordId === "es-record-2");
+  assert.ok(first.reasons.includes("duplicate-source-content-across-documents"));
+  assert.ok(first.reasons.includes("duplicate-canonical-content-across-documents"));
+  assert.ok(second.reasons.includes("duplicate-source-content-across-documents"));
+  assert.ok(third.reasons.includes("duplicate-canonical-content-across-documents"));
+});
+
 test("rejects duplicate record IDs and languages outside the fixed scope", () => {
   assert.throws(() => assessMultilingualCorpusReadiness({
     records: [record("es", 0), record("es", 0)]

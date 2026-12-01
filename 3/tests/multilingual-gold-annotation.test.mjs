@@ -63,3 +63,10 @@ test("rejects non-object annotation payloads", () => {
   const result = validateMultilingualGoldAnnotation(null, corpusRecord, "Hola mundo");
   assert.deepEqual(result.errors, ["annotation-must-be-object"]);
 });
+
+test("rejects invalid corpus record and canonical snapshot runtime values without throwing", () => {
+  const invalidRecord = validateMultilingualGoldAnnotation(annotation(), null, "Hola mundo");
+  assert.deepEqual(invalidRecord.errors, ["corpus-record-must-be-object"]);
+  const invalidText = validateMultilingualGoldAnnotation(annotation(), corpusRecord, null);
+  assert.deepEqual(invalidText.errors, ["canonical-text-must-be-string"]);
+});

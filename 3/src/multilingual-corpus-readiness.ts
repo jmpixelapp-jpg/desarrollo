@@ -336,6 +336,24 @@ export function assessMultilingualCorpusReadiness(
         crossRecordReasons.set(record.recordId, reasons);
       }
     };
+    // Keep every source owner and every source reference in a single evaluation
+    // partition. Otherwise material from the same provenance cluster can leak
+    // between development, validation and test even when document IDs differ.
+    const markPartitionLeakage = (keySelector: (record: MultilingualCorpusRecordEvidence) => string, reason: string): void => {
+      const groups = new Map<string, MultilingualCorpusRecordEvidence[]>();
+      for (const record of languageRecords) {
+        const key = keySelector(record);
+        if (!nonEmpty(key)) continue;
+        const group = groups.get(key) ?? [];
+        group.push(record);
+        groups.set(key, group);
+      }
+      for (const group of groups.values()) {
+        if (unique(group.map(record => record.partition)).length > 1) markGroup(group, reason);
+      }
+    };
+    markPartitionLeakage(record => record.sourceOwnerId, "source-owner-leaks-across-partitions");
+    markPartitionLeakage(record => record.sourceReference, "source-reference-leaks-across-partitions");
     for (const group of sourceGroups.values()) {
       const partitionsInGroup = unique(group.map(record => record.partition));
       if (partitionsInGroup.length > 1) markGroup(group, "document-leaks-across-partitions");

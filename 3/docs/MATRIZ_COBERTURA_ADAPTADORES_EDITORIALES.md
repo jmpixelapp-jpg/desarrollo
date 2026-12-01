@@ -8,9 +8,9 @@ Fecha de corte: 2026-11-30. Rama: `main`.
 |---|---:|---|
 | Adaptadores `*-finding-adapter.ts` | 27 | Inventario del código fuente de Área 3 |
 | Pruebas unitarias `*-finding-adapter.test.mjs` | 27 | Cada adaptador tiene una prueba unitaria homónima |
-| Fuentes conectadas al workflow ejecutable | 19 | Se pueden solicitar explícitamente mediante `editorial-analysis-workflow` |
-| Adaptadores fuera del workflow | 8 | No deben anunciarse como fuentes ejecutables del workflow |
-| Pruebas de integración de workflow | 8 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
+| Fuentes conectadas al workflow ejecutable | 20 | Se pueden solicitar explícitamente mediante `editorial-analysis-workflow` |
+| Adaptadores fuera del workflow | 7 | No deben anunciarse como fuentes ejecutables del workflow |
+| Pruebas de integración de workflow | 9 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
 
 El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`; no activa los adaptadores restantes por descubrimiento ni por defecto. Las pruebas unitarias verifican conversión aislada. Las pruebas locales de agregación verifican composición con el agregador/priorizador, pero no sustituyen la integración al executor y registro snapshot.
 
@@ -33,7 +33,7 @@ El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`;
 | `dialogue-quality-finding-adapter` | Sí | Workflow | Sí — `dialogue-quality-audit` |
 | `narrative-causality-finding-adapter` | Sí | Workflow | Sí — `narrative-causality-findings` |
 | `narrative-conflict-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
-| `narrative-context-gap-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
+| `narrative-context-gap-finding-adapter` | Sí | Workflow | Sí — `narrative-context-gap-audit` |
 | `narrative-descriptive-finding-adapter` | Sí | Workflow | Sí — `narrative-descriptive-reference-findings` |
 | `narrative-exposition-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
 | `narrative-object-finding-adapter` | Sí | Existe integración de continuidad de objetos mediante un adaptador de lote distinto; no se contabiliza como composición de este adaptador | No |
@@ -56,7 +56,7 @@ El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`;
 - `character-goal-decision-workflow.integration.test.mjs`
 - `character-memory-knowledge-workflow.integration.test.mjs`
 
-Estas ocho pruebas cubren las diecinueve fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
+Estas nueve pruebas cubren las veinte fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
 
 ## Pendientes priorizados sin duplicar trabajo
 
@@ -83,3 +83,10 @@ Prueba de dispatcher: `tests/character-dialogue-workflow.integration.test.mjs`, 
 Se incorporaron `conversation-flow-audit` y `dialogue-quality-audit` como fuentes 18 y 19. La primera exige `options.turns`; la segunda `options.utterances`. Ambas admiten umbrales opcionales validados por sus auditores, reutilizan los adaptadores existentes y propagan entradas ambiguas y señales no convertibles como parcialidad. La similitud léxica de voz que carece de evidencia textual localizada sigue excluida por el adaptador; no se fabrica evidencia.
 
 Prueba conjunta de dispatcher: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`. La matriz queda con 19 fuentes ejecutables y ocho adaptadores todavía no registrados.
+
+
+## Actualización — dependencias de contexto narrativo (2026-11-30)
+
+Se registró `narrative-context-gap-audit` como fuente 20. Requiere `options.dependencies` con pasaje dependiente, información requerida, tipo de requisito, estado y evidencia; los estados que requieren evidencia previa/posterior se validan en el auditor original. La integración reutiliza `auditNarrativeContextGaps` y `adaptNarrativeContextGapReportToEditorialFindings`. Dependencias ambiguas o señales no convertibles propagan parcialidad. Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`.
+
+Quedan siete adaptadores fuera del workflow: conflicto narrativo, exposición, objetos (adaptador genérico), preparación, ritmo, subtramas e impacto de hilos.

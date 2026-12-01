@@ -2366,3 +2366,13 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Confirmar CI del commit `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`.
 - [ ] Separar y escalar el fallo de Área 2 `narrative-graph-envelope.ts:717` (tipo readonly), sin editar fuera de `3/`.
 - [ ] Completar propuesta contractual coordinada antes de modificar las copias del contrato.
+
+## E2E real de adquisición TXT — 30 idiomas
+
+- [x] Añadir fixtures de 30 idiomas que pasan bytes UTF-8 por el lector real de Área 1.
+- [x] Comprobar modelo canónico, reconstrucción exacta, cobertura y offsets byte↔UTF-16.
+- [x] Comprobar aceptación del snapshot resultante en el resolver de Área 3.
+- [ ] Ejecutar la nueva E2E: el workflow global está bloqueado por el typecheck de Área 2 en `2/src/narrative-graph-envelope.ts:717`.
+- [ ] Extender pruebas a BOM/UTF-16/UTF-32 y casos de codificación admitidos por cada formato.
+- [ ] Añadir lectores EPUB/DOCX/PDF/OCR y evidencia por idioma/formato cuando existan contratos y fixtures reales.
+- [ ] No confundir estas pruebas TXT con detección de idioma/variante; LANG-02 sigue pendiente en la matriz de Área 1.

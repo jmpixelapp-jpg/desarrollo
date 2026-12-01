@@ -3105,3 +3105,17 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 **Resultado:** 0/30 idiomas con corpus real completo acreditado. Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA. Los bloqueos productores de `sourceOrigin` y `goldAdjudicated` permanecen abiertos.
 
 **Siguiente paso:** solicitar al productor Área 1 un DTO versionado con attestations explícitas de originalidad y adjudicación, más fixtures serializados auténticos; revisar originales autorizados por cada idioma antes de abrir interpretación.
+
+
+## 2026-11-30 — Corrección de typecheck y cierre CI del gate readiness 0.2.0
+
+**Primer intento:** commit `7ebd5db265a12cd0b294824b8412c8cebca9ed23`. CI Área 3 #46552365286 falló en typecheck por `noUncheckedIndexedAccess`: varias referencias `parts[index]` dentro del parser BCP 47 podían ser `undefined`. La integración Área 2→3 #46552365235 se detuvo en el mismo typecheck. No se ejecutaron suites en esa ejecución.
+
+**Corrección:** commit `adef76233c454a95fdf99d9af959792a18fa0cf2`. El parser usa un acceso acotado y seguro para todas las posiciones. No se relajó el compilador ni se desactivó la regla.
+
+**CI final del commit de corrección:**
+- Área 3 quality #46552439233: SUCCESS; typecheck/build y **1120/1120**.
+- Área 2→3 #46552439047: SUCCESS; Área 2 **699/699**, Área 3 **1120/1120**, integración **15/15**.
+- Global 1→2→3 #46552439067: SUCCESS; Área 1 **892/892**, Área 2 **699/699**, Área 3 **1120/1120**, integración global **21/21**.
+
+Los resultados confirman compilación, pruebas unitarias y contratos técnicos de este snapshot. No validan automáticamente la adquisición ni el análisis lingüístico de los 30 idiomas. Se mantienen G-DATA-30 **0/30**, G-EXTRACT-30 **0/30 integral** y Fase B **BLOQUEADA**.

@@ -350,3 +350,8 @@ assessMultilingualGuidelineCoverage v0.2.0 ofrece byLanguage y byTask, además d
 ### Auditoría de lotes de adquisición
 
 El módulo `multilingual-source-intake-batch.ts` añade `assessMultilingualSourceIntakeBatch`: auditoría transversal de duplicados de ID de recepción, referencia de artefacto y digest SHA-256 declarado; además genera una matriz de 97 variantes con recuentos de recepción, bloqueos y exclusiones. Un duplicado bloquea todas las filas afectadas. La herramienta no abre archivos, no calcula hashes y no admite documentos: el máximo estado individual sigue siendo `awaiting-independent-verification`. Las pruebas nuevas cubren lote vacío, duplicados y separación entre variantes; falta confirmar CI.
+
+
+### Importación controlada de admisiones
+
+El importador scripts/multilingual-corpus-admission-import.mjs genera snapshots de referencias admitidas únicamente cuando coinciden auditoría de bytes, consentimiento vigente, revisión lingüística positiva, identidad de autor/revisores declarada en las evidencias, autorización activa y anclaje externo del ledger. El snapshot no contiene texto privado ni incorpora material al corpus: admittedResponseReferences cuenta referencias autorizadas, mientras countsAsHumanCorpus permanece false. Procedimiento, formato y límites: docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md, sección 47. CI Área 3 aprobada para el importador y sus pruebas en el commit 243976c5; las integraciones transversales se verifican por separado.

@@ -41,7 +41,8 @@ function sourceRows({
   variantTag="en",
   prefix="original-en",
   sharedSourceId=null,
-  sharedText=null
+  sharedText=null,
+  textMarker=""
 }={}){
   const values=[
     {partition:"development",genre:"narrative-prose",text:"An original project-authored account begins beside the old station."},
@@ -58,7 +59,7 @@ function sourceRows({
       ...item,
       text:index===0&&sharedText
         ?sharedText
-        :(variantTag==="en"?item.text:item.text+" Independent "+variantTag+" original.") ,
+        :(item.text+textMarker+(variantTag==="en"?"":" Independent "+variantTag+" original.")),
       variantTag,script:"Latn",direction:"ltr",
       rightsGrantReference:"internal-project-authorship:"+documentId,
       sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],
@@ -71,11 +72,11 @@ function sourceRows({
   });
 }
 function jsonl(rows){return rows.map(row=>JSON.stringify(row)).join("\n")+"\n";}
-function resourceFor(text,{variantTag="en",...overrides}={}){
+function resourceFor(text,{variantTag="en",family="literary-corpus",...overrides}={}){
   const bytes=Buffer.from(text,"utf8");
   return {
-    resourceId:"project-owned-"+variantTag+"-literary-v1",family:"literary-corpus",
-    relativePath:"corpora/"+variantTag+"/literary-corpus.jsonl",format:"jsonl",
+    resourceId:"project-owned-"+variantTag+"-"+family+"-v1",family,
+    relativePath:"corpora/"+variantTag+"/"+family+".jsonl",format:"jsonl",
     byteLength:bytes.byteLength,sha256:sha256BytesNode(bytes),
     languageTag:variantTag,variantTags:[variantTag],observedScripts:["Latn"],direction:"ltr",
     origin:"project-authored",rightsHolderReference:"project",
@@ -89,16 +90,19 @@ function resourceFor(text,{variantTag="en",...overrides}={}){
 import { sha256Bytes as sha256BytesNode } from "../dist/index.js";
 
 async function stageLiterary(workspace,variantTag="en",{
+  family="literary-corpus",
   resourceOverrides={},
   sharedSourceId=null,
-  sharedText=null
+  sharedText=null,
+  sourcePrefix="original-"+variantTag,
+  textMarker=""
 }={}){
-  const directory=join(workspace,"targets",variantTag,"literary-corpus");
-  const rows=sourceRows({variantTag,prefix:"original-"+variantTag,sharedSourceId,sharedText});
+  const directory=join(workspace,"targets",variantTag,family);
+  const rows=sourceRows({variantTag,prefix:sourcePrefix,sharedSourceId,sharedText,textMarker});
   const text=jsonl(rows),bytes=Buffer.from(text,"utf8");
   await writeFile(join(directory,"documents.jsonl"),bytes);
   await writeFile(join(directory,"resource.json"),JSON.stringify(
-    resourceFor(text,{variantTag,...resourceOverrides}),null,2
+    resourceFor(text,{variantTag,family,...resourceOverrides}),null,2
   )+"\n");
   return {rows,text,bytes};
 }
@@ -364,6 +368,41 @@ test("un resourceId duplicado sigue bloqueando aunque la primera carga falle por
   assert.equal(serialized.includes("shared-resource-with-invalid-first-payload"),false);
   assert.equal(serialized.includes(first.rows[0].text),false);
   assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
+test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const sharedResourceId="shared-project-resource-between-families";
+  const literary=await stageEnglishLiterary(f.workspace,{resourceId:sharedResourceId});
+  const dialogue=await stageLiterary(f.workspace,"en",{
+    family:"dialogue-corpus",
+    resourceOverrides:{resourceId:sharedResourceId},
+    sourcePrefix:"original-en-dialogue",
+    textMarker:" This account belongs only to the original dialogue collection."
+  });
+  assert.notEqual(literary.rows[0].sourceId,dialogue.rows[0].sourceId);
+  assert.notEqual(literary.rows[0].text,dialogue.rows[0].text);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
+  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(literarySlot.status,"blocked");
+  assert.equal(dialogueSlot.status,"blocked");
+  assert.equal(literarySlot.crossVariantDuplicateResourceCount,1);
+  assert.equal(dialogueSlot.crossVariantDuplicateResourceCount,1);
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,0);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(sharedResourceId),false);
+  assert.equal(serialized.includes(literary.rows[0].text),false);
+  assert.equal(serialized.includes(dialogue.rows[0].text),false);
 });
 
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{

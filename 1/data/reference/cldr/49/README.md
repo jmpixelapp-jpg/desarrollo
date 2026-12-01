@@ -49,3 +49,15 @@ npm --prefix 1 run verify:cldr-variant-reference
 ```
 
 No contar como adquisición las 34 etiquetas cuyo XML solo declara identidad ni las 4 etiquetas sin archivo directo. Los XML regionales son referencia externa CLDR Unicode-3.0, fuera de runtime y no constituyen paquetes de datos propios.
+
+## Datos suplementarios CLDR
+
+Se adquirieron 7 archivos bajo `common/supplemental/` (1.244.989 bytes): probable subtags, alias/metadatos, plurales, ordinales, números, periodos del día y rasgos gramaticales. El detalle y los SHA-256 están en `SUPPLEMENTAL_MANIFEST.json`; la guía es `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+Verificación offline:
+
+```sh
+npm --prefix 1 run verify:cldr-supplemental-reference
+```
+
+El texto global `LICENSE` aplica al snapshot; los XML que no tienen SPDX inline quedan cubiertos por el aviso de licencia preservado. Todos los datos siguen siendo externos de referencia, no runtime ni recursos propios.

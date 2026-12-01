@@ -3434,3 +3434,13 @@ El resultado máximo es `awaiting-independent-verification`, nunca admitido. El 
 Commits: implementación `d456be640b825aaf35c5928dbadb43a0277103fa`; pruebas `e2467643f76c2ab32e203c5f21555d7e98ef1bc8`; corrección de entrada ausente `96dde66528648ebb3f6b7fcc643ebdecd2af2d11`; prueba de entrada ausente `d7962c2be1e561022c7b40c530c9b0cc05ae69aa`; exportación pública `c07fc0c1e2646c223d161fd0e0dcd871340f957b`; documentación `3dedcb6e1060a66610531c8cdf192e0e9e7e6c7f`.
 
 No se recibió ni incorporó ningún documento humano. No se usaron datos ni software de terceros. CI del HEAD completo queda pendiente de comprobación.
+
+
+## 2026-12-01 — Corrección del primer CI del intake
+
+El workflow del commit `1d5061deac18de740e7121a07f5cfee3ffae10d1` completó type-check correctamente, pero falló en la suite: 1.172 pruebas, 1.169 correctas y 3 fallidas. El análisis de logs identificó:
+1. El intake rechazaba el código de idioma de dos caracteres `es` por una expresión regular que exigía tres; se amplió el validador de referencias para aceptar identificadores de dos caracteres.
+2. Dos expectativas de pruebas de saltos de línea no seguían el orden real de detección por aparición; se corrigieron para CRLF/LF/CR según la secuencia de entrada.
+3. Un fixture chino de variante `zh-Hans` no alcanzaba el mínimo de 40 escalares impuesto por el test; se amplió con una continuación original redactada para el proyecto. Sigue marcado como texto asistido no revisado y no empírico.
+
+Commits correctivos: `fb31880303dcaacdfa13d9bab243a349228db6cf`, `f7b07888cc5fa3603b7a9b3377d3bb7ff04c9a64`, `e5af0523394dd62123de1054dceb76a02984ea45`. Se debe esperar y revisar el workflow disparado por el último commit antes de declarar la suite aprobada. El fallo previo queda documentado; no se oculta ni se etiqueta como éxito.

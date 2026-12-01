@@ -36,7 +36,7 @@ Un creador humano externo al equipo puede producir una obra nueva específicamen
 5. privacidad y ausencia de material ajeno no autorizado quedan revisadas;
 6. el original se recibe por la vía privada autorizada.
 
-Una obra previa de ese mismo creador no cumple el criterio de creación específica, salvo que el propietario apruebe por escrito una excepción; no se presume ninguna excepción.
+Una obra previa de ese mismo creador no cumple el criterio de creación específica y queda excluida. Esta política no contempla excepciones para incorporar obras preexistentes.
 
 ## 4. Tratamiento de las 157 semillas internas
 
@@ -87,3 +87,15 @@ La sesión de documentación no equivale a contactar autores ni a encargar obras
 Los informes que mencionan UD, Leipzig, OPUS, Common Voice, CLDR, Common Corpus u otras colecciones externas son registros históricos de investigación. No son autorización para adquirir ni utilizar esos materiales en este proyecto. Esta regla prevalece sobre cualquier instrucción histórica o propuesta anterior que contemple su descarga, uso como evaluación o incorporación.
 
 Estado de corte: 30 idiomas / 97 variantes; 0/97 variantes aceptadas; 0/291 documentos humanos recibidos y verificados; Puerta A abierta; Fase B bloqueada.
+
+
+## 9. Contrato obligatorio en el límite Área 1 → Área 3
+
+El DTO JSONL por documento debe transportar, sin valores por defecto ni inferencias:
+- `projectCreationMode`: únicamente `team-created-for-project` o `commissioned-for-project`;
+- `projectCreationReference`: referencia privada trazable al encargo o tarea de creación específica;
+- `originalityDeclarationReference`: referencia privada trazable a la declaración de originalidad.
+
+El adaptador conserva esos valores exactamente. Si faltan, llegan vacíos o declaran otro modo de creación, la evidencia no puede avanzar a aceptación. Área 3 emite, entre otros, los motivos estables `work-not-created-specifically-for-this-project`, `project-specific-creation-reference-missing` y `originality-declaration-not-traceable`. La prueba de integración del adaptador debe cubrir expresamente la ausencia simultánea de los tres campos.
+
+Este control verifica la presencia y trazabilidad declarada de referencias; no autentica por sí mismo el contenido de expedientes privados ni demuestra que una persona haya creado o entregado un documento. Esa comprobación sigue requiriendo revisión humana y custodia privada.

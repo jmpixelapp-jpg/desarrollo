@@ -2101,3 +2101,8 @@ Workflow 46704368900 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/
 ## Estado LNG-011B.24 — borrador léxico para variantes regionales
 
 Se publicaron 1.072 candidatos léxicos propios para las 67 variantes no-base (16 conceptos por variante), derivados del léxico base ya existente en los 30 idiomas. Dos JSONL: 672 filas/269.391 bytes y 400 filas/160.365 bytes; SHA-256 fijados en `data/own-language-packs/drafts/lexicon-regional-67-v0.1.0/registry.json`. No se inventan diferencias regionales; cada tag está marcado como baseline compartido, revisión pendiente y no empírico. No se integran los manifiestos activos ni cambia la matriz oficial de 1.358 pares: estos 1.072 registros siguen en borradores. Tests actuales incluyen el lote real y validación de cada variante; CI en curso. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.
+
+
+## LNG-011B.25 — puntuación/tipografía regional candidata
+
+Publicadas 372 muestras originales asistidas en 62 de 67 variantes no-base; seis tipos por variante. La colección se hereda del lote base de 30 idiomas y no afirma convenciones regionales. Se excluyeron `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-TW`, `zh-HK` hasta crear material chino tradicional específico. Dos JSONL suman 397.902 bytes; sus hashes están en `data/own-language-packs/drafts/punctuation-regional-variants-67-v0.1.0/registry.json`. Revisión nativa y de derechos pendientes; estado no empírico y no integrado. CI del test de reproducibilidad de los archivos publicados pendiente. G-DATA-30 no cambia.

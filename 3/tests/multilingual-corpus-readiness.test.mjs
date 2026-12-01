@@ -275,3 +275,55 @@ test("rejects inconsistent owner, reference or original digest within one source
   assert.equal(portuguese.acceptedDocumentCount, 0);
   assert.ok(portuguese.rejectedRecords.every(item => item.reasons.includes("source-document-metadata-inconsistent")));
 });
+
+
+test("reports target-variant coverage separately from base-language readiness", () => {
+  const records = [
+    record("es", 0, { variantTag: "es-ES" }),
+    record("es", 1, { variantTag: "es-ES" }),
+    record("es", 2, { variantTag: "es-ES" })
+  ];
+  const report = assessMultilingualCorpusReadiness({
+    records,
+    targetVariantTagsByLanguage: { es: ["es-ES", "es-MX"] }
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.status, "partial");
+  assert.equal(spanish.variantCoverage.status, "partial");
+  assert.deepEqual(spanish.variantCoverage.targetVariantTags, ["es-ES", "es-MX"]);
+  assert.deepEqual(spanish.variantCoverage.coveredVariantTags, ["es-ES"]);
+  assert.deepEqual(spanish.variantCoverage.missingVariantTags, ["es-MX"]);
+  assert.ok(spanish.blockers.includes("missing-target-variant:es-MX"));
+});
+
+test("marks declared target variants covered only with accepted independent documents", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { variantTag: "es-ES" }),
+      record("es", 1, { variantTag: "es-MX" }),
+      record("es", 2, { variantTag: "es-ES" })
+    ],
+    targetVariantTagsByLanguage: { es: ["es-ES", "es-MX"] }
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.status, "candidate-ready");
+  assert.equal(spanish.variantCoverage.status, "complete");
+  assert.deepEqual(spanish.variantCoverage.missingVariantTags, []);
+});
+
+test("rejects evidence outside declared variant scope and validates target declarations", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, { variantTag: "es-AR" })],
+    targetVariantTagsByLanguage: { es: ["es-ES", "es-MX"] }
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("variant-not-in-declared-target-scope"));
+  assert.throws(() => assessMultilingualCorpusReadiness({
+    records: [],
+    targetVariantTagsByLanguage: { es: ["es-ES", "es-ES"] }
+  }), /duplicadas/u);
+  assert.throws(() => assessMultilingualCorpusReadiness({
+    records: [],
+    targetVariantTagsByLanguage: { xx: ["xx"] }
+  }), /fuera del alcance/u);
+});

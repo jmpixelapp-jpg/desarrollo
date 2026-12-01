@@ -12,7 +12,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [x] **LOCKFILES:** no se encuentra lockfile bajo `2/`; árbol transitivo efectivo no acreditado.
 - [x] **IMPORTS:** revisión estática de 33 módulos previos; imports internos, sin paquetes externos identificados.
 - [x] **PROCESOS/RED:** no se identifican llamadas a procesos, binarios ni red/servicios; expresiones `import()` detectadas son anotaciones de tipos.
-- [x] **TESTS:** 40 pruebas versionadas (38 preexistentes y dos nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
+- [x] **TESTS:** 41 pruebas versionadas (38 preexistentes y tres nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
 - [~] **UNICODE:** se identifican dependencias de runtime `Intl.Segmenter` en dos módulos y `String.normalize`/case conversion en diez módulos; no son paquetes instalados, pero no constituyen algoritmos Unicode propios.
 - [~] **RECURSOS:** sin datasets/modelos externos como archivos en el árbol; léxicos y patrones embebidos pendientes de inventario de autoría/procedencia y revisión por idioma.
 - [~] **CI/ÁRBOL EFECTIVO:** falta lockfile para certificar transitivas y ejecutar CI del paquete en el mismo snapshot de esta auditoría.
@@ -22,9 +22,9 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 ### OWN-02-02 — Unicode y segmentación internos
 
 - [ ] Diseñar versión Unicode explícita para las tablas internas; no depender del locale del host.
-- [ ] Implementar segmentación propia de grafemas con casos de marcas combinantes, emoji/ZWJ, indicadores regionales, Hangul y escrituras de los 30 idiomas.
+- [~] Implementar segmentación propia de grafemas con casos de marcas combinantes, emoji/ZWJ, indicadores regionales, Hangul y escrituras índicas seleccionadas. Existe un subconjunto interno versionado; faltan rangos Unicode completos, pruebas de conformidad y revisión por variante.
 - [ ] Implementar normalización interna o representación reversible que mantenga la equivalencia con el texto fuente y offsets UTF-16.
-- [ ] Eliminar gradualmente `Intl.Segmenter` y conversiones dependientes del locale después de pruebas de conformidad/regresión.
+- [ ] Eliminar gradualmente `Intl.Segmenter` y conversiones dependientes del locale después de pruebas de conformidad/regresión; el nuevo segmento interno no las utiliza, pero dos extractores antiguos siguen usando `Intl.Segmenter`.
 - [ ] Medir cobertura y falsos límites en corpus propios revisados; no declarar completitud Unicode por un conjunto pequeño de fixtures.
 
 ## 1. Auditoría funcional de módulos existentes
@@ -66,6 +66,18 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [ ] Integrar de forma controlada con el snapshot canónico después de coordinar cualquier ampliación del contrato común; no ampliar unilateralmente `EngineLanguage`.
 
 **Límite:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no interpreta. G-EXTRACT-30 permanece 0/30 integral validado. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+
+### DATA-02 — segmentación propia de grafemas 0.1.0 (PARCIAL)
+
+- [~] `src/grapheme-segmentation.ts`: algoritmo interno con clases/rangos propios y reglas seleccionadas de límites de grafema, spans UTF-16 y reporte de límites/omisiones.
+- [x] `src/source-surface-observations.ts`: integra la segmentación y devuelve ambas capas de adquisición.
+- [x] `src/index.ts`: export de la API de grafemas.
+- [x] `tests/grapheme-segmentation.test.mjs`: doce grupos de pruebas sintéticas.
+- [ ] Alcanzar cobertura Unicode completa o definir con exactitud el subconjunto validado por cada escritura/variante; comparar con corpus gold propio.
+- [ ] Incorporar reglas adicionales y segmentación de palabras para chino, japonés, tailandés y otras escrituras sin separación por espacios.
+- [ ] Evaluar con textos auténticos propios, corpus por variante y métricas de límites, falsos cortes y fusiones.
+
+**Límite:** no declara conformidad UAX #29 completa ni una versión exhaustiva de Unicode. La aceptación de 30 códigos y sus fixtures sintéticos no valida 30 idiomas. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral. Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`.
 
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 

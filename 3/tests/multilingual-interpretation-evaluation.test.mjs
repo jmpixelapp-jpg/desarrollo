@@ -1,0 +1,209 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateMultilingualInterpretation
+} from "../dist/multilingual-interpretation-evaluation.js";
+
+const HASH_A = "a".repeat(64);
+const HASH_B = "b".repeat(64);
+
+function record(recordId, language = "es", overrides = {}) {
+  return {
+    recordId,
+    sourceDocumentId: "source-" + recordId,
+    language,
+    partition: "test",
+    textLengthUtf16: 100,
+    sourceSha256: HASH_A,
+    canonicalTextSha256: HASH_B,
+    sourceIntegrityVerified: true,
+    canonicalIntegrityVerified: true,
+    sourceOriginalLanguage: true,
+    rightsApproved: true,
+    privacyApproved: true,
+    ...overrides
+  };
+}
+
+function gold(annotationId, recordId, overrides = {}) {
+  return {
+    annotationId,
+    recordId,
+    language: "es",
+    phenomenon: "pronoun-reference",
+    label: "ambiguous-antecedent",
+    start: 10,
+    end: 20,
+    reviewerReferences: ["gold-reviewer-a", "gold-reviewer-b"],
+    adjudicated: true,
+    ...overrides
+  };
+}
+
+function finding(findingId, recordId, overrides = {}) {
+  return {
+    findingId,
+    recordId,
+    language: "es",
+    phenomenon: "pronoun-reference",
+    label: "ambiguous-antecedent",
+    start: 10,
+    end: 20,
+    status: "supported",
+    ...overrides
+  };
+}
+
+test("computes exact-span precision, recall and F1 for a reviewed test record", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-1")],
+    goldAnnotations: [gold("gold-1", "es-test-1")],
+    systemFindings: [finding("finding-1", "es-test-1")],
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+  });
+  assert.equal(report.status, "complete");
+  assert.equal(report.metrics.length, 1);
+  assert.equal(report.metrics[0].truePositiveCount, 1);
+  assert.equal(report.metrics[0].falsePositiveCount, 0);
+  assert.equal(report.metrics[0].falseNegativeCount, 0);
+  assert.equal(report.metrics[0].precision, 1);
+  assert.equal(report.metrics[0].recall, 1);
+  assert.equal(report.metrics[0].f1, 1);
+});
+
+test("counts candidate outputs as positive but reports them separately", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-1")],
+    goldAnnotations: [gold("gold-1", "es-test-1")],
+    systemFindings: [
+      finding("finding-1", "es-test-1"),
+      finding("finding-2", "es-test-1", { label: "different-label", start: 30, end: 35, status: "candidate" })
+    ],
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+  });
+  const metric = report.metrics[0];
+  assert.equal(metric.supportedPredictionCount, 1);
+  assert.equal(metric.candidatePredictionCount, 1);
+  assert.equal(metric.predictedPositiveCount, 2);
+  assert.equal(metric.truePositiveCount, 1);
+  assert.equal(metric.falsePositiveCount, 1);
+  assert.equal(metric.precision, 0.5);
+  assert.equal(metric.recall, 1);
+});
+
+test("reports abstentions and coverage separately from precision/recall", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-1"), record("es-test-2")],
+    goldAnnotations: [gold("gold-1", "es-test-1")],
+    systemFindings: [finding("finding-1", "es-test-1")],
+    units: [
+      { recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" },
+      { recordId: "es-test-2", language: "es", phenomenon: "pronoun-reference", status: "abstained", abstentionReason: "unsupported-variant" }
+    ]
+  });
+  const metric = report.metrics[0];
+  assert.equal(report.status, "partial");
+  assert.equal(metric.testDocumentCount, 2);
+  assert.equal(metric.analyzedUnitCount, 1);
+  assert.equal(metric.abstainedUnitCount, 1);
+  assert.equal(metric.coverage, 0.5);
+  assert.equal(metric.recall, 1);
+});
+
+test("does not count ambiguous or insufficient-evidence outputs as positive predictions", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-1")],
+    goldAnnotations: [gold("gold-1", "es-test-1")],
+    systemFindings: [
+      finding("finding-ambiguous", "es-test-1", { status: "ambiguous" }),
+      finding("finding-insufficient", "es-test-1", { status: "insufficient-evidence", start: 40, end: 45 })
+    ],
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+  });
+  const metric = report.metrics[0];
+  assert.equal(metric.predictedPositiveCount, 0);
+  assert.equal(metric.ambiguousFindingCount, 1);
+  assert.equal(metric.insufficientEvidenceFindingCount, 1);
+  assert.equal(metric.falseNegativeCount, 1);
+  assert.equal(metric.precision, null);
+  assert.equal(metric.recall, 0);
+});
+
+test("requires exact UTF-16 span and label matching", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-1")],
+    goldAnnotations: [gold("gold-1", "es-test-1")],
+    systemFindings: [finding("finding-1", "es-test-1", { start: 11, end: 20 })],
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+  });
+  const metric = report.metrics[0];
+  assert.equal(metric.truePositiveCount, 0);
+  assert.equal(metric.falsePositiveCount, 1);
+  assert.equal(metric.falseNegativeCount, 1);
+});
+
+test("keeps language and phenomenon metrics separate", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-1", "es"), record("ar-1", "ar")],
+    goldAnnotations: [
+      gold("gold-es", "es-1"),
+      gold("gold-ar", "ar-1", { language: "ar", phenomenon: "verbal-morphology", label: "past-tense", start: 5, end: 9 })
+    ],
+    systemFindings: [
+      finding("finding-es", "es-1"),
+      finding("finding-ar", "ar-1", { language: "ar", phenomenon: "verbal-morphology", label: "past-tense", start: 5, end: 9 })
+    ],
+    units: [
+      { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" },
+      { recordId: "ar-1", language: "ar", phenomenon: "verbal-morphology", status: "analyzed" }
+    ]
+  });
+  assert.equal(report.metrics.length, 2);
+  assert.deepEqual(report.metrics.map(item => item.language), ["ar", "es"]);
+  assert.ok(report.metrics.every(item => item.f1 === 1));
+});
+
+test("rejects documents without verified source, canonical text, rights or privacy", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-1", "es", { sourceIntegrityVerified: false })],
+    goldAnnotations: [], systemFindings: [],
+    units: [{ recordId: "es-1", language: "es", phenomenon: "syntax", status: "analyzed" }]
+  }), /integridad, originalidad, derechos y privacidad/u);
+});
+
+test("rejects gold without two distinct reviewers or adjudication", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-1")],
+    goldAnnotations: [gold("gold-1", "es-1", { reviewerReferences: ["same", "same"] })],
+    systemFindings: [],
+    units: [{ recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+  }), /doble revisión adjudicada/u);
+});
+
+test("rejects offsets outside source UTF-16 bounds and predictions on abstained units", () => {
+  const unit = { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" };
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-1")],
+    goldAnnotations: [gold("gold-1", "es-1", { end: 101 })],
+    systemFindings: [], units: [unit]
+  }), /offsets UTF-16 válidos/u);
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-1")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-1", "es-1")],
+    units: [{ ...unit, status: "abstained", abstentionReason: "unsupported" }]
+  }), /unidad abstendida/u);
+});
+
+test("returns not-evaluated without gold or prediction units", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-1")],
+    goldAnnotations: [], systemFindings: [],
+    units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed" }]
+  });
+  assert.equal(report.status, "complete");
+  assert.equal(report.metrics[0].goldPositiveCount, 0);
+  assert.equal(report.metrics[0].precision, null);
+  assert.equal(report.metrics[0].recall, null);
+  assert.equal(report.metrics[0].f1, null);
+});

@@ -256,7 +256,7 @@ export function auditNarrativeCausality(
     nodeStack.pop();
     visitState.set(eventId, 2);
   };
-  for ((const eventId of [...events.keys()].sort())) {
+  for (const eventId of [...events.keys()].sort()) {
     if ((visitState.get(eventId) ?? 0) === 0) visit(eventId);
   }
 

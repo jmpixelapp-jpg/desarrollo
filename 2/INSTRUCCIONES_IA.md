@@ -195,3 +195,10 @@ Al recibir la instrucción «continúa», antes de escribir vuelve a revisar HEA
 5. Mantener la secuencia P0: recepción/adquisición 30 idiomas y 97 variantes, revisión, extracción integral gold, y solo después interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completos; la interpretación no puede comenzar.
 
 Inventario actual: 2/14 familias con recursos estructurales, 30/97 tags base, 67 variantes pendientes, 0 documentos de corpus literario/dialogal humano recibidos por el intake. No sumes muestras o fixtures sintéticas a datos humanos. El test vivo actual se llama tests/area1-live-lexicon-ingestion.test.mjs aunque también cubre orthography-unicode; renombrarlo requiere preservar la ruta/función existente o actualizar todas las referencias con prueba.
+
+
+## 15. Continuidad DATA-15 — borradores lexicon-v0.3.0 no registrados (2026-12-01)
+
+Área 2 implementa DATA-15 para auditar por separado los 30 JSONL v0.3.0/960 filas que Área 1 mantiene fuera de manifest.resources. El parser propio verifica el índice, rutas exactas, UTF-8, tamaño, Git blob SHA-1, SHA-256, esquema, IDs, autoría assistant-generated-original-draft, política no-third-party-dataset-used y estado pending-native-speaker-review. Reutiliza solo conceptIds validados por DATA-12 para comparar con 48 conceptos activos por idioma; marca comparison complete solo si verifica los 30. El resultado aparece en la CLI como auditoría no registrada y no incrementa los recursos/entradas activos ni corpus humano.
+
+Al continuar, revisar primero HEAD/CI. Preservar esta separación. No activar v0.3.0 hasta que haya revisión lingüística competente y acuerdo del dueño de Área 1; no llamar gold o humano a los borradores AI-assisted. La prioridad P0 sigue siendo recibir corpus original propio, con procedencia, derechos y revisión, por idioma/variante, y demostrar extracción antes de interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30.

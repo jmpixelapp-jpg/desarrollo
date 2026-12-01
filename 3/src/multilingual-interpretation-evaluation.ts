@@ -51,6 +51,9 @@ export interface InterpretationEvaluationUnit {
   readonly language: Exclude<EngineLanguage, "und">;
   readonly phenomenon: string;
   readonly status: InterpretationUnitStatus;
+  readonly goldReviewStatus: "adjudicated" | "pending";
+  readonly goldReviewerReferences: readonly string[];
+  readonly goldAdjudicated: boolean;
   readonly abstentionReason?: string;
 }
 
@@ -69,6 +72,8 @@ export interface InterpretationPhenomenonMetrics {
   readonly abstainedUnitCount: number;
   readonly coverage: number | null;
   readonly goldPositiveCount: number;
+  readonly goldReviewedUnitCount: number;
+  readonly goldPendingUnitCount: number;
   readonly predictedPositiveCount: number;
   readonly supportedPredictionCount: number;
   readonly candidatePredictionCount: number;
@@ -89,6 +94,8 @@ export interface InterpretationLanguageCoverage {
   readonly evaluatedDocumentCount: number;
   readonly phenomenonCount: number;
   readonly goldPositiveCount: number;
+  readonly goldReviewedUnitCount: number;
+  readonly goldPendingUnitCount: number;
   readonly analyzedUnitCount: number;
   readonly abstainedUnitCount: number;
   readonly coverage: number | null;
@@ -176,6 +183,10 @@ export function evaluateMultilingualInterpretation(
         !TARGET_CORPUS_LANGUAGES.includes(unit.language) ||
         !recordMap.has(unit.recordId) || recordMap.get(unit.recordId)!.language !== unit.language ||
         (unit.status !== "analyzed" && unit.status !== "abstained") ||
+        (unit.goldReviewStatus !== "adjudicated" && unit.goldReviewStatus !== "pending") ||
+        !Array.isArray(unit.goldReviewerReferences) ||
+        new Set(unit.goldReviewerReferences.filter(validText)).size < 2 ||
+        unit.goldAdjudicated !== (unit.goldReviewStatus === "adjudicated") ||
         (unit.status === "abstained" && !validText(unit.abstentionReason))) {
       throw new TypeError("Unidad de evaluación inválida o sin razón explícita de abstención.");
     }
@@ -255,6 +266,8 @@ export function evaluateMultilingualInterpretation(
 
   const metrics = [...groups.values()].map((group): InterpretationPhenomenonMetrics => {
     let goldPositiveCount = 0;
+    let goldReviewedUnitCount = 0;
+    let goldPendingUnitCount = 0;
     let predictedPositiveCount = 0;
     let supportedPredictionCount = 0;
     let candidatePredictionCount = 0;
@@ -265,6 +278,8 @@ export function evaluateMultilingualInterpretation(
     for (const unit of group.units) {
       const key = unitKey(unit.recordId, unit.language, unit.phenomenon);
       goldPositiveCount += goldCounts.get(key) ?? 0;
+      if (unit.goldReviewStatus === "adjudicated") goldReviewedUnitCount++;
+      else goldPendingUnitCount++;
       const counts = predictionCounts.get(key);
       if (!counts) continue;
       supportedPredictionCount += counts.supported;
@@ -288,6 +303,8 @@ export function evaluateMultilingualInterpretation(
       abstainedUnitCount,
       coverage: ratio(analyzedUnitCount, group.units.length),
       goldPositiveCount,
+      goldReviewedUnitCount,
+      goldPendingUnitCount,
       predictedPositiveCount,
       supportedPredictionCount,
       candidatePredictionCount,
@@ -306,15 +323,17 @@ export function evaluateMultilingualInterpretation(
     const languageMetrics = metrics.filter((metric) => metric.language === language);
     const languageUnits = units.filter((unit) => unit.language === language);
     const goldPositiveCount = languageMetrics.reduce((sum, metric) => sum + metric.goldPositiveCount, 0);
+    const goldReviewedUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.goldReviewedUnitCount, 0);
+    const goldPendingUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.goldPendingUnitCount, 0);
     const analyzedUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.analyzedUnitCount, 0);
     const abstainedUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.abstainedUnitCount, 0);
     const unitCount = analyzedUnitCount + abstainedUnitCount;
     const evaluatedDocumentCount = new Set(languageUnits.map((unit) => unit.recordId)).size;
-    const status = goldPositiveCount === 0
+    const status = goldReviewedUnitCount === 0
       ? "not-evaluated" as const
-      : languageMetrics.every((metric) => metric.coverage === 1 && metric.goldPositiveCount > 0)
-        ? "measured" as const
-        : "partial" as const;
+      : goldPendingUnitCount > 0 || languageMetrics.some((metric) => metric.coverage !== 1)
+        ? "partial" as const
+        : "measured" as const;
     return Object.freeze({
       language,
       status,
@@ -322,15 +341,18 @@ export function evaluateMultilingualInterpretation(
       evaluatedDocumentCount,
       phenomenonCount: languageMetrics.length,
       goldPositiveCount,
+      goldReviewedUnitCount,
+      goldPendingUnitCount,
       analyzedUnitCount,
       abstainedUnitCount,
       coverage: ratio(analyzedUnitCount, unitCount)
     });
   });
-  const languagesWithGoldCount = languageCoverage.filter((entry) => entry.status !== "not-evaluated").length;
+  const languagesWithGoldCount = languageCoverage.filter((entry) => entry.goldReviewedUnitCount > 0).length;
   const status = metrics.length === 0 || languagesWithGoldCount === 0
     ? "not-evaluated" as const
-    : metrics.every((metric) => metric.coverage === 1 && metric.goldPositiveCount > 0)
+    : languageCoverage.every((entry) => entry.status === "measured" || entry.status === "not-evaluated") &&
+      languageCoverage.filter((entry) => entry.goldReviewedUnitCount > 0).every((entry) => entry.status === "measured")
       ? "complete" as const
       : "partial" as const;
   return Object.freeze({
@@ -344,7 +366,8 @@ export function evaluateMultilingualInterpretation(
     limitations: Object.freeze([
       "La evaluación exige documentos originales en partición test, integridad, derechos y privacidad declarados y gold adjudicado por al menos dos revisores.",
       "El emparejamiento exige fenómeno, etiqueta y offsets UTF-16 exactos; no se alinean spans aproximados.",
-      "El resumen languageCoverage enumera siempre los 30 idiomas; measured solo cubre los fenómenos con gold y unidades presentes, no la competencia global del idioma.",
+      "El alcance gold se declara por unidad con dos revisores distintos y adjudicación explícita; cero positivos puede ser un negativo exhaustivamente revisado y no ausencia de revisión.",
+      "El resumen languageCoverage enumera siempre los 30 idiomas; measured solo cubre unidades/ fenómenos con alcance gold adjudicado, no la competencia global del idioma.",
       "Las métricas solo son válidas para el idioma, fenómeno, corpus, variante y partición efectivamente incluidos; no se extrapolan a fenómenos ni variantes no evaluados.",
       "candidate se cuenta como predicción positiva y se informa por separado de supported.",
       "ambiguous e insufficient-evidence se informan como salidas no positivas; la cobertura se mide con unidades analizadas/abstenidas.",

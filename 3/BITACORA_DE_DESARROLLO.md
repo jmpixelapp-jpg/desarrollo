@@ -3304,3 +3304,11 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Hallazgos:** English-EWT identifica derechos subyacentes de terceros; Spanish-AnCora refiere licencia GNU heredada del corpus original frente al metadato CC BY 4.0; French-GSD y Thai-TUD son sentence-shuffled; Ukrainian-IU/Romanian-RRT/Dutch-Alpino requieren demostrar disjunción por documento; Portuguese-Bosque mezcla pt-PT/pt-BR; Chinese-GSDSimp deriva de GSD tradicional; Polish-PDB mezcla fuentes paralelas/traducidas; Google legacy treebanks distinguen licencia de anotación y texto fuente.
 
 **Decisión:** no admitir ni descargar ningún candidato. `Includes text: yes` no equivale a autorización. Derechos de texto fuente aprobados 0/30; descargas 0; hashes 0; corpus propios completos 0/30. No cambios de código ni pruebas.
+
+## 2026-11-30 — Auditoría Common Voice 27.0 para los 30 idiomas
+
+**Trabajo:** se consultó el catálogo oficial de Mozilla Data Collective y la documentación de Common Voice. Se identificaron paquetes Scripted Speech 27.0 para los 30 idiomas objetivo con CC0-1.0 en las fichas consultadas. Se documentaron locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO por separado y los tamaños del catálogo en `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`.
+
+**Interpretación:** fuente complementaria de audio y transcripciones cortas para voz/ASR/pronunciación. No aporta por sí sola libros, documentos largos, continuidad narrativa, corpus gold morfosintáctico ni dos fuentes/propietarios y dos géneros por idioma. La licencia CC0 requiere revisar el dataset específico y waiver del titular del texto; no identificar hablantes ni usar datos demográficos.
+
+**Estado:** presencia catalográfica 30/30; descargas 0; archivos MP3/TSV inspeccionados 0; hashes 0; admitidos 0; paquetes propios READY_OFFLINE 0/30. No se modificó código ni se ejecutaron pruebas.

@@ -5,7 +5,7 @@
  * manifiestos existentes a pares familia × variante para seguimiento.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES } from "../dist/language-data-package.js";
 
@@ -118,7 +118,7 @@ async function main() {
   const writeIndex = process.argv.indexOf("--write");
   if (writeIndex >= 0) {
     const destination = resolve(process.argv[writeIndex + 1] ?? "");
-    if (destination === areaRoot || !destination.startsWith(areaRoot + "/")) {
+    const rel = relative(areaRoot, destination);\n    if (rel === "" || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
       throw new Error("--write debe apuntar a un archivo dentro de la carpeta 1/.");
     }
     await writeFile(destination, json, { flag: "wx" });

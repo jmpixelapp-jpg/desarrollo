@@ -489,7 +489,7 @@ test("reconoce una descripción aprobada con acento descompuesto y espacios múl
 test("el vinculador de descripciones no depende de normalizadores de texto del runtime",async()=>{
   const {readFile}=await import("node:fs/promises");
   const source=await readFile(new URL("../src/reviewed-descriptive-references.ts",import.meta.url),"utf8");
-  for(const forbidden of ["Intl.Segmenter",".normalize(",".toLowerCase(",".toLocaleLowerCase(")){
+  for(const forbidden of ["Intl.Segmenter",".normalize(",".toLowerCase(",".toLocaleLowerCase("]){
     assert.equal(source.includes(forbidden),false,forbidden);
   }
 });

@@ -50,3 +50,21 @@ El catálogo, los tipos, los validadores y las pruebas son desarrollo original d
 Los workflows completos siguen en rojo por los fallos de las suites propietarias de Área 1 y Área 3; la compilación, suite e integración de Área 2 quedan verdes. No se modificó ningún archivo fuera de `2/` en DATA-14.1.
 
 **Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.
+
+
+## DATA-14.2 — atestaciones criptográficas de primera parte (2026-12-01)
+
+Se implementó una ruta adicional de recepción firmada en `src/source-acquisition-batch.ts`:
+
+- `createSourceAcquisitionAttestationPayload` genera el payload canónico, sin incluir el texto literal; vincula el hash y longitud UTF-8 del snapshot y sus metadatos de procedencia.
+- `signSourceAcquisitionBatchDocument` permite al creador y a cada revisor firmar con Ed25519 a través del módulo integrado `node:crypto`.
+- `observeVerifiedSourceAcquisitionBatch` exige exactamente una firma del creador y una por cada revisor, verificadas contra un trust store público Ed25519 asociado al proyecto. Rechaza claves desconocidas/revocadas, roles incorrectos, firmas ausentes/duplicadas y payloads manipulados.
+- La ruta anterior permanece explícitamente `caller-attested-not-authenticated`; la nueva ruta solo eleva la garantía de sus documentos firmados.
+
+**Límites:** la firma prueba posesión de la clave registrada, no identidad civil ni competencia lingüística. La administración del trust store es externa a este lote y requiere un proceso de proyecto seguro. El lote no recalcula aquí el hash del archivo original porque no recibe sus bytes; la verificación de `sourceSha256` debe suceder en la frontera que recibe el archivo. Las claves privadas no se almacenan en Git.
+
+Documento técnico: [SOURCE_ACQUISITION_ATTESTATIONS_0.1.0.md](SOURCE_ACQUISITION_ATTESTATIONS_0.1.0.md).
+
+La suite añade pruebas con pares de claves sintéticas efímeras. Estas pruebas validan el software, no incorporan corpus humano y no alteran cobertura. **G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.** La validación de CI se registra únicamente después de completarse los workflows del commit correspondiente.
+
+undefined

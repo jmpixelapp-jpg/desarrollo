@@ -2897,3 +2897,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - `87bfaa2c56affed29dce3a5ecd7d1fac5dd711ad` — pruebas de alcance completo.
 - `8ccdae5d709633f0a88bf6ae8ae02e2b070da57d` — exportación pública.
 - `55e4fb18ae0d6901d60b6638d5e7b05beb03872b` — documentación.
+
+## Corrección de CI — orden de variantes BCP 47 (2026-11-30)
+
+- La ejecución `46561446414` confirmó que `typecheck` pasó, pero la suite tuvo 1 fallo de aserción y 1134 pruebas correctas.
+- El fallo no era del evaluador: la prueba comparaba la lista ordenada que devuelve readiness con el orden editorial del catálogo (`en-US`, `en-GB`, etc.).
+- Se corrigió la prueba para comparar ambos lados en orden lexicográfico, preservando el orden semántico del catálogo original y sin modificar los criterios de aceptación.
+- Corrección guardada en el commit `35566f16b955d79544d86ed039089b9229910439`.
+- En el momento de esta anotación no se observó una nueva ejecución CI asociada a ese commit; la corrección está pendiente de confirmación automática. No se declara suite verde.
+

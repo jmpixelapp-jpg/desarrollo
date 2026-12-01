@@ -565,3 +565,16 @@ Una revisión sin las ocho dimensiones, con valores desconocidos, o con campos a
 Esto mejora la trazabilidad de qué se evaluó, pero no demuestra que el revisor haya examinado correctamente el texto, ni autentica su competencia, independencia o identidad. Las ocho dimensiones requieren evidencia y criterios operativos propios en la guía de cada idioma; el esquema no sustituye revisión humana especializada. Los registros sintéticos de pruebas se etiquetan solo como fixtures y no son revisiones reales.
 
 Pruebas nuevas verifican aceptación bloqueada por una dimensión incierta y rechazo de rúbricas incompletas. La admisión controlada hereda esta compuerta porque consume el mismo evaluador de revisiones.
+
+
+## 49. Cola de trabajo de rúbricas lingüísticas para 97 variantes — 2026-12-01
+
+Se crea \`data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl\`: 97 registros, uno por cada tag BCP 47 exacto del catálogo (30 idiomas), cada uno con ocho dimensiones obligatorias. Cada dimensión incluye pregunta de evaluación, foco de investigación lingüística del idioma, evidencia requerida y regla de decisión. Los ocho ejes son naturalidad, ortografía, gramática, adecuación léxica, pragmática, ajuste regional, originalidad y privacidad.
+
+La orientación por idioma es una **lista de asuntos que especialistas deben investigar**, no una descripción normativa cerrada. Por ejemplo, se llama la atención sobre escritura RTL y diacríticos en árabe/urdu/persa/hebreo; script simplificado/tradicional y segmentación en chino; partículas y niveles de cortesía en japonés/coreano; segmentación y partículas en tailandés; diferencias bokmål/nynorsk en noruego; diacríticos y tratamientos en lenguas romances. Ninguna observación se considera una regla aprobada ni se asigna automáticamente a cada variante.
+
+Cada elemento mantiene \`independentHumanReview: pending\`, \`awaiting-specialist-authored-guideline\`, \`countsAsApprovedGuideline: false\` y \`countsAsHumanCorpus: false\`. Las directrices deben escribirse y aprobarse por tag exacto, con especialistas, evidencia local, dos revisiones independientes y adjudicación cuando corresponda. No se hereda aprobación entre variantes hermanas.
+
+Las dimensiones de originalidad y privacidad requieren \`pass\` para aceptar; cualquier \`fail\` o \`uncertain\` en cualquiera de las ocho impide la aceptación global. La rúbrica no puede probar por sí misma la autoría, consentimiento legal, identidad, competencia o independencia del revisor.
+
+Pruebas en \`tests/multilingual-locale-quality-rubric-work-queue.test.mjs\`: cardinalidad 97, cobertura de los 30 idiomas, igualdad exacta con el catálogo de variantes, ocho dimensiones por variante y ausencia de estados aprobados. El archivo no contiene respuestas humanas ni corpus de terceros.

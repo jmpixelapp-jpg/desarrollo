@@ -231,3 +231,10 @@ Prueba de dispatcher: `tests/character-memory-knowledge-workflow.integration.tes
 Consultar `MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` para la matriz completa de los 27 adaptadores, pruebas unitarias, composiciones locales y fuentes ejecutables. Actualmente hay 16 fuentes explícitas en workflow y 11 adaptadores no registrados como fuente. No se debe asumir que los 11 restantes están disponibles en el dispatcher, aunque tengan pruebas unitarias.
 
 La matriz también separa la continuidad de objetos basada en lote del adaptador genérico de objetos para evitar dos rutas equivalentes sin contrato canónico.
+
+
+## Workflow ejecutable: diálogo de personajes
+
+La fuente `character-dialogue-audit` exige `options.events` con IDs de intervención, hablante, destinatario, línea temporal, orden, tipo de acto, estado de conocimiento previo/enlaces cuando correspondan y evidencia exacta. Ejecuta `auditCharacterDialogue` y el adaptador editorial existente. Las intervenciones ambiguas o no convertibles generan parcialidad/omisiones. No evalúa la calidad semántica de las respuestas ni deduce conocimiento, intención o engaño.
+
+Prueba de dispatcher: `tests/character-dialogue-workflow.integration.test.mjs`. El workflow admite ahora hasta diecisiete fuentes explícitas.

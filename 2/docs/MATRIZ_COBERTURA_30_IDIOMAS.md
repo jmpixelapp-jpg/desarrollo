@@ -2,6 +2,50 @@
 **Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
 **Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.
 
+## 0. Prioridad P0 y seguimiento de las puertas 30/30
+
+**Secuencia obligatoria:** G-DATA-30 (paquetes lingüísticos reales de Área 1) → G-EXTRACT-30 (datos obtenidos desde textos fuente por Área 2) → interpretación correcta por Área 2. La Fase 2 permanece bloqueada hasta que ambas puertas alcancen 30/30 con evidencia individual por idioma y variante. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
+
+**Estado de corte documentado al 2026-11-30:**
+- G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
+- G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.
+- Interpretación: **BLOQUEADA** hasta que ambas puertas estén aprobadas en 30/30.
+
+| N.º | Idioma | Código base | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
+|---:|---|---|---|---|---|
+| 1 | Inglés | `en` | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 2 | Chino mandarín | `zh` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 3 | Español | `es` | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 4 | Francés | `fr` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 5 | Alemán | `de` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 6 | Ruso | `ru` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 7 | Japonés | `ja` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 8 | Portugués | `pt` | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 9 | Italiano | `it` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 10 | Árabe | `ar` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 11 | Coreano | `ko` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 12 | Neerlandés (holandés) | `nl` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 13 | Hindi | `hi` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 14 | Bengalí | `bn` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 15 | Urdu | `ur` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 16 | Turco | `tr` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 17 | Polaco | `pl` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 18 | Sueco | `sv` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 19 | Persa (farsi) | `fa` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 20 | Indonesio | `id` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 21 | Vietnamita | `vi` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 22 | Griego | `el` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 23 | Hebreo | `he` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 24 | Ucraniano | `uk` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 25 | Rumano | `ro` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 26 | Checo | `cs` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 27 | Tailandés | `th` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 28 | Danés | `da` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 29 | Noruego | `no` | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 30 | Tamil | `ta` | PENDIENTE | PENDIENTE | BLOQUEADA |
+
+**Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

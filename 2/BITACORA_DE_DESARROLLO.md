@@ -1404,3 +1404,27 @@ Estos hallazgos no abren ninguna puerta. G-DATA-30 sigue 0/30 acreditado; G-EXTR
 - Se mantuvieron las 10 pruebas del sobre, incluida la copia profunda inmutable, el round-trip JSON y los rechazos adversariales.
 
 **Estado tras la corrección:** los cambios de pruebas están preparados; las matrices de CI deben repetirse sobre el commit que los incorpora. No afirmar 666/666 hasta obtener el resultado del siguiente workflow.
+
+
+## 2026-11-30 — Alineación del plan y matriz con la prioridad P0 de adquisición 30/30
+
+**ID:** `2-MULTI-30-DATA-FIRST-DOCS-ALIGNMENT-01`  
+**Tipo:** corrección documental de prioridades y trazabilidad; sin cambios de runtime.
+
+### Cambios
+- Se reorganizó el programa multilingüe de `PLAN_DE_TRABAJO.md` en G-DATA-30, G-EXTRACT-30 y Fase 2 de interpretación bloqueada. Se separan las responsabilidades de Área 1 y Área 2.
+- Se añadieron a `MATRIZ_COBERTURA_30_IDIOMAS.md` 30 filas de seguimiento de paquetes y extracción, respetando el orden y los nombres acordados. EN/ES/PT figuran como parciales no validados; los otros 27 como pendientes; los 30 mantienen interpretación bloqueada.
+- Se aclaró en `ESTADO_Y_PROGRESO.md` que G-EXTRACT-30 está no superada/bloqueada, no aprobada; G-DATA-30 sigue en 0/30.
+- Se conectó el objetivo multilingüe general con la directriz P0.
+- La instrucción operativa y el documento rector `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md` ya estaban presentes y se mantienen como referencia principal.
+
+### Estado real y criterio
+G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integralmente validados. Las señales parciales experimentales EN/ES/PT no se cuentan como idiomas superados. La interpretación sigue bloqueada hasta 30/30 en ambas puertas. La lista canónica completa permanece en el documento rector y la matriz.
+
+### Validación
+- Cambio limitado a documentación dentro de `2/`.
+- No se modificó código runtime ni contratos.
+- No se ejecutaron typecheck/build/tests porque no se cambió código.
+- No se declara cerrada ninguna puerta ni completado el soporte de idioma por esta actualización documental.
+
+**Commit:** el SHA del commit que incorpora esta anotación.

@@ -4,6 +4,8 @@
 **Alcance:** ingesta, comprensión narrativa, análisis literario, traducción de libros completos y asistencia de escritura.
 **Regla de calidad:** nunca declarar un idioma completo por el mero hecho de detectarlo o aceptar su código.
 
+> **Prioridad P0 de Carpeta 2:** primero cerrar G-DATA-30 y G-EXTRACT-30 para los 30 idiomas; después interpretar los datos obtenidos. La interpretación permanece bloqueada hasta 30/30 en ambas puertas. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
+
 ## 1. Catálogo oficial de idiomas
 
 1. en — Inglés

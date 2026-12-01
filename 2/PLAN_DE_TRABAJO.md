@@ -87,19 +87,38 @@ Prioridad histórica de integración 0.12.10–0.12.12: conectar el productor ex
 
 Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
-## Programa multilingüe obligatorio — 30 idiomas
+## Programa multilingüe P0 — 30 idiomas: adquirir primero, interpretar después
 
-Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
-1. [ ] Crear registro versionado de perfiles lingüísticos y variantes para los 30 idiomas.
-2. [ ] Ampliar detección de menciones, nombres, alias y formas flexionadas por idioma/script.
-3. [ ] Implementar correferencia pronominal/descriptiva/elíptica por idioma, con orden sintáctico y morfología específicos.
-4. [ ] Ampliar extracción de diálogo, hablantes, acciones, eventos, relaciones, conocimiento y tiempo con fixtures por idioma.
-5. [ ] Modelar variantes de nombres, transliteraciones y equivalencias entre idiomas con revisión, evidencia y sin fusiones automáticas.
-6. [ ] Producir contexto narrativo trazable y alineable que pueda consumir Carpeta 3 para traducción literaria.
-7. [ ] Validar cada idioma de forma independiente y mantener la matriz de cobertura/limitaciones.
+Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
 
-La prioridad inmediata es la obtención real de datos en los 30 idiomas, según docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. La cobertura estructural del paquete, las matrices de contratos o el número de pruebas aisladas no sustituyen corpus, métricas ni extracción real. La fase de interpretación no se prioriza hasta superar G-DATA-30 y G-EXTRACT-30.
+**Orden vinculante: G-DATA-30 → G-EXTRACT-30 → interpretación.** No invertir, mezclar ni saltar fases. La interpretación multilingüe no se prioriza hasta que ambas puertas estén superadas individualmente en los 30 idiomas.
 
+### Fase 1A — G-DATA-30: paquetes lingüísticos reales (responsable principal: Carpeta 1)
+
+- [ ] Seguir la auditoría de fuentes, licencias y derechos por recurso y variante.
+- [ ] Obtener y verificar recursos lingüísticos reales, corpus y gold legalmente utilizables; conservar versión, origen, licencia, checksum y cobertura.
+- [ ] Confirmar normalización no destructiva, variantes y uso local/offline según la directriz maestra de Carpeta 1.
+- [ ] Consumir desde Área 2 únicamente paquetes identificados y autorizados; no considerar perfiles `metadata-only`, catálogos candidatos ni fixtures sintéticos como paquetes adquiridos.
+
+**Estado de partida documentado:** G-DATA-30 = 0/30 paquetes completos acreditados. La propiedad de los paquetes y su adquisición pertenece a Área 1; Área 2 no modifica archivos fuera de `2/`.
+
+### Fase 1B — G-EXTRACT-30: obtención de datos narrativos desde los textos fuente (responsable: Carpeta 2)
+
+- [ ] Auditar cada extractor, handler, adaptador y productor: señales obtenidas, idiomas/variantes, formatos, recursos, consumidores, pruebas y brechas reales.
+- [ ] Construir la matriz de brechas idioma × variante × familia DATA × formato × módulo × recurso × corpus × métrica.
+- [ ] Obtener sobre textos reales la cobertura/estructura, unidades y segmentación, información léxica y morfológica, estructuras candidatas, menciones, diálogo/citas, señales de acciones/eventos, tiempo/espacio/discurso y evidencia/procedencia.
+- [ ] Guardar las señales como datos observados o candidatos con spans UTF-16, revisión, variante, recurso/extractor/versiones, cobertura y omisiones. No resolver todavía identidad, correferencia, roles semánticos, causalidad ni canon.
+- [ ] Incorporar corpus de evaluación y gold revisado por idioma y familia; fijar umbrales antes de medir precisión, recall, cobertura, falsos positivos/negativos y abstención.
+- [ ] Ejecutar pruebas positivas, negativas, ambiguas, Unicode, límites, regresión, texto mixto y documentos extensos; incluir CJK, tailandés, RTL y escrituras índicas cuando corresponda.
+- [ ] Cerrar G-EXTRACT-30 solo con evidencia reproducible de 30/30, pruebas/CI sobre el mismo snapshot e informe de omisiones y límites.
+
+**Estado de partida documentado:** G-EXTRACT-30 = 0/30 idiomas con adquisición integral validada. Inglés, español y portugués tienen prototipos/patrones parciales, pero siguen sin validación integral; no cuentan como idiomas aprobados.
+
+### Fase 2 — interpretación correcta (BLOQUEADA)
+
+Solo después de G-DATA-30 = 30/30 **y** G-EXTRACT-30 = 30/30 se retomarán las tareas de resolución de entidades e identidades, correferencia, hablantes y roles, interpretación sintáctica/semántica, eventos y relaciones, estados, conocimiento, tiempo, causalidad explícita, contradicciones y grafo narrativo. Cada capacidad se valida por idioma y variante; no se extrapolan resultados.
+
+**Regla de aceptación:** 29/30 no es suficiente. Una aprobación parcial permite continuar la adquisición de los idiomas pendientes, pero no habilita la Fase 2. No declarar terminado por código existente, locales aceptados, tests sintéticos, compilación ni promedios globales.
 
 ## Reorganización integral obligatoria
 La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas G0–G6 están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza tareas del área; cada extractor debe tener consumidor, evidencia, estado, presupuesto y pruebas de integración. Lo pendiente no pasa a completado por esta reorganización documental.

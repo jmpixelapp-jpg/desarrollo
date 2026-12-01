@@ -109,7 +109,8 @@
     },
     "genre": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Original genre label. Diversity counting applies Unicode NFC and lowercase normalization; semantic synonyms and translations require independent linguistic review against a controlled genre taxonomy."
     },
     "partition": {
       "enum": [

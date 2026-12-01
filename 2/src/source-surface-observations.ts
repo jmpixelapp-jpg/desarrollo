@@ -1,4 +1,5 @@
 import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
+import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode =
@@ -67,6 +68,7 @@ export interface SourceSurfaceObservationResult {
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
   readonly scriptRuns: readonly SourceScriptRun[];
+  readonly graphemeSegmentation: import("./grapheme-segmentation.js").GraphemeSegmentationResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
@@ -421,10 +423,23 @@ export function observeNarrativeSourceSurface(
     scriptRuns.push(createScriptRun(snapshot.text, activeScript, activeRunStart, activeRunEnd, activeRunCount));
   }
 
-  const partial = offset < snapshot.text.length;
-  const unprocessedRange = partial
-    ? Object.freeze({ start: offset, end: snapshot.text.length })
+  const graphemeSegmentation = segmentNarrativeGraphemes(snapshot, {
+    maxGraphemes: requestedMax,
+    maxCodePoints: requestedMax
+  });
+  const graphemePartial = graphemeSegmentation.status === "partial";
+  const partial = offset < snapshot.text.length || graphemePartial;
+  const candidateUnprocessedStarts = [
+    offset < snapshot.text.length ? offset : null,
+    graphemeSegmentation.unprocessedRange?.start ?? null
+  ].filter((value): value is number => value !== null);
+  const unprocessedStart = candidateUnprocessedStarts.length > 0
+    ? Math.min(...candidateUnprocessedStarts)
     : null;
+  const unprocessedRange = partial && unprocessedStart !== null
+    ? Object.freeze({ start: unprocessedStart, end: snapshot.text.length })
+    : null;
+  const fullyProcessedUnits = unprocessedStart ?? snapshot.text.length;
   const warnings: string[] = [
     "La escritura se clasifica mediante rangos internos versionados; no equivale a detección de idioma ni de variante.",
     "Cada observación es un punto de código, no una palabra ni un grafema; no se aplican normalización, tokenización ni análisis gramatical.",
@@ -449,9 +464,10 @@ export function observeNarrativeSourceSurface(
     declaredLanguage: snapshot.language,
     declaredDirection: RTL_LANGUAGES.has(snapshot.language) ? "rtl" : "ltr",
     status: partial ? "partial" : "complete",
-    processedTextUnits: offset,
+    processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),
     scriptRuns: Object.freeze(scriptRuns),
+    graphemeSegmentation,
     counts: Object.freeze({
       codePoints: observations.length,
       utf16Units: offset,
@@ -461,8 +477,10 @@ export function observeNarrativeSourceSurface(
       strongDirections: Object.freeze({ ...directionCounts })
     }),
     unprocessedRange,
-    warnings: Object.freeze(warnings),
-    omissions: Object.freeze(omissions)
+    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings]),
+    omissions: Object.freeze(partial
+      ? [...omissions, ...graphemeSegmentation.omissions]
+      : omissions)
   });
 }
 

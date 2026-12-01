@@ -2174,3 +2174,10 @@ Commit probado: `3babf36541379f9e4270f3abc96037519578ce1d`.
 **Resultado global del workflow: FAILURE**, exclusivamente por los cuatro tests de Área 1 enumerados. La compilación del nuevo módulo y sus cuatro tests pasaron; no se declara CI completamente verde. Los fallos de snapshots y del kit anterior quedan como pendientes separados y no se modificaron en esta tanda.
 
 El lote base publicado contiene 180 filas y SHA-256 global `59fb2251b9a39684bc756b19b5cf994f0f0d91ea5d725431c3695aeaa76e5262`; permanece en borradores, no gold, no corpus empírico y sin integración. Paquetes READY_OFFLINE: 0/30; G-DATA-30: BLOQUEADA.
+
+
+## 2026-12-01 — LNG-011B.31: kit de revisión de oraciones sincronizado
+
+Se corrigió el desfase detectado en CI entre las muestras actuales de `sentence-segmentation` y el kit vacío de revisión. Se regeneraron las 194 plantillas para las 97 variantes (388 espacios de revisión), con hashes vigentes del texto fuente, longitudes UTF-8/UTF-16 y SHA-256 del JSONL y del registro fuente. La carpeta del kit contenía solo el registro y las plantillas vacías; no había revisiones humanas ni adjudicaciones que preservar.
+
+Registro actualizado: fuente `ef1c55f9738af0e206e6384fde70fe8ae3926b7a24cb6e7b3392e92d9386ea9f`, registro fuente `2fdf19f4346e5a774dcc56b4a1de4c26e8932462ecbeacda5600144c6b07d758`, kit `af0126042a5cb2888de246559a92f080717f3072a32e56cf7f979e29d7cffce1` (248.769 bytes). No se fabricaron respuestas, revisores ni aprobaciones. El kit continúa `empty-review-template`; revisiones humanas recibidas: 0; gold aprobado: 0; integración: false; G-DATA-30 sin cambios. Prueba de reproducción tras la regeneración: pendiente de CI.

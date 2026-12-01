@@ -22,7 +22,7 @@ Se adquirieron 28 archivos de texto oficiales, con **10.214.045 bytes** en total
 Esta selección no es una copia completa de UCD:
 - No incluye `Unihan.zip` ni todos los datos específicos de Han.
 - No incluye charts PDF ni fonts.
-- No incluye `BidiTest.txt` (archivo de conformance de bidi completo de gran tamaño).
+- No incluye `BidiTest.txt` (archivo de conformidad bidi completo de gran tamaño; la transferencia no se completó).
 - No incluye programas, implementaciones, bibliotecas, parsers ni motores del proyecto Unicode.
 
 La presencia de propiedades de escritura o caracteres no equivale a identificar correctamente el idioma de un texto; los scripts pueden ser compartidos por varios idiomas. Estos archivos no son diccionarios, corpus literarios, treebanks ni gold lingüístico.

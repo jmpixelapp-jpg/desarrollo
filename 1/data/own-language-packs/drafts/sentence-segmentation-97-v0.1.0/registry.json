@@ -1,0 +1,1583 @@
+{
+  "schemaVersion": "0.1.0",
+  "registryId": "own-sentence-segmentation-drafts-v0.1.0-97",
+  "createdAt": "2026-12-01",
+  "status": "unregistered-draft",
+  "candidateFamily": "sentence-segmentation",
+  "sourcePolicy": "no-third-party-dataset-used",
+  "authorship": "assistant-generated-original-draft",
+  "reviewStatus": "pending-native-speaker-review",
+  "goldStatus": "not-gold",
+  "empiricalCorpusStatus": "not-empirical-corpus",
+  "humanAdjudicationRequired": true,
+  "languageCount": 30,
+  "variantCount": 97,
+  "samplesPerVariant": 2,
+  "sentencesPerSample": 2,
+  "totalSamples": 194,
+  "totalCandidateSentenceSpans": 388,
+  "separatorPolicy": "Whitespace is preserved as its own segment when present; Chinese/Japanese sentence-final punctuation separates spans without inserted spaces; Thai boundaries are explicitly candidate-only.",
+  "regionalDifferenceClaimed": false,
+  "packageIntegration": false,
+  "gData30Effect": "none",
+  "dataFile": "samples.jsonl",
+  "dataFileByteLength": 264613,
+  "variants": [
+    {
+      "baseLanguage": "en",
+      "variantTag": "en",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "en",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "en",
+      "variantTag": "en-US",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "en",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "en",
+      "variantTag": "en-GB",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "en",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "en",
+      "variantTag": "en-CA",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "en",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "en",
+      "variantTag": "en-AU",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "en",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh",
+      "scriptCodes": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-Hans",
+      "scriptCodes": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-Hant",
+      "scriptCodes": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-Hans-CN",
+      "scriptCodes": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-Hant-TW",
+      "scriptCodes": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-Hant-HK",
+      "scriptCodes": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-CN",
+      "scriptCodes": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-TW",
+      "scriptCodes": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "zh",
+      "variantTag": "zh-HK",
+      "scriptCodes": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "zh",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTag": "es",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "es",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTag": "es-ES",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "es",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTag": "es-MX",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "es",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTag": "es-AR",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "es",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "es",
+      "variantTag": "es-419",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "es",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fr",
+      "variantTag": "fr",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fr",
+      "variantTag": "fr-FR",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fr",
+      "variantTag": "fr-CA",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fr",
+      "variantTag": "fr-BE",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "de",
+      "variantTag": "de",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "de",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "de",
+      "variantTag": "de-DE",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "de",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "de",
+      "variantTag": "de-AT",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "de",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "de",
+      "variantTag": "de-CH",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "de",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ru",
+      "variantTag": "ru",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ru",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ru",
+      "variantTag": "ru-RU",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ru",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ru",
+      "variantTag": "ru-UA",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ru",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ja",
+      "variantTag": "ja",
+      "scriptCodes": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "ja",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ja",
+      "variantTag": "ja-JP",
+      "scriptCodes": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": "",
+      "inheritedBaselineFrom": "ja",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "pt",
+      "variantTag": "pt",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "pt",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "pt",
+      "variantTag": "pt-BR",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "pt",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "pt",
+      "variantTag": "pt-PT",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "pt",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "it",
+      "variantTag": "it",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "it",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "it",
+      "variantTag": "it-IT",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "it",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "it",
+      "variantTag": "it-CH",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "it",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTag": "ar",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ar",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTag": "ar-EG",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ar",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTag": "ar-SA",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ar",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTag": "ar-MA",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ar",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ar",
+      "variantTag": "ar-AE",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ar",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ko",
+      "variantTag": "ko",
+      "scriptCodes": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ko",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ko",
+      "variantTag": "ko-KR",
+      "scriptCodes": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ko",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ko",
+      "variantTag": "ko-KP",
+      "scriptCodes": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ko",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "nl",
+      "variantTag": "nl",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "nl",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "nl",
+      "variantTag": "nl-NL",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "nl",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "nl",
+      "variantTag": "nl-BE",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "nl",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "hi",
+      "variantTag": "hi",
+      "scriptCodes": [
+        "Deva"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "hi",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "hi",
+      "variantTag": "hi-IN",
+      "scriptCodes": [
+        "Deva"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "hi",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "bn",
+      "variantTag": "bn",
+      "scriptCodes": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "bn",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "bn",
+      "variantTag": "bn-BD",
+      "scriptCodes": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "bn",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "bn",
+      "variantTag": "bn-IN",
+      "scriptCodes": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "bn",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ur",
+      "variantTag": "ur",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ur",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ur",
+      "variantTag": "ur-PK",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ur",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ur",
+      "variantTag": "ur-IN",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ur",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "tr",
+      "variantTag": "tr",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "tr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "tr",
+      "variantTag": "tr-TR",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "tr",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "pl",
+      "variantTag": "pl",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "pl",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "pl",
+      "variantTag": "pl-PL",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "pl",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "sv",
+      "variantTag": "sv",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "sv",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "sv",
+      "variantTag": "sv-SE",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "sv",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "sv",
+      "variantTag": "sv-FI",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "sv",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fa",
+      "variantTag": "fa",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fa",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fa",
+      "variantTag": "fa-IR",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fa",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "fa",
+      "variantTag": "fa-AF",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "fa",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "id",
+      "variantTag": "id",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "id",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "id",
+      "variantTag": "id-ID",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "id",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "vi",
+      "variantTag": "vi",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "vi",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "vi",
+      "variantTag": "vi-VN",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "vi",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "el",
+      "variantTag": "el",
+      "scriptCodes": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "el",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "el",
+      "variantTag": "el-GR",
+      "scriptCodes": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "el",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "el",
+      "variantTag": "el-CY",
+      "scriptCodes": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "el",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "he",
+      "variantTag": "he",
+      "scriptCodes": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "he",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "he",
+      "variantTag": "he-IL",
+      "scriptCodes": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "he",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "uk",
+      "variantTag": "uk",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "uk",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "uk",
+      "variantTag": "uk-UA",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "uk",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ro",
+      "variantTag": "ro",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ro",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ro",
+      "variantTag": "ro-RO",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ro",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ro",
+      "variantTag": "ro-MD",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ro",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "cs",
+      "variantTag": "cs",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "cs",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "cs",
+      "variantTag": "cs-CZ",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "cs",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "th",
+      "variantTag": "th",
+      "scriptCodes": [
+        "Thai"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "th",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "th",
+      "variantTag": "th-TH",
+      "scriptCodes": [
+        "Thai"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "th",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "da",
+      "variantTag": "da",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "da",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "da",
+      "variantTag": "da-DK",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "da",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "no",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "no-NO",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "nb",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "nb-NO",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "nn",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "no",
+      "variantTag": "nn-NO",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "no",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ta",
+      "variantTag": "ta",
+      "scriptCodes": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ta",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ta",
+      "variantTag": "ta-IN",
+      "scriptCodes": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ta",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ta",
+      "variantTag": "ta-LK",
+      "scriptCodes": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ta",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    },
+    {
+      "baseLanguage": "ta",
+      "variantTag": "ta-SG",
+      "scriptCodes": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 2,
+      "sentenceCountPerSample": 2,
+      "separator": " ",
+      "inheritedBaselineFrom": "ta",
+      "regionalDifferenceClaimed": false,
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold",
+      "empiricalCorpusStatus": "not-empirical-corpus"
+    }
+  ]
+}

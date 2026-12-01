@@ -2726,4 +2726,14 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Entregar archivos locales a Área 1 para staging y auditoría; Área 3 solo consume DTO.
 - [ ] No cambiar G-DATA-30 hasta que los 30 paquetes superen sus gates.
 
+## Avance LNG-011A.3 — Leipzig Corpora Collection y corrección Common Voice
+
+- [x] Auditar el listado oficial Leipzig para los 30 códigos objetivo.
+- [x] Documentar la limitación de oraciones aleatorias y ausencia de documentos completos.
+- [x] Marcar derechos de Leipzig como pendientes por corpus/descarga; no descargar.
+- [x] Corregir la interpretación de Common Voice: CC0 para uso computacional, acceso mediante MDC, no mirror/re-share, no identificación de hablantes.
+- [ ] Seleccionar fichas concretas Leipzig por idioma y archivar licencia/condiciones por descarga.
+- [ ] Definir un flujo aislado de evaluación externa para Common Voice que no use el intake de paquetes propios.
+- [ ] Continuar encargos/creación de corpus originales con derechos a favor del proyecto para los paquetes propios.
+
 

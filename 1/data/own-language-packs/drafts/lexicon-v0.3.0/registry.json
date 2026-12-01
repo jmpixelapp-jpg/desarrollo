@@ -21,7 +21,7 @@
       "relativePath": "packages/en/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12434,
-      "sha256": "76c7b8105242a7d7239e8534c0aaa2de1494c534a2a2a3e3a5c7773ea4986d41",
+      "sha256": "fd50e3d66112538db98e8938dbe94bb8f902df6479322e9e8be9dea076f4cf45",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -32,7 +32,7 @@
       "relativePath": "packages/zh/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12428,
-      "sha256": "a19347a58e6bad773f4a742c2a97e45df1c9034ba1045620b9adaeee68d7e23c",
+      "sha256": "04d93d7cbcbca667c6b4dfa70e225d4e167dad41a6c425c8dcd7f6f7f1bcc0fa",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -43,7 +43,7 @@
       "relativePath": "packages/es/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12437,
-      "sha256": "ca6b5b8a5e154ca1638da337240f1ce7dec1075f61e6eae26c297ef83195105e",
+      "sha256": "a95610f29eba1939e232c2c2455e36789fcde95e74408ff1648ddae9737e2f47",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -54,7 +54,7 @@
       "relativePath": "packages/fr/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12455,
-      "sha256": "80a2296076b44db093b7a5c1d94c4d9241ce581992c7c2c184fd717dc46443ed",
+      "sha256": "43e5db1116cd03219fd5626d32b203de65c0a746add64d1c896ed1f227cae930",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -65,7 +65,7 @@
       "relativePath": "packages/de/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12431,
-      "sha256": "9cd7949a7bdd6eb6e822ab979d1ccf9e7c575fc9b5df1c8eae8aa456ae77ace8",
+      "sha256": "38dea3ab7da0cc88669f86c7ea0fab662f4f16d58a4789b0f98ced94f9b6dfd4",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -76,7 +76,7 @@
       "relativePath": "packages/ru/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12588,
-      "sha256": "1513fc1050f41e6bc5b525765c514447e09f24f468e494f3f930d68e411f30d1",
+      "sha256": "7bd6e2436d5d8a85216c8495f61e0ba971f0ed3cea0d985c5c47883c4837ba7a",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -153,7 +153,7 @@
       "relativePath": "packages/hi/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12726,
-      "sha256": "a486d4884f57f1393e2a29c4d7f52f1c9d7845e02d7d190deed444c31611ffd1",
+      "sha256": "be7d6eae0cd524b17e12d1f7509ea5f5b27c70a694040613804b26c1a9fa714c",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -164,7 +164,7 @@
       "relativePath": "packages/bn/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12719,
-      "sha256": "34aa3b21785818c0dd11e5c697bb22ff646bc6f9451c9d167523d8ea8dc48a5c",
+      "sha256": "84ef49843a24a2a629e760bf99a33d27a5199f18c4c45c95026845c92469a00f",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -175,7 +175,7 @@
       "relativePath": "packages/ur/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12550,
-      "sha256": "48806e03009109ced20afffc63027ff90871cf482dccaadbd3b3781669a3e196",
+      "sha256": "8f638c0a8f4e7864b0b3dca555310086943d10e2d5731e4be5ad82177929bded",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -186,7 +186,7 @@
       "relativePath": "packages/tr/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12429,
-      "sha256": "a0d601c428368a2882eefb4c38c6cd4e101c61305292128bc625a5804305a1c2",
+      "sha256": "e9aa1b5b718f3c042f3dd2beb549dc7c24d8bd07f95f6e79c1b399996c148652",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -197,7 +197,7 @@
       "relativePath": "packages/pl/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12464,
-      "sha256": "71ad84ae0de25f96df5226d42af5c1b922198e868a2a443afa309f9ac4fce803",
+      "sha256": "68bafa9c193d5d6ba841cf1dbf29a95e3f67c3b7b59a0322ab5485ce174dca93",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -208,7 +208,7 @@
       "relativePath": "packages/sv/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12434,
-      "sha256": "9807ced354e71232fb7890c3080238facfcb945827b1e1edbd594a0fb5cdbdf3",
+      "sha256": "070a3166346baf6472896f7a746d452df5d742b4aec672a8549498063a5db497",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -219,7 +219,7 @@
       "relativePath": "packages/fa/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12528,
-      "sha256": "0a5e074264dc18c8d644f03e6124ae7a621bd4913bfa97d3737fd518154b9ed5",
+      "sha256": "b622aed9be5223062f763475b13a75438daacbf23465105c43e53a6ed32497e4",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -230,7 +230,7 @@
       "relativePath": "packages/id/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12441,
-      "sha256": "d89854485d5f2ef83e04b36a371cab265ab6141e214dcb81a93a7f55a7759cde",
+      "sha256": "6a66158cc0ae1fb37029e1f921a05686e2952df56bef2bd7f81fc530d0555466",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -241,7 +241,7 @@
       "relativePath": "packages/vi/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12518,
-      "sha256": "7fec77645d275fb513ff5ca41621ace369b3f865f5f292254fc1f5f86c1ff0aa",
+      "sha256": "f0033853b38a33ada9f2f5d578fdb307efded9af97b3531eed04db211dd9732b",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -252,7 +252,7 @@
       "relativePath": "packages/el/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12632,
-      "sha256": "bc47d5164f3e1bc2c77e507d21c84582c4ecb0bf2a18425f0c27c882a1456c70",
+      "sha256": "f43c3d8298906a93a31459ed8937baf7b26176852005acc0d2733703e47dd267",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -263,7 +263,7 @@
       "relativePath": "packages/he/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12503,
-      "sha256": "59619f9d3338d6b3a5a19d8ac8fa559fe00823eb578085250ced467ba93c77e6",
+      "sha256": "adc3146f77bb62283ae972da66c20ffab0e53c9d0f6bcf15b27408e22f146f53",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -274,7 +274,7 @@
       "relativePath": "packages/uk/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12589,
-      "sha256": "33e4bb7125ad16f53e008d8aca904a18f547fd286aedce1499c39392cb61697c",
+      "sha256": "5dbfa3fb321ab6427d70fb91e0ecbe35f23f3caf6c0ea6759649f0383bef4fc2",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -285,7 +285,7 @@
       "relativePath": "packages/ro/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12452,
-      "sha256": "a2e1f4c5177523358a0aed3f2788be3c6d3d11201b19bce069b7dc7bb74eee41",
+      "sha256": "c98812efe84301af0921aa405df6b64336c641cf346955e77a14e23b9a8681ae",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -296,7 +296,7 @@
       "relativePath": "packages/cs/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12445,
-      "sha256": "77da850488aa0c499477fa5093d7c3310c584ba6f578ac2f9f8950b01aea15b6",
+      "sha256": "aee759336bad2b51f7f34c3fe58e68ea9a7d6547948a5331976ed243fd3462df",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -307,7 +307,7 @@
       "relativePath": "packages/th/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12815,
-      "sha256": "c08ad4eb5fa0dbc843dcbec172a0c5f090efcfe9d60880214b7b04d1e3238691",
+      "sha256": "06b335522f28c9f4c199906dc865197e6c0ace26fd61c0e6cd5e52a35ea29af5",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -318,7 +318,7 @@
       "relativePath": "packages/da/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12430,
-      "sha256": "64aa26299e5ca300cce6d47c2f380b63a826613bfa361641c3d08d80022df881",
+      "sha256": "3ddf8883e65a45ab2b5fe5e4291d5eeb09b600d96646493e54049943910b066d",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -329,7 +329,7 @@
       "relativePath": "packages/no/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12431,
-      "sha256": "7030c3d865cf7230a2ee997d049f25c280d3863ab8829ddda5d11ebef74aaa35",
+      "sha256": "3e4450ad2a962180888b5958eb97a9564d2cfb96775bfbd723837145927d323c",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     },
@@ -340,7 +340,7 @@
       "relativePath": "packages/ta/drafts/own-expanded-lexicon-0.3.0.jsonl",
       "entryCount": 32,
       "byteLength": 12800,
-      "sha256": "1168d58dae07733d7a1b4fe6380e2e1761d6f9087c5fc5c403e3f0e64aecb372",
+      "sha256": "58795e62efff3193de81dfe9f9a0ed990efcfb27e378acc276ab04c5ddb89df5",
       "reviewStatus": "pending-native-speaker-review",
       "packageManifestReference": false
     }

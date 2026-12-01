@@ -1,3 +1,5 @@
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+
 export const MULTILINGUAL_SOURCE_INTAKE_VERSION = "1.0.0";
 
 export type IntakeMaterialClass =

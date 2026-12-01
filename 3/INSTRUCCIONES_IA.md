@@ -235,3 +235,8 @@ La puerta de Área 3 ahora admite `targetVariantTagsByLanguage`, derivado de las
 ## Gate de variantes obligatorio — readiness 0.5.0
 
 No aceptar `candidate-ready` ni `candidate-ready-30` si falta `targetVariantTagsByLanguage` para cualquiera de los idiomas. El mapa debe proceder de los manifiestos de Área 1, no de los tags observados en los corpus. Revisar el bloqueo `target-variant-scope-not-declared`. Mantener la interpretación en pausa hasta superar Puerta A con evidencia auténtica y alcance regional/escritural completo.
+
+
+## Investigación de fuentes — MOT Release 1 (2026-11-30)
+
+Antes de usar MOT como fuente para los 30 idiomas, leer `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md`. El estudio identifica presencia publicada en 16/30 idiomas objetivo, pero MOT no se considera corpus admitido: es una fuente de noticias VOA, no demuestra dos titulares ni dos géneros, y variantes/registros/originalidad requieren revisión por documento. No descargar ni incorporar sin revisión de derechos, privacidad y procedencia. Área 1 debe recuperar los originales autorizados y generar snapshots/digests propios. Mantener 0/30 hasta superar readiness 0.5.0 y revisión humana independiente.

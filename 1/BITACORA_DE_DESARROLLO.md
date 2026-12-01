@@ -1790,3 +1790,10 @@ Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46719198431 
 Type-check/build de las tres áreas: PASS. Área 1 ejecutó 1.043 pruebas: 1.039 PASS y 4 FAIL preexistentes ajenos a la nueva entrega: snapshot CLDR (`attributeValueValidity.xml`, SHA divergente); kit previo de revisión de oraciones (los hashes `sourceTextSha256` guardados no coinciden con las muestras de origen actuales); UCD (29 archivos frente a expectativa 28); y digest cero placeholder de `auxiliary/LineBreakTest.txt`. Las cuatro pruebas de este lote (tests 810–813) PASSED. Área 2 920/920 PASS; auditoría de QA asistido 30/97 PASS; Área 3 1312/1312 PASS; integración 21/21 PASS. Resultado global: FAILURE por los cuatro fallos de Área 1 indicados.
 
 No se tocaron los snapshots externos ni se promovieron borradores a corpus. El SHA-256 global de las 180 sondas es `59fb2251b9a39684bc756b19b5cf994f0f0d91ea5d725431c3695aeaa76e5262`. El lote sigue no empírico, no gold, fuera de manifiestos y sin efecto en G-DATA-30 (0/30 READY_OFFLINE).
+
+
+## 2026-12-01 — LNG-011B.31: sincronización del kit de revisión de oraciones
+
+El workflow 46719198431 detectó que los `sourceTextSha256` del kit de revisión correspondían a la versión anterior de las muestras. El directorio del kit contenía únicamente `registry.json` y `review-templates.jsonl`, sin respuestas humanas ni adjudicaciones. Se regeneraron las 194 plantillas y 388 slots vacíos contra el JSONL y registro vigentes (97 variantes); se actualizaron hashes del texto, del archivo fuente, del registro fuente y del JSONL. El archivo nuevo tiene 248.769 bytes y SHA-256 `af0126042a5cb2888de246559a92f080717f3072a32e56cf7f979e29d7cffce1`.
+
+No se promovió ninguna muestra ni se modificaron manifiestos activos. 0 revisiones humanas; 0 gold; G-DATA-30 BLOQUEADA. La prueba de reproducibilidad se debe confirmar en CI posterior a la actualización.

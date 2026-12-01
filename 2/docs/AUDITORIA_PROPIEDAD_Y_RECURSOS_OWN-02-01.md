@@ -31,9 +31,9 @@ En el árbol versionado de \`2/\` no se encontró \`package-lock.json\`, \`npm-s
 
 En el corte previo a esta ampliación se revisaron los 33 módulos TypeScript existentes en \`2/src/\`. Todos sus imports de ejecución apuntan a módulos propios relativos del paquete; los imports de tipo también apuntan a contratos internos. No se encontraron imports de paquetes de terceros.
 
-Tras la incorporación del observador de superficie, Área 2 contiene 34 módulos TypeScript; el nuevo módulo solo importa tipos de \`./contracts.js\`.
+Tras el observador de superficie y el segmentador de grafemas, Área 2 contiene 35 módulos TypeScript. El módulo de grafemas solo importa tipos internos; el observador importa el segmentador, sin ciclo de runtime.
 
-Se revisaron además los 40 archivos de prueba tras añadir el test del observador y el guard de política propia. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
+El árbol de Área 2 contiene 41 archivos de prueba versionados tras añadir el observador, el guard de política propia y el segmentador. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
 
 ### 3.1 Carga dinámica y ejecución
 
@@ -54,17 +54,17 @@ No se encontraron bibliotecas Unicode externas, pero sí hay comportamientos lin
 
 Estas APIs no son programas ni paquetes de terceros instalados; forman parte de la plataforma JavaScript. Sin embargo, **no cumplen por sí mismas la exigencia más estricta de implementar nuestros propios algoritmos Unicode**. \`Intl.Segmenter\` también introduce una dependencia del comportamiento y de los datos Unicode del runtime. \`toLocaleLowerCase()\` sin locale explícito puede variar según el entorno.
 
-### Acción pendiente OWN-02-02
+### OWN-02-02 — estado: EN PROGRESO / PARCIAL
 
-Desarrollar internamente, con versión Unicode declarada y pruebas de conformidad propias:
+Desarrollar internamente, con tablas versionadas y pruebas propias. El primer paso ya se incorporó, con límites deliberadamente explícitos:
 
-1. Segmentación de grafemas y reglas para marcas combinantes, emoji, ZWJ, indicadores regionales, Hangul y escrituras relevantes.
-2. Normalización reversible o una representación interna que nunca destruya el texto fuente ni rompa offsets UTF-16.
-3. Conversión/casado Unicode determinista, con reglas por escritura y sin locale implícito del host.
-4. Corpus gold propio de casos Unicode y comparación de cada salida con offsets exactos.
-5. Migración gradual de los consumidores; no sustituir \`Intl.Segmenter\` sin pruebas de regresión y equivalencia de contratos.
+1. [~] Segmentación inicial de grafemas propia ya implementada en `src/grapheme-segmentation.ts`: marcas combinantes, CR/LF, Hangul, emoji/ZWJ, pares RI y subconjunto de viramas Indic. Usa rangos parciales; no declara UAX #29 completo.
+2. [ ] Normalización reversible o representación interna que nunca destruya el texto fuente ni rompa offsets UTF-16.
+3. [ ] Conversión/casado Unicode determinista, con reglas por escritura y sin locale implícito del host.
+4. [ ] Corpus gold propio de casos Unicode y comparación de cada salida con offsets exactos.
+5. [ ] Migración gradual de los consumidores antiguos; `Intl.Segmenter` sigue en `entity-mentions.ts` y `reviewed-descriptive-references.ts` hasta pruebas de regresión y equivalencia de contratos.
 
-Hasta cerrar OWN-02-02, las capacidades que usan esas APIs deben declararse parcialmente dependientes del runtime, no totalmente propias.
+El nuevo segmento de grafemas no llama a `Intl.Segmenter` ni a normalización del host. Hasta cerrar OWN-02-02, los extractores antiguos que sí usan esas APIs siguen parcialmente dependientes del runtime, no totalmente propios.
 
 ## 5. Recursos, diccionarios y corpus
 
@@ -87,13 +87,13 @@ No reutilizar un manuscrito del usuario como corpus de entrenamiento o evaluaci�
 |---|---|---|
 | Manifiesto directo | REVISADO | 0 runtime deps declaradas; TypeScript como devDependency |
 | Lockfiles | PARCIAL | Ninguno en \`2/\`; sin lockfile no se prueba árbol transitivo |
-| Imports de 34 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
-| Imports de 40 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
+| Imports de 35 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
+| Imports de 41 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
 | Procesos externos | NO IDENTIFICADOS | Barrido estático; repetir ante cambios |
 | Llamadas de red/servicios | NO IDENTIFICADAS | Barrido estático; repetir ante cambios |
 | Carga dinámica de módulos | NO IDENTIFICADA | \`import()\` detectado solo en tipos |
 | Recursos/corpus | PARCIAL | Sin datasets externos como archivos; tablas internas pendientes de procedencia |
-| Unicode propio | NO COMPLETO | \`Intl.Segmenter\` y \`String.normalize\` todavía dependen de runtime |
+| Unicode propio | PARCIAL | Segmentador propio de grafemas inicial; `Intl.Segmenter` y `String.normalize` siguen en módulos antiguos y cobertura de rangos incompleta |
 | CI reproducible de Área 2 | PENDIENTE | No se ejecutó workflow de paquete sobre el commit de esta ampliación |
 
 **Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados de Área 2. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan trazabilidad; y las funciones Unicode siguen dependiendo de APIs nativas del runtime.

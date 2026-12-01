@@ -94,3 +94,8 @@ Este resultado no certifica cobertura léxica ni convierte unidades candidatas e
 ## DATA-21 — conservación de cola cuando se agota el presupuesto
 
 La batería de unidades textuales prueba ahora también \`maxUnits: 1\` en las 97 variantes y exige un \`unprocessedRange\` exacto, literal y no vacío. La pasada completa permanece 97/97 complete; la pasada limitada entrega 97/97 partial esperados y 9.672 unidades UTF-16 pendientes. Reporte: \`../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`.
+
+
+## DATA-22 — preservación de colas en límites de tres capas
+
+Cada una de las 97 variantes ejecuta pruebas de presupuesto para grafemas, citas y candidatos numéricos. Las tres capas devuelven \`partial\` intencional y preservan el rango pendiente literal: 14.578, 9.215 y 194 unidades UTF-16 agregadas respectivamente. No se cuentan como procesadas. Ver ficha \`DATA_22_LAYER_BUDGETS_97_VARIANTS.md\` y reporte \`../reports/DATA-22-layer-budgets-97-2026-12-01.json\`.

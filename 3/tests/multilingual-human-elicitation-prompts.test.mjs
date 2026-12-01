@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { TARGET_CORPUS_LANGUAGES } from "../dist/multilingual-corpus-readiness.js";
 
 const path = new URL("../data/human-elicitation-prompts-30/prompts.jsonl", import.meta.url);
-const prompts = readFileSync(path, "utf8").trimEnd().split(/\\r?\\n/u).map(line => JSON.parse(line));
+const prompts = readFileSync(path, "utf8").trimEnd().split(String.fromCharCode(10)).map(line => JSON.parse(line));
 
 test("provides one independently authored elicitation prompt for each of the 30 base languages", () => {
   assert.equal(prompts.length, 30);

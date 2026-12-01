@@ -3,7 +3,7 @@
 **ID:** OWN-02-01  
 **Área:** 2 — Inteligencia narrativa y base de conocimiento  
 **Fecha de corte:** 2026-12-01  
-**Paquete inspeccionado:** 0.12.60  
+**Paquete inspeccionado:** 0.12.62  
 **Estado:** AUDITORÍA ESTÁTICA PARCIAL / DEUDA DE PROCEDENCIA Y DEPENDENCIAS TRANSITIVAS ABIERTA  
 **Política:** docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md
 
@@ -59,23 +59,23 @@ Consumidores verificados de la vista propia:
 - reviewed-descriptive-references.ts — normalización de etiquetas y perfiles con vuelta a offsets originales.
 - pronoun-antecedents.ts — valida formas de pronombre con normalizeProjectLookupKey y normaliza el conjunto declarado en el mismo idioma.
 - narrative-object-event-mentions.ts — deduplica las frases del lexicón de acciones y los marcadores contextuales con normalizeProjectLookupKey según el idioma del snapshot. La búsqueda literal sigue usando RegExp /giu; esta migración solo elimina NFC/case-fold runtime en la validación de claves.
-- literary-narrative-provider.ts — deduplica marcadores contextuales con normalizeProjectLookupKey y el idioma del snapshot antes de pasarlos al productor. El matching del texto sigue delegado a la lógica del productor.
+- literary-narrative-provider.ts — deduplica marcadores contextuales con normalizeProjectLookupKey y el idioma del snapshot antes de pasarlos al productor.
+- narrative-action-relation-candidates.ts — compara excerpt y actionPhrase con la vista propia, usando el idioma del snapshot.
+- narrative-action-relation-review.ts — valida la forma de acción revisada con la misma vista.
+- narrative-action-relation-graph.ts — comprueba la correspondencia acción/evidencia con la vista propia antes de proyectar el grafo.
+- implicit-subject-candidates.ts — aplica la vista reversible por oración a verbos, coordinadores y subordinadores; remapea coincidencias a los offsets UTF-16 del texto original.
+- verbal-ellipsis-candidates.ts — usa la vista propia para las claves de forma de preposición; el reconocimiento de superficie sigue siendo regex Unicode.
 
 Las pruebas de pronoun-antecedents cubren la equivalencia española entre Él y E + COMBINING ACUTE + l, comprueban el mismo candidato y conservan el fragmento literal y sus offsets. También impiden volver a usar normalize(), toLowerCase() o toLocaleLowerCase() directamente en ese módulo.
 
 ### 4.3 Usos de normalización/case-fold del runtime aún pendientes
 
-El barrido encontró operaciones NFC/NFD y case-fold del runtime para claves de texto en estos siete módulos:
+El barrido encontró una comparación NFC/case-fold del runtime todavía pendiente para frases de acción en un módulo. Además hay conversiones de minúsculas más acotadas para identificadores y palabras auxiliares:
 
-- implicit-subject-candidates.ts — NFC/NFD y toLowerCase() sobre marcadores y formas de tabla.
-- literary-narrative-provider.ts — NFC y toLocaleLowerCase() al crear claves de marcadores.
-- narrative-action-relation-candidates.ts — comparación de evidencia/frases.
-- narrative-action-relation-graph.ts — validación y comparación de frases de acción.
-- narrative-action-relation-review.ts — comparación de evidencia con frase revisada.
-- narrative-graph-envelope.ts — comparación de excerpt y actionPhrase.
+- narrative-graph-envelope.ts — comparación NFC/case-fold de excerpt y actionPhrase; el envelope actual no transporta el idioma de origen, por lo que no es seguro migrarlo a una vista dependiente de idioma hasta ampliar ese contrato.
 - narrative-object-event-mentions.ts — deduplicación de frases y marcadores.
 
-También aparecen toLowerCase() en relative-clause-candidates.ts para palabras inglesas auxiliares; en shared-subject-candidates.ts y verbal-ellipsis-candidates.ts para clases/identificadores; y en módulos de adquisición para hashes, tags e identificadores ASCII. Estos usos se deben mantener separados de la normalización de texto multilingüe y revisar en su contexto.
+También aparecen toLowerCase() en relative-clause-candidates.ts para palabras inglesas auxiliares, en shared-subject-candidates.ts y verbal-ellipsis-candidates.ts para clases/identificadores y en módulos de adquisición para hashes, tags e identificadores ASCII. La conversión de claves de preposición en verbal-ellipsis-candidates.ts ya usa la vista propia. Estos usos restantes se deben mantener separados de la normalización de texto multilingüe.
 
 No se deben sustituir ciegamente las operaciones NFD por normalizeProjectLookupKey: el módulo propio descompone y pliega un subconjunto, pero no reproduce toda la reordenación canónica. Cada migración requiere pruebas de equivalencia, offset y regresión de la salida específica.
 
@@ -113,20 +113,20 @@ El contenido literal dentro del repositorio no equivale a corpus humano, léxico
 | Procesos externos | NO IDENTIFICADOS | Barrido estático |
 | Red/servicios | NO IDENTIFICADOS | Barrido estático |
 | Intl.Segmenter | NO IDENTIFICADO | Barrido actual de módulos de producto |
-| Normalización/case runtime | PARCIAL | Siete módulos con normalización lingüística pendiente |
-| Consumidores con vista Unicode propia | 3 | entity-mentions, reviewed-descriptive-references, pronoun-antecedents |
+| Normalización/case runtime | PARCIAL | Un comparador de frases sin metadatos de idioma; quedan minúsculas auxiliares/identificadores |
+| Consumidores con vista Unicode propia | 10 | entity-mentions, reviewed-descriptive-references, pronoun-antecedents, narrative-object-event-mentions, literary-narrative-provider, narrative-action-relation-candidates, narrative-action-relation-review, narrative-action-relation-graph, implicit-subject-candidates, verbal-ellipsis-candidates (claves de preposición) |
 | Recursos/tablas lingüísticas | PARCIAL | Inventario estático; procedencia independiente y revisión experta pendientes |
 | Segmentación/normalización Unicode | PARCIAL | Código propio con alcance declarado; no UAX #29 ni NFC/NFD completos |
 
-**Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan evidencia de procedencia/revisión; y siete consumidores aún usan normalización/case-fold del runtime para claves de texto.
+**Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan evidencia de procedencia/revisión; y narrative-graph-envelope aún compara frases de acción con normalización/case-fold del runtime porque no dispone de idioma de origen.
 
-**Estado:** OWN-02-01 = PARCIALMENTE CERRADA. La inspección estática de imports/procesos/red queda documentada; permanecen abiertos los subcontroles de transitivas y procedencia de tablas. OWN-02-02 continúa en progreso: cinco consumidores utilizan la vista propia, mientras cinco módulos mantienen normalización/case-fold del runtime.
+**Estado:** OWN-02-01 = PARCIALMENTE CERRADA. La inspección estática de imports/procesos/red queda documentada; permanecen abiertos los subcontroles de transitivas y procedencia de tablas. OWN-02-02 continúa en progreso: diez consumidores utilizan la vista propia, mientras narrative-graph-envelope conserva una comparación runtime que requiere un cambio previo del contrato para transportar el idioma.
 
 ## 7. OWN-02-02 — orden de continuidad
 
 1. Completar vectores gold propios para descomposición, case-fold, turco, marcas combinantes y offsets por escritura.
 2. Implementar ordenación canónica de marcas con tabla interna acotada y evidencia explícita; no afirmar NFC/NFD completo.
-3. Migrar los siete módulos restantes que usan normalización/case-fold runtime para claves de texto, preservando los casos NFD y las salidas con pruebas de regresión.
+3. Transportar el idioma de origen al envelope de relaciones narrativas antes de sustituir su comparación runtime; preservar evidencia y offsets con pruebas de regresión.
 4. Añadir manifiesto de origen, alcance, cobertura por variante y revisión competente para cada tabla lingüística.
 5. Mantener extractores parciales donde no hay tablas/gold; no extrapolar listas a los 30 idiomas.
 6. Revisar de forma controlada un lockfile de herramientas de desarrollo si se decide fijar las transitivas; no añadir dependencias funcionales.

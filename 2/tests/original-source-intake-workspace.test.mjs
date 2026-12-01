@@ -1,0 +1,225 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
+import { auditOriginalSourceIntake, auditExitCode } from "../scripts/audit-original-source-intake.mjs";
+
+const LANGUAGES = [
+  "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
+  "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
+];
+
+async function createArea1Fixture(root) {
+  const packRoot=join(root,"data","own-language-packs");
+  await mkdir(packRoot,{recursive:true});
+  const packages=[];
+  const tagsByLanguage=new Map(LANGUAGES.map(code=>[code,[code]]));
+  for(let index=0;index<67;index+=1){
+    const language=LANGUAGES[index%LANGUAGES.length];
+    tagsByLanguage.get(language).push(language+"-x-"+String(index+1));
+  }
+  for(const language of LANGUAGES){
+    const manifestPath="packages/"+language+"/manifest.json";
+    const manifestDirectory=join(packRoot,"packages",language);
+    await mkdir(manifestDirectory,{recursive:true});
+    await writeFile(join(manifestDirectory,"manifest.json"),JSON.stringify({
+      schemaVersion:"1.0.0",baseLanguage:language,
+      targetVariantTags:tagsByLanguage.get(language),resources:[]
+    }),"utf8");
+    packages.push({baseLanguage:language,manifestPath});
+  }
+  await writeFile(join(packRoot,"registry.json"),JSON.stringify({
+    schemaVersion:"1.0.0",registryId:"OWN-LANGUAGE-PACKS-30",
+    requiredLanguageCount:30,packages
+  }),"utf8");
+  return {root,tagsByLanguage};
+}
+
+function sourceRows(){
+  const values=[
+    {documentId:"original-en-doc-1",sourceId:"original-en-source-1",sourceOwnerId:"internal-author-a",partition:"development",genre:"narrative-prose",text:"An original project-authored account begins beside the old station."},
+    {documentId:"original-en-doc-2",sourceId:"original-en-source-2",sourceOwnerId:"internal-author-b",partition:"validation",genre:"personal-chronicle",text:"A second original account follows the quiet road toward the harbor."},
+    {documentId:"original-en-doc-3",sourceId:"original-en-source-3",sourceOwnerId:"internal-author-a",partition:"test",genre:"narrative-prose",text:"The third original account records a different evening at the station."}
+  ];
+  return values.map(item=>({
+    schemaVersion:"1.0.0",...item,variantTag:"en",script:"Latn",direction:"ltr",
+    rightsGrantReference:"internal-project-authorship:"+item.documentId,
+    sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],
+    rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",
+    piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",
+    rightsReviewReference:"internal-rights-review:"+item.documentId,
+    privacyStatus:"approved",privacyReviewReference:"internal-privacy-review:"+item.documentId,
+    goldReviewStatus:"pending",goldReviewerReferences:[],goldAdjudicated:false
+  }));
+}
+function jsonl(rows){return rows.map(row=>JSON.stringify(row)).join("\n")+"\n";}
+function resourceFor(text,overrides={}){
+  const bytes=Buffer.from(text,"utf8");
+  return {
+    resourceId:"project-owned-en-literary-v1",family:"literary-corpus",
+    relativePath:"corpora/en/literary-corpus.jsonl",format:"jsonl",
+    byteLength:bytes.byteLength,sha256:sha256BytesNode(bytes),
+    languageTag:"en",variantTags:["en"],observedScripts:["Latn"],direction:"ltr",
+    origin:"project-authored",rightsHolderReference:"project",
+    rightsGrantReference:"internal-project-rights:en",
+    creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:en-001",
+    createdAt:"2026-12-01T00:00:00.000Z",privacyStatus:"non-personal",
+    review:{status:"pending",reviewerReferences:[],evidenceReference:"awaiting-independent-review"},
+    ...overrides
+  };
+}
+import { sha256Bytes as sha256BytesNode } from "../dist/index.js";
+
+async function stageEnglishLiterary(workspace,resourceOverrides={}){
+  const directory=join(workspace,"targets","en","literary-corpus");
+  const rows=sourceRows(),text=jsonl(rows),bytes=Buffer.from(text,"utf8");
+  await writeFile(join(directory,"documents.jsonl"),bytes);
+  await writeFile(join(directory,"resource.json"),JSON.stringify(resourceFor(text,resourceOverrides),null,2)+"\n");
+  return {rows,text,bytes};
+}
+async function fixture(t){
+  const root=join(tmpdir(),"area2-private-intake-"+process.pid+"-"+Math.random().toString(16).slice(2));
+  const area1Root=join(root,"area1"),workspace=join(root,"workspace");
+  await mkdir(root,{recursive:true});
+  await createArea1Fixture(area1Root);
+  t.after(async()=>rm(root,{recursive:true,force:true}));
+  return {root,area1Root,workspace};
+}
+
+test("prepara 30 idiomas, 97 tags y 194 slots vacíos sin crear documentos",async t=>{
+  const f=await fixture(t);
+  const result=await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  assert.equal(result.status,"workspace-prepared-no-corpus-created");
+  assert.equal(result.baseLanguageCount,30);
+  assert.equal(result.targetVariantCount,97);
+  assert.equal(result.familyCount,2);
+  assert.equal(result.slotCount,194);
+  assert.equal(result.corpusDocumentsCreated,0);
+  assert.equal(result.contentGenerated,false);
+  assert.equal(result.productIntakeEligible,false);
+  assert.equal(await readFile(join(f.workspace,"targets","en","literary-corpus","documents.jsonl"),"utf8"),"");
+  const template=JSON.parse(await readFile(join(f.workspace,"targets","en","literary-corpus","resource.template.json"),"utf8"));
+  assert.equal(template.family,"literary-corpus");
+  assert.equal(template.languageTag,"en");
+  assert.equal(template.byteLength,null);
+  const plan=JSON.parse(await readFile(join(f.workspace,"intake-plan.json"),"utf8"));
+  assert.equal(plan.targets.length,97);
+  assert.equal(plan.slotCount,194);
+});
+
+test("la preparación repetida preserva documentos existentes y no sobrescribe el staging",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const path=join(f.workspace,"targets","en","literary-corpus","documents.jsonl");
+  await writeFile(path,"contenido local que debe preservarse");
+  const result=await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  assert.ok(result.counts.filesPreserved>=1);
+  assert.equal(await readFile(path,"utf8"),"contenido local que debe preservarse");
+});
+
+test("rechaza un workspace existente sin plan para evitar apropiarse de archivos ajenos",async t=>{
+  const f=await fixture(t);
+  await mkdir(f.workspace,{recursive:true});
+  await writeFile(join(f.workspace,"keep.txt"),"do not overwrite");
+  await assert.rejects(
+    ()=>prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace}),
+    /ya contiene archivos y no tiene intake-plan/
+  );
+  assert.equal(await readFile(join(f.workspace,"keep.txt"),"utf8"),"do not overwrite");
+});
+
+test("el preflight vacío informa 194 slots no recibidos y conserva las puertas cerradas",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  assert.equal(report.status,"empty");
+  assert.equal(report.baseLanguageCount,30);
+  assert.equal(report.targetVariantCount,97);
+  assert.equal(report.expectedSlotCount,194);
+  assert.equal(report.notReceivedSlotCount,194);
+  assert.equal(report.documentCount,0);
+  assert.equal(report.signatureVerificationPerformed,false);
+  assert.equal(report.humanAuthorshipAuthenticated,false);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  assert.equal(report.interpretation,"BLOCKED");
+  assert.equal(auditExitCode(report),3);
+});
+
+test("extrae métricas de un original staged pero lo deja pending hasta revisión humana y firma",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const staged=await stageEnglishLiterary(f.workspace);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"pending-human-review");
+  assert.equal(slot.documentCount,3);
+  assert.equal(slot.meetsStructuralMinimum,true);
+  assert.equal(slot.distinctSourceCount,3);
+  assert.equal(slot.distinctSourceOwnerCount,2);
+  assert.equal(slot.genreCount,2);
+  assert.deepEqual([...slot.partitions].sort(),["development","test","validation"]);
+  assert.equal(slot.resourceReviewStatus,"pending");
+  assert.equal(slot.reviewAssurance,"caller-attested-not-authenticated");
+  assert.equal(report.documentCount,3);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  assert.equal(auditExitCode(report),4);
+  const serialized=JSON.stringify(report);
+  for(const row of staged.rows) assert.equal(serialized.includes(row.text),false);
+  assert.equal(serialized.includes(staged.text),false);
+  assert.equal(serialized.includes("original-en-source-1"),false);
+});
+
+test("un recurso con revisión declarada approved queda pendiente de firma Ed25519",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{
+    review:{
+      status:"approved",
+      reviewerReferences:["internal-reviewer-a","internal-reviewer-b"],
+      evidenceReference:"internal-independent-review:en",
+      reviewedAt:"2026-12-01T12:00:00.000Z",
+      adjudicationReference:"internal-review-adjudication:en"
+    }
+  });
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"pending-signature-verification");
+  assert.equal(slot.reviewAssurance,"caller-attested-not-authenticated");
+  assert.equal(report.pendingSignatureSlotCount,1);
+  assert.equal(report.signatureVerificationPerformed,false);
+});
+
+test("detecta hash incorrecto y no procesa un JSONL que no coincide con sus bytes",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{sha256:"0".repeat(64)});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.match(slot.error,/SHA-256 declarado no coincide/);
+  assert.equal(slot.documentCount,0);
+});
+
+test("rechaza una fuente de terceros aunque tenga un permiso anotado",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{origin:"third-party-permission"});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.match(slot.error,/project-authored/);
+});

@@ -2036,3 +2036,20 @@ Se añadieron:
 - comando `verify:regional-orthography-drafts` en `package.json`.
 
 El conjunto base ya tenía seis muestras en 30 idiomas (180); combinado con este lote son **582 muestras preliminares** para las 97 etiquetas objetivo en esta familia. Todo permanece en `drafts/`, con revisión nativa y confirmación formal de derechos pendientes. No se modifica ningún manifiesto ni se eleva el contador de pares aprobados. G-DATA-30 sigue bloqueada. La ejecución CI de esta nueva entrega está pendiente; no se declara prueba aprobada hasta que termine.
+
+
+## Resultado definitivo CI — LNG-011B.20, ortografía Unicode regional (2026-12-01)
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46699327222  
+**HEAD probado:** `1e095324bd84cf14edca2bcc349e0331c70e3ff7`.
+
+La primera ejecución encontró un espacio final en una muestra mixta `en-CA`; se corrigió el texto de todas las filas con trim de bordes, se recalcularon los puntos de código y se actualizaron el índice y los digests. La versión final publicada es:
+- 402 muestras / 67 variantes / 30 grupos de idioma.
+- 6 tipos por variante; 67/67 variantes con cobertura estructural.
+- 409.466 bytes UTF-8.
+- SHA-256: `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`.
+- Pruebas nuevas aprobadas: casos 819–822 (4/4).
+
+**CI completa:** Type-check/build de las tres áreas correctos; Área 1 1001/1004 (tres fallos preexistentes CLDR/UCD: test 320 hashes XML suplementarios; test 974 conteo UCD esperado 28 frente a 29; test 976 hash provisional de `auxiliary/LineBreakTest.txt`); Área 2 891/891; Área 3 1215/1221 (seis fallos de readiness/report/locale en su carpeta propietaria); integración cruzada 21/21. Workflow global FAILURE, no verde.
+
+El lote de ortografía sigue en `drafts/`, no registrado en los manifiestos funcionales, con revisión nativa y derechos pendientes. No es gold ni corpus empírico; no aumenta la cobertura aprobada ni cambia G-DATA-30.

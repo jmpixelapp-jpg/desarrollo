@@ -123,3 +123,15 @@ Para los ocho idiomas sin presencia en las listas Common Corpus/MOT se document�
 - **ro:** Wikisource por obra; JRC-Acquis solo auxiliar paralelo/traducido, no corpus original automático.
 
 No descargar ni incorporar sin revisión de derechos, procedencia, originalidad y privacidad por registro. La búsqueda no cambia el estado: 0 documentos admitidos, 0/30 corpus reales.
+
+## Evaluación dirigida adicional: hi, ro y ta — 2026-12-01
+
+Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` para cuatro fichas nuevas y las condiciones de admisión.
+
+- **hi:** IIT Bombay English-Hindi Corpus v2.0 declara 45.075.242 oraciones monolingües hindi y CC BY-NC 4.0 para la compilación, pero advierte que las fuentes incorporadas mantienen licencias propias. Candidato solo para evaluación no comercial tras revisión por fuente; no apto para paquetes funcionales propios.
+- **ro:** ELRC_1144 describe un corpus monolingüe rumano de webs culturales públicas, pero el catálogo consultado no publica licencia del contenido. `Access Rights: public` no equivale a dominio público ni permiso comercial; estado bloqueado por derechos.
+- **ta:** Thamizhmalai declara Apache-2.0 en la tarjeta, pero su descripción de páginas públicas no demuestra derechos de las obras subyacentes; estado bloqueado por procedencia. Tamil Literature Corpus declara CC BY-NC-SA 4.0 y 4.839.830 palabras; solo candidato no comercial, con titularidad/colaboradores por verificar.
+- No se descargó ninguno de los cuatro candidatos. No existen hashes locales ni admisión.
+- Los manifiestos propios de Área 1 para hi/ro/ta siguen con `resources: []`; el registro maestro de paquetes está en `tracking-only`. Los corpus externos no pueden sustituir los datos creados/encargados con derechos del proyecto requeridos para esos paquetes.
+
+**Estado:** fuentes candidatas adicionales 4 fichas / 3 idiomas; corpus reales acreditados 0/30; Puerta A abierta.

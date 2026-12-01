@@ -145,6 +145,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
   const sourcePartitionAssignments=new Map();
   const sourceOwnerAssignments=new Map();
   const resourceRows=[];
+  const unhandledResourceRows=[];
   const ignoredResourceCount=Object.create(null);
   const manifestErrors=[];
   let manifestCount=0;
@@ -202,12 +203,15 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       if(!variantRows.has(tag)) variantRows.set(tag,{
         language:code,languageTag:tag,resourceCount:0,approvedResourceCount:0,
         pendingResourceCount:0,documentCount:0,families:{},status:"not-received",
+        unhandledResourceCount:0,unhandledResourceFamilies:Object.create(null),
         lexiconEntryCount:0,lexiconResourceCount:0,lexiconReviewStatus:"not-received",
         orthographySampleCount:0,orthographyResourceCount:0,orthographyReviewStatus:"not-received",orthographySampleTypeCounts:{}
       });
     }
 
     let languageDocuments=0;
+    let languageUnhandledResourceCount=0;
+    const languageUnhandledResourceFamilies=Object.create(null);
     let languageLexiconEntries=0;
     let languageLexiconResources=0;
     let languageOrthographySamples=0;
@@ -303,7 +307,36 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
         continue;
       }
       if(!CORPUS_FAMILIES.has(resource.family)) {
-        ignoredResourceCount[resource.family]=(ignoredResourceCount[resource.family]??0)+1;
+        const family=typeof resource.family==="string"&&resource.family.trim()
+          ? resource.family
+          : "unknown";
+        const supportedTags=Array.isArray(resource.variantTags)
+          ? [...new Set(resource.variantTags.filter(tag=>
+              typeof tag==="string"&&manifest.targetVariantTags.includes(tag)))]
+          : [];
+        if(supportedTags.length===0&&typeof resource.languageTag==="string"&&
+           manifest.targetVariantTags.includes(resource.languageTag)) {
+          supportedTags.push(resource.languageTag);
+        }
+        ignoredResourceCount[family]=(ignoredResourceCount[family]??0)+1;
+        languageUnhandledResourceCount+=1;
+        languageUnhandledResourceFamilies[family]=(languageUnhandledResourceFamilies[family]??0)+1;
+        for(const tag of supportedTags) {
+          const row=variantRows.get(tag);
+          if(row) {
+            row.unhandledResourceCount+=1;
+            row.unhandledResourceFamilies[family]=(row.unhandledResourceFamilies[family]??0)+1;
+          }
+        }
+        unhandledResourceRows.push(Object.freeze({
+          baseLanguage:code,
+          resourceId:typeof resource.resourceId==="string"?resource.resourceId:null,
+          family,
+          status:"unsupported-family",
+          format:typeof resource.format==="string"?resource.format:null,
+          resourceReviewStatus:typeof resource.review?.status==="string"?resource.review.status:"unknown",
+          variantTags:supportedTags
+        }));
         continue;
       }
       corpusResourceCount+=1;
@@ -414,6 +447,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       orthographySampleCount:languageOrthographySamples,
       orthographyResourceCount:languageOrthographyResources,
       orthographyStatus:languageOrthographyResources===0?"not-received":"pending-review",
+      unhandledResourceCount:languageUnhandledResourceCount,
+      unhandledResourceFamilies:Object.freeze({...languageUnhandledResourceFamilies}),
       corpusStatus:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
       lexiconStatus:languageLexiconResources===0?"not-received":"pending-review",
       targetVariantTags:targets,
@@ -511,10 +546,17 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     declaredApprovedCorpusResourceCount,
     pendingCorpusResourceCount,
     ignoredNonCorpusResourceCount:ignoredResourceCount,
+    unhandledResourceCount:unhandledResourceRows.length,
+    unhandledResourceFamilies:Object.freeze({...ignoredResourceCount}),
+    unhandledResources:Object.freeze(unhandledResourceRows),
     documentCount:totalDocuments,
     totalTextUnits,
-    status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||unregisteredLexiconDraftAudit.status==="blocked"||unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"?"partial":"observed",
+    status:manifestCount===0?"blocked":anyManifestError?"partial":
+      (corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0&&unhandledResourceRows.length===0?"empty":
+      unhandledResourceRows.length>0||anyMissing||resourceRows.some(item=>item.status==="blocked")||
+      pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||
+      unregisteredLexiconDraftAudit.status==="blocked"||
+      unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -531,7 +573,10 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
             ? "El registro léxico no registrado v0.3.0 no superó la auditoría; permanece bloqueado y fuera del inventario aceptado."
             : "No se encontró un registro adicional de borradores léxicos no registrados v0.3.0.",
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
-      "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
+      "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus.",
+      unhandledResourceRows.length>0
+        ? "Hay familias de recursos no implementadas: se enumeran por identificador, idioma y variante, no se leen ni se cuentan como corpus y fuerzan estado partial."
+        : "No hay familias adicionales no implementadas en los manifiestos inspeccionados.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
       trustStore && attestationsRoot
         ? "El modo firmado valida creador y todos los revisores para cada recurso approved; una firma ausente o inválida bloquea el recurso sin fallback."
@@ -599,6 +644,8 @@ export async function main(argv=process.argv.slice(2)) {
       approvedCorpusResourceCount:report.approvedCorpusResourceCount,
       declaredApprovedCorpusResourceCount:report.declaredApprovedCorpusResourceCount,
       pendingCorpusResourceCount:report.pendingCorpusResourceCount,
+      unhandledResourceCount:report.unhandledResourceCount,
+      unhandledResourceFamilies:report.unhandledResourceFamilies,
       expectedLanguageCount:report.expectedLanguageCount,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");

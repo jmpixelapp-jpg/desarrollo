@@ -14,6 +14,7 @@ import {
   MAX_ENTITY_NAME_UNITS,
   type NarrativeEntityCatalogEntry
 } from "./entity-mentions.js";
+import { createProjectUnicodeView, normalizeProjectLookupKey } from "./project-unicode-view.js";
 
 export const DESCRIPTIVE_PROFILE_LINKER_VERSION = "0.2.0";
 export const DEFAULT_DESCRIPTIVE_REFERENCE_MATCHES = 2_000;
@@ -131,8 +132,8 @@ interface NormalizedText {
   readonly originalEnds: readonly number[];
 }
 
-function normalizeLabel(value: string): string {
-  return value.normalize("NFC").toLowerCase().replace(/\s+/gu, " ").trim();
+function normalizeLabel(value: string, language: string): string {
+  return normalizeProjectLookupKey(value, { language, collapseWhitespace: true });
 }
 
 function escapeRegExp(value: string): string {
@@ -158,46 +159,13 @@ function compareStable(a: string, b: string): number {
  * Las secuencias de espacios se convierten en un espacio, pero su rango
  * original completo permanece asociado al carácter normalizado.
  */
-function normalizeTextWithSourceOffsets(text: string): NormalizedText {
-  if (typeof Intl.Segmenter !== "function") {
-    throw new Error("El runtime no proporciona Intl.Segmenter; no se puede garantizar el mapeo Unicode de offsets.");
-  }
-
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  const parts: string[] = [];
-  const originalStarts: number[] = [];
-  const originalEnds: number[] = [];
-  let pendingWhitespace: { start: number; end: number } | undefined;
-
-  const append = (value: string, start: number, end: number): void => {
-    parts.push(value);
-    for (let index = 0; index < value.length; index += 1) {
-      originalStarts.push(start);
-      originalEnds.push(end);
-    }
+function normalizeTextWithSourceOffsets(text: string, language: string): NormalizedText {
+  const view = createProjectUnicodeView(text, { language, collapseWhitespace: true });
+  return {
+    value: view.value,
+    originalStarts: view.originalStarts,
+    originalEnds: view.originalEnds
   };
-
-  for (const part of segmenter.segment(text)) {
-    const end = part.index + part.segment.length;
-    if (/^\s+$/u.test(part.segment)) {
-      if (pendingWhitespace) {
-        pendingWhitespace.end = end;
-      } else {
-        pendingWhitespace = { start: part.index, end };
-      }
-      continue;
-    }
-
-    if (pendingWhitespace && parts.length > 0) {
-      append(" ", pendingWhitespace.start, pendingWhitespace.end);
-    }
-    pendingWhitespace = undefined;
-
-    const normalized = part.segment.normalize("NFC").toLowerCase();
-    if (normalized) append(normalized, part.index, end);
-  }
-
-  return { value: parts.join(""), originalStarts, originalEnds };
 }
 
 function buildProfileLabelGroups(
@@ -321,7 +289,7 @@ function buildProfileLabelGroups(
         }
       }
 
-      const normalized = normalizeLabel(form.text);
+      const normalized = normalizeLabel(form.text, input.snapshot.language);
       if (!normalized) throw new Error("La forma queda vacía después de normalizarla.");
       if (profileLabelKeys.has(normalized)) {
         throw new Error("Un perfil no puede repetir descripciones equivalentes.");
@@ -427,7 +395,7 @@ export function discoverReviewedDescriptiveReferences(
     throw new Error("Los perfiles generan un patrón excesivo; divida los perfiles en lotes.");
   }
 
-  const normalizedText = normalizeTextWithSourceOffsets(input.snapshot.text);
+  const normalizedText = normalizeTextWithSourceOffsets(input.snapshot.text, input.snapshot.language);
   const matcher = new RegExp(expression, "gu");
   const findings: EngineFinding<DescriptiveReferenceValue>[] = [];
   let truncated = false;
@@ -491,7 +459,8 @@ export function discoverReviewedDescriptiveReferences(
       limitations: [
         "La aprobación del perfil de origen no confirma automáticamente cada referencia posterior.",
         "Las etiquetas compartidas conservan todos sus candidatos y requieren desambiguación contextual.",
-        "Solo se reconocen coincidencias literales normalizadas con límites de palabra; no se infieren paráfrasis."
+        "Solo se reconocen coincidencias literales normalizadas con límites de palabra; no se infieren paráfrasis.",
+        "La equivalencia Unicode usa el subconjunto canónico explícito del proyecto; secuencias no cubiertas pueden producir falsos negativos y el texto fuente permanece intacto."
       ],
       extractor: {
         name: "narrative-intelligence/reviewed-descriptive-references",

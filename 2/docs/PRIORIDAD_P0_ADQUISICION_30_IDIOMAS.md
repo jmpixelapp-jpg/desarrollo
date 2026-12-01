@@ -583,3 +583,13 @@ CI 0.12.72: build y suite de Área 2 aprobados, auditor 30/97 aprobado e integra
 CI #46711320115: build Área 2 success; suite **909/909**; auditor success; Área 3 1259/1259; integración 2→3 15/15.
 
 Esto es una mejora técnica del control de borradores, no adquisición humana/empírica. Los lotes siguen AI-assisted, revisión nativa pending y derechos pending; no se registran ni promueven. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+## Enmienda DATA-26 — recepción privada antes de registro y extracción (2026-12-01)
+
+Área 2 ahora puede preparar un staging privado a partir de los manifiestos vigentes: 30 idiomas, 97 tags y dos familias por tag (literary/dialogue), **194 slots vacíos**. El generador no crea documentos ni textos. El preflight verifica archivos locales, UTF-8, byteLength, SHA-256, metadatos y JSONL y ejecuta el importador real de Área 2 para medir señales estructurales por variante, sin emitir contenido manuscrito.
+
+Comandos: `npm --prefix 2 run prepare:original-intake` y `npm --prefix 2 run audit:original-intake -- --project-id ID`. El workspace `2/.private-source-intake/` no se versiona. Estados pending-human-review/pending-signature-verification no equivalen a aprobado/autenticado; la ingesta Ed25519 existente sigue siendo obligatoria después del registro del recurso por Área 1.
+
+CI #46714559310: Área 2 918/918, Área 3 1275/1275, integración 2→3 15/15 y auditor QA success. Cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275 e integración 1→2→3 21/21; Área 1 1029/1032 (fallos 320/1002/1004 en verificación de XML/UCD/hash/licencias).
+
+Los 194 slots de staging no son datos recibidos. Corpus humano recibido 0; G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA. No usar textos sintéticos ni terceros para rellenar.

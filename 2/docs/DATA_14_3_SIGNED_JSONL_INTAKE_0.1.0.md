@@ -116,3 +116,9 @@ Se leyeron los 30 manifiestos publicados, sin inferir cobertura a partir de los 
 En el commit de código 3c960d2, typecheck/build de Áreas 2 y 3: correcto; Área 2: 855/855; integración Área 2→3: 15/15; integración cruzada 1→2→3: 21/21. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
 
 El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320, 941, 943) y cinco fallos de variantes regionales de Área 3 (595, 600, 601, 602, 617). Ninguno corresponde a Área 2; la integración cruzada pasó. Registro real: 30 paquetes, 97 variantes y cero recursos de corpus literario/dialogal/gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+## DATA-26 — staging privado previo a la ingesta firmada
+
+La ruta de ingesta Ed25519 sigue siendo el punto de admisión autenticada, pero necesita que Área 1 haya registrado previamente el recurso. Área 2 añade ahora un workspace local previo, `2/.private-source-intake/`, con 97 tags y dos familias separadas, y un preflight que devuelve bytes/hash/estructura/estados sin texto fuente. Ver `DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`.
+
+El preflight llama al importador no autenticado: nunca cambia `reviewAssurance` a `first-party-ed25519-signatures-verified`. Incluso un recurso cuyo manifiesto diga approved queda `pending-signature-verification` hasta que se ejecute la CLI `ingest:own-data` con trust store público y sobres Ed25519 reales del creador y todos los revisores. No se generan claves, identidades, firmas ni recursos en Área 1.

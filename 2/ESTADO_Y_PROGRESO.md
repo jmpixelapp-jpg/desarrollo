@@ -1594,3 +1594,13 @@ Validación: UTF-8 estricto/no BOM/LF, byteLength, SHA-256, JSONL, IDs, codePoin
 CI [#46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711320115): build Área 2 success, suite **909/909**, auditor 30/97 success, suite Área 3 **1259/1259**, integración 2→3 **15/15**.
 
 Límite: las 582 muestras son assistant-generated-original-sample, no escritura humana ni corpus empírico. Revisión nativa y derechos siguen pending. Las 62 variantes regionales usan baseline compartida, sin reclamar diferencias regionales. Colecciones fuera de manifests, productIntakeEligible false y gateEffect none. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA. Ver `docs/DATA_25_OWN_PUNCTUATION_DRAFT_AUDIT_30_97.md`.
+
+## DATA-26 — staging privado y preflight de originales (2026-12-01)
+
+Paquete **0.12.74**. Se añadieron un preparador de workspace privado y un preflight para recursos propios `literary-corpus`/`dialogue-corpus` en 30 idiomas y 97 tags. El staging prepara **194 slots vacíos**, conserva archivos existentes y no crea contenido narrativo. El preflight comprueba bytes, UTF-8, SHA-256, metadatos y filas JSONL; ejecuta el importador real y devuelve solo métricas, nunca texto.
+
+Estados separados: not-received, blocked, partial, pending-human-review y pending-signature-verification. El preflight no autentica firmas, no modifica manifests de Área 1 y no abre G-DATA/G-EXTRACT.
+
+CI #46714559310: build Áreas 2/3 success; Área 2 **918/918**, auditor success; Área 3 **1275/1275**, integración 2→3 **15/15**. Workflow cruzado #46714559329: build 1/2/3 success, Área 2 918/918, Área 3 1275/1275 e integración 1→2→3 21/21; 3 fallos de Área 1 en tests 320/1002/1004 sobre XML/UCD/hash/licencia.
+
+No se recibieron originales reales por esta implementación; los 194 slots siguen vacíos. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA. Ver `docs/DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`.

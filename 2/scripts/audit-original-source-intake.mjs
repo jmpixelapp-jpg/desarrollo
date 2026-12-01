@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+/**
+ * Preflight local de fuentes originales. Extrae señales con el importador propio,
+ * pero no autentica firmas ni admite recursos al producto/G-DATA/G-EXTRACT.
+ * El informe solo contiene métricas, hashes y referencias; nunca texto fuente.
+ */
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { ingestSourceCorpusJsonlResource, sha256Bytes, utf8ByteLength } from "../dist/index.js";
+
+const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
+const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
+const DEFAULT_WORKSPACE=resolve(SCRIPT_DIRECTORY,"../.private-source-intake");
+const LANGUAGE_CODES=Object.freeze([
+  "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
+  "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
+]);
+const FAMILIES=Object.freeze(["literary-corpus","dialogue-corpus"]);
+const WORKSPACE_ID="motor-literario/original-source-intake-workspace";
+const WORKSPACE_VERSION="0.1.0";
+const MAX_METADATA_BYTES=1024*1024;
+const MAX_RESOURCE_BYTES=256*1024*1024;
+
+function within(root,candidate){
+  const path=relative(root,candidate);
+  return path===""||(path!==".."&&!path.startsWith(".."+sep)&&!isAbsolute(path));
+}
+function safeRelative(value,label){
+  if(typeof value!=="string"||!value||value.includes("\\")||value.includes(":")||
+     value.split("/").some(part=>part===""||part==="."||part===".."))throw new Error(label+" contiene una ruta relativa no segura.");
+  return value;
+}
+async function readRegularFile(root,relativePath,label,maxBytes){
+  safeRelative(relativePath,label);
+  const rootReal=await realpath(root);
+  const path=resolve(rootReal,relativePath);
+  if(!within(rootReal,path))throw new Error(label+" sale de la raíz permitida.");
+  const info=await lstat(path,{bigint:true});
+  if(info.isSymbolicLink()||!info.isFile()||info.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");
+  const real=await realpath(path);
+  if(!within(rootReal,real))throw new Error(label+" resuelve fuera de la raíz permitida.");
+  return {path,bytes:await readFile(path),byteLength:Number(info.size)};
+}
+function parseJson(text,label){
+  try{return JSON.parse(text);}catch{throw new Error(label+" no contiene JSON válido.");}
+}
+async function loadCatalog(area1Root){
+  const root=await realpath(resolve(area1Root));
+  const registryFile=await readRegularFile(root,"data/own-language-packs/registry.json","registro maestro",2*1024*1024);
+  const registry=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(registryFile.bytes),"registro maestro");
+  if(registry?.schemaVersion!=="1.0.0"||registry?.registryId!=="OWN-LANGUAGE-PACKS-30"||
+     registry?.requiredLanguageCount!==30||!Array.isArray(registry.packages)||registry.packages.length!==30) {
+    throw new Error("El registro de Área 1 no contiene exactamente 30 paquetes.");
+  }
+  const packages=new Map();
+  const targets=[];
+  for(const entry of registry.packages){
+    const code=entry?.baseLanguage;
+    if(!LANGUAGE_CODES.includes(code)||packages.has(code))throw new Error("Idioma inválido o duplicado en el registro maestro.");
+    const manifestPath=safeRelative(entry.manifestPath,"manifestPath");
+    const file=await readRegularFile(root,"data/own-language-packs/"+manifestPath,"manifiesto "+code,2*1024*1024);
+    const manifest=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(file.bytes),"manifiesto "+code);
+    if(manifest?.baseLanguage!==code||!Array.isArray(manifest.targetVariantTags)||manifest.targetVariantTags.length===0) {
+      throw new Error("Manifiesto incompleto para "+code+".");
+    }
+    const tags=manifest.targetVariantTags;
+    if(tags.some(tag=>typeof tag!=="string"||tag.trim()!==tag||tag.split("-")[0].toLowerCase()!==code)||
+       new Set(tags.map(tag=>tag.toLowerCase())).size!==tags.length)throw new Error("Tags inválidos o duplicados en "+code+".");
+    packages.set(code,{manifestPath,targetVariantTags:[...tags]});
+    for(const tag of tags)targets.push({baseLanguage:code,languageTag:tag,manifestPath});
+  }
+  if(packages.size!==30||targets.length!==97||new Set(targets.map(item=>item.languageTag.toLowerCase())).size!==97) {
+    throw new Error("La cobertura debe coincidir con los 30 idiomas y los 97 tags actuales.");
+  }
+  return {root,packages,targets};
+}
+function assertPlan(plan,catalog){
+  if(plan?.workspaceId!==WORKSPACE_ID||plan?.schemaVersion!==WORKSPACE_VERSION||
+     plan?.status!=="template-only-not-data"||plan?.baseLanguageCount!==30||
+     plan?.targetVariantCount!==97||plan?.familyCount!==2||plan?.slotCount!==194||
+     !Array.isArray(plan.targets)||plan.targets.length!==97)throw new Error("intake-plan.json no es una plantilla compatible.");
+  const planTags=new Set();
+  for(const item of plan.targets){
+    if(!catalog.packages.has(item.baseLanguage)||typeof item.languageTag!=="string"||
+       item.languageTag.split("-")[0].toLowerCase()!==item.baseLanguage||planTags.has(item.languageTag.toLowerCase())) {
+      throw new Error("intake-plan.json contiene un idioma/tag inválido.");
+    }
+    planTags.add(item.languageTag.toLowerCase());
+    const live=catalog.targets.find(target=>target.languageTag.toLowerCase()===item.languageTag.toLowerCase());
+    if(!live||live.baseLanguage!==item.baseLanguage)throw new Error("intake-plan.json no coincide con el registro vigente de Área 1.");
+    if(!Array.isArray(item.families)||item.families.length!==2||
+       item.families.some(family=>!FAMILIES.includes(family.family)))throw new Error("Familias inválidas en intake-plan.json.");
+  }
+  if(planTags.size!==97)throw new Error("El plan no cubre exactamente 97 tags.");
+}
+function safeError(error){
+  const message=error instanceof Error?error.message:"Error de preflight desconocido.";
+  return message.length>500?message.slice(0,500):message;
+}
+function emptySlot(target,family){
+  return {
+    baseLanguage:target.baseLanguage,languageTag:target.languageTag,family,
+    status:"not-received",documentCount:0,resourceByteLength:0,resourceSha256:null,
+    totalTextUnits:0,distinctSourceCount:0,distinctSourceOwnerCount:0,genreCount:0,
+    partitions:[],resourceReviewStatus:"not-present",reviewAssurance:"not-authenticated",
+    meetsStructuralMinimum:false,missingRequirements:["No se ha recibido un JSONL original."],
+    warningCount:0,omissionCount:0,error:null,
+    documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
+    resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
+  };
+}
+function makeLanguageSummary(targets,slots){
+  return LANGUAGE_CODES.map(language=>{
+    const tags=targets.filter(item=>item.baseLanguage===language).map(item=>item.languageTag);
+    const items=slots.filter(item=>item.baseLanguage===language);
+    return Object.freeze({
+      language,
+      targetVariantCount:tags.length,
+      receivedSlotCount:items.filter(item=>item.documentCount>0).length,
+      notReceivedSlotCount:items.filter(item=>item.status==="not-received").length,
+      preflightCompleteSlotCount:items.filter(item=>item.meetsStructuralMinimum).length,
+      pendingHumanReviewCount:items.filter(item=>item.status==="pending-human-review").length,
+      pendingSignatureCount:items.filter(item=>item.status==="pending-signature-verification").length,
+      blockedSlotCount:items.filter(item=>item.status==="blocked").length,
+      partialSlotCount:items.filter(item=>item.status==="partial").length,
+      documentCount:items.reduce((sum,item)=>sum+item.documentCount,0)
+    });
+  });
+}
+export async function auditOriginalSourceIntake({
+  area1Root=DEFAULT_AREA1_ROOT,
+  workspace=DEFAULT_WORKSPACE,
+  projectId
+}={}){
+  if(typeof projectId!=="string"||!projectId.trim()||projectId.length>256)throw new TypeError("projectId debe proporcionarse explícitamente.");
+  const catalog=await loadCatalog(area1Root);
+  const workspacePath=resolve(workspace);
+  const workspaceInfo=await lstat(workspacePath,{bigint:true});
+  if(workspaceInfo.isSymbolicLink()||!workspaceInfo.isDirectory())throw new Error("workspace debe ser un directorio real, no simbólico.");
+  const workspaceReal=await realpath(workspacePath);
+  const planFile=await readRegularFile(workspaceReal,"intake-plan.json","intake-plan.json",4*1024*1024);
+  const plan=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(planFile.bytes),"intake-plan.json");
+  assertPlan(plan,catalog);
+  const slots=[];
+  for(const target of catalog.targets){
+    for(const family of FAMILIES){
+      const result=emptySlot(target,family);
+      try{
+        const raw=await readRegularFile(workspaceReal,result.documentsPath,"documents.jsonl",MAX_RESOURCE_BYTES);
+        result.resourceByteLength=raw.byteLength;
+        if(raw.byteLength===0){
+          slots.push(Object.freeze(result));
+          continue;
+        }
+        const resourceFile=await readRegularFile(workspaceReal,result.resourcePath,"resource.json",MAX_METADATA_BYTES);
+        const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
+        if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
+        const resource=parseJson(resourceText,"resource.json");
+        if(resource?.family!==family||resource?.languageTag!==target.languageTag||
+           !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
+           resource.variantTags[0]!==target.languageTag||
+           resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
+          throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
+        }
+        const decoded=new TextDecoder("utf-8",{fatal:true}).decode(raw.bytes);
+        if(decoded.startsWith("\uFEFF"))throw new Error("documents.jsonl no admite BOM UTF-8.");
+        if(utf8ByteLength(decoded)!==raw.byteLength)throw new Error("La representación UTF-8 no coincide con los bytes recibidos.");
+        const digest=sha256Bytes(raw.bytes);
+        if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
+        if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
+        const ingestion=ingestSourceCorpusJsonlResource({
+          projectId,
+          baseLanguage:target.baseLanguage,
+          targetVariantTags:catalog.packages.get(target.baseLanguage).targetVariantTags,
+          resource,
+          rawBytes:raw.bytes,
+          jsonlText:decoded
+        });
+        const coverage=ingestion.variantResults.find(item=>item.languageTag===target.languageTag);
+        if(!coverage)throw new Error("El importador no devolvió cobertura para el tag de la fuente.");
+        Object.assign(result,{
+          status:coverage.meetsStructuralMinimum
+            ?(resource.review.status==="pending"?"pending-human-review":"pending-signature-verification")
+            :(ingestion.documentCount>0?"partial":"not-received"),
+          documentCount:ingestion.documentCount,
+          resourceSha256:digest,
+          totalTextUnits:ingestion.totalTextUnits,
+          distinctSourceCount:coverage.distinctSourceCount,
+          distinctSourceOwnerCount:coverage.distinctSourceOwnerCount,
+          genreCount:coverage.genreCount,
+          partitions:[...coverage.partitions],
+          resourceReviewStatus:resource.review.status,
+          reviewAssurance:ingestion.reviewAssurance,
+          meetsStructuralMinimum:coverage.meetsStructuralMinimum,
+          missingRequirements:[...coverage.missingRequirements],
+          warningCount:ingestion.warnings.length,
+          omissionCount:ingestion.omissions.length,
+          error:null
+        });
+      }catch(error){
+        if(error?.code==="ENOENT"){
+          if(result.resourceByteLength>0){
+            result.status="blocked";
+            result.error="Falta resource.json para un JSONL recibido.";
+            result.missingRequirements=[result.error];
+          }
+        }else{
+          result.status="blocked";
+          result.error=safeError(error);
+          result.missingRequirements=[result.error];
+        }
+      }
+      slots.push(Object.freeze(result));
+    }
+  }
+  const received=slots.filter(item=>item.documentCount>0);
+  const notReceived=slots.filter(item=>item.status==="not-received").length;
+  const blocked=slots.filter(item=>item.status==="blocked").length;
+  const partial=slots.filter(item=>item.status==="partial").length;
+  const pendingReview=slots.filter(item=>item.status==="pending-human-review").length;
+  const pendingSignature=slots.filter(item=>item.status==="pending-signature-verification").length;
+  const structurallyComplete=slots.filter(item=>item.meetsStructuralMinimum).length;
+  const status=received.length===0?"empty":
+    (blocked>0||partial>0||notReceived>0)?"partial":
+    pendingReview>0?"pending-human-review":
+    "pending-signature-verification";
+  const report=Object.freeze({
+    audit:"motor-literario/original-source-intake-preflight",
+    version:"0.1.0",
+    status,
+    projectId,
+    baseLanguageCount:30,
+    targetVariantCount:97,
+    familyCount:2,
+    expectedSlotCount:194,
+    receivedSlotCount:received.length,
+    notReceivedSlotCount:notReceived,
+    structurallyCompleteSlotCount:structurallyComplete,
+    partialSlotCount:partial,
+    blockedSlotCount:blocked,
+    pendingHumanReviewSlotCount:pendingReview,
+    pendingSignatureSlotCount:pendingSignature,
+    documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
+    totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
+    totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),
+    languages:Object.freeze(makeLanguageSummary(catalog.targets,slots)),
+    slots:Object.freeze(slots),
+    evidenceAssurance:"caller-attested-not-authenticated",
+    humanAuthorshipAuthenticated:false,
+    rightsReviewAuthenticated:false,
+    signatureVerificationPerformed:false,
+    productIntakeEligible:false,
+    gateEffect:"none",
+    interpretation:"BLOCKED",
+    warnings:Object.freeze([
+      "El preflight procesa los bytes localmente y emite solo métricas; no copia manuscritos al informe.",
+      "Este paso no autentica identidad, autoría humana, revisión lingüística, derechos ni firmas Ed25519.",
+      "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
+      "La integración en Área 1 y la ingesta firmada existente son pasos separados."
+    ]),
+    omissions:Object.freeze([
+      "Todo tag/familia sin archivo JSONL aparece como not-received.",
+      "Los recursos pending requieren revisión humana independiente.",
+      "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519."
+    ])
+  });
+  return report;
+}
+function parseArguments(argv){
+  const result={area1Root:DEFAULT_AREA1_ROOT,workspace:DEFAULT_WORKSPACE,projectId:null,output:null,help:false};
+  for(let index=0;index<argv.length;index++){
+    const token=argv[index];
+    if(token==="--help"||token==="-h"){result.help=true;continue;}
+    if(!["--area1-root","--workspace","--project-id","--output"].includes(token))throw new Error("Argumento no reconocido: "+token);
+    const value=argv[index+1];
+    if(typeof value!=="string"||!value||value.startsWith("--"))throw new Error("Falta el valor de "+token+".");
+    index++;
+    if(token==="--area1-root")result.area1Root=resolve(value);
+    if(token==="--workspace")result.workspace=resolve(value);
+    if(token==="--project-id")result.projectId=value;
+    if(token==="--output")result.output=resolve(value);
+  }
+  if(!result.help&&(!result.projectId||!result.projectId.trim()))throw new Error("--project-id es obligatorio.");
+  return result;
+}
+function helpText(){
+  return [
+    "Audita originales locales propios antes de su registro y firma.",
+    "Uso: npm --prefix 2 run audit:original-intake -- --project-id ID [--area1-root RUTA] [--workspace RUTA] [--output RUTA]",
+    "Lee 97 tags × 2 familias, verifica bytes/hash/JSONL y ejecuta el extractor propio.",
+    "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
+    "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
+  ].join("\n");
+}
+export function auditExitCode(report){
+  if(report.status==="empty")return 3;
+  if(report.blockedSlotCount>0)return 2;
+  if(report.status==="partial")return 4;
+  if(report.pendingHumanReviewSlotCount>0||report.pendingSignatureSlotCount>0)return 4;
+  return 0;
+}
+export async function main(argv=process.argv.slice(2)){
+  const args=parseArguments(argv);
+  if(args.help){process.stdout.write(helpText()+"\n");return 0;}
+  const report=await auditOriginalSourceIntake(args);
+  const exitCode=auditExitCode(report);
+  const output=JSON.stringify({...report,cliExitCode:exitCode},null,2)+"\n";
+  if(args.output){
+    await mkdir(dirname(args.output),{recursive:true});
+    await writeFile(args.output,output,{encoding:"utf8",mode:0o600});
+    process.stdout.write(JSON.stringify({
+      status:report.status,exitCode,receivedSlotCount:report.receivedSlotCount,
+      notReceivedSlotCount:report.notReceivedSlotCount,structurallyCompleteSlotCount:report.structurallyCompleteSlotCount,
+      blockedSlotCount:report.blockedSlotCount,pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
+      pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,
+      output:args.output
+    })+"\n");
+  }else process.stdout.write(output);
+  return exitCode;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  main().then(code=>{process.exitCode=code;}).catch(error=>{
+    process.stderr.write((error instanceof Error?error.message:String(error))+"\n");
+    process.exitCode=1;
+  });
+}

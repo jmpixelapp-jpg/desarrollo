@@ -364,3 +364,23 @@ Se añadió `src/multilingual-human-response-receipt.ts` para validar el manifie
 **Estado conservador:** incluso un recibo estructuralmente válido queda en `awaiting-independent-verification` y declara `countsAsHumanCorpus=false`. Este módulo no abre artefactos, no recalcula SHA-256, no autentica participantes, no comprueba la autoría ni aprueba calidad lingüística. La comprobación criptográfica debe ejecutarse sobre los bytes originales en custodia privada, por un proceso independiente, y su resultado debe quedar auditado.
 
 Se añadieron seis pruebas para el caso válido en cola, consentimiento no concedido, variante fuera de catálogo, digest pendiente, inclusión indebida del texto privado, material de terceros, traducción de semilla e identificadores no conformes. La CI debe confirmar type-check, build y pruebas antes de considerar verificado el código.
+
+
+## 39. Auditoría de bytes de respuestas humanas en staging privado — 2026-12-01
+
+Se añadió `scripts/multilingual-human-response-audit.mjs`, que enlaza recibos minimizados con archivos reales de respuesta en staging privado. El manifiesto JSONL contiene `receipt` (metadatos sin texto privado) y `responseFile` (ruta relativa al directorio del manifiesto). El auditor confina rutas al staging, resuelve y comprueba symlinks, exige archivo regular y recalcula SHA-256 y longitud desde los bytes leídos.
+
+El proceso **no decodifica, imprime, devuelve ni guarda el texto de respuesta**. Su informe solo expone número de línea, identificador de respuesta, estado y códigos de hallazgo. Comprueba también consentimiento, catálogo de variantes, privacidad del recibo y unicidad de identificadores mediante el validador TypeScript.
+
+Ejecución desde `3/` después de compilar:
+
+```sh
+npm run build
+node scripts/multilingual-human-response-audit.mjs /ruta/privada/manifest.jsonl
+```
+
+El directorio del manifiesto debe contener o referenciar exclusivamente archivos privados bajo ese mismo directorio; no se permiten rutas absolutas, segmentos `..` ni symlinks que salgan del staging. Se añadió `.gitignore` para `staging-human-responses/`, `private-human-responses/` y manifiestos privados con sufijo `.human-response.private.jsonl`. Esta exclusión reduce el riesgo de commit accidental, pero no reemplaza controles de acceso, cifrado, backups ni política de retención.
+
+Un resultado `bytes-verified-awaiting-independent-review` solo acredita coincidencia de bytes y validación estructural del recibo. No acredita que el consentimiento sea jurídicamente suficiente, no autentica autoría, no prueba originalidad y no admite la respuesta al corpus. El resultado mantiene `countsAsHumanCorpus=false`; la revisión independiente, evaluación lingüística y decisión de admisión permanecen separadas.
+
+Se añadieron pruebas con archivos temporales para hash real correcto, alteración de bytes, tamaño incorrecto, consentimiento retirado, ruta fuera del staging, IDs duplicados y ausencia de filtración del contenido privado en el informe. No se añadieron respuestas humanas ni archivos privados al repositorio.

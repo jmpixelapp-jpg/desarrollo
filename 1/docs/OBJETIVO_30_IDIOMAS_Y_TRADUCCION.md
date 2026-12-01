@@ -4,6 +4,17 @@
 **Alcance:** ingesta, comprensión narrativa, análisis literario, traducción de libros completos y asistencia de escritura.
 **Regla de calidad:** nunca declarar un idioma completo por el mero hecho de detectarlo o aceptar su código.
 
+## PRIORIDAD DE EJECUCIÓN OBLIGATORIA — PRIMERO OBTENER DATOS, DESPUÉS INTERPRETAR
+
+La prioridad inmediata es completar la adquisición y verificación de los paquetes de datos lingüísticos de los **30 idiomas** de la lista. La interpretación lingüística correcta de esos datos es la fase posterior y queda bloqueada hasta superar la puerta **G-DATA-30** descrita en `PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+Orden obligatorio:
+1. **Adquisición (LNG-011A–D):** localizar fuentes, revisar licencias, obtener recursos, corpus y datos gold, conservar procedencia, verificar checksums, normalizar sin destruir originales y preparar uso offline para los 30 idiomas.
+2. **Puerta G-DATA-30:** demostrar 30/30 paquetes completos, legales, íntegros, versionados, con variantes relevantes, corpus/gold y CI reproducible.
+3. **Interpretación (LNG-012 y capacidades asociadas):** recién después implementar y evaluar detección, segmentación, morfología, sintaxis, léxico, pragmática, nombres y comprensión en cada idioma/variante.
+
+**Estado de partida:** 0/30 paquetes completos de datos lingüísticos reales acreditados. El catálogo BCP 47, los perfiles `metadata-only`, la aceptación de locales por ICU/`Intl.Segmenter`, los marcadores léxicos curados y los fixtures sintéticos no cuentan como adquisición de datos. No declarar soporte operativo ni adelantar la fase de interpretación. La instrucción que gobierna cada sesión es `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
 ## 1. Catálogo oficial de idiomas
 
 1. en — Inglés

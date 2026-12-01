@@ -3173,3 +3173,6 @@ Confirmación posterior: la integración global para el commit `7b53fb2e67c509af
 La puerta de adquisición ahora puede recibir el inventario explícito de variantes objetivo desde los manifiestos de Área 1. Se validan los tags BCP 47, se rechazan registros fuera del alcance y se muestran variantes objetivo/cubiertas/ausentes por idioma. Si falta una variante, el idioma no obtiene `candidate-ready`; sin mapa declarado se conserva `not-scoped`, evitando declarar cobertura regional por inferencia.
 
 Pruebas de variantes completas, faltantes, fuera de alcance y listas duplicadas. CI de Área 3: **1129/1129**, cero fallos (run #46555196077). Integración global #46555196084 seguía en ejecución. No se recibieron datos propios autorizados; corpus real 0/30.
+
+
+Confirmación de integración readiness 0.4.0 para commit `c1a3a2c9d785f5881c2330a31191d877008961e1`: workflow global #46555196084 SUCCESS con Área 1 892/892, Área 2 715/715, Área 3 1129/1129 e integración 21/21; workflow Área 2→3 #46555196076 SUCCESS con 715/715, 1129/1129 y 15/15. Cero fallos en ambos.

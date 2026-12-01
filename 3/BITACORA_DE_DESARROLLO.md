@@ -1,3 +1,10 @@
+### 2026-11-30 — Resultado de integraciones cruzadas posteriores
+
+- **Área 3:** workflow [#46550716112](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716112), commit `f8619e3e42dfdfb34739061f2ee4efb251831f17`, terminó **SUCCESS**.
+- **Integración real Área 2→3:** el paso de integración real y la suite de Área 3 terminaron SUCCESS, pero el workflow [#46550716119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716119) quedó FAILURE por una prueba unitaria de Área 2: `2/src/verbal-ellipsis-candidates.ts` fue interpretado por el escáner de imports como si contuviera el especificador externo `], key:`. Typecheck/build de ambas áreas pasó. No se modificó Área 2; el fallo pertenece a su test de política de imports.
+- **Integración global:** [#46550627567](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550627567) falló en el mismo test de Área 2. Área 1 y Área 3 unit tests y la integración real de contratos pasaron; typecheck/build de las tres áreas pasó.
+- **Acción:** se documenta el bloqueo y se deja a Área 2 corregir su scanner/test. No se modifica fuera de `3/`.
+
 ### 2026-11-30 — Fuente ONU clasificada para evaluación paralela
 
 - Se incorporó al registro la fuente United Nations Parallel Corpus: registros oficiales/documentos parlamentarios declarados de dominio público, seis idiomas oficiales, traducciones humanas alineadas por oración y cobertura temporal 1990–2014.

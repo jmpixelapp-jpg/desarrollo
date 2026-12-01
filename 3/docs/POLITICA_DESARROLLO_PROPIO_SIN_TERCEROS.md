@@ -1,0 +1,114 @@
+# Política rectora de desarrollo propio — sin programas de terceros
+
+**Ámbito:** proyecto Motor Literario completo; esta copia y las decisiones operativas de Área 3 viven en `3/docs/`.  
+**Prioridad:** obligatoria y transversal.  
+**Principio del propietario:** todo el producto, sus algoritmos, motores, modelos, analizadores, adaptadores y herramientas funcionales se diseñan y desarrollan por el propio proyecto. No se resolverán capacidades del producto instalando, integrando, envolviendo o llamando programas de terceros.
+
+## 1. Regla no negociable
+
+**El Motor Literario es desarrollo propio de principio a fin. Nosotros diseñamos, especificamos, implementamos, probamos, documentamos y mantenemos sus componentes.**
+
+No adoptar como solución funcional programas, bibliotecas, frameworks, SDK, paquetes, motores, servicios, APIs, plataformas de IA, modelos preentrenados, correctores, traductores, OCR, parsers, segmentadores, detectores lingüísticos, bases de conocimiento o herramientas de análisis creados por terceros.
+
+No se permite:
+- añadir una dependencia de terceros para implementar una función del producto;
+- delegar una operación a un ejecutable, servicio web, API o modelo externo;
+- incorporar código copiado, adaptado o generado a partir de la implementación de otro proyecto sin autorización explícita y revisión de procedencia/licencia;
+- ocultar una dependencia tras un adaptador propio, un proceso local o una interfaz intercambiable;
+- declarar que un módulo es propio cuando su comportamiento esencial lo realiza software o un modelo ajeno;
+- usar un producto externo como sustituto temporal y dejarlo como dependencia implícita.
+
+La regla aplica a las tres áreas, al anfitrión, a las herramientas internas que se entreguen como parte del producto y a cualquier futura capacidad de los 30 idiomas y 870 pares de traducción.
+
+## 2. Qué significa «desarrollo propio»
+
+Se desarrollarán dentro del proyecto, con código y pruebas propios:
+- lectura, decodificación, formatos, estructura documental, OCR si se incorpora, segmentación y mapas de offsets;
+- detección de idioma, variante y escritura;
+- Unicode, grafemas, normalización reversible y reglas tipográficas;
+- tokenización, morfología, sintaxis, semántica, correferencia y análisis narrativo;
+- gramática, ortografía, estilo, continuidad, trama, causalidad y evaluación;
+- motores de traducción, generación, alineación y control de calidad;
+- modelos de datos, persistencia, indexación, búsqueda, caché y orquestación;
+- interfaz, herramientas de diagnóstico, pruebas, corpus de validación y documentación.
+
+Cada componente debe tener especificación, responsable/área propietaria, diseño, implementación original, pruebas, límites, historial de cambios y evidencia de validación.
+
+## 3. Herramientas de construcción y plataforma
+
+No confundir software funcional de terceros con infraestructura necesaria para editar, versionar o ejecutar el desarrollo. El objetivo es que **ningún programa externo aporte capacidades al producto final**.
+
+Estado conocido de Área 3 al redactar esta política:
+- `3/package.json` declara TypeScript `^5.9.3` como `devDependency`, utilizado por los scripts de typecheck/build. Es una herramienta de compilación externa, no una capacidad de runtime del producto; aun así, debe permanecer inventariada y no se debe presentar como desarrollo propio.
+- El paquete declara Node.js `>=22.13.0` como entorno de ejecución. Node.js es infraestructura externa de plataforma, no una biblioteca de dominio.
+- GitHub se utiliza como alojamiento/versionado y GitHub Actions como CI. No son motores funcionales del producto.
+
+Estas herramientas actuales son **excepciones de infraestructura explícitas y visibles**, no autorización para añadir más dependencias. Si el propietario exige que también compilador, runtime, sistema operativo, control de versiones y CI sean íntegramente propios, se deberá abrir un proyecto técnico independiente para construir/sustituir esa infraestructura; no afirmar que ya se cumple. Cualquier cambio de esta excepción requiere decisión documentada del propietario.
+
+## 4. Dependencias: política de admisión
+
+- Dependencias de runtime del producto: **cero dependencias de terceros**.
+- SDK, frameworks, paquetes de dominio, modelos preentrenados y servicios externos: **prohibidos**.
+- Nuevas herramientas de desarrollo externas: no añadir sin autorización explícita del propietario y justificación documentada; la regla por defecto es no incorporarlas.
+- Antes de cada cambio de `package.json`, lockfile, workflow o configuración, auditar el árbol de dependencias y explicar qué ejecuta cada elemento.
+- No instalar paquetes por conveniencia. Preferir implementar la capacidad internamente, con alcance acotado y pruebas.
+- No descargar ni ejecutar binarios externos como parte de build, test, instalación o runtime del producto.
+
+## 5. Datos, corpus y propiedad intelectual
+
+Desarrollar corpus y fixtures propios siempre que sea posible. Para cualquier material externo usado exclusivamente como dato de evaluación:
+- registrar origen, autor/proveedor, licencia, versión, fecha, checksum, permisos, idioma/variante y finalidad;
+- comprobar que la licencia permite el uso concreto;
+- separar claramente datos de evaluación de código y componentes funcionales;
+- no incorporar código, modelos, pesos, diccionarios o bases de terceros como si fueran propios;
+- no usar material sin procedencia o con licencia incompatible.
+
+Los ejemplos de prueba creados por el equipo deben identificarse como sintéticos/propios y no presentarse como corpus representativo real sin evaluación adicional.
+
+## 6. Diseño de algoritmos propios
+
+- Preferir algoritmos deterministas, explicables, auditables y ejecutables localmente.
+- Especificar entradas, salidas, complejidad, memoria, límites, casos adversos y criterios de abstención antes de implementar.
+- En capacidades lingüísticas, crear perfiles y recursos internos por idioma/variante; no asumir que una regla de un idioma sirve para los demás.
+- En traducción, no integrar APIs ni modelos preentrenados ajenos. Diseñar y entrenar/desarrollar el motor propio, sus recursos y su evaluación; documentar de forma realista el coste, datos, hardware y límites. No prometer calidad literaria sin corpus y evaluación humana.
+- No llamar «IA propia» a un wrapper que envía texto a un servicio/modelo de terceros.
+
+## 7. Revisión obligatoria de cada contribución
+
+Antes de aceptar una implementación, responder en la documentación:
+1. ¿Quién creó el código y los recursos?
+2. ¿Qué dependencias directas y transitivas existen?
+3. ¿Se ejecuta algún programa, servicio, API o modelo externo?
+4. ¿Qué parte exacta del comportamiento es código propio?
+5. ¿Qué licencia/procedencia tienen los datos y recursos?
+6. ¿Se puede ejecutar offline y reproducir el resultado?
+7. ¿Qué pruebas demuestran que el componente funciona sin servicios ni software funcional de terceros?
+
+Si una respuesta no se conoce, el componente queda **pendiente de auditoría** y no se declara propio ni validado.
+
+## 8. Regla de continuidad para cualquier IA o desarrollador
+
+Al iniciar una sesión:
+1. Leer esta política antes de modificar código.
+2. Leer `3/INSTRUCCIONES_IA.md`, prioridad 30 idiomas, mapa de integración, plan, estado, backlog y bitácora.
+3. Inspeccionar código, `package.json`, lockfiles, imports, workflows y CI del área relevante.
+4. Identificar el primer pendiente de mayor prioridad y desarrollar una solución propia dentro de la carpeta asignada.
+5. No añadir ni recomendar dependencias o servicios de terceros como atajo.
+6. Documentar archivos, diseño, pruebas ejecutadas, resultados, dependencias, licencias, límites y commit.
+7. Si el cambio requiere otra área, documentar el contrato/propuesta en la carpeta propia; no editar archivos ajenos.
+
+## 9. Relación con la prioridad de 30 idiomas
+
+Esta política no reduce la meta: primero obtención y preservación verificable de los 30 idiomas (Fase A), luego interpretación (Fase B), y finalmente evaluación de los 870 pares direccionales de traducción. Cada capacidad se desarrollará internamente. No declarar cobertura por aceptar códigos, usar un paquete externo o ejecutar un servicio remoto.
+
+## 10. Estado de cumplimiento de Área 3 al crear esta política
+
+- Código de dominio: desarrollado en el repositorio del proyecto; requiere auditoría progresiva de procedencia de cada módulo.
+- Dependencias de runtime declaradas en `3/package.json`: ninguna.
+- Herramienta externa de desarrollo declarada: TypeScript `^5.9.3`.
+- Plataforma/runtime: Node.js; alojamiento y CI: GitHub.
+- Auditoría de dependencias transitivas y lockfiles: pendiente de inventario completo.
+- Cumplimiento de «cero software externo incluso en la infraestructura»: **no acreditado**. No ocultar esta limitación.
+- Cumplimiento del principio de producto propio sin motores/servicios externos: política obligatoria; requiere revisión continua del repositorio completo y de las otras áreas.
+
+**Esta política es una decisión de dirección del proyecto, no una afirmación de que toda la auditoría ya esté completada.**

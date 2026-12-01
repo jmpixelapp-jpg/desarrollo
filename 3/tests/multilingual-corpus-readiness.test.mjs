@@ -103,7 +103,12 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
     records,
     targetVariantTagsByLanguage: scope
   });
-  assert.equal(report.status, "candidate-ready-30");
+  assert.equal(report.status, "candidate-ready-30", JSON.stringify(report.languages.map(language => ({
+    language: language.language,
+    acceptedDocumentCount: language.acceptedDocumentCount,
+    blockers: language.blockers,
+    rejectedRecords: language.rejectedRecords.slice(0, 3)
+  }))));
   for (const language of report.languages) {
     assert.equal(language.variantCoverage.variants.length, scope[language.language].length);
     assert.ok(language.variantCoverage.variants.every(variant =>

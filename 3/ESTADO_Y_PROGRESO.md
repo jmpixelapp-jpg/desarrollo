@@ -1,3 +1,9 @@
+## CI del analizador superficial multilingüe — 2026-11-30
+
+- Área 3 typecheck/build/tests: **SUCCESS** en commit `4d2e364a5cd61a64b770157f9e5bfca11478df7b` — https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46549162996.
+- La suite incluye los tests nuevos de 30 perfiles y abstención. Integraciones cruzadas para ese commit aún pendientes en última consulta.
+- La aprobación de CI valida el código de superficie, no adquisición real ni interpretación morfosintáctica/semántica 30/30.
+
 ## Adquisición e interpretación real 30 idiomas — avance 2026-11-30
 
 - Investigación documental: fuentes candidatas identificadas en UD, Leipzig y OPUS. Registro en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. Se localizaron treebanks UD concretos para es, zh, ar, hi, ur, fa, ta y th; varios son paralelos, datos L2 o conjuntos de frases, por lo que no sirven indistintamente como corpus nativo general/literario. No se ha aprobado ni descargado ningún corpus: licencias y condiciones deben revisarse por colección.

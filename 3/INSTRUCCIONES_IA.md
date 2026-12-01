@@ -1,3 +1,7 @@
+## Prioridad inmediata: adquisición de datos reales en los 30 idiomas
+
+Leer y seguir `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. No confundir fixtures sintéticos con corpus auténtico. No afirmar cobertura lingüística por aceptar un código de idioma. Para cada idioma exigir documentos fuente autorizados, procedencia, derechos/privacidad revisados, hashes del original y texto canónico, variante/script gold, dos revisores y pruebas trazables. Área 1 es propietaria de la adquisición/decodificación; Área 3 define aceptación y consume DTOs serializados. No modificar archivos fuera de `3/`. La puerta A sigue abierta hasta evidencia 30/30.
+
 ## Control automático de desarrollo propio
 
 Antes de aceptar o añadir imports en `src/`, revisar `docs/AUDITORIA_DEPENDENCIAS_PROPIAS.md`. La suite incluye `tests/own-code-dependency-policy.test.mjs`, que rechaza imports no relativos y no nativos de Node.js en el código fuente. No introducir excepciones silenciosas ni allowlists. Esta prueba no sustituye la auditoría de dependencias transitivas, procesos externos, red o licencias.

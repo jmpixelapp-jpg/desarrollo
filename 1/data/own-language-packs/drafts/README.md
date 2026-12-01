@@ -69,3 +69,8 @@ Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y 
 ## Puntuación/tipografía para 62 variantes — LNG-011B.25
 
 `punctuation-regional-variants-67-v0.1.0/` contiene 372 muestras (6 tipos × 62 variantes compatibles) distribuidas en dos JSONL. Cinco tags Hant/TW/HK quedan excluidos porque la fuente china disponible usa escritura simplificada. La colección está marcada como borrador IA no empírico, con revisión lingüística y de derechos pendiente, sin integración al paquete ni efecto en G-DATA-30. Ver `docs/OWN_REGIONAL_PUNCTUATION_DRAFT_62.md`. La prueba reproducible contrasta el contenido de ambos lotes y los hashes con los archivos publicados.
+
+
+## Suplemento de puntuación en chino tradicional — LNG-011B.26
+
+`punctuation-traditional-chinese-v0.1.0/` aporta 30 muestras originales en escritura Hant para las cinco etiquetas previamente excluidas: seis por tag, 22.489 bytes UTF-8, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Con el lote de 62 variantes, la familia tipográfica tiene 402 muestras candidatas para las 67 variantes no-base. No son corpus humano ni normas regionales aprobadas; revisión y derechos pendientes, sin integración al paquete.

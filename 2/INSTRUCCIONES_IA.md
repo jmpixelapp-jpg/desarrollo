@@ -131,7 +131,7 @@ Antes de cerrar cada avance:
 
 ## 7. Forma de trabajo en cada sesión
 
-1. Lee los cinco documentos operativos.
+1. Lee los diez documentos operativos enumerados en la instrucción de arranque, incluida la política de desarrollo propio y la prioridad P0.
 2. Revisa los últimos commits y cambios de tu carpeta.
 3. Comprueba el estado real del código y de las pruebas; no confíes ciegamente en la bitácora.
 4. Selecciona una tarea prioritaria y concreta.
@@ -170,7 +170,7 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 
 ## 11. Prioridad inmediata
 
-Antes de continuar, ejecuta `OWN-02-01`: audita manifiestos, posibles lockfiles, imports, cargas dinámicas, ejecución de procesos, workflows y recursos del área; registra lo encontrado sin instalar ni borrar paquetes. Después retoma la prioridad P0. Consulta `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: auditar señales y cobertura, identificar recursos, cerrar brechas, implementar extracción y medirla con corpus anotados. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
+Consulta `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md` y el estado de `OWN-02-01`; no repitas controles ya ejecutados salvo que haya cambios de manifiestos, imports, recursos o workflows. Completa los subcontroles pendientes (transitivas, procedencia de tablas, Unicode propio y CI) sin instalar ni borrar paquetes. Después retoma la prioridad P0. Consulta `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: auditar señales y cobertura, identificar recursos, cerrar brechas, implementar extracción y medirla con corpus anotados. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
 
 
 ## 12. Gobierno del desarrollo integral

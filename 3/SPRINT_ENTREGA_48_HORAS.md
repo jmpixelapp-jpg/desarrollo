@@ -2,6 +2,12 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta interpreta únicamente datos de Carpeta 2 con procedencia e integridad comprobables.
 
+## Interpretación descriptiva 30/30 validada — CI #4201
+
+[GitHub Actions #4201](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733918021) terminó con **success**. La prueba cruzada leyó los 90 textos sintéticos originales de Área 1 y ejecutó `analyzeStyleMetrics` para los 30 idiomas (3 muestras por idioma). Se amplió el soporte de `style-metrics` a todos los códigos base, con segmentación de palabras `Intl.Segmenter` y puntuación terminal CJK/árabe/índica. Esto es interpretación descriptiva, no un corrector lingüístico completo.
+
+Se añadió también `scripts/analyze-own-language-sample-drafts.mjs`, que ejecuta métricas y `text-quality` y genera un informe JSON trazable sin copiar los textos al informe. El nuevo workflow #4207 ejecuta ese informe; resultado pendiente.
+
 ## CI integrada completada y siguiente incremento
 
 [GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382) pasó build/typecheck, suite completa de Carpeta 3 y pruebas de integración existentes (incluida la ruta real 1→2→3). Se identificó que el motor `style-metrics` solo aceptaba en/es/pt, aunque el contrato general ya enumeraba los 30 idiomas. Se amplió la métrica descriptiva a los 30 códigos con segmentación de palabras de `Intl.Segmenter` cuando el runtime la ofrece, fallback explícito y finales de oración CJK/árabe/índicos. Se añadió una prueba de integración que consume los 90 borradores de Carpeta 1 y comprueba 3 por idioma. **Validación de este nuevo cambio pendiente en CI #4201.**

@@ -62,7 +62,7 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
   } catch {
     throw new TypeError("El manifiesto no contiene UTF-8 válido.");
   }
-  const lines = manifestText.split(/\\r?\\n/u);
+  const lines = manifestText.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const ids = new Set();
   const records = [];
@@ -132,10 +132,10 @@ if (invokedPath && import.meta.url === invokedPath) {
   } else {
     try {
       const report = await auditMultilingualCorpusManifest(manifestPath);
-      process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
       if (report.status !== "verified-bytes") process.exitCode = 1;
     } catch (error) {
-      process.stderr.write(String(error?.message ?? error) + "\\n");
+      process.stderr.write(String(error?.message ?? error) + "\n");
       process.exitCode = 2;
     }
   }

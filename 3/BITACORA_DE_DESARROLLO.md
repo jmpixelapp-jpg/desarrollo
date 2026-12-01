@@ -3288,3 +3288,11 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Actualización:** informe de selección actualizado con resultados de LICENSE y discrepancias. Registro, prioridad, instrucciones, plan y estado documentan la nueva puerta de licencias.
 
 **Límites:** no se descargaron datos; no hay hashes locales ni derechos de texto fuente acreditados. No se modificó código ni se ejecutaron pruebas.
+
+## 2026-11-30 — Corrección de recuperación de README y verificación Includes text
+
+**Trabajo:** se repitió la lectura de README.md/README.txt y LICENSE.txt en los 30 repositorios UD seleccionados. Se confirmó 30/30 README (29 README.md y 1 README.txt para Dutch-Alpino) y 30/30 LICENSE.txt. El informe anterior indicaba 29/30 por buscar únicamente README.md; se corrigió.
+
+**Metadatos:** los 30 README declaran `Includes text: yes`. Esta señal solo indica que el paquete contiene texto; no resuelve derechos del texto subyacente. Se anotaron riesgos concretos: Chinese-GSD es tradicional; GSDSimp es conversión de escritura desde el tradicional; Portuguese-Bosque mezcla pt-PT/pt-BR; English-EWT incluye textos de LDC2012T13 con derechos de terceros. Chinese-GSD/Japanese-GSD tienen valores Parallel no triviales pendientes de aclaración. Dutch-Alpino se recuperó y ya no está pendiente.
+
+**Estado:** 30/30 README, 30/30 LICENSE, 30/30 Includes text yes; derechos de texto fuente aprobados 0/30; descargas 0; hashes 0; treebanks admitidos 0; paquetes propios 0/30. No se modificó código ni se descargaron datos de corpus.

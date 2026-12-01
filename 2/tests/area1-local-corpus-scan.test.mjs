@@ -96,6 +96,50 @@ test("recorre 30 manifiestos y todas las variantes declaradas en el fixture sin 
   } finally { await rm(root,{recursive:true,force:true}); }
 });
 
+
+test("expone familias de recursos aún no implementadas y evita declararlas como inventario vacío",async()=>{
+  const root=await createArea1Root();
+  try {
+    const manifestPath=join(root,"data","own-language-packs","packages","es","manifest.json");
+    const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
+    manifest.resources.push({
+      resourceId:"es-narrative-morphology-001",
+      family:"narrative-morphology",
+      relativePath:"resources/private-narrative-morphology.jsonl",
+      format:"jsonl",
+      variantTags:["es-ES"],
+      review:{status:"pending"},
+      privateMarker:"CONTENT_MUST_NOT_ENTER_THE_REPORT"
+    });
+    await writeFile(manifestPath,JSON.stringify(manifest,null,2));
+    const result=await scanArea1Packages({area1Root:root,projectId:"project-test"});
+    assert.equal(result.status,"partial");
+    assert.equal(result.corpusResourceCount,0);
+    assert.equal(result.unhandledResourceCount,1);
+    assert.deepEqual(result.unhandledResourceFamilies,{"narrative-morphology":1});
+    assert.equal(result.unhandledResources.length,1);
+    assert.deepEqual(result.unhandledResources[0],{
+      baseLanguage:"es",
+      resourceId:"es-narrative-morphology-001",
+      family:"narrative-morphology",
+      status:"unsupported-family",
+      format:"jsonl",
+      resourceReviewStatus:"pending",
+      variantTags:["es-ES"]
+    });
+    const es=result.languages.find(item=>item.language==="es");
+    assert.equal(es.unhandledResourceCount,1);
+    assert.deepEqual(es.unhandledResourceFamilies,{"narrative-morphology":1});
+    const esEs=result.variants.find(item=>item.languageTag==="es-ES");
+    assert.equal(esEs.unhandledResourceCount,1);
+    assert.deepEqual(esEs.unhandledResourceFamilies,{"narrative-morphology":1});
+    const serialized=JSON.stringify(result);
+    assert.equal(serialized.includes("CONTENT_MUST_NOT_ENTER_THE_REPORT"),false);
+    assert.equal(serialized.includes("private-narrative-morphology.jsonl"),false);
+    assert.equal(result.gateEffect,"none");
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
+
 test("ingiere JSONL staged de Área 1 y reporta extracción sin publicar textos",async()=>{
   const root=await createArea1Root({withResource:true});
   try {

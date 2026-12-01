@@ -15,8 +15,8 @@
   "totalSamples": 402,
   "totalFiles": 1,
   "dataFile": "samples.jsonl",
-  "dataFileByteLength": 409576,
-  "dataFileSha256": "09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443",
+  "dataFileByteLength": 409466,
+  "dataFileSha256": "b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691",
   "sampleTypes": [
     "base-script",
     "distinctive-letter-sequence",
@@ -86,8 +86,8 @@
         "en-CA-orth-005",
         "en-CA-orth-006"
       ],
-      "byteLength": 6407,
-      "sha256": "fa718f5cdd2bf6acb52cc6ef9cebfd87d27026ac17efccb5b7707bc80d65fca2",
+      "byteLength": 6397,
+      "sha256": "5e2423170111dd801bae79842425ad83e9235fc96513ace0f6f220ad1678a67a",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -317,8 +317,8 @@
         "es-MX-orth-005",
         "es-MX-orth-006"
       ],
-      "byteLength": 6170,
-      "sha256": "342e14c10a62fe19e7561947bf35cc8417b4a4d286ad089e9ddf274d66ef25aa",
+      "byteLength": 6160,
+      "sha256": "cbd76a30bbaec3a911e5fe136ff53879c3a3725e4d28e27b0aa3dbb94b553bac",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -401,8 +401,8 @@
         "fr-CA-orth-005",
         "fr-CA-orth-006"
       ],
-      "byteLength": 6165,
-      "sha256": "e7e3b71d910423aeb3ef760416d895ccb2ac617f8df798bd16592ec73147b39f",
+      "byteLength": 6155,
+      "sha256": "7787ade0f65943c2dd506ea292f4df371f3106976bba93990fadb083ef809c69",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -527,8 +527,8 @@
         "ru-UA-orth-005",
         "ru-UA-orth-006"
       ],
-      "byteLength": 6262,
-      "sha256": "cf5f995a788ee1b45eba7e50135e04b22a55e100b777e44d43975bcf14d24f5e",
+      "byteLength": 6252,
+      "sha256": "cec6da898daeff2c4a347eaeec60fb5afd215d2882eeecad3f90889ff1482e61",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -865,8 +865,8 @@
         "bn-IN-orth-005",
         "bn-IN-orth-006"
       ],
-      "byteLength": 6744,
-      "sha256": "78b2b6b28fcfa03851d239bc5ecdf5468f7cc2de4cdd0caad78ee02c9ee6d520",
+      "byteLength": 6734,
+      "sha256": "351c5c93d0d612fbb2fbd75999918301499664097c1eda36105a4532b80d66f2",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -886,8 +886,8 @@
         "ur-PK-orth-005",
         "ur-PK-orth-006"
       ],
-      "byteLength": 6560,
-      "sha256": "ab4511188143e724fe7acda2f8354379304fc9c255e068bc1bd2c105bc1ef8f3",
+      "byteLength": 6550,
+      "sha256": "b73f3d8a28a258a23158661e06ea32fa9772ae819272e48ea868220be847e02a",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -1054,8 +1054,8 @@
         "id-ID-orth-005",
         "id-ID-orth-006"
       ],
-      "byteLength": 6218,
-      "sha256": "a644bdb155272327255861caf0740eb196b8688b2bad12c5edc2109d00bae42a",
+      "byteLength": 6208,
+      "sha256": "f69799867bf0524ecfb9cfc87246f314970f0f2448defa3d7b1a00373cf2e7e9",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -1096,8 +1096,8 @@
         "el-GR-orth-005",
         "el-GR-orth-006"
       ],
-      "byteLength": 6504,
-      "sha256": "9ba1a5c72577543c5faf9e38d08e1a3483954c8df2a0e172fd71a664a0696dfe",
+      "byteLength": 6494,
+      "sha256": "82590694bff54fb76aa20b1d45d84a75ac6d3532c0e0da16faaf3c19983a8de0",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -1180,8 +1180,8 @@
         "ro-RO-orth-005",
         "ro-RO-orth-006"
       ],
-      "byteLength": 6144,
-      "sha256": "605395149b209268cca9f006b5a6497050257e22a5a5ac3481c3acd52df9e405",
+      "byteLength": 6134,
+      "sha256": "0ab0405c8eb2d3685dbbeb2e225b455493fa532a9d48f4cf7737b65c9313a529",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -1201,8 +1201,8 @@
         "ro-MD-orth-005",
         "ro-MD-orth-006"
       ],
-      "byteLength": 6054,
-      "sha256": "df978c4191b44a148211d707843c159ada85790d3cc57184f4fee5e2060c1102",
+      "byteLength": 6044,
+      "sha256": "2d73cb539a54d560fc62f0afe6999e306f5593d54cd0f3cdcbeebf43c4d9b8b8",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },
@@ -1222,8 +1222,8 @@
         "cs-CZ-orth-005",
         "cs-CZ-orth-006"
       ],
-      "byteLength": 6098,
-      "sha256": "8b8ce4f10a5df8a402170d93aeeb355d5d9c1f4d7c2b5684681662368310e496",
+      "byteLength": 6088,
+      "sha256": "fb8fc00a6db34e2bb044bad558e42738d2026595b072be0e8f4e5e321b9066a4",
       "reviewStatus": "pending-native-speaker-review",
       "rightsReviewStatus": "pending-formal-human-confirmation"
     },

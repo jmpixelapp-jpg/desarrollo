@@ -35,7 +35,7 @@ Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1�
 2. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (mandato prioritario: datos de los 30 idiomas primero).
 3. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
 4. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-5. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` (hallazgos de LNG-011A y estado por fuente/idioma).
+5. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` (fuentes candidatas por idioma).\n6. `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md` (licencias/README por recurso y derechos de origen pendientes).
 6. `CONTRATO_INTEGRACION.md`.
 7. `PLAN_DE_TRABAJO.md`.
 8. `ESTADO_Y_PROGRESO.md`.
@@ -193,3 +193,7 @@ Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
 Antes de elegir cualquier tarea, leer `GUIA_MAESTRA_DOCUMENTACION.md` y `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El gate G-DATA-30 gobierna el orden por encima del orden histórico de tareas lingüísticas. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+
+  
+### Subfase actual obligatoria — LNG-011A.3
+El inventario general está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y la auditoría de licencia por repositorio está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. Antes de adquirir datos, resolver derechos del texto original y compatibilidad con la regla del proyecto de no incorporar terceros. No contar license declaration ni README SHA como permiso o hash de corpus. Estado 0/30.

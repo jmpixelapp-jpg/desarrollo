@@ -1717,3 +1717,11 @@ Se incorporó el auditor `scripts/audit-cldr-locale-aliases.mjs`, el comando `np
 **Validación:** TypeScript/build del workflow previo ya había terminado correctamente, pero la suite de Área 1 para el commit que contiene las últimas pruebas aún está en ejecución; no se marca como aprobada hasta verificar el resultado final.
 
 **Estado funcional:** referencia CLDR ampliada, pero paquetes propios 0/30, variantes propias aprobadas 0/97, pares aprobados 0/1358; G-DATA-30 y LNG-012 BLOQUEADAS.
+
+## 2026-11-30 — evidencia adicional de herencia CLDR
+
+Se conservaron cinco XML CLDR solo de identidad para sostener la auditoría de herencia: zh_Hans, zh_Hans_CN, zh_Hant_TW, nb_NO y nn_NO. Manifiesto `data/reference/cldr/49/IDENTITY_ONLY_MANIFEST.json`, 2.342 bytes. Estos archivos están expresamente excluidos de los 29 regionales con contenido y no se cuentan como datos regionales adquiridos.
+
+La regresión `tests/cldr-locale-aliases.test.mjs` ahora verifica SHA-256/byteLength, SPDX y que no exista payload después del nodo identity. La suite completa del workflow que incluye esta corrección aún está pendiente; no declarar aprobado hasta revisar CI.
+
+Los paquetes funcionales propios permanecen 0/30 READY_OFFLINE, 0/97 variantes aprobadas y 0/1358 pares aprobados.

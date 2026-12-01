@@ -55,6 +55,8 @@ test("acepta los 30 códigos declarados y observa la escritura correspondiente",
     assert.equal(result.declaredLanguage, language, language);
     assert.ok(result.counts.scripts[expectedScript] > 0, language);
     assert.equal(result.observations.map(item => item.surface).join(""), text, language);
+    assert.equal(result.graphemeSegmentation.clusters.map(item => item.surface).join(""), text, language);
+    assert.equal(result.graphemeSegmentation.status, "complete", language);
     assert.ok(result.observations.every(item => item.end > item.start), language);
   }
 });

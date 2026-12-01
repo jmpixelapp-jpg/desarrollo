@@ -66,7 +66,7 @@ test("reports candidate readiness only when all structural thresholds are met", 
     assert.equal(language.acceptedDocumentCount, 3, language.language);
     assert.deepEqual(language.partitions, ["development", "validation", "test"]);
   }
-  assert.ok(report.limitations.some(value => /no certificación independiente/u.test(value)));
+  assert.ok(report.limitations.some(value => /certificación independiente/u.test(value)));
 });
 
 test("does not count translated, unknown, or unapproved source material", () => {

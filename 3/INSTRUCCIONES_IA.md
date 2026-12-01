@@ -1,3 +1,7 @@
+## Implementación multilingüe inicial — 30 idiomas
+
+Se añadió `src/multilingual-surface-analysis.ts`, exportado desde `src/index.ts`, con perfiles de escritura/dirección/tokenización y auditoría superficial conservadora. Leer `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md` y `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. No confundir perfiles con detector de idioma ni con corpus real. No inferir gramática/semántica en lenguas sin recursos gold. Los recursos UD/Leipzig/OPUS son candidatos de datos, no dependencias funcionales; verificar licencia por colección antes de descargar/incorporar.
+
 ## Prioridad inmediata: adquisición de datos reales en los 30 idiomas
 
 Leer y seguir `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. No confundir fixtures sintéticos con corpus auténtico. No afirmar cobertura lingüística por aceptar un código de idioma. Para cada idioma exigir documentos fuente autorizados, procedencia, derechos/privacidad revisados, hashes del original y texto canónico, variante/script gold, dos revisores y pruebas trazables. Área 1 es propietaria de la adquisición/decodificación; Área 3 define aceptación y consume DTOs serializados. No modificar archivos fuera de `3/`. La puerta A sigue abierta hasta evidencia 30/30.

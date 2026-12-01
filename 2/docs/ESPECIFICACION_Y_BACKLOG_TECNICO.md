@@ -90,6 +90,19 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 
 **Límite:** los segmentos son candidatos por puntuación, no oraciones confirmadas. No se hace análisis sintáctico ni interpretación. Fixtures sintéticos no acreditan G-EXTRACT-30. Ficha: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
 
+### DATA-03 — unidades ortográficas y candidatos léxicos propios 0.1.0 (PARCIAL)
+
+- [~] `src/source-text-units.ts`: extrae segmentos ortográficos entre espacios y puntuación con spans UTF-16.
+- [~] `vi`: etiqueta sílabas ortográficas candidatas, no palabras; `ko`: etiqueta unidades eojeol candidatas, no morfemas ni palabras resueltas.
+- [~] `zh/ja/th`: aplica coincidencia más larga de un léxico interno pequeño y provisional. Conserva desconocidos en `unresolved-script-run`.
+- [x] Export público e integración como `textUnits` dentro de `observeNarrativeSourceSurface`.
+- [x] Pruebas sintéticas de 30 códigos, reconstrucción literal, unidades CJK/Thai conocidas/desconocidas, vietnamita, coreano, marcas, UTF-16 y presupuestos.
+- [ ] Expandir léxicos por variante con revisión y procedencia; evitar homógrafos y segmentaciones múltiples no resueltas.
+- [ ] Crear corpus gold propio y medir exactitud de límites, precisión/recobrado, falsos cortes/fusiones y cobertura por variante.
+- [ ] Añadir unidades multipalabra, clíticos y morfología solo después de tener recursos/evaluación por idioma.
+
+**Límite:** no es lematizador, analizador morfológico o sintáctico. No afirma palabras confirmadas para unidades ortográficas ni para las coincidencias del léxico semilla. Fixtures sintéticas no acreditan G-EXTRACT-30. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.
+
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 
 No priorizar hasta que Área 1 haya superado G-DATA-30 y Área 2 G-EXTRACT-30. Después abordar con corpus y evaluación por idioma:

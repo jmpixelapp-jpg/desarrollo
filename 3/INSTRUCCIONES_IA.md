@@ -172,3 +172,8 @@ Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, 
 - Los adaptadores entre áreas deben validar contrato, proyecto, documento, revisión y offsets UTF-16; una entrada parcial conserva su estado y sus omisiones.
 - `literaryQualityAdapter.getCapabilities()` anuncia operaciones disponibles y `validateRequest()` solo valida la solicitud: no ejecuta analizadores ni activa una batería automática.
 - El anfitrión debe invocar únicamente la operación expresamente solicitada por el usuario. Ningún análisis especializado se ejecuta por el mero hecho de cargar un libro.
+
+
+## PRIORIDAD MÁXIMA PERMANENTE — OBTENCIÓN E INTERPRETACIÓN EN 30 IDIOMAS
+
+Antes de seleccionar cualquier tarea, lee íntegramente `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`. La secuencia es obligatoria: **FASE A: completar y verificar la obtención/preservación de datos en los 30 idiomas; solo después de superar la Puerta A, FASE B: completar la interpretación lingüística y narrativa correcta en los 30 idiomas.** No adelantar la interpretación para compensar datos no obtenidos ni dedicar el trabajo prioritario a funciones secundarias mientras la Fase A tenga pendientes. Mantén sincronizados plan, estado, backlog, matriz y bitácora. La directriz no autoriza a modificar archivos fuera de `3/`: coordina con Áreas 1 y 2 mediante contratos, fixtures y propuestas documentadas.

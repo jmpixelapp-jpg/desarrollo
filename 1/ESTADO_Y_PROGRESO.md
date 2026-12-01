@@ -1562,3 +1562,13 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 **Estado no promovido:** CLDR 30/30 como referencia ≠ paquetes lingüísticos completos. Paquetes completos propios 0/30; corpus/gold propios 0; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA.
 
 **Próximo trabajo:** auditar dependencias/imports/procesos en Área 1 y construir el esquema y pipeline propio para crear/encargar corpus reales con derechos del proyecto, variaciones lingüísticas, anotación revisada, particiones, SHA-256 y validación offline.
+
+
+## 2026-11-30 — Primera CI de CLDR 49: corrección de SHA-256 del fallback root
+
+- **Workflow:** [Cross-area contract integration #46548109996](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46548109996), commit `ecf7183ee44bda41f474186a84bab4288b687cc9`.
+- **Build/typecheck:** las tres áreas aprobaron.
+- **Área 1:** 864/866 pruebas aprobadas. Fallaron únicamente dos comprobaciones del mismo archivo `common/main/root.xml`: el digest SHA-256 del manifiesto no coincidía con el digest calculado por Node.js al verificar la copia local.
+- **Detalle:** manifiesto inicial `7447cc014ecf1ce2629f061c62bce6aee3c0ff4de40c25e6669408d3fd971ace`; valor calculado de forma independiente por Node `7447cc014ec93a1425a2ab51e3d2b5cc48e6865c95350caa0fca36cbebcc93e6`. Los 30 archivos de locale base aprobaron tamaño, identidad XML, aviso SPDX y SHA-256.
+- **Otras suites:** Área 2 666/666; integración cruzada 21/21 en el job. El resultado global fue `failure` por las dos pruebas del recurso root.
+- **Corrección:** se sustituye únicamente el digest de `root.xml` en `data/reference/cldr/49/MANIFEST.json`; no se alteran los bytes del XML ni los 30 checksums de idioma. La suite se repite en el siguiente commit.

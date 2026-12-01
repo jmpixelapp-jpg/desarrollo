@@ -319,7 +319,21 @@ export function assessMultilingualCorpusReadiness(
   // Exact byte/text duplicates must also be detected across base languages.
   // A per-language-only check could otherwise admit one copied document under
   // several language identities and inflate multilingual coverage.
+  const sourceOwnerIds = new Set(records
+    .map(record => record.sourceOwnerId)
+    .filter((value): value is string => nonEmpty(value)));
   const crossLanguageReasons = new Map<string, string[]>();
+  // A source owner cannot act as an independent gold reviewer for any record.
+  // IDs are only a deterministic consistency check; they do not authenticate people.
+  for (const record of records) {
+    if (!Array.isArray(record.goldReviewerReferences)) continue;
+    if (record.goldReviewerReferences.some(reviewer => nonEmpty(reviewer) && sourceOwnerIds.has(reviewer))) {
+      crossLanguageReasons.set(record.recordId, [
+        ...(crossLanguageReasons.get(record.recordId) ?? []),
+        "gold-reviewer-is-source-owner"
+      ]);
+    }
+  }
   const markCrossLanguageDuplicates = (
     digestField: "sourceSha256" | "canonicalTextSha256",
     reason: string

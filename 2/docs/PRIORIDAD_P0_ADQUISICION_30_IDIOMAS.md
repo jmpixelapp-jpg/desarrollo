@@ -365,3 +365,14 @@ La auditoría original describía el estado anterior a la publicación de la sem
 Cobertura actual: 30/30 idiomas base, 30/97 variantes y 30/1.358 pares familia × variante; solo 1/14 familias. No es corpus de escritura humana ni gold. G-DATA-30 y G-EXTRACT-30 siguen bloqueadas; interpretación BLOQUEADA.
 
 DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene los datos separados del corpus. La validación no sustituye la revisión lingüística humana ni certifica los lemas.
+
+
+## Actualización P0 — segunda familia recibida estructuralmente (DATA-13, 2026-12-01)
+
+El intake de Área 2 ya valida orthography-unicode como flujo separado: 30 JSONL, uno por idioma base, seis muestras por recurso y 180 muestras. Cada fila declara autoría assistant-generated-original-sample, política no-third-party-dataset-used y revisión pending-native-speaker-review. La validación comprueba SHA-256/byteLength, procedencia, tags, seis tipos y secuencia de puntos de código; el reporte no publica contenido.
+
+Con DATA-12, el inventario estructural del intake es de 90 recursos en 2/14 familias: 60 JSONL léxicos (1.440 entradas) y 30 JSONL ortográficos (180 muestras). Todos son borradores AI-assisted pendientes. Los recursos solo cubren tags base de 30/97; 67 variantes siguen sin cobertura en estas familias. No hay corpus literario/dialogal humano recibido por este intake.
+
+G-DATA-30 completo = 0/30 y G-EXTRACT-30 integral = 0/30. La revisión estructural de muestras no convierte datos en gold ni habilita interpretación. La prioridad continúa siendo conseguir datos originales, revisar competentemente cada variante/familia y demostrar extracción integral antes de iniciar la fase siguiente.
+
+CI commit f3d440f: 818/818 pruebas de Área 2 aprobadas; build/typecheck y prueba real 2→3 correctos. Los fallos del workflow global permanecen en Área 1 (CLDR/UCD) y Área 3 (zh-Hans); no se modificaron esas áreas.

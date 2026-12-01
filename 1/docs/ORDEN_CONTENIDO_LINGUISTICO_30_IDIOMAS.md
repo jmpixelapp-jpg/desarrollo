@@ -1,0 +1,84 @@
+# ORDEN OPERATIVA P0 — avances reales de contenido en los 30 idiomas
+
+**ID:** AUT-DATA-30 / CONTENIDO-30-97  
+**Área:** 1 — Ingesta  
+**Rama:** main  
+**Cobertura:** 30 idiomas base · 97 variantes BCP 47 · 14 familias por variante  
+**Prioridad:** P0 — producir contenido lingüístico propio, no sustituirlo por tareas instrumentales.
+
+## 1. Mandato para cada continuación
+
+Cuando el propietario diga «continúa», «sigue» o equivalente, la tarea principal es **crear y ampliar contenido/datos lingüísticos concretos para los idiomas** y guardarlos en archivos de datos dentro de 1/data/own-language-packs/drafts/.
+
+Una tanda de avance lingüístico debe añadir datos sustantivos: textos, filas JSONL, vocabulario, paradigmas, ejemplos, oraciones anotadas, nombres/transliteraciones u otros recursos de una familia concreta. Una sesión que solo añade planificación, metadatos, verificadores, pruebas, auditorías, kits vacíos o documentación **no cuenta como avance de idiomas**.
+
+Las herramientas son soporte y solo se implementan cuando hacen falta para conservar, validar o proteger un lote de datos concreto. No iniciar otra tanda de herramientas cuando el contenido pueda escribirse y guardarse directamente.
+
+Esta instrucción prevalece sobre órdenes históricas que manden revisar treebanks, diseñar pipelines, esperar corpus humanos, generar plantillas o construir kits. Esos procesos complementan la adquisición y no reemplazan la producción propia.
+
+## 2. Qué significa avance real y cómo se contabiliza
+
+Mantener estos contadores separados:
+
+| Contador | Qué incluye | Qué no incluye |
+|---|---|---|
+| **Contenido propio creado** | Textos y datos redactados directamente para el proyecto en las lenguas objetivo: narrativa, diálogo, prosa, léxico, paradigmas, ejemplos morfológicos/sintácticos, puntuación, ortografía, nombres/transliteración y anotaciones candidatas | Metadatos sin contenido, filas duplicadas, cambios de tag sin adaptación real, plantillas vacías, fixtures creados solo para pruebas |
+| **Recursos revisados/aprobados** | Contenido que además cumple derechos, privacidad, integridad, revisión lingüística competente y contrato de su familia | Borradores asistidos sin evidencia de revisión o derechos |
+| **Corpus empírico humano** | Documentos auténticos de origen humano, con fuentes/titulares independientes, custodia y permisos demostrados | Texto redactado por IA |
+| **Gold adjudicado** | Anotaciones de referencia con doble revisión y adjudicación trazable | Anotaciones candidatas sin revisión independiente |
+| **Paquetes READY_OFFLINE** | Paquetes que pasan cobertura, derechos, privacidad, revisión y verificación de bytes para todas las familias/variantes | Cualquier borrador con requisitos pendientes |
+
+Un texto redactado por IA es **contenido original efectivamente producido para el proyecto** y sí cuenta en el primer contador. No es por ese motivo autoría humana, corpus empírico, gold ni recurso aprobado. La separación entre esos estados nunca debe usarse como excusa para dejar de crear contenido.
+
+## 3. Qué se debe crear directamente en los idiomas
+
+1. **Textos nuevos en los 30 idiomas base.** Ampliar prosa explicativa, descripciones, narraciones, diálogo, instrucciones, preguntas/respuestas y registros diferentes. Cada redacción se compone directamente en su idioma; no se traduce ni adapta material de terceros.
+2. **Contenido específico en las 67 variantes adicionales.** Crear textos y ejemplos propios para cada tag BCP 47. No copiar la muestra base y cambiar solamente el tag. Si la diferencia regional no puede afirmarse con seguridad, marcarla como candidata pendiente y describir el límite.
+3. **Léxico.** Incorporar lemas, sentidos contextuales, formas, expresiones multipalabra, colocaciones y ejemplos originales, con IDs nuevos y sin duplicar recursos existentes.
+4. **Morfología como datos.** Crear paradigmas y ejemplos de flexión/derivación por idioma, con rasgos y formas en esa lengua. No confundir la creación de datos morfológicos con desarrollar ya el motor interpretativo.
+5. **Sintaxis como datos.** Crear oraciones originales y anotaciones sintácticas candidatas con etiquetas explícitas, explicación del fenómeno y estado de revisión separado.
+6. **Nombres/transliteración, escritura, ortografía y puntuación.** Añadir ejemplos por idioma, escritura, dirección y variante; mantener separadas lenguas que comparten script.
+7. **Narrativa y diálogo.** Ampliar los materiales originales por tag y género. El corpus humano auténtico y el gold requieren además su vía separada de derechos, fuentes, particiones y revisión.
+
+## 4. Próximo lote concreto
+
+La siguiente entrega pendiente es un lote de **120 textos nuevos: cuatro por cada uno de los 30 idiomas base**, con cuatro clases distintas. Debe incluir filas nuevas para cada uno de estos códigos: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+
+El lote solo se da por publicado cuando existan los archivos en Git, tenga 120 IDs únicos, exactamente cuatro filas nuevas por código, cuatro clases distintas por idioma y verificación reproducible de UTF-8, byteLength y SHA-256. Antes de escribir, revisar los IDs y textos actuales para no duplicarlos. No afirmar que el lote existe hasta que el commit esté publicado y comprobado.
+
+Después de ese lote, continuar con las variantes regionales y con las familias de morfología/sintaxis. No volver a sustituir la producción por una herramienta.
+
+## 5. Requisitos de trazabilidad por lote
+
+Cada registro debe llevar los campos aplicables a su contrato: ID único, versión, familia y clase de contenido; idioma y tag BCP 47 exactos; variante realmente cubierta; escritura ISO 15924 y dirección declaradas; texto/dato sustantivo en la lengua objetivo; autoría assistant-authored-original-draft; translatedFrom null; externalTextCopied false; estados separados de revisión/derechos/privacidad/gold/aptitud empírica; byteLength y SHA-256.
+
+Para variantes regionales, no simular novedad sustituyendo el tag de un texto base. Debe haber contenido redactado y descrito para ese tag; las diferencias no confirmadas se declaran como candidatas pendientes de revisión.
+
+## 6. Límites que no se deben romper
+
+- No copiar, raspar, importar ni traducir corpus, diccionarios, libros, sitios o textos de terceros.
+- No utilizar contenido de terceros como si fuera propio ni inventar fuentes, autores, titulares, hablantes, contratos, revisores, adjudicaciones o permisos.
+- No promover un borrador a approved, corpus empírico o gold por tener hash, pasar pruebas o estar versionado en Git.
+- No modificar manifest.resources para aparentar cobertura. La integración solo se hace cuando el recurso cumple su contrato y tiene evidencia de derechos, privacidad y revisión.
+- No iniciar ahora el motor de interpretación multilingüe como capacidad de producto. **Sí crear ahora los datos** de léxico, morfología, sintaxis y las demás familias que dicho motor necesitará.
+- No pedir al propietario que aporte textos, ejemplos o una nueva lista de idiomas: la lista oficial y la autorización AUT-DATA-30 ya están documentadas.
+
+## 7. Proporción de trabajo
+
+El entregable principal es el contenido. Scripts, pruebas, hashes, kits y documentación son soporte.
+
+Orden de cada tanda: revisar el último estado e inventario de datos; seleccionar familia/clase pendiente; crear contenido nuevo para los idiomas/tags aplicables; guardar el lote versionado; verificar IDs, cobertura, bytes, hashes y procedencia; actualizar el inventario por idioma/tag/familia; documentar qué se creó y qué falta; publicar solo rutas 1/** en main.
+
+Los fallos heredados de CI se documentan aparte. No bloquean la redacción de nuevos datos si el archivo puede crearse y comprobarse aisladamente. No ocultar ni atribuir al lote pruebas que no se ejecutaron.
+
+## 8. Baseline de contenido y aprobación
+
+Último corte auditado en la documentación: 30 idiomas base y 97 tags; 14 familias × 97 tags = 1.358 pares requeridos; 60 pares declarados y con bytes íntegros; 0 pares con revisión aprobada; 1.298 pares sin recurso declarado; 0/30 paquetes READY_OFFLINE; G-DATA-30 bloqueada.
+
+Hay 1.440 entradas léxicas activas (48 por idioma base), 291 muestras textuales originales asistidas en los 97 tags, 960 entradas léxicas adicionales en borrador v0.3.0, y 1.072 entradas léxicas de baseline para 67 variantes que reutilizan conceptos base y no deben describirse como diferencias regionales. Existen además lotes candidatos de ortografía/Unicode, puntuación, grafemas, segmentación de palabras y oraciones.
+
+Antes de repetir cifras, verificar recursos e índices. No contar plantillas de revisión como datos ni contar dos veces el mismo lote.
+
+## 9. Regla operativa final
+
+Cuando el propietario diga «continúa», avanzar los idiomas **escribiendo y ampliando sus datos**. No volver a convertir esa orden en una sesión de kits, auditorías, planificación o explicaciones. El siguiente trabajo de contenido debe verse en archivos de datos.

@@ -74,3 +74,11 @@ test("rejects invalid evidence and duplicate explicit links", () => {
   const link={characterId:"mara",goalId:"find-key",motivationId:"find-key-motivation",status:"supported"};
   assert.throws(()=>audit([goal()],[motivation()],[link,link]),/duplicado/u);
 });
+
+
+test("rejects unsupported goal or motivation phases and invalid statuses", () => {
+  assert.throws(()=>audit([goal("not-a-phase")],[motivation()]),/phase no admitida/u);
+  assert.throws(()=>audit([goal("pursued",{status:"pending"})],[motivation()]),/status no admitido/u);
+  assert.throws(()=>audit([goal()],[motivation("not-a-phase")]),/phase no admitida/u);
+  assert.throws(()=>audit([goal()],[motivation("abandoned",{status:"pending"})]),/status no admitido/u);
+});

@@ -1,3 +1,7 @@
+## Restricción rectora adicional — desarrollo propio
+
+La obtención y la interpretación de los 30 idiomas deben construirse dentro del proyecto. No incorporar lectores, OCR, detectores, segmentadores, analizadores lingüísticos, correctores, traductores, modelos preentrenados, APIs ni servicios de terceros como solución funcional. Los algoritmos, perfiles, recursos propios, motores y pruebas deben ser diseñados y desarrollados por el equipo. Leer `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de proponer arquitectura o dependencias. Las herramientas de infraestructura actualmente usadas se mantienen inventariadas como excepciones y no acreditan independencia absoluta del toolchain.
+
 # DIRECTRIZ PRIORITARIA — DATOS E INTERPRETACIÓN EN LOS 30 IDIOMAS
 
 **Prioridad rectora:** máxima. **Orden obligatorio:** primero garantizar la obtención íntegra y verificable de datos en los 30 idiomas; solo después abordar la interpretación correcta de esos datos en los 30 idiomas.

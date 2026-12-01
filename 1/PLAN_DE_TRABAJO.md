@@ -1559,3 +1559,8 @@ Siguiente paso de captación: ejecutar npm --prefix 1 run plan:own-data y asigna
 ## Siguiente tramo P0 — LNG-011B.24
 
 La cobertura de trabajo tiene ahora un baseline léxico de 16 conceptos para las 67 variantes no-base, separado de los 30 recursos activos. Mantenerlo como borrador. El paso de adquisición que sigue es revisión por variante, corrección sustentada por revisores competentes y confirmación documental de derechos/privacidad; no cambiar `reviewStatus` por automatismo. Después, continuar creando las familias que faltan en el conjunto propio (segmentación, morfología, sintaxis, nombres/transliteración y corpus auténticos), sin contar muestras IA como empíricas ni promover cobertura hasta que las pruebas de familia y procedencia pasen.
+
+
+## Siguiente tramo P0 — LNG-011B.25
+
+La colección de puntuación/tipografía ahora tiene una baseline candidata para 62 variantes no-base. Primero cerrar CI del contraste de hashes/bytes. Después crear seis muestras propias específicas para las cinco variantes Hant/TW/HK que se dejaron fuera por incompatibilidad con la fuente Hans; no traducir ni transcribir automáticamente las muestras simplificadas como si fueran tradicionales. A continuación obtener revisión humana competente por locale y derechos. Mantener todas las baselines no revisadas fuera de los manifiestos activos y G-DATA-30 bloqueada.

@@ -22,6 +22,7 @@ import {
 } from "../dist/language-corpus-jsonl.js";
 import {MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS,validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
 import {MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS,validateLanguageOrthographyJsonl,validateLanguageOrthographyCollection} from "../dist/language-orthography-jsonl.js";
+import {MAX_PUNCTUATION_JSONL_TEXT_UNITS,validateLanguagePunctuationJsonl,validateLanguagePunctuationCollection} from "../dist/language-punctuation-jsonl.js";
 
 const DEFAULT_AREA_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const LANGUAGE_COUNT = 30;
@@ -197,6 +198,7 @@ export async function stageOwnLanguageResource(input) {
     if(manifest.resources.some(x=>x.resourceId===resourceId)) fail("resourceId ya existe en el paquete: "+resourceId);
     const existingLexiconGroups=[];
     const existingOrthographyGroups=[];
+    const existingPunctuationGroups=[];
     for(const existing of manifest.resources.filter(x=>x.family==="lexicon")){
       if(existing.format!=="jsonl")fail("Recurso lexicon existente no es JSONL.");
       const path=resolve(packageRoot,existing.relativePath);if(!withinOrEqual(packageRoot,path))fail("Ruta lexicon fuera del paquete.");
@@ -224,6 +226,19 @@ export async function stageOwnLanguageResource(input) {
     }
     const existingOrthographyCollection=validateLanguageOrthographyCollection(existingOrthographyGroups);
     if(existingOrthographyCollection.status!=="valid")fail("Colección orthography-unicode existente duplicada.");
+    for(const existing of manifest.resources.filter(x=>x.family==="punctuation-typography"&&x.format==="jsonl")){
+      const path=resolve(packageRoot,existing.relativePath);if(!withinOrEqual(packageRoot,path))fail("Ruta punctuation-typography fuera del paquete.");
+      await requireRegularFile(path,"recurso punctuation-typography");const bytes=await readFile(path);
+      if(bytes.byteLength!==existing.byteLength)fail("byteLength incorrecto en recurso punctuation-typography.");
+      const hash=new Sha256();hash.update(bytes);if(hash.digestHex()!==existing.sha256)fail("SHA-256 incorrecto en recurso punctuation-typography.");
+      let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("Recurso punctuation-typography no es UTF-8.");}
+      const result=validateLanguagePunctuationJsonl({text,baseLanguage:language,targetVariantTags:existing.variantTags});
+      if(result.status!=="valid")fail("Recurso punctuation-typography inválido: "+result.error.code);
+      if(existing.review.status==="approved"&&(result.reviewStatus!=="approved"||result.rightsReviewStatus!=="approved"))fail("Manifiesto aprueba punctuation-typography sin aprobación lingüística y de derechos por fila.");
+      existingPunctuationGroups.push({resourceId:existing.resourceId,samples:result.samples});
+    }
+    const existingPunctuationCollection=validateLanguagePunctuationCollection(existingPunctuationGroups);
+    if(existingPunctuationCollection.status!=="valid")fail("Colección punctuation-typography existente duplicada.");
     const sourceBefore=await requireRegularFile(inputPath,"archivo de entrada");
     if(sourceBefore.size<=0n || sourceBefore.size>BigInt(MAX_LANGUAGE_DATA_PACKAGE_RESOURCE_BYTES)) fail("El archivo está vacío o supera el límite máximo por recurso.");
     if(isCorpusFamily) {
@@ -292,6 +307,15 @@ export async function stageOwnLanguageResource(input) {
       if(reviewStatus==="approved"&&result.reviewStatus!=="approved")fail("No se aprueba orthography-unicode con muestras pendientes.");
       const collection=validateLanguageOrthographyCollection([...existingOrthographyGroups,{resourceId,samples:result.samples}]);
       if(collection.status!=="valid")fail("El lote duplica IDs o tipos de muestra de orthography-unicode.");
+    } else if(family==="punctuation-typography"&&format==="jsonl"){
+      if(!manifest.targetVariantTags.includes(languageTag)||!variantTags.includes(languageTag)||variantTags.some(x=>!manifest.targetVariantTags.includes(x)))fail("La variante punctuation-typography no pertenece al alcance objetivo.");
+      if(sourceBefore.size>BigInt(MAX_PUNCTUATION_JSONL_TEXT_UNITS*4))fail("Punctuation JSONL supera límite de bytes.");
+      let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(await readFile(inputPath));}catch{fail("Punctuation JSONL no es UTF-8.");}
+      const result=validateLanguagePunctuationJsonl({text,baseLanguage:language,targetVariantTags:variantTags});
+      if(result.status!=="valid")fail("JSONL punctuation-typography inválido: "+result.error.code+(result.error.lineNumber?" línea "+result.error.lineNumber:""));
+      if(reviewStatus==="approved"&&(result.reviewStatus!=="approved"||result.rightsReviewStatus!=="approved"))fail("No se aprueba punctuation-typography mientras revisión lingüística o de derechos siga pendiente.");
+      const collection=validateLanguagePunctuationCollection([...existingPunctuationGroups,{resourceId,samples:result.samples}]);
+      if(collection.status!=="valid")fail("El lote duplica IDs o clases de muestra punctuation-typography.");
     } else {
       if(!manifest.targetVariantTags.includes(languageTag)) fail("languageTag no pertenece a las variantes objetivo del paquete.");
       if(!variantTags.includes(languageTag) || variantTags.some(x=>!manifest.targetVariantTags.includes(x))) {

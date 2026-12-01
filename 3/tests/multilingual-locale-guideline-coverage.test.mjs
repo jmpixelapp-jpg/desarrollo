@@ -22,12 +22,16 @@ function approval(overrides = {}) {
 
 test("starts with every one of the 873 variant-task scopes pending", () => {
   const report = assessMultilingualGuidelineCoverage([]);
-  assert.equal(MULTILINGUAL_GUIDELINE_COVERAGE_VERSION, "0.1.0");
+  assert.equal(MULTILINGUAL_GUIDELINE_COVERAGE_VERSION, "0.2.0");
   assert.equal(report.expectedScopes, 873);
   assert.equal(report.entries.length, 873);
   assert.equal(report.pendingScopes, 873);
   assert.equal(report.approvedScopes, 0);
   assert.equal(report.complete, false);
+  assert.equal(report.byLanguage.length, 30);
+  assert.equal(report.byTask.length, 9);
+  assert.ok(report.byLanguage.every(item => item.expectedScopes > 0 && item.pendingScopes === item.expectedScopes));
+  assert.ok(report.byTask.every(item => item.expectedScopes > 0 && item.pendingScopes === item.expectedScopes));
 });
 
 test("counts one exact variant-task approval without promoting sibling variants or tasks", () => {
@@ -41,6 +45,14 @@ test("counts one exact variant-task approval without promoting sibling variants 
   assert.equal(selected.status, "approved-structure");
   assert.equal(siblingVariant.status, "pending");
   assert.equal(siblingTask.status, "pending");
+  const spanish = report.byLanguage.find(item => item.key === "es");
+  const lexical = report.byTask.find(item => item.key === "lexical-sense");
+  assert.equal(spanish.approvedScopes, 1);
+  assert.equal(spanish.expectedScopes, 45);
+  assert.equal(lexical.approvedScopes, 1);
+  assert.equal(lexical.expectedScopes, 97);
+  assert.equal(report.byLanguage.reduce((sum, item) => sum + item.expectedScopes, 0), 873);
+  assert.equal(report.byTask.reduce((sum, item) => sum + item.expectedScopes, 0), 873);
 });
 
 test("requires matching language, exact catalog tag, supported task and distinct roles", () => {
@@ -66,6 +78,8 @@ test("marks duplicate approvals for one variant-task scope as conflict, not appr
   assert.equal(report.duplicateScopes, 1);
   assert.equal(report.pendingScopes, 872);
   assert.equal(report.entries.find(entry => entry.variantTag === "es-MX" && entry.task === "lexical-sense").status, "duplicate-scope");
+  assert.equal(report.byLanguage.find(item => item.key === "es").duplicateScopes, 1);
+  assert.equal(report.byTask.find(item => item.key === "lexical-sense").duplicateScopes, 1);
 });
 
 test("rejects reused approval identifiers across different scopes", () => {
@@ -75,13 +89,17 @@ test("rejects reused approval identifiers across different scopes", () => {
   ]);
   assert.equal(report.approvedScopes, 0);
   assert.equal(report.invalidApprovals, 0);
+  assert.equal(report.invalidScopes, 2);
   assert.equal(report.entries.find(entry => entry.variantTag === "es-MX" && entry.task === "lexical-sense").status, "invalid");
   assert.equal(report.entries.find(entry => entry.variantTag === "es-AR" && entry.task === "lexical-sense").status, "invalid");
+  assert.equal(report.byLanguage.find(item => item.key === "es").invalidScopes, 2);
 });
 
 test("every language profile has all nine tasks represented", () => {
   const report = assessMultilingualGuidelineCoverage([]);
   const languages = new Set(report.entries.map(entry => entry.language));
   assert.equal(languages.size, 30);
+  assert.equal(report.byLanguage.length, 30);
+  assert.equal(report.byTask.length, MULTILINGUAL_GOLD_TASKS.length);
   for (const entry of report.entries) assert.ok(MULTILINGUAL_GOLD_TASKS.includes(entry.task));
 });

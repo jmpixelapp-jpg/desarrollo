@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/schemas/multilingual-corpus-evidence-record.schema.json",
+  "title": "Área 3 multilingual corpus evidence record",
+  "description": "One JSONL row. Evidence values must be backed by real project records; synthetic or invented evidence is inadmissible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordId",
+    "sourceDocumentId",
+    "sourceOwnerId",
+    "sourceReference",
+    "language",
+    "variantTag",
+    "scripts",
+    "genre",
+    "partition",
+    "sourceOrigin",
+    "recordKind",
+    "goldBaseLanguages",
+    "rightsBasis",
+    "dataClassification",
+    "piiDisposition",
+    "sourceAvailable",
+    "sourceSha256",
+    "sourceByteLength",
+    "canonicalTextSha256",
+    "canonicalTextUtf8ByteLength",
+    "canonicalTextLengthUtf16",
+    "rightsStatus",
+    "rightsReviewReference",
+    "privacyStatus",
+    "privacyReviewReference",
+    "goldReviewStatus",
+    "goldReviewReference",
+    "goldReviewerReferences",
+    "goldAdjudicated",
+    "sourceDigestStatus",
+    "canonicalDigestStatus",
+    "extractionStatus",
+    "snapshotReference",
+    "sourceFile",
+    "canonicalTextFile"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceDocumentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceOwnerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "enum": [
+        "en",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "ru",
+        "ja",
+        "pt",
+        "it",
+        "ar",
+        "ko",
+        "nl",
+        "hi",
+        "bn",
+        "ur",
+        "tr",
+        "pl",
+        "sv",
+        "fa",
+        "id",
+        "vi",
+        "el",
+        "he",
+        "uk",
+        "ro",
+        "cs",
+        "th",
+        "da",
+        "no",
+        "ta"
+      ]
+    },
+    "variantTag": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "scripts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][a-z]{3}$"
+      }
+    },
+    "genre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "partition": {
+      "enum": [
+        "development",
+        "validation",
+        "test"
+      ]
+    },
+    "sourceOrigin": {
+      "const": "original"
+    },
+    "recordKind": {
+      "const": "single-language"
+    },
+    "goldBaseLanguages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/language"
+      }
+    },
+    "rightsBasis": {
+      "enum": [
+        "author-owned",
+        "public-domain",
+        "open-license",
+        "direct-permission"
+      ]
+    },
+    "dataClassification": {
+      "enum": [
+        "owned-nonpersonal",
+        "public-nonpersonal",
+        "deidentified"
+      ]
+    },
+    "piiDisposition": {
+      "enum": [
+        "none-identified",
+        "redacted"
+      ]
+    },
+    "sourceAvailable": {
+      "const": true
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceByteLength": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "canonicalTextSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "canonicalTextUtf8ByteLength": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "canonicalTextLengthUtf16": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rightsStatus": {
+      "const": "approved"
+    },
+    "rightsReviewReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "privacyStatus": {
+      "const": "approved"
+    },
+    "privacyReviewReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goldReviewStatus": {
+      "const": "approved"
+    },
+    "goldReviewReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goldReviewerReferences": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "goldAdjudicated": {
+      "const": true
+    },
+    "sourceDigestStatus": {
+      "enum": [
+        "verified",
+        "not-checked"
+      ]
+    },
+    "canonicalDigestStatus": {
+      "enum": [
+        "verified",
+        "not-checked"
+      ]
+    },
+    "extractionStatus": {
+      "const": "complete"
+    },
+    "snapshotReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceFile": {
+      "$ref": "#/$defs/relativeFilePath"
+    },
+    "canonicalTextFile": {
+      "$ref": "#/$defs/relativeFilePath"
+    }
+  },
+  "$defs": {
+    "language": {
+      "enum": [
+        "en",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "ru",
+        "ja",
+        "pt",
+        "it",
+        "ar",
+        "ko",
+        "nl",
+        "hi",
+        "bn",
+        "ur",
+        "tr",
+        "pl",
+        "sv",
+        "fa",
+        "id",
+        "vi",
+        "el",
+        "he",
+        "uk",
+        "ro",
+        "cs",
+        "th",
+        "da",
+        "no",
+        "ta"
+      ]
+    },
+    "relativeFilePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    }
+  }
+}

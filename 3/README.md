@@ -1,3 +1,5 @@
+> **PRIORIDAD P0 PERMANENTE — LEER PRIMERO:** la tarea principal es producir contenido original y cobertura efectiva en los 30 idiomas y 97 variantes. Cada lote de prueba debe incluir los 30 idiomas; las variantes requieren textos regionales propios, no placeholders. No sustituir producción lingüística por infraestructura secundaria. Mantener separados textos sintéticos, revisión lingüística y corpus humano auténtico. Instrucción completa y estado de partida: [PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md](docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md).
+
 # Paquete de análisis literario — Carpeta 3
 
 Paquete TypeScript autónomo para análisis literario, continuidad y evaluación. Sigue el contrato común `CONTRATO_INTEGRACION.md` v1.0.0.

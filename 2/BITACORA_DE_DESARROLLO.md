@@ -1451,3 +1451,73 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integralmente validados. Las señales parc
 **Validación de esta tanda:** se consultó el manifiesto y la documentación; los cambios son exclusivamente documentales. No se modificó código, configuración ni dependencias. No se ejecutaron typecheck, build ni pruebas automatizadas porque no hubo cambios ejecutables. La auditoría de cumplimiento del código sigue pendiente y no se declara que el área esté completamente libre de dependencias funcionales externas.
 
 **Concurrencia:** se mantuvieron los cambios recientes de las áreas 1 y 3; esta tanda solo modificó rutas bajo `2/`.
+
+
+## 2026-11-30 — DATA-02/03: primer observador propio de superficie para los 30 códigos
+
+**ID:** `2-SURFACE-30-OBS-001`. **Versión del paquete:** 0.12.28. **Versión del extractor:** 0.1.0. **Prioridad:** P0 de adquisición.
+
+### Objetivo y decisión
+
+Añadir una primera capacidad funcional propia que obtenga señales directamente del texto fuente en los 30 códigos declarados, sin utilizar programas, bibliotecas, modelos, servicios ni APIs de terceros. El alcance de esta primera tanda se limita a la superficie textual y a puntos de código con evidencia UTF-16; no se inicia interpretación.
+
+### Implementación
+
+- `src/source-surface-observations.ts`: recorrido interno con `codePointAt`, cálculo de spans UTF-16, preservación literal, tablas de rangos de escritura, clasificación de categoría/dirección aproximada, tramos, contadores, presupuesto y reporte exacto de omisiones.
+- `src/index.ts`: exportación de `observeNarrativeSourceSurface` y tipos.
+- `tests/source-surface-observations.test.mjs`: siete grupos de pruebas para los 30 códigos, caracteres suplementarios, marcas combinantes, números/puntuación/espacios, RTL aproximado, resultado parcial, sustitutos aislados, getters, límites y texto vacío.
+- `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`: contrato, algoritmo, alcance y límites.
+- `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`: avance parcial DATA-02/03 sin modificar las puertas 30/30.
+- `package.json`: versión de Área 2 incrementada a 0.12.28.
+
+### Pruebas y resultados reales
+
+Se trabajó en un directorio temporal aislado con una copia del módulo, el test y stubs locales mínimos para el contrato/index, sin añadir dependencias al repositorio.
+
+- Node.js: v22.16.0.
+- TypeScript global disponible: 5.8.3 (el manifiesto declara 5.9.3; no se instaló ni descargó una versión nueva).
+- Compilación TypeScript estricta focalizada del nuevo módulo: **aprobada**.
+- Prueba focalizada del test nuevo: **7/7 grupos aprobados**.
+- Se ejecutó también un segundo archivo temporal de prueba del mismo conjunto para verificar el export; ambos archivos sumaron 14/14, pero el resultado de referencia del test versionado es 7/7.
+- **No** se ejecutó `npm run typecheck`, `npm run build`, `npm test` del paquete completo ni CI del repositorio sobre este snapshot. La validación focalizada no demuestra compatibilidad de todos los módulos de Área 2.
+- Los fixtures son muestras sintéticas propias; no equivalen a corpus gold ni evaluación humana.
+
+### Límites y estado de las puertas
+
+- No detecta idioma ni variante: el código es declarado por el caller.
+- Las tablas de script son parciales y no equivalen al Unicode Character Database completo ni a ISO 15924.
+- No implementa grafemas, palabras, tokenización, normalización propia, lemas, POS, morfología, sintaxis o interpretación.
+- La dirección fuerte es aproximada y no implementa UAX #9 completo.
+- G-DATA-30: **0/30** paquetes acreditados.
+- G-EXTRACT-30: **0/30** idiomas con adquisición integral validada.
+- Fase 2 de interpretación: **BLOQUEADA**.
+
+### Auditoría de propiedad OWN-02-01
+
+Se registró en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`:
+
+- `package.json`: cero dependencias runtime declaradas; TypeScript es herramienta directa de desarrollo; Node es plataforma.
+- Se inspeccionaron 33 módulos previos; imports internos, sin dependencias externas, procesos ni llamadas de red identificados. El nuevo módulo añade solo un import de tipos local.
+- Se inspeccionaron 38 tests previos y el nuevo; usan Node built-ins y módulos/helpers locales.
+- No hay lockfile bajo `2/`; el árbol transitivo no se certifica.
+- No se encontraron corpus/modelos externos como archivos, pero tablas/frases embebidas requieren inventario de autoría/procedencia.
+- `Intl.Segmenter` sigue utilizado por `entity-mentions.ts` y `reviewed-descriptive-references.ts`; diez módulos llaman `String.normalize` o conversiones de caso. Son APIs nativas, no paquetes externos, pero no sustituyen nuestros algoritmos Unicode propios.
+
+**OWN-02-01:** inspección inicial de imports/procesos/red documentada; estado PARCIALMENTE CERRADA por falta de lockfile/árbol transitivo, procedencia de tablas embebidas y cierre de dependencias nativas Unicode. Se abrió OWN-02-02 para construir segmentación/normalización propias con pruebas de conformidad.
+
+### Commits de esta tanda
+
+- `f1096f97cce395ac534835e9ecd3d6f68bad15e4` — módulo de observación de superficie.
+- `8129c18d5cc1bd6d88297c96936a7a8a9d240679` — export público.
+- `bc35e402e505739285d4679006eb8c32fe9cabe6` — pruebas del extractor.
+- `04c98fde9a9cc73eafafc66b87ffc1e8766a2d5a` — ficha técnica.
+- `f7705dd0691b030669bfcda2d2442d115a46d2d6` — auditoría OWN-02-01.
+- `434abb6f734edddc0348ac3b7f110a7aa13b2ff2` — plan de trabajo.
+- `72e2674258b7845d36fcce10dcfea768c87d7286` — backlog técnico.
+- `0f7dea8d317e942af8e12ea06aa95d3f785eaa08` y `4600ab3f37b9500996c63b9b4ac9c1f064897875` — estado/progreso.
+- `8814a1c2178a06158e0fa6f5c587096b11d28c69` — matriz de cobertura.
+- `94e07b9b3b44541237ba7801df7e094f4c5abf9e` y `c64e667f638af73ac69e98adf0687847a9657a23` — instrucciones y continuidad de política.
+- `afcfec45014848fce5bc82806afc88e58c259a1e` — versión de paquete 0.12.28.
+- `655e55dc1907b7d2f268003c2b8de30705f2e873` — prioridad P0.
+
+**Próximo paso:** OWN-02-02 (Unicode/segmentación propia) y ampliación DATA-02/03 con corpus propios reales revisados por idioma/variante; mantener la obtención antes de la interpretación y no declarar 30/30 sin evidencia.

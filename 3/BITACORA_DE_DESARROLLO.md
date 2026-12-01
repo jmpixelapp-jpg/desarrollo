@@ -3519,3 +3519,15 @@ Se inició una línea de implementación lingüística en código, no otra ronda
 - Documento técnico: `docs/AUDITORIA_ORTOGRAFICA_30_IDIOMAS.md`.
 
 Alcance honesto: esto es un primer control ortográfico superficial; no implementa aún segmentación, morfología, sintaxis o semántica, ni acredita competencia lingüística de producción. La adquisición humana sigue separada y no se ha incrementado: 0 originales recibidos/verificados, 0/97 variantes READY_OFFLINE, 0/30 idiomas completos. Los siguientes módulos deben desarrollarse por familias lingüísticas y validarse con originales humanos encargados, sin simular datos.
+
+
+## Desarrollo desde cero — segmentación multilingüe propia (2026-12-01)
+
+- **Objetivo:** iniciar el motor lingüístico con código de segmentación propio, sin esperar ni incorporar datos humanos o corpus de terceros.
+- **Archivos:** `src/multilingual-segmentation.ts`, exportación en `src/index.ts`, `tests/multilingual-segmentation.test.mjs`, `docs/SEGMENTACION_MULTILINGUE_PROPIA.md`.
+- **Implementación:** división de párrafos, segmentación heurística de oraciones con puntuación por idioma, offsets UTF-16, tokens whitespace-baseline para 27 idiomas y abstención para la segmentación léxica de zh/ja/th.
+- **Pruebas añadidas:** 8 grupos que recorren los 30 códigos y casos de offsets Unicode, emoji, CRLF, puntuación específica, cierres, abstención y errores de entrada.
+- **Procedencia:** código y tests originales escritos para el proyecto; no se integraron datos, corpus, paquetes, diccionarios ni servicios externos.
+- **Ejecución:** no ejecutada desde la API remota de GitHub; CI del head final pendiente. No se afirma typecheck/build/test exitosos.
+- **Limitaciones:** no es tokenización lingüística completa; abreviaturas y contexto requieren algoritmo posterior; zh/ja/th aún no tienen segmentador de palabras; no implementa morfología, sintaxis ni semántica.
+- **Adquisición humana:** 0 documentos recibidos/verificados. Esto no detiene la implementación del programa; los fixtures sintéticos se mantienen separados y nunca se consideran corpus auténtico.

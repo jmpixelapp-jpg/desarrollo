@@ -211,8 +211,7 @@ export async function stageOwnLanguageResource(input) {
     }
     const existingCollection=validateLanguageLexiconCollection(existingLexiconGroups);
     if(existingCollection.status!=="valid")fail("Colección lexicon existente duplicada.");
-    for(const existing of manifest.resources.filter(x=>x.family==="orthography-unicode")){
-      if(existing.format!=="jsonl")fail("Recurso orthography-unicode existente no es JSONL.");
+    for(const existing of manifest.resources.filter(x=>x.family==="orthography-unicode"&&x.format==="jsonl")){
       const path=resolve(packageRoot,existing.relativePath);if(!withinOrEqual(packageRoot,path))fail("Ruta orthography-unicode fuera del paquete.");
       await requireRegularFile(path,"recurso orthography-unicode");const bytes=await readFile(path);
       if(bytes.byteLength!==existing.byteLength)fail("byteLength incorrecto en recurso orthography-unicode.");
@@ -284,8 +283,7 @@ export async function stageOwnLanguageResource(input) {
       if(reviewStatus==="approved"&&lexiconResult.reviewStatus!=="approved")fail("No se aprueba recurso con filas léxicas pendientes.");
       const collection=validateLanguageLexiconCollection([...existingLexiconGroups,{resourceId,entries:lexiconResult.entries}]);
       if(collection.status!=="valid")fail("El lote duplica IDs o conceptos léxicos del paquete.");
-    } else if(family==="orthography-unicode"){
-      if(format!=="jsonl")fail("La familia orthography-unicode solo admite JSONL.");
+    } else if(family==="orthography-unicode"&&format==="jsonl"){
       if(!manifest.targetVariantTags.includes(languageTag)||!variantTags.includes(languageTag)||variantTags.some(x=>!manifest.targetVariantTags.includes(x)))fail("La variante orthography-unicode no pertenece al alcance objetivo.");
       if(sourceBefore.size>BigInt(MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS*4))fail("Orthography JSONL supera límite de bytes.");
       let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(await readFile(inputPath));}catch{fail("Orthography JSONL no es UTF-8.");}

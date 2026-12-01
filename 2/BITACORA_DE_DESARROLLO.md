@@ -2394,3 +2394,16 @@ El build de Área 3 falla fuera de Área 2 (TS2345/TS18048/TS2532 en \`src/multi
 Informe por variante: \`2/reports/DATA-22-layer-budgets-97-2026-12-01.json\`; ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`.
 
 Los resultados parciales son cortes intencionales de QA; las colas siguen fuera de la cuenta procesada y no se pierden. No son datos empíricos. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+## DATA-24 — regresiones de adquisición de superficie (2026-12-01)
+
+El commit `18f7cc34f21fc69b05a8ee07936fa0e87977c9e9` añade `tests/source-acquisition-boundary-regressions.test.mjs` y sube el paquete a **0.12.72**. La nueva batería ejecuta 1.067 pasadas en los 97 tags: 485 segmentaciones de cinco límites, 194 pasadas de citas anidadas, 194 pasadas numéricas, 97 lecturas escalares limitadas y 97 segmentaciones de texto largo.
+
+CI [Área 2→3 #46707402776](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46707402776):
+- Build/typecheck Área 2: success.
+- Suite Área 2: success, incluida la nueva batería.
+- Auditor QA: success (30 idiomas / 97 variantes).
+- Integración 2→3: success.
+- Suite Área 3: failure ajena a estos cambios; no se modificó Área 3.
+
+Las pruebas conservan CRLF, variation selectors, ZWJ, RI, enlaces Indic, citas anidadas, separadores numéricos, offsets UTF-16 y cola exacta. Son fixtures sintéticos propios; no son escritura humana, evidencia empírica ni gold. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.

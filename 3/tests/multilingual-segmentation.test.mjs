@@ -36,12 +36,27 @@ test("recognizes language-specific sentence punctuation", () => {
   assert.deepEqual(segmentMultilingualText({ language: "ar", text: "أهلاً؟ مرحباً!" }).sentences.map(x => x.text), ["أهلاً؟", "مرحباً!"]);
 });
 
-test("does not invent lexical tokens for Chinese, Japanese or Thai", () => {
-  for (const language of ["zh", "ja", "th"]) {
-    const result = segmentMultilingualText({ language, text: "文字列です" });
-    assert.deepEqual(result.tokens, []);
-    assert.equal(result.tokenization, "word-segmentation-unavailable");
+test("uses a bounded internal longest-match lexicon for Chinese, Japanese and Thai", () => {
+  const cases = [
+    ["zh", "我们今天学习语言", ["我们", "今天", "学习", "语言"]],
+    ["ja", "今日は公園です", ["今日", "は", "公園", "です"]],
+    ["th", "วันนี้พวกเราเรียนภาษา", ["วันนี้", "พวกเรา", "เรียน", "ภาษา"]]
+  ];
+  for (const [language, text, expected] of cases) {
+    const result = segmentMultilingualText({ language, text });
+    assert.deepEqual(result.tokens.map(x => x.text), expected, language);
+    assert.equal(result.tokenization, "lexicon-baseline-with-unknowns");
+    assert.ok(result.tokens.every(x => ["lexicon-match", "unresolved-unit"].includes(x.kind)));
+    for (const token of result.tokens) assert.equal(text.slice(token.start, token.end), token.text);
   }
+});
+
+test("marks unknown CJK units instead of claiming lexical certainty", () => {
+  const text = "我们𠮷野家";
+  const result = segmentMultilingualText({ language: "zh", text });
+  assert.equal(result.tokens[0].text, "我们");
+  assert.equal(result.tokens[0].kind, "lexicon-match");
+  assert.ok(result.tokens.slice(1).every(x => x.kind === "unresolved-unit"));
 });
 
 test("uses explicit whitespace baseline for the other target languages", () => {

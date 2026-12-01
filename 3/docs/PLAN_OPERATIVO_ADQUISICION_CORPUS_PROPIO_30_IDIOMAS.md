@@ -8,7 +8,7 @@
 
 ## 1. Objetivo
 
-Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No usar corpus externos de terceros como sustituto de estos recursos propios. Los datasets externos (UD, Common Voice, OPUS u otros) permanecen aislados como referencia, solo cuando sus condiciones concretas lo permitan.
+Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No incorporar, consultar, descargar, copiar, transcribir, traducir, adaptar, parafrasear ni usar como referencia corpus, obras o materiales preexistentes de terceros. La exclusión es absoluta e independiente de que el material sea público, gratuito, de dominio público, CC0 o tenga licencia abierta. Las menciones históricas a recursos externos no constituyen autorización ni tareas de adquisición.
 
 El intake de Área 1 `stage:own-data` acepta archivos locales creados por el equipo o recibidos mediante encargo con derechos documentados a favor del proyecto. No descarga datos ni genera textos. Área 3 no debe implementar lectores, parsers ni recalcular hashes.
 
@@ -77,7 +77,7 @@ El brief no debe exigir un estilo uniforme artificial. Debe buscar variación na
 
 ## 5. Familias de recursos que deben cubrirse progresivamente
 
-El lote mínimo de tres documentos por variante no agota todas las familias exigidas por la prioridad maestra. Para cada idioma se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda:
+El lote mínimo de tres documentos por variante no agota todas las familias exigidas por la prioridad maestra. Para cada una de las 97 variantes se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda. Ningún recurso se reutiliza entre variantes ni se completa con material preexistente de terceros:
 
 | Familia | Recurso encargado/creado | Control |
 |---|---|---|

@@ -119,6 +119,21 @@ test("detects canonical text whose Unicode script conflicts with the declared la
   assert.ok(report.records[0].findings.includes("canonical-text-script-mismatch"));
 });
 
+test("rejects a declared ISO 15924 code incompatible with the language", async t => {
+  const content = "Texto original en español";
+  const bytes = Buffer.from(content, "utf8");
+  const { manifest, record, root } = await fixture(t, Buffer.from("source"), bytes);
+  record.language = "es";
+  record.scripts = ["Cyrl"];
+  record.canonicalTextSha256 = hash(bytes);
+  record.canonicalTextUtf8ByteLength = bytes.byteLength;
+  record.canonicalTextLengthUtf16 = content.length;
+  await writeFile(path.join(root, "snapshots", "canonical.txt"), bytes);
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await auditMultilingualCorpusManifest(manifest);
+  assert.ok(report.records[0].findings.includes("gold-script-language-mismatch"));
+});
+
 test("recognizes mixed Han and Kana writing in Japanese canonical text", async t => {
   const content = "駅の古い時計の下に鍵がある";
   const bytes = Buffer.from(content, "utf8");

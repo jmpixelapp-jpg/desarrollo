@@ -44,7 +44,7 @@ const KINDS: readonly PunctuationIssueKind[] = Object.freeze([
   "french-spacing-before-high-punctuation",
   "repeated-punctuation"
 ]);
-const LATIN_AFTER = new Set([",", ";", ":", "!", "?", ".", "؟", "।", "॥"]);
+const LATIN_AFTER = new Set([",", ";", ":", "!", "?", ".", "،", "؛", "؟", "۔", "।", "॥"]);
 const HIGH_PUNCTUATION = new Set([";", ":", "!", "?", "؟"]);
 
 function validate(input: MultilingualPunctuationInput): void {
@@ -118,7 +118,7 @@ export function analyzeMultilingualPunctuation(
 
   for (let index = 0; index < text.length;) {
     const character = text.charAt(index);
-    if (!/[!?！？؟。．,，;；:：.]/u.test(character)) { index += 1; continue; }
+    if (!/[!?！？؟。．,，;；:：.،؛۔।॥]/u.test(character)) { index += 1; continue; }
     let end = index + 1;
     while (end < text.length && text[end] === character) end += 1;
     if (end - index > 1 && !(character === "." && end - index === 3)) {

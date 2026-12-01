@@ -28,6 +28,11 @@ const LANGUAGE = /^[A-Za-z]{2,3}$/u;
 const SCRIPT = /^[A-Za-z]{4}$/u;
 const REGION = /^(?:[A-Za-z]{2}|[0-9]{3})$/u;
 const VARIANT = /^(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})$/u;
+const BASE_LANGUAGES = new Set<EngineLanguage>([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
+  "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
+  "ro", "cs", "th", "da", "no", "ta", "und"
+]);
 
 /**
  * Parser deliberadamente acotado de etiquetas BCP 47 comunes:

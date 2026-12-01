@@ -2809,3 +2809,8 @@ La primera suite detectó que la auditoría de agencia genera tres hallazgos vá
 **Prueba:** `character-goal-decision-workflow.integration.test.mjs` ejecuta el executor/registro reales y verifica estados candidate/unreviewed y propagación de cobertura parcial.
 
 **Alcance:** el vínculo entre objetivo, decisión y consecuencia es dato estructurado de entrada; no se infiere intención ni causalidad desde el texto. CI pendiente.
+
+
+### CI — objetivo/decisión
+
+La integración de `character-goal-decision-audit` pasó typecheck/build y **1069/1069 pruebas de Área 3** en #46541479439. La puerta Área 2→3 #46541479405 conserva dos fallos de planificación de object-action/object-event graph, ajenos a esta fuente; la matriz global #46541479432 sigue en ejecución al registrar la nota.

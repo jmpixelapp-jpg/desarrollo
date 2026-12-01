@@ -31,9 +31,9 @@ En el árbol versionado de \`2/\` no se encontró \`package-lock.json\`, \`npm-s
 
 En el corte previo a esta ampliación se revisaron los 33 módulos TypeScript existentes en \`2/src/\`. Todos sus imports de ejecución apuntan a módulos propios relativos del paquete; los imports de tipo también apuntan a contratos internos. No se encontraron imports de paquetes de terceros.
 
-Tras el observador de superficie y el segmentador de grafemas, Área 2 contiene 36 módulos TypeScript. El módulo de grafemas solo importa tipos internos; el observador importa el segmentador, sin ciclo de runtime.
+Tras el observador de superficie y el segmentador de grafemas, Área 2 contiene 37 módulos TypeScript. El módulo de grafemas solo importa tipos internos; el observador importa el segmentador, sin ciclo de runtime.
 
-El árbol de Área 2 contiene 42 archivos de prueba versionados tras añadir el observador, el guard de política propia y el segmentador. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
+El árbol de Área 2 contiene 43 archivos de prueba versionados tras añadir el observador, el guard de política propia y el segmentador. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
 
 ### 3.1 Carga dinámica y ejecución
 
@@ -87,8 +87,8 @@ No reutilizar un manuscrito del usuario como corpus de entrenamiento o evaluaci�
 |---|---|---|
 | Manifiesto directo | REVISADO | 0 runtime deps declaradas; TypeScript como devDependency |
 | Lockfiles | PARCIAL | Ninguno en \`2/\`; sin lockfile no se prueba árbol transitivo |
-| Imports de 36 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
-| Imports de 42 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
+| Imports de 37 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
+| Imports de 43 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
 | Procesos externos | NO IDENTIFICADOS | Barrido estático; repetir ante cambios |
 | Llamadas de red/servicios | NO IDENTIFICADAS | Barrido estático; repetir ante cambios |
 | Carga dinámica de módulos | NO IDENTIFICADA | \`import()\` detectado solo en tipos |

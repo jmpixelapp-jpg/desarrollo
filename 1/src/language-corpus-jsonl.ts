@@ -244,7 +244,19 @@ function parseDocument(
       lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
     });
   }
-  if (typeof raw.text !== "string" || !hasDeclaredScript(raw.text, raw.script as UnicodeScriptCode)) {
+  if (!language.profile.scripts.includes(raw.script as UnicodeScriptCode)) {
+    return reject("script-not-supported-by-language", "La escritura declarada no pertenece al perfil del idioma/variante objetivo.", {
+      lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
+    });
+  }
+  if (typeof raw.text !== "string" || raw.text.trim().length === 0 ||
+      raw.text.length > MAX_LANGUAGE_CORPUS_JSONL_DOCUMENT_TEXT_UNITS ||
+      !isWellFormedUnicode(raw.text)) {
+    return reject("invalid-document-text", "text debe ser texto auténtico no vacío, Unicode bien formado y estar dentro del límite por documento.", {
+      lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
+    });
+  }
+  if (!hasDeclaredScript(raw.text, raw.script as UnicodeScriptCode)) {
     return reject("document-text-script-mismatch", "El texto no contiene caracteres de la escritura declarada.", {
       lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
     });
@@ -326,14 +338,6 @@ function parseDocument(
       lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
     });
   }
-  if (typeof raw.text !== "string" || raw.text.trim().length === 0 ||
-      raw.text.length > MAX_LANGUAGE_CORPUS_JSONL_DOCUMENT_TEXT_UNITS ||
-      !isWellFormedUnicode(raw.text)) {
-    return reject("invalid-document-text", "text debe ser texto auténtico no vacío, Unicode bien formado y estar dentro del límite por documento.", {
-      lineNumber, documentId: raw.documentId, variantTag: raw.variantTag
-    });
-  }
-
   if (expected.family === "dialogue-corpus") {
     if (!Number.isSafeInteger(raw.turnCount) || (raw.turnCount as number) < 2) {
       return reject("dialogue-turn-evidence-missing", "Cada diálogo debe declarar al menos dos turnos verificables.", {

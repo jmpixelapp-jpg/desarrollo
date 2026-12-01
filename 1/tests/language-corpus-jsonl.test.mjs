@@ -180,7 +180,7 @@ test("rechaza particiones incompletas y menos de tres fuentes por variante", () 
   const repeatedSource = minimumRecords().map((item) => ({ ...item, sourceId: "same-source" }));
   const second = validateLanguageCorpusJsonl({ ...base, text: corpus(repeatedSource) });
   assert.equal(second.status, "rejected");
-  assert.equal(second.error.code, "variant-corpus-below-minimum");
+  assert.equal(second.error.code, "source-split-leakage");
 });
 
 test("exige una referencia de derechos para cada documento", () => {
@@ -245,8 +245,8 @@ test("rechaza contenido vacío y variantes objetivo no canónicas", () => {
   assert.equal(validateLanguageCorpusJsonl({ ...base, text: "" }).error.code, "corpus-text-out-of-bounds");
   const result = validateLanguageCorpusJsonl({
     ...base,
-    targetVariantTags: ["en-AU"],
-    text: corpus(minimumRecords("en-AU"))
+    targetVariantTags: ["en-AF"],
+    text: corpus(minimumRecords("en-AF"))
   });
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "invalid-target-variant");
@@ -384,8 +384,26 @@ test("valida las escrituras declaradas en los 30 idiomas sin confundir idioma co
   }
 });
 
+test("rechaza escrituras incompatibles con el perfil del idioma, aunque estén presentes en el texto", () => {
+  const records = minimumRecords().map((item) => ({
+    ...item,
+    script: "Arab",
+    direction: "rtl",
+    text: "نص عربي صحيح " + item.documentId
+  }));
+  const result = validateLanguageCorpusJsonl({
+    ...base,
+    text: corpus(records)
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "script-not-supported-by-language");
+});
+
 test("rechaza texto que no contiene la escritura declarada y dirección RTL incompatible", () => {
-  const noScript = minimumRecords().map((item) => ({ ...item, script: "Arab" }));
+  const noScript = minimumRecords().map((item) => ({
+    ...item,
+    text: "نص عربي لا يحتوي على لاتينية " + item.documentId
+  }));
   const scriptMismatch = validateLanguageCorpusJsonl({ ...base, text: corpus(noScript) });
   assert.equal(scriptMismatch.status, "rejected");
   assert.equal(scriptMismatch.error.code, "document-text-script-mismatch");
@@ -410,7 +428,7 @@ test("rechaza texto que no contiene la escritura declarada y dirección RTL inco
     text: corpus(wrongDirection)
   });
   assert.equal(directionMismatch.status, "rejected");
-  assert.equal(directionMismatch.error.code, "unsupported-document-variant");
+  assert.equal(directionMismatch.error.code, "document-script-direction-mismatch");
 });
 
 test("exige cobertura independiente para Bokmål y Nynorsk dentro del paquete no", () => {

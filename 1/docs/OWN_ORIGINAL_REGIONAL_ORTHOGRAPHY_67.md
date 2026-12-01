@@ -66,3 +66,15 @@ La siguiente tarea de adquisición será la familia `grapheme-segmentation` por 
 - ByteLength UTF-8: 409.576
 - SHA-256: `09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443`
 - Estado: no registrado; 0 muestras aprobadas; G-DATA-30 sin efecto.
+
+
+## Corrección de integridad y resultado CI final — 2026-12-01
+
+La primera CI identificó un espacio final en `en-CA-orth-006`; el contrato estricto rechazó esa muestra. Se recortaron bordes de textos/notas en las 402 filas y se regeneraron `codePoints`, `codePointCount`, el índice y los hashes. La primera serialización se considera supersedida.
+
+**Valores definitivos del archivo publicado:**
+- 402 filas, 67 tags, seis tipos por variante.
+- 409.466 bytes UTF-8.
+- SHA-256: `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`.
+
+**CI:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46699327222 (HEAD `1e095324bd84cf14edca2bcc349e0331c70e3ff7`). Typecheck/build correctos; cuatro tests específicos aprobados (819–822). Área 1 1001/1004 por tres fallos CLDR/UCD preexistentes; Área 2 891/891; Área 3 1215/1221 por seis fallos en su carpeta; integración cruzada 21/21. Workflow global FAILURE. El lote sigue no registrado, no empírico, no gold, revisión nativa/derechos pendientes.

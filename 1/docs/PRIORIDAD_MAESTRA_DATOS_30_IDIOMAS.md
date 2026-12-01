@@ -1,3 +1,5 @@
+> **NOTA DE REASIGNACIÓN:** este documento conserva especificaciones históricas sobre creación de contenido lingüístico. La responsabilidad actual de Carpeta 1 es RUNTIME-30, no adquisición de corpus. Los trabajos de producción/adquisición y almacenamiento de escritos pertenecen a Carpeta 2 después de cerrar la Fase 1. Seguir [mandato operativo de Carpeta 1](../RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # PRIORIDAD MAESTRA — OBTENER LOS DATOS DE LOS 30 IDIOMAS ANTES DE INTERPRETARLOS
 
 **Prioridad rectora de Carpeta 1:** P0 — adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  

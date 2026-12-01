@@ -2587,3 +2587,9 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Añadir prueba negativa con documentos estructuralmente completos pero sin alcance declarado.
 - [ ] Confirmar CI de Área 3 e integración de commits 0.5.0.
 - [ ] Obtener del productor Área 1 el mapa maestro y los originales autorizados para los 30 idiomas; corpus real 0/30.
+
+
+- [x] Corregir sintaxis de fixture detectada en la primera ejecución CI.
+- [x] CI Área 3 readiness 0.5.0: **1130/1130**, cero fallos (#46555835300 y #46555844153).
+- [x] Integración Área 2→3: **715/715 + 1130/1130 + 15/15**, cero fallos (#46555844133).
+- [ ] Confirmar integración global #46555844154.

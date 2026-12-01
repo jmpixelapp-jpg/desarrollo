@@ -175,3 +175,10 @@ Fuentes internas de ejecución:
 - `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`
 - `1/data/own-language-packs/README.md`
 - `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`
+
+
+## Addendum vinculante — creación exclusiva para este proyecto (2026-12-01)
+
+El material solicitado debe crearse específicamente para el proyecto y escribirse directamente en el idioma y variante asignados. No se acepta contenido preexistente de terceros, ni siquiera si es público, gratuito, de dominio público, CC0 o de licencia abierta. Quedan excluidos textos extraídos de sitios, libros, noticias, redes, corpus, diccionarios o gramáticas ajenos; traducciones, adaptaciones, paráfrasis o transcripciones de esos materiales; y texto generado por IA presentado como producción humana.
+
+La persona creadora debe producir una obra nueva bajo encargo documentado, declarar autoría y titularidad, y conceder expresamente al proyecto los derechos necesarios. La recepción solo se registra cuando el original privado existe y el expediente de derechos/privacidad está aprobado. No registrar el brief como enviado ni un creador como identificado por el mero hecho de que esta plantilla exista.

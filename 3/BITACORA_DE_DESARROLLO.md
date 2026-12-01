@@ -3397,3 +3397,12 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
 - Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
 - Todo el cambio permanece dentro de Carpeta 3.
+
+
+### 2026-12-01 — refuerzo de procedencia exclusiva del proyecto
+
+- Se documentó una regla vinculante para la adquisición: únicamente obras nuevas creadas para el proyecto por el equipo o por autores humanos bajo encargo expreso, con derechos a favor del proyecto.
+- Se excluye cualquier obra/corpus preexistente de terceros incluso si es público, gratuito, CC0 o de licencia abierta. Las referencias históricas a fuentes candidatas externas quedan como antecedentes y no autorizan su descarga, extracción ni incorporación.
+- Se excluyen también las 157 muestras redactadas por el asistente del corpus empírico; no se presentan como producción humana ni como datos reales.
+- Se actualizan instrucciones, plan de adquisición, brief de encargo, plan operativo y estado. Se añade docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md.
+- No hubo contacto con creadores, encargos ni recepción de archivos en esta sesión. Estado verificado en documentación/tableros: 0/97 variantes aceptadas y 0/291 documentos humanos recibidos/verificados. No se ejecutó intake local de Área 1 ni se modificaron archivos fuera de 3/.

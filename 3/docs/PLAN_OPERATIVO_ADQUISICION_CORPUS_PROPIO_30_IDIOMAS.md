@@ -172,3 +172,10 @@ A la fecha de este plan no se han registrado autores contactados, encargos acept
 ## Corrección de alcance de recepción — unidad por variante
 
 La redacción anterior de este plan describía tres documentos por idioma. Esa formulación era insuficiente frente al contrato ejecutable del intake de Área 1, que exige tres documentos, tres fuentes independientes, dos titulares y dos géneros por cada tag objetivo. Esta versión sustituye esa interpretación: el mínimo se calcula por variante BCP 47. Para el catálogo de 97 tags, el piso agregado es 291 documentos, con una distribución propia por variante y sin reutilizar obras entre variantes o particiones. Los contadores de la matriz son metas mínimas, no datos recibidos.
+
+
+## Addendum de alcance — cero contenido preexistente de terceros (2026-12-01)
+
+La política del propietario para esta adquisición es más estricta que una revisión de licencias: no se incorpora ningún corpus ni obra preexistente de terceros, aunque sea público o tenga licencia abierta/CC0. Las menciones a UD, Common Voice, OPUS, Leipzig u otros recursos externos en antecedentes o registros de investigación no autorizan su descarga ni uso como datos de este proyecto. No copiar, extraer, traducir, adaptar ni parafrasear esos materiales.
+
+Los únicos documentos contabilizables serán obras creadas específicamente para el proyecto por el equipo o por creadores humanos bajo encargo expreso, redactadas directamente en la variante objetivo y con derechos concedidos al proyecto. Las muestras generadas por el asistente tampoco cuentan como originales humanos. Mantenerlas separadas y fuera del corpus empírico. El estado no cambia sin archivo recibido privadamente, derechos/privacidad aprobados, revisión lingüística, digest verificable y DTO del productor.

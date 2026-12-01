@@ -159,3 +159,12 @@ Auditoría remota del registro Área 1: 30 manifiestos presentes, 30 con `resour
 ## Control de adquisición por variante — LNG-011C.1
 
 El manifiesto Área 1 declara 93 `targetVariantTags` distribuidos entre los 30 idiomas. Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` como inventario literal. Cada recurso debe etiquetarse con la variante real observada y el DTO debe enumerar objetivo/presente/faltante. No se puede declarar completo un idioma por cubrir solo el código base. Aclaraciones pendientes con Área 1: chino (script/region), árabe (registro/dialectos) y noruego (scope no/nb/nn). Estado: 0/93 variantes cubiertas.
+
+
+## Precedencia del propietario — solo originales creados para el proyecto (2026-12-01)
+
+Esta regla sustituye cualquier sección histórica de este plan que describa datasets externos como posibles fuentes de adquisición o evaluación. Para esta iniciativa no se admite contenido preexistente de terceros bajo ninguna licencia, incluidos recursos públicos, abiertos o CC0. No descargar, copiar, extraer, transcribir ni parafrasear obras ajenas. Los registros de candidatos externos conservados en documentación histórica son solo antecedentes de auditoría y quedan fuera de la ruta de adquisición: no generan tareas de descarga ni estados de cobertura.
+
+Solo se admitirán materiales escritos directamente para el proyecto por su equipo o por creadores humanos contratados/encargados expresamente. Cada obra debe ser original, no derivada ni traducida de otra, tener derechos expresos a favor del proyecto, privacidad aprobada y evidencia verificable. Las 157 semillas redactadas por el asistente son material de prueba/documentación no empírica y quedan excluidas del corpus y de sus contadores.
+
+La cobertura sigue siendo 0/30 idiomas completos y 0/97 variantes aceptadas mientras no haya originales humanos recibidos y verificados. El mínimo operativo por variante es el definido en el contrato vigente: tres documentos, tres fuentes independientes, dos titulares/creadores, dos géneros y particiones documentales disjuntas; no se reduce para acelerar.

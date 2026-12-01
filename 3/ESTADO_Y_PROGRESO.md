@@ -3093,3 +3093,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## Directriz reforzada de adquisición — solo originales del proyecto (2026-12-01)
+
+- Se formaliza la regla del propietario: no incorporar datos, textos, fragmentos, traducciones, adaptaciones ni corpus preexistentes de terceros, incluso con licencias abiertas o CC0.
+- La ruta aceptada es creación nueva por el equipo o encargo humano específico para el proyecto, con derechos expresos, privacidad, custodia, integridad y revisión documentadas.
+- Las 157 semillas redactadas por el asistente permanecen fuera del corpus empírico y no sustituyen originales humanos.
+- El catálogo operativo vigente es 30 idiomas / 97 variantes; mínimo técnico 291 documentos originales (3 por variante). Estado acreditado: 0/30 idiomas completos; 0/97 variantes aceptadas; 0/291 documentos humanos recibidos y verificados según los registros consultados.
+- Se añade docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md; no se ha contactado a creadores ni se han inventado encargos.

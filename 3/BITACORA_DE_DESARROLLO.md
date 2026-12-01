@@ -1,3 +1,9 @@
+### 2026-11-30 — Corrección de tipado del evaluador gold
+
+- CI de Área 3 para el commit `03a74c756d58f540c9af433ce79f81166aae7c1f` encontró un error TypeScript al inferir el array vacío de grupos como `never[]` en el agregador por idioma/fenómeno.
+- Se declaró explícitamente el tipo del grupo y su lista de unidades, sin cambiar el algoritmo de métricas: commit `edcc374ae5790cca3030a2d980cfe7853873fffa`.
+- El workflow de este commit correctivo debe confirmar typecheck y tests antes de marcar la implementación validada técnicamente.
+
 ### 2026-11-30 — Evaluación gold de interpretación por idioma y fenómeno
 
 - **Implementación:** nuevo `src/multilingual-interpretation-evaluation.ts`, exportado en `src/index.ts`. Evalúa predicciones de analizadores propios contra gold adjudicado en test, con match exacto por documento/idioma/fenómeno/etiqueta/span UTF-16.

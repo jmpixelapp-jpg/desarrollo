@@ -1,3 +1,9 @@
+# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+
+Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md`. Área 3 es propietaria de interpretación lingüística/literaria, escritura asistida, análisis de trama, ritmo, diálogos, coherencia global, continuidad de personajes/objetos/lugares, cronologías, subtramas, cabos abiertos, diagnósticos y evaluación. Consume snapshots de Área 1 y el grafo de Área 2; no vuelve a extraer entidades/eventos ni duplica analizadores. El objetivo de entrega incluye una demo integral: crear idioma ficticio, mundo, entidades, mapa, relaciones, escenas/eventos y cronología, y ejecutar análisis de continuidad. Si generación de imágenes o render cartográfico no existe, identificar el hueco y construir el puente mínimo verificable; no presentarlo como implementado por documentación. La adquisición/interpretación multilingüe sigue siendo requisito, pero la prioridad P0 inmediata es la integración ejecutable del producto completo. No marcar gold ni validación humana con fixtures sintéticos. Nunca modificar automáticamente manuscrito ni canon.
+
+---
+
 ## Estado vigente — compuerta de ingesta por idioma y variante (2026-12-01)
 
 La ingesta de fuentes originales ahora valida contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`:

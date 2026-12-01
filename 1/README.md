@@ -1,0 +1,14 @@
+# Carpeta 1 — Base lingüística del proyecto
+
+<badge>Fase 1 · Prioridad máxima</badge>
+
+**Objetivo:** dejar configurados y probados exactamente los 30 idiomas oficiales antes de abrir la adquisición masiva de datos o la interpretación.
+
+- [Prioridad maestra del proyecto](../PRIORIDAD_MAESTRA_30_IDIOMAS.md)
+- [Alcance y entregables de Fase 1](PRIORIDAD_FASE_1_30_IDIOMAS.md)
+- [Estado auditado de Fase 1](ESTADO_FASE_1_30_IDIOMAS.md)
+- [Registro de paquetes lingüísticos propios](data/own-language-packs/README.md)
+
+**Estado auditado:** catálogo 30/30 y registro de 30 fichas. El propio README del registro declara 0/30 paquetes completos; los recursos existentes tienen revisiones pendientes. Fase 1 sigue abierta hasta ejecutar auditorías y pruebas por idioma.
+
+**Regla:** no ampliar a variantes regionales ni pasar a Fase 2 hasta demostrar 30/30 idiomas configurados y probados.

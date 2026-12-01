@@ -104,3 +104,23 @@ test("all 97 synthetic locale fixtures are rejected by human-corpus readiness", 
   assert.equal(rejected.length, 97);
   assert.ok(rejected.every(item => item.reasons.includes("synthetic-record-not-admissible")));
 });
+
+test("fixture script metadata matches each language and Chinese script tag", async () => {
+  const rows = [...await parseJsonl(baseFile), ...await parseJsonl(regionalFile)];
+  const scriptByLanguage = {
+    en: "Latn", es: "Latn", fr: "Latn", de: "Latn", ru: "Cyrl",
+    ja: "Jpan", pt: "Latn", it: "Latn", ar: "Arab", ko: "Kore",
+    nl: "Latn", hi: "Deva", bn: "Beng", ur: "Arab", tr: "Latn",
+    pl: "Latn", sv: "Latn", fa: "Arab", id: "Latn", vi: "Latn",
+    el: "Grek", he: "Hebr", uk: "Cyrl", ro: "Latn", cs: "Latn",
+    th: "Thai", da: "Latn", no: "Latn", ta: "Taml"
+  };
+  for (const row of rows) {
+    const expectedScript = row.language === "zh"
+      ? (row.variantTag.includes("Hant") || ["zh-TW", "zh-HK"].includes(row.variantTag) ? "Hant" : "Hans")
+      : scriptByLanguage[row.language];
+    assert.equal(row.script, expectedScript, row.variantTag);
+    assert.ok(/[^\\u0000-\\u007f]/u.test(row.text), row.variantTag + " should exercise non-ASCII text");
+    assert.equal(row.text, row.text.normalize("NFC"), row.variantTag + " should be NFC-normalized");
+  }
+});

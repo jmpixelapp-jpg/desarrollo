@@ -2592,3 +2592,10 @@ El primer error queda registrado como corregido, no oculto. Las pruebas usan fix
 Se modificó `src/multilingual-interpretation-evaluation.ts` para incluir una matriz `languageCoverage` fija de 30 idiomas en cada resultado. Se añadieron dos pruebas: informe con un idioma sin gold (30/30 not-evaluated) y gold en un único idioma (1 medido, 29 no evaluados). El estado measured no se interpreta como validación completa del idioma: solo representa los fenómenos incluidos y con gold/cobertura completos.
 
 La implementación no incorpora textos externos ni cambia el estado de adquisición. Se deben ejecutar typecheck/build/tests en CI antes de considerar cerrado el cambio.
+
+
+## 2026-11-30 — Informe de cobertura 30 idiomas
+
+Se modificó `src/multilingual-interpretation-evaluation.ts` para incluir una matriz `languageCoverage` fija de 30 idiomas en cada resultado. Se añadieron dos pruebas: informe con un idioma sin gold (30/30 not-evaluated) y gold en un único idioma (1 medido, 29 no evaluados). El estado measured no se interpreta como validación completa del idioma: solo representa los fenómenos incluidos y con gold/cobertura completos.
+
+La implementación no incorpora textos externos ni cambia el estado de adquisición. Se deben ejecutar typecheck/build/tests en CI antes de considerar cerrado el cambio.

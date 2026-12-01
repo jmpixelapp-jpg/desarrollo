@@ -3490,3 +3490,11 @@ El workflow `46578238823` pasó type-check, pero la suite quedó en 1.179/1.180.
 ## 2026-12-01 — CI aprobado del analizador de puntuación
 
 Tras corregir la expectativa del test (la entrada contenía dos faltas de espacio posteriores, no una), GitHub Actions aprobó el módulo y la documentación en el HEAD `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`. Type-check correcto; build correcto; suite completa: **1.180 pruebas, 1.180 aprobadas, 0 fallidas**. Workflow Área 3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46578326837. Esto valida el paquete Área 3 en ese SHA; no implica que los workflows de integración cruzada estén aprobados.
+
+## 2026-12-01 — Contexto regional y validación estructural de locale
+
+Se implementó `src/multilingual-locale-context.ts`, con parser acotado de etiquetas `language[-script][-region][-variant...]` y resolución frente al idioma base declarado. Canonicaliza casing, conserva script/región/variantes y distingue locale ausente, válido, malformado e incompatible. Rechaza explícitamente extensiones/private-use fuera del alcance. Se exportó desde `src/index.ts`.
+
+Pruebas sintéticas propias: `tests/multilingual-locale-context.test.mjs`; documentación: `docs/CONTEXTO_REGIONAL_MULTILINGUE.md`. Los ejemplos pt-BR/pt-PT, zh-Hans/zh-Hant, nb-NO/nn-NO y en-US/en-GB verifican únicamente estructura y coherencia de código. No activan reglas regionales ni acreditan variantes lingüísticas reales. No se incorporó material externo ni corpus humano.
+
+Commits: módulo `a832b19ce278a60e942144d257d389e299731b10`; pruebas `1a281527782ee16d408b23696080358478d8bfb1`; documentación `272a609e82e69063b1141d3f704d0ddee8a4d05d`; exportación `3d08a8705b2c7cc5153f1d9e5308f20028ef69ba`. Validación CI del HEAD posterior pendiente.

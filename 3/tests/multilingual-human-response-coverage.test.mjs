@@ -88,3 +88,62 @@ test("resume los 30 idiomas sin mezclar respuestas recibidas y verificadas", asy
   assert.equal(report.languages.find(row => row.language === "pt").receivedResponses, 1);
   assert.equal(report.languages.find(row => row.language === "ar").blockedResponses, 1);
 });
+
+
+function review(role, reviewerReference, decision = "accept", overrides = {}) {
+  return {
+    reviewId: "review:" + role, responseId: "response:0", language: "es", variantTag: "es-MX",
+    reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
+    guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
+    conflictOfInterest: false, independentReviewAttestation: true, ...overrides
+  };
+}
+async function writeReviewManifest(t, reviews) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "human-review-coverage-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const filename = path.join(dir, "reviews.jsonl");
+  await writeFile(filename, JSON.stringify({ responseId: "response:0", reviews }) + "\n", "utf8");
+  return filename;
+}
+
+test("conecta dos revisiones coincidentes con la variante exacta sin admitir respuestas", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002")
+  ]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.independentlyReviewedResponses, 1);
+  assert.equal(target.reviewAcceptedAwaitingAdmission, 1);
+  assert.equal(target.admittedHumanResponses, 0);
+  assert.equal(target.status, "reviewed-awaiting-admission");
+  assert.equal(report.summary.independentlyReviewedResponses, 1);
+  assert.equal(report.summary.admittedHumanResponses, 0);
+});
+
+test("no cuenta una revisión incompleta o de variante discordante", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001"),
+    review("reviewer-2", "reviewer:002", "accept", { variantTag: "es-AR" })
+  ]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.independentlyReviewedResponses, 0);
+  assert.equal(target.reviewAcceptedAwaitingAdmission, 0);
+  assert.equal(target.admittedHumanResponses, 0);
+});
+
+test("un rechazo consensuado cuenta como revisado pero no como aceptación", async t => {
+  const manifest = await makeManifest(t, [{ overrides: { language: "es", variantTag: "es-MX" } }]);
+  const reviews = await writeReviewManifest(t, [
+    review("reviewer-1", "reviewer:001", "reject"),
+    review("reviewer-2", "reviewer:002", "reject")
+  ]);
+  const report = await buildMultilingualHumanResponseCoverageReport(manifest, reviews);
+  const target = report.variants.find(row => row.variantTag === "es-MX");
+  assert.equal(target.independentlyReviewedResponses, 1);
+  assert.equal(target.reviewAcceptedAwaitingAdmission, 0);
+  assert.equal(target.admittedHumanResponses, 0);
+});

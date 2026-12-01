@@ -2499,3 +2499,10 @@ Prueba añadida: slot inglés con JSONL vacío y metadatos válidos, más slot r
 Paquete 0.12.79, informe 0.5.0. Commits: implementación 052b9eb16d7779c24bceda1af7ca0363192ae5cc; test 8aaa62ecbc4a050232972e5d0b2930956f297b54; versionado informe 2a14ec5d75e216aefe471d5904df19e0e78f8414; pruebas versión  ac9ee4c17d672dc927c36c6f39cb259a995b3796; package 2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7; ficha d8387dc00d1339e48117e10fba638d73541ab392.
 
 CI del HEAD DATA-30.1 pendiente. No declarar build/typecheck/suite aprobados. Sin entrada empírica nueva: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+### DATA-30.2 — diferenciar lote vacío de claim bloqueado (2026-12-01)
+
+Se revisó el estado agregado del preflight: el cálculo anterior asignaba empty cuando documentCount global era cero, aun si un resource.json declarado quedaba blocked porque su documents.jsonl estaba vacío. Esto podía producir CLI 3 y ocultar un problema de integridad. Ahora, blockedSlotCount > 0 con cero documentos recibidos produce status blocked; el código de salida existente devuelve 2. Un workspace sin ningún resource.json conserva status empty y código 3. Cuando hay documentos en otros slots y bloqueos, status es partial.
+
+Se añade regresión para resource.json presente, JSONL vacío y ningún payload restante: status blocked, un bloqueado, 193 not-received y CLI 2, sin filtrar ID. Se conserva la prueba de 194 slots vacíos (empty/CLI 3). Informe 0.6.0; paquete 0.12.80. Commits: lógica 3dfdd6f5d83feb7640352c4393ead4ff0e1b96f9; prueba df7a633d66fc5760023fc7e159c7e764691f8d9f; versión 9cbeccc1946139b7aca63d4a6c8c12d889f0a27c; ficha 6147b52cb35dee255d3acd85d8e9ff03213728d2.
+
+CI del HEAD 0.12.80 no verificada; no declarar typecheck/build/tests aprobados. No se recibió corpus nuevo.

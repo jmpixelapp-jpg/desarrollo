@@ -32,6 +32,20 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 **P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
 
+## Regla transversal del propietario — desarrollo propio
+
+El Motor Literario completo es desarrollo propio. Toda capacidad funcional se diseñará e implementará dentro de las áreas propietarias con código, algoritmos, recursos y pruebas propios. No añadir ni integrar programas, librerías, frameworks, SDK, APIs, servicios, motores, parsers, OCR, traductores, modelos preentrenados ni ejecutables de terceros. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura declarada, no capacidades del producto. La política completa y sus excepciones de infraestructura están en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+
+### Primera tarea de entrada — OWN-02-01
+
+- [ ] Auditar `2/package.json`, todos los lockfiles existentes, imports estáticos/dinámicos, carga de módulos, ejecución de procesos, llamadas de red, workflows y recursos incorporados.
+- [ ] Confirmar dependencias directas y transitivas, separar infraestructura de herramientas funcionales y registrar licencias/procedencia.
+- [ ] Verificar que ninguna capacidad narrativa o lingüística se delegue a software o modelos de terceros.
+- [ ] Documentar hallazgos, excepciones y brechas; no instalar, eliminar ni sustituir paquetes como parte de la auditoría.
+- [ ] Tras cerrar esta auditoría documental, continuar sin cambiar el orden de prioridad con AUDITORÍA-30/BRECHAS-30 y la obtención real de datos en los 30 idiomas.
+
+**Estado inicial conocido:** `2/package.json` no declara dependencias de runtime y solo declara TypeScript `^5.9.3` como dependencia de desarrollo; el entorno pide Node.js `>=22.13.0`. La revisión de imports, herramientas de proceso, lockfiles alternativos y dependencias transitivas sigue pendiente. No declarar cumplimiento integral hasta comprobarlo.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)

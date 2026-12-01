@@ -2404,3 +2404,16 @@ El snapshot que contiene flujo conversacional, calidad del diálogo y dependenci
 - Global 1→2→3 #46543016127: success; las suites registradas reportan 861/861, 656/656, 1077/1077 y 21/21.
 
 Verificación de inventario en el árbol de `main`: 27 adaptadores, 27 pruebas unitarias homónimas, 20 operaciones en el union del workflow, límite de 20 sourceRequests y ocho archivos de integración de workflow que cubren las veinte fuentes por grupos. La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` refleja estos recuentos.
+
+
+## Directriz prioritaria 30 idiomas — 2026-11-30
+
+Se establece el orden rector: **primero obtención/preservación verificable de datos en los 30 idiomas (Fase A); después interpretación lingüística y narrativa correcta en los 30 idiomas (Fase B)**. La directriz completa, catálogo oficial y puertas de aceptación están en `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`.
+
+- Catálogo: 30 idiomas y códigos base documentados; la matriz maestra ya contiene los 30 registros.
+- Fase A — obtención: **NO ACREDITADA como completa 30/30**. Debe auditarse por idioma, formato, variante, escritura, segmentación, Unicode, offsets y cobertura con pruebas ejecutadas.
+- Fase B — interpretación: **BLOQUEADA por prioridad** hasta superar la Puerta A. Las capacidades o adaptadores existentes no demuestran por sí solos interpretación correcta en los 30 idiomas.
+- Alcance de Carpeta 3: validar e integrar por contratos los resultados de Áreas 1 y 2 y desarrollar su responsabilidad lingüístico-editorial; no duplicar ingesta ni grafo narrativo ni modificar fuera de `3/`.
+- Esta actualización es documental. No se implementó código ni se ejecutaron pruebas en este cambio; no se declara ningún idioma nuevo como validado.
+
+**Próxima acción obligatoria:** auditar el primer pendiente de obtención en la matriz de 30 idiomas y trabajar en él con fixtures, pruebas y documentación verificables.

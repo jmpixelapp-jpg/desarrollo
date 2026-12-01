@@ -407,7 +407,9 @@ export function assessMultilingualCorpusReadiness(
       const ownerIds = unique(group.map(record => record.sourceOwnerId));
       const sourceReferences = unique(group.map(record => record.sourceReference));
       const sourceDigests = unique(group.map(record => record.sourceSha256));
-      if (ownerIds.length > 1 || sourceReferences.length > 1 || sourceDigests.length > 1) {
+      const canonicalDigests = unique(group.map(record => record.canonicalTextSha256));
+      if (ownerIds.length > 1 || sourceReferences.length > 1 ||
+          sourceDigests.length > 1 || canonicalDigests.length > 1) {
         markGroup(group, "source-document-metadata-inconsistent");
       }
     }

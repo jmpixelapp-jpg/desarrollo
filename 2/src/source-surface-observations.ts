@@ -59,7 +59,7 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -84,7 +84,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxCodePoints?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.1.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.2.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -469,7 +469,7 @@ export function observeNarrativeSourceSurface(
     warnings.push("Hay puntos de código fuera de los rangos de escritura incluidos en esta versión.");
   }
   const omissions = partial
-    ? ["Se omitió la cola del texto por alcanzar maxCodePoints; el rango exacto está en unprocessedRange."]
+    ? ["Una o más capas de adquisición alcanzaron su presupuesto; la cola no procesada queda indicada en unprocessedRange."]
     : [];
 
   return Object.freeze({

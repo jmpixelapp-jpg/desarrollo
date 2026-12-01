@@ -2736,4 +2736,15 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Definir un flujo aislado de evaluación externa para Common Voice que no use el intake de paquetes propios.
 - [ ] Continuar encargos/creación de corpus originales con derechos a favor del proyecto para los paquetes propios.
 
+## LNG-011B.2 — preparación operativa de encargos y recepción local — 2026-11-30
+
+- [x] Confirmar que Área 1 incorporó intake local seguro para recursos originales/encargados, con copia byte-exacta, SHA-256 y revisión pendiente por defecto.
+- [x] Revisar los 30 manifiestos remotos: todos existen y todos tienen `resources: []`; registry `tracking-only`.
+- [x] Crear brief para autores/creadores con entregables, derechos, privacidad, variantes, familias y requisitos de corpus/gold: `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`.
+- [x] Crear tablero operativo 30/30 con estados separados y control de recepción: `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`.
+- [ ] Identificar/contactar creadores y acordar encargos con derechos revisados; no se han realizado contactos en esta tanda.
+- [ ] Recibir archivos originales localmente fuera del repositorio público.
+- [ ] Ejecutar intake y auditoría local de Área 1; verificar hashes y revisión lingüística independiente.
+- [ ] Emitir evidencia al Área 3 y evaluar cada idioma/variante.
+
 

@@ -61,12 +61,18 @@ function trimSpan(text: string, start: number, end: number): TextSpan | undefine
 }
 function splitParagraphs(text: string): TextSpan[] {
   const result: TextSpan[] = [];
-  const pattern = /[^\r\n]+(?:\r\n|\r|\n|$)/gu;
-  for (const match of text.matchAll(pattern)) {
-    const start = match.index ?? 0;
-    const item = trimSpan(text, start, start + match[0].length);
+  // Un párrafo puede contener saltos de línea simples; solo una o más
+  // líneas vacías separan bloques de párrafo.
+  const separators = /(?:\r\n|\r|\n){2,}/gu;
+  let start = 0;
+  for (const match of text.matchAll(separators)) {
+    const boundary = match.index ?? start;
+    const item = trimSpan(text, start, boundary);
     if (item) result.push(item);
+    start = boundary + match[0].length;
   }
+  const tail = trimSpan(text, start, text.length);
+  if (tail) result.push(tail);
   return result;
 }
 function splitSentences(text: string, language: SegmentationLanguage): TextSpan[] {

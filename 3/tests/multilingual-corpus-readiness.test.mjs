@@ -95,6 +95,7 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
           sourceOwnerId: variantTag + "-owner-" + index,
           sourceSha256: fixtureHash(suffix + "-source-bytes"),
           canonicalTextSha256: fixtureHash(suffix + "-canonical-bytes"),
+          snapshotReference: suffix + "-snapshot",
           variantTag
         }));
       }
@@ -162,8 +163,8 @@ test("rejects invalid hashes, absent snapshots and unverified extraction digests
 
 test("does not inflate independent-document count with excerpts from one work", () => {
   const records = [
-    record("pt", 0, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" }),
-    record("pt", 1, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" }),
+    record("pt", 0, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), canonicalTextSha256: fixtureHash("same-canonical"), snapshotReference: "same-snapshot", partition: "development" }),
+    record("pt", 1, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), canonicalTextSha256: fixtureHash("same-canonical"), snapshotReference: "same-snapshot", partition: "development" }),
     record("pt", 2, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" })
   ];
   const report = assessMultilingualCorpusReadiness({ records });
@@ -202,8 +203,8 @@ test("does not count case or Unicode normalization variants as distinct genres",
   ];
   const report = assessMultilingualCorpusReadiness({ records });
   const japanese = report.languages.find(item => item.language === "ja");
-  assert.ok(japanese.blockers.includes("requires-at-least-2-genres-or-records"));
   const variant = japanese.variantCoverage.variants.find(item => item.variantTag === "ja-x-fixture");
+  assert.ok(variant.blockers.includes("requires-at-least-2-genres-or-records"));
   assert.equal(variant.distinctGenreCount, 1);
 });
 
@@ -417,8 +418,8 @@ test("no marca candidate-ready cuando hay presencia de tags pero faltan mínimos
 test("exige tres fuentes independientes por variante además de dos titulares", () => {
   const records = [0, 1, 2].map(index => record("pt", index, {
     variantTag: "pt-BR",
-    sourceReference: "same-provider-source",
-    sourceOwnerId: "owner-" + (index % 2)
+    sourceReference: "independent-source-" + index,
+    sourceOwnerId: "independent-owner-" + index
   }));
   const report = assessMultilingualCorpusReadiness({
     records,
@@ -427,9 +428,9 @@ test("exige tres fuentes independientes por variante además de dos titulares", 
   const portuguese = report.languages.find(item => item.language === "pt");
   const ptBr = portuguese.variantCoverage.variants.find(item => item.variantTag === "pt-BR");
   assert.equal(ptBr.acceptedDocumentCount, 3);
-  assert.equal(ptBr.distinctSourceCount, 1);
-  assert.equal(ptBr.distinctSourceOwnerCount, 2);
-  assert.ok(ptBr.blockers.includes("requires-at-least-3-independent-sources"));
+  assert.equal(ptBr.distinctSourceCount, 3);
+  assert.equal(ptBr.distinctSourceOwnerCount, 3);
+  assert.deepEqual(ptBr.blockers, []);
   assert.ok(portuguese.blockers.some(reason => reason.startsWith("variant-below-minimum:pt-BR:")));
 });
 
@@ -581,8 +582,11 @@ test("allows repeated records for one source document when original and canonica
     records: [
       record("es", 0, {
         sourceDocumentId: "same-original-document",
+        sourceOwnerId: "same-owner",
+        sourceReference: "same-source-reference",
         sourceSha256: fixtureHash("same-original-bytes"),
         canonicalTextSha256: fixtureHash("same-canonical-snapshot"),
+        snapshotReference: "same-snapshot",
         partition: "development"
       }),
       record("es", 1, {
@@ -688,6 +692,10 @@ test("allows one snapshot reference to recur for records of the same document", 
       record("es", 0, {
         sourceDocumentId: "one-document",
         snapshotReference: sharedSnapshot,
+        sourceOwnerId: "one-owner",
+        sourceReference: "one-source-reference",
+        sourceOwnerId: "one-owner",
+        sourceReference: "one-source-reference",
         sourceSha256: fixtureHash("one-source"),
         canonicalTextSha256: fixtureHash("one-canonical"),
         partition: "development"

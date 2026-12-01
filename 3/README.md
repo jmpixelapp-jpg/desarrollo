@@ -302,3 +302,14 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 
 
 **Adjudicación gold:** cada anotación individual se vincula mediante `reviewUnitId`; una adjudicación separada exige dos revisores distintos y un adjudicador diferente, y puede convertirse al contrato del evaluador. Es un control estructural, no autenticación ni validación lingüística. Ver `schemas/multilingual-gold-adjudication.schema.json`.
+
+
+### 2026-12-01 — Verificación CI y corrección de fixtures de procedencia
+
+- [x] Type-check de Área 3 aprobado en GitHub Actions.
+- [x] Build y suite completa aprobados: 1.248/1.248 pruebas, 0 fallidas, en commit 145b88d0d76ccd1dfee212d54ebd65efab9a25ab.
+- [x] Corregidos fixtures de 97 variantes para usar snapshots únicos y escrituras explícitas Hans/Hant cuando el tag lo declara.
+- [x] Corregidos fixtures de registros repetidos de un mismo documento para conservar titular, referencia de fuente, digest y snapshot coherentes.
+- [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
+- Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
+- La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.

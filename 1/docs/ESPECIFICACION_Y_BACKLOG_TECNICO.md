@@ -697,3 +697,8 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 Se publica `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`: UD 2.19 lista treebanks para los 30 códigos; se registra su inventario por idioma, pero cada repositorio requiere auditoría de licencia, procedencia del texto, volumen, género, variantes y train/dev/test. CLDR 49, OMW, OPUS-100 y Common Voice son candidatos complementarios con alcances diferentes. La mera existencia de un treebank no autoriza incorporar su contenido.
 
 **Estado:** LNG-011A PARCIAL; siguiente LNG-011A.2: auditoría legal y técnica por treebank/locale/dataset. LNG-011B aún no inicia. 0/30 paquetes completos; 0 recursos externos aprobados para incorporación al proyecto. La puerta G-DATA-30 sigue bloqueando interpretación.
+
+
+### LNG-011A.2 — auditoría de fuentes/rights por árbol de datos
+
+La revisión de la release UD 2.19 tiene candidatos para 30 códigos y está documentada en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md` con los hashes de README/LICENSE, licencias declaradas, origen/variantes y gaps. El siguiente gate LNG-011A.3 exige verificar la licencia del texto de origen y resolver compatibilidad BY/SA/NC/redistribución con el producto. No se acepta la licencia de la anotación como evidencia de permiso del texto fuente. No se descargan corpus hasta completar esa revisión. Estado: 0/30 paquetes de datos adquiridos.

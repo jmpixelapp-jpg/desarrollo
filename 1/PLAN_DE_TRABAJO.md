@@ -1362,3 +1362,16 @@ No se añadieron datos ni se aprobó contenido. Los 180 ejemplos mantienen revis
 
 
 **CI verificada (run 46582265331):** typecheck/build correcto; nueva prueba de los 30 paquetes léxicos y nueva prueba de los 30 paquetes Unicode pasan. Área 1 968/971 por tres fallos CLDR/UCD previos; Área 2 855/855; Área 3 1185/1190 por cinco fallos del contrato de idiomas/variantes; integración 21/21. El workflow completo no está verde. Próximo paso dentro de Área 1: resolver y documentar los tres fallos CLDR/UCD sin incorporar datasets al proyecto ni modificar material externo de terceros; después continuar con otras familias propias. G-DATA-30 sigue bloqueada.
+
+
+### LNG-011B.15 — validador de puntuación/tipografía propia (2026-12-01)
+
+- [x] Definir seis tipos de muestra por variante.
+- [x] Validar correspondencia Unicode, scripts, dirección, IDs y tipos únicos.
+- [x] Separar aprobación lingüística de confirmación formal de derechos.
+- [x] Integrar el contrato en staging y auditoría para futuros recursos JSONL.
+- [x] Añadir prueba de las 180 muestras existentes en los 30 idiomas y pruebas de staging.
+- [ ] Confirmar typecheck/build/suites en CI.
+- [ ] Mantener el recurso como borrador hasta disponer de revisión nativa y expediente formal de derechos.
+
+No se altera el número de pares activos: el borrador punctuation-typography no está registrado ni cuenta como cobertura.

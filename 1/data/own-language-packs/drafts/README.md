@@ -79,3 +79,8 @@ Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y 
 ## Segmentación de palabras para 97 variantes — LNG-011B.27
 
 `word-segmentation-97-v0.1.0/` contiene 194 sondas candidatas (dos por cada uno de los 97 tags). Cada muestra conserva segmentos y spans candidatos UTF-16 que reconstruyen el texto. Los modos separan propuestas para unidades con espacios y para escrituras sin espacios (zh/ja/th); Hans y Hant llevan textos distintos. Las filas son borradores originales asistidos, no gold ni corpus empírico; revisión nativa y adjudicación pendientes, sin integración al paquete. Ver `docs/OWN_WORD_SEGMENTATION_DRAFTS_97.md`.
+
+
+## Segmentación de oraciones para 97 variantes — LNG-011B.28
+
+`sentence-segmentation-97-v0.1.0/` contiene 194 muestras (dos por cada uno de los 97 tags) y 388 spans candidatos. Cada muestra conserva segmentos de oración y separadores con offsets UTF-16 exactos; Hans/Hant se distinguen mediante `writingSystem` y el script Unicode `Hani`. Las fronteras son borradores IA manuales, no gold ni corpus empírico; requieren revisión nativa y adjudicación. Thai usa fronteras candidatas explícitas sin afirmar que el espacio sea un terminador normativo. No hay integración a paquetes activos. Ver `docs/OWN_SENTENCE_SEGMENTATION_DRAFTS_97.md`.

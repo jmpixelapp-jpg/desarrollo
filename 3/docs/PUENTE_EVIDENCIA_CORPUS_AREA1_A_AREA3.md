@@ -10,7 +10,7 @@
 
 El evaluador de Área 3 no abre archivos, no descarga fuentes, no recalcula hashes, no certifica derechos ni autentica revisores. El resultado `candidate-ready` significa exclusivamente que las declaraciones recibidas cumplen la estructura y los umbrales. **No equivale a VALIDATED-ACQUISITION ni a corpus auténtico certificado.**
 
-## Mapeo desde el manifiesto LNG-003D 1.1.0
+## Mapeo desde el manifiesto LNG-003D 1.0.0 (versión observada en manifiestos)
 
 | DTO de Área 3 | Evidencia actual de Área 1 | Estado |
 |---|---|---|
@@ -78,7 +78,7 @@ El DTO puede contener afirmaciones falsas o desactualizadas si el productor no l
 
 La clasificación `owned-nonpersonal` exige `author-owned` o `direct-permission`; `public-nonpersonal` exige `public-domain` u `open-license`. Estos controles son estructurales y no certifican validez jurídica.
 
-**Bloqueos pendientes del productor:** el manifiesto 1.1.0 no declara independientemente `sourceOrigin` ni evidencia explícita de `goldAdjudicated`. Área 1 debe aportar attestations versionadas y verificables. Dos referencias de revisores no prueban adjudicación. Separar proveedor de la fuente y titular de derechos cuando sean entidades distintas.
+**Bloqueos pendientes del productor:** el manifiesto 1.0.0 (observado) no declara independientemente `sourceOrigin` ni evidencia explícita de `goldAdjudicated`. Área 1 debe aportar attestations versionadas y verificables. Dos referencias de revisores no prueban adjudicación. Separar proveedor de la fuente y titular de derechos cuando sean entidades distintas.
 
 La sintaxis BCP 47 se valida sin consultar el registro IANA; el formato ISO 15924 se valida sin comprobar pertenencia a un release del registro. `candidate-ready` sigue significando preparado para revisión independiente, nunca adquisición certificada. Ver `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`.
 
@@ -162,3 +162,12 @@ La auditoría actualizada establece que Common Voice puede usarse computacionalm
 La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` documenta un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base. Es evidencia catalográfica externa, no evidencia de corpus propio ni cobertura aceptada de las 93 variantes. Los locales `zh-CN`, `zh-HK`, `zh-TW`, `sv-SE`, `nb-NO` y `nn-NO` deben conservarse literalmente; no mapearlos a variantes de script o tags de manifiesto sin validación lingüística. Se pide a Área 1 resolver el alcance noruego y el mapeo de locales chinos.
 
 No se descargó ningún dataset, no se emitió DTO y no se generó hash. La ruta externa sigue propuesta/pending; no usar el intake propio ni persistir/re-hostear copias.
+
+
+## Reconciliación contra los 30 manifiestos actuales — 2026-11-30
+
+La inspección directa de los 30 archivos `1/data/own-language-packs/packages/<lang>/manifest.json` encontró `schemaVersion: 1.0.0`, `packageVersion: 0.0.0` y `resources: []` en todos. Por ello, el mapeo anterior describe campos esperados del contrato y no una recepción disponible hoy. No hay recursos que puedan transformarse a `MultilingualCorpusRecordEvidence`.
+
+Además, el manifiesto `no` declara seis tags (`no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`), mientras el snapshot de Área 3 tiene dos. La discrepancia no se resuelve aquí: requiere decisión del dueño del catálogo. Ver `docs/AUDITORIA_MANIFIESTOS_AREA1_30_IDIOMAS_2026-11-30.md` para el inventario 30/30.
+
+**Acción requerida a Área 1:** confirmar versión contractual y publicar DTO versionado de recepción con evidencia por recurso. No asumir que los campos de la tabla están presentes en los manifiestos 1.0.0, ni construir DTOs vacíos o sintéticos para aparentar cobertura.

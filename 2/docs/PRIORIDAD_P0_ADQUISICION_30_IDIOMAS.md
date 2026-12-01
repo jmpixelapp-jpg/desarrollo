@@ -318,3 +318,16 @@ El módulo valida estructura y referencias, calcula/recalcula el hash del texto 
 **Límite de confianza:** Área 2 no autentica contratos/revisores ni rehash del binario original porque no recibe sus bytes. El hash del original debe proceder del intake/auditor de Área 1. La API es directa y aún no handler DAG ni ampliación del contrato compartido.
 
 **Auditoría del corte:** los 30 manifiestos de Área 1 tienen packageVersion 0.0.0 y resources []; el registro operativo de Área 3 muestra 0/97 originales aceptados. G-DATA-30 0/30, G-EXTRACT-30 0/30 integral. El módulo prepara la recepción, pero no inventa ni crea corpus. Ficha: `docs/SOURCE_ACQUISITION_BATCH_0.1.0.md`.
+
+
+## Cierre de CI DATA-10 — commit `eaa533d08be38ed61a743b6d5a1d928de185c9f9`
+
+Validación completada el 2026-12-01 UTC sobre el código DATA-10:
+- [Área 2→3, workflow #46565471336](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565471336): **success**; typecheck/build; Área 2 777/777, Área 3 1152/1152, integración 2→3 15/15; fallos 0, omitidas 0.
+- [Matriz global 1→2→3, workflow #46565471194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565471194): **success**; typecheck/build de las tres áreas; Área 1 923/923, Área 2 777/777, Área 3 1152/1152, integración global 21/21; fallos 0, omitidas 0.
+
+**Interpretación correcta del resultado:** queda validada la compilación y la suite de software del receptor de lotes. No queda validada la obtención de corpus. Los tests de DATA-10 emplean fixtures sintéticas para verificar el programa y no son corpus reales. El CI no cambia ningún contador de recursos.
+
+**Estado real al cierre:** manifiestos Área 1 con `resources: []` en 30/30; originales aceptados 0/97 variantes; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación bloqueada. El avance técnico no debe comunicarse como avance de adquisición.
+
+**Próxima tarea P0:** incorporar material fuente original y autorizado al intake privado de Área 1 y registrar su evidencia real. No crear más extractores ni promover fixtures para hacer subir contadores. Una prueba técnica aprobada no sustituye un recurso de origen.

@@ -728,3 +728,16 @@ La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerd
 - [ ] Enviar los snapshots reales, los tags tomados de los manifiestos y la evidencia verificada al batch; solo después preparar gold independiente y ejecutar DATA-EVAL-30.
 
 **Límite:** fixtures y referencias de test son sintéticas. La función no contacta autores ni crea datos. Sus referencias de derechos/revisión son caller-attested y el SHA del original corresponde a Área 1. DATA-10 no abre ninguna puerta.
+
+
+## Cierre de CI DATA-10 — commit `eaa533d08be38ed61a743b6d5a1d928de185c9f9`
+
+Validación completada el 2026-12-01 UTC sobre el código DATA-10:
+- [Área 2→3, workflow #46565471336](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565471336): **success**; typecheck/build; Área 2 777/777, Área 3 1152/1152, integración 2→3 15/15; fallos 0, omitidas 0.
+- [Matriz global 1→2→3, workflow #46565471194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565471194): **success**; typecheck/build de las tres áreas; Área 1 923/923, Área 2 777/777, Área 3 1152/1152, integración global 21/21; fallos 0, omitidas 0.
+
+**Interpretación correcta del resultado:** queda validada la compilación y la suite de software del receptor de lotes. No queda validada la obtención de corpus. Los tests de DATA-10 emplean fixtures sintéticas para verificar el programa y no son corpus reales. El CI no cambia ningún contador de recursos.
+
+**Estado real al cierre:** manifiestos Área 1 con `resources: []` en 30/30; originales aceptados 0/97 variantes; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación bloqueada. El avance técnico no debe comunicarse como avance de adquisición.
+
+**Próxima tarea P0:** incorporar material fuente original y autorizado al intake privado de Área 1 y registrar su evidencia real. No crear más extractores ni promover fixtures para hacer subir contadores. Una prueba técnica aprobada no sustituye un recurso de origen.

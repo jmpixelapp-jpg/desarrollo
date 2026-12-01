@@ -54,3 +54,7 @@ La ruta está fuera de `3/`. Se documenta para coordinación, sin modificarla. M
 ## Estado posterior — 2026-12-01
 
 El error TS2322 descrito arriba **no se reprodujo** en el workflow Área 2→3 #46545636433: el typecheck y build de ambas áreas pasaron, así como las pruebas de integración 2→3. Ese run falló únicamente en un test unitario de Área 2 por expectativa de versión obsoleta (`0.12.26` esperada, `0.12.27` real). Esta ficha queda como antecedente técnico, no como bloqueo activo confirmado. Reabrirla solo si un run nuevo vuelve a mostrar exactamente el TS2322.
+
+## Reemplazo de estado por CI posterior — 2026-12-01
+
+La CI global #46545993566 y la CI 2→3 #46545993509 confirmaron que typecheck/build y las pruebas de integración 2→3 pasan. El fallo actual de la suite de Área 2 es independiente del envelope: `2/tests/domain-extraction-audit-adapter.test.mjs:200` espera `0.12.26`, pero la implementación reporta `0.12.27`. El error TS2322 documentado originalmente no aparece en estas ejecuciones. No tratar esta ficha como bloqueo activo.

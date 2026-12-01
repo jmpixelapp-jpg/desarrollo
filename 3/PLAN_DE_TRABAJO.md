@@ -2384,3 +2384,13 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 
 - [x] Confirmar snapshot documental final en CI Área 3 #46545401672: 1082/1082, typecheck/build SUCCESS.
 - [ ] Reanudar E2E real de 30 idiomas cuando Área 2 resuelva el TS2322; no declarar adquisición completa por la suite local.
+
+## Corrección de alcance de prueba 1→3 — 2026-12-01
+
+- [x] Retirar la prueba E2E que importaba `../../../1/dist/index.js`; ese acoplamiento contradice el contrato común.
+- [x] Añadir prueba de round-trip JSON del DTO upstream en `tests/multilingual-document-snapshot.test.mjs`.
+- [ ] Obtener fixtures serializados y trazables producidos por Área 1 para probar contratos de salida reales sin importar su implementación.
+- [ ] Acordar mecanismo E2E 1→3 independiente y ejecutar prueba en CI.
+- [ ] No marcar LANG-01 como validado por aceptar 30 códigos o por conservar fixtures de texto en el consumidor.
+
+CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pasaron; un test unitario de Área 2 falla por expectativa de versión obsoleta (0.12.26 vs 0.12.27). El TS2322 mencionado en notas anteriores no se reprodujo en este run.

@@ -6,7 +6,7 @@
 
 ## 1. Criterio y alcance
 
-Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. Se recuperó README.md directamente de 29 repositorios oficiales de UniversalDependencies y se leyó el campo License y, cuando estaba presente, Genre. Dutch-Alpino se recupera mediante README.txt (no README.md); su licencia CC BY-SA 4.0 y su campo Includes text: yes están verificados.
+Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. Se recuperaron README.md/README.txt de los 30 repositorios oficiales de UniversalDependencies y se leyeron los campos License, Includes text y Genre cuando estaban presentes. Dutch-Alpino se recupera mediante README.txt (no README.md); su licencia CC BY-SA 4.0 y su campo Includes text: yes están verificados.
 
 **Importante:** este trabajo solo verifica los metadatos declarados en README. No sustituye la lectura del LICENSE.txt, las condiciones del release ni los derechos de cada texto fuente. El propio proyecto UD advierte que la licencia puede cubrir anotaciones y no los textos originales; las licencias varían por treebank. No se ha descargado corpus ni se ha comprobado hash de contenido.
 
@@ -70,7 +70,7 @@ Los candidatos de esta tabla no se integran a los paquetes funcionales propios. 
 ## 5. Próximos controles por repositorio
 
 Para cada candidato:
-1. Confirmar consistencia entre README y LICENSE.txt (29/30 ya recuperados; Dutch-Alpino pendiente). Resolver los conflictos de Italian-ISDT y Turkish-IMST con sus titulares.
+1. Confirmar consistencia entre README y LICENSE.txt (30/30 recuperados). Resolver los conflictos de Italian-ISDT y Turkish-IMST con sus titulares.
 2. Revisar Summary/Introduction/Structure/Data Split/Source/Copyright del README completo.
 3. Identificar quién tiene derechos sobre anotaciones y quién sobre el texto original.
 4. Confirmar si los documentos son completos, fragmentos o frases barajadas.

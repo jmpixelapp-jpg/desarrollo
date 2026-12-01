@@ -2241,4 +2241,20 @@ Prueba añadida: manifiesto sintético original con una familia `narrative-morph
 
 Archivos modificados: `scripts/ingest-own-language-data.mjs`, `tests/area1-local-corpus-scan.test.mjs`, `package.json` (0.12.63), `INSTRUCCIONES_IA.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`; nueva ficha `docs/DATA_16_UNHANDLED_RESOURCE_FAMILY_AUDIT_0.1.0.md`. Commits de implementación inicial: `ae62b9b` (intake), `6f233d5` (prueba), `9feac6a` (versión), `7a4b85a` (continuidad), `0d2c299` (ficha).
 
-**Puertas sin cambios:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. No se incorporó contenido externo, no se generaron corpus ficticios y no se modificaron las carpetas 1/ ni 3/. CI de DATA-16 pendiente de verificación.
+**Puertas sin cambios:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. No se incorporó contenido externo, no se generaron corpus ficticios y no se modificaron las carpetas 1/ ni 3/. CI de DATA-16: typecheck/build, suite Área 2 (885/885) e integración 2→3 (15/15) aprobados en el commit correctivo; los workflows agregados fallan por suites externas de Áreas 1 y 3. Véase DATA-16.1.
+
+
+## DATA-16.1 — corrección de serialización y verificación CI (2026-12-01)
+
+La primera ejecución de integración encontró que `unhandledResourceFamilies` conservaba un prototipo nulo dentro de las filas de variante. El contenido era correcto, pero la prueba de contrato esperaba un objeto de reporte ordinario. Se normalizó el mapa al construir la vista pública de variantes, manteniendo las estructuras internas seguras frente a nombres de familia especiales. Commit: `97056365811b395e11904208a8f1d48f5c7ef54b`.
+
+Resultados sobre ese commit:
+- Typecheck/build de Áreas 2 y 3: aprobado.
+- Suite de Área 2: **885/885**.
+- Integración real Área 2→3: **15/15**.
+- Suite de Área 3: falla en tests 601, 630 y 631; son externos al diff de DATA-16 y no se tocaron.
+- Workflow global 1→2→3: Área 2 pasa; las suites de Áreas 1 y 3 fallan; integración cruzada: **21/21**.
+
+Workflows: [Área 2→3 #46692971711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971711) · [Integración cruzada #46692971698](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971698).
+
+Estado de producto sin cambio: 30 idiomas/97 variantes declaradas; no hay corpus literario/dialogal humano en los manifiestos inspeccionados; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral, interpretación BLOQUEADA. DATA-16 mejora el diagnóstico del intake, no agrega muestras ni corpus. No se incorporó contenido de terceros y no se modificaron las carpetas 1/ ni 3/.

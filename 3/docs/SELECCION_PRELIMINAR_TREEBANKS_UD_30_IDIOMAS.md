@@ -139,3 +139,11 @@ El campo de metadatos `Includes text` declara `yes` en los 30 candidatos selecci
 - UD Chinese-GSDSimp, conversión desde GSD tradicional: https://universaldependencies.org/treebanks/zh_gsdsimp/
 - UD Languages, árbol de idiomas/treebanks 2.19: https://universaldependencies.org/languages.html
 - UD Repository and Files, metadatos Includes text y licencia por treebank: https://universaldependencies.org/contributing/repository_files.html
+
+## 9. Auditoría posterior de procedencia y continuidad
+
+Se añadió el informe complementario `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. Revisa los README de los 30 candidatos para identificar fuente textual, derechos subyacentes, transformaciones, variantes y estructura de particiones.
+
+Hallazgos bloqueantes destacados: English-EWT tiene copyright mixto de fuentes LDC; Chinese-GSD es tradicional y GSDSimp se deriva del tradicional; Spanish-AnCora remite a licencia GNU heredada del dataset original pese al metadato CC BY 4.0; French-GSD y Thai-TUD usan oraciones barajadas; Ukrainian-IU divide algunos documentos entre splits; Romanian-RRT reparte pseudo-documentos entre splits; Dutch-Alpino reutiliza material de una misma sección de fuente en varios splits; Polish-PDB combina fuentes paralelas/traducidas. Ninguno se admite hasta resolver su caso.
+
+El campo `Includes text: yes` está presente en 30/30, pero no resuelve derechos ni continuidad. Resultado: 0 candidatos aprobados, 0 descargas, 0/30 corpus propios completos.

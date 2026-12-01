@@ -615,3 +615,8 @@ El preflight registra resourceId inmediatamente después de leer resource.json y
 El importador principal ya exige byteLength y SHA-256 completos y exactos; DATA-29 no rebaja ni reemplaza esas comprobaciones. Ficha: docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md. Paquete 0.12.77. CI del HEAD todavía no verificada; no declarar typecheck/build/tests aprobados.
 
 Sin adquisición real nueva: G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus literario/dialogal humano = 0; interpretación BLOQUEADA. Los slots vacíos permanecen not-received. No crear corpus sintético para aparentar cobertura ni incorporar contenido de terceros.
+## DATA-30 — unicidad de resourceId en todos los slots (2026-12-01)
+
+El preflight ya no limita la unicidad de resourceId a tags diferentes: bloquea también un mismo ID usado por literatura y diálogo del mismo tag. La identidad del recurso debe ser global entre slots del staging. Se introducen duplicateResourceIdGroupCount/duplicateResourceIdCount como nombres canónicos y se mantienen los campos crossVariantDuplicateResource* como alias. Informe v0.4.0; prueba específica con fuente/recurso/textos distintos excepto el resourceId compartido.
+
+Esto no amplía cobertura ni recibe datos humanos. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus literario/dialogal humano 0, interpretación BLOQUEADA. No cerrar la prioridad técnica con más fixtures: siguiente paso útil sigue siendo originales internos reales por tag/familia, revisión humana independiente, registro en Área 1 e ingesta firmada Ed25519 en Área 2. No utilizar contenido ni software de terceros.

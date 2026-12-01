@@ -285,6 +285,16 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
   });
 }
 
+export function ingestionExitCode(status) {
+  switch (status) {
+    case "observed": return 0;
+    case "blocked": return 2;
+    case "empty": return 3;
+    case "partial": return 4;
+    default: return 5;
+  }
+}
+
 function printHelp() {
   return [
     "Entrada local real de corpus para Área 2",
@@ -296,6 +306,8 @@ function printHelp() {
     "Se recorren los 30 manifiestos y se procesan recursos JSONL literary-corpus,",
     "dialogue-corpus y gold-evaluation que ya hayan sido staged localmente por Área 1.",
     "El programa verifica SHA-256/byteLength del archivo y de cada texto y emite",
+    "Salida: 0 observed, 2 blocked, 3 empty, 4 partial, 5 estado desconocido.",
+    "Los informes empty/partial se escriben igualmente, pero no se marcan como éxito.",
     "un informe sin contenido manuscrito. No descarga ni genera corpus.",
     "",
     "Ejemplo:",
@@ -314,13 +326,13 @@ export async function main(argv=process.argv.slice(2)) {
     await mkdir(dirname(args.output),{recursive:true});
     await writeFile(args.output,json,{encoding:"utf8",mode:0o600});
     process.stdout.write(JSON.stringify({
-      status:report.status,documentCount:report.documentCount,expectedLanguageCount:report.expectedLanguageCount,
+      status:report.status,exitCode,documentCount:report.documentCount,expectedLanguageCount:report.expectedLanguageCount,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");
   } else {
     process.stdout.write(json);
   }
-  return report.status==="blocked"?2:0;
+  return exitCode;
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {

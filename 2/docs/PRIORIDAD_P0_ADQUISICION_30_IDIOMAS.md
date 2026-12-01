@@ -342,3 +342,17 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 **Comando:** `npm --prefix 2 run ingest:own-data -- --project-id motor-literario --output /tmp/motor-literario-ingestion-report.json`. El reporte debe guardarse fuera del repositorio porque puede incluir IDs y referencias privadas, aunque excluye el texto del manuscrito.
 
 **Estado al registrar:** implementación y pruebas añadidas; typecheck/build/CI del paquete 0.12.38 pendientes de ejecución. El repositorio sigue sin paquetes locales staged con recursos. El comando es la entrada efectiva; hasta que haya archivos originales locales autorizados su salida seguirá indicando 0 documentos. G-DATA-30 y G-EXTRACT-30 no cambian.
+
+
+## DATA-11 0.2.0 — señal de salida no exitosa para intake vacío/incompleto (2026-11-30)
+
+La CLI de Área 2 ahora distingue claramente `observed`, `blocked`, `empty` y `partial` mediante códigos 0, 2, 3 y 4 (desconocido=5). Antes, un escaneo vacío o parcial podía terminar con código 0. Ahora el informe se conserva, pero automatizaciones reciben un fallo explícito mientras falten recursos o variantes. Esto mejora observabilidad; no altera el estado de cobertura, ni abre G-DATA-30/G-EXTRACT-30.
+
+La actualización se limita a `2/`, paquete 0.12.39, sin dependencias nuevas y sin fabricar corpus. Las pruebas temporales son sintéticas. La revisión individual de los 30 manifiestos en el HEAD consultado encuentra 97 tags objetivo, `resources: []` en 30/30 y cero recursos corpus. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## 2026-11-30 — DATA-11 0.2.0: CLI no exitosa para recepción vacía o parcial
+
+El código de salida deja de ocultar una adquisición faltante: `observed=0`, `blocked=2`, `empty=3`, `partial=4`, desconocido=5. El informe se genera igualmente y contiene el código asignado. Pruebas nuevas validan el mapeo y los recorridos empty/partial en directorios temporales. Ninguna fixture asciende a corpus.
+
+Auditoría actual de los 30 manifiestos: 30/30 sin recursos, 97 variantes objetivo, cero documentos disponibles. G-DATA-30 y G-EXTRACT-30 permanecen 0/30; la Fase 2 sigue bloqueada. El avance es de operación/diagnóstico, no de adquisición lingüística.

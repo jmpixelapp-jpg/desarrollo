@@ -910,3 +910,16 @@ Los tests de esta corrección son fixtures sintéticas propias; validan el recha
 - [ ] Retomar adquisición de originales internos desde intake local privado. Sin originales recibidos, los contadores permanecen en cero.
 
 Los detalles de los workflows, fallos externos y límite de originalidad están en `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.
+
+
+## Continuidad P0 — DATA-11 0.2.0, cierre seguro de la CLI
+
+- [x] Hacer que `empty` devuelva código 3 y `partial` código 4, conservando el informe.
+- [x] Exponer el código de proceso en el JSON guardado y resumen de stdout.
+- [x] Agregar pruebas de estados y recorrido CLI vacío/parcial.
+- [x] Mantener la lectura de solo lectura, sin cambios en Área 1 ni incorporación de dependencias.
+- [ ] Ejecutar CI de paquete 0.12.39 y registrar typecheck/build/pruebas exactas.
+- [ ] Recibir corpus originales internos en el staging privado de Área 1; sin esos archivos, no se puede aumentar la cobertura real.
+- [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que existan recursos y extracción gold demostrables en todos los idiomas/variantes. No iniciar interpretación.
+
+Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus ni avance lingüístico.

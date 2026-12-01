@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { scanArea1Packages } from "../scripts/ingest-own-language-data.mjs";
+import { scanArea1Packages, ingestionExitCode, main } from "../scripts/ingest-own-language-data.mjs";
 import { sha256Bytes } from "../dist/index.js";
 
 const CODES=[
@@ -145,5 +145,51 @@ test("bloquea un recurso cuyo hash de manifiesto no coincide con los bytes local
     assert.equal(resource.status,"blocked");
     assert.match(resource.error,/SHA-256/);
     assert.equal(result.approvedCorpusResourceCount,0);
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
+
+
+test("mapea estados de adquisición a códigos CLI fail-closed",()=>{
+  assert.equal(ingestionExitCode("observed"),0);
+  assert.equal(ingestionExitCode("blocked"),2);
+  assert.equal(ingestionExitCode("empty"),3);
+  assert.equal(ingestionExitCode("partial"),4);
+  assert.equal(ingestionExitCode("unexpected"),5);
+});
+
+test("el CLI conserva el informe pero devuelve error cuando no recibió corpus",async()=>{
+  const root=await createArea1Root();
+  const output=join(root,"private-report","empty-report.json");
+  try {
+    const exitCode=await main([
+      "--area1-root",root,"--project-id","project-test","--output",output
+    ]);
+    const report=JSON.parse(await readFile(output,"utf8"));
+    assert.equal(exitCode,3);
+    assert.equal(report.status,"empty");
+    assert.equal(report.cliExitCode,3);
+    assert.equal(report.expectedLanguageCount,30);
+    assert.equal(report.expectedVariantCount,97);
+    assert.equal(report.documentCount,0);
+    assert.equal(report.gateEffect,"none");
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
+
+test("el CLI devuelve estado parcial cuando falta cobertura aunque procese una variante",async()=>{
+  const root=await createArea1Root({withResource:true});
+  const output=join(root,"private-report","partial-report.json");
+  try {
+    const exitCode=await main([
+      "--area1-root",root,"--project-id","project-test","--output",output
+    ]);
+    const report=JSON.parse(await readFile(output,"utf8"));
+    assert.equal(exitCode,4);
+    assert.equal(report.status,"partial");
+    assert.equal(report.cliExitCode,4);
+    assert.equal(report.documentCount,3);
+    assert.equal(report.approvedCorpusResourceCount,0);
+    assert.equal(report.expectedLanguageCount,30);
+    assert.equal(report.expectedVariantCount,97);
+    assert.equal(report.gateEffect,"none");
   } finally { await rm(root,{recursive:true,force:true}); }
 });

@@ -1203,3 +1203,16 @@ Se verificó la CI asociada al commit `ce3b8d8b4e80ed5df3c80b2ef8294cc8f6893669`
 **Límite de originalidad:** los commits de otras sesiones incorporaron archivos de referencia CLDR/UCD en `1/`. Área 2 no los consume ni los incorpora. Bajo la instrucción del propietario de no incorporar contenido de terceros, esa incorporación requiere revisión por el área propietaria antes de considerarse compatible con la política global. Esta sesión no modificó `1/` ni `3/`.
 
 **Datos:** los fixtures de las pruebas son material sintético interno y solo validan software. No se recibió corpus real en esta corrección; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y la Fase 2 permanece bloqueada.
+
+
+## 2026-11-30 — DATA-11 0.2.0: salida CLI fail-closed
+
+Se corrigió la semántica de salida de `npm --prefix 2 run ingest:own-data`. Antes devolvía 0 tanto para `empty` como para `partial`, aunque el informe mostrara cero corpus o cobertura incompleta. Ahora `ingestionExitCode` asigna: `observed=0`, `blocked=2`, `empty=3`, `partial=4`, estado desconocido=5. El informe sigue escribiéndose antes de devolver un código no cero e incluye `cliExitCode`; el resumen de stdout incluye `exitCode`.
+
+Se añadieron pruebas de la tabla de códigos y dos recorridos de CLI con directorios temporales: recepción vacía (30 idiomas/97 variantes, cero documentos, código 3) y recepción parcial (una variante sintética de prueba, código 4). Ninguna fixture se incorpora como corpus empírico.
+
+La versión del paquete pasa de 0.12.38 a 0.12.39. El alcance sigue limitado a `2/`; el comando es solo lector y no modifica Área 1.
+
+**Estado de datos verificado en `main`:** se inspeccionaron individualmente los 30 manifiestos actuales. Todos conservan `packageVersion: 0.0.0` y `resources: []`. Suman 97 tags objetivo; hay 0 recursos corpus declarados y 0 documentos recibibles en el repositorio. No se cambia el estado de ninguna variante.
+
+**Puertas:** G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; Fase 2 BLOQUEADA. La prueba de código no equivale a recepción real. Typecheck/build/suite/CI del nuevo commit deben comprobarse después de publicar.

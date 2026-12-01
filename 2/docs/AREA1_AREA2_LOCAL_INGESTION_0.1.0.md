@@ -3,7 +3,7 @@
 **ID:** `2-DATA-11-AREA1-AREA2-LOCAL-INGESTION-001`  
 **Área propietaria:** 2 — Inteligencia narrativa y base de conocimiento  
 **Prioridad:** P0 — entrada real antes de interpretación  
-**Paquete:** 0.12.38  
+**Paquete:** 0.12.39  
 **Comando:** `npm --prefix 2 run ingest:own-data -- --project-id ID`  
 **Implementación:** `scripts/ingest-own-language-data.mjs`, `src/source-corpus-jsonl-ingestion.ts`
 
@@ -82,3 +82,22 @@ La rama consultada tiene 30 manifiestos vacíos; el tablero previo informó 0 re
 ## Regresión de procedencia corregida — 2026-11-30
 
 El fixture positivo del escaneo local ahora utiliza `rightsBasis: author-owned`, coherente con PROPIO-02. El test adicional confirma que una fila marcada `direct-permission` se rechaza y que el recurso queda `blocked`, sin documentos extraídos ni cobertura aprobada. Todos los textos de estos tests son sintéticos y solo verifican el software; no son corpus ni avanzan las puertas de adquisición.
+
+
+## DATA-11 0.2.0 — resultado CLI fail-closed (2026-11-30)
+
+La entrada local ya no debe devolver éxito cuando la recepción está vacía o incompleta. Se exporta y prueba `ingestionExitCode(status)` con esta tabla:
+
+| Estado del informe | Código de proceso | Significado |
+|---|---:|---|
+| `observed` | 0 | Todos los tags del alcance manifiesto tienen documentos, mínimos estructurales y extracción completa; no abre las puertas gold |
+| `blocked` | 2 | No se pudo obtener un inventario manifiesto utilizable |
+| `empty` | 3 | Se recorrieron los 30 manifiestos y no hay recursos corpus procesables |
+| `partial` | 4 | Se procesó algo, pero faltan variantes, documentos, mínimos o hay recursos bloqueados |
+| estado desconocido | 5 | Estado no reconocido por la CLI |
+
+`--help` conserva el código 0. La CLI escribe el informe aunque termine con 2, 3 o 4. El JSON de archivo incluye `cliExitCode`; el resumen de stdout también incluye `exitCode`. Así el automatizador no puede interpretar una ejecución vacía/parcial como éxito por el mero hecho de que el lector funcionó.
+
+Los tests agregados comprueban la tabla, el informe vacío 30 idiomas/97 variantes y el informe parcial con una variante recibida. Esos documentos de prueba son sintéticos y solo prueban la CLI; **no son datos empíricos, no se incorporan como corpus y no cambian ningún contador de adquisición**.
+
+El código 0 de `observed` significa únicamente que el inventario manifestado se procesó estructuralmente de punta a punta; no significa revisión gold, precisión lingüística ni G-DATA-30/G-EXTRACT-30 aprobadas.

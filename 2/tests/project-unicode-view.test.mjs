@@ -22,6 +22,7 @@ test("aplica reglas explícitas para I/İ turcas cuando el idioma es tr",()=>{
   assert.equal(normalizeProjectLookupKey("IŞIK",{language:"tr"}),normalizeProjectLookupKey("ışık",{language:"tr"}));
   assert.equal(normalizeProjectLookupKey("İPEK",{language:"tr"}),normalizeProjectLookupKey("ipek",{language:"tr"}));
   assert.notEqual(normalizeProjectLookupKey("I",{language:"tr"}),normalizeProjectLookupKey("i",{language:"tr"}));
+  assert.equal(normalizeProjectLookupKey("IŞIK",{language:"TR-tr"}),normalizeProjectLookupKey("ışık",{language:"tr"}));
 });
 
 test("descompone Hangul algorítmicamente y conserva CJK",()=>{
@@ -48,7 +49,7 @@ test("mapea ambas unidades UTF-16 de un carácter suplementario",()=>{
 test("preserva sustitutos aislados",()=>{
   const malformed=String.fromCharCode(0xd800)+"A";
   const view=createProjectUnicodeView(malformed);
-  assert.equal(view.value,malformed);
+  assert.equal(view.value,String.fromCharCode(0xd800)+"a");
   assert.deepEqual(view.originalStarts,[0,1]);
   assert.deepEqual(view.originalEnds,[1,2]);
 });

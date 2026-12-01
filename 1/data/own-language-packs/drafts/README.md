@@ -52,3 +52,8 @@ Se corrigió el espacio final detectado por CI en una muestra mixta y se recalcu
 ## Sondas candidatas de grafemas regionales — LNG-011B.21
 
 Se creó `grapheme-segmentation-regional-67-v0.1.0/`: 402 sondas, seis tipos × 67 tags, con `candidateClusters` y offsets UTF-16 candidatos. El archivo mide 258.052 bytes; SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Está no registrado, no gold ni corpus empírico. Ver `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`; comando `npm run verify:grapheme-segmentation-drafts`.
+
+
+## Grapheme segmentation regional probes v0.1.0
+
+Se añadió `grapheme-segmentation-regional-67-v0.1.0/`: 402 sondas, seis clases por cada una de las 67 variantes. SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`, 258.052 bytes. Los cuatro tests nuevos pasaron en CI 46700995728 (443–446). Área 1 1005/1008 por tres verificaciones CLDR/UCD anteriores; Área 2 893/893; Área 3 no compiló por errores de tipos en su carpeta y la integración se omitió. Los clusters son propuestas, no gold. Ver `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`; comando `npm run verify:grapheme-segmentation-drafts`.

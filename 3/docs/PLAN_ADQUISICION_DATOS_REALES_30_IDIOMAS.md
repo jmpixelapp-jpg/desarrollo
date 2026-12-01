@@ -155,3 +155,7 @@ No construir el inventario a partir de las variantes encontradas en los archivos
 - `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`: tablero de 30 lotes con estados de adquisición separados.
 
 Auditoría remota del registro Área 1: 30 manifiestos presentes, 30 con `resources: []`, registry `tracking-only`. No se localizaron ni contactaron autores, no se firmaron encargos, no se recibieron archivos y no se ejecutó auditoría local. El estado de paquetes completos permanece 0/30. El siguiente paso real es distribuir el brief, acordar los derechos mediante instrumentos privados revisados y recibir originales en el entorno local autorizado; no subir obras ni contratos a GitHub público.
+
+## Control de adquisición por variante — LNG-011C.1
+
+El manifiesto Área 1 declara 93 `targetVariantTags` distribuidos entre los 30 idiomas. Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` como inventario literal. Cada recurso debe etiquetarse con la variante real observada y el DTO debe enumerar objetivo/presente/faltante. No se puede declarar completo un idioma por cubrir solo el código base. Aclaraciones pendientes con Área 1: chino (script/region), árabe (registro/dialectos) y noruego (scope no/nb/nn). Estado: 0/93 variantes cubiertas.

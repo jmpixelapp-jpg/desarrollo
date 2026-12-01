@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.31. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
+**Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0. faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
 **CI global verificada en el commit `23a12e7b296d50d5ca526db9754bfac367062de0` (run #46551179618):** typecheck/build de las tres áreas aprobado; Área 1 **886/886**, Área 2 **1115/1115**, Área 3 **689/689** e integración cruzada real **21/21**. CI específica Área 2→3 en el mismo snapshot: Área 2 **1115/1115**, Área 3 **689/689** e integración 2→3 **15/15**. Todas esas suites pasaron. La CI acredita consistencia técnica del snapshot, no la validez lingüística de los 30 idiomas ni G-DATA-30/G-EXTRACT-30.
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.31
+**Versión del paquete:** 0.12.32
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
@@ -1019,3 +1019,14 @@ Se añadió una capa de unidades textuales que preserva superficie literal y off
 **Puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; interpretación BLOQUEADA. El README maestro de Área 1 declara 30 plantillas con arrays `resources` vacíos. La incorporación de una semilla en código no reemplaza los recursos/corpus requeridos.
 
 **Siguiente paso:** obtener corpus propios auténticos con permisos y revisión competente por variante, expandir los léxicos internos con trazabilidad, medir límites/precisión/recobrado y cubrir DATA-04/05 sin interpretar hasta superar 30/30.
+
+
+## Avance 0.12.32 — observador combinado de cuatro capas 0.2.0
+
+**Fecha:** 2026-11-30. **Código:** `src/source-surface-observations.ts`. La API principal ahora devuelve puntos de código/escritura, grafemas, estructura documental y unidades de texto en un solo resultado. La versión del extractor combinado se incrementó a 0.2.0 porque su contrato de salida incorpora `textUnits`. El nuevo límite `unprocessedRange` y la parcialidad agregada reflejan el primer offset no procesado entre todas las capas.
+
+Se añadió `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`; la ficha 0.1.0 quedó marcada como histórica. El paquete se incrementó a 0.12.32.
+
+**Validación anterior de la funcionalidad DATA-03 (paquete 0.12.31, commit `c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96`):** CI global exitosa: Área 1 892/892, Área 2 715/715, Área 3 1122/1122, integración global 21/21. CI específica 2→3 exitosa: las mismas suites de Área 2/3 e integración 15/15. La actualización 0.2.0/0.12.32 está pendiente de la CI más reciente en main.
+
+**Puertas lingüísticas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; interpretación BLOQUEADA. La validación técnica no reemplaza corpus reales/gold ni evaluación lingüística.

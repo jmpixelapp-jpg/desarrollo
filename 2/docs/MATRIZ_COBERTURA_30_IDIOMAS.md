@@ -384,3 +384,10 @@ CI commit f3d440f: Área 2 build/typecheck correcto, 818/818 tests pasados y pru
 ## Auditoría separada DATA-15 — lexicon v0.3.0 (2026-12-01)
 
 La expansión no registrada contiene 30 lotes base y 960 filas. Área 2 valida integridad y no solapamiento con 48 conceptId activos por idioma, pero conserva todos los borradores como AI-assisted y pending-native-speaker-review, fuera de manifest.resources. Esta información diagnóstica no constituye cobertura aceptada de léxico, morfología, corpus ni gold y no altera la matriz de 30 idiomas × 97 variantes. Se informan por separado 960 filas auditadas; cobertura humana aceptada y G-DATA-30/G-EXTRACT-30 permanecen sin cambios.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

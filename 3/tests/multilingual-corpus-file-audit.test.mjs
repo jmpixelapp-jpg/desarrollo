@@ -188,3 +188,24 @@ test("detects declared byte and UTF-16 lengths that do not match actual files", 
   assert.ok(report.records[0].findings.includes("canonical-utf8-byte-length-mismatch"));
   assert.ok(report.records[0].findings.includes("canonical-utf16-length-mismatch"));
 });
+
+test("blocks Unicode replacement characters",async t=>{
+ const content="Texto con carácter de reemplazo "+String.fromCodePoint(0xfffd),bytes=Buffer.from(content);
+ const {manifest,record,root}=await fixture(t,Buffer.from("source"),bytes);
+ Object.assign(record,{language:"es",scripts:["Latn"],canonicalTextSha256:hash(bytes),canonicalTextUtf8ByteLength:bytes.byteLength,canonicalTextLengthUtf16:content.length});
+ await writeFile(path.join(root,"snapshots","canonical.txt"),bytes); await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const report=await auditMultilingualCorpusManifest(manifest); assert.equal(report.records[0].status,"blocked");
+ assert.ok(report.records[0].findings.includes("canonical-text-replacement-character"));
+});
+test("reports repeated paragraphs as non-blocking observations",async t=>{
+ const p="A distinctive original paragraph long enough to inspect repeated extraction content across a snapshot.",content=p+"\n\n"+p,bytes=Buffer.from(content);
+ const {manifest,record,root}=await fixture(t,Buffer.from("source"),bytes);
+ Object.assign(record,{language:"en",scripts:["Latn"],canonicalTextSha256:hash(bytes),canonicalTextUtf8ByteLength:bytes.byteLength,canonicalTextLengthUtf16:content.length});
+ await writeFile(path.join(root,"snapshots","canonical.txt"),bytes); await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const report=await auditMultilingualCorpusManifest(manifest); assert.equal(report.records[0].status,"verified-bytes");
+ assert.ok(report.records[0].observations.includes("canonical-text-repeated-paragraph-review")); assert.equal(report.observedRecordCount,1);
+});
+test("flags short text for review without blocking byte verification",async t=>{
+ const {manifest}=await fixture(t),report=await auditMultilingualCorpusManifest(manifest);
+ assert.equal(report.records[0].status,"verified-bytes"); assert.ok(report.records[0].observations.includes("canonical-text-short-review"));
+});

@@ -2668,3 +2668,16 @@ Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN
 **Completado:** recuperación/lectura de 29/30 LICENSE.txt de los candidatos. Dos bloqueos nuevos: Italian-ISDT contiene conflicto interno NC-SA 3.0/BY-SA 3.0; Turkish-IMST difiere entre README NC-SA 4.0 y LICENSE NC-SA 3.0. Dutch-Alpino pendiente. El informe de selección fue actualizado.
 
 **Siguiente paso:** pedir aclaración a titulares para los dos conflictos, recuperar los archivos de Dutch-Alpino y revisar titularidad/derechos de los textos originales en cada candidato. No descargar hasta resolver licencias y finalidad. Estado: 0 descargas; 0 admitidos; 0/30 corpus propios completos.
+
+## Avance 2026-11-30 — verificación de texto incluido y variantes UD
+
+- [x] Reintentar repositorios con README.md y README.txt: 30/30 recuperados; LICENSE.txt 30/30.
+- [x] Revisar metadato Includes text: yes en 30/30; aclarar que no concede derechos sobre textos fuente.
+- [x] Corregir Dutch-Alpino: README.txt y LICENSE.txt sí existen; CC BY-SA 4.0; news.
+- [x] Identificar Chinese-GSD como Traditional Chinese y GSDSimp como conversión de script desde tradicional, no fuente simplificada original.
+- [x] Identificar mezcla pt-PT/pt-BR en Portuguese-Bosque y derechos subyacentes de terceros en English-EWT.
+- [ ] Confirmar titularidad y derechos por texto/fuente para los candidatos sin bloqueos.
+- [ ] Resolver conflictos Italian-ISDT/Turkish-IMST y valores Parallel no triviales en zh/ja.
+- [ ] Recibir datos propios encargados y autorizados mediante el intake de Área 1.
+
+**Resultado sin cambiar puertas:** derechos de textos fuente aprobados 0/30; descargas 0; paquetes propios READY_OFFLINE 0/30. Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`.

@@ -340,3 +340,14 @@ La prueba `tests/multilingual-human-elicitation-prompts.test.mjs` verifica 30 id
 ### Localización de las instrucciones
 
 El paquete se amplió para redactar también en cada idioma base las instrucciones de originalidad, longitud, privacidad y consentimiento, en vez de dejar estas indicaciones solo en inglés. La localización fue preparada por el asistente y permanece sin revisión lingüística independiente. En particular, la redacción de consentimiento es informativa y no sustituye un consentimiento informado aprobado para la jurisdicción, el canal de captación y el uso de datos concretos. La prueba comprueba presencia y separación de estas indicaciones sin asumir que su redacción ya está validada.
+
+
+## 37. Cola de adaptación de elicitación para las 97 variantes — 2026-12-01
+
+Se creó `data/human-elicitation-prompts-regional/regionalization-work-items.jsonl` con exactamente 97 trabajos, uno por cada etiqueta BCP-47 del catálogo de Área 3. Cada trabajo vincula la variante con el prompt base original de su idioma y conserva la tarea comunicativa; no duplica el texto base ni lo etiqueta falsamente como adaptación regional. El campo `variantPrompt` permanece en `null` hasta que se redacte una versión específica con respaldo lingüístico.
+
+Cada trabajo define los aspectos que deben evaluarse antes de redactar (léxico, ortografía, morfosintaxis, pragmática, escritura y supuestos culturales), las salvaguardas que deben preservarse y las prácticas prohibidas. Se exigen dos revisores independientes y una persona adjudicadora distinta. Las normas locales no se deducen del código BCP-47.
+
+**Estado real:** 97 trabajos de adaptación pendientes; cero prompts regionales terminados; cero revisiones lingüísticas iniciadas; cero respuestas humanas recibidas. Los 97 registros declaran `countsAsHumanCorpus=false`, `countsAsReadyRegionalPrompt=false` y `thirdPartyMaterial=false`. Son metadatos originales del proyecto y no aumentan ninguna métrica de adquisición ni de cobertura empírica.
+
+Se añadió `tests/multilingual-regional-elicitation-queue.test.mjs` para verificar cobertura exacta de 97 variantes, correspondencia con los 30 prompts base, referencia a los perfiles regionales, exigencia de revisión doble y prohibición de contar el backlog como corpus humano o prompts listos. El resultado de CI debe observarse antes de marcarlo como validado.

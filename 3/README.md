@@ -283,3 +283,5 @@ Las referencias `snapshotReference` son únicas por documento en todo el manifie
 **Duplicados dentro del idioma:** el evaluador rechaza documentos distintos que compartan el mismo SHA-256 del original o del texto canónico, además de los controles entre idiomas. Las filas repetidas de un mismo documento no se cuentan como documentos adicionales. Una coincidencia legítima requiere adjudicación humana documentada; no se debe eludir creando identificadores nuevos.
 
 **Idioma, variante y escritura:** si la etiqueta BCP 47 declara una escritura, debe coincidir con el código ISO 15924 declarado en `scripts`. Los registros marcados como traducidos o de origen desconocido no se admiten como originales. La detección de traducciones encubiertas y la validación lingüística del texto requieren revisión humana; no se simulan como verificaciones automáticas.
+
+El auditor de snapshots canónicos también bloquea contenido vacío o solo espacios, texto no normalizado en Unicode NFC y caracteres de control inesperados. Esto es una comprobación de integridad técnica, no una evaluación lingüística ni una prueba de autenticidad.

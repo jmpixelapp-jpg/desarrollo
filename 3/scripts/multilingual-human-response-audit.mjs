@@ -1,0 +1,119 @@
+import { createHash } from "node:crypto";
+import { readFile, realpath, stat } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { assessMultilingualHumanResponseReceipt } from "../dist/multilingual-human-response-receipt.js";
+
+const SHA256 = /^[a-f0-9]{64}$/u;
+function inside(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === "" || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+}
+async function readPrivateArtifact(root, relativePath) {
+  if (typeof relativePath !== "string" || relativePath.length === 0 ||
+      path.isAbsolute(relativePath) || relativePath.split(/[\\/]/u).some(part => part === "" || part === "..")) {
+    return { bytes: null, finding: "response-path-invalid" };
+  }
+  const candidate = path.resolve(root, relativePath);
+  if (!inside(root, candidate)) return { bytes: null, finding: "response-path-escapes-staging" };
+  try {
+    const actual = await realpath(candidate);
+    if (!inside(root, actual)) return { bytes: null, finding: "response-symlink-escapes-staging" };
+    if (!(await stat(actual)).isFile()) return { bytes: null, finding: "response-not-a-regular-file" };
+    return { bytes: await readFile(actual), finding: null };
+  } catch {
+    return { bytes: null, finding: "response-file-unavailable" };
+  }
+}
+
+/**
+ * Audits private response artifacts against privacy-minimized JSONL receipts.
+ * Never decodes, logs, returns, or stores response content. A byte match only
+ * proves integrity of the bytes currently in staging; it does not admit data.
+ */
+export async function auditMultilingualHumanResponseManifest(manifestPath) {
+  if (typeof manifestPath !== "string" || !manifestPath.trim()) {
+    throw new TypeError("Se requiere la ruta del manifiesto de respuestas.");
+  }
+  const actualManifest = await realpath(path.resolve(manifestPath));
+  const root = path.dirname(actualManifest);
+  const manifestBytes = await readFile(actualManifest);
+  let manifestText;
+  try { manifestText = new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes); }
+  catch { throw new TypeError("El manifiesto no contiene UTF-8 válido."); }
+  const lines = manifestText.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const ids = new Set();
+  const results = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const findings = [];
+    let row;
+    try { row = JSON.parse(lines[index]); }
+    catch {
+      results.push({ line: index + 1, responseId: null, status: "blocked", findings: ["invalid-json"] });
+      continue;
+    }
+    if (!row || typeof row !== "object" || Array.isArray(row) || !row.receipt || typeof row.receipt !== "object") {
+      results.push({ line: index + 1, responseId: null, status: "blocked", findings: ["receipt-object-required"] });
+      continue;
+    }
+    const receipt = row.receipt;
+    const responseId = typeof receipt.responseId === "string" ? receipt.responseId : null;
+    if (responseId && ids.has(responseId)) findings.push("duplicate-response-id");
+    else if (responseId) ids.add(responseId);
+    const assessment = assessMultilingualHumanResponseReceipt(receipt);
+    if (assessment.status === "blocked") findings.push(...assessment.reasons);
+    const artifact = await readPrivateArtifact(root, row.responseFile);
+    if (artifact.finding) findings.push(artifact.finding);
+    if (artifact.bytes) {
+      const actualHash = createHash("sha256").update(artifact.bytes).digest("hex");
+      if (!SHA256.test(receipt.responseSha256 ?? "") || receipt.responseSha256 !== actualHash) {
+        findings.push("response-sha256-mismatch");
+      }
+      if (!Number.isSafeInteger(receipt.responseByteLength) || receipt.responseByteLength !== artifact.bytes.byteLength) {
+        findings.push("response-byte-length-mismatch");
+      }
+    }
+    results.push({
+      line: index + 1,
+      responseId,
+      status: findings.length === 0 ? "bytes-verified-awaiting-independent-review" : "blocked",
+      findings: [...new Set(findings)]
+    });
+  }
+  const verified = results.filter(row => row.status === "bytes-verified-awaiting-independent-review").length;
+  return Object.freeze({
+    schemaVersion: "multilingual-human-response-audit-0.1.0",
+    status: results.length > 0 && verified === results.length ? "bytes-verified-awaiting-independent-review" : "blocked",
+    manifestRecordCount: results.length,
+    byteVerifiedAwaitingReviewCount: verified,
+    blockedCount: results.length - verified,
+    countsAsHumanCorpus: false,
+    records: Object.freeze(results),
+    limitations: Object.freeze([
+      "El auditor calcula SHA-256 y tamaño sobre los bytes reales del archivo privado, pero no decodifica ni expone el texto.",
+      "La ruta se confina al directorio del manifiesto y se comprueban enlaces simbólicos.",
+      "La coincidencia de bytes no autentica autoría, originalidad, consentimiento, privacidad ni calidad lingüística.",
+      "Todo resultado sigue pendiente de revisión independiente y no cuenta como corpus humano admitido.",
+      "El directorio de staging y los originales no deben versionarse ni subirse a Git."
+    ])
+  });
+}
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invokedPath && import.meta.url === invokedPath) {
+  const manifestPath = process.argv[2];
+  if (!manifestPath) {
+    process.stderr.write("Uso: node scripts/multilingual-human-response-audit.mjs <manifest.jsonl>\n");
+    process.exitCode = 2;
+  } else {
+    try {
+      const report = await auditMultilingualHumanResponseManifest(manifestPath);
+      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+      if (report.status !== "bytes-verified-awaiting-independent-review") process.exitCode = 1;
+    } catch (error) {
+      process.stderr.write(String(error?.message ?? error) + "\n");
+      process.exitCode = 2;
+    }
+  }
+}

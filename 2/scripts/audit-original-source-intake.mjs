@@ -249,7 +249,10 @@ export async function auditOriginalSourceIntake({
   function registerConflict(occurrenceMap,kind){
     let groupCount=0;
     for(const occurrence of occurrenceMap.values()){
-      if(occurrence.tags.size<2)continue;
+      // Las identidades resourceId son globales al workspace y no pueden repetirse
+      // entre familias aunque los slots pertenezcan al mismo tag BCP 47.
+      const distinctClaims=kind==="resource"?occurrence.slots.size:occurrence.tags.size;
+      if(distinctClaims<2)continue;
       groupCount+=1;
       for(const key of occurrence.slots){
         const conflict=conflictsBySlot.get(key)??{sourceCount:0,textCount:0,resourceCount:0};
@@ -270,7 +273,7 @@ export async function auditOriginalSourceIntake({
     const reasons=[];
     if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
     if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
-    if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre tags BCP 47; cada variante requiere una referencia de recurso original independiente.");
+    if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre slots de ingesta; cada familia/tag requiere una identidad de recurso independiente.");
     return Object.freeze({
       ...item,
       status:"blocked",
@@ -332,7 +335,7 @@ export async function auditOriginalSourceIntake({
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0
-        ?["Se detectaron reutilizaciones de fuente, texto o recurso entre tags; los slots afectados se bloquean y no cuentan como adquisición independiente."]
+        ?["Se detectaron reutilizaciones de fuente/texto entre tags o de resourceId entre slots; los slots afectados se bloquean."]
         :[])
     ]),
     omissions:Object.freeze([

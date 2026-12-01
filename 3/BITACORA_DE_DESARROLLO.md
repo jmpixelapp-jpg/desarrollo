@@ -2958,5 +2958,5 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 - **Commit probado:** `30d66444404712b395babaa0d1fffc63b29c7e05`.
 - **Área 3 CI #46547545851:** SUCCESS; typecheck y build aprobados; **1085/1085 pruebas aprobadas, 0 fallos**.
 - **Integración Área 2→3 #46547545876:** SUCCESS.
-- **Integración global #46547545859:** seguía en ejecución al registrar esta nota.
+- **Integración global #46547545859:** SUCCESS.
 - **Conclusión:** el guardrail estático de imports externos directos en `3/src/` queda validado en CI. No se extiende esta conclusión a dependencias transitivas, procesos externos, red dinámica, binarios ni licencias.

@@ -59,6 +59,9 @@ test("el código de producto no delega trabajo a procesos, ejecutables o red", a
   const files = await collectTypeScriptFiles(sourceRoot);
   const forbidden = [
     [/\brequire\s*\(/u, "require"],
+    [/\bawait\s+import\s*\(/u, "dynamic import"],
+    [/=\s*import\s*\(/u, "dynamic import"],
+    [/\breturn\s+import\s*\(/u, "dynamic import"],
     [/\bchild_process\b/u, "child_process"],
     [/\bspawn(?:Sync)?\s*\(/u, "spawn"],
     [/\bexecFile(?:Sync)?\s*\(/u, "execFile"],

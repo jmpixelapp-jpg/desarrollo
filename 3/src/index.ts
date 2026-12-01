@@ -112,3 +112,5 @@ export * from "./multilingual-corpus-target-readiness.js";
 
 export * from "./multilingual-corpus-area1-jsonl-adapter.js";
 export * from "./multilingual-language-orthography.js";
+
+export * from "./multilingual-segmentation.js";

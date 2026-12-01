@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 import { createTextEvidence, validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   MAX_NARRATIVE_OBJECT_ID_UNITS,
   NARRATIVE_OBJECT_EVENT_KINDS,
@@ -172,7 +173,9 @@ export function discoverNarrativeObjectEventMentions(input: {
     }
     return Object.freeze({ phrase: entry.phrase, eventKind: entry.eventKind });
   });
-  const uniquePhrases = new Set(lexicon.map(item => item.phrase.normalize("NFC").toLocaleLowerCase()));
+  const uniquePhrases = new Set(lexicon.map(item =>
+    normalizeProjectLookupKey(item.phrase, { language: input.snapshot.language })
+  ));
   if (uniquePhrases.size !== lexicon.length) {
     throw new Error("El léxico contiene frases de acción duplicadas.");
   }
@@ -185,7 +188,7 @@ export function discoverNarrativeObjectEventMentions(input: {
     return Object.freeze({ phrase: marker.phrase, kind: marker.kind });
   });
   const normalizedContextMarkers = new Set(contextMarkers.map(item =>
-    item.kind + ":" + item.phrase.normalize("NFC").toLocaleLowerCase()
+    item.kind + ":" + normalizeProjectLookupKey(item.phrase, { language: input.snapshot.language })
   ));
   if (normalizedContextMarkers.size !== contextMarkers.length) {
     throw new Error("Los marcadores contextuales contienen duplicados.");

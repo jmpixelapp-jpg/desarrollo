@@ -13,6 +13,7 @@ import {
   validateLanguageDataPackageManifest,
   verifyLanguageDataPackageAssets
 } from "../dist/language-data-package.js";
+import {MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS,validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
 
 const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dataRoot = resolve(areaRoot, "data/own-language-packs");
@@ -189,6 +190,7 @@ async function main() {
 
       const packageDir = dirname(manifestPath);
       const assets = [];
+      const lexiconGroups = [];
       for (const resource of validation.manifest.resources) {
         const assetPath = safeResolve(packageDir, resource.relativePath);
         const assetStat = await lstat(assetPath);
@@ -199,9 +201,19 @@ async function main() {
         if (!isInside(packageDir, assetRealPath)) {
           throw new Error("El recurso escapa de la carpeta del paquete: " + resource.relativePath);
         }
+        if(resource.family==="lexicon"){
+          if(resource.format!=="jsonl")throw new Error("Recurso lexicon debe ser JSONL.");
+          const bytes=await readFile(assetPath);if(bytes.byteLength>MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS*4)throw new Error("Léxico JSONL supera límite.");
+          let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{throw new Error("Léxico JSONL no es UTF-8.");}
+          const result=validateLanguageLexiconJsonl({text,baseLanguage:language,targetVariantTags:resource.variantTags});
+          if(result.status!=="valid")throw new Error("Lexicon inválido "+resource.resourceId+": "+result.error.code);
+          if(resource.review.status==="approved"&&result.reviewStatus!=="approved")throw new Error("Manifiesto aprueba lexicon con filas pendientes.");
+          lexiconGroups.push({resourceId:resource.resourceId,entries:result.entries});
+        }
         assets.push({ resourceId: resource.resourceId, chunks: streamFile(assetPath) });
       }
-
+      const collection=validateLanguageLexiconCollection(lexiconGroups);
+      if(collection.status!=="valid")throw new Error("Colección lexicon duplicada: "+collection.error.code);
       const integrity = await verifyLanguageDataPackageAssets({
         manifest: validation.manifest,
         assets

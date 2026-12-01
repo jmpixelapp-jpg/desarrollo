@@ -77,6 +77,8 @@ test("reports candidate readiness only when all structural thresholds are met", 
     assert.deepEqual(language.partitions, ["development", "validation", "test"]);
   }
   assert.ok(report.limitations.some(value => /certificación independiente/u.test(value)));
+  assert.ok(report.limitations.some(value => /identificadores declarados por el productor/u.test(value)));
+  assert.ok(report.limitations.some(value => /alias/u.test(value)));
 });
 
 test("requiere el mínimo de tres originales en cada una de las 97 variantes para candidate-ready-30", () => {

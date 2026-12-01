@@ -2747,4 +2747,14 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Ejecutar intake y auditoría local de Área 1; verificar hashes y revisión lingüística independiente.
 - [ ] Emitir evidencia al Área 3 y evaluar cada idioma/variante.
 
+## LNG-011C.1 — cobertura de variantes de Área 1 — 2026-11-30
+
+- [x] Leer los 30 manifiestos y transcribir literalmente `targetVariantTags`.
+- [x] Crear `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` con 93 variantes objetivo.
+- [x] Confirmar 0 recursos y 0 variantes cubiertas en el estado remoto actual.
+- [x] Detectar necesidad de resolver alcance noruego Bokmål/Nynorsk y separar escrituras/regiones chinas y registros árabes.
+- [ ] Alinear con Área 1 las variantes objetivo ambiguas; Área 3 no edita sus manifiestos.
+- [ ] Preparar encargos por variante y no solo por idioma base.
+- [ ] Recibir/validar originales, derechos, privacidad, hashes y revisiones.
+
 

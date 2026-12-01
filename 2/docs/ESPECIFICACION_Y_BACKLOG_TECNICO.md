@@ -127,6 +127,19 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 
 **Bloqueo:** admitir códigos dentro de una función no significa que el snapshot compartido o el ejecutor puedan transportar esos idiomas. Propuesta de migración: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. No ampliar el DAG hasta que exista el contrato coordinado.
 
+### DATA-EVAL-30 — comparación propia de extracción con gold por idioma/variante (0.1.0)
+
+- [x] Crear `src/source-acquisition-gold-evaluation.ts` / `evaluateSourceAcquisitionGold` para medir familias de superficie con spans exactos y etiquetas.
+- [x] Exigir corpus del proyecto creado/encargado, derechos/procedencia, train/dev/test, separación de fuentes/géneros, dos revisores y adjudicación.
+- [x] Exigir cobertura gold explícita para cada documento test × familia; los vacíos requieren adjudicación `reviewedEmpty`.
+- [x] Calcular TP/FP/FN, precisión, recobrado y F1 por código, tag/variante y familia; informar 30 códigos sin promedios cruzados.
+- [x] Verificar revisión, idioma, variante, longitud UTF-16 y excerpt literal; mantener texto fuera del informe.
+- [ ] Incorporar y evaluar corpora propios auténticos para cada idioma/variante; no se han recibido en esta entrega.
+- [ ] Acordar umbrales por familia × idioma × variante antes de revisar métricas y registrar falsos positivos/negativos.
+- [ ] Añadir gold por familias todavía no producidas: léxico, morfología, sintaxis, menciones, verbos/eventos, tiempo/espacio y discurso.
+
+**Límite:** el estado `measured` significa comparación ejecutada, no validación lingüística. Las pruebas incluidas son sintéticas. La revisión/autoría/derechos son referencias caller-attested. DATA-EVAL-30 no abre G-DATA-30 ni G-EXTRACT-30. Ficha: `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 
 No priorizar hasta que Área 1 haya superado G-DATA-30 y Área 2 G-EXTRACT-30. Después abordar con corpus y evaluación por idioma:
@@ -669,3 +682,16 @@ El resultado certifica implementación, suite y ejecución DAG en CI; no certifi
 - **Integración:** la capacidad del adaptador es programática. No se añade operación al `validateRequest`, handler ni etapa DAG y no se modifica el puerto CAS.
 - **Pruebas:** 10 escenarios en `tests/narrative-graph-envelope.test.mjs`; ejecución pendiente de CI.
 - **No cierra NAR-021:** persistencia durable, auth, estados, conocimiento, tiempo/intervalos, contradicciones, consultas, identidad interlingüística, evaluación sobre corpus y 30 idiomas/870 pares siguen pendientes.
+
+
+**Enmienda de aceptación DATA-EVAL-30:** validación de tag BCP 47 ahora se realiza tanto en el manifiesto gold como en cada snapshot; ambos deben coincidir exactamente (sin distinguir mayúsculas/minúsculas). Los mínimos de corpus se aplican dentro de cada variante. Se añadieron pruebas negativas para desacuerdo de tag y para mínimos incompletos por variante. Total final: 12 grupos sintéticos.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

@@ -66,3 +66,21 @@ G-DATA-30 continúa 0/30 paquetes propios completos acreditados. G-EXTRACT-30 co
 El contrato compartido actual de Área 2 declara `EngineLanguage = "es" | "pt" | "en" | "und"`. El tipo local `NarrativeLanguageCode` permite las 30 claves objetivo para invocar directamente este observador, pero no ensancha `DocumentSnapshot` ni el contrato compartido. Tampoco existe por ahora descriptor de `source-surface-observations` en `NARRATIVE_MODULE_REGISTRY` ni handler incorporado.
 
 Por tanto, esta ficha documenta la API directa 30-códigos y la integración de DATA-08 dentro de ella, pero no afirma ejecución canónica/DAG 30/30. La integración requiere la migración coordinada documentada en `PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`; luego se incorporarán registry, handler y artefacto versionado. No cambiar el contrato copiado en las áreas 1 y 3 unilateralmente.
+
+
+## DATA-EVAL-30 — evaluador de adquisición con gold
+
+La API `evaluateSourceAcquisitionGold` verifica un corpus propio/encargado con partición test, procedencia, derechos declarados y revisión/adjudicación; compara spans de superficie y entrega TP/FP/FN y precisión/recobrado/F1 por idioma, variante y familia. No incorpora datos al runtime, no interpreta el texto y no devuelve el manuscrito. Las pruebas son sintéticas. Sin corpus reales gold incorporados, su estado es HERRAMIENTA DISPONIBLE / SIN EVALUACIÓN LINGÜÍSTICA. Ficha: `SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
+
+**Enmienda DATA-EVAL-30:** cada snapshot declara `languageTag` y debe coincidir con la variante gold. Los mínimos de corpus son independientes por variante BCP 47. Suite final: 12 grupos sintéticos; no existen mediciones reales hasta incorporar corpus autorizados.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

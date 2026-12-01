@@ -261,3 +261,27 @@ Commit: `d5f70936521b78e61b24a5f8e912c1e2355dba2e`.
 - [Integración Área 2→3 #46556755625](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755625): success; typecheck/build; 727 de Área 2, 1130 de Área 3 e integración 15.
 
 **No es validación gold 30/30:** las pruebas nuevas son sintéticas; G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Interpretación BLOQUEADA.
+
+
+## 18. DATA-EVAL-30 — evaluador propio de adquisición con gold 0.1.0 (2026-11-30)
+
+Se añadió `evaluateSourceAcquisitionGold` en `src/source-acquisition-gold-evaluation.ts`. La API compara el observador de superficie con anotaciones gold aprobadas, solo sobre partición test separada. Requiere corpus creado/encargado con derechos, procedencia, autoría, al menos tres documentos, dos fuentes independientes y dos géneros, más dos revisores y adjudicación. Cada familia debe tener cobertura explícita por documento; una ausencia exige adjudicación como vacío.
+
+La salida mide spans y etiquetas exactas, offsets UTF-16, TP/FP/FN, precisión, recobrado y F1 por idioma/tag BCP 47/familia. No promedia entre lenguas y no incluye manuscrito. Un límite agotado produce estado parcial. `measured` no significa `validated`, no define umbrales y no abre G-EXTRACT-30.
+
+Se añadieron diez grupos de pruebas sintéticas. **No se ha evaluado ningún corpus real con este módulo.** La revisión de los 30 manifiestos de Área 1 en el mismo HEAD muestra `resources: []` para todos; G-DATA-30 0/30 y G-EXTRACT-30 0/30 integral. La Fase 2 sigue BLOQUEADA. Ficha: `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
+
+### Control adicional de variante en DATA-EVAL-30
+
+El snapshot de evaluación debe declarar `languageTag` y coincidir con el tag de variante del manifiesto gold. El corpus debe cumplir mínimos de tamaño, fuentes y géneros dentro de cada variante por separado. Esta política no permite que un volumen alto de `es-ES` compense una muestra insuficiente de `es-MX`, ni que se midan ambas como una sola. La suite final contiene 12 grupos sintéticos; G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

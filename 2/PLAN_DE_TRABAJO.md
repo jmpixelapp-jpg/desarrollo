@@ -113,6 +113,19 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 Ficha de propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Este bloqueo es anterior a G-EXTRACT-30; DATA-INT-30 no cambia G-DATA-30 ni la aceptación de corpus real.
 
+### Avance P0 — evaluador gold de extracción por idioma/variante (DATA-EVAL-30)
+
+- [x] Implementar `evaluateSourceAcquisitionGold` con comparación exacta de familia/etiqueta/span UTF-16 contra gold adjudicado.
+- [x] Validar origen propio/encargado, derechos/procedencia, corpus train/dev/test, fuentes/géneros independientes, dos revisores y adjudicación.
+- [x] Exigir cobertura exhaustiva documento test × familia, incluidos vacíos adjudicados.
+- [x] Informar TP/FP/FN, precisión/recobrado/F1 por idioma, tag BCP 47 y familia; no calcular promedio global.
+- [x] Propagar truncamiento como parcial y evitar que `measured` se confunda con `validated`.
+- [ ] Recibir/encargar datos reales autorizados, preparar snapshots test y gold y ejecutar la evaluación.
+- [ ] Establecer umbrales por idioma/variante/familia antes de consultar resultados; corregir falsos positivos/negativos con revisión competente.
+- [ ] Extender las familias evaluadas a medidas léxicas, morfológicas, sintácticas, menciones, acciones/eventos, tiempo/espacio y discurso conforme existan productores propios.
+
+**Estado:** diez pruebas sintéticas validan el evaluador. No se han incorporado corpus auténticos; los manifiestos de Área 1 permanecen con `resources: []`. G-DATA-30 0/30, G-EXTRACT-30 0/30 integral. Ficha: `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)
@@ -810,3 +823,21 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 **Límites:** el sobre no implementa persistencia/CAS, auth, historial de la familia de eventos ni familias de estado/tiempo/conocimiento. Tampoco hace fusión semántica, deduplicación inter-familia, inferencia temporal/casual o expansión de cobertura lingüística.
 
 **Siguiente paso técnico:** después de validar esta entrega, diseñar la siguiente familia (estado/posesión temporal o conocimiento explícito) con evidencia y decisiones humanas propias antes de alterar el historial. La integración durable seguirá requiriendo al host y su backend real.
+
+
+## 9. Evaluación de adquisición con gold — DATA-EVAL-30
+
+Los resultados de `evaluateSourceAcquisitionGold` deben revisarse por idioma, variante y familia. El estado `measured` no equivale a superar un umbral; no promediar ni compensar un idioma con otro. Una familia sin señales solo puede figurar como cero si el revisor la adjudicó explícitamente. No ejecutar sobre train/dev para calibrar y reportar la misma medición; test debe permanecer separado. Los diez tests del evaluador son sintéticos y no satisfacen G-EXTRACT-30.
+
+
+**Cierre técnico adicional DATA-EVAL-30:** cada snapshot test ahora declara `languageTag` y se rechaza si no coincide con la variante del gold. Los mínimos de documentos, fuentes y géneros se verifican por variante BCP 47. La suite focalizada queda en 12 grupos sintéticos. La adquisición real sigue pendiente.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

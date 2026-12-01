@@ -1074,3 +1074,29 @@ Auditoría del contrato: `contracts.ts` limita `EngineLanguage` a `es | pt | en 
 No se modificaron unilateralmente las copias de `CONTRATO_INTEGRACION.md` en Áreas 1 y 3. Se documentó la propuesta de migración coordinada en `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md` y se añadió DATA-INT-30 como bloqueo P0. Próximo paso: acordar versión mayor de contrato, 30 códigos más `und`, metadatos de variante/locale, migrar adaptadores y consumidores, y después registry/handler/artefacto con pruebas.
 
 **Puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral. Las pruebas de CI de los módulos nuevos son técnicas y sintéticas, no gold lingüístico. Interpretación BLOQUEADA.
+
+
+## 2026-11-30 — DATA-EVAL-30: evaluador propio de extracción gold 0.1.0 (paquete 0.12.35)
+
+Se añadió `src/source-acquisition-gold-evaluation.ts` y se exportó `evaluateSourceAcquisitionGold`. Compara la salida del observador de superficie 0.3.0 con anotaciones adjudicadas en el test de un corpus propio. Mide familias de escalares/escritura, grafemas, líneas, párrafos, candidatos de oración, saltos, unidades textuales y citas. Calcula TP/FP/FN, precisión/recobrado/F1 por código base, tag/variante y familia sin promedios entre idiomas.
+
+La entrada exige origen creado/encargado, derechos/procedencia/creador, tres documentos, dos fuentes independientes, dos géneros, test separado, dos revisores y adjudicación; requiere una fila exhaustiva documento test × familia, con vacíos adjudicados. Los spans gold se verifican contra el slice literal del snapshot y el informe no devuelve el texto fuente. Los estados parciales se propagan. La API no autentica las referencias de derechos/revisores y no calcula SHA-256; depende de la verificación de archivos de Área 1 y de metadatos caller-attested.
+
+Se añadieron diez grupos de tests sintéticos: comparación exacta y métricas, 30 códigos de contrato, separación de variantes, gold vacío, parcialidad, offsets/excerpts, revisión/adjudicación, revisiones/documentos ajenos, cobertura exhaustiva y entradas hostiles. **No son corpus reales.** En la auditoría del mismo HEAD, los 30 manifiestos de Área 1 muestran `resources: []`; no hay textos auténticos/gold propios para ejecutar este evaluador.
+
+G-DATA-30 permanece 0/30, G-EXTRACT-30 0/30 integral y la Fase 2 sigue bloqueada. Próximo paso: recibir/crear/encargar corpus originales autorizados por variante, preparar la partición test y gold revisado, ejecutar estas métricas y cerrar las brechas por idioma sin promedios.
+
+
+### Enmienda DATA-EVAL-30 — variante comprobada en el snapshot
+
+Se corrigió el primer contrato de evaluación para exigir que cada snapshot test declare `languageTag` y coincida con el tag del manifiesto gold. Los mínimos de tres documentos, dos fuentes independientes y dos géneros se verifican por variante BCP 47; un idioma o variante con pocos documentos no se compensa con el volumen de otra. Se agregaron dos pruebas negativas para desacuerdo de tag y mínimo por variante. La suite final contiene 12 grupos sintéticos. No hay corpus reales incorporados, así que no se ejecutó medición lingüística.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

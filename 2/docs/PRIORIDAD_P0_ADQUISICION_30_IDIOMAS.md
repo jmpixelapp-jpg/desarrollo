@@ -471,3 +471,8 @@ La inspección de los manifiestos reales de Área 1 confirma 30/30 paquetes y 97
 En el commit de código 3c960d2, typecheck/build de Áreas 2 y 3: correcto; Área 2: 855/855; integración Área 2→3: 15/15; integración cruzada 1→2→3: 21/21. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
 
 El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320, 941, 943) y cinco fallos de variantes regionales de Área 3 (595, 600, 601, 602, 617). Ninguno corresponde a Área 2; la integración cruzada pasó. Registro real: 30 paquetes, 97 variantes y cero recursos de corpus literario/dialogal/gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+
+## DATA-15 — auditoría separada de lexicon v0.3.0 (2026-12-01)
+
+Área 2 incorpora una auditoría propia de 30 archivos/960 borradores léxicos no registrados. El parser verifica estructura, UTF-8, byteLength, SHA-1 de objeto Git, SHA-256 y no solapamiento frente a los 48 conceptos activos por idioma. El lote sigue fuera de manifest.resources, con revisión nativa pendiente y sin aumentar recursos activos, corpus humano ni gold. No sustituye la adquisición narrativa P0: el corpus literario/dialogal real y la revisión lingüística siguen pendientes para los 30 idiomas y 97 variantes. La fase de interpretación continúa bloqueada.

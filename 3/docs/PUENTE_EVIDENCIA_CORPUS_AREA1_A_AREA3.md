@@ -108,3 +108,28 @@ El consumidor agrupa todas las evidencias por `sourceDocumentId` antes de contar
 - Los registros afectados no contribuyen al umbral de documentos, fuentes, géneros ni particiones.
 
 Estos controles detectan duplicaciones declaradas en el DTO; no recalculan hashes ni prueban que el productor haya aplicado SHA-256 al archivo correcto. La verificación criptográfica independiente sigue siendo responsabilidad de la revisión de originales y de Área 1. Los registros múltiples de un mismo documento pueden compartir el digest del original, pero solo cuentan como un documento y deben conservar metadatos fuente consistentes.
+
+
+## Alcance explícito por variante — readiness 0.4.0
+
+El evaluador acepta ahora un campo opcional de nivel superior:
+
+`targetVariantTagsByLanguage`: mapa de código base a lista no vacía de tags BCP 47 objetivo. El productor debe poblarlo desde `targetVariantTags` del manifiesto vigente de cada paquete, sin copiar una lista inventada ni asumir que el código base cubre todas las variantes.
+
+Ejemplo estructural (solo ilustrativo, no evidencia de adquisición):
+
+```json
+{
+  "targetVariantTagsByLanguage": {
+    "es": ["es-ES", "es-MX", "es-AR", "es-419"]
+  }
+}
+```
+
+Cuando se declara el alcance:
+- cada registro aceptado debe pertenecer a una variante declarada;
+- el reporte enumera `targetVariantTags`, `coveredVariantTags` y `missingVariantTags`;
+- `variantCoverage.status` es `complete` únicamente si todas las variantes declaradas aparecen en documentos independientes aceptados;
+- cada variante ausente añade `missing-target-variant:<tag>` y evita `candidate-ready` para ese idioma.
+
+Si el productor omite el mapa, el estado es `not-scoped`: no se afirma cobertura regional completa y se conserva compatibilidad con DTOs anteriores. El alcance de variantes es explícito y debe derivarse del registro maestro de Área 1; no se deduce de la lista de registros observados.

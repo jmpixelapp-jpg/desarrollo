@@ -22,14 +22,15 @@ Los registros son acumulativos. No borrar ni reescribir hitos anteriores para ha
 
 Leer siempre en este orden:
 
-1. `INSTRUCCIONES_IA.md`: mandato, límites de propiedad, reglas de trabajo en paralelo y cierre de cada tanda.
-2. Este archivo: mapa documental, estado de continuidad y ruta recomendada.
-3. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`: prioridad P0, lista oficial de idiomas, familias de datos, requisitos y gate G-DATA-30.
-4. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`: fuentes candidatas y hallazgos por idioma.
-5. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`: alcance funcional oficial y lista exacta de idiomas.
-6. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`: cobertura por idioma, variante, operación y dirección.
-7. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`: inventario transversal de capacidades y responsables.
-8. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`: desglose técnico, dependencias y aceptación.
+1. `INSTRUCCIONES_IA.md`: mandato obligatorio de cada sesión.
+2. `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`: qué contenido debe producirse ahora y cómo medirlo.
+3. Este archivo: mapa documental, estado vigente y continuidad.
+4. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`: lista de 30 idiomas, 97 variantes, familias y gates.
+5. `data/own-language-packs/README.md` y `data/own-language-packs/drafts/README.md`: contenido existente y reglas de producción.
+6. `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`: contrato de recurso y criterios para integrarlo/aprobarlo.
+7. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`: referencia histórica de fuentes candidatas; no es la tarea automática de una nueva sesión.
+8. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`: catálogo oficial y cobertura.
+9. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`: contexto técnico, no prioridad de contenido.
 9. `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`: situación operativa y siguiente tarea.
 10. `BITACORA_DE_DESARROLLO.md`: historial cronológico y evidencias anteriores.
 11. Solo después, leer el documento técnico de la capacidad y el código/pruebas directamente relacionados con la tarea elegida.

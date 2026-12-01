@@ -43,7 +43,7 @@ export function validateLanguageOrthographyJsonl(input:LanguageOrthographyJsonlI
   if(typeof parsed.sampleType!=="string"||!ORTHOGRAPHY_SAMPLE_TYPES.includes(parsed.sampleType as OrthographySampleType))return fail("invalid-sample-type","sampleType no reconocido.",i+1);
   const kind=parsed.variantTag+"\u0000"+parsed.sampleType;if(kinds.has(kind))return fail("duplicate-sample-type-in-variant","sampleType duplicado para la misma variante.",i+1);
   if(!label(parsed.text,4096)||!label(parsed.noteEs,4096))return fail("invalid-sample-text","text o noteEs vacío, demasiado largo o con controles.",i+1);
-  if(!Array.isArray(parsed.codePoints)||!parsed.codePoints.every(x=>typeof x==="string"&&/^U\\+[0-9A-F]{4,6}$/u.test(x)))return fail("invalid-code-point-list","codePoints debe ser una lista de escalares Unicode U+ en mayúsculas.",i+1);
+  if(!Array.isArray(parsed.codePoints)||!parsed.codePoints.every(x=>typeof x==="string"&&/^U\+[0-9A-F]{4,6}$/u.test(x)))return fail("invalid-code-point-list","codePoints debe ser una lista de escalares Unicode U+ en mayúsculas.",i+1);
   const calculated=codePointsFor(parsed.text);
   if(parsed.codePointCount!==calculated.length||parsed.codePoints.length!==calculated.length||calculated.some((x,index)=>parsed.codePoints[index]!==x))return fail("code-point-mismatch","codePoints y codePointCount deben corresponder exactamente al texto.",i+1);
   if(typeof parsed.authorship!=="string"||!AUTHORS.has(parsed.authorship)||parsed.sourcePolicy!=="no-third-party-dataset-used")return fail("unapproved-data-origin","Origen no propio o política de terceros.",i+1);

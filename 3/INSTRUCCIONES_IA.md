@@ -225,3 +225,8 @@ Para toda unidad de interpretación, declarar `goldReviewStatus`, `goldReviewerR
 ## Control de identidad y duplicación de corpus — readiness 0.3.0
 
 Al modificar la puerta de adquisición, mantener controles cruzados: identidad de documento estable, propietario/referencia/digest fuente coherentes entre extractos, particiones sin fuga y rechazo de digests originales o canónicos repetidos entre identidades documentales diferentes. Una fuga invalida todos los registros de la misma identidad. No contar registros o extractos como documentos independientes. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.
+
+
+## Prioridad de adquisición — cobertura de variantes por idioma (readiness 0.4.0)
+
+La puerta de Área 3 ahora admite `targetVariantTagsByLanguage`, derivado de las listas `targetVariantTags` de los manifiestos propios de Área 1. No declarar un idioma preparado si faltan variantes dentro del alcance declarado. Revisar `variantCoverage` (target/covered/missing); si no se proporciona el alcance, el estado debe permanecer `not-scoped` y nunca interpretarse como cobertura completa. La implementación no descarga ni crea recursos: los archivos originales deben proceder de creación/encargo autorizado y pasar el intake local de Área 1.

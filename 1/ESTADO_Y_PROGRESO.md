@@ -2023,3 +2023,16 @@ Los materiales se mantienen en `drafts/`. No son corpus empírico, no satisfacen
 ### Conclusión
 
 Las seis pruebas nuevas de los borradores regionales y las tres pruebas de la colección base pasaron en el HEAD indicado. El resultado demuestra estructura, cobertura declarada, campos de texto y procedencia pendiente, no calidad lingüística nativa ni derechos aprobados. Los borradores continúan sin ser corpus humano empírico ni gold; G-DATA-30 no cambia.
+
+
+## 2026-12-01 — LNG-011B.20: muestras propias de ortografía/Unicode para 67 variantes
+
+Se creó `data/own-language-packs/drafts/orthography-regional-variants-67-v0.1.0/` con **402 muestras (67 variantes × 6 tipos)**: `base-script`, `distinctive-letter-sequence`, `combining-or-composition-sample`, `punctuation-sample`, `digit-sample` y `mixed-script-sample`. El índice conserva cada etiqueta BCP 47, base, escritura/dirección declaradas, seis IDs, byteLength y SHA-256 por variante; el archivo completo mide 409.576 bytes, SHA-256 `09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443`.
+
+Se añadieron:
+- `scripts/verify-regional-orthography-drafts.mjs`: valida cobertura contra las 67 etiquetas del proyecto, JSONL, contrato ortográfico, IDs/tipos, puntos Unicode, byteLength/SHA-256 global y por variante, y duplicados entre recursos.
+- `tests/regional-orthography-drafts.test.mjs`: cobertura 67/67, seis tipos por variante, rechazo de codePoints alterados y rechazo de variante incompleta.
+- `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`: especificación, clases, procedencia, verificación y límites.
+- comando `verify:regional-orthography-drafts` en `package.json`.
+
+El conjunto base ya tenía seis muestras en 30 idiomas (180); combinado con este lote son **582 muestras preliminares** para las 97 etiquetas objetivo en esta familia. Todo permanece en `drafts/`, con revisión nativa y confirmación formal de derechos pendientes. No se modifica ningún manifiesto ni se eleva el contador de pares aprobados. G-DATA-30 sigue bloqueada. La ejecución CI de esta nueva entrega está pendiente; no se declara prueba aprobada hasta que termine.

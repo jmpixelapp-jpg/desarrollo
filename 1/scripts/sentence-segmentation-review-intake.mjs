@@ -49,6 +49,11 @@ function sameSpans(left,right) {
   return JSON.stringify(left.map(x=>[x.startUtf16,x.endUtf16,x.text]))===
     JSON.stringify(right.map(x=>[x.startUtf16,x.endUtf16,x.text]));
 }
+function hasDisagreement(reviews) {
+  if(!Array.isArray(reviews)||reviews.length!==2)return false;
+  return reviews[0].decision!==reviews[1].decision||
+    !sameSpans(reviews[0].sentenceSpans,reviews[1].sentenceSpans);
+}
 function validateSpans(text,spans,label) {
   if(!Array.isArray(spans)||spans.length<1)fail(label+" debe contener al menos un span.");
   let previousEnd=0;
@@ -130,6 +135,9 @@ function validateSampleRows(rows,registry) {
 }
 export function buildSentenceSegmentationReviewKit({sourceText,sourceRegistryText}) {
   const sourceRows=parseJsonl(sourceText,"sentence-segmentation samples.jsonl");
+  if(Buffer.byteLength(sourceText,"utf8")!==JSON.parse(sourceRegistryText).dataFileByteLength) {
+    fail("El archivo fuente no coincide con dataFileByteLength del registro.");
+  }
   let registry;
   try { registry=JSON.parse(sourceRegistryText); } catch { fail("El registro fuente no es JSON válido."); }
   const samples=validateSampleRows(sourceRows,registry);

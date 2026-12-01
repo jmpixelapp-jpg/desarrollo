@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
+import { auditUnregisteredSourceLexiconDraftRegistry, ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -140,6 +140,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
 
   const languageRows=[];
   const variantRows=new Map();
+  const activeLexiconConceptIdsByLanguage=new Map();
   const sourcePartitionAssignments=new Map();
   const sourceOwnerAssignments=new Map();
   const resourceRows=[];
@@ -238,6 +239,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
           summary.variants=[result.languageTag];
           lexiconEntryCount+=result.entryCount;
           languageLexiconEntries+=result.entryCount;
+          if(!activeLexiconConceptIdsByLanguage.has(code)) activeLexiconConceptIdsByLanguage.set(code,new Set());
+          const activeConceptSet=activeLexiconConceptIdsByLanguage.get(code);
+          for(const conceptId of result.conceptIds) activeConceptSet.add(conceptId);
           pendingLexiconResourceCount+=1;
           const row=variantRows.get(result.languageTag);
           if(!row) throw new Error("El léxico produjo una variante no presente en el manifiesto.");
@@ -411,6 +415,60 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     });
   }
 
+  let unregisteredLexiconDraftAudit={
+    status:"not-present",registryId:null,packageIntegration:false,languageCount:0,fileCount:0,
+    entryCount:0,reviewStatus:"unknown",activeOverlapCheckStatus:"not-run",
+    activeOverlapCheckedLanguageCount:0,activeConceptOverlapCount:0,error:null
+  };
+  try {
+    const ownDataRoot=resolve(areaRoot,"data/own-language-packs");
+    const registryRelativePath="drafts/lexicon-v0.3.0/registry.json";
+    let registryExists=true;
+    try { await lstat(resolve(ownDataRoot,registryRelativePath)); }
+    catch(error) {
+      if(error && typeof error==="object" && error.code==="ENOENT") registryExists=false;
+      else throw error;
+    }
+    if(registryExists) {
+      const registryFile=await readRegularFile(ownDataRoot,registryRelativePath,"registro de borradores léxicos v0.3.0",2*1024*1024);
+      let draftRegistry;
+      try { draftRegistry=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(registryFile.bytes)); }
+      catch { throw new Error("El registro de borradores léxicos v0.3.0 no es JSON UTF-8 válido."); }
+      if(!draftRegistry || typeof draftRegistry!=="object" || Array.isArray(draftRegistry) || !Array.isArray(draftRegistry.entries)) {
+        throw new Error("El registro de borradores léxicos v0.3.0 no contiene una lista de entradas válida.");
+      }
+      const draftFiles=[];
+      for(const entry of draftRegistry.entries) {
+        if(!entry || typeof entry!=="object" || typeof entry.languageTag!=="string" || typeof entry.relativePath!=="string") {
+          throw new Error("El registro de borradores contiene una referencia de archivo inválida.");
+        }
+        const file=await readRegularFile(ownDataRoot,entry.relativePath,
+          "borrador léxico v0.3.0 "+entry.languageTag,8*1024*1024);
+        draftFiles.push({languageTag:entry.languageTag,rawBytes:file.bytes});
+      }
+      const activeConceptIdsByLanguage=Object.create(null);
+      for(const [language,concepts] of activeLexiconConceptIdsByLanguage.entries()) {
+        activeConceptIdsByLanguage[language]=[...concepts];
+      }
+      const audit=auditUnregisteredSourceLexiconDraftRegistry({
+        registry:draftRegistry,files:draftFiles,activeConceptIdsByLanguage
+      });
+      unregisteredLexiconDraftAudit=audit;
+      for(const row of audit.languages) {
+        const languageRow=languageRows.find(item=>item.language===row.languageTag);
+        if(languageRow) languageRow.unregisteredLexiconDraftEntryCount=row.entryCount;
+        const variantRow=variantRows.get(row.languageTag);
+        if(variantRow) variantRow.unregisteredLexiconDraftEntryCount=row.entryCount;
+      }
+    }
+  } catch(error) {
+    unregisteredLexiconDraftAudit={
+      ...unregisteredLexiconDraftAudit,
+      status:"blocked",
+      error:error instanceof Error?error.message:String(error)
+    };
+  }
+
   const variants=[...variantRows.values()].map(row=>Object.freeze({
     ...row,
     status:row.documentCount===0?"not-received":row.status
@@ -427,6 +485,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     corpusResourceCount,
     lexiconResourceCount,
     lexiconEntryCount,
+    unregisteredLexiconDraftAudit,
+    unregisteredLexiconDraftEntryCount:unregisteredLexiconDraftAudit.entryCount??0,
     orthographyResourceCount,
     orthographySampleCount,
     approvedOrthographyResourceCount,
@@ -440,7 +500,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     documentCount:totalDocuments,
     totalTextUnits,
     status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0?"partial":"observed",
+      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||unregisteredLexiconDraftAudit.status==="blocked"?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -449,6 +509,11 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     warnings:Object.freeze([
       "La lectura es local y de solo lectura: no copia, modifica ni publica archivos de Área 1.",
       "Los recursos lexicon se validan por DATA-12 como borradores AI-assisted separados; no pasan al observador de manuscritos ni cuentan como corpus humano.",
+      unregisteredLexiconDraftAudit.status==="verified-unregistered-draft"
+        ? "El registro lexicon-v0.3.0 se auditó por separado: no está en manifest.resources, permanece pending-native-speaker-review y no aumenta la cobertura aceptada."
+        : unregisteredLexiconDraftAudit.status==="blocked"
+          ? "El registro léxico no registrado v0.3.0 no superó la auditoría; permanece bloqueado y fuera del inventario aceptado."
+          : "No se encontró un registro adicional de borradores léxicos no registrados v0.3.0.",
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
@@ -510,6 +575,8 @@ export async function main(argv=process.argv.slice(2)) {
     process.stdout.write(JSON.stringify({
       status:report.status,exitCode,documentCount:report.documentCount,corpusResourceCount:report.corpusResourceCount,
       lexiconResourceCount:report.lexiconResourceCount,lexiconEntryCount:report.lexiconEntryCount,
+      unregisteredLexiconDraftEntryCount:report.unregisteredLexiconDraftEntryCount,
+      unregisteredLexiconDraftAuditStatus:report.unregisteredLexiconDraftAudit.status,
       pendingLexiconResourceCount:report.pendingLexiconResourceCount,
       orthographyResourceCount:report.orthographyResourceCount,orthographySampleCount:report.orthographySampleCount,
       pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,

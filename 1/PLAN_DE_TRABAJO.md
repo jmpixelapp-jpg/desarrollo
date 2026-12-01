@@ -1221,3 +1221,8 @@ Usar el informe de esquema 1.1.0 para seleccionar siguiente adquisición: `missi
 ## LNG-011B.5 — tres capas de aceptación del recurso
 
 La auditoría debe distinguir por par idioma/familia/variante: recurso declarado en el manifiesto, archivo íntegro tras SHA-256/byteLength y recurso aprobado por revisión. Un recurso faltante se muestra en `missingFamilyVariantPairs`; uno con bytes no verificados en `unverifiedFamilyVariantPairs`; uno sin revisión aprobada en `unapprovedFamilyVariantPairs`. No contabilizar manifiestos declarativos como adquisición aprobada.
+
+
+## Estado de auditoría 1.1.0 — CI aprobada
+
+El informe granular pasó CI (#46563430660) con build/typecheck, Área 1 923/923, Área 2 755/755, Área 3 1143/1143 e integración 21/21. Próxima brecha prioritaria: vincular las referencias de derechos/titular de cada documento JSONL a un expediente de cesión real y comprobar alcance de idioma/variante/familia/uso antes de aceptar recursos. No convertir una referencia de cadena en aprobación legal.

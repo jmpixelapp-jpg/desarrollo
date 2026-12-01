@@ -302,3 +302,10 @@ El auditor emite el inventario de pares `family@variantTag` faltantes y cobertur
 ## Regla de no inflar cobertura — auditoría 1.1.0
 
 G-DATA-30 no se calcula desde recursos listados en el manifiesto solamente. Para cada par familia × variante se registran por separado declaración, verificación SHA-256/longitud y aprobación. Los tres contadores globales tienen listas explícitas de faltantes, no verificados y no aprobados. Un hash incorrecto o una revisión `pending` no cuentan como obtención aceptada.
+
+
+## Evidencia de auditoría 1.1.0 — 2026-12-01
+
+La salida de cobertura granular está implementada y probada en CI #46563430660. La auditoría separa recurso declarado, bytes verificados y revisión aprobada. El alcance maestro sigue siendo 30 grupos, 97 tags y 1358 pares familia×variante. El resultado 0/30 completo no ha cambiado; la mejora es de trazabilidad, no de cantidad de datos.
+
+Antes de recibir corpus auténticos, el siguiente control es comprobar que cada `rightsGrantReference` y `sourceOwnerId` corresponde a un expediente de cesión real con derechos directos, alcance de uso/almacenamiento y cobertura de variante. La evaluación humana sigue siendo necesaria.

@@ -1126,3 +1126,17 @@ La ejecución [Cross-area contract integration #46563192965](https://github.com/
 **Corrección:** se calculan `unverifiedFamilies` como todas las familias no verificadas (incluye las no declaradas) y `unapprovedFamilies` como todas las familias sin recursos aprobados (incluye ausencias, recursos pendientes y bloqueos). Así las tres particiones por variante son complementos completos de las 14 familias y coinciden con las listas globales.
 
 **Validación del arreglo:** pendiente de la siguiente ejecución CI. No declarar el auditor 1.1.0 aprobado antes de que pase Área 1 e integración cruzada.
+
+
+## 2026-12-01 — cierre CI de auditoría 1.1.0 y estado de adquisición
+
+El commit `c835af608fe7e45797c0fbb65d77a219239118e9` introdujo el reporte granular, pero su primera CI (#46563192965) falló en una expectativa por variante: faltaban en `unverifiedFamilies` y `unapprovedFamilies` las familias que aún no estaban declaradas. Se corrigió el complemento de ambas listas y se publicó `240bf791acc2233f651f5bb2d9f7961e507d7a87`.
+
+La CI final [Cross-area contract integration #46563430660](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46563430660) concluyó `success`:
+- typecheck/build de Áreas 1, 2 y 3: aprobado;
+- Área 1: 923/923, 0 fallos, 0 omitidos;
+- Área 2: 755/755, 0 fallos, 0 omitidos;
+- Área 3: 1143/1143, 0 fallos, 0 omitidos;
+- integración real cruzada: 21/21, 0 fallos, 0 omitidos.
+
+**Verificación de datos:** el diff desde la última recepción incremental no cambió manifiestos ni añadió recursos a `data/own-language-packs/packages/`. El manifiesto noruego mantiene seis tags, pero `resources: []`; el conjunto sigue en 0/30 paquetes completos, 0/97 tags con datos y 0/1358 pares aprobados. No se fingió adquisición. El siguiente trabajo debe validar la existencia y alcance de los expedientes de cesión/derechos antes de aceptar corpus encargados.

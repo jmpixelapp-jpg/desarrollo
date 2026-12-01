@@ -1672,3 +1672,12 @@ El commit `054c9a4b8dc5e980f045a45e6a1cf9e711306b28` pasó el workflow #46562278
 ## Auditoría 1.1.0 — separación de declaración, integridad y aprobación
 
 El reporte distingue pares familia × variante declarados en manifiesto, pares con bytes/SHA-256 verificados y pares cuyos recursos están aprobados. Un manifiesto puede declarar una familia sin que su archivo sea íntegro; un archivo íntegro puede tener revisión pendiente. Las listas `missingFamilyVariantPairs`, `unverifiedFamilyVariantPairs` y `unapprovedFamilyVariantPairs` evitan confundir estas situaciones. La puerta G-DATA-30 sigue basándose en `READY_OFFLINE` y aceptación global, no en el simple recuento declarado.
+
+
+## Validación de auditoría 1.1.0 — 2026-12-01
+
+El auditor granular de paquetes se encuentra en `scripts/audit-own-language-packages.mjs` y emite el esquema 1.1.0. El reporte distingue los pares declarados, los pares con archivos SHA-256/byteLength verificados y los pares con recursos aprobados. Produce tres listas: `missingFamilyVariantPairs`, `unverifiedFamilyVariantPairs` y `unapprovedFamilyVariantPairs`. El detalle por variante enumera las 14 familias por cada tag de los manifiestos.
+
+**CI aprobada:** commit `240bf791acc2233f651f5bb2d9f7961e507d7a87`, run [#46563430660](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46563430660): build/typecheck 1/2/3 exitosos; Área 1 923/923, Área 2 755/755, Área 3 1143/1143 e integración 21/21; 0 fallos y 0 omitidos.
+
+**Adquisición real sin promoción:** el registro sigue con 30 paquetes y 97 variantes objetivo; ninguna plantilla recibió recursos auténticos nuevos en esta tanda. Estado actual: 0/30 READY_OFFLINE, 0/97 variantes con evidencia aceptada, 0/1358 pares family×variant aprobados. G-DATA-30 y LNG-012 continúan bloqueadas.

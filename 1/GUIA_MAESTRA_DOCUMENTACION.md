@@ -298,3 +298,8 @@ Documento: `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. La lista de pares
 ## Control de confianza del informe 1.1.0
 
 La auditoría separa recursos declarados, bytes verificados y revisión aprobada. Usar `declaredFamilyVariantPairCount`, `integrityVerifiedFamilyVariantPairCount` y `reviewApprovedFamilyVariantPairCount` junto con las tres listas `missing`, `unverified` y `unapproved`. No contar un par como adquirido únicamente porque aparece en un manifiesto. Ver `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`.
+
+
+## Última validación — auditoría de cobertura 1.1.0
+
+Commit `240bf791acc2233f651f5bb2d9f7961e507d7a87` validado por CI #46563430660. Resultado: build/typecheck de las tres áreas; Área 1 923/923; Área 2 755/755; Área 3 1143/1143; integración cruzada 21/21; fallos y omisiones 0. La auditoría 1.1.0 separa declaración, integridad de bytes y revisión aprobada por cada familia × variante. No se incorporaron corpus reales: 0/30 paquetes completos, 0/97 variantes aceptadas.

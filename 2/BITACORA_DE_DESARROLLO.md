@@ -2445,6 +2445,10 @@ Se agregaron dos pruebas negativas al archivo `tests/original-source-intake-work
 CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787): builds 2/3 success, suite Área 2 **920/920**, auditor QA success, suite Área 3 **1294/1294**, integración 2→3 **15/15**. CI cruzada #46717402704: builds 1/2/3 success; Área 2 920/920; Área 3 1294/1294; integración 1→2→3 21/21; Área 1 1035/1039 (fallos 320/870/1009/1011, fuera de esta entrega). No se ha tocado Área 1/3. Los conflictos no alteran ni abren gates; los slots vacíos continúan not-received y las revisiones/firmas permanecen separadas.
 ## DATA-28 — impedir doble conteo por resourceId entre variantes (2026-12-01)
 
+### DATA-28.1 — sincronizar agregados con bloqueos transversales
+
+En la revisión del nuevo preflight se detectó una discrepancia: los contadores globales y por slot usaban el resultado posterior al control transversal, pero `languages[]` seguía resumiendo la lista previa. Se cambió a `makeLanguageSummary(catalog.targets,assessedSlots)` y se añadió una regresión que verifica `blockedSlotCount=2` en el idioma base cuando dos variantes comparten resourceId. Commits: `ba7bfb4f613eca5930fa5869a5bad1cf1e9069bc` y `b0498bd5d71270b5627bba3290db31f56e0f4042`. No se pudo ejecutar clone/tests localmente por fallo de resolución DNS de github.com; los checks CI del HEAD no publicaban estado al consultar GitHub.
+
 **Objetivo:** cerrar el hueco de DATA-27 en la identidad de recurso. Un mismo `resourceId` no puede justificar adquisiciones independientes en dos tags BCP 47.
 
 **Archivos de implementación/pruebas:** `scripts/audit-original-source-intake.mjs`, `tests/original-source-intake-workspace.test.mjs`, `package.json`. Ficha: `docs/DATA_28_CROSS_VARIANT_RESOURCE_ID_UNIQUENESS.md`.

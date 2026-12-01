@@ -207,3 +207,9 @@ Ajustes de cobertura:
 - Bengali-BRU y Greek-GUD son ejemplos gramaticales, no corpus literarios amplios.
 
 Ver detalle en `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. No hay descargas ni recursos admitidos; 0/30 corpus propios acreditados.
+
+## Nueva puerta: procedencia y continuidad documental UD — 2026-11-30
+
+Consultar `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. French-GSD y Thai-TUD no sirven para continuidad/contexto largo por sentence shuffle. Ukrainian-IU, Romanian-RRT y Dutch-Alpino requieren reconstruir IDs de documento y probar splits disjuntos. English-EWT tiene derechos mixtos de texto fuente; AnCora necesita aclarar licencia original GNU frente al metadato CC BY 4.0. Portuguese-Bosque se separa por pt-PT/pt-BR; Chinese-GSDSimp no cuenta como texto originalmente escrito en simplificado. Polish-PDB requiere sourceOrigin por documento.
+
+La etiqueta `Includes text: yes` no prueba derechos ni continuidad. No descargar ni admitir hasta resolver las puertas. 0/30 corpus reales propios acreditados.

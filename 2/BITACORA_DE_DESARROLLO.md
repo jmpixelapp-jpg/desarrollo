@@ -1590,8 +1590,13 @@ Workflow global 1→2→3 en el corte de esta entrada:
 - Typecheck/build de las tres áreas: **aprobado**.
 - Área 1: suite aprobada.
 - Área 2: suite aprobada.
-- Área 3 y pruebas de integración global: **en curso** al registrar esta entrada; no se anticipa ni inventa su resultado.
-- Run: `46551179618`, commit evaluado `23a12e7b296d50d5ca526db9754bfac367062de0`.
+- Área 1: **886/886** aprobadas.
+- Área 2: **1115/1115** aprobadas.
+- Área 3: **689/689** aprobadas.
+- Integración real global 1→2→3: **21/21** aprobadas.
+- Typecheck/build de las tres áreas: aprobados.
+- Run: [#46551179618](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46551179618), commit evaluado `23a12e7b296d50d5ca526db9754bfac367062de0`, conclusión `success`.
+- Workflow específico [Área 2→3 #46551179658](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46551179658): Área 2 1115/1115, Área 3 689/689 e integración 15/15; conclusión `success`.
 
 ### Límites y puertas
 

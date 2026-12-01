@@ -400,9 +400,9 @@ test("rechaza escrituras incompatibles con el perfil del idioma, aunque estén p
 });
 
 test("rechaza texto que no contiene la escritura declarada y dirección RTL incompatible", () => {
-  const noScript = minimumRecords().map((item) => ({
+  const noScript = minimumRecords().map((item, index) => ({
     ...item,
-    text: "نص عربي لا يحتوي على لاتينية " + item.documentId
+    text: "نص عربي أصلي رقم " + index
   }));
   const scriptMismatch = validateLanguageCorpusJsonl({ ...base, text: corpus(noScript) });
   assert.equal(scriptMismatch.status, "rejected");

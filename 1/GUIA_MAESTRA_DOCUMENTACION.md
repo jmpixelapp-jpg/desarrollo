@@ -273,3 +273,8 @@ El ingreso de `literary-corpus`, `dialogue-corpus` y `gold-evaluation` ya no adm
 La versión del catálogo de etiquetas pasa a 1.2.0 para registrar Bokmål `nb`/`nb-NO` y Nynorsk `nn`/`nn-NO` como coberturas separadas del grupo noruego `no`. No eliminar esa distinción. No confundir los idiomas `ar`, `ur` y `fa`, aunque su escritura sea Arab.
 
 Siguiente sesión: seguir adquiriendo/encargando material original y autorizado, idioma y variante por variante; incorporar corpus reales; revisar expedientes de derechos y gold; ejecutar `audit:own-data`; solo después ampliar las otras familias requeridas. No empezar la interpretación LNG-012.
+
+
+## Reconciliación inter-áreas pendiente — catálogo de variantes 97
+
+Leer `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md` antes de cerrar G-DATA-30. Área 1 amplió el manifiesto `no` a seis tags (incluidos `nb`, `nb-NO`, `nn`, `nn-NO`), lo que eleva el alcance a 97. Área 3 publicó un snapshot y helper global de readiness basados en 93. Debe actualizar su snapshot y revisar la validación de etiquetas primarias BCP 47 para mantener nb/nn dentro del paquete no sin fallback. Área 1 no modifica `3/`.

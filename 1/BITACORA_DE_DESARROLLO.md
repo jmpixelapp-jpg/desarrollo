@@ -1055,3 +1055,12 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 **Reglas nuevas:** cada variante requiere 3 fuentes en 3 splits, 2 titulares, 2 géneros; una fuente no cruza splits globalmente. El texto debe contener la escritura declarada. El proveedor y titular no se colapsan. No se aceptan traducciones, datos sintéticos ni licencias externas en paquetes funcionales. Gold requiere revisión independiente y adjudicación por documento y del recurso.
 
 **Limitaciones:** evidencia de hash por documento = texto literal UTF-8 contenido en JSONL, no hash de archivo rico PDF/DOCX; no se declara OCR/extracción. La salida metadata gold no reemplaza un DTO por fenómeno/span para métricas de interpretación. Sin corpus auténtico añadido, los contadores globales siguen 0/30 y LNG-012 permanece bloqueada.
+
+
+## 2026-11-30 — Reconciliación del catálogo de variantes Área 3
+
+Se detectó que Área 3 publicó un snapshot de 93 tags y un helper `assessFullTargetMultilingualCorpusReadiness` que consume ese snapshot. El manifiesto noruego de Área 1 pasó a seis etiquetas, añadiendo `nb`, `nb-NO`, `nn`, `nn-NO`; el total maestro actual es 97. Se documentó la solicitud en `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`.
+
+Además del recuento, el readiness actual de Área 3 exige igualdad entre el primer subtag y `language`, lo que rechaza los subtags primarios nb/nn aun cuando Área 1 los resuelve como miembros explícitos del paquete no. Solicitud: validar forma BCP 47 y correspondencia exacta tag→paquete desde manifiestos actuales, sin fallback y manteniendo etiquetas originales. No se modificaron carpetas ajenas.
+
+**Estado de datos:** 0/97 variantes aceptadas, 0/30 paquetes completos, G-DATA-30 BLOQUEADA. La modificación de catálogo no incorpora corpus.

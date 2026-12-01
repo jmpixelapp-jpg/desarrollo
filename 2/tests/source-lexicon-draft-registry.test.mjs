@@ -79,7 +79,9 @@ function makeFixture() {
     },
     entries
   };
-  const activeConceptIdsByLanguage=Object.fromEntries(LANGUAGES.map(language=>[language,["HOME","WATER"]]));
+  const activeConceptIdsByLanguage=Object.fromEntries(LANGUAGES.map(language=>[language,
+    Array.from({length:48},(_,index)=>"ACTIVE"+String(index+1).padStart(2,"0"))
+  ]));
   return {registry,files,activeConceptIdsByLanguage};
 }
 
@@ -199,7 +201,9 @@ test("rechaza entradas externas, revisión no pendiente, Unicode inválido y tag
 
 test("rechaza solapamientos de conceptId con los recursos léxicos activos",()=>{
   const fixture=makeFixture();
-  const overlaps=Object.fromEntries(LANGUAGES.map(language=>[language,["DRAFT01"]]));
+  const overlaps=Object.fromEntries(LANGUAGES.map(language=>[language,
+    ["DRAFT01",...Array.from({length:47},(_,index)=>"ACTIVE"+String(index+1).padStart(2,"0"))]
+  ]));
   assert.throws(
     ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,activeConceptIdsByLanguage:overlaps}),
     /solapamientos con el léxico activo/

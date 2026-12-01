@@ -1686,6 +1686,6 @@ El contrato del observador combinado sube a 0.2.0 porque ahora incorpora cuatro 
 
 **Validación previa de los productores DATA-03 (0.12.31):** CI global #46553459195 aprobada (Área 1 892/892, Área 2 715/715, Área 3 1122/1122, integración 21/21); CI 2→3 #46553459203 aprobada (Área 2 715/715, Área 3 1122/1122, integración 15/15).
 
-**Validación específica del snapshot 0.12.32:** runs nuevos global #46553839644 y 2→3 #46553839602, además de build/test de Área 3 #46553839571, disparados tras el último avance concurrente. Se documentará su conclusión cuando finalicen; no se anticipa un resultado.
+**Validación final del snapshot 0.12.32:** commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`. CI global [#46554027955](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554027955), conclusión `success`: typecheck/build de las tres áreas aprobados; Área 1 **892/892**, Área 2 **715/715**, Área 3 **1123/1123** e integración global **21/21**. CI específica [Área 2→3 #46554028026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554028026), conclusión `success`: Área 2 **715/715**, Área 3 **1123/1123** e integración **15/15**. Sin fallos de prueba.
 
 **Puertas:** G-DATA-30 0/30, G-EXTRACT-30 0/30 integral, interpretación BLOQUEADA. El nuevo contrato no convierte fixtures en corpus ni cambia aceptación lingüística.

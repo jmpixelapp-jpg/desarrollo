@@ -2828,3 +2828,9 @@ Se leyeron los 30 manifiestos remotos de Área 1 y se transcribieron sus `target
 Se detectó que el alcance debe controlarse por variante, no solo por idioma base. Puntos de aclaración con Área 1: chino (escrituras y regiones), árabe (registro/dialectos) y noruego (el manifiesto enumera `no`/`no-NO`, no `nb-NO`/`nn-NO`). No se cambiaron manifiestos ni código.
 
 La auditoría Leipzig recibió un addendum: el catálogo de metadatos declara CC BY-NC 4.0, pero su descripción diferencia interfaz/consulta de corpus descargables CC BY; la página oficial de uso está protegida por anti-bot. Se bloquea la descarga hasta confirmar licencia del archivo concreto.
+
+## LNG-011C.2 — catálogo Common Voice 27.0 por locale — 2026-11-30
+
+Se creó `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` a partir del catálogo Mozilla Data Collective y la documentación oficial. Se identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base. Noruego aparece como `nb-NO` y `nn-NO`; el manifiesto Área 1 no enumera actualmente esos tags, por lo que requiere conciliación. Los locales genéricos no prueban las variantes regionales adicionales del manifiesto.
+
+La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no sustituye corpus literario, documentos completos ni gold. Se mantiene acceso por MDC, sin re-host/re-share, sin identificación de hablantes y fuera de `own-language-packs`. No se descargaron ni inspeccionaron archivos. Fichas locales archivadas 0, hashes 0, DTO externo 0, paquetes propios READY_OFFLINE 0/30, variantes propias aceptadas 0/93.

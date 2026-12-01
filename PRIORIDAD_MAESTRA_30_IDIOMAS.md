@@ -1,3 +1,5 @@
+> **AUTORIDAD VIGENTE:** para reparto y criterios de aceptación, seguir [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). La primera fase exige runtime real integrado 30/30, no solo configuración/catálogo. Fase 2 es adquisición de escritos en Carpeta 2 y Fase 3 es comprensión en Carpeta 3. Si alguna sección histórica de este archivo contradice esa definición, prevalece la arquitectura vigente.
+
 # Prioridad maestra del proyecto: 30 idiomas, datos originales e interpretación
 
 **SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).

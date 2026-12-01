@@ -201,3 +201,10 @@ Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, 
 ## PRIORIDAD MÁXIMA PERMANENTE — OBTENCIÓN E INTERPRETACIÓN EN 30 IDIOMAS
 
 Antes de seleccionar cualquier tarea, lee íntegramente `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`. La secuencia es obligatoria: **FASE A: completar y verificar la obtención/preservación de datos en los 30 idiomas; solo después de superar la Puerta A, FASE B: completar la interpretación lingüística y narrativa correcta en los 30 idiomas.** No adelantar la interpretación para compensar datos no obtenidos ni dedicar el trabajo prioritario a funciones secundarias mientras la Fase A tenga pendientes. Mantén sincronizados plan, estado, backlog, matriz y bitácora. La directriz no autoriza a modificar archivos fuera de `3/`: coordina con Áreas 1 y 2 mediante contratos, fixtures y propuestas documentadas.
+
+
+## Interpretación real — cobertura explícita 30 idiomas (v0.2.0)
+
+Se amplió `src/multilingual-interpretation-evaluation.ts` para que cada ejecución informe siempre los 30 idiomas objetivo en `languageCoverage`, incluso cuando no existan documentos/unidades/gold. Distingue `not-evaluated`, `partial` y `measured`; este último solo se refiere a los fenómenos presentes con gold y cobertura completa, nunca a competencia global del idioma.
+
+No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantener el gate de adquisición, los derechos y el gold humano como condiciones obligatorias.

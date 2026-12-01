@@ -160,3 +160,7 @@ Es referencia externa, no recursos funcionales propios ni corpus literarios. No 
 Se incorporó un subconjunto curado de 28 archivos UCD 18.0.0, 10.214.045 bytes, fijado al commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd` de `unicode-org/unicodetools`. Manifiesto y hashes: `data/reference/ucd/18.0.0/MANIFEST.json`; licencia Unicode License V3 preservada; verificación offline `npm --prefix 1 run verify:ucd-reference`; detalle `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
 
 Aporta propiedades Unicode de escrituras, caracteres, normalización, widths, bidi, shaping árabe, break properties y conformidad de grafemas/palabras/oraciones. No es un conjunto de diccionarios ni corpus lingüísticos y no permite identificar automáticamente un idioma natural. No cuenta como paquete propio ni como sustituto de las 14 familias de adquisición.
+
+## 14. Actualización UCD 18.0 — LineBreakTest
+
+Se añadió `auxiliary/LineBreakTest.txt` al snapshot fijado. El total sube a 29 archivos / 13.392.795 bytes. La muestra cubre las pruebas de conformance de grafemas, palabras, oraciones y saltos de línea. `BidiTest.txt` sigue pendiente y no se cuenta; las tablas bidi de propiedades sí están en la selección. Todo el snapshot UCD permanece externo/reference-only.

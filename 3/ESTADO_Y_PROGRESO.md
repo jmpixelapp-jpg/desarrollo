@@ -2795,3 +2795,9 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 ## Corrección de términos Common Voice — 2026-11-30
 
 La revisión de fichas individuales Common Voice 27.0 confirma prohibición de identificar hablantes y de re-host/re-share en los ejemplos consultados. Se añadió addendum a la auditoría, a la solicitud de Área 1 y al puente. No crear espejo ni almacenamiento compartido. Obtener aclaración escrita del steward por locale/release antes de evaluar; estado operativo `blocked-terms-review`. CC0-1.0 no se interpreta como autorización automática para rehost/redistribuir. Descargas/inspección/admisión siguen en 0.
+
+## Plan operativo de adquisición de corpus propios — 2026-11-30
+
+Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, commit `965bb50d741fd33f97fdc37f9f4480870bec0882`. Define el proceso realista para crear/encargar textos originales con derechos expresos a favor del proyecto, con lote mínimo inicial de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, test separado, revisión gold doble y adjudicación. Incluye matriz de los 30 idiomas en `NOT_REQUESTED`.
+
+No hay evidencia de autores contactados, contratos, encargos aceptados ni documentos recibidos. Por tanto no aumenta la adquisición: paquetes propios 0/30. Área 1 sigue siendo responsable de staging y hashes.

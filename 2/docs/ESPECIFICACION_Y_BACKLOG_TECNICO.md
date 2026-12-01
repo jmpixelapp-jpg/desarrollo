@@ -12,7 +12,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [x] **LOCKFILES:** no se encuentra lockfile bajo `2/`; árbol transitivo efectivo no acreditado.
 - [x] **IMPORTS:** revisión estática de 33 módulos previos; imports internos, sin paquetes externos identificados.
 - [x] **PROCESOS/RED:** no se identifican llamadas a procesos, binarios ni red/servicios; expresiones `import()` detectadas son anotaciones de tipos.
-- [x] **TESTS:** 38 pruebas preexistentes y una nueva inspeccionadas; Node built-ins y módulos/helpers locales, sin framework externo.
+- [x] **TESTS:** 40 pruebas versionadas (38 preexistentes y dos nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
 - [~] **UNICODE:** se identifican dependencias de runtime `Intl.Segmenter` en dos módulos y `String.normalize`/case conversion en diez módulos; no son paquetes instalados, pero no constituyen algoritmos Unicode propios.
 - [~] **RECURSOS:** sin datasets/modelos externos como archivos en el árbol; léxicos y patrones embebidos pendientes de inventario de autoría/procedencia y revisión por idioma.
 - [~] **CI/ÁRBOL EFECTIVO:** falta lockfile para certificar transitivas y ejecutar CI del paquete en el mismo snapshot de esta auditoría.

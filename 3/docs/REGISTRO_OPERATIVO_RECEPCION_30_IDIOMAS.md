@@ -69,6 +69,6 @@ Se consultaron los 30 manifiestos del registro `OWN-LANGUAGE-PACKS-30`: todos ex
 
 No se ejecutó el auditor local porque esta sesión no dispone de los archivos locales del repositorio ni de los documentos de los autores. La lectura de manifiestos remotos no sustituye la verificación local de hashes.
 
-## Extensión de control — cobertura de 93 variantes
+## Extensión de control — cobertura de 97 variantes (actualización 2026-12-01)
 
-El inventario literal de las variantes objetivo de los manifiestos está en `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`. El tablero por idioma no sustituye el seguimiento por variante. Cada recepción debe abrir un subregistro para cada `languageTag`/variante realmente acreditada, manteniendo 93 tags objetivo visibles y separados. Estado medido al 2026-11-30: 0/93 variantes con recursos aceptados. Los recursos deben declarar la etiqueta observada; no inferirla por país o por idioma base.
+El catálogo reconciliado contiene 97 etiquetas BCP 47 en 30 idiomas, incluidas `nb` y `nn` como variantes noruegas diferenciadas. El tablero por idioma no sustituye el seguimiento por variante. El registro operativo completo está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Estado medido: 0/97 variantes con originales aceptados. Los recursos deben declarar la etiqueta observada; no inferirla por país o por idioma base. El campo BRIEF=LISTO indica que existe una plantilla preparada, no que se haya enviado ni que exista un creador contactado.

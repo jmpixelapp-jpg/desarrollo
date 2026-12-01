@@ -1,5 +1,7 @@
 # Prioridad maestra del proyecto: 30 idiomas, datos originales e interpretación
 
+**SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
+
 **Vigencia:** 2026-12-01  
 **Alcance cerrado:** exactamente 30 idiomas base.  
 **Orden obligatorio:** 1) inclusión efectiva de los 30 idiomas; 2) obtención y almacenamiento de datos originales en los 30; 3) interpretación de esos datos en los 30.

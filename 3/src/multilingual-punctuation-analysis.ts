@@ -93,7 +93,7 @@ export function analyzeMultilingualPunctuation(
       const previous = index > 0 ? text.charAt(index - 1) : "";
       const next = index + 1 < text.length ? text.charAt(index + 1) : "";
 
-      if ((current === "," || current === ".") && previous && /\s/u.test(previous)) {
+      if ((current === "," || current === "." || current === "،") && previous && /\s/u.test(previous)) {
         issues.push(issue(text, "space-before-comma-or-period", index - 1, index + 1,
           previous + current, current, "En este perfil, la coma y el punto suelen ir unidos a la palabra anterior."));
       }

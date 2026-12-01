@@ -258,3 +258,6 @@ La entrada ahora usa `options.globalCoherence` con contrato `1.0.0`, procedencia
 ### Validación del transporte global versionado
 
 El DTO anfitrión→Área 3 `1.0.0` quedó validado en CI: Área 3 1.046/1.046; integración 2→3 15/15; matriz global 1.046/1.046 y E2E 21/21. Las tres ejecuciones finalizaron success. La primera ejecución encontró dos expectativas incorrectas en tests; se corrigieron y las tres puertas se repitieron correctamente.
+## Procedimiento de corpus original
+
+El flujo de recepción, condiciones de admisión, evidencia requerida, umbrales por variante y estados permitidos está definido en [PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md). La documentación distingue explícitamente los fixtures sintéticos de los documentos humanos y prohíbe completar evidencias con datos inventados. Estado inicial: 0 documentos humanos recibidos/admitidos y 0/97 variantes validadas.

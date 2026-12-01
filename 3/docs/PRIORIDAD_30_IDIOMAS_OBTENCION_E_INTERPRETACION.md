@@ -95,3 +95,11 @@ Al entrar en la carpeta 3, la IA debe:
 Un idioma solo puede figurar como validado en obtención si existe: perfil versionado; fixtures originales representativos; pruebas ejecutadas; reporte de cobertura; verificación de Unicode/segmentación/offsets; auditoría de pérdidas/omisiones; recursos y licencias documentados; CI del snapshot correspondiente. Marcar como pendiente, parcial, bloqueado o no compatible cuando corresponda. Nunca usar porcentajes agregados para ocultar un idioma sin cobertura.
 
 **Estado al establecer esta directriz (2026-11-30):** objetivo y catálogo documentados; la obtención completa 30/30 NO está acreditada por esta modificación. Esta directriz no implementa por sí sola soporte lingüístico ni cambia estados de validación.
+
+## 6. Avance incremental registrado — 2026-12-01
+
+Área 3 amplió su consumidor local a los 30 códigos base y añadió una E2E con un fixture TXT UTF-8 por idioma, usando el lector real y el modelo canónico de Área 1 y comprobando offsets byte↔UTF-16 y texto exacto. La prueba se encuentra en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`; su estado por idioma está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+
+La E2E está **añadida pero pendiente de ejecución**: el workflow global no llega a las suites por un error de compilación de Área 2 en `2/src/narrative-graph-envelope.ts:717`. La suite local de Área 3 sí pasó 1082/1082 en CI #46544740772, pero no incluye las pruebas anidadas de integración.
+
+Esto no valida la detección automática, la segmentación lingüística específica, OCR, ni todos los formatos. La Puerta A continúa ABIERTA y la Fase B continúa BLOQUEADA. El siguiente trabajo debe cerrar la ejecución E2E y ampliar adquisición por formato/codificación, sin modificar archivos fuera de `3/`.

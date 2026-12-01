@@ -301,3 +301,8 @@ Se incorpora `src/multilingual-source-intake-batch.ts` y su exportación públic
 El informe presenta 97 filas de cobertura por variante (30 idiomas), con cantidades recibidas, en espera de verificación independiente, bloqueadas y excluidas. Un registro válido solo puede alcanzar `awaiting-independent-verification`; nunca se admite automáticamente. Los textos sintéticos y los borradores redactados por el proyecto siguen excluidos del corpus empírico. Los resúmenes no autentican autoría, derechos, privacidad ni revisores, y no sustituyen el evaluador de bytes ni la auditoría humana.
 
 Se añadieron seis pruebas para lote vacío, recepción en cola, duplicados de identidad/artefacto/digest, exclusión de material sintético y conteo independiente entre variantes. La CI debe ejecutarse y revisarse antes de marcar la etapa como verificada. Estado empírico: no se han añadido documentos humanos, no se han generado permisos ni revisiones ficticias y no cambia ningún contador de corpus admitido.
+
+
+### 33.1. Semántica de contadores y alcance del lote
+
+La matriz `byVariant` contiene exactamente las 97 etiquetas objetivo; `outOfScopeRows` cuenta por separado las declaraciones cuyo idioma o variante no pertenece al catálogo cerrado. Por eso, la suma de `byVariant[].receivedRows` puede ser menor que `receivedRows`, y la diferencia debe reconciliar con filas fuera de alcance. Los contadores `duplicateIntakeIdRows`, `duplicateArtifactReferenceRows` y `duplicateSourceDigestRows` expresan filas afectadas, no cantidad de grupos de duplicados. Una fila puede contribuir a más de un contador. Ninguna de estas métricas acredita documentos únicos hasta la verificación del original y la revisión humana.

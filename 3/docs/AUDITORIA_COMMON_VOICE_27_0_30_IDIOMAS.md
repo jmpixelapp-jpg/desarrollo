@@ -107,3 +107,11 @@ Los tamaños son los que muestra el catálogo indexado de Common Voice 27.0 y de
 ## 8. Referencias de revisión
 
 El catálogo consultado muestra, entre otros, los siguientes locale y tamaños: en, zh-CN/zh-HK/zh-TW, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv-SE, fa, id, vi, el, he, uk, ro, cs, th, da, nb-NO, nn-NO y ta. Las referencias web de la revisión están asociadas al catálogo Common Voice 27.0 y sus páginas oficiales de derechos.
+
+## Addendum de restricciones de distribución — 2026-11-30
+
+Una revisión adicional de fichas individuales de Mozilla Data Collective (por ejemplo, Common Voice Scripted Speech 27.0 - Adja, Dameli, Dhatki, Fang, Loarki, Torwali y otras) muestra, además de CC0-1.0, la prohibición explícita de intentar identificar hablantes y de **re-host o re-share** el dataset. La ficha de cada locale/release debe comprobarse por separado; no asumir que la licencia CC0 elimina estas condiciones de plataforma/uso. La documentación general también confirma CC0 para los datasets de idioma y exige que los textos aportados por titulares se dediquen al dominio público mediante el waiver correspondiente. Véanse las fuentes oficiales indicadas en la revisión web del 2026-11-30.
+
+**Corrección operativa obligatoria:** retirar cualquier plan de copiar los archivos completos a un repositorio, biblioteca compartida, almacenamiento público o distribución propia. No usar el staging de paquetes propios ni conservar un espejo descargable. Antes de cualquier evaluación, obtener aclaración escrita del steward sobre el modo de acceso/procesamiento permitido y registrar términos exactos del locale. Si se permite una copia local temporal para evaluación, mantenerla privada, con acceso restringido, sin re-host ni redistribución y con eliminación/retención conforme a los términos. Hasta aclaración, estado `blocked-terms-review` para uso operativo.
+
+**No cambia la clasificación:** Common Voice es una fuente externa de voz/frases para ASR, no corpus literario propio ni documento de continuidad. Descargas/inspección/admisión continúan en cero.

@@ -2394,3 +2394,13 @@ El workflow cuenta ahora con **19 fuentes ejecutables**; quedan **8 adaptadores*
 Se añadió `narrative-context-gap-audit`, que requiere `options.dependencies` con información requerida, pasaje dependiente, estado explícito y evidencia exacta; los estados introduced-later/available-before también requieren evidencia del prerrequisito conforme al contrato del auditor. Reutiliza `auditNarrativeContextGaps` y `adaptNarrativeContextGapReportToEditorialFindings`. La ausencia solo se señala cuando la fuente la marca explícitamente; los misterios intencionales no se clasifican como defecto confirmado.
 
 Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`. Cobertura actual: **20 fuentes ejecutables y 7 adaptadores restantes**. CI pendiente.
+
+
+## 2026-12-01 — Validación completa de las fuentes 18–20
+
+El snapshot que contiene flujo conversacional, calidad del diálogo y dependencias de contexto pasó las tres puertas:
+- Área 3 #46543016040: **1077/1077** pruebas, TypeScript/build correctos, 0 fallos y 0 omitidas.
+- Área 2→3 #46543016041: **656/656** pruebas de contrato/consumidor, success.
+- Global 1→2→3 #46543016127: success; las suites registradas reportan 861/861, 656/656, 1077/1077 y 21/21.
+
+Verificación de inventario en el árbol de `main`: 27 adaptadores, 27 pruebas unitarias homónimas, 20 operaciones en el union del workflow, límite de 20 sourceRequests y ocho archivos de integración de workflow que cubren las veinte fuentes por grupos. La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` refleja estos recuentos.

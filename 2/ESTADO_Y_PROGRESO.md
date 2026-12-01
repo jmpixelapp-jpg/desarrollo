@@ -1462,9 +1462,18 @@ Por instrucción del propietario de crear internamente cualquier material/herram
 
 Comando: `npm --prefix 2 run audit:assistant-corpus`. La auditoría técnica, aun aprobada, no acredita naturalidad, revisión nativa, corpus empírico ni gold.
 
-**Puertas oficiales sin cambio:** G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`. CI pendiente de ejecución sobre el paquete 0.12.64.
+**Puertas oficiales sin cambio:** G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`. CI verificada: Área 2 889/889, build/typecheck y Área 2→3 15/15 aprobados; integración cruzada 21/21 aprobada. Workflow global falla por suites de Áreas 1 y 3, fuera de DATA-17.
 
 
 ### DATA-17.1 — corrección del identificador de dataset (2026-12-01)
 
 La primera CI detectó un desacuerdo entre el identificador de las filas y el del registro. Se corrigieron las 291 filas JSONL y se recalcularon `byteLength` y SHA-256. Nuevo digest: `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9`; bytes UTF-8: 254.792. La prueba de Área 2 fallida por esta inconsistencia se vuelve a ejecutar sobre el commit de corrección. No cambia la cobertura empírica ni las puertas.
+
+
+### DATA-17.2 — cierre CI técnico del paquete QA (2026-12-01)
+
+Validación CI sobre el paquete de datos corregido: build/typecheck aprobado; Área 2 **889/889**; integración real 2→3 **15/15**; integración cruzada **21/21**. El workflow global termina en failure por 3 tests de Área 1 (320, 970, 972: XML/UCD) y 4 tests de Área 3 (557, 562, 581, 616: recepción/umbrales por variante y código de idioma). No se modificaron esas carpetas.
+
+Ejecuciones: [Área 2→3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) · [cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
+
+Los resultados prueban el funcionamiento técnico de este paquete QA; los 291 textos siguen siendo AI-assisted, no humanos ni gold. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

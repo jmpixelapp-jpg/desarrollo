@@ -3181,3 +3181,6 @@ Confirmación de integración readiness 0.4.0 para commit `c1a3a2c9d785f5881c233
 ### 2026-12-01 — Readiness 0.5.0: bloquear alcance de variantes ausente
 
 La auditoría del gate 0.4.0 detectó que `not-scoped` no impedía `candidate-ready`. Se añadió `target-variant-scope-not-declared` para que ningún idioma sin inventario maestro explícito supere la preparación. El mapa requerido debe proceder de los manifiestos de Área 1, nunca de los datos observados. Se modificó el fixture de control completo para declarar alcance para los 30 idiomas y se añadió una prueba que demuestra que tres documentos sin alcance no alcanzan `candidate-ready`. Código commit `0858144062adb48e6cc562fcdde0932c96ce1a4e`; pruebas commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI pendiente de verificación al redactar esta entrada. Corpus auténticos 0/30.
+
+
+Verificación y corrección: la primera ejecución del test tras el cambio encontró un error de sintaxis en el fixture (secuencia de salto de línea escapada); se corrigió en commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. El CI posterior de Área 3 terminó SUCCESS con **1130/1130**, cero fallos (#46555835300, commit `3449bb51a132cc61400e256b651d78e232e25172`) y repitió SUCCESS 1130/1130 en #46555844153. Integración Área 2→3 #46555844133: **715/715 + 1130/1130 + 15/15**, cero fallos. Integración global #46555844154 estaba en curso.

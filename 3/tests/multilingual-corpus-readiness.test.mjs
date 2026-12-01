@@ -299,7 +299,7 @@ test("reports target-variant coverage separately from base-language readiness", 
   assert.ok(spanish.blockers.includes("missing-target-variant:es-MX"));
 });
 
-test("marks declared target variants covered only with accepted independent documents", () => {
+test("no marca candidate-ready cuando hay presencia de tags pero faltan mínimos por variante", () => {
   const report = assessMultilingualCorpusReadiness({
     records: [
       record("es", 0, { variantTag: "es-ES" }),
@@ -309,9 +309,35 @@ test("marks declared target variants covered only with accepted independent docu
     targetVariantTagsByLanguage: { es: ["es-ES", "es-MX"] }
   });
   const spanish = report.languages.find(item => item.language === "es");
-  assert.equal(spanish.status, "candidate-ready");
+  assert.equal(spanish.status, "partial");
   assert.equal(spanish.variantCoverage.status, "complete");
   assert.deepEqual(spanish.variantCoverage.missingVariantTags, []);
+  const esEs = spanish.variantCoverage.variants.find(item => item.variantTag === "es-ES");
+  const esMx = spanish.variantCoverage.variants.find(item => item.variantTag === "es-MX");
+  assert.equal(esEs.acceptedDocumentCount, 2);
+  assert.equal(esMx.acceptedDocumentCount, 1);
+  assert.ok(esEs.blockers.includes("requires-at-least-3-independent-original-documents"));
+  assert.ok(esMx.blockers.includes("requires-at-least-3-independent-original-documents"));
+  assert.ok(spanish.blockers.some(reason => reason.startsWith("variant-below-minimum:es-ES:")));
+});
+
+test("exige tres fuentes independientes por variante además de dos titulares", () => {
+  const records = [0, 1, 2].map(index => record("pt", index, {
+    variantTag: "pt-BR",
+    sourceReference: "same-provider-source",
+    sourceOwnerId: "owner-" + (index % 2)
+  }));
+  const report = assessMultilingualCorpusReadiness({
+    records,
+    targetVariantTagsByLanguage: { pt: ["pt-BR"] }
+  });
+  const portuguese = report.languages.find(item => item.language === "pt");
+  const ptBr = portuguese.variantCoverage.variants.find(item => item.variantTag === "pt-BR");
+  assert.equal(ptBr.acceptedDocumentCount, 3);
+  assert.equal(ptBr.distinctSourceCount, 1);
+  assert.equal(ptBr.distinctSourceOwnerCount, 2);
+  assert.ok(ptBr.blockers.includes("requires-at-least-3-independent-sources"));
+  assert.ok(portuguese.blockers.some(reason => reason.startsWith("variant-below-minimum:pt-BR:")));
 });
 
 test("rejects evidence outside declared variant scope and validates target declarations", () => {

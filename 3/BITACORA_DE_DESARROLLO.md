@@ -3531,3 +3531,5 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - **Ejecución:** no ejecutada desde la API remota de GitHub; CI del head final pendiente. No se afirma typecheck/build/test exitosos.
 - **Limitaciones:** no es tokenización lingüística completa; abreviaturas y contexto requieren algoritmo posterior; zh/ja/th aún no tienen segmentador de palabras; no implementa morfología, sintaxis ni semántica.
 - **Adquisición humana:** 0 documentos recibidos/verificados. Esto no detiene la implementación del programa; los fixtures sintéticos se mantienen separados y nunca se consideran corpus auténtico.
+
+- **Iteración 0.2.0:** añadido matching léxico longest-match para zh/ja/th con listas internas de prueba, marcadores `lexicon-match` / `unresolved-grapheme` y pruebas de offsets/abstención epistemológica. No se importaron diccionarios ni corpus. Validación CI pendiente.

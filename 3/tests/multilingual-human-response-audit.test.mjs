@@ -94,3 +94,12 @@ test("no devuelve contenido privado ni acepta recibos estructuralmente inválido
   assert.ok(report.records[0].findings.includes("private-response-text-must-not-be-included-in-receipt"));
   assert.equal(JSON.stringify(report).includes("respuesta original"), false);
 });
+
+test("el digest real recalculado prevalece sobre la declaración del emisor", async t => {
+  const { manifest, row } = await fixture(t);
+  row.receipt.digestIndependentlyVerified = false;
+  await writeFile(manifest, JSON.stringify(row) + "\\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.status, "bytes-verified-awaiting-independent-review");
+  assert.deepEqual(report.records[0].findings, []);
+});

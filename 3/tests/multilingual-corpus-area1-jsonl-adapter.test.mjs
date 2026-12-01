@@ -106,3 +106,53 @@ test("rechaza resultados rechazados o con versión desconocida", () => {
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "1.0.0", status: "rejected" }, scope), /JSONL 1.0.0 válido/);
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "2.0.0", status: "valid" }, scope), /JSONL 1.0.0 válido/);
 });
+
+
+test("rechaza lotes vacíos aunque el productor los marque como válidos", () => {
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: []
+  };
+  assert.throws(() => adaptArea1CorpusJsonlBatch(batch, createTargetCorpusVariantScope()), /al menos una evidencia/);
+});
+
+test("exige que los tags declarados coincidan exactamente con los documentos recibidos", () => {
+  const scope = createTargetCorpusVariantScope();
+  const base = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    documents: [documentEvidence()]
+  };
+  assert.throws(() => adaptArea1CorpusJsonlBatch({
+    ...base,
+    targetVariantTags: ["es-ES", "es-MX"]
+  }, scope), /coincidir exactamente/);
+  assert.throws(() => adaptArea1CorpusJsonlBatch({
+    ...base,
+    targetVariantTags: ["es-MX"]
+  }, scope), /documento declara una variante ausente/);
+});
+
+test("acepta lotes mixtos solo cuando cada variante declarada tiene documentos", () => {
+  const scope = createTargetCorpusVariantScope();
+  const adapted = adaptArea1CorpusJsonlBatch({
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-MX", "es-ES"],
+    documents: [
+      documentEvidence(),
+      documentEvidence({
+        recordId: "doc-es-mx-001",
+        sourceDocumentId: "doc-es-mx-001",
+        sourceReference: "source-mx-001",
+        variantTag: "es-MX"
+      })
+    ]
+  }, scope);
+  assert.deepEqual([...new Set(adapted.records.map(record => record.variantTag))].sort(), ["es-ES", "es-MX"]);
+});

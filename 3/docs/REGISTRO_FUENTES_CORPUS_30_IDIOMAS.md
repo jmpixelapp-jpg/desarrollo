@@ -194,3 +194,7 @@ Se documentó `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. La búsqueda en 
 **Alcance:** voz y frases transcritas para evaluación ASR/pronunciación y texto corto; no documentos literarios completos, corpus narrativos, anotación morfosintáctica gold ni evidencia de continuidad. La disponibilidad de un locale no demuestra representatividad dialectal. La documentación de derechos exige que las frases incorporadas sean de dominio público y que el titular acepte el waiver CC0; comprobar ficha y términos de cada dataset/release. No intentar identificar hablantes y no trasladar datos demográficos.
 
 **Estado:** presencia catalográfica 30/30; fichas archivadas 0; descargas 0; archivos inspeccionados 0; hashes locales 0; recursos admitidos 0; READY_OFFLINE propios 0/30. Common Voice queda como `external-evaluation-only`, no paquete propio ni reemplazo de corpus literario.
+
+## Ruta de adquisición propia por encargo — 2026-11-30
+
+Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, que especifica los encargos de textos originales, derechos expresos, matriz de 30 idiomas, mínimos documentales, variantes, géneros, particiones y doble revisión. Las fuentes externas UD/OPUS/Common Voice siguen siendo referencias/evaluación bajo sus términos y no sustituyen los recursos propios. Estado: plan listo para ejecución, autores/contratos/documentos recibidos 0, paquetes 0/30.

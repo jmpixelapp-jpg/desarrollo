@@ -3213,3 +3213,5 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - Procedencia: código original del proyecto, sin corpus, diccionarios, bibliotecas funcionales ni servicios de terceros. Los ejemplos de test son sintéticos y no constituyen datos humanos.
 - **Validación:** pruebas añadidas pero no ejecutadas en este entorno remoto; CI del commit final pendiente. No se declara compilación ni suite aprobada.
 - **Pendiente:** segmentadores léxicos propios zh/ja/th; abreviaturas y segmentación contextual de oraciones; morfología, sintaxis y semántica para los 30 idiomas.
+
+- **Actualización 0.2.0:** tokenización parcial para zh/ja/th mediante coincidencia más larga con léxicos internos pequeños; reconoce coincidencias y marca explícitamente unidades desconocidas como `unresolved-grapheme`. No se incorporaron diccionarios externos. La cobertura sigue siendo experimental y no equivale a segmentación lingüística validada.

@@ -2970,3 +2970,11 @@ La regla anti-fuga impide que un mismo sourceOwnerId aparezca en más de una par
 - [ ] Someter cada anexo/variante/tarea a revisión humana independiente; aprobación 0/97.
 
 Los anexos no generan corpus ni sustituyen la prioridad P0 de adquisición de originales propios. El estado empírico permanece 0/30 idiomas y 0/97 variantes.
+
+
+
+## Puerta de aprobación de directriz por variante y tarea — 2026-12-01
+
+El validador de anotaciones comprueba ahora que `variantTag` pertenezca exactamente al catálogo de 97 perfiles y que su grupo de corpus coincida con `language`. La adjudicación solo puede convertirse en `InterpretationGoldAnnotation` si recibe un registro de aprobación de directriz para la misma variante, idioma, tarea y versión (`schemas/multilingual-locale-guideline-approval.schema.json`). Ese registro exige dos referencias de revisores distintas y un aprobador diferente. La ausencia de aprobación, el tag fuera de catálogo, la discordancia de alcance o la autoaprobación bloquean la salida gold.
+
+El nuevo control es una puerta estructural: las referencias no autentican identidades, no demuestran independencia efectiva ni certifican calidad lingüística. Los perfiles siguen todos en `draft-unreviewed`; no se ha aprobado ninguna directriz real y el test usa un registro sintético exclusivamente para probar la compuerta. La revisión de cada variante/tarea sigue pendiente.

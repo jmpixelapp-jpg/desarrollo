@@ -406,3 +406,10 @@ Se creó un párrafo original candidato para cada una de las 67 etiquetas adicio
 Se añadió un suplemento de 134 textos originales: micro-narrativa y diálogo para cada una de las 67 etiquetas regionales adicionales. Combinado con el párrafo regional previo y las 90 muestras de los códigos base, el lote preliminar suma 291 textos en 97 tags, tres clases por etiqueta.
 
 Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`. El verificador y test exigen dos muestras por cada variante, identidad y tags exactos, estado pendiente y SHA-256. Los textos son originales asistidos; no son fuentes humanas independientes, corpus empírico, gold ni recursos aprobados. Permanecen fuera de `manifest.resources`; no alteran pares familia × variante ni READY_OFFLINE. G-DATA-30 continúa bloqueada.
+
+
+## LNG-011B.20 — ampliar orthography-unicode a 97 etiquetas (2026-12-01)
+
+La familia tenía seis muestras propias en los 30 tags base. Se creó un lote no registrado de seis muestras por cada una de las 67 variantes regionales adicionales (402 filas), cubriendo los seis tipos del contrato JSONL 1.0.0. Índice y datos: `data/own-language-packs/drafts/orthography-regional-variants-67-v0.1.0/`; detalle en `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`.
+
+El verificador comprueba 67 tags exactos, 402 filas, seis tipos por tag, IDs únicos, codePoints exactos, integridad SHA-256/byteLength y compatibilidad con el validador/colección existente. La colección base + regional suma 582 muestras preliminares para 97 etiquetas en esta familia. No son corpus empíricos ni gold; todas las revisiones siguen pendientes y no se modifica `manifest.resources`. G-DATA-30 permanece bloqueada.

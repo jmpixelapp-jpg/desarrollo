@@ -264,3 +264,6 @@ El flujo de recepción, condiciones de admisión, evidencia requerida, umbrales 
 ### Auditoría de bytes de originales y snapshots
 
 El script `scripts/multilingual-corpus-file-audit.mjs` compara un manifiesto JSONL con los archivos reales: recalcula SHA-256, tamaños, decodificación UTF-8 y longitud UTF-16; confina rutas al directorio de staging y bloquea discrepancias. Instrucciones, esquema de entrada y límites probatorios: [procedimiento operativo, sección 11](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md#11-auditoría-de-integridad-de-archivos-implementada). Las pruebas específicas están en `tests/multilingual-corpus-file-audit.test.mjs`.
+### Informe integrado por idioma y variante
+
+El comando `npm run corpus:readiness -- /ruta/al/staging/manifest.jsonl` compila el evaluador, verifica los bytes reales de originales/snapshots y genera un informe JSON con el estado y los bloqueos de cada una de las 97 variantes. La especificación de entrada y la interpretación de resultados están en la [sección 12 del procedimiento operativo](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md#12-informe-integrado-de-readiness-para-las-97-variantes). Pruebas: `tests/multilingual-corpus-readiness-report.test.mjs`.

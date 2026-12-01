@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const areaRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = join(areaRoot, "src");
 const sourceExtensions = new Set([".ts", ".js", ".mjs", ".cjs"]);
-const importPattern = /(?:\\bfrom\\s*|\\bimport\\s*\\(|\\bimport\\s*|\\brequire\\s*\\()\\s*["']([^"']+)["']/gu;
+const importPattern = /(?:\bfrom\s*|\bimport\s*\(|\bimport\s*|\brequire\s*\()\s*["']([^"']+)["']/gu;
 
 async function collectSourceFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });

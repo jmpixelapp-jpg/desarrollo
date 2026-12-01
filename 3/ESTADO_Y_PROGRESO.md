@@ -2783,3 +2783,11 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Se exige revisar ficha/licencia/waiver de texto, privacidad y prohibición de identificación de hablantes.
 - Presencia catalográfica: 30/30; descargas 0; archivos inspeccionados 0; hashes 0; datasets admitidos 0.
 - Estado principal no cambia: paquetes propios READY_OFFLINE 0/30; G-DATA-30 bloqueada; Puerta A abierta.
+
+## Handoff a Área 1 — Common Voice 27.0 externo
+
+- Solicitud: `3/docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md`, commit `e7d3be24bd691f4a4ea3bf74f7a5c681ec4bf035`.
+- Se pide ruta independiente `external-evaluation-only`; el intake propio no es válido para este dataset.
+- Respuesta de Área 1: pendiente; ruta externa: no verificada.
+- Descargas y recursos externos recibidos: 0.
+- El estado de paquetes propios no cambia: 0/30 READY_OFFLINE; G-DATA-30 bloqueada.

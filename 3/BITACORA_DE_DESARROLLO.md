@@ -3480,3 +3480,8 @@ Commits: módulo `59f8c7aa3b27a3ead68b5f16ead233b07d234cde`; pruebas `d77404852c
 ## 2026-12-01 — Corrección de type-check del analizador de puntuación
 
 El workflow `46578145254` falló en type-check antes de ejecutar build/tests. TypeScript estricto señaló seis usos de indexación de cadenas que podían producir `string | undefined` con `noUncheckedIndexedAccess`. Se sustituyeron lecturas por índice por `String.prototype.charAt`, que devuelve una cadena definida. Corrección: `3647dbe968816012cc479db09c21d4bc31da0439`. La ejecución de validación del nuevo HEAD queda pendiente; no se declara aprobado.
+
+
+## 2026-12-01 — Ajuste de expectativa en prueba de puntuación
+
+El workflow `46578238823` pasó type-check, pero la suite quedó en 1.179/1.180. El test del ejemplo `Hola ,mundo.Sigue.` esperaba un único caso de falta de espacio posterior; el analizador detectó dos (tras coma y punto), que es el resultado correcto para la entrada. Se corrigió la expectativa de la prueba a 2; no se modificó la regla del analizador. Cambio: `7425a891f9f40109b4fb4be6846cc1af68a9ad9d`. Falta validar el nuevo HEAD.

@@ -896,3 +896,13 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Documentos:** `INSTRUCCIONES_IA.md`, `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, plan, estado, inventario y backlog. Se define el orden para el siguiente arranque.
 - **Alcance de esta tanda:** documentación y gobierno de prioridades solamente. No se declara que se haya adquirido ningún recurso lingüístico ni que exista cobertura operativa en un idioma.
 - **Próximo paso obligatorio:** LNG-011A, inventariar fuentes autorizadas y brechas para los 30 idiomas; continuar con adquisición de datos y no saltar a LNG-012.
+
+ 
+## 2026-11-30 — LNG-011A reconocimiento inicial de fuentes
+
+- **Objetivo:** identificar fuentes reales candidatas para completar los recursos de los 30 idiomas antes de priorizar la interpretación lingüística.
+- **Hallazgo:** UD 2.19 lista treebanks para los 30 códigos base; los treebanks son repositorios independientes y las licencias son heterogéneas. Algunas son NC y la licencia de la anotación puede no cubrir el texto fuente.
+- **Otras fuentes candidatas:** CLDR 49 para convenciones de locale; OMW para redes léxico-semánticas; OPUS-100 para datos paralelos ingles-céntricos; Common Voice como recurso suplementario de voz/transcripción, nunca como corpus literario.
+- **Archivos:** se crea `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`; se actualiza `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` e instrucciones de arranque para exigir la revisión de fuentes.
+- **Límite:** reconocimiento web/documental solamente. No se descargaron archivos de datos, no se ha aprobado ninguna licencia de uso del proyecto, no se ha calculado ningún checksum de paquete local. Paquetes completos siguen 0/30 y G-DATA-30 bloqueada.
+- **Próximo paso:** LNG-011A.2, inspeccionar `README`/`LICENSE`/fuente textual/splits/tamaño/variantes de cada treebank concreto; solo los autorizados avanzan a LNG-011B.

@@ -273,3 +273,9 @@ Antes de seleccionar/descargar recursos, leer `docs/SELECCION_PRELIMINAR_TREEBAN
 ## Control de LICENSE.txt y conflictos — 2026-11-30
 
 La matriz `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` ya contiene revisión de 29/30 LICENSE.txt. Mantener bloqueados Italian-ISDT (conflicto interno NC-SA 3.0 vs BY-SA 3.0) y Turkish-IMST (README NC-SA 4.0 vs LICENSE NC-SA 3.0); no resolver conflictos por inferencia. Dutch-Alpino aún no tiene archivos recuperados. La licencia del treebank no acredita automáticamente derechos sobre texto fuente. No descargar hasta verificar titularidad, finalidad, privacidad, originalidad, continuidad y particiones.
+
+## Corrección de auditoría de repositorios UD — 2026-11-30
+
+La recuperación repetida confirma README.md/README.txt y LICENSE.txt en 30/30 candidatos. Dutch-Alpino usa README.txt (no README.md). Todos los README declaran `Includes text: yes`, lo que no acredita derechos sobre el texto subyacente. Antes de admitir cualquier fuente, auditar titularidad por texto, procedencia, finalidad y privacidad.
+
+Casos especiales: Chinese-GSD = Traditional Chinese; Chinese-GSDSimp deriva automáticamente del GSD tradicional y no es fuente simplificada independiente. Portuguese-Bosque mezcla variantes pt-PT/pt-BR. English-EWT contiene textos de LDC con derechos subyacentes de terceros; licencia de anotación no basta. Chinese-GSD/Japanese-GSD tienen valores Parallel no triviales pendientes de interpretar. Bengali-BRU/Greek-GUD son grammar-examples. Ver informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Mantener 0 descargas, 0 aprobados y 0/30 corpus reales propios.

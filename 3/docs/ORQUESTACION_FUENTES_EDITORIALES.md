@@ -251,3 +251,8 @@ Ambas fuentes ejecutan los auditores y adaptadores existentes. Las entradas ambi
 ## Workflow ejecutable: dependencias de contexto
 
 La fuente `narrative-context-gap-audit` exige `options.dependencies` con IDs de dependencia/escena/información, tipo de requisito, estado, evidencia dependiente y evidencia de prerrequisito cuando el estado lo requiere. Reutiliza `auditNarrativeContextGaps` y su adaptador. La ausencia se publica solo cuando está anotada explícitamente; unknown no es missing y la retención intencional se mantiene diferenciada. Ambigüedades y señales no convertibles generan parcialidad. Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`. Límite: veinte fuentes explícitas.
+
+
+## Validación cruzada del workflow (2026-12-01)
+
+El snapshot con veinte fuentes pasó Área 3 (#46543016040: 1077/1077, typecheck/build correctos), Área 2→3 (#46543016041: 656/656) y global 1→2→3 (#46543016127: success; suites 861/861, 656/656, 1077/1077 y 21/21). Las ocho pruebas de integración de workflow cubren las veinte fuentes en grupos; la matriz registra por separado fuentes y archivos de prueba.

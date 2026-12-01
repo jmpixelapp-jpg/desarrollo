@@ -1818,3 +1818,13 @@ Se crea docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato único y se 
 **Instrucción para cada sesión:** producir contenido lingüístico nuevo en archivos de datos. Primera tanda pendiente: cuatro textos nuevos en cada uno de los 30 idiomas base (120 registros); después, material específico para las 67 variantes y datos de morfología/sintaxis, léxico, nombres/transliteración, narrativa y diálogo. No contar kits vacíos ni scripts como avances de idioma.
 
 **Honestidad de métricas:** un borrador original asistido es contenido propio efectivamente producido; no equivale a corpus humano, gold ni paquete aprobado. Baseline: 60/1.358 pares íntegros, 0 aprobados, 1.298 faltantes y 0/30 READY_OFFLINE. Este commit es documental: no añade textos ni recursos de datos.
+
+
+## 2026-12-01 — Reparto operativo confirmado: Fase 1 RUNTIME-30
+
+- Se reasignó la prioridad de Carpeta 1 a procesamiento real e integrado de los 30 idiomas.
+- Se creó `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md` y el índice `INDICE_OPERATIVO.md`.
+- La adquisición de escritos pasa a Carpeta 2; la comprensión pasa a Carpeta 3.
+- El trabajo histórico de producción de corpus dentro de esta carpeta queda como antecedente y no desplaza RUNTIME-30.
+- Estado inicial de aceptación: 0/30 RUNTIME-30; los recursos presentes y las 90 muestras sintéticas no acreditan runtime completo.
+- No se movió código en esta tanda; la implementación permanece en sus ubicaciones actuales hasta que se validen dependencias y CI.

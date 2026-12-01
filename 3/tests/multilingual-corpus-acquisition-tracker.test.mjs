@@ -55,5 +55,5 @@ test("la secuencia documental distingue brief preparado de contacto y recepción
     assert.ok(index > previous, "orden de estados incorrecto: " + state);
     previous = index;
   }
-  assert.match(tracker, /BRIEF_READY.*plantilla preparada|plantilla preparada.*BRIEF_READY/s);
+  assert.match(tracker, /NOT_REQUESTED.*No equivale a «brief enviado»/);
 });

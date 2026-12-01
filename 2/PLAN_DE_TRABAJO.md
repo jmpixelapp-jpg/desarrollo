@@ -40,10 +40,10 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 - [x] **MANIFIESTO:** inspeccionar `2/package.json`; no declara dependencias de runtime y declara TypeScript `^5.9.3` como única dependencia directa de desarrollo. Node.js `>=22.13.0` es plataforma.
 - [x] **LOCKFILES EN 2/:** inspeccionar el árbol versionado; no hay lockfile en la carpeta. El árbol transitivo instalado permanece sin certificar por falta de lockfile.
-- [x] **IMPORTS/PROCESOS/RED:** revisar los 33 módulos TypeScript existentes antes del observador; no se encontraron imports externos, ejecución de procesos ni llamadas de red. Las expresiones `import("...")` halladas en un módulo son solo tipos TypeScript.
-- [x] **PRUEBAS:** 40 tests versionados (38 preexistentes y dos nuevos); solo usan Node built-ins y módulos/helpers internos. `own-development-policy.test.mjs` automatiza controles de manifiesto, imports, cargas, procesos y red.
+- [x] **IMPORTS/PROCESOS/RED:** revisar los módulos TypeScript existentes; el barrido manual inicial cubrió 33 y los módulos nuevos añaden solo imports internos; no se encontraron imports externos, ejecución de procesos ni llamadas de red. Las expresiones `import("...")` halladas en un módulo son solo tipos TypeScript.
+- [x] **PRUEBAS:** 41 tests versionados (38 preexistentes y tres nuevos); solo usan Node built-ins y módulos/helpers internos. `own-development-policy.test.mjs` automatiza controles de manifiesto, imports, cargas, procesos y red.
 - [~] **DATOS/RECURSOS:** no hay corpus/modelos como archivos incorporados en el árbol de Área 2. Las tablas y frases embebidas en código todavía necesitan inventario de autoría, idioma, variante y revisión.
-- [~] **UNICODE:** se encontraron usos de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y usos de `String.normalize`/case conversion en diez módulos. No son paquetes externos, pero son capacidades nativas del runtime y no algoritmos Unicode propios. Abrir OWN-02-02.
+- [~] **UNICODE:** se encontraron usos de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y usos de `String.normalize`/case conversion en diez módulos. No son paquetes externos, pero son capacidades nativas del runtime y no algoritmos Unicode propios. OWN-02-02 continúa parcial: el segmentador propio inicial ya existe; quedan Unicode completo, normalización reversible y retirar Intl.Segmenter de los consumidores antiguos.
 - [~] **CI/TRANSITIVAS:** no hay lockfile ni workflow propio bajo `2/`; no se puede certificar el árbol transitivo ni la ejecución CI del commit actual.
 - [x] **INFORME:** hallazgos y límites registrados en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`. No se instalaron, borraron ni sustituyeron paquetes.
 
@@ -55,9 +55,20 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [x] Exportar la API desde `src/index.ts` y añadir ocho grupos de pruebas sintéticas para los 30 códigos declarados, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad y entradas adversarias.
 - [ ] Validar la clasificación con corpus propios reales y revisores competentes para cada idioma/variante; medir cobertura de rangos, puntos desconocidos y errores.
 - [ ] Completar perfiles de escritura y variantes sin extrapolar reglas; mantener sin alterar el texto fuente.
-- [ ] Sustituir progresivamente dependencias Unicode del runtime con algoritmos internos versionados (OWN-02-02).
+- [~] Construir algoritmos Unicode internos (OWN-02-02): segmentador inicial propio añadido, pero mantiene cobertura de rangos limitada; quedan normalización/casado determinista y migración de consumidores que usan Intl.Segmenter/normalize.
 
 **Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+
+### Avance P0 — segmentación propia de grafemas (DATA-02)
+
+- [~] Implementar `src/grapheme-segmentation.ts`: segmentador interno con reglas seleccionadas para CR/LF, Extend/SpacingMark, ZWJ, Prepend, Hangul, RI, emoji y un subconjunto de conjunciones Indic.
+- [x] Integrar `segmentNarrativeGraphemes` en `observeNarrativeSourceSurface`; la API de superficie devuelve puntos de código y clusters de grafemas con spans UTF-16.
+- [x] Añadir doce grupos de pruebas para los 30 códigos declarados, marcas, emoji, Hangul, escrituras índicas, RTL, presupuestos, UTF-16 malformado y entradas inválidas.
+- [ ] Ampliar las tablas internas y validar límites contra corpus propios reales y revisión lingüística por idioma/variante.
+- [ ] Completar segmentación de palabra/unidades lingüísticas para escrituras sin espacios y casos de escritura complejos.
+- [ ] Sustituir progresivamente `Intl.Segmenter` en los módulos antiguos; el nuevo segmentador no lo utiliza.
+
+**Límite:** las tablas no cubren todo Unicode ni se declara conformidad UAX #29 completa. Los fixtures son sintéticos; G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30 integral. Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`.
 
 ## Fases obligatorias
 

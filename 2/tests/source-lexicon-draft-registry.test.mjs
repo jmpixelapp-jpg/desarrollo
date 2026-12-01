@@ -217,6 +217,19 @@ test("la auditoría confirma que los 30 manifiestos reales no referencian el JSO
   );
 });
 
+test("rechaza rutas no canónicas en el inventario de recursos de los manifiestos",()=>{
+  const fixture=makeFixture();
+  const paths={...fixture.packageManifestResourcePathsByLanguage};
+  paths.en=["../packages/en/drafts/own-expanded-lexicon-0.3.0.jsonl"];
+  assert.throws(
+    ()=>auditUnregisteredSourceLexiconDraftRegistry({
+      ...fixture,
+      packageManifestResourcePathsByLanguage:paths
+    }),
+    /ruta no canónica/
+  );
+});
+
 test("la auditoría no declara verified si falta la comprobación de un manifiesto",()=>{
   const fixture=makeFixture();
   const manifestPaths={...fixture.packageManifestResourcePathsByLanguage};

@@ -333,3 +333,8 @@ La política vigente y vinculante es `docs/POLITICA_DATOS_ORIGINALES_SIN_TERCERO
 Se añadió `src/multilingual-source-intake.ts`, exportado desde `src/index.ts`, con pruebas en `tests/multilingual-source-intake.test.mjs` y documentación en `docs/INTAKE_ORIGINALES_HUMANOS_MULTILINGUES.md`. Clasifica material sintético y asistido como excluido, y solo permite que un original humano completo llegue a `awaiting-independent-verification`; nunca lo admite automáticamente. No confundir las referencias declaradas con autenticación, digest recalculado o aprobación legal. Mantener los archivos originales y datos personales fuera del repositorio público.
 
 Siguiente trabajo: revisar el contrato de recepción privada con Área 1 sin modificar archivos fuera de `3/`; reforzar verificación de bytes/hash mediante el productor autorizado; luego conectar un lote local real solo cuando exista. No crear autores, derechos, hashes verificados ni revisiones ficticias.
+
+
+## Estado de calidad del intake — 2026-12-01
+
+La implementación del intake y las correcciones asociadas quedaron validadas por type-check, build y 1.172/1.172 pruebas en el commit `982bbc920baf962549764b8b38f7c1f328782ca0`. Consultar el workflow del HEAD documental más reciente antes de declarar el estado actual de CI. El resultado del intake sigue siendo solo una cola para verificación independiente; no admite corpus. No subir documentos humanos, contratos ni datos personales al repositorio.

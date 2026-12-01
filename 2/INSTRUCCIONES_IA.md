@@ -244,3 +244,12 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+
+## 16. Continuidad DATA-16 — siguiente trabajo de adquisición (2026-12-01)
+
+Paquete Área 2: 0.12.63. La auditoría de manifiestos de Área 1 sobre el HEAD base verificó 30/30 manifiestos, 97 variantes y 90 recursos: 60 `lexicon` + 30 `orthography-unicode`; cero recursos `literary-corpus`, `dialogue-corpus` y `gold-evaluation`. No asumir que seguirán siendo exactamente tres por paquete: el intake enumera por recurso y variante toda familia no implementada y la clasifica como `partial`, sin leer contenido ni abrir puertas.
+
+DATA-16 no crea cobertura lingüística: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Los recursos lexicon/orthography siguen AI-assisted y pendientes de revisión nativa. Corpus narrativo/dialogal humano recibido = 0. La interpretación permanece BLOQUEADA.
+
+Siguiente paso obligatorio: recibir originales creados dentro del proyecto por autores humanos, por idioma y variante, en staging privado de Área 1; verificar autoría, titularidad, privacidad, hash y firmas reales de creador/revisores con claves privadas fuera de Git; auditar cada familia y cada manifiesto; procesar únicamente literary-corpus/dialogue-corpus/gold-evaluation con parsers propios aprobados; después medir extracción por idioma/variante/familia. No completar con datos externos, traducciones, textos generados presentados como humanos ni fixtures sintéticas. No tocar carpetas 1/ o 3/.

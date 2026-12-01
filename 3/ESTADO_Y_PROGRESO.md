@@ -2387,3 +2387,10 @@ Se registraron dos operaciones adicionales:
 Las operaciones reutilizan sus auditores y adaptadores. La similitud léxica de voz sin evidencia localizada permanece omitida; no se inventan fragmentos para hacerla publicable. Entradas ambiguas y señales no convertibles propagan parcialidad. Prueba nueva: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`.
 
 El workflow cuenta ahora con **19 fuentes ejecutables**; quedan **8 adaptadores** sin operación fuente registrada. CI pendiente.
+
+
+## 2026-11-30 — Dependencias de contexto conectadas al workflow
+
+Se añadió `narrative-context-gap-audit`, que requiere `options.dependencies` con información requerida, pasaje dependiente, estado explícito y evidencia exacta; los estados introduced-later/available-before también requieren evidencia del prerrequisito conforme al contrato del auditor. Reutiliza `auditNarrativeContextGaps` y `adaptNarrativeContextGapReportToEditorialFindings`. La ausencia solo se señala cuando la fuente la marca explícitamente; los misterios intencionales no se clasifican como defecto confirmado.
+
+Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`. Cobertura actual: **20 fuentes ejecutables y 7 adaptadores restantes**. CI pendiente.

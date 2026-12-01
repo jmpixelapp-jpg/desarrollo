@@ -1213,3 +1213,12 @@ Se añade al preflight DATA-26 una comprobación global para que el mismo `sourc
 Pruebas: dos casos negativos nuevos (ID de fuente duplicado con textos distintos; texto idéntico con IDs diferentes). CI #46717402787: Área 2 920/920; auditor success; Área 3 1294/1294; integración 2→3 15/15. CI cruzada #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294, integración 1→2→3 21/21; Área 1 falla en tests 320/870/1009/1011 (externos).
 
 Límite: no detecta paráfrasis ni traducción encubierta; no autentica titularidad, autoría o competencia. La siguiente etapa sigue siendo recibir originales internos independientes por variante y completar revisión/firma, no generar más fixtures. G-DATA-30/G-EXTRACT-30 siguen cerradas.
+## DATA-28 — control de resourceId entre variantes (paquete 0.12.76)
+
+Se completa el tercer control transversal de identidad en el preflight privado: `resourceId` no vacío y único entre tags BCP 47. La reutilización bloquea todos los slots implicados; el informe v0.3.0 expone contadores, no IDs ni texto. Se añaden regresiones para resourceId repetido con sourceIds/textos diferentes y para resourceId vacío. DATA-27 mantiene los controles paralelos de sourceId y SHA-256 literal.
+
+La inspección de solo lectura de los 30 manifiestos confirma 90 recursos declarados (3 por paquete, 30 × lexicon core/expanded/orthography-unicode), todos con revisión pending y variantTags del idioma base. No se modificó Área 1 ni se acreditó cobertura regional independiente. No apareció una familia nueva.
+
+CI de DATA-28 pendiente de verificación: no se marcan typecheck/build/tests como aprobados sin ejecución del HEAD actualizado.
+
+**Siguiente P0:** conseguir originales internos por cada uno de los 97 tags y las familias literaria/dialogal; completar procedencia, derechos y privacidad, revisión humana independiente, registro autorizado en Área 1 e ingesta Ed25519 de Área 2. Los slots sin original permanecen not-received. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0, interpretación BLOQUEADA. No sustituir adquisición empírica con fixtures ni muestras IA.

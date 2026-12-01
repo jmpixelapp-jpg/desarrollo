@@ -203,5 +203,5 @@ test("propagates extraction observations without changing byte verification",asy
  const manifest=path.join(root,"manifest.jsonl");await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
  const report=await buildMultilingualCorpusReadinessReport(manifest),variant=report.variants.find(x=>x.language==="en"&&x.variantTag==="en");
  assert.equal(report.summary.byteVerifiedRows,1);assert.equal(report.summary.observedRows,1);assert.equal(variant.byteVerifiedRows,1);assert.equal(variant.observedRows,1);
- assert.ok(variant.observations.includes("canonical-text-short-review"));assert.equal(report.languages.find(x=>x.language==="en").observedRows,1);
+ assert.ok(variant.observations.includes("canonical-text-short-review"));assert.equal(report.languages.find(x=>x.language==="en").observedRows,1);assert.ok(report.languages.find(x=>x.language==="en").observations.includes("canonical-text-short-review"));
 });

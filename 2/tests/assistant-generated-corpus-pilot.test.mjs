@@ -45,6 +45,24 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.adversarialStressVariants.every(item=>item.regionalIndicatorPairPreserved));
   assert.ok(report.adversarialStressCheckedSpans>0);
   assert.ok(report.adversarialStressGraphemeClusters>0);
+  assert.equal(report.textUnitProbeCount,97);
+  assert.equal(report.textUnitProbeCompleteCount,97);
+  assert.equal(report.textUnitProbePartialCount,0);
+  assert.ok(report.textUnitProbeCandidateCount>0);
+  assert.ok(report.textUnitProbeCheckedSpans>0);
+  assert.ok(report.textUnitProbeVariants.every(item=>item.status==="complete"));
+  assert.ok(report.textUnitProbeVariants.every(item=>item.unresolvedSurfacePreserved));
+  const noSpace=report.textUnitProbeVariants.filter(item=>["zh","ja","th"].includes(item.baseLanguage));
+  assert.equal(noSpace.length,13);
+  assert.ok(noSpace.every(item=>item.strategy==="provisional-longest-match-with-unresolved-runs"));
+  assert.ok(report.textUnitProbeVariants.filter(item=>item.baseLanguage==="zh"||item.baseLanguage==="ja")
+    .every(item=>item.unresolvedRunCount===1));
+  assert.ok(report.textUnitProbeVariants.filter(item=>item.baseLanguage==="th")
+    .every(item=>item.unresolvedRunCount===0));
+  assert.ok(report.textUnitProbeVariants.filter(item=>item.baseLanguage==="ko")
+    .every(item=>item.strategy==="space-delimited-orthographic-unit"));
+  assert.ok(report.textUnitProbeVariants.filter(item=>item.baseLanguage==="vi")
+    .every(item=>item.strategy==="space-delimited-syllabic"));
   assert.ok(report.variants.every(item=>item.scriptCoverageComplete));
   assert.ok(report.variants.every(item=>item.directionSignalPresent));
   assert.ok(report.variants.every(item=>item.graphemeClusters>0));

@@ -3,7 +3,7 @@
 **Versión:** 0.1.0  
 **Fecha:** 2026-12-01  
 **Área:** 2 — Inteligencia narrativa y adquisición de señales  
-**Estado:** IMPLEMENTADO EN CÓDIGO; PRUEBA NUEVA AÑADIDA; CI PENDIENTE  
+**Estado:** IMPLEMENTADO; suite de Área 2 **885/885** y build aprobados; integración 2→3 **15/15** aprobada; workflows globales con fallos externos de Áreas 1 y 3.  
 **Política:** contenido y algoritmos 100 % originales del proyecto; prohibido incorporar contenido de terceros.
 
 ## 1. Motivo
@@ -74,3 +74,20 @@ No cambia la cobertura empírica:
 ## 7. Próximo paso operativo
 
 Recibir corpus originales creados dentro del proyecto por autores humanos para las variantes objetivo, mantener los archivos y claves privadas fuera de Git, autenticar las firmas reales de creador y revisores competentes, revisar derechos/privacidad/originalidad y ejecutar el intake local. Cuando aparezca una familia nueva, inspeccionar su esquema y procedencia antes de desarrollar un parser propio específico. No usar corpus, textos, traducciones, fixtures o datos de terceros bajo ninguna finalidad.
+
+
+## 8. Corrección y verificación CI — DATA-16.1
+
+La primera ejecución detectó que el mapa de familias por variante tenía prototipo nulo. El productor convierte ahora ese mapa en un objeto ordinario al preparar la vista pública, preservando la estructura interna segura. Esto resuelve la comparación estricta del contrato y mantiene la serialización estable.
+
+Commit correctivo: `97056365811b395e11904208a8f1d48f5c7ef54b`.
+
+- Typecheck/build: aprobado.
+- Pruebas de Área 2: **885/885 aprobadas**.
+- Integración real Área 2→3: **15/15 aprobadas**.
+- Suite de Área 3: tres pruebas fallidas (601, 630, 631), no modificadas por este cambio.
+- Workflow 1→2→3: Área 2 aprobada; fallos en suites ajenas de Área 1 y Área 3; integración cruzada 21/21 aprobada.
+
+Referencias: [CI Área 2→3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971711), [CI cruzada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971698).
+
+La evidencia CI acredita la regresión técnica en el estado publicado; no abre las puertas lingüísticas. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y corpus humano recibido = 0.

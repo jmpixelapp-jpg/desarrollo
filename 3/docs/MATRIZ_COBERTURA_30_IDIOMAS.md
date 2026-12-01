@@ -247,3 +247,8 @@ Ver `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista
 ## Matriz de adquisición propia por encargo
 
 La matriz operativa detallada para seguimiento por idioma se encuentra en `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. Los 30 idiomas parten en `NOT_REQUESTED`; lote mínimo inicial 3 documentos independientes, 2 creadores/fuentes, 2 géneros, particiones por documento y derechos revisados. No se ha recibido nueva evidencia, por lo que la cobertura propia permanece 0/30.
+
+
+## Control técnico transversal de preservación Unicode — 2026-12-01
+
+La implementación `src/multilingual-text-integrity.ts` está disponible para revisar cadenas de cualquier idioma del catálogo, con offsets UTF-16 del texto original. Las pruebas son sintéticas. Este control no modifica estados de adquisición ni valida una fila de idioma: corpus real acreditado continúa 0/30; las variantes empíricas permanecen pendientes.

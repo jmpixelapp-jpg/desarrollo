@@ -189,6 +189,7 @@ function isPunctuationCodePoint(codePoint: number): boolean {
     codePoint === 0x00a1 || codePoint === 0x00ab || codePoint === 0x00bb ||
     codePoint === 0x00bf || codePoint === 0x060c || codePoint === 0x061b ||
     codePoint === 0x061f || codePoint === 0x06d4 || codePoint === 0x0964 ||
+    codePoint === 0x0be4 || codePoint === 0x0be5 ||
     codePoint === 0x0965 || codePoint === 0x0e2f || codePoint === 0x0e46 ||
     codePoint === 0x0e4f || codePoint === 0x0e5a || codePoint === 0x0e5b;
 }

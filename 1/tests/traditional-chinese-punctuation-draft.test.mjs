@@ -7,7 +7,7 @@ import { validateLanguagePunctuationJsonl } from "../dist/language-punctuation-j
 import { buildTraditionalChinesePunctuationDraft } from "../scripts/create-traditional-chinese-punctuation-draft.mjs";
 
 const tags=["zh-Hant","zh-Hant-TW","zh-Hant-HK","zh-TW","zh-HK"];
-const traditionalEvidence=["遠","鐘","鑰","邊","寫","東","側","經","開","湯","說","條","記","錄"];
+const traditionalEvidence=["遠","鐘","鑰","邊","寫","東","側","經","開","湯","說","條","記","錄","為","動"];
 test("crea seis muestras originales en escritura tradicional para las cinco variantes Hant",()=>{
  const result=buildTraditionalChinesePunctuationDraft();
  assert.equal(result.registry.variantCount,5);

@@ -2912,3 +2912,13 @@ La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_
 - [x] Documentar límites y no añadir dependencias funcionales externas.
 - [ ] Ejecutar typecheck, build y suite en CI; no hay resultado de ejecución disponible para esta tanda.
 - [ ] Recibir documentos humanos originales autorizados y revisiones independientes; adquisición empírica sigue 0/30 idiomas y 0/97 variantes.
+
+
+### 2026-12-01 — Conflicto de interés en revisión gold
+
+- Se añadió una comprobación global que impide que un titular de fuente figure como revisor gold de cualquier registro del corpus, también entre idiomas.
+- Motivo de rechazo: `gold-reviewer-is-source-owner`.
+- Pruebas añadidas: auto-revisión del mismo registro y conflicto cruzado entre idiomas.
+- Límite: compara identificadores declarados; no autentica personas ni detecta alias. La verificación independiente real sigue pendiente.
+- Commits: `4468066` (regla) y `fca8a13` (pruebas).
+- Sin nuevos documentos humanos recibidos; corpus empírico admitido y variantes empíricas validadas permanecen en cero.

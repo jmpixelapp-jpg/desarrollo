@@ -356,3 +356,12 @@ La actualización se limita a `2/`, paquete 0.12.39, sin dependencias nuevas y s
 El código de salida deja de ocultar una adquisición faltante: `observed=0`, `blocked=2`, `empty=3`, `partial=4`, desconocido=5. El informe se genera igualmente y contiene el código asignado. Pruebas nuevas validan el mapeo y los recorridos empty/partial en directorios temporales. Ninguna fixture asciende a corpus.
 
 Auditoría actual de los 30 manifiestos: 30/30 sin recursos, 97 variantes objetivo, cero documentos disponibles. G-DATA-30 y G-EXTRACT-30 permanecen 0/30; la Fase 2 sigue bloqueada. El avance es de operación/diagnóstico, no de adquisición lingüística.
+
+
+## Corrección de auditoría — semilla léxica LNG-011B.5 / DATA-12 (2026-11-30)
+
+La auditoría original describía el estado anterior a la publicación de la semilla; queda sustituida como descripción del HEAD actual. Área 1 incorporó después 30 recursos `lexicon`, uno por idioma base. Área 2 comprobó remotamente 30 archivos JSONL con 16 filas cada uno: **480 borradores léxicos**. Todas las filas declaran `project-original-ai-assisted-draft` y `pending-native-speaker-review`; los 30 manifiestos conservan revisión `pending`.
+
+Cobertura actual: 30/30 idiomas base, 30/97 variantes y 30/1.358 pares familia × variante; solo 1/14 familias. No es corpus de escritura humana ni gold. G-DATA-30 y G-EXTRACT-30 siguen bloqueadas; interpretación BLOQUEADA.
+
+DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene los datos separados del corpus. La validación no sustituye la revisión lingüística humana ni certifica los lemas.

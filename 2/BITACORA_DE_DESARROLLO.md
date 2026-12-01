@@ -1973,3 +1973,12 @@ Esta corrección no cambia la tabla de estados ni los datos. La CI del nuevo com
 La primera CI del recorrido CLI informó correctamente `expectedVariantCount=39` para el árbol temporal usado por `area1-local-corpus-scan.test.mjs`. Ese fixture contiene 30 manifiestos de prueba, pero solo 39 tags explícitos; no reproduce los 97 tags del inventario remoto actual. Las expectativas de CLI se cambiaron a una constante derivada de los tags que contiene el propio fixture, y el nombre del test dejó de atribuirle 97 variantes.
 
 La auditoría del repositorio sigue separada: los 30 manifiestos remotos suman 97 tags y declaran cero recursos. La cifra 39 solo describe la fixture sintética parcial del test. Ninguna de ambas cifras representa corpus recibido o cobertura lingüística validada. No cambian G-DATA-30 ni G-EXTRACT-30.
+
+
+## Corrección de auditoría — semilla léxica LNG-011B.5 / DATA-12 (2026-11-30)
+
+La auditoría original describía el estado anterior a la publicación de la semilla; queda sustituida como descripción del HEAD actual. Área 1 incorporó después 30 recursos `lexicon`, uno por idioma base. Área 2 comprobó remotamente 30 archivos JSONL con 16 filas cada uno: **480 borradores léxicos**. Todas las filas declaran `project-original-ai-assisted-draft` y `pending-native-speaker-review`; los 30 manifiestos conservan revisión `pending`.
+
+Cobertura actual: 30/30 idiomas base, 30/97 variantes y 30/1.358 pares familia × variante; solo 1/14 familias. No es corpus de escritura humana ni gold. G-DATA-30 y G-EXTRACT-30 siguen bloqueadas; interpretación BLOQUEADA.
+
+DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene los datos separados del corpus. La validación no sustituye la revisión lingüística humana ni certifica los lemas.

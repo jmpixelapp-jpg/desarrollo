@@ -937,3 +937,15 @@ Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus n
 - [x] Corregir expectativas CLI para calcular el total de variantes desde la fixture (39 tags), sin atribuirle los 97 tags del inventario real.
 - [x] Mantener auditado por separado el inventario remoto real: 97 tags en 30 manifiestos y cero recursos corpus.
 - [ ] Confirmar nueva CI de Área 2 y registrar resultados.
+
+
+## DATA-12 — recepción de semilla léxica (0.1.0)
+
+- [x] Confirmar 30 JSONL y 16 filas por idioma (480 registros).
+- [x] Crear parser/validador separado de corpus narrativo.
+- [x] Verificar bytes, SHA-256, esquema, unicidad, idioma, variante y procedencia.
+- [x] Mantener informes sin lemas/glosas/definiciones ni efecto sobre gates.
+- [ ] Validar CI del commit DATA-12 y registrar cifras exactas de Área 2.
+- [ ] Completar las 67 variantes aún sin semilla léxica propia.
+- [ ] Incorporar revisión lingüística competente; no inventar revisores ni aprobar borradores.
+- [ ] Mantener G-DATA-30/G-EXTRACT-30 bloqueadas hasta cumplir todas las familias/variantes y gold. No iniciar interpretación antes.

@@ -1,0 +1,29 @@
+# DATA-12 — Ingesta estructural de semilla léxica original (0.1.0)
+
+**Módulo:** \`src/source-lexicon-jsonl-ingestion.ts\`  
+**API:** \`ingestSourceLexiconJsonlResource\`  
+**Familia:** \`lexicon\`, separada del corpus literario/dialogal y de las 14 familias de observación de manuscritos.
+
+## Alcance
+
+Consume JSONL locales declarados en los 30 manifiestos de Área 1. La semilla actual aporta 16 entradas por idioma base, 480 en total. No descarga ni importa datos; lee los bytes presentes en la copia local del repositorio.
+
+## Validaciones propias
+
+- Familia/formato exactos: \`lexicon\` / \`jsonl\`.
+- Origen \`project-authored\`, titularidad del proyecto y privacidad no personal o desidentificada.
+- byteLength y SHA-256 del archivo, digest y longitud UTF-8 del texto.
+- JSONL no vacío, sin líneas vacías, esquema 1.0.0 y campos exactos.
+- IDs y conceptos únicos; idioma y variante base coincidentes con el manifiesto.
+- Autoría exacta \`project-original-ai-assisted-draft\` y política \`no-third-party-dataset-used\`.
+- Revisión exacta \`pending-native-speaker-review\`; el módulo no inventa ni promueve aprobaciones.
+
+La salida contiene solo identificadores/counts/hash y estado; nunca lemas, glosas, definiciones ni texto fuente.
+
+## Estado y límites
+
+Los 30 recursos están pendientes de revisión nativa. Son borradores asistidos por IA, no corpus de escritura humana ni datos empíricos de autores humanos. Cobertura de la semilla: 30/30 idiomas base, 30/97 variantes, 1/14 familias. No prueba calidad lingüística, no crea traducciones ni ejecuta interpretación. No cambia G-DATA-30 ni G-EXTRACT-30.
+
+## Pruebas
+
+Las pruebas unitarias utilizan fixtures sintéticas solo para validar comportamiento. Una prueba adicional recorre los 30 recursos JSONL del checkout y exige 480 entradas, 30 recursos pendientes, 97 tags de alcance, cero documentos de corpus y ausencia de palabras/definiciones en el informe.

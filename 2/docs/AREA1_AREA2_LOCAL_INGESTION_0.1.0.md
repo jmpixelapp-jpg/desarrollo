@@ -101,3 +101,10 @@ La entrada local ya no debe devolver éxito cuando la recepción está vacía o 
 Los tests agregados comprueban la tabla, el informe vacío de 30 manifiestos con los 39 tags presentes en el fixture sintético, y el informe parcial con una variante recibida. Los 97 tags son el inventario actual de los manifiestos reales consultados; el fixture deliberadamente parcial no representa ese inventario completo. Esos documentos de prueba son sintéticos y solo prueban la CLI; **no son datos empíricos, no se incorporan como corpus y no cambian ningún contador de adquisición**.
 
 El código 0 de `observed` significa únicamente que el inventario manifestado se procesó estructuralmente de punta a punta; no significa revisión gold, precisión lingüística ni G-DATA-30/G-EXTRACT-30 aprobadas.
+
+
+## DATA-12 — recepción separada de semillas léxicas originales (0.1.0)
+
+Área 1 registró 30 recursos `lexicon`, uno por idioma base, con 16 entradas por archivo (480). DATA-12 los valida mediante `src/source-lexicon-jsonl-ingestion.ts`, separado del parser de corpus narrativo. Comprueba bytes, SHA-256, UTF-8, esquema JSONL, IDs/conceptos únicos, tags, titularidad, privacidad y procedencia. Solo acepta `project-original-ai-assisted-draft` con `no-third-party-dataset-used` y revisión `pending-native-speaker-review`. El informe no contiene lemas, glosas ni definiciones.
+
+Los 480 registros son borradores asistidos por IA, no corpus de escritura humana, no ejemplos empíricos y no gold. Cobertura de la semilla: 30/30 idiomas base, 30/97 variantes y 1/14 familias. Las otras 13 familias y las variantes regionales siguen ausentes. No se abren G-DATA-30 ni G-EXTRACT-30 y no comienza la interpretación.

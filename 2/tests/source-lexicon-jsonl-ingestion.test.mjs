@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ingestSourceLexiconJsonlResource, sha256Bytes } from "../dist/index.js";
+
+const rows = [
+  {schemaVersion:"1.0.0",entryId:"es-home-001",conceptId:"HOME",languageTag:"es",variantTag:"es",lemma:"hogar",partOfSpeech:"noun",glossEs:"hogar",definitionEs:"Definición de prueba original.",authorship:"project-original-ai-assisted-draft",sourcePolicy:"no-third-party-dataset-used",reviewStatus:"pending-native-speaker-review"},
+  {schemaVersion:"1.0.0",entryId:"es-water-001",conceptId:"WATER",languageTag:"es",variantTag:"es",lemma:"agua",partOfSpeech:"noun",glossEs:"agua",definitionEs:"Otra definición original de prueba.",authorship:"project-original-ai-assisted-draft",sourcePolicy:"no-third-party-dataset-used",reviewStatus:"pending-native-speaker-review"}
+];
+
+function makeInput(items=rows,resourceOverrides={}) {
+  const text=items.map(row=>JSON.stringify(row)).join("\n")+"\n";
+  const rawBytes=Buffer.from(text,"utf8");
+  return {
+    baseLanguage:"es",
+    targetVariantTags:["es","es-ES","es-MX"],
+    resource:{
+      resourceId:"own-es-lexicon-test",family:"lexicon",format:"jsonl",
+      byteLength:rawBytes.byteLength,sha256:sha256Bytes(rawBytes),
+      languageTag:"es",variantTags:["es"],origin:"project-authored",
+      rightsHolderReference:"project",privacyStatus:"non-personal",
+      review:{status:"pending",reviewerReferences:[],evidenceReference:"pending:test"},
+      ...resourceOverrides
+    },
+    rawBytes,jsonlText:text
+  };
+}
+
+test("acepta borradores léxicos propios asistidos por IA sin exponer palabras",()=>{
+  const result=ingestSourceLexiconJsonlResource(makeInput());
+  assert.equal(result.status,"pending-review");
+  assert.equal(result.baseLanguage,"es");
+  assert.equal(result.entryCount,2);
+  assert.equal(result.distinctConceptCount,2);
+  assert.equal(result.resourceReviewStatus,"pending");
+  assert.equal(result.gateEffect,"none");
+  const serialized=JSON.stringify(result);
+  assert.equal(serialized.includes("hogar"),false);
+  assert.equal(serialized.includes("Definición de prueba"),false);
+});
+
+test("bloquea SHA-256 o byteLength incorrectos",()=>{
+  const input=makeInput();
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,rawBytes:Buffer.from(input.jsonlText+" ")}),/byteLength\\/SHA-256/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,sha256:"0".repeat(64)}),/byteLength\\/SHA-256/);
+});
+
+test("rechaza contenido con titularidad u origen externo y políticas ajenas",()=>{
+  const input=makeInput();
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,origin:"licensed-third-party"}}),/contenido original creado/);
+  const altered={...rows[0],sourcePolicy:"public-dataset"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([altered])),/autoría AI-assisted/);
+});
+
+test("rechaza variantes y lenguas que no coinciden con el paquete",()=>{
+  const otherLanguage={...rows[0],languageTag:"pt",variantTag:"pt"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherLanguage])),/no coincide con idioma\\/variante/);
+  const otherVariant={...rows[0],variantTag:"es-MX"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherVariant])),/no coincide con idioma\\/variante/);
+});
+
+test("rechaza duplicados, campos adicionales y líneas vacías",()=>{
+  const duplicate=[rows[0],{...rows[1],entryId:rows[0].entryId}];
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput(duplicate)),/entryId duplicados/);
+  const extra={...rows[0],privateField:"unexpected"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([extra])),/campos ausentes o no admitidos/);
+  const input=makeInput();
+  const text=input.jsonlText+"\n";
+  const bytes=Buffer.from(text,"utf8");
+  const malformed={...input,jsonlText:text,rawBytes:bytes,resource:{...input.resource,byteLength:bytes.byteLength,sha256:sha256Bytes(bytes)}};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(malformed),/línea vacía/);
+});
+
+test("no permite declarar revisión aprobada sin un expediente humano",()=>{
+  const approved={...rows[0],reviewStatus:"approved-native-speaker-review"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([approved])),/autoría AI-assisted y revisión pendiente/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput(rows,{review:{status:"approved",reviewerReferences:["r1","r2"],evidenceReference:"approved"}})),/revisión pending/);
+});

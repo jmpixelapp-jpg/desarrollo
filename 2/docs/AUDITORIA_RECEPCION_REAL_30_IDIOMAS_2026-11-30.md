@@ -91,3 +91,12 @@ Usar `observeSourceAcquisitionBatch` con:
 4. hashes del original verificados por Área 1 y hash/byteLength del texto canónico verificados por Área 2.
 
 El lote devuelve 30 idiomas y cada variante objetivo, incluidas las filas `not-received`. Los mínimos estructurales no sustituyen la anotación gold ni la evaluación; G-EXTRACT-30 seguirá cerrada hasta que las métricas y revisiones por variante lo demuestren.
+
+
+## Corrección de auditoría — semilla léxica LNG-011B.5 / DATA-12 (2026-11-30)
+
+La auditoría original describía el estado anterior a la publicación de la semilla; queda sustituida como descripción del HEAD actual. Área 1 incorporó después 30 recursos `lexicon`, uno por idioma base. Área 2 comprobó remotamente 30 archivos JSONL con 16 filas cada uno: **480 borradores léxicos**. Todas las filas declaran `project-original-ai-assisted-draft` y `pending-native-speaker-review`; los 30 manifiestos conservan revisión `pending`.
+
+Cobertura actual: 30/30 idiomas base, 30/97 variantes y 30/1.358 pares familia × variante; solo 1/14 familias. No es corpus de escritura humana ni gold. G-DATA-30 y G-EXTRACT-30 siguen bloqueadas; interpretación BLOQUEADA.
+
+DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene los datos separados del corpus. La validación no sustituye la revisión lingüística humana ni certifica los lemas.

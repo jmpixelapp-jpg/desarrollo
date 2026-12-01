@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ingestSourceCorpusJsonlResource } from "../dist/index.js";
+import { ingestSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -88,6 +88,7 @@ function safeReportResource(item) {
     status:item.status,
     resourceReviewStatus:item.resourceReviewStatus ?? "unknown",
     documentCount:item.documentCount ?? 0,
+    entryCount:item.entryCount ?? 0,
     variants:item.variants ?? [],
     error:item.error ?? null
   });
@@ -121,6 +122,10 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
   let corpusResourceCount=0;
   let approvedCorpusResourceCount=0;
   let pendingCorpusResourceCount=0;
+  let lexiconResourceCount=0;
+  let approvedLexiconResourceCount=0;
+  let pendingLexiconResourceCount=0;
+  let lexiconEntryCount=0;
 
   for(const entry of registry.packages) {
     const code=entry.baseLanguage;
@@ -154,11 +159,14 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     for(const tag of manifest.targetVariantTags) {
       if(!variantRows.has(tag)) variantRows.set(tag,{
         language:code,languageTag:tag,resourceCount:0,approvedResourceCount:0,
-        pendingResourceCount:0,documentCount:0,families:{},status:"not-received"
+        pendingResourceCount:0,documentCount:0,families:{},status:"not-received",
+        lexiconEntryCount:0,lexiconResourceCount:0,lexiconReviewStatus:"not-received"
       });
     }
 
     let languageDocuments=0;
+    let languageLexiconEntries=0;
+    let languageLexiconResources=0;
     const packageRoot=resolve(areaRoot,"data/own-language-packs/packages",code);
     const packageInfo=await lstat(packageRoot,{bigint:true});
     if(packageInfo.isSymbolicLink() || !packageInfo.isDirectory()) {
@@ -171,6 +179,37 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     for(const resource of manifest.resources) {
       if(!resource || typeof resource!=="object") {
         resourceRows.push(safeReportResource({baseLanguage:code,resourceId:"unknown",family:"unknown",status:"blocked",error:"Entrada de recurso no válida."}));
+        continue;
+      }
+      if(resource.family==="lexicon") {
+        lexiconResourceCount+=1;
+        languageLexiconResources+=1;
+        const summary={baseLanguage:code,resourceId:resource.resourceId,family:"lexicon",status:"blocked",
+          resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,entryCount:0,variants:[],error:null};
+        try {
+          const file=await readRegularFile(packageRoot,resource.relativePath,
+            "recurso léxico "+String(resource.resourceId),MAX_RESOURCE_BYTES);
+          const jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes);
+          const result=ingestSourceLexiconJsonlResource({
+            baseLanguage:code,targetVariantTags:manifest.targetVariantTags,resource,
+            rawBytes:file.bytes,jsonlText
+          });
+          summary.status=result.status;
+          summary.resourceReviewStatus=result.resourceReviewStatus;
+          summary.entryCount=result.entryCount;
+          summary.variants=[result.languageTag];
+          lexiconEntryCount+=result.entryCount;
+          languageLexiconEntries+=result.entryCount;
+          pendingLexiconResourceCount+=1;
+          const row=variantRows.get(result.languageTag);
+          if(!row) throw new Error("El léxico produjo una variante no presente en el manifiesto.");
+          row.lexiconEntryCount+=result.entryCount;
+          row.lexiconResourceCount+=1;
+          row.lexiconReviewStatus="pending";
+        } catch(error) {
+          summary.error=error instanceof Error?error.message:String(error);
+        }
+        resourceRows.push(safeReportResource(summary));
         continue;
       }
       if(!CORPUS_FAMILIES.has(resource.family)) {
@@ -243,6 +282,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
       language:code,
       status:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
       documentCount:languageDocuments,
+      lexiconEntryCount:languageLexiconEntries,
+      lexiconResourceCount:languageLexiconResources,
       targetVariantTags:targets,
       receivedVariants:received,
       missingVariants:missing
@@ -263,13 +304,17 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     expectedLanguageCount:30,
     expectedVariantCount:variantRows.size,
     corpusResourceCount,
+    lexiconResourceCount,
+    lexiconEntryCount,
+    approvedLexiconResourceCount,
+    pendingLexiconResourceCount,
     approvedCorpusResourceCount,
     pendingCorpusResourceCount,
     ignoredNonCorpusResourceCount:ignoredResourceCount,
     documentCount:totalDocuments,
     totalTextUnits,
-    status:manifestCount===0?"blocked":anyManifestError?"partial":corpusResourceCount===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")?"partial":"observed",
+    status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount)===0?"empty":
+      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingLexiconResourceCount>0?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -303,8 +348,8 @@ function printHelp() {
     "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA]",
     "",
     "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
-    "Se recorren los 30 manifiestos y se procesan recursos JSONL literary-corpus,",
-    "dialogue-corpus y gold-evaluation que ya hayan sido staged localmente por Área 1.",
+    "Se recorren los 30 manifiestos: lexicon se valida por separado; literary/dialogue/gold",
+    "JSONL pasa al extractor de corpus. Solo se leen recursos locales ya registrados por Área 1.",
     "El programa verifica SHA-256/byteLength del archivo y de cada texto y emite",
     "Salida: 0 observed, 2 blocked, 3 empty, 4 partial, 5 estado desconocido.",
     "Los informes empty/partial se escriben igualmente, pero no se marcan como éxito.",

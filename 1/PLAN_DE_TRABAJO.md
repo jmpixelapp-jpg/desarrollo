@@ -1118,7 +1118,7 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 
 **Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
 
-**Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.
+**Siguiente paso histórico de LNG-011A.3 (corte 2026-11-30):** derechos del texto fuente y compatibilidad de licencia. Este punto describe el antiguo flujo de revisión de fuentes y no es la tarea de una nueva sesión; prevalece AUT-DATA-30 y la producción de contenido en los idiomas.
 
 
 ## 2026-11-30 — PROPIO-01 y LNG-011B/CLDR de referencia
@@ -1341,7 +1341,7 @@ Resultado global: Área 1 934/937 por tres fallos CLDR/UCD; Área 2 798/800 por 
 - [ ] Confirmar typecheck, build y suite de Área 1 en CI.
 - [ ] Ejecutar auditoría completa de los 30 paquetes con el nuevo validador.
 
-No se añadieron datos ni se promovió cobertura. La siguiente tarea P0 es revisar los 60 recursos léxicos actuales y continuar validación tipada de las familias pendientes, sin incorporar datos de terceros.
+Nota histórica de ese corte: no se añadieron datos ni se promovió cobertura; entonces se propuso revisar los 60 recursos léxicos y su validación tipada. Esa acción instrumental queda subordinada a la prioridad actual: añadir contenido lingüístico nuevo en los 30 idiomas y 97 variantes.
 
 
 ### LNG-011B.14 — validar muestras originales de ortografía y Unicode (2026-12-01)
@@ -1549,12 +1549,12 @@ Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de rec
 
 ## 2026-12-01 — LNG-011B.23: automatizar el inventario accionable de brechas
 
-Siguiente paso de captación: ejecutar npm --prefix 1 run plan:own-data y asignar cada par familia × variante a una entrega original propia o encargada, con derechos directos y revisión humana. Se añadió el generador y su suite de pruebas; no se generan corpus ni se cambia cobertura. Esperar CI antes de declarar la herramienta validada. Mantener la puerta G-DATA-30 cerrada hasta que cada par tenga recursos reales íntegros y aprobados.
+Hito histórico de la herramienta LNG-011B.23: se propuso ejecutar plan:own-data para asignar brechas. La matriz es auxiliar; una nueva sesión debe crear contenido nuevo en los idiomas antes de añadir o volver a ejecutar herramientas, conforme a AUT-DATA-30.
 
 
 ## Siguiente tramo P0 — LNG-011B.24
 
-La cobertura de trabajo tiene ahora un baseline léxico de 16 conceptos para las 67 variantes no-base, separado de los 30 recursos activos. Mantenerlo como borrador. El paso de adquisición que sigue es revisión por variante, corrección sustentada por revisores competentes y confirmación documental de derechos/privacidad; no cambiar `reviewStatus` por automatismo. Después, continuar creando las familias que faltan en el conjunto propio (segmentación, morfología, sintaxis, nombres/transliteración y corpus auténticos), sin contar muestras IA como empíricas ni promover cobertura hasta que las pruebas de familia y procedencia pasen.
+La cobertura de trabajo tiene ahora un baseline léxico de 16 conceptos para las 67 variantes no-base, separado de los 30 recursos activos. Mantenerlo como borrador. Nota histórica de aquel corte: se recomendaba revisión humana por variante y validación de derechos antes de aprobar. Esa condición sigue aplicando a la aprobación, pero no suspende la producción de borradores originales: la próxima sesión debe añadir contenido nuevo a los idiomas conforme a AUT-DATA-30. No contar borradores como corpus empírico ni promoverlos automáticamente.
 
 
 ## Siguiente tramo P0 — LNG-011B.25
@@ -1584,12 +1584,12 @@ La familia `sentence-segmentation` tiene ahora una baseline candidata para 97 va
 
 ## Evidencia y siguiente paso — LNG-011B.28
 
-La generación candidata de `sentence-segmentation` para las 97 variantes supera sus cinco pruebas específicas en CI (workflow 46713702008). El test final ya compara registros JSON independientemente del orden de propiedades y valida los bytes declarados. Mantener las 388 fronteras en estado de propuesta. Siguiente trabajo: construir un protocolo de revisión/adjudicación por idioma y variante que capture correcciones de spans, justificación, revisión independiente y derechos; no promover a gold por CI. Después avanzar a morphology/syntax/names-transliteration, sin apartarse de la prioridad de adquirir datos autorizados y completar las 14 familias por variante.
+La generación candidata de `sentence-segmentation` para las 97 variantes supera sus cinco pruebas específicas en CI (workflow 46713702008). El test final ya compara registros JSON independientemente del orden de propiedades y valida los bytes declarados. Mantener las 388 fronteras en estado de propuesta. Hito histórico de LNG-011B.28: construir un protocolo de revisión/adjudicación. El kit técnico ya está publicado. Para nuevas sesiones, no repetir otro kit: producir contenido nuevo de idiomas y familias, manteniendo el estado de revisión pendiente cuando no exista evidencia humana.
 
 
 ## Continuidad P0 — LNG-011B.29
 
-Se dispone de una recepción auditable para obtener correcciones humanas sobre las 194 sondas de segmentación de oraciones: dos revisores independientes por muestra y adjudicación separada de desacuerdos. Cerrar CI de los validadores. El siguiente paso de adquisición efectiva es generar el kit, conseguir aportes humanos competentes con cesión/derechos directos y pasar el JSONL recibido por el auditor; no contar las plantillas como datos. Después extender el mismo protocolo a word-segmentation, punctuation y lexicon, antes de promover recursos o abrir interpretación.
+Se dispone de una recepción auditable para obtener correcciones humanas sobre las 194 sondas de segmentación de oraciones: dos revisores independientes por muestra y adjudicación separada de desacuerdos. Cerrar CI de los validadores. Hito histórico de LNG-011B.29: generar el kit de revisión de oraciones y recibir respuestas humanas. El kit ya existe; esta secuencia no debe repetirse como prioridad de una nueva sesión. AUT-DATA-30 ordena producir contenido nuevo en los idiomas; las plantillas no cuentan como contenido.
 
 
 ## Entrega distribuible — LNG-011B.29

@@ -1716,3 +1716,14 @@ Los 402 registros de puntuación/tipografía (372 para 62 variantes + 30 Hant) s
 Se incorporó `scripts/create-own-word-segmentation-draft.mjs`, sus pruebas, comandos npm y un lote de 194 sondas candidatas (dos por cada uno de los 97 tags de los 30 idiomas). El lote conserva spans de palabra y segmentos con offsets UTF-16; separa unidades con espacios y propuestas sin espacios para zh/ja/th. Chino Hans y Hant usan textos distintos. Cada etiqueta regional hereda una baseline de idioma base sin afirmar variación dialectal.
 
 Todos los registros quedan como `assistant-generated-original-draft`, `pending-native-speaker-review`, `not-gold`, `not-empirical-corpus`, `humanAdjudicationRequired=true` y `packageIntegration=false`. Los límites son propuestas, no gold. No se actualizan manifiestos activos ni G-DATA-30. La suite CI de esta entrega aún debe comprobar generación, reconstrucción y hash/bytes del archivo publicado.
+
+
+## Evidencia CI — LNG-011B.27 (workflow 46711157937)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711157937 — HEAD `507e44fc2e4c3736324e9f4090349e8a8faa9049`.
+
+Área 1 build/type-check: PASS. Suite: 1.027 pruebas, 1.024 PASS y 3 FAIL. Las cuatro pruebas de segmentación de palabras pasaron: expansión de 97 variantes/194 muestras; reconstrucción de texto y offsets UTF-16; rechazo de manipulación de límites/promoción a gold; reproducción exacta de JSONL, registro y SHA-256. Se corrigió el digest del índice desde la huella calculada manualmente errónea al valor `ebaff336388505c68556fec29c3bdfc2bdd7d1f9d42d0dea9dacb5be278736b0` verificado por Node/CI; el archivo de muestras no se modificó.
+
+Los tres fallos restantes son anteriores e independientes: hashes de XML suplementarios CLDR; número de descriptores UCD esperado 28 frente a 29; hash placeholder de `auxiliary/LineBreakTest.txt`. Área 2: 898/898 PASS y auditoría IA 30/97 PASS; Área 3: build PASS y 1259/1259 PASS; integración cruzada 21/21 PASS. CI global FAILURE únicamente por los tres checks CLDR/UCD de Área 1.
+
+La colección de palabras sigue siendo borrador asistido no empírico, no gold y con revisión humana pendiente. Los manifiestos activos permanecen sin cambios y G-DATA-30 sigue bloqueada.

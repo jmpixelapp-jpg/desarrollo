@@ -337,7 +337,7 @@ export async function auditOriginalSourceIntake({
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.6.0",
+    version:"0.7.0",
     status,
     projectId,
     baseLanguageCount:30,

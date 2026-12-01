@@ -3414,3 +3414,12 @@ Se añadió una prueba de regresión en multilingual-corpus-readiness.test.mjs q
 
 Validación CI: el estado combinado consultado para el commit de prueba no devolvió checks; no se afirma que typecheck/build/tests hayan pasado. Pendiente ejecutar o confirmar la suite completa.
 
+
+
+## 2026-12-01 — Analizador propio de integridad Unicode para los 30 idiomas
+
+Se implementó `src/multilingual-text-integrity.ts`, exportado desde `src/index.ts`. Inspecciona sustitutos altos/bajos aislados, cuenta unidades UTF-16 y escalares válidos por separado, compara NFC sin mutación, detecta controles bidireccionales, caracteres invisibles/de formato, controles no permitidos y U+FFFD, y reporta mezcla de finales LF/CRLF/CR. Los hallazgos conservan offsets UTF-16 y extractos del original.
+
+Se añadieron pruebas sintéticas en `tests/multilingual-text-integrity.test.mjs` y documentación en `docs/INTEGRIDAD_UNICODE_MULTILINGUE.md`. Se actualizaron las instrucciones de continuidad y el plan. No se propone la eliminación automática de controles RTL ni ZWJ/ZWNJ, que pueden ser legítimos en varios sistemas de escritura. No se incorporaron paquetes, corpus ni recursos de terceros.
+
+Commits de implementación/pruebas/exportación/documentación: `83a38d1`, `90b45c5`, `d7ebb39`, `11318bc`, `d6cafc7`. La confirmación CI del HEAD documental queda pendiente; no se declara suite aprobada hasta consultar el workflow.

@@ -118,7 +118,7 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
     assert.ok(language.variantCoverage.variants.every(variant =>
       variant.acceptedDocumentCount === 3 &&
       variant.distinctSourceCount === 3 &&
-      variant.distinctSourceOwnerCount === 2 &&
+      variant.distinctSourceOwnerCount === 3 &&
       variant.distinctGenreCount === 2 &&
       variant.partitions.length === 3 &&
       variant.blockers.length === 0
@@ -202,7 +202,10 @@ test("does not count case or Unicode normalization variants as distinct genres",
     record("ja", 1, { genre: "CAFÉ" }),
     record("ja", 2, { genre: "cafe\\u0301" })
   ];
-  const report = assessMultilingualCorpusReadiness({ records });
+  const report = assessMultilingualCorpusReadiness({
+    records,
+    targetVariantTagsByLanguage: { ja: ["ja-x-fixture"] }
+  });
   const japanese = report.languages.find(item => item.language === "ja");
   const variant = japanese.variantCoverage.variants.find(item => item.variantTag === "ja-x-fixture");
   assert.ok(variant.blockers.includes("requires-at-least-2-genres-or-records"));
@@ -432,7 +435,7 @@ test("exige tres fuentes independientes por variante además de dos titulares", 
   assert.equal(ptBr.distinctSourceCount, 3);
   assert.equal(ptBr.distinctSourceOwnerCount, 3);
   assert.deepEqual(ptBr.blockers, []);
-  assert.ok(portuguese.blockers.some(reason => reason.startsWith("variant-below-minimum:pt-BR:")));
+  assert.equal(portuguese.status, "candidate-ready");
 });
 
 test("rejects evidence outside declared variant scope and validates target declarations", () => {
@@ -564,7 +567,10 @@ test("rejects conflicting canonical snapshots for one source document identity",
       }),
       record("es", 1, {
         sourceDocumentId: "same-original-document",
+        sourceOwnerId: "same-owner",
+        sourceReference: "same-source-reference",
         sourceSha256: fixtureHash("same-original-bytes"),
+        snapshotReference: "same-snapshot",
         canonicalTextSha256: fixtureHash("canonical-version-b"),
         partition: "development"
       })

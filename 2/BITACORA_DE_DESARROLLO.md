@@ -2506,3 +2506,14 @@ Se revisó el estado agregado del preflight: el cálculo anterior asignaba empty
 Se añade regresión para resource.json presente, JSONL vacío y ningún payload restante: status blocked, un bloqueado, 193 not-received y CLI 2, sin filtrar ID. Se conserva la prueba de 194 slots vacíos (empty/CLI 3). Informe 0.6.0; paquete 0.12.80. Commits: lógica 3dfdd6f5d83feb7640352c4393ead4ff0e1b96f9; prueba df7a633d66fc5760023fc7e159c7e764691f8d9f; versión 9cbeccc1946139b7aca63d4a6c8c12d889f0a27c; ficha 6147b52cb35dee255d3acd85d8e9ff03213728d2.
 
 CI del HEAD 0.12.80 no verificada; no declarar typecheck/build/tests aprobados. No se recibió corpus nuevo.
+## DATA-31 — resource.json presente con documents.jsonl ausente (2026-12-01)
+
+Se encontró que el preflight solo inspeccionaba metadata después de leer documents.jsonl. Cuando el JSONL estaba ausente, el catch ENOENT dejaba el slot not-received sin comprobar resource.json. Esto permitía que una declaración de resourceId omitiera su payload y no participara en la unicidad.
+
+Se centralizó la lectura de resource.json en readResourceDeclaration. En la rama ENOENT del JSONL, el preflight comprueba si existe la declaración: si no existe, mantiene not-received; si existe y tiene un resourceId válido, registra el ID y bloquea por falta del JSONL; si la metadata está corrupta/insegura, bloquea sin inventar una identidad. La misma regla global por slots bloquea otros recursos que reclamen el ID.
+
+Dos regresiones: (1) resource.json declarado + JSONL ausente + segundo slot regional con mismo ID y payload/texto/sourceId distintos: ambos blocked; (2) JSONL ausente y sin resource.json: not-received y CLI 3. El staging 194-slot completamente vacío mantiene su estado.
+
+Paquete 0.12.81, informe 0.7.0. Ficha docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md. Commits: código ec3e194c360ecc23b8509f12813fe1fd8a4600e1; pruebas c0cb4beee7711efd546692465477c23a1ef5f248 y 46f0a09f1af1b64559df3dcfab110c6303b45b23; versión 266ae9a91d6094d45f425f117546e10dfbd315c4; ficha 5498cb0fd65a629f1b81ec24bfd5c7405f856a6c.
+
+CI del HEAD DATA-31 no verificada; no declarar build/typecheck/tests aprobados. No hay corpus humano nuevo ni cambio en los gates.

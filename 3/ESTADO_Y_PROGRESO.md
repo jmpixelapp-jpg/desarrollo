@@ -2869,3 +2869,31 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - `2bc630a513439db3a3e82ffeb7f13262e171902e` — pruebas de catálogo.
 - `7cdc8d5ea4ec5b75f52ec82dca782b41feebbdd9` — exportación pública.
 - `ed1d36782b6571938da49063d9133a95a302e6f6` — documentación del catálogo.
+
+## Continuación de adquisición — entrada automática de alcance completo (2026-11-30)
+
+### Trabajo realizado
+
+- Se añadió `src/multilingual-corpus-target-readiness.ts` con `assessFullTargetMultilingualCorpusReadiness(records)`, que aplica automáticamente el snapshot completo de 30 idiomas y 93 tags al evaluador existente.
+- Se exportó la nueva entrada desde `src/index.ts`; la función base se conserva para compatibilidad y auditorías parciales intencionales.
+- Se añadió `tests/multilingual-corpus-target-readiness.test.mjs` para verificar que un lote vacío produce 30 idiomas bloqueados, cero documentos aceptados y 93 tags ausentes; también prueba entradas inválidas.
+- Se documentó el uso obligatorio de la entrada completa para flujos de cierre en `docs/EVALUACION_AUTOMATICA_ALCANCE_COMPLETO_30_IDIOMAS.md`.
+
+### Validación
+
+- GitHub Actions detectó el push y creó la ejecución Cross-area contract integration `46561411226`, asociada al commit `8ccdae5d709633f0a88bf6ae8ae02e2b070da57d`.
+- Al registrar este avance, la ejecución seguía `in_progress`; no se declara éxito de CI ni se afirma que las pruebas hayan pasado.
+- Los cambios se verificaron mediante lectura posterior de los archivos en `main`.
+
+### Límite de adquisición
+
+- Esta mejora fuerza la declaración del alcance completo, pero no crea ni incorpora textos.
+- Estado material sin cambio: 0 documentos originales recibidos, 0/93 variantes aceptadas y 0/30 paquetes `READY_OFFLINE`.
+- La recepción auténtica continúa dependiendo de Área 1: creadores, encargos, derechos, custodia privada, intake y DTO verificable.
+
+### Commits
+
+- `2256ad3b8695ab4bd599d9ddbf293977f831a18e` — entrada automática de alcance completo.
+- `87bfaa2c56affed29dce3a5ecd7d1fac5dd711ad` — pruebas de alcance completo.
+- `8ccdae5d709633f0a88bf6ae8ae02e2b070da57d` — exportación pública.
+- `55e4fb18ae0d6901d60b6638d5e7b05beb03872b` — documentación.

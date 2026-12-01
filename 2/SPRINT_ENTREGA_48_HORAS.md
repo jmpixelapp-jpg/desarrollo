@@ -2,11 +2,9 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** La ingesta depende de la salida validada de Carpeta 1.
 
-## Avance verificado — 1 de diciembre de 2026
+## CI integrada completada — ejecución #4193
 
-- El workflow de integración ahora ejecuta la ingesta local de recursos originales de Área 1 desde Área 2 con ID explícito de proyecto y genera un informe JSON en el runner.
-- La etapa de ingesta terminó correctamente en CI #4193. La ejecución global aún estaba en curso; el informe y sus conteos deben revisarse antes de declarar la fase completa: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
-- La ingesta parcial se reporta como parcial (sin falsear cobertura regional, familias faltantes ni revisiones pendientes).
+[GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382) ejecutó con éxito la ingesta local de los 30 manifiestos: **60 recursos léxicos / 1.440 entradas**, **30 recursos ortográficos / 180 muestras**, más 960 candidatos de borrador léxico auditados por separado. Estado global: `partial`; 60 recursos léxicos y 30 ortográficos siguen pendientes de revisión, hay **0 documentos de corpus** y 97 variantes objetivo. No se falsea el estado ni se convierten borradores sintéticos en corpus empírico.
 
 ## Trabajo P0
 1. Preparar un lote base original para los 30 idiomas (sin contenido de terceros).

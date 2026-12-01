@@ -132,3 +132,45 @@ La secuencia obligatoria se define en `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INT
 - **Puerta B:** exige pruebas y evaluación 30/30 por fenómeno, variante y corpus. No extrapolar cobertura ni calidad entre idiomas.
 
 **Estado actual de las puertas:** A = ABIERTA / NO ACREDITADA; B = BLOQUEADA HASTA A. La presente anotación no cambia el estado de ninguna fila de idioma u operación.
+
+
+## 6. Evidencia incremental de adquisición — TXT UTF-8 (Área 1 → consumidor Área 3)
+
+Se añadió la E2E `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` con un fixture por cada idioma base. Estado por idioma del alcance específico **TXT UTF-8, idioma suministrado explícitamente**:
+
+| Código | Idioma | Fixture TXT UTF-8 | Detección automática | Segmentación lingüística |
+|---|---|---|---|---|
+| en | Inglés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| zh | Chino mandarín | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| es | Español | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| fr | Francés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| de | Alemán | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ru | Ruso | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ja | Japonés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| pt | Portugués | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| it | Italiano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ar | Árabe | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ko | Coreano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| nl | Neerlandés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| hi | Hindi | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| bn | Bengalí | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ur | Urdu | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| tr | Turco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| pl | Polaco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| sv | Sueco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| fa | Persa/farsi | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| id | Indonesio | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| vi | Vietnamita | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| el | Griego | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| he | Hebreo | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| uk | Ucraniano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ro | Rumano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| cs | Checo | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| th | Tailandés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| da | Danés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| no | Noruego | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| ta | Tamil | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+
+La prueba verifica bytes UTF-8 → texto leído → estructura canónica → snapshot consumidor, con reconstrucción exacta y offsets byte↔UTF-16. **No marca LANG-01 como validado globalmente**: falta ejecutar E2E y probar codificaciones/formatos adicionales. Tampoco marca LANG-02 ni LANG-03: no hay detección automática y el segmentador estructural no demuestra segmentación lingüística específica.
+
+La CI de Área 3 #46544740772 validó su suite local (1082/1082), pero no incluye el subdirectorio `tests/integration/`. La E2E añadida permanece pendiente porque la compilación global se bloquea actualmente en Área 2 (`narrative-graph-envelope.ts:717`).

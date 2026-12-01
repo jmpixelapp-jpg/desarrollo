@@ -1,14 +1,14 @@
-# Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+**Estado:** paquete autónomo v0.12.63. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** Auditoría de los 30 manifiestos de Área 1 en el HEAD base de DATA-16: 30/30 manifiestos y 97 variantes; 90 recursos declarados (60 lexicon y 30 orthography-unicode), sin recursos literary-corpus, dialogue-corpus ni gold-evaluation. Los 90 recursos existentes siguen siendo borradores AI-assisted pendientes de revisión nativa y no son corpus humano ni gold. DATA-16 añade observabilidad explícita y fail-closed para futuras familias aún no implementadas, sin elevar las puertas. Corpus narrativo humano recibido por el intake: 0. **CI de DATA-16: pendiente de ejecución; no se declara validada hasta revisar el workflow.**
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
 **CI global verificada en el commit `23a12e7b296d50d5ca526db9754bfac367062de0` (run #46551179618):** typecheck/build de las tres áreas aprobado; Área 1 **886/886**, Área 2 **1115/1115**, Área 3 **689/689** e integración cruzada real **21/21**. CI específica Área 2→3 en el mismo snapshot: Área 2 **1115/1115**, Área 3 **689/689** e integración 2→3 **15/15**. Todas esas suites pasaron. La CI acredita consistencia técnica del snapshot, no la validez lingüística de los 30 idiomas ni G-DATA-30/G-EXTRACT-30.
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.32
+**Versión del paquete:** 0.12.63
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
-**Última actualización:** 2026-11-30
+**Última actualización:** 2026-12-01
 
 ## Prioridad P0 — adquisición de data 30/30 antes de interpretación
 
@@ -1429,3 +1429,12 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+
+## DATA-16 — observabilidad de familias de recursos no implementadas (2026-12-01)
+
+El intake local de Área 2 ahora separa las familias desconocidas del inventario de corpus y expone su identidad por recurso, idioma base y variantes admitidas. Añade `unhandledResourceCount`, `unhandledResourceFamilies` y `unhandledResources`. Las rutas y el contenido fuente no se serializan. Si aparece una familia sin parser, el informe pasa a `partial` incluso cuando ese recurso es lo único declarado; no puede confundirse con `empty`. `gateEffect` permanece `none`.
+
+Se añadió prueba sintética propia que verifica el estado parcial, los contadores por alcance, la ausencia de ruta/marcador privado y el mantenimiento del recuento de corpus en cero. La prueba no añade cobertura lingüística empírica. Ficha: `docs/DATA_16_UNHANDLED_RESOURCE_FAMILY_AUDIT_0.1.0.md`.
+
+Auditoría real de manifiestos: 30 idiomas base, 97 variantes, 90 recursos (60 lexicon + 30 orthography-unicode), cero recursos de las familias literary-corpus, dialogue-corpus y gold-evaluation. No hay documentos literarios/dialogales humanos recibidos. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral; interpretación BLOQUEADA. No se modificaron `1/` ni `3/`.

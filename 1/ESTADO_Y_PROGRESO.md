@@ -2192,3 +2192,14 @@ Se publicó `data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/
 Se agregaron siete pruebas y comandos `create:word-segmentation-review-kit`, `audit:word-segmentation-reviews` y `verify:word-segmentation-review-intake`. **Ejecución CI de estos tests: pendiente al registrar esta actualización.**
 
 No se recibió ninguna revisión humana nueva. Las plantillas son infraestructura de revisión, no datos reales adquiridos, corpus empírico ni gold. Estado de custodia sin cambios: 60/1.358 pares declarados/integridad verificada, 0 revisados/aprobados, 1.298 sin recurso, 0/30 READY_OFFLINE; G-DATA-30 BLOQUEADA.
+
+
+## 2026-12-01 — revisión profunda de órdenes: AUT-DATA-30 / CONTENIDO-30-97
+
+Se revisaron las instrucciones de arranque, guía maestra, prioridad 30 idiomas, plan, estado, bitácora, procedimientos de captación y README de paquetes/borradores. Se detectaron órdenes históricas que desviaban cada continuación hacia auditorías externas de treebanks, kits vacíos o espera de corpus humanos; el plan B22 podía interpretarse como prohibición de crear nuevas muestras asistidas. Se corrigen esas contradicciones y se establece docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato operativo único.
+
+**Orden vigente:** cada continuación debe producir contenido lingüístico sustantivo en archivos de datos. Primera tanda pendiente: 120 textos nuevos, cuatro por cada uno de los 30 idiomas base y cuatro clases distintas. Después se amplían las 67 variantes con contenido específico por tag y se crean datos estructurados de morfología/sintaxis, léxico, nombres/transliteración, narrativa y diálogo. Scripts, kits, pruebas y documentación son soporte, no entregables sustitutivos.
+
+**Métricas separadas:** el contenido original asistido sí cuenta como producción propia creada; no cuenta automáticamente como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE.
+
+**Baseline aprobado vigente:** 60/1.358 pares declarados e íntegros, 0 pares aprobados, 1.298 faltantes, 0/30 READY_OFFLINE; G-DATA-30 BLOQUEADA. Este cambio es documental: no añade textos ni recursos lingüísticos nuevos y no modifica los manifiestos activos.

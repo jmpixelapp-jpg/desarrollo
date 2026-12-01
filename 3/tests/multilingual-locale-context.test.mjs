@@ -53,4 +53,7 @@ test("rejects unsupported empty, malformed, duplicate and overlong components", 
     assert.equal(parseMultilingualLocaleTag(tag), null);
   }
 });
-\ntest("rejects runtime language codes outside the declared 30-language contract", () => {\n  assert.throws(() => resolveMultilingualLocaleContext({ language: "xx", localeTag: "xx-XX" }), /30 códigos/u);\n});\n
+
+test("rejects runtime language codes outside the declared 30-language contract", () => {
+  assert.throws(() => resolveMultilingualLocaleContext({ language: "xx", localeTag: "xx-XX" }), /código declarado/u);
+});

@@ -1681,3 +1681,15 @@ El auditor granular de paquetes se encuentra en `scripts/audit-own-language-pack
 **CI aprobada:** commit `240bf791acc2233f651f5bb2d9f7961e507d7a87`, run [#46563430660](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46563430660): build/typecheck 1/2/3 exitosos; Área 1 923/923, Área 2 755/755, Área 3 1143/1143 e integración 21/21; 0 fallos y 0 omitidos.
 
 **Adquisición real sin promoción:** el registro sigue con 30 paquetes y 97 variantes objetivo; ninguna plantilla recibió recursos auténticos nuevos en esta tanda. Estado actual: 0/30 READY_OFFLINE, 0/97 variantes con evidencia aceptada, 0/1358 pares family×variant aprobados. G-DATA-30 y LNG-012 continúan bloqueadas.
+
+## 2026-11-30 — LNG-011B.6: adquisición real de 29 locales regionales CLDR 49
+
+**Adquisición incorporada en GitHub `main`:** se añadieron 29 XML originales desde el commit inmutable CLDR `96e54b273d2da4ec6fbad350ba19ff23fa24a588`, con 6.140.835 bytes totales y 18 grupos de idioma cubiertos. Archivos en `data/reference/cldr/49/common/main/`; detalle por tag, longitud y SHA-256 en `data/reference/cldr/49/VARIANT_MANIFEST.json`.
+
+**Capa de verificación:** nuevo `scripts/verify-cldr-variant-reference-data.mjs`, comando `npm --prefix 1 run verify:cldr-variant-reference` y prueba `tests/cldr-variant-reference-data.test.mjs`. Se verifica ruta segura, archivo regular, byteLength, SHA-256, aviso SPDX Unicode-3.0 e identidad XML de idioma/script/región. Añadido a `package.json`.
+
+**Auditoría honesta del objetivo 97:** el árbol fuente contiene 59 XML con contenido (30 base + 29 regionales), 34 XML de identidad solamente y 4 tags sin archivo directo. No se contabilizan los 34 stubs ni se inventan archivos para los 4 alias pendientes. Los 29 XML regionales son datos externos de referencia, con niveles de detalle desiguales y herencia de locale; no son léxicos, corpus, gramáticas ni gold.
+
+**Estado funcional sin promoción:** CLDR base 30/30; locales regionales de referencia adicionales 29; paquetes funcionales propios READY_OFFLINE 0/30; variantes con recursos propios aprobados 0/97; pares family×variant aprobados 0/1358; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA.
+
+**Validación:** se añadió test de manifiesto y ejecución integrada del nuevo verificador, pero typecheck/build/suite/CI de este cambio todavía no se consideran aprobados hasta comprobar el workflow del commit que contiene la ampliación.

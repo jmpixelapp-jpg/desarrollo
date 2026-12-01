@@ -2701,3 +2701,12 @@ Este resultado solo orienta la búsqueda: Common Corpus requiere verificación p
 - Documentos descargados/verificados/admitidos: 0.
 - Corpus reales acreditados: **0/30**.
 - Readiness certificado: **0/30**.
+
+
+## Nuevas fuentes candidatas para los ocho idiomas ausentes — 2026-11-30
+
+Se creó `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. La búsqueda documenta rutas específicas para sueco (Språkbanken), hebreo (htext y Knesset), checo/danés/noruego (ParlaMint, ParlSpeech y ParlLawSpeech), y fuentes obra-por-obra para hindi, rumano y tamil (Wikisource); JRC-Acquis se clasifica solo como corpus paralelo auxiliar, no como corpus monolingüe original automáticamente.
+
+Se distinguieron releases y licencias: htext separa CC0/CC BY/CC BY-SA por obra; Språkbanken muestra recursos CC BY; ParlaMint 5.0 declara CC BY; ParlSpeech V2 declara CC0. Las releases de ParlSpeech traducidas a inglés no se aceptan como texto original en inglés. Los derechos del corpus Knesset y del Norwegian Parliamentary Debates Dataset requieren inspección del release concreto.
+
+**Estado de ejecución:** 0 descargas, 0 documentos seleccionados/autorizados, 0 hashes calculados, 0 revisiones de derechos/privacidad sobre documentos, 0 paquetes de Área 1 recibidos. Las ocho rutas son candidatas, no adquisición. Corpus reales acreditados permanece **0/30**; Puerta A abierta; Fase B bloqueada.

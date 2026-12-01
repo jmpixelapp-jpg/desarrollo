@@ -87,3 +87,26 @@ test("la adquisición real del repositorio aporta exactamente 67 variantes y 107
   assert.equal(result.registry.totalRecords,1072);
   assert.deepEqual(result.registry.variants.map(v=>v.variantTag),registry.packages.flatMap(p=>manifests[p.baseLanguage].targetVariantTags.filter(t=>t!==p.baseLanguage)));
 });
+
+test("los dos lotes publicados coinciden byte por byte con la generación reproducible y sus hashes",async()=>{
+  const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+  const registryPath=resolve(root,"data/own-language-packs/drafts/lexicon-regional-67-v0.1.0/registry.json");
+  const published=JSON.parse(await readFile(registryPath,"utf8"));
+  const base=JSON.parse(await readFile(resolve(root,"data/own-language-packs/registry.json"),"utf8"));
+  const manifests={};
+  const sourceTexts={};
+  for(const entry of base.packages){
+    const manifestPath=resolve(root,"data/own-language-packs",entry.manifestPath);
+    const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
+    manifests[entry.baseLanguage]=manifest;
+    const source=manifest.resources.find(r=>r.family==="lexicon"&&r.format==="jsonl"&&r.variantTags.length===1&&r.variantTags[0]===entry.baseLanguage&&r.resourceId.includes("core"));
+    assert.ok(source,"falta léxico core "+entry.baseLanguage);
+    sourceTexts[entry.baseLanguage]={text:await readFile(resolve(dirname(manifestPath),source.relativePath),"utf8"),resourceId:source.resourceId};
+  }
+  const expected=buildOwnRegionalLexiconDraft({registry:base,manifests,sourceTexts});
+  assert.deepEqual(published,expected.registry);
+  for(const file of expected.files){
+    const actual=await readFile(resolve(root,"data/own-language-packs/drafts/lexicon-regional-67-v0.1.0",file.fileName),"utf8");
+    assert.equal(actual,file.content,file.fileName+" no coincide con salida reproducible");
+  }
+});

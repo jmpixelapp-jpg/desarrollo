@@ -1549,3 +1549,8 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 ## 2026-12-01 — LNG-011B.22: captación original por idioma y variante
 
 Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de recepción de datos propios, con requisitos por variante, corpus original, derechos, privacidad, revisión humana y comandos de staging/auditoría. No cambia la secuencia LNG-011A–D ni G-DATA-30. No se deben generar más muestras IA para simular adquisición. La siguiente acción de adquisición efectiva es recibir material original humano encargado o creado por el equipo, verificar derechos directos y revisión competente, ingresarlo con stage:own-data y ejecutar audit:own-data. Hasta entonces el conteo empírico sigue 0/30 paquetes completos.
+
+
+## 2026-12-01 — LNG-011B.23: automatizar el inventario accionable de brechas
+
+Siguiente paso de captación: ejecutar npm --prefix 1 run plan:own-data y asignar cada par familia × variante a una entrega original propia o encargada, con derechos directos y revisión humana. Se añadió el generador y su suite de pruebas; no se generan corpus ni se cambia cobertura. Esperar CI antes de declarar la herramienta validada. Mantener la puerta G-DATA-30 cerrada hasta que cada par tenga recursos reales íntegros y aprobados.

@@ -274,3 +274,14 @@ En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o he
 ### DATA-17.2 — evidencia CI y continuidad (2026-12-01)
 
 El paquete 0.12.64 con el ID de dataset y checksum corregidos pasó build/typecheck, Área 2 889/889, integración 2→3 15/15 e integración cruzada 21/21. Las suites globales tienen fallos ajenos en Área 1 (tests 320, 970, 972) y Área 3 (557, 562, 581, 616); no modificar esas carpetas desde Área 2. El corpus sigue AI-assisted, neutral por variante, no humano y no gold. Nunca copiarlo al intake productivo ni abrir las puertas P0. Al continuar, ejecutar `npm --prefix 2 run audit:assistant-corpus` y conservar las métricas complete/partial por variante.
+
+
+## 18. Continuidad DATA-18 — señales numéricas y QA siempre en CI (2026-12-01)
+
+Paquete actual: 0.12.65. DATA-18 amplió el QA original asistido por IA con ocho familias de dígitos, 291 marcadores numéricos y validación exacta de spans para grafemas, citas, delimitadores y números. El auditor contiene un mapa cerrado idioma→sistema previsto y debe rechazar discrepancias entre código, registro y filas.
+
+Ejecutar manualmente `npm --prefix 2 run audit:assistant-corpus`. Los workflows `.github/workflows/area-2-3-integration.yml` y `.github/workflows/areas-1-2-3-integration.yml` ya ejecutan este mismo comando automáticamente después de la suite de Área 2. Reporte CI: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`; ficha: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
+
+Último resultado validado: Área 2 891/891; auditor 30/30 idiomas, 97/97 variantes, 291/291 documentos completos, 80.472 spans UTF-16, 291/291 candidatos numéricos con sistema esperado; integración 2→3 15/15 y cruzada 21/21. Los cinco fallos de Área 3 y cuatro de Área 1 son externos y no autorizan modificar esas carpetas desde esta continuidad.
+
+El paquete es QA, no corpus humano/gold. No sumarlo a intake ni abrir G-DATA-30/G-EXTRACT-30. Próxima tarea: ampliar QA a señales Unicode y puntuación más adversariales (marcas combinantes, ZWJ, emoji, números mixtos, pares de comillas y escrituras RTL) con casos propios, mantener CI automática y documentar cualquier parcial. En paralelo, continúa pendiente adquisición real de originales humanos internos y revisión competente por idioma/variante. La interpretación sigue BLOQUEADA.

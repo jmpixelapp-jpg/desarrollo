@@ -264,7 +264,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.4.0");
+  assert.equal(report.version,"0.5.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantConflictSlotCount,2);
@@ -318,7 +318,7 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.4.0");
+  assert.equal(report.version,"0.5.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
@@ -390,7 +390,7 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   });
   const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
-  assert.equal(report.version,"0.4.0");
+  assert.equal(report.version,"0.5.0");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);

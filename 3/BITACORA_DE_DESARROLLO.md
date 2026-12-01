@@ -3441,3 +3441,14 @@ Resultado: adquisición empírica 0/30 idiomas y 0/97 variantes; Puerta A abiert
 - Se registró el fallo como incidencia de integridad de Área 1, sin tocar archivos fuera de `3/`, sin actualizar hashes y sin omitir el test. Requiere investigación y corrección por Área 1/responsable del recurso.
 - El PR #79 continúa abierto/no integrado; el estado global de checks no está limpio. La corrección de test Unicode sí pasó en los dos workflows que ejecutan Área 3.
 - Ningún resultado CI convierte las 157 muestras asistidas en corpus empírico. Puerta A continúa sin evidencia de recepción humana.
+
+
+## 2026-12-01 — cierre de contradicciones en plan y brief de adquisición
+
+Auditoría de coherencia del paquete de adquisición identificó dos reglas residuales que no respetaban completamente la directriz del propietario: el plan operativo decía que datasets externos podían permanecer como referencia y el brief pedía tres documentos por idioma/variante sin explicitar el piso independiente para las 97 etiquetas.
+
+Se corrigió el plan para prohibir también el uso de material externo como referencia, independientemente de su licencia o disponibilidad, y para exigir recursos propios por cada variante. Se corrigió el brief a 3 documentos completos, 3 fuentes independientes, 2 creadores y 2 géneros por cada variante, con development/validation/test disjuntos: 97 × 3 = 291 documentos originales nuevos. Los 30 códigos del brief se declaran agrupadores administrativos y no unidades de aceptación.
+
+Se añadió una regresión a `tests/multilingual-corpus-acquisition-tracker.test.mjs` para impedir que ambas contradicciones reaparezcan. Commits: `ae06f0976f49728cb5228c56a8b43d288a8727cb`, `576631230e337bc129c8485f52157560abe805c4` y `a5bd571ca97aaa7f0055b934ac7f71f3712deb31`.
+
+La suite CI disparada por el commit de test queda pendiente de resultado. No se recibieron originales humanos ni se acreditaron creadores/encargos; adquisición real sigue en 0/97 variantes y 0/291 documentos. No se añadieron textos, corpus ni material de terceros, y no se modificó ninguna ruta fuera de `3/`.

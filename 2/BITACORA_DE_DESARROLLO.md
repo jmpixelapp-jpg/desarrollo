@@ -1862,3 +1862,14 @@ Se añadieron SOURCE_NUMERIC_OBSERVATIONS-0.1.0.md, SOURCE_SURFACE_OBSERVATIONS-
 
 ### Estado de las puertas
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral validado. La API acepta los 30 códigos declarados, pero no acredita adquisición por variante ni precisión lingüística. La Fase 2 permanece BLOQUEADA.
+
+
+
+### Cierre de validación CI — DATA-09 / paquete 0.12.36
+
+Commit validado: [2a89149714732656038989e309433f241b827146](https://github.com/jmpixelapp-jpg/desarrollo/commit/2a89149714732656038989e309433f241b827146).
+
+- [x] Integración Área 2→3: [workflow #46562843172](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562843172), **success**. Typecheck/build de Áreas 2 y 3, suites de ambas áreas e integración real 2→3 completadas.
+- [x] Matriz global 1→2→3: [workflow #46562842963](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562842963), **success**. Typecheck/build de las tres áreas, suites de Áreas 1/2/3 e integración cruzada completadas.
+
+Esto acredita la validación técnica del snapshot 0.12.36, no corpus auténtico ni precisión lingüística 30/30. Los tests DATA-09 son sintéticos. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado; la Fase 2 continúa BLOQUEADA.

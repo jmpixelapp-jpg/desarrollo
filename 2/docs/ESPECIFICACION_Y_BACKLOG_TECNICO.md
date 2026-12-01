@@ -706,7 +706,7 @@ La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerd
 - [x] Integrar la salida al observador combinado 0.4.0 y al evaluador gold 0.2.0 como familia numeric-sequence.
 - [x] Añadir pruebas sintéticas positivas, negativas, de mezcla, Unicode, presupuesto, 30 códigos declarados y exactitud de spans.
 - [x] Documentar API, límites, versión, criterios de evaluación y estado no validado.
-- [ ] Ejecutar typecheck, build, suite completa y CI 2→3/global sobre el commit de esta entrega.
+- [x] Ejecutar typecheck, build, suite completa y CI 2→3/global sobre el commit 2a891497; workflows #46562843172 y #46562842963 concluyeron success.
 - [ ] Incorporar corpus propios/encargados con derechos y anotación gold adjudicada por cada idioma y variante; medir FP/FN/precisión/recobrado/F1 por separado.
 - [ ] Ampliar bloques Unicode y convenciones numéricas solo con inventario, procedencia, muestras propias y revisión; no interpretar valores hasta abrir las puertas P0.
 

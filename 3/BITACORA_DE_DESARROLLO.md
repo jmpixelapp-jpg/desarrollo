@@ -3559,3 +3559,12 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - Se normalizaron los escapes de la expresión regular a los escapes propios del literal regex de TypeScript. Commit: `5e6907aa9d387a34cb28586f2138aa3b9d2e4a12`.
 - La suite de Área 3 requiere nueva ejecución; no se presenta este commit como validado todavía.
 - Sin cambios fuera de `3/`; no cambia el estado de adquisición humana: 0/97 variantes y 0/291 documentos.
+
+
+### 2026-12-01 — corrección definitiva del escáner de párrafos y CI de Área 3
+
+- Tras revisar los logs de CI, se sustituyó el patrón regex con agrupación de CRLF por un recorrido de saltos de línea que examina el contenido de cada línea. Una línea vacía o con solo espacios/tabuladores cierra el párrafo; los saltos simples entre líneas no lo hacen.
+- Esto evita que el motor regex retroceda de CRLF a CR + LF y trate una única línea física como línea vacía.
+- CI de Área 3 para head `ef95586abd2a34a760691b8b7a0e6d72783dd329`: **SUCCESS** (typecheck/build/tests). Workflow: [#46574797857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46574797857).
+- Integraciones Área 2→3 y global aún no habían terminado; fallos preliminares en suites de Área 2 y Área 1, respectivamente. No se afirma CI global verde.
+- Todo el desarrollo permanece en Carpeta 3. No se incorporó corpus ni material externo; corpus humano real sigue 0/97 variantes y 0/291 documentos.

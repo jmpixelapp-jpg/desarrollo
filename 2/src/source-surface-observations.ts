@@ -1,3 +1,4 @@
+import { DOCUMENT_LANGUAGE_CODES } from "./contracts.js";
 import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
 import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
 import { observeNarrativeSourceStructure } from "./source-structure-observations.js";
@@ -7,10 +8,7 @@ import { observeNarrativeNumericSequences, DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES
   MAX_SOURCE_NUMERIC_CANDIDATES } from "./source-numeric-observations.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
-export type NarrativeLanguageCode =
-  | "en" | "zh" | "es" | "fr" | "de" | "ru" | "ja" | "pt" | "it" | "ar"
-  | "ko" | "nl" | "hi" | "bn" | "ur" | "tr" | "pl" | "sv" | "fa" | "id"
-  | "vi" | "el" | "he" | "uk" | "ro" | "cs" | "th" | "da" | "no" | "ta";
+export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
 
 export type NarrativeSourceSnapshot = Omit<DocumentSnapshot, "language"> & {
   readonly language: NarrativeLanguageCode;
@@ -96,11 +94,7 @@ export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
 
-const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
-  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
-  "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
-  "ro", "cs", "th", "da", "no", "ta"
-]);
+const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = DOCUMENT_LANGUAGE_CODES;
 
 const RTL_LANGUAGES: ReadonlySet<NarrativeLanguageCode> = new Set(["ar", "ur", "fa", "he"]);
 

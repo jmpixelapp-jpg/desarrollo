@@ -1,3 +1,21 @@
+/**
+ * Códigos base declarables por una fuente documental de Área 2.
+ * Esta lista autoriza la recepción; no declara extractores ni interpretación
+ * validados para cada idioma.
+ */
+export const DOCUMENT_LANGUAGE_CODES = Object.freeze([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+] as const);
+
+export const DOCUMENT_LANGUAGES = Object.freeze([
+  ...DOCUMENT_LANGUAGE_CODES, "und"
+] as const);
+
+export type DocumentLanguageCode = typeof DOCUMENT_LANGUAGES[number];
+
+/** Subconjunto de idiomas de operaciones del motor legacy; no define el intake. */
 export type EngineLanguage = "es" | "pt" | "en" | "und";
 
 export type SourceFormat =
@@ -13,7 +31,7 @@ export interface DocumentSnapshot {
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
-  readonly language: EngineLanguage;
+  readonly language: DocumentLanguageCode;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: SourceFormat;

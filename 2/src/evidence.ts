@@ -1,6 +1,7 @@
+import { DOCUMENT_LANGUAGES } from "./contracts.js";
 import type {
+  DocumentLanguageCode,
   DocumentSnapshot,
-  EngineLanguage,
   OperationRequest,
   SourceFormat,
   TextEvidence
@@ -14,7 +15,7 @@ export const MAX_REQUEST_OPTIONS_ARRAY_ITEMS = 10_000;
 export const MAX_REQUEST_OPTIONS_NODES = 100_000;
 export const MAX_REQUEST_OPTIONS_STRING_UNITS = 2_000_000;
 
-const LANGUAGES: readonly EngineLanguage[] = ["es", "pt", "en", "und"];
+const LANGUAGES: readonly DocumentLanguageCode[] = DOCUMENT_LANGUAGES;
 const SOURCE_FORMATS: readonly SourceFormat[] = [
   "txt", "md", "epub", "pdf", "docx", "html", "unknown"
 ];

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateOperationRequest } from "../dist/index.js";
+import {
+  DOCUMENT_LANGUAGE_CODES,
+  validateDocumentSnapshot,
+  validateOperationRequest
+} from "../dist/index.js";
 
 function request(options = {}) {
   return {
@@ -149,4 +153,35 @@ test("rejects non-finite numbers and functions in nested options", () => {
     () => validateOperationRequest(request({ callback() {} })),
     /JSON serializables/u
   );
+});
+
+
+test("admite como idioma declarado los 30 códigos de origen y und, pero rechaza códigos ajenos", () => {
+  assert.equal(DOCUMENT_LANGUAGE_CODES.length, 30);
+  for (const [index, language] of DOCUMENT_LANGUAGE_CODES.entries()) {
+    assert.doesNotThrow(() => validateDocumentSnapshot({
+      projectId: "project-language-intake",
+      documentId: "document-" + index,
+      revision: 1,
+      language,
+      text: "Original del proyecto.",
+      sourceFormat: "txt"
+    }), language);
+  }
+  assert.doesNotThrow(() => validateDocumentSnapshot({
+    projectId: "project-language-intake",
+    documentId: "document-und",
+    revision: 1,
+    language: "und",
+    text: "Texto sin idioma declarado.",
+    sourceFormat: "txt"
+  }));
+  assert.throws(() => validateDocumentSnapshot({
+    projectId: "project-language-intake",
+    documentId: "document-unknown",
+    revision: 1,
+    language: "xx",
+    text: "Texto.",
+    sourceFormat: "txt"
+  }), /Idioma documental no admitido/u);
 });

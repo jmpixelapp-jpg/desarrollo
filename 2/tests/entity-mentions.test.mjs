@@ -207,3 +207,16 @@ test("el extractor de menciones no depende de normalizadores de texto del runtim
     assert.equal(source.includes(forbidden),false,forbidden);
   }
 });
+
+
+test("acepta una fuente turca declarada y aplica case-fold turco sin perder offsets UTF-16", () => {
+  const text = "😀 İPEK llegó.";
+  const result = discoverEntityMentions({
+    snapshot: snapshot(text, { language: "tr" }),
+    entities: [entity("ipek", "İpek")]
+  });
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].evidence[0].start, 3);
+  assert.equal(result.findings[0].evidence[0].end, 7);
+  assert.equal(result.findings[0].evidence[0].excerpt, "İPEK");
+});

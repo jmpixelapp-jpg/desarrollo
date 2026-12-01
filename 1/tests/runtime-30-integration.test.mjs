@@ -266,8 +266,9 @@ for (const sample of edgeSamples) {
         sample.tag + ": marcas combinantes conservadas con su base");
     }
     if (sample.tag === "ko") {
-      assert.ok(graphemes.segments.some((part) => part.text.includes("한글")),
-        "ko: jamo conjoining preservados como secuencia grapheme");
+      assert.ok(graphemes.segments.some((part) => part.text.includes("한")) &&
+        graphemes.segments.some((part) => part.text.includes("글")),
+        "ko: cada secuencia de jamo silábico conserva su límite grapheme");
     }
 
     for (const granularity of ["word", "sentence"]) {

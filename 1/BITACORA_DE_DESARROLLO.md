@@ -971,3 +971,16 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Integración real 1→2→3:** **21/21** aprobadas.
 - **Resultado:** workflow SUCCESS. La discrepancia del hash root registrada en la primera ejecución quedó corregida. Los 30 SHA-256 de locale no cambiaron.
 - **Límite:** esta CI valida la adquisición/verificación de la subcapa CLDR de referencia. No transforma CLDR en recurso propio, no valida corpus gold ni paquetes lingüísticos completos, y no abre G-DATA-30 (continúa 0/30).
+
+
+## 2026-11-30 — LNG-011B: contrato de paquetes propios y auditor de integridad
+
+- **Código:** se añade `src/language-data-package.ts` y sus exportaciones intencionales en `src/index.ts`.
+- **Capacidades:** validación estricta de paquetes propios; solo admite datos escritos por el equipo o encargados con derechos concedidos al proyecto; control de idioma/variante, scripts, familia, ruta segura, formato, byteLength, SHA-256, privacidad y evidencia de derechos.
+- **Calidad/corpus:** aprobación exige dos revisores; corpus literario/diálogo/gold requieren mínimo 3 documentos, 2 fuentes independientes, 2 géneros y 1 documento test separado; gold añade referencia de adjudicación.
+- **Integridad:** verificación incremental por streaming con límites de bytes/fragmentos; un paquete solo resulta READY_OFFLINE con todas las familias en todas las variantes objetivo, revisión aprobada y todos los digests correctos.
+- **Registro:** se preparan 30 manifiestos vacíos y `registry.json`; el recurso vacío se mantiene PENDING y no cuenta como dato adquirido.
+- **Auditor:** `scripts/audit-own-language-packages.mjs` informa READY_OFFLINE/PARTIAL/PENDING/BLOCKED. El comando `npm --prefix 1 run audit:own-data` queda conectado en package.json.
+- **Pruebas:** `tests/language-data-package.test.mjs` y `tests/own-language-package-registry.test.mjs`.
+- **Estado:** datos reales dentro de paquetes propios 0; READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO. CLDR continúa como referencia externa únicamente.
+- **Próximo paso:** validar CI del nuevo módulo/auditor; luego comenzar el piloto propio multiescritura y adquisición real con derechos, revisión y gold, ampliando a las 30 lenguas.

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -88,4 +89,40 @@ test("classifies duplicate IDs and languages outside the 30-language scope as ma
   assert.equal(report.summary.malformedRows, 2);
   assert.deepEqual(report.malformedRows.map(item => item.reason), ["duplicate-record-id", "language-outside-target-scope"]);
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
+});
+test("counts a real byte-verified row separately from its incomplete variant readiness", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-byte-verified-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const files = path.join(root, "files");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(files));
+  const source = Buffer.from("original source bytes", "utf8");
+  const canonical = Buffer.from("original canonical text", "utf8");
+  await writeFile(path.join(files, "source.bin"), source);
+  await writeFile(path.join(files, "canonical.txt"), canonical);
+  const digest = bytes => createHash("sha256").update(bytes).digest("hex");
+  const record = {
+    recordId: "verified-en-001", sourceDocumentId: "document-en-001", sourceOwnerId: "owner-en-001", sourceReference: "source-en-001",
+    language: "en", variantTag: "en", scripts: ["Latn"], genre: "narrative", partition: "development",
+    sourceOrigin: "original", recordKind: "single-language", goldBaseLanguages: ["en"], rightsBasis: "author-owned",
+    dataClassification: "owned-nonpersonal", piiDisposition: "none-identified", sourceAvailable: true,
+    sourceSha256: digest(source), sourceByteLength: source.byteLength, canonicalTextSha256: digest(canonical),
+    canonicalTextUtf8ByteLength: canonical.byteLength, canonicalTextLengthUtf16: canonical.toString("utf8").length,
+    rightsStatus: "approved", rightsReviewReference: "rights-review-001", privacyStatus: "approved", privacyReviewReference: "privacy-review-001",
+    goldReviewStatus: "approved", goldReviewReference: "gold-review-001", goldReviewerReferences: ["reviewer-001", "reviewer-002"],
+    goldAdjudicated: true, sourceDigestStatus: "not-checked", canonicalDigestStatus: "not-checked", extractionStatus: "complete",
+    snapshotReference: "snapshot-001", sourceFile: "files/source.bin", canonicalTextFile: "files/canonical.txt"
+  };
+  const manifest = path.join(root, "manifest.jsonl");
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  const english = report.variants.find(variant => variant.language === "en" && variant.variantTag === "en");
+  assert.equal(report.summary.byteVerifiedRows, 1);
+  assert.equal(report.summary.byteBlockedRows, 0);
+  assert.equal(english.receivedRows, 1);
+  assert.equal(english.byteVerifiedRows, 1);
+  assert.equal(english.structurallyAcceptedRecordCount, 1);
+  assert.equal(english.acceptedDocumentCount, 1);
+  assert.equal(english.missing.documents, 2);
+  assert.equal(english.missing.independentSources, 2);
+  assert.deepEqual(english.missing.partitions, ["validation", "test"]);
 });

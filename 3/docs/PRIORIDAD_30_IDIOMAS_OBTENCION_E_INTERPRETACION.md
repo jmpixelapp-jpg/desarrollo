@@ -1,3 +1,5 @@
+> **AUTORIDAD VIGENTE:** Carpeta 3 se concentra en COMPRENSIÓN-30. Carpeta 1 posee RUNTIME-30 y Carpeta 2 posee DATA-30. Seguir [mandato operativo de Carpeta 3](../RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). La adquisición de fuentes no se realiza en esta carpeta.
+
 > **PRIORIDAD P0 PERMANENTE — LEER PRIMERO:** la tarea principal es producir contenido original y cobertura efectiva en los 30 idiomas y 97 variantes. Cada lote de prueba debe incluir los 30 idiomas; las variantes requieren textos regionales propios, no placeholders. No sustituir producción lingüística por infraestructura secundaria. Mantener separados textos sintéticos, revisión lingüística y corpus humano auténtico. Instrucción completa y estado de partida: [PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md](docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md).
 
 ## Evaluación gold de interpretación — 2026-11-30

@@ -598,3 +598,20 @@ Los fixtures se ejecutan contra la función real \`assessMultilingualLinguisticR
 **Límite esencial:** son pruebas del contrato de revisión y de sus controles, no pruebas de competencia lingüística ni ejemplos correctos/incorrectos en los 97 dialectos o variantes. No incluyen fragmentos de respuesta ni texto humano. Cada fixture tiene \`synthetic: true\`, \`fixtureOnly: true\`, \`containsHumanResponse: false\`, \`containsSourceText: false\`, \`countsAsValidatedLanguageExample: false\` y \`countsAsHumanCorpus: false\`. La repetición del escenario por tag verifica el aislamiento de scope BCP 47; no afirma que el caso esté adaptado lingüísticamente a esa región.
 
 Pruebas esperadas: 776 ejecuciones, 97 scopes exactos y ocho escenarios por scope. La validación de naturalidad, ortografía, gramática, pragmática y ajuste regional sigue pendiente de especialistas independientes con evidencia específica de la variante.
+
+
+## 52. Textos sintéticos originales de evaluación en los 30 idiomas — 2026-12-01
+
+Se crea \`data/synthetic-evaluation-texts-30/samples.jsonl\` con 30 textos redactados directamente para el proyecto, uno por cada idioma base y asociados a las tareas originales de elicitación. Los escenarios son ficticios y abarcan explicación espacial/procedimental, diálogo, causalidad, descripción, cambio de registro, argumentación, secuencia temporal, instrucciones, perspectiva, ambigüedad y otras tareas del catálogo.
+
+Cada muestra se identifica como \`project-authored-synthetic-evaluation-text\`, con autoría sintética del proyecto, \`independentLanguageReview: pending\`, \`linguisticAssessment: not-assessed\` y \`expectedResult: awaiting-independent-specialist-review\`. Se prohíbe su contabilización como corpus humano, ejemplo lingüístico validado o guía gold. No se han incorporado textos de terceros ni respuestas privadas.
+
+**Importante:** estos textos son material de prueba redactado por el asistente; no constituyen afirmaciones de naturalidad perfecta. Deben revisarse por especialistas antes de usarse como estímulos gold, patrones de corrección o ejemplos de entrenamiento. Un texto puede contener errores o elecciones poco idiomáticas y por eso su estado no se eleva automáticamente a \`pass\`.
+
+## 53. Cola de adaptación original para 97 variantes regionales — 2026-12-01
+
+Se crea \`data/synthetic-regional-evaluation-work-queue-97/work-items.jsonl\` con exactamente 97 tareas, una por tag BCP 47. Cada tarea referencia la muestra del idioma base, pero mantiene \`regionalText: null\` y estado \`awaiting-specialist-regional-adaptation\`. No copia la muestra base, no simula una adaptación y no traduce literalmente una semilla compartida.
+
+La adaptación deberá redactarse de forma original para el tag exacto, documentar registro/género, ortografía, alternativas léxicas, pragmática, escritura/Unicode y privacidad; requiere dos revisores independientes y adjudicación en caso de desacuerdo. La cola no aprueba ninguna variante y no permite heredar decisiones de tags hermanos.
+
+Pruebas: \`tests/multilingual-synthetic-evaluation-texts.test.mjs\` verifica 30/30 idiomas base, metadatos de autoría y exclusiones, 97/97 tags y que ninguna adaptación regional se presente como texto ya creado. El trabajo aumenta la cantidad de estímulos sintéticos disponibles, no la adquisición humana: respuestas humanas acreditadas y variantes empíricamente validadas permanecen sin cambios.

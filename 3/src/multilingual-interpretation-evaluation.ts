@@ -1,7 +1,7 @@
 import type { EngineLanguage } from "./contracts.js";
 import { TARGET_CORPUS_LANGUAGES } from "./multilingual-corpus-readiness.js";
 
-export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.2.0";
+export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.3.0";
 export const MAX_MULTILINGUAL_EVALUATION_RECORDS = 5_000;
 export const MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS = 500_000;
 

@@ -2096,3 +2096,8 @@ Workflow 46704105645 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/
 ## Evidencia CI — LNG-011B.23, matriz real 97/1358
 
 Workflow 46704368900 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704368900), commit de prueba 83cfb3bca1c30c60dd6bf16f3866f4efd4de1acd: Área 1 build/typecheck OK; 4/4 tests de matriz OK. El test de integración con manifiestos reales confirmó 97 variantes y 1358 pares familia × variante. Suite total de Área 1 1009/1012 por los mismos tres fallos CLDR/UCD anteriores. Área 2 893/893 y auditoría QA asistida 30/97 OK (no empírica); Área 3 build falló, integración omitida; CI global FAILURE. El generador solo planifica, no adquiere datos. G-DATA-30 permanece BLOQUEADA y 0/30 paquetes completos acreditados.
+
+
+## Estado LNG-011B.24 — borrador léxico para variantes regionales
+
+Se publicaron 1.072 candidatos léxicos propios para las 67 variantes no-base (16 conceptos por variante), derivados del léxico base ya existente en los 30 idiomas. Dos JSONL: 672 filas/269.391 bytes y 400 filas/160.365 bytes; SHA-256 fijados en `data/own-language-packs/drafts/lexicon-regional-67-v0.1.0/registry.json`. No se inventan diferencias regionales; cada tag está marcado como baseline compartido, revisión pendiente y no empírico. No se integran los manifiestos activos ni cambia la matriz oficial de 1.358 pares: estos 1.072 registros siguen en borradores. Tests actuales incluyen el lote real y validación de cada variante; CI en curso. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.

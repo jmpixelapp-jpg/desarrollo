@@ -307,3 +307,14 @@ Commit validado: [2a89149714732656038989e309433f241b827146](https://github.com/j
 - [x] Matriz global 1→2→3: [workflow #46562842963](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562842963), **success**. Typecheck/build de las tres áreas, suites de Áreas 1/2/3 e integración cruzada completadas.
 
 Esto acredita la validación técnica del snapshot 0.12.36, no corpus auténtico ni precisión lingüística 30/30. Los tests DATA-09 son sintéticos. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado; la Fase 2 continúa BLOQUEADA.
+
+
+## DATA-10 — recepción verificable y observación por lotes (2026-11-30)
+
+Se incorporan `observeSourceAcquisitionBatch` y SHA-256 UTF-8 propio para procesar documentos auténticos después de su recepción autorizada en Área 1. La entrada recibe expresamente los tags objetivo tomados de los manifiestos (97 en el corte auditado), documentos canónicos y referencias de procedencia, derechos, privacidad, originalidad, autoría humana y revisión. El informe produce las 30 filas base y todas las variantes esperadas, incluidas las no recibidas.
+
+El módulo valida estructura y referencias, calcula/recalcula el hash del texto canónico UTF-8, comprueba byteLength, evita fuga de particiones por fuente, exige dos revisores distintos y aplica mínimos por variante (3 documentos, 3 fuentes, 2 creadores, 2 géneros, development/validation/test). No incluye texto del manuscrito en el informe.
+
+**Límite de confianza:** Área 2 no autentica contratos/revisores ni rehash del binario original porque no recibe sus bytes. El hash del original debe proceder del intake/auditor de Área 1. La API es directa y aún no handler DAG ni ampliación del contrato compartido.
+
+**Auditoría del corte:** los 30 manifiestos de Área 1 tienen packageVersion 0.0.0 y resources []; el registro operativo de Área 3 muestra 0/97 originales aceptados. G-DATA-30 0/30, G-EXTRACT-30 0/30 integral. El módulo prepara la recepción, pero no inventa ni crea corpus. Ficha: `docs/SOURCE_ACQUISITION_BATCH_0.1.0.md`.

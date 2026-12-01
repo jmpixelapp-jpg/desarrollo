@@ -457,3 +457,18 @@ Propietario: Área 2. Extrae spans candidatos desde snapshots con ocho bloques d
 Artefactos: src/source-numeric-observations.ts; tests/source-numeric-observations.test.mjs; docs/SOURCE_NUMERIC_OBSERVATIONS-0.1.0.md; docs/SOURCE_SURFACE_OBSERVATIONS-0.4.0.md; docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.2.0.md.
 
 No incluye interpretación de números, fechas, horas, cantidades ni medidas; ocho bloques no equivalen a Unicode Nd completo. Las pruebas usan fixtures sintéticas. Sin corpus gold auténtico no puede contarse como idioma validado ni sumar a G-EXTRACT-30.
+
+
+### DATA-10 — Recepción y observación de lotes originales
+
+**ID:** `2-DATA-10-SOURCE-ACQUISITION-BATCH-001`.  
+**API:** `observeSourceAcquisitionBatch(input, options?)`.  
+**Estado técnico inicial:** implementado; CI del paquete 0.12.37 pendiente.
+
+Recibe los 97 tags objetivo desde Área 1, documentos canónicos reales y evidencia caller-attested de procedencia/derechos/privacidad/originalidad/autoría humana/revisión. Verifica SHA-256 y longitud UTF-8 del texto canónico con implementación propia, conserva los tags de variante, no permite fuga de particiones y produce recibos sin contenido del manuscrito.
+
+Salida por 30 idiomas y por variante: not-received/partial/observed, mínimos de corpus, familias procesadas y omisiones. Un tag observado no es validación de precisión; readyForGoldAnnotation solo habilita la tarea de anotación. No autentica contratos ni recalcula el hash del archivo original; esa custodia pertenece a Área 1.
+
+**Código:** `src/source-acquisition-batch.ts`, `src/sha256-utf8.ts`. **Pruebas:** `tests/source-acquisition-batch.test.mjs`, `tests/sha256-utf8.test.mjs`. **Docs:** SOURCE_ACQUISITION_BATCH_0.1.0.md, SHA256_UTF8_0.1.0.md y AUDITORIA_RECEPCION_REAL_30_IDIOMAS_2026-11-30.md.
+
+Auditoría actual: 0/30 paquetes con recursos, 0/97 variantes con originales aceptados. No suma cobertura real ni abre G-DATA-30/G-EXTRACT-30.

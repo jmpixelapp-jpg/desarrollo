@@ -848,3 +848,12 @@ La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerd
 La subcapacidad DATA-09 está implementada en el observador directo y conectada al evaluador gold. Typecheck/build/suite/CI del commit 0.12.36 completados en success: [Área 2→3 #46562843172](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562843172) y [global 1→2→3 #46562842963](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562842963). Siguiente: preparar corpus propios o encargados con derechos por idioma y variante, anotar los spans numéricos (incluidos vacíos adjudicados), medir sobre test separado y ampliar los bloques Unicode desde brechas demostradas.
 
 No cambiar G-DATA-30 ni G-EXTRACT-30 por tener pruebas técnicas sintéticas. Siguiente prioridad: conseguir corpus reales autorizados y evidencia de Área 1; posteriormente ejecutar el evaluador por idioma × variante × familia, sin promedios globales.
+
+
+## Prioridad P0 inmediata — DATA-10 recepción de documentos originales
+
+La entrada de Área 2 permite observar lotes después de su recepción autorizada: suministrar `targetVariantTags` desde los 30 manifiestos de Área 1 (97 tags actuales), snapshots canónicos, referencias verificadas y aprobaciones humanas. El informe muestra explícitamente variantes no recibidas, parciales, fuentes, particiones y familias. DATA-10 no descarga ni genera documentos.
+
+Próxima dependencia real: el responsable de adquisición debe localizar/encargar creadores humanos para cada variante, resolver derechos y privacidad, recibir archivos originales en almacenamiento privado y ejecutar `npm --prefix 1 run stage:own-data` + `npm --prefix 1 run audit:own-data`. No copiar obras o contratos al repositorio público. Después, usar el batch con los datos aprobados y crear gold independiente por variante.
+
+CI del paquete 0.12.37 pendiente al registrar esta planificación. G-DATA-30 0/30; G-EXTRACT-30 0/30 integral; interpretación BLOQUEADA.

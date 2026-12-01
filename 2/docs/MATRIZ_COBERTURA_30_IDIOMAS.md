@@ -345,3 +345,12 @@ Implementación: src/source-numeric-observations.ts 0.1.0; integración: source-
 La prueba smoke de los 30 códigos usa la misma secuencia ASCII sintética y solo verifica el contrato de entrada. Las ocho muestras de sistemas de dígitos también son fixtures sintéticas. No son observaciones de 30 libros ni corpus de evaluación.
 
 No cambiar ningún estado individual de la tabla inicial por este avance: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado. Las 30 filas permanecen pendientes/parciales según su estado previo; la Fase 2 sigue BLOQUEADA.
+
+
+## DATA-10 — recepción real por variante
+
+La API de Área 2 recibe explícitamente `targetVariantTags` extraídos de los 30 manifiestos de Área 1 y conserva una fila independiente por cada tag. La implementación admite hasta 500 variantes y agrupa `nb`/`nn` bajo el idioma noruego `no`, sin fusionar los tags.
+
+`not-received` significa sin documentos; `partial` significa recepción incompleta, mínimos no alcanzados o presupuesto agotado; `observed` significa que esa variante alcanza los mínimos estructurales y sus extracciones terminaron. Ningún estado equivale a gold aprobado o calidad lingüística validada.
+
+Auditoría documental del corte 2026-11-30: 30 manifiestos, 0 recursos declarados, 97 variantes objetivo, 0 variantes con originales aceptados. No se modifica ninguna fila de idioma como validada. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral.

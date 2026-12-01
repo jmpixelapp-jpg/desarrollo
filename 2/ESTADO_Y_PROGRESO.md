@@ -1130,3 +1130,22 @@ Commit validado: [2a89149714732656038989e309433f241b827146](https://github.com/j
 - [x] Matriz global 1→2→3: [workflow #46562842963](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562842963), **success**. Typecheck/build de las tres áreas, suites de Áreas 1/2/3 e integración cruzada completadas.
 
 Esto acredita la validación técnica del snapshot 0.12.36, no corpus auténtico ni precisión lingüística 30/30. Los tests DATA-09 son sintéticos. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado; la Fase 2 continúa BLOQUEADA.
+
+
+## 2026-11-30 — DATA-10: recepción y observación verificable por lotes (paquete 0.12.37)
+
+**ID:** `2-DATA-10-SOURCE-ACQUISITION-BATCH-001`.
+
+Se añadió `observeSourceAcquisitionBatch` en `src/source-acquisition-batch.ts`. La entrada exige proyecto, tags objetivo BCP 47 provenientes de Área 1 y documentos con snapshot y referencias de origen, bytes/hash original, derechos, privacidad, originalidad, autoría humana, revisión lingüística, escritura, dirección y partición. Los 30 idiomas deben estar presentes en el alcance objetivo; el API devuelve una fila por cada tag objetivo aunque no haya documentos.
+
+El lote agrupa `nb` y `nn` dentro del idioma base `no`, preservando sus tags. Por variante exige 3 documentos, 3 fuentes, 2 creadores, 2 géneros, development/validation/test y extracción completa para declarar `readyForGoldAnnotation`. Una misma fuente no puede atravesar particiones.
+
+Se añadió `src/sha256-utf8.ts`: SHA-256 propio sobre texto UTF-8, sin `crypto`, `TextEncoder`, paquetes ni servicios en runtime. Área 2 comprueba la longitud y hash del texto canónico recibido. El SHA del archivo original sigue siendo evidencia del intake/auditor de Área 1, porque Área 2 no recibe sus bytes.
+
+Se añadieron 17 pruebas de lote y 5 pruebas del algoritmo SHA-256. Son fixtures sintéticas. Typecheck/build/suite/CI del nuevo commit quedan pendientes hasta que terminen los workflows.
+
+**Auditoría del corte:** 30/30 manifiestos Área 1 leídos; todos con `packageVersion: 0.0.0` y `resources: []`. Los manifiestos declaran 97 variantes en total. El registro operativo de Área 3 indica 0/97 variantes con originales aceptados; 0 creadores y 0 encargos/derechos acreditados. No hay material original autorizado incorporado que Área 2 pueda procesar en esta sesión.
+
+**Límites:** la API es directa, no está registrada como handler DAG y no amplía `EngineLanguage = es|pt|en|und`. Las aprobaciones y referencias humanas son caller-attested, no autenticadas. El informe no incluye texto. No se ha modificado ningún contrato de las otras áreas.
+
+**Puertas:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral validado; interpretación BLOQUEADA.

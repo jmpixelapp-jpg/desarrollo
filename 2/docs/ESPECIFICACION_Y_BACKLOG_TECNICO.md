@@ -711,3 +711,20 @@ La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerd
 - [ ] Ampliar bloques Unicode y convenciones numéricas solo con inventario, procedencia, muestras propias y revisión; no interpretar valores hasta abrir las puertas P0.
 
 **Aceptación:** ningún código o fixture de prueba cuenta como cobertura real. DATA-09 es una subcapacidad parcial y no modifica G-DATA-30, G-EXTRACT-30 ni el bloqueo de interpretación.
+
+
+## DATA-10 — observación de lotes auténticos (P0)
+
+**ID:** `2-DATA-10-SOURCE-ACQUISITION-BATCH-001`.
+
+- [x] Definir entrada estricta con proyecto, 30 códigos objetivo en tags BCP 47, snapshots y evidencia de procedencia/derechos/privacidad/originalidad/autoría humana/revisión.
+- [x] Separar las 97 variantes objetivo y publicar filas `not-received` cuando no exista documento.
+- [x] Implementar SHA-256 UTF-8 propio, recalcular el hash del texto canónico y verificar su longitud en bytes.
+- [x] Exigir 3 documentos, 3 fuentes, 2 creadores, 2 géneros y tres particiones por variante para habilitar el inicio de anotación gold.
+- [x] Evitar que una fuente cruce particiones; excluir el texto del informe y mantener estado parcial por familia/documento/variante.
+- [x] Añadir 17 tests de lote y 5 tests del algoritmo SHA-256.
+- [ ] Ejecutar typecheck/build/suite y CI Área 2→3/global del paquete 0.12.37.
+- [ ] Recibir archivos originales y expedientes privados con derechos aprobados; ejecutar staging/auditoría de Área 1.
+- [ ] Enviar los snapshots reales, los tags tomados de los manifiestos y la evidencia verificada al batch; solo después preparar gold independiente y ejecutar DATA-EVAL-30.
+
+**Límite:** fixtures y referencias de test son sintéticas. La función no contacta autores ni crea datos. Sus referencias de derechos/revisión son caller-attested y el SHA del original corresponde a Área 1. DATA-10 no abre ninguna puerta.

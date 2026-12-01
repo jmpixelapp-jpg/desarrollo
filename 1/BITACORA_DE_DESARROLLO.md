@@ -1653,3 +1653,12 @@ Commit del documento: ea2a104f84cd60dfe4042b363662cbe3e484ac74.
 Se añadieron scripts/create-own-language-intake-plan.mjs, tests/create-own-language-intake-plan.test.mjs, docs/OWN_LANGUAGE_INTAKE_MATRIX.md y el comando plan:own-data en package.json. El generador expande los 30 manifiestos a una fila por variante BCP 47 × cada una de las 14 familias oficiales, identifica pares no declarados y recursos con revisión pendiente/aprobada, y deja explícito que no verifica integridad, derechos ni calidad ni reclama adquisición. La ruta de salida opcional se limita a la carpeta 1/ y no sobrescribe archivos. No descarga, genera ni modifica corpus o manifiestos.
 
 **Validación:** pruebas añadidas; ejecución local/CI de esta entrega todavía no confirmada. No declarar la matriz validada hasta que CI la ejecute. **Datos reales nuevos recibidos: 0; paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.**
+
+
+## Evidencia CI — LNG-011B.23 (workflow 46704105645)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704105645 — commit probado `7d805bb15aec49af6a67ef5c26741a6fe7b3c47d`.
+
+El type-check/build de Área 1 pasó. Los tres tests iniciales del generador de matriz pasaron (casos 324–326). La suite global de Área 1 quedó 1008/1011 por tres fallos ya identificados en verificaciones CLDR/UCD no relacionadas con este generador: hashes de XML suplementarios, conteo UCD 29 frente a 28 y digest placeholder de `auxiliary/LineBreakTest.txt`. Área 2 build/tests pasó (893/893); auditoría QA asistida 30 idiomas/97 variantes pasó, pero esos datos siguen clasificados como borradores IA no empíricos y no elegibles para G-DATA-30. Área 3 no compiló; pruebas de Área 3 e integración cruzada omitidas. CI global FAILURE.
+
+Después de ese workflow se añadió un cuarto test de integración de datos reales del repositorio para comprobar exactamente 97 variantes y 1358 pares; queda pendiente de CI. No se afirma que haya sido ejecutado aún.

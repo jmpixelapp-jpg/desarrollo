@@ -44,7 +44,8 @@ export interface NarrativeCausalSignal {
   readonly reason:
     | "effect-marked-without-identified-cause"
     | "causal-link-points-forward-in-time"
-    | "causal-link-unverified-or-unknown";
+    | "causal-link-unverified-or-unknown"
+    | "causal-cycle-detected";
   readonly eventIds: readonly string[];
   readonly linkId?: string;
   readonly relation?: CausalRelationKind;

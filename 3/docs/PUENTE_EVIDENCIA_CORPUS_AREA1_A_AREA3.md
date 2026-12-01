@@ -2,7 +2,7 @@
 
 **Estado:** propuesta de DTO consumidor; no modifica ni presupone cambios en Área 1.  
 **Consumidor:** `src/multilingual-corpus-readiness.ts`  
-**Versión del evaluador:** 0.1.0
+**Versión del evaluador readiness:** 0.3.0
 
 ## Propósito y frontera de confianza
 
@@ -95,3 +95,16 @@ Para evaluar interpretación en test, el manifiesto de corpus no basta: el produ
 Una unidad `adjudicated` con cero spans gold representa un negativo exhaustivamente revisado para ese fenómeno/documento. Una unidad `pending` no puede contabilizarse como gold medido. No inferir revisión exhaustiva a partir de una lista vacía de anotaciones. Las anotaciones positivas siguen requiriendo sus spans, etiquetas, dos revisores y adjudicación propios.
 
 **Responsabilidad:** Área 1 exporta procedencia, texto, offsets, digest e inventario de unidades; revisores competentes adjudican el alcance gold; Área 3 valida el DTO y calcula métricas. No se presupone que Área 1 ya emita estos campos ni se modifica su contrato unilateralmente. Antes de integrar la serialización, acordar versión del DTO en las tres áreas.
+
+
+## Controles de identidad documental y duplicación de contenido — readiness 0.3.0
+
+El consumidor agrupa todas las evidencias por `sourceDocumentId` antes de contar documentos independientes:
+
+- Un documento fuente debe conservar propietario, referencia y digest del original consistentes en todos sus registros/extractos.
+- Si un mismo `sourceDocumentId` aparece en más de una partición, se rechazan **todos** los registros de ese documento; no solo el registro que revela la fuga.
+- Dos identificadores documentales distintos que declaren el mismo SHA-256 del original se rechazan como contenido fuente duplicado.
+- Dos identificadores documentales distintos que declaren el mismo SHA-256 del texto canónico también se rechazan como contenido canónico duplicado.
+- Los registros afectados no contribuyen al umbral de documentos, fuentes, géneros ni particiones.
+
+Estos controles detectan duplicaciones declaradas en el DTO; no recalculan hashes ni prueban que el productor haya aplicado SHA-256 al archivo correcto. La verificación criptográfica independiente sigue siendo responsabilidad de la revisión de originales y de Área 1. Los registros múltiples de un mismo documento pueden compartir el digest del original, pero solo cuentan como un documento y deben conservar metadatos fuente consistentes.

@@ -2403,3 +2403,11 @@ CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pa
 - [x] Prueba real Área 2→3 en #46545993509: aprobada.
 - [ ] Área 2: corregir en su carpeta la expectativa de versión obsoleta en `2/tests/domain-extraction-audit-adapter.test.mjs:200` (espera 0.12.26; salida 0.12.27). No modificar desde Área 3.
 - [ ] Obtener fixtures serializados reales del productor Área 1 para ampliar validación de adquisición 30 idiomas sin imports cruzados.
+
+## Repriorización tras reauditoría del HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`
+
+1. **Bloqueo inmediato — UTF-32:** mantener abierta la incidencia `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Área 1 debe alinear validadores del modelo canónico y BOM de cuatro bytes; Área 2 debe ampliar el adaptador. Área 3 solo aporta contrato de aceptación, fixture serializado y prueba de consumo.
+2. **Evidencia del productor:** obtener de Área 1 snapshots/fixtures serializados auténticos, con procedencia, commit productor, formato, encoding, BOM, longitud y mapa de offsets. Consumirlos sin importar código ni artefactos privados de otras carpetas.
+3. **Cobertura de 30 idiomas:** conservar los 30 registros LANG-01 como pendientes hasta que haya fixtures de fuente real y pruebas ejecutadas por cada idioma; el fixture del consumidor no acredita lectura ni detección.
+4. **CI:** los workflows recientes #46546265798 y #46546265787 están verdes. Revisar los casos concretos incluidos antes de interpretar el verde como validación de una codificación o idioma.
+5. **Puerta A/Fase B:** no cambiar estados de puerta ni iniciar interpretación como prioridad hasta demostrar la adquisición completa para los 30 idiomas.

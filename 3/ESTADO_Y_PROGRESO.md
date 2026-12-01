@@ -2667,3 +2667,8 @@ Se corrigió una brecha de la versión 0.4.0: un idioma podía conservar `candid
 El cambio técnico está en commit `0858144062adb48e6cc562fcdde0932c96ce1a4e`; la prueba negativa y fixture explícito están en `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI de esos commits debe verificarse por separado antes de declarar el avance aprobado.
 
 Este gate mejora la honestidad del estado de adquisición; no aporta archivos originales ni manifiestos completos. Corpus auténticos acreditados permanece **0/30**.
+
+
+### Corrección y verificación del gate 0.5.0
+
+La primera ejecución tras el cambio detectó un error de sintaxis en el test de fixture (saltos de línea escapados literalmente); no fue un fallo del evaluador. Se corrigió el archivo de pruebas en commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI de Área 3 pasó después con **1130/1130, cero fallos** en commit `3449bb51a132cc61400e256b651d78e232e25172` ([#46555835300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555835300)) y nuevamente en commit documental posterior `b6c0fddb11a5432d3ac7b1252b791a5c59579c69` ([#46555844153](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555844153)). La integración Área 2→3 en ese último commit pasó **715/715 + 1130/1130 + 15/15** ([#46555844133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555844133)). La integración global #46555844154 continuaba en ejecución en la última consulta.

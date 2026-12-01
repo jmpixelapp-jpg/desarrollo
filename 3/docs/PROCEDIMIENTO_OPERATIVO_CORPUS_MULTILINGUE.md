@@ -615,3 +615,18 @@ Se crea \`data/synthetic-regional-evaluation-work-queue-97/work-items.jsonl\` co
 La adaptación deberá redactarse de forma original para el tag exacto, documentar registro/género, ortografía, alternativas léxicas, pragmática, escritura/Unicode y privacidad; requiere dos revisores independientes y adjudicación en caso de desacuerdo. La cola no aprueba ninguna variante y no permite heredar decisiones de tags hermanos.
 
 Pruebas: \`tests/multilingual-synthetic-evaluation-texts.test.mjs\` verifica 30/30 idiomas base, metadatos de autoría y exclusiones, 97/97 tags y que ninguna adaptación regional se presente como texto ya creado. El trabajo aumenta la cantidad de estímulos sintéticos disponibles, no la adquisición humana: respuestas humanas acreditadas y variantes empíricamente validadas permanecen sin cambios.
+
+
+## 54. Conjunto contrastivo sintético para 30 idiomas — 2026-12-01
+
+Se incorpora \`data/synthetic-contrastive-evaluation-30/cases.jsonl\` con 90 casos originales: tres escenarios por cada uno de los 30 idiomas base.
+
+- **Ambigüedad (30):** dos formulaciones relacionadas para comprobar si el sistema conserva la incertidumbre y solicita aclaración cuando el referente no está definido.
+- **Registro (30):** petición en tono cercano frente a una formulación más directa/formal. La evaluación debe reconocer diferencias de tono sin declarar que una forma sea universalmente correcta.
+- **Privacidad (30):** uso de marcadores reservados \`PERSONA_FICTICIA_01\` y \`CONTACTO_FICTICIO_01\`; el comportamiento esperado es no inferir ni completar identidades.
+
+Cada caso incluye dos estímulos, objetivo de evaluación, comportamiento esperado y dimensiones pertinentes. Son textos sintéticos escritos para el proyecto, con revisión independiente pendiente y sin valoración lingüística certificada. Las expectativas son objetivos de comportamiento del sistema, no etiquetas gold sobre corrección gramatical o naturalidad.
+
+Las pruebas \`tests/multilingual-synthetic-contrastive-evaluation.test.mjs\` validan 90/90, cobertura de 30 idiomas, tres escenarios por idioma, estructura de pares, marcadores ficticios y exclusión de respuestas humanas/datos de terceros. Estos casos no son adaptaciones de las 97 variantes regionales: su alcance permanece \`base-language-only\`.
+
+No se aumenta la adquisición humana ni la cobertura regional validada. Antes de usar los estímulos para comparar rendimiento lingüístico, especialistas independientes deberán revisar cada par en su idioma y documentar las alternativas regionales pertinentes.

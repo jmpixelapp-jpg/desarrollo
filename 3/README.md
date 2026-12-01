@@ -261,3 +261,6 @@ El DTO anfitrión→Área 3 `1.0.0` quedó validado en CI: Área 3 1.046/1.046; 
 ## Procedimiento de corpus original
 
 El flujo de recepción, condiciones de admisión, evidencia requerida, umbrales por variante y estados permitidos está definido en [PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md). La documentación distingue explícitamente los fixtures sintéticos de los documentos humanos y prohíbe completar evidencias con datos inventados. Estado inicial: 0 documentos humanos recibidos/admitidos y 0/97 variantes validadas.
+### Auditoría de bytes de originales y snapshots
+
+El script `scripts/multilingual-corpus-file-audit.mjs` compara un manifiesto JSONL con los archivos reales: recalcula SHA-256, tamaños, decodificación UTF-8 y longitud UTF-16; confina rutas al directorio de staging y bloquea discrepancias. Instrucciones, esquema de entrada y límites probatorios: [procedimiento operativo, sección 11](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md#11-auditoría-de-integridad-de-archivos-implementada). Las pruebas específicas están en `tests/multilingual-corpus-file-audit.test.mjs`.

@@ -70,7 +70,7 @@ test("excludes ambiguous links and preserves deterministic frozen output", () =>
 });
 
 test("rejects invalid evidence and duplicate explicit links", () => {
-  assert.throws(()=>audit([goal("pursued",{evidence:{...ev("Mara sigue buscando la llave."),revision:9}}]),[motivation()]),/snapshot/u);
+  assert.throws(()=>audit([goal("pursued",{evidence:{...ev("Mara sigue buscando la llave."),revision:9}})],[motivation()]),/snapshot/u);
   const link={characterId:"mara",goalId:"find-key",motivationId:"find-key-motivation",status:"supported"};
   assert.throws(()=>audit([goal()],[motivation()],[link,link]),/duplicado/u);
 });

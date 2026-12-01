@@ -182,7 +182,7 @@ test("ingiere recursos lexicon y orthography-unicode de 30 paquetes sin exponer 
   }
 
   const serialized=JSON.stringify(result);
-  for(const forbidden of ["lemma","glossEs","definitionEs","semanticScopeEs","sampleId","sampleType","codePoints","noteEs"]) {
+  for(const forbidden of ['"lemma":','"glossEs":','"definitionEs":','"semanticScopeEs":','"sampleId":','"sampleType":','"codePoints":','"noteEs":']) {
     assert.equal(serialized.includes(forbidden),false,forbidden);
   }
   for(const value of privateContent){

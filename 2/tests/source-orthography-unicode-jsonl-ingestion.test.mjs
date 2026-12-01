@@ -74,7 +74,7 @@ test("rechaza SHA-256 y byteLength incorrectos",()=>{
 });
 
 test("rechaza texto cuyo arreglo U+ no representa exactamente los caracteres",()=>{
-  const wrong=rows.map((row,index)=>index===0?{...row,codePoints:["U+0061"]}:row);
+  const wrong=rows.map((row,index)=>index===0?{...row,codePoints:row.codePoints.map((value,position)=>position===0?"U+0061":value)}:row);
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(wrong)),/codePoints no corresponde/);
   const badCount=rows.map((row,index)=>index===0?{...row,codePointCount:99}:row);
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(badCount)),/codePointCount/);
@@ -112,8 +112,10 @@ test("rechaza idioma, escritura, dirección y JSONL malformados",()=>{
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(wrongTag)),/no corresponde al idioma/);
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(rows,{observedScripts:["Latn","Latn"]})),/observedScripts/);
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(rows,{direction:"vertical"})),/direction/);
-  const malformed={...makeInput(),jsonlText:"{bad json}\n"};
-  malformed.rawBytes=Buffer.from(malformed.jsonlText,"utf8");
-  malformed.resource={...malformed.resource,byteLength:malformed.rawBytes.byteLength,sha256:sha256Bytes(malformed.rawBytes)};
+  const source=makeInput();
+  const malformedText=["{bad json}",...rows.slice(1).map(row=>JSON.stringify(row))].join("\n")+"\n";
+  const malformedBytes=Buffer.from(malformedText,"utf8");
+  const malformed={...source,jsonlText:malformedText,rawBytes:malformedBytes,
+    resource:{...source.resource,byteLength:malformedBytes.byteLength,sha256:sha256Bytes(malformedBytes)}};
   assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(malformed),/no contiene JSON/);
 });

@@ -3217,3 +3217,12 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - **Actualización 0.2.0:** tokenización parcial para zh/ja/th mediante coincidencia más larga con léxicos internos pequeños; reconoce coincidencias y marca explícitamente unidades desconocidas como `unresolved-grapheme`. No se incorporaron diccionarios externos. La cobertura sigue siendo experimental y no equivale a segmentación lingüística validada.
 
 - Corrección de CI posterior a la primera implementación del prototipo CJK: el workflow del commit `9515bb0` detectó errores de sintaxis TypeScript en la inserción de la función de tokens. Se reescribió el módulo de forma coherente y se actualizaron los tests para verificar el nuevo contrato. **Pendiente:** confirmar el nuevo typecheck/build/tests; no se declara resuelto hasta CI verde.
+
+
+## Corrección de segmentación de párrafos — 2026-12-01
+
+- CI del head anterior detectó que `splitParagraphs` separaba cada línea física en un párrafo, aunque las líneas con un único salto deben formar parte del mismo bloque.
+- Se corrigió `src/multilingual-segmentation.ts`: ahora solo separa párrafos ante secuencias de dos o más saltos de línea; mantiene líneas simples dentro del párrafo y offsets UTF-16 sobre la entrada original.
+- La suite de segmentación ya tenía un caso CRLF con líneas consecutivas y línea vacía; ese caso fue el que detectó el defecto. El código correctivo está en commit `1308a19bf39b924253435e3fd00b5e981dfcba57`.
+- El head previo `60f579b` falló en 2 pruebas de segmentación (1176/1178 tests del paquete Área 3 pasaron); los workflows de Área 2→3 y global también reflejaron ese fallo de Área 3. La nueva CI aún no se ha consultado.
+- No se modificó ningún archivo fuera de `3/`. Los ejemplos siguen siendo sintéticos y no corpus humano.

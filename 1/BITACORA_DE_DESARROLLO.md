@@ -1567,3 +1567,18 @@ No se modificó ni recalculó ningún recurso CLDR/UCD, ni se editó otra área.
 Primera CI del commit `c730321e2604d0e2daa20f6bee10a0a8661bbe4e`: typecheck/build correcto; las tres pruebas nuevas de variantes fallaron porque el umbral `String.length >= 40` contaba unidades UTF-16 y rechazaba textos ideográficos más compactos. El caso de lote incompleto también falló antes de alcanzar el control de conteo, como consecuencia del mismo defecto.
 
 Se corrigió el umbral para usar `[...text].length >= 20`, número de puntos de código y no unidades UTF-16. No cambia ni altera ningún texto regional, la cantidad 67, los estados pendientes ni los criterios de aceptación. Pendiente repetir CI en un commit que contenga la corrección.
+
+
+## 2026-12-01 — LNG-011B.19: 134 textos regionales suplementarios
+
+**Datos:** 134 textos nuevos (67 micro-narrativas + 67 diálogos) para las 67 etiquetas regionales adicionales. La colección previa ya aportaba un párrafo por tag regional; ahora cada variante tiene tres clases de muestra. Las 30 etiquetas base tienen otras tres muestras. Total: 291 borradores originales / 97 tags.
+
+**Archivos añadidos:** `data/own-language-packs/drafts/own-regional-variant-supplement-134-v0.1.0.jsonl`, `scripts/verify-own-regional-variant-supplement.mjs`, `tests/own-regional-variant-supplement.test.mjs`, `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`.
+
+**Modificados:** `package.json`, `data/own-language-packs/drafts/README.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`, `PLAN_DE_TRABAJO.md`, `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `GUIA_MAESTRA_DOCUMENTACION.md` y la regla AUT-DATA-30.
+
+**Validación de preparación:** 134 filas con campo `text` presente, 67 tags, 30 grupos lingüísticos, 67 filas por cada clase y mínimo 28 puntos de código. Se corrigió una primera serialización que omitió `text`; esa versión incompleta no se publicó. El archivo final está en GitHub, con SHA-256 por calcular mediante el verificador publicado.
+
+**CI:** pendiente de ejecución sobre el HEAD que incluye la corrección de longitud Unicode de LNG-011B.18 y este lote. No se atribuye aprobación de pruebas todavía.
+
+**Límites:** autoría asistida, un solo responsable, revisión nativa/regional/derechos/privacidad pendiente, no empírico ni gold, fuera de manifiestos; G-DATA-30 no cambia.

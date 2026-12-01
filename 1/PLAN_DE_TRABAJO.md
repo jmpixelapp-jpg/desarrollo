@@ -1276,3 +1276,9 @@ Después, continuar la auditoría de derechos de treebanks y la recepción de re
 **Validación pendiente:** confirmar CI de la suite que incorpora este verificador; corregir cualquier fallo antes de declarar aprobado.
 
 **Próxima brecha real:** avanzar más allá de datos Unicode/CLDR hacia recursos lingüísticos por idioma: léxico, morfología, sintaxis, corpus de narrativa/diálogo y gold. Auditar derechos de texto fuente de treebanks y crear/encargar recursos con cesión verificable. No contar UCD ni CLDR como paquetes propios. Mantener 0/30 y G-DATA-30 bloqueada hasta cumplir las 14 familias × 97 variantes con pruebas reales.
+
+## Ajuste LNG-011B.10 — pruebas UCD de salto de línea
+
+Se añadió `auxiliary/LineBreakTest.txt`: el snapshot UCD de referencia queda en 29 archivos / 13.392.795 bytes. El manifiesto, verificador y test se ajustaron a ese total. La prueba cubre datos de conformidad de línea junto con grafemas, palabras y oraciones.
+
+No registrar `BidiTest.txt` como adquirido: la transferencia completa falló y sigue pendiente. La validación CI del manifiesto de 29 archivos es el siguiente chequeo.

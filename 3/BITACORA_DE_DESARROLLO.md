@@ -3458,3 +3458,20 @@ Commits: `27b1e777d1d58117af42410dd644ac411eff40d8` y `982bbc920baf962549764b8b3
 ## 2026-12-01 — Suite completa aprobada para el código del intake
 
 El workflow de Área 3 del commit `982bbc920baf962549764b8b38f7c1f328782ca0` terminó correctamente. Type-check correcto; build ejecutado; suite Node: **1.172 tests, 1.172 pass, 0 fail**. Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46577784123. Se documenta el resultado ligado a ese SHA; los commits documentales posteriores tienen workflows propios y no se afirma su estado hasta consultarlos.
+
+
+## 2026-12-01 — Nuevo analizador propio de puntuación multilingüe
+
+Objetivo: añadir una primera capacidad editorial concreta para 30 perfiles sin depender de correctores, diccionarios, paquetes ni servicios externos.
+
+Archivos:
+- `src/multilingual-punctuation-analysis.ts`: perfiles y reglas de superficie, validación de entrada, límites de 2.000.000 unidades UTF-16, hallazgos con offsets y extractos.
+- `tests/multilingual-punctuation-analysis.test.mjs`: pruebas sintéticas para 30 códigos, espacio antes/después, decimales, tipografía francesa, no imposición de espacios CJK, signos repetidos, offsets tras emoji y entradas límite.
+- `docs/ANALISIS_PUNTUACION_MULTILINGUE.md`: alcance, decisiones y límites.
+- `src/index.ts`: exportación pública.
+
+Reglas: los perfiles con separación por espacios detectan espacio antes de coma/punto y posible ausencia de espacio posterior; francés añade candidato de espaciado antes de ; : ? !; zh/ja/th no reciben reglas de espaciado; todos los perfiles pueden reportar repetición literal de signos. Las repeticiones se excluyen del patrón de tres puntos para no marcar automáticamente la elipsis ASCII.
+
+No se reescribe ni normaliza el texto. Los hallazgos son candidatos y pueden ser falsos positivos por citas, abreviaturas, diálogos, poesía o estilo. No es corrector ortográfico/gramatical ni acredita cobertura lingüística. Los datos de test son sintéticos y no constituyen corpus humano.
+
+Commits: módulo `59f8c7aa3b27a3ead68b5f16ead233b07d234cde`; pruebas `d77404852c73e6d4f1961dcb97e6e8f3ba4e7e4a`; documentación `8f9893a41eae250f96b91960d0dfbe34e99e291b`; exportación `a6e8ab753fab7d1dad5a075bda2d8557073c4dcc`. Validación CI pendiente de consulta.

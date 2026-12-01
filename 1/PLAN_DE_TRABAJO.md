@@ -1250,3 +1250,13 @@ El informe granular pasó CI (#46563430660) con build/typecheck, Área 1 923/923
 **Validación:** consultar CI que ejecuta tests de manifiestos/verificadores regionales y suplementarios; registrar resultado exacto. Ejecutar también los dos comandos locales `verify:cldr-variant-reference` y `verify:cldr-supplemental-reference`.
 
 **Después:** ampliar las fuentes de datos autorizadas más allá de CLDR. No descargar treebanks con derechos del texto subyacente pendientes ni tratar la licencia de anotación como permiso del texto. Recibir recursos propios creados/encargados y revisados por personas competentes. Mantener G-DATA-30 bloqueada y LNG-012 sin iniciar.
+
+## LNG-011B.8 — auditoría de alias y herencia implementada
+
+**Implementado:** `scripts/audit-cldr-locale-aliases.mjs`, `tests/cldr-locale-aliases.test.mjs`, comando `npm --prefix 1 run audit:cldr-locale-aliases` y documento `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`.
+
+**Resultado esperado de la auditoría:** zh-CN y zh-TW resuelven a locales CLDR de identidad con herencia; zh-HK resuelve a zh-Hant-HK, con archivo de contenido; no-NO se maximiza a no-Latn-NO y mantiene no como grupo general, sin colapsarse en nb/nn.
+
+**Próximo paso:** confirmar el workflow/CI de la suite que incluye los nuevos tests; corregir fallos antes de marcar validado. Después, ampliar el inventario de locale inheritance para las 97 etiquetas, manteniendo por separado file-exists, identity-only, content-bearing, alias mapping y parent fallback. No sumar una etiqueta a cobertura regional propia por simple resolución o herencia.
+
+A continuación continuar la adquisición de datos de las familias ausentes con rights review del texto fuente y creación/encargo de recursos propios. Mantener 0/30 y G-DATA-30 bloqueada mientras no existan archivos propios autorizados para las 14 familias de cada variante.

@@ -117,3 +117,18 @@ Una entrega se considera procesada cuando el original y snapshot están preserva
 4. Añadir pruebas de fuga entre particiones por titular/fuente.
 5. Añadir pruebas de integridad que demuestren que cualquier byte cambiado invalida el digest.
 6. Mantener separados los contadores de fixtures sintéticos, documentos recibidos, documentos admitidos y variantes auditadas.
+## 11. Auditoría de integridad de archivos (implementada)
+
+El script `scripts/multilingual-corpus-file-audit.mjs` audita el contenido real señalado por un manifiesto JSONL. Se ejecuta desde la carpeta `3/`:
+
+```sh
+node scripts/multilingual-corpus-file-audit.mjs /ruta/al/staging/manifest.jsonl
+```
+
+Cada línea JSONL debe incluir `recordId`, `sourceFile`, `canonicalTextFile`, `sourceSha256`, `sourceByteLength`, `canonicalTextSha256`, `canonicalTextUtf8ByteLength` y `canonicalTextLengthUtf16`. Los paths son relativos al directorio del manifiesto; se rechazan rutas absolutas, segmentos `..`, escapes por symlink y destinos que no sean archivos regulares.
+
+El auditor lee los bytes, recalcula SHA-256 y longitudes, decodifica el snapshot con UTF-8 estricto y compara la longitud UTF-16 real. No modifica originales ni snapshots. Devuelve `verified-bytes` únicamente cuando todos los registros pasan; cualquier línea malformada, archivo ausente, duplicado o discrepancia bloquea el informe.
+
+**Interpretación:** `verified-bytes` acredita únicamente que los bytes actuales coinciden con los valores del manifiesto. No acredita que esos valores iniciales fueran legítimos ni demuestra autoría, originalidad, derechos, consentimiento, privacidad, revisión lingüística o admisión al corpus. La validación humana y legal permanece separada.
+
+Las pruebas `tests/multilingual-corpus-file-audit.test.mjs` cubren bytes correctos, alteración posterior de archivos, UTF-8 inválido, rutas fuera de staging, IDs duplicados y JSONL malformado. Se deben ejecutar con `npm test`; no declarar ejecución aprobada sin un resultado real.

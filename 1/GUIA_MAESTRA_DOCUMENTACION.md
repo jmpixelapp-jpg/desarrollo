@@ -251,3 +251,16 @@ El esquema y la puerta de aceptación están en `docs/OWN_LANGUAGE_DATA_PACKAGE_
 ### Siguiente tarea
 
 Completar la adquisición/creación real de recursos propios por idioma y variante, respetando las 14 familias y derechos. Empezar por un piloto de escritura latina, Han (simplificado/tradicional) y árabe/RTL para probar el pipeline multiescritura; ningún piloto cuenta como idioma completo hasta cumplir todas sus variantes/familias. Después ampliar al resto, sin saltar a LNG-012.
+
+
+## 16. LNG-011B.2 — entrada local de datos propios (2026-11-30)
+
+Se implementa `scripts/stage-own-language-resource.mjs` y el comando `stage:own-data` para incorporar recursos creados/encargados al paquete local de cada idioma. El proceso copia bytes originales sin normalizar, calcula SHA-256 por streaming, exige referencias de titularidad/procedencia, valida variante/script/dirección/privacidad/revisión, utiliza lock por paquete y actualiza el manifiesto de forma atómica.
+
+**Límite obligatorio:** la herramienta no crea corpus, no descarga material externo, no aprueba derechos ni sustituye revisión humana. La revisión queda `pending` por defecto; gold requiere dos revisores y adjudicación. La herramienta no eleva automáticamente un paquete a READY_OFFLINE.
+
+Documento operativo: `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Pruebas: `tests/stage-own-language-resource.test.mjs`. Comando: `npm --prefix 1 run stage:own-data -- --help`.
+
+**Estado sin promoción:** recursos reales dentro de los 30 paquetes propios siguen en 0 hasta incorporar archivos fuente válidos y autorizados; plantillas 30/30; paquetes READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO; LNG-012/interpretación productiva aún no habilitada.
+
+**Siguiente tarea:** incorporar recursos originales/encargados con derechos verificables, idioma y variante por idioma. Auditar cada recurso añadido y continuar con las brechas de las 14 familias. No rellenar plantillas con fixtures sintéticos ni contar CLDR/UD como contenido propio.

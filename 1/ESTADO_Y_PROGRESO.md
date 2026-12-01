@@ -1611,3 +1611,16 @@ Se crean 30 fichas vacías bajo `data/own-language-packs/packages/{code}/manifes
 - **Resultado global:** workflow `failure` únicamente por el test de Área 2; las suites de Área 1/3 y la integración cruzada pasaron.
 - **Conclusión de Área 1:** el esquema, sus controles y el auditor local quedan validados por CI en este snapshot. **No** significa que se hayan adquirido recursos lingüísticos reales: recursos propios dentro de los paquetes **0**, paquetes READY_OFFLINE **0/30**, G-DATA-30 **BLOQUEADA**.
 - **Próximo trabajo:** mantener la propiedad de esta carpeta y comenzar a incorporar corpus/recursos originales o encargados con derechos del proyecto, por idioma y variante, hasta cumplir familias, revisión doble, gold y hashes. No iniciar LNG-012.
+
+
+## 2026-11-30 — LNG-011B.2: pipeline local de entrada de recursos propios
+
+**Implementación:** se añade `scripts/stage-own-language-resource.mjs` y el comando `stage:own-data`. La herramienta copia un archivo local regular, preserva sus bytes originales, calcula SHA-256 incremental, comprueba límites, derechos/procedencia, idioma/variante, escritura, dirección, privacidad y estado de revisión; utiliza lock por paquete y evita sobrescrituras/IDs duplicados. La actualización del manifiesto es atómica y aumenta la versión patch.
+
+**Pruebas añadidas:** `tests/stage-own-language-resource.test.mjs`, con casos para bytes multiescritura exactos, digest independiente, estado pending, origen externo rechazado, contadores de corpus insuficientes, duplicados, lock y gold sin adjudicación.
+
+**Alcance no acreditado:** el pipeline no genera ni descarga datos. En este cambio no se incorporan corpus con contenido; las 30 plantillas siguen sin recursos. Paquetes READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO; LNG-012 no iniciada como fase de producto. La aprobación de derechos, la veracidad de los contadores y la revisión lingüística siguen siendo humanas.
+
+**Validación:** los tests se añaden a la suite `node --test tests/*.test.mjs`; el resultado de CI del commit se debe registrar una vez que termine el workflow de integración. No declarar éxito de pruebas antes de consultar el run correspondiente.
+
+**Siguiente paso:** incorporar recursos auténticos propios/encargados con cesión verificable y utilizar `npm --prefix 1 run audit:own-data` para revisar bytes y hashes. Completar las 14 familias para cada variante objetivo y mantener la puerta bloqueada hasta 30/30.

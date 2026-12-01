@@ -78,3 +78,12 @@ Comando: npm --prefix 1 run audit:own-data. No descarga textos ni inventa datos;
 ## 8. Siguiente tarea
 
 Consolidar fuentes y encargos de textos originales por idioma/variante; recopilar corpus auténticos bajo derechos del proyecto; anotarlos por dos revisores y adjudicar; empaquetar originales y gold; ejecutar el auditor. Comenzar por un piloto técnico de escrituras distintas (es, zh y ar) sin declarar esos idiomas completos hasta alcanzar los mismos mínimos y expandir después al resto.
+
+
+## 9. Entrada local de recursos — LNG-011B.2
+
+El formato del manifiesto se alimenta mediante `scripts/stage-own-language-resource.mjs`. El CLI copia un único archivo local al paquete del idioma, conserva los bytes originales y calcula SHA-256. No descarga corpus, no normaliza ni convierte datos externos en datos propios.
+
+El recurso debe declarar `project-authored` o `project-commissioned`, `rightsHolderReference: "project"`, una referencia real a la cesión, creador y origen, idioma/variantes, script, dirección y privacidad. La revisión se mantiene `pending` por defecto. Los datos `gold-evaluation` requieren aprobación doble y adjudicación. Los archivos de corpus requieren contadores mínimos contrastables con documentos reales.
+
+La incorporación no significa que el paquete esté completo. Ejecutar `npm --prefix 1 run audit:own-data` y revisar el informe; únicamente `READY_OFFLINE` cuenta para G-DATA-30. El proceso íntegro y ejemplos CLI están en `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`.

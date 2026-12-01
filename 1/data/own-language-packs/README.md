@@ -28,3 +28,8 @@ Desde la raíz del repositorio:
 El informe enumera el estado de los 30 paquetes, comprueba manifiestos y archivos, calcula hashes por streaming y mantiene G-DATA-30 bloqueada hasta la evidencia de 30/30.
 
 Los corpora externos de evaluación tienen otro manifiesto (language-corpus-manifest.ts) y no pueden importarse en los paquetes funcionales propios. Los datos CLDR 49 también permanecen aislados en data/reference/ y fuera del runtime.
+
+
+## Entrada local de recursos propios
+
+Usa `npm --prefix 1 run stage:own-data -- --help` para incorporar un archivo local creado por el equipo o encargado con derechos documentados a favor del proyecto. El proceso conserva bytes, calcula SHA-256 y actualiza el manifiesto con revisión pendiente por defecto. No descarga ni genera datasets. Lee `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` antes de usarlo; incorporar un archivo no completa el idioma ni abre G-DATA-30.

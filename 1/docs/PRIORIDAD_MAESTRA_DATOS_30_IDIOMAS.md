@@ -258,3 +258,12 @@ Se incorporó como **referencia externa aislada** un snapshot de 30/30 archivos 
 ### Próximo trabajo obligatorio
 
 Diseñar y desarrollar el sistema propio para crear/encargar/adquirir legalmente datos originales por idioma y variante; crear corpus reales con permiso explícito, anotación competente, particiones y gold, empaquetado, checksum y verificación offline. Continuar sin comenzar LNG-012.
+
+
+## 14. Preparación de adquisición local — LNG-011B.2 (2026-11-30)
+
+Se implementó `scripts/stage-own-language-resource.mjs`, una entrada local para recursos escritos/encargados con derechos cedidos al proyecto. Copia sin normalizar, calcula SHA-256, comprueba identidad de idioma/variante y metadatos de derechos, privacidad y revisión, y mantiene el manifiesto protegido contra escrituras simultáneas y sobrescrituras.
+
+**Esto no cambia el estado de adquisición:** si no se han incorporado archivos reales y autorizados, los paquetes permanecen en 0/30. Las plantillas vacías y el snapshot CLDR externo de referencia no cuentan como contenido propio. El CLI deja revisiones en `pending` por defecto y exige adjudicación para gold; no crea corpus ni certifica calidad.
+
+La siguiente acción es suministrar/crear/encargar los archivos auténticos con derechos documentados por idioma y variante, incorporarlos con `stage:own-data`, ejecutar `audit:own-data` y revisar las brechas de las 14 familias. G-DATA-30 continúa BLOQUEADA y LNG-012 no debe iniciarse como fase de producto hasta el cierre 30/30.

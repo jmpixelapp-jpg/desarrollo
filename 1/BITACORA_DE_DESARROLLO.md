@@ -999,3 +999,36 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Resultado global:** workflow `failure` únicamente por el test de Área 2; las suites de Área 1/3 y la integración cruzada pasaron.
 - **Conclusión de Área 1:** el esquema, sus controles y el auditor local quedan validados por CI en este snapshot. **No** significa que se hayan adquirido recursos lingüísticos reales: recursos propios dentro de los paquetes **0**, paquetes READY_OFFLINE **0/30**, G-DATA-30 **BLOQUEADA**.
 - **Próximo trabajo:** mantener la propiedad de esta carpeta y comenzar a incorporar corpus/recursos originales o encargados con derechos del proyecto, por idioma y variante, hasta cumplir familias, revisión doble, gold y hashes. No iniciar LNG-012.
+
+
+## 2026-11-30 — LNG-011B.2: entrada local segura de recursos propios
+
+**Objetivo:** preparar el paso práctico entre recursos auténticos ya creados/encargados y los 30 paquetes locales, sin descargar datasets de terceros ni inventar corpus.
+
+**Archivos nuevos**
+- `1/scripts/stage-own-language-resource.mjs`
+- `1/tests/stage-own-language-resource.test.mjs`
+- `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`
+
+**Archivos actualizados**
+- `1/package.json` — comando `stage:own-data`.
+- `1/data/own-language-packs/README.md` — flujo y límite de incorporación.
+- `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` — relación con el formato del paquete.
+- `1/GUIA_MAESTRA_DOCUMENTACION.md` — continuidad y próximo paso.
+- `1/ESTADO_Y_PROGRESO.md` — estado real, alcance y pruebas.
+- `1/PLAN_DE_TRABAJO.md` — tarea LNG-011B.2 y criterio de cierre.
+- `1/BITACORA_DE_DESARROLLO.md` — esta entrada.
+- `1/docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` — actualización de continuidad.
+
+**Decisiones**
+1. No utilizar CLDR, UD ni otros datasets externos como contenido funcional propio. CLDR permanece aislado como referencia; los treebanks solo son candidatos sujetos a auditoría, no corpus aprobados.
+2. El CLI acepta únicamente `project-authored` y `project-commissioned`, exige referencia a derechos del proyecto y no permite sobrescribir IDs/archivos.
+3. La copia conserva los bytes originales y calcula SHA-256 durante el streaming. No se aplica normalización antes de guardar.
+4. La revisión es `pending` por defecto. Los datos gold requieren dos revisores y adjudicación; los contadores de corpus no se aceptan sin verificación documental/humana.
+5. Se mantiene el gate global bloqueado; la herramienta prepara adquisición pero no equivale a adquisición de los 30 idiomas.
+
+**Pruebas incorporadas:** copia exacta de bytes multiescritura y digest, origen externo rechazado, contadores insuficientes, duplicados, lock y gold sin adjudicación. La ejecución/resultado definitivo se anotará al consultar CI del commit.
+
+**Estado al registrar:** no se incorpora ningún corpus real en este cambio; recursos propios dentro de paquetes: 0; plantillas: 30; READY_OFFLINE: 0/30; G-DATA-30: BLOQUEADO; LNG-012: BLOQUEADA por prioridad.
+
+**Siguiente paso:** incorporar archivos propios/encargados con derechos trazables en cada idioma y variante, auditar hashes y cerrar progresivamente las 14 familias por variante.

@@ -1182,3 +1182,17 @@ Se implementa el primer bloque de infraestructura de adquisición propia:
 - **Resultado global:** workflow `failure` únicamente por el test de Área 2; las suites de Área 1/3 y la integración cruzada pasaron.
 - **Conclusión de Área 1:** el esquema, sus controles y el auditor local quedan validados por CI en este snapshot. **No** significa que se hayan adquirido recursos lingüísticos reales: recursos propios dentro de los paquetes **0**, paquetes READY_OFFLINE **0/30**, G-DATA-30 **BLOQUEADA**.
 - **Próximo trabajo:** mantener la propiedad de esta carpeta y comenzar a incorporar corpus/recursos originales o encargados con derechos del proyecto, por idioma y variante, hasta cumplir familias, revisión doble, gold y hashes. No iniciar LNG-012.
+
+
+## LNG-011B.2 — entrada local segura para recursos propios
+
+**Estado:** implementación añadida; validación CI pendiente al momento de registrar el cambio.
+
+- Crear un CLI de entrada local que reciba un archivo real creado/encargado, no lo descargue ni lo transforme, preserve bytes y calcule SHA-256 incremental.
+- Validar identidad de idioma/variante, familia, script, dirección, titularidad del proyecto, cesión, creador, procedencia, privacidad y estado de revisión.
+- Proteger paquetes con lock exclusivo, rutas confinadas a `1/`, rechazo de enlaces simbólicos, IDs duplicados y no sobrescritura; actualizar el manifiesto atómicamente.
+- Mantener revisión `pending` por defecto; exigir revisión doble/adjudicación para gold. Los contadores de corpus son evidencia declarada y deben auditarse contra documentos reales.
+- Añadir tests de bytes exactos, integridad, derechos, variantes, corpus incompleto, duplicados y concurrencia.
+- Documentar el proceso en `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`.
+
+**Criterio de cierre:** typecheck, build y suite de pruebas de Área 1 en CI; el resultado se registra con el run exacto. Esta herramienta no cambia los contadores de adquisición por sí sola. El siguiente hito depende de que existan archivos originales con derechos del proyecto y sean incorporados por idioma/variante.

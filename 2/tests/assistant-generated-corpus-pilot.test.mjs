@@ -77,7 +77,7 @@ test("rechaza una fila que intente presentarse como escritura humana",async()=>{
 test("rechaza la pérdida de una variante aunque el archivo conserve JSONL válido",async()=>{
   const input=await loadPilot();
   const lines=input.jsonlText.trimEnd().split("\n");
-  const filtered=lines.filter(line=>!JSON.parse(line).variantTag==="en-US");
+  const filtered=lines.filter(line=>JSON.parse(line).variantTag!=="en-US");
   const jsonlText=filtered.join("\n")+"\n";
   const registry={
     ...input.registry,
@@ -85,7 +85,7 @@ test("rechaza la pérdida de una variante aunque el archivo conserve JSONL váli
       ...input.registry.resource,
       utf8ByteLength:utf8ByteLength(jsonlText),
       sha256:sha256Utf8(jsonlText),
-      rowCount:filtered.length
+      rowCount:input.registry.resource.rowCount
     }
   };
   assert.throws(

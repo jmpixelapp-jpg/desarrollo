@@ -51,6 +51,16 @@ export interface MultilingualCorpusRecordEvidence {
   readonly snapshotReference: string;
 }
 
+export interface CorpusVariantReadiness {
+  readonly variantTag: string;
+  readonly acceptedDocumentCount: number;
+  readonly distinctSourceCount: number;
+  readonly distinctSourceOwnerCount: number;
+  readonly distinctGenreCount: number;
+  readonly partitions: readonly CorpusPartition[];
+  readonly blockers: readonly string[];
+}
+
 export interface CorpusLanguageReadiness {
   readonly language: CorpusLanguage;
   readonly variantCoverage: {
@@ -58,6 +68,7 @@ export interface CorpusLanguageReadiness {
     readonly targetVariantTags: readonly string[];
     readonly coveredVariantTags: readonly string[];
     readonly missingVariantTags: readonly string[];
+    readonly variants: readonly CorpusVariantReadiness[];
   };
   readonly status: CorpusReadinessStatus;
   readonly acceptedDocumentCount: number;
@@ -361,6 +372,33 @@ export function assessMultilingualCorpusReadiness(
     const missingVariantTags = targetVariants ? targetVariants.filter(tag => !coveredVariantTags.includes(tag)) : [];
     const variantCoverageStatus = !targetVariants ? "not-scoped" as const
       : missingVariantTags.length === 0 ? "complete" as const : "partial" as const;
+    const variantReadiness: CorpusVariantReadiness[] = (targetVariants ?? []).map((variantTag) => {
+      const variantDocuments = independentDocuments.filter(record => record.variantTag === variantTag);
+      const variantSources = unique(variantDocuments.map(record => record.sourceReference));
+      const variantOwners = unique(variantDocuments.map(record => record.sourceOwnerId));
+      const variantGenres = unique(variantDocuments.map(record => record.genre.toLowerCase()));
+      const variantPartitions = PARTITIONS.filter(partition =>
+        variantDocuments.some(record => record.partition === partition)
+      );
+      const variantBlockers: string[] = [];
+      if (variantDocuments.length < 3) variantBlockers.push("requires-at-least-3-independent-original-documents");
+      if (variantSources.length < 3) variantBlockers.push("requires-at-least-3-independent-sources");
+      if (variantOwners.length < 2) variantBlockers.push("requires-at-least-2-independent-source-owners");
+      if (variantGenres.length < 2) variantBlockers.push("requires-at-least-2-genres-or-records");
+      for (const partition of PARTITIONS) {
+        if (!variantPartitions.includes(partition)) variantBlockers.push("missing-partition-" + partition);
+      }
+      if (variantBlockers.length > 0) blockers.push("variant-below-minimum:" + variantTag + ":" + variantBlockers.join(","));
+      return Object.freeze({
+        variantTag,
+        acceptedDocumentCount: variantDocuments.length,
+        distinctSourceCount: variantSources.length,
+        distinctSourceOwnerCount: variantOwners.length,
+        distinctGenreCount: variantGenres.length,
+        partitions: Object.freeze(variantPartitions),
+        blockers: Object.freeze(variantBlockers)
+      });
+    });
     const blockers: string[] = [];
     if (!targetVariants) blockers.push("target-variant-scope-not-declared");
     if (independentDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS) blockers.push("requires-at-least-3-independent-original-documents");
@@ -381,7 +419,8 @@ export function assessMultilingualCorpusReadiness(
         status: variantCoverageStatus,
         targetVariantTags: Object.freeze([...(targetVariants ?? [])]),
         coveredVariantTags: Object.freeze(coveredVariantTags),
-        missingVariantTags: Object.freeze(missingVariantTags)
+        missingVariantTags: Object.freeze(missingVariantTags),
+        variants: Object.freeze(variantReadiness)
       }),
       acceptedDocumentCount: independentDocuments.length,
       distinctSourceCount: sourceCount,

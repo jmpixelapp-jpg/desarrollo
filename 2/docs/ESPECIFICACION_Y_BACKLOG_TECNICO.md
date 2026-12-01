@@ -824,3 +824,16 @@ Esta corrección habilita **la observación de superficie de fuentes declaradas 
 Los workflows completos siguen en rojo por los fallos de las suites propietarias de Área 1 y Área 3; la compilación, suite e integración de Área 2 quedan verdes. No se modificó ningún archivo fuera de `2/` en DATA-14.1.
 
 **Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.
+
+
+## DATA-15 — Auditoría de expansión léxica no registrada v0.3.0 (P0 de integridad de inventario)
+
+- [x] Validar el índice de Área 1 y los 30 JSONL fuera de manifest.resources.
+- [x] Comprobar exactamente 32 filas por idioma, 960 totales, UTF-8 estricto, byteLength, Git blob SHA-1 y SHA-256.
+- [x] Mantener etiquetas assistant-generated-original-draft, no-third-party-dataset-used y pending-native-speaker-review.
+- [x] Exponer desde DATA-12 solo conceptIds validados para comparar con los léxicos activos, sin exponer palabras.
+- [x] Comparar 48 conceptos activos por cada uno de los 30 idiomas; bloquear duplicados y declarar complete solo con 30 comparaciones completas.
+- [x] Conectar la auditoría al informe CLI como sección separada, sin promocionar los borradores ni alterar métricas activas.
+- [ ] Obtener revisión lingüística competente de las 960 entradas y evidencia por variante antes de proponer su registro/activación coordinada con Área 1.
+
+**Límite:** verificación estructural/de integridad no equivale a validez léxica. Los 960 borradores son asistidos por IA, no corpus humano ni gold. La adquisición narrativa literaria/dialogal sigue sin documentos humanos; no abrir interpretación. Ver docs/DATA_15_UNREGISTERED_LEXICON_DRAFT_AUDIT_0.1.0.md.

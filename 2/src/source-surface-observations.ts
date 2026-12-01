@@ -215,6 +215,7 @@ const CONTROL_RANGES: readonly CodePointRange[] = Object.freeze([
 
 const SYMBOL_RANGES: readonly CodePointRange[] = Object.freeze([
   { start: 0x00d7, end: 0x00d7 }, { start: 0x00f7, end: 0x00f7 },
+  { start: 0x00d7, end: 0x00d7 }, { start: 0x00f7, end: 0x00f7 },
   { start: 0x20a0, end: 0x20cf }, { start: 0x2100, end: 0x27ff },
   { start: 0x1f000, end: 0x1faff }
 ]);

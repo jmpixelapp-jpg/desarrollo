@@ -136,3 +136,9 @@ Además de los 30 XML base registrados en la sección 8, se incorporaron 29 arch
 El árbol de la fuente fijada contiene 59 etiquetas con XML de contenido (30 bases +29 regionales), 34 XML de identidad solamente y 4 tags sin archivo directo. Las 34 plantillas y los 4 alias no se computan como datos regionales adquiridos. Ver el análisis y el listado por idioma en `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
 
 Esta subcapa sigue siendo CLDR externo autorizado para referencia/evaluación. No equivale a recursos propios ni añade léxicos, corpus, gramáticas, treebanks o gold. El contador de paquetes funcionales propios se mantiene en 0/30 y G-DATA-30 sigue BLOQUEADA.
+
+## 10. LNG-011B.7 — datos suplementarios CLDR 49
+
+Se adquirieron 7 recursos XML oficiales de `common/supplemental/` desde el commit fijado: `likelySubtags.xml`, `supplementalMetadata.xml`, `dayPeriods.xml`, `grammaticalFeatures.xml`, `numberingSystems.xml`, `ordinals.xml` y `plurals.xml`. Tamaño total 1.244.989 bytes; licencia global Unicode-3.0 preservada. Manifiesto y SHA-256: `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; comando de comprobación offline: `npm --prefix 1 run verify:cldr-supplemental-reference`.
+
+Estos datos ayudan a resolver aliases, likely-subtags y convenciones de locale. No equivalen a corpora, diccionarios, paradigmas, treebanks o gold, ni cambian el conteo de paquetes propios completos.

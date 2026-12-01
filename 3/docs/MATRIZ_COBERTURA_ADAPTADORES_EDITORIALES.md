@@ -10,7 +10,7 @@ Fecha de corte: 2026-11-30. Rama: `main`.
 | Pruebas unitarias `*-finding-adapter.test.mjs` | 27 | Cada adaptador tiene una prueba unitaria homónima |
 | Fuentes conectadas al workflow ejecutable | 20 | Se pueden solicitar explícitamente mediante `editorial-analysis-workflow` |
 | Adaptadores fuera del workflow | 7 | No deben anunciarse como fuentes ejecutables del workflow |
-| Pruebas de integración de workflow | 9 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
+| Pruebas de integración de workflow | 8 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
 
 El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`; no activa los adaptadores restantes por descubrimiento ni por defecto. Las pruebas unitarias verifican conversión aislada. Las pruebas locales de agregación verifican composición con el agregador/priorizador, pero no sustituyen la integración al executor y registro snapshot.
 
@@ -56,7 +56,7 @@ El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`;
 - `character-goal-decision-workflow.integration.test.mjs`
 - `character-memory-knowledge-workflow.integration.test.mjs`
 
-Estas nueve pruebas cubren las veinte fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
+Estas ocho pruebas cubren las veinte fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
 
 ## Pendientes priorizados sin duplicar trabajo
 

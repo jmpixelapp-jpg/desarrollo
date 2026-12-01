@@ -13,10 +13,11 @@ export const DOCUMENT_LANGUAGES = Object.freeze([
   ...DOCUMENT_LANGUAGE_CODES, "und"
 ] as const);
 
-export type DocumentLanguageCode = typeof DOCUMENT_LANGUAGES[number];
+export type DocumentLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
 
-/** Subconjunto de idiomas de operaciones del motor legacy; no define el intake. */
-export type EngineLanguage = "es" | "pt" | "en" | "und";
+/** Idiomas que el motor legacy de operaciones acepta actualmente. */
+export const ENGINE_LANGUAGES = Object.freeze(["es", "pt", "en", "und"] as const);
+export type EngineLanguage = typeof ENGINE_LANGUAGES[number];
 
 export type SourceFormat =
   | "txt"
@@ -31,11 +32,19 @@ export interface DocumentSnapshot {
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
-  readonly language: DocumentLanguageCode;
+  readonly language: EngineLanguage;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: SourceFormat;
 }
+
+/**
+ * Instantánea del límite de adquisición de fuente. Admite los 30 códigos base;
+ * no implica que los extractores lingüísticos legacy interpreten esos idiomas.
+ */
+export type SourceDocumentSnapshot = Omit<DocumentSnapshot, "language"> & {
+  readonly language: DocumentLanguageCode;
+};
 
 export interface TextEvidence {
   readonly documentId: string;

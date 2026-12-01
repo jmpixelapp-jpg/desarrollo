@@ -1,5 +1,5 @@
 import { DOCUMENT_LANGUAGE_CODES } from "./contracts.js";
-import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
+import type { SourceDocumentSnapshot, SourceFormat } from "./contracts.js";
 import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
 import { observeNarrativeSourceStructure } from "./source-structure-observations.js";
 import { observeNarrativeTextUnits } from "./source-text-units.js";
@@ -10,9 +10,7 @@ import { observeNarrativeNumericSequences, DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
 
-export type NarrativeSourceSnapshot = Omit<DocumentSnapshot, "language"> & {
-  readonly language: NarrativeLanguageCode;
-};
+export type NarrativeSourceSnapshot = SourceDocumentSnapshot;
 
 export type SourceSurfaceScript =
   | "latin" | "greek" | "cyrillic" | "han" | "hiragana" | "katakana"
@@ -525,7 +523,5 @@ export function observeNarrativeSourceSurface(
   });
 }
 
-/** Shape compatible with the Area 2 snapshot once the shared language union is widened. */
-export type CanonicalNarrativeSourceShape = Omit<DocumentSnapshot, "language"> & {
-  readonly language: NarrativeLanguageCode;
-};
+/** Alias explícito del contrato de adquisición; separado del snapshot legacy. */
+export type CanonicalNarrativeSourceShape = SourceDocumentSnapshot;

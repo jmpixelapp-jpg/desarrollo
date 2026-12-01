@@ -1,36 +1,38 @@
-# DATA-14 — Contrato de entrada documental para los 30 idiomas
+# DATA-14 — Contrato separado de adquisición de fuente para 30 idiomas
 
 **Área:** 2 — adquisición de señales de fuente  
-**Versión:** 0.12.53  
+**Versión:** 0.12.54  
 **Fecha:** 2026-12-01
 
-## Problema detectado
+## Problema y primera corrección
 
-El observador de superficie ya aceptaba 30 códigos base, pero el contrato común `DocumentSnapshot` y `validateDocumentSnapshot` solo permitían `es`, `pt`, `en` y `und`. Esto rechazaba documentos de 26 idiomas antes de llegar a los observadores multilingües del área.
+El observador de superficie ya mantenía una lista de 30 códigos base, pero el contrato compartido `DocumentSnapshot` solo permitía `es/pt/en/und`. La primera propuesta amplió directamente ese contrato; la CI detectó que lo consumen extractores legacy con tablas limitadas a tres idiomas. Ensancharlo obligaba incorrectamente a declarar esos extractores compatibles con los 30.
 
-## Cambio realizado
+## Diseño corregido
 
-- Un catálogo único `DOCUMENT_LANGUAGE_CODES` enumera los 30 idiomas del proyecto.
-- `DOCUMENT_LANGUAGES` añade `und` para documentos cuyo idioma no esté declarado.
-- El snapshot documental usa ahora `DocumentLanguageCode`.
-- El validador acepta los 30 códigos y `und`, y continúa rechazando etiquetas desconocidas.
-- `source-surface-observations` importa el mismo catálogo en vez de mantener una lista duplicada.
-- Se añaden pruebas para los 30 idiomas, `und`, el rechazo de `xx` y una mención turca con offsets UTF-16 reversibles.
+Se separan dos contratos:
+
+- `DocumentSnapshot` + `validateDocumentSnapshot`: se mantienen para el motor legacy de operaciones, limitado a `es`, `pt`, `en` y `und`.
+- `SourceDocumentSnapshot`: tipo de adquisición de fuente que acepta exactamente los 30 códigos base del proyecto.
+- `NarrativeSourceSnapshot`: alias de `SourceDocumentSnapshot` para la capa de observación de superficie.
+- `observeNarrativeSourceSurface`: conserva su validador local de límite de adquisición, que comprueba los 30 códigos y las propiedades estructurales del snapshot.
+
+El catálogo `DOCUMENT_LANGUAGE_CODES` es la fuente única para los códigos base; `DocumentLanguageCode` representa esos 30, sin mezclar `und` con un idioma identificado.
+
+## Pruebas y evidencia
+
+La suite de `source-surface-observations` ya recorre una muestra original de cada uno de los 30 códigos y comprueba la escritura señalada, el texto literal y las capas de observación disponibles. DATA-14 agrega el tipo de origen separado, mientras `evidence.test.mjs` comprueba que el contrato legacy no se amplía accidentalmente. Se retiró de `entity-mentions.test.mjs` una prueba turca incompatible con el contrato legacy; ello no reduce la prueba de entrada de superficie para turco, que sigue en la suite multilingüe de adquisición.
 
 ## Alcance y límites
 
-Este cambio solo habilita la **admisión del idioma declarado** en el límite de Área 2. No detecta automáticamente el idioma, no prueba que cada extractor entienda los 30 idiomas y no valida morfología, gramática, tokenización ni variantes dialectales. `EngineLanguage` se conserva como subconjunto legacy de operaciones; no se afirma que la interpretación esté disponible en 30 idiomas.
+Esto acredita que la **capa estructural de observación de superficie** puede recibir los 30 códigos en su contrato específico. No acredita autenticidad del autor, corpus humano recibido, calidad lingüística, segmentación completa de Unicode, morfología, sintaxis, entidades, resolución de correferencia ni interpretación. Cada familia debe informar estado parcial/no disponible y sus omisiones cuando corresponda. Las pruebas sintéticas verifican el software, no cuentan como corpus.
 
-Los extractores deben seguir registrando `partial`, `unavailable` y omisiones cuando sus capacidades no estén implementadas. No se promueven documentos de prueba, fixtures o borradores asistidos por IA a corpus humano.
+## Siguiente bloqueo P0
 
-## Siguientes bloqueos
-
-1. Ejecutar CI completa de DATA-14 y registrar sus resultados por área.
-2. El intake de corpus sigue informando `evidenceAssurance: caller-attested-not-authenticated`. Los hashes prueban integridad, no identidad humana. Diseñar verificación de atestaciones firmadas de primera parte y registro de claves controlado por el proyecto, con secretos fuera de Git y sin proveedores externos.
-3. Recibir recursos y corpus literarios/dialogales propios, revisados por idioma y variante, y ejecutar gold de extracción por cada uno.
+El lote `source-acquisition-batch` mantiene `evidenceAssurance: caller-attested-not-authenticated`. Un hash acredita integridad del contenido observado, no la identidad de un autor ni de un revisor. Diseñar atestaciones firmadas de primera parte y registro de claves controlado por el proyecto, con claves privadas fuera de Git y sin proveedores externos. No aceptar referencias declaradas como autoría autenticada.
 
 G-DATA-30 permanece 0/30. G-EXTRACT-30 permanece 0/30. La interpretación continúa BLOQUEADA.
 
 ## Propiedad
 
-Catálogo, tipos, validadores y pruebas desarrollados dentro del proyecto. No se incorporan paquetes, datos, corpus, servicios ni contenido de terceros.
+El catálogo, los tipos, los validadores y las pruebas son desarrollo original dentro del proyecto. No se incorporan paquetes, servicios, corpus ni contenido de terceros.

@@ -156,28 +156,31 @@ test("rejects non-finite numbers and functions in nested options", () => {
 });
 
 
-test("admite como idioma declarado los 30 códigos de origen y und, pero rechaza códigos ajenos", () => {
+test("mantiene separado el snapshot legacy del catálogo de 30 idiomas de adquisición", () => {
   assert.equal(DOCUMENT_LANGUAGE_CODES.length, 30);
-  for (const [index, language] of DOCUMENT_LANGUAGE_CODES.entries()) {
+  const legacyLanguages = ["es", "pt", "en", "und"];
+  for (const language of legacyLanguages) {
     assert.doesNotThrow(() => validateDocumentSnapshot({
-      projectId: "project-language-intake",
-      documentId: "document-" + index,
+      projectId: "project-legacy-language",
+      documentId: "document-" + language,
       revision: 1,
       language,
       text: "Original del proyecto.",
       sourceFormat: "txt"
     }), language);
   }
-  assert.doesNotThrow(() => validateDocumentSnapshot({
-    projectId: "project-language-intake",
-    documentId: "document-und",
-    revision: 1,
-    language: "und",
-    text: "Texto sin idioma declarado.",
-    sourceFormat: "txt"
-  }));
+  for (const language of DOCUMENT_LANGUAGE_CODES.filter(code => !legacyLanguages.includes(code))) {
+    assert.throws(() => validateDocumentSnapshot({
+      projectId: "project-legacy-language",
+      documentId: "document-" + language,
+      revision: 1,
+      language,
+      text: "Original del proyecto.",
+      sourceFormat: "txt"
+    }), /Idioma documental no admitido/u, language);
+  }
   assert.throws(() => validateDocumentSnapshot({
-    projectId: "project-language-intake",
+    projectId: "project-legacy-language",
     documentId: "document-unknown",
     revision: 1,
     language: "xx",

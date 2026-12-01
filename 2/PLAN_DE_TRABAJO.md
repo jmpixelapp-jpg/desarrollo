@@ -1058,3 +1058,16 @@ El snapshot general ahora acepta exactamente los 30 códigos base definidos por 
 
 - [ ] DATA-14.1: validar la entrada de los 30 códigos en el contrato documental y mantener los extractores no implementados como parciales/no disponibles.
 - [ ] DATA-14.2: diseñar atestaciones firmadas de primera parte para creadores y revisores; probar con claves sintéticas sin contar fixtures como corpus.
+
+
+## Corrección DATA-14.1 — separar el contrato de adquisición del motor legacy (2026-12-01)
+
+La primera implementación DATA-14 amplió `DocumentSnapshot.language` a los 30 códigos. La CI mostró que ese tipo es compartido por extractores de interpretación legacy limitados a es/pt/en/und, lo que produjo errores de compilación al exigir tablas para 30 idiomas. Esa ampliación se corrige en paquete 0.12.54:
+
+- `DocumentSnapshot.language` y `validateDocumentSnapshot` vuelven a permanecer en el contrato legacy `es/pt/en/und`.
+- Se introduce `SourceDocumentSnapshot` como tipo separado y explícito para los 30 códigos base.
+- `NarrativeSourceSnapshot` y el observador de superficie usan ese tipo específico; su validador de límite de adquisición ya comprueba los 30 códigos declarados.
+- La suite viva `source-surface-observations.test.mjs` contiene una muestra por cada uno de los 30 códigos y valida observación de superficie, escritura declarada, preservación literal y capas estructurales.
+- Se retira el caso turco de la prueba de `entity-mentions`: ese extractor sigue usando el snapshot legacy y todavía no declara compatibilidad con todos los idiomas. La prueba de case-fold turco permanece en la unidad Unicode propia, separada de la capacidad de interpretación del motor.
+
+Esta corrección habilita **la observación de superficie de fuentes declaradas en los 30 idiomas**, no los extractores semánticos completos. No acredita adquisición de corpus humano, morfología, sintaxis ni interpretación multilingüe. Las puertas G-DATA-30 y G-EXTRACT-30 siguen cerradas.

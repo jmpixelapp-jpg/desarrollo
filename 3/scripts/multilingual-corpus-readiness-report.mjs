@@ -5,7 +5,8 @@ import { auditMultilingualCorpusManifest } from "./multilingual-corpus-file-audi
 import {
   assessMultilingualCorpusReadiness,
   MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT,
-  MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT
+  MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT,
+  TARGET_CORPUS_LANGUAGES
 } from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
@@ -16,11 +17,23 @@ async function readManifest(manifestPath) {
   if (lines.at(-1) === "") lines.pop();
   const records = [];
   const errors = [];
+  const recordIds = new Set();
   for (let index = 0; index < lines.length; index += 1) {
     if (lines[index].trim() === "") { errors.push({ line: index + 1, reason: "blank-manifest-line" }); continue; }
     try {
       const record = JSON.parse(lines[index]);
       if (!record || typeof record !== "object" || Array.isArray(record)) throw new TypeError("record-must-be-object");
+      if (!TARGET_CORPUS_LANGUAGES.includes(record.language)) {
+        errors.push({ line: index + 1, reason: "language-outside-target-scope" });
+        continue;
+      }
+      if (typeof record.recordId === "string" && record.recordId.length > 0) {
+        if (recordIds.has(record.recordId)) {
+          errors.push({ line: index + 1, reason: "duplicate-record-id" });
+          continue;
+        }
+        recordIds.add(record.recordId);
+      }
       records.push({ line: index + 1, record });
     } catch (error) { errors.push({ line: index + 1, reason: error instanceof SyntaxError ? "invalid-json" : String(error?.message ?? error) }); }
   }

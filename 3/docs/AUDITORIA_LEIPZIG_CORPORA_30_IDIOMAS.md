@@ -98,3 +98,22 @@ Hasta resolver los términos por descarga, estado `blocked-terms-review`. No des
 - Registro de metadatos de datos danés, licencia declarada y remisión a términos del proveedor: https://sprogteknologi.dk/dataset/leipzig-corpora-collection
 
 La presencia de una lengua en el catálogo no sustituye la ficha de descarga concreta ni la revisión de derechos.
+
+## Addendum de licencia y disponibilidad — consulta 2026-11-30
+
+La revisión ampliada del portal de estadísticas y del registro de catálogo encontró una **ambigüedad material de licencia** que obliga a no resumir todos los accesos como si tuvieran una única licencia:
+
+- El catálogo público danés muestra CC BY-NC 4.0 para el registro del conjunto, pero su descripción cita términos del proveedor que diferencian la consulta/interfaz (CC BY-NC, con restricciones de uso automatizado/comercial) de los corpus descargables (declara CC BY).
+- La página oficial de uso del proveedor no pudo leerse directamente por el desafío anti-bot; por tanto, esta auditoría no puede validar desde el texto primario actual cuál licencia acompaña a cada archivo de descarga.
+- Una ficha/copia de terceros en Hugging Face declara CC BY-NC 4.0; no se usa como fuente de autoridad para resolver la discrepancia ni como canal de descarga.
+- La página oficial de corpus y estadísticas sí documenta tipos de fuente y cobertura temporal: News (RSS), Newscrawl (rastreo de noticias), Web (sitios elegidos aleatoriamente) y Wikipedia (dumps). Esto permite seleccionar candidatos de género/fecha, pero no confirma una variante regional por sí sola.
+
+**Decisión actualizada:** Leipzig permanece `candidate-external-sentence-evaluation` y `blocked-license-confirmation` hasta obtener para el archivo exacto la licencia adjunta y confirmación escrita del proveedor cuando la licencia/uso no cubra el objetivo del proyecto. No asumir CC BY ni CC BY-NC de forma global. No descargar ni redistribuir mientras el permiso aplicable no esté verificado.
+
+Fuentes consultadas:
+- Portal oficial de corpus/estadísticas: https://cls.wortschatz-leipzig.de/en?corpusLanguage=deu
+- Registro de catálogo con licencia y descripción de términos: https://sprogteknologi.dk/dataset/leipzig-corpora-collection
+- Formato de descarga oficial (UTF-8, archivos de oraciones, palabras, fuentes y POS opcional): https://wortschatz.informatik.uni-leipzig.de/public/documents/Format_Download_File-eng.pdf
+- FAQ oficial sobre documentos completos y estructura aleatoria: https://wortschatz.uni-leipzig.de/de/documentation/faq
+
+El formato de descarga permite listas de palabras, oraciones, fuentes y POS opcional (incluido UD17 en algunos corpus); esto no equivale a gold adjudicado ni a documentos completos.

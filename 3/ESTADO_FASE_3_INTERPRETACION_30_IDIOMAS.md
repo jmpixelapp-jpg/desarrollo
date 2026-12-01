@@ -1,0 +1,18 @@
+# Estado de Fase 3 — Interpretación de datos originales en 30 idiomas
+
+**Corte de auditoría:** 2026-12-01. **Estado:** pendiente de datos base de Fase 2.
+
+## Evidencia inspeccionada
+- Carpeta 3 contiene analizadores y adaptadores para calidad textual, métricas de estilo y análisis narrativo.
+- Sus fixtures sintéticos incluyen cobertura técnica para 97 etiquetas BCP-47; el README advierte que no constituyen corpus humano ni validación lingüística.
+- El README describe que algunos handlers aún no están conectados y que varias integraciones requieren validación adicional.
+- La existencia de analizadores, fixtures y pruebas no demuestra que se hayan interpretado lotes persistidos de la nueva Fase 2 en los 30 idiomas.
+
+## Próximo trabajo al abrir la fase
+1. Consumir únicamente los lotes base de 30 idiomas ya almacenados en Carpeta 2.
+2. Ejecutar análisis por idioma y persistir resultados trazables al ID y hash del texto fuente.
+3. Registrar versión de analizador, métricas, hallazgos, errores y limitaciones.
+4. Probar el recorrido completo archivo → lectura → interpretación → resultado.
+5. Publicar una matriz con los 30 idiomas y ejecuciones reales; cero si no existe resultado.
+
+No declarar interpretación completada a partir de código compilado, fixtures ni ejemplos desconectados.

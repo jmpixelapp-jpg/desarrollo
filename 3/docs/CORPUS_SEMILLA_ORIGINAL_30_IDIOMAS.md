@@ -55,3 +55,16 @@ La prueba comprueba 30 códigos, IDs únicos, ausencia declarada de fuentes de t
 - Readiness de adquisición: **0/97**.
 
 Los 60 registros repiten las salvaguardas de procedencia: autoría asistida, revisión/titularidad humana pendientes, sin fuentes de terceros, sin traducción desde otra semilla y excluidos expresamente de los contadores de corpus empírico. La prueba automatizada comprueba cantidad, unicidad, distribución por idioma y esos estados. El éxito técnico de la prueba no constituye validación lingüística.
+
+## Ampliación regional 1 — 20 variantes
+
+Se añadieron 20 textos redactados independientemente y etiquetados para las variantes `en-US`, `en-GB`, `en-CA`, `en-AU`, `zh-Hans`, `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `es-ES`, `es-MX`, `es-AR`, `es-419`, `fr-FR`, `fr-CA`, `fr-BE`, `de-DE`, `de-AT`, `de-CH`, `ru-RU` y `ru-UA`.
+
+- Datos: `data/corpus-original-seed-30/regional-expansion-20.jsonl`.
+- Manifiesto: `data/corpus-original-seed-30/regional-expansion-20.manifest.json`.
+- Prueba: `tests/original-seed-corpus-30.test.mjs`.
+- Cobertura etiquetada acumulada: **50/97** (30 códigos base + 20 variantes regionales).
+- Variantes aún sin pieza regional específica: **47/97**.
+- Corpus empírico acreditado: **0**; readiness: **0/97**.
+
+Las etiquetas regionales expresan el perfil de redacción pretendido, no una certificación dialectal. Cada pieza requiere revisión independiente antes de considerarse representativa de su comunidad lingüística.

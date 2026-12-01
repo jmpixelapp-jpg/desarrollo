@@ -1,3 +1,14 @@
+### 2026-12-01 — Directriz permanente para priorizar inclusión efectiva de los 30 idiomas
+
+- Se creó `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` como instrucción rectora para futuras sesiones.
+- Se colocó el enlace/directriz al principio de `README.md`, `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` y `ESTADO_Y_PROGRESO.md`.
+- Se actualizó `PLAN_DE_TRABAJO.md` con tareas P0 de producción de textos en 30/30 idiomas y cobertura específica de 97 variantes.
+- Regla central: cada lote sintético debe incluir los 30 idiomas con textos originales redactados directamente en cada lengua; las variantes regionales requieren contenido propio. Infraestructura secundaria queda subordinada a producción multilingüe.
+- Se fijó la separación de contadores: sintético, regional producido, revisado, humano recibido, bytes verificados y admitido.
+- Estado de partida: 60 textos sintéticos originales en batch-001 (2 por idioma); las 97 adaptaciones regionales siguen como tareas, no textos producidos; corpus humano auténtico admitido 0.
+- La primera CI detectó una aserción de longitud incorrecta para CJK; se corrigió en commit `61083546`. La nueva ejecución debe confirmarse antes de declarar el lote validado.
+- La prioridad no se considera satisfecha por más módulos, pruebas de infraestructura o documentación: exige contenido lingüístico real y cobertura demostrable 30/30 y por variante.
+
 ### 2026-11-30 — Revalidación CI del HEAD y persistencia del bloqueo externo
 
 - HEAD documental `8ba7e01dc3fff2454ed6d61b06e57654010128c9`: Área 3 [#46550857788](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550857788) terminó **SUCCESS** (typecheck, build y tests).

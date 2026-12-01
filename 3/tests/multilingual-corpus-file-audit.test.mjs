@@ -209,3 +209,27 @@ test("flags short text for review without blocking byte verification",async t=>{
  const {manifest}=await fixture(t),report=await auditMultilingualCorpusManifest(manifest);
  assert.equal(report.records[0].status,"verified-bytes"); assert.ok(report.records[0].observations.includes("canonical-text-short-review"));
 });
+
+test("flags bidi formatting controls but preserves legitimate joiners",async t=>{
+ const content="Texto árabe legítimo يستخدم رابطًا بين الحروف"+String.fromCodePoint(0x202e),bytes=Buffer.from(content);
+ const {manifest,record,root}=await fixture(t,Buffer.from("source"),bytes);
+ Object.assign(record,{language:"ar",scripts:["Arab"],canonicalTextSha256:hash(bytes),canonicalTextUtf8ByteLength:bytes.byteLength,canonicalTextLengthUtf16:content.length});
+ await writeFile(path.join(root,"snapshots","canonical.txt"),bytes);await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const report=await auditMultilingualCorpusManifest(manifest);
+ assert.ok(report.records[0].observations.includes("canonical-text-bidi-control-review"));
+ const joinerText="می‌خواهم این متن فارسی با نیم‌فاصله حفظ شود و نباید به عنوان کنترل bidi علامت بخورد.";
+ const joinerBytes=Buffer.from(joinerText);
+ Object.assign(record,{canonicalTextSha256:hash(joinerBytes),canonicalTextUtf8ByteLength:joinerBytes.byteLength,canonicalTextLengthUtf16:joinerText.length});
+ await writeFile(path.join(root,"snapshots","canonical.txt"),joinerBytes);await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const joinerReport=await auditMultilingualCorpusManifest(manifest);
+ assert.ok(!joinerReport.records[0].observations.includes("canonical-text-bidi-control-review"));
+});
+test("flags low expected-script proportion for human review without replacing the minimum script check",async t=>{
+ const content="abc "+ "1234567890 ".repeat(15),bytes=Buffer.from(content);
+ const {manifest,record,root}=await fixture(t,Buffer.from("source"),bytes);
+ Object.assign(record,{language:"en",scripts:["Latn"],canonicalTextSha256:hash(bytes),canonicalTextUtf8ByteLength:bytes.byteLength,canonicalTextLengthUtf16:content.length});
+ await writeFile(path.join(root,"snapshots","canonical.txt"),bytes);await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const report=await auditMultilingualCorpusManifest(manifest);
+ assert.ok(report.records[0].observations.includes("canonical-text-low-expected-script-ratio-review"));
+ assert.equal(report.records[0].status,"verified-bytes");
+});

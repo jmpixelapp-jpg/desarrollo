@@ -153,7 +153,7 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
         }
         if (text.trim().length === 0) findings.push("canonical-text-empty-or-whitespace");
         if (text !== text.normalize("NFC")) findings.push("canonical-text-not-nfc");
-        if (/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]/u.test(text)) {
+        if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/u.test(text)) {
           findings.push("canonical-text-control-character");
         }
         findings.push(...scriptEvidence(text, record.language, record.scripts));

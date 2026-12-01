@@ -2338,3 +2338,22 @@ Cobertura: 20 fuentes ejecutables; siete adaptadores sin fuente registrada.
 - [x] Integración global 1→2→3: success; las suites incluidas reportan 861/861, 656/656, 1077/1077 y 21/21 (#46543016127).
 - [x] Verificar 20 operaciones declaradas, límite de 20 fuentes y 27 adaptadores/27 pruebas unitarias.
 - [x] Corregir la matriz: existen ocho archivos de integración de workflow que cubren las veinte fuentes en grupos.
+
+
+## PRIORIDAD RECTORA — 30 IDIOMAS: OBTENCIÓN ANTES QUE INTERPRETACIÓN
+
+Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes de elegir la siguiente tarea. Este bloque reemplaza el orden anterior cuando haya conflicto.
+
+### Fase A — obtención y preservación de datos (prioridad absoluta)
+- [ ] Auditar el estado real de adquisición para cada uno de los 30 idiomas de la matriz: formatos, decodificación, Unicode, detección/variante, segmentación, offsets, estructura y cobertura.
+- [ ] Cerrar los perfiles y pruebas independientes de cada idioma; cubrir escrituras CJK, tailandesa y RTL, texto mixto, diacríticos y variantes.
+- [ ] Verificar evidencia literal y offsets contra el original, pérdidas, omisiones, duplicados, truncamientos y límites por formato.
+- [ ] Validar el flujo 1→2→3 con fixtures multilingües, manteniendo la propiedad de cada área y sin duplicar módulos ajenos.
+- [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código.
+
+### Fase B — interpretación correcta (bloqueada hasta Puerta A)
+- [ ] Solo después de A: completar y evaluar por idioma morfología, sintaxis, semántica, referencias, entidades, coreferencia, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento y pragmática.
+- [ ] Validar cada fenómeno con corpus, métricas, ambigüedades y revisión humana cuando corresponda; no extrapolar resultados entre idiomas.
+- [ ] Superar Puerta B con evidencia 30/30 antes de declarar interpretación multilingüe completa.
+
+**Estado honesto al añadir esta prioridad:** ambas fases siguen abiertas; este cambio es documental y no acredita implementación ni validación de ningún idioma adicional.

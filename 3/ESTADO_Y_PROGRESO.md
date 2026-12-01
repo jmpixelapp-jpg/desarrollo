@@ -3124,3 +3124,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Los tests usan fixtures sintéticos; no representan adquisición ni aumentan el conteo de documentos humanos.
 - Estado material sin cambios: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados.
 - CI para el HEAD actualizado: pendiente de observar; no se declara validado hasta recibir resultados.
+
+
+## 2026-12-01 — Segunda corrección de regresiones de CI
+
+- Typecheck de Área 3 volvió a pasar; suite inicial del HEAD anterior: 1160 aprobadas, 2 fallidas.
+- Se corrigieron las expectativas de los códigos diagnósticos del test de exclusión de terceros para coincidir con los identificadores históricos efectivamente emitidos por el evaluador.
+- Se corrigió la expectativa de longitud de textos chinos: el umbral de puntos de código es 20 para `zh` y 40 para los demás idiomas; el test sigue comprobando longitud Unicode, no bytes UTF-16.
+- Los cambios solo afectan pruebas; no se alteró el contenido semilla ni su estado `ORIGINAL_AUTHORED_UNREVIEWED`.
+- Reejecución CI sobre los commits correctivos pendiente de completar.

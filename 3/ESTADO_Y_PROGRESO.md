@@ -3156,3 +3156,11 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - [x] Rechazar códigos base no incluidos en los 30 idiomas o `und`.
 - [x] Rechazar variantes repetidas en una misma etiqueta.
 - [ ] Confirmar CI del HEAD correctivo; el primer workflow registró 1 fallo de fixture, no de type-check.
+
+## Actualización de locale y CI — 2026-12-01
+
+- [x] Resolver regional conectado al catálogo de 97 etiquetas target.
+- [x] Prueba exhaustiva para las 97 asignaciones del catálogo.
+- [x] Documentar que asignación de catálogo no equivale a equivalencia lingüística ni validación humana.
+- [ ] Confirmar type-check/build/tests del HEAD posterior.
+- [ ] Separar y resolver fallos de type-check de integración cruzada en áreas 1/2; la ejecución anterior reportó errores en módulos de otras áreas.

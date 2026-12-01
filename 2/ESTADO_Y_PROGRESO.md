@@ -932,7 +932,7 @@ Se incorporó un extractor propio que recorre el texto declarado para cada uno d
 - `2/package.json`: cero dependencias de runtime declaradas; TypeScript `^5.9.3` como única dependencia directa de desarrollo; Node.js `>=22.13.0` como plataforma.
 - Tree de Área 2: no se encontró lockfile; por ello no queda acreditado el árbol transitivo.
 - Imports: 33 módulos existentes revisados antes del nuevo módulo; no se identificaron imports externos. El módulo nuevo añade solo un import de tipos local.
-- Tests: 38 pruebas existentes y la nueva, sin frameworks de terceros; usan Node built-ins y módulos/helpers locales.
+- Tests: 40 pruebas versionadas (38 preexistentes y dos nuevas), sin frameworks de terceros; usan Node built-ins y módulos/helpers locales. Una prueba propia automatiza el control del manifiesto/imports/cargas/procesos/red.
 - No se identificaron procesos externos, ejecutables, llamadas de red ni servicios. Las expresiones `import()` vistas en un fichero son referencias de tipos TypeScript.
 - Se identificó dependencia de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y de `String.normalize`/case conversion en diez módulos. Son APIs nativas del runtime, no paquetes externos, pero dejan pendiente crear algoritmos Unicode propios.
 - No hay corpus/modelos externos como archivos independientes en el árbol de Área 2; las tablas y vocabularios embebidos necesitan inventario de autoría y procedencia.

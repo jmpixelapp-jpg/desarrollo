@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.28. Prioridad rectora P0: obtención de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Hay prototipos/patrones experimentales parciales en inglés, español y portugués, pero no validación integral de esos idiomas. Área 1 también declara 0/30 paquetes completos en su inventario de fuentes; UD 2.19, CLDR 49, OMW, OPUS-100 y Common Voice son candidatos aún no incorporados/licenciados. Debe superarse G-DATA-30 antes de depender de esos recursos. En los workflows #46545636431 (global) y #46545636433 (Área 2→3) del commit fdd1bb415286cb4ac82cddf6390f114e47f073db, typecheck/build pasó. Área 1 pasó 861/861, Área 3 1082/1082, integración 2→3 15/15 y E2E global 23/23; la suite de Área 2 obtuvo 663/666 por tres expectativas antiguas de pruebas (dos esperaban paquete 0.12.26 y una no enumeraba la nueva capacidad programática). Las tres expectativas ya se actualizaron; falta repetir CI para confirmar 666/666. La compilación del sobre y las integraciones han pasado, pero no se declara aún la suite de Área 2 validada. No se deduce completitud de los 30 idiomas por compilar ni por aceptar locales.
+**Estado:** paquete autónomo v0.12.29. Prioridad rectora P0: obtención de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Hay prototipos/patrones experimentales parciales en inglés, español y portugués, pero no validación integral de esos idiomas. Área 1 también declara 0/30 paquetes completos en su inventario de fuentes; UD 2.19, CLDR 49, OMW, OPUS-100 y Common Voice son candidatos aún no incorporados/licenciados. Debe superarse G-DATA-30 antes de depender de esos recursos. En los workflows #46545636431 (global) y #46545636433 (Área 2→3) del commit fdd1bb415286cb4ac82cddf6390f114e47f073db, typecheck/build pasó. Área 1 pasó 861/861, Área 3 1082/1082, integración 2→3 15/15 y E2E global 23/23; la suite de Área 2 obtuvo 663/666 por tres expectativas antiguas de pruebas (dos esperaban paquete 0.12.26 y una no enumeraba la nueva capacidad programática). Las tres expectativas ya se actualizaron; falta repetir CI para confirmar 666/666. La compilación del sobre y las integraciones han pasado, pero no se declara aún la suite de Área 2 validada. No se deduce completitud de los 30 idiomas por compilar ni por aceptar locales.
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.28
+**Versión del paquete:** 0.12.29
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
@@ -939,3 +939,20 @@ Se incorporó un extractor propio que recorre el texto declarado para cada uno d
 - Resultado documentado en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`: OWN-02-01 PARCIALMENTE CERRADA, no certificación total.
 
 **Siguiente trabajo:** crear algoritmos Unicode y segmentación internos (OWN-02-02), auditar procedencia de cada tabla lingüística, y continuar DATA-02/03 hacia corpus reales propios por variante y señales de mayor nivel. No incorporar dependencias externas ni cambiar el orden de adquisición antes de interpretación.
+
+
+## Avance 0.12.29 — segmentación propia de grafemas DATA-02
+
+**Fecha:** 2026-11-30. **ID:** `2-GRAPHEME-30-SEG-001`. **Código:** `src/grapheme-segmentation.ts` 0.1.0. **Integración:** `src/source-surface-observations.ts`.
+
+Se creó un segmentador de grafemas propio, sin `Intl.Segmenter`, con tablas internas de propiedades y reglas seleccionadas para CR/LF, Extend, SpacingMark, ZWJ, Prepend, Hangul, indicadores regionales, secuencias Extended_Pictographic aproximadas y subconjunto de conjunciones Devanagari/Bengali/Tamil. Conserva `surface` literal y offsets UTF-16. Los presupuestos no emiten un clúster incompleto y señalan el inicio exacto de la zona pendiente. La observación de superficie ahora entrega puntos de código y grafemas en una misma respuesta.
+
+**Pruebas añadidas:** `tests/grapheme-segmentation.test.mjs` con 12 grupos: 30 códigos, combinantes, CR/LF/controles, emoji ZWJ/modificadores/banderas, Hangul, vocales y conjunciones índicas, diacríticos árabes/hebreos, límites, sustitutos aislados, entradas inválidas y texto vacío. `tests/source-surface-observations.test.mjs` verifica que la capa integrada recomponga las 30 muestras.
+
+**CI del primer intento (commit 962899fb53b35d2b80765283bb7d11b62de972ce):** typecheck/build de las áreas 1/2/3 aprobados; las suites de Área 1 y Área 3 aprobaron, y la integración 2→3 pasó 15/15. Área 2 falló por dos errores de pruebas: el parser del guard de imports confundía una cadena literal `"from"` del léxico preposicional con un import y una expectativa antigua de `processedTextUnits` no contemplaba la reserva del último grafema incompleto. Se corrigió el parser para limitarse a declaraciones `import` y se actualizó la prueba para exigir que el clúster incompleto quede en `unprocessedRange`. La nueva CI de esos cambios todavía está pendiente.
+
+**Límites:** algoritmo Unicode parcial, no equivalente a UAX #29 completo ni validado con corpus lingüísticos reales. No segmenta palabras de forma lingüística. Los doce grupos y las muestras por idioma son fixtures sintéticos; no acreditan adquisición integral 30/30.
+
+**Gates:** G-DATA-30 0/30 paquetes completos acreditados; G-EXTRACT-30 0/30 adquisición integral validada; Fase 2 de interpretación BLOQUEADA. Área 1 declara que los 30 manifiestos son plantillas vacías con `resources: []`; no hay corpus autorizados incorporados en esos paquetes.
+
+**Siguiente paso:** ampliar las tablas y reglas propias, implementar segmentación de palabras por escritura/idioma, obtener corpus propios auténticos y revisados por variante, y medir exactitud de límites/omisiones antes de cualquier interpretación.

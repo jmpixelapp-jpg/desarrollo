@@ -1807,3 +1807,14 @@ Se publicaron el kit vacío (`review-templates.jsonl` + `registry.json`), siete 
 
 La guía se sincroniza: word-segmentation y sentence-segmentation ya tienen sondas candidatas publicadas. B32 prepara la revisión humana de la primera. Permanecen 60/1.358 pares declarados/integridad verificada, 0 pares con revisión aprobada, 1.298 pares sin recurso y 0/30 paquetes READY_OFFLINE. Próximas brechas: morphology, syntax, names-transliteration y corpus humanos originales/gold; ninguna debe contarse como resuelta por borradores de IA.
 
+
+
+## 2026-12-01 — revisión profunda de continuidad y prioridad de contenido
+
+Se identificaron órdenes históricas contradictorias que llevaban cada continuación a auditar treebanks, construir herramientas, generar kits o esperar corpus humanos. También se corrigió la afirmación obsoleta de que los 30 manifiestos estaban vacíos: cada uno tiene tres recursos activos en el tag base, todos con revisión pendiente.
+
+Se crea docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato único y se sincronizan instrucciones, guía, prioridad, plan, estado, README y documentos de captación. El plan de corpus humano queda delimitado a su vía de recepción/aprobación y ya no suspende la creación interna AUT-DATA-30.
+
+**Instrucción para cada sesión:** producir contenido lingüístico nuevo en archivos de datos. Primera tanda pendiente: cuatro textos nuevos en cada uno de los 30 idiomas base (120 registros); después, material específico para las 67 variantes y datos de morfología/sintaxis, léxico, nombres/transliteración, narrativa y diálogo. No contar kits vacíos ni scripts como avances de idioma.
+
+**Honestidad de métricas:** un borrador original asistido es contenido propio efectivamente producido; no equivale a corpus humano, gold ni paquete aprobado. Baseline: 60/1.358 pares íntegros, 0 aprobados, 1.298 faltantes y 0/30 READY_OFFLINE. Este commit es documental: no añade textos ni recursos de datos.

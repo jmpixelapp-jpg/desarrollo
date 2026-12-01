@@ -1582,3 +1582,16 @@ Se corrigió el umbral para usar `[...text].length >= 20`, número de puntos de 
 **CI:** pendiente de ejecución sobre el HEAD que incluye la corrección de longitud Unicode de LNG-011B.18 y este lote. No se atribuye aprobación de pruebas todavía.
 
 **Límites:** autoría asistida, un solo responsable, revisión nativa/regional/derechos/privacidad pendiente, no empírico ni gold, fuera de manifiestos; G-DATA-30 no cambia.
+
+
+## CI consolidada — AUT-DATA-30, LNG-011B.18 y LNG-011B.19 (2026-12-01)
+
+Sobre el HEAD `f1be208209c51e006d0ac836c23ccc3ec76e5ba0`, workflow 46696533948:
+- Typecheck/build de las tres áreas correctos.
+- Área 1 997/1000: pruebas de colección base 808–810 y regionales 811–816 aprobadas; tres fallos previos en CLDR supplemental (320) y UCD (970, 972).
+- Área 2 887/889: dos fallos en el piloto de corpus asistido por IA, en su carpeta propietaria.
+- Área 3 1202/1206: cuatro fallos de readiness/report/locale, en su carpeta propietaria.
+- Integración cruzada 21/21.
+- Workflow global FAILURE; no declarar CI verde.
+
+Los seis tests nuevos verifican 67 tags, 134 textos, las dos clases por tag y rechazo de lotes incompletos. Las muestras base también pasan. Los archivos permanecen en `drafts/`; el éxito mecánico no cambia los estados pendientes ni convierte borradores en corpus empírico/gold. No se modificaron archivos fuera de `1/`.

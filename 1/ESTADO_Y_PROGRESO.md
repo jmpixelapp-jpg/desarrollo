@@ -1950,3 +1950,19 @@ Se añadieron:
 **Límite de aceptación:** no se incorporaron muestras a los manifiestos de los 30 paquetes. No hay revisión lingüística humana ni expediente de derechos/privacidad acreditado para estos textos; no son corpus empírico, corpus de diálogo gold ni datos aprobados. La colección solo prepara material para revisión competente.
 
 **Estado global no cambia:** 60/1.358 pares declarados, 1.298 pares faltantes, 1.358 pares sin aprobación, 0/30 `READY_OFFLINE`; G-DATA-30 sigue `BLOCKED`. Las pruebas recién añadidas están pendientes de ejecución en CI; no se declara typecheck, build ni suite aprobada por este cambio.
+
+## Evidencia CI — LNG-011B.17 (2026-12-01)
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692796574  
+**Commit probado:** `d3163b458a5c7b4aaff68fbda599304906826bfc`.
+
+- Type-check y build de las áreas 1, 2 y 3: correctos.
+- Las tres pruebas de la colección nueva pasaron en Área 1: casos 808, 809 y 810 (90 registros/30 idiomas, parseo y estados de revisión pendientes, rechazo del lote incompleto).
+- Área 1: 991/994 pruebas; las tres fallidas no pertenecen a la colección nueva:
+  1. `tests/cldr-supplemental-reference-data.test.mjs:38`: digest de `attributeValueValidity.xml` distinto del valor fijado en el manifiesto (esperado `4ad5862f…`, observado `146734bb…`).
+  2. `tests/ucd-reference-data.test.mjs:12`: el test espera 28 recursos y el inventario actual devuelve 29.
+  3. `tests/ucd-reference-data.test.mjs:48`: `auxiliary/LineBreakTest.txt` conserva digest provisional de ceros; el archivo leído devuelve `fd9ff9ec…`.
+- Integración real entre áreas: 21/21 aprobada.
+- El workflow completo terminó en FAILURE por fallos independientes de las suites de áreas 1, 2 y 3; no se declara CI global verde.
+
+**Conclusión acotada:** la compilación y las tres pruebas nuevas de LNG-011B.17 están verificadas en el commit indicado. No se acredita revisión lingüística humana, derechos/privacidad aprobados, corpus empírico ni gold. G-DATA-30 sigue bloqueada y la cobertura oficial no cambia.

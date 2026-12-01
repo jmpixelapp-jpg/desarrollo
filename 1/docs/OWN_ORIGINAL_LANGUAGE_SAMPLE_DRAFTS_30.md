@@ -96,3 +96,19 @@ Esta entrega aumenta la cantidad de borradores de texto original disponibles par
 - G-DATA-30 continúa `BLOCKED`.
 
 No iniciar LNG-012 ni interpretación lingüística a partir de esta colección. El paso siguiente es revisión real por hablantes competentes de cada idioma, corrección solo con evidencia y adquisición de materiales con autoría/derechos directos suficientes. Después se prepara una colección documental auténtica por variante, no se convierten estos borradores en corpus humanos por decisión automática.
+
+## Evidencia CI — LNG-011B.17 (2026-12-01)
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692796574  
+**Commit probado:** `d3163b458a5c7b4aaff68fbda599304906826bfc`.
+
+- Type-check y build de las áreas 1, 2 y 3: correctos.
+- Las tres pruebas de la colección nueva pasaron en Área 1: casos 808, 809 y 810 (90 registros/30 idiomas, parseo y estados de revisión pendientes, rechazo del lote incompleto).
+- Área 1: 991/994 pruebas; las tres fallidas no pertenecen a la colección nueva:
+  1. `tests/cldr-supplemental-reference-data.test.mjs:38`: digest de `attributeValueValidity.xml` distinto del valor fijado en el manifiesto (esperado `4ad5862f…`, observado `146734bb…`).
+  2. `tests/ucd-reference-data.test.mjs:12`: el test espera 28 recursos y el inventario actual devuelve 29.
+  3. `tests/ucd-reference-data.test.mjs:48`: `auxiliary/LineBreakTest.txt` conserva digest provisional de ceros; el archivo leído devuelve `fd9ff9ec…`.
+- Integración real entre áreas: 21/21 aprobada.
+- El workflow completo terminó en FAILURE por fallos independientes de las suites de áreas 1, 2 y 3; no se declara CI global verde.
+
+**Conclusión acotada:** la compilación y las tres pruebas nuevas de LNG-011B.17 están verificadas en el commit indicado. No se acredita revisión lingüística humana, derechos/privacidad aprobados, corpus empírico ni gold. G-DATA-30 sigue bloqueada y la cobertura oficial no cambia.

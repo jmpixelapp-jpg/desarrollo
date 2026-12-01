@@ -1538,3 +1538,10 @@ Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/de
 **Verificación:** durante la preparación se comprobaron en memoria 30 códigos, 90 filas generadas, 90 IDs únicos y tres clases por idioma. El verificador/test están añadidos, pero aún **no se han ejecutado localmente ni en CI**. No se afirma que typecheck, build o pruebas hayan pasado en este commit. El SHA-256 definitivo se calcula al ejecutar el verificador sobre el archivo publicado.
 
 **Estado:** 0/30 paquetes READY_OFFLINE; G-DATA-30 sigue bloqueada. El paso siguiente es ejecutar el verificador y las pruebas en CI; después obtener revisión nativa y expediente de derechos/privacidad reales. No promover estos borradores a recursos funcionales sin esa evidencia.
+
+
+## Corrección de estado por CI — LNG-011B.17 (2026-12-01)
+
+Se reemplaza el estado pendiente de la nota de creación anterior con la evidencia posterior del workflow 46692796574, commit `d3163b458a5c7b4aaff68fbda599304906826bfc`: typecheck/build de las tres áreas correctos; los tres nuevos tests de colección aprobados; Área 1 991/994 por tres verificaciones CLDR/UCD previas fallidas; integración entre áreas 21/21. El workflow completo queda FAILURE por errores en las suites de otras áreas y las tres pruebas de referencia de Área 1. Ver el informe específico en `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.
+
+No se modificó ni recalculó ningún recurso CLDR/UCD, ni se editó otra área. El verificador nuevo se ejecutó indirectamente a través de sus pruebas, que calcularon un SHA-256 válido en ejecución; la suite no publica el digest como texto fijo. No se declara el comando CLI independiente como ejecutado.

@@ -381,3 +381,10 @@ Se incorporó la familia `orthography-unicode` para el tag base de cada idioma: 
 Se creó `data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl` con tres textos distintos por cada código base: descripción, micro-narración y diálogo de dos turnos (90 registros). Los contenidos se redactaron expresamente para el proyecto y se etiquetaron como `assistant-authored-original-draft`; no se copiaron datasets ni corpus de terceros. El lote se encuentra fuera de `manifest.resources`, no se distribuyó entre las variantes regionales y no se declaró corpus empírico.
 
 Se añadió un verificador JSONL y pruebas de esquema, cobertura, unicidad y rechazo de lote incompleto. Las revisiones de hablante nativo, derechos y privacidad continúan pendientes. Por tanto, este trabajo no modifica los 60 pares familia × variante declarados, los 1.298 pares faltantes, los 1.358 pares no aprobados ni los 0/30 paquetes `READY_OFFLINE`. G-DATA-30 sigue bloqueada. Detalles: `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.
+
+
+## Verificación posterior — LNG-011B.17 (2026-12-01)
+
+El workflow 46692796574 verificó typecheck/build de las tres áreas y aprobó las tres pruebas nuevas del lote (90 muestras, consistencia JSONL/estados y rechazo de lote incompleto). La suite total de Área 1 fue 991/994 por tres fallos ajenos al lote en validaciones de snapshot CLDR/UCD; integración real entre áreas, 21/21. El flujo global terminó en FAILURE por fallos adicionales de las suites de otras áreas. Evidencia y diagnósticos en `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.
+
+Esta verificación técnica no aprueba textos, no concede derechos, no transforma los borradores en corpus empírico y no mueve ningún contador. G-DATA-30 continúa bloqueada.

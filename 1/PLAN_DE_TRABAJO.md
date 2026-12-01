@@ -1424,3 +1424,16 @@ El verificador confirma 30 archivos de borrador con 32 filas por idioma (960), 6
 - [ ] Continuar LNG-011B en familias restantes y 97 tags; mantener LNG-012 bloqueada hasta G-DATA-30.
 
 **Resultado aceptado de esta tanda:** colección preliminar de 90 borradores disponibles para revisión; **ningún aumento** de paquetes completos ni de pares de cobertura aprobada.
+
+
+## LNG-011B.17 — resultado de CI (2026-12-01)
+
+- [x] Typecheck/build de las tres áreas en el workflow 46692796574.
+- [x] Tres pruebas nuevas de la colección: aprobadas (casos 808–810).
+- [x] Integración real entre áreas: 21/21.
+- [ ] Resolver los tres fallos previos de Área 1 en referencias CLDR/UCD; no alterar hashes o conteos sin recuperar y verificar los bytes fuente.
+- [ ] Resolver los fallos independientes de las suites de Áreas 2 y 3 en sus carpetas propietarias.
+- [ ] Obtener revisión humana competente, cesión/derechos y privacidad para cada borrador antes de cualquier promoción.
+- [ ] Obtener documentos auténticos originales por variante con fuentes/titulares independientes, géneros y splits sin fuga.
+
+El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas aprobadas, calidad lingüística/derechos pendientes y **ningún cambio en G-DATA-30**.

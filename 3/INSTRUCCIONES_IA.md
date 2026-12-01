@@ -283,3 +283,7 @@ Casos especiales: Chinese-GSD = Traditional Chinese; Chinese-GSDSimp deriva auto
 ## Auditoría de procedencia y continuidad antes de admitir corpus — 2026-11-30
 
 Leer `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md` antes de recomendar o descargar treebanks. El campo Includes text no acredita derechos del texto subyacente. French-GSD/Thai-TUD son sentence-shuffled; Ukrainian-IU/Romanian-RRT/Dutch-Alpino requieren auditoría de separación documental; English-EWT y AnCora requieren aclarar derechos de textos fuente; Portuguese-Bosque separa variantes; Chinese-GSDSimp es conversión derivada; Polish-PDB mezcla fuentes y material paralelo. No rebajar los requisitos del readiness ni confundir candidatos externos con paquetes propios de Área 1.
+
+## Common Voice 27.0 — candidato externo de voz, no corpus literario
+
+Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista Common Voice Scripted Speech 27.0 para los 30 idiomas objetivo bajo CC0-1.0; es material de voz/ASR con transcripciones de frases, no corpus de libros/documentos completos ni gold morfosintáctico. No declararlo paquete propio ni READY_OFFLINE. Mantener locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO separados. Antes de uso, verificar licencia y waiver de textos por dataset, privacidad y prohibición de identificar hablantes. No descargar desde Área 3: solicitar al productor una ruta externa aislada y evidencia de adquisición.

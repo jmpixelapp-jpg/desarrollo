@@ -33,6 +33,18 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.checkedUtf16Spans>0);
   assert.equal(report.variants.length,97);
   assert.ok(report.variants.every(item=>item.documentCount===3));
+  assert.equal(report.adversarialStressProbeCount,97);
+  assert.equal(report.adversarialStressCompleteCount,97);
+  assert.equal(report.adversarialStressPartialCount,0);
+  assert.equal(report.adversarialStressVariants.length,97);
+  assert.ok(report.adversarialStressVariants.every(item=>item.status==="complete"));
+  assert.ok(report.adversarialStressVariants.every(item=>item.scriptCoverageComplete));
+  assert.ok(report.adversarialStressVariants.every(item=>item.directionSignalPresent));
+  assert.ok(report.adversarialStressVariants.every(item=>item.malformedSurrogates===1));
+  assert.ok(report.adversarialStressVariants.every(item=>item.zwjEmojiPreserved));
+  assert.ok(report.adversarialStressVariants.every(item=>item.regionalIndicatorPairPreserved));
+  assert.ok(report.adversarialStressCheckedSpans>0);
+  assert.ok(report.adversarialStressGraphemeClusters>0);
   assert.ok(report.variants.every(item=>item.scriptCoverageComplete));
   assert.ok(report.variants.every(item=>item.directionSignalPresent));
   assert.ok(report.variants.every(item=>item.graphemeClusters>0));

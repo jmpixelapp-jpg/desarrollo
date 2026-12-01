@@ -100,3 +100,9 @@ Ficha: \`../../docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`; reporte: \`../../
 Además de unidades textuales, la CI somete grafemas (\`maxGraphemes:1\`), citas (\`maxQuoteMarks:1\`) y números (\`maxCandidates:1\`) a presupuesto mínimo en cada variante. Resultado: 97/97 cortes parciales intencionales por capa; colas literales preservadas. No se cuentan como procesadas ni se agregan al corpus.
 
 Ficha: \`../../docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; reporte: \`../../reports/DATA-22-layer-budgets-97-2026-12-01.json\`.
+
+## DATA-24 — robustez del piloto (0.12.72)
+
+Se añadió `../../tests/source-acquisition-boundary-regressions.test.mjs`. Recorre las 97 variantes con fixtures sintéticos originales: CRLF, selectors, ZWJ, RI, enlaces Indic, citas anidadas, números con separadores y presupuestos en textos largos. Las pruebas de Área 2, build, auditoría del piloto e integración 2→3 pasaron en CI #46707402776.
+
+No se añadieron filas al JSONL ni recursos a manifiestos. Los fixtures no equivalen a corpus humano, gold ni cobertura dialectal. Estado humano: 0 documentos; G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA.

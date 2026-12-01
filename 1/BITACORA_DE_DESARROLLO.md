@@ -1727,3 +1727,10 @@ Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711157937 
 Los tres fallos restantes son anteriores e independientes: hashes de XML suplementarios CLDR; número de descriptores UCD esperado 28 frente a 29; hash placeholder de `auxiliary/LineBreakTest.txt`. Área 2: 898/898 PASS y auditoría IA 30/97 PASS; Área 3: build PASS y 1259/1259 PASS; integración cruzada 21/21 PASS. CI global FAILURE únicamente por los tres checks CLDR/UCD de Área 1.
 
 La colección de palabras sigue siendo borrador asistido no empírico, no gold y con revisión humana pendiente. Los manifiestos activos permanecen sin cambios y G-DATA-30 sigue bloqueada.
+
+
+## 2026-12-01 — LNG-011B.28: sondas candidatas de segmentación de oraciones para 97 variantes
+
+Se añadieron `scripts/create-own-sentence-segmentation-draft.mjs`, `tests/own-sentence-segmentation-drafts.test.mjs`, comandos npm y documentación. Se publicó un lote original asistido de 194 muestras (dos por cada uno de los 97 tags) con 388 spans propuestos. Cada muestra conserva los segmentos `sentence` y los separadores, con offsets UTF-16 contiguos y texto reconstruible. Chino Hans/Hant se separa en el campo `writingSystem`, manteniendo `Hani` como script Unicode; RTL está marcado para ar/ur/fa/he; las fronteras tailandesas quedan explícitamente como candidatas con revisión pendiente.
+
+La colección sigue en `drafts/`: no gold, no empírica, pendiente de revisión nativa/adjudicación, `packageIntegration=false` y `gData30Effect=none`. No se modifican manifiestos activos. Prueba estructural y comparación byte a byte de los datos publicados pendientes de CI.

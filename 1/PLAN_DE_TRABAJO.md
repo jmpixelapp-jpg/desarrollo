@@ -1226,3 +1226,17 @@ La auditoría debe distinguir por par idioma/familia/variante: recurso declarado
 ## Estado de auditoría 1.1.0 — CI aprobada
 
 El informe granular pasó CI (#46563430660) con build/typecheck, Área 1 923/923, Área 2 755/755, Área 3 1143/1143 e integración 21/21. Próxima brecha prioritaria: vincular las referencias de derechos/titular de cada documento JSONL a un expediente de cesión real y comprobar alcance de idioma/variante/familia/uso antes de aceptar recursos. No convertir una referencia de cadena en aprobación legal.
+
+## LNG-011B.6 — datos regionales CLDR 49 adquiridos
+
+**Hecho:** 29 XML regionales con contenido incorporados desde el commit CLDR fijado, 6.140.835 bytes, 18 grupos de idioma. Manifiesto: `data/reference/cldr/49/VARIANT_MANIFEST.json`; verificador: `npm --prefix 1 run verify:cldr-variant-reference`; documentación: `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+**Control de alcance:** auditoría de 97 tags: 59 locales con contenido (30 base +29 adicionales), 34 XML solo de identidad y 4 tags sin archivo directo. No contar stubs ni asumir que la etiqueta regional dispone de datos propios cuando el fichero es solo una identidad vacía. Resolver alias/likely-subtags por separado.
+
+**Siguiente ejecución obligatoria:**
+1. Consultar CI del commit más reciente y corregir cualquier fallo de typecheck/build/tests; no marcar validado hasta tener run exitoso.
+2. Ejecutar `npm --prefix 1 run verify:cldr-reference` y `npm --prefix 1 run verify:cldr-variant-reference` en el entorno local/CI; registrar salida y bytes.
+3. Resolver los 4 tags CLDR sin archivo directo y documentar qué 34 locales solo heredan contenido, sin contarlos como datos regionales independientes.
+4. Continuar LNG-011A.3: cerrar derechos del texto de cada treebank antes de incorporarlo; los README/licencias de anotación no autorizan automáticamente los textos fuente.
+5. Preparar recepción de recursos propios creados/encargados con cesión verificable y revisión humana; cubrir las 14 familias por variante, no solo CLDR.
+6. Mantener 0/30 paquetes propios completos y G-DATA-30 bloqueada hasta que los recursos auténticos, derechos, integridad y revisión superen la auditoría. No iniciar LNG-012.

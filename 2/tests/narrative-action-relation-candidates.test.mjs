@@ -142,3 +142,43 @@ test("marks relation discovery partial when maxCandidates omits additional match
   assert.ok(limited.warnings.some(item => item.includes("maxCandidates")));
   assert.ok(limited.omissions.some(item => item.includes("cantidad exacta no se calculó")));
 });
+
+
+test("matches composed evidence to a decomposed action lexicon key using the project Unicode view", () => {
+  const source = snapshot("Ana perdió la llave y sonrió.");
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects, actionLexicon
+  });
+  const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
+    snapshot: source, entities
+  });
+  const decomposedActionDiscovery = {
+    ...objectDiscovery,
+    candidates: objectDiscovery.candidates.map(candidate => ({
+      ...candidate,
+      actionPhrase: "perdio\u0301"
+    }))
+  };
+  const result = discoverNarrativeActionRelationCandidates({
+    snapshot: source,
+    objectDiscovery: decomposedActionDiscovery,
+    sharedSubjectDiscovery
+  });
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].value.actionPhrase, "perdió");
+  assert.equal(
+    source.text.slice(result.candidates[0].value.actionEvidence.start, result.candidates[0].value.actionEvidence.end),
+    "perdió"
+  );
+});
+
+test("action relation matching does not invoke runtime normalization or locale case conversion", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/narrative-action-relation-candidates.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(source.includes(".normalize("), false);
+  assert.equal(source.includes(".toLocaleLowerCase("), false);
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

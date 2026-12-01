@@ -1564,3 +1564,8 @@ La cobertura de trabajo tiene ahora un baseline léxico de 16 conceptos para las
 ## Siguiente tramo P0 — LNG-011B.25
 
 La colección de puntuación/tipografía ahora tiene una baseline candidata para 62 variantes no-base. Primero cerrar CI del contraste de hashes/bytes. Después crear seis muestras propias específicas para las cinco variantes Hant/TW/HK que se dejaron fuera por incompatibilidad con la fuente Hans; no traducir ni transcribir automáticamente las muestras simplificadas como si fueran tradicionales. A continuación obtener revisión humana competente por locale y derechos. Mantener todas las baselines no revisadas fuera de los manifiestos activos y G-DATA-30 bloqueada.
+
+
+## Continuidad P0 — cierre del lote de puntuación/tipografía
+
+La familia ya dispone de un borrador candidato para las 67 variantes no-base: 372 muestras en 62 variantes de escritura compatible y 30 muestras en cinco etiquetas Hant independientes. Cerrar CI de los tests de hash/byte y contrato por variante. Después, revisar cada variante con personas competentes, prestando atención especial a zh-Hant-TW y zh-Hant-HK; documentar derechos y correcciones, no elevar automáticamente estados. Seguir con las familias obligatorias que aún no tienen recurso candidato y con la captación de corpus humanos originales para todas las 97 variantes.

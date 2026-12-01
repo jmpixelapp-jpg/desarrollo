@@ -1,4 +1,6 @@
-> **PRIORIDAD P0 PERMANENTE — LEER PRIMERO:** la tarea principal es producir contenido original y cobertura efectiva en los 30 idiomas y 97 variantes. Cada lote de prueba debe incluir los 30 idiomas; las variantes requieren textos regionales propios, no placeholders. No sustituir producción lingüística por infraestructura secundaria. Mantener separados textos sintéticos, revisión lingüística y corpus humano auténtico. Instrucción completa y estado de partida: [PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md](docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md).
+> **PRIORIDAD MAESTRA — LEER PRIMERO:** el proyecto trabaja con exactamente 30 idiomas y sigue este orden obligatorio: **Carpeta 1: inclusión/configuración y pruebas de los 30 idiomas → Carpeta 2: creación y almacenamiento de datos originales en los 30 idiomas → Carpeta 3: interpretación de esos datos almacenados en los 30 idiomas**. No ampliar ahora a 97 variantes ni desplazar la producción de contenido con infraestructura secundaria. Ver [prioridad maestra](../PRIORIDAD_MAESTRA_30_IDIOMAS.md) y [responsabilidad de Carpeta 3](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md).
+
+**Nota sobre el material histórico:** los fixtures y lotes sintéticos multilingües ya existentes se conservan como pruebas técnicas; no se cuentan automáticamente como datos adquiridos, revisados ni interpretados. Los textos generados por el proyecto son datos originales sintéticos, no respuestas humanas auténticas.
 
 # Paquete de análisis literario — Carpeta 3
 

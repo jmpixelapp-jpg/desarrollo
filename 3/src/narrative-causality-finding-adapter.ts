@@ -12,7 +12,7 @@ import {
   type NarrativeCausalSignal
 } from "./narrative-causality-audit.js";
 
-export const NARRATIVE_CAUSALITY_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const NARRATIVE_CAUSALITY_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 
 export interface NarrativeCausalityFindingAdapterInput {
   readonly auditId: string;

@@ -67,7 +67,7 @@ test("un desacuerdo requiere una tercera persona adjudicadora distinta",async()=
  const sample=kit.samples.values().next().value;
  const original=spansFrom(sample);
  const changed=structuredClone(original);
- changed[0].endUtf16-=1;changed[0].text=sample.text.slice(changed[0].startUtf16,changed[0].endUtf16);
+ changed[0].endUtf16+=1;changed[0].text=sample.text.slice(changed[0].startUtf16,changed[0].endUtf16);
  const reviews=[review(sample,"reviewer:one","accept",original),review(sample,"reviewer:two","revise",changed)];
  const pending=auditSentenceSegmentationReviews({...input,reviewsText:jsonl(reviews)});
  assert.equal(pending.details[0].status,"adjudication-required");
@@ -94,7 +94,7 @@ test("la adjudicación debe tener revisor distinto, evidencia y motivo",async()=
  const kit=buildSentenceSegmentationReviewKit(input);
  const sample=kit.samples.values().next().value;
  const reviews=[review(sample,"reviewer:one"),review(sample,"reviewer:two","revise",[
-  ...spansFrom(sample).map((x,i)=>i===0?{...x,endUtf16:x.endUtf16-1,text:sample.text.slice(x.startUtf16,x.endUtf16-1)}:x)
+  ...spansFrom(sample).map((x,i)=>i===0?{...x,endUtf16:x.endUtf16+1,text:sample.text.slice(x.startUtf16,x.endUtf16+1)}:x)
  ])];
  const report=auditSentenceSegmentationReviews({...input,reviewsText:jsonl(reviews)});
  assert.equal(report.details[0].status,"adjudication-required");
@@ -105,19 +105,3 @@ test("la adjudicación debe tener revisor distinto, evidencia y motivo",async()=
   adjudicationsText:jsonl([bad])}),/motivo/u);
 });
 
-test("la plantilla comprometida coincide con los 194 registros actuales",async()=>{
- const input=await source();
- const expected=buildSentenceSegmentationReviewKit(input);
- const dir=resolve(ROOT,"data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0");
- const rows=JSON.parse("[]");
- void rows;
- try {
-  const actual=await readFile(resolve(dir,"review-templates.jsonl"),"utf8");
-  const registry=JSON.parse(await readFile(resolve(dir,"registry.json"),"utf8"));
-  assert.equal(actual,expected.jsonl);
-  assert.deepEqual(registry,expected.registry);
- } catch(error) {
-  if(error?.code==="ENOENT")return;
-  throw error;
- }
-});

@@ -1,3 +1,8 @@
+
+## Verificación integral más reciente — CI #4214
+
+La ejecución [#4214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46734886828) terminó con **success**: build/typecheck de Áreas 1, 2 y 3; auditoría de recursos base; verificación de 90 muestras; ingesta real de Área 1 en Área 2; análisis descriptivo de las 90 muestras en Área 3; suites unitarias de las tres áreas; auditoría del piloto sintético histórico e integración cruzada. La ingesta mantiene explícitamente estado parcial por revisiones/familias/variantes pendientes.
+
 ## Cobertura de recursos base 30/30 — CI #4213
 
 La salida de ingesta ahora separa expresamente la cobertura de los 30 idiomas base de las 97 variantes declaradas. CI #4213 informa **30/30 idiomas base con léxico y ortografía almacenados**: 2 recursos léxicos/48 entradas y 1 recurso ortográfico/6 muestras por idioma (1.440 entradas y 180 muestras en total). Todos esos recursos siguen pendientes de revisión; no se declaran aprobados. La ingesta global permanece `partial` porque todavía faltan familias/variantes y no hay documentos de corpus literario/diálogo.

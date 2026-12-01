@@ -1579,3 +1579,8 @@ Se dispone de una baseline candidata de segmentación de palabras en 97 variante
 ## Continuidad P0 — tras LNG-011B.27
 
 El lote de 194 sondas de segmentación de palabras ya supera sus cuatro pruebas específicas y reproduce íntegramente el JSONL publicado (SHA-256 validado por CI). Mantenerlo como borrador pendiente de adjudicación nativa. La siguiente familia candidata a desarrollar es `sentence-segmentation` para las 97 variantes, con límites y offsets explícitos; conservar ejemplos como no-gold/no-empíricos y revisar scripts/dirección por idioma. En paralelo, corregir por separado los tres bloqueos CLDR/UCD heredados. No interpretar ni elevar ninguna familia a soporte productivo antes de la revisión humana y del cierre G-DATA-30.
+
+
+## Continuidad P0 — LNG-011B.28
+
+La familia `sentence-segmentation` tiene ahora una baseline candidata para 97 variantes (194 muestras / 388 spans) con offsets UTF-16 reconstruibles. Cerrar CI de la generación reproducible y las cinco pruebas nuevas. Después, revisión humana por idioma/variante y adjudicación, con atención a abreviaturas, elipsis, diálogo, citas, números y ausencia de terminador en tailandés. Mantener los datos como borrador hasta esa revisión. A continuación abordar morphology, syntax y names/transliteration, manteniendo como prioridad la captación humana autorizada para completar todas las familias y corpus.

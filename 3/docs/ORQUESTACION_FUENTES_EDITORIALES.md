@@ -204,3 +204,10 @@ La validación cruzada de un commit inmediatamente anterior registró fallos de 
 
 
 **Validación:** commit funcional `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`; Área 3 1067/1067 con typecheck/build correctos. El workflow Área 2→3 registró 14 fallos de contratos y handlers de otras áreas; los tests de Área 3 dentro de esa ejecución pasaron. No se declara verde la puerta cruzada.
+
+
+## Workflow ejecutable: objetivos, decisiones y consecuencias
+
+La operación `character-goal-decision-audit` requiere `options.coverage`, `options.goals`, `options.decisions` y `options.consequences`. Usa `auditCharacterGoalsDecisionsAndConsequences` y su adaptador editorial existente; el resultado se integra al lote/priorizador común. Cobertura parcial o anotaciones ambiguas se propagan como parcialidad y omisiones. El límite del workflow queda en catorce fuentes explícitas.
+
+Prueba de dispatcher: `tests/character-goal-decision-workflow.integration.test.mjs`. No se infieren metas, intenciones ni vínculos causales desde prosa.

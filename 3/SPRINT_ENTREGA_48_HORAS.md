@@ -2,6 +2,11 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta interpreta únicamente datos de Carpeta 2 con procedencia e integridad comprobables.
 
+## Avance verificado — 1 de diciembre de 2026
+
+- La CI completa #4189 pasó después de reparar el bloqueo de hashes en Área 1; en esa ejecución la suite de Área 3 y las 21 pruebas de integración cruzada pasaron: [resultado](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46732939108).
+- El workflow actualizado #4193 estaba ejecutando la compilación y posteriormente la suite de Área 3; aún no se declara interpretación sobre un nuevo lote 30/30 hasta comprobar el informe de ingesta y ejecutar los analizadores con ese lote: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
+
 ## Trabajo P0
 1. Verificar el contrato de entrada y los formatos de datos emitidos por Carpeta 2.
 2. Conectar la carga del lote base de 30 idiomas con los analizadores existentes; no afirmar integración completa donde solo hay adaptadores parciales.

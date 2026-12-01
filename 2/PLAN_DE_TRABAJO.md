@@ -1222,3 +1222,10 @@ La inspección de solo lectura de los 30 manifiestos confirma 90 recursos declar
 CI de DATA-28 pendiente de verificación: no se marcan typecheck/build/tests como aprobados sin ejecución del HEAD actualizado.
 
 **Siguiente P0:** conseguir originales internos por cada uno de los 97 tags y las familias literaria/dialogal; completar procedencia, derechos y privacidad, revisión humana independiente, registro autorizado en Área 1 e ingesta Ed25519 de Área 2. Los slots sin original permanecen not-received. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0, interpretación BLOQUEADA. No sustituir adquisición empírica con fixtures ni muestras IA.
+## DATA-29 — registrar la identidad antes de validar el payload (paquete 0.12.77)
+
+Corregir DATA-28 para que cada resourceId parseable/no vacío se incorpore al mapa de colisiones inmediatamente después de leer resource.json, antes de validar JSONL, bytes/hash o llamar al importador. Un recurso con SHA-256 incorrecto no debe desaparecer del control transversal y permitir que otra variante con el mismo ID quede pendiente de revisión.
+
+Prueba: primer slot con hash incorrecto y segundo tag con mismo resourceId, pero sourceId/texto distintos y hash correcto; ambos slots deben acabar blocked, el contador de grupo debe ser uno y el reporte no debe divulgar identidad ni contenido. El importador mantiene validación obligatoria de byteLength y SHA-256 exactos. Ficha: docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md.
+
+CI del HEAD DATA-29 pendiente; no se atribuyen aprobaciones no consultadas. Sin cambio de adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

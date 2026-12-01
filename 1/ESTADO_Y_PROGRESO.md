@@ -1725,3 +1725,13 @@ Se conservaron cinco XML CLDR solo de identidad para sostener la auditoría de h
 La regresión `tests/cldr-locale-aliases.test.mjs` ahora verifica SHA-256/byteLength, SPDX y que no exista payload después del nodo identity. La suite completa del workflow que incluye esta corrección aún está pendiente; no declarar aprobado hasta revisar CI.
 
 Los paquetes funcionales propios permanecen 0/30 READY_OFFLINE, 0/97 variantes aprobadas y 0/1358 pares aprobados.
+
+## 2026-11-30 — LNG-011B.9: snapshot suplementario CLDR ampliado a 20 XML
+
+El conjunto de referencia suplementario pasó de la selección inicial de 7 archivos al total de **20 XML** de `common/supplemental/` del commit inmutable CLDR 49. Nuevos recursos: attributeValueValidity, characters, coverageLevels, genderList, languageGroup, languageInfo, metaZones, pluralRanges, rgScope, subdivisions, supplementalData, units y windowsZones.
+
+**Volumen actualizado:** 2.231.696 bytes. El manifiesto `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json` contiene 20 entradas, byteLength y SHA-256. Se ajustaron `scripts/verify-cldr-supplemental-reference-data.mjs` y `tests/cldr-supplemental-reference-data.test.mjs` para verificar 20/20 XML; el aviso Unicode-3.0 global sigue preservado.
+
+**CI:** ejecución de la suite actualizada pendiente de confirmar. Una ejecución anterior había detectado dos defectos en la validación regional/suplementaria, corregidos en commits posteriores; no declarar el conjunto validado hasta revisar la nueva CI.
+
+**Sin promoción funcional:** referencia CLDR base 30/30 + 29 regionales content-bearing + 20 XML suplementarios; 5 XML identity-only se mantienen en manifiesto separado. Paquetes propios 0/30 READY_OFFLINE, variantes propias aprobadas 0/97, pares aprobados 0/1358; G-DATA-30 y LNG-012 permanecen bloqueadas.

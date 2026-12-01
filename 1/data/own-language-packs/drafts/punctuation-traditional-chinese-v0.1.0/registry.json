@@ -31,7 +31,7 @@
   "gData30Effect": "none",
   "dataFile": "samples.jsonl",
   "dataFileByteLength": 22489,
-  "dataFileSha256": "46fe5aaf38152916c53f5b80f4fcae2e2180493c46bb55a14f0a7f3898d9e2bd",
+  "dataFileSha256": "fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae",
   "variants": [
     {
       "variantTag": "zh-Hant",

@@ -3436,3 +3436,8 @@ Se cerró una brecha de consistencia en el intake de lotes incrementales:
 - se agregaron regresiones para lotes vacíos, tags sobrantes/ausentes y lote multivariante correcto.
 
 El catálogo global de 97 variantes sigue verificándose contra la instantánea auditada de los 30 manifiestos; el lote no puede reducir el alcance. No se acredita adquisición por pasar estas validaciones estructurales. Sin datos humanos recibidos/verificados: 0/30, 0/97, 0/291.
+
+
+### 2026-12-01 — Segunda corrección de expectativas de pruebas
+
+La suite de Área 3 volvió a identificar dos expectativas incorrectas. Se corrigieron: los códigos esperados de rechazo para derechos/clasificación (alineados con los códigos históricos del evaluador) y el mínimo de puntos de código aplicado uniformemente a textos chinos. El umbral de `zh` queda en 20 puntos de código y el resto conserva 40. No se modificó ningún texto ni se aumentó la cobertura empírica. Repetir CI del HEAD actualizado antes de dar la suite por aprobada.

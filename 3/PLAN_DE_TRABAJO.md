@@ -2854,3 +2854,12 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [ ] Definir con Área 1 el flujo privado de recepción, cálculo independiente de digest y DTO, sin modificar su código desde Carpeta 3.
 - [ ] Recibir documentos humanos originales realmente encargados y verificar cada referencia fuera del repositorio público.
 - [ ] Mantener corpus empírico admitido en 0 y readiness 0/97 hasta superar todas las revisiones.
+
+
+## Verificación CI de intake y preservación — 2026-12-01
+
+- [x] Corregir aceptación de códigos de idioma ISO de dos caracteres en el intake.
+- [x] Corregir expectativas de orden de estilos de salto de línea según aparición en el texto original.
+- [x] Completar longitud mínima de dos fixtures CJK propios sin promoverlos a corpus empírico.
+- [x] Type-check, build y suite completa verificados en GitHub Actions, commit de código `982bbc920baf962549764b8b38f7c1f328782ca0`: 1.172 pruebas, 1.172 correctas, 0 fallidas.
+- [ ] Revalidar el HEAD documental posterior si su workflow no ha terminado; no confundir CI de commit anterior con CI del HEAD más reciente.

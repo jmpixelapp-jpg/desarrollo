@@ -53,12 +53,20 @@ function scriptEvidence(text, language, declaredScripts) {
   return findings;
 }
 
-function contentObservations(text) {
- const out=[]; if(Array.from(text.trim()).length<40) out.push("canonical-text-short-review");
- const chars=Array.from(text); if(chars.length>=40&&chars.filter(ch=>/\s/u.test(ch)).length/chars.length>0.45) out.push("canonical-text-whitespace-heavy-review");
- const blocks=text.split(/\n\s*\n/u).map(x=>x.normalize("NFC").trim().replace(/\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
+function contentObservations(text, language) {
+ const out=[];
+ const chars=Array.from(text);
+ if(Array.from(text.trim()).length<40) out.push("canonical-text-short-review");
+ if(chars.length>=40&&chars.filter(ch=>/\\s/u.test(ch)).length/chars.length>0.45) out.push("canonical-text-whitespace-heavy-review");
+ const blocks=text.split(/\\n\\s*\\n/u).map(x=>x.normalize("NFC").trim().replace(/\\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
  for(const block of blocks) counts.set(block,(counts.get(block)??0)+1);
  if([...counts.values()].some(n=>n>=2)) out.push("canonical-text-repeated-paragraph-review");
+ if(/[\\u202A-\\u202E\\u2066-\\u2069]/u.test(text)) out.push("canonical-text-bidi-control-review");
+ const requirement=LANGUAGE_SCRIPT_CHECKS[language];
+ if(requirement&&chars.length>=100){
+   const scriptCount=(text.match(requirement.pattern)??[]).length;
+   if(scriptCount/chars.length<0.15) out.push("canonical-text-low-expected-script-ratio-review");
+ }
  return out;
 }
 function sha256(bytes) {
@@ -162,7 +170,7 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
         }
         if (text.trim().length === 0) findings.push("canonical-text-empty-or-whitespace");
         if (text.includes(String.fromCodePoint(0xfffd))) findings.push("canonical-text-replacement-character");
-        observations.push(...contentObservations(text));
+        observations.push(...contentObservations(text, record.language));
         if (text !== text.normalize("NFC")) findings.push("canonical-text-not-nfc");
         if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/u.test(text)) {
           findings.push("canonical-text-control-character");

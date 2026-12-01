@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeMultilingualPunctuation } from "../dist/multilingual-punctuation-analysis.js";
+
+function input(language, text) {
+  return {
+    requestId: "mixed-punctuation-" + language,
+    projectId: "project-synthetic-qa",
+    documentId: "doc-mixed-punctuation",
+    revision: 1,
+    language,
+    sourceFormat: "txt",
+    text
+  };
+}
+
+test("detects mixed adjacent punctuation as a review candidate and preserves ordinary ellipses", () => {
+  const text = "¿Qué?! ¡De verdad?! Espera...";
+  const result = analyzeMultilingualPunctuation(input("es", text));
+  const findings = result.data.issues.filter(item => item.kind === "repeated-punctuation");
+  assert.deepEqual(findings.map(item => item.observed), ["?!", "?!"]);
+  assert.deepEqual(findings.map(item => text.slice(item.start, item.end)), ["?!", "?!"]);
+  assert.equal(findings.some(item => item.observed === "..."), false);
+});
+
+test("keeps UTF-16 offsets when mixed punctuation follows a supplementary character", () => {
+  const text = "😀¿Qué?!";
+  const result = analyzeMultilingualPunctuation(input("es", text));
+  const finding = result.data.issues.find(item => item.kind === "repeated-punctuation");
+  assert.equal(finding?.start, 6);
+  assert.equal(finding?.end, 8);
+  assert.equal(text.slice(finding.start, finding.end), "?!");
+});
+
+test("recognizes mixed punctuation sequences in Arabic-script and Indic punctuation", () => {
+  const arabic = analyzeMultilingualPunctuation(input("ar", "حقاً؟!ثم"));
+  const hindi = analyzeMultilingualPunctuation(input("hi", "सच?!फिर"));
+  assert.ok(arabic.data.issues.some(item => item.observed === "؟!"));
+  assert.ok(hindi.data.issues.some(item => item.observed === "?!"));
+});
+
+test("does not alter source text or claim that expressive punctuation is an error", () => {
+  const text = "Really?!";
+  const result = analyzeMultilingualPunctuation(input("en", text));
+  assert.equal(text, "Really?!");
+  assert.match(result.data.issues[0].explanation, /puede ser expresiva/u);
+  assert.equal(result.data.issues[0].expected, "?");
+});

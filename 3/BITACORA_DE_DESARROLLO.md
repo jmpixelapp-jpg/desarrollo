@@ -3589,3 +3589,11 @@ Se implementó un catálogo programático para las 97 variantes declaradas, reut
 Se redactaron 30 anexos operativos (uno por idioma) con foco de revisión, preservación Unicode, preguntas que deben resolver especialistas y listas de aprobación pendientes. Se añadió índice de las 97 etiquetas. No se incorporó texto externo ni se presentó material sintético como humano.
 
 Pruebas añadidas: siete casos para cobertura 97/30, Hans/Hant, nb/nn, rechazo de tags fuera de alcance y estados no aprobados. Ejecución CI aún pendiente. No hay cambio en datos: 0 documentos humanos acreditados, 0 corpus admitidos, 0/97 variantes empíricas validadas, 0/97 anexos gold aprobados.
+
+
+
+## Puerta de aprobación de directriz por variante y tarea — 2026-12-01
+
+El validador de anotaciones comprueba ahora que `variantTag` pertenezca exactamente al catálogo de 97 perfiles y que su grupo de corpus coincida con `language`. La adjudicación solo puede convertirse en `InterpretationGoldAnnotation` si recibe un registro de aprobación de directriz para la misma variante, idioma, tarea y versión (`schemas/multilingual-locale-guideline-approval.schema.json`). Ese registro exige dos referencias de revisores distintas y un aprobador diferente. La ausencia de aprobación, el tag fuera de catálogo, la discordancia de alcance o la autoaprobación bloquean la salida gold.
+
+El nuevo control es una puerta estructural: las referencias no autentican identidades, no demuestran independencia efectiva ni certifican calidad lingüística. Los perfiles siguen todos en `draft-unreviewed`; no se ha aprobado ninguna directriz real y el test usa un registro sintético exclusivamente para probar la compuerta. La revisión de cada variante/tarea sigue pendiente.

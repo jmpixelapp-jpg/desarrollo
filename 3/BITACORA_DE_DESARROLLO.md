@@ -1,3 +1,12 @@
+### 2026-11-30 — Evaluación gold de interpretación por idioma y fenómeno
+
+- **Implementación:** nuevo `src/multilingual-interpretation-evaluation.ts`, exportado en `src/index.ts`. Evalúa predicciones de analizadores propios contra gold adjudicado en test, con match exacto por documento/idioma/fenómeno/etiqueta/span UTF-16.
+- **Métricas:** TP/FP/FN, precision, recall, F1, cobertura, abstenciones, candidatos, ambiguos e insuficiencia de evidencia. Mantiene null cuando falta denominador; separa not-evaluated/partial/complete.
+- **Controles:** exige original e integridad/derechos/privacidad declarados, dos revisores gold distintos, adjudicación, offsets válidos y unidades analizadas/abstenidas. Prohíbe documentos duplicados en test y predicciones en unidades abstendidas.
+- **Pruebas:** nuevo `tests/multilingual-interpretation-evaluation.test.mjs`; fixtures sintéticos únicamente para verificar reglas, cálculos y rechazos.
+- **Documentación:** `docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md`.
+- **Límite:** aún no hay corpus real ni gold externo en esta área; no se publican métricas lingüísticas. El evaluador no implementa morfología/sintaxis/semántica ni valida 30 idiomas por sí mismo.
+
 ### 2026-11-30 — Ajuste de expectativa textual en prueba de readiness
 
 - El typecheck del commit `c7fb5b3f2e8b325205cd7db55313b91a89ffde8b` pasó. La suite falló en una única aserción que buscaba literalmente una frase distinta a la limitación documentada (`no es una certificación independiente`).

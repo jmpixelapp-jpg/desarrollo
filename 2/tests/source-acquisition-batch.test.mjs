@@ -120,7 +120,7 @@ test("solo marca listo para anotación gold cuando se cumplen mínimos por varia
     })
   ];
   const result = observeSourceAcquisitionBatch(batch(docs));
-  const variant = result.variantCoverage[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "en-US");
   assert.equal(variant.documentCount, 3);
   assert.equal(variant.distinctSourceReferenceCount, 3);
   assert.equal(variant.distinctCreatorReferenceCount, 2);
@@ -277,7 +277,7 @@ test("agrupa nb y nn bajo noruego sin perder las variantes BCP 47", () => {
 
 test("una entrega de un idioma nunca marca las otras 29 filas como observadas", () => {
   const result = observeSourceAcquisitionBatch(batch([
-    makeDocument("ta", "ta-IN", "doc-ta", "இது ஒரு மூல உரை.")
+    makeDocument("ta", "ta", "doc-ta", "இது ஒரு மூல உரை.")
   ]));
   assert.equal(result.languageCoverage.find(item => item.language === "ta").status, "partial");
   assert.ok(result.languageCoverage.filter(item => item.language !== "ta")

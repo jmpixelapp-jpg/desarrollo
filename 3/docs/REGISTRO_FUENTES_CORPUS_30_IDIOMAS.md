@@ -135,3 +135,9 @@ Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` para cuatro fic
 - Los manifiestos propios de Área 1 para hi/ro/ta siguen con `resources: []`; el registro maestro de paquetes está en `tracking-only`. Los corpus externos no pueden sustituir los datos creados/encargados con derechos del proyecto requeridos para esos paquetes.
 
 **Estado:** fuentes candidatas adicionales 4 fichas / 3 idiomas; corpus reales acreditados 0/30; Puerta A abierta.
+
+## Auditoría de catálogo UD 2.19 para los 30 idiomas — 2026-12-01
+
+Ver `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN de Universal Dependencies 2.19 enumera nominalmente los 30 idiomas objetivo; el release oficial contiene 402 treebanks en 226 lenguas (15-11-2026). Esto convierte UD 2.19 en un índice de búsqueda 30/30, no en cobertura de corpus admitidos. Cada treebank conserva licencia propia; algunas son NC, y la licencia de anotaciones puede no cubrir textos fuente. Las muestras web barajadas y las anotaciones sin palabras no sirven para continuidad documental. No se descargó el release ni se aprobó treebank alguno.
+
+**Conteo actualizado:** presencia nominal en índice UD 2.19: 30/30; treebanks aprobados: 0; descargas: 0; corpus reales completos acreditados: 0/30. Las variantes pendientes incluyen Hans/Hant y mandarín frente a otras lenguas siníticas (zh), MSA/dialectos (ar), griego moderno/antiguo (el), hebreo moderno/antiguo (he), Bokmål/Nynorsk (no), pt-BR/pt-PT y otras variantes regionales.

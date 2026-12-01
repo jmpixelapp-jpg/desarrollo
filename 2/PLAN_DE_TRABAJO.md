@@ -973,3 +973,11 @@ DATA-12.1 CI detectó que `TextDecoder` no forma parte de las bibliotecas TypeSc
 - [ ] Completar recursos originales para variantes regionales, sin reutilizar texto base como si fuera variante.
 - [ ] Obtener revisión lingüística competente para cada idioma; mantener pending hasta entonces.
 - [ ] Crear las otras 13 familias propias por variante y completar corpus/evaluación antes de habilitar interpretación.
+
+
+## DATA-12.3 — campo opcional semántico
+
+- [x] Admitir únicamente `semanticScopeEs` como extensión opcional del esquema de entrada.
+- [x] Validar cadena no vacía y Unicode bien formado cuando aparezca.
+- [x] Mantener rechazo de propiedades no declaradas.
+- [ ] Confirmar el test en vivo para los 60 recursos de Área 1.

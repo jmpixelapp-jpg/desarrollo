@@ -82,7 +82,7 @@ test("no permite declarar revisión aprobada sin un expediente humano",()=>{
 
 
 test("acepta la etiqueta original AI-assisted de la expansión y conserva la trazabilidad",()=>{
-  const expandedRows=rows.map(row=>({...row,authorship:"assistant-generated-original-draft"}));
+  const expandedRows=rows.map((row,index)=>({...row,authorship:"assistant-generated-original-draft",...(index===0?{semanticScopeEs:"Alcance semántico de prueba, escrito por el proyecto."}:{})}));
   const result=ingestSourceLexiconJsonlResource(makeInput(expandedRows));
   assert.equal(result.authorship,"assistant-generated-original-draft");
   assert.equal(result.entryCount,2);
@@ -99,4 +99,12 @@ test("rechaza autoría humana no acreditada o etiquetas desconocidas",()=>{
   const unknown={...rows[0],authorship:"third-party-derived"};
   assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([human])),/etiqueta admitida de autoría/);
   assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([unknown])),/etiqueta admitida de autoría/);
+});
+
+
+test("rechaza propiedades JSONL no declaradas incluso si semanticScopeEs es admitido",()=>{
+  const extra={...rows[0],unknownScopeField:"unexpected"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([extra])),/campos ausentes o no admitidos/);
+  const invalidScope={...rows[0],semanticScopeEs:""};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([invalidScope])),/semanticScopeEs no es una cadena válida/);
 });

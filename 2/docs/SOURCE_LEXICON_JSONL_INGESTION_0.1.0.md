@@ -41,3 +41,8 @@ El inventario de Área 1 evolucionó: cada uno de los 30 paquetes declara ahora 
 La prueba en vivo deriva las cantidades desde los 30 manifiestos y los JSONL reales. Comprueba cada byteLength/SHA-256, idioma/variante, referencias internas, política de datos propios, estado de revisión y recuento por recurso, sin fijar 30 recursos ni 480 entradas. También verifica que el informe no incluya lemas, glosas ni definiciones.
 
 La auditoría de manifiestos confirma 60 recursos léxicos esperados: 30 paquetes × 2 versiones. Cada recurso de la semilla se conserva en su variante base; las variantes regionales no se cubren por inferencia. Toda la semilla continúa pendiente de revisión nativa; no es corpus humano ni gold.
+
+
+## DATA-12.3 — campo opcional semántico de expansión
+
+La versión expanded 0.2.0 incluye `semanticScopeEs` en algunas filas y lo omite en otras. DATA-12.3 lo admite como único campo opcional conocido; cuando aparece debe ser una cadena no vacía con Unicode bien formado y límite de longitud. El esquema base sigue exigiendo todos sus campos y rechaza cualquier propiedad no declarada. El campo no se devuelve en el informe.

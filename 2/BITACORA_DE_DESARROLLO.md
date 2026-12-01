@@ -1997,3 +1997,8 @@ DATA-12.1 corrección de compatibilidad TypeScript: `TextDecoder` queda en la ca
 La lectura de los 30 manifiestos en `main` encontró dos recursos `lexicon` por idioma base: core 0.1.0 y expanded 0.2.0. La expansión usa `assistant-generated-original-draft`, distinta de la core `project-original-ai-assisted-draft`. Se amplió el parser para aceptar ambas, rechazando mezclas dentro del mismo recurso. La prueba viva ahora audita dinámicamente los 30 paquetes y todos los JSONL referenciados: bytes, digest, esquema, tags, autoría, procedencia, revisión pending y ausencia de texto en el informe.
 
 Los recursos siguen en revisión pendiente. El conteo final de entradas se calcula leyendo los archivos reales, no usando una cifra fija. No son corpus humano ni gold; la interpretación continúa bloqueada.
+
+
+## DATA-12.3 — aceptación controlada de `semanticScopeEs`
+
+La CI del commit 841578840f mostró que la expansión añadía `semanticScopeEs` en algunas filas de los JSONL. El parser lo rechazaba por la regla de claves exactas, por lo que solo se sumaban las 16 filas core. Se incorporó como único campo opcional conocido, con validación de contenido si aparece; cualquier otro campo adicional sigue bloqueado. La prueba en vivo valida la expansión completa.

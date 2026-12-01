@@ -115,3 +115,8 @@ Los 480 registros son borradores asistidos por IA, no corpus de escritura humana
 La auditoría de los 30 manifiestos encontró dos recursos léxicos por idioma base: core 0.1.0 y expanded 0.2.0, ambos con `review.status=pending`. La versión core declara `project-original-ai-assisted-draft`; la expansión declara `assistant-generated-original-draft`. El parser de Área 2 acepta ambas etiquetas cerradas y homogéneas por recurso, no autoría humana ni fuentes de terceros.
 
 La prueba end-to-end lee todos los manifiestos y JSONL, recalcula SHA-256 y byteLength y contrasta cada recurso del informe. Comprueba también que el informe no exponga las palabras ni definiciones. La cobertura sigue limitada a las variantes base de los 30 idiomas; las variantes regionales y las otras 13 familias no quedan cubiertas. Todos los léxicos continúan pendientes de revisión nativa y no abren G-DATA-30/G-EXTRACT-30.
+
+
+## DATA-12.3 — compatibilidad estricta con `semanticScopeEs`
+
+La expansión léxica incorpora `semanticScopeEs` solo en algunas filas. Área 2 lo acepta como campo opcional conocido, valida el texto si aparece y mantiene cerrada la lista de propiedades permitidas. No se relaja la validación de campos desconocidos, hashes, tags, autoría o revisión.

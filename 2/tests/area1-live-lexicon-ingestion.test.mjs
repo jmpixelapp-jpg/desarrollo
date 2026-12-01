@@ -58,6 +58,11 @@ test("ingiere todos los recursos léxicos reales de los 30 paquetes sin exponer 
         assert.ok(row.lemma.length>0);
         assert.ok(row.definitionEs.length>0);
         definitions.push(row.definitionEs);
+        if(row.semanticScopeEs!==undefined){
+          assert.equal(typeof row.semanticScopeEs,"string");
+          assert.ok(row.semanticScopeEs.length>0);
+          definitions.push(row.semanticScopeEs);
+        }
       }
       expectedResources.push({
         resourceId:resource.resourceId,language:code,count:rows.length,

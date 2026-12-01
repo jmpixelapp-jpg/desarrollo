@@ -38,6 +38,7 @@ const ENTRY_KEYS = [
   "schemaVersion","entryId","conceptId","languageTag","variantTag","lemma",
   "partOfSpeech","glossEs","definitionEs","authorship","sourcePolicy","reviewStatus"
 ] as const;
+const OPTIONAL_ENTRY_KEYS = new Set(["semanticScopeEs"]);
 const AI_DRAFT_LABELS = new Set([
   "project-original-ai-assisted-draft",
   "assistant-generated-original-draft"
@@ -161,8 +162,8 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     catch { throw new Error("La línea " + (index + 1) + " no contiene JSON válido."); }
     if (!record(parsed)) throw new TypeError("La entrada " + (index + 1) + " no es un objeto.");
     const keys = Object.keys(parsed);
-    if (keys.length !== ENTRY_KEYS.length ||
-        keys.some(key => !(ENTRY_KEYS as readonly string[]).includes(key)) ||
+    if (keys.length < ENTRY_KEYS.length ||
+        keys.some(key => !(ENTRY_KEYS as readonly string[]).includes(key) && !OPTIONAL_ENTRY_KEYS.has(key)) ||
         ENTRY_KEYS.some(key => !Object.hasOwn(parsed, key))) {
       throw new TypeError("La entrada " + (index + 1) + " contiene campos ausentes o no admitidos.");
     }
@@ -174,6 +175,10 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     authorshipLabels.add(authorship);
     const entryId = string(parsed.entryId, "entryId", 160);
     const conceptId = string(parsed.conceptId, "conceptId", 96);
+    if (Object.hasOwn(parsed, "semanticScopeEs")) {
+      const semanticScopeEs = string(parsed.semanticScopeEs, "semanticScopeEs", 4096);
+      if (!wellFormed(semanticScopeEs)) throw new TypeError("La entrada " + (index + 1) + " contiene Unicode inválido en semanticScopeEs.");
+    }
     const lemma = string(parsed.lemma, "lemma", 512);
     const pos = string(parsed.partOfSpeech, "partOfSpeech", 48);
     const gloss = string(parsed.glossEs, "glossEs", 1024);

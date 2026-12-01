@@ -1260,3 +1260,10 @@ El preflight debe diferenciar documents.jsonl ausente con resource.json ausente 
 Se centraliza la lectura de la declaración de recurso en el preflight. Pruebas: ID declarado sin JSONL con una segunda variante que reusa ese ID; ausencia de ambos archivos sin marcar error. Informe 0.7.0. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md.
 
 CI del HEAD DATA-31 pendiente de consulta. Sin corpus real nuevo; G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+## DATA-32 — registrar sourceId/texto antes de importar (paquete 0.12.83)
+
+El preflight no puede esperar a que el importador devuelva ingestion.documents para comparar sourceId y texto exacto entre tags. Debe extraer reclamos mínimos de filas JSONL parseables con sourceId/texto válidos antes de validar hash, metadata completa o llamar al importador. Un payload fallido no puede ocultar una fuente/texto repetidos que después se presenten en otra variante.
+
+El escaneo usa sha256Utf8 del proyecto y guarda solo IDs/hashes en memoria; asigna los reclamos al slot recibido y no expone valores en los informes. Regresiones con primer payload hash incorrecto y con resource.json ausente, ambos con la misma sourceId/texto que un segundo tag. Los dos slots deben quedar blocked. Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
+
+No altera G-DATA/G-EXTRACT ni la puerta de interpretación. CI pendiente de verificación. Datos reales recibidos 0; siguiente paso productivo continúa siendo recibir originales propios y someterlos a revisión/firma.

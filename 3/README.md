@@ -313,3 +313,12 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 - [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
 - Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
 - La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.
+
+
+## Anexos gold por idioma y catálogo de variantes — 2026-12-01
+
+Se añadieron 30 anexos operativos en `docs/gold-guides/` y un índice con las 97 etiquetas target. Se creó `src/multilingual-locale-review-catalog.ts`, exportado desde `src/index.ts`, que deriva perfiles inmutables de las 97 variantes desde el catálogo canónico. Conserva subtags literales (incluidos Hans/Hant y nb/nn), expone metadatos técnicos heredados de escritura/dirección/tokenización y fija todos los estados en `draft-unreviewed`. Cada anexo contiene foco técnico y preguntas para especialistas; ninguno afirma una norma local aprobada.
+
+Pruebas nuevas: `tests/multilingual-locale-review-catalog.test.mjs` (7 casos). Cubren cardinalidad 97/30, script y región explícitos, nb/nn, estados no aprobados, etiquetas fuera de catálogo e inmutabilidad. Los resultados de CI para estos cambios quedan pendientes de workflow.
+
+Límites: estos anexos no son corpus, gramáticas ni gold; no autentican especialistas. Documentos humanos acreditados 0, corpus admitido 0, variantes empíricas validadas 0/97 y anexos gold aprobados 0/97.

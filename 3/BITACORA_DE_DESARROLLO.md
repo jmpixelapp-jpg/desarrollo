@@ -3104,7 +3104,7 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 
 **Resultado:** 0/30 idiomas con corpus real completo acreditado. Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA. Los bloqueos productores de `sourceOrigin` y `goldAdjudicated` permanecen abiertos.
 
-**Siguiente paso:** solicitar al productor Área 1 un DTO versionado con attestations explícitas de originalidad y adjudicación, más fixtures serializados auténticos; revisar originales autorizados por cada idioma antes de abrir interpretación.
+**Siguiente paso:** solicitar al productor Área 1 un DTO versionado con attestations explícitas de originalidad y adjudicación, más paquetes serializados de evidencia vinculados a originales auténticos; revisar originales autorizados por cada idioma antes de abrir interpretación.
 
 
 ## 2026-11-30 — Corrección de typecheck y cierre CI del gate readiness 0.2.0

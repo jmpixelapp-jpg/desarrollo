@@ -2,6 +2,10 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta interpreta únicamente datos de Carpeta 2 con procedencia e integridad comprobables.
 
+## Informe de interpretación generado — CI #4207
+
+El paso `Interpret original synthetic drafts across all 30 languages` de CI #4207 terminó correctamente: **90/90 muestras analizadas, 30/30 idiomas, 3 muestras por idioma**, con `style-metrics` y `text-quality`; 1 hallazgo candidato total. El informe JSON se generó en el directorio temporal del runner (no se añadió al repositorio) y registra hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. La clasificación mantiene `empiricalCorpus=false`, `humanReviewed=false` y `gold=false`. La suite completa e integración de CI #4207 aún estaban en ejecución.
+
 ## Interpretación descriptiva 30/30 validada — CI #4201
 
 [GitHub Actions #4201](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733918021) terminó con **success**. La prueba cruzada leyó los 90 textos sintéticos originales de Área 1 y ejecutó `analyzeStyleMetrics` para los 30 idiomas (3 muestras por idioma). Se amplió el soporte de `style-metrics` a todos los códigos base, con segmentación de palabras `Intl.Segmenter` y puntuación terminal CJK/árabe/índica. Esto es interpretación descriptiva, no un corrector lingüístico completo.

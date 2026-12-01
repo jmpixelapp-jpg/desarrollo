@@ -14,6 +14,7 @@ import {
   verifyLanguageDataPackageAssets
 } from "../dist/language-data-package.js";
 import {MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS,validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
+import {MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS,validateLanguageOrthographyJsonl,validateLanguageOrthographyCollection} from "../dist/language-orthography-jsonl.js";
 
 const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dataRoot = resolve(areaRoot, "data/own-language-packs");
@@ -191,6 +192,7 @@ async function main() {
       const packageDir = dirname(manifestPath);
       const assets = [];
       const lexiconGroups = [];
+      const orthographyGroups = [];
       for (const resource of validation.manifest.resources) {
         const assetPath = safeResolve(packageDir, resource.relativePath);
         const assetStat = await lstat(assetPath);
@@ -210,10 +212,21 @@ async function main() {
           if(resource.review.status==="approved"&&result.reviewStatus!=="approved")throw new Error("Manifiesto aprueba lexicon con filas pendientes.");
           lexiconGroups.push({resourceId:resource.resourceId,entries:result.entries});
         }
+        if(resource.family==="orthography-unicode"){
+          if(resource.format!=="jsonl")throw new Error("Recurso orthography-unicode debe ser JSONL.");
+          const bytes=await readFile(assetPath);if(bytes.byteLength>MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS*4)throw new Error("Orthography JSONL supera límite.");
+          let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{throw new Error("Orthography JSONL no es UTF-8.");}
+          const result=validateLanguageOrthographyJsonl({text,baseLanguage:language,targetVariantTags:resource.variantTags});
+          if(result.status!=="valid")throw new Error("Orthography inválida "+resource.resourceId+": "+result.error.code);
+          if(resource.review.status==="approved"&&result.reviewStatus!=="approved")throw new Error("Manifiesto aprueba muestras orthography pendientes.");
+          orthographyGroups.push({resourceId:resource.resourceId,samples:result.samples});
+        }
         assets.push({ resourceId: resource.resourceId, chunks: streamFile(assetPath) });
       }
       const collection=validateLanguageLexiconCollection(lexiconGroups);
       if(collection.status!=="valid")throw new Error("Colección lexicon duplicada: "+collection.error.code);
+      const orthographyCollection=validateLanguageOrthographyCollection(orthographyGroups);
+      if(orthographyCollection.status!=="valid")throw new Error("Colección orthography-unicode duplicada: "+orthographyCollection.error.code);
       const integrity = await verifyLanguageDataPackageAssets({
         manifest: validation.manifest,
         assets

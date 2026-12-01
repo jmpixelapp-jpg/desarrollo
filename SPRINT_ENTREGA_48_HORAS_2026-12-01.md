@@ -1,3 +1,9 @@
+# CORRECCIÓN DE ALCANCE — ENTREGA DEL PROGRAMA COMPLETO EL 3 DE DICIEMBRE
+
+El objetivo de este sprint es el producto integral descrito en [ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md](ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md), no únicamente los recursos de 30 idiomas. P0 es una demo reproducible de proyecto local + idioma ficticio + mundo + personajes/objetos/animales/lugares + mapa + relaciones/eventos/cronología + análisis de continuidad, con persistencia y reapertura. La [auditoría de brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) identifica lo que aún no está demostrado. Los 30 idiomas base siguen siendo requisito transversal, pero no desplazan la integración del producto. No declarar completitud si falta una función P0; no presentar documentación, modelos o metadatos como generadores funcionales.
+
+---
+
 
 ## Verificación integral más reciente — CI #4214
 

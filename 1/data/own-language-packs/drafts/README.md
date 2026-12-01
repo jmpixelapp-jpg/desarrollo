@@ -89,3 +89,10 @@ Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y 
 ## Expediente de revisión humana para sentence-segmentation — LNG-011B.29
 
 El script `scripts/sentence-segmentation-review-intake.mjs` crea 194 expedientes con hash SHA-256 exacto del texto, dos espacios vacíos de revisión y un esquema separado de adjudicación. Comandos: `npm run create:sentence-segmentation-review-kit` y `npm run audit:sentence-segmentation-reviews -- --reviews <archivo> [--adjudications <archivo>]`. Se exigen dos referencias de revisor distintas, evidencias de competencia/revisión y fecha UTC; desacuerdos requieren tercera persona independiente. No se almacenan nombres ni correos en Git. El auditor nunca promueve a gold ni modifica manifiestos. Ver `docs/SENTENCE_SEGMENTATION_HUMAN_REVIEW_INTAKE.md`.
+
+
+## Prioridad vigente — contenido en idiomas, no kits (AUT-DATA-30)
+
+Cada continuación debe aportar nuevos textos/datos sustantivos en los archivos de drafts/. El siguiente lote pendiente es de 120 textos originales: cuatro por cada uno de los 30 idiomas base, redactados directamente en cada lengua. Después se amplían las 67 variantes regionales con material específico y se producen datos de morfología, sintaxis, léxico y nombres/transliteración.
+
+Las plantillas vacías de revisión de palabras/oraciones son infraestructura y no se suman al inventario de contenido. No iniciar otra tanda de kits, documentación o verificadores como sustituto de datos. Todo borrador asistido se cuenta como contenido original creado, pero nunca como corpus empírico humano, gold o recurso aprobado sin las evidencias correspondientes.

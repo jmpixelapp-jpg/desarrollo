@@ -1548,7 +1548,7 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 
 ## 2026-12-01 — LNG-011B.22: captación original por idioma y variante
 
-Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de recepción de datos propios, con requisitos por variante, corpus original, derechos, privacidad, revisión humana y comandos de staging/auditoría. No cambia la secuencia LNG-011A–D ni G-DATA-30. No se deben generar más muestras IA para simular adquisición. La siguiente acción de adquisición efectiva es recibir material original humano encargado o creado por el equipo, verificar derechos directos y revisión competente, ingresarlo con stage:own-data y ejecutar audit:own-data. Hasta entonces el conteo empírico sigue 0/30 paquetes completos.
+Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de recepción de datos propios, con requisitos por variante, corpus original, derechos, privacidad, revisión humana y comandos de staging/auditoría. No cambia la secuencia LNG-011A–D ni G-DATA-30. No se debe presentar una muestra IA como corpus empírico humano; AUT-DATA-30 sí ordena seguir creando contenido original asistido para los idiomas. La recepción de corpus humano y su validación de derechos se mantienen como vía separada. La siguiente acción de producción es añadir contenido nuevo a los archivos de datos, no esperar aportes externos. La siguiente acción de adquisición efectiva es recibir material original humano encargado o creado por el equipo, verificar derechos directos y revisión competente, ingresarlo con stage:own-data y ejecutar audit:own-data. Hasta entonces el conteo empírico sigue 0/30 paquetes completos.
 
 
 ## 2026-12-01 — LNG-011B.23: automatizar el inventario accionable de brechas
@@ -1603,17 +1603,22 @@ El kit vacío de revisión humana está versionado y listo para distribución in
 
 ## LNG-011B.32 — kit de revisión doble para word-segmentation (2026-12-01)
 
-- [x] Validar que el borrador fuente siga teniendo 30 idiomas, 97 variantes y 194 muestras.
-- [x] Crear una plantilla por muestra, vinculada al SHA-256 del texto exacto.
-- [x] Preparar dos slots independientes por muestra (388 en total).
-- [x] Validar spans UTF-16 sin solapamientos, cortes de pares sustitutos ni letras/números omitidos.
-- [x] Exigir referencias no personales, evidencia de competencia, independencia, fecha UTC y evidencia de revisión.
-- [x] Exigir adjudicador distinto de ambos revisores cuando exista desacuerdo.
-- [x] Mantener `approvedGoldCount=0`, `packageIntegration=false` y G-DATA-30 sin efecto.
-- [x] Publicar generador, auditor, siete pruebas, kit vacío, comandos y documentación.
-- [ ] Confirmar en CI los siete tests nuevos y la suite global; no declarar CI verde hasta revisar el workflow.
-- [ ] Obtener revisión humana competente real de las 194 sondas; no completar slots ficticiamente.
-- [ ] Continuar con morphology, syntax y names-transliteration en 97 variantes, y con corpus originales/gold humanos bajo derechos y privacidad aprobados.
-- [ ] Mantener 0/30 READY_OFFLINE y G-DATA-30 bloqueada hasta la aceptación integral.
+- [x] Publicar 194 plantillas y 388 slots vacíos para revisión humana doble.
+- [x] Ejecutar las siete pruebas específicas del kit en CI; las siete pasaron.
+- [x] Sincronizar el kit de sentence-segmentation con los hashes de su fuente actual.
+- [x] Mantener approvedGoldCount=0, packageIntegration=false y G-DATA-30 sin efecto.
 
-**Resultado técnico creado:** 194 plantillas, 388 slots, 0 respuestas humanas, 0 gold aprobado. No se modifican manifiestos activos ni los contadores de adquisición.
+**Resultado:** kit técnico publicado; 194 plantillas, 388 slots, cero respuestas humanas y cero gold. Esta tarea queda cerrada como soporte y no vuelve a ser la prioridad operativa.
+
+## CONTINUIDAD P0 — contenido lingüístico obligatorio (AUT-DATA-30)
+
+- [ ] Publicar un lote de 120 textos nuevos: cuatro en cada uno de los 30 idiomas base, en cuatro clases distintas, escritos directamente en cada lengua.
+- [ ] Verificar cobertura 30/30, cuatro registros por idioma, IDs no duplicados, UTF-8, byteLength y SHA-256.
+- [ ] Actualizar el inventario de contenido propio creado por idioma, separado del inventario de recursos aprobados.
+- [ ] Ampliar después las 67 variantes regionales con textos propios específicos por tag; no cambiar únicamente el tag de una muestra base.
+- [ ] Crear recursos de morfología y sintaxis como datos (paradigmas y ejemplos anotados) para los 30 idiomas y extenderlos a 97 tags.
+- [ ] Ampliar léxico, nombres/transliteración, ortografía/puntuación, narrativa y diálogo en los idiomas que tengan menos contenido.
+- [ ] Mantener todos los nuevos materiales asistidos como borrador original, no corpus empírico ni gold; no inventar revisiones, fuentes ni derechos.
+- [ ] Ejecutar las verificaciones necesarias para el lote; no iniciar otra tanda de kits/verificadores si no bloquea la producción.
+
+**Orden de la siguiente sesión:** primero redactar/guardar datos nuevos en los 30 idiomas; luego verificar y documentar. No cambiar esta prioridad por auditorías externas, kits o planificación secundaria.

@@ -2891,3 +2891,7 @@ Se creó `tests/integration/areas-1-3.multilingual-text-ingestion.integration.te
 **Bloqueo:** los workflows Área 2→3 #46544741014 y global #46544740756 no alcanzan las suites: el typecheck de Área 2 falla en `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). No se modifica fuera de `3/`.
 
 **Límites:** TXT UTF-8 con idioma pasado explícitamente; no valida detección, variante, OCR ni EPUB/DOCX/PDF. No se declara cobertura 30/30 de adquisición.
+
+## 2026-12-01 — Confirmación de CI local de Área 3
+
+Se confirmó #46545117664: typecheck/build correctos, **1082/1082 pruebas aprobadas** y cero fallos. La E2E de ingesta real para 30 idiomas está añadida, pero el workflow local no incluye `tests/integration/`; el workflow cruzado #46545123501 se detiene antes de las suites por el error externo TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se documentó el análisis y la propuesta en `docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md`. La Puerta A permanece abierta.

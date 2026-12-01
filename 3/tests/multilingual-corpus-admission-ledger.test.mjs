@@ -81,3 +81,28 @@ test("ledger vacío es válido pero no acredita corpus", async t => {
   assert.equal(report.activeAdmissionCount, 0);
   assert.equal(report.countsAsHumanCorpus, false);
 });
+
+
+test("contrasta el hash final con un anclaje externo independiente", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "admission-ledger-anchor-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ledger = path.join(root, "ledger.jsonl");
+  const anchor = path.join(root, "anchor.json");
+  const row = admission();
+  await writeFile(ledger, JSON.stringify(row) + "\n", "utf8");
+  await writeFile(anchor, JSON.stringify({
+    schemaVersion: "multilingual-corpus-admission-anchor-0.1.0",
+    eventCount: 1, finalEventHash: row.eventHash,
+    anchoredAt: "2026-12-01T15:00:00Z", anchorReference: "external-vault:anchor/001"
+  }), "utf8");
+  const valid = await auditMultilingualCorpusAdmissionLedger(ledger, anchor);
+  assert.equal(valid.status, "ledger-chain-valid");
+  assert.equal(valid.anchorStatus, "anchor-matches-ledger");
+  const wrong = JSON.parse(await (await import("node:fs/promises")).readFile(anchor, "utf8"));
+  wrong.finalEventHash = "f".repeat(64);
+  await writeFile(anchor, JSON.stringify(wrong), "utf8");
+  const invalid = await auditMultilingualCorpusAdmissionLedger(ledger, anchor);
+  assert.equal(invalid.status, "ledger-invalid");
+  assert.equal(invalid.anchorStatus, "anchor-mismatch");
+  assert.equal(invalid.activeAdmissionCount, 0);
+});

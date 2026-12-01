@@ -1,3 +1,9 @@
+# PRIORIDAD CORREGIDA — FASE 3 / COMPRENSIÓN-30
+
+Carpeta 3 es responsable de comprender los escritos adquiridos en los 30 idiomas, después de las puertas RUNTIME-30 y DATA-30. Debe incluir comprensión lingüística y narrativa, diálogos, entidades, acciones, interacciones, relaciones, tramas, cronologías y continuidad. Seguir [plan de Fase 3](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Las métricas descriptivas y fixtures sintéticos mencionados abajo no acreditan comprensión completa.
+
+---
+
 # ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
 
 Área 3 debe demostrar una operación integrada de análisis de coherencia/continuidad sobre el mundo, personajes, eventos y cronología de Área 2, con hallazgos trazables y sin modificar el canon. Debe integrarse a la demo del producto. Ver [alcance del Área 3](PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).

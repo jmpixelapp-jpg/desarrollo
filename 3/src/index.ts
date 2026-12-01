@@ -104,3 +104,4 @@ export * from "./narrative-object-event-batch-adapter.js";
 export * from "./narrative-global-coherence-transport.js";
 export * from "./multilingual-surface-analysis.js";
 export * from "./multilingual-corpus-readiness.js";
+export * from "./multilingual-interpretation-evaluation.js";

@@ -223,7 +223,10 @@ export function assessMultilingualCorpusReadiness(
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new TypeError("La entrada de readiness debe ser un objeto.");
   }
-  const candidate = input as {\n    readonly records?: unknown;\n    readonly targetVariantTagsByLanguage?: unknown;\n  };
+  const candidate = input as {
+    readonly records?: unknown;
+    readonly targetVariantTagsByLanguage?: unknown;
+  };
   if (!Array.isArray(candidate.records) || candidate.records.length > 30_000) {
     throw new TypeError("records debe ser una lista de hasta 30.000 evidencias.");
   }
@@ -327,7 +330,8 @@ export function assessMultilingualCorpusReadiness(
     const blockers: string[] = [];
     if (independentDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS) blockers.push("requires-at-least-3-independent-original-documents");
     if (sourceCount < MULTILINGUAL_CORPUS_MIN_SOURCES) blockers.push("requires-at-least-2-independent-source-owners");
-    if (genreCount < MULTILINGUAL_CORPUS_MIN_GENRES) blockers.push("requires-at-least-2-genres-or-records");\n    for (const tag of missingVariantTags) blockers.push("missing-target-variant:" + tag);
+    if (genreCount < MULTILINGUAL_CORPUS_MIN_GENRES) blockers.push("requires-at-least-2-genres-or-records");
+    for (const tag of missingVariantTags) blockers.push("missing-target-variant:" + tag);
     for (const partition of PARTITIONS) if (!partitions.includes(partition)) blockers.push("missing-partition-" + partition);
     if (rejectedRecords.length > 0) blockers.push("one-or-more-records-rejected");
 
@@ -372,7 +376,8 @@ export function assessMultilingualCorpusReadiness(
       "No abre archivos ni vuelve a calcular SHA-256; exige estados de verificación y referencias trazables del productor.",
       "No certifica licencias, permisos, privacidad, identidad de revisores, originalidad del texto ni calidad de etiquetas gold.",
       "candidate-ready significa listo para revisión independiente; nunca equivale a VALIDATED-ACQUISITION ni a cobertura lingüística validada.",
-      "Los recuentos exigen documentos distintos, fuentes independientes, géneros y las tres particiones; los extractos de una misma obra no inflan el umbral.",\n      "La cobertura de variantes solo se evalúa cuando el productor declara targetVariantTagsByLanguage; sin ese alcance, variantCoverage permanece not-scoped y no implica cobertura regional completa."
+      "Los recuentos exigen documentos distintos, fuentes independientes, géneros y las tres particiones; los extractos de una misma obra no inflan el umbral.",
+      "La cobertura de variantes solo se evalúa cuando el productor declara targetVariantTagsByLanguage; sin ese alcance, variantCoverage permanece not-scoped y no implica cobertura regional completa."
     ])
   });
 }

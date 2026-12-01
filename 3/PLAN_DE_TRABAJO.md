@@ -2829,3 +2829,16 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [x] Añadir prueba de regresión con fixtures sintéticos propios para las colisiones cruzadas de fuente y texto canónico.
 - [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI; el commit no reporta checks de estado todavía.
 
+
+
+## Avance — integridad Unicode multilingüe
+
+- [x] Implementar inspección de valores escalares y sustitutos aislados con offsets UTF-16.
+- [x] Comparar NFC de forma informativa, sin mutar el documento.
+- [x] Detectar controles bidireccionales, caracteres invisibles/de formato, controles no permitidos y U+FFFD.
+- [x] Informar mezcla de finales de línea LF/CRLF/CR.
+- [x] Añadir pruebas sintéticas propias y exportar API pública.
+- [x] Documentar límites y riesgos de falsos positivos RTL/ZWJ/ZWNJ.
+- [ ] Confirmar typecheck, build y suite completa en CI para el HEAD de esta tanda.
+- [ ] Continuar con análisis ortográfico y morfológico específico por idioma sin presentar heurísticas como validación humana.
+

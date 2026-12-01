@@ -128,6 +128,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       byteVerifiedRows: rows.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length,
       observedRows: rows.filter(({line})=>(byteAuditByLine.get(line)?.observations?.length??0)>0).length,
       observationCount: rows.reduce((sum,{line})=>sum+(byteAuditByLine.get(line)?.observations?.length??0),0),
+      observations: [...new Set(rows.flatMap(({line})=>byteAuditByLine.get(line)?.observations??[]))],
       structurallyAcceptedDocuments: language.acceptedDocumentCount,
       rejectedRecordCount: language.rejectedRecords.length,
       candidateReadyVariantCount: languageVariants.filter(variant => variant.status === "candidate-ready-for-independent-review").length,

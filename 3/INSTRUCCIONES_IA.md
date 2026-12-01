@@ -377,3 +377,8 @@ El resolver consulta ahora `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE` y requiere p
 ## Nueva compuerta de ingesta idioma/variante
 
 Se añadió validación de `language` y `variantTag` en `assessMultilingualSourceIntake`, usando el catálogo target vigente. Leer `docs/INGESTA_IDIOMA_VARIANTE.md`. Pruebas sintéticas comprueban etiqueta correcta, idioma desconocido, variante de otro grupo y casing. No tratar esto como prueba de autenticidad lingüística ni recepción de corpus humano. Verificar CI antes de declarar aprobado.
+
+
+## Guía gold operativa — 2026-12-01
+
+Leer `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` antes de crear anotaciones. Es un marco común v0.1.0, no directrices lingüísticas aprobadas. Los anexos por idioma/variante/tarea requieren dos revisiones competentes. Mantener la adquisición de originales propios como prioridad P0; no confundir desarrollo de protocolo con adquisición o interpretación validada.

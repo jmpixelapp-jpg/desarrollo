@@ -27,7 +27,9 @@
     "verify:grapheme-segmentation-drafts": "node scripts/verify-grapheme-segmentation-drafts.mjs",
     "plan:own-data": "npm run build && node scripts/create-own-language-intake-plan.mjs",
     "draft:regional-lexicon": "npm run build && node scripts/create-own-regional-lexicon-draft.mjs",
-    "verify:regional-lexicon-drafts": "npm run build && node --test tests/own-regional-lexicon-draft.test.mjs"
+    "verify:regional-lexicon-drafts": "npm run build && node --test tests/own-regional-lexicon-draft.test.mjs",
+    "draft:regional-punctuation": "npm run build && node scripts/create-regional-punctuation-draft.mjs",
+    "verify:regional-punctuation-drafts": "npm run build && node --test tests/regional-punctuation-draft.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

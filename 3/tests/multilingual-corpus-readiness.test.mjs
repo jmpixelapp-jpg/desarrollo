@@ -548,3 +548,59 @@ test("allows repeated records for one source document when original and canonica
   assert.equal(spanish.rejectedRecords.length, 0);
   assert.equal(spanish.acceptedDocumentCount, 1);
 });
+
+test("rejects one source document assigned to multiple regional variants", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "one-source-document",
+        sourceSha256: fixtureHash("same-source"),
+        canonicalTextSha256: fixtureHash("same-snapshot"),
+        snapshotReference: "snapshot:one",
+        variantTag: "es-ES",
+        partition: "development"
+      }),
+      record("es", 1, {
+        sourceDocumentId: "one-source-document",
+        sourceSha256: fixtureHash("same-source"),
+        canonicalTextSha256: fixtureHash("same-snapshot"),
+        snapshotReference: "snapshot:one",
+        variantTag: "es-MX",
+        partition: "development"
+      })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords.every(item =>
+    item.reasons.includes("source-document-metadata-inconsistent")
+  ));
+});
+
+test("rejects multiple snapshot references for one source document", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "one-source-document",
+        sourceSha256: fixtureHash("same-source"),
+        canonicalTextSha256: fixtureHash("same-snapshot"),
+        snapshotReference: "snapshot:one",
+        variantTag: "es-ES",
+        partition: "development"
+      }),
+      record("es", 1, {
+        sourceDocumentId: "one-source-document",
+        sourceSha256: fixtureHash("same-source"),
+        canonicalTextSha256: fixtureHash("same-snapshot"),
+        snapshotReference: "snapshot:two",
+        variantTag: "es-ES",
+        partition: "development"
+      })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords.every(item =>
+    item.reasons.includes("source-document-metadata-inconsistent")
+  ));
+});

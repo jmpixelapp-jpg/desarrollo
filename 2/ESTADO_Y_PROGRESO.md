@@ -1223,3 +1223,10 @@ La versión del paquete pasa de 0.12.38 a 0.12.39. El alcance sigue limitado a `
 La primera ejecución CI del commit `dff0e1269afbddcceef08d48415d782c2d8c5cbb` encontró que `main()` usaba `exitCode` en la escritura/respuesta sin inicializarlo. Se corrigió calculándolo mediante `ingestionExitCode(report.status)` antes de serializar el informe. El JSON guardado ahora incluye `cliExitCode`, el resumen stdout incluye `exitCode` y el proceso devuelve esa misma variable. Las pruebas de recorrido CLI vacío/parcial ya cubren la ruta afectada.
 
 Esta corrección no cambia la tabla de estados ni los datos. La CI del nuevo commit debe confirmar typecheck/build y la suite completa de Área 2 antes de declarar cierre.
+
+
+## DATA-11 0.2.0 — precisión del alcance de variantes en fixtures
+
+La primera CI del recorrido CLI informó correctamente `expectedVariantCount=39` para el árbol temporal usado por `area1-local-corpus-scan.test.mjs`. Ese fixture contiene 30 manifiestos de prueba, pero solo 39 tags explícitos; no reproduce los 97 tags del inventario remoto actual. Las expectativas de CLI se cambiaron a una constante derivada de los tags que contiene el propio fixture, y el nombre del test dejó de atribuirle 97 variantes.
+
+La auditoría del repositorio sigue separada: los 30 manifiestos remotos suman 97 tags y declaran cero recursos. La cifra 39 solo describe la fixture sintética parcial del test. Ninguna de ambas cifras representa corpus recibido o cobertura lingüística validada. No cambian G-DATA-30 ni G-EXTRACT-30.

@@ -930,3 +930,10 @@ Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus n
 - [x] Corregir la falta de inicialización de `exitCode` antes de generar el informe/resumen.
 - [x] Mantener el mapeo fail-closed y los informes de empty/partial.
 - [ ] Confirmar CI del commit correctivo y registrar resultados exactos.
+
+
+## Ajuste de fixture de DATA-11 0.2.0
+
+- [x] Corregir expectativas CLI para calcular el total de variantes desde la fixture (39 tags), sin atribuirle los 97 tags del inventario real.
+- [x] Mantener auditado por separado el inventario remoto real: 97 tags en 30 manifiestos y cero recursos corpus.
+- [ ] Confirmar nueva CI de Área 2 y registrar resultados.

@@ -98,6 +98,6 @@ La entrada local ya no debe devolver éxito cuando la recepción está vacía o 
 
 `--help` conserva el código 0. La CLI escribe el informe aunque termine con 2, 3 o 4. El JSON de archivo incluye `cliExitCode`; el resumen de stdout también incluye `exitCode`. Así el automatizador no puede interpretar una ejecución vacía/parcial como éxito por el mero hecho de que el lector funcionó.
 
-Los tests agregados comprueban la tabla, el informe vacío 30 idiomas/97 variantes y el informe parcial con una variante recibida. Esos documentos de prueba son sintéticos y solo prueban la CLI; **no son datos empíricos, no se incorporan como corpus y no cambian ningún contador de adquisición**.
+Los tests agregados comprueban la tabla, el informe vacío de 30 manifiestos con los 39 tags presentes en el fixture sintético, y el informe parcial con una variante recibida. Los 97 tags son el inventario actual de los manifiestos reales consultados; el fixture deliberadamente parcial no representa ese inventario completo. Esos documentos de prueba son sintéticos y solo prueban la CLI; **no son datos empíricos, no se incorporan como corpus y no cambian ningún contador de adquisición**.
 
 El código 0 de `observed` significa únicamente que el inventario manifestado se procesó estructuralmente de punta a punta; no significa revisión gold, precisión lingüística ni G-DATA-30/G-EXTRACT-30 aprobadas.

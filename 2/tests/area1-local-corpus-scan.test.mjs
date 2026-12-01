@@ -17,6 +17,7 @@ hi:["hi"],bn:["bn"],ur:["ur"],tr:["tr"],pl:["pl"],sv:["sv"],fa:["fa"],id:["id"],
 vi:["vi"],el:["el"],he:["he"],uk:["uk"],ro:["ro"],cs:["cs"],th:["th"],da:["da"],
 no:["no","nb","nb-NO","nn","nn-NO","no-NO"],ta:["ta"]
 };
+const EXPECTED_VARIANT_COUNT=Object.values(TARGETS).reduce((sum,tags)=>sum+tags.length,0);
 
 // Fixture sintética propia para probar el lector; no representa corpus empírico.
 function corpusRows({rightsBasis = "author-owned"} = {}) {
@@ -78,13 +79,13 @@ async function createArea1Root({withResource=false,wrongHash=false,rightsBasis="
   return root;
 }
 
-test("recorre 30 manifiestos y 97 variantes aun cuando no hay recursos",async()=>{
+test("recorre 30 manifiestos y todas las variantes declaradas en el fixture sin recursos",async()=>{
   const root=await createArea1Root();
   try {
     const result=await scanArea1Packages({area1Root:root,projectId:"project-test"});
     assert.equal(result.expectedLanguageCount,30);
     assert.equal(result.area1ManifestCount,30);
-    assert.equal(result.expectedVariantCount,Object.values(TARGETS).reduce((sum,tags)=>sum+tags.length,0));
+    assert.equal(result.expectedVariantCount,EXPECTED_VARIANT_COUNT);
     assert.equal(result.documentCount,0);
     assert.equal(result.corpusResourceCount,0);
     assert.equal(result.status,"empty");
@@ -169,7 +170,7 @@ test("el CLI conserva el informe pero devuelve error cuando no recibió corpus",
     assert.equal(report.status,"empty");
     assert.equal(report.cliExitCode,3);
     assert.equal(report.expectedLanguageCount,30);
-    assert.equal(report.expectedVariantCount,97);
+    assert.equal(report.expectedVariantCount,EXPECTED_VARIANT_COUNT);
     assert.equal(report.documentCount,0);
     assert.equal(report.gateEffect,"none");
   } finally { await rm(root,{recursive:true,force:true}); }
@@ -189,7 +190,7 @@ test("el CLI devuelve estado parcial cuando falta cobertura aunque procese una v
     assert.equal(report.documentCount,3);
     assert.equal(report.approvedCorpusResourceCount,0);
     assert.equal(report.expectedLanguageCount,30);
-    assert.equal(report.expectedVariantCount,97);
+    assert.equal(report.expectedVariantCount,EXPECTED_VARIANT_COUNT);
     assert.equal(report.gateEffect,"none");
   } finally { await rm(root,{recursive:true,force:true}); }
 });

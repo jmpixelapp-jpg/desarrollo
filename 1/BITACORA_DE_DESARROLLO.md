@@ -839,3 +839,16 @@ Se crea una herramienta Node ESM basada solo en APIs nativas. El comando consume
 ## Cierre LNG-001E — 2026-11-30
 
 El CLI local de auditoría IANA quedó **VALIDADO TÉCNICAMENTE EN CI**. Workflow [#46539262907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46539262907), commit `7c475508dda4f40d777de2785d6b0953f3f69116`: typecheck/build 1/2/3, Área 1 856/856, Área 2 638/638, Área 3 1061/1061, integración 21/21; cero fallos. La suite CLI incluye cinco escenarios: coincidencia/informe, discrepancia, JSON inválido/entrada ausente, UTF-8 inválido/no sobrescritura y ayuda/uso. La herramienta consume archivos locales y no hace red; no verifica firmas del manifiesto. El host debe autenticar el trust anchor. Queda pendiente auditar el snapshot oficial completo con un ancla autenticada.
+
+
+## LNG-001F — auditoría íntegra del snapshot IANA 2026-11-18
+
+Se añade un fixture completo congelado del Language Subtag Registry y una prueba offline que ejecuta el CLI real. La prueba exige coincidencia de File-Date, SHA-256 UTF-8, tamaño binario, total de registros, desglose de siete tipos, conteos Scope y cero incidencias de validación semántica. Los datos IANA se usan bajo CC0 1.0; el fixture no incorpora código ni dependencias de terceros y no forma parte del runtime.
+
+**Procedencia:** el texto se materializó desde una copia espejo inmutable que declara origen IANA sin modificaciones; se contrastaron cabecera, registros de control y cierre contra el endpoint canónico en vivo. Esta corroboración no equivale a una firma digital ni autentica criptográficamente la adquisición. El pin versionado es un ancla de conformidad del test, no un manifiesto autenticado de producción.
+
+**Archivos:** `fixtures/iana/2026-11-18/language-subtag-registry.txt`, `trust-anchor.json`, `SOURCE.md`, `tests/language-subtag-registry-official-snapshot.test.mjs`; el informe de la CLI incorpora `recordTypeCounts`.
+
+**Cobertura esperada:** 9.298 registros — language 8.276, extlang 258, script 225, region 305, variant 141, grandfathered 26, redundant 67. Scope: individual 8.349, macrolanguage 63, collection 117, special 4, private-use 1. Bytes UTF-8: 732.254. SHA-256: `8ac4e58567593c96e9e6d66e2017dbb8d3953dbcb42fe32ecd3b3fccdfdaba7b`.
+
+**Estado inicial:** IMPLEMENTADA_SIN_VALIDAR. La CI debe demostrar parseo y validación de todos los registros antes de promover LNG-001F.

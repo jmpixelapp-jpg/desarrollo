@@ -222,14 +222,14 @@ Existe un snapshot de referencia con 30 archivos locale, `root.xml`, licencia co
 
 La herramienta `scripts/acquire-cldr-reference-data.mjs` es código propio y usa solamente APIs/módulos incorporados del runtime; no instala ni ejecuta software CLDR. Se puede repetir con `npm --prefix 1 run acquire:cldr-reference` y verificar con `npm --prefix 1 run verify:cldr-reference`.
 
-### Siguiente tarea obligatoria
+### Hito histórico — siguiente tarea reemplazada por AUT-DATA-30
 
-Continuar LNG-011A.3/LNG-011B bajo PROPIO-01: diseñar el esquema interno de paquetes de datos propios; definir para cada uno de los 30 idiomas las familias y variantes requeridas; planificar corpus originales creados/encargados con cesión/licencia directa al proyecto, anotación revisada y gold. La auditoría de treebanks externos sigue separada: no importar como recursos funcionales. Mantener G-DATA-30 en 0/30 hasta que cada paquete completo propio tenga evidencia.
+El diseño del esquema y del pipeline de paquetes ya se documentó. Este bloque no es la orden inmediata para futuras sesiones. La prioridad vigente es crear contenido lingüístico concreto en los 30 idiomas y sus 97 variantes conforme a docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md. La auditoría de treebanks externos queda como referencia histórica y no desplaza la redacción de datos propios.
 
 
 ## 14. Hito CLDR de referencia validado
 
-La subcapa CLDR 49 está publicada bajo `data/reference/cldr/49/`, con 30/30 locale XML, root fallback, LICENSE, manifiesto y verificador propio. CI #46548448481 aprobó typecheck/build, Área 1 866/866, Área 2 666/666, Área 3 1085/1085 e integración 21/21. El resultado solo valida una referencia externa aislada; no completa paquetes propios. El siguiente paso sigue siendo la construcción del esquema y pipeline propio de datos/corpus para alcanzar G-DATA-30.
+La subcapa CLDR 49 está publicada bajo `data/reference/cldr/49/`, con 30/30 locale XML, root fallback, LICENSE, manifiesto y verificador propio. CI #46548448481 aprobó typecheck/build, Área 1 866/866, Área 2 666/666, Área 3 1085/1085 e integración 21/21. El resultado solo valida una referencia externa aislada; no completa paquetes propios. La construcción del esquema/pipeline fue un hito de infraestructura ya documentado. Las nuevas sesiones deben producir contenido lingüístico en los idiomas conforme a AUT-DATA-30; la referencia externa no sustituye ese trabajo.
 
 
 ## 15. Paquetes propios de datos lingüísticos — LNG-011B
@@ -249,7 +249,7 @@ El esquema y la puerta de aceptación están en `docs/OWN_LANGUAGE_DATA_PACKAGE_
 
 ### Siguiente tarea
 
-Completar la adquisición/creación real de recursos propios por idioma y variante, respetando las 14 familias y derechos. Empezar por un piloto de escritura latina, Han (simplificado/tradicional) y árabe/RTL para probar el pipeline multiescritura; ningún piloto cuenta como idioma completo hasta cumplir todas sus variantes/familias. Después ampliar al resto, sin saltar a LNG-012.
+Crear contenido nuevo para los 30 idiomas base y luego para las 67 variantes objetivo. El próximo lote medible es de 120 textos nuevos (cuatro por idioma base y cuatro clases distintas). Después ampliar datos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo. Los pilotos anteriores quedan como evidencia técnica, no como siguiente tarea.
 
 
 ## 16. LNG-011B.2 — entrada local de datos propios (2026-11-30)

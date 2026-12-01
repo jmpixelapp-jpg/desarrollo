@@ -414,3 +414,10 @@ El documento específico explica la colección y sus límites: `docs/OWN_ORIGINA
 La familia `grapheme-segmentation` tiene 402 sondas candidatas para 67 variantes regionales, seis clases por tag. Datos e índice: `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/`; documentación: `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`; verificador: `npm --prefix 1 run verify:grapheme-segmentation-drafts`.
 
 Los clusters y offsets son propuestas asistidas, no gold ni benchmarks validados. El verificador confirma reensamblaje e integridad UTF-16, no corrección normativa. La siguiente familia P0 será `word-segmentation` para las 97 etiquetas, siempre antes de interpretación LNG-012.
+
+
+## CI y continuidad — LNG-011B.21, sondas de grafemas (2026-12-01)
+
+La colección regional contiene 402 sondas candidatas para 67 variantes (seis clases por variante), 258.052 bytes, SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Los cuatro tests propios pasaron en CI 46700995728 (casos 443–446). Área 1 1005/1008 por tres referencias CLDR/UCD previas; Área 2 893/893; auditoría IA 30/97 aprobada. Área 3 no compiló por cinco errores de tipos en `3/src/multilingual-corpus-readiness.ts`; la suite de Área 3 y la integración se omitieron. Workflow global FAILURE. Ver evidencia en `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.
+
+Los clusters son propuestas asistidas y no gold; la validación estructural no certifica límites correctos. Lote fuera de manifiestos, G-DATA-30 sin cambios. Siguiente familia de datos: `word-segmentation` para 97 variantes.

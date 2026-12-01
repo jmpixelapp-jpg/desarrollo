@@ -387,3 +387,6 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 
 
 - [x] **LNG-001E CLI local de auditoría IANA — VALIDADA TÉCNICAMENTE EN CI:** `npm run audit:iana` recibe snapshot UTF-8 estricto y ancla JSON externa, genera informe JSON y códigos de salida; no red, sin dependencias externas y no sobrescribe entradas. Cinco grupos de pruebas Node built-in. CI #46539262907 SUCCESS sobre `7c475508dda4f40d777de2785d6b0953f3f69116`: typecheck/build 1/2/3, Área 1 856/856, Área 2 638/638, Área 3 1061/1061, integración 21/21; cero fallos. No autentica firmas ni adquiere el snapshot: el host autentica el ancla. Auditoría con snapshot oficial completo y manifiesto autenticado pendiente.
+
+
+- [~] **LNG-001F Fixture IANA completo y auditoría offline — IMPLEMENTADO, CI PENDIENTE:** snapshot fechado 2026-11-18, pin SHA-256 y CLI integrado; la nueva prueba exige parseo/validación de 9.298 registros, desglose por tipo, cinco scopes y cero incidencias. Datos CC0 1.0; el pin es de conformidad del fixture, no ancla autenticada de producción. No promueve detección lingüística ni soporte operativo de los 30 idiomas.

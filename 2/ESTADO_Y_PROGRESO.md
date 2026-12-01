@@ -1675,3 +1675,14 @@ Nueva prueba: una sola declaración resource.json con documents.jsonl vacío, 19
 Commits: lógica de estado 3dfdd6f5d83feb7640352c4393ead4ff0e1b96f9; regresión df7a633d66fc5760023fc7e159c7e764691f8d9f; paquete 9cbeccc1946139b7aca63d4a6c8c12d889f0a27c; ficha 6147b52cb35dee255d3acd85d8e9ff03213728d2. CI del HEAD todavía pendiente; no se declara suite aprobada.
 
 G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**.
+## DATA-31 — resourceId declarado cuando falta el JSONL (2026-12-01)
+
+Paquete **0.12.81**; preflight **0.7.0**. Se cierra el caso que quedaba tras DATA-30.1: cuando documents.jsonl no existe, el preflight ya no interpreta automáticamente el slot como no recibido. Ahora inspecciona resource.json. Si está presente y tiene un resourceId parseable/no vacío, registra la identidad y bloquea por falta del payload. Una reutilización de ese ID en otra variante/familia bloquea todos los slots implicados. Si faltan ambos archivos de datos (JSONL y resource.json; la plantilla resource.template.json no es una declaración), el slot conserva not-received.
+
+Se centraliza la lectura del resource.json para payload presente, vacío o ausente. Regresiones:
+- metadata con ID y JSONL ausente, más otro slot con el mismo ID y payload distinto: ambos blocked, un grupo duplicado y dos slots; no se filtran IDs/textos.
+- JSONL ausente y sin resource.json: slot not-received; los 194 espacios siguen sin datos; informe global empty/CLI 3.
+
+Informe 0.7.0, paquete 0.12.81. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md. Commits: código ec3e194c360ecc23b8509f12813fe1fd8a4600e1; pruebas c0cb4beee7711efd546692465477c23a1ef5f248 y 46f0a09f1af1b64559df3dcfab110c6303b45b23; paquete 266ae9a91d6094d45f425f117546e10dfbd315c4; ficha 5498cb0fd65a629f1b81ec24bfd5c7405f856a6c.
+
+CI del HEAD DATA-31 pendiente; no declarar build/typecheck/suite aprobados. No se recibe corpus nuevo: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

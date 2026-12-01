@@ -898,3 +898,15 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 - [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que cada idioma/variante tenga recursos y evidencia reales suficientes. La interpretación continúa bloqueada.
 
 Los tests de esta corrección son fixtures sintéticas propias; validan el rechazo de procedencia, no adquisición lingüística ni cobertura 30/30.
+
+## Cierre de la corrección DATA-11 — 2026-11-30
+
+- [x] Fixture positiva corregida a `rightsBasis: author-owned`.
+- [x] Regresión local que bloquea `direct-permission`.
+- [x] Typecheck/build de CI aprobados.
+- [x] Área 2: 797/797 pruebas aprobadas.
+- [x] Integración 2→3: 15/15 aprobada; integración global: 21/21 aprobada.
+- [ ] Incidencias de las suites de Áreas 1 y 3 pendientes en sus carpetas propietarias; no modificar rutas ajenas desde Área 2.
+- [ ] Retomar adquisición de originales internos desde intake local privado. Sin originales recibidos, los contadores permanecen en cero.
+
+Los detalles de los workflows, fallos externos y límite de originalidad están en `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.

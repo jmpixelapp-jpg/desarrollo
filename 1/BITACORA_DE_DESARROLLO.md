@@ -1781,3 +1781,12 @@ El generador es idempotente: si ambos archivos existen y coinciden, los verifica
 **Resultado de adquisición:** 0 corpus humanos nuevos; 0 revisiones humanas nuevas; 0 gold; 0 paquetes READY_OFFLINE nuevos; G-DATA-30 BLOQUEADA. El lote no cambia el 0/30 de paquetes completos.
 
 **Siguiente paso:** continuar adquisición original y trazabilidad sin fingir procedencia humana ni aprobación lingüística; mantener la primera prioridad en los datos, no en interpretación.
+
+
+## Evidencia CI — LNG-011B.30 (2026-12-01)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46719198431 — commit `3babf36541379f9e4270f3abc96037519578ce1d`.
+
+Type-check/build de las tres áreas: PASS. Área 1 ejecutó 1.043 pruebas: 1.039 PASS y 4 FAIL preexistentes ajenos a la nueva entrega: snapshot CLDR (`attributeValueValidity.xml`, SHA divergente); kit previo de revisión de oraciones (los hashes `sourceTextSha256` guardados no coinciden con las muestras de origen actuales); UCD (29 archivos frente a expectativa 28); y digest cero placeholder de `auxiliary/LineBreakTest.txt`. Las cuatro pruebas de este lote (tests 810–813) PASSED. Área 2 920/920 PASS; auditoría de QA asistido 30/97 PASS; Área 3 1312/1312 PASS; integración 21/21 PASS. Resultado global: FAILURE por los cuatro fallos de Área 1 indicados.
+
+No se tocaron los snapshots externos ni se promovieron borradores a corpus. El SHA-256 global de las 180 sondas es `59fb2251b9a39684bc756b19b5cf994f0f0d91ea5d725431c3695aeaa76e5262`. El lote sigue no empírico, no gold, fuera de manifiestos y sin efecto en G-DATA-30 (0/30 READY_OFFLINE).

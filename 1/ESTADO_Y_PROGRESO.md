@@ -2157,3 +2157,20 @@ El kit de revisión humana ya está versionado en `data/own-language-packs/draft
 ## 2026-12-01 — LNG-011B.30: sondas de grafemas para los 30 idiomas base
 
 Se creó un lote original asistido de 180 sondas (seis clases por cada uno de los 30 códigos base) en `data/own-language-packs/drafts/grapheme-segmentation-base-30-v0.1.0/`. Cada fila conserva clusters candidatos y offsets UTF-16. Se añadieron índice con SHA-256 global/por idioma, verificador, cuatro pruebas, comando npm y documentación específica. El lote permanece en `drafts/`: `assistant-authored-original-draft`, revisión competente pendiente, no gold, no corpus empírico, sin integración en manifiestos. No se inventan revisores ni derechos. G-DATA-30 no cambia y los paquetes completos acreditados siguen en 0/30. CI pendiente de la ejecución asociada al commit de publicación.
+
+
+## Evidencia CI — LNG-011B.30 (workflow 46719198431, 2026-12-01)
+
+Commit probado: `3babf36541379f9e4270f3abc96037519578ce1d`.
+
+- Type-check/build de Áreas 1, 2 y 3: PASS.
+- Área 1: 1.039/1.043 pruebas PASS; 4 FAIL preexistentes y ajenos al nuevo lote: (1) SHA de `attributeValueValidity.xml` en snapshot CLDR suplementario; (2) regeneración del kit de revisión de `sentence-segmentation` no coincide con JSONL publicado (hashes de texto fuente anteriores); (3) expectativa UCD de 28 archivos frente a 29 registrados; (4) hash placeholder cero de `auxiliary/LineBreakTest.txt`.
+- Las cuatro pruebas nuevas de grafemas base pasaron (tests 810–813): 180 filas/30 idiomas, reconstrucción y offsets UTF-16, rechazo de offsets manipulados y rechazo de lote incompleto.
+- Área 2: 920/920 PASS.
+- Auditoría de QA asistido para 30 idiomas/97 variantes: PASS, conservando clasificación no empírica.
+- Área 3: 1.312/1.312 PASS.
+- Integración cruzada: 21/21 PASS.
+
+**Resultado global del workflow: FAILURE**, exclusivamente por los cuatro tests de Área 1 enumerados. La compilación del nuevo módulo y sus cuatro tests pasaron; no se declara CI completamente verde. Los fallos de snapshots y del kit anterior quedan como pendientes separados y no se modificaron en esta tanda.
+
+El lote base publicado contiene 180 filas y SHA-256 global `59fb2251b9a39684bc756b19b5cf994f0f0d91ea5d725431c3695aeaa76e5262`; permanece en borradores, no gold, no corpus empírico y sin integración. Paquetes READY_OFFLINE: 0/30; G-DATA-30: BLOQUEADA.

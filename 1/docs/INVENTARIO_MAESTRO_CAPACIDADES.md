@@ -390,3 +390,21 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 
 
 - [~] **LNG-001F Fixture IANA completo y auditoría offline — IMPLEMENTADO, CI PENDIENTE:** snapshot fechado 2026-11-18, pin SHA-256 y CLI integrado; la nueva prueba exige parseo/validación de 9.298 registros, desglose por tipo, cinco scopes y cero incidencias. Datos CC0 1.0; el pin es de conformidad del fixture, no ancla autenticada de producción. No promueve detección lingüística ni soporte operativo de los 30 idiomas.
+
+
+## LNG-001F — clasificación explícita de advertencias del snapshot oficial
+
+La primera auditoría completa permitió parsear los 9.298 registros, pero el validador detectó colisiones históricas de `Description`. La revisión de RFC 5646 §§3.1.5–3.1.6 distingue las colisiones de alias con sustitución de los registros deprecated que declaran expresamente que no tienen `Preferred-Value`: estos últimos no tienen mapeo de reemplazo y el motor no debe inventarlo. Además, las designaciones `AA`, `ZZ`, `QM..QZ` y `XA..XZ` comparten intencionalmente la descripción `Private use`, al estar reservadas para uso privado como regiones.
+
+La API separa ahora:
+- `valid`: cero errores y cero advertencias.
+- `valid-with-warnings`: cero errores; todas las excepciones permanecen listadas y tipificadas.
+- `invalid`: al menos un error estructural o de metadatos.
+
+El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El verificador de snapshot puede devolver `matched` si la huella/fecha/recuento coinciden y el validador queda en `valid` o `valid-with-warnings`; nunca acepta `invalid`.
+
+**Advertencias conocidas en File-Date 2026-11-18:** 23 registros de idioma deprecated sin `Preferred-Value` que comparten descripción con el código vigente (agp, baz, bjq, daf, djl, duj, gji, kpp, kxu, lno, nbf, nlr, rmr, sap, sdm, sul, wgw, wiw, wit, wya, yen, yiy, zua); y cuatro designaciones regionales de uso privado (AA, ZZ, QM..QZ, XA..XZ). Total esperado: 27 advertencias, cero errores. No se generan sustituciones automáticas para los 23 idiomas sin Preferred-Value. Las colisiones con dos códigos activos o con Preferred-Value incompatibles siguen siendo errores.
+
+**Pruebas:** se incorporan escenarios sintéticos para la advertencia por ausencia explícita de reemplazo, las cuatro regiones privadas y una colisión real de Preferred-Value que continúa siendo error. La prueba del snapshot completo exige 9.298 registros, las siete categorías, conteos Scope, 23+4 advertencias y cero errores. Typecheck/build y CI integrada del snapshot actualizado: pendientes hasta el resultado del commit más reciente.
+
+**Interpretación:** `valid-with-warnings` no equivale a afirmar conformidad normativa perfecta de cada dato editorial del registro. Significa que la estructura y las reglas bloqueantes implementadas pasan, mientras las excepciones del origen permanecen visibles, reproducibles y sin canonización inventada.

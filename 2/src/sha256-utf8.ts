@@ -44,7 +44,7 @@ export function utf8ByteLength(value: string): number {
   return length;
 }
 
-function encodeUtf8(value: string): Uint8Array {
+export function utf8Encode(value: string): Uint8Array {
   const bytes = new Uint8Array(utf8ByteLength(value));
   let offset = 0;
   for (let index = 0; index < value.length; index += 1) {

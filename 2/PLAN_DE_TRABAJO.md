@@ -52,7 +52,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 ### Avance P0 — adquisición de superficie textual propia (DATA-02/03)
 
 - [~] Implementar `src/source-surface-observations.ts`: recorrido propio de puntos de código del texto fuente, offsets UTF-16, superficie literal, escritura/categoría/dirección aproximada y conteos con presupuesto.
-- [x] Exportar la API desde `src/index.ts` y añadir siete grupos de pruebas sintéticas para los 30 códigos declarados, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad y entradas adversarias.
+- [x] Exportar la API desde `src/index.ts` y añadir ocho grupos de pruebas sintéticas para los 30 códigos declarados, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad y entradas adversarias.
 - [ ] Validar la clasificación con corpus propios reales y revisores competentes para cada idioma/variante; medir cobertura de rangos, puntos desconocidos y errores.
 - [ ] Completar perfiles de escritura y variantes sin extrapolar reglas; mantener sin alterar el texto fuente.
 - [ ] Sustituir progresivamente dependencias Unicode del runtime con algoritmos internos versionados (OWN-02-02).

@@ -54,8 +54,9 @@ const TEXT={
 const HANT=[
  [["雨停了，小貓走到窗邊。","她把藍色的筆記本放在窗邊。"],["夜色漸深，橋上的燈亮了。","遠處傳來一陣輕輕的鐘聲。"]]
 ];
+function scriptsForWritingSystem(tag){return (tag==="zh-Hant"||tag.startsWith("zh-Hant-")||tag==="zh-TW"||tag==="zh-HK")?"Hant":"Hans";}
 function scriptsFor(code,tag){
- if(code==="zh")return (tag==="zh-Hant"||tag.startsWith("zh-Hant-")||tag==="zh-TW"||tag==="zh-HK")?["Hant"]:["Hans"];
+ if(code==="zh")return ["Hani"];
  return SCRIPT_BY_LANGUAGE[code];
 }
 function joinerFor(code){return code==="zh"||code==="ja"?"":" ";}
@@ -81,7 +82,7 @@ function makeSample(code,tag,index){
  }));
  return {
   schemaVersion:"0.1.0",sampleId:tag+"-sentence-"+String(index+1).padStart(3,"0"),
-  baseLanguage:code,languageTag:code,variantTag:tag,scriptCodes:scriptsFor(code,tag),
+  baseLanguage:code,languageTag:code,variantTag:tag,scriptCodes:scriptsFor(code,tag),...(code==="zh"?{writingSystem:scriptsForWritingSystem(tag)}:{}),
   direction:RTL.has(code)?"rtl":"ltr",sampleKind:index===0?"short-narrative":"short-observation",
   text,segments,candidateSentenceSpans:sentenceSpans,
   candidateSentenceBoundariesUtf16:sentenceSpans.slice(0,-1).map(span=>({
@@ -111,7 +112,7 @@ export function buildOwnSentenceSegmentationDraft({registry,manifests}){
    if(seen.has(tag))throw new Error("Variante duplicada: "+tag);
    seen.add(tag);
    const scripts=scriptsFor(code,tag);
-   variants.push({baseLanguage:code,variantTag:tag,scriptCodes:scripts,direction:RTL.has(code)?"rtl":"ltr",
+   variants.push({baseLanguage:code,variantTag:tag,scriptCodes:scripts,...(code==="zh"?{writingSystem:scriptsForWritingSystem(tag)}:{}),direction:RTL.has(code)?"rtl":"ltr", 
     sampleCount:2,sentenceCountPerSample:2,separator:joinerFor(code),
     inheritedBaselineFrom:code,regionalDifferenceClaimed:false,
     reviewStatus:"pending-native-speaker-review",goldStatus:"not-gold",empiricalCorpusStatus:"not-empirical-corpus"});

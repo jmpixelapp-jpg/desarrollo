@@ -872,3 +872,21 @@ export type {
   LanguageLexiconCollectionGroup,
   LanguageLexiconCollectionResult
 } from "./language-lexicon-jsonl.js";
+
+export {
+  validateLanguageOrthographyJsonl,
+  validateLanguageOrthographyCollection,
+  LANGUAGE_ORTHOGRAPHY_JSONL_SCHEMA_VERSION,
+  MIN_ORTHOGRAPHY_SAMPLES_PER_VARIANT,
+  MAX_ORTHOGRAPHY_JSONL_ENTRIES,
+  MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS,
+  ORTHOGRAPHY_SAMPLE_TYPES
+} from "./language-orthography-jsonl.js";
+export type {
+  OrthographySampleType,
+  LanguageOrthographyJsonlSample,
+  LanguageOrthographyJsonlInput,
+  LanguageOrthographyJsonlResult,
+  LanguageOrthographyCollectionGroup,
+  LanguageOrthographyCollectionResult
+} from "./language-orthography-jsonl.js";

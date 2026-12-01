@@ -575,3 +575,11 @@ Esto valida robustez y límites del software, no adquisición lingüística emp�
 La suite propia de Área 2 recorre los 97 tags y comprueba CRLF, variation selectors, ZWJ, pares RI, enlaces Indic, citas anidadas, múltiples secuencias numéricas y textos largos. Exige offsets UTF-16 estables y colas literales cuando el presupuesto produce `partial`.
 
 CI 0.12.72: build y suite de Área 2 aprobados, auditor 30/97 aprobado e integración 2→3 aprobada. Los fixtures son QA sintético, no adquisición empírica. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, documentos humanos = 0, interpretación BLOQUEADA.
+
+## Enmienda DATA-25 — auditoría de signos y custodia de borradores (2026-12-01)
+
+Área 2 audita tres lotes originales propios no registrados de puntuación: 180 muestras base, 372 para 62 variantes compatibles y 30 Hant independientes. Son **582 muestras / 97 tags / 30 idiomas**. El auditor valida integridad y metadatos (UTF-8, byteLength, SHA-256, JSONL, codePoints, IDs, scripts, dirección, seis tipos y procedencia) y ejecuta un observador tipográfico de roles candidatos. El informe no reproduce texto ni notas.
+
+CI #46711320115: build Área 2 success; suite **909/909**; auditor success; Área 3 1259/1259; integración 2→3 15/15.
+
+Esto es una mejora técnica del control de borradores, no adquisición humana/empírica. Los lotes siguen AI-assisted, revisión nativa pending y derechos pending; no se registran ni promueven. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

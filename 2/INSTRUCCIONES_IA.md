@@ -150,7 +150,7 @@ Antes de cerrar cada avance:
 
 ## 7. Forma de trabajo en cada sesión
 
-1. Lee los diez documentos operativos enumerados en la instrucción de arranque, incluida la política de desarrollo propio y la prioridad P0.
+1. Lee los once documentos operativos enumerados en la instrucción de arranque, en especial el mandato PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md, la política de desarrollo propio y la prioridad P0.
 2. Revisa los últimos commits y cambios de tu carpeta.
 3. Comprueba el estado real del código y de las pruebas; no confíes ciegamente en la bitácora.
 4. Selecciona una tarea prioritaria y concreta.

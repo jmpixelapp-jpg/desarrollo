@@ -192,3 +192,16 @@ test("does not admit a byte-verified record whose BCP-47 tag is absent from the 
   assert.equal(report.rejectedRecords.length, 0);
   assert.equal(report.languages.find(item => item.language === "es").structurallyAcceptedDocuments, 0);
 });
+
+test("propagates extraction observations without changing byte verification",async t=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),"area3-readiness-observations-"));t.after(()=>rm(root,{recursive:true,force:true}));
+ const files=path.join(root,"files");await import("node:fs/promises").then(({mkdir})=>mkdir(files));
+ const source=Buffer.from("original source bytes"),canonical=Buffer.from("A short original text for review.");
+ await writeFile(path.join(files,"source.bin"),source);await writeFile(path.join(files,"canonical.txt"),canonical);
+ const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+ const record={recordId:"observed-en-001",sourceDocumentId:"document-observed-001",sourceOwnerId:"owner-observed-001",sourceReference:"source-observed-001",language:"en",variantTag:"en",scripts:["Latn"],genre:"narrative",partition:"development",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,sourceSha256:digest(source),sourceByteLength:source.byteLength,canonicalTextSha256:digest(canonical),canonicalTextUtf8ByteLength:canonical.byteLength,canonicalTextLengthUtf16:canonical.toString("utf8").length,rightsStatus:"approved",rightsReviewReference:"rights-review-001",privacyStatus:"approved",privacyReviewReference:"privacy-review-001",goldReviewStatus:"approved",goldReviewReference:"gold-review-001",goldReviewerReferences:["reviewer-001","reviewer-002"],goldAdjudicated:true,sourceDigestStatus:"not-checked",canonicalDigestStatus:"not-checked",extractionStatus:"complete",snapshotReference:"snapshot-observed-001",sourceFile:"files/source.bin",canonicalTextFile:"files/canonical.txt"};
+ const manifest=path.join(root,"manifest.jsonl");await writeFile(manifest,JSON.stringify(record)+"\n","utf8");
+ const report=await buildMultilingualCorpusReadinessReport(manifest),variant=report.variants.find(x=>x.language==="en"&&x.variantTag==="en");
+ assert.equal(report.summary.byteVerifiedRows,1);assert.equal(report.summary.observedRows,1);assert.equal(variant.byteVerifiedRows,1);assert.equal(variant.observedRows,1);
+ assert.ok(variant.observations.includes("canonical-text-short-review"));assert.equal(report.languages.find(x=>x.language==="en").observedRows,1);
+});

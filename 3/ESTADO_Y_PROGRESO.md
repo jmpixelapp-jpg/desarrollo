@@ -2564,3 +2564,12 @@ Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e
 - Integración Área 2→3 #46547545876: **SUCCESS**.
 - Integración global #46547545859: **SUCCESS**.
 - Esto valida el guardrail de imports directos de Área 3; no equivale a auditoría de dependencias transitivas, procesos, red, binarios o licencias.
+
+
+## 2026-11-30 — Readiness de corpus 0.2.0: rechazo explícito de datos sintéticos
+
+Se endureció `src/multilingual-corpus-readiness.ts` para que la admisión estructural no pueda contar registros declarados como `synthetic`, documentos mixtos/desconocidos ni registros cuya única lengua gold no coincida con el idioma evaluado. El DTO incluye ahora `recordKind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition`; comprueba coherencia de derechos/clasificación/PII, forma BCP 47 y forma canónica ISO 15924.
+
+Se añadieron cinco pruebas basadas en fixtures sintéticos. **No se añadió corpus real, no se verificaron originales ni licencias, y no se marcó ningún idioma como adquirido.** Área 1 debe emitir campos/attestations independientes de originalidad y adjudicación gold.
+
+**Estado:** adquisición real 0/30 acreditada; Puerta A ABIERTA; Fase B BLOQUEADA. La CI del snapshot nuevo queda pendiente de consulta.

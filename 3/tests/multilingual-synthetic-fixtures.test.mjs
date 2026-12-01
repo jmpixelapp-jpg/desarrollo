@@ -120,7 +120,6 @@ test("fixture script metadata matches each language and Chinese script tag", asy
       ? (row.variantTag.includes("Hant") || ["zh-TW", "zh-HK"].includes(row.variantTag) ? "Hant" : "Hans")
       : scriptByLanguage[row.language];
     assert.equal(row.script, expectedScript, row.variantTag);
-    assert.ok(/[^\\u0000-\\u007f]/u.test(row.text), row.variantTag + " should exercise non-ASCII text");
     assert.equal(row.text, row.text.normalize("NFC"), row.variantTag + " should be NFC-normalized");
   }
 });

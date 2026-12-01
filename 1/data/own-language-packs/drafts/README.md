@@ -84,3 +84,8 @@ Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y 
 ## Segmentación de oraciones para 97 variantes — LNG-011B.28
 
 `sentence-segmentation-97-v0.1.0/` contiene 194 muestras (dos por cada uno de los 97 tags) y 388 spans candidatos. Cada muestra conserva segmentos de oración y separadores con offsets UTF-16 exactos; Hans/Hant se distinguen mediante `writingSystem` y el script Unicode `Hani`. Las fronteras son borradores IA manuales, no gold ni corpus empírico; requieren revisión nativa y adjudicación. Thai usa fronteras candidatas explícitas sin afirmar que el espacio sea un terminador normativo. No hay integración a paquetes activos. Ver `docs/OWN_SENTENCE_SEGMENTATION_DRAFTS_97.md`.
+
+
+## Expediente de revisión humana para sentence-segmentation — LNG-011B.29
+
+El script `scripts/sentence-segmentation-review-intake.mjs` crea 194 expedientes con hash SHA-256 exacto del texto, dos espacios vacíos de revisión y un esquema separado de adjudicación. Comandos: `npm run create:sentence-segmentation-review-kit` y `npm run audit:sentence-segmentation-reviews -- --reviews <archivo> [--adjudications <archivo>]`. Se exigen dos referencias de revisor distintas, evidencias de competencia/revisión y fecha UTC; desacuerdos requieren tercera persona independiente. No se almacenan nombres ni correos en Git. El auditor nunca promueve a gold ni modifica manifiestos. Ver `docs/SENTENCE_SEGMENTATION_HUMAN_REVIEW_INTAKE.md`.

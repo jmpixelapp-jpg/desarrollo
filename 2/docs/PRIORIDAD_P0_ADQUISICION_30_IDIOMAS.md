@@ -5,6 +5,20 @@
 **Estado:** ACTIVA / BLOQUEANTE.  
 **Orden del usuario:** primero garantizar la obtención de datos en los 30 idiomas; después pasar a interpretar correctamente esos datos en los mismos 30 idiomas.
 
+## ORDEN PRIORITARIA DEL PROPIETARIO — HACER QUE EL PROGRAMA TRABAJE DE VERDAD EN LOS 30 IDIOMAS
+
+El propietario ordenó expresamente: **«quiero que sumes los 30 idiomas de verdad de forma tangible, que realmente el programa trabaje con los 30 idiomas»**. Esta orden tiene prioridad diaria sobre tareas secundarias.
+
+La prioridad inmediata de Área 2 es construir capacidades ejecutables e integradas para procesar entradas reales en cada idioma, no seguir aumentando principalmente auditorías de intake, metadatos, versionados, plantillas o documentación auxiliar. Debe cumplirse el mandato técnico definido en `docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md`.
+
+Se introduce el contador de ingeniería **RUNTIME-30**, separado de G-DATA-30 y G-EXTRACT-30:
+- RUNTIME-30 solo suma un idioma si existe un recorrido integrado del programa que procesa texto de ese idioma y obtiene las señales de superficie/estructura/unidades pertinentes, con reglas y pruebas específicas, trazabilidad UTF-16, manejo de Unicode y omisiones explícitas.
+- La mera aceptación del código, un perfil, manifest, fixture, función aislada o lista de idiomas no suma.
+- Corte de esta directriz: **RUNTIME-30 = 0/30 aceptados**. Inglés, español y portugués tienen prototipos parciales; no están aceptados como operativos completos.
+- G-DATA-30 y G-EXTRACT-30 permanecen en sus contadores propios y no se modifican por llegar a RUNTIME-30. La validación empírica completa y la interpretación conservan sus puertas independientes.
+
+En cada sesión de «continúa», seleccionar la siguiente brecha funcional de uno o varios idiomas, implementar el recorrido real, añadir pruebas individuales e integración, ejecutar CI si está disponible y actualizar la matriz/contador. No dedicar una tanda completa a auditorías auxiliares salvo que un defecto bloquee la operación real. No esperar corpus externo ni usar corpus de terceros: el código, las reglas y los recursos funcionales deben ser propios; los fixtures técnicos propios solo comprueban comportamiento y nunca cuentan como corpus/gold.
+
 ## Regla transversal del propietario — capacidades de desarrollo propio
 
 La obtención real de datos en los 30 idiomas y todo el contenido del Motor Literario serán 100 % originales y creados dentro del proyecto. No se incorporará contenido de terceros bajo ninguna modalidad ni finalidad: ni entrenamiento, ni validación, ni test, ni evaluación, ni fixtures, ni ejemplos. Quedan prohibidos corpus públicos/privados, datos abiertos, obras de dominio público, scraping, textos descargados, traducciones ajenas, contenido licenciado o encargado a autores externos. Cada documento deberá declarar creación propia y titularidad del proyecto. Los extractores, segmentadores, reglas, perfiles, recursos y herramientas también se desarrollan internamente, sin delegar capacidades a software, modelos, APIs o servicios externos. Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. La regla no altera el orden P0: primero adquisición original 30/30 y después interpretación.
@@ -145,6 +159,8 @@ Solo después de G-DATA-30 y G-EXTRACT-30, abordar por idioma:
 Cada capacidad necesitará corpus anotados y evaluación independiente por idioma/variante. La extracción correcta no prueba interpretación correcta.
 
 ## 9. Próxima secuencia concreta de trabajo
+
+**Precedencia vigente:** aplicar primero el mandato funcional RUNTIME-30 descrito al inicio de este documento y en `PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md`. La secuencia de implementación debe maximizar idiomas que ya procesan entradas reales; no sustituirla por nuevas auditorías auxiliares.
 
 1. Auditar código, extractores, handlers, registro, adaptadores y capacidades anfitrionas; mapear qué señales recupera cada módulo, en qué idiomas, con qué recursos y qué pruebas.
 2. Construir matriz de brechas idioma × variante × familia de datos × formato × módulo × recurso × corpus × métrica.

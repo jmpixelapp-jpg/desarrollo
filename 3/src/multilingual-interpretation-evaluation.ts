@@ -230,7 +230,8 @@ export function evaluateMultilingualInterpretation(
   for (const unit of units) {
     const key = unitKey(unit.recordId, unit.language, unit.phenomenon);
     const groupKey = unit.language + "\u0000" + unit.phenomenon;
-    const group = groups.get(groupKey) ?? { language: unit.language, phenomenon: unit.phenomenon, units: [] };
+    const group: { language: InterpretationEvaluationUnit["language"]; phenomenon: string; units: InterpretationEvaluationUnit[] } =
+      groups.get(groupKey) ?? { language: unit.language, phenomenon: unit.phenomenon, units: [] };
     group.units.push(unit);
     groups.set(groupKey, group);
     if (unit.status === "abstained" && predictionCounts.has(key)) throw new TypeError("Una unidad abstendida contiene conteos de predicción.");

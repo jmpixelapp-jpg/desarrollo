@@ -322,3 +322,11 @@ Se añadieron 30 anexos operativos en `docs/gold-guides/` y un índice con las 9
 Pruebas nuevas: `tests/multilingual-locale-review-catalog.test.mjs` (7 casos). Cubren cardinalidad 97/30, script y región explícitos, nb/nn, estados no aprobados, etiquetas fuera de catálogo e inmutabilidad. Los resultados de CI para estos cambios quedan pendientes de workflow.
 
 Límites: estos anexos no son corpus, gramáticas ni gold; no autentican especialistas. Documentos humanos acreditados 0, corpus admitido 0, variantes empíricas validadas 0/97 y anexos gold aprobados 0/97.
+
+
+
+## Puerta de aprobación de directriz por variante y tarea — 2026-12-01
+
+El validador de anotaciones comprueba ahora que `variantTag` pertenezca exactamente al catálogo de 97 perfiles y que su grupo de corpus coincida con `language`. La adjudicación solo puede convertirse en `InterpretationGoldAnnotation` si recibe un registro de aprobación de directriz para la misma variante, idioma, tarea y versión (`schemas/multilingual-locale-guideline-approval.schema.json`). Ese registro exige dos referencias de revisores distintas y un aprobador diferente. La ausencia de aprobación, el tag fuera de catálogo, la discordancia de alcance o la autoaprobación bloquean la salida gold.
+
+El nuevo control es una puerta estructural: las referencias no autentican identidades, no demuestran independencia efectiva ni certifican calidad lingüística. Los perfiles siguen todos en `draft-unreviewed`; no se ha aprobado ninguna directriz real y el test usa un registro sintético exclusivamente para probar la compuerta. La revisión de cada variante/tarea sigue pendiente.

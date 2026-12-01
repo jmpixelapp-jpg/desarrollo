@@ -2086,3 +2086,8 @@ Commit: ea2a104f84cd60dfe4042b363662cbe3e484ac74.
 ## Actualización 2026-12-01 — LNG-011B.23: cola de trabajo familia × variante
 
 Se incorporó un generador reproducible de matriz de captación que usa los 30 manifiestos y las 14 familias oficiales. El comando es npm --prefix 1 run plan:own-data. Expone 1358 pares esperados con el alcance actual (97 variantes), sin crear datos ni alterar manifiestos. Los estados separan recurso no declarado, revisión pendiente/incorrecta y revisión aprobada aún sin verificación de integridad. Tests añadidos para expansión, clasificación y rechazo de registros inválidos; CI pendiente de evidencia. La matriz no representa adquisición. Estado conservador: 0/30 paquetes completos acreditados; G-DATA-30 BLOQUEADA.
+
+
+## Evidencia CI — matriz LNG-011B.23
+
+Workflow 46704105645 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704105645), commit 7d805bb15aec49af6a67ef5c26741a6fe7b3c47d: Área 1 build/typecheck OK y 3/3 pruebas iniciales del generador OK. Suite total de Área 1 1008/1011 por tres fallos CLDR/UCD preexistentes; Área 2 893/893; Área 3 build falló y la integración quedó omitida. La auditoría de QA IA 30/97 pasó, sin convertir esas muestras en corpus empírico. Se agregó luego un test contra los manifiestos reales (97 variantes/1358 pares), pendiente de CI. G-DATA-30 sigue BLOQUEADA, 0/30 paquetes completos acreditados.

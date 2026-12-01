@@ -303,6 +303,19 @@ export function auditSentenceSegmentationReviews({sourceText,sourceRegistryText,
     notice:"El consenso y la adjudicación son resultados de revisión, no aprobación gold automática. La aceptación final del proyecto y su auditoría documental siguen siendo obligatorias."
   };
 }
+async function createOrVerifyFile(path,expectedText,label) {
+  try {
+    await writeFile(path,expectedText,{flag:"wx"});
+    return "created";
+  } catch(error) {
+    if(error?.code!=="EEXIST")throw error;
+    const existing=await readFile(path,"utf8");
+    if(existing!==expectedText) {
+      fail(label+" ya existe con contenido distinto; no se sobrescribe.");
+    }
+    return "already-current";
+  }
+}
 async function readJsonlFile(path,label) {
   const absolute=resolve(AREA_ROOT,path);
   const rel=relative(AREA_ROOT,absolute);
@@ -322,11 +335,11 @@ async function main() {
     await mkdir(KIT_ROOT,{recursive:true});
     const jsonlPath=resolve(KIT_ROOT,"review-templates.jsonl");
     const registryPath=resolve(KIT_ROOT,"registry.json");
-    await writeFile(jsonlPath,kit.jsonl,{flag:"wx"});
-    try { await writeFile(registryPath,JSON.stringify(kit.registry,null,2)+"\n",{flag:"wx"}); }
-    catch(error) { await (await import("node:fs/promises")).rm(jsonlPath,{force:true}); throw error; }
-    process.stdout.write(JSON.stringify({status:"empty-review-kit-created",templates:kit.templates.length,
-      languages:30,variants:97,reviewerSlots:kit.templates.length*2,
+    const registryJson=JSON.stringify(kit.registry,null,2)+"\n";
+    const dataStatus=await createOrVerifyFile(jsonlPath,kit.jsonl,"review-templates.jsonl");
+    const registryStatus=await createOrVerifyFile(registryPath,registryJson,"registry.json");
+    process.stdout.write(JSON.stringify({status:"empty-review-kit-ready",dataStatus,registryStatus,
+      templates:kit.templates.length,languages:30,variants:97,reviewerSlots:kit.templates.length*2,
       humanReviewsReceived:0,approvedGoldCount:0,
       templateFileByteLength:kit.registry.templateFileByteLength,
       templateFileSha256:kit.registry.templateFileSha256},null,2)+"\n");

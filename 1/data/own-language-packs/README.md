@@ -1,3 +1,5 @@
+> **Orden de prioridad vigente:** primero cerrar los 30 idiomas base (Carpeta 1), después producir y almacenar datos originales en esos 30 idiomas (Carpeta 2), y finalmente interpretarlos (Carpeta 3). La lista oficial y las puertas de salida están en [la prioridad maestra](../../../PRIORIDAD_MAESTRA_30_IDIOMAS.md). Las variantes regionales descritas en documentos históricos no adelantan ni reemplazan el trabajo de los 30 idiomas base.
+
 # Registro de paquetes lingüísticos propios — 30 idiomas
 
 **Ubicación:** data/own-language-packs/

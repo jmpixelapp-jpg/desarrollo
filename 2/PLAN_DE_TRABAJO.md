@@ -70,6 +70,16 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 **Límite:** las tablas no cubren todo Unicode ni se declara conformidad UAX #29 completa. Los fixtures son sintéticos; G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30 integral. Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`.
 
+### Avance P0 — estructura superficial del documento (DATA-01)
+
+- [~] Implementar `src/source-structure-observations.ts`: líneas y terminadores de línea, párrafos, líneas vacías, espacios y candidatos de oración terminados en signos de puntuación.
+- [x] Integrar la señal en `observeNarrativeSourceSurface`, junto a puntos de código y grafemas.
+- [x] Añadir diez grupos de pruebas sintéticas para los 30 códigos, saltos CRLF/LF/CR, párrafos, puntuación multiescritura, colas sin signo, presupuestos y entradas adversarias.
+- [ ] Evaluar falsos cortes/fusiones por idioma, variante y género en corpus auténticos propios revisados.
+- [ ] Ampliar límites de párrafo/bloque desde el documento canónico sin duplicar la lectura/OCR de Área 1.
+
+**Límite:** un límite por puntuación es solo candidato, no oración sintáctica confirmada. No se reconocen abreviaturas, cláusulas, diálogo ni significado. Las muestras son sintéticas; G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30 integral. Ficha: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)

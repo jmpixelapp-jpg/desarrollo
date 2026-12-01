@@ -124,3 +124,10 @@ Solo VALIDADO-ADQUISICIÓN cuenta para Puerta A. No sumar registros de varios id
 En el repositorio consultado existe un validador de manifiestos y evaluación de corpus en Área 1, pero no se encontró un conjunto de archivos de corpus auténtico para los 30 idiomas. No voy a fabricar ejemplos, hashes, licencias ni revisiones gold. Para pasar de especificación a incorporar corpus real hace falta acceso a las fuentes originales autorizadas (o a un almacenamiento/carpeta de corpus del proyecto) y sus condiciones de uso. Si ya existen fuera del repositorio, el equipo debe exportar los manifiestos/snapshots con las referencias de acceso correspondientes.
 
 **No se afirma cobertura 30/30. Puerta A abierta. Fase B bloqueada.**
+
+
+## Control adicional de independencia documental — 2026-12-01
+
+Antes de contar documentos para el umbral por idioma, agrupar los extractos por identidad de documento fuente. Todos los registros de una misma identidad deben mantener propietario, referencia y digest del original consistentes y pertenecer a una única partición. Una fuga entre development/validation/test invalida todos los registros de esa identidad.
+
+No se consideran documentos independientes dos identidades distintas que declaren el mismo digest del original, ni se consideran textos canónicos independientes dos identidades que declaren el mismo digest canónico. El consumidor readiness 0.3.0 rechaza ambos casos y los excluye de los recuentos. La comprobación estructural no sustituye el recálculo de hashes sobre bytes y texto real por el productor/revisor autorizado.

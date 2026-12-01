@@ -4,6 +4,10 @@
 **Fecha límite objetivo:** 3 de diciembre de 2026 (48 horas desde el inicio del sprint).  
 **Objetivo único:** entregar una versión funcional, integrada y comprobada de las carpetas 1, 2 y 3.
 
+## Ejecución de interpretación sobre 90 muestras — CI #4207
+
+En CI #4207 el nuevo comando `samples:analyze` terminó correctamente y generó un informe JSON temporal: **30 idiomas, 90 muestras, 3 por idioma**, con hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. Se ejecutaron `style-metrics` y `text-quality`; el resumen produjo 1 hallazgo candidato total. El informe clasifica explícitamente las muestras como sintéticas, no empíricas, no revisadas por humanos y no gold. La suite restante de CI #4207 seguía en ejecución al registrar esta nota.
+
 ## Incremento de interpretación validado — CI #4201
 
 [GitHub Actions #4201](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733918021) terminó con **success**. La nueva suite de integración de Carpeta 3 procesó los 90 borradores sintéticos originales de Carpeta 1 (3 por cada uno de los 30 idiomas) y confirmó métricas completas para las 30 etiquetas base. `style-metrics` ahora admite los 30 códigos, usa `Intl.Segmenter` cuando existe y reconoce terminadores CJK, árabe e índicos. Esto valida métricas descriptivas sobre las muestras; no certifica gramática, corpus humano ni revisión lingüística.

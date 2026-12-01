@@ -40,7 +40,7 @@ export interface MultilingualSourceIntakeAssessment {
 }
 
 const SHA256 = /^[a-f0-9]{64}$/u;
-const SAFE_REFERENCE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{2,199}$/u;
+const SAFE_REFERENCE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 
 function validReference(value: unknown): value is string {

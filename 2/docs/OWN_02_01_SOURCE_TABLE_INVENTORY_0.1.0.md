@@ -58,14 +58,16 @@ En esta iteración se migró pronoun-antecedents.ts:
 
 La migración es deliberadamente parcial: el módulo solo contiene listas de es/pt/en y no se amplía a los 30 idiomas.
 
+También se migró narrative-object-event-mentions.ts: las claves de duplicado del lexicón de acciones y de marcadores contextuales se generan con normalizeProjectLookupKey usando el idioma del snapshot. La coincidencia literal en el texto sigue usando RegExp /giu; la migración cubre la normalización de claves, no sustituye el motor de búsqueda ni declara un case-fold completo.
+
 ## 5. Uso restante de APIs Unicode del runtime
 
-En los módulos inspeccionados en este corte se encontraron llamadas explícitas de normalización/case-fold del runtime en estos consumidores:
+En los módulos inspeccionados en este corte se encontraron llamadas explícitas de normalización/case-fold del runtime en estos seis consumidores:
 
 - implicit-subject-candidates.ts: normalize("NFC"), normalize("NFD") y toLowerCase() al acceder a tablas verbales/subordinantes.
 - literary-narrative-provider.ts: normalización NFC y toLocaleLowerCase() al construir claves de marcadores.
 - narrative-action-relation-candidates.ts, narrative-action-relation-graph.ts, narrative-action-relation-review.ts y narrative-graph-envelope.ts: comparación de evidencia y frases mediante NFC/case-fold.
-- narrative-object-event-mentions.ts: deduplicación de frases y marcadores con NFC/case-fold.
+
 
 Otros toLowerCase() detectados operan sobre identificadores, tags BCP-47, hashes, tipos o palabras inglesas auxiliares; se deben evaluar en su contexto antes de clasificarlos como dependencia de normalización lingüística.
 
@@ -78,7 +80,7 @@ Resultado de la inspección:
 - No se encontraron imports de paquetes de terceros para estas tablas ni archivos de corpus externos asociados a ellas en los módulos descritos.
 - La implementación y sus literales están versionados dentro del código de Área 2.
 - No existe aún un manifiesto por tabla que registre persona creadora, fecha de redacción, fundamento semántico, ejemplos gold, idioma/variante revisados y evidencia de adjudicación.
-- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana.
+- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana. En este corte hay cuatro consumidores que ya usan la vista Unicode propia para sus claves: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts y narrative-object-event-mentions.ts (solo deduplicación de claves).
 - Las tablas técnicas Unicode también requieren un procedimiento de revisión de rangos y vectores internos; mientras tanto mantienen los límites declarados en las APIs.
 
 No se deben agregar nuevas entradas a estas tablas ni elevar su cobertura sin actualizar este inventario, la evidencia de origen, las pruebas por variante y el estado de revisión.

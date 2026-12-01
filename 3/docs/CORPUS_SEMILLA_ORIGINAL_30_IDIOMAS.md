@@ -1,0 +1,43 @@
+# Corpus semilla original — 30 idiomas
+
+**Creación:** 2026-11-30  
+**Estado:** ORIGINAL_AUTHORED_UNREVIEWED  
+**Regla de procedencia:** contenido redactado expresamente para este proyecto; no se incorporó material de terceros.
+
+## Entrega
+
+- Datos: `data/corpus-original-seed-30/corpus.jsonl`
+- Manifiesto: `data/corpus-original-seed-30/manifest.json`
+- Prueba de integridad/cobertura: `tests/original-seed-corpus-30.test.mjs`
+- Idiomas: 30 registros, uno por cada código base objetivo.
+- Género: microficción original; los textos de cada idioma se compusieron por separado, no se tradujeron desde un texto maestro.
+- Formato: JSONL UTF-8, un documento por línea.
+- SHA-256 del archivo exacto: `798ccdda0e7348f5cdc7564c7763d5d47134f5486a044025259ee5f8f8b6297e`.
+
+## Declaración de originalidad y límites
+
+Los 30 textos fueron redactados por el asistente específicamente para este proyecto. No se usaron corpus, textos, diccionarios, traducciones, modelos externos ni fuentes de terceros como contenido del conjunto.
+
+Esta entrega es un **corpus semilla de textos originales redactados**, no un conjunto de observaciones recopiladas del mundo real. No debe presentarse como evidencia empírica ni como corpus lingüístico validado por hablantes nativos. La autoría asistida, la titularidad humana/proyecto y la revisión lingüística independiente permanecen pendientes de confirmación. No se inventan revisores ni aprobaciones.
+
+Por estas razones:
+- No cuenta para el umbral de adquisición real ni para la puerta de readiness.
+- No acredita ninguna de las 97 variantes regionales.
+- No constituye gold ni datos de test.
+- No permite publicar métricas de precisión/recall lingüístico.
+- No se eleva el estado de ningún idioma a adquirido o validado.
+
+## Próxima ampliación interna
+
+Continuar creando material original directamente para el proyecto, con piezas independientes por variante y género, y registrar por separado la autoría, el estado de revisión y la integridad. Las anotaciones gold solo se crearán como candidatas y no se considerarán adjudicadas sin revisiones independientes reales. Mantener separados los datos redactados por el proyecto de cualquier afirmación de corpus empírico.
+
+## Reproducción
+
+Desde `3/`:
+
+```sh
+npm test
+```
+
+La prueba comprueba 30 códigos, IDs únicos, ausencia declarada de fuentes de terceros y traducción entre semillas, estado no validado y SHA-256 fijado. El resultado de CI no reemplaza la revisión lingüística.
+```

@@ -62,7 +62,10 @@ test("defines the exact 30 target languages", () => {
 });
 
 test("reports candidate readiness only when all structural thresholds are met", () => {
-  const report = assessMultilingualCorpusReadiness({\n    records: completeFixture(),\n    targetVariantTagsByLanguage: Object.fromEntries(TARGET_CORPUS_LANGUAGES.map(language => [language, [language + "-x-fixture"]]))\n  });
+  const report = assessMultilingualCorpusReadiness({
+    records: completeFixture(),
+    targetVariantTagsByLanguage: Object.fromEntries(TARGET_CORPUS_LANGUAGES.map(language => [language, [language + "-x-fixture"]]))
+  });
   assert.equal(report.status, "candidate-ready-30");
   assert.equal(report.candidateReadyLanguageCount, 30);
   assert.equal(report.partialLanguageCount, 0);

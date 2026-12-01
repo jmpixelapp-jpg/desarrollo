@@ -1,3 +1,7 @@
+## Estado de corpus real — auditoría de adquisición 2026-11-30
+
+El protocolo de adquisición auténtica está en `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. La auditoría de los directorios públicos consultados de Área 1 localizó el validador de manifiestos/evaluación de corpus y pruebas con texto sintético; no localizó un paquete de corpus auténtico por idioma. Por tanto, **ningún idioma se marca como adquirido/validado por esta revisión**. Estado de adquisición real acreditado aquí: 0/30 completos; 30/30 pendientes de recibir evidencia verificable. Esto no excluye corpus privados fuera del árbol consultado. Los estados de capacidades LANG-01..LANG-15 siguen independientes y no se cambian por la mera existencia del manifiesto.
+
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 **Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
 **Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.

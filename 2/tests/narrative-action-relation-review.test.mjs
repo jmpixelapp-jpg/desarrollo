@@ -150,3 +150,34 @@ test("validates UTF-16 evidence after a supplementary Unicode character", () => 
     }
   }
 });
+
+
+test("validates decomposed action phrases with the project Unicode view", () => {
+  const source = snapshot();
+  const discovery = discover(source.text);
+  const decomposedDiscovery = {
+    ...discovery,
+    candidates: discovery.candidates.map((item, index) => index === 0 ? ({
+      ...item,
+      value: { ...item.value, actionPhrase: "perdio\u0301" }
+    }) : item)
+  };
+  const result = reviewNarrativeActionRelationCandidates({
+    snapshot: source,
+    discovery: decomposedDiscovery,
+    decisions: []
+  });
+  assert.equal(result.items[0].finding.value.actionPhrase, "perdio\u0301");
+  assert.equal(result.items[0].finding.value.actionEvidence.excerpt, "perdió");
+});
+
+test("action relation review has no runtime Unicode normalization calls", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/narrative-action-relation-review.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(source.includes(".normalize("), false);
+  assert.equal(source.includes(".toLocaleLowerCase("), false);
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

@@ -2357,3 +2357,12 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Superar Puerta B con evidencia 30/30 antes de declarar interpretación multilingüe completa.
 
 **Estado honesto al añadir esta prioridad:** ambas fases siguen abiertas; este cambio es documental y no acredita implementación ni validación de ningún idioma adicional.
+
+## Correcciones detectadas por CI — consumidor de 30 idiomas
+
+- [x] Hacer parciales los mapas de reglas lingüísticas específicas de `text-quality`; idiomas sin reglas específicas se abstienen.
+- [x] Cambiar el test de idioma inválido de `fr` a `xx` tras ampliar el catálogo.
+- [x] Añadir smoke tests de aceptación para los 30 códigos sin afirmar comprensión gramatical.
+- [ ] Confirmar CI del commit `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`.
+- [ ] Separar y escalar el fallo de Área 2 `narrative-graph-envelope.ts:717` (tipo readonly), sin editar fuera de `3/`.
+- [ ] Completar propuesta contractual coordinada antes de modificar las copias del contrato.

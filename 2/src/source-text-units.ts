@@ -1,0 +1,474 @@
+import type { NarrativeLanguageCode, NarrativeSourceSnapshot } from "./source-surface-observations.js";
+import {
+  segmentNarrativeGraphemes,
+  type NarrativeGrapheme
+} from "./grapheme-segmentation.js";
+
+export type SourceTextUnitKind =
+  | "whitespace"
+  | "punctuation"
+  | "orthographic-token-candidate"
+  | "syllable-candidate"
+  | "lexicon-word-candidate"
+  | "unresolved-script-run";
+
+export type SourceTextUnitBasis =
+  | "source-whitespace"
+  | "source-punctuation"
+  | "internal-provisional-lexicon"
+  | "unresolved-without-lexicon-match";
+
+export interface SourceTextUnit {
+  readonly kind: SourceTextUnitKind;
+  readonly basis: SourceTextUnitBasis;
+  readonly start: number;
+  readonly end: number;
+  readonly surface: string;
+  readonly ordinal: number;
+  readonly candidate: boolean;
+}
+
+export interface SourceTextUnitOptions {
+  readonly maxUnits?: number;
+  readonly maxCodePoints?: number;
+  readonly maxTextUnits?: number;
+}
+
+export interface SourceTextUnitResult {
+  readonly extractor: "narrative-intelligence/source-text-units";
+  readonly version: "0.1.0";
+  readonly algorithm: "project-orthographic-and-provisional-lexicon-2026-11";
+  readonly algorithmCoverage:
+    | "orthographic-boundaries-only"
+    | "provisional-internal-lexicon"
+    | "syllable-candidates-only";
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly declaredLanguage: NarrativeLanguageCode;
+  readonly strategy:
+    | "whitespace-orthographic"
+    | "space-delimited-syllabic"
+    | "space-delimited-orthographic-unit"
+    | "provisional-longest-match-with-unresolved-runs";
+  readonly status: "complete" | "partial";
+  readonly units: readonly SourceTextUnit[];
+  readonly wordCandidates: readonly SourceTextUnit[];
+  readonly unresolvedRuns: readonly SourceTextUnit[];
+  readonly counts: {
+    readonly units: number;
+    readonly wordCandidates: number;
+    readonly unresolvedRuns: number;
+    readonly punctuation: number;
+    readonly whitespace: number;
+  };
+  readonly processedTextUnits: number;
+  readonly processedCodePointCount: number;
+  readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+}
+
+interface TrieNode {
+  readonly next: Map<string, TrieNode>;
+  terminal: boolean;
+}
+
+const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
+  "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
+  "ro", "cs", "th", "da", "no", "ta"
+]);
+
+export const SOURCE_TEXT_UNITS_VERSION = "0.1.0" as const;
+export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
+export const MAX_SOURCE_TEXT_UNITS = 250_000;
+export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
+export const MAX_SOURCE_TEXT_CODE_POINTS = 500_000;
+export const MAX_SOURCE_TEXT_UTF16_UNITS = 2_000_000;
+
+const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly string[]>>> = Object.freeze({
+  zh: Object.freeze([
+    "我们", "他们", "她们", "中国", "中文", "你好", "世界", "故事", "小说", "人物",
+    "朋友", "学校", "老师", "学生", "城市", "今天", "明天", "昨天", "现在", "已经",
+    "没有", "可以", "因为", "所以", "但是", "如果", "然后", "说道", "问道",
+    "我", "你", "他", "她", "它", "爱", "猫", "狗", "书", "家", "人", "好", "是", "不", "在", "有"
+  ]),
+  ja: Object.freeze([
+    "日本語", "日本", "物語", "小説", "人物", "友達", "学校", "先生", "学生", "東京",
+    "今日", "明日", "昨日", "時間", "世界", "そして", "しかし", "だから", "それから",
+    "私", "僕", "彼", "彼女", "猫", "犬", "本", "家", "人", "愛", "好き", "です", "ます",
+    "は", "が", "を", "に", "へ", "で", "と", "の", "も", "から", "まで", "より", "ね", "よ", "か"
+  ]),
+  th: Object.freeze([
+    "ภาษาไทย", "สวัสดี", "ประเทศไทย", "เรื่องราว", "โรงเรียน", "นักเรียน", "อาจารย์",
+    "วันนี้", "พรุ่งนี้", "เมื่อวาน", "เพื่อน", "ครอบครัว", "หนังสือ", "ความรัก",
+    "ฉัน", "ผม", "คุณ", "เขา", "เธอ", "เรา", "รัก", "แมว", "สุนัข", "บ้าน", "กิน",
+    "ไป", "มา", "และ", "ไม่", "เป็น", "มี", "ได้", "ใน", "ของ", "ที่"
+  ])
+});
+
+const WHITESPACE_CODE_POINTS = new Set([
+  0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x0085, 0x00a0,
+  0x1680, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000
+]);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  } catch {
+    return false;
+  }
+}
+
+function readDataProperty(record: Record<string, unknown>, key: string): unknown {
+  let descriptor: PropertyDescriptor | undefined;
+  try {
+    descriptor = Object.getOwnPropertyDescriptor(record, key);
+  } catch {
+    throw new TypeError("La entrada contiene propiedades inaccesibles.");
+  }
+  if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+    throw new TypeError("La entrada contiene una propiedad ausente o ejecutable: " + key + ".");
+  }
+  return descriptor.value;
+}
+
+function validateSnapshot(value: unknown): asserts value is NarrativeSourceSnapshot {
+  if (!isPlainRecord(value)) throw new TypeError("La instantánea debe ser un objeto plano.");
+  const projectId = readDataProperty(value, "projectId");
+  const documentId = readDataProperty(value, "documentId");
+  const revision = readDataProperty(value, "revision");
+  const language = readDataProperty(value, "language");
+  const text = readDataProperty(value, "text");
+  if (typeof projectId !== "string" || !projectId.trim() || projectId.length > 256 ||
+      typeof documentId !== "string" || !documentId.trim() || documentId.length > 256) {
+    throw new TypeError("projectId o documentId no es válido.");
+  }
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) {
+    throw new TypeError("revision debe ser un entero seguro no negativo.");
+  }
+  if (typeof language !== "string" || !LANGUAGE_CODES.includes(language as NarrativeLanguageCode)) {
+    throw new TypeError("El código de idioma declarado no pertenece al catálogo de 30 idiomas.");
+  }
+  if (typeof text !== "string" || text.length > MAX_SOURCE_TEXT_UTF16_UNITS) {
+    throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16 o no es una cadena.");
+  }
+}
+
+function firstCodePoint(cluster: NarrativeGrapheme): number {
+  return cluster.surface.codePointAt(0) ?? -1;
+}
+
+function isWhitespaceCluster(cluster: NarrativeGrapheme): boolean {
+  if (cluster.surface.length === 0) return false;
+  for (let offset = 0; offset < cluster.surface.length;) {
+    const codePoint = cluster.surface.codePointAt(offset);
+    if (codePoint === undefined || !WHITESPACE_CODE_POINTS.has(codePoint)) return false;
+    offset += codePoint > 0xffff ? 2 : 1;
+  }
+  return true;
+}
+
+function isPunctuationCodePoint(codePoint: number): boolean {
+  return (codePoint >= 0x0021 && codePoint <= 0x002f) ||
+    (codePoint >= 0x003a && codePoint <= 0x0040) ||
+    (codePoint >= 0x005b && codePoint <= 0x0060) ||
+    (codePoint >= 0x007b && codePoint <= 0x007e) ||
+    (codePoint >= 0x2000 && codePoint <= 0x206f) ||
+    (codePoint >= 0x2e00 && codePoint <= 0x2e7f) ||
+    (codePoint >= 0x3001 && codePoint <= 0x303f) ||
+    (codePoint >= 0xfe10 && codePoint <= 0xfe1f) ||
+    (codePoint >= 0xfe30 && codePoint <= 0xfe4f) ||
+    (codePoint >= 0xff01 && codePoint <= 0xff0f) ||
+    (codePoint >= 0xff1a && codePoint <= 0xff20) ||
+    (codePoint >= 0xff3b && codePoint <= 0xff40) ||
+    (codePoint >= 0xff5b && codePoint <= 0xff65) ||
+    codePoint === 0x00a1 || codePoint === 0x00ab || codePoint === 0x00bb ||
+    codePoint === 0x00bf || codePoint === 0x060c || codePoint === 0x061b ||
+    codePoint === 0x061f || codePoint === 0x06d4 || codePoint === 0x0964 ||
+    codePoint === 0x0965 || codePoint === 0x0e2f || codePoint === 0x0e46 ||
+    codePoint === 0x0e4f || codePoint === 0x0e5a || codePoint === 0x0e5b;
+}
+
+function isPunctuationCluster(cluster: NarrativeGrapheme): boolean {
+  return isPunctuationCodePoint(firstCodePoint(cluster));
+}
+
+function createTrie(words: readonly string[]): TrieNode {
+  const root: TrieNode = { next: new Map(), terminal: false };
+  for (const word of words) {
+    const clusters = Array.from(word);
+    let node = root;
+    for (const cluster of clusters) {
+      let child = node.next.get(cluster);
+      if (!child) {
+        child = { next: new Map(), terminal: false };
+        node.next.set(cluster, child);
+      }
+      node = child;
+    }
+    node.terminal = true;
+  }
+  return root;
+}
+
+const PROVISIONAL_TRIES = new Map<"zh" | "ja" | "th", TrieNode>(
+  Object.entries(PROVISIONAL_WORDS).map(([language, words]) => [
+    language as "zh" | "ja" | "th",
+    createTrie(words ?? [])
+  ])
+);
+
+function longestMatch(
+  clusters: readonly NarrativeGrapheme[],
+  start: number,
+  trie: TrieNode
+): number {
+  let node: TrieNode | undefined = trie;
+  let best = 0;
+  for (let index = start; index < clusters.length && node; index += 1) {
+    node = node.next.get(clusters[index]!.surface);
+    if (node?.terminal) best = index - start + 1;
+  }
+  return best;
+}
+
+function makeUnit(
+  text: string,
+  kind: SourceTextUnitKind,
+  basis: SourceTextUnitBasis,
+  start: number,
+  end: number,
+  ordinal: number
+): SourceTextUnit {
+  return Object.freeze({
+    kind,
+    basis,
+    start,
+    end,
+    surface: text.slice(start, end),
+    ordinal,
+    candidate: kind === "orthographic-token-candidate" ||
+      kind === "syllable-candidate" || kind === "lexicon-word-candidate"
+  });
+}
+
+function strategyFor(language: NarrativeLanguageCode): SourceTextUnitResult["strategy"] {
+  if (language === "zh" || language === "ja" || language === "th") {
+    return "provisional-longest-match-with-unresolved-runs";
+  }
+  if (language === "vi") return "space-delimited-syllabic";
+  if (language === "ko") return "space-delimited-orthographic-unit";
+  return "whitespace-orthographic";
+}
+
+function buildUnits(
+  text: string,
+  clusters: readonly NarrativeGrapheme[],
+  language: NarrativeLanguageCode,
+  maxUnits: number
+): { readonly units: readonly SourceTextUnit[]; readonly overflowStart: number | null } {
+  const units: SourceTextUnit[] = [];
+  const trie = PROVISIONAL_TRIES.get(language as "zh" | "ja" | "th");
+  let index = 0;
+  let overflowStart: number | null = null;
+
+  const append = (
+    kind: SourceTextUnitKind,
+    basis: SourceTextUnitBasis,
+    startIndex: number,
+    endIndex: number
+  ): boolean => {
+    const first = clusters[startIndex];
+    const last = clusters[endIndex - 1];
+    if (!first || !last) return true;
+    if (units.length >= maxUnits) {
+      overflowStart = first.start;
+      return false;
+    }
+    units.push(makeUnit(text, kind, basis, first.start, last.end, units.length));
+    return true;
+  };
+
+  while (index < clusters.length) {
+    const current = clusters[index]!;
+    if (isWhitespaceCluster(current)) {
+      const start = index;
+      while (index < clusters.length && isWhitespaceCluster(clusters[index]!)) index += 1;
+      if (!append("whitespace", "source-whitespace", start, index)) break;
+      continue;
+    }
+    if (isPunctuationCluster(current)) {
+      const start = index;
+      while (index < clusters.length && isPunctuationCluster(clusters[index]!)) index += 1;
+      if (!append("punctuation", "source-punctuation", start, index)) break;
+      continue;
+    }
+
+    if (trie) {
+      const matchedLength = longestMatch(clusters, index, trie);
+      if (matchedLength > 0) {
+        if (!append("lexicon-word-candidate", "internal-provisional-lexicon",
+          index, index + matchedLength)) break;
+        index += matchedLength;
+        continue;
+      }
+      const start = index;
+      index += 1;
+      while (index < clusters.length &&
+          !isWhitespaceCluster(clusters[index]!) &&
+          !isPunctuationCluster(clusters[index]!) &&
+          longestMatch(clusters, index, trie) === 0) {
+        index += 1;
+      }
+      if (!append("unresolved-script-run", "unresolved-without-lexicon-match", start, index)) break;
+      continue;
+    }
+
+    const start = index;
+    index += 1;
+    while (index < clusters.length &&
+        !isWhitespaceCluster(clusters[index]!) &&
+        !isPunctuationCluster(clusters[index]!)) {
+      index += 1;
+    }
+    const kind: SourceTextUnitKind = language === "vi"
+      ? "syllable-candidate"
+      : "orthographic-token-candidate";
+    if (!append(kind, "source-whitespace", start, index)) break;
+  }
+
+  return Object.freeze({
+    units: Object.freeze(units),
+    overflowStart
+  });
+}
+
+/**
+ * Extrae unidades ortográficas candidatas desde el texto fuente.
+ *
+ * En idiomas con espacios obtiene grupos ortográficos, no siempre palabras
+ * lingüísticas. En vietnamita etiqueta sílabas candidatas; en coreano, unidades
+ * ortográficas. En zh/ja/th aplica solo un léxico interno provisional por
+ * coincidencia más larga y conserva cualquier resto como tramo no resuelto.
+ * No usa segmentadores ni diccionarios del runtime o de terceros.
+ */
+export function observeNarrativeTextUnits(
+  snapshotValue: unknown,
+  options: SourceTextUnitOptions = {}
+): SourceTextUnitResult {
+  validateSnapshot(snapshotValue);
+  if (!isPlainRecord(options)) throw new TypeError("Las opciones deben ser un objeto plano.");
+  const maxUnitsValue = Object.hasOwn(options, "maxUnits")
+    ? readDataProperty(options as Record<string, unknown>, "maxUnits")
+    : DEFAULT_MAX_SOURCE_TEXT_UNITS;
+  const maxCodePointsValue = Object.hasOwn(options, "maxCodePoints")
+    ? readDataProperty(options as Record<string, unknown>, "maxCodePoints")
+    : DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS;
+  const maxTextUnitsValue = Object.hasOwn(options, "maxTextUnits")
+    ? readDataProperty(options as Record<string, unknown>, "maxTextUnits")
+    : MAX_SOURCE_TEXT_UTF16_UNITS;
+  if (typeof maxUnitsValue !== "number" || !Number.isSafeInteger(maxUnitsValue) ||
+      maxUnitsValue < 1 || maxUnitsValue > MAX_SOURCE_TEXT_UNITS) {
+    throw new RangeError("maxUnits debe estar entre 1 y " + MAX_SOURCE_TEXT_UNITS + ".");
+  }
+  if (typeof maxCodePointsValue !== "number" || !Number.isSafeInteger(maxCodePointsValue) ||
+      maxCodePointsValue < 1 || maxCodePointsValue > MAX_SOURCE_TEXT_CODE_POINTS) {
+    throw new RangeError("maxCodePoints debe estar entre 1 y " + MAX_SOURCE_TEXT_CODE_POINTS + ".");
+  }
+  if (typeof maxTextUnitsValue !== "number" || !Number.isSafeInteger(maxTextUnitsValue) ||
+      maxTextUnitsValue < 1 || maxTextUnitsValue > MAX_SOURCE_TEXT_UTF16_UNITS) {
+    throw new RangeError("maxTextUnits debe estar entre 1 y " + MAX_SOURCE_TEXT_UTF16_UNITS + ".");
+  }
+
+  const snapshot = snapshotValue;
+  const graphemeResult = segmentNarrativeGraphemes(snapshot, {
+    maxGraphemes: MAX_SOURCE_TEXT_UNITS,
+    maxCodePoints: maxCodePointsValue
+  });
+  const eligibleEnd = Math.min(snapshot.text.length, maxTextUnitsValue);
+  const clusters = graphemeResult.clusters.filter(cluster => cluster.end <= eligibleEnd);
+  const crossedCluster = graphemeResult.clusters.find(cluster =>
+    cluster.start < eligibleEnd && cluster.end > eligibleEnd);
+  const built = buildUnits(snapshot.text, clusters, snapshot.language, maxUnitsValue);
+  const candidateStarts = [
+    built.overflowStart,
+    crossedCluster?.start ?? null,
+    graphemeResult.unprocessedRange?.start ?? null,
+    eligibleEnd < snapshot.text.length ? (crossedCluster?.start ?? eligibleEnd) : null
+  ].filter((value): value is number => value !== null);
+  const unprocessedStart = candidateStarts.length > 0 ? Math.min(...candidateStarts) : null;
+  const partial = unprocessedStart !== null || graphemeResult.status === "partial";
+  const processedTextUnits = partial
+    ? (unprocessedStart ?? 0)
+    : snapshot.text.length;
+  const processedCodePointCount = clusters
+    .filter(cluster => cluster.end <= processedTextUnits)
+    .reduce((total, cluster) => total + cluster.codePointCount, 0);
+  const units = Object.freeze(built.units.filter(unit => unit.end <= processedTextUnits));
+  const wordCandidates = Object.freeze(units.filter(unit =>
+    unit.kind === "orthographic-token-candidate" ||
+    unit.kind === "syllable-candidate" ||
+    unit.kind === "lexicon-word-candidate"));
+  const unresolvedRuns = Object.freeze(units.filter(unit => unit.kind === "unresolved-script-run"));
+  const punctuation = units.filter(unit => unit.kind === "punctuation").length;
+  const whitespace = units.filter(unit => unit.kind === "whitespace").length;
+  const languageStrategy = strategyFor(snapshot.language);
+  const algorithmCoverage: SourceTextUnitResult["algorithmCoverage"] =
+    snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th"
+      ? "provisional-internal-lexicon"
+      : snapshot.language === "vi"
+        ? "syllable-candidates-only"
+        : "orthographic-boundaries-only";
+  const warnings = [
+    "Los segmentos ortográficos no equivalen siempre a palabras lingüísticas; no hay lematización, morfología ni análisis sintáctico.",
+    "Las coincidencias del léxico interno son candidatos provisionales, no una validación lexical ni una cobertura suficiente del idioma.",
+    "Los tramos sin coincidencia léxica se conservan como unresolved-script-run; no se dividen en palabras inventadas.",
+    "La puntuación se separa mediante rangos internos limitados y puede requerir revisión por escritura y variante."
+  ];
+  if (snapshot.language === "vi") {
+    warnings.push("En vietnamita, los espacios suelen separar sílabas ortográficas, no necesariamente palabras léxicas.");
+  }
+  if (snapshot.language === "ko") {
+    warnings.push("En coreano, los segmentos delimitados por espacios son unidades ortográficas candidatas (eojeol), no palabras morfológicas resueltas.");
+  }
+  if (snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th") {
+    warnings.push("El léxico interno es una semilla pequeña creada para esta implementación; no sustituye recursos completos ni revisión lingüística.");
+  }
+  const omissions = partial
+    ? ["La cola del texto no se segmentó por alcanzar maxUnits, maxCodePoints o maxTextUnits; consulte unprocessedRange."]
+    : [];
+
+  return Object.freeze({
+    extractor: "narrative-intelligence/source-text-units",
+    version: SOURCE_TEXT_UNITS_VERSION,
+    algorithm: "project-orthographic-and-provisional-lexicon-2026-11",
+    algorithmCoverage,
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    declaredLanguage: snapshot.language,
+    strategy: languageStrategy,
+    status: partial ? "partial" : "complete",
+    units,
+    wordCandidates,
+    unresolvedRuns,
+    counts: Object.freeze({
+      units: units.length,
+      wordCandidates: wordCandidates.length,
+      unresolvedRuns: unresolvedRuns.length,
+      punctuation,
+      whitespace
+    }),
+    processedTextUnits,
+    processedCodePointCount,
+    unprocessedRange: partial && unprocessedStart !== null
+      ? Object.freeze({ start: unprocessedStart, end: snapshot.text.length })
+      : null,
+    warnings: Object.freeze(warnings),
+    omissions: Object.freeze(omissions)
+  });
+}

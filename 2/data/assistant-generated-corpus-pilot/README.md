@@ -86,3 +86,10 @@ El auditor también ejecuta una sonda sintética en memoria para cada uno de los
 El auditor ejecuta 97 sondas de segmentación de unidades: zh/ja/th con lexicón provisional y segmentos unresolved, ko como eojeol, vi como sílabas y otros idiomas como candidatos ortográficos. Resultado CI: 97 complete, 0 partial, 1.709 candidatos, 11 unresolved, 3.607 spans. Ninguna de estas salidas se considera palabra validada ni evidencia de dialecto.
 
 Ficha: ../../docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md; reporte: ../../reports/DATA-20-text-unit-probes-97-2026-12-01.json.
+
+
+## DATA-21 — presupuesto limitado y preservación de cola
+
+El auditor corre también una segunda pasada con \`maxUnits: 1\` por variante. Debe devolver un único span inicial y una cola literal exacta en \`unprocessedRange\`. Resultado CI: 97/97 partial intencionales, 9.672 unidades UTF-16 pendientes y 97 spans de prefijo comprobados. La pasada de extracción completa sigue 97/97 complete.
+
+Ficha: \`../../docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`; reporte: \`../../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`.

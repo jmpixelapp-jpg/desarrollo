@@ -1878,3 +1878,10 @@ El lote permanece como borrador fuera de \`manifest.resources\`, con revisión n
 Se añadió validación JSONL tipada para la familia lexicon e integración con stage:own-data y audit:own-data. Se comprueban un mínimo estructural de 16 entradas por variante, campos requeridos, IDs/conceptos únicos dentro y entre recursos, procedencia declarada y aprobación por fila respaldada por dos revisores, evidencia y fecha. La validación no juzga corrección lingüística.
 
 No se incorporaron ni modificaron datos/manifiestos. Los 48 registros léxicos existentes por idioma siguen pendientes de revisión nativa; no son corpus humano ni gold. Se añadieron pruebas unitarias y de staging; CI debe confirmar typecheck, build y ejecución real. G-DATA-30 sigue bloqueada y 0/30 READY_OFFLINE.
+
+
+## 2026-12-01 — LNG-011B.14: validación técnica de ortografía y Unicode
+
+Se añadió el contrato JSONL orthography-unicode para los seis tipos de muestra por variante. El validador compara cada punto de código Unicode con el texto literal, detecta sustitutos aislados, rechaza categorías/IDs duplicados y bloquea recursos aprobados con muestras pendientes. Se integró en staging y auditoría offline, y se añadieron pruebas unitarias, de staging y de los 30 paquetes reales.
+
+No se generó contenido nuevo ni se alteraron manifiestos. Los 180 ejemplos actuales siguen pendientes de revisión nativa y no acreditan corrección lingüística. La ejecución de CI para este cambio está pendiente de confirmación. G-DATA-30 sigue bloqueada.

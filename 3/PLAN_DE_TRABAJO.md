@@ -1,3 +1,7 @@
+## Restricción transversal del propietario — desarrollo propio
+
+Todas las tareas de este plan deben ejecutarse con código, algoritmos, motores, modelos y recursos desarrollados por el propio proyecto. No añadir programas, librerías, frameworks, SDK, APIs, servicios ni modelos preentrenados de terceros para obtener capacidades funcionales. La traducción, OCR, detección y análisis multilingüe también serán desarrollos propios, no integraciones de productos ajenos. Consultar `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; cualquier dependencia nueva requiere autorización explícita. Node.js, TypeScript de compilación y GitHub/Actions están declarados como infraestructura actual, no como componentes propios ni permiso para sumar dependencias.
+
 # Plan de trabajo — CARPETA 3 — ANÁLISIS LITERARIO, CONTINUIDAD Y EVALUACIÓN
 
 Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.

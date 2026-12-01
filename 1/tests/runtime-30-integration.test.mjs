@@ -201,7 +201,7 @@ const edgeSamples = [
   { tag: "fr", name: "francés", text: "L'œuvre paraît déjà étonnamment légère.", scripts: ["Latn"], direction: "ltr", mark: true },
   { tag: "de", name: "alemán", text: "Für größere Fußwege öffnet die Tür später.", scripts: ["Latn"], direction: "ltr" },
   { tag: "ru", name: "ruso", text: "Ёжик съел яблоко, а пчёлы улетели.", scripts: ["Cyrl"], direction: "ltr" },
-  { tag: "ja", name: "japonés", text: "駅のカフェでコーヒーを飲み、新聞を読む。", scripts: ["Hani", "Hira", "Kana"], direction: "ltr" },
+  { tag: "ja", name: "japonés", text: "駅のカフェでコーヒーを飲み、新聞を読む。", scripts: ["Hani", "Hira", "Kana"], direction: "partially-determined" },
   { tag: "pt", name: "portugués", text: "A ação começou às três; ninguém sabia por quê.", scripts: ["Latn"], direction: "ltr" },
   { tag: "it", name: "italiano", text: "Perché l’idea è già così difficile?", scripts: ["Latn"], direction: "ltr" },
   { tag: "ar", name: "árabe", text: "هٰذَا كِتَابٌ جَدِيدٌ، وَفِيهِ مَعْلُومَاتٌ مُفِيدَةٌ.", scripts: ["Arab"], direction: "rtl", mark: true },

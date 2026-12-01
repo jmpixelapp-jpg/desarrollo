@@ -70,3 +70,8 @@ Se implementó `src/multilingual-locale-guideline-coverage.ts`, exportado desde 
 Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de alcance único, discordancias, roles repetidos, duplicados y cobertura de 30 idiomas/9 tareas. La etiqueta `approved-structure` solo significa que los campos declarados superan controles estructurales: los identificadores de revisores no autentican personas ni demuestran independencia real. No existe aún ninguna aprobación humana cargada; el resultado real debe permanecer en 0 aprobaciones y 873 pendientes.
 
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+## Informe de cobertura agregado — 2026-12-01
+
+La versión 0.2.0 de assessMultilingualGuidelineCoverage añade dos proyecciones del mismo conjunto de 873 alcances: resumen por cada uno de los 30 idiomas y resumen por las nueve tareas gold. Cada dimensión conserva los estados approved-structure, pending, invalid y duplicate-scope; sus totales deben reconciliar con las 873 entradas originales. No se heredan aprobaciones entre variantes ni tareas. El informe es estructural y no autentica revisores. En el estado vacío, los 30 idiomas y las nueve tareas permanecen completamente pendientes.

@@ -77,3 +77,16 @@ Todas las casillas de este backlog se resolverán mediante componentes diseñado
 La taxonomía base de hallazgos 1.0.0 está implementada sin validar en `src/finding-taxonomy.ts`, exportada por el índice público y documentada en `docs/TAXONOMIA_HALLAZGOS.md`. Incluye vocabularios versionados y validación de evidencia exacta contra el snapshot. Se definieron 11 pruebas; siguen sin ejecutarse porque no se ha obtenido un checkout ejecutable del snapshot exacto de `main` en esta sesión.
 
 Esta implementación no cierra LIT-015: todavía faltan consumidores de la taxonomía, agregación de informes, priorización sustentada, navegación de evidencia y alternativas editoriales. Tampoco habilita por sí misma las operaciones de continuidad, trama, escritura o traducción.
+
+
+## P0 — Endurecer la entrada de evidencia real de corpus (Área 3)
+
+- [x] Excluir manifestaciones declaradas como sintéticas incluso cuando el resto de los estados aparezca aprobado.
+- [x] Exigir documentos monolingües y que el idioma gold único coincida con el idioma evaluado.
+- [x] Validar coherencia de base de derechos, clasificación de datos y disposición PII.
+- [x] Validar sintaxis BCP 47 e identificadores de escritura ISO 15924 sin presentar estas comprobaciones como validación de registro.
+- [ ] Recibir DTO versionado del productor con `sourceOrigin` y evidencia explícita de adjudicación gold.
+- [ ] Recibir snapshots serializados auténticos y verificar referencias/digests contra originales autorizados.
+- [ ] Mantener todos los idiomas pendientes hasta revisar tres documentos independientes por idioma y todas las evidencias requeridas.
+
+Estado: implementación escrita; validación CI pendiente para el commit de esta ampliación. No acredita corpus real ni inicia la Fase B.

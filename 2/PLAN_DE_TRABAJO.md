@@ -38,13 +38,26 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 ### Primera tarea de entrada — OWN-02-01
 
-- [ ] Auditar `2/package.json`, todos los lockfiles existentes, imports estáticos/dinámicos, carga de módulos, ejecución de procesos, llamadas de red, workflows y recursos incorporados.
-- [ ] Confirmar dependencias directas y transitivas, separar infraestructura de herramientas funcionales y registrar licencias/procedencia.
-- [ ] Verificar que ninguna capacidad narrativa o lingüística se delegue a software o modelos de terceros.
-- [ ] Documentar hallazgos, excepciones y brechas; no instalar, eliminar ni sustituir paquetes como parte de la auditoría.
-- [ ] Tras cerrar esta auditoría documental, continuar sin cambiar el orden de prioridad con AUDITORÍA-30/BRECHAS-30 y la obtención real de datos en los 30 idiomas.
+- [x] **MANIFIESTO:** inspeccionar `2/package.json`; no declara dependencias de runtime y declara TypeScript `^5.9.3` como única dependencia directa de desarrollo. Node.js `>=22.13.0` es plataforma.
+- [x] **LOCKFILES EN 2/:** inspeccionar el árbol versionado; no hay lockfile en la carpeta. El árbol transitivo instalado permanece sin certificar por falta de lockfile.
+- [x] **IMPORTS/PROCESOS/RED:** revisar los 33 módulos TypeScript existentes antes del observador; no se encontraron imports externos, ejecución de procesos ni llamadas de red. Las expresiones `import("...")` halladas en un módulo son solo tipos TypeScript.
+- [x] **PRUEBAS:** revisar 38 tests preexistentes y el test nuevo; solo usan Node built-ins y módulos/helpers internos.
+- [~] **DATOS/RECURSOS:** no hay corpus/modelos como archivos incorporados en el árbol de Área 2. Las tablas y frases embebidas en código todavía necesitan inventario de autoría, idioma, variante y revisión.
+- [~] **UNICODE:** se encontraron usos de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y usos de `String.normalize`/case conversion en diez módulos. No son paquetes externos, pero son capacidades nativas del runtime y no algoritmos Unicode propios. Abrir OWN-02-02.
+- [~] **CI/TRANSITIVAS:** no hay lockfile ni workflow propio bajo `2/`; no se puede certificar el árbol transitivo ni la ejecución CI del commit actual.
+- [x] **INFORME:** hallazgos y límites registrados en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`. No se instalaron, borraron ni sustituyeron paquetes.
 
-**Estado inicial conocido:** `2/package.json` no declara dependencias de runtime y solo declara TypeScript `^5.9.3` como dependencia de desarrollo; el entorno pide Node.js `>=22.13.0`. La revisión de imports, herramientas de proceso, lockfiles alternativos y dependencias transitivas sigue pendiente. No declarar cumplimiento integral hasta comprobarlo.
+**Resultado:** OWN-02-01 está parcialmente cerrada: no se identificó delegación funcional externa en el código inspeccionado, pero no se certifican transitivas, recursos embebidos ni algoritmos Unicode propios. La auditoría debe repetirse ante cambios de manifiestos/imports.
+
+### Avance P0 — adquisición de superficie textual propia (DATA-02/03)
+
+- [~] Implementar `src/source-surface-observations.ts`: recorrido propio de puntos de código del texto fuente, offsets UTF-16, superficie literal, escritura/categoría/dirección aproximada y conteos con presupuesto.
+- [x] Exportar la API desde `src/index.ts` y añadir siete grupos de pruebas sintéticas para los 30 códigos declarados, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad y entradas adversarias.
+- [ ] Validar la clasificación con corpus propios reales y revisores competentes para cada idioma/variante; medir cobertura de rangos, puntos desconocidos y errores.
+- [ ] Completar perfiles de escritura y variantes sin extrapolar reglas; mantener sin alterar el texto fuente.
+- [ ] Sustituir progresivamente dependencias Unicode del runtime con algoritmos internos versionados (OWN-02-02).
+
+**Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
 
 ## Fases obligatorias
 

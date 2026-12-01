@@ -903,3 +903,13 @@ Pruebas: `tests/narrative-graph-envelope.test.mjs` (10 casos definidos, aún sin
 - La ruta UTF-32 del lector Área 1 no llega aún al modelo canónico/adaptador Área 2; el formato no debe considerarse soportado hasta que el recorrido y los offsets UTF-16 superen pruebas.
 
 G-DATA-30: 0/30 acreditado. G-EXTRACT-30: 0/30 integral validado. Interpretación: BLOQUEADA.
+
+## Regla del propietario — desarrollo propio (2026-11-30)
+
+**Norma adoptada:** el Motor Literario completo se desarrollará con algoritmos, motores, analizadores, extractores, recursos funcionales y pruebas propios. No integrar programas, bibliotecas, SDK, paquetes funcionales, binarios, APIs, servicios ni modelos preentrenados de terceros. La política íntegra está en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` y se alinea con la copia transversal ya registrada en Área 3.
+
+**Comprobación documental inicial de Área 2:** `2/package.json` no declara dependencias de runtime; declara TypeScript `^5.9.3` como dependencia directa de desarrollo y Node.js `>=22.13.0` como entorno. No se encontró `2/package-lock.json` ni `2/npm-shrinkwrap.json` en las rutas consultadas. El árbol transitivo, otros formatos de lockfile, imports, ejecución de procesos, llamadas externas, workflows y procedencia de los recursos aún no están auditados.
+
+**Estado de cumplimiento:** REGLA ADOPTADA / AUDITORÍA TÉCNICA PENDIENTE (`OWN-02-01`). Esta anotación no certifica que el código existente esté libre de todas las dependencias funcionales externas. No se ha cambiado código ni se ha alterado el manifiesto.
+
+**Siguiente paso:** completar `OWN-02-01` sin instalar ni borrar paquetes y, después, continuar inmediatamente la prioridad P0 de adquisición real de datos en 30 idiomas. La interpretación sigue BLOQUEADA hasta G-DATA-30 y G-EXTRACT-30.

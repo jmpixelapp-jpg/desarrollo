@@ -3156,3 +3156,10 @@ Se amplió el contrato de unidades del evaluador gold con estado de revisión, d
 El CI de Área 3 para el código de evaluación v0.3.0 terminó SUCCESS con **1123/1123 y 0 fallos** (run #46553873749, commit `31009d1af64584bdbc3a7353f269c481e4ef58df`). La versión 0.3.0 distingue revisión gold pendiente de negativa exhaustivamente adjudicada. Los workflows del commit documental posterior `45fd5861ecc7185f97d583980b233084134c3f6d` aún se ejecutan.
 
 No se ha recibido corpus auténtico; 0/30 se mantiene.
+
+
+### 2026-12-01 — Readiness 0.3.0: independencia real de documentos
+
+Se detectó que identificadores diferentes podían ocultar el mismo contenido fuente, y que la fuga de un documento entre particiones solo rechazaba el registro posterior. Se implementaron controles agrupados por identidad: coherencia de propietario/referencia/hash, rechazo global de identidades con fuga y detección de digests originales/canónicos repetidos entre documentos declarados distintos. Las pruebas se ajustaron para que extractos de una misma obra compartan metadatos originales estables.
+
+**Verificación:** Área 3 SUCCESS 1126/1126; integración Área 2→3 SUCCESS 715/715 + 1126/1126 + 15/15. Integración global en curso. No se incorporaron corpus reales: 0/30.

@@ -44,3 +44,8 @@ El generador calcula puntos de código, byteLength y SHA-256, y valida seis mues
 ## 5. Condición de cierre
 
 Se necesita revisión humana competente en chino tradicional, con distinción explícita entre zh-Hant-TW y zh-Hant-HK donde existan diferencias verificables, además de confirmación de derechos. Mantener en `drafts/` hasta cerrar esas revisiones. No cambiar G-DATA-30.
+
+
+## Publicación e integridad
+
+Archivo: `samples.jsonl`; 30 filas, 22.489 bytes UTF-8. SHA-256: `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. El índice registra cinco variantes, seis muestras por tag y el mismo digest. La prueba compara el contenido publicado con la generación y valida el contrato por variante. CI pendiente al publicar esta nota.

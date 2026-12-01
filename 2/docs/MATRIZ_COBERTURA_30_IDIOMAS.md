@@ -361,3 +361,21 @@ Auditoría documental del corte 2026-11-30: 30 manifiestos, 0 recursos declarado
 El comando `ingest:own-data` obtiene el alcance de 30 idiomas y tags regionales directamente de los manifiestos de Área 1, y procesa los JSONL locales de literatura, diálogo y gold. Las otras once familias siguen siendo brechas explícitas; no se confunden con corpus narrativo. El informe por variante distingue `not-received`, `partial`, `observed`, recurso `pending` y recurso `approved`, además de los bloqueos de integridad.
 
 No se fija el número de variantes en el código: la suma real del manifiesto se lee en cada ejecución (inventario actual: 97). El objetivo sigue siendo cobertura aprobada de 14 familias para cada tag. La extracción de superficie por documento es una etapa de observación, no un score gold ni una aprobación lingüística.
+
+
+## Estado estructural actual — DATA-12 + DATA-13 (2026-12-01)
+
+| Familia | Recursos JSONL | Registros/muestras | Idiomas base | Variantes objetivo con recurso | Revisión |
+|---|---:|---:|---:|---:|---|
+| lexicon core 0.1.0 | 30 | 480 | 30/30 | 30/97 | Pending |
+| lexicon expanded 0.2.0 | 30 | 960 | 30/30 | 30/97 | Pending |
+| orthography-unicode 0.1.0 | 30 | 180 | 30/30 | 30/97 | Pending |
+| **Total** | **90** | **1.620** | **30/30** | **30/97** | **Todo pendiente** |
+
+Las 1.620 filas no se consideran una sola clase de corpus: 1.440 son entradas léxicas y 180 son muestras ortográficas estructuradas. Todas son borradores originales asistidos por IA y aún no revisados por hablantes nativos competentes. Los tags regionales no heredan cobertura por similitud con el tag base.
+
+Familias con recursos estructurales: 2/14. Familias sin recursos: 12/14. Corpus literario/dialogal humano recibido por el intake: 0 documentos. Ninguna de estas cifras equivale a aprobación lingüística o gold.
+
+G-DATA-30 completo = 0/30. G-EXTRACT-30 integral = 0/30. Interpretación BLOQUEADA.
+
+CI commit f3d440f: Área 2 build/typecheck correcto, 818/818 tests pasados y prueba real 2→3 aprobada. El workflow global continúa fallando en CLDR/UCD de Área 1 y zh-Hans de Área 3, fuera de este ámbito.

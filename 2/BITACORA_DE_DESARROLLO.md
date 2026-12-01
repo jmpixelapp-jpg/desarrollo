@@ -2422,3 +2422,16 @@ CI [Área 2→3 #46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actio
 - Integración real 2→3: **15/15**.
 
 No se incorporó contenido a manifests. Todos los lotes siguen AI-assisted, pending-native-speaker-review y pending-formal-human-confirmation; no empíricos ni gold. No cuentan para G-DATA-30/G-EXTRACT-30: ambos 0/30, corpus humano 0, interpretación BLOQUEADA.
+
+## DATA-26 — staging privado y preflight anterior al registro de Área 1 (2026-12-01)
+
+Se incorporan:
+- `scripts/prepare-original-source-intake.mjs`: lee los manifiestos activos, prepara 97 tags y 194 slots vacíos separados en literary/dialogue; crea plantillas incompletas y un plan versionado; nunca crea textos ni sobrescribe archivos.
+- `scripts/audit-original-source-intake.mjs`: recorre los 194 slots, verifica archivos locales/UTF-8/bytes/SHA-256/rutas, ejecuta `ingestSourceCorpusJsonlResource` y produce solo métricas.
+- `tests/original-source-intake-workspace.test.mjs`: pruebas de staging repetible, no sobrescritura, 194 slots vacíos, métricas estructurales, hash incorrecto, procedencia de terceros, aprobación sin firma y rechazo de enlace simbólico.
+- `2/.gitignore`: ignora `.private-source-intake/`.
+- `package.json`: versión 0.12.74 y comandos `prepare:original-intake` / `audit:original-intake`.
+
+CI [Área 2→3 #46714559310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46714559310): build Área 2/3 success, suite Área 2 **918/918**, auditor del piloto success, suite Área 3 **1275/1275**, puente 2→3 **15/15**. Workflow cruzado #46714559329: builds 1/2/3 success, suite Área 2 918/918, suite Área 3 1275/1275, integración 1→2→3 21/21; la suite de Área 1 fue 1029/1032 con fallos 320/1002/1004 en XML/UCD/hash/licencias.
+
+El staging se crea vacío; no se produjo corpus ni se registró nada en manifests. Los originales deberán ser creados por autores internos y revisados independientemente; luego Área 1 registra el recurso y Área 2 ejecuta la ruta Ed25519. G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA.

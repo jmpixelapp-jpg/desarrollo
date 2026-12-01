@@ -367,3 +367,19 @@ CI [#46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4671
 No llamar a estas muestras datos humanos ni corpus empírico. Autoría assistant-generated-original-sample, revisión nativa pending, derechos pending, packageIntegration false y productIntakeEligible false. Las variantes regionales comparten texto base y no prueban regionalismos; las cinco variantes Hant tienen borradores separados.
 
 G-DATA-30 = **0/30**; G-EXTRACT-30 integral = **0/30**; corpus humano recibido = **0**; gateEffect = `none`; interpretación **BLOQUEADA**. No registrar los borradores en manifests ni promoverlos a literary/dialogue/gold corpus.
+
+## 25. DATA-26 — workspace privado para originales reales (2026-12-01)
+
+Paquete **0.12.74**. El hueco previo a la ingesta firmada era la recepción local antes de que Área 1 registre un recurso en `manifest.resources`. Se añade un staging privado y un preflight de solo métricas en `scripts/prepare-original-source-intake.mjs` y `scripts/audit-original-source-intake.mjs`.
+
+Ejecutar:
+- `npm --prefix 2 run prepare:original-intake`
+- `npm --prefix 2 run audit:original-intake -- --project-id ID`
+
+El workspace `2/.private-source-intake/` está ignorado por Git. Organiza **30 idiomas, 97 tags, 2 familias (literary/dialogue) y 194 slots vacíos**. No genera textos. El preflight valida los manifiestos vigentes, UTF-8, bytes, SHA-256, metadatos y JSONL, y ejecuta el importador real de corpus; informa solo métricas y estados.
+
+Ninguna entrada se considera autenticada por estar en staging. `pending-human-review` requiere revisión independiente; `pending-signature-verification` requiere el importador Ed25519 existente. El preflight nunca modifica manifests ni puertas oficiales.
+
+CI [Área 2→3 #46714559310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46714559310): build Áreas 2/3 success; Área 2 **918/918**; auditor QA success; Área 3 **1275/1275**; integración 2→3 **15/15**. Cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, integración 1→2→3 21/21; Área 1 falló únicamente en tests 320/1002/1004 de XML/UCD/hash/licencia.
+
+Ficha: `docs/DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`. La plantilla vacía no es recepción; hasta que se incorporen originales humanos internos y pasen revisión/firma, G-DATA-30 0/30, G-EXTRACT-30 0/30 y la interpretación continúa BLOQUEADA.

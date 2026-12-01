@@ -1197,3 +1197,11 @@ CI #46711320115: build Área 2 success, **909/909** pruebas, auditor 30/97 succe
 **P0 continúa:** estas muestras son originales AI-assisted, no corpus humano ni empírico; las 62 regionales comparten texto base y no demuestran dialecto. Revisión nativa y derechos pendientes. No añadir a manifests. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30, corpus humano = 0, interpretación BLOQUEADA.
 
 Siguiente prioridad: construir verificaciones homólogas para originales literarios/dialogales nuevos sin atribuir procedencia ni titularidad no demostrables; registrar cada fuente con bytes, formato, hash, idioma/tag, permiso y revisión independiente.
+
+## DATA-26 — staging anterior a la ingesta firmada (paquete 0.12.74)
+
+Se implementó una preparación privada para 30 idiomas/97 tags y dos familias independientes. El total es **194 slots vacíos**. El preflight verifica UTF-8, bytes, SHA-256, ruta y esquema, y llama al importador de corpus real para medir estructura por tag, sin incluir textos en el informe.
+
+CI #46714559310: Área 2/3 builds success; Área 2 918/918; auditor success; Área 3 1275/1275; integración 2→3 15/15. CI cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, puente 21/21; los únicos fallos fueron tests 320/1002/1004 de Área 1.
+
+**Siguiente paso P0:** recibir originales internos reales por tag/familia, completar sus referencias de autoría/derechos/privacidad, pasar revisión humana independiente y hacer que Área 1 los registre en sus manifiestos. Después ejecutar la ingesta firmada Ed25519 en Área 2. Mantener vacíos los slots que no tengan originales. No crear manuscritos de IA para aparentar datos humanos. No abrir G-DATA-30/G-EXTRACT-30 ni interpretación por plantillas/fixtures.

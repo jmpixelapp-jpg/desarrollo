@@ -74,3 +74,8 @@ Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y 
 ## Suplemento de puntuación en chino tradicional — LNG-011B.26
 
 `punctuation-traditional-chinese-v0.1.0/` aporta 30 muestras originales en escritura Hant para las cinco etiquetas previamente excluidas: seis por tag, 22.489 bytes UTF-8, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Con el lote de 62 variantes, la familia tipográfica tiene 402 muestras candidatas para las 67 variantes no-base. No son corpus humano ni normas regionales aprobadas; revisión y derechos pendientes, sin integración al paquete.
+
+
+## Segmentación de palabras para 97 variantes — LNG-011B.27
+
+`word-segmentation-97-v0.1.0/` contiene 194 sondas candidatas (dos por cada uno de los 97 tags). Cada muestra conserva segmentos y spans candidatos UTF-16 que reconstruyen el texto. Los modos separan propuestas para unidades con espacios y para escrituras sin espacios (zh/ja/th); Hans y Hant llevan textos distintos. Las filas son borradores originales asistidos, no gold ni corpus empírico; revisión nativa y adjudicación pendientes, sin integración al paquete. Ver `docs/OWN_WORD_SEGMENTATION_DRAFTS_97.md`.

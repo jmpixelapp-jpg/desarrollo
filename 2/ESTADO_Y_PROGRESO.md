@@ -1364,3 +1364,8 @@ Siguiente paso: cargar el trust store público que administre el proyecto, obten
 La siguiente mejora separa la validación del sobre de entrada de la extracción documental. La ruta firmada primero valida manifiesto, idioma, bytes, longitud, SHA-256, equivalencia UTF-8, variantes y titularidad sin parsear líneas; después verifica al creador y a todos los revisores esperados contra el trust store; solo entonces ejecuta la extracción completa. La vía sin firmas continúa marcada como `caller-attested-not-authenticated`.
 
 La prueba usa una firma de revisor ausente junto con un límite de extracción inválido: debe fallar por la atestación antes de llegar al límite. Se prevé paquete 0.12.56; la CI de esta iteración debe confirmarse. El cambio no añade corpus, no abre `gateEffect` y no promueve pruebas sintéticas a datos reales. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
+
+
+### Auditoría del registro de idiomas y variantes
+
+La inspección de los manifiestos reales de Área 1 confirma 30/30 paquetes y 97 variantes declaradas. También confirma cero recursos literary-corpus, dialogue-corpus o gold-evaluation en los 30 manifiestos. Esta es la razón material por la que la adquisición de corpus permanece en 0: no se puede extraer texto que aún no se ha recibido ni contar borradores léxicos/ortográficos como corpus narrativo.

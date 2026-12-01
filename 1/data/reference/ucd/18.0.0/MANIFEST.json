@@ -54,7 +54,7 @@
       "path": "auxiliary/LineBreakTest.txt",
       "sourceBlobSha": "ee34b281ba67c3c6fd846504e8da24e08cbf8092",
       "bytes": 3178750,
-      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "fd9ff9eca411080085b41471bba79ae19d9db2e16924f9770b8509f1affd3f95",
       "family": "line-breaking-conformance",
       "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/LineBreakTest.txt",
       "license": "Unicode License V3"

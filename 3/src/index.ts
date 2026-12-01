@@ -124,3 +124,5 @@ export * from "./multilingual-locale-review-catalog.js";
 export * from "./multilingual-locale-guideline-coverage.js";
 
 export * from "./multilingual-source-intake-batch.js";
+
+export * from "./multilingual-human-response-receipt.js";

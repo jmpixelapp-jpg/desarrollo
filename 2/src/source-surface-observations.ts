@@ -479,8 +479,9 @@ export function observeNarrativeSourceSurface(
     unprocessedRange,
     warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings]),
     omissions: Object.freeze(partial
-      ? [...omissions, ...graphemeSegmentation.omissions]
-      : omissions)
+      ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
+          String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]
+      : [])
   });
 }
 

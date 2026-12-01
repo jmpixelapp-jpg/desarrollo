@@ -2748,3 +2748,12 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Bengali-BRU y Greek-GUD declaran grammar-examples; no se consideran representativos de prosa literaria.
 - LICENSE.txt inspeccionados 0; derechos del texto fuente acreditados 0; descargas 0; treebanks admitidos 0; corpus completos 0/30.
 - Cambios documentales únicamente en 3/. No se ejecutaron tests/build/typecheck.
+
+## Revisión de LICENSE.txt de treebanks UD — 2026-11-30
+
+- Informe actualizado `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` (commit `41abc6116889dfa07705704a0cdfadd17e0623d5`).
+- LICENSE.txt recuperados: 29/30; Dutch-Alpino pendiente.
+- Conflictos de licencia: Italian-ISDT (cabecera NC-SA 3.0 frente a texto legal BY-SA 3.0 embebido); Turkish-IMST (README NC-SA 4.0 frente a LICENSE NC-SA 3.0). Ambos bloqueados, sin inferir prevalencia.
+- Turkish-IMST deriva de IMST/MST; revisar derechos de fuente y atribución académica.
+- Diez candidatos seleccionados declaran NC; no aptos para uso comercial bajo esas declaraciones.
+- Derechos de textos fuente acreditados: 0; descargas: 0; treebanks admitidos: 0; corpus completos 0/30.

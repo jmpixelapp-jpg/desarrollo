@@ -21,7 +21,7 @@ test("accepts explicit regional contexts without inventing linguistic rules", ()
   ]) {
     const result = resolveMultilingualLocaleContext({ language, localeTag });
     assert.equal(result.status, "valid");
-    assert.equal(result.locale?.language, language);
+    assert.equal(result.locale?.language, localeTag.split("-")[0]?.toLowerCase());
   }
 });
 

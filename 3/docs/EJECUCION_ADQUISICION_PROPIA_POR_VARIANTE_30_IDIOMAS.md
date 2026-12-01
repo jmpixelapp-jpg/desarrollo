@@ -1,4 +1,4 @@
-# Ejecución de adquisición propia por variante — 30 idiomas / 93 tags
+# Ejecución de adquisición propia por variante — 30 idiomas / 97 tags
 
 **Fecha de corte:** 2026-11-30  
 **Área de ejecución y custodia:** 1  
@@ -8,7 +8,7 @@
 
 ## 1. Objetivo y límite de esta entrega
 
-Convertir el alcance de 30 idiomas y 93 etiquetas BCP 47 ya declarado por los manifiestos de Área 1 en una cola de trabajo verificable para adquisición de materiales **originales creados por el proyecto o encargados expresamente**. Esta fase no incorpora corpus externos, no genera textos sintéticos y no altera los manifiestos de Área 1.
+Convertir el alcance de 30 idiomas y 97 etiquetas BCP 47 ya declarado por los manifiestos de Área 1 en una cola de trabajo verificable para adquisición de materiales **originales creados por el proyecto o encargados expresamente**. Esta fase no incorpora corpus externos, no genera textos sintéticos y no altera los manifiestos de Área 1.
 
 La sesión no dispone de identidad/contacto de autores, contratos, manuscritos ni acceso al staging local de Área 1. Por tanto, no se afirma que se haya contactado a nadie ni que se haya obtenido material. El siguiente avance material requiere que el responsable de adquisición ejecute los encargos y entregue los archivos por el intake privado existente.
 
@@ -17,7 +17,7 @@ La sesión no dispone de identidad/contacto de autores, contratos, manuscritos n
 El mínimo de tres documentos independientes por idioma sigue vigente, pero no basta por sí solo para cubrir todas las variantes. Para no declarar cobertura por inferencia:
 
 - cada documento debe tener un único `languageTag` principal y etiquetas de variante justificadas por el contenido y la revisión lingüística;
-- cada uno de los 93 tags objetivo debe aparecer en al menos un documento aceptado;
+- cada uno de los 97 tags objetivo debe aparecer en al menos un documento aceptado;
 - los documentos deben ser obras completas e independientes; no se pueden contar capítulos, extractos o copias como obras distintas;
 - el mínimo de documentos por idioma será, como mínimo, el mayor entre tres y el número de tags objetivo del idioma, si el evaluador exige evidencia documental individual por tag;
 - la regla anterior es un **piso de cobertura**, no un techo: cada tag puede necesitar más muestras para cubrir géneros, registros, regiones y fenómenos;
@@ -25,7 +25,7 @@ El mínimo de tres documentos independientes por idioma sigue vigente, pero no b
 - un mismo documento puede describir más de una variante solo si dos revisores competentes justifican explícitamente esa cobertura; no duplicar el registro ni atribuir una variedad no observada;
 - el mapa de tags objetivo se toma de los manifiestos de Área 1. Área 3 no inventa ni corrige etiquetas.
 
-**Consecuencia operativa:** el número 93 es el mínimo de slots de representación variante-documento si cada tag necesita una evidencia documental distinta. El número de paquetes finales puede ser superior por las familias de recursos (léxico, morfología, sintaxis, ortografía, diálogo, prosa, gold, OCR cuando aplique).
+**Consecuencia operativa:** el número 97 es el mínimo de slots de representación variante-documento si cada tag necesita una evidencia documental distinta. El número de paquetes finales puede ser superior por las familias de recursos (léxico, morfología, sintaxis, ortografía, diálogo, prosa, gold, OCR cuando aplique).
 
 ## 3. Cola de adquisición — fuente literal de tags
 
@@ -61,9 +61,9 @@ Todos los slots comienzan en `NOT_REQUESTED`. Los tags siguientes se transcriben
 | cs | Checo | cs; cs-CZ | 2 | NOT_REQUESTED |
 | th | Tailandés | th; th-TH | 2 | NOT_REQUESTED |
 | da | Danés | da; da-DK | 2 | NOT_REQUESTED |
-| no | Noruego | no; no-NO | 2 | NOT_REQUESTED |
+| no | Noruego | no; no-NO; nb; nb-NO; nn; nn-NO | 6 | NOT_REQUESTED |
 | ta | Tamil | ta; ta-IN; ta-LK; ta-SG | 4 | NOT_REQUESTED |
-| **TOTAL** | **30 idiomas** | **93 tags** | **93 slots** | **0 aceptados** |
+| **TOTAL** | **30 idiomas** | **97 tags** | **97 slots** | **0 aceptados** |
 
 Los slots no representan autores identificados, obras encargadas ni datos recibidos. Son unidades de cobertura pendientes.
 
@@ -80,7 +80,7 @@ La secuencia siguiente es de preparación logística, no una afirmación de disp
 
 - **zh:** separar simplificado/tradicional y regiones; no derivar `zh-Hans`/`zh-Hant` solo de una etiqueta regional.
 - **ar:** distinguir árabe estándar moderno de dialectos; el tag regional no acredita automáticamente una variedad dialectal.
-- **no:** los tags actuales `no` y `no-NO` no expresan explícitamente Bokmål/Nynorsk. Solicitar a Área 1 una decisión de alcance; no añadir `nb`/`nn` desde Área 3.
+- **no:** el manifiesto vigente declara `no`, `no-NO`, `nb`, `nb-NO`, `nn` y `nn-NO`. Tratar Bokmål y Nynorsk como variantes distintas; no extrapolar cobertura entre ellas.
 - **fa:** distinguir persa de Irán y dari de Afganistán según el alcance lingüístico real del producto; no asumir equivalencia de variante.
 - **ko:** cualquier acceso/encargo para `ko-KP` debe evaluarse por seguridad, procedencia y permisos sin inferir disponibilidad.
 
@@ -163,11 +163,11 @@ Los 30 briefs generales están documentados; eso no significa que se hayan envia
 4. Recibir el primer paquete real del piloto es/zh/ar fuera de GitHub público.
 5. Ejecutar el intake y auditoría propios de Área 1; entregar snapshots/digests/DTO.
 6. Área 3 evalúa el DTO y documenta cada razón de aceptación o rechazo.
-7. Repetir el ciclo hasta 30/30 idiomas y 93/93 tags, sin relajar umbrales.
+7. Repetir el ciclo hasta 30/30 idiomas y 93/97 tags, sin relajar umbrales.
 
 ## 10. Referencias internas
 
-- `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` — fuente literal de los 93 tags.
+- `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` — fuente literal del alcance de 97 tags, reconciliado con los manifiestos vigentes.
 - `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` — política de corpus propios y umbrales.
 - `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` — brief para creadores.
 - `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md` — estados de recepción.

@@ -15,7 +15,6 @@ const AI_DRAFT_LABELS=new Set([
 test("ingiere todos los recursos léxicos reales de los 30 paquetes sin exponer contenido",async()=>{
   const result=await scanArea1Packages({area1Root,projectId:"live-area1-lexicon-audit"});
   const expectedResources=[];
-  const expectedByLanguage=new Map();
   const targetTags=new Set();
   const definitions=[];
 
@@ -71,7 +70,8 @@ test("ingiere todos los recursos léxicos reales de los 30 paquetes sin exponer 
       languageEntries+=rows.length;
       languageResources+=1;
     }
-    expectedByLanguage.set(code,{entries:languageEntries,resources:languageResources});
+    assert.equal(languageEntries,48,code);
+    assert.equal(languageResources,2,code);
     assert.equal(languageRow.lexiconEntryCount,languageEntries,code);
     assert.equal(languageRow.lexiconResourceCount,languageResources,code);
   }
@@ -81,8 +81,10 @@ test("ingiere todos los recursos léxicos reales de los 30 paquetes sin exponer 
   assert.equal(result.expectedLanguageCount,30);
   assert.equal(result.expectedVariantCount,targetTags.size);
   assert.equal(result.variants.length,targetTags.size);
-  assert.equal(result.lexiconResourceCount,expectedResources.length);
-  assert.equal(result.lexiconEntryCount,expectedEntryCount);
+  assert.equal(expectedResources.length,60);
+  assert.equal(expectedEntryCount,1440);
+  assert.equal(result.lexiconResourceCount,60);
+  assert.equal(result.lexiconEntryCount,1440);
   assert.equal(result.pendingLexiconResourceCount,expectedResources.length);
   assert.equal(result.approvedLexiconResourceCount,0);
   assert.equal(result.corpusResourceCount,0);

@@ -120,3 +120,20 @@ La prueba end-to-end lee todos los manifiestos y JSONL, recalcula SHA-256 y byte
 ## DATA-12.3 — compatibilidad estricta con `semanticScopeEs`
 
 La expansión léxica incorpora `semanticScopeEs` solo en algunas filas. Área 2 lo acepta como campo opcional conocido, valida el texto si aparece y mantiene cerrada la lista de propiedades permitidas. No se relaja la validación de campos desconocidos, hashes, tags, autoría o revisión.
+
+
+## DATA-12.4 — inventario exacto y CI verde de Área 2 (2026-12-01)
+
+Se verificaron los 60 archivos JSONL referenciados en los 30 manifiestos actuales:
+
+| Serie | Archivos | Entradas por archivo | Total |
+|---|---:|---:|---:|
+| core 0.1.0 | 30 | 16 | 480 |
+| expanded 0.2.0 | 30 | 32 | 960 |
+| **Total léxico** | **60** | **48 por idioma base** | **1.440** |
+
+Los 60 recursos y las 1.440 entradas siguen pendientes de revisión nativa; todas las filas están marcadas como borrador AI-assisted. Solo hay recepción léxica para la variante base de cada uno de los 30 idiomas; las 67 variantes restantes no reciben cobertura por inferencia. El corpus literario/dialogal y los documentos de autor todavía suman cero en esta adquisición. Solo 1 de las 14 familias de datos está presente. G-DATA-30 y G-EXTRACT-30 siguen cerradas; la interpretación sigue bloqueada.
+
+La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y byteLength por archivo, comprueba autoría/procedencia/estado y no permite que el informe filtre lemas, glosas, definiciones o alcances semánticos.
+
+**CI commit 9f3ace9c:** typecheck/build de Área 2 y suite de Área 2 correctos (**811/811**); prueba real de integración Área 2→3 correcta. El workflow combinado continúa rojo por pruebas ajenas a `2/`: Área 1 reporta SHA-256 discrepantes en los recursos de referencia CLDR/UCD y un conteo de descriptors UCD desactualizado; Área 3 falla el caso de expansión regional `zh-Hans`. No se modificaron esas carpetas ni se atribuyeron esos fallos al intake de Área 2.

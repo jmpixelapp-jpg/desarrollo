@@ -981,3 +981,17 @@ DATA-12.1 CI detectó que `TextDecoder` no forma parte de las bibliotecas TypeSc
 - [x] Validar cadena no vacía y Unicode bien formado cuando aparezca.
 - [x] Mantener rechazo de propiedades no declaradas.
 - [ ] Confirmar el test en vivo para los 60 recursos de Área 1.
+
+
+## DATA-12.4 — baseline verificado de la semilla léxica
+
+- [x] Confirmar los 30 archivos core: 16 entradas cada uno (480).
+- [x] Confirmar los 30 archivos expanded: 32 entradas cada uno (960).
+- [x] Verificar el total de 60 recursos y 1.440 entradas.
+- [x] Fijar el baseline en la prueba end-to-end, derivado y contrastado contra los archivos reales.
+- [x] Confirmar CI de Área 2: build/typecheck y 811/811 pruebas correctas.
+- [x] Confirmar integración real Área 2→3.
+- [ ] Conseguir revisión lingüística competente para 30 idiomas; conservar estado pending hasta entonces.
+- [ ] Crear recursos propios para las 67 variantes restantes y 13 familias aún no recibidas.
+- [ ] Recibir corpus literarios/dialogales originales y evidencia de autoría; no iniciar interpretación antes de los gates P0.
+

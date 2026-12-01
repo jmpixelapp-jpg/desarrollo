@@ -46,3 +46,20 @@ La auditoría de manifiestos confirma 60 recursos léxicos esperados: 30 paquete
 ## DATA-12.3 — campo opcional semántico de expansión
 
 La versión expanded 0.2.0 incluye `semanticScopeEs` en algunas filas y lo omite en otras. DATA-12.3 lo admite como único campo opcional conocido; cuando aparece debe ser una cadena no vacía con Unicode bien formado y límite de longitud. El esquema base sigue exigiendo todos sus campos y rechaza cualquier propiedad no declarada. El campo no se devuelve en el informe.
+
+
+## DATA-12.4 — inventario exacto y CI verde de Área 2 (2026-12-01)
+
+Se verificaron los 60 archivos JSONL referenciados en los 30 manifiestos actuales:
+
+| Serie | Archivos | Entradas por archivo | Total |
+|---|---:|---:|---:|
+| core 0.1.0 | 30 | 16 | 480 |
+| expanded 0.2.0 | 30 | 32 | 960 |
+| **Total léxico** | **60** | **48 por idioma base** | **1.440** |
+
+Los 60 recursos y las 1.440 entradas siguen pendientes de revisión nativa; todas las filas están marcadas como borrador AI-assisted. Solo hay recepción léxica para la variante base de cada uno de los 30 idiomas; las 67 variantes restantes no reciben cobertura por inferencia. El corpus literario/dialogal y los documentos de autor todavía suman cero en esta adquisición. Solo 1 de las 14 familias de datos está presente. G-DATA-30 y G-EXTRACT-30 siguen cerradas; la interpretación sigue bloqueada.
+
+La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y byteLength por archivo, comprueba autoría/procedencia/estado y no permite que el informe filtre lemas, glosas, definiciones o alcances semánticos.
+
+**CI commit 9f3ace9c:** typecheck/build de Área 2 y suite de Área 2 correctos (**811/811**); prueba real de integración Área 2→3 correcta. El workflow combinado continúa rojo por pruebas ajenas a `2/`: Área 1 reporta SHA-256 discrepantes en los recursos de referencia CLDR/UCD y un conteo de descriptors UCD desactualizado; Área 3 falla el caso de expansión regional `zh-Hans`. No se modificaron esas carpetas ni se atribuyeron esos fallos al intake de Área 2.

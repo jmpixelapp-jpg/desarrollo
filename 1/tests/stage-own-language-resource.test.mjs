@@ -217,3 +217,31 @@ function orthographyRows(prefix="batch"){
 test("staging valida codePoints Unicode y preserva los bytes de ortografía",async t=>{const s=await fixture(t);await writeFile(s.inputPath,orthographyRows().map(JSON.stringify).join("\n")+"\n");const r=await stageOwnLanguageResource(resourceInput(s,{resourceId:"es-orthography-new",family:"orthography-unicode",format:"jsonl"}));assert.equal(r.status,"staged");const m=JSON.parse(await readFile(join(s.packageRoot,"manifest.json"),"utf8"));assert.deepEqual(await readFile(join(s.packageRoot,m.resources[0].relativePath)),await readFile(s.inputPath));});
 test("staging rechaza puntos de código falsos antes de escribir recursos",async t=>{const s=await fixture(t);const rows=orthographyRows();rows[0].codePoints[0]="U+0062";await writeFile(s.inputPath,rows.map(JSON.stringify).join("\n")+"\n");await assert.rejects(stageOwnLanguageResource(resourceInput(s,{resourceId:"es-orthography-bad",family:"orthography-unicode",format:"jsonl"})),/code-point-mismatch/);assert.deepEqual(await readdir(s.packageRoot),["manifest.json"]);});
 test("staging impide repetir tipos de muestra entre recursos de una variante",async t=>{const s=await fixture(t);await writeFile(s.inputPath,orthographyRows("one").map(JSON.stringify).join("\n")+"\n");await stageOwnLanguageResource(resourceInput(s,{resourceId:"es-orthography-one",family:"orthography-unicode",format:"jsonl"}));const previous=await readFile(join(s.packageRoot,"manifest.json"));await writeFile(s.inputPath,orthographyRows("two").map(JSON.stringify).join("\n")+"\n");await assert.rejects(stageOwnLanguageResource(resourceInput(s,{resourceId:"es-orthography-two",family:"orthography-unicode",format:"jsonl"})),/duplica IDs o tipos de muestra/);assert.deepEqual(await readFile(join(s.packageRoot,"manifest.json")),previous);});
+
+function punctuationRows(prefix="batch"){
+ const types=["statement","question","quotation","dialogue","number-date","ellipsis"];
+ const texts=["La tarde llegó en silencio.","¿Has visto la llave?","Ella escribió: «La puerta está abierta».","«Espera aquí», dijo Ana, «volveré pronto».","El registro contiene 1.250,75 unidades para 2026-12-01.","«Pensé que la luz se movía…» Se detuvo."];
+ return types.map((sampleType,i)=>{const text=texts[i];const codePoints=Array.from(text,ch=>"U+"+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"));return {schemaVersion:"1.0.0",sampleId:prefix+"-"+i,languageTag:"es",variantTag:"es",observedScripts:["Latn"],direction:"ltr",sampleType,text,noteEs:"Muestra original para prueba técnica; revisión normativa pendiente.",codePointCount:codePoints.length,codePoints,authorship:"assistant-generated-original-sample",sourcePolicy:"no-third-party-dataset-used",reviewStatus:"pending-native-speaker-review",rightsReviewStatus:"pending-formal-human-confirmation"};});
+}
+test("staging valida y conserva el JSONL de punctuation-typography",async t=>{
+ const state=await fixture(t);await writeFile(state.inputPath,punctuationRows().map(JSON.stringify).join("\n")+"\n");
+ const result=await stageOwnLanguageResource(resourceInput(state,{resourceId:"es-punctuation-new",family:"punctuation-typography",format:"jsonl"}));
+ assert.equal(result.status,"staged");assert.equal(result.reviewStatus,"pending");
+ const manifest=JSON.parse(await readFile(join(state.packageRoot,"manifest.json"),"utf8"));
+ assert.deepEqual(await readFile(join(state.packageRoot,manifest.resources[0].relativePath)),await readFile(state.inputPath));
+});
+test("staging impide aprobar punctuation con derechos pendientes",async t=>{
+ const state=await fixture(t);const rows=punctuationRows();
+ for(const row of rows){row.reviewStatus="approved-native-speaker-review";row.reviewerReferences=["native:a","native:b"];row.reviewEvidenceReference="review:linguistic";row.reviewedAt="2026-12-01T12:00:00.000Z";}
+ await writeFile(state.inputPath,rows.map(JSON.stringify).join("\n")+"\n");
+ await assert.rejects(stageOwnLanguageResource(resourceInput(state,{resourceId:"es-punctuation-approved",family:"punctuation-typography",format:"jsonl",reviewStatus:"approved",reviewerReferences:["reviewer:a","reviewer:b"],reviewedAt:"2026-12-01T12:00:00.000Z",reviewEvidenceReference:"manifest:review"})),/revisión lingüística o de derechos siga pendiente/);
+ assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
+});
+test("staging bloquea repetir clases punctuation en otro recurso del paquete",async t=>{
+ const state=await fixture(t);await writeFile(state.inputPath,punctuationRows("first").map(JSON.stringify).join("\n")+"\n");
+ await stageOwnLanguageResource(resourceInput(state,{resourceId:"es-punctuation-first",family:"punctuation-typography",format:"jsonl"}));
+ const before=await readFile(join(state.packageRoot,"manifest.json"));
+ await writeFile(state.inputPath,punctuationRows("second").map(JSON.stringify).join("\n")+"\n");
+ await assert.rejects(stageOwnLanguageResource(resourceInput(state,{resourceId:"es-punctuation-second",family:"punctuation-typography",format:"jsonl"})),/duplica IDs o clases de muestra/);
+ assert.deepEqual(await readFile(join(state.packageRoot,"manifest.json")),before);
+});

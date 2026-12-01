@@ -1,4 +1,4 @@
-import type { DocumentSnapshot, OperationResult, TextEvidence } from "./contracts.js";
+import type { DocumentSnapshot, OperationResult } from "./contracts.js";
 
 export const MULTILINGUAL_TEXT_INTEGRITY_VERSION = "0.1.0";
 export const MAX_MULTILINGUAL_INTEGRITY_UNITS = 2_000_000;
@@ -114,7 +114,8 @@ export function analyzeMultilingualTextIntegrity(
     } else {
       point = first;
     }
-    unicodeScalarCount += 1;
+    if (!hasUnpairedSurrogate || (first < 0xd800 || first > 0xdfff)) unicodeScalarCount += 1;
+    else if (first >= 0xd800 && first <= 0xdbff && width === 2) unicodeScalarCount += 1;
     const end = start + width;
     if (point === 0xfffd) {
       findings.push(evidenceFinding(input, "replacement-character", hex(point), start, end,

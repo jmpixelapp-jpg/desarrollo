@@ -958,3 +958,16 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Detalle:** manifiesto inicial `7447cc014ecf1ce2629f061c62bce6aee3c0ff4de40c25e6669408d3fd971ace`; valor calculado de forma independiente por Node `7447cc014ec93a1425a2ab51e3d2b5cc48e6865c95350caa0fca36cbebcc93e6`. Los 30 archivos de locale base aprobaron tamaño, identidad XML, aviso SPDX y SHA-256.
 - **Otras suites:** Área 2 666/666; integración cruzada 21/21 en el job. El resultado global fue `failure` por las dos pruebas del recurso root.
 - **Corrección:** se sustituye únicamente el digest de `root.xml` en `data/reference/cldr/49/MANIFEST.json`; no se alteran los bytes del XML ni los 30 checksums de idioma. La suite se repite en el siguiente commit.
+
+
+## 2026-11-30 — CI de corrección del snapshot CLDR 49: éxito
+
+- **Workflow:** [Cross-area contract integration #46548448481](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46548448481).
+- **Commit evaluado:** `e8f273639fa345c7f543995ffe7717419f56d734` (manifiesto con el SHA-256 corregido de `root.xml`).
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Área 1:** **866/866** pruebas aprobadas. Incluye 30 XML locale con tamaño, identidad, SPDX y SHA-256; fallback root; LICENSE; imports built-in del script; ejecución CLI `--check` sin red.
+- **Área 2:** **666/666** pruebas aprobadas.
+- **Área 3:** **1085/1085** pruebas aprobadas.
+- **Integración real 1→2→3:** **21/21** aprobadas.
+- **Resultado:** workflow SUCCESS. La discrepancia del hash root registrada en la primera ejecución quedó corregida. Los 30 SHA-256 de locale no cambiaron.
+- **Límite:** esta CI valida la adquisición/verificación de la subcapa CLDR de referencia. No transforma CLDR en recurso propio, no valida corpus gold ni paquetes lingüísticos completos, y no abre G-DATA-30 (continúa 0/30).

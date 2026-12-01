@@ -51,3 +51,12 @@ Se publicaron 372 registros en dos JSONL:
 | `samples-part-02.jsonl` | 25 | 150 | 164.048 | `50b60a93e1c873e1d27268c17b524b1aab3cb7f5d113d306185e6be2e54b17f4` |
 
 Total: **62 variantes / 372 muestras / 397.902 bytes**. El registro `registry.json` incluye los 62 tags, tipos de muestra, herencia desde idioma base, 5 exclusiones y estados de revisión. Los SHA-256 corresponden a los bytes UTF-8 exactos de cada lote. Se añadió una prueba de comparación entre los dos archivos publicados, el registro y la generación reproducible; la prueba queda pendiente de CI.
+
+
+## Suplemento Hant — cobertura completa de las cinco variantes excluidas
+
+La brecha de escritura tradicional se cubrió con un conjunto separado: `punctuation-traditional-chinese-v0.1.0/`. Contiene 30 muestras originales (seis por `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-TW` y `zh-HK`) redactadas directamente en caracteres tradicionales. No se fusiona con el lote compartido de 62 variantes para preservar la procedencia diferenciada de Hans/Hant.
+
+**Integridad del suplemento:** 22.489 bytes UTF-8; SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Registro separado con cinco etiquetas, seis tipos por variante, script Hani, autoría asistida, revisión pendiente y sin incorporación a manifiestos.
+
+**Cobertura candidata conjunta de puntuación/tipografía:** 67 variantes no-base y 402 muestras (372 en las otras 62 variantes + 30 Hant). Las 402 son borradores asistidos no empíricos y no aumentan la cobertura aprobada de G-DATA-30.

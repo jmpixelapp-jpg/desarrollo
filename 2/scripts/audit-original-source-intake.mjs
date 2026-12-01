@@ -2,7 +2,7 @@
 /**
  * Preflight local de fuentes originales. Extrae señales con el importador propio,
  * pero no autentica firmas ni admite recursos al producto/G-DATA/G-EXTRACT.
- * El informe solo contiene métricas, hashes y referencias; nunca texto fuente.
+ * El informe solo contiene métricas y estados; nunca IDs internos, hashes de texto ni contenido fuente.
  */
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
@@ -111,6 +111,7 @@ function emptySlot(target,family){
     warningCount:0,omissionCount:0,
     crossVariantDuplicateSourceCount:0,
     crossVariantDuplicateTextCount:0,
+    crossVariantDuplicateResourceCount:0,
     error:null,
     documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
     resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
@@ -152,6 +153,7 @@ export async function auditOriginalSourceIntake({
   // Identificadores internos y hashes solo viven en memoria; el informe nunca los expone.
   const sourceOccurrences=new Map();
   const textOccurrences=new Map();
+  const resourceOccurrences=new Map();
   for(const target of catalog.targets){
     for(const family of FAMILIES){
       const result=emptySlot(target,family);
@@ -172,6 +174,9 @@ export async function auditOriginalSourceIntake({
            resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
           throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
         }
+        if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
+          throw new Error("resource.json requiere un resourceId no vacío.");
+        }
         const decoded=new TextDecoder("utf-8",{fatal:true}).decode(raw.bytes);
         if(decoded.startsWith("\uFEFF"))throw new Error("documents.jsonl no admite BOM UTF-8.");
         if(utf8ByteLength(decoded)!==raw.byteLength)throw new Error("La representación UTF-8 no coincide con los bytes recibidos.");
@@ -188,6 +193,10 @@ export async function auditOriginalSourceIntake({
         });
         const coverage=ingestion.variantResults.find(item=>item.languageTag===target.languageTag);
         if(!coverage)throw new Error("El importador no devolvió cobertura para el tag de la fuente.");
+        const resourceOccurrence=resourceOccurrences.get(resource.resourceId)??{tags:new Set(),slots:new Set()};
+        resourceOccurrence.tags.add(target.languageTag);
+        resourceOccurrence.slots.add(slotIdentity(target.languageTag,family));
+        resourceOccurrences.set(resource.resourceId,resourceOccurrence);
         for(const document of ingestion.documents){
           const slot=slotIdentity(document.languageTag,family);
           const sourceOccurrence=sourceOccurrences.get(document.sourceId)??{tags:new Set(),slots:new Set()};
@@ -241,9 +250,10 @@ export async function auditOriginalSourceIntake({
       if(occurrence.tags.size<2)continue;
       groupCount+=1;
       for(const key of occurrence.slots){
-        const conflict=conflictsBySlot.get(key)??{sourceCount:0,textCount:0};
+        const conflict=conflictsBySlot.get(key)??{sourceCount:0,textCount:0,resourceCount:0};
         if(kind==="source")conflict.sourceCount+=1;
-        else conflict.textCount+=1;
+        else if(kind==="text")conflict.textCount+=1;
+        else conflict.resourceCount+=1;
         conflictsBySlot.set(key,conflict);
       }
     }
@@ -251,18 +261,21 @@ export async function auditOriginalSourceIntake({
   }
   const crossVariantDuplicateSourceGroupCount=registerConflict(sourceOccurrences,"source");
   const crossVariantDuplicateTextGroupCount=registerConflict(textOccurrences,"text");
+  const crossVariantDuplicateResourceGroupCount=registerConflict(resourceOccurrences,"resource");
   const assessedSlots=slots.map(item=>{
     const conflict=conflictsBySlot.get(slotIdentity(item.languageTag,item.family));
     if(!conflict)return item;
     const reasons=[];
     if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
     if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
+    if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre tags BCP 47; cada variante requiere una referencia de recurso original independiente.");
     return Object.freeze({
       ...item,
       status:"blocked",
       meetsStructuralMinimum:false,
       crossVariantDuplicateSourceCount:conflict.sourceCount,
       crossVariantDuplicateTextCount:conflict.textCount,
+      crossVariantDuplicateResourceCount:conflict.resourceCount,
       missingRequirements:[...item.missingRequirements,...reasons],
       error:[item.error,...reasons].filter(Boolean).join(" ")
     });
@@ -281,7 +294,7 @@ export async function auditOriginalSourceIntake({
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.2.0",
+    version:"0.3.0",
     status,
     projectId,
     baseLanguageCount:30,
@@ -295,6 +308,7 @@ export async function auditOriginalSourceIntake({
     blockedSlotCount:blocked,
     crossVariantDuplicateSourceGroupCount,
     crossVariantDuplicateTextGroupCount,
+    crossVariantDuplicateResourceGroupCount,
     crossVariantConflictSlotCount,
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
@@ -315,8 +329,8 @@ export async function auditOriginalSourceIntake({
       "Este paso no autentica identidad, autoría humana, revisión lingüística, derechos ni firmas Ed25519.",
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
-      ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0
-        ?["Se detectaron reutilizaciones entre tags; los slots afectados se bloquean y no cuentan como adquisición independiente."]
+      ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0
+        ?["Se detectaron reutilizaciones de fuente, texto o recurso entre tags; los slots afectados se bloquean y no cuentan como adquisición independiente."]
         :[])
     ]),
     omissions:Object.freeze([
@@ -324,7 +338,8 @@ export async function auditOriginalSourceIntake({
       "Los recursos pending requieren revisión humana independiente.",
       "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519.",
       ...(crossVariantDuplicateSourceGroupCount>0?["Los identificadores de fuente repetidos entre tags requieren originales independientes."]:[]),
-      ...(crossVariantDuplicateTextGroupCount>0?["Los textos repetidos entre tags requieren una fuente original distinta para cada variante."]:[])
+      ...(crossVariantDuplicateTextGroupCount>0?["Los textos repetidos entre tags requieren una fuente original distinta para cada variante."]:[]),
+      ...(crossVariantDuplicateResourceGroupCount>0?["Los resourceId repetidos entre tags requieren referencias de recurso independientes."]:[])
     ])
   });
   return report;
@@ -351,7 +366,7 @@ function helpText(){
     "Audita originales locales propios antes de su registro y firma.",
     "Uso: npm --prefix 2 run audit:original-intake -- --project-id ID [--area1-root RUTA] [--workspace RUTA] [--output RUTA]",
     "Lee 97 tags × 2 familias, verifica bytes/hash/JSONL y ejecuta el extractor propio.",
-    "Detecta identificadores de fuente y textos reutilizados entre variantes; bloquea los slots afectados.",
+    "Detecta resourceId, sourceId y textos reutilizados entre variantes; bloquea todos los slots afectados.",
     "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
     "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
   ].join("\n");
@@ -378,6 +393,7 @@ export async function main(argv=process.argv.slice(2)){
       blockedSlotCount:report.blockedSlotCount,
       crossVariantDuplicateSourceGroupCount:report.crossVariantDuplicateSourceGroupCount,
       crossVariantDuplicateTextGroupCount:report.crossVariantDuplicateTextGroupCount,
+      crossVariantDuplicateResourceGroupCount:report.crossVariantDuplicateResourceGroupCount,
       crossVariantConflictSlotCount:report.crossVariantConflictSlotCount,
       pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
       pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,

@@ -174,3 +174,7 @@ Se añadió la E2E `tests/integration/areas-1-3.multilingual-text-ingestion.inte
 La prueba verifica bytes UTF-8 → texto leído → estructura canónica → snapshot consumidor, con reconstrucción exacta y offsets byte↔UTF-16. **No marca LANG-01 como validado globalmente**: falta ejecutar E2E y probar codificaciones/formatos adicionales. Tampoco marca LANG-02 ni LANG-03: no hay detección automática y el segmentador estructural no demuestra segmentación lingüística específica.
 
 La CI de Área 3 #46544740772 validó su suite local (1082/1082), pero no incluye el subdirectorio `tests/integration/`. La E2E añadida permanece pendiente porque la compilación global se bloquea actualmente en Área 2 (`narrative-graph-envelope.ts:717`).
+
+### Bloqueo de codificación identificado: UTF-32
+
+Área 1 declara lector y mapa byte↔UTF-16 con UTF-32LE/BE, pero el modelo canónico de Área 1 excluye UTF-32 en sus validadores de encoding/BOM y calcula BOM solo para 0/2/3 bytes. El adaptador canónico de Área 2 también limita encoding/BOM y no representa UTF-32. La lectura binaria no equivale a disponibilidad del snapshot canónico. Detalle, rutas, cambio sugerido y pruebas: `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Debe resolverse coordinadamente por Áreas 1/2; Área 3 no modifica esos archivos.

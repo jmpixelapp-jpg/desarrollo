@@ -82,10 +82,26 @@ export interface InterpretationPhenomenonMetrics {
   readonly f1: number | null;
 }
 
+export interface InterpretationLanguageCoverage {
+  readonly language: Exclude<EngineLanguage, "und">;
+  readonly status: "not-evaluated" | "partial" | "measured";
+  readonly testDocumentCount: number;
+  readonly evaluatedDocumentCount: number;
+  readonly phenomenonCount: number;
+  readonly goldPositiveCount: number;
+  readonly analyzedUnitCount: number;
+  readonly abstainedUnitCount: number;
+  readonly coverage: number | null;
+}
+
 export interface MultilingualInterpretationEvaluationReport {
   readonly version: string;
   readonly status: "complete" | "partial" | "not-evaluated";
   readonly metrics: readonly InterpretationPhenomenonMetrics[];
+  readonly languageCoverage: readonly InterpretationLanguageCoverage[];
+  readonly languageCount: 30;
+  readonly languagesWithGoldCount: number;
+  readonly languagesNotEvaluatedCount: number;
   readonly limitations: readonly string[];
 }
 
@@ -286,7 +302,33 @@ export function evaluateMultilingualInterpretation(
     });
   }).sort((left, right) => left.language.localeCompare(right.language) || left.phenomenon.localeCompare(right.phenomenon));
 
-  const status = metrics.length === 0 || metrics.every((metric) => metric.goldPositiveCount === 0)
+  const languageCoverage: InterpretationLanguageCoverage[] = TARGET_CORPUS_LANGUAGES.map((language) => {
+    const languageMetrics = metrics.filter((metric) => metric.language === language);
+    const languageUnits = units.filter((unit) => unit.language === language);
+    const goldPositiveCount = languageMetrics.reduce((sum, metric) => sum + metric.goldPositiveCount, 0);
+    const analyzedUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.analyzedUnitCount, 0);
+    const abstainedUnitCount = languageMetrics.reduce((sum, metric) => sum + metric.abstainedUnitCount, 0);
+    const unitCount = analyzedUnitCount + abstainedUnitCount;
+    const evaluatedDocumentCount = new Set(languageUnits.map((unit) => unit.recordId)).size;
+    const status = goldPositiveCount === 0
+      ? "not-evaluated" as const
+      : languageMetrics.every((metric) => metric.coverage === 1 && metric.goldPositiveCount > 0)
+        ? "measured" as const
+        : "partial" as const;
+    return Object.freeze({
+      language,
+      status,
+      testDocumentCount: [...recordMap.values()].filter((record) => record.language === language).length,
+      evaluatedDocumentCount,
+      phenomenonCount: languageMetrics.length,
+      goldPositiveCount,
+      analyzedUnitCount,
+      abstainedUnitCount,
+      coverage: ratio(analyzedUnitCount, unitCount)
+    });
+  });
+  const languagesWithGoldCount = languageCoverage.filter((entry) => entry.status !== "not-evaluated").length;
+  const status = metrics.length === 0 || languagesWithGoldCount === 0
     ? "not-evaluated" as const
     : metrics.every((metric) => metric.coverage === 1 && metric.goldPositiveCount > 0)
       ? "complete" as const
@@ -295,10 +337,15 @@ export function evaluateMultilingualInterpretation(
     version: MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION,
     status,
     metrics: Object.freeze(metrics),
+    languageCoverage: Object.freeze(languageCoverage),
+    languageCount: 30 as const,
+    languagesWithGoldCount,
+    languagesNotEvaluatedCount: 30 - languagesWithGoldCount,
     limitations: Object.freeze([
       "La evaluación exige documentos originales en partición test, integridad, derechos y privacidad declarados y gold adjudicado por al menos dos revisores.",
       "El emparejamiento exige fenómeno, etiqueta y offsets UTF-16 exactos; no se alinean spans aproximados.",
-      "Las métricas solo son válidas para el idioma, fenómeno, corpus, variante y partición efectivamente incluidos; no se extrapolan a los 30 idiomas.",
+      "El resumen languageCoverage enumera siempre los 30 idiomas; measured solo cubre los fenómenos con gold y unidades presentes, no la competencia global del idioma.",
+      "Las métricas solo son válidas para el idioma, fenómeno, corpus, variante y partición efectivamente incluidos; no se extrapolan a fenómenos ni variantes no evaluados.",
       "candidate se cuenta como predicción positiva y se informa por separado de supported.",
       "ambiguous e insufficient-evidence se informan como salidas no positivas; la cobertura se mide con unidades analizadas/abstenidas.",
       "El evaluador no autentica hashes, licencias, privacidad, revisores ni procedencia; depende de la evidencia ya verificada por el productor y la revisión humana.",

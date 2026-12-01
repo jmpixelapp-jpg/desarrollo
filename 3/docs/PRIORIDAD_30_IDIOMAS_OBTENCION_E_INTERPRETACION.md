@@ -156,3 +156,8 @@ Pruebas nuevas: ausencia de gold en los 30 y gold únicamente en español (29 re
 ## 2026-12-01 — Control de alcance gold por unidad
 
 Se actualiza la prioridad de interpretación: cada unidad debe declarar revisión gold completa o pendiente, con dos revisores distintos y adjudicación explícita. Esto es necesario para contar negativos verdaderos (fenómeno revisado, sin span positivo) sin confundirlos con falta de datos. No altera los criterios de corpus real ni habilita interpretación sin originales autorizados.
+
+
+## Integridad de independencia documental — 2026-12-01
+
+La puerta de adquisición readiness 0.3.0 agrupa extractos por documento fuente, rechaza inconsistencias de propietario/referencia/hash, invalida todos los registros de una identidad que cruza particiones y rechaza digests de original o texto canónico duplicados entre identidades diferentes. Estos controles fortalecen el umbral de adquisición, pero no autentican el origen ni sustituyen la inspección de originales.

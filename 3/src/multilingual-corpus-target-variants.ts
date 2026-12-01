@@ -1,7 +1,7 @@
 import { TARGET_CORPUS_LANGUAGES, type CorpusLanguage } from "./multilingual-corpus-readiness.js";
 
 /**
- * Snapshot de las 93 etiquetas targetVariantTags auditadas en los manifiestos
+ * Snapshot de las 97 etiquetas targetVariantTags auditadas en los manifiestos
  * de Área 1 el 2026-11-30. No sustituye a esos manifiestos: debe reconciliarse
  * cuando Área 1 cambie el catálogo y nunca acredita cobertura de datos.
  */
@@ -34,7 +34,7 @@ export const TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE: Readonly<Record<CorpusLangu
   cs: Object.freeze(["cs", "cs-CZ"]),
   th: Object.freeze(["th", "th-TH"]),
   da: Object.freeze(["da", "da-DK"]),
-  no: Object.freeze(["no", "no-NO"]),
+  no: Object.freeze(["no", "no-NO", "nb", "nb-NO", "nn", "nn-NO"]),
   ta: Object.freeze(["ta", "ta-IN", "ta-LK", "ta-SG"])
 });
 

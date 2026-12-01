@@ -156,3 +156,9 @@ Antes de cualquier evaluación, el productor debe obtener aclaración escrita de
 ## Rectificación Common Voice — acceso MDC y uso computacional
 
 La auditoría actualizada establece que Common Voice puede usarse computacionalmente bajo CC0, con acceso a datasets exclusivamente por MDC y prohibición de espejar/redistribuir y de identificar hablantes. No se exige una aclaración individual del steward como regla general cuando el uso ordinario está cubierto por términos oficiales. Cualquier evaluación debe evitar crear un espejo, no usar el intake `stage:own-data`, no incorporar a `own-language-packs`, y revisar la ficha/condiciones específicas del locale. Si la operación técnica implica persistencia o transferencia que pueda constituir re-hosting, detenerse y revisar los términos antes de ejecutar.
+
+## LNG-011C.2 — locales v27.0 y conciliación de variantes
+
+La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` documenta un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base. Es evidencia catalográfica externa, no evidencia de corpus propio ni cobertura aceptada de las 93 variantes. Los locales `zh-CN`, `zh-HK`, `zh-TW`, `sv-SE`, `nb-NO` y `nn-NO` deben conservarse literalmente; no mapearlos a variantes de script o tags de manifiesto sin validación lingüística. Se pide a Área 1 resolver el alcance noruego y el mapeo de locales chinos.
+
+No se descargó ningún dataset, no se emitió DTO y no se generó hash. La ruta externa sigue propuesta/pending; no usar el intake propio ni persistir/re-hostear copias.

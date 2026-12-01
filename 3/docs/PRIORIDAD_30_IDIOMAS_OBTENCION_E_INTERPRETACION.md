@@ -219,3 +219,7 @@ La etiqueta `Includes text: yes` no prueba derechos ni continuidad. No descargar
 La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` documenta presencia catalográfica de Common Voice Scripted Speech 27.0 en los 30 idiomas objetivo (CC0-1.0 en el catálogo consultado). Se reserva para voz/ASR, pronunciación y transcripciones breves; no cuenta como corpus literario, documentos largos ni gold morfosintáctico. Los locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO deben conservarse separados y validarse con revisores. La licencia CC0 exige comprobar el dataset específico y la cesión CC0 de los textos; no identificar hablantes ni reutilizar datos demográficos.
 
 No se descargó ni inspeccionó el material. 0 datasets admitidos; 0/30 paquetes propios. Esta fuente externa no altera la puerta G-DATA-30.
+
+## Encargo de corpus originales propios — nuevo instrumento P0
+
+El documento `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` concreta el mecanismo de obtención cuando no hay paquetes propios: encargar textos originales a creadores humanos competentes, con derechos expresos a favor del proyecto y custodia privada de contratos. Lote inicial: 3 documentos independientes, 2 creadores/fuentes, 2 géneros y test documental separado; revisión lingüística doble y adjudicación. La matriz de 30 idiomas comienza en `NOT_REQUESTED`; no hay autores contactados ni obras recibidas. No confundir el plan con adquisición.

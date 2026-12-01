@@ -519,3 +519,10 @@ Prueba de software: CI commit f3d440f, Área 2 build/typecheck correcto, 818/818
 | Estado | Implementación publicada; 960 borradores quedan fuera de manifest.resources y no suman cobertura aceptada |
 
 DATA-15 audita v0.3.0 sin activarla. No cambia el conteo de 60 recursos léxicos activos/1.440 entradas, los 30 recursos ortográficos/180 muestras, G-DATA-30 ni G-EXTRACT-30. Toda la semilla sigue pending-native-speaker-review. Ficha: docs/DATA_15_UNREGISTERED_LEXICON_DRAFT_AUDIT_0.1.0.md.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

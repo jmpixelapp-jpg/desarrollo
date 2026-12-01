@@ -91,6 +91,8 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
           sourceDocumentId: suffix + "-document",
           sourceReference: suffix + "-source",
           sourceOwnerId: variantTag + "-owner-" + (index % 2),
+          sourceSha256: fixtureHash(suffix + "-source-bytes"),
+          canonicalTextSha256: fixtureHash(suffix + "-canonical-bytes"),
           variantTag
         }));
       }

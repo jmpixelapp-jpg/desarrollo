@@ -39,3 +39,15 @@ El generador verifica la fuente de 30 idiomas, seis tipos por tag, scripts/direc
 ## 5. Siguiente paso
 
 Crear muestras en escritura tradicional para las cinco variantes excluidas; después obtener revisión independiente de hablantes competentes por locale y confirmación documental de derechos/privacidad. Las demás baselines también necesitan revisión regional antes de representar una convención local. Mantener G-DATA-30 bloqueada hasta que las 14 familias y sus 97 variantes tengan recursos admisibles, íntegros y aprobados.
+
+
+## Publicación e integridad — LNG-011B.25
+
+Se publicaron 372 registros en dos JSONL:
+
+| Archivo | Variantes | Muestras | Bytes UTF-8 | SHA-256 |
+|---|---:|---:|---:|---|
+| `samples-part-01.jsonl` | 37 | 222 | 233.854 | `38e001bc97a8e1d1be0f69941537b29ffb1cd8cb87fd83180ae8045c7237a1f3` |
+| `samples-part-02.jsonl` | 25 | 150 | 164.048 | `50b60a93e1c873e1d27268c17b524b1aab3cb7f5d113d306185e6be2e54b17f4` |
+
+Total: **62 variantes / 372 muestras / 397.902 bytes**. El registro `registry.json` incluye los 62 tags, tipos de muestra, herencia desde idioma base, 5 exclusiones y estados de revisión. Los SHA-256 corresponden a los bytes UTF-8 exactos de cada lote. Se añadió una prueba de comparación entre los dos archivos publicados, el registro y la generación reproducible; la prueba queda pendiente de CI.

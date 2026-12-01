@@ -207,3 +207,46 @@ test("returns not-evaluated without gold or prediction units", () => {
   assert.equal(report.metrics[0].recall, null);
   assert.equal(report.metrics[0].f1, null);
 });
+
+
+test("always reports explicit coverage for all 30 target languages", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-only")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [{
+      recordId: "es-test-only",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed"
+    }]
+  });
+  assert.equal(report.languageCount, 30);
+  assert.equal(report.languageCoverage.length, 30);
+  assert.equal(report.languagesWithGoldCount, 0);
+  assert.equal(report.languagesNotEvaluatedCount, 30);
+  assert.equal(report.languageCoverage.find(item => item.language === "es").status, "not-evaluated");
+  assert.equal(report.languageCoverage.find(item => item.language === "zh").status, "not-evaluated");
+});
+
+test("marks only the language and phenomenon backed by adjudicated gold as measured", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-test-gold")],
+    goldAnnotations: [gold("gold-es", "es-test-gold")],
+    systemFindings: [finding("finding-es", "es-test-gold")],
+    units: [{
+      recordId: "es-test-gold",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed"
+    }]
+  });
+  const spanish = report.languageCoverage.find(item => item.language === "es");
+  const chinese = report.languageCoverage.find(item => item.language === "zh");
+  assert.equal(spanish.status, "measured");
+  assert.equal(spanish.goldPositiveCount, 1);
+  assert.equal(spanish.phenomenonCount, 1);
+  assert.equal(chinese.status, "not-evaluated");
+  assert.equal(report.languagesWithGoldCount, 1);
+  assert.equal(report.languagesNotEvaluatedCount, 29);
+});

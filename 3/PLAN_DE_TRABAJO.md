@@ -2632,3 +2632,13 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Obtener paquetes originales autorizados y snapshots/digests propios de Área 1; ejecutar readiness 0.5.0 solo con alcance de variantes explícito.
  
 **Resultado:** 8/8 idiomas tienen una ruta de búsqueda documentada; 0 documentos descargados/admitidos; corpus reales acreditados 0/30.
+
+
+## Dependencia bloqueante formalizada — paquete real de Área 1
+
+- [x] Crear `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` con los campos, attestations y evidencias mínimos que Área 3 necesita recibir.
+- [x] Definir solicitud de inventario de corpus privados/existentes, mecanismo autorizado de custodia/intake, esquema y variantes objetivo.
+- [ ] Recibir respuesta de Área 1 y paquete piloto auténtico (es/zh/ar) con originales autorizados, manifiestos, snapshots, digests y reporte de extracción.
+- [ ] Resolver en contrato los campos de originalidad, titular/proveedor, custodia, adjudicación gold y cobertura de extracción antes de readiness.
+ 
+**Bloqueo actual:** no hay mecanismo de entrega ni paquete real recibido en esta tanda; no simular la adquisición desde Área 3.

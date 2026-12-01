@@ -1637,3 +1637,12 @@ El hash anterior `09353006…` / byteLength 409.576 corresponde a la primera ser
 CI 46700995728, HEAD `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`: los cuatro tests nuevos pasaron (443–446). Type-check/build de Áreas 1 y 2 correctos. Área 1 1005/1008 por tres verificaciones CLDR/UCD preexistentes; Área 2 893/893 y auditoría transversal del corpus IA 30 idiomas/97 variantes correcta. El build de Área 3 falló en `3/src/multilingual-corpus-readiness.ts` con cinco diagnósticos TS2345/TS18048 por argumentos/variable `script` posiblemente indefinidos en líneas 176, 180 y 182. La suite de Área 3 y la integración real se omitieron por ese fallo. No se editó Área 3.
 
 La colección final se mantiene en 402 filas, 67 tags, seis tipos por tag, 258.052 bytes, SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Los tests solo prueban estructura, reensamblaje y offsets UTF-16; no prueban corrección gold de los límites. G-DATA-30 permanece bloqueada.
+
+
+## 2026-12-01 — LNG-011B.22, plan operativo de captación original para 30 idiomas
+
+Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md para convertir los requisitos PROPIO-01 y G-DATA-30 en un procedimiento de recepción por idioma y variante. Define la unidad de captación por tag BCP 47, el lote mínimo de corpus según LANGUAGE_CORPUS_JSONL.md, las áreas lingüísticas que deben cubrirse en los 30 idiomas, el flujo de derechos/privacidad/revisión, el uso de stage:own-data y audit:own-data, y la clasificación que impide contar borradores IA o fixtures como datos empíricos.
+
+**Límite deliberado:** no se fabricaron corpus ni expedientes de derechos. No se recibió material original humano nuevo en esta tanda; no se modificaron manifiestos, hashes ni cobertura. G-DATA-30 continúa bloqueada y 0/30 paquetes completos acreditados. La siguiente acción que permite avanzar la adquisición real es recibir entregas originales de autores/lingüistas con derechos directos al proyecto y revisión competente documentada.
+
+Commit del documento: ea2a104f84cd60dfe4042b363662cbe3e484ac74.

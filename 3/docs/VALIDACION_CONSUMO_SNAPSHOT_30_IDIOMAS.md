@@ -63,3 +63,16 @@ La primera ejecución de Área 3 confirmó que el typecheck detectaba dos mapas 
 Una ejecución posterior pasó typecheck/build, pero detectó que un test antiguo esperaba que `fr` fuese inválido. La expectativa se actualizó a `xx`, porque francés ahora forma parte del catálogo admitido. Se añadieron además pruebas de smoke para que el analizador acepte los 30 códigos sin atribuirle reglas gramaticales específicas que no están implementadas.
 
 **Estado:** corrección aplicada; la ejecución de CI del commit más reciente debe confirmarse antes de marcar la suite como aprobada. La validación de smoke no mide calidad lingüística ni equivale a interpretación correcta.
+
+## E2E de adquisición TXT con bytes reales — 2026-12-01
+
+Se añadió `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`. Para cada uno de los 30 códigos utiliza una muestra en UTF-8 real y ejecuta:
+1. `readTextDocument` de Área 1 desde `Uint8Array`;
+2. `segmentTextDocument` y `buildCanonicalTextDocumentModel`;
+3. comprobación de reconstrucción exacta y cero unidades UTF-16 sin cubrir;
+4. conversión byte↔UTF-16 al final del documento;
+5. paso del texto canónico al resolver real de snapshots de Área 3.
+
+Incluye además una prueba mixta con emoji no-BMP, secuencia ZWJ, marca combinante, tamil, tailandés, árabe, hebreo y Han.
+
+**Alcance:** evidencia de adquisición TXT UTF-8 con idioma suministrado por el fixture. No valida detección automática de idioma/variante, OCR, PDF/DOCX/EPUB, segmentación lingüística específica ni formatos/codificaciones alternativos. La prueba E2E está añadida pero aún no ejecutada: el workflow global actual se detiene antes de los tests porque Área 2 no compila (`2/src/narrative-graph-envelope.ts:717`, incompatibilidad `readonly JsonValue[]`/ `JsonValue`). No atribuir este bloqueo a Área 3 ni declarar la prueba aprobada hasta que se ejecute.

@@ -1,3 +1,9 @@
+# PRIORIDAD REASIGNADA — RUNTIME-30 (PREVALECE SOBRE EL HISTORIAL)
+
+La misión vigente de Carpeta 1 es Fase 1: procesar realmente los 30 idiomas en el runtime principal. La producción/adquisición de escritos corresponde a Carpeta 2 después de cerrar RUNTIME-30. La comprensión pertenece a Carpeta 3. Los párrafos históricos de este plan que asignen producción de corpus a Carpeta 1 quedan como antecedentes, no como tarea vigente. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
+---
+
 # Plan de trabajo — Área 1: ingesta, lectura y comprensión estructural
 
 Última actualización: 2026-11-30  

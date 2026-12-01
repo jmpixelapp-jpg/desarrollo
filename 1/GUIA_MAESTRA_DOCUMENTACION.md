@@ -1,0 +1,209 @@
+# Guía maestra de documentación y continuidad — Carpeta 1
+
+**Repositorio:** `jmpixelapp-jpg/desarrollo`  
+**Ruta:** `1/GUIA_MAESTRA_DOCUMENTACION.md`  
+**Área:** 1 — ingesta, lectura y comprensión estructural (`ingestion`)  
+**Rama de trabajo:** `main`  
+**Última consolidación:** 2026-11-30 (fecha local de referencia del proyecto; GitHub puede mostrar marcas UTC del día siguiente).  
+**Implementación:** TypeScript / JavaScript ESM.  
+**Alcance de este documento:** índice operativo y estado de continuidad. No reemplaza especificaciones técnicas ni acredita capacidades por sí solo.
+
+---
+
+## 1. Propósito y regla de verdad
+
+Este documento permite que una sesión nueva —humana o de IA— pueda retomar el trabajo sin reconstruir decisiones desde conversaciones anteriores. Reúne el orden de lectura, la ubicación de las fuentes de verdad, el estado de adquisición lingüística, el mapa del código, las evidencias de validación y el siguiente paso obligatorio.
+
+**Regla principal:** un estado solo se considera completado cuando existen el recurso o código correspondiente, sus metadatos y procedencia, las pruebas pertinentes y una evidencia verificable de validación. Un inventario de candidatos no es una adquisición; un test sintético no es un corpus real; una compilación no prueba calidad lingüística; una CI exitosa no demuestra cobertura de los 30 idiomas si esa cobertura no forma parte de la prueba.
+
+Los registros son acumulativos. No borrar ni reescribir hitos anteriores para hacer que el historial parezca más avanzado. Cuando una auditoría corrige un dato, conservar el antecedente y añadir la corrección con fecha, alcance y evidencia.
+
+## 2. Orden de lectura al entrar en la carpeta
+
+Leer siempre en este orden:
+
+1. `INSTRUCCIONES_IA.md`: mandato, límites de propiedad, reglas de trabajo en paralelo y cierre de cada tanda.
+2. Este archivo: mapa documental, estado de continuidad y ruta recomendada.
+3. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`: prioridad P0, lista oficial de idiomas, familias de datos, requisitos y gate G-DATA-30.
+4. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`: fuentes candidatas y hallazgos por idioma.
+5. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`: alcance funcional oficial y lista exacta de idiomas.
+6. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`: cobertura por idioma, variante, operación y dirección.
+7. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`: inventario transversal de capacidades y responsables.
+8. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`: desglose técnico, dependencias y aceptación.
+9. `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`: situación operativa y siguiente tarea.
+10. `BITACORA_DE_DESARROLLO.md`: historial cronológico y evidencias anteriores.
+11. Solo después, leer el documento técnico de la capacidad y el código/pruebas directamente relacionados con la tarea elegida.
+
+Si un resumen contradice la especificación de prioridad o una evidencia de CI, no asumir: comprobar el commit, el archivo y el alcance de la prueba; después documentar la resolución.
+
+## 3. Prioridad absoluta vigente: obtener primero los datos de 30 idiomas
+
+El mandato del usuario tiene este orden inalterable:
+
+- **Primero:** completar la adquisición, revisión de derechos, verificación, normalización no destructiva, empaquetado y documentación de datos para los 30 idiomas.
+- **Después:** una vez que los 30 paquetes superen G-DATA-30, empezar la fase de interpretación lingüística correcta de esos mismos idiomas.
+
+La lista oficial y su orden se mantienen en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` y `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`. Esas dos referencias son la fuente de verdad; no copiar una lista distinta ni cambiar denominaciones, códigos u orden en documentos secundarios.
+
+### Estado de corte documental
+
+| Indicador | Estado acreditado | Qué significa |
+|---|---:|---|
+| Idiomas del catálogo | 30/30 | Identificadores base registrados; no significa que existan datos reales completos. |
+| Treebanks candidatos en UD 2.19 | 30/30 | Hay al menos una ruta candidata por idioma; falta auditar cada repositorio y sus derechos. |
+| Paquetes lingüísticos completos, locales y aprobados | **0/30** | Ningún paquete ha superado el proceso de adquisición y aprobación. |
+| Recursos con derechos definitivos aprobados para este proyecto | **0 acreditados** | La disponibilidad pública o gratuita no prueba permiso de uso/redistribución. |
+| Corpus reales con gold revisado e incorporados | **0 acreditados** | Los fixtures sintéticos actuales solo prueban contratos e integridad técnica. |
+| Gate G-DATA-30 | **BLOQUEADO** | No se puede promover la fase de interpretación. |
+| LNG-012 — interpretación multilingüe | **BLOQUEADA por prioridad** | No iniciar como objetivo de producto hasta completar G-DATA-30. |
+
+Este conteo es deliberadamente conservador. No contar como adquisición los códigos BCP 47, perfiles `metadata-only`, etiquetas de escritura, `Intl.Segmenter`, listas pequeñas de palabras, reglas manuales, fixtures sintéticos ni manifiestos que describen datasets todavía ausentes.
+
+### Fases y criterio de avance
+
+| Fase | Alcance | Estado al corte | Condición para avanzar |
+|---|---|---|---|
+| LNG-011A | Inventario de fuentes, licencias, variantes y brechas | **Parcial**: reconocimiento inicial documentado | Auditoría individual de cada repositorio/dataset, licencia de anotación y texto fuente, tamaño, particiones y variante. |
+| LNG-011B | Adquisición local y empaquetado | **No iniciada como adquisición aprobada** | Solo incorporar componentes cuyo uso, almacenamiento y distribución estén autorizados; conservar original, manifestar transformaciones y calcular SHA-256. |
+| LNG-011C | Corpus reales, gold y evaluación | **No acreditada** | Datos representativos por idioma/variante, anotación revisada, derechos confirmados y particiones sin fuga. |
+| LNG-011D | Auditoría total y cierre G-DATA-30 | **Bloqueada** | Evidencia reproducible de que cada una de las 30 fichas cumple todos los criterios. |
+| LNG-012 | Interpretación lingüística correcta | **Bloqueada** | Inicio posterior al cierre formal de G-DATA-30. |
+
+**Siguiente tarea concreta:** LNG-011A.2. Inspeccionar uno por uno los repositorios/treebanks concretos señalados en el inventario. Para cada recurso, revisar README, LICENSE, procedencia y derechos del texto base, versión, idioma/variante, tamaño, géneros/dominios, splits train/dev/test, anotaciones, restricciones de uso y distribución. Registrar aprobado/rechazado/pendiente con justificación. No descargar ni empaquetar una fuente cuyo permiso no esté resuelto.
+
+## 4. Familias de datos que deben cubrirse
+
+La adquisición completa no se reduce a un corpus sintáctico. La matriz debe registrar, cuando corresponda y con cobertura explícita por idioma y variante:
+
+1. Identidad del idioma, etiquetas BCP 47, locales y variantes.
+2. Escritura, ortografía, inventarios de caracteres, diacríticos y formas Unicode.
+3. Segmentación de grafemas, palabras, oraciones y estructuras pertinentes, incluyendo escritura sin espacios.
+4. Léxico: lemas, formas flexionadas, expresiones multipalabra, locuciones, colocaciones e idiomatismos.
+5. Morfología: categorías, rasgos, paradigmas, flexión y derivación.
+6. Sintaxis: gramáticas descriptivas, POS y estructuras anotadas según disponibilidad.
+7. Puntuación, tipografía, números, fechas y convenciones regionales.
+8. Nombres propios, transliteración y conservación de formas originales.
+9. Variación geográfica, social, histórica y de registro, sin fusionar variantes incompatibles.
+10. Corpus representativos de narrativa, diálogo, prosa general, no ficción y otros géneros definidos.
+11. Gold para evaluación con anotaciones revisadas y particiones sin fuga.
+12. OCR/texto visual cuando sea necesario, con imágenes y transcripciones de referencia autorizadas.
+13. Procedencia, licencia, atribución, versión, fecha, checksum, formato, tamaño, cobertura y limitaciones.
+
+Cada familia debe distinguir: disponible, candidata, aprobada, adquirida, validada, parcial o ausente. “No existe”, “no se encontró” y “no se permite usar” son resultados documentables, no motivos para inventar datos ni marcar cobertura completa.
+
+## 5. Inventario de fuentes y límites ya documentados
+
+El archivo `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` contiene la tabla de treebanks UD 2.19 por cada idioma. La revisión inicial también registra fuentes candidatas de otras familias:
+
+- **Universal Dependencies 2.19:** candidata para POS, rasgos morfológicos y dependencias. Cada treebank es independiente; las licencias son heterogéneas y los derechos del texto fuente pueden diferir de los de las anotaciones.
+- **Unicode CLDR 49:** candidata para locales y convenciones de internacionalización; cobertura variable por ruta/locale. No sustituye léxicos o corpus gramaticales.
+- **Open Multilingual Wordnet:** candidata para recursos léxico-semánticos; cobertura y licencia deben auditarse por componente y proyecto de origen.
+- **OPUS-100:** recurso paralelo de apoyo, inglés-céntrico y no balanceado; no cubre por sí solo los 870 pares direccionales ni constituye corpus monolingüe completo.
+- **Mozilla Common Voice:** posible recurso suplementario de voz/transcripción; no equivale a prosa literaria y la licencia debe verificarse en el dataset concreto.
+
+**Conclusión vigente:** son pistas para una auditoría, no fuentes aprobadas. El reconocimiento inicial no descargó ni incorporó datasets, no calculó checksums de paquetes locales ni aprobó derechos finales. Cualquier cambio en esos contadores exige evidencia nueva y registro por recurso e idioma.
+
+## 6. Mapa del código y de las pruebas en esta carpeta
+
+La implementación de producto está en `src/`, en TypeScript estricto y ESM:
+
+- **Entrada y contrato público:** `src/index.ts`.
+- **Lectura de texto y streaming:** `text-document-reader.ts`, `text-document-stream-reader.ts`, `byte-utf16-offset-map.ts`.
+- **Integridad y segmentación estructural:** `extraction-integrity-audit.ts`, `structural-segmenter.ts`.
+- **Modelos canónicos y composición:** `canonical-document-model.ts`, `canonical-book-model.ts`, adaptadores de EPUB/DOCX/PDF y puente del lector anfitrión.
+- **Unicode y escritura:** normalización reversible, auditoría de grafemas, perfil de script/dirección y perfiles de libro/documento/OCR.
+- **Idioma y corpus:** catálogo, perfiles runtime, registro BCP 47/IANA, candidatos de evidencia, segmentación por oración, variantes, manifiesto y evaluación de corpus.
+- **OCR/PDF local:** modelo de evidencia OCR, perfiles de escritura OCR y orquestador/rasterizador PDF. Contratos y planificación no equivalen a disponer de un motor OCR o renderer PDF operativo.
+
+Las regresiones están en `tests/*.test.mjs`; el benchmark reproducible del lector streaming está en `bench/stream-reader-benchmark.mjs`; la auditoría del registro IANA está en `scripts/audit-iana-language-subtag-registry.mjs`, con fixture bajo `fixtures/iana/`.
+
+La documentación específica de cada módulo vive en `docs/`. Leer siempre el documento técnico antes de cambiar una API o su semántica. No crear implementaciones paralelas si el anfitrión ya ofrece un lector reusable: consultar primero `docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md` y `docs/HOST_READER_CANONICAL_BRIDGE.md`.
+
+## 7. Validación: cómo declarar un resultado
+
+Configuración y comandos definidos en `package.json`:
+
+- `npm run typecheck`: comprobación TypeScript sin emitir archivos.
+- `npm run build`: compilación TypeScript.
+- `node --test tests/*.test.mjs`: suites unitarias; el script `npm test` también ejecuta typecheck, build y benchmark.
+- `npm run audit:iana`: compilación y auditoría CLI del fixture del registro IANA.
+
+No declarar una prueba ejecutada por el mero hecho de que exista un test. Registrar comando, commit/snapshot, salida exacta y resultado. La CI puede incluir otras carpetas: atribuir los fallos al área responsable según el log, no por suposición.
+
+### Evidencia técnica importante ya registrada
+
+La bitácora registra el cierre de la auditoría del snapshot IANA fijado a 2026-11-18 en CI **#46542746088**: Área 1 861/861, Área 2 656/656, Área 3 1075/1075 e integración 21/21; cero errores de ejecución en ese workflow. La CLI verificó el fixture completo de 9.298 registros, 732.254 bytes UTF-8 y SHA-256 `8ac4e58567593c96e9e6d66e2017dbb8d3953dbcb42fe32ecd3b3fccdfdaba7b`, con 0 errores y 27 advertencias tipificadas.
+
+**Alcance de esa evidencia:** valida la estructura y las reglas implementadas para ese snapshot IANA. No demuestra que haya paquetes de datos lingüísticos propios, corpus gold, detección calibrada ni interpretación correcta de los 30 idiomas. G-DATA-30 sigue bloqueada.
+
+## 8. Contratos, arquitectura y límites de propiedad
+
+- Trabajar exclusivamente en `1/`; la carpeta 1 pertenece a Ingesta. No editar `2/`, `3/` ni archivos compartidos fuera del ámbito autorizado.
+- Trabajar en `main`; no abrir ramas nuevas salvo una instrucción explícita distinta.
+- Antes de escribir, revisar la cabeza actual de `main` y los cambios recientes. Varias IA trabajan en paralelo y pueden publicar entre lecturas y escrituras.
+- Un commit de esta área solo debe incluir rutas `1/`. No hacer force-push ni revertir trabajo ajeno.
+- Mantener TypeScript/JavaScript puro, sin introducir Rust como runtime, servicios remotos obligatorios ni dependencia de modelos alojados.
+- Mantener privacidad y procesamiento local de manuscritos; no publicar manuscritos, credenciales ni datos personales no autorizados.
+- No cambiar unilateralmente el contrato `CONTRATO_INTEGRACION.md` ni las copias de otras áreas. Registrar propuestas incompatibles en esta carpeta y coordinar su aprobación.
+- Las interfaces y fixtures compartidos deben ser versionados, deterministas, serializables y explícitos sobre advertencias, omisiones, procedencia y límites.
+
+El contrato vigente es `CONTRATO_INTEGRACION.md`, versión 1.0.0. La arquitectura transversal está en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`.
+
+## 9. Índice documental por función
+
+| Documento | Fuente de verdad para |
+|---|---|
+| `INSTRUCCIONES_IA.md` | Mandato operativo y límites de trabajo de la IA. |
+| `GUIA_MAESTRA_DOCUMENTACION.md` | Índice, estado de continuidad y orden de lectura. |
+| `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` | Prioridad P0, listado oficial, familias de datos y G-DATA-30. |
+| `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` | Recursos candidatos por idioma, licencias pendientes y brechas iniciales. |
+| `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md` | Alcance de 30 idiomas y 870 direcciones de traducción previstas. |
+| `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` | Estado por idioma/variante/operación. No se debe inferir cobertura por catálogo. |
+| `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` | Catálogo de capacidades de todo el programa y responsables. |
+| `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` | Requisitos técnicos, dependencias y criterios de aceptación del área. |
+| `PLAN_DE_TRABAJO.md` | Plan de ejecución priorizado y tareas abiertas. |
+| `ESTADO_Y_PROGRESO.md` | Estado acumulativo y decisiones de avance. |
+| `BITACORA_DE_DESARROLLO.md` | Historial de decisiones, commits, pruebas, CI y limitaciones. |
+| `CONTRATO_INTEGRACION.md` | Interfaces y reglas de integración entre áreas. |
+| `docs/VALIDACION_Y_CI_INGESTA.md` | Reglas y evidencias de validación del área. |
+| `docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md` | Qué lectores existentes se reutilizan y qué brechas de integración siguen abiertas. |
+| `docs/FORMAT_CAPABILITY_MATRIX.md` | Capacidad por formato y límites del procesamiento documental. |
+
+Los documentos de módulos en `docs/` completan el índice: lectores, segmentadores, perfiles de escritura, modelos canónicos, adaptadores y evidencias OCR. Ningún archivo aislado reemplaza este conjunto.
+
+## 10. Protocolo de registro para cada recurso de datos
+
+Antes de aprobar o incorporar un recurso, registrar al menos:
+
+- ID estable del recurso y código de idioma; locale/variante y ámbito geográfico/temporal.
+- Nombre del dataset/treebank, repositorio oficial, propietario, versión/tag/commit y fecha de consulta.
+- URL de origen y archivos exactos revisados; conservar copia de README/LICENSE/metadata cuando esté permitido.
+- Licencia de los datos/anotaciones y derechos del texto fuente por separado; permisos de uso comercial, modificación, almacenamiento y redistribución.
+- Tamaño, formato, número de documentos/frases/tokens, dominios/géneros y composición.
+- Splits originales, duplicados, posible contaminación y estrategia de partición.
+- Familias cubiertas, campos/etiquetas, calidad conocida, limitaciones y representatividad.
+- Decisión: pendiente, aprobado, rechazado o aprobado con restricciones; responsable y fundamento.
+- SHA-256 de cada artefacto efectivamente adquirido y del manifiesto; método de verificación y transformación.
+- Avisos de privacidad, datos sensibles, atribución, obligaciones de licencia y procedimiento de retirada.
+
+No subir contenido cuyo permiso no permita su distribución en el repositorio. En ese caso, versionar solo la información legal/técnica que sí esté permitida y documentar una vía de obtención autorizada, sin descargar datos en tiempo de ejecución.
+
+## 11. Instrucción exacta para la próxima sesión
+
+Al retomar, no iniciar interpretación ni ampliar capacidades secundarias. Continuar así:
+
+1. Confirmar que la rama sigue siendo `main` y que el área propia sigue siendo `1/`.
+2. Leer esta guía y los seis documentos de fuente de verdad del apartado 2.
+3. Abrir `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y continuar **LNG-011A.2**.
+4. Seleccionar el siguiente treebank/dataset de la lista oficial; inspeccionar su repositorio concreto y revisar por separado la licencia de anotación y los derechos del texto fuente.
+5. Registrar una ficha completa por recurso; no aprobarlo hasta verificar variante, contenido, tamaño, géneros, particiones y condiciones.
+6. Actualizar matriz, estado, plan y bitácora en el mismo lote de cambios. Si hay evidencia de adquisición real, añadir manifiesto/checksum y pruebas de integridad.
+7. Ejecutar las validaciones aplicables y documentar el resultado exacto. No afirmar que G-DATA-30 se cerró hasta tener evidencia de los 30 paquetes.
+
+**Siguiente hito verificable:** auditoría individual de recursos candidatos para los 30 idiomas, comenzando por LNG-011A.2; después, adquisición autorizada LNG-011B. La interpretación LNG-012 solo se habilita cuando G-DATA-30 esté cerrada.
+
+---
+
+## 12. Historial de esta guía
+
+- **2026-11-30:** consolidación del índice documental, estado de adquisición, límites de fuentes candidatas, mapa de módulos/pruebas, evidencia CI existente y procedimiento de continuidad. Esta actualización es documental: no incorpora datasets, no cambia el conteo 0/30 y no declara una nueva validación de código o calidad lingüística.

@@ -890,3 +890,22 @@ export type {
   LanguageOrthographyCollectionGroup,
   LanguageOrthographyCollectionResult
 } from "./language-orthography-jsonl.js";
+
+export {
+  validateLanguagePunctuationJsonl,
+  validateLanguagePunctuationCollection,
+  LANGUAGE_PUNCTUATION_JSONL_SCHEMA_VERSION,
+  MIN_PUNCTUATION_SAMPLES_PER_VARIANT,
+  MAX_PUNCTUATION_JSONL_ENTRIES,
+  MAX_PUNCTUATION_JSONL_TEXT_UNITS,
+  PUNCTUATION_SAMPLE_TYPES
+} from "./language-punctuation-jsonl.js";
+export type {
+  PunctuationSampleType,
+  PunctuationDirection,
+  LanguagePunctuationJsonlSample,
+  LanguagePunctuationJsonlInput,
+  LanguagePunctuationJsonlResult,
+  LanguagePunctuationCollectionGroup,
+  LanguagePunctuationCollectionResult
+} from "./language-punctuation-jsonl.js";

@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sha256Utf8, utf8ByteLength } from "../dist/index.js";
+import {
+  observeNarrativeNumericSequences,
+  sha256Utf8,
+  utf8ByteLength
+} from "../dist/index.js";
 import { auditAssistantGeneratedCorpus } from "../scripts/audit-assistant-generated-corpus.mjs";
 
 const TEST_DIRECTORY=dirname(fileURLToPath(import.meta.url));
@@ -127,4 +131,58 @@ test("cubre los ocho sistemas numéricos internos sin mezclarlos con gold",async
   assert.ok(report.languages.every(language=>language.expectedDigitCandidateCount===language.documentCount));
   assert.equal(report.gateEffect,"none");
   assert.equal(report.goldStatus,"not-gold");
+});
+
+
+test("conserva una secuencia con dígitos mezclados y offsets UTF-16 tras un emoji",()=>{
+  const text="📚 12/٣٤ y ５６";
+  const result=observeNarrativeNumericSequences({
+    projectId:"numeric-qa",
+    documentId:"mixed-digit-systems",
+    revision:0,
+    language:"ar",
+    text,
+    sourceFormat:"txt"
+  });
+  assert.equal(result.status,"complete");
+  assert.equal(result.candidates.length,2);
+  assert.deepEqual(result.candidates[0],{
+    start:3,
+    end:8,
+    surface:"12/٣٤",
+    ordinal:1,
+    digitCount:4,
+    separatorCount:1,
+    digitSystems:["ascii","arabic-indic"],
+    mixedDigitSystems:true
+  });
+  assert.deepEqual(result.candidates[1],{
+    start:11,
+    end:13,
+    surface:"５６",
+    ordinal:2,
+    digitCount:2,
+    separatorCount:0,
+    digitSystems:["fullwidth"],
+    mixedDigitSystems:false
+  });
+  assert.equal(text.slice(result.candidates[0].start,result.candidates[0].end),"12/٣٤");
+  assert.equal(text.slice(result.candidates[1].start,result.candidates[1].end),"５６");
+});
+
+test("preserva partial y el offset de la próxima secuencia cuando se agota el presupuesto",()=>{
+  const text="12 ٣٤ ５６";
+  const result=observeNarrativeNumericSequences({
+    projectId:"numeric-qa",
+    documentId:"numeric-budget",
+    revision:0,
+    language:"es",
+    text,
+    sourceFormat:"txt"
+  },{maxCandidates:2});
+  assert.equal(result.status,"partial");
+  assert.equal(result.candidates.length,2);
+  assert.equal(result.processedTextUnits,6);
+  assert.deepEqual(result.unprocessedRange,{start:6,end:text.length});
+  assert.equal(text.slice(result.unprocessedRange.start,result.unprocessedRange.end),"５６");
 });

@@ -2820,3 +2820,11 @@ Se consultaron los 30 manifiestos remotos del registro `OWN-LANGUAGE-PACKS-30`: 
 - `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`
 
 El tablero marca los 30 briefs como listos para distribución documental, pero ningún creador localizado, encargo firmado o archivo recibido. No se ejecutó el auditor local ni se verificaron hashes locales por ausencia de archivos locales/recibidos. Paquetes completos: 0/30; G-DATA-30 BLOQUEADA.
+
+## LNG-011C.1 — auditoría de variantes objetivo — 2026-11-30
+
+Se leyeron los 30 manifiestos remotos de Área 1 y se transcribieron sus `targetVariantTags` en `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`. Resultado: 93 variantes objetivo, 0 recursos en todos los manifiestos, 0/93 variantes con evidencia y 0/30 paquetes READY_OFFLINE.
+
+Se detectó que el alcance debe controlarse por variante, no solo por idioma base. Puntos de aclaración con Área 1: chino (escrituras y regiones), árabe (registro/dialectos) y noruego (el manifiesto enumera `no`/`no-NO`, no `nb-NO`/`nn-NO`). No se cambiaron manifiestos ni código.
+
+La auditoría Leipzig recibió un addendum: el catálogo de metadatos declara CC BY-NC 4.0, pero su descripción diferencia interfaz/consulta de corpus descargables CC BY; la página oficial de uso está protegida por anti-bot. Se bloquea la descarga hasta confirmar licencia del archivo concreto.

@@ -2443,3 +2443,18 @@ Se reforzó `scripts/audit-original-source-intake.mjs`: el preflight acumula en 
 Se agregaron dos pruebas negativas al archivo `tests/original-source-intake-workspace.test.mjs`: sourceId compartido con textos diferentes y texto compartido con sourceIds diferentes. Ambas exigen que se bloqueen los dos slots y que el informe no filtre los valores comparados. `package.json` pasa a **0.12.75**.
 
 CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787): builds 2/3 success, suite Área 2 **920/920**, auditor QA success, suite Área 3 **1294/1294**, integración 2→3 **15/15**. CI cruzada #46717402704: builds 1/2/3 success; Área 2 920/920; Área 3 1294/1294; integración 1→2→3 21/21; Área 1 1035/1039 (fallos 320/870/1009/1011, fuera de esta entrega). No se ha tocado Área 1/3. Los conflictos no alteran ni abren gates; los slots vacíos continúan not-received y las revisiones/firmas permanecen separadas.
+## DATA-28 — impedir doble conteo por resourceId entre variantes (2026-12-01)
+
+**Objetivo:** cerrar el hueco de DATA-27 en la identidad de recurso. Un mismo `resourceId` no puede justificar adquisiciones independientes en dos tags BCP 47.
+
+**Archivos de implementación/pruebas:** `scripts/audit-original-source-intake.mjs`, `tests/original-source-intake-workspace.test.mjs`, `package.json`. Ficha: `docs/DATA_28_CROSS_VARIANT_RESOURCE_ID_UNIQUENESS.md`.
+
+**Implementación:** el preflight exige `resourceId` no vacío, agrupa sus apariciones en memoria por tags/slots y bloquea todos los slots implicados si detecta reutilización cross-tag. Añade el contador global `crossVariantDuplicateResourceGroupCount`, el contador por slot `crossVariantDuplicateResourceCount` y sube el formato del informe a 0.3.0. El resumen público no expone resource IDs, source IDs, hashes de texto ni manuscritos. Se conservan los bloqueos existentes por sourceId y SHA-256 del texto literal.
+
+**Pruebas añadidas:** mismo resourceId con sourceIds y textos diferentes debe bloquear ambos tags y ocultar el identificador/contenido; resourceId vacío debe bloquear antes de procesar documentos. Se actualiza la prueba existente para exigir informe 0.3.0.
+
+**Auditoría previa de Área 1:** se consultaron registry.json y los 30 manifiestos, en modo solo lectura. Se comprobaron 30 paquetes/97 tags y 90 recursos (3 por paquete: lexicon core, lexicon expanded, orthography-unicode). Los 90 declaran revisión pending y tags de variante del idioma base. No apareció una familia nueva. No se tocaron rutas de Área 1.
+
+**Validación:** commit de código `94c5cb64977e5d1c59eb66c2b8a83caeaffe7df4`; prueba `f79182813e82612bbb266c389e1192094b1cc039`; versión `a4239e26191484d3adaae71d5438327963eb4b36`; ficha `ebd6ef99efe61123a671667dc5153b7a349bc25c`; estado `65c21056c33267807b890ab08bde5f12c7fb3237`; plan `38a10d9bd533e3b4071c3a7a2f82a2e3793c0c44`. CI del HEAD DATA-28 todavía no verificada en este registro: no se declara aprobación de build/typecheck/tests.
+
+**Resultado de adquisición:** no se recibió ni creó corpus. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Siguiente paso operativo: originales internos reales por cada tag/familia, procedencia/derechos/privacidad, revisión humana independiente, registro en Área 1 e ingesta Ed25519 en Área 2. Los espacios sin originales permanecen not-received.

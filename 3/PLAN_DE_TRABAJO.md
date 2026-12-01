@@ -1,3 +1,16 @@
+## Corrección de estado y nueva tarea de desarrollo propio — 2026-11-30
+
+La documentación histórica de este plan contiene cifras y estados de una fase anterior (por ejemplo, 27 operaciones y 624 pruebas). No deben reutilizarse como estado vigente sin consultar el commit y la CI actual. El dispatcher actual enumera 32 IDs de operación; el registro snapshot-first de `literary-handler-adapters.ts` conecta directamente 9 operaciones. El resto de operaciones declaradas no deben considerarse conectadas por el mero hecho de existir en el catálogo: verificar sus rutas de ejecución y contratos uno por uno.
+
+- [x] Añadir un control automatizado de imports propios en `tests/own-code-dependency-policy.test.mjs`.
+- [x] Documentar alcance y límites en `docs/AUDITORIA_DEPENDENCIAS_PROPIAS.md`.
+- [ ] Confirmar en CI que el control rechaza dependencias funcionales externas y no produce falsos positivos.
+- [ ] Auditar dependencias transitivas de desarrollo y workflows de Área 3; no instalar herramientas adicionales.
+- [ ] Revisar cada uno de los 32 IDs del dispatcher y construir una matriz de operación → handler → entradas → pruebas → estado; no declarar integración por catálogo.
+- [ ] Continuar el análisis de cobertura 30 idiomas bajo la prioridad de adquisición, sin falsear evidencia del productor.
+
+La prueba añadida es un guardrail estático de imports directos, no una auditoría completa de ejecución externa ni una validación de independencia total del toolchain.
+
 ## Restricción transversal del propietario — desarrollo propio
 
 Todas las tareas de este plan deben ejecutarse con código, algoritmos, motores, modelos y recursos desarrollados por el propio proyecto. No añadir programas, librerías, frameworks, SDK, APIs, servicios ni modelos preentrenados de terceros para obtener capacidades funcionales. La traducción, OCR, detección y análisis multilingüe también serán desarrollos propios, no integraciones de productos ajenos. Consultar `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; cualquier dependencia nueva requiere autorización explícita. Node.js, TypeScript de compilación y GitHub/Actions están declarados como infraestructura actual, no como componentes propios ni permiso para sumar dependencias.

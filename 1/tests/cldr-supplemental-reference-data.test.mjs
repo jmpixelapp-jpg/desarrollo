@@ -10,7 +10,7 @@ const datasetRoot = resolve(areaRoot, "data/reference/cldr/49");
 const manifest = JSON.parse(await readFile(resolve(datasetRoot, "SUPPLEMENTAL_MANIFEST.json"), "utf8"));
 
 test("CLDR supplemental manifest is pinned and reference-only", () => {
-  assert.equal(manifest.datasetId, "REF-CLDR49-SUPPLEMENTAL-07");
+  assert.equal(manifest.datasetId, "REF-CLDR49-SUPPLEMENTAL-20");
   assert.equal(manifest.release, "49");
   assert.equal(manifest.source.commit, "96e54b273d2da4ec6fbad350ba19ff23fa24a588");
   assert.equal(manifest.role, "external-reference-only");
@@ -18,10 +18,10 @@ test("CLDR supplemental manifest is pinned and reference-only", () => {
   assert.equal(manifest.productDependency, false);
   assert.equal(manifest.license.identifier, "Unicode-3.0");
   assert.equal(manifest.license.noticePath, "LICENSE");
-  assert.equal(manifest.files.length, 7);
+  assert.equal(manifest.files.length, 20);
   assert.equal(new Set(manifest.files.map((item) => item.name)).size, 7);
   assert.equal(new Set(manifest.files.map((item) => item.path)).size, 7);
-  assert.equal(manifest.summary.fileCount, 7);
+  assert.equal(manifest.summary.fileCount, 20);
   assert.equal(manifest.summary.totalBytes, manifest.files.reduce((sum, item) => sum + item.bytes, 0));
 });
 

@@ -1775,3 +1775,10 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - Revisión humana: 0 recursos aprobados; 30 recursos pendientes de revisión lingüística independiente. Ningún paquete está READY_OFFLINE.
 - G-DATA-30: **BLOQUEADA**. Siguen pendientes las otras 13 familias por variante, las variantes regionales, el corpus auténtico, gold revisado y la auditoría local.
 - Originalidad: material redactado para el proyecto en esta sesión; no se incorporó contenido de terceros.
+
+## 2026-11-30 — Verificación remota de integridad de la semilla léxica
+
+- Se recuperaron desde `main` los 30 recursos y sus manifiestos.
+- Resultado: 30/30 SHA-256 coincidentes; 30/30 byteLength coincidentes; 16 registros JSON válidos por idioma; 480 registros en total.
+- Esta comprobación se hizo sobre bytes UTF-8 reconstruidos del contenido remoto. No equivale a ejecutar `audit:own-data` en el runtime Node del proyecto.
+- La revisión lingüística sigue pendiente en los 30 recursos; no se promueve ningún paquete a READY_OFFLINE.

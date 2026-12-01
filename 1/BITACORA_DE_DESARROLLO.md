@@ -1257,3 +1257,12 @@ El lote ahora incluye datos y conformance tests para grafemas, palabras, oracion
 - **Revisión:** los 30 recursos quedan `pending`; solo están cubiertos los tags base (30/97) y la familia lexicon. Ningún paquete está READY_OFFLINE; G-DATA-30 sigue bloqueada.
 - **Validación pendiente:** ejecutar `npm --prefix 1 run audit:own-data` para verificar nuevamente los bytes en custodia. No se atribuyen typecheck/build/tests de software a una tanda de datos/documentación.
 - **Próximo paso:** ampliar el léxico propio y crear las restantes familias con contenido original, sin incorporar recursos de terceros.
+
+## 2026-11-30 — Verificación remota completa de LNG-011B.5
+
+- **Snapshot:** `b57dcf1e417b5e0c93ae00e9692218940baa260f`.
+- **Método:** lectura del JSONL y del manifiesto correspondiente desde GitHub para cada uno de los 30 idiomas; recálculo de SHA-256 y longitud UTF-8 exacta.
+- **Resultado:** 30/30 digests coincidentes; 30/30 longitudes coincidentes; 16/16 líneas JSON válidas por archivo; 480 entradas verificadas.
+- **Muestra multiescritura:** inglés y tamil verificados primero por separado; después la misma comprobación completa cubrió todos los idiomas.
+- **No ejecutado:** auditor local `npm --prefix 1 run audit:own-data`, typecheck/build y suite completa. No se presenta esta revisión de bytes como ejecución de esas pruebas.
+- **Estado:** recurso propio inicial registrado para los 30 idiomas base; aprobación lingüística pendiente; G-DATA-30 bloqueada.

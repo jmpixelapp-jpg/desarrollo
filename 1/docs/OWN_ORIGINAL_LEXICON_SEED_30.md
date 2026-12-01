@@ -56,3 +56,16 @@ Los archivos son JSONL UTF-8, un registro por línea. No se copiaron ni importar
 ## Continuación
 
 Ampliar los léxicos con formas flexionadas, variantes, expresiones multipalabra y sentidos; crear después las familias de ortografía/Unicode, segmentación, morfología y sintaxis con recursos originales. No promover ningún paquete a READY_OFFLINE sin revisión y auditoría. G-DATA-30 permanece bloqueada.
+
+## Verificación remota posterior a la publicación — 2026-11-30
+
+Se volvieron a leer los 30 JSONL y sus 30 manifiestos desde la rama `main`, y se recalcularon los digests sobre los bytes UTF-8 obtenidos:
+
+- Archivos presentes: **30/30**.
+- Entradas JSONL por archivo: **16/16**; total **480/480**.
+- SHA-256 declarado igual al SHA-256 recalculado: **30/30**.
+- byteLength declarado igual al número de bytes UTF-8 recalculado: **30/30**.
+- Ejemplos de control multiescritura (inglés y tamil): ambos pasaron; la comprobación completa posterior también pasó para los otros 28 idiomas.
+- El contenido recuperado por GitHub puede tener longitud distinta en unidades UTF-16 que en bytes UTF-8; la comparación se hizo correctamente en bytes UTF-8.
+
+**No ejecutado:** `npm --prefix 1 run audit:own-data` ni la suite completa TypeScript. Esta verificación remota confirma los archivos publicados y sus hashes, pero no sustituye la ejecución del auditor propio. Los 30 recursos continúan en revisión lingüística `pending`; G-DATA-30 sigue bloqueada.

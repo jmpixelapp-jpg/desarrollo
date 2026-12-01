@@ -1,6 +1,6 @@
 # Auditoría de cobertura de Universal Dependencies 2.19 frente a los 30 idiomas objetivo
 
-**Fecha de verificación:** 2026-12-01  
+**Fecha de verificación:** 2026-11-30  
 **Recurso:** Universal Dependencies (UD) 2.19, catálogo de treebanks y ficha de familia CLARIN.  
 **Estado:** auditoría de índice y candidatos; no es adquisición, aprobación legal ni certificación de cobertura lingüística completa.
 

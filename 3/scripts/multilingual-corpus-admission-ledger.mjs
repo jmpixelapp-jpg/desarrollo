@@ -62,7 +62,7 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
     if (!event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) rowFindings.push("payload-object-required");
     if (!SHA256.test(event.eventHash ?? "")) rowFindings.push("valid-event-hash-required");
     else if (computeAdmissionLedgerEventHash(event) !== event.eventHash) rowFindings.push("event-hash-mismatch");
-    const state = states.get(event.responseId) ?? { authorized: false, revoked: false, decision: null };
+    const state = states.get(event.responseId) ?? { authorized: false, revoked: false, decision: null, authorization: null };
     if (event.eventType === "admission-authorized") {
       const p = event.payload ?? {};
       if (state.authorized) rowFindings.push("duplicate-admission-authorization");
@@ -78,6 +78,16 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
       if (!rowFindings.length) {
         state.authorized = true;
         state.decision = p.decision;
+        state.authorization = {
+          authorizationId: p.authorizationId,
+          authorizedByReference: p.authorizedByReference,
+          authorizedAt: p.authorizedAt,
+          rationaleReference: p.rationaleReference,
+          policyVersion: p.policyVersion,
+          authorReference: p.authorReference,
+          reviewerReferences: [...p.reviewerReferences],
+          decision: p.decision
+        };
       }
     } else if (event.eventType === "consent-revoked" || event.eventType === "admission-revoked") {
       if (!state.authorized || state.decision !== "admit" || state.revoked) rowFindings.push("revocation-without-active-admission");
@@ -95,7 +105,8 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
     responseId,
     status: !state.authorized ? "not-authorized" :
       state.decision === "deny" ? "denied" :
-      state.revoked ? "revoked" : "active-admission-authorization"
+      state.revoked ? "revoked" : "active-admission-authorization",
+    authorization: state.authorization
   })).sort((a, b) => a.responseId.localeCompare(b.responseId));
   let anchorStatus = "not-supplied";
   let anchorFindings = [];

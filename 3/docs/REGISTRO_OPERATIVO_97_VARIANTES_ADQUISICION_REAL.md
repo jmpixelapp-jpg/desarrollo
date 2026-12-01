@@ -8,6 +8,7 @@
 ## Reglas del registro
 
 - Una fila equivale a una variante objetivo, no a un idioma entero.
+- El mínimo estructural se aplica a cada fila/variante: 3 documentos originales distintos, 3 fuentes independientes, 2 titulares/creadores, 2 géneros y presencia en development, validation y test. Para las 97 variantes son 291 documentos mínimos; no extrapolar entre tags.
 - `NOT_REQUESTED` significa que no existe evidencia de solicitud/encargo. No equivale a «brief enviado».
 - No introducir nombres, correos, contratos ni datos personales en GitHub. Usar referencias seudónimas y mantener los expedientes legales en custodia privada.
 - Solo marcar `RECEIVED_PRIVATE` cuando exista archivo original auténtico en almacenamiento autorizado y ficha privada asociada.

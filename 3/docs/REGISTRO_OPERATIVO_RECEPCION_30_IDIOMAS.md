@@ -68,3 +68,7 @@ Por cada idioma se abre un expediente privado. El primer envío debe contener co
 Se consultaron los 30 manifiestos del registro `OWN-LANGUAGE-PACKS-30`: todos existen y todos declaran `resources: []`. Resultado: 30/30 fichas vacías, 0 recursos registrados, 0 paquetes READY_OFFLINE. El registro maestro conserva `status: tracking-only`.
 
 No se ejecutó el auditor local porque esta sesión no dispone de los archivos locales del repositorio ni de los documentos de los autores. La lectura de manifiestos remotos no sustituye la verificación local de hashes.
+
+## Extensión de control — cobertura de 93 variantes
+
+El inventario literal de las variantes objetivo de los manifiestos está en `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`. El tablero por idioma no sustituye el seguimiento por variante. Cada recepción debe abrir un subregistro para cada `languageTag`/variante realmente acreditada, manteniendo 93 tags objetivo visibles y separados. Estado medido al 2026-11-30: 0/93 variantes con recursos aceptados. Los recursos deben declarar la etiqueta observada; no inferirla por país o por idioma base.

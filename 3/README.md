@@ -267,3 +267,4 @@ El script `scripts/multilingual-corpus-file-audit.mjs` compara un manifiesto JSO
 ### Informe integrado por idioma y variante
 
 El comando `npm run corpus:readiness -- /ruta/al/staging/manifest.jsonl` compila el evaluador, verifica los bytes reales de originales/snapshots y genera un informe JSON con el estado y los bloqueos de cada una de las 97 variantes. La especificación de entrada y la interpretación de resultados están en la [sección 12 del procedimiento operativo](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md#12-informe-integrado-de-readiness-para-las-97-variantes). Pruebas: `tests/multilingual-corpus-readiness-report.test.mjs`.
+El contrato de cada línea JSONL está en `schemas/multilingual-corpus-evidence-record.schema.json` (JSON Schema 2020-12); su alcance y limitaciones están explicados en el [procedimiento operativo](docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md).

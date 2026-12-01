@@ -3494,3 +3494,12 @@ Se recuperaron los logs finales del head de código `ae991d7807df35534cce38c5abe
 - Global [#46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240): build/typecheck e integración real SUCCESS; Área 3 SUCCESS. Área 1 falla en `attributeValueValidity.xml` porque falta identidad supplemental o aviso de procedencia/licencia, y falla la verificación de archivos UCD (byte length/SHA-256/Git blob/licencia). Área 2 repite el test de intake 3 esperados/0 recibidos.
 
 No se modificaron archivos ni pruebas de Áreas 1 o 2. La exigencia añadida por Área 3 de prueba de creación específica debe ser incorporada por el productor de Área 1; hasta entonces no se aceptará evidencia que no contenga esos campos. Adquisición humana real continúa en cero.
+
+## Continuación — prueba de extremo a extremo del contrato de procedencia (2026-12-01)
+
+- Se añadió una prueba en `3/tests/multilingual-corpus-area1-jsonl-adapter.test.mjs` que elimina deliberadamente los tres metadatos obligatorios de creación/originalidad, cruza el adaptador Área 1→3 y comprueba que readiness rechaza el documento con los tres motivos específicos. La fixture es exclusivamente sintética y de control de flujo; no se incorpora al corpus ni a los contadores.
+- Se reforzó `3/docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md`: las obras preexistentes quedan excluidas sin excepciones y se documenta el contrato DTO, la propagación exacta y el límite de lo que la validación automática puede certificar.
+- No se modificó Área 1, Área 2 ni ningún archivo fuera de `3/`.
+- Estado CI del head anterior `51105420668699c3f0dccae4b476f9d6c0d11d69`: suite Área 3 SUCCESS; integración narrativa Área 2→3 SUCCESS; integración global FAILURE por `attributeValueValidity.xml` en la verificación CLDR de Área 1. La suite de 1.162 pruebas y 21 integraciones observadas en ese workflow terminó sin fallos, pero el trabajo global permanece bloqueado por la prueba específica de CLDR. No se atribuye ese fallo al código de Área 3 ni se modifica la fuente externa.
+- Pendiente: esperar CI del nuevo head y que Área 1 resuelva su verificación de procedencia/licencia en su propio ámbito. La adquisición empírica sigue en 0 documentos humanos verificados, 0/97 variantes y 0/30 idiomas; Fase B continúa bloqueada.
+

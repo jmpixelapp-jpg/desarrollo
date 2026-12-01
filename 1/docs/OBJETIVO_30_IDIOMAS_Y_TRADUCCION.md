@@ -137,3 +137,8 @@ Carpeta 1 es responsable de que el motor reciba el libro sin perder información
 ## Inventario inicial de fuentes y estado
 
 El reconocimiento de fuentes por idioma está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. Universal Dependencies 2.19 enumera treebanks candidatos para los 30 códigos, pero licencias y derechos se deben revisar por repositorio y por texto fuente. CLDR 49, OMW, OPUS-100 y Common Voice cubren familias parciales y no constituyen un paquete lingüístico completo. No se ha incorporado ningún dataset aún: paquetes completos 0/30. La prioridad permanece LNG-011 y la interpretación continúa bloqueada hasta G-DATA-30.
+
+
+## Estado detallado de candidatos
+
+La auditoría de README/LICENSE y los derechos de texto fuente pendiente se mantiene en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. Identificar un treebank para cada código no acredita adquisición. No se ha descargado ni verificado ningún corpus de datos: estado 0/30. La revisión de licencia/rights de cada texto original y la regla de incorporar o no datasets de terceros deben cerrarse antes de LNG-011B.

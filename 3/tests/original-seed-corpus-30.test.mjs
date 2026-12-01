@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const corpusPath = new URL("../data/corpus-original-seed-30/corpus.jsonl", import.meta.url);
+const manifestPath = new URL("../data/corpus-original-seed-30/manifest.json", import.meta.url);
+const expectedLanguages = [
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+];
+
+test("original seed corpus contains one separately authored text for each of 30 target languages", () => {
+  const bytes = readFileSync(corpusPath);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const records = bytes.toString("utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
+  assert.equal(records.length, 30);
+  assert.equal(manifest.documentCount, 30);
+  assert.equal(manifest.languageCount, 30);
+  assert.deepEqual(records.map((record) => record.language).sort(), [...expectedLanguages].sort());
+  assert.equal(new Set(records.map((record) => record.documentId)).size, 30);
+  for (const record of records) {
+    assert.equal(record.variantTag, record.language);
+    assert.ok(record.text.length >= 70, record.language);
+    assert.equal(record.origin, "originally_composed_for_this_project");
+    assert.equal(record.thirdPartySource, false);
+    assert.equal(record.translatedFromAnotherSeed, false);
+    assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+    assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
+  }
+});
+
+test("original seed corpus bytes match the pinned SHA-256 and manifest limitations", () => {
+  const bytes = readFileSync(corpusPath);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  assert.equal(digest, manifest.sha256);
+  assert.equal(manifest.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+  assert.equal(manifest.verifiedRealWorldCorpusContribution, 0);
+  assert.ok(manifest.notes.some((note) => /not observations or documents collected from the real world/u.test(note)));
+});

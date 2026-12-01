@@ -140,3 +140,18 @@ test("counts a real byte-verified row separately from its incomplete variant rea
   assert.equal(english.missing.independentSources, 2);
   assert.deepEqual(english.missing.partitions, ["validation", "test"]);
 });
+test("reserves record IDs even when the first row is outside the language scope", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-id-scope-order-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifest = path.join(root, "manifest.jsonl");
+  const outside = { recordId: "reused-id", language: "xx", variantTag: "xx" };
+  const inScope = { recordId: "reused-id", language: "es", variantTag: "es" };
+  await writeFile(manifest, [outside, inScope].map(item => JSON.stringify(item)).join("\n") + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  assert.equal(report.summary.parseableEvidenceRows, 0);
+  assert.equal(report.summary.malformedRows, 2);
+  assert.deepEqual(report.malformedRows.map(item => item.reason), ["language-outside-target-scope", "duplicate-record-id"]);
+  assert.equal(report.summary.byteVerifiedRows, 0);
+  assert.equal(report.summary.byteBlockedRows, 0);
+  assert.equal(report.summary.rawFileAuditRows, 2);
+});

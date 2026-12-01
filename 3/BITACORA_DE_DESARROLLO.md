@@ -3184,3 +3184,29 @@ La auditoría del gate 0.4.0 detectó que `not-scoped` no impedía `candidate-re
 
 
 Verificación y corrección: la primera ejecución del test tras el cambio encontró un error de sintaxis en el fixture (secuencia de salto de línea escapada); se corrigió en commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. El CI posterior de Área 3 terminó SUCCESS con **1130/1130**, cero fallos (#46555835300, commit `3449bb51a132cc61400e256b651d78e232e25172`) y repitió SUCCESS 1130/1130 en #46555844153. Integración Área 2→3 #46555844133: **715/715 + 1130/1130 + 15/15**, cero fallos. Integración global #46555844154 estaba en curso.
+
+
+### 2026-11-30 — Evaluación de Multilingual Open Text como fuente candidata
+
+**Objetivo:** ampliar la investigación de fuentes reales para los 30 idiomas sin confundir la presencia de textos publicados con adquisición verificada.
+
+**Fuente primaria:** Palen-Michel, Kim y Lignos, *Multilingual Open Text Release 1: Public Domain News in 44 Languages*, LREC 2022, https://aclanthology.org/2022.lrec-1.224.pdf. Se consultaron la descripción del corpus, la lista de 44 idiomas, la Tabla 1 de conteos y las notas de procedencia/licencia.
+
+**Trabajo realizado:**
+- Contraste de la tabla de idiomas del estudio con el catálogo de 30 códigos objetivo.
+- Identificación de 16 idiomas con presencia: en, zh, es, fr, ru, pt, ko, bn, ur, tr, fa, id, vi, el, uk y th.
+- Extracción de los conteos de artículos publicados para cada idioma, conservando el dato como conteo del paper y no como inventario actual.
+- Registro de los 14 idiomas que no aparecen en MOT Release 1.
+- Análisis de limitaciones: fuente editorial VOA, género noticias, variantes regionales africanas para fr/pt, ausencia de gold y necesidad de revisar originalidad individualmente.
+- Creación de `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md`.
+- Actualización del plan, estado y directrices de arranque.
+
+**Decisión:** MOT permanece como fuente candidata de investigación, no admitida. La colección por sí sola no satisface dos fuentes/titulares ni dos géneros. La etiqueta de idioma del sitio no demuestra idioma original. El artículo señala que ciertos contenidos pueden ser adaptaciones/traducciones y documenta un campo de paralelo inglés para lao; esos casos no pueden contarse como original monolingüe sin revisión.
+
+**Derechos:** el paper informa que los textos VOA incluidos se consideran de dominio público en EE. UU. y que la colección se distribuye bajo CC BY 4.0. El paper académico está bajo CC BY-NC 4.0. No se verificó cada registro ni jurisdicción/uso del proyecto; queda pendiente la revisión legal individual.
+
+**Pruebas y validación:** no se modificó código ejecutable ni se ejecutaron tests, typecheck o build. Este cambio es investigación documental. No se descargaron archivos ni se calcularon hashes. No se afirma CI.
+
+**Resultado:** 16/30 con presencia en la fuente; 14/30 ausentes; 0 documentos descargados/admitidos; 0/30 corpus reales acreditados. La Puerta A permanece abierta y Fase B bloqueada.
+
+**Siguiente paso:** solicitar a Área 1 inventario de originales y snapshots propios; verificar licencias, privacidad, originalidad y variantes por documento; identificar segunda fuente/titular y otro género por idioma.

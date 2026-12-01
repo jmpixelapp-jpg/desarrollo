@@ -1,3 +1,7 @@
+## Evaluación gold de interpretación — 2026-11-30
+
+Se implementó `src/multilingual-interpretation-evaluation.ts` para medir resultados por idioma/fenómeno contra gold adjudicado, spans UTF-16 exactos, precision/recall/F1, cobertura, candidatos y abstenciones. Solo acepta documentos originales en test con integridad/derechos/privacidad declarados y gold revisado por dos personas. Es infraestructura de evaluación, no implementación de analizadores ni evidencia de comprensión 30/30. Ver `docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md`. Sin corpus real, las métricas lingüísticas reales permanecen no evaluadas.
+
 ## Puerta de evidencia y candidato Common Corpus — 2026-11-30
 
 Área 3 incorpora `src/multilingual-corpus-readiness.ts` como puerta estructural de evidencia serializada del productor. Umbral: 3 documentos originales independientes, 2 fuentes/propietarios, 2 géneros, tres particiones, original disponible, derechos/privacidad aprobados, doble revisión gold adjudicada, hashes original/canónico verificados y extracción completa. Resultado máximo: `candidate-ready`, que solo significa listo para revisión independiente; nunca certifica adquisición. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.

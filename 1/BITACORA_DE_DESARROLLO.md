@@ -1745,3 +1745,10 @@ Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46713702008 
 Los tres fallos restantes de Área 1 son los checks CLDR/UCD ya conocidos: hashes de XML suplementarios; conteo esperado UCD 28 frente a 29; y digest de `auxiliary/LineBreakTest.txt`. Área 2: 909/909 PASS; auditoría QA IA 30/97 PASS con estado no empírico conservado. Área 3: build PASS y 1272/1272 PASS. Integración cruzada: 21/21 PASS. CI global FAILURE solamente por los tres checks CLDR/UCD de Área 1.
 
 La familia sentence-segmentation queda con 97/97 variantes candidatas, 194 muestras y 388 spans, pero todos siguen siendo borradores IA no empíricos, no gold, pendientes de revisión humana/adjudicación y sin integración. G-DATA-30 no cambia.
+
+
+## 2026-12-01 — LNG-011B.29: expediente de revisión humana doble y adjudicación
+
+Se implementó `scripts/sentence-segmentation-review-intake.mjs`, sus pruebas y comandos npm para preparar 194 expedientes ligados al SHA-256 exacto del texto fuente, con dos espacios vacíos de revisión y formato de adjudicación separado. El auditor exige dos referencias de revisor diferentes, evidencia de competencia, declaración de independencia, timestamp UTC, decisión y spans UTF-16 que reconstruyan el texto. Un desacuerdo pasa a `adjudication-required` y necesita un adjudicador distinto, con razón/evidencia. Se rechazan hashes obsoletos, referencias tipo placeholder, duplicados, offsets solapados o dentro de pares sustitutos y rutas fuera de 1/.
+
+El proceso solo informa consenso/adjudicación pendientes de aceptación del proyecto; fuerza `approvedGoldCount=0`, `packageIntegration=false` y `gData30Effect=none`. No se han recibido revisiones humanas en este lote y no hay datos nuevos promovidos. CI de esta implementación pendiente.

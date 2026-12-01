@@ -23,16 +23,16 @@ async function readManifest(manifestPath) {
     try {
       const record = JSON.parse(lines[index]);
       if (!record || typeof record !== "object" || Array.isArray(record)) throw new TypeError("record-must-be-object");
-      if (!TARGET_CORPUS_LANGUAGES.includes(record.language)) {
-        errors.push({ line: index + 1, reason: "language-outside-target-scope" });
-        continue;
-      }
       if (typeof record.recordId === "string" && record.recordId.length > 0) {
         if (recordIds.has(record.recordId)) {
           errors.push({ line: index + 1, reason: "duplicate-record-id" });
           continue;
         }
         recordIds.add(record.recordId);
+      }
+      if (!TARGET_CORPUS_LANGUAGES.includes(record.language)) {
+        errors.push({ line: index + 1, reason: "language-outside-target-scope" });
+        continue;
       }
       records.push({ line: index + 1, record });
     } catch (error) { errors.push({ line: index + 1, reason: error instanceof SyntaxError ? "invalid-json" : String(error?.message ?? error) }); }

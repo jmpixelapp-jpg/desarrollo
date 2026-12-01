@@ -57,3 +57,16 @@ Para `literary-corpus`, `dialogue-corpus` y `gold-evaluation` se requieren los c
 ## 7. Pruebas
 
 `tests/stage-own-language-resource.test.mjs` comprueba copia exacta multiescritura, hash independiente, versión, revisión pendiente, origen externo rechazado, contadores insuficientes para corpus, protección contra duplicados y locks, y bloqueo de gold sin adjudicación. La ejecución efectiva se registra por separado en la bitácora y en CI; la existencia de estos tests no equivale a que ya hayan pasado.
+
+
+## 8. Corrección vinculante — JSONL por documento (LNG-011B.3)
+
+Para `literary-corpus`, `dialogue-corpus` y `gold-evaluation`, el ejemplo anterior que admitía TXT con cuatro contadores manuales queda **obsoleto**. Estas familias deben ingresarse en formato `jsonl` y superar `validateLanguageCorpusJsonl` antes de copiarse. El CLI rechaza TXT en esas familias. Los otros formatos siguen disponibles para las familias no corpus.
+
+Cada línea JSONL debe tener un documento original en una variante BCP 47 objetivo y los campos completos del contrato `docs/LANGUAGE_CORPUS_JSONL.md`: escritura real presente en el texto, dirección, género, proveedor (`sourceId`), titular (`sourceOwnerId`), derechos y privacidad aprobados con evidencia, autoría directa/no traducida, disponibilidad del original, idioma base monolingüe y partición `development`/`validation`/`test`.
+
+Cada variante requiere al menos tres documentos y tres fuentes independientes, dos titulares distintos, dos géneros y una muestra por partición. Una fuente no puede cruzar particiones aunque cambie la variante. Las métricas y la lista de variantes se derivan del JSONL. Gold añade dos revisores y adjudicación por cada documento, además de la aprobación doble del recurso.
+
+La salida de `validateLanguageCorpusJsonl` incorpora `documents[]` como evidencia serializable por documento. Sus hashes se calculan sobre los bytes UTF-8 exactos del campo `text`, que es el documento textual conservado. No son hash de un PDF/DOCX externo ni de su OCR: esos formatos exigen su propia evidencia de archivo y extracción. La capa informa `extractionStatus=complete` únicamente para la aceptación directa del texto sin transformarlo; no afirma haber ejecutado OCR o parseado un libro.
+
+**Estado:** el validador de esquema y las pruebas no aportan obras/corpus. Los recursos reales no aumentan hasta recibir documentos auténticos y derechos verificables. G-DATA-30 sigue bloqueada.

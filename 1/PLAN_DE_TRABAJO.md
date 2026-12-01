@@ -1196,3 +1196,10 @@ Se implementa el primer bloque de infraestructura de adquisición propia:
 - Documentar el proceso en `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`.
 
 **Criterio de cierre:** typecheck, build y suite de pruebas de Área 1 en CI; el resultado se registra con el run exacto. Esta herramienta no cambia los contadores de adquisición por sí sola. El siguiente hito depende de que existan archivos originales con derechos del proyecto y sean incorporados por idioma/variante.
+
+
+## LNG-011B.3 — aceptación de corpus a nivel de documento
+
+**Prioridad alta.** Ingresar literatura, diálogo y gold únicamente como JSONL 1.0.0 por documento. Para cada variante: 3 documentos auténticos, 3 fuentes independientes, 2 titulares, 2 géneros y particiones `development`/`validation`/`test` sin reutilizar fuentes. Cada fila requiere texto original en su variante, script presente en el texto, dirección coherente, derechos y privacidad aprobados con referencia verificable, y propietario/proveedor diferenciados.
+
+**Criterio de cierre de esta tarea:** los tests verifican estructura multiescritura para los 30 códigos base y variantes críticas, hashes y copia exacta. Estos tests no equivalen a adquisición. Incorporar archivos verdaderos, revisar contratos y pasar `audit:own-data`. Mantener G-DATA-30 bloqueada hasta completar 14 familias por todas las variantes acordadas.

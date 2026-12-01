@@ -1032,3 +1032,26 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 **Estado al registrar:** no se incorpora ningún corpus real en este cambio; recursos propios dentro de paquetes: 0; plantillas: 30; READY_OFFLINE: 0/30; G-DATA-30: BLOQUEADO; LNG-012: BLOQUEADA por prioridad.
 
 **Siguiente paso:** incorporar archivos propios/encargados con derechos trazables en cada idioma y variante, auditar hashes y cerrar progresivamente las 14 familias por variante.
+
+
+## 2026-11-30 — LNG-011B.3: contrato JSONL, escrituras y evidencia inter-áreas
+
+**Objetivo:** evitar que los contadores del corpus o una variante declarada sin documentos se consideren adquisición real.
+
+**Archivos nuevos**
+- `1/src/language-corpus-jsonl.ts` — JSONL por documento, escrituras, variantes, splits y evidencias derivadas.
+- `1/tests/language-corpus-jsonl.test.mjs` — pruebas positivas/negativas multilingües, variantes y evidencia.
+- `1/docs/LANGUAGE_CORPUS_JSONL.md` — esquema y mínimos.
+- `1/docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md` — mapeo serializable y límites del puente.
+
+**Archivos actualizados**
+- `1/scripts/stage-own-language-resource.mjs` — exige JSONL en familias corpus y deriva metadatos/estadísticas.
+- `1/tests/stage-own-language-resource.test.mjs` — staging, integridad, y rechazo de discrepancias.
+- `1/src/index.ts` — exportación de `LanguageCorpusJsonlDocumentEvidence`.
+- `1/src/language-catalog.ts` y `1/tests/language-catalog.test.mjs` — versión 1.2.0; tags noruegos nb/nn.
+- `1/data/own-language-packs/packages/no/manifest.json` — variantes Bokmål/Nynorsk separadas.
+- Contrato, guía, estado, plan, bitácora, README y directrices P0 de Área 1.
+
+**Reglas nuevas:** cada variante requiere 3 fuentes en 3 splits, 2 titulares, 2 géneros; una fuente no cruza splits globalmente. El texto debe contener la escritura declarada. El proveedor y titular no se colapsan. No se aceptan traducciones, datos sintéticos ni licencias externas en paquetes funcionales. Gold requiere revisión independiente y adjudicación por documento y del recurso.
+
+**Limitaciones:** evidencia de hash por documento = texto literal UTF-8 contenido en JSONL, no hash de archivo rico PDF/DOCX; no se declara OCR/extracción. La salida metadata gold no reemplaza un DTO por fenómeno/span para métricas de interpretación. Sin corpus auténtico añadido, los contadores globales siguen 0/30 y LNG-012 permanece bloqueada.

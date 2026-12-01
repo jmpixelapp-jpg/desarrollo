@@ -11,7 +11,7 @@ import {
 
 test('publica exactamente los 30 idiomas base del proyecto, sin duplicados', () => {
   const catalog = listLanguageCatalog();
-  assert.equal(LANGUAGE_CATALOG_VERSION, '1.1.0');
+  assert.equal(LANGUAGE_CATALOG_VERSION, '1.2.0');
   assert.equal(LANGUAGE_CATALOG_EXPECTED_COUNT, 30);
   assert.equal(catalog.length, 30);
   assert.equal(new Set(catalog.map((entry) => entry.tag)).size, 30);
@@ -100,9 +100,15 @@ test('no reduce una región válida pero no catalogada al idioma base', () => {
 });
 
 
-test('no reduce variantes de idioma base ausente como nb o nn a noruego no', () => {
-  assert.equal(resolveLanguageTag('nb-NO').status, 'unsupported-language');
-  assert.equal(resolveLanguageTag('nn-NO').status, 'unsupported-language');
+test('preserva Bokmål y Nynorsk como etiquetas distintas dentro del paquete noruego', () => {
+  for (const [tag, expected] of [['nb', 'nb'], ['nb-NO', 'nb-NO'], ['nn', 'nn'], ['nn-NO', 'nn-NO']]) {
+    const result = resolveLanguageTag(tag);
+    assert.equal(result.status, 'catalogued', tag);
+    assert.equal(result.canonicalTag, expected, tag);
+    assert.equal(result.baseLanguage, 'no', tag);
+    assert.equal(result.profile.tag, 'no', tag);
+    assert.equal(result.isVariant, true, tag);
+  }
 });
 
 
@@ -213,7 +219,7 @@ test('resolver conserva toda la estructura de tags no catalogados y evita fallba
  const r=resolveLanguageTag('PT-br-u-nu-latn-x-author-copy');assert.equal(r.status,'unsupported-variant');assert.equal(r.baseLanguage,'pt');assert.equal(r.parsedTag.canonicalTag,'pt-BR-u-nu-latn-x-author-copy');assert.deepEqual(r.parsedTag.extensions,[{singleton:'u',subtags:['nu','latn']}]);assert.deepEqual(r.parsedTag.privateUse,['author','copy']);
 });
 test('separa private use, idioma desconocido y extension privada',()=>{
- assert.equal(resolveLanguageTag('x-local-book').status,'private-use-only');assert.equal(resolveLanguageTag('nb-NO').status,'unsupported-language');assert.equal(resolveLanguageTag('en-x-private').status,'unsupported-variant');
+ assert.equal(resolveLanguageTag('x-local-book').status,'private-use-only');assert.equal(resolveLanguageTag('nb-NO').status,'catalogued');assert.equal(resolveLanguageTag('en-x-private').status,'unsupported-variant');
 });
 test('parseo sintactico no certifica pertenencia al registro IANA',()=>{
  assert.equal(parseLanguageTag('en-zzzz-unknown').status,'parsed');const r=resolveLanguageTag('en-zzzz-unknown');assert.equal(r.status,'unsupported-variant');assert.match(r.error.message,/no se afirma validez IANA/i);

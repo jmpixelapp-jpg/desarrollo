@@ -87,3 +87,12 @@ El formato del manifiesto se alimenta mediante `scripts/stage-own-language-resou
 El recurso debe declarar `project-authored` o `project-commissioned`, `rightsHolderReference: "project"`, una referencia real a la cesión, creador y origen, idioma/variantes, script, dirección y privacidad. La revisión se mantiene `pending` por defecto. Los datos `gold-evaluation` requieren aprobación doble y adjudicación. Los archivos de corpus requieren contadores mínimos contrastables con documentos reales.
 
 La incorporación no significa que el paquete esté completo. Ejecutar `npm --prefix 1 run audit:own-data` y revisar el informe; únicamente `READY_OFFLINE` cuenta para G-DATA-30. El proceso íntegro y ejemplos CLI están en `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`.
+
+
+## 10. Evidencia granular por documento — JSONL 1.0.0
+
+Para corpus literario, diálogo y gold, una fila corresponde a un documento fuente y debe cumplir `docs/LANGUAGE_CORPUS_JSONL.md`. No usar contadores manuales, ni fusionar varios documentos sin identificadores/particiones por documento. Se exige fuente y titular separados cuando no sean la misma entidad; autoría original, monolingüismo y derechos directos al proyecto; privacidad aprobada; variante y script comprobables contra el texto.
+
+Las particiones son `development`, `validation` y `test`, con fuentes disjuntas. Por cada variante se exige un mínimo estructural de tres documentos/fuentes, dos titulares y dos géneros. El test queda separado por fuente, incluso entre variantes.
+
+`validateLanguageCorpusJsonl` calcula contadores, hashes de texto, byteLength y evidencia por documento. Los hashes devueltos sobre `text` no acreditan un archivo fuente PDF/DOCX diferente; cuando el original esté en otro formato, su hash, bytes, snapshot y estado de extracción deben acompañarse mediante la ruta documental específica. Gold requiere anotación, dos revisores y adjudicación por documento y del recurso completo.

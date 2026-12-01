@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LNG-011B.2 — entrada local de recursos lingüísticos propios.
+ * LNG-011B.3 — entrada y verificación de corpus propios por documento.
  * Preserva bytes, calcula SHA-256 y actualiza el manifiesto solo tras validar
  * el contrato. No descarga corpus ni certifica derechos o calidad humana.
  */
@@ -16,6 +16,10 @@ import {
   validateLanguageDataPackageManifest
 } from "../dist/language-data-package.js";
 import { Sha256 } from "../dist/sha256.js";
+import {
+  MAX_LANGUAGE_CORPUS_JSONL_TEXT_UNITS,
+  validateLanguageCorpusJsonl
+} from "../dist/language-corpus-jsonl.js";
 
 const DEFAULT_AREA_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const LANGUAGE_COUNT = 30;
@@ -99,10 +103,26 @@ export async function stageOwnLanguageResource(input) {
   const inputPath=resolve(requiredString(input.inputPath,"--input"));
   const format=requiredString(input.format,"--format");
   if(!FORMATS.has(format)) fail("Formato no admitido: "+format);
-  const languageTag=requiredString(input.languageTag,"--language-tag");
-  const variantTags=stringList(input.variantTags,"--variant-tags");
-  const observedScripts=stringList(input.observedScripts,"--observed-scripts");
-  const direction=requiredString(input.direction,"--direction");
+  const isCorpusFamily=CORPUS_FAMILIES.has(family);
+  let languageTag;
+  let variantTags;
+  let observedScripts;
+  let direction;
+  if(isCorpusFamily) {
+    if(format!=="jsonl") fail("Los corpus y gold deben recibirse como JSONL con inventario documento por documento.");
+    if(input.languageTag!==undefined && input.languageTag!==language) {
+      fail("Para JSONL, la identidad base del recurso debe coincidir con --language; cada variante se deriva de los registros.");
+    }
+    if(input.variantTags!==undefined) variantTags=stringList(input.variantTags,"--variant-tags");
+    if(input.observedScripts!==undefined) observedScripts=stringList(input.observedScripts,"--observed-scripts");
+    if(input.direction!==undefined) direction=requiredString(input.direction,"--direction");
+    languageTag=language;
+  } else {
+    languageTag=requiredString(input.languageTag,"--language-tag");
+    variantTags=stringList(input.variantTags,"--variant-tags");
+    observedScripts=stringList(input.observedScripts,"--observed-scripts");
+    direction=requiredString(input.direction,"--direction");
+  }
   const origin=requiredString(input.origin,"--origin");
   if(origin!=="project-authored" && origin!=="project-commissioned") fail("El origen debe ser project-authored o project-commissioned.");
   const rightsGrantReference=requiredString(input.rightsGrantReference,"--rights-grant-reference");
@@ -126,10 +146,7 @@ export async function stageOwnLanguageResource(input) {
     ...(input.reviewedAt===undefined?{}:{reviewedAt:input.reviewedAt}),
     ...(input.adjudicationReference===undefined?{}:{adjudicationReference:input.adjudicationReference})
   };
-  const corpusStats=input.corpusStats;
-  if(CORPUS_FAMILIES.has(family) && (corpusStats===null || typeof corpusStats!=="object" || Array.isArray(corpusStats))) {
-    fail("Los recursos de corpus/gold requieren los cuatro contadores de corpus.");
-  }
+  let corpusStats;
 
   const areaRoot=resolve(input.areaRoot??DEFAULT_AREA_ROOT);
   const {path:dataRoot}=await ensureSafeDirectory(areaRoot,["data","own-language-packs"]);
@@ -168,20 +185,74 @@ export async function stageOwnLanguageResource(input) {
     const current=validateLanguageDataPackageManifest(manifest);
     if(current.status!=="valid") fail("El manifiesto actual no pasa validación: "+current.error.code+" — "+current.error.message);
     if(manifest.baseLanguage!==language) fail("El idioma del manifiesto no coincide con el registro.");
-    if(!manifest.targetVariantTags.includes(languageTag)) fail("languageTag no pertenece a las variantes objetivo del paquete.");
-    if(!variantTags.includes(languageTag) || variantTags.some(x=>!manifest.targetVariantTags.includes(x))) {
-      fail("variantTags debe incluir languageTag y limitarse a las variantes objetivo.");
-    }
     if(manifest.resources.some(x=>x.resourceId===resourceId)) fail("resourceId ya existe en el paquete: "+resourceId);
 
     const sourceBefore=await requireRegularFile(inputPath,"archivo de entrada");
     if(sourceBefore.size<=0n || sourceBefore.size>BigInt(MAX_LANGUAGE_DATA_PACKAGE_RESOURCE_BYTES)) fail("El archivo está vacío o supera el límite máximo por recurso.");
+    if(isCorpusFamily) {
+      if(sourceBefore.size>BigInt(MAX_LANGUAGE_CORPUS_JSONL_TEXT_UNITS*4)) fail("El JSONL supera el límite de bytes de validación.");
+      let corpusText;
+      try { corpusText=new TextDecoder("utf-8",{fatal:true}).decode(await readFile(inputPath)); }
+      catch { fail("El corpus JSONL no es UTF-8 válido."); }
+      const corpus=validateLanguageCorpusJsonl({
+        text:corpusText,
+        baseLanguage:language,
+        targetVariantTags:manifest.targetVariantTags,
+        family
+      });
+      if(corpus.status!=="valid") {
+        fail("El inventario JSONL no supera la validación: "+corpus.error.code+
+          (corpus.error.variantTag ? " ["+corpus.error.variantTag+"]" : "")+
+          (corpus.error.lineNumber ? " línea "+corpus.error.lineNumber : "")+
+          " — "+corpus.error.message);
+      }
+      const actualVariants=[...corpus.variantTags];
+      if(actualVariants.length===0) fail("El corpus no cubre ninguna variante objetivo.");
+      languageTag=actualVariants[0];
+      const actualScripts=[...corpus.observedScripts];
+      if(variantTags!==undefined &&
+          (variantTags.length!==actualVariants.length || actualVariants.some(tag=>!variantTags.includes(tag)))) {
+        fail("variantTags declaradas no coinciden con las variantes realmente presentes en el JSONL.");
+      }
+      if(observedScripts!==undefined &&
+          (observedScripts.length!==actualScripts.length || actualScripts.some(script=>!observedScripts.includes(script)))) {
+        fail("observedScripts declarados no coinciden con los scripts realmente presentes en el JSONL.");
+      }
+      if(direction!==undefined && direction!==corpus.direction) {
+        fail("direction declarada no coincide con la dirección agregada de los documentos JSONL.");
+      }
+      variantTags=actualVariants;
+      observedScripts=actualScripts;
+      direction=corpus.direction;
+      corpusStats={
+        documentCount:corpus.documentCount,
+        independentSourceCount:corpus.independentSourceCount,
+        genreCount:corpus.genreCount,
+        testDocumentCount:corpus.testDocumentCount
+      };
+      if(input.corpusStats!==undefined &&
+          ["documentCount","independentSourceCount","genreCount","testDocumentCount"].some(
+            key=>input.corpusStats?.[key]!==corpusStats[key]
+          )) {
+        fail("Los contadores manuales no coinciden con el inventario JSONL; los contadores se calculan desde los documentos.");
+      }
+    } else {
+      if(!manifest.targetVariantTags.includes(languageTag)) fail("languageTag no pertenece a las variantes objetivo del paquete.");
+      if(!variantTags.includes(languageTag) || variantTags.some(x=>!manifest.targetVariantTags.includes(x))) {
+        fail("variantTags debe incluir languageTag y limitarse a las variantes objetivo.");
+      }
+    }
     const existingBytes=manifest.resources.reduce((sum,x)=>sum+x.byteLength,0);
     if(!Number.isSafeInteger(existingBytes) || existingBytes+Number(sourceBefore.size)>MAX_LANGUAGE_DATA_PACKAGE_TOTAL_BYTES) {
       fail("El paquete superaría el presupuesto total de bytes.");
     }
     const ext=extname(basename(inputPath)).toLowerCase();
-    const extension=/^\.[a-z0-9]{1,10}$/u.test(ext)?ext:".dat";
+    const knownExtensions={
+      txt:".txt",markdown:".md",jsonl:".jsonl",csv:".csv",tsv:".tsv",
+      conllu:".conllu",xml:".xml",yaml:".yaml",pdf:".pdf",epub:".epub",docx:".docx",
+      "image-set":".imageset"
+    };
+    const extension=knownExtensions[format] ?? (/^\.[a-z0-9]{1,10}$/u.test(ext)?ext:".dat");
     const relativePath="resources/"+resourceId+extension;
     const {path:resourcesRoot}=await ensureSafeDirectory(areaRoot,["data","own-language-packs","packages",language,"resources"]);
     const finalAsset=resolve(resourcesRoot,resourceId+extension);
@@ -287,16 +358,15 @@ function parseArguments(argv) {
 }
 const USAGE=[
   "Uso:",
+  "  Corpus JSONL (variantTags, scripts, dirección y contadores se derivan del contenido):",
   "  npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-001",
-  "    --family literary-corpus --input \"/ruta/corpus.txt\" --format txt",
-  "    --language-tag es-ES --variant-tags es-ES --observed-scripts Latn",
-  "    --direction ltr --origin project-commissioned",
-  "    --rights-grant-reference \"grant:contrato-001\" --creator-reference \"autor:001\"",
-  "    --source-reference \"expediente:corpus-001\" --created-at 2026-11-30T20:00:00.000Z",
-  "    --privacy-status non-personal --document-count 3",
-  "    --independent-source-count 2 --genre-count 2 --test-document-count 1",
+  "    --family literary-corpus --input \"/ruta/corpus.jsonl\" --format jsonl",
+  "    --origin project-commissioned --rights-grant-reference \"grant:contrato-001\"",
+  "    --creator-reference \"autor:001\" --source-reference \"expediente:corpus-001\"",
+  "    --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal",
   "",
-  "La revisión queda pending por defecto. Gold requiere dos revisores y adjudicación."
+  "  Recurso no corpus: añadir --language-tag, --variant-tags, --observed-scripts y --direction.",
+  "  La revisión queda pending por defecto. Gold requiere dos revisores y adjudicación."
 ].join("\n");
 async function main() {
   if(process.argv.includes("--help")) { process.stdout.write(USAGE+"\n"); return; }

@@ -6,7 +6,11 @@
   "displayName": "Noruego — paquete de datos propios",
   "targetVariantTags": [
     "no",
-    "no-NO"
+    "no-NO",
+    "nb",
+    "nb-NO",
+    "nn",
+    "nn-NO"
   ],
   "createdAt": "2026-11-30T00:00:00.000Z",
   "ownerReference": "project",

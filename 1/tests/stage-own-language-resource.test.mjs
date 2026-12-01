@@ -70,15 +70,19 @@ test("rechaza origen de terceros sin cambiar manifiesto ni archivos",async t=>{
   assert.deepEqual(await readFile(join(state.packageRoot,"manifest.json")),before);
   assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
 });
-test("rechaza contadores insuficientes de corpus y no modifica manifiesto",async t=>{
+test("rechaza un corpus sin las tres particiones y no modifica manifiesto",async t=>{
   const state=await fixture(t);
   const before=await readFile(join(state.packageRoot,"manifest.json"));
+  const records=[
+    {schemaVersion:"1.0.0",documentId:"es-train",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-train",sourceOwnerId:"owner-source-train",rightsGrantReference:"rights:001",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-train",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-train",goldReviewStatus:"pending",goldAdjudicated:false,partition:"development",text:"Texto original de entrenamiento."},
+    {schemaVersion:"1.0.0",documentId:"es-validation",variantTag:"es",script:"Latn",direction:"ltr",genre:"dialogue",sourceId:"source-validation",sourceOwnerId:"owner-source-validation",rightsGrantReference:"rights:002",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-validation",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-validation",goldReviewStatus:"pending",goldAdjudicated:false,partition:"validation",text:"Texto original de validación."}
+  ];
+  await writeFile(state.inputPath,records.map(JSON.stringify).join("\n")+"\n");
   await assert.rejects(stageOwnLanguageResource(resourceInput(state,{
-    resourceId:"es-literary-001",family:"literary-corpus",
-    corpusStats:{documentCount:1,independentSourceCount:1,genreCount:1,testDocumentCount:0}
-  })),/no cumple el contrato de datos|3 documentos/);
+    resourceId:"es-literary-001",family:"literary-corpus",format:"jsonl"
+  })),/variant-corpus-below-minimum/);
   assert.deepEqual(await readFile(join(state.packageRoot,"manifest.json")),before);
-  assert.deepEqual(await readdir(join(state.packageRoot,"resources")),[]);
+  assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
 });
 test("no sobrescribe recursos existentes ni agrega un identificador duplicado",async t=>{
   const state=await fixture(t);
@@ -94,11 +98,61 @@ test("rechaza operaciones concurrentes cuando el lock del paquete ya existe",asy
   await assert.rejects(stageOwnLanguageResource(resourceInput(state)),/bloqueado por otra operación/);
   assert.deepEqual(await readdir(state.packageRoot),["manifest.json","manifest.json.lock"]);
 });
-test("no incorpora gold sin aprobación doble y adjudicación",async t=>{
+test("no incorpora gold sin aprobación doble y adjudicación de la revisión del paquete",async t=>{
   const state=await fixture(t);
+  const records=[
+    {schemaVersion:"1.0.0",documentId:"gold-train",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-train",sourceOwnerId:"owner-source-train",rightsGrantReference:"rights:001",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-train",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-train",goldReviewStatus:"approved",goldReviewReference:"gold-review",goldReviewerReferences:["reviewer:a","reviewer:b"],goldAdjudicated:true,partition:"development",text:"Texto original gold de entrenamiento.",annotation:{type:"declarative"},annotationEvidenceReference:"review:001",adjudicationReference:"adjudication:001"},
+    {schemaVersion:"1.0.0",documentId:"gold-validation",variantTag:"es",script:"Latn",direction:"ltr",genre:"dialogue",sourceId:"source-validation",sourceOwnerId:"owner-source-validation",rightsGrantReference:"rights:002",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-validation",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-validation",goldReviewStatus:"approved",goldReviewReference:"gold-review",goldReviewerReferences:["reviewer:a","reviewer:b"],goldAdjudicated:true,partition:"validation",text:"Texto original gold de validación.",annotation:{type:"interrogative"},annotationEvidenceReference:"review:002",adjudicationReference:"adjudication:002"},
+    {schemaVersion:"1.0.0",documentId:"gold-test",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-test",sourceOwnerId:"owner-source-test",rightsGrantReference:"rights:003",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-test",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-test",goldReviewStatus:"approved",goldReviewReference:"gold-review",goldReviewerReferences:["reviewer:a","reviewer:b"],goldAdjudicated:true,partition:"test",text:"Texto original gold de prueba.",annotation:{type:"exclamative"},annotationEvidenceReference:"review:003",adjudicationReference:"adjudication:003"}
+  ];
+  await writeFile(state.inputPath,records.map(JSON.stringify).join("\n")+"\n");
   await assert.rejects(stageOwnLanguageResource(resourceInput(state,{
-    resourceId:"es-gold-001",family:"gold-evaluation",
-    corpusStats:{documentCount:3,independentSourceCount:2,genreCount:2,testDocumentCount:1}
+    resourceId:"es-gold-001",family:"gold-evaluation",format:"jsonl"
   })),/requiere dos revisores|Gold exige/);
+  assert.deepEqual(await readdir(state.packageRoot),["manifest.json","resources"]);
   assert.deepEqual(await readdir(join(state.packageRoot,"resources")),[]);
+});
+
+
+test("stagea un corpus JSONL solo tras validar documentos, variantes, particiones y deriva sus contadores",async t=>{
+  const state=await fixture(t);
+  const records=[
+    {schemaVersion:"1.0.0",documentId:"es-train",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-train",sourceOwnerId:"owner-source-train",rightsGrantReference:"rights:001",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-train",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-train",goldReviewStatus:"pending",goldAdjudicated:false,partition:"development",text:"Una muestra narrativa original de entrenamiento."},
+    {schemaVersion:"1.0.0",documentId:"es-validation",variantTag:"es",script:"Latn",direction:"ltr",genre:"dialogue",sourceId:"source-validation",sourceOwnerId:"owner-source-validation",rightsGrantReference:"rights:002",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-validation",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-validation",goldReviewStatus:"pending",goldAdjudicated:false,partition:"validation",text:"Una muestra dialogada original de validación."},
+    {schemaVersion:"1.0.0",documentId:"es-test",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-test",sourceOwnerId:"owner-source-test",rightsGrantReference:"rights:003",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-test",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-test",goldReviewStatus:"pending",goldAdjudicated:false,partition:"test",text:"Una muestra narrativa original reservada para prueba."}
+  ];
+  const original=Buffer.from(records.map(JSON.stringify).join("\n")+"\n","utf8");
+  await writeFile(state.inputPath,original);
+  const result=await stageOwnLanguageResource(resourceInput(state,{
+    resourceId:"es-literary-001",family:"literary-corpus",format:"jsonl"
+  }));
+  assert.equal(result.status,"staged");
+  assert.equal(result.reviewStatus,"pending");
+  assert.equal(result.completenessStatus,"partial");
+  assert.equal(result.missingFamilyVariantPairs,13);
+  const manifest=JSON.parse(await readFile(join(state.packageRoot,"manifest.json"),"utf8"));
+  const resource=manifest.resources[0];
+  assert.equal(resource.languageTag,"es");
+  assert.deepEqual(resource.variantTags,["es"]);
+  assert.deepEqual(resource.observedScripts,["Latn"]);
+  assert.equal(resource.direction,"ltr");
+  assert.deepEqual(resource.corpusStats,{
+    documentCount:3,independentSourceCount:3,genreCount:2,testDocumentCount:1
+  });
+  assert.deepEqual(await readFile(join(state.packageRoot,resource.relativePath)),original);
+});
+
+test("rechaza contadores manuales que contradicen el JSONL",async t=>{
+  const state=await fixture(t);
+  const records=[
+    {schemaVersion:"1.0.0",documentId:"es-train",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-train",sourceOwnerId:"owner-source-train",rightsGrantReference:"rights:001",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-train",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-train",goldReviewStatus:"pending",goldAdjudicated:false,partition:"development",text:"Muestra original de entrenamiento."},
+    {schemaVersion:"1.0.0",documentId:"es-validation",variantTag:"es",script:"Latn",direction:"ltr",genre:"dialogue",sourceId:"source-validation",sourceOwnerId:"owner-source-validation",rightsGrantReference:"rights:002",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-validation",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-validation",goldReviewStatus:"pending",goldAdjudicated:false,partition:"validation",text:"Muestra original de validación."},
+    {schemaVersion:"1.0.0",documentId:"es-test",variantTag:"es",script:"Latn",direction:"ltr",genre:"narrative",sourceId:"source-test",sourceOwnerId:"owner-source-test",rightsGrantReference:"rights:003",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review-source-test",privacyStatus:"approved",privacyReviewReference:"privacy-review-source-test",goldReviewStatus:"pending",goldAdjudicated:false,partition:"test",text:"Muestra original reservada para prueba."}
+  ];
+  await writeFile(state.inputPath,records.map(JSON.stringify).join("\n")+"\n");
+  await assert.rejects(stageOwnLanguageResource(resourceInput(state,{
+    resourceId:"es-literary-002",family:"literary-corpus",format:"jsonl",
+    corpusStats:{documentCount:99,independentSourceCount:99,genreCount:99,testDocumentCount:0}
+  })),/contadores manuales no coinciden/);
+  assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
 });

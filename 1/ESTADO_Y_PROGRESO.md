@@ -1624,3 +1624,15 @@ Se crean 30 fichas vacías bajo `data/own-language-packs/packages/{code}/manifes
 **Validación:** los tests se añaden a la suite `node --test tests/*.test.mjs`; el resultado de CI del commit se debe registrar una vez que termine el workflow de integración. No declarar éxito de pruebas antes de consultar el run correspondiente.
 
 **Siguiente paso:** incorporar recursos auténticos propios/encargados con cesión verificable y utilizar `npm --prefix 1 run audit:own-data` para revisar bytes y hashes. Completar las 14 familias para cada variante objetivo y mantener la puerta bloqueada hasta 30/30.
+
+
+## 2026-11-30 — LNG-011B.3: entrada verificable por documento y variantes
+
+Se implementa el formato JSONL 1.0.0 para corpus literarios, diálogo y gold: originalidad, monolingüismo, fuente/proveedor, titular separado, derechos y privacidad aprobados, script presente en el texto, dirección coherente, tres particiones sin cruce de fuentes, mínimos por variante, detección de duplicados y revisión gold por documento. La API añade una salida serializable `documents[]` con hash/tamaño del texto UTF-8 preservado, evidencia de derechos/privacidad, gold y snapshot. El staging conserva los bytes completos del archivo JSONL y fija SHA-256 del recurso.
+
+El catálogo 1.2.0 añade las etiquetas explícitas de Bokmål y Nynorsk al paquete noruego, y actualiza su manifiesto para exigir cobertura independiente. Se añaden pruebas para los 30 idiomas por escritura declarada y para chino simplificado/tradicional, las tres lenguas RTL Arab, y las dos formas noruegas.
+
+**Límite:** los hashes por documento cubren el texto literal dentro del JSONL; no certifican un archivo externo PDF/DOCX ni una extracción OCR. La salida metadata gold no reemplaza un DTO por fenómeno/span para métricas de interpretación. Se documenta la correspondencia y brechas en `docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md`.
+
+**Sin promoción:** no se suministraron corpus reales ni contratos de autor en esta tanda; fixtures sintéticos solo validan lógica; READY_OFFLINE 0/30, G-DATA-30 BLOQUEADO, LNG-012 bloqueado.
+**Validación:** pendiente del workflow de CI del commit final. No declarar verde hasta confirmar build, tests e integración del snapshot.

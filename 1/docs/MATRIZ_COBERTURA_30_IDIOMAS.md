@@ -261,3 +261,8 @@ La auditoría por treebank está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`.
 ## Referencia CLDR 49 — dato existente sin promoción de idioma
 
 Se conservan archivos locale externos de CLDR 49 para 30/30 códigos base y `root.xml` en `data/reference/cldr/49/`. Esta subcapa ayuda a documentar convenciones de locale; se mantiene fuera del runtime y no se considera un recurso funcional propio. No sustituye lexicones, corpus, anotaciones, gold ni variantes regionales probadas. **El estado de paquetes lingüísticos completos permanece 0/30; G-DATA-30 continúa bloqueada.** Consultar la procedencia, licencia, SHA-256 y limitaciones en `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md`.
+
+
+## Recuento de alcance después de LNG-011B.3
+
+Los 30 manifiestos declaran ahora **97 variantes objetivo** (antes 93). La diferencia son las cuatro etiquetas explícitas añadidas al paquete noruego para Bokmål (`nb`, `nb-NO`) y Nynorsk (`nn`, `nn-NO`). Estado real sigue 0/97 variantes cubiertas por recursos aceptados, y 0/30 paquetes completos. No interpretar el aumento de alcance como avance de adquisición.

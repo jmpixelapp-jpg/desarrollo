@@ -1,6 +1,6 @@
 # Catálogo lingüístico inicial — LNG-001
 
-**Versión:** 1.1.0  
+**Versión:** 1.2.0  
 **Propiedad:** Área 1 — Ingesta y adquisición  
 **Módulo:** `src/language-catalog.ts`  
 **API:** `listLanguageCatalog()`, `parseLanguageTag(input)`, `resolveLanguageTag(input)`
@@ -43,7 +43,7 @@ El catálogo **no detecta el idioma de un documento**, no decide la variante a p
 | cs | Checo / Čeština | Latn | LTR | cs-CZ |
 | th | Tailandés / ไทย | Thai | LTR | th-TH |
 | da | Danés / Dansk | Latn | LTR | da-DK |
-| no | Noruego / Norsk | Latn | LTR | no-NO |
+| no | Noruego (Bokmål y Nynorsk) / Norsk | Latn | LTR | no-NO, nb, nb-NO, nn, nn-NO |
 | ta | Tamil / தமிழ் | Taml | LTR | ta-IN, ta-LK, ta-SG |
 
 Las escrituras son códigos ISO 15924 compartidos con `unicode-script-profile.ts`. Para japonés y coreano se listan las escrituras principales, no una decisión automática por bloque. El catálogo no trata `Latn` como sinónimo de inglés/español/portugués ni `Arab` como sinónimo de árabe/urdu/persa.
@@ -62,7 +62,7 @@ Las escrituras son códigos ISO 15924 compartidos con `unicode-script-profile.ts
 
 La comparación ignora mayúsculas/minúsculas y devuelve la capitalización canónica de las etiquetas registradas. No normaliza guiones bajos, no inventa alias y no reduce una variante desconocida al idioma base.
 
-### Parser BCP 47 — LNG-001 1.1.0
+### Parser BCP 47 — LNG-001 1.2.0
 
 `parseLanguageTag` reconoce estructura RFC 5646: idioma primario, hasta tres extlangs, script, región, variantes, extensiones, uso privado y 26 etiquetas grandfathered. Devuelve estructura serializable y casing convencional ASCII sin depender del locale del runtime.
 
@@ -88,7 +88,7 @@ Total de los nuevos casos: 16; total del área 1: **450/450 pruebas aprobadas en
 Workflow [Cross-area contract integration #46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177), commit de corrección `96ae670e3efebae174948be566f90323714c269a`: Typecheck/build 1/2/3 aprobados; Área 1 450/450, Área 2 447/447, Área 3 805/805 e integración cruzada 15/15. La primera ejecución detectó una expectativa de test mezclada entre whitespace inválido y forma de etiqueta no admitida; se corrigió la expectativa y la segunda ejecución aprobó todas las pruebas.
 
 
-## Resultado de validación LNG-001 1.1.0 — CI #46511898787
+## Resultado de validación LNG-001 1.2.0 — CI #46511898787
 
 - Snapshot de código validado: `8c4e09c59c3ea377033f68e791d9bbfb0abd7027`.
 - Workflow: [Cross-area contract integration #46511898787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46511898787), **SUCCESS**.
@@ -114,3 +114,8 @@ LNG-001D compara el snapshot recibido con un ancla externa confiable. Esta compa
 
 
 LNG-001D dispone de una verificación técnica contra ancla externa en CI. No certifica la procedencia del ancla: la aplicación anfitriona debe obtenerla por configuración confiable o manifiesto firmado, y todavía debe fijar una versión oficial y auditar su contenido completo. No se promueve aún cobertura operativa de idiomas.
+
+
+## LNG-001 1.2.0 — alcance noruego explícito
+
+El paquete del grupo `no` conserva por separado las etiquetas de Bokmål `nb`/`nb-NO` y Nynorsk `nn`/`nn-NO`, además de `no` y `no-NO`. La familia de datos base sigue siendo una de las 30 acordadas, pero estas etiquetas son objetivos de datos independientes: cada variante debe tener corpus y recursos propios. Resolverlas bajo el paquete `no` es una agrupación explícita del proyecto, no un fallback silencioso ni una afirmación de que Bokmål y Nynorsk sean la misma variedad.

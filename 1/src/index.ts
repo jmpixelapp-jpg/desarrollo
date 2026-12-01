@@ -836,3 +836,23 @@ export type {
   LanguageDataPackageDigestLimits,
   VerifyLanguageDataPackageAssetsInput
 } from "./language-data-package.js";
+
+
+export {
+  validateLanguageCorpusJsonl,
+  LANGUAGE_CORPUS_JSONL_SCHEMA_VERSION,
+  MAX_LANGUAGE_CORPUS_JSONL_DOCUMENTS,
+  MAX_LANGUAGE_CORPUS_JSONL_TEXT_UNITS,
+  MAX_LANGUAGE_CORPUS_JSONL_DOCUMENT_TEXT_UNITS,
+  MAX_LANGUAGE_CORPUS_JSONL_LINE_UNITS
+} from "./language-corpus-jsonl.js";
+export type {
+  LanguageCorpusJsonlPartition,
+  LanguageCorpusJsonlFamily,
+  LanguageCorpusJsonlInput,
+  LanguageCorpusJsonlVariantStats,
+  LanguageCorpusJsonlDocumentEvidence,
+  LanguageCorpusJsonlSuccess,
+  LanguageCorpusJsonlFailure,
+  LanguageCorpusJsonlResult
+} from "./language-corpus-jsonl.js";

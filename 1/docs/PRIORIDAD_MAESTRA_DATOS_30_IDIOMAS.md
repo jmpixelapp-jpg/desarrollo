@@ -267,3 +267,16 @@ Se implementó `scripts/stage-own-language-resource.mjs`, una entrada local para
 **Esto no cambia el estado de adquisición:** si no se han incorporado archivos reales y autorizados, los paquetes permanecen en 0/30. Las plantillas vacías y el snapshot CLDR externo de referencia no cuentan como contenido propio. El CLI deja revisiones en `pending` por defecto y exige adjudicación para gold; no crea corpus ni certifica calidad.
 
 La siguiente acción es suministrar/crear/encargar los archivos auténticos con derechos documentados por idioma y variante, incorporarlos con `stage:own-data`, ejecutar `audit:own-data` y revisar las brechas de las 14 familias. G-DATA-30 continúa BLOQUEADA y LNG-012 no debe iniciarse como fase de producto hasta el cierre 30/30.
+
+
+## 15. LNG-011B.3 — corpus con inventario auténtico por documento (2026-11-30)
+
+Se exige JSONL 1.0.0 para las familias literarias, diálogo y gold. Los registros son documentos individuales con `documentId`, variante BCP 47, escritura, dirección, género, proveedor, titular, referencia de cesión, originalidad, idioma base, privacidad, estado de disponibilidad y partición. Los contadores ya no se admiten como prueba declarativa: se derivan de los documentos.
+
+**Umbral de cada variante:** tres documentos originales únicos, tres fuentes independientes, dos titulares de derechos, dos géneros y documentos separados por fuente en `development`, `validation` y `test`. No se permite que una fuente pase entre particiones, ni siquiera cuando se repite en otra variante. La escritura declarada debe aparecer en el texto mediante propiedades Unicode del runtime; Arab/Hebr requieren dirección RTL y las escrituras LTR no pueden declararse RTL. Gold exige aprobación y adjudicación por documento más la revisión del recurso.
+
+La salida añade `documents[]` serializable con identidad, titular/proveedor, variante, escritura, dirección, clasificación, derechos, privacidad, hashes y tamaños del texto literal, estado de revisión gold y referencia de snapshot. La evidencia de hash de texto se refiere al texto UTF-8 conservado en JSONL; no sustituye el hash del archivo original de un libro PDF/DOCX ni certifica extracción OCR. Se documenta la frontera en `docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md`.
+
+**Noruego:** se registran explícitamente `nb`/`nb-NO` (Bokmål) y `nn`/`nn-NO` (Nynorsk) dentro del grupo `no`. Cada una requiere datos propios, no una equivalencia por etiqueta. Árabe, urdu y persa se mantienen como tres idiomas distintos con escritura Arab/RTL; chino simplificado y tradicional como variantes Han.
+
+**Estado:** 0/30 paquetes completos y 0 corpus reales agregados en esta tanda. Las pruebas contienen fixtures sintéticos y no se cuentan como datos. G-DATA-30 continúa BLOQUEADA; LNG-012 continúa bloqueada.

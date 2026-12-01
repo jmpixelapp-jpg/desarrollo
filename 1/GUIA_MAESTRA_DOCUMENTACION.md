@@ -264,3 +264,12 @@ Documento operativo: `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Pruebas: `tests/sta
 **Estado sin promoción:** recursos reales dentro de los 30 paquetes propios siguen en 0 hasta incorporar archivos fuente válidos y autorizados; plantillas 30/30; paquetes READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO; LNG-012/interpretación productiva aún no habilitada.
 
 **Siguiente tarea:** incorporar recursos originales/encargados con derechos verificables, idioma y variante por idioma. Auditar cada recurso añadido y continuar con las brechas de las 14 familias. No rellenar plantillas con fixtures sintéticos ni contar CLDR/UD como contenido propio.
+
+
+## 18. Continuidad prioritaria — LNG-011B.3
+
+El ingreso de `literary-corpus`, `dialogue-corpus` y `gold-evaluation` ya no admite TXT con contadores declarados. Usa JSONL 1.0.0 y consulta `docs/LANGUAGE_CORPUS_JSONL.md`. El validador exige contenido en la escritura declarada, dirección coherente, variante real, fuente/titular, derechos/privacidad, originalidad, y cobertura `development`/`validation`/`test` por cada variante. Expone `documents[]` para el puente documental; los hashes corresponden al texto literal conservado, no a un archivo PDF/DOCX no procesado.
+
+La versión del catálogo de etiquetas pasa a 1.2.0 para registrar Bokmål `nb`/`nb-NO` y Nynorsk `nn`/`nn-NO` como coberturas separadas del grupo noruego `no`. No eliminar esa distinción. No confundir los idiomas `ar`, `ur` y `fa`, aunque su escritura sea Arab.
+
+Siguiente sesión: seguir adquiriendo/encargando material original y autorizado, idioma y variante por variante; incorporar corpus reales; revisar expedientes de derechos y gold; ejecutar `audit:own-data`; solo después ampliar las otras familias requeridas. No empezar la interpretación LNG-012.

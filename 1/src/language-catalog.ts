@@ -7,7 +7,7 @@
  */
 import type { UnicodeScriptCode, ScriptDirection } from "./unicode-script-profile.js";
 
-export const LANGUAGE_CATALOG_VERSION = "1.1.0" as const;
+export const LANGUAGE_CATALOG_VERSION = "1.2.0" as const;
 export const LANGUAGE_CATALOG_EXPECTED_COUNT = 30;
 export const MAX_LANGUAGE_TAG_UNITS = 128;
 
@@ -99,7 +99,7 @@ export const LANGUAGE_CATALOG: readonly LanguageCatalogEntry[] = Object.freeze([
   makeEntry("cs", "Checo", "Čeština", ["Latn"], "ltr", ["cs-CZ"]),
   makeEntry("th", "Tailandés", "ไทย", ["Thai"], "ltr", ["th-TH"]),
   makeEntry("da", "Danés", "Dansk", ["Latn"], "ltr", ["da-DK"]),
-  makeEntry("no", "Noruego", "Norsk", ["Latn"], "ltr", ["no-NO"]),
+  makeEntry("no", "Noruego (Bokmål y Nynorsk)", "Norsk", ["Latn"], "ltr", ["no-NO", "nb", "nb-NO", "nn", "nn-NO"]),
   makeEntry("ta", "Tamil", "தமிழ்", ["Taml"], "ltr", ["ta-IN", "ta-LK", "ta-SG"])
 ]);
 

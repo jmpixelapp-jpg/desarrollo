@@ -33,3 +33,8 @@ Los corpora externos de evaluación tienen otro manifiesto (language-corpus-mani
 ## Entrada local de recursos propios
 
 Usa `npm --prefix 1 run stage:own-data -- --help` para incorporar un archivo local creado por el equipo o encargado con derechos documentados a favor del proyecto. El proceso conserva bytes, calcula SHA-256 y actualiza el manifiesto con revisión pendiente por defecto. No descarga ni genera datasets. Lee `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` antes de usarlo; incorporar un archivo no completa el idioma ni abre G-DATA-30.
+
+
+## Ingreso de corpus literarios/diálogo/gold
+
+Desde LNG-011B.3, estos recursos se aportan como JSONL 1.0.0, una fila por documento, con fuente, titular, variante, script/dirección, derechos/privacidad, originalidad y partición. Cada variante exige tres fuentes/particiones, dos titulares y dos géneros. Los contadores se derivan del texto, no se suministran manualmente. Consulta `docs/LANGUAGE_CORPUS_JSONL.md`; no confundas los fixtures de tests con datos adquiridos.

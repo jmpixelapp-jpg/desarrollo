@@ -1569,3 +1569,12 @@ CI [#46704554145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4670
 El workflow reporta fallo solo por la compilación de Área 3 (TS2345/TS18048/TS2532 en su archivo \`src/multilingual-corpus-readiness.ts\`); sus pruebas e integración se saltaron. No se modificó Área 3. Reporte DATA-21: \`reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`.
 
 Los resultados partial son deliberados por el límite de una unidad, no un fallo de la pasada completa. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30, corpus humano recibido = 0, interpretación BLOQUEADA.
+
+
+## DATA-22 — presupuesto parcial de grafemas, citas y números (2026-12-01)
+
+Paquete: **0.12.70**. La auditoría ejecuta pruebas con un presupuesto mínimo en tres capas por cada uno de los 97 tags. Resultado CI [#46705341634](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46705341634): Área 2 build success, suite 893/893, auditor success. Grafemas 97/97 partial intencionales (14.578 unidades UTF-16 pendientes); citas 97/97 (9.215); números 97/97 (194). La pasada de unidades DATA-21 suma 97/97 partial (9.672). El procesamiento completo DATA-20 sigue 97/97 complete.
+
+El build de Área 3 falla externamente (TS2345/TS18048/TS2532 en \`src/multilingual-corpus-readiness.ts\`); sus pruebas e integración se saltan. No se modificó Área 3. Ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; informe: \`reports/DATA-22-layer-budgets-97-2026-12-01.json\`.
+
+Los cortes partial son intencionales para QA de presupuesto: el texto pendiente no se contabiliza y se conserva. Corpus QA sigue AI-assisted, no humano ni gold. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.

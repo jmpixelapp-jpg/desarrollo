@@ -373,6 +373,19 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       } catch(error) {
         resourceSummary.error=error instanceof Error?error.message:String(error);
         pendingCorpusResourceCount+=1;
+        if(resourceSummary.status==="blocked") {
+          const blockedVariants=Array.isArray(resource.variantTags)
+            ? [...new Set(resource.variantTags.filter(tag=>typeof tag==="string" && manifest.targetVariantTags.includes(tag)))]
+            : [];
+          resourceSummary.variants=blockedVariants;
+          for(const tag of blockedVariants) {
+            const row=variantRows.get(tag);
+            if(row) {
+              row.resourceCount+=1;
+              row.pendingResourceCount+=1;
+            }
+          }
+        }
       }
       resourceRows.push(safeReportResource(resourceSummary));
     }

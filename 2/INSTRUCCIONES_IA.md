@@ -202,3 +202,10 @@ Inventario actual: 2/14 familias con recursos estructurales, 30/97 tags base, 67
 Área 2 implementa DATA-15 para auditar por separado los 30 JSONL v0.3.0/960 filas que Área 1 mantiene fuera de manifest.resources. El parser propio verifica el índice, rutas exactas, UTF-8, tamaño, Git blob SHA-1, SHA-256, esquema, IDs, autoría assistant-generated-original-draft, política no-third-party-dataset-used y estado pending-native-speaker-review. Reutiliza solo conceptIds validados por DATA-12 para comparar con 48 conceptos activos por idioma; marca comparison complete solo si verifica los 30. El resultado aparece en la CLI como auditoría no registrada y no incrementa los recursos/entradas activos ni corpus humano.
 
 Al continuar, revisar primero HEAD/CI. Preservar esta separación. No activar v0.3.0 hasta que haya revisión lingüística competente y acuerdo del dueño de Área 1; no llamar gold o humano a los borradores AI-assisted. La prioridad P0 sigue siendo recibir corpus original propio, con procedencia, derechos y revisión, por idioma/variante, y demostrar extracción antes de interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

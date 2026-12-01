@@ -11,7 +11,8 @@
     "bench": "node bench/stream-reader-benchmark.mjs",
     "audit:iana": "npm run build && node scripts/audit-iana-language-subtag-registry.mjs",
     "acquire:cldr-reference": "node scripts/acquire-cldr-reference-data.mjs",
-    "verify:cldr-reference": "node scripts/acquire-cldr-reference-data.mjs --check"
+    "verify:cldr-reference": "node scripts/acquire-cldr-reference-data.mjs --check",
+    "audit:own-data": "npm run build && node scripts/audit-own-language-packages.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -164,5 +164,5 @@ export function sha256Bytes(value: Uint8Array): string {
 /** SHA-256 propio del contenido UTF-8 de una cadena. */
 export function sha256Utf8(value: string): string {
   assertString(value);
-  return sha256Bytes(encodeUtf8(value));
+  return sha256Bytes(utf8Encode(value));
 }

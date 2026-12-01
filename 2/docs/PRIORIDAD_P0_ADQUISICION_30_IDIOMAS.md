@@ -189,3 +189,12 @@ Antes de consumir un recurso, Área 2 debe registrar su resourceId, idioma/varia
 - E2E de snapshots de Área 3: añadida y pendiente de ejecución en la CI afectada; aun aprobada, no abre G-EXTRACT-30.
 
 La próxima sesión de Área 2 debe comenzar por la auditoría de cobertura real y recursos, atender los bloqueos de entrada que impidan adquirir datos y después implementar extracción medible. No iniciar nuevas familias de interpretación.
+
+
+## 14. Primer extractor propio de superficie DATA-02/03 — 2026-11-30
+
+Se añadió `src/source-surface-observations.ts` 0.1.0 como primer paso de adquisición propia para los 30 códigos declarados. Recupera puntos de código, fragmentos literales, offsets UTF-16, escritura/categoría/dirección aproximadas, tramos y contadores con presupuestos. La API está exportada desde `src/index.ts`; siete grupos de pruebas sintéticas propios cubren una muestra por cada código y casos Unicode/RTL/límites.
+
+**No es validación integral 30/30:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no ha sido evaluado con corpus gold reales por idioma. G-DATA-30 continúa 0/30 y G-EXTRACT-30 continúa 0/30 integralmente validado. La Fase 2 sigue bloqueada. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+
+La auditoría de propiedad OWN-02-01 se registró parcialmente cerrada en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`. Los módulos inspeccionados no muestran delegación a paquetes/servicios externos, pero el árbol transitivo, la procedencia de tablas embebidas y la sustitución de APIs Unicode del runtime por algoritmos propios siguen pendientes (OWN-02-02).

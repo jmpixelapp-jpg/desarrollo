@@ -2458,3 +2458,13 @@ Se identificó que Área 1 declara soporte de lectura y offset mapping UTF-32LE/
 Se retiró `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` porque importaba `../../../1/dist/index.js`, vulnerando la independencia entre áreas. Se amplió `tests/multilingual-document-snapshot.test.mjs` con round-trip JSON de un DTO upstream simulado, fidelidad de texto y comprobaciones UTF-16. Esto es prueba de contrato del consumidor, **no prueba del lector real de Área 1**. Los 30 códigos se aceptan en el consumidor; LANG-01 permanece sin validar para todos hasta tener fixtures reales de salida del productor y una E2E válida.
 
 Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e integración 2→3 correctas; falla solo un test unitario de Área 2 por versión esperada obsoleta (0.12.26 frente a 0.12.27). El error TS2322 documentado anteriormente no aparece en este run y queda como antecedente histórico, no como bloqueo actual confirmado.
+
+## CI verificada del snapshot — 2026-12-01 (commit `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`)
+
+- Área 3 #46545993745: **SUCCESS**, typecheck correcto, **1083/1083** pruebas aprobadas.
+- Integración 2→3 #46545993509: typecheck/build de ambas áreas correctos; suite Área 3 correcta; prueba real 2→3 correcta. El workflow termina FAILURE porque la suite unitaria de Área 2 tiene 1 fallo: `2/tests/domain-extraction-audit-adapter.test.mjs:200`, espera versión `0.12.26` pero el código entrega `0.12.27`.
+- Integración global 1→2→3 #46545993566: typecheck/build de las tres áreas correctos; Área 1 aprobó su suite; Área 3 aprobó su suite; las pruebas reales de integración cruzada pasaron. El workflow termina FAILURE por el mismo test de Área 2.
+- La prueba de snapshot serializado añadida a Área 3 está incluida en las 1083 aprobadas.
+- La prueba acoplada a `1/dist` ya no existe.
+
+**Lectura correcta:** el consumidor Área 3 y los puentes de integración actuales funcionan en este snapshot; la suite unitaria de Área 2 conserva un fallo de expectativa de versión. La adquisición real de Área 1 para los 30 idiomas no queda validada por la suite de Área 3.

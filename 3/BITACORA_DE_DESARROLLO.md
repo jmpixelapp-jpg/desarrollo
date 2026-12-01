@@ -2913,3 +2913,15 @@ CI 2→3 #46545636433: compilación y build pasaron, suite de Área 3 e integrac
 ## 2026-12-01 — CI de corrección y verificación cruzada
 
 Commit de snapshot `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`. CI Área 3 #46545993745 SUCCESS: typecheck y **1083/1083** pruebas. CI 2→3 #46545993509: compilación/build, suite Área 3 e integración real 2→3 pasan; el workflow queda rojo por un fallo unitario de Área 2 que compara versión 0.12.26 esperada con 0.12.27 real en `2/tests/domain-extraction-audit-adapter.test.mjs:200`. CI global #46545993566: typecheck/build de las tres áreas, suite Área 1, suite Área 3 y pruebas de integración cruzada pasan; falla por la misma aserción de Área 2. Se confirma que el antiguo TS2322 no es el bloqueo actual. La prueba nueva de round-trip serializado de Área 3 está dentro de las 1083 aprobadas.
+
+## Reauditoría de HEAD — estado UTF-32 y workflows verdes
+
+Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canonicalizador de Área 1, el adaptador de Área 2, la matriz y los documentos de prioridad.
+
+**Hallazgo:** UTF-32LE/BE continúa declarado en el lector y el mapa byte↔UTF-16 de Área 1, pero no está aceptado por los validadores de encoding/BOM del modelo canónico de Área 1 ni por el adaptador de Área 2. El cálculo de BOM del modelo canónico tampoco contempla cuatro bytes. La incidencia se mantiene abierta en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`.
+
+**CI:** #46546265798 (Área 2→3) y #46546265787 (global 1→2→3) terminaron SUCCESS. No se interpreta el verde como prueba de UTF-32 ni como acreditación de adquisición 30/30.
+
+**Archivos actualizados en esta tanda:** estado, plan, matriz, directriz prioritaria y ficha de bloqueo UTF-32, además de esta bitácora. **No se modificaron archivos fuera de `3/`.**
+
+**Pruebas:** no se ejecutó código ni se añadieron pruebas de runtime en esta tanda; fue una reauditoría estática del código remoto y actualización documental. Las pruebas específicas UTF-32 del recorrido canónico quedan pendientes de las áreas propietarias. Puerta A ABIERTA; Fase B BLOQUEADA.

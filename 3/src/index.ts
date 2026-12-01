@@ -126,3 +126,5 @@ export * from "./multilingual-locale-guideline-coverage.js";
 export * from "./multilingual-source-intake-batch.js";
 
 export * from "./multilingual-human-response-receipt.js";
+
+export * from "./multilingual-linguistic-review.js";

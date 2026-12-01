@@ -437,3 +437,24 @@ Decisiones admitidas: `accept`, `revise`, `reject`, `abstain`.
 La función no certifica que las personas sean realmente independientes, que hayan leído el original, ni que su criterio lingüístico sea correcto. Las referencias de evidencia deben apuntar a registros privados auditables. Aun con dos aceptaciones o adjudicación favorable, `admittedToCorpus=false` y `countsAsHumanCorpus=false`: hace falta un procedimiento de admisión separado con trazabilidad y aprobación autorizada.
 
 Pruebas: `tests/multilingual-linguistic-review.test.mjs`, con consenso positivo/negativo, desacuerdo, adjudicación, abstención, conflicto de interés, identidad de revisor duplicada, autor/revisor coincidente y consistencia de variante/guía.
+
+
+## 43. Integración de revisiones con cobertura 30/97 — 2026-12-01
+
+Se amplió \`scripts/multilingual-human-response-coverage.mjs\` para aceptar un segundo manifiesto opcional de revisiones independientes. Cada línea del manifiesto de revisiones tiene esta estructura:
+
+\`\`\`json
+{"responseId":"response:es-mx:0001","reviews":[{"reviewId":"review:001","responseId":"response:es-mx:0001","language":"es","variantTag":"es-MX","reviewerReference":"reviewer:pseudo-001","role":"reviewer-1","decision":"accept","reviewedAt":"2026-12-01T13:00:00Z","guidelineVersion":"guideline:es-mx:v1","evidenceReference":"vault:review-evidence/001","conflictOfInterest":false,"independentReviewAttestation":true},{"reviewId":"review:002","responseId":"response:es-mx:0001","language":"es","variantTag":"es-MX","reviewerReference":"reviewer:pseudo-002","role":"reviewer-2","decision":"accept","reviewedAt":"2026-12-01T13:05:00Z","guidelineVersion":"guideline:es-mx:v1","evidenceReference":"vault:review-evidence/002","conflictOfInterest":false,"independentReviewAttestation":true}]}
+\`\`\`
+
+Ejecutar con ambos manifiestos:
+
+\`\`\`sh
+node scripts/multilingual-human-response-coverage.mjs staging-human-responses/manifest.jsonl staging-human-responses/reviews.jsonl
+\`\`\`
+
+El reporte incorpora \`independentlyReviewedResponses\` y \`reviewAcceptedAwaitingAdmission\` por variante, idioma y resumen global. Solo cuenta una revisión completa cuando los metadatos superan \`assessMultilingualLinguisticReviews\` y la respuesta tiene bytes verificados. Los consensos de rechazo también figuran como revisados, pero no como aceptados. Las respuestas sin revisión completa, con revisor duplicado, autor/revisor coincidente o alcance discordante no incrementan el contador.
+
+El archivo de revisiones es opcional; sin él, los contadores de revisión permanecen en cero. Registros malformados se contabilizan separadamente. Una revisión aceptada sigue siendo \`reviewAcceptedAwaitingAdmission\`: \`admittedHumanResponses\` permanece siempre en cero hasta que exista un proceso de admisión separado, documentado y autorizado.
+
+El manifiesto contiene únicamente referencias y metadatos; no debe incluir respuestas, notas privadas ni datos identificables. Las afirmaciones de independencia y ausencia de conflicto siguen siendo declaraciones que requieren controles organizativos y evidencia externa.

@@ -15,8 +15,8 @@ export const ORTHOGRAPHY_PROFILES = Object.freeze({
   ja: { script: "Japanese-mixed", markers: "々ー", notes: "Se requiere análisis de secuencias Han/Hiragana/Katakana; no se infiere lectura." },
   pt: { script: "Latin", markers: "ãõáâàéêíóôúç", notes: "Las señales son compatibles, no exclusivas." },
   it: { script: "Latin", markers: "àèéìíîòóùú", notes: "El inventario latino compartido no identifica italiano." },
-  ar: { script: "Arabic", markers: "ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوي", notes: "No se evalúa vocalización, dialecto ni forma caligráfica." },
-  ko: { script: "Hangul", markers: "ㄱㄲㄳㄴㄵㄶㄷㄸㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅃㅄㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", notes: "Señal de escritura, no segmentación de eojeol ni morfología." },
+  ar: { script: "Arabic", markers: "", notes: "No se evalúa vocalización, dialecto ni forma caligráfica." },
+  ko: { script: "Hangul", markers: "", notes: "Señal de escritura, no segmentación de eojeol ni morfología." },
   nl: { script: "Latin", markers: "ĳ", notes: "La secuencia ij no es exclusiva ni obligatoria." },
   hi: { script: "Devanagari", markers: "़ािीुूृेैोौंःँ्", notes: "Señales de escritura, no validación de hindi frente a otras lenguas devanagari." },
   bn: { script: "Bengali", markers: "ড়ঢ়য়ৎংঃঁ", notes: "Señales de escritura, no validación lingüística." },
@@ -27,15 +27,15 @@ export const ORTHOGRAPHY_PROFILES = Object.freeze({
   fa: { script: "Arabic", markers: "پچژگک", notes: "Señales compatibles con persa, no certifican idioma ni dialecto." },
   id: { script: "Latin", markers: "", notes: "El alfabeto latino común no discrimina indonesio." },
   vi: { script: "Latin", markers: "ăâđêôơư", notes: "Las señales son compatibles, no exclusivas; tonos combinantes requieren cuidado." },
-  el: { script: "Greek", markers: "αβγδεζηθικλμνξοπρστυφχψω", notes: "No distingue por sí solo griego moderno de otros usos del alfabeto." },
-  he: { script: "Hebrew", markers: "אבגדהוזחטיכלמנסעפצקרשת", notes: "No exige ni presupone niqqud." },
+  el: { script: "Greek", markers: "", notes: "No distingue por sí solo griego moderno de otros usos del alfabeto." },
+  he: { script: "Hebrew", markers: "", notes: "No exige ni presupone niqqud." },
   uk: { script: "Cyrillic", markers: "ґєії", notes: "Señales compatibles con ucraniano, no certifican idioma." },
   ro: { script: "Latin", markers: "ăâîșț", notes: "Las señales son compatibles, no exclusivas." },
   cs: { script: "Latin", markers: "áčďéěíňóřšťúůýž", notes: "Las señales son compatibles, no exclusivas." },
-  th: { script: "Thai", markers: "กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ", notes: "El espacio no delimita palabras tailandesas." },
+  th: { script: "Thai", markers: "", notes: "El espacio no delimita palabras tailandesas." },
   da: { script: "Latin", markers: "æøå", notes: "Las señales son compatibles, no exclusivas." },
   no: { script: "Latin", markers: "æøå", notes: "No distingue Bokmål/Nynorsk ni separa préstamos." },
-  ta: { script: "Tamil", markers: "அஆஇஈஉஊஎஏஐஒஓஔஃ", notes: "Señales de escritura, no segmentación morfológica." }
+  ta: { script: "Tamil", markers: "", notes: "Señales de escritura, no segmentación morfológica." }
 } as const);
 
 export type TargetLanguage = keyof typeof ORTHOGRAPHY_PROFILES;

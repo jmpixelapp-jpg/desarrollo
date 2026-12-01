@@ -233,3 +233,21 @@ Continuar LNG-011A.3/LNG-011B bajo PROPIO-01: diseñar el esquema interno de paq
 ## 14. Hito CLDR de referencia validado
 
 La subcapa CLDR 49 está publicada bajo `data/reference/cldr/49/`, con 30/30 locale XML, root fallback, LICENSE, manifiesto y verificador propio. CI #46548448481 aprobó typecheck/build, Área 1 866/866, Área 2 666/666, Área 3 1085/1085 e integración 21/21. El resultado solo valida una referencia externa aislada; no completa paquetes propios. El siguiente paso sigue siendo la construcción del esquema y pipeline propio de datos/corpus para alcanzar G-DATA-30.
+
+
+## 15. Paquetes propios de datos lingüísticos — LNG-011B
+
+El esquema y la puerta de aceptación están en `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`. El registro maestro y las 30 plantillas vacías están en `data/own-language-packs/`. El validador TypeScript se encuentra en `src/language-data-package.ts` y su API se exporta desde `src/index.ts`; el auditor local de archivos se encuentra en `scripts/audit-own-language-packages.mjs`; las pruebas están en `tests/language-data-package.test.mjs` y `tests/own-language-package-registry.test.mjs`.
+
+**Comando:** `npm --prefix 1 run audit:own-data`. Construye el paquete, valida los 30 manifiestos y verifica cada archivo/byteLength/SHA-256 por streaming. El informe distingue READY_OFFLINE, PARTIAL, PENDING y BLOCKED. Las plantillas vacías se informan como PENDING, no como datos.
+
+### Estado inicial de esta capa
+
+- Plantillas por idioma: 30/30 creadas.
+- Recursos reales dentro de esas plantillas: 0.
+- Paquetes READY_OFFLINE: 0/30.
+- G-DATA-30: BLOQUEADO.
+
+### Siguiente tarea
+
+Completar la adquisición/creación real de recursos propios por idioma y variante, respetando las 14 familias y derechos. Empezar por un piloto de escritura latina, Han (simplificado/tradicional) y árabe/RTL para probar el pipeline multiescritura; ningún piloto cuenta como idioma completo hasta cumplir todas sus variantes/familias. Después ampliar al resto, sin saltar a LNG-012.

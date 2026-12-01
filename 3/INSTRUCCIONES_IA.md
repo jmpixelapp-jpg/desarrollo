@@ -208,3 +208,10 @@ Antes de seleccionar cualquier tarea, lee íntegramente `docs/PRIORIDAD_30_IDIOM
 Se amplió `src/multilingual-interpretation-evaluation.ts` para que cada ejecución informe siempre los 30 idiomas objetivo en `languageCoverage`, incluso cuando no existan documentos/unidades/gold. Distingue `not-evaluated`, `partial` y `measured`; este último solo se refiere a los fenómenos presentes con gold y cobertura completa, nunca a competencia global del idioma.
 
 No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantener el gate de adquisición, los derechos y el gold humano como condiciones obligatorias.
+
+
+## Interpretación real — cobertura explícita 30 idiomas (v0.2.0)
+
+Se amplió `src/multilingual-interpretation-evaluation.ts` para que cada ejecución informe siempre los 30 idiomas objetivo en `languageCoverage`, incluso cuando no existan documentos/unidades/gold. Distingue `not-evaluated`, `partial` y `measured`; este último solo se refiere a los fenómenos presentes con gold y cobertura completa, nunca a competencia global del idioma.
+
+No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantener el gate de adquisición, los derechos y el gold humano como condiciones obligatorias.

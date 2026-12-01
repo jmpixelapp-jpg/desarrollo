@@ -2546,3 +2546,14 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Área 3 CI del código y pruebas: **1123/1123**, cero fallos.
 - [ ] Integración Área 2→3 y global del commit documental final: en ejecución en última consulta.
 - [ ] Paquetes auténticos y gold adjudicado por idioma: pendiente, 0/30.
+
+
+## Avance 2026-12-01 — integridad de identidad documental
+
+- [x] Agrupar extractos por documento fuente y comprobar coherencia de propietario, referencia y digest original.
+- [x] Invalidar todos los registros de una identidad documental cuando cruza particiones.
+- [x] Rechazar digests originales o canónicos repetidos entre identidades documentales diferentes.
+- [x] Añadir pruebas de duplicación, fuga, metadatos incoherentes y extractos legítimos de un mismo documento.
+- [x] Área 3 CI: 1126/1126, cero fallos; integración Área 2→3: 715/715 + 1126/1126 + 15/15.
+- [ ] Confirmar integración global del mismo commit.
+- [ ] Recibir originales autorizados y evidencia de Área 1; adquisición acreditada 0/30.

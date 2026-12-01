@@ -178,3 +178,12 @@ Los 60 pares actuales son exactamente `lexicon` y `orthography-unicode` para la 
 - Los 30 paquetes permanecen `PARTIAL`; G-DATA-30 permanece `BLOCKED`. El progreso estructural no desbloquea la fase de interpretación.
 
 Evidencia de CI: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582265331. Type-check/build de las tres áreas correcto; el workflow global sigue fallando por tres referencias CLDR/UCD en Área 1 y cinco fallos del contrato de idiomas/variantes en Área 3. Las pruebas de los 30 paquetes léxicos y los 30 paquetes Unicode pasan.
+
+
+## Auditoría de la expansión léxica v0.3.0 — 2026-12-01
+
+Se verificaron además **30 archivos de borrador v0.3.0, 32 términos por idioma (960 filas)**. El mismo validador JSONL aplicado a los recursos activos y a estos borradores confirma esquema válido y **cero solapamiento de conceptId** con los 1.440 términos activos (48 por idioma). Una prueba de mutación demuestra que el auditor rechaza el caso de solapamiento si se introduce artificialmente en una copia temporal.
+
+Estos 960 términos siguen fuera de los manifiestos y no cuentan como adquisición aceptada. Son borradores originales asistidos por IA con revisión nativa pendiente. La integración permanece bloqueada hasta actualizar y probar el contrato/consumidor de Área 2; esta auditoría no cambia los 60 pares activos, los 1.298 pares faltantes ni el estado 0/30 READY_OFFLINE.
+
+Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46583625793. Type-check/build correctos; nuevas pruebas aprobadas. Workflow global no verde por los tres fallos CLDR/UCD previos de Área 1 y cinco fallos del catálogo de variantes de Área 3.

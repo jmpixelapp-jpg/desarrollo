@@ -801,3 +801,38 @@ export type {
   IanaRegistrySnapshotVerificationIssue,
   IanaRegistrySnapshotVerification
 } from "./language-subtag-registry.js";
+
+
+// PROPIO-01 / LNG-011B: paquetes propios de datos lingüísticos e integridad offline.
+export {
+  validateLanguageDataPackageManifest,
+  verifyLanguageDataPackageAssets,
+  LANGUAGE_DATA_PACKAGE_SCHEMA_VERSION,
+  LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES,
+  MAX_LANGUAGE_DATA_PACKAGE_RESOURCES,
+  MAX_LANGUAGE_DATA_PACKAGE_VARIANTS,
+  MAX_LANGUAGE_DATA_PACKAGE_RESOURCE_BYTES,
+  MAX_LANGUAGE_DATA_PACKAGE_TOTAL_BYTES,
+  MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNKS,
+  MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
+} from "./language-data-package.js";
+export type {
+  LanguageDataResourceFamily,
+  LanguageDataResourceFormat,
+  LanguageDataResourceReviewStatus,
+  LanguageDataCorpusStats,
+  LanguageDataResourceReview,
+  LanguageDataPackageResource,
+  LanguageDataPackageManifest,
+  LanguageDataPackageCompleteness,
+  LanguageDataPackageSuccess,
+  LanguageDataPackageFailure,
+  LanguageDataPackageResult,
+  LanguageDataPackageAssetStream,
+  LanguageDataPackageIntegritySuccess,
+  LanguageDataPackageIntegrityMismatch,
+  LanguageDataPackageIntegrityFailure,
+  LanguageDataPackageIntegrityResult,
+  LanguageDataPackageDigestLimits,
+  VerifyLanguageDataPackageAssetsInput
+} from "./language-data-package.js";

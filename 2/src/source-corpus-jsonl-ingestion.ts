@@ -734,6 +734,7 @@ export function signSourceCorpusJsonlResource(
   roleValue: unknown,
   privateKeyPemValue: unknown
 ): SourceAcquisitionAttestation {
+  ingestSourceCorpusJsonlResource(input);
   const resource = readResource(input.resource);
   const review = requireApprovedCorpusReview(resource);
   const signerReference = requiredString(signerReferenceValue, "signerReference", 256);

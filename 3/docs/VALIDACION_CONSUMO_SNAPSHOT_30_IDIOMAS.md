@@ -100,3 +100,13 @@ Por tanto:
 - LANG-01 no se marca validado para ninguno de los 30 a partir de estas pruebas.
 - La integración real 1→3 queda pendiente de un fixture serializado producido por Área 1 y compartido mediante contrato, o de una orquestación de integración aprobada que no importe código fuente/artefactos privados entre carpetas.
 - El workflow 2→3 más reciente #46545636433 completó typecheck/build, suite Área 3 e integración 2→3; falló únicamente la suite unitaria de Área 2 por una aserción de versión obsoleta (`expected 0.12.26; actual 0.12.27` en `2/tests/domain-extraction-audit-adapter.test.mjs:200`). El antiguo bloqueo TS2322 no aparece en esta ejecución y no debe seguir describiéndose como bloqueo actual sin nueva evidencia.
+
+## CI verificada del snapshot — 2026-12-01 (commit `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`)
+
+- Área 3 #46545993745: **SUCCESS**, typecheck correcto, **1083/1083** pruebas aprobadas.
+- Integración 2→3 #46545993509: typecheck/build de ambas áreas correctos; suite Área 3 correcta; prueba real 2→3 correcta. El workflow termina FAILURE porque la suite unitaria de Área 2 tiene 1 fallo: `2/tests/domain-extraction-audit-adapter.test.mjs:200`, espera versión `0.12.26` pero el código entrega `0.12.27`.
+- Integración global 1→2→3 #46545993566: typecheck/build de las tres áreas correctos; Área 1 aprobó su suite; Área 3 aprobó su suite; las pruebas reales de integración cruzada pasaron. El workflow termina FAILURE por el mismo test de Área 2.
+- La prueba de snapshot serializado añadida a Área 3 está incluida en las 1083 aprobadas.
+- La prueba acoplada a `1/dist` ya no existe.
+
+**Lectura correcta:** el consumidor Área 3 y los puentes de integración actuales funcionan en este snapshot; la suite unitaria de Área 2 conserva un fallo de expectativa de versión. La adquisición real de Área 1 para los 30 idiomas no queda validada por la suite de Área 3.

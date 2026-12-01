@@ -2936,3 +2936,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Estado sin cambios en adquisición: 0/30 idiomas con corpus original acreditado, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. No se han creado datos sintéticos para llenar huecos.
 - Commit de reconciliación del catálogo: `e08b02f10256990e8696301a8ef1621566c4aad2`; pruebas y documentación subsiguientes registradas en commits posteriores.
 - CI del commit `ff6810d7a0841bd416edd690c8e7090fa0c17fe4`: workflows de Área 3, integración global y Área 2→3 en cola al momento de esta anotación. No se declara resultado antes de finalizar.
+
+## Corrección de validación BCP 47 para variantes noruegas — 2026-12-01
+
+- CI de commit `020889667f21955ea3d8cc26fe2e1da2799a0f8c` detectó dos fallos en Área 3: el evaluador rechazaba el alcance noruego con `nb`/`nn` y la prueba del catálogo asumía que cada tag debía comenzar literalmente por `no`.
+- Causa: el paquete se identifica por el código macrolingüístico `no`, pero las variantes Bokmål y Nynorsk usan subtags primarios `nb` y `nn`. El validador genérico solo admitía `no-*`.
+- Corrección aplicada en `src/multilingual-corpus-readiness.ts`: se permite `nb` y `nn` exclusivamente dentro del paquete `no`. La prueba del catálogo ahora verifica esa excepción y mantiene la correspondencia estricta para los otros 29 idiomas.
+- Documentación del catálogo actualizada. No se cambió ningún manifiesto de Área 1 ni se relajaron los controles de escritura, derechos, procedencia o integridad.
+- Commits de corrección: `0b1e9465945669c5d82ae18432a081ddaac3ab10` (validador), `a5707f18f321abaad667bff3fb361edc60827758` (prueba), `5790018f7cd8e7e318e0c700e566e8ef47eb3990` (documentación).
+- Los workflows que fallaron fueron Área 3 (#46561939358) e integración Área 2→3 (#46561939466), ambos por los dos errores anteriores. La integración global (#46561939331) seguía en ejecución al registrar el hallazgo. Los commits posteriores disparan nuevas ejecuciones; no se afirma aún que la corrección esté aprobada.

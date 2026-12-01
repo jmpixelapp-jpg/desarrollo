@@ -2,7 +2,7 @@
 
 **Módulo:** \`src/unicode-grapheme-audit.ts\`  
 **API pública:** \`auditGraphemeBoundaries\`, \`isGraphemeBoundary\`, \`isSafeGraphemeRange\`  
-**Estado:** primera implementación funcional; cobertura focalizada ejecutada, integración completa pendiente.
+**Estado:** primera implementación funcional, integrada en la suite de recorrido técnico RUNTIME-30; todavía depende de `Intl.Segmenter` y no representa un motor independiente del runtime.
 
 ## 1. Objetivo y límites
 
@@ -81,10 +81,17 @@ Resultado focalizado de esta implementación: 11/11 pruebas aprobadas con Node.j
 
 ## 7. Próximos pasos
 
-1. Ejecutar typecheck, build y toda la suite del paquete en Node >=22.13.0 con TypeScript ^5.9.3.
-2. Añadir corpus multilingüe por escritura y fixtures de grafemas complejos para cada uno de los 30 idiomas.
+1. Mantener typecheck, build y suite completa como requisito de cada cambio; la integración de dos cohortes está validada en Node 22 CI (Área 1 1112/1112).
+2. Ampliar casos negativos, combinantes, ZWJ, indicadores regionales, jamo y límites de fragmento por idioma; la suite integrada ya contiene una cohorte compleja sintética para cada idioma base.
 3. Definir una política de entorno/runtime para resultados persistidos y regresiones entre versiones Unicode.
 4. Conectar la validación de rangos a adaptadores de offsets sin acoplar este módulo a los paquetes de las otras áreas.
 5. Diseñar procesamiento por fragmentos con desplazamiento base, cuidando grafemas que puedan extenderse más allá de una frontera de fragmento.
 
 No se certifica cobertura lingüística completa ni soporte validado de los 30 idiomas mediante esta capacidad.
+
+
+## Integración RUNTIME-30 — 2026-12-01
+
+La auditoría de grafemas se ejecuta también desde el recorrido de documento canónico en `tests/runtime-30-integration.test.mjs`: dos muestras sintéticas por cada idioma base, 60 muestras, tres granularidades y 180 recorridos de segmentación. La cohorte compleja incluye marcas combinantes, vocalización, jamo, mezcla japonesa y otros casos de escritura. CI #4306 aprobó Área 1 1112/1112: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564.
+
+La cobertura ampliada no elimina la limitación principal: `Intl.Segmenter` sigue aportando los límites y depende del runtime/ICU. No se declara determinismo entre plataformas ni cierre RUNTIME-30.

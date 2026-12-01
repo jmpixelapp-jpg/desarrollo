@@ -58,6 +58,10 @@ La nueva operación `segmentCanonicalDocumentLanguage` quedó validada por CI in
 Esta integración valida recorrido de orden canónico, listas, separadores, offsets y presupuestos bajo el runtime de CI. No añade detección de idioma, evaluación gold ni cobertura productiva de los 30 idiomas/870 pares.
 
 
-## Prioridad 30 idiomas — límite de uso antes de G-DATA-30
+## Prioridad operativa vigente — RUNTIME-30 (2026-12-01)
 
-El hecho de que `Intl.Segmenter` acepte un locale o devuelva límites de palabra/oración no significa que el proyecto haya obtenido datos lingüísticos específicos para ese idioma, ni acredita precisión. ICU/CLDR pertenece al runtime anfitrión; no sustituye diccionarios, recursos morfológicos/sintácticos ni corpus gold del proyecto. Este módulo conserva su valor como adaptador técnico, pero ninguna de sus pruebas actuales cierra LNG-011 ni promueve un idioma. La adquisición de recursos para los 30 idiomas es P0; la interpretación lingüística se pospone hasta G-DATA-30. Ver `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+Este módulo es un adaptador de segmentación del runtime ECMAScript: usa `Intl.Segmenter` y, por tanto, depende de ICU/CLDR del entorno anfitrión. No es todavía un motor propio de segmentación lingüística ni garantiza paridad entre Node, navegador, Android WebView y Electron.
+
+La suite integrada `tests/runtime-30-integration.test.mjs` cubre dos muestras sintéticas originales por idioma base (60 muestras en total) en grafema, palabra y oración (180 recorridos), con offsets UTF-16 y reconstrucción exacta. La ejecución [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) aprobó Área 1 1112/1112 y la integración completa.
+
+Esta evidencia valida el recorrido técnico y los contratos, no la precisión gold, la detección de idioma, los 97 tags regionales ni el análisis morfológico/sintáctico. RUNTIME-30 sigue abierto. La adquisición de corpus y escritos pertenece a DATA-30 / Carpeta 2 después de cerrar el runtime; las referencias antiguas a G-DATA-30 como prioridad de Carpeta 1 quedan superadas por `INSTRUCCIONES_IA.md` y la arquitectura maestra.

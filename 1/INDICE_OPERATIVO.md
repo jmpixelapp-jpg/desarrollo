@@ -7,9 +7,11 @@
 2. [Responsabilidad y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md)
 3. [Arquitectura maestra y puertas de fase](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
 4. [Matriz de cobertura de idiomas](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
-5. [Perfiles y segmentación de runtime](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
-6. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
-7. Revisar tests y exports de src/ antes de modificar.
+5. [Prueba integrada de 30 idiomas, muestras y límites](docs/RUNTIME30_INTEGRATION_TESTS.md)
+6. [Estado actual por idioma y resultados CI](ESTADO_FASE_1_30_IDIOMAS.md)
+7. [Perfiles y segmentación de runtime](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
+8. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
+9. Revisar tests y exports de src/ antes de modificar.
 
 ## Organización de la carpeta
 - src/: runtime de idioma, escritura, segmentación, Unicode, offsets y lectores/estructuración documental.

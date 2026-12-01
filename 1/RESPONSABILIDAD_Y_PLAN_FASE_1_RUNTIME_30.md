@@ -25,4 +25,8 @@ No adquirir corpus ni ejecutar comprensión literaria profunda. Entrega a Área 
 
 ## Estado conocido
 
-Hay recursos léxicos y ortográficos presentes para 30/30 y 90 muestras originales sintéticas (3 por idioma), pero pendientes de revisión. Esto no acredita RUNTIME-30. No marcar ningún idioma aceptado sin pruebas del recorrido principal.
+Hay recursos léxicos y ortográficos propios declarados para 30/30 y 90 muestras originales sintéticas almacenadas (3 por idioma), pendientes de revisión; su presencia no acredita RUNTIME-30. Además, la suite técnica integrada `tests/runtime-30-integration.test.mjs` ejecuta dos muestras originales de QA por cada idioma base (60 en total) en grafema, palabra y oración (180 recorridos), con reconstrucción exacta y offsets UTF-16. CI #4306 aprobó Área 1 1112/1112 y la integración cruzada completa. Estas muestras de QA también son sintéticas: no son corpus empírico ni evaluación gold, y no bastan para marcar un idioma aceptado. La aceptación por idioma sigue pendiente de entradas reales, reglas, ambigüedad, variantes y pruebas específicas conforme a los criterios anteriores.
+
+## Evidencia técnica adicional — 2026-12-01
+
+La prueba integrada de dos cohortes por idioma y su CI están documentadas en [RUNTIME30_INTEGRATION_TESTS.md](docs/RUNTIME30_INTEGRATION_TESTS.md) y [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). Mantener separados recursos declarados, muestras de QA, procesamiento técnico y aceptación lingüística completa.

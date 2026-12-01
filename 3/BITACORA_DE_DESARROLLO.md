@@ -3130,3 +3130,17 @@ Los resultados confirman compilación, pruebas unitarias y contratos técnicos d
 **Pruebas añadidas:** `tests/multilingual-interpretation-evaluation.test.mjs` comprueba 30 filas cuando no hay gold y 1 idioma medido/29 no evaluados cuando solo existe evidencia gold en español.
 
 **Datos:** no se descargó ni incorporó corpus; no se modificó el estado 0/30. No se infieren métricas reales a partir de fixtures sintéticos. CI pendiente para este cambio.
+
+
+### 2026-12-01 — Evaluador gold 30 idiomas v0.2.0 y CI
+
+**Cambio:** se añadió `languageCoverage` al informe de `src/multilingual-interpretation-evaluation.ts`. La salida enumera siempre los 30 idiomas, con documentos test/evaluados, fenómenos presentes, gold positivo, unidades analizadas/abstenidas, cobertura y estado `not-evaluated` / `partial` / `measured`. La etiqueta `measured` se limita a los grupos de fenómeno presentes; no implica dominio del idioma completo.
+
+**Pruebas:** dos escenarios nuevos verifican los 30 registros de cobertura cuando falta gold y el caso de un solo idioma con gold (1 medido, 29 no evaluados).
+
+**CI del commit `6fb5dd749fdce627dbd7fcff5c4547f4501b0625`:**
+- Área 3 [#46553281855](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281855): SUCCESS, **1122/1122**.
+- Área 2→3 [#46553281685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281685): SUCCESS, **715/715 + 1122/1122 + 15/15**.
+- Global 1→2→3 [#46553281743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281743): SUCCESS, **892/892 + 715/715 + 1122/1122 + 21/21**.
+
+No se descargó ni incorporó corpus. La cobertura de adquisición real sigue 0/30; las pruebas sintéticas validan únicamente los cálculos/estados del evaluador.

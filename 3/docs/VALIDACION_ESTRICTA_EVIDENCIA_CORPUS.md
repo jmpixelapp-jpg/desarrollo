@@ -1,0 +1,38 @@
+# Puerta de admisión estricta de evidencia de corpus — Área 3
+
+**Versión del evaluador:** 0.2.0  
+**Fecha:** 2026-11-30  
+**Alcance:** contrato de consumo de evidencias serializadas de Área 1.  
+**Estado de adquisición:** 0/30 idiomas acreditados con corpus real completo; Puerta A abierta; Fase B bloqueada.
+
+## Objetivo
+
+Evitar que una plantilla vacía, una muestra sintética, un documento traducido o un manifiesto incompleto cuente como adquisición real para un idioma. El evaluador examina declaraciones recibidas; no descarga ni abre originales, no recalcula hashes, no autentica revisores y no decide legalmente si una licencia es suficiente.
+
+## Controles 0.2.0
+
+- `recordKind = single-language` y `goldBaseLanguages = [language]`; registros mixtos o de idioma desconocido no cuentan como corpus monolingüe.
+- `rightsBasis` y `dataClassification` no pueden ser `synthetic`.
+- `owned-nonpersonal` requiere `author-owned` o `direct-permission`; `public-nonpersonal` requiere `public-domain` u `open-license`.
+- `deidentified` exige `piiDisposition = redacted`.
+- La variante debe tener forma sintáctica BCP 47 y empezar por el código base del registro.
+- Cada escritura debe tener forma canónica ISO 15924; no se admiten duplicados.
+
+El umbral anterior permanece: tres documentos originales independientes, dos titulares/fuentes independientes, dos géneros/registros, tres particiones sin fuga documental, original recuperable, derechos y privacidad aprobados, dos revisores gold, adjudicación, digests verificados y extracción completa.
+
+## Relación con el manifiesto de Área 1
+
+LNG-003D 1.1.0 contiene `kind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition`; estos campos deben transportarse al DTO de Área 3. Los campos `sourceOrigin` y `goldAdjudicated` no se expresan independientemente en el manifiesto consultado: Área 1 debe emitir attestations explícitas, versionadas y verificables. No inferir originalidad por idioma ni adjudicación por mera presencia de dos revisores.
+
+Separar proveedor de fuente y titular de derechos cuando sean entidades distintas.
+
+## Límites
+
+- BCP 47 se comprueba sintácticamente, no contra el registro IANA.
+- ISO 15924 se comprueba por forma canónica, no contra una versión oficial del registro.
+- Los estados de derechos, privacidad, originalidad, hash, gold y disponibilidad siguen siendo declaraciones del productor. `candidate-ready` solo significa preparado para revisión independiente.
+- Los fixtures sintéticos prueban el flujo de control; no son corpus ni evidencia de adquisición.
+
+## Siguiente paso
+
+Solicitar a Área 1 un DTO versionado con todos los campos requeridos y fixtures serializados trazables producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No pasar a interpretación hasta 30/30.

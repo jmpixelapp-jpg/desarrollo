@@ -11,6 +11,7 @@ const concepts = [
   ["FRIEND","amigo","noun"],["LIGHT","luz","noun"],["ROAD","camino","noun"],["MEMORY","memoria","noun"],
   ["RAIN","lluvia","noun"],["WINDOW","ventana","noun"],["VOICE","voz","noun"],["JOURNEY","viaje","noun"]
 ];
+const languageCodes = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const families = [
   "orthography-unicode","grapheme-segmentation","word-segmentation","sentence-segmentation",
   "lexicon","morphology","syntax","punctuation-typography","names-transliteration",
@@ -18,7 +19,7 @@ const families = [
 ];
 
 function fixture() {
-  const packages = Array.from({length:30},(_,i)=>({baseLanguage:"l"+String(i).padStart(2,"0"),manifestPath:"unused"}));
+  const packages = languageCodes.map((baseLanguage)=>({baseLanguage,manifestPath:"unused"}));
   let remaining=67;
   const manifests={};
   const sourceTexts={};

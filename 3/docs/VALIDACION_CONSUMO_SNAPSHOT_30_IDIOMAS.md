@@ -88,3 +88,15 @@ El workflow Área 2→3 #46545123501 sigue fallando antes de ejecutar pruebas po
 Workflow Área 3 #46545401672: **SUCCESS**, typecheck/build correctos, **1082/1082** pruebas, 0 fallidas. Este run incluye la corrección de texto de la aserción y la documentación del bloqueo UTF-32.
 
 Workflow Área 2→3 #46545401537: **FAILURE** antes de ejecutar las suites por el TS2322 en `2/src/narrative-graph-envelope.ts:717`. La E2E real de adquisición TXT permanece sin ejecutar hasta resolver ese bloqueo.
+
+## Corrección de alcance y estado — 2026-12-01
+
+**Esta nota sustituye cualquier afirmación anterior de que existe una E2E real Área 1→Área 3 ejecutable.** La prueba `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` importaba `../../../1/dist/index.js`, lo que viola el contrato de desarrollo independiente (no importar código de otra carpeta). Se eliminó para no consolidar ese acoplamiento.
+
+Se amplió `tests/multilingual-document-snapshot.test.mjs` con una prueba de ida/vuelta JSON de un DTO serializable de upstream que comprueba conservación literal, longitud UTF-16 y offsets de una secuencia combinante/emoji. Es una **prueba de contrato del consumidor con fixture**, no prueba el lector, decodificador, segmentador ni modelo canónico de Área 1.
+
+Por tanto:
+- Los 30 idiomas están cubiertos por fixtures del consumidor Área 3, no por pruebas ejecutadas del lector real.
+- LANG-01 no se marca validado para ninguno de los 30 a partir de estas pruebas.
+- La integración real 1→3 queda pendiente de un fixture serializado producido por Área 1 y compartido mediante contrato, o de una orquestación de integración aprobada que no importe código fuente/artefactos privados entre carpetas.
+- El workflow 2→3 más reciente #46545636433 completó typecheck/build, suite Área 3 e integración 2→3; falló únicamente la suite unitaria de Área 2 por una aserción de versión obsoleta (`expected 0.12.26; actual 0.12.27` en `2/tests/domain-extraction-audit-adapter.test.mjs:200`). El antiguo bloqueo TS2322 no aparece en esta ejecución y no debe seguir describiéndose como bloqueo actual sin nueva evidencia.

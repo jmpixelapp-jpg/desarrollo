@@ -18,6 +18,10 @@ La suite de pruebas contiene muestras originales sintéticas para las **97 etiqu
 
 La prueba `tests/multilingual-synthetic-fixtures.test.mjs` verifica cobertura única de las 97 etiquetas, metadatos de escritura, normalización NFC y rechazo de los registros sintéticos por `assessMultilingualCorpusReadiness`. Estas muestras solo ejercitan rutas técnicas: **no son corpus humano, no validan autenticidad regional y no deben contabilizarse como adquisición**. La ejecución local se realiza con `npm test`; no se declara CI aprobada hasta disponer de un resultado verificable.
 
+## Interpretación de los 30 idiomas — sprint de entrega
+
+El comando `npm run samples:analyze --prefix 3 -- --output RUTA` ejecuta `style-metrics` y `text-quality` sobre los 90 borradores originales sintéticos de Carpeta 1 (3 por cada idioma base), y produce un informe JSON con métricas y hallazgos por muestra. El informe conserva hash y procedencia del lote y marca explícitamente que no es corpus empírico, no tiene revisión humana y no es gold. Las métricas de estilo usan `Intl.Segmenter` del runtime cuando está disponible; son descriptivas y no equivalen a análisis gramatical completo ni validación lingüística nativa.
+
 ## Desarrollo
 
 Requiere Node.js 22.13 o superior y TypeScript 5.9 como herramienta de desarrollo.

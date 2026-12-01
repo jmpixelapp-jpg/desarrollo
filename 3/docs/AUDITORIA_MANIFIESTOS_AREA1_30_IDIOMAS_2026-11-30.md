@@ -42,11 +42,11 @@ Se inspeccionaron los 30 manifiestos publicados. Los 30 declaran `schemaVersion:
 | ta | 4 | 0 |
 | **Total** | **97 en manifiestos** | **0** |
 
-## Discrepancia crítica del catálogo noruego
+## Reconciliación del catálogo noruego
 
-El manifiesto actual `no/manifest.json` declara seis tags: `no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`. El snapshot de Área 3 conserva solo `no` y `no-NO`, con fecha de auditoría 2026-11-30 y total 93.
+El manifiesto `no/manifest.json` declara seis tags: `no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`. El snapshot de Área 3 se actualizó para incluir las seis etiquetas, por lo que el catálogo ejecutable queda alineado con el total de 97 tags de los manifiestos. Bokmål (`nb`) y Nynorsk (`nn`) se mantienen como variantes distintas y requieren evidencia propia; su inclusión en el alcance no significa que haya documentos adquiridos ni que se haya validado su representación.
 
-No se sincronizó automáticamente el snapshot: agregar `nb`/Bokmål y `nn`/Nynorsk cambia el alcance y requiere confirmación del responsable del catálogo. Hasta que se resuelva, existe una divergencia documentada de cuatro tags en el paquete noruego y el alcance ejecutable de 93 no debe presentarse como reflejo exacto del manifiesto actual.
+La reconciliación se implementó en `src/multilingual-corpus-target-variants.ts` y sus pruebas. No se modificó el manifiesto de Área 1.
 
 ## Implicaciones para el puente Área 1 → Área 3
 
@@ -61,11 +61,11 @@ No se sincronizó automáticamente el snapshot: agregar `nb`/Bokmål y `nn`/Nyno
 - Manifiestos auditados: 30/30.
 - Manifiestos con recursos declarados: 0/30.
 - Registros de corpus originales recibidos: 0.
-- Variantes con corpus aceptado: 0/93 del snapshot vigente de Área 3.
+- Variantes con corpus aceptado: 0/97 del snapshot vigente de Área 3.
 - Paquetes listos para evaluación offline: 0/30.
 
-La cifra 0/93 se refiere al alcance ejecutable snapshot de Área 3. La auditoría del productor muestra 97 tags en manifiestos debido a la discrepancia noruega; no equivale a 97 variantes cubiertas.
+La cifra 0/97 se refiere al alcance ejecutable reconciliado de Área 3. La inclusión de 97 tags define el objetivo de cobertura, no prueba que exista corpus para ninguna variante.
 
 ## Recomendación operativa para Área 1
 
-Entregar primero el DTO versionado y resolver formalmente el alcance noruego. Después, incorporar cada recurso con identidad de documento, idioma y variante gold, clasificación de originalidad, procedencia, titular/proveedor, derechos, privacidad, custodia, extracción, SHA-256 del original y texto canónico, partición y referencias de dos revisores más adjudicación. Área 3 volverá a evaluar solo los registros serializados que tengan evidencia trazable; no aceptará declaraciones sin respaldo verificable.
+Entregar primero el DTO versionado y aportar documentos originales diferenciados para cada una de las 97 variantes objetivo. Después, incorporar cada recurso con identidad de documento, idioma y variante gold, clasificación de originalidad, procedencia, titular/proveedor, derechos, privacidad, custodia, extracción, SHA-256 del original y texto canónico, partición y referencias de dos revisores más adjudicación. Área 3 volverá a evaluar solo los registros serializados que tengan evidencia trazable; no aceptará declaraciones sin respaldo verificable.

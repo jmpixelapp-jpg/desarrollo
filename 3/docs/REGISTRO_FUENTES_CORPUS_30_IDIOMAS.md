@@ -109,3 +109,17 @@ La ONU describe su corpus paralelo v1.0 como registros oficiales y documentos pa
 
 **Estado:** no descargado ni incorporado. Revisar licencia, versión, derechos, atribución y metadatos por documento antes de admisión. La condición de dominio público declarada por la ONU es un candidato fuerte, pero no reemplaza el control de procedencia y custodia definido para el proyecto.
 
+
+
+## Fuentes institucionales adicionales — 2026-11-30
+
+Para los ocho idiomas sin presencia en las listas Common Corpus/MOT se documentó investigación dirigida en `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`.
+
+- **sv:** Språkbanken (Project Runeberg y documentos del Riksdag; catálogo declara CC BY 4.0 en recursos concretos), ParlaMint 5.0 y ParlSpeech V2.
+- **he:** htext con releases CC0, CC BY y CC BY-SA separados por derechos de cada obra; Knesset Corpus como candidato parlamentario, licencia de release pendiente.
+- **cs/da:** ParlaMint 5.0 (CC BY 4.0), ParlSpeech V2 (CC0) y ParlLawSpeech 2026 (datos abiertos, revisar release exacto).
+- **no:** ParlaMint 5.0 y Norwegian Parliamentary Debates Dataset; confirmar licencia y cobertura Bokmål/Nynorsk.
+- **hi/ta:** Wikisource como índice de obras previamente publicadas, con verificación de originalidad y licencia por obra; no se seleccionaron textos concretos.
+- **ro:** Wikisource por obra; JRC-Acquis solo auxiliar paralelo/traducido, no corpus original automático.
+
+No descargar ni incorporar sin revisión de derechos, procedencia, originalidad y privacidad por registro. La búsqueda no cambia el estado: 0 documentos admitidos, 0/30 corpus reales.

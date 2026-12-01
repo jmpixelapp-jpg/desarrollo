@@ -104,3 +104,8 @@ La prueba usa una firma de revisor ausente junto con un límite de extracción i
 ## Orden fail-closed de la API firmada
 
 La API firmada valida el sobre y las firmas antes de parsear o extraer documentos. Una atestación faltante debe detenerse antes de cualquier presupuesto/proceso de extracción. El trust store debe proceder de configuración independiente controlada por el proyecto; no se aceptan claves privadas ni sobres dentro del repositorio.
+
+
+## Auditoría del registro real de Área 1 (2026-12-01)
+
+Se leyeron los 30 manifiestos publicados, sin inferir cobertura a partir de los nombres de idioma. El registro contiene 30/30 paquetes y suma exactamente 97 etiquetas de variante. En los 30 manifiestos inspeccionados hay cero recursos de las familias literary-corpus, dialogue-corpus o gold-evaluation. Por tanto, el importador está preparado y probado, pero no tiene todavía un lote de corpus narrativo real que procesar. Los recursos léxicos y ortográficos son familias separadas y no se convierten en corpus por estar presentes.

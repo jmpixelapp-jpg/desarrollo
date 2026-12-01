@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptArea1CorpusJsonlBatch } from "../dist/multilingual-corpus-area1-jsonl-adapter.js";
+import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
 function documentEvidence(overrides = {}) {
@@ -112,3 +113,26 @@ test("rechaza resultados rechazados o con versión desconocida", () => {
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "1.0.0", status: "rejected" }, scope), /JSONL 1.0.0 válido/);
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "2.0.0", status: "valid" }, scope), /JSONL 1.0.0 válido/);
 });
+
+test("el límite Área 1→3 no convierte metadatos de creación ausentes en evidencia admisible", () => {
+  const scope = createTargetCorpusVariantScope();
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: [documentEvidence({
+      projectCreationMode: undefined,
+      projectCreationReference: undefined,
+      originalityDeclarationReference: undefined
+    })]
+  };
+  const adapted = adaptArea1CorpusJsonlBatch(batch, scope);
+  const report = assessMultilingualCorpusReadiness(adapted);
+  const rejected = report.languages.find(item => item.language === "es").rejectedRecords[0];
+  assert.ok(rejected.reasons.includes("work-not-created-specifically-for-this-project"));
+  assert.ok(rejected.reasons.includes("project-specific-creation-reference-missing"));
+  assert.ok(rejected.reasons.includes("originality-declaration-not-traceable"));
+  assert.equal(report.languages.find(item => item.language === "es").acceptedDocumentCount, 0);
+});
+

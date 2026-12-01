@@ -2376,3 +2376,14 @@ La integración de memoria/conocimiento pasó Área 3 en el snapshot funcional: 
 Se incorporó `character-dialogue-audit` como fuente 17 del workflow. Requiere `options.events` con hablante, destinatario, orden temporal, tipo de intervención, conocimiento previo cuando aplique, enlaces explícitos y evidencia exacta. Reutiliza `auditCharacterDialogue` y `adaptCharacterDialogueReportToEditorialFindings`. No evalúa la semántica de la respuesta ni deduce conocimiento o intención. Eventos ambiguos y señales omitidas se propagan como parcialidad.
 
 Prueba nueva: `tests/character-dialogue-workflow.integration.test.mjs`. La matriz pasa a **17 fuentes ejecutables y 10 adaptadores aún no registrados**. CI pendiente.
+
+
+## 2026-11-30 — Flujo conversacional y calidad del diálogo integrados
+
+Se registraron dos operaciones adicionales:
+- `conversation-flow-audit`: requiere `options.turns` y admite `expositionRunThreshold` / `nonProgressRunThreshold` opcionales.
+- `dialogue-quality-audit`: requiere `options.utterances` y admite `monologueWordThreshold` / `voiceSimilarityThreshold` opcionales.
+
+Las operaciones reutilizan sus auditores y adaptadores. La similitud léxica de voz sin evidencia localizada permanece omitida; no se inventan fragmentos para hacerla publicable. Entradas ambiguas y señales no convertibles propagan parcialidad. Prueba nueva: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`.
+
+El workflow cuenta ahora con **19 fuentes ejecutables**; quedan **8 adaptadores** sin operación fuente registrada. CI pendiente.

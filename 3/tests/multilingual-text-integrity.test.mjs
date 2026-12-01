@@ -55,14 +55,14 @@ test("reports replacement characters as possible lossy decoding evidence", () =>
 test("reports mixed newline conventions without rewriting line endings", () => {
   const text = "uno\r\ndos\ntres\rcuatro";
   const result = analyzeMultilingualTextIntegrity(input(text));
-  assert.deepEqual(result.data.newlineStyles, ["LF", "CRLF", "CR"]);
+  assert.deepEqual(result.data.newlineStyles, ["CRLF", "LF", "CR"]);
   assert.equal(text, "uno\r\ndos\ntres\rcuatro");
 });
 
 test("keeps legitimate tabs and line breaks outside forbidden-control findings", () => {
   const result = analyzeMultilingualTextIntegrity(input("línea uno\n\tlínea dos\r\ntercera línea"));
   assert.equal(result.data.findingCounts["forbidden-control"], 0);
-  assert.deepEqual(result.data.newlineStyles, ["CRLF", "LF"]);
+  assert.deepEqual(result.data.newlineStyles, ["LF", "CRLF"]);
 });
 
 test("rejects invalid inputs and oversized text", () => {

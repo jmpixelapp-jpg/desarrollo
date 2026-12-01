@@ -2881,3 +2881,11 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [x] Type-check y build correctos en GitHub Actions.
 - [x] Suite completa de Área 3: 1.180/1.180 pruebas aprobadas, 0 fallidas (`ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`).
 - [ ] Revisar por separado los workflows de integración cruzada; no inferir su estado desde CI del paquete Área 3.
+
+## Contexto regional — siguiente capa técnica
+
+- [x] Implementar `multilingual-locale-context.ts` para validar etiquetas regionales/script sin confundirlas con el idioma base.
+- [x] Añadir pruebas para pt-BR/pt-PT, zh-Hans/zh-Hant, nb-NO/nn-NO, en-US/en-GB, discrepancias y etiquetas malformadas.
+- [ ] Consultar resultado de CI del HEAD exportado.
+- [ ] Construir especificaciones de variantes regionales solo con revisión humana y documentación original propia; no inferir convenciones a partir del nombre del locale.
+- [ ] No calibrar ni afirmar interpretación lingüística regional sin corpus humano propio y gold adjudicado.

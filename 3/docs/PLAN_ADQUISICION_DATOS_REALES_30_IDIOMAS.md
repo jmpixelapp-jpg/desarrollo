@@ -145,3 +145,13 @@ No se debe reducir el alcance omitiendo variantes del manifiesto. Si una variant
 Ningún idioma puede alcanzar `candidate-ready` si el DTO omite su lista explícita de variantes objetivo. El productor debe emitir `targetVariantTagsByLanguage` para los 30 idiomas, sincronizado con los manifiestos vigentes de Área 1. Una omisión genera `target-variant-scope-not-declared`; el reporte `not-scoped` es un bloqueo, no un estado neutral de adquisición.
 
 No construir el inventario a partir de las variantes encontradas en los archivos recibidos: debe proceder del registro maestro para que una variante ausente siga visible como faltante. La medida cierra una falsa señal de preparación, pero no cambia el conteo de corpus auténticos recibidos.
+
+## Actualización operativa LNG-011B.2 — 2026-11-30
+
+Área 1 ya dispone de un intake local propio para recursos creados por el equipo o encargados con derechos expresos: `1/scripts/stage-own-language-resource.mjs`. Preserva bytes y calcula SHA-256; no descarga ni genera datos. La auditoría local está en `1/scripts/audit-own-language-packages.mjs`. Leer primero `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` y `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`.
+
+Área 3 preparó:
+- `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`: brief de creación/encargo, derechos, privacidad, variantes, familias y entrega.
+- `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`: tablero de 30 lotes con estados de adquisición separados.
+
+Auditoría remota del registro Área 1: 30 manifiestos presentes, 30 con `resources: []`, registry `tracking-only`. No se localizaron ni contactaron autores, no se firmaron encargos, no se recibieron archivos y no se ejecutó auditoría local. El estado de paquetes completos permanece 0/30. El siguiente paso real es distribuir el brief, acordar los derechos mediante instrumentos privados revisados y recibir originales en el entorno local autorizado; no subir obras ni contratos a GitHub público.

@@ -307,3 +307,7 @@ Leer `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md` y la sección de corrección
 ## Continuidad LNG-011B.2 — intake local propio disponible
 
 Área 1 añadió `scripts/stage-own-language-resource.mjs` y `scripts/audit-own-language-packages.mjs`. Antes de preparar cualquier recurso propio, leer `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` y `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`. El intake solo recibe archivos locales `project-authored` o `project-commissioned`, preserva bytes y calcula SHA-256; no descarga, genera ni autoriza datos. Ver en Área 3 `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. No inventar autores, contratos, archivos ni contadores. Los manifiestos se mantienen vacíos hasta recibir evidencia real.
+
+## LNG-011C.1 — auditoría de alcance por variante
+
+Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` antes de proponer adquisición o marcar cobertura. La auditoría transcribe los 93 `targetVariantTags` de los 30 manifiestos Área 1: 0/93 con evidencia y 0/30 recursos. No inferir variante por país, ni agrupar tags regionales/escrituras. Resolver con Área 1 cualquier ambigüedad de alcance (en especial chino, árabe y noruego) sin modificar manifiestos desde Área 3. Cada encargo debe declarar `languageTag`, `variantTags`, script y dirección observados.

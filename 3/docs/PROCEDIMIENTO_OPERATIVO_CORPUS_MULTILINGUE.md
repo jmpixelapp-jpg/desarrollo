@@ -630,3 +630,22 @@ Cada caso incluye dos estímulos, objetivo de evaluación, comportamiento espera
 Las pruebas \`tests/multilingual-synthetic-contrastive-evaluation.test.mjs\` validan 90/90, cobertura de 30 idiomas, tres escenarios por idioma, estructura de pares, marcadores ficticios y exclusión de respuestas humanas/datos de terceros. Estos casos no son adaptaciones de las 97 variantes regionales: su alcance permanece \`base-language-only\`.
 
 No se aumenta la adquisición humana ni la cobertura regional validada. Antes de usar los estímulos para comparar rendimiento lingüístico, especialistas independientes deberán revisar cada par en su idioma y documentar las alternativas regionales pertinentes.
+
+
+## 55. Matriz técnica de escritura y puntuación para 30 idiomas — 2026-12-01
+
+Se añade \`tests/multilingual-writing-system-matrix.test.mjs\`, una matriz ejecutable de 30 muestras sintéticas de prueba que conecta los analizadores existentes \`analyzeMultilingualSurface\` y \`analyzeMultilingualPunctuation\`.
+
+La matriz comprueba:
+
+1. Que cada idioma tiene perfil explícito de escritura, dirección y modelo de tokenización.
+2. Que árabe, urdu, persa y hebreo mantienen dirección RTL declarada por perfil, incluso cuando el texto de prueba no contiene letras; en ese caso la evaluación de script debe abstenerse.
+3. Que chino, japonés y tailandés no reciben un recuento de palabras basado ingenuamente en espacios.
+4. Que las pruebas de puntuación CJK no imponen espacios posteriores como si fueran universales.
+5. Que coma árabe y danda devanagari/bengalí se reconocen como signos de sus escrituras, sin certificar corrección lingüística.
+6. Que los offsets de hallazgos siguen siendo UTF-16 y que el snapshot de entrada no se modifica.
+7. Que caracteres latinos compuestos y descompuestos no se interpretan como una validación ortográfica.
+
+Se corrigió además una muestra de prueba bengalí que contenía accidentalmente una palabra en escritura devanagari. La corrección es únicamente de fixture y no constituye una anotación gold ni una afirmación de validación externa.
+
+**Límites:** esta matriz verifica contratos técnicos y comportamientos superficiales; no implementa segmentación morfológica, bidi rendering, detección de lengua, normalización automática, corrector ortográfico ni reglas regionales completas. Las muestras son fixtures creados para pruebas, no datos humanos ni evidencia de naturalidad. No se modifica texto del usuario ni se generan correcciones automáticas.

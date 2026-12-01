@@ -201,7 +201,7 @@ test("returns not-evaluated without gold or prediction units", () => {
     goldAnnotations: [], systemFindings: [],
     units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed" }]
   });
-  assert.equal(report.status, "complete");
+  assert.equal(report.status, "not-evaluated");
   assert.equal(report.metrics[0].goldPositiveCount, 0);
   assert.equal(report.metrics[0].precision, null);
   assert.equal(report.metrics[0].recall, null);

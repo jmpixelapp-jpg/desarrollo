@@ -1,3 +1,10 @@
+### 2026-11-30 — CI de la evaluación gold multilingüe aprobada
+
+- **Área 3:** workflow [#46550447294](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550447294) en commit `8474691b916513b2aeb84cdf8b78070f6a4f920e` terminó **SUCCESS**. Typecheck y build/tests aprobaron, incluyendo las suites nuevas de readiness de corpus y evaluación gold por idioma/fenómeno.
+- **Correcciones verificadas:** el agregador usa un tipo explícito para los grupos de métricas; el estado `not-evaluated` se conserva cuando no hay gold; la aserción de readiness coincide con el texto de limitaciones.
+- **Integración cruzada:** los workflows de Área 2→3 y contrato global del mismo commit seguían en ejecución en la última consulta; no se declara su resultado.
+- **Alcance:** CI acredita compilación y reglas del evaluador sobre fixtures sintéticos; no hay corpus real recibido ni métricas lingüísticas reales.
+
 ### 2026-11-30 — Corrección de tipado del evaluador gold
 
 - CI de Área 3 para el commit `03a74c756d58f540c9af433ce79f81166aae7c1f` encontró un error TypeScript al inferir el array vacío de grupos como `never[]` en el agregador por idioma/fenómeno.

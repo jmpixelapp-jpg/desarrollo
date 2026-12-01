@@ -2863,3 +2863,14 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [x] Completar longitud mínima de dos fixtures CJK propios sin promoverlos a corpus empírico.
 - [x] Type-check, build y suite completa verificados en GitHub Actions, commit de código `982bbc920baf962549764b8b38f7c1f328782ca0`: 1.172 pruebas, 1.172 correctas, 0 fallidas.
 - [ ] Revalidar el HEAD documental posterior si su workflow no ha terminado; no confundir CI de commit anterior con CI del HEAD más reciente.
+
+
+## 2026-12-01 — auditoría tipográfica propia para 30 idiomas
+
+- [x] Añadir analizador de puntuación independiente de terceros, con reglas conservadoras para perfiles de separación por espacios y perfiles CJK sin imposición de espacios.
+- [x] Detectar espacio antes de coma/punto, posible falta de espacio posterior, espaciado francés ante ; : ? ! y repetición consecutiva de signos.
+- [x] Preservar offsets UTF-16 y fragmentos de evidencia; no modificar texto ni aplicar correcciones.
+- [x] Añadir pruebas sintéticas por los 30 códigos, decimales, puntuación francesa, CJK, signos repetidos, emoji y límites.
+- [ ] Ejecutar typecheck/build/suite completa del commit exportado y corregir cualquier regresión.
+- [ ] Crear reglas regionales explícitas (p. ej. pt-BR/pt-PT, zh-Hans/zh-Hant, no-Bokmål/no-Nynorsk) solo con especificación y revisión humana.
+- [ ] Calibrar precisión/recall por idioma con documentos humanos propios y gold adjudicado; actualmente no hay corpus humano acreditado.

@@ -51,6 +51,29 @@ jobs:
           npm run typecheck --prefix 2
           npm run build --prefix 2
 
+      - name: Audit the 30 project-authored language packages
+        if: ${{ always() && steps.build_area1.outcome == 'success' }}
+        run: npm run audit:own-data --prefix 1
+
+      - name: Verify original base-language samples (30 languages)
+        if: ${{ always() && steps.build_area1.outcome == 'success' }}
+        run: npm run verify:original-language-samples --prefix 1
+
+      - name: Ingest locally stored original language resources into Area 2
+        if: ${{ always() && steps.build_area1.outcome == 'success' && steps.build_area2.outcome == 'success' }}
+        shell: bash
+        run: |
+          set +e
+          npm run ingest:own-data --prefix 2 -- --project-id motor-literario-48h-delivery --output "$RUNNER_TEMP/area2-ingestion-report.json"
+          status=$?
+          set -e
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const r=JSON.parse(readFileSync(process.argv[1],"utf8")); console.log(JSON.stringify({status:r.status,expectedLanguageCount:r.expectedLanguageCount,area1ManifestCount:r.area1ManifestCount,lexiconResourceCount:r.lexiconResourceCount,lexiconEntryCount:r.lexiconEntryCount,orthographyResourceCount:r.orthographyResourceCount,orthographySampleCount:r.orthographySampleCount,corpusResourceCount:r.corpusResourceCount,documentCount:r.documentCount,pendingLexiconResourceCount:r.pendingLexiconResourceCount,pendingOrthographyResourceCount:r.pendingOrthographyResourceCount,unhandledResourceCount:r.unhandledResourceCount,cliExitCode:r.cliExitCode},null,2))' "$RUNNER_TEMP/area2-ingestion-report.json"
+          if [ "$status" -eq 4 ]; then
+            echo "::warning::Area 2 ingestion completed as partial; missing families/variants and pending reviews remain explicit."
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+
       - name: Type-check and build Folder 3 independently
         id: build_area3
         run: |

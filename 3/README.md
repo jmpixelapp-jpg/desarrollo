@@ -1,3 +1,9 @@
+# Área 3 — Interpretación, creación asistida y control de calidad
+
+**Responsabilidad de producto:** interpretar lenguaje y narrativa, asistir en escritura y auditar coherencia, continuidad, cronología, personajes, tramas y subtramas. La evaluación de los 30 idiomas es una parte del alcance, no el producto entero. Consulta [su alcance completo](PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md), la [arquitectura de las tres áreas](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md) y la [auditoría de brechas](../AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md).
+
+---
+
 > **PRIORIDAD MAESTRA — LEER PRIMERO:** el proyecto trabaja con exactamente 30 idiomas y sigue este orden obligatorio: **Carpeta 1: inclusión/configuración y pruebas de los 30 idiomas → Carpeta 2: creación y almacenamiento de datos originales en los 30 idiomas → Carpeta 3: interpretación de esos datos almacenados en los 30 idiomas**. No ampliar ahora a 97 variantes ni desplazar la producción de contenido con infraestructura secundaria. Ver [prioridad maestra](../PRIORIDAD_MAESTRA_30_IDIOMAS.md) y [responsabilidad de Carpeta 3](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md).
 
 **SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).

@@ -239,3 +239,7 @@ Riesgos de variante/procedencia: Chinese-GSD es Traditional Chinese; Chinese-GSD
 ## Auditoría de procedencia y particiones — 2026-11-30
 
 Ver `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. La presencia de texto en 30/30 treebanks no basta: English-EWT tiene derechos mixtos; AnCora necesita aclaración de licencia fuente; French-GSD/Thai-TUD tienen frases barajadas; Ukrainian-IU/Romanian-RRT/Dutch-Alpino requieren comprobar separación por documento; Bosque mezcla variantes; GSDSimp deriva de tradicional; PDB mezcla fuentes/traducciones. Ningún treebank se admite y ningún paquete propio se acredita (0/30).
+
+## Fuente de voz Common Voice 27.0 — cobertura catalográfica 30/30
+
+Ver `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista Scripted Speech 27.0 para los 30 idiomas objetivo con CC0-1.0, en MP3 y transcripciones TSV. Se trata de frases grabadas para ASR, no corpus literarios ni documentos largos. Locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO permanecen separados. Presencia 30/30; descarga/inspección/hash/admisión 0; no cambia la cobertura de paquetes propios 0/30.

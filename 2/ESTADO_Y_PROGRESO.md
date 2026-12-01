@@ -1295,3 +1295,16 @@ Se añade el delimitador de cierre faltante y se incrementa el paquete a 0.12.49
 La CI posterior al cierre de U+212B/U+00E5 completó typecheck/build, pero la suite de Área 2 detectó una prueba estática demasiado amplia: la cadena `Intl.Segmenter` aparecía en un comentario de alcance, no en una llamada del código. La prueba ahora elimina comentarios antes de comprobar que el módulo no delega segmentación ni normalización a `Intl.Segmenter`, `.normalize(`, `.toLowerCase(` o `.toLocaleLowerCase(`.
 
 La prueba de sustitutos aislados ya fue corregida concurrentemente para comprobar que U+D800 se conserva mientras la letra válida adyacente queda sometida al case-fold normal. Esta entrega conserva esos cambios, no modifica el algoritmo ni los recursos lingüísticos y mantiene el paquete en 0.12.50. La CI de este ajuste queda pendiente.
+
+
+## DATA-14 — contrato de entrada documental de 30 idiomas (2026-12-01)
+
+Commit de código: `046e915f266332b2ad6df224b64b892973759c42`.
+
+La validación de `DocumentSnapshot` antes solo aceptaba `es/pt/en/und`, contradiciendo el catálogo de 30 idiomas ya usado por el observador de superficie. Se implementa `DOCUMENT_LANGUAGE_CODES` como catálogo único de 30 idiomas, `DOCUMENT_LANGUAGES` (+ `und`) y `DocumentLanguageCode`. El snapshot y su validador ahora aceptan los 30 códigos; el observador de superficie deriva de ese mismo catálogo. El tipo `EngineLanguage` queda explícitamente como subconjunto legacy de operaciones, no como lista de idiomas del intake.
+
+Se añaden pruebas para los 30 códigos, `und`, rechazo de `xx` y coincidencia turca de mención con offsets UTF-16. Esto valida admisión del documento, no cobertura de extractores. No se recibe ni se cuenta corpus humano nuevo y no se promueve ninguna muestra AI-assisted. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
+
+Siguiente bloqueo P0: el lote `source-acquisition-batch` aún declara `caller-attested-not-authenticated`; los hashes verifican integridad, pero las referencias de autor/revisor no autentican identidades. Preparar atestaciones verificables de primera parte con claves bajo control del proyecto y secretos fuera de Git.
+
+**CI DATA-14:** pendiente de ejecución del commit de contrato y pruebas.

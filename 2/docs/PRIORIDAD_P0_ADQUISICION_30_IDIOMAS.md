@@ -396,3 +396,10 @@ Commit de código: [dc5d1c658b6cde326ea87e7ea3055e0a7c167ac5](https://github.com
 - Resultado atribuible a Área 2: verde en compilación, pruebas e integración; los errores del workflow se encuentran en las suites de otras áreas. No se modificó ninguna ruta fuera de `2/`.
 - La auditoría viva confirma 16 advertencias de señal mixta en el snapshot actual, y los tests verifican que las salidas no exponen texto, IDs ni arrays U+.
 - Sin cambio de cobertura ni puertas: 30/97 tags en las dos familias estructurales; 2/14 familias; corpus humano literario/dialogal recibido por este intake = 0; G-DATA-30 = 0/30 y G-EXTRACT-30 integral = 0/30. Borradores asistidos por IA siguen pending; interpretación BLOQUEADA.
+
+
+## DATA-14 — aceptación del idioma declarado en el límite documental
+
+El snapshot general ahora acepta exactamente los 30 códigos base definidos por el proyecto y `und`. Se eliminó la divergencia con el observador de superficie, que ya utilizaba esos 30 códigos. La aceptación es solo de entrada y etiqueta declarada: no infiere idioma ni habilita por sí misma interpretaciones o extractores no implementados. Las pruebas sintéticas no se contabilizan como datos reales.
+
+**Puertas sin cambio:** G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30. La interpretación sigue BLOQUEADA. El siguiente requisito de procedencia es sustituir `caller-attested-not-authenticated` por evidencia de autor y revisores verificable mediante un registro de claves de primera parte, sin secretos en Git ni dependencias/proveedores externos.

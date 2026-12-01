@@ -1048,3 +1048,13 @@ La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en
 - [ ] Revisar/corregir las 16 muestras con warning en sus paquetes propietarios mediante revisión autorizada; Área 2 no altera archivos de Área 1.
 
 Los fallos de los workflows globales en las suites de Área 1 y Área 3 deben tratarse en sus áreas propietarias; no están contabilizados como fallos de Área 2.
+
+
+## DATA-14 — aceptación del idioma declarado en el límite documental
+
+El snapshot general ahora acepta exactamente los 30 códigos base definidos por el proyecto y `und`. Se eliminó la divergencia con el observador de superficie, que ya utilizaba esos 30 códigos. La aceptación es solo de entrada y etiqueta declarada: no infiere idioma ni habilita por sí misma interpretaciones o extractores no implementados. Las pruebas sintéticas no se contabilizan como datos reales.
+
+**Puertas sin cambio:** G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30. La interpretación sigue BLOQUEADA. El siguiente requisito de procedencia es sustituir `caller-attested-not-authenticated` por evidencia de autor y revisores verificable mediante un registro de claves de primera parte, sin secretos en Git ni dependencias/proveedores externos.
+
+- [ ] DATA-14.1: validar la entrada de los 30 códigos en el contrato documental y mantener los extractores no implementados como parciales/no disponibles.
+- [ ] DATA-14.2: diseñar atestaciones firmadas de primera parte para creadores y revisores; probar con claves sintéticas sin contar fixtures como corpus.

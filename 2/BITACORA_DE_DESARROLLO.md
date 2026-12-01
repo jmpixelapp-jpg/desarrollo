@@ -2407,3 +2407,18 @@ CI [Área 2→3 #46707402776](https://github.com/jmpixelapp-jpg/desarrollo/actio
 - Suite Área 3: failure ajena a estos cambios; no se modificó Área 3.
 
 Las pruebas conservan CRLF, variation selectors, ZWJ, RI, enlaces Indic, citas anidadas, separadores numéricos, offsets UTF-16 y cola exacta. Son fixtures sintéticos propios; no son escritura humana, evidencia empírica ni gold. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.
+
+## DATA-25 — observador y auditor de puntuación propia (2026-12-01)
+
+Paquete **0.12.73**. Nuevos archivos: `src/source-punctuation-observations.ts`, `scripts/audit-own-punctuation-drafts.mjs`, `tests/source-punctuation-observations.test.mjs`; nuevo comando `audit:own-punctuation-drafts`; export desde `src/index.ts`.
+
+El auditor comprueba tres lotes internos no registrados: 180 muestras de 30 idiomas base, 372 de 62 variantes compatibles y 30 muestras Hant separadas. Total **582 filas / 97 tags**. Cada variante debe contener exactamente seis sampleTypes. El parser rechaza UTF-8 inválido/BOM/CR, líneas vacías, campos extra, digests o byteLength falsos, codePoints divergentes, IDs duplicados, scripts/dirección erróneos y cambios de procedencia o revisión. Ejecuta el observador propio y no serializa texto ni notas.
+
+CI [Área 2→3 #46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711320115):
+- Build Área 2: success.
+- Suite Área 2: **909/909**.
+- Auditor del piloto previo: success.
+- Suite Área 3: **1259/1259**.
+- Integración real 2→3: **15/15**.
+
+No se incorporó contenido a manifests. Todos los lotes siguen AI-assisted, pending-native-speaker-review y pending-formal-human-confirmation; no empíricos ni gold. No cuentan para G-DATA-30/G-EXTRACT-30: ambos 0/30, corpus humano 0, interpretación BLOQUEADA.

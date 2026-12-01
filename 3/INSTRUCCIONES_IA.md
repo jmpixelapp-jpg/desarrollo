@@ -255,3 +255,9 @@ Antes de continuar la adquisición de hi, sv, he, ro, cs, da, no y ta, leer `doc
 ## Dependencia pendiente — paquete de adquisición Área 1
 
 Consultar `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` antes de continuar con ingesta real. Solicitar al productor Área 1 el mecanismo de entrega autorizado, inventario existente, esquema, originales/snapshots/digests, reporte de extracción y mapa de variantes. No suplir su responsabilidad desde Área 3 ni afirmar adquisición mientras el paquete no llegue y se audite.
+
+## Continuidad de adquisición — verificación de paquetes propios y candidatos hi/ro/ta (2026-12-01)
+
+Antes de afirmar que Área 1 entregó datos, revisar `1/data/own-language-packs/README.md`, `registry.json`, los manifiestos por idioma y `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Las fichas vacías no son datos adquiridos: el intake solo acepta recursos creados por el equipo o encargados con derechos documentados a favor del proyecto; no descarga ni genera datasets. Los corpus externos quedan aislados como evaluación y no rellenan paquetes funcionales propios.
+
+Leer `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` antes de reutilizar los candidatos IITB Hindi, ELRC_1144 Romanian, Thamizhmalai o Tamil Literature Corpus. Ninguno está descargado ni admitido; la licencia de compilación no sustituye los derechos de textos fuente. Los estados G-DATA-30/READY_OFFLINE permanecen 0/30 en Área 1 y los corpus reales acreditados por Área 3 permanecen 0/30. No iniciar interpretación profunda.

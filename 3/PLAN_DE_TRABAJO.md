@@ -2694,3 +2694,15 @@ Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN
 - [ ] Recibir y evaluar DTOs reales con sourceOrigin, custodia, adjudicación, digest y particiones verificadas.
 
 Estado sin cambio: 0/30 corpus propios completos, 0 treebanks externos admitidos, 0 descargas.
+
+## Avance 2026-11-30 — auditoría de voz Common Voice 27.0
+
+- [x] Consultar el catálogo oficial Common Voice 27.0 para los 30 idiomas.
+- [x] Registrar locales/variantes separados: zh-CN/zh-TW/zh-HK y nb-NO/nn-NO.
+- [x] Documentar licencia CC0-1.0 del catálogo y requisitos de derechos/privacidad del proyecto Common Voice.
+- [x] Clasificar Common Voice como fuente complementaria de voz/ASR y transcripción breve, no corpus literario.
+- [ ] Solicitar confirmación a Área 1 de una ruta separada para evaluación externa; no usar intake de paquetes propios.
+- [ ] Seleccionar release/locale, archivar fichas individuales, descargar en custodia autorizada y verificar MP3↔TSV, duplicados y hashes.
+- [ ] Mantener adquisición de documentos originales y corpus propios para G-DATA-30.
+
+Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; paquetes propios READY_OFFLINE 0/30.

@@ -410,3 +410,10 @@ Las respuestas con idioma o variante fuera del catálogo se conservan en `unassi
 El estado `awaiting-independent-review` no significa que la respuesta sea lingüísticamente válida ni que el participante esté autenticado. Una coincidencia criptográfica no demuestra consentimiento jurídicamente suficiente, originalidad, representatividad ni derechos. Los contadores de admisión humana se mantienen en cero hasta que exista un proceso de revisión y decisión independiente separado.
 
 Pruebas: `tests/multilingual-human-response-coverage.test.mjs`, con cobertura de manifiesto vacío, asignación exacta de variante, etiqueta no objetivo, consentimiento retirado y agregación de los 30 idiomas.
+
+
+## 41. Precedencia de la verificación criptográfica real — 2026-12-01
+
+Se corrigió el auditor de respuestas para que el estado del digest no dependa del booleano declarado por quien entrega el recibo. El proceso recalcula SHA-256 y longitud sobre el archivo privado; solo si ambos coinciden entrega internamente `digestIndependentlyVerified=true` al validador estructural. Si no coinciden o el archivo no está disponible, la evaluación recibe `false` y el registro queda bloqueado.
+
+Así, una declaración falsa de verificación no puede invalidar una coincidencia calculada por el propio auditor ni, en sentido contrario, hacer pasar un archivo alterado. La prueba de regresión cubre expresamente un recibo que declara `false` pese a que el archivo coincide: prevalecen los bytes recalculados. Esta mejora solo cubre integridad de archivo, no autenticidad ni admisión.

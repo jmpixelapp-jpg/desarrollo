@@ -2945,3 +2945,11 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Documentación del catálogo actualizada. No se cambió ningún manifiesto de Área 1 ni se relajaron los controles de escritura, derechos, procedencia o integridad.
 - Commits de corrección: `0b1e9465945669c5d82ae18432a081ddaac3ab10` (validador), `a5707f18f321abaad667bff3fb361edc60827758` (prueba), `5790018f7cd8e7e318e0c700e566e8ef47eb3990` (documentación).
 - Los workflows que fallaron fueron Área 3 (#46561939358) e integración Área 2→3 (#46561939466), ambos por los dos errores anteriores. La integración global (#46561939331) seguía en ejecución al registrar el hallazgo. Los commits posteriores disparan nuevas ejecuciones; no se afirma aún que la corrección esté aprobada.
+
+## Actualización de cola de adquisición y CI — 2026-12-01
+
+- Se corrigió el plan de ejecución por variante para reflejar el catálogo vigente: 30 idiomas, 97 tags y 97 slots mínimos de representación. La fila noruega ahora enumera `no`, `no-NO`, `nb`, `nb-NO`, `nn` y `nn-NO`; el tablero conserva 0/97 con evidencia aceptada.
+- El orden de ejecución propuesto mantiene piloto `es`/`zh`/`ar`; los tags noruegos se tratan como variedades separadas y no se extrapola cobertura.
+- La suite de Área 3 pasó en commit `c9fd566e4cc39d8985c6d2016e3be79208c68b30`: workflow #46562106480 SUCCESS. Las integraciones cruzadas de ese mismo commit (#46562106431 y #46562106393) seguían en ejecución al registrar esta actualización.
+- Los workflows del commit documental más reciente `6980c3e72403ae779f9a671ef9b7bb8f6db02987` (#46562170791 Área 3, #46562170758 integración global y #46562170670 Área 2→3) estaban en cola; no se les atribuye resultado.
+- La actualización del catálogo y de los controles no incorpora datos: los 30 manifiestos continúan sin recursos declarados según la auditoría disponible. La adquisición real permanece 0/30 idiomas, 0/97 variantes y 0/30 READY_OFFLINE.

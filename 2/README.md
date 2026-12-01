@@ -16,3 +16,8 @@ La ingesta separa la cobertura de los **30 idiomas base** de las variantes regio
 **Estado auditado:** hay herramientas de ingestión y un piloto de QA de 291 filas/97 variantes. Ese piloto reutiliza textos base entre variantes, está marcado como asistido por IA, pendiente de revisión y no apto para intake productivo. No equivale al nuevo lote de datos base 30/30.
 
 **Regla:** los textos generados por el proyecto son datos sintéticos originales de prueba, no datos humanos. No se incorpora material de terceros ni se inventa procedencia humana.
+
+
+## Responsabilidad dentro del producto integral
+
+Lee primero [Producto y responsabilidad del Área 2](PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md). Esta carpeta es propietaria del modelo de mundo, entidades, relaciones, inteligencia narrativa, cronologías y modelo cartográfico/activos. El render visual y la generación de imágenes no se consideran implementados por el mero hecho de registrar metadatos. Arquitectura común: [documento raíz](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).

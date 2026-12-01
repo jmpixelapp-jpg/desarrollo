@@ -1306,3 +1306,10 @@ Detalle de la entrega: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.
 - [ ] No activar v0.3.0 hasta contar con revisión humana y contrato validado.
 - [ ] Resolver con los responsables los fallos CLDR/UCD y `zh-Hans`, sin modificar `2/` ni `3/` desde Área 1.
 - [ ] Completar las familias y variantes restantes; G-DATA-30 sigue bloqueada.
+
+
+## P0 actualizado — 2026-12-01
+
+- [x] Fijar los 30 archivos borrador mediante Git blob SHA-1 del árbol del repositorio y calcular SHA-256 desde Node sobre bytes exactos.
+- [x] Añadir verificador y test que prueban el estado no registrado y los 48 léxicos activos por idioma.
+- [ ] Resolver contrato dinámico de Área 2 y revisión lingüística humana antes de activar v0.3.0.

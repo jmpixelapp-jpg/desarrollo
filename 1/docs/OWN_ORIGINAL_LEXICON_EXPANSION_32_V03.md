@@ -83,3 +83,10 @@ Los 960 registros v0.3.0 ya no se encuentran en `resources/` ni en los manifiest
 El índice es `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`. El verificador `scripts/verify-lexicon-v0.3-drafts.mjs` y la prueba `tests/lexicon-v0.3-draft-registry.test.mjs` comprueban archivos, 960 filas, hashes, byteLength, marcas de revisión y separación de los manifiestos. Comando: `npm run verify:lexicon-drafts`.
 
 En CI para HEAD `f3d440fff9abd15c244fd52c967abf93bf5004c0`: typecheck/build correcto; Área 2 818/818; integración real 21/21; Área 1 931/934 por tres verificaciones CLDR/UCD; Área 3 1.156/1.157 por `zh-Hans`. El flujo global no está verde. Los 960 candidatos siguen fuera del intake, pendientes de revisión y no cuentan como corpus ni gold.
+
+
+## Corrección definitiva de integridad y compatibilidad — 2026-12-01
+
+Las huellas SHA-256 del índice preliminar se habían calculado sobre una representación textual intermedia y no coinciden con los bytes exactos leídos por Node; la prueba de CI detectó el error. Se reemplazan por identificadores `gitBlobSha1` obtenidos del árbol de GitHub. El test recalcula el hash del objeto Git desde los bytes (`blob {length}\0` + contenido) y calcula además SHA-256 directamente con `node:crypto`. Esta referencia binaria sustituye a los hashes preliminares.
+
+El borrador sigue separado en `packages/{code}/drafts/`; los manifiestos siguen en `0.0.3`, con 48 filas léxicas activas por idioma. No activar hasta resolver el contrato 48/2 de Área 2 y obtener revisión humana.

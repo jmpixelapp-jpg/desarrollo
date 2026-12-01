@@ -78,3 +78,7 @@ Cada paquete incluye ahora `resources/own-orthography-unicode-0.1.0.jsonl` con s
 Los 960 candidatos (32 × 30 idiomas base) no están registrados en manifiestos activos. Se conservan en `packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, indexados en `drafts/lexicon-v0.3.0/registry.json`. Los manifiestos continúan en `0.0.3`, con tres recursos y 48 filas léxicas activas por idioma para conservar el contrato de Área 2.
 
 Todos son borradores asistidos por IA, pendientes de revisión humana; no son corpus humanos ni gold. Verificación: `npm run verify:lexicon-drafts`. Detalle: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md` y `docs/PROPUESTA_INTEGRACION_LEXICO_DINAMICO_AREA2.md`.
+
+## Borrador léxico v0.3.0 separado — 2026-12-01
+
+960 candidatos en `packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, 32 × 30 idiomas base, fuera de los manifiestos. El índice registra `gitBlobSha1` y byteLength exactos; el verificador calcula SHA-256 directamente desde los bytes. Los manifiestos siguen en `0.0.3`, 3 recursos y 48 filas léxicas activas por idioma. Todas las filas son borradores IA pendientes de revisión humana, no corpus humanos ni gold. Comando: `npm run verify:lexicon-drafts`.

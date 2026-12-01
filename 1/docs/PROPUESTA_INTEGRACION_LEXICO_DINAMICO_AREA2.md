@@ -1,30 +1,23 @@
 # Propuesta de integración de léxico v0.3.0 en Área 2
 
 **Fecha:** 2026-12-01  
-**Ámbito:** contrato `1/` → intake de `2/`.  
-**Estado:** propuesta; Área 1 no modifica código ni pruebas de Área 2.
+**Estado:** propuesta desde Área 1; no se modifican archivos de `2/`.
 
-## Hallazgo reproducible
+## Hallazgo
 
-`2/tests/area1-live-lexicon-ingestion.test.mjs` procesa los recursos declarados, pero fija 48 filas por idioma, dos recursos por paquete, 60 recursos y 1.440 filas. Al registrar temporalmente v0.3.0, el paquete pasó a 80 filas y falló con `80 !== 48` (workflow `46574829593`).
+`2/tests/area1-live-lexicon-ingestion.test.mjs` fija 48 filas por idioma, 2 recursos por paquete, 60 recursos y 1.440 filas totales. Registrar el tercer recurso elevó a 80 y falló con `80 !== 48` (workflow `46574829593`).
 
-## Contención aplicada
+## Contención
 
-Los 960 candidatos se preservaron en `data/own-language-packs/packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, fuera de `manifest.resources`. Los manifiestos se restauraron a `0.0.3`, tres recursos por paquete y dos recursos léxicos activos con 48 filas. No se borraron datos ni se modificó `2/`. El índice está en `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`.
+Se preservan 960 candidatos en `data/own-language-packs/packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`. Están fuera de `manifest.resources`; los manifiestos siguen en `0.0.3`, tres recursos y 48 filas léxicas activas por idioma. El índice separado contiene `gitBlobSha1` y byteLength. `npm run verify:lexicon-drafts` comprueba la identidad del objeto Git y SHA-256 de Node sobre bytes exactos.
 
-## Cambio requerido antes de activar el lote
+## Cambio necesario antes de activar
 
-1. Iterar todos los recursos `family === "lexicon"` declarados por el manifiesto sin un número fijo de recursos.
-2. Sustituir las expectativas 48/2/60/1.440 por un inventario versionado por paquete: `resourceId`, filas esperadas, variante, origen, digest y estado de revisión.
-3. Comparar reporte observado con ese inventario. El conteo no equivale a aprobación ni completitud.
-4. Tras revisión humana/derechos y acuerdo del contrato, actualizar primero inventario y pruebas de Área 2; después activar los 30 recursos atómicamente.
-5. Mantener el aislamiento del contenido: el informe no debe exponer lemas, glosas ni definiciones; `pending` no modifica el gate.
+1. Procesar todos los recursos `family === "lexicon"` declarados, sin asumir número fijo.
+2. Sustituir aserciones rígidas 48/2/60/1.440 por inventario versionado por paquete: recurso, filas esperadas, variante, procedencia, hashes y revisión.
+3. Actualizar el contrato y tests en Área 2 primero; después registrar recursos mediante entrega atómica.
+4. No ingerir ni publicar filas pendientes; la métrica de cobertura no se aprueba por el simple recuento.
 
 ## Bloqueos
 
-- Los 960 elementos son propuestas asistidas por IA, no corpus humanos ni gold.
-- Falta revisión nativa independiente por idioma y evidencia de derechos.
-- Solo cubren los 30 tags base, no las variantes regionales.
-- G-DATA-30 sigue bloqueada; 0/30 paquetes `READY_OFFLINE`.
-
-**Regla:** no reinsertar v0.3.0 en los manifiestos antes de actualizar y validar el contrato de Área 2, y registrar revisión humana.
+Los 960 elementos son borradores IA, no corpus humano ni gold; falta revisión nativa independiente y evidencia de derechos. Solo representan tags base. G-DATA-30 sigue bloqueada y 0/30 paquetes `READY_OFFLINE`.

@@ -1840,3 +1840,14 @@ Los 30 borradores se verificaron después del movimiento: 32 filas JSONL cada un
 CI para HEAD `f3d440fff9abd15c244fd52c967abf93bf5004c0`: typecheck/build correcto, Área 2 818/818, integración 21/21; Área 1 931/934 (3 fallos CLDR/UCD) y Área 3 1.156/1.157 (fallo `zh-Hans`). No se tocaron esas áreas.
 
 Estado: paquetes activos = 1.440 filas léxicas en 60 recursos y 180 muestras Unicode; borrador adicional = 960 filas. Todas las filas siguen pendientes de revisión humana; no son corpus ni gold. G-DATA-30 sigue bloqueada; 0/30 READY_OFFLINE.
+
+
+
+
+## Corrección definitiva de integridad y compatibilidad — 2026-12-01
+
+Las huellas SHA-256 del índice preliminar se habían calculado sobre una representación textual intermedia y no coinciden con los bytes exactos leídos por Node; la prueba de CI detectó el error. Se reemplazan por identificadores `gitBlobSha1` obtenidos del árbol de GitHub. El test recalcula el hash del objeto Git desde los bytes (`blob {length}\0` + contenido) y calcula además SHA-256 directamente con `node:crypto`. Esta referencia binaria sustituye a los hashes preliminares.
+
+El borrador sigue separado en `packages/{code}/drafts/`; los manifiestos siguen en `0.0.3`, con 48 filas léxicas activas por idioma. No activar hasta resolver el contrato 48/2 de Área 2 y obtener revisión humana.
+
+Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`.

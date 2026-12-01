@@ -1404,3 +1404,14 @@ En la auditoría del commit `f5e76165ae3c61f2e46fcf54324540b5577beabf` se detect
 La ejecución `46577337892` confirmó que la prueba `30 borradores v0.3.0 están íntegros y separados del intake funcional` pasó. Área 1 quedó en 932/935 pruebas; sus tres fallos restantes son dos verificaciones UCD (conteo 28/29 y digest pendiente de `auxiliary/LineBreakTest.txt`) y la verificación de hashes del snapshot CLDR suplementario. Área 2 pasó 821/821; Área 3 quedó 1169/1172; la integración cruzada pasó 21/21. Estos resultados pertenecen al commit probado y no equivalen a CI global verde.
 
 El lote v0.3.0 continúa como borrador asistido por IA, fuera de `manifest.resources`, con revisión lingüística y de derechos pendiente. No se incorpora a cobertura aprobada, no se declara corpus humano/gold y no cambia G-DATA-30: 0/30 READY_OFFLINE, gate BLOQUEADO.
+
+
+
+
+## Corrección definitiva de integridad y compatibilidad — 2026-12-01
+
+Las huellas SHA-256 del índice preliminar se habían calculado sobre una representación textual intermedia y no coinciden con los bytes exactos leídos por Node; la prueba de CI detectó el error. Se reemplazan por identificadores `gitBlobSha1` obtenidos del árbol de GitHub. El test recalcula el hash del objeto Git desde los bytes (`blob {length}\0` + contenido) y calcula además SHA-256 directamente con `node:crypto`. Esta referencia binaria sustituye a los hashes preliminares.
+
+El borrador sigue separado en `packages/{code}/drafts/`; los manifiestos siguen en `0.0.3`, con 48 filas léxicas activas por idioma. No activar hasta resolver el contrato 48/2 de Área 2 y obtener revisión humana.
+
+Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`.

@@ -1,3 +1,9 @@
+## Puerta de evidencia y candidato Common Corpus — 2026-11-30
+
+Área 3 incorpora `src/multilingual-corpus-readiness.ts` como puerta estructural de evidencia serializada del productor. Umbral: 3 documentos originales independientes, 2 fuentes/propietarios, 2 géneros, tres particiones, original disponible, derechos/privacidad aprobados, doble revisión gold adjudicada, hashes original/canónico verificados y extracción completa. Resultado máximo: `candidate-ready`, que solo significa listo para revisión independiente; nunca certifica adquisición. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.
+
+Common Corpus se evalúa como candidato: la lista de idiomas visible enumera 12 códigos de nuestro objetivo (en, zh, es, fr, de, ru, ja, it, ar, ko, nl, pl). El campo idioma es automático y el corpus está procesado; no sustituye gold ni los originales. No se descargó ni incorporó. Ver `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`. Adquisición real verificada sigue 0/30.
+
 ## Nueva implementación superficial y fuentes — 2026-11-30
 
 Los perfiles iniciales y el analizador de escritura/superficie están implementados en `src/multilingual-surface-analysis.ts`; alcance y límites en `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md`. Esto no supone detección de idioma ni cobertura gramatical 30/30. Las fuentes candidatas y sus advertencias se registran en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. UD tiene treebanks de naturaleza heterogénea; Leipzig ofrece muestras de prensa/web; OPUS contiene muchos recursos paralelos/traducidos y OPUS-100 es English-centric. Ninguna colección se descarga ni incorpora hasta validar su licencia, procedencia, finalidad y privacidad. Estado de corpus real verificado sigue 0/30.

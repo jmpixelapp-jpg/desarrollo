@@ -132,3 +132,31 @@ El auditor lee los bytes, recalcula SHA-256 y longitudes, decodifica el snapshot
 **Interpretación:** `verified-bytes` acredita únicamente que los bytes actuales coinciden con los valores del manifiesto. No acredita que esos valores iniciales fueran legítimos ni demuestra autoría, originalidad, derechos, consentimiento, privacidad, revisión lingüística o admisión al corpus. La validación humana y legal permanece separada.
 
 Las pruebas `tests/multilingual-corpus-file-audit.test.mjs` cubren bytes correctos, alteración posterior de archivos, UTF-8 inválido, rutas fuera de staging, IDs duplicados y JSONL malformado. Se deben ejecutar con `npm test`; no declarar ejecución aprobada sin un resultado real.
+## 12. Informe integrado de readiness para las 97 variantes
+
+El script `scripts/multilingual-corpus-readiness-report.mjs` conecta el auditor de bytes con `assessMultilingualCorpusReadiness` y con el catálogo versionado de 97 etiquetas. No basta con declarar `sourceDigestStatus` o `canonicalDigestStatus` como `verified`: el informe sobrescribe esos estados según la auditoría real de los archivos vinculados por cada línea del manifiesto.
+
+Después de instalar las dependencias, se ejecuta desde `3/`:
+
+```sh
+npm run corpus:readiness -- /ruta/al/staging/manifest.jsonl
+```
+
+El comando compila primero TypeScript y luego produce JSON con:
+
+- Totales de 30 idiomas y 97 variantes objetivo.
+- Filas recibidas, parseables y malformadas.
+- Archivos con bytes verificados y bloqueados.
+- Documentos estructuralmente aceptados por el evaluador.
+- Estado y bloqueos específicos de cada variante, incluidos mínimos de documentos, fuentes, titulares, géneros y particiones.
+- Registros rechazados y motivos, además de las limitaciones del evaluador.
+
+Una fila del manifiesto integra los campos de evidencia exigidos por `MultilingualCorpusRecordEvidence` y añade `sourceFile` y `canonicalTextFile`, relativos al directorio del propio manifiesto. Estos dos paths son obligatorios para que se puedan recalcular los hashes desde los archivos. El manifiesto debe contener una línea JSON por registro y no debe incluir filas vacías.
+
+El resultado `candidate-ready-for-independent-review` es exclusivamente estructural y por variante. No significa que el corpus esté validado. Una discrepancia de bytes invalida ambos estados de digest de esa fila; no se permite que un manifiesto declare una huella verificada si el archivo no coincide.
+
+### Estado sin entregas
+
+Con un manifiesto vacío, el informe debe enumerar igualmente las 97 variantes y sus bloqueos. Esto permite distinguir entre «no hay documentos entregados» y «el sistema no conoce qué variantes faltan». Los contadores de adquisición humana se mantienen en cero.
+
+Las pruebas de integración están en `tests/multilingual-corpus-readiness-report.test.mjs` y cubren el manifiesto vacío y una fila JSONL malformada. Ejecutar `npm test` en Node 22.13 o superior para comprobar la suite completa.

@@ -1,0 +1,3997 @@
+{
+  "reportId": "DATA-18-CI-REPORT-2026-12-01",
+  "generatedAt": "2026-12-01",
+  "project": "jmpixelapp-jpg/desarrollo",
+  "branch": "main",
+  "packageVersion": "0.12.65",
+  "sourceCommit": "e0c250ecb46492f077bc2c07084e20ee0a71046e",
+  "dataResource": {
+    "path": "2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl",
+    "rowCount": 291,
+    "utf8ByteLength": 265421,
+    "sha256": "5860111f524a04e55a6df723b496b8fd83f75f29d80c3273225e91676490c7c9",
+    "authorshipClass": "assistant-generated-original-draft",
+    "humanAuthored": false,
+    "productIntakeEligible": false
+  },
+  "workflows": {
+    "area2To3": {
+      "runId": 46698780001,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698780001",
+      "conclusion": "failure",
+      "buildAndTypecheck": "success",
+      "area2UnitTests": {
+        "passed": 891,
+        "failed": 0,
+        "total": 891
+      },
+      "assistantCorpusAudit": "success",
+      "area3UnitTests": {
+        "passed": 1212,
+        "failed": 5,
+        "total": 1217,
+        "failingTests": [
+          "564 — requiere el mínimo de tres originales en cada una de las 97 variantes para candidate-ready-30",
+          "568 — does not inflate independent-document count with excerpts from one work",
+          "583 — exige tres fuentes independientes por variante además de dos titulares",
+          "592 — allows repeated records for one source document when original and canonical digests agree",
+          "622 — rejects runtime language codes outside the declared 30-language contract"
+        ]
+      },
+      "area2To3Integration": {
+        "passed": 15,
+        "failed": 0,
+        "total": 15
+      }
+    },
+    "crossArea": {
+      "runId": 46698770831,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698770831",
+      "conclusion": "failure",
+      "buildAndTypecheck": "success",
+      "area2UnitTests": "success",
+      "assistantCorpusAudit": "success",
+      "crossIntegration": {
+        "passed": 21,
+        "failed": 0,
+        "total": 21
+      },
+      "externalFailures": {
+        "area1": [
+          "320 — all supplemental XML files pass local hash, byte, root and license verification",
+          "819 — valida 402 muestras ortográficas originales para las 67 variantes regionales",
+          "974 — UCD 18.0.0 manifest is pinned and reference-only",
+          "976 — all UCD files pass local byte length, SHA-256, Git blob and official license checks"
+        ],
+        "area3": [
+          "564 — source corpus candidate readiness minimum",
+          "568 — independent-document count for excerpts",
+          "583 — independent sources per variant",
+          "592 — repeated source document records",
+          "622 — runtime language code contract"
+        ]
+      }
+    }
+  },
+  "officialGates": {
+    "gData30": "0/30",
+    "gExtract30": "0/30",
+    "humanCorpusDocumentsReceived": 0,
+    "interpretation": "BLOCKED",
+    "gateEffect": "none"
+  },
+  "audit": {
+    "audit": "narrative-intelligence/assistant-generated-corpus-pilot",
+    "version": "0.1.0",
+    "status": "technical-input-audit-complete",
+    "datasetId": "AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97",
+    "baseLanguageCount": 30,
+    "variantCount": 97,
+    "documentCount": 291,
+    "documentsPerVariant": 3,
+    "completeObservationCount": 291,
+    "partialObservationCount": 0,
+    "unprocessedTextUnits": 0,
+    "processedCodePoints": 28693,
+    "checkedUtf16Spans": 80472,
+    "sentenceCandidates": 869,
+    "textUnitCandidates": 4749,
+    "graphemeClusters": 27342,
+    "quoteSpans": 144,
+    "numericCandidates": 291,
+    "expectedDigitCandidateCount": 291,
+    "digitSystemCoverage": [
+      "arabic-indic",
+      "ascii",
+      "bengali",
+      "devanagari",
+      "extended-arabic-indic",
+      "fullwidth",
+      "tamil",
+      "thai"
+    ],
+    "languages": [
+      {
+        "baseLanguage": "en",
+        "variantCount": 5,
+        "documentCount": 15,
+        "processedCodePoints": 1525,
+        "checkedUtf16Spans": 4275,
+        "sentenceCandidates": 45,
+        "textUnitCandidates": 275,
+        "graphemeClusters": 1525,
+        "quoteSpans": 0,
+        "numericCandidates": 15,
+        "expectedDigitCandidateCount": 15,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 15,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "zh",
+        "variantCount": 9,
+        "documentCount": 27,
+        "processedCodePoints": 1062,
+        "checkedUtf16Spans": 2924,
+        "sentenceCandidates": 81,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 1062,
+        "quoteSpans": 18,
+        "numericCandidates": 27,
+        "expectedDigitCandidateCount": 27,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 27,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "es",
+        "variantCount": 5,
+        "documentCount": 15,
+        "processedCodePoints": 1545,
+        "checkedUtf16Spans": 4280,
+        "sentenceCandidates": 45,
+        "textUnitCandidates": 265,
+        "graphemeClusters": 1545,
+        "quoteSpans": 0,
+        "numericCandidates": 15,
+        "expectedDigitCandidateCount": 15,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 15,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "fr",
+        "variantCount": 4,
+        "documentCount": 12,
+        "processedCodePoints": 1456,
+        "checkedUtf16Spans": 4060,
+        "sentenceCandidates": 36,
+        "textUnitCandidates": 236,
+        "graphemeClusters": 1456,
+        "quoteSpans": 8,
+        "numericCandidates": 12,
+        "expectedDigitCandidateCount": 12,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 12,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "de",
+        "variantCount": 4,
+        "documentCount": 12,
+        "processedCodePoints": 1492,
+        "checkedUtf16Spans": 4052,
+        "sentenceCandidates": 40,
+        "textUnitCandidates": 236,
+        "graphemeClusters": 1492,
+        "quoteSpans": 8,
+        "numericCandidates": 12,
+        "expectedDigitCandidateCount": 12,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 12,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ru",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 951,
+        "checkedUtf16Spans": 2592,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 150,
+        "graphemeClusters": 951,
+        "quoteSpans": 0,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ja",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 290,
+        "checkedUtf16Spans": 956,
+        "sentenceCandidates": 22,
+        "textUnitCandidates": 60,
+        "graphemeClusters": 290,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "pt",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 996,
+        "checkedUtf16Spans": 2733,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 162,
+        "graphemeClusters": 996,
+        "quoteSpans": 0,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "it",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 990,
+        "checkedUtf16Spans": 2730,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 159,
+        "graphemeClusters": 990,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ar",
+        "variantCount": 5,
+        "documentCount": 15,
+        "processedCodePoints": 1360,
+        "checkedUtf16Spans": 3920,
+        "sentenceCandidates": 45,
+        "textUnitCandidates": 250,
+        "graphemeClusters": 1340,
+        "quoteSpans": 10,
+        "numericCandidates": 15,
+        "expectedDigitCandidateCount": 15,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 15,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ko",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 528,
+        "checkedUtf16Spans": 1698,
+        "sentenceCandidates": 30,
+        "textUnitCandidates": 138,
+        "graphemeClusters": 528,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "nl",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 1041,
+        "checkedUtf16Spans": 2889,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 180,
+        "graphemeClusters": 1041,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "hi",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 638,
+        "checkedUtf16Spans": 1944,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 130,
+        "graphemeClusters": 426,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "bn",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 927,
+        "checkedUtf16Spans": 2760,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 159,
+        "graphemeClusters": 621,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ur",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 906,
+        "checkedUtf16Spans": 2703,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 201,
+        "graphemeClusters": 906,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "tr",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 624,
+        "checkedUtf16Spans": 1676,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 92,
+        "graphemeClusters": 624,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "pl",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 614,
+        "checkedUtf16Spans": 1666,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 96,
+        "graphemeClusters": 614,
+        "quoteSpans": 0,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "sv",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 969,
+        "checkedUtf16Spans": 2691,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 168,
+        "graphemeClusters": 969,
+        "quoteSpans": 0,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "fa",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 858,
+        "checkedUtf16Spans": 2493,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 162,
+        "graphemeClusters": 831,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "id",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 746,
+        "checkedUtf16Spans": 1996,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 110,
+        "graphemeClusters": 746,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "vi",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 670,
+        "checkedUtf16Spans": 1994,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 148,
+        "graphemeClusters": 670,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "el",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 1029,
+        "checkedUtf16Spans": 2829,
+        "sentenceCandidates": 24,
+        "textUnitCandidates": 171,
+        "graphemeClusters": 1029,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "he",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 506,
+        "checkedUtf16Spans": 1482,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 108,
+        "graphemeClusters": 506,
+        "quoteSpans": 0,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "uk",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 642,
+        "checkedUtf16Spans": 1736,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 98,
+        "graphemeClusters": 642,
+        "quoteSpans": 0,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ro",
+        "variantCount": 3,
+        "documentCount": 9,
+        "processedCodePoints": 966,
+        "checkedUtf16Spans": 2709,
+        "sentenceCandidates": 27,
+        "textUnitCandidates": 171,
+        "graphemeClusters": 966,
+        "quoteSpans": 6,
+        "numericCandidates": 9,
+        "expectedDigitCandidateCount": 9,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 9,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "cs",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 608,
+        "checkedUtf16Spans": 1666,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 98,
+        "graphemeClusters": 608,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "th",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 574,
+        "checkedUtf16Spans": 1426,
+        "sentenceCandidates": 6,
+        "textUnitCandidates": 22,
+        "graphemeClusters": 448,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "da",
+        "variantCount": 2,
+        "documentCount": 6,
+        "processedCodePoints": 646,
+        "checkedUtf16Spans": 1806,
+        "sentenceCandidates": 18,
+        "textUnitCandidates": 114,
+        "graphemeClusters": 646,
+        "quoteSpans": 4,
+        "numericCandidates": 6,
+        "expectedDigitCandidateCount": 6,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 6,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "no",
+        "variantCount": 6,
+        "documentCount": 18,
+        "processedCodePoints": 1974,
+        "checkedUtf16Spans": 5514,
+        "sentenceCandidates": 54,
+        "textUnitCandidates": 348,
+        "graphemeClusters": 1974,
+        "quoteSpans": 12,
+        "numericCandidates": 18,
+        "expectedDigitCandidateCount": 18,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 18,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      },
+      {
+        "baseLanguage": "ta",
+        "variantCount": 4,
+        "documentCount": 12,
+        "processedCodePoints": 1560,
+        "checkedUtf16Spans": 4272,
+        "sentenceCandidates": 36,
+        "textUnitCandidates": 184,
+        "graphemeClusters": 900,
+        "quoteSpans": 8,
+        "numericCandidates": 12,
+        "expectedDigitCandidateCount": 12,
+        "scriptCoverageFailures": 0,
+        "directionSignalFailures": 0,
+        "surfaceCompleteCount": 12,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0
+      }
+    ],
+    "variants": [
+      {
+        "baseLanguage": "en",
+        "variantTag": "en",
+        "documentCount": 3,
+        "processedCodePoints": 305,
+        "checkedUtf16Spans": 855,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 305,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "en",
+        "variantTag": "en-US",
+        "documentCount": 3,
+        "processedCodePoints": 305,
+        "checkedUtf16Spans": 855,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 305,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "en",
+        "variantTag": "en-GB",
+        "documentCount": 3,
+        "processedCodePoints": 305,
+        "checkedUtf16Spans": 855,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 305,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "en",
+        "variantTag": "en-CA",
+        "documentCount": 3,
+        "processedCodePoints": 305,
+        "checkedUtf16Spans": 855,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 305,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "en",
+        "variantTag": "en-AU",
+        "documentCount": 3,
+        "processedCodePoints": 305,
+        "checkedUtf16Spans": 855,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 305,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 326,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 7,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-Hans",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 326,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 7,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-Hant",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 324,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 6,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-Hans-CN",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 326,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 7,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-Hant-TW",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 324,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 6,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-Hant-HK",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 324,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 6,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-CN",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 326,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 7,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-TW",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 324,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 6,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "variantTag": "zh-HK",
+        "documentCount": 3,
+        "processedCodePoints": 118,
+        "checkedUtf16Spans": 324,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 6,
+        "graphemeClusters": 118,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "variantTag": "es",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 856,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 309,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "variantTag": "es-ES",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 856,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 309,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "variantTag": "es-MX",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 856,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 309,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "variantTag": "es-AR",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 856,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 309,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "variantTag": "es-419",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 856,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 309,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fr",
+        "variantTag": "fr",
+        "documentCount": 3,
+        "processedCodePoints": 364,
+        "checkedUtf16Spans": 1015,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 364,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fr",
+        "variantTag": "fr-FR",
+        "documentCount": 3,
+        "processedCodePoints": 364,
+        "checkedUtf16Spans": 1015,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 364,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fr",
+        "variantTag": "fr-CA",
+        "documentCount": 3,
+        "processedCodePoints": 364,
+        "checkedUtf16Spans": 1015,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 364,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fr",
+        "variantTag": "fr-BE",
+        "documentCount": 3,
+        "processedCodePoints": 364,
+        "checkedUtf16Spans": 1015,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 364,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "de",
+        "variantTag": "de",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 1013,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "de",
+        "variantTag": "de-DE",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 1013,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "de",
+        "variantTag": "de-AT",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 1013,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "de",
+        "variantTag": "de-CH",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 1013,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 59,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ru",
+        "variantTag": "ru",
+        "documentCount": 3,
+        "processedCodePoints": 317,
+        "checkedUtf16Spans": 864,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 317,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "cyrillic"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ru",
+        "variantTag": "ru-RU",
+        "documentCount": 3,
+        "processedCodePoints": 317,
+        "checkedUtf16Spans": 864,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 317,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "cyrillic"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ru",
+        "variantTag": "ru-UA",
+        "documentCount": 3,
+        "processedCodePoints": 317,
+        "checkedUtf16Spans": 864,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 317,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "cyrillic"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ja",
+        "variantTag": "ja",
+        "documentCount": 3,
+        "processedCodePoints": 145,
+        "checkedUtf16Spans": 478,
+        "sentenceCandidates": 11,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 30,
+        "graphemeClusters": 145,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han",
+          "hiragana"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ja",
+        "variantTag": "ja-JP",
+        "documentCount": 3,
+        "processedCodePoints": 145,
+        "checkedUtf16Spans": 478,
+        "sentenceCandidates": 11,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 30,
+        "graphemeClusters": 145,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "fullwidth",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "han",
+          "hiragana"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "pt",
+        "variantTag": "pt",
+        "documentCount": 3,
+        "processedCodePoints": 332,
+        "checkedUtf16Spans": 911,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 332,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "pt",
+        "variantTag": "pt-BR",
+        "documentCount": 3,
+        "processedCodePoints": 332,
+        "checkedUtf16Spans": 911,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 332,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "pt",
+        "variantTag": "pt-PT",
+        "documentCount": 3,
+        "processedCodePoints": 332,
+        "checkedUtf16Spans": 911,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 332,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "it",
+        "variantTag": "it",
+        "documentCount": 3,
+        "processedCodePoints": 330,
+        "checkedUtf16Spans": 910,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 330,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "it",
+        "variantTag": "it-IT",
+        "documentCount": 3,
+        "processedCodePoints": 330,
+        "checkedUtf16Spans": 910,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 330,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "it",
+        "variantTag": "it-CH",
+        "documentCount": 3,
+        "processedCodePoints": 330,
+        "checkedUtf16Spans": 910,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 330,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ar",
+        "variantTag": "ar",
+        "documentCount": 3,
+        "processedCodePoints": 272,
+        "checkedUtf16Spans": 784,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 268,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ar",
+        "variantTag": "ar-EG",
+        "documentCount": 3,
+        "processedCodePoints": 272,
+        "checkedUtf16Spans": 784,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 268,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ar",
+        "variantTag": "ar-SA",
+        "documentCount": 3,
+        "processedCodePoints": 272,
+        "checkedUtf16Spans": 784,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 268,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ar",
+        "variantTag": "ar-MA",
+        "documentCount": 3,
+        "processedCodePoints": 272,
+        "checkedUtf16Spans": 784,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 268,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ar",
+        "variantTag": "ar-AE",
+        "documentCount": 3,
+        "processedCodePoints": 272,
+        "checkedUtf16Spans": 784,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 50,
+        "graphemeClusters": 268,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ko",
+        "variantTag": "ko",
+        "documentCount": 3,
+        "processedCodePoints": 176,
+        "checkedUtf16Spans": 566,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 176,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "hangul"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ko",
+        "variantTag": "ko-KR",
+        "documentCount": 3,
+        "processedCodePoints": 176,
+        "checkedUtf16Spans": 566,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 176,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "hangul"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ko",
+        "variantTag": "ko-KP",
+        "documentCount": 3,
+        "processedCodePoints": 176,
+        "checkedUtf16Spans": 566,
+        "sentenceCandidates": 10,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 176,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "hangul"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "nl",
+        "variantTag": "nl",
+        "documentCount": 3,
+        "processedCodePoints": 347,
+        "checkedUtf16Spans": 963,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 60,
+        "graphemeClusters": 347,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "nl",
+        "variantTag": "nl-NL",
+        "documentCount": 3,
+        "processedCodePoints": 347,
+        "checkedUtf16Spans": 963,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 60,
+        "graphemeClusters": 347,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "nl",
+        "variantTag": "nl-BE",
+        "documentCount": 3,
+        "processedCodePoints": 347,
+        "checkedUtf16Spans": 963,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 60,
+        "graphemeClusters": 347,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "hi",
+        "variantTag": "hi",
+        "documentCount": 3,
+        "processedCodePoints": 319,
+        "checkedUtf16Spans": 972,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 65,
+        "graphemeClusters": 213,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "devanagari",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "devanagari",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "hi",
+        "variantTag": "hi-IN",
+        "documentCount": 3,
+        "processedCodePoints": 319,
+        "checkedUtf16Spans": 972,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 65,
+        "graphemeClusters": 213,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "devanagari",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "devanagari",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "bn",
+        "variantTag": "bn",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 920,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 207,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "bengali",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "bengali",
+          "common",
+          "devanagari",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "bn",
+        "variantTag": "bn-BD",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 920,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 207,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "bengali",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "bengali",
+          "common",
+          "devanagari",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "bn",
+        "variantTag": "bn-IN",
+        "documentCount": 3,
+        "processedCodePoints": 309,
+        "checkedUtf16Spans": 920,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 53,
+        "graphemeClusters": 207,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "bengali",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "bengali",
+          "common",
+          "devanagari",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ur",
+        "variantTag": "ur",
+        "documentCount": 3,
+        "processedCodePoints": 302,
+        "checkedUtf16Spans": 901,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 67,
+        "graphemeClusters": 302,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ur",
+        "variantTag": "ur-PK",
+        "documentCount": 3,
+        "processedCodePoints": 302,
+        "checkedUtf16Spans": 901,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 67,
+        "graphemeClusters": 302,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ur",
+        "variantTag": "ur-IN",
+        "documentCount": 3,
+        "processedCodePoints": 302,
+        "checkedUtf16Spans": 901,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 67,
+        "graphemeClusters": 302,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "tr",
+        "variantTag": "tr",
+        "documentCount": 3,
+        "processedCodePoints": 312,
+        "checkedUtf16Spans": 838,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 312,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "tr",
+        "variantTag": "tr-TR",
+        "documentCount": 3,
+        "processedCodePoints": 312,
+        "checkedUtf16Spans": 838,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 312,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "pl",
+        "variantTag": "pl",
+        "documentCount": 3,
+        "processedCodePoints": 307,
+        "checkedUtf16Spans": 833,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 48,
+        "graphemeClusters": 307,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "pl",
+        "variantTag": "pl-PL",
+        "documentCount": 3,
+        "processedCodePoints": 307,
+        "checkedUtf16Spans": 833,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 48,
+        "graphemeClusters": 307,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "sv",
+        "variantTag": "sv",
+        "documentCount": 3,
+        "processedCodePoints": 323,
+        "checkedUtf16Spans": 897,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 56,
+        "graphemeClusters": 323,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "sv",
+        "variantTag": "sv-SE",
+        "documentCount": 3,
+        "processedCodePoints": 323,
+        "checkedUtf16Spans": 897,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 56,
+        "graphemeClusters": 323,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "sv",
+        "variantTag": "sv-FI",
+        "documentCount": 3,
+        "processedCodePoints": 323,
+        "checkedUtf16Spans": 897,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 56,
+        "graphemeClusters": 323,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fa",
+        "variantTag": "fa",
+        "documentCount": 3,
+        "processedCodePoints": 286,
+        "checkedUtf16Spans": 831,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 277,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "extended-arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fa",
+        "variantTag": "fa-IR",
+        "documentCount": 3,
+        "processedCodePoints": 286,
+        "checkedUtf16Spans": 831,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 277,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "extended-arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "fa",
+        "variantTag": "fa-AF",
+        "documentCount": 3,
+        "processedCodePoints": 286,
+        "checkedUtf16Spans": 831,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 277,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "extended-arabic-indic",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "arabic",
+          "common",
+          "inherited"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "id",
+        "variantTag": "id",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 998,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "id",
+        "variantTag": "id-ID",
+        "documentCount": 3,
+        "processedCodePoints": 373,
+        "checkedUtf16Spans": 998,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 55,
+        "graphemeClusters": 373,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "vi",
+        "variantTag": "vi",
+        "documentCount": 3,
+        "processedCodePoints": 335,
+        "checkedUtf16Spans": 997,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 74,
+        "graphemeClusters": 335,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "vi",
+        "variantTag": "vi-VN",
+        "documentCount": 3,
+        "processedCodePoints": 335,
+        "checkedUtf16Spans": 997,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 74,
+        "graphemeClusters": 335,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "el",
+        "variantTag": "el",
+        "documentCount": 3,
+        "processedCodePoints": 343,
+        "checkedUtf16Spans": 943,
+        "sentenceCandidates": 8,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 343,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "greek"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "el",
+        "variantTag": "el-GR",
+        "documentCount": 3,
+        "processedCodePoints": 343,
+        "checkedUtf16Spans": 943,
+        "sentenceCandidates": 8,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 343,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "greek"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "el",
+        "variantTag": "el-CY",
+        "documentCount": 3,
+        "processedCodePoints": 343,
+        "checkedUtf16Spans": 943,
+        "sentenceCandidates": 8,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 343,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "greek"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "he",
+        "variantTag": "he",
+        "documentCount": 3,
+        "processedCodePoints": 253,
+        "checkedUtf16Spans": 741,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 253,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "hebrew"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "he",
+        "variantTag": "he-IL",
+        "documentCount": 3,
+        "processedCodePoints": 253,
+        "checkedUtf16Spans": 741,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 54,
+        "graphemeClusters": 253,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "hebrew"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "uk",
+        "variantTag": "uk",
+        "documentCount": 3,
+        "processedCodePoints": 321,
+        "checkedUtf16Spans": 868,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 49,
+        "graphemeClusters": 321,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "cyrillic"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "uk",
+        "variantTag": "uk-UA",
+        "documentCount": 3,
+        "processedCodePoints": 321,
+        "checkedUtf16Spans": 868,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 49,
+        "graphemeClusters": 321,
+        "quoteSpans": 0,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "cyrillic"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ro",
+        "variantTag": "ro",
+        "documentCount": 3,
+        "processedCodePoints": 322,
+        "checkedUtf16Spans": 903,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 322,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ro",
+        "variantTag": "ro-RO",
+        "documentCount": 3,
+        "processedCodePoints": 322,
+        "checkedUtf16Spans": 903,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 322,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ro",
+        "variantTag": "ro-MD",
+        "documentCount": 3,
+        "processedCodePoints": 322,
+        "checkedUtf16Spans": 903,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 322,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "cs",
+        "variantTag": "cs",
+        "documentCount": 3,
+        "processedCodePoints": 304,
+        "checkedUtf16Spans": 833,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 49,
+        "graphemeClusters": 304,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "cs",
+        "variantTag": "cs-CZ",
+        "documentCount": 3,
+        "processedCodePoints": 304,
+        "checkedUtf16Spans": 833,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 49,
+        "graphemeClusters": 304,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "th",
+        "variantTag": "th",
+        "documentCount": 3,
+        "processedCodePoints": 287,
+        "checkedUtf16Spans": 713,
+        "sentenceCandidates": 3,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 11,
+        "graphemeClusters": 224,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "thai",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "thai"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "th",
+        "variantTag": "th-TH",
+        "documentCount": 3,
+        "processedCodePoints": 287,
+        "checkedUtf16Spans": 713,
+        "sentenceCandidates": 3,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 11,
+        "graphemeClusters": 224,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "thai",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "thai"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "da",
+        "variantTag": "da",
+        "documentCount": 3,
+        "processedCodePoints": 323,
+        "checkedUtf16Spans": 903,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 323,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "da",
+        "variantTag": "da-DK",
+        "documentCount": 3,
+        "processedCodePoints": 323,
+        "checkedUtf16Spans": 903,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 57,
+        "graphemeClusters": 323,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "no",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "no-NO",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "nb",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "nb-NO",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "nn",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "variantTag": "nn-NO",
+        "documentCount": 3,
+        "processedCodePoints": 329,
+        "checkedUtf16Spans": 919,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 58,
+        "graphemeClusters": 329,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "ascii",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "latin"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ta",
+        "variantTag": "ta",
+        "documentCount": 3,
+        "processedCodePoints": 390,
+        "checkedUtf16Spans": 1068,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 225,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "tamil",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "tamil"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ta",
+        "variantTag": "ta-IN",
+        "documentCount": 3,
+        "processedCodePoints": 390,
+        "checkedUtf16Spans": 1068,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 225,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "tamil",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "tamil"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ta",
+        "variantTag": "ta-LK",
+        "documentCount": 3,
+        "processedCodePoints": 390,
+        "checkedUtf16Spans": 1068,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 225,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "tamil",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "tamil"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      },
+      {
+        "baseLanguage": "ta",
+        "variantTag": "ta-SG",
+        "documentCount": 3,
+        "processedCodePoints": 390,
+        "checkedUtf16Spans": 1068,
+        "sentenceCandidates": 9,
+        "surfaceCompleteCount": 3,
+        "surfacePartialCount": 0,
+        "unprocessedTextUnits": 0,
+        "textUnitCandidates": 46,
+        "graphemeClusters": 225,
+        "quoteSpans": 2,
+        "numericCandidates": 3,
+        "expectedDigitCandidateCount": 3,
+        "expectedDigitSystem": "tamil",
+        "expectedDigitSystemPresent": true,
+        "observedScripts": [
+          "common",
+          "inherited",
+          "tamil"
+        ],
+        "partitions": [
+          "development",
+          "test",
+          "validation"
+        ],
+        "genres": [
+          "dialogue",
+          "fiction",
+          "memoir"
+        ],
+        "scriptCoverageComplete": true,
+        "directionSignalPresent": true
+      }
+    ],
+    "authorshipClass": "assistant-generated-original-draft",
+    "humanAuthored": false,
+    "humanReviewStatus": "pending-native-speaker-review",
+    "goldStatus": "not-gold",
+    "empiricalStatus": "non-human-empirical",
+    "productIntakeEligible": false,
+    "gateEffect": "none",
+    "officialGData30": "unchanged",
+    "officialGExtract30": "unchanged",
+    "interpretation": "BLOCKED",
+    "warnings": [
+      "Este paquete fue creado por IA como material original de QA; no es escritura humana ni corpus empírico.",
+      "Cada variante recibe el mismo texto base neutral de su idioma; no es evidencia de dialecto ni validación regional.",
+      "La auditoría ejecuta los extractores propios sobre los 291 documentos, verifica offsets UTF-16 y registra aparte resultados complete/partial y unidades no procesadas.",
+      "La ejecución técnica no demuestra calidad lingüística ni cobertura por dialecto, gold o cobertura productiva.",
+      "No copiar estos documentos a manifest.resources ni al intake productivo."
+    ]
+  }
+}

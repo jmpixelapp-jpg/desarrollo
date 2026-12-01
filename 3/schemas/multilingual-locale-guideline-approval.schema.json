@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/schemas/multilingual-locale-guideline-approval.schema.json",
+  "title": "Multilingual locale and task guideline approval",
+  "description": "A structured approval record for one exact BCP 47 target variant and one gold task. References are procedural identifiers and do not authenticate reviewers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "approvalId",
+    "language",
+    "variantTag",
+    "task",
+    "guidelineVersion",
+    "status",
+    "reviewerReferences",
+    "approverReference"
+  ],
+  "properties": {
+    "approvalId": {"type": "string", "minLength": 1},
+    "language": {
+      "enum": ["en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"]
+    },
+    "variantTag": {"type": "string", "minLength": 1, "maxLength": 255},
+    "task": {
+      "enum": ["lexical-sense", "named-entity", "morphology", "syntax", "semantic-role", "discourse-function", "pragmatic-intent", "sentiment", "register"]
+    },
+    "guidelineVersion": {"type": "string", "minLength": 1},
+    "status": {"const": "approved"},
+    "reviewerReferences": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "approverReference": {"type": "string", "minLength": 1}
+  }
+}

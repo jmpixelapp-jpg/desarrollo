@@ -163,6 +163,7 @@ const SCRIPT_RANGES: readonly ScriptRange[] = Object.freeze([
 
 const COMBINING_RANGES: readonly CodePointRange[] = Object.freeze([
   { start: 0x0300, end: 0x036f }, { start: 0x0483, end: 0x0489 },
+  { start: 0x3099, end: 0x309a }, { start: 0xff9e, end: 0xff9f },
   { start: 0x0591, end: 0x05bd }, { start: 0x05bf, end: 0x05bf },
   { start: 0x05c1, end: 0x05c2 }, { start: 0x05c4, end: 0x05c5 },
   { start: 0x0610, end: 0x061a }, { start: 0x064b, end: 0x065f },

@@ -562,3 +562,10 @@ Las coincidencias no son un léxico completo ni palabras gold; las unidades orto
 Cada variante ejecuta una prueba limitada del extractor de unidades con \`maxUnits: 1\`. Exige que el extractor informe \`partial\`, preserve el primer span, inicie el rango pendiente en su final y mantenga la cola literal completa. CI del paquete 0.12.69: 97/97 estados partial esperados, 9.672 unidades UTF-16 pendientes, 97 spans de prefijo validados; la pasada completa se mantiene 97/97 complete.
 
 Esto valida la integridad del límite de recursos, no añade cobertura de corpus humano ni calidad lingüística. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## Enmienda DATA-22 — presupuesto verificable de todas las capas de superficie (2026-12-01)
+
+Las 97 variantes ejecutan límites de presupuesto para grafemas, citas y números; cada extractor debe conservar el prefijo y dejar cola literal exacta como \`unprocessedRange\`. La CI registra 97 cortes por capa, con 14.578 unidades UTF-16 pendientes para grafemas, 9.215 para citas y 194 para números. Las colas son parciales intencionales y nunca se contabilizan como procesadas.
+
+Esto valida robustez y límites del software, no adquisición lingüística empírica. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.

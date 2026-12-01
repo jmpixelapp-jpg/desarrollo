@@ -1608,3 +1608,14 @@ Los seis tests nuevos verifican 67 tags, 134 textos, las dos clases por tag y re
 **Validación de preparación:** 402 filas, 67 etiquetas, 30 grupos lingüísticos, seis muestras por variante y byteLength calculado desde UTF-8. El script de verificación y las pruebas automatizadas quedan pendientes de CI sobre el commit que incluya todos los archivos.
 
 **Límites:** borradores asistidos originales; revisión nativa, regional y derechos pendientes; no son corpus empírico ni gold. No se escribieron manifiestos funcionales ni se aumenta cobertura oficial. G-DATA-30 sigue bloqueada.
+
+
+## 2026-12-01 — cierre técnico LNG-011B.20 tras CI y corrección de integridad
+
+La primera CI detectó que una muestra `mixed-script-sample` de `en-CA` terminaba en espacio. No se relajó el contrato: se recortaron espacios de borde de los textos/notas del lote, se recalcularon `codePoints`/`codePointCount`, los SHA-256 globales y por variante y el byteLength. El registro y el archivo publicado quedaron sincronizados.
+
+**Digest final:** `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`; **409.466 bytes UTF-8**; 402 filas; 67 variantes; seis tipos por variante. Los cuatro tests nuevos pasaron en CI 46699327222 (casos 819–822).
+
+**Resultados CI:** typecheck/build 3 áreas correctos; Área 1 1001/1004 por tres verificaciones CLDR/UCD previas; Área 2 891/891; Área 3 1215/1221 por seis fallos en sus pruebas de readiness/report/locale; integración entre áreas 21/21. Workflow global FAILURE. No se editó ninguna carpeta fuera de `1/`.
+
+El hash anterior `09353006…` / byteLength 409.576 corresponde a la primera serialización, supersedida; el digest correcto es el de la versión final indicada arriba. No se modifica manifiesto funcional ni G-DATA-30.

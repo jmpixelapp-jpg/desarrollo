@@ -52,7 +52,7 @@ Un paso no se marca como completado por haber escrito el procedimiento. La firma
 
 El primer lote no se elige por facilidad técnica, sino por disponibilidad demostrable de creadores, variantes y derechos. Orden de preparación de la hoja de trabajo: es, en, pt, fr, de, zh, hi, ar, ur, bn, ta, ja, ko, ru, tr, id, vi, fa, he, uk, ro, cs, pl, nl, sv, da, no, el, it, th. Este orden no modifica el catálogo oficial ni constituye un ranking de calidad.
 
-Por cada idioma se abre un expediente privado. El primer envío debe contener como mínimo tres documentos completos, dos creadores independientes, dos géneros y un test documental reservado, además de los recursos específicos que cubran las familias requeridas por variante.
+Por cada idioma se abre un expediente privado, pero la cobertura se mide por cada una de las 97 variantes BCP 47. El mínimo técnico de arranque es de tres documentos originales distintos, tres fuentes independientes, dos titulares/creadores, dos géneros y las tres particiones por variante (development, validation y test): 291 documentos mínimos en total. Este piso no sustituye la cobertura ampliada de familias lingüísticas. Ver el plan operativo actualizado y la matriz de mínimos por idioma.
 
 ## 4. Control de integridad y seguridad
 
@@ -71,4 +71,4 @@ No se ejecutó el auditor local porque esta sesión no dispone de los archivos l
 
 ## Extensión de control — cobertura de 97 variantes (actualización 2026-12-01)
 
-El catálogo reconciliado contiene 97 etiquetas BCP 47 en 30 idiomas, incluidas `nb` y `nn` como variantes noruegas diferenciadas. El tablero por idioma no sustituye el seguimiento por variante. El registro operativo completo está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Estado medido: 0/97 variantes con originales aceptados. Los recursos deben declarar la etiqueta observada; no inferirla por país o por idioma base. El campo BRIEF=LISTO indica que existe una plantilla preparada, no que se haya enviado ni que exista un creador contactado.
+El catálogo reconciliado contiene 97 etiquetas BCP 47 en 30 idiomas, incluidas `nb` y `nn` como variantes noruegas diferenciadas. El mínimo de recepción se aplica a cada etiqueta: 3 documentos, 3 fuentes independientes, 2 titulares y 2 géneros por variante (291 documentos para el catálogo actual). El tablero por idioma no sustituye el seguimiento por variante. El registro operativo completo está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Estado medido: 0/97 variantes con originales aceptados. Los recursos deben declarar la etiqueta observada; no inferirla por país o por idioma base. El campo BRIEF=LISTO indica que existe una plantilla preparada, no que se haya enviado ni que exista un creador contactado.

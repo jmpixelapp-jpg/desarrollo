@@ -3441,3 +3441,8 @@ El catálogo global de 97 variantes sigue verificándose contra la instantánea 
 ### 2026-12-01 — Segunda corrección de expectativas de pruebas
 
 La suite de Área 3 volvió a identificar dos expectativas incorrectas. Se corrigieron: los códigos esperados de rechazo para derechos/clasificación (alineados con los códigos históricos del evaluador) y el mínimo de puntos de código aplicado uniformemente a textos chinos. El umbral de `zh` queda en 20 puntos de código y el resto conserva 40. No se modificó ningún texto ni se aumentó la cobertura empírica. Repetir CI del HEAD actualizado antes de dar la suite por aprobada.
+
+
+### 2026-12-01 — CI de HEAD correctivo e integración cruzada
+
+Área 3 pasó typecheck, build y sus **1162 pruebas** (`46575833739`). En Área 2→3, typecheck/build pasaron, Área 3 pasó 1162/1162 y la integración real pasó 15/15; el workflow falla solo por tres tests unitarios del productor Área 2. La integración global confirmó typecheck/build de las tres áreas, Área 3 1162/1162 e integración 21/21; sus suites de Área 1 y Área 2 fallan cada una en tres pruebas. No se editó fuera de `3/`. Los fallos de suites ajenas quedan reportados para sus responsables.

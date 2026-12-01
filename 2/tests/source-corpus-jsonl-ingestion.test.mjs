@@ -278,7 +278,7 @@ test("la firma del recurso falla si cambian los bytes del JSONL y se actualizan 
   };
   assert.throws(
     ()=>ingestVerifiedSourceCorpusJsonlResource(alteredInput,signed.trustStore,signed.attestations),
-    /firma inválida o payload alterado/
+    /firma inválida o un payload alterado/
   );
 });
 

@@ -1,8 +1,8 @@
 # DATA-12 — Ingesta estructural de semilla léxica original (0.1.0)
 
-**Módulo:** \`src/source-lexicon-jsonl-ingestion.ts\`  
-**API:** \`ingestSourceLexiconJsonlResource\`  
-**Familia:** \`lexicon\`, separada del corpus literario/dialogal y de las 14 familias de observación de manuscritos.
+**Módulo:** `src/source-lexicon-jsonl-ingestion.ts`  
+**API:** `ingestSourceLexiconJsonlResource`  
+**Familia:** `lexicon`, separada del corpus literario/dialogal y de las 14 familias de observación de manuscritos.
 
 ## Alcance
 
@@ -10,13 +10,13 @@ Consume JSONL locales declarados en los 30 manifiestos de Área 1. La semilla ac
 
 ## Validaciones propias
 
-- Familia/formato exactos: \`lexicon\` / \`jsonl\`.
-- Origen \`project-authored\`, titularidad del proyecto y privacidad no personal o desidentificada.
+- Familia/formato exactos: `lexicon` / `jsonl`.
+- Origen `project-authored`, titularidad del proyecto y privacidad no personal o desidentificada.
 - byteLength y SHA-256 del archivo, digest y longitud UTF-8 del texto.
 - JSONL no vacío, sin líneas vacías, esquema 1.0.0 y campos exactos.
 - IDs y conceptos únicos; idioma y variante base coincidentes con el manifiesto.
-- Autoría exacta \`project-original-ai-assisted-draft\` y política \`no-third-party-dataset-used\`.
-- Revisión exacta \`pending-native-speaker-review\`; el módulo no inventa ni promueve aprobaciones.
+- Autoría exacta `project-original-ai-assisted-draft` y política `no-third-party-dataset-used`.
+- Revisión exacta `pending-native-speaker-review`; el módulo no inventa ni promueve aprobaciones.
 
 La salida contiene solo identificadores/counts/hash y estado; nunca lemas, glosas, definiciones ni texto fuente.
 
@@ -27,3 +27,8 @@ Los 30 recursos están pendientes de revisión nativa. Son borradores asistidos 
 ## Pruebas
 
 Las pruebas unitarias utilizan fixtures sintéticas solo para validar comportamiento. Una prueba adicional recorre los 30 recursos JSONL del checkout y exige 480 entradas, 30 recursos pendientes, 97 tags de alcance, cero documentos de corpus y ausencia de palabras/definiciones en el informe.
+
+
+## DATA-12.1 — referencias completas de procedencia
+
+La validación exige referencias del expediente con prefijos `owner-instruction:`, `assistant-authored:` y `project-original:`, además de fecha parseable. También decodifica los bytes con UTF-8 fatal y exige igualdad exacta con el texto leído. Esto comprueba la coherencia formal de los metadatos; no certifica la verdad del expediente ni sustituye una revisión humana.

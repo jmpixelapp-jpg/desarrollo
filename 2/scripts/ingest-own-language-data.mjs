@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Entrada ejecutable de corpus propios staged por Área 1.
- * Lee recursos JSONL locales, verifica bytes/manifiestos y delega la extracción
+ * Entrada ejecutable de recursos propios staged por Área 1.
+ * Lee recursos JSONL locales, verifica bytes/manifiestos y separa léxico de corpus al extraer
  * a los algoritmos propios de Área 2. Nunca sube ni imprime el texto fuente.
  */
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
@@ -206,6 +206,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
           row.lexiconEntryCount+=result.entryCount;
           row.lexiconResourceCount+=1;
           row.lexiconReviewStatus="pending";
+          row.lexiconStatus=result.status;
         } catch(error) {
           summary.error=error instanceof Error?error.message:String(error);
         }
@@ -284,6 +285,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
       documentCount:languageDocuments,
       lexiconEntryCount:languageLexiconEntries,
       lexiconResourceCount:languageLexiconResources,
+      corpusStatus:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
+      lexiconStatus:languageLexiconResources===0?"not-received":"pending-review",
       targetVariantTags:targets,
       receivedVariants:received,
       missingVariants:missing
@@ -322,7 +325,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     manifestErrors:Object.freeze(manifestErrors),
     warnings:Object.freeze([
       "La lectura es local y de solo lectura: no copia, modifica ni publica archivos de Área 1.",
-      "Solo se procesan recursos literary-corpus, dialogue-corpus y gold-evaluation en JSONL; las otras 11 familias se conservan en Área 1 y no se interpretan en esta pasada.",
+      "Los recursos lexicon se validan por DATA-12 como borradores AI-assisted separados; no pasan al observador de manuscritos ni cuentan como corpus humano.",
+      "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
       "El informe no contiene textos de documentos, excerpts, anotaciones gold ni contratos.",
       "El resumen extrae señales de superficie; no valida calidad lingüística ni abre G-EXTRACT-30."
@@ -342,7 +346,7 @@ export function ingestionExitCode(status) {
 
 function printHelp() {
   return [
-    "Entrada local real de corpus para Área 2",
+    "Entrada local de datos originales para Área 2",
     "",
     "Uso:",
     "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA]",
@@ -372,7 +376,9 @@ export async function main(argv=process.argv.slice(2)) {
     await mkdir(dirname(args.output),{recursive:true});
     await writeFile(args.output,json,{encoding:"utf8",mode:0o600});
     process.stdout.write(JSON.stringify({
-      status:report.status,exitCode,documentCount:report.documentCount,expectedLanguageCount:report.expectedLanguageCount,
+      status:report.status,exitCode,documentCount:report.documentCount,corpusResourceCount:report.corpusResourceCount,
+      lexiconResourceCount:report.lexiconResourceCount,lexiconEntryCount:report.lexiconEntryCount,
+      pendingLexiconResourceCount:report.pendingLexiconResourceCount,expectedLanguageCount:report.expectedLanguageCount,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");
   } else {

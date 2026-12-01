@@ -17,7 +17,9 @@ function makeInput(items=rows,resourceOverrides={}) {
       resourceId:"own-es-lexicon-test",family:"lexicon",format:"jsonl",
       byteLength:rawBytes.byteLength,sha256:sha256Bytes(rawBytes),
       languageTag:"es",variantTags:["es"],origin:"project-authored",
-      rightsHolderReference:"project",privacyStatus:"non-personal",
+      rightsHolderReference:"project",rightsGrantReference:"owner-instruction:test",
+      creatorReference:"assistant-authored:test",sourceReference:"project-original:test",
+      createdAt:"2026-11-30T00:00:00.000Z",privacyStatus:"non-personal",
       review:{status:"pending",reviewerReferences:[],evidenceReference:"pending:test"},
       ...resourceOverrides
     },
@@ -47,6 +49,8 @@ test("bloquea SHA-256 o byteLength incorrectos",()=>{
 test("rechaza contenido con titularidad u origen externo y políticas ajenas",()=>{
   const input=makeInput();
   assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,origin:"licensed-third-party"}}),/contenido original creado/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,creatorReference:"unknown:creator"}}),/referencias internas/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,sourceReference:"third-party:source"}}),/referencias internas/);
   const altered={...rows[0],sourcePolicy:"public-dataset"};
   assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([altered])),/autoría AI-assisted/);
 });

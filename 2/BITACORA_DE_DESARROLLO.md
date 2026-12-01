@@ -1982,3 +1982,8 @@ La auditoría original describía el estado anterior a la publicación de la sem
 Cobertura actual: 30/30 idiomas base, 30/97 variantes y 30/1.358 pares familia × variante; solo 1/14 familias. No es corpus de escritura humana ni gold. G-DATA-30 y G-EXTRACT-30 siguen bloqueadas; interpretación BLOQUEADA.
 
 DATA-12 en Área 2 realiza validación estructural de estos archivos y mantiene los datos separados del corpus. La validación no sustituye la revisión lingüística humana ni certifica los lemas.
+
+
+## DATA-12.1 — endurecimiento de procedencia y salida CLI
+
+Se añadieron comprobaciones de referencias `owner-instruction:`, `assistant-authored:` y `project-original:`, fecha declarada y decodificación UTF-8 estricta byte a byte. El resumen CLI muestra recursos/entradas léxicas por separado de documentos de corpus. La CI del commit 499ce7f confirmó build/typecheck, Área 2 807/807 e integración real 2→3; la suite de Área 3 falló en su propio caso `zh-Hans`, fuera de este ámbito.

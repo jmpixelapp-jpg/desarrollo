@@ -949,3 +949,11 @@ Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus n
 - [ ] Completar las 67 variantes aún sin semilla léxica propia.
 - [ ] Incorporar revisión lingüística competente; no inventar revisores ni aprobar borradores.
 - [ ] Mantener G-DATA-30/G-EXTRACT-30 bloqueadas hasta cumplir todas las familias/variantes y gold. No iniciar interpretación antes.
+
+
+## DATA-12.1 — endurecimiento de trazabilidad
+
+- [x] Exigir referencias internas de titularidad, creador y fuente, y fecha declarada.
+- [x] Exigir coincidencia exacta entre bytes y decodificación UTF-8 estricta.
+- [x] Mostrar en el resumen CLI los conteos separados de corpus y léxico.
+- [ ] Confirmar CI posterior a DATA-12.1.

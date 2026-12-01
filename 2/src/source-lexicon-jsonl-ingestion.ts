@@ -10,6 +10,10 @@ export interface SourceLexiconResource {
   readonly variantTags: readonly string[];
   readonly origin: "project-authored";
   readonly rightsHolderReference: "project";
+  readonly rightsGrantReference: string;
+  readonly creatorReference: string;
+  readonly sourceReference: string;
+  readonly createdAt: string;
   readonly privacyStatus: "non-personal" | "deidentified";
   readonly review: {
     readonly status: "pending";
@@ -99,6 +103,16 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     throw new Error("La semilla léxica debe conservar revisión pending hasta su revisión humana.");
   }
   string(resource.review.evidenceReference, "review.evidenceReference", 1024);
+  const rightsGrantReference = string(resource.rightsGrantReference, "rightsGrantReference", 1024);
+  const creatorReference = string(resource.creatorReference, "creatorReference", 512);
+  const sourceReference = string(resource.sourceReference, "sourceReference", 512);
+  const createdAt = string(resource.createdAt, "createdAt", 64);
+  if (!rightsGrantReference.startsWith("owner-instruction:") ||
+      !creatorReference.startsWith("assistant-authored:") ||
+      !sourceReference.startsWith("project-original:") ||
+      !Number.isFinite(Date.parse(createdAt))) {
+    throw new Error("El recurso no acredita referencias internas de creación, origen y titularidad.");
+  }
   const baseLanguage = string(input.baseLanguage, "baseLanguage", 3);
   if (!LANGUAGES.has(baseLanguage)) throw new TypeError("baseLanguage no pertenece al catálogo de 30 idiomas.");
   const languageTag = assertTag(resource.languageTag, "resource.languageTag", baseLanguage);
@@ -123,6 +137,9 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
   const digest = resource.sha256.toLowerCase();
   if (input.rawBytes.byteLength !== resource.byteLength || sha256Bytes(input.rawBytes) !== digest) {
     throw new Error("El byteLength/SHA-256 del archivo léxico no coincide con el manifiesto.");
+  }
+  if (new TextDecoder("utf-8", { fatal: true }).decode(input.rawBytes) !== input.jsonlText) {
+    throw new Error("El texto JSONL no coincide exactamente con la decodificación UTF-8 de los bytes.");
   }
   if (utf8ByteLength(input.jsonlText) !== resource.byteLength || sha256Utf8(input.jsonlText) !== digest) {
     throw new Error("El texto JSONL no representa exactamente los bytes declarados.");

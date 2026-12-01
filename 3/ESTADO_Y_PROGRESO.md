@@ -2710,3 +2710,12 @@ Se creó `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. La búsqueda d
 Se distinguieron releases y licencias: htext separa CC0/CC BY/CC BY-SA por obra; Språkbanken muestra recursos CC BY; ParlaMint 5.0 declara CC BY; ParlSpeech V2 declara CC0. Las releases de ParlSpeech traducidas a inglés no se aceptan como texto original en inglés. Los derechos del corpus Knesset y del Norwegian Parliamentary Debates Dataset requieren inspección del release concreto.
 
 **Estado de ejecución:** 0 descargas, 0 documentos seleccionados/autorizados, 0 hashes calculados, 0 revisiones de derechos/privacidad sobre documentos, 0 paquetes de Área 1 recibidos. Las ocho rutas son candidatas, no adquisición. Corpus reales acreditados permanece **0/30**; Puerta A abierta; Fase B bloqueada.
+
+
+## Dependencia de adquisición con Área 1 — 2026-11-30
+
+Se formalizó en `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` la solicitud del mecanismo autorizado de intake, inventario de corpus existentes, versión de esquema, muestras de paquete, mapa maestro de variantes y attestations de originalidad, titular/proveedor, custodia, derechos, privacidad, gold y cobertura de extracción.
+
+Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni descargar/segmentar originales en sustitución del productor Área 1. No se recibió respuesta ni paquete en esta tanda. El siguiente paso de adquisición real queda bloqueado hasta disponer del mecanismo de entrega y evidencia original autorizada.
+
+**Conteo:** 0 originales recibidos; 0 snapshots; 0 digests verificados por Área 3; 0/30 idiomas acreditados.

@@ -324,6 +324,8 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   assert.equal(regional.status,"blocked");
   assert.equal(base.crossVariantDuplicateResourceCount,1);
   assert.equal(regional.crossVariantDuplicateResourceCount,1);
+  const englishSummary=report.languages.find(item=>item.language==="en");
+  assert.equal(englishSummary.blockedSlotCount,2);
   assert.match(base.error,/resourceId se reutiliza entre tags BCP 47/u);
   assert.equal(report.productIntakeEligible,false);
   assert.equal(report.gateEffect,"none");

@@ -128,3 +128,5 @@ export * from "./multilingual-source-intake-batch.js";
 export * from "./multilingual-human-response-receipt.js";
 
 export * from "./multilingual-linguistic-review.js";
+
+export * from "./multilingual-corpus-admission.js";

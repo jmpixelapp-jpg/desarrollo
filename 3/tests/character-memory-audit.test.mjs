@@ -248,3 +248,40 @@ test("excludes tied formation and forgetting events from memory availability inf
   assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-after-forgetting"));
   assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-before-formation"));
 });
+
+
+test("does not treat mention or investigation as reliance before formation or after forgetting", () => {
+  const result = audit([
+    event("mention-before", "Lia recuerda la tormenta.", {
+      eventKind: "used", useMode: "mentioned", chronologyOrder: 1
+    }),
+    event("form", "Lia olvida la tormenta.", {
+      eventKind: "formed", chronologyOrder: 2
+    }, 25),
+    event("forget", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "forgotten", chronologyOrder: 3
+    }, 50),
+    event("investigate-after", "Lia corrige el recuerdo.", {
+      eventKind: "recalled", useMode: "investigated", chronologyOrder: 4
+    }, 85)
+  ]);
+  assert.equal(result.reviewItems.some(item =>
+    item.reason === "memory-used-before-formation" ||
+    item.reason === "memory-used-after-forgetting"), false);
+});
+
+test("still flags explicit reliance after forgetting", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", {
+      eventKind: "formed", chronologyOrder: 1
+    }),
+    event("forget", "Lia olvida la tormenta.", {
+      eventKind: "forgotten", chronologyOrder: 2
+    }, 25),
+    event("rely", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "recalled", useMode: "relied-on", chronologyOrder: 3
+    }, 50)
+  ]);
+  assert.ok(result.reviewItems.some(item =>
+    item.reason === "memory-used-after-forgetting"));
+});

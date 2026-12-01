@@ -1630,3 +1630,10 @@ El hash anterior `09353006…` / byteLength 409.576 corresponde a la primera ser
 **Archivos de soporte:** `scripts/verify-grapheme-segmentation-drafts.mjs`, `tests/grapheme-segmentation-drafts.test.mjs`, `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`, registro `registry.json`, script npm `verify:grapheme-segmentation-drafts`.
 
 **Límite:** el verificador valida integridad de la propuesta, no exactitud normativa de los límites. Los clusters son asistidos, pendientes de revisión competente y no gold. No se incorpora a manifiestos ni se suma a pares aprobados. CI pendiente; no se declara validación hasta verla.
+
+
+## 2026-12-01 — cierre de CI de LNG-011B.21 (402 sondas candidatas de grafemas)
+
+CI 46700995728, HEAD `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`: los cuatro tests nuevos pasaron (443–446). Type-check/build de Áreas 1 y 2 correctos. Área 1 1005/1008 por tres verificaciones CLDR/UCD preexistentes; Área 2 893/893 y auditoría transversal del corpus IA 30 idiomas/97 variantes correcta. El build de Área 3 falló en `3/src/multilingual-corpus-readiness.ts` con cinco diagnósticos TS2345/TS18048 por argumentos/variable `script` posiblemente indefinidos en líneas 176, 180 y 182. La suite de Área 3 y la integración real se omitieron por ese fallo. No se editó Área 3.
+
+La colección final se mantiene en 402 filas, 67 tags, seis tipos por tag, 258.052 bytes, SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Los tests solo prueban estructura, reensamblaje y offsets UTF-16; no prueban corrección gold de los límites. G-DATA-30 permanece bloqueada.

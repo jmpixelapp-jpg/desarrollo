@@ -2874,3 +2874,10 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [ ] Ejecutar typecheck/build/suite completa del commit exportado y corregir cualquier regresión.
 - [ ] Crear reglas regionales explícitas (p. ej. pt-BR/pt-PT, zh-Hans/zh-Hant, no-Bokmål/no-Nynorsk) solo con especificación y revisión humana.
 - [ ] Calibrar precisión/recall por idioma con documentos humanos propios y gold adjudicado; actualmente no hay corpus humano acreditado.
+
+
+## Validación del analizador de puntuación — 2026-12-01
+
+- [x] Type-check y build correctos en GitHub Actions.
+- [x] Suite completa de Área 3: 1.180/1.180 pruebas aprobadas, 0 fallidas (`ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`).
+- [ ] Revisar por separado los workflows de integración cruzada; no inferir su estado desde CI del paquete Área 3.

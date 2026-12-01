@@ -290,3 +290,6 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 
 
 **Revisión sensible a escrituras:** además de la compatibilidad de escritura, se señalan proporciones muy bajas de la escritura esperada y controles bidireccionales Unicode para revisión humana. Se preservan ZWNJ/ZWJ, marcas combinantes y selectores de variación; no se eliminan caracteres de conformación legítimos.
+
+
+**Independencia gold:** el evaluador rechaza revisiones cuyo identificador de revisor coincide con un titular de fuente del manifiesto, incluso entre idiomas. Es una comprobación de conflicto de IDs, no autenticación de identidad; la independencia real sigue requiriendo evidencia protegida.

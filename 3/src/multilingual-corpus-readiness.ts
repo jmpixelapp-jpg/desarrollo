@@ -4,6 +4,8 @@ export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.5.0";
 export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS = 3;
 export const MULTILINGUAL_CORPUS_MIN_SOURCES = 2;
 export const MULTILINGUAL_CORPUS_MIN_GENRES = 2;
+export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT = 3;
+export const MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT = 3;
 
 export const TARGET_CORPUS_LANGUAGES = Object.freeze([
   "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
@@ -382,8 +384,8 @@ export function assessMultilingualCorpusReadiness(
         variantDocuments.some(record => record.partition === partition)
       );
       const variantBlockers: string[] = [];
-      if (variantDocuments.length < 3) variantBlockers.push("requires-at-least-3-independent-original-documents");
-      if (variantSources.length < 3) variantBlockers.push("requires-at-least-3-independent-sources");
+      if (variantDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT) variantBlockers.push("requires-at-least-3-independent-original-documents");
+      if (variantSources.length < MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT) variantBlockers.push("requires-at-least-3-independent-sources");
       if (variantOwners.length < 2) variantBlockers.push("requires-at-least-2-independent-source-owners");
       if (variantGenres.length < 2) variantBlockers.push("requires-at-least-2-genres-or-records");
       for (const partition of PARTITIONS) {

@@ -2942,3 +2942,19 @@ La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_
 ## Guía gold y adjudicación
 
 Leer `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` y conservar juicios individuales separados de adjudicaciones. Las anotaciones usan `reviewUnitId`; las adjudicaciones deben pasar por `validateMultilingualGoldAdjudication` antes de alimentar el evaluador. No crear gold de producción sin anexos revisados por humanos.
+
+
+### Nota de coherencia: titulares y particiones
+
+La regla anti-fuga impide que un mismo sourceOwnerId aparezca en más de una partición. Por tanto, para cubrir simultáneamente development, validation y test sin fuga de titular, la distribución efectiva necesita tres titulares distintos (uno por partición), aunque el umbral histórico de metadatos exprese dos titulares como mínimo. Se mantiene el mínimo contractual de dos como umbral inferior, pero ningún paquete con solo dos titulares puede completar las tres particiones bajo esta salvaguarda. Esta tensión debe resolverse formalmente antes de cambiar el contrato de Área 1; no rebajar la regla anti-fuga para hacer pasar fixtures.
+
+
+### 2026-12-01 — Verificación CI y corrección de fixtures de procedencia
+
+- [x] Type-check de Área 3 aprobado en GitHub Actions.
+- [x] Build y suite completa aprobados: 1.248/1.248 pruebas, 0 fallidas, en commit 145b88d0d76ccd1dfee212d54ebd65efab9a25ab.
+- [x] Corregidos fixtures de 97 variantes para usar snapshots únicos y escrituras explícitas Hans/Hant cuando el tag lo declara.
+- [x] Corregidos fixtures de registros repetidos de un mismo documento para conservar titular, referencia de fuente, digest y snapshot coherentes.
+- [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
+- Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
+- La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.

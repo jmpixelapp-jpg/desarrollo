@@ -476,3 +476,10 @@ El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320,
 ## DATA-15 — auditoría separada de lexicon v0.3.0 (2026-12-01)
 
 Área 2 incorpora una auditoría propia de 30 archivos/960 borradores léxicos no registrados. El parser verifica estructura, UTF-8, byteLength, SHA-1 de objeto Git, SHA-256 y no solapamiento frente a los 48 conceptos activos por idioma. El lote sigue fuera de manifest.resources, con revisión nativa pendiente y sin aumentar recursos activos, corpus humano ni gold. No sustituye la adquisición narrativa P0: el corpus literario/dialogal real y la revisión lingüística siguen pendientes para los 30 idiomas y 97 variantes. La fase de interpretación continúa bloqueada.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

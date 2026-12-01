@@ -232,6 +232,27 @@ export function assessMultilingualCorpusReadiness(
   }
 
   const records = candidate.records as MultilingualCorpusRecordEvidence[];
+  const targetVariantTagsByLanguage = new Map<CorpusLanguage, readonly string[]>();
+  if (candidate.targetVariantTagsByLanguage !== undefined) {
+    if (!candidate.targetVariantTagsByLanguage || typeof candidate.targetVariantTagsByLanguage !== "object" ||
+        Array.isArray(candidate.targetVariantTagsByLanguage)) {
+      throw new TypeError("targetVariantTagsByLanguage debe ser un objeto por idioma.");
+    }
+    for (const [rawLanguage, rawTags] of Object.entries(candidate.targetVariantTagsByLanguage)) {
+      if (!TARGET_CORPUS_LANGUAGES.includes(rawLanguage as CorpusLanguage)) {
+        throw new TypeError("Idioma fuera del alcance de variantes: " + rawLanguage);
+      }
+      if (!Array.isArray(rawTags) || rawTags.length === 0 || rawTags.length > 128 ||
+          rawTags.some(tag => !isValidBcp47Tag(tag, rawLanguage as CorpusLanguage))) {
+        throw new TypeError("Lista de variantes objetivo inválida para " + rawLanguage);
+      }
+      const tags = rawTags as string[];
+      if (unique(tags).length !== tags.length) {
+        throw new TypeError("Variantes objetivo duplicadas para " + rawLanguage);
+      }
+      targetVariantTagsByLanguage.set(rawLanguage as CorpusLanguage, Object.freeze([...tags].sort()));
+    }
+  }
   const ids = new Set<string>();
   for (const record of records) {
     if (!record || typeof record !== "object" || Array.isArray(record)) {
@@ -248,6 +269,7 @@ export function assessMultilingualCorpusReadiness(
 
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);
+    const targetVariants = targetVariantTagsByLanguage.get(language);
     const validRecords: MultilingualCorpusRecordEvidence[] = [];
     const rejectedRecords: { readonly recordId: string; readonly reasons: readonly string[] }[] = [];
     const crossRecordReasons = new Map<string, string[]>();
@@ -302,6 +324,9 @@ export function assessMultilingualCorpusReadiness(
 
     for (const record of languageRecords) {
       const reasons = [...recordReasons(record), ...(crossRecordReasons.get(record.recordId) ?? [])];
+      if (targetVariants && !targetVariants.includes(record.variantTag)) {
+        reasons.push("variant-not-in-declared-target-scope");
+      }
       if (reasons.length > 0) {
         rejectedRecords.push(Object.freeze({ recordId: record.recordId, reasons: Object.freeze(unique(reasons)) }));
       } else {
@@ -327,6 +352,10 @@ export function assessMultilingualCorpusReadiness(
     const sourceCount = unique(independentDocuments.map((record) => record.sourceOwnerId)).length;
     const genreCount = unique(independentDocuments.map((record) => record.genre.toLowerCase())).length;
     const partitions = PARTITIONS.filter((partition) => independentDocuments.some((record) => record.partition === partition));
+    const coveredVariantTags = unique(independentDocuments.map(record => record.variantTag));
+    const missingVariantTags = targetVariants ? targetVariants.filter(tag => !coveredVariantTags.includes(tag)) : [];
+    const variantCoverageStatus = !targetVariants ? "not-scoped" as const
+      : missingVariantTags.length === 0 ? "complete" as const : "partial" as const;
     const blockers: string[] = [];
     if (independentDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS) blockers.push("requires-at-least-3-independent-original-documents");
     if (sourceCount < MULTILINGUAL_CORPUS_MIN_SOURCES) blockers.push("requires-at-least-2-independent-source-owners");
@@ -342,6 +371,12 @@ export function assessMultilingualCorpusReadiness(
     return Object.freeze({
       language,
       status,
+      variantCoverage: Object.freeze({
+        status: variantCoverageStatus,
+        targetVariantTags: Object.freeze([...(targetVariants ?? [])]),
+        coveredVariantTags: Object.freeze(coveredVariantTags),
+        missingVariantTags: Object.freeze(missingVariantTags)
+      }),
       acceptedDocumentCount: independentDocuments.length,
       distinctSourceCount: sourceCount,
       distinctGenreCount: genreCount,

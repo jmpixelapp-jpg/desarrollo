@@ -3485,3 +3485,8 @@ El workflow `46578145254` falló en type-check antes de ejecutar build/tests. Ty
 ## 2026-12-01 — Ajuste de expectativa en prueba de puntuación
 
 El workflow `46578238823` pasó type-check, pero la suite quedó en 1.179/1.180. El test del ejemplo `Hola ,mundo.Sigue.` esperaba un único caso de falta de espacio posterior; el analizador detectó dos (tras coma y punto), que es el resultado correcto para la entrada. Se corrigió la expectativa de la prueba a 2; no se modificó la regla del analizador. Cambio: `7425a891f9f40109b4fb4be6846cc1af68a9ad9d`. Falta validar el nuevo HEAD.
+
+
+## 2026-12-01 — CI aprobado del analizador de puntuación
+
+Tras corregir la expectativa del test (la entrada contenía dos faltas de espacio posteriores, no una), GitHub Actions aprobó el módulo y la documentación en el HEAD `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`. Type-check correcto; build correcto; suite completa: **1.180 pruebas, 1.180 aprobadas, 0 fallidas**. Workflow Área 3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46578326837. Esto valida el paquete Área 3 en ese SHA; no implica que los workflows de integración cruzada estén aprobados.

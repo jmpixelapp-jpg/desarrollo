@@ -3551,3 +3551,11 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - Se sustituyó el delimitador por una expresión que admite espacios/tabuladores en la línea vacía y se incorporaron `.` y `．` a los terminadores de chino y japonés. Commit: `d3f66f3a94d5abd3b4030b9a31bebc8cba17d85d`.
 - El workflow de ese nuevo head debe confirmar la corrección; no se declara suite aprobada todavía.
 - Sin cambios fuera de `3/`; corpus humano continúa 0/97 variantes y 0/291 documentos.
+
+
+### 2026-12-01 — corrección de escapes regex en párrafos
+
+- El segundo CI volvió a fallar únicamente en el caso de párrafos: la expresión se había escrito con escapes duplicados y buscaba barras invertidas literales en lugar de saltos CR/LF. La revisión del archivo confirmó el defecto de fuente.
+- Se normalizaron los escapes de la expresión regular a los escapes propios del literal regex de TypeScript. Commit: `5e6907aa9d387a34cb28586f2138aa3b9d2e4a12`.
+- La suite de Área 3 requiere nueva ejecución; no se presenta este commit como validado todavía.
+- Sin cambios fuera de `3/`; no cambia el estado de adquisición humana: 0/97 variantes y 0/291 documentos.

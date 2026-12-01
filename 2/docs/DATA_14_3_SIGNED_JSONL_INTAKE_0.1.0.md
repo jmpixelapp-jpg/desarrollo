@@ -1,7 +1,7 @@
 # DATA-14.3 — Ingesta de corpus JSONL con revisión autenticada
 
 **Área:** 2 — adquisición real de datos originales  
-**Paquete:** 0.12.55 al momento de esta entrega  
+**Paquete:** 0.12.56  
 **Fecha:** 2026-12-01  
 **Estado:** código, pruebas y modo de CLI publicados; CI de la iteración actual en comprobación
 

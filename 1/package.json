@@ -29,7 +29,9 @@
     "draft:regional-lexicon": "npm run build && node scripts/create-own-regional-lexicon-draft.mjs",
     "verify:regional-lexicon-drafts": "npm run build && node --test tests/own-regional-lexicon-draft.test.mjs",
     "draft:regional-punctuation": "npm run build && node scripts/create-regional-punctuation-draft.mjs",
-    "verify:regional-punctuation-drafts": "npm run build && node --test tests/regional-punctuation-draft.test.mjs"
+    "verify:regional-punctuation-drafts": "npm run build && node --test tests/regional-punctuation-draft.test.mjs",
+    "draft:traditional-chinese-punctuation": "npm run build && node scripts/create-traditional-chinese-punctuation-draft.mjs",
+    "verify:traditional-chinese-punctuation-drafts": "npm run build && node --test tests/traditional-chinese-punctuation-draft.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

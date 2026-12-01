@@ -3031,3 +3031,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Commits: `1399af9e76b20e472665051b22106fc301f23915` (plan y matriz 291), `0e0c1989a3f11e71d36e1a0b5224942f1a3925a2` (test del plan), `9267d08d7c3b6ba48c9adba1c555efe38ccc1cb5` y `2e957ba3c85a5b03b71583f2dced062af82ce3cd` (gate), `e2c42efca4e56d8997ffa5edaa30c1a3c5c5780f` (constantes), `92eaf5515dffc55f2f5e912ca9c198c5e2eb22f8` (regresiones), `afc0f99afa5b8d489865b6e7606d9bd8c0cc73fc` y `dedb4da011cae16cb0a36b8c7f6bcf3a79985e79` (documentación alineada).
 - Los tests usan fixtures sintéticos únicamente para probar el gate; no se contabilizan como datos. Estado real sin cambios: 0 originales acreditados, 0/97 variantes aceptadas, 0/291 documentos mínimos recibidos y 0/30 READY_OFFLINE.
 - La CI de los commits de esta etapa debe consultarse antes de declarar la integración aprobada.
+
+## Verificación integral del mínimo por variante — 2026-11-30
+
+- El gate de readiness ahora expone `variantCoverage.variants[]` con conteos por tag: documentos aceptados, fuentes independientes, titulares, géneros, particiones y bloqueos.
+- Se añadió una prueba integral con el catálogo completo: 97 variantes × 3 documentos = 291 registros de fixture, que solo alcanza `candidate-ready-30` cuando cada variante cumple 3 fuentes independientes, 2 titulares, 2 géneros y las tres particiones. Los fixtures son sintéticos de prueba y no datos de adquisición.
+- Se actualizó el registro operativo por variante para declarar el umbral mínimo de 291 documentos, sin alterar sus 97 estados `NOT_REQUESTED` ni sus contadores reales en cero.
+- Commits adicionales: `360e96de3eb493f23b83e1bace2bbf082c9eef3c` (test de cobertura completa, primer intento con fixture incompleto), `a3c97f1a0bee589952cc75a336bc834975819bc2` (fixture con hashes únicos; CI Área 3 SUCCESS en run `46564270680`), `50e1d92c7da9ac5f730cbe3af4491a784e62a036` (regla del tracker), `bcac1b195e8814d9db0b075e25e8a10a52fe83ea` (test del tracker; Área 3 SUCCESS `46564337948`, Área 2→3 SUCCESS `46564338054`, integración cruzada SUCCESS `46564337992`).
+- Se añadió diagnóstico de bloqueos al test integral en commit `e3fb257ff4d4574deddec261e67dd74b6f7b71c0`; sus ejecuciones CI estaban en curso al registrar esta nota.
+- El primer test integral falló porque los hashes del fixture no eran únicos entre documentos; se corrigió generando digests específicos por variante/documento. El fallo se conserva como antecedente técnico y no se contabiliza como adquisición.
+- Estado real: 0 originales acreditados, 0/97 variantes aceptadas, 0/291 documentos mínimos recibidos y 0/30 paquetes READY_OFFLINE.

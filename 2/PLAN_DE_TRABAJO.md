@@ -41,7 +41,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [x] **MANIFIESTO:** inspeccionar `2/package.json`; no declara dependencias de runtime y declara TypeScript `^5.9.3` como única dependencia directa de desarrollo. Node.js `>=22.13.0` es plataforma.
 - [x] **LOCKFILES EN 2/:** inspeccionar el árbol versionado; no hay lockfile en la carpeta. El árbol transitivo instalado permanece sin certificar por falta de lockfile.
 - [x] **IMPORTS/PROCESOS/RED:** revisar los 33 módulos TypeScript existentes antes del observador; no se encontraron imports externos, ejecución de procesos ni llamadas de red. Las expresiones `import("...")` halladas en un módulo son solo tipos TypeScript.
-- [x] **PRUEBAS:** revisar 38 tests preexistentes y el test nuevo; solo usan Node built-ins y módulos/helpers internos.
+- [x] **PRUEBAS:** 40 tests versionados (38 preexistentes y dos nuevos); solo usan Node built-ins y módulos/helpers internos. `own-development-policy.test.mjs` automatiza controles de manifiesto, imports, cargas, procesos y red.
 - [~] **DATOS/RECURSOS:** no hay corpus/modelos como archivos incorporados en el árbol de Área 2. Las tablas y frases embebidas en código todavía necesitan inventario de autoría, idioma, variante y revisión.
 - [~] **UNICODE:** se encontraron usos de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y usos de `String.normalize`/case conversion en diez módulos. No son paquetes externos, pero son capacidades nativas del runtime y no algoritmos Unicode propios. Abrir OWN-02-02.
 - [~] **CI/TRANSITIVAS:** no hay lockfile ni workflow propio bajo `2/`; no se puede certificar el árbol transitivo ni la ejecución CI del commit actual.

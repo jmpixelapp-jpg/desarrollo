@@ -345,3 +345,8 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 ### Resumen operativo de cobertura gold
 
 assessMultilingualGuidelineCoverage v0.2.0 ofrece byLanguage y byTask, además de las 873 entradas detalladas. Los resúmenes agrupan sin alterar los estados por alcance y permiten identificar déficits por cada uno de los 30 idiomas o nueve tareas. invalidApprovals (registros de entrada rechazados) se distingue de invalidScopes (alcances objetivo afectados por conflictos, como IDs de aprobación reutilizados). Las sumas por idioma y por tarea deben reconciliar con 873. No implica aprobación humana ni readiness de corpus.
+
+
+### Auditoría de lotes de adquisición
+
+El módulo `multilingual-source-intake-batch.ts` añade `assessMultilingualSourceIntakeBatch`: auditoría transversal de duplicados de ID de recepción, referencia de artefacto y digest SHA-256 declarado; además genera una matriz de 97 variantes con recuentos de recepción, bloqueos y exclusiones. Un duplicado bloquea todas las filas afectadas. La herramienta no abre archivos, no calcula hashes y no admite documentos: el máximo estado individual sigue siendo `awaiting-independent-verification`. Las pruebas nuevas cubren lote vacío, duplicados y separación entre variantes; falta confirmar CI.

@@ -33,7 +33,7 @@ En el corte previo a esta ampliación se revisaron los 33 módulos TypeScript ex
 
 Tras la incorporación del observador de superficie, Área 2 contiene 34 módulos TypeScript; el nuevo módulo solo importa tipos de \`./contracts.js\`.
 
-Se revisaron además los 39 archivos de prueba tras añadir el test del observador. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos.
+Se revisaron además los 40 archivos de prueba tras añadir el test del observador y el guard de política propia. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
 
 ### 3.1 Carga dinámica y ejecución
 
@@ -88,7 +88,7 @@ No reutilizar un manuscrito del usuario como corpus de entrenamiento o evaluaci�
 | Manifiesto directo | REVISADO | 0 runtime deps declaradas; TypeScript como devDependency |
 | Lockfiles | PARCIAL | Ninguno en \`2/\`; sin lockfile no se prueba árbol transitivo |
 | Imports de 34 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
-| Imports de 39 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
+| Imports de 40 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
 | Procesos externos | NO IDENTIFICADOS | Barrido estático; repetir ante cambios |
 | Llamadas de red/servicios | NO IDENTIFICADAS | Barrido estático; repetir ante cambios |
 | Carga dinámica de módulos | NO IDENTIFICADA | \`import()\` detectado solo en tipos |

@@ -183,3 +183,12 @@ La CI de Área 3 #46544740772 validó su suite local (1082/1082), pero no incluy
 ## Rectificación de evidencia — 2026-12-01
 
 La etiqueta de la tabla indica únicamente fixture de contrato en el consumidor Área 3. La prueba E2E que importaba directamente el build de Área 1 se eliminó por incumplir la independencia entre paquetes. No hay evidencia de ejecución del lector real para ninguno de los 30 idiomas; LANG-01 sigue PENDIENTE en los 30. La prueba JSON añadida verifica preservación de DTOs de fixture, no decodificación ni segmentación.
+
+## Revisión de evidencia CI y bloqueo UTF-32 — HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`
+
+- CI Área 2→3 #46546265798: SUCCESS.
+- CI global 1→2→3 #46546265787: SUCCESS.
+- Estos resultados no cambian por sí solos las filas LANG-01…LANG-04: no se ha acreditado en esta revisión que los workflows ejecuten fixtures de adquisición UTF-32 ni corpus originales para cada idioma.
+- La reauditoría del código confirma que UTF-32LE/BE sigue disponible en el lector de Área 1, pero no en los validadores del modelo canónico de Área 1 ni en el adaptador canónico de Área 2. La incidencia permanece abierta en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`.
+- **No modificar** el estado de LANG-01 para ninguno de los 30 idiomas. Los fixtures de DTO del consumidor y los smoke tests de códigos lingüísticos no sustituyen evidencia del lector, del modelo canónico ni de segmentación por idioma.
+- Puerta A: ABIERTA / NO ACREDITADA. Puerta B: BLOQUEADA.

@@ -1300,3 +1300,10 @@ La comprobación remota confirma que los archivos publicados están presentes e 
 - **Controles previos:** seis filas, texto no vacío, conteo de puntos de código, SHA-256 y byteLength comprobados antes de publicar.
 - **Revisión:** pendiente por idioma y variante; los ejemplos no constituyen una norma ortográfica ni una tabla Unicode exhaustiva.
 - **Próximo paso:** verificar los 30 recursos desde main, ejecutar auditor local y continuar con morfología/sintaxis de origen propio sin marcar revisión no realizada.
+
+## 2026-11-30 — Verificación remota completa de LNG-011B.7
+
+- **Snapshot de datos:** `9a868fb225077b6d597688a335cc98062d0fc43e`.
+- **Resultado:** 30/30 archivos presentes; 6 filas JSON por idioma (180); SHA-256 30/30 coincidente; byteLength UTF-8 30/30 coincidente.
+- **CI/status:** consulta de status checks sin resultados. No se afirma que workflow o test local haya corrido.
+- **Pendiente:** ejecutar `npm --prefix 1 run audit:own-data` en Node, revisión lingüística independiente y ampliación de tags regionales.

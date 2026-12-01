@@ -62,3 +62,17 @@ Se incorporaron **6 muestras por idioma**, 180 en total. Cada registro preserva 
 ## Auditoría
 
 Se validaron seis muestras por cada idioma, se calcularon puntos de código y se comprobó SHA-256/byteLength antes de la publicación. La recuperación remota y el auditor local deben registrarse después; no se considera que una muestra pase revisión lingüística por haber superado controles técnicos.
+
+## Verificación remota posterior a LNG-011B.7 — 2026-11-30
+
+Se recuperaron los 30 recursos JSONL de escritura/Unicode y sus manifiestos desde `main`:
+
+- Recursos presentes: **30/30**.
+- Muestras JSON por archivo: **6/6**; total **180/180**.
+- SHA-256 declarado igual al recalculado: **30/30**.
+- byteLength declarado igual a bytes UTF-8 recalculados: **30/30**.
+- Los arreglos `codePoints[]` se generaron y comprobaron por puntos de código en la preparación del lote; la recuperación remota confirmó que los seis registros de cada archivo se publicaron intactos.
+- Status checks consultados para el commit de datos `9a868fb225077b6d597688a335cc98062d0fc43e`: no se devolvieron checks; no se afirma CI ejecutada.
+- No ejecutado en esta sesión: `npm --prefix 1 run audit:own-data`, typecheck/build ni suite completa.
+
+Esta comprobación valida integridad y estructura remota, no la corrección lingüística o normativa de las muestras. Los 30 recursos siguen `review.status=pending`; G-DATA-30 no está cerrada.

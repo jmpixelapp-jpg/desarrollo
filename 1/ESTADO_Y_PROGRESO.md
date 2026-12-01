@@ -1811,3 +1811,11 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - **Integridad previa:** 6 filas por idioma, codePoints[] recalculado por punto de código y SHA-256/byteLength calculados sobre UTF-8.
 - **Revisión:** todos los recursos siguen pending; no hay paquetes READY_OFFLINE. G-DATA-30 continúa bloqueada.
 - **Pendiente:** verificación remota de los 30 nuevos archivos y ejecución del auditor local.
+
+## Verificación remota de LNG-011B.7
+
+- Archivos de escritura/Unicode recuperados desde `main`: 30/30.
+- Muestras estructuradas: 6 por archivo; 180 registros totales.
+- SHA-256: 30/30 coincidente; byteLength: 30/30 coincidente.
+- Status checks de GitHub para el commit de datos: ninguno reportado por la consulta; no se atribuye CI exitosa.
+- Auditor local `audit:own-data` pendiente; revisión lingüística pendiente en los 30 paquetes.

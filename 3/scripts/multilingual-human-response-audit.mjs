@@ -61,19 +61,24 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
     const responseId = typeof receipt.responseId === "string" ? receipt.responseId : null;
     if (responseId && ids.has(responseId)) findings.push("duplicate-response-id");
     else if (responseId) ids.add(responseId);
-    const assessment = assessMultilingualHumanResponseReceipt(receipt);
-    if (assessment.status === "blocked") findings.push(...assessment.reasons);
     const artifact = await readPrivateArtifact(root, row.responseFile);
     if (artifact.finding) findings.push(artifact.finding);
+    let digestVerified = false;
     if (artifact.bytes) {
       const actualHash = createHash("sha256").update(artifact.bytes).digest("hex");
-      if (!SHA256.test(receipt.responseSha256 ?? "") || receipt.responseSha256 !== actualHash) {
-        findings.push("response-sha256-mismatch");
-      }
-      if (!Number.isSafeInteger(receipt.responseByteLength) || receipt.responseByteLength !== artifact.bytes.byteLength) {
-        findings.push("response-byte-length-mismatch");
-      }
+      const hashMatches = SHA256.test(receipt.responseSha256 ?? "") && receipt.responseSha256 === actualHash;
+      const lengthMatches = Number.isSafeInteger(receipt.responseByteLength) &&
+        receipt.responseByteLength === artifact.bytes.byteLength;
+      digestVerified = hashMatches && lengthMatches;
+      if (!hashMatches) findings.push("response-sha256-mismatch");
+      if (!lengthMatches) findings.push("response-byte-length-mismatch");
     }
+    // The locally recomputed digest, not the producer's boolean claim, controls this gate.
+    const assessment = assessMultilingualHumanResponseReceipt({
+      ...receipt,
+      digestIndependentlyVerified: digestVerified
+    });
+    if (assessment.status === "blocked") findings.push(...assessment.reasons);
     results.push({
       line: index + 1,
       responseId,

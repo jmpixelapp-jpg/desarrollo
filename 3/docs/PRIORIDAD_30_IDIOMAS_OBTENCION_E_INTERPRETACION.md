@@ -213,3 +213,9 @@ Ver detalle en `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. No hay de
 Consultar `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. French-GSD y Thai-TUD no sirven para continuidad/contexto largo por sentence shuffle. Ukrainian-IU, Romanian-RRT y Dutch-Alpino requieren reconstruir IDs de documento y probar splits disjuntos. English-EWT tiene derechos mixtos de texto fuente; AnCora necesita aclarar licencia original GNU frente al metadato CC BY 4.0. Portuguese-Bosque se separa por pt-PT/pt-BR; Chinese-GSDSimp no cuenta como texto originalmente escrito en simplificado. Polish-PDB requiere sourceOrigin por documento.
 
 La etiqueta `Includes text: yes` no prueba derechos ni continuidad. No descargar ni admitir hasta resolver las puertas. 0/30 corpus reales propios acreditados.
+
+## Fuente complementaria para voz: Common Voice 27.0 — 2026-11-30
+
+La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` documenta presencia catalográfica de Common Voice Scripted Speech 27.0 en los 30 idiomas objetivo (CC0-1.0 en el catálogo consultado). Se reserva para voz/ASR, pronunciación y transcripciones breves; no cuenta como corpus literario, documentos largos ni gold morfosintáctico. Los locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO deben conservarse separados y validarse con revisores. La licencia CC0 exige comprobar el dataset específico y la cesión CC0 de los textos; no identificar hablantes ni reutilizar datos demográficos.
+
+No se descargó ni inspeccionó el material. 0 datasets admitidos; 0/30 paquetes propios. Esta fuente externa no altera la puerta G-DATA-30.

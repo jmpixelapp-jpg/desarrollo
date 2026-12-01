@@ -455,7 +455,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     "maxCodePointsPerDocument",1,250_000);
   const maxNumericCandidates = requiredInteger(input.maxNumericCandidatesPerDocument ?? 100_000,
     "maxNumericCandidatesPerDocument",1,250_000);
-  const lines = input.jsonlText.split("\\n");
+  const lines = input.jsonlText.split(String.fromCharCode(10));
   if (lines.length > maxDocuments + 1) throw new RangeError("JSONL excede el máximo de documentos.");
   const parsed: ParsedCorpusDocument[] = [];
   const documentIds = new Set<string>();
@@ -549,7 +549,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     if (sources.size < MIN_SOURCES) missing.push("Faltan fuentes independientes: mínimo " + MIN_SOURCES + ".");
     if (owners.size < MIN_OWNERS) missing.push("Faltan titulares distintos: mínimo " + MIN_OWNERS + ".");
     if (genres.size < MIN_GENRES) missing.push("Faltan géneros/registros: mínimo " + MIN_GENRES + ".");
-    for (const partition of ["development","validation","test"]) {
+    for (const partition of ["development","validation","test"] as const) {
       if (!partitions.includes(partition)) missing.push("Falta partición " + partition + ".");
     }
     const complete = documents.filter(item => item.extractionStatus === "complete").length;

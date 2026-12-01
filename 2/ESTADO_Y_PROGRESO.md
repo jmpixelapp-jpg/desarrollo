@@ -1578,3 +1578,9 @@ Paquete: **0.12.70**. La auditoría ejecuta pruebas con un presupuesto mínimo e
 El build de Área 3 falla externamente (TS2345/TS18048/TS2532 en \`src/multilingual-corpus-readiness.ts\`); sus pruebas e integración se saltan. No se modificó Área 3. Ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; informe: \`reports/DATA-22-layer-budgets-97-2026-12-01.json\`.
 
 Los cortes partial son intencionales para QA de presupuesto: el texto pendiente no se contabiliza y se conserva. Corpus QA sigue AI-assisted, no humano ni gold. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.
+
+## DATA-24 — regresiones de límites complejos por 97 variantes (2026-12-01)
+
+Paquete **0.12.72**. Nueva suite con cinco pruebas por todos los 97 tags: CRLF, variation selectors, ZWJ, indicadores regionales, enlaces Indic, citas anidadas, varios candidatos numéricos y entradas largas. Se verifican superficies exactas, offsets UTF-16, profundidad de citas y cola pendiente literal.
+
+CI #46707402776: build y suite de Área 2 aprobados; auditor 30 idiomas/97 variantes aprobado; integración 2→3 aprobada. La suite de Área 3 falló de forma independiente. Los fixtures son QA sintético original, no corpus humano. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.

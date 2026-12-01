@@ -1,3 +1,12 @@
+## Puerta de evidencia de corpus real — implementación 2026-11-30
+
+- Nuevo `src/multilingual-corpus-readiness.ts`, exportado en `src/index.ts`: evalúa DTO serializable del productor y aplica el umbral inicial por idioma: 3 documentos fuente independientes, 2 fuentes/titulares independientes, 2 géneros, development/validation/test disjuntos, original no traducido, disponibilidad del original, derechos y privacidad aprobados, dos revisores gold distintos con adjudicación, digest original/canónico verificado, extracción completa y referencia de snapshot.
+- Nuevo test `tests/multilingual-corpus-readiness.test.mjs`: fixtures sintéticos exclusivamente para probar reglas y rechazos; no son corpus ni evidencias de adquisición.
+- Nuevo contrato `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`: mapea LNG-003D 1.1.0 y documenta gaps de productor (originalidad vs traducción, proveedor/titular, custodia, adjudicación y estado de extracción/snapshot). No se editó Área 1.
+- Nuevo análisis `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`: la ficha pública Common Corpus declara 12 códigos de nuestro objetivo en su lista YAML visible; la afirmación de 33 idiomas >1B tokens no viene acompañada por esa lista completa en la versión visible. No descargado, no incorporado, idioma automático no es gold y cada licencia/documento requiere revisión.
+- El estado `candidate-ready` significa solo estructura lista para revisión independiente. El evaluador no lee originales, no recalcula hash, no certifica licencias ni autentica revisores. No puede declarar VALIDATED-ACQUISITION.
+- Corpus reales incorporados/verificados en Área 3: 0/30. La adquisición completa y la Puerta A siguen pendientes; interpretación profunda sigue bloqueada.
+
 ## CI del analizador superficial multilingüe — 2026-11-30
 
 - Área 3 typecheck/build/tests: **SUCCESS** en commit `4d2e364a5cd61a64b770157f9e5bfca11478df7b` — https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46549162996.

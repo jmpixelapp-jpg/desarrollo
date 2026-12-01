@@ -417,3 +417,8 @@ La CI del HEAD DATA-30 debe consultarse antes de declarar build/typecheck/tests 
 Paquete 0.12.79, informe 0.5.0. El preflight debe consultar resource.json cuando documents.jsonl esté vacío: si no hay resource.json, mantener not-received; si existe y declara resourceId no vacío, bloquear por payload ausente y registrar esa identidad para la comparación global entre slots. No inferir IDs ni modificar silenciosamente plantillas. Prueba: un slot declarado pero vacío y otro con el mismo ID y payload válido deben quedar ambos blocked. La ficha vigente es docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
 
 Consultar el CI del HEAD exacto antes de afirmar resultados de build/typecheck/tests. No ha cambiado la adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0; interpretación BLOQUEADA. Mantener los slots sin originales en not-received. No inventar contenido, corpus o servicios de terceros.
+## 31. Continuidad DATA-30.2 — clasificar claims vacíos como blocked (2026-12-01)
+
+Paquete 0.12.80, preflight 0.6.0. Si no hay documentos y no hay recursos declarados, el reporte es empty (CLI 3). Si hay un resource.json declarado con JSONL vacío y por ello algún slot bloqueado, el reporte global debe ser blocked (CLI 2), aunque documentCount sea cero. Si hay documentos en otros slots y problemas restantes, se conserva partial. No reducir un error de integridad a ausencia de adquisición.
+
+La regresión exige 1 bloqueado + 193 not-received, status blocked, exitCode 2; la plantilla de 194 slots totalmente vacía mantiene empty/CLI 3. Revisar docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md y CI del HEAD exacto antes de declarar aprobación. G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA.

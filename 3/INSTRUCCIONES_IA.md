@@ -315,3 +315,7 @@ Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` antes de proponer ad
 ## Precedencia de la aclaración Common Voice
 
 Si el texto histórico de esta instrucción que exige "aclaración escrita del steward por locale/release antes de cualquier procesamiento" contradice la sección posterior "Corrección de términos Common Voice y nueva auditoría Leipzig", prevalece la corrección posterior: los términos oficiales permiten uso computacional bajo CC0 y el acceso de datasets se realiza por MDC; no se requiere aclaración individual general cuando el uso ordinario está cubierto. Se mantienen las prohibiciones de publicar, espejar o redistribuir, no identificar hablantes y revisar la licencia específica del dataset descargado. No usar el intake de datos propios.
+
+## LNG-011C.2 — contraste de locales Common Voice 27.0
+
+Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta del catálogo MDC identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. Esto es presencia catalográfica externa, no cobertura aceptada de las 93 variantes ni corpus propio. No descargar ni copiar al intake propio; acceso por MDC, no re-host/re-share, no identificar hablantes. No sumar estos registros a READY_OFFLINE.

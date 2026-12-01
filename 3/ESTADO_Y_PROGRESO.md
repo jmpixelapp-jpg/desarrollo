@@ -1,3 +1,12 @@
+## Evaluación gold de interpretación — implementación 2026-11-30
+
+- Nuevo `src/multilingual-interpretation-evaluation.ts`, exportado desde `src/index.ts`. Compara hallazgos propios contra gold adjudicado en documentos originales de test; empareja exactamente documento/idioma/fenómeno/etiqueta/span UTF-16.
+- Métricas por idioma/fenómeno: TP/FP/FN, precision, recall, F1, cobertura, abstenciones, candidatos, ambiguos e insuficiencia de evidencia. No calcula cero cuando falta denominador; devuelve null y estado not-evaluated/partial según corresponda.
+- Requiere test aislado, integridad original/canónica, originalidad del texto, derechos/privacidad, gold con dos revisores distintos y adjudicación. No acepta predicciones sobre unidades abstendidas.
+- Pruebas: `tests/multilingual-interpretation-evaluation.test.mjs`, fixtures sintéticos para cálculo exacto, candidatos, abstención, ambigüedad, mismatch de span, separación de idiomas y rechazos.
+- Documentación: `docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md`.
+- Estado: infraestructura de medición; no implica que estén implementados todos los fenómenos ni que haya corpus real. Datos auténticos verificados 0/30; métricas lingüísticas reales todavía no disponibles.
+
 ## Puerta de evidencia de corpus real — implementación 2026-11-30
 
 - Nuevo `src/multilingual-corpus-readiness.ts`, exportado en `src/index.ts`: evalúa DTO serializable del productor y aplica el umbral inicial por idioma: 3 documentos fuente independientes, 2 fuentes/titulares independientes, 2 géneros, development/validation/test disjuntos, original no traducido, disponibilidad del original, derechos y privacidad aprobados, dos revisores gold distintos con adjudicación, digest original/canónico verificado, extracción completa y referencia de snapshot.

@@ -103,3 +103,7 @@ Un idioma solo puede figurar como validado en obtención si existe: perfil versi
 La E2E está **añadida pero pendiente de ejecución**: el workflow global no llega a las suites por un error de compilación de Área 2 en `2/src/narrative-graph-envelope.ts:717`. La suite local de Área 3 sí pasó 1082/1082 en CI #46544740772, pero no incluye las pruebas anidadas de integración.
 
 Esto no valida la detección automática, la segmentación lingüística específica, OCR, ni todos los formatos. La Puerta A continúa ABIERTA y la Fase B continúa BLOQUEADA. El siguiente trabajo debe cerrar la ejecución E2E y ampliar adquisición por formato/codificación, sin modificar archivos fuera de `3/`.
+
+## 7. Rectificación de evidencia de integración — 2026-12-01
+
+La prueba E2E Área 1→3 inicialmente agregada se retiró porque importaba `../../../1/dist/index.js`, contrario a la regla de independencia de paquetes. La prueba nueva de `tests/multilingual-document-snapshot.test.mjs` solo valida un DTO serializado de fixture en el consumidor; no valida el lector real. No considerar LANG-01 ni adquisición 30/30 acreditados. Próximo requisito: fixtures de salida serializados, trazables y generados por Área 1, consumidos bajo el contrato común sin imports privados.

@@ -1,6 +1,6 @@
 # Puerta de admisión estricta de evidencia de corpus — Área 3
 
-**Versión del evaluador:** 0.2.0  
+**Versión inicial documentada:** 0.2.0; versión vigente: 0.6.0  
 **Fecha:** 2026-11-30  
 **Alcance:** contrato de consumo de evidencias serializadas de Área 1.  
 **Estado de adquisición:** 0/30 idiomas acreditados con corpus real completo; Puerta A abierta; Fase B bloqueada.

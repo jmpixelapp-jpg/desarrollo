@@ -121,3 +121,10 @@ Cada anexo requiere código/variante, escrituras, taxonomía y definiciones, pol
 - Corpus humano original acreditado/admitido: 0.
 
 Orden: recibir originales propios autorizados y completar la puerta de adquisición; preparar anexos con especialistas; probar protocolo con fixtures sintéticos; después anotar, medir desacuerdo, adjudicar y sellar test. La documentación no modifica los contadores empíricos.
+
+
+## 10. Adjudicación y puente al evaluador
+
+Cada juicio individual incluye ahora `reviewUnitId`, que agrupa los juicios sobre la misma unidad documental/fenómeno. La adjudicación final se guarda separada en `schemas/multilingual-gold-adjudication.schema.json` y se valida con `validateMultilingualGoldAdjudication`. Debe referenciar al menos dos anotaciones existentes del mismo registro, idioma, variante, tarea y unidad; exige dos anotadores distintos y un adjudicador que no sea uno de ellos. La salida validada se transforma al contrato `InterpretationGoldAnnotation` del evaluador, conservando las referencias de los revisores.
+
+Esta conversión solo acredita coherencia estructural entre registros declarados. No autentica a las personas, no prueba que los juicios sean correctos y no sustituye la evidencia de derechos, privacidad ni integridad exigida por el evaluador. La unidad de evaluación debe seguir declarando por separado el estado gold adjudicado y la cobertura revisada.

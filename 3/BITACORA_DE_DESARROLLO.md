@@ -3618,3 +3618,12 @@ Se implementó `src/multilingual-locale-guideline-coverage.ts`, exportado desde 
 Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de alcance único, discordancias, roles repetidos, duplicados y cobertura de 30 idiomas/9 tareas. La etiqueta `approved-structure` solo significa que los campos declarados superan controles estructurales: los identificadores de revisores no autentican personas ni demuestran independencia real. No existe aún ninguna aprobación humana cargada; el resultado real debe permanecer en 0 aprobaciones y 873 pendientes.
 
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+## 2026-12-01 — Reparto operativo confirmado: Fase 3 COMPRENSIÓN-30
+
+- Se confirmó Carpeta 3 como responsable de comprender los escritos adquiridos en los 30 idiomas.
+- Se creó `RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md` y `INDICE_OPERATIVO.md`.
+- La comprensión incluye lenguaje, contexto, entidades, diálogos, interacciones, relaciones, acciones, eventos, tramas, subtramas, cronologías, causalidad y continuidad.
+- Carpeta 3 consume el runtime de Carpeta 1 y los datasets versionados de Carpeta 2; no vuelve a adquirir fuentes.
+- Estado inicial COMPRENSIÓN-30: 0/30 aceptados; el análisis descriptivo de 90 muestras sintéticas no acredita comprensión completa.

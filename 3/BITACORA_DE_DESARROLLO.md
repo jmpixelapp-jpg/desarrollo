@@ -3546,3 +3546,14 @@ La compuerta `assessMultilingualSourceIntake` ahora valida `language` y `variant
 - Límites: sin medición de acuerdo, autenticación de anotadores ni juicio automático de calidad lingüística. Directrices y taxonomías gold específicas aún deben definirse y aprobarse por humanos.
 - Commits: `4468066` (control de conflicto de revisores), `fca8a13` (pruebas), `ce7d476` (módulo gold), `6655444` (exportación), `9e54e0a` (schema), `dc1e262` (pruebas del validador).
 - No se recibieron nuevos originales humanos; la cobertura empírica continúa en 0/30 idiomas y 0/97 variantes.
+
+
+### 2026-12-01 — Guía gold operativa
+
+- [x] Definir protocolo común de anotación para nueve fenómenos.
+- [x] Documentar offsets, Unicode, ambigüedad, abstención, revisión independiente y adjudicación.
+- [x] Añadir matriz de riesgos de escritura/segmentación para 30 idiomas.
+- [ ] Elaborar anexos por idioma, variante y tarea con revisión humana competente (0/97).
+- [ ] Aprobar taxonomías de etiquetas por tarea (0/9).
+- [ ] Mantener recepción de originales propios como prioridad P0; no contar la guía como adquisición.
+- [ ] Ejecutar typecheck, build y suite en CI para los cambios actuales.

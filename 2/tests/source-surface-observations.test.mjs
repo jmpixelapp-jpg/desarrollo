@@ -150,3 +150,29 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
   assert.ok(latin.observations.every(item => item.script === "common"));
   assert.ok(latin.observations.filter(item => item.category !== "whitespace").every(item => item.category === "symbol"));
 });
+
+
+test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
+  const text = "«Dijo: “hola”.»";
+  const result = observeNarrativeSourceSurface(snapshot("es", text));
+  assert.equal(result.version, "0.3.0");
+  assert.equal(result.quoteBoundaries.status, "complete");
+  assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
+  assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
+  assert.equal(result.quoteBoundaries.quotedSpans[1].content, "hola");
+  assert.ok(result.warnings.some(warning => warning.includes("no prueban que el tramo sea diálogo")));
+});
+
+test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
+  const text = "“uno” y “dos”";
+  const result = observeNarrativeSourceSurface(snapshot("en", text), { maxCodePoints: 4 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.quoteBoundaries.status, "partial");
+  assert.ok(result.unprocessedRange);
+  assert.ok(result.quoteBoundaries.unprocessedRange);
+  assert.equal(result.unprocessedRange.start,
+    Math.min(result.graphemeSegmentation.unprocessedRange?.start ?? Infinity,
+      result.sourceStructure.unprocessedRange?.start ?? Infinity,
+      result.textUnits.unprocessedRange?.start ?? Infinity,
+      result.quoteBoundaries.unprocessedRange.start));
+});

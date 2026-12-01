@@ -1056,3 +1056,12 @@ Los workflows posteriores al commit terminaron con conclusión `success`:
 - Integración Área 2→3 [#46556101063](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556101063): typecheck/build de ambas áreas aprobados; Área 2 **725/725**, Área 3 **1130/1130** e integración **15/15**.
 
 Las diez nuevas pruebas DATA-08 están incluidas en la suite de Área 2, que pasa de 715 a 725. **Esta CI demuestra integridad técnica del snapshot, no validación lingüística 30/30.** G-DATA-30 y G-EXTRACT-30 conservan 0/30; interpretación BLOQUEADA.
+
+
+## 2026-11-30 — Observador integrado de cinco capas, DATA-08 (paquete 0.12.34)
+
+**ID:** `2-SURFACE-30-OBS-003`. Se integró `observeNarrativeQuoteBoundaries` en `observeNarrativeSourceSurface` como `quoteBoundaries`; el observador sube de 0.2.0 a 0.3.0 y el paquete de 0.12.33 a 0.12.34. La parcialidad de citas ahora participa en el estado global y su rango UTF-16 se considera al calcular el primer offset pendiente. Las advertencias del productor se conservan en el agregado.
+
+Se añadieron dos pruebas del agregador: spans de cita anidados preservados en la salida principal y propagación de parcialidad al resultado conjunto. Ficha nueva: `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`; la ficha 0.2.0 queda como histórica.
+
+**Validación de este cambio:** pendiente de la CI del commit 0.12.34. La CI exitosa registrada para 0.12.33 no se extrapola a esta integración nueva. G-DATA-30 continúa 0/30, G-EXTRACT-30 0/30 integral y la Fase 2 sigue BLOQUEADA. Las pruebas de esta integración siguen siendo sintéticas.

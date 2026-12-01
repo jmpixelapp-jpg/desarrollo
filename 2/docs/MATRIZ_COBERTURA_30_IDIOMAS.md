@@ -105,7 +105,7 @@ El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos de
 
 ## 0.4 Subcapacidad DATA-08 — límites literales de cita
 
-**Implementación:** `src/source-quote-observations.ts` 0.1.0. **API:** `observeNarrativeQuoteBoundaries`. **Estado:** PROTOTIPO TÉCNICO PARCIAL / SIN VALIDACIÓN 30/30.
+**Implementación:** `src/source-quote-observations.ts` 0.1.0, expuesta de forma independiente y como `quoteBoundaries` dentro de `observeNarrativeSourceSurface` 0.3.0. **API combinada:** `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO TÉCNICO PARCIAL / SIN VALIDACIÓN 30/30.
 
 | Señal | Evidencia recuperada | Límite |
 |---|---|---|
@@ -116,7 +116,7 @@ El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos de
 | Variantes de comillas | Subconjunto ASCII, fullwidth, curvas, guillemets y japonesas | No cubre todas las convenciones regionales |
 | 30 códigos declarados | Una fixture sintética por código | No acredita idioma, locale, variante ni corpus real |
 
-Diez grupos de pruebas técnicas validan la reconstrucción literal y los límites del contrato. Las fixtures son sintéticas; no hay corpus gold, revisión competente ni métricas por variante. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 permanece 0/30 integral.
+Diez grupos de pruebas focalizadas del productor y dos pruebas del agregador validan el contrato, la integración y la propagación de parcialidad. Las fixtures son sintéticas; no hay corpus gold, revisión competente ni métricas por variante. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 permanece 0/30 integral.
 
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |

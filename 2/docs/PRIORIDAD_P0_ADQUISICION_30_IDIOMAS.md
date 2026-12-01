@@ -238,3 +238,10 @@ La primera implementación cubre un subconjunto explícito de comillas ASCII/ful
 Se añadieron diez grupos de pruebas técnicas con fixtures sintéticas, incluyendo una muestra por cada código base, anidamiento, UTF-16 suplementario, límites y casos ambiguos. **No son corpus gold ni validación lingüística real.** Se documentan requisitos pendientes de corpus originales, revisión competente y métricas en `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
 
 **Estado de puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; DATA-08 sin validación 30/30; interpretación BLOQUEADA. La nueva subcapacidad no cambia ningún estado global.
+
+
+## 16. Integración DATA-08 con el observador principal — 0.3.0 (2026-11-30)
+
+El productor `observeNarrativeQuoteBoundaries` se expone ahora como `quoteBoundaries` dentro de `observeNarrativeSourceSurface`. Se conserva también su API independiente. El agregado incorpora estado parcial, offset UTF-16 pendiente y advertencias de citas a las cuatro capas anteriores. Se sube a observador 0.3.0 y paquete 0.12.34.
+
+Se añaden dos pruebas de integración de la señal combinada: anidamiento preservado y parcialidad conjunta. No se ha evaluado calidad con corpus gold ni revisores por variante; el cambio mejora disponibilidad técnica, no cobertura lingüística demostrada. G-DATA-30 y G-EXTRACT-30 siguen 0/30.

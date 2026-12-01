@@ -1745,3 +1745,26 @@ Los workflows posteriores al commit terminaron con conclusión `success`:
 - Integración Área 2→3 [#46556101063](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556101063): typecheck/build de ambas áreas aprobados; Área 2 **725/725**, Área 3 **1130/1130** e integración **15/15**.
 
 Las diez nuevas pruebas DATA-08 están incluidas en la suite de Área 2, que pasa de 715 a 725. **Esta CI demuestra integridad técnica del snapshot, no validación lingüística 30/30.** G-DATA-30 y G-EXTRACT-30 conservan 0/30; interpretación BLOQUEADA.
+
+
+## 2026-11-30 — Integración DATA-08 en el observador principal (0.3.0 / paquete 0.12.34)
+
+**ID:** `2-SURFACE-30-OBS-003`. Tras añadir el extractor propio de límites de cita DATA-08, se cerró el paso de integración para que la señal no quedase aislada.
+
+### Cambios
+
+- `src/source-surface-observations.ts`: incorpora `observeNarrativeQuoteBoundaries` y publica `quoteBoundaries` junto a puntos de código, grafemas, estructura y unidades textuales.
+- La versión del observador combinado pasa a 0.3.0. Su salida global es `partial` si cualquiera de las cinco capas queda parcial; `unprocessedRange` recoge el offset pendiente mínimo, incluidas las citas.
+- Las advertencias de DATA-08 se propagan al resultado combinado.
+- `tests/source-surface-observations.test.mjs`: añade dos grupos; comprueban citas anidadas y propagación del presupuesto/parcialidad.
+- `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`: contrato actualizado. La ficha 0.2.0 queda histórica.
+- `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`: documenta la exposición independiente y el campo agregado.
+- `package.json`: versión 0.12.34.
+
+### Límite
+
+La agregación hace disponible la señal a los consumidores del observador principal; no transforma comillas en diálogo confirmado, no identifica hablantes/turnos y no agrega interpretación. Los 30 códigos siguen siendo códigos declarados; los ejemplos son sintéticos, sin corpus gold ni revisión competente por variante.
+
+### Validación
+
+Typecheck/build, pruebas unitarias de Área 2, integración Área 2→3 y CI global del snapshot 0.12.34: **pendiente**. Se registrarán números de ejecución y conteos exactos después de finalización. G-DATA-30 0/30; G-EXTRACT-30 0/30 integral; interpretación BLOQUEADA.

@@ -6,7 +6,7 @@
 **Código:** `src/source-quote-observations.ts`  
 **API:** `observeNarrativeQuoteBoundaries(snapshot, options?)`  
 **Pruebas:** `tests/source-quote-observations.test.mjs`  
-**Versión del paquete:** 0.12.33
+**Versión del paquete:** 0.12.33 (el campo agregado se expone también en el observador 0.3.0 / paquete 0.12.34)
 
 ## 1. Objetivo
 

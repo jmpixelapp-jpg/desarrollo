@@ -385,3 +385,19 @@ Cada capacidad del inventario debe poder señalar su algoritmo propio, archivos 
 | No cubre | Identificación de diálogo, turnos, hablantes, destinatarios, intención, semántica o canon |
 
 DATA-08 no cambia G-DATA-30 (0/30) ni G-EXTRACT-30 (0/30 integral validado). La interpretación sigue BLOQUEADA hasta que ambas puertas se acrediten 30/30.
+
+
+## Integración P0 — observador de superficie con DATA-08 (0.3.0)
+
+| Campo | Registro |
+|---|---|
+| ID | `2-SURFACE-30-OBS-003` |
+| Módulo/API | `src/source-surface-observations.ts` / `observeNarrativeSourceSurface` |
+| Capas expuestas | Puntos de código/escritura, grafemas, estructura, unidades textuales y `quoteBoundaries` |
+| Procedencia | Mismo snapshot, projectId/documentId/revision y offsets UTF-16 |
+| Estado parcial | Agrega estados de las cinco capas y el offset no procesado más temprano |
+| Pruebas nuevas | Dos grupos sintéticos de integración DATA-08 |
+| Versión | Observador 0.3.0; paquete 0.12.34 |
+| Estado de calidad | Prototipo técnico; sin validación lingüística gold por idioma/variante |
+
+La integración no cambia DATA-08 a validado ni G-DATA-30/G-EXTRACT-30; ambos continúan 0/30.

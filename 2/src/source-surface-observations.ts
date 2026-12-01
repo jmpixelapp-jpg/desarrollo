@@ -2,6 +2,7 @@ import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
 import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
 import { observeNarrativeSourceStructure } from "./source-structure-observations.js";
 import { observeNarrativeTextUnits } from "./source-text-units.js";
+import { observeNarrativeQuoteBoundaries } from "./source-quote-observations.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode =
@@ -59,7 +60,7 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.2.0";
+  readonly version: "0.3.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -73,6 +74,7 @@ export interface SourceSurfaceObservationResult {
   readonly graphemeSegmentation: import("./grapheme-segmentation.js").GraphemeSegmentationResult;
   readonly sourceStructure: import("./source-structure-observations.js").SourceStructureObservationResult;
   readonly textUnits: import("./source-text-units.js").SourceTextUnitResult;
+  readonly quoteBoundaries: import("./source-quote-observations.js").SourceQuoteObservationResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
@@ -84,7 +86,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxCodePoints?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.2.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.3.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -440,15 +442,21 @@ export function observeNarrativeSourceSurface(
     maxCodePoints: requestedMax,
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS
   });
+  const quoteBoundaries = observeNarrativeQuoteBoundaries(snapshot, {
+    maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
+    maxCodePoints: requestedMax
+  });
   const graphemePartial = graphemeSegmentation.status === "partial";
   const structurePartial = sourceStructure.status === "partial";
   const textUnitsPartial = textUnits.status === "partial";
-  const partial = offset < snapshot.text.length || graphemePartial || structurePartial || textUnitsPartial;
+  const quoteBoundariesPartial = quoteBoundaries.status === "partial";
+  const partial = offset < snapshot.text.length || graphemePartial || structurePartial || textUnitsPartial || quoteBoundariesPartial;
   const candidateUnprocessedStarts = [
     offset < snapshot.text.length ? offset : null,
     graphemeSegmentation.unprocessedRange?.start ?? null,
     sourceStructure.unprocessedRange?.start ?? null,
-    textUnits.unprocessedRange?.start ?? null
+    textUnits.unprocessedRange?.start ?? null,
+    quoteBoundaries.unprocessedRange?.start ?? null
   ].filter((value): value is number => value !== null);
   const unprocessedStart = candidateUnprocessedStarts.length > 0
     ? Math.min(...candidateUnprocessedStarts)
@@ -487,6 +495,7 @@ export function observeNarrativeSourceSurface(
     graphemeSegmentation,
     sourceStructure,
     textUnits,
+    quoteBoundaries,
     counts: Object.freeze({
       codePoints: observations.length,
       utf16Units: offset,
@@ -496,7 +505,7 @@ export function observeNarrativeSourceSurface(
       strongDirections: Object.freeze({ ...directionCounts })
     }),
     unprocessedRange,
-    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings, ...textUnits.warnings]),
+    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings, ...textUnits.warnings, ...quoteBoundaries.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

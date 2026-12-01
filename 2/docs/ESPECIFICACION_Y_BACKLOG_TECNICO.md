@@ -106,7 +106,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 ### DATA-08 — límites literales de cita y discurso visible (prototipo parcial 0.1.0)
 
 - [~] `src/source-quote-observations.ts`: recupera delimitadores y spans de cita candidatos con offsets UTF-16, fragmento literal, anidamiento, cierres huérfanos y aperturas no cerradas.
-- [x] Exportar `observeNarrativeQuoteBoundaries` desde `src/index.ts`; mantenerlo como productor separado de interpretación.
+- [x] Exportar `observeNarrativeQuoteBoundaries` desde `src/index.ts` e integrar su resultado como `quoteBoundaries` en `observeNarrativeSourceSurface` 0.3.0, manteniéndolo separado de interpretación.
 - [x] Añadir diez grupos de pruebas sintéticas, incluida una muestra de contrato por cada código declarado.
 - [ ] Obtener corpus originales propios por idioma/variante con anotaciones gold revisadas de citas, anidamiento, apóstrofos y límites incompletos.
 - [ ] Medir precisión, recall, F1 cuando corresponda, exactitud de offsets y falsos positivos/negativos por idioma/variante.

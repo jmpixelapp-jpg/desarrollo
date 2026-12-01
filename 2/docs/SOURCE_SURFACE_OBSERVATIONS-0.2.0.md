@@ -1,3 +1,7 @@
+# HISTÓRICO — DATA-01/02/03 Observador integrado de superficie 0.2.0
+
+Esta ficha describe la versión anterior. La versión vigente es `SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`, que integra también DATA-08 mediante `quoteBoundaries`.
+
 # DATA-01/02/03 — Observador integrado de superficie 0.2.0
 
 **ID:** \`2-SURFACE-30-OBS-002\`  

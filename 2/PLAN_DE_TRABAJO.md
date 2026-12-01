@@ -57,7 +57,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [ ] Completar perfiles de escritura y variantes sin extrapolar reglas; mantener sin alterar el texto fuente.
 - [~] Construir algoritmos Unicode internos (OWN-02-02): segmentador inicial propio añadido, pero mantiene cobertura de rangos limitada; quedan normalización/casado determinista y migración de consumidores que usan Intl.Segmenter/normalize.
 
-**Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha vigente del observador integrado: `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`.
+**Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha vigente del observador integrado: `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`.
 
 ### Avance P0 — segmentación propia de grafemas (DATA-02)
 
@@ -100,7 +100,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [ ] Medir precisión/recall/F1, exactitud de límites, falsos positivos/negativos y abstención por idioma/variante.
 - [ ] Ampliar convenciones tipográficas documentadas sin inferir identidad, hablantes ni significado del discurso.
 
-**Límite:** este productor encuentra delimitadores candidatos, no determina que el texto sea diálogo o pensamiento ni atribuye hablantes. Los tests son sintéticos; DATA-08 no está validado 30/30. Ficha: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
+**Límite:** este productor encuentra delimitadores candidatos, no determina que el texto sea diálogo o pensamiento ni atribuye hablantes. Los tests son sintéticos; DATA-08 no está validado 30/30. El resultado forma parte de `quoteBoundaries` en el observador integrado 0.3.0. Fichas: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`.
 
 ## Fases obligatorias
 

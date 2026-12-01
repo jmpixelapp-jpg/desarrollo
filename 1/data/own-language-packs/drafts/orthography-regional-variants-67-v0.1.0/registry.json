@@ -1,0 +1,1441 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "own-regional-orthography-draft-v0.1.0-67-variants",
+  "createdAt": "2026-12-01",
+  "status": "unregistered-draft",
+  "candidateFamily": "orthography-unicode",
+  "packageIntegration": false,
+  "sourcePolicy": "no-third-party-dataset-used",
+  "authorship": "assistant-generated-original-sample",
+  "reviewStatus": "pending-native-speaker-review",
+  "rightsReviewStatus": "pending-formal-human-confirmation",
+  "languageCount": 30,
+  "variantCount": 67,
+  "samplesPerVariant": 6,
+  "totalSamples": 402,
+  "totalFiles": 1,
+  "dataFile": "samples.jsonl",
+  "dataFileByteLength": 409576,
+  "dataFileSha256": "09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443",
+  "sampleTypes": [
+    "base-script",
+    "distinctive-letter-sequence",
+    "combining-or-composition-sample",
+    "punctuation-sample",
+    "digit-sample",
+    "mixed-script-sample"
+  ],
+  "effectOnManifest": "none",
+  "gData30Effect": "none",
+  "variants": [
+    {
+      "variantTag": "en-US",
+      "languageTag": "en",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "en-US-orth-001",
+        "en-US-orth-002",
+        "en-US-orth-003",
+        "en-US-orth-004",
+        "en-US-orth-005",
+        "en-US-orth-006"
+      ],
+      "byteLength": 6427,
+      "sha256": "65f0e614ac457af7b9d86cee107a45be26f90b0b0a4e8e8250a3dc2e47b7e40e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "en-GB",
+      "languageTag": "en",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "en-GB-orth-001",
+        "en-GB-orth-002",
+        "en-GB-orth-003",
+        "en-GB-orth-004",
+        "en-GB-orth-005",
+        "en-GB-orth-006"
+      ],
+      "byteLength": 6287,
+      "sha256": "84f0938389d3f9f156e7edfc0a1c5063a48dcf85d4c07824f4a28dbeee972e81",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "en-CA",
+      "languageTag": "en",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "en-CA-orth-001",
+        "en-CA-orth-002",
+        "en-CA-orth-003",
+        "en-CA-orth-004",
+        "en-CA-orth-005",
+        "en-CA-orth-006"
+      ],
+      "byteLength": 6407,
+      "sha256": "fa718f5cdd2bf6acb52cc6ef9cebfd87d27026ac17efccb5b7707bc80d65fca2",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "en-AU",
+      "languageTag": "en",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "en-AU-orth-001",
+        "en-AU-orth-002",
+        "en-AU-orth-003",
+        "en-AU-orth-004",
+        "en-AU-orth-005",
+        "en-AU-orth-006"
+      ],
+      "byteLength": 6287,
+      "sha256": "8c7e0a98b66964fa747e644a2710c87a0caf7622705302601a15a5a4194a188a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-Hans",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-Hans-orth-001",
+        "zh-Hans-orth-002",
+        "zh-Hans-orth-003",
+        "zh-Hans-orth-004",
+        "zh-Hans-orth-005",
+        "zh-Hans-orth-006"
+      ],
+      "byteLength": 4788,
+      "sha256": "c35b64c9069c7628ce4dcb7f7a7a287ae48e9be973f51169842988cd148bec41",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-Hant",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-Hant-orth-001",
+        "zh-Hant-orth-002",
+        "zh-Hant-orth-003",
+        "zh-Hant-orth-004",
+        "zh-Hant-orth-005",
+        "zh-Hant-orth-006"
+      ],
+      "byteLength": 4788,
+      "sha256": "7cc709792fd708266ea4bb825a4717869e3bf58435912f2da8769877cf0e62b0",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-Hans-CN",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-Hans-CN-orth-001",
+        "zh-Hans-CN-orth-002",
+        "zh-Hans-CN-orth-003",
+        "zh-Hans-CN-orth-004",
+        "zh-Hans-CN-orth-005",
+        "zh-Hans-CN-orth-006"
+      ],
+      "byteLength": 4866,
+      "sha256": "31b28ab8e63382ec2ad31d5b451b364e7ac8455de2646bdb255b054228a69b74",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-Hant-TW",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-Hant-TW-orth-001",
+        "zh-Hant-TW-orth-002",
+        "zh-Hant-TW-orth-003",
+        "zh-Hant-TW-orth-004",
+        "zh-Hant-TW-orth-005",
+        "zh-Hant-TW-orth-006"
+      ],
+      "byteLength": 4698,
+      "sha256": "ad3ad5f546bbce40e3bb0e1e5e7c84ea1ce6ef886d26141e8a9b5e66f58a85f1",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-Hant-HK",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-Hant-HK-orth-001",
+        "zh-Hant-HK-orth-002",
+        "zh-Hant-HK-orth-003",
+        "zh-Hant-HK-orth-004",
+        "zh-Hant-HK-orth-005",
+        "zh-Hant-HK-orth-006"
+      ],
+      "byteLength": 4866,
+      "sha256": "7da4dd25adc5484650c8e0fded07061fa7ac73e0eec95a0f90473906faee41d4",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-CN",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hans"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-CN-orth-001",
+        "zh-CN-orth-002",
+        "zh-CN-orth-003",
+        "zh-CN-orth-004",
+        "zh-CN-orth-005",
+        "zh-CN-orth-006"
+      ],
+      "byteLength": 4596,
+      "sha256": "373b08acfe3ba0f5fdd81448d6b03e9bb9db47bb6dc4ae5c870680a21fe2135c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-TW",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-TW-orth-001",
+        "zh-TW-orth-002",
+        "zh-TW-orth-003",
+        "zh-TW-orth-004",
+        "zh-TW-orth-005",
+        "zh-TW-orth-006"
+      ],
+      "byteLength": 4596,
+      "sha256": "83707eba99497e1d45d9e5ad837b19c91fb963cca861f3a1066f1aba15e75cb1",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "zh-HK",
+      "languageTag": "zh",
+      "observedScripts": [
+        "Hant"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-HK-orth-001",
+        "zh-HK-orth-002",
+        "zh-HK-orth-003",
+        "zh-HK-orth-004",
+        "zh-HK-orth-005",
+        "zh-HK-orth-006"
+      ],
+      "byteLength": 4560,
+      "sha256": "26652dfec20f7b59c187cbfed92de1e75a04193ea7e1283c70bca98a7c9baf22",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "es-ES",
+      "languageTag": "es",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "es-ES-orth-001",
+        "es-ES-orth-002",
+        "es-ES-orth-003",
+        "es-ES-orth-004",
+        "es-ES-orth-005",
+        "es-ES-orth-006"
+      ],
+      "byteLength": 6350,
+      "sha256": "3205d343fa470c8d3a89afd49307f138c12cff4d0ae5528d61978efb01994352",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "es-MX",
+      "languageTag": "es",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "es-MX-orth-001",
+        "es-MX-orth-002",
+        "es-MX-orth-003",
+        "es-MX-orth-004",
+        "es-MX-orth-005",
+        "es-MX-orth-006"
+      ],
+      "byteLength": 6170,
+      "sha256": "342e14c10a62fe19e7561947bf35cc8417b4a4d286ad089e9ddf274d66ef25aa",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "es-AR",
+      "languageTag": "es",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "es-AR-orth-001",
+        "es-AR-orth-002",
+        "es-AR-orth-003",
+        "es-AR-orth-004",
+        "es-AR-orth-005",
+        "es-AR-orth-006"
+      ],
+      "byteLength": 6128,
+      "sha256": "f5dbde2db8b6dcc593d5715cc464c8722065387878f54436f49fb652fa886c00",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "es-419",
+      "languageTag": "es",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "es-419-orth-001",
+        "es-419-orth-002",
+        "es-419-orth-003",
+        "es-419-orth-004",
+        "es-419-orth-005",
+        "es-419-orth-006"
+      ],
+      "byteLength": 6326,
+      "sha256": "e8ee6e1163894a275a99d08ab6777edd04927bdbbb3f7c17b7615950f959d99a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "fr-FR",
+      "languageTag": "fr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fr-FR-orth-001",
+        "fr-FR-orth-002",
+        "fr-FR-orth-003",
+        "fr-FR-orth-004",
+        "fr-FR-orth-005",
+        "fr-FR-orth-006"
+      ],
+      "byteLength": 6305,
+      "sha256": "0ffdf03f8306556aa68eeecada15f5d34beab190aa2f6402b8da87d60f14e662",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "fr-CA",
+      "languageTag": "fr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fr-CA-orth-001",
+        "fr-CA-orth-002",
+        "fr-CA-orth-003",
+        "fr-CA-orth-004",
+        "fr-CA-orth-005",
+        "fr-CA-orth-006"
+      ],
+      "byteLength": 6165,
+      "sha256": "e7e3b71d910423aeb3ef760416d895ccb2ac617f8df798bd16592ec73147b39f",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "fr-BE",
+      "languageTag": "fr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fr-BE-orth-001",
+        "fr-BE-orth-002",
+        "fr-BE-orth-003",
+        "fr-BE-orth-004",
+        "fr-BE-orth-005",
+        "fr-BE-orth-006"
+      ],
+      "byteLength": 6289,
+      "sha256": "fd7c7d8c678b47c9ce9469f839a394fde197c3907f67660d4dc18ba3055c6a8c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "de-DE",
+      "languageTag": "de",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "de-DE-orth-001",
+        "de-DE-orth-002",
+        "de-DE-orth-003",
+        "de-DE-orth-004",
+        "de-DE-orth-005",
+        "de-DE-orth-006"
+      ],
+      "byteLength": 6261,
+      "sha256": "41caf8129262775769347e666e7637e68356ee9651f1d49684bb91d11d34670b",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "de-AT",
+      "languageTag": "de",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "de-AT-orth-001",
+        "de-AT-orth-002",
+        "de-AT-orth-003",
+        "de-AT-orth-004",
+        "de-AT-orth-005",
+        "de-AT-orth-006"
+      ],
+      "byteLength": 6255,
+      "sha256": "fc5099c544928688a052b4e853090769d7718056c7a3d02c319f9e11b8fac81b",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "de-CH",
+      "languageTag": "de",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "de-CH-orth-001",
+        "de-CH-orth-002",
+        "de-CH-orth-003",
+        "de-CH-orth-004",
+        "de-CH-orth-005",
+        "de-CH-orth-006"
+      ],
+      "byteLength": 6418,
+      "sha256": "0b6328db6d49300b2e550769774d8d3d3d4521bcb406b53ef87a70b7fd252871",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ru-RU",
+      "languageTag": "ru",
+      "observedScripts": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ru-RU-orth-001",
+        "ru-RU-orth-002",
+        "ru-RU-orth-003",
+        "ru-RU-orth-004",
+        "ru-RU-orth-005",
+        "ru-RU-orth-006"
+      ],
+      "byteLength": 6260,
+      "sha256": "af0fba7c30d0f17f7868838c8cfe11ceb5ffddacf48a1b6aa00d504d9a8af92c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ru-UA",
+      "languageTag": "ru",
+      "observedScripts": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ru-UA-orth-001",
+        "ru-UA-orth-002",
+        "ru-UA-orth-003",
+        "ru-UA-orth-004",
+        "ru-UA-orth-005",
+        "ru-UA-orth-006"
+      ],
+      "byteLength": 6262,
+      "sha256": "cf5f995a788ee1b45eba7e50135e04b22a55e100b777e44d43975bcf14d24f5e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ja-JP",
+      "languageTag": "ja",
+      "observedScripts": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ja-JP-orth-001",
+        "ja-JP-orth-002",
+        "ja-JP-orth-003",
+        "ja-JP-orth-004",
+        "ja-JP-orth-005",
+        "ja-JP-orth-006"
+      ],
+      "byteLength": 5493,
+      "sha256": "e632617f2335cc9976c78cd5b9a0526b4a7e25d2322d7a822a17047db54e5b6e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "pt-BR",
+      "languageTag": "pt",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "pt-BR-orth-001",
+        "pt-BR-orth-002",
+        "pt-BR-orth-003",
+        "pt-BR-orth-004",
+        "pt-BR-orth-005",
+        "pt-BR-orth-006"
+      ],
+      "byteLength": 6179,
+      "sha256": "f03594fc6e7288e1e4bbe1932549e9634411556dfa1f86388517f369e1b84ff5",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "pt-PT",
+      "languageTag": "pt",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "pt-PT-orth-001",
+        "pt-PT-orth-002",
+        "pt-PT-orth-003",
+        "pt-PT-orth-004",
+        "pt-PT-orth-005",
+        "pt-PT-orth-006"
+      ],
+      "byteLength": 6170,
+      "sha256": "316e4bef86dba5c08d023f8be035f21918c21dff9c98e3ea67522a15cf9f4181",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "it-IT",
+      "languageTag": "it",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "it-IT-orth-001",
+        "it-IT-orth-002",
+        "it-IT-orth-003",
+        "it-IT-orth-004",
+        "it-IT-orth-005",
+        "it-IT-orth-006"
+      ],
+      "byteLength": 6234,
+      "sha256": "303d6de8c4521f58c3830dc6e0b49aa4e87ed4a2a822936d6a1cc02fd4b0f5b8",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "it-CH",
+      "languageTag": "it",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "it-CH-orth-001",
+        "it-CH-orth-002",
+        "it-CH-orth-003",
+        "it-CH-orth-004",
+        "it-CH-orth-005",
+        "it-CH-orth-006"
+      ],
+      "byteLength": 6014,
+      "sha256": "5432d84fbcbfc5fb71fe57b3448f76e7fc03d90e1ca9a5507686a58cdf829e4c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ar-EG",
+      "languageTag": "ar",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ar-EG-orth-001",
+        "ar-EG-orth-002",
+        "ar-EG-orth-003",
+        "ar-EG-orth-004",
+        "ar-EG-orth-005",
+        "ar-EG-orth-006"
+      ],
+      "byteLength": 6212,
+      "sha256": "8e5fa36a5d5859d12422d8332a0d2d65d7f9e0e6014ceed24280b8eab167a042",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ar-SA",
+      "languageTag": "ar",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ar-SA-orth-001",
+        "ar-SA-orth-002",
+        "ar-SA-orth-003",
+        "ar-SA-orth-004",
+        "ar-SA-orth-005",
+        "ar-SA-orth-006"
+      ],
+      "byteLength": 6350,
+      "sha256": "2b2af7ff89531abd437af847672d71f7775cf6ceeb41bbf39388e03b8532f11e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ar-MA",
+      "languageTag": "ar",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ar-MA-orth-001",
+        "ar-MA-orth-002",
+        "ar-MA-orth-003",
+        "ar-MA-orth-004",
+        "ar-MA-orth-005",
+        "ar-MA-orth-006"
+      ],
+      "byteLength": 6265,
+      "sha256": "0b74065f847397a72c09cc516f39b1e7d855f960c91544a009b135efbb0c055a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ar-AE",
+      "languageTag": "ar",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ar-AE-orth-001",
+        "ar-AE-orth-002",
+        "ar-AE-orth-003",
+        "ar-AE-orth-004",
+        "ar-AE-orth-005",
+        "ar-AE-orth-006"
+      ],
+      "byteLength": 6427,
+      "sha256": "f1c6c43c88bfd6d481214615648ab005215034b2a0543d6247d74c5bf1d138a6",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ko-KR",
+      "languageTag": "ko",
+      "observedScripts": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ko-KR-orth-001",
+        "ko-KR-orth-002",
+        "ko-KR-orth-003",
+        "ko-KR-orth-004",
+        "ko-KR-orth-005",
+        "ko-KR-orth-006"
+      ],
+      "byteLength": 5792,
+      "sha256": "d184e5734e0e33798d6454d4b85728afe3349868e6e3af8c0c506e1e8a79b025",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ko-KP",
+      "languageTag": "ko",
+      "observedScripts": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ko-KP-orth-001",
+        "ko-KP-orth-002",
+        "ko-KP-orth-003",
+        "ko-KP-orth-004",
+        "ko-KP-orth-005",
+        "ko-KP-orth-006"
+      ],
+      "byteLength": 5780,
+      "sha256": "4fe56eebad01491cf431e3cc2a4f2bbc018df8aa0796799af8b3e7dc253dab2f",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nl-NL",
+      "languageTag": "nl",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nl-NL-orth-001",
+        "nl-NL-orth-002",
+        "nl-NL-orth-003",
+        "nl-NL-orth-004",
+        "nl-NL-orth-005",
+        "nl-NL-orth-006"
+      ],
+      "byteLength": 6127,
+      "sha256": "da562d9103185e5457ccf92393debe3390e7544f99ebd29c2c6e609356c689b9",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nl-BE",
+      "languageTag": "nl",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nl-BE-orth-001",
+        "nl-BE-orth-002",
+        "nl-BE-orth-003",
+        "nl-BE-orth-004",
+        "nl-BE-orth-005",
+        "nl-BE-orth-006"
+      ],
+      "byteLength": 6097,
+      "sha256": "f96d1e1d7eed3c3776d05da644fe3a83904f8d9ed0802922c77aae4555587eb2",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "hi-IN",
+      "languageTag": "hi",
+      "observedScripts": [
+        "Deva"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "hi-IN-orth-001",
+        "hi-IN-orth-002",
+        "hi-IN-orth-003",
+        "hi-IN-orth-004",
+        "hi-IN-orth-005",
+        "hi-IN-orth-006"
+      ],
+      "byteLength": 7091,
+      "sha256": "457bf8a21b0817c3e6f48e81452fa27cefd5c40e86cc7a6f7858f5a53f2f3660",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "bn-BD",
+      "languageTag": "bn",
+      "observedScripts": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "bn-BD-orth-001",
+        "bn-BD-orth-002",
+        "bn-BD-orth-003",
+        "bn-BD-orth-004",
+        "bn-BD-orth-005",
+        "bn-BD-orth-006"
+      ],
+      "byteLength": 6926,
+      "sha256": "af2ab1bf1fb9596535b396053e93d4081ddded9881e6f483f960652a84850fd2",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "bn-IN",
+      "languageTag": "bn",
+      "observedScripts": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "bn-IN-orth-001",
+        "bn-IN-orth-002",
+        "bn-IN-orth-003",
+        "bn-IN-orth-004",
+        "bn-IN-orth-005",
+        "bn-IN-orth-006"
+      ],
+      "byteLength": 6744,
+      "sha256": "78b2b6b28fcfa03851d239bc5ecdf5468f7cc2de4cdd0caad78ee02c9ee6d520",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ur-PK",
+      "languageTag": "ur",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ur-PK-orth-001",
+        "ur-PK-orth-002",
+        "ur-PK-orth-003",
+        "ur-PK-orth-004",
+        "ur-PK-orth-005",
+        "ur-PK-orth-006"
+      ],
+      "byteLength": 6560,
+      "sha256": "ab4511188143e724fe7acda2f8354379304fc9c255e068bc1bd2c105bc1ef8f3",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ur-IN",
+      "languageTag": "ur",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ur-IN-orth-001",
+        "ur-IN-orth-002",
+        "ur-IN-orth-003",
+        "ur-IN-orth-004",
+        "ur-IN-orth-005",
+        "ur-IN-orth-006"
+      ],
+      "byteLength": 6489,
+      "sha256": "2eb1c6c970ae1cbba99198d94b27f0b9adfe42665e34d4322faf17dd260876ab",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "tr-TR",
+      "languageTag": "tr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "tr-TR-orth-001",
+        "tr-TR-orth-002",
+        "tr-TR-orth-003",
+        "tr-TR-orth-004",
+        "tr-TR-orth-005",
+        "tr-TR-orth-006"
+      ],
+      "byteLength": 6009,
+      "sha256": "0dbf2b7b3f344161c4781be062710e46de6235525506c31bb26d39bc358efc09",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "pl-PL",
+      "languageTag": "pl",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "pl-PL-orth-001",
+        "pl-PL-orth-002",
+        "pl-PL-orth-003",
+        "pl-PL-orth-004",
+        "pl-PL-orth-005",
+        "pl-PL-orth-006"
+      ],
+      "byteLength": 6203,
+      "sha256": "727de76e255b84589d9735d9131100fef57b7aaf312859aec473ae7cd8e7e627",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "sv-SE",
+      "languageTag": "sv",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "sv-SE-orth-001",
+        "sv-SE-orth-002",
+        "sv-SE-orth-003",
+        "sv-SE-orth-004",
+        "sv-SE-orth-005",
+        "sv-SE-orth-006"
+      ],
+      "byteLength": 5949,
+      "sha256": "4d76dcc85f5305336f1e38abf81afa5ff4c32fa9bdb3ec132b2a35016a6d8199",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "sv-FI",
+      "languageTag": "sv",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "sv-FI-orth-001",
+        "sv-FI-orth-002",
+        "sv-FI-orth-003",
+        "sv-FI-orth-004",
+        "sv-FI-orth-005",
+        "sv-FI-orth-006"
+      ],
+      "byteLength": 5849,
+      "sha256": "4354e1b59f9dde929689649c4c2b7e4075d4ccecbddef993876c4ed7a0951dc4",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "fa-IR",
+      "languageTag": "fa",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fa-IR-orth-001",
+        "fa-IR-orth-002",
+        "fa-IR-orth-003",
+        "fa-IR-orth-004",
+        "fa-IR-orth-005",
+        "fa-IR-orth-006"
+      ],
+      "byteLength": 6869,
+      "sha256": "94a69ad8ff301b374c4cff01b84c3f3b67c18663b68e5cf550f0b2b66fb52968",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "fa-AF",
+      "languageTag": "fa",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fa-AF-orth-001",
+        "fa-AF-orth-002",
+        "fa-AF-orth-003",
+        "fa-AF-orth-004",
+        "fa-AF-orth-005",
+        "fa-AF-orth-006"
+      ],
+      "byteLength": 6782,
+      "sha256": "f2da21c471d8ac862d2ff1ee4c1ff2bcd95e4a25d868816ce060881c94d4d1a8",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "id-ID",
+      "languageTag": "id",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "id-ID-orth-001",
+        "id-ID-orth-002",
+        "id-ID-orth-003",
+        "id-ID-orth-004",
+        "id-ID-orth-005",
+        "id-ID-orth-006"
+      ],
+      "byteLength": 6218,
+      "sha256": "a644bdb155272327255861caf0740eb196b8688b2bad12c5edc2109d00bae42a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "vi-VN",
+      "languageTag": "vi",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "vi-VN-orth-001",
+        "vi-VN-orth-002",
+        "vi-VN-orth-003",
+        "vi-VN-orth-004",
+        "vi-VN-orth-005",
+        "vi-VN-orth-006"
+      ],
+      "byteLength": 6070,
+      "sha256": "5c8b48b7bf7e6a66f6f557f9f4cc217d6f1e1a4b812149d1ac29cc6a7e320e92",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "el-GR",
+      "languageTag": "el",
+      "observedScripts": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "el-GR-orth-001",
+        "el-GR-orth-002",
+        "el-GR-orth-003",
+        "el-GR-orth-004",
+        "el-GR-orth-005",
+        "el-GR-orth-006"
+      ],
+      "byteLength": 6504,
+      "sha256": "9ba1a5c72577543c5faf9e38d08e1a3483954c8df2a0e172fd71a664a0696dfe",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "el-CY",
+      "languageTag": "el",
+      "observedScripts": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "el-CY-orth-001",
+        "el-CY-orth-002",
+        "el-CY-orth-003",
+        "el-CY-orth-004",
+        "el-CY-orth-005",
+        "el-CY-orth-006"
+      ],
+      "byteLength": 6416,
+      "sha256": "d6e4fb8aa3785d05a8b95fe8c98f8b80b691d3391c28d94a8f6530844ac04217",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "he-IL",
+      "languageTag": "he",
+      "observedScripts": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "he-IL-orth-001",
+        "he-IL-orth-002",
+        "he-IL-orth-003",
+        "he-IL-orth-004",
+        "he-IL-orth-005",
+        "he-IL-orth-006"
+      ],
+      "byteLength": 6487,
+      "sha256": "f2ae592bafd6e520e0c240423f0acbcce77145c2fda3dbd4d08f8150ff5d720e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "uk-UA",
+      "languageTag": "uk",
+      "observedScripts": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "uk-UA-orth-001",
+        "uk-UA-orth-002",
+        "uk-UA-orth-003",
+        "uk-UA-orth-004",
+        "uk-UA-orth-005",
+        "uk-UA-orth-006"
+      ],
+      "byteLength": 6363,
+      "sha256": "555f353edc934989e69d946cc4d41e640d2bd99bda2474257c01ba67a7ba0f27",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ro-RO",
+      "languageTag": "ro",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ro-RO-orth-001",
+        "ro-RO-orth-002",
+        "ro-RO-orth-003",
+        "ro-RO-orth-004",
+        "ro-RO-orth-005",
+        "ro-RO-orth-006"
+      ],
+      "byteLength": 6144,
+      "sha256": "605395149b209268cca9f006b5a6497050257e22a5a5ac3481c3acd52df9e405",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ro-MD",
+      "languageTag": "ro",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ro-MD-orth-001",
+        "ro-MD-orth-002",
+        "ro-MD-orth-003",
+        "ro-MD-orth-004",
+        "ro-MD-orth-005",
+        "ro-MD-orth-006"
+      ],
+      "byteLength": 6054,
+      "sha256": "df978c4191b44a148211d707843c159ada85790d3cc57184f4fee5e2060c1102",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "cs-CZ",
+      "languageTag": "cs",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "cs-CZ-orth-001",
+        "cs-CZ-orth-002",
+        "cs-CZ-orth-003",
+        "cs-CZ-orth-004",
+        "cs-CZ-orth-005",
+        "cs-CZ-orth-006"
+      ],
+      "byteLength": 6098,
+      "sha256": "8b8ce4f10a5df8a402170d93aeeb355d5d9c1f4d7c2b5684681662368310e496",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "th-TH",
+      "languageTag": "th",
+      "observedScripts": [
+        "Thai"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "th-TH-orth-001",
+        "th-TH-orth-002",
+        "th-TH-orth-003",
+        "th-TH-orth-004",
+        "th-TH-orth-005",
+        "th-TH-orth-006"
+      ],
+      "byteLength": 7071,
+      "sha256": "f2504648dcb25847ba7a9143eb64e20c02007b9ce70a27a8914d407b615ad3d2",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "da-DK",
+      "languageTag": "da",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "da-DK-orth-001",
+        "da-DK-orth-002",
+        "da-DK-orth-003",
+        "da-DK-orth-004",
+        "da-DK-orth-005",
+        "da-DK-orth-006"
+      ],
+      "byteLength": 5927,
+      "sha256": "c425a0b77016121d7153767e9370954725fd221a957919eadb7259e31bae648e",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "no-NO",
+      "languageTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "no-NO-orth-001",
+        "no-NO-orth-002",
+        "no-NO-orth-003",
+        "no-NO-orth-004",
+        "no-NO-orth-005",
+        "no-NO-orth-006"
+      ],
+      "byteLength": 5919,
+      "sha256": "2527bbe4612e895c196e0d9ea436ce238bc13d149068584436bbd282c3dec461",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ta-IN",
+      "languageTag": "ta",
+      "observedScripts": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ta-IN-orth-001",
+        "ta-IN-orth-002",
+        "ta-IN-orth-003",
+        "ta-IN-orth-004",
+        "ta-IN-orth-005",
+        "ta-IN-orth-006"
+      ],
+      "byteLength": 7265,
+      "sha256": "af3d2ccd6f590a7b8d10be4d0553913bca939829d4f2744b10880c705c07a8c0",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ta-LK",
+      "languageTag": "ta",
+      "observedScripts": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ta-LK-orth-001",
+        "ta-LK-orth-002",
+        "ta-LK-orth-003",
+        "ta-LK-orth-004",
+        "ta-LK-orth-005",
+        "ta-LK-orth-006"
+      ],
+      "byteLength": 7327,
+      "sha256": "2121ce0a28277a0e1d931e347fe5f9101c0c50db50efa9b10ec38141d477ea99",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "ta-SG",
+      "languageTag": "ta",
+      "observedScripts": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ta-SG-orth-001",
+        "ta-SG-orth-002",
+        "ta-SG-orth-003",
+        "ta-SG-orth-004",
+        "ta-SG-orth-005",
+        "ta-SG-orth-006"
+      ],
+      "byteLength": 7231,
+      "sha256": "fb60be40dffc4efb74bee613451c193c70a86ae35ba59b47ed5fa8bc82ffe708",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nb",
+      "languageTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nb-orth-001",
+        "nb-orth-002",
+        "nb-orth-003",
+        "nb-orth-004",
+        "nb-orth-005",
+        "nb-orth-006"
+      ],
+      "byteLength": 5937,
+      "sha256": "7b8c1be1da0b2511467cb6a61e8ee000e05996b5332ad95295dd564ca40abc5c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nb-NO",
+      "languageTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nb-NO-orth-001",
+        "nb-NO-orth-002",
+        "nb-NO-orth-003",
+        "nb-NO-orth-004",
+        "nb-NO-orth-005",
+        "nb-NO-orth-006"
+      ],
+      "byteLength": 5850,
+      "sha256": "9aa60c1b0a7bb5cd976991fe37646b550558b95794e9379703d61bdb652ec8fc",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nn",
+      "languageTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nn-orth-001",
+        "nn-orth-002",
+        "nn-orth-003",
+        "nn-orth-004",
+        "nn-orth-005",
+        "nn-orth-006"
+      ],
+      "byteLength": 5833,
+      "sha256": "ac6c9fe2b1a4a6c9813e9e2bc8f9f66791b980c9c3b73181ca396ffd8cb33635",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "variantTag": "nn-NO",
+      "languageTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nn-NO-orth-001",
+        "nn-NO-orth-002",
+        "nn-NO-orth-003",
+        "nn-NO-orth-004",
+        "nn-NO-orth-005",
+        "nn-NO-orth-006"
+      ],
+      "byteLength": 5896,
+      "sha256": "9ab58250a5b8978810c4065ec7b089809780ea11488140b5dc0b1f92f95f8fd3",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    }
+  ]
+}

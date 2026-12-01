@@ -3084,3 +3084,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Todo el contenido está marcado ORIGINAL_AUTHORED_UNREVIEWED, sin fuentes de terceros, sin traducción desde otra semilla y sin contribución al corpus empírico verificado.
 - Corpus empírico acreditado: **0**; readiness: **0/97**.
 - Commit de datos: `625d255f2071119be297cbef2cd75e9d97a7ceee`.
+
+
+## Corpus original redactado — cobertura completa de etiquetas — 2026-11-30
+
+- Nueva tanda: 47 textos originales para las 47 etiquetas regionales pendientes, en `3/data/corpus-original-seed-30/regional-expansion-47.jsonl`, con manifiesto asociado.
+- Acumulado: **157 textos originales redactados**; **97/97 etiquetas** cubiertas (30 códigos base + 67 variantes regionales).
+- Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
+- Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
+- No se modificó ninguna carpeta fuera de `3/`.

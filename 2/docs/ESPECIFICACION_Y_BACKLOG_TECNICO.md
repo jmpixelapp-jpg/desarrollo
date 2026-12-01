@@ -60,7 +60,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 
 - [~] `src/source-surface-observations.ts`: acepta los 30 códigos declarados y extrae puntos de código, spans UTF-16, superficie literal, escritura/categoría/dirección aproximadas, tramos y contadores mediante tablas internas.
 - [x] `src/index.ts`: export público incorporado.
-- [x] `tests/source-surface-observations.test.mjs`: siete grupos de pruebas sintéticas para los 30 códigos, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad, sustitutos aislados, entradas hostiles y texto vacío.
+- [x] `tests/source-surface-observations.test.mjs`: ocho grupos de pruebas sintéticas para los 30 códigos, Unicode suplementario, marcas combinantes, RTL aproximado, parcialidad, sustitutos aislados, entradas hostiles y texto vacío.
 - [ ] Evaluar con corpus propios reales y revisión competente; las muestras sintéticas actuales no certifican adquisición por idioma.
 - [ ] Extender tablas y pruebas por variante, script y caracteres fuera de rango.
 - [ ] Integrar de forma controlada con el snapshot canónico después de coordinar cualquier ampliación del contrato común; no ampliar unilateralmente `EngineLanguage`.

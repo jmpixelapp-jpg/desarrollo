@@ -87,3 +87,10 @@ El léxico chino/japonés/tailandés es una semilla pequeña de uso provisional.
 3. Ampliar el léxico interno solo como borrador provisional, con procedencia y revisión explícitas; nunca promover sus coincidencias a gold por una prueba técnica.
 4. Medir tasas de cobertura y unresolved por variante sobre originales humanos cuando estén disponibles; conservar las limitaciones por separado.
 5. No usar servicios, datasets, diccionarios funcionales ni herramientas de terceros. Todo desarrollo y contenido QA se crea dentro del proyecto.
+
+
+## DATA-21 — segunda pasada con presupuesto limitado
+
+Se ejecuta una segunda pasada por cada uno de los 97 tags con \`maxUnits: 1\`. Requiere \`partial\` intencional, una sola unidad, offset de cola igual al final de la unidad y conservación literal del resto del texto. Resultado CI #46704554145: 97/97 partial esperados; cola pendiente 9.672 unidades UTF-16; 97 spans del prefijo comprobados. La pasada completa sigue en 97/97 complete.
+
+Reporte: \`../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`. Los estados parciales son pruebas de límite, no fallos ni nueva cobertura lingüística.

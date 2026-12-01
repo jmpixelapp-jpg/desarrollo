@@ -31,7 +31,9 @@
     "draft:regional-punctuation": "npm run build && node scripts/create-regional-punctuation-draft.mjs",
     "verify:regional-punctuation-drafts": "npm run build && node --test tests/regional-punctuation-draft.test.mjs",
     "draft:traditional-chinese-punctuation": "npm run build && node scripts/create-traditional-chinese-punctuation-draft.mjs",
-    "verify:traditional-chinese-punctuation-drafts": "npm run build && node --test tests/traditional-chinese-punctuation-draft.test.mjs"
+    "verify:traditional-chinese-punctuation-drafts": "npm run build && node --test tests/traditional-chinese-punctuation-draft.test.mjs",
+    "draft:word-segmentation": "npm run build && node scripts/create-own-word-segmentation-draft.mjs",
+    "verify:word-segmentation-drafts": "npm run build && node --test tests/own-word-segmentation-drafts.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

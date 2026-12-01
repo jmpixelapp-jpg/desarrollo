@@ -211,7 +211,7 @@ test("rechaza un hash adulterado aunque coincida la longitud", async () => {
   const bytes = bytesFor(`Project-authored language resource: lexicon`);
   const result = await verifyLanguageDataPackageAssets({
     manifest: manifest([item]),
-    assets: [{ resourceId: item.resourceId, chunks: chunks(bytesFor("tampered data!")) }]
+    assets: [{ resourceId: item.resourceId, chunks: chunks(bytesFor("Project-authored language resource: lexicoN")) }]
   });
   assert.equal(result.status, "mismatch");
   assert.equal(result.reason, "sha256-mismatch");

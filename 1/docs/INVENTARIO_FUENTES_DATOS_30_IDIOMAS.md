@@ -154,3 +154,9 @@ Auditoría: `npm --prefix 1 run audit:cldr-locale-aliases`; prueba `tests/cldr-l
 La carpeta de datos de referencia conserva ahora los 20 XML suplementarios del release fijado (2.231.696 bytes), no solo la selección inicial de 7. El manifiesto individualiza cada archivo y su SHA-256; el comando offline `npm --prefix 1 run verify:cldr-supplemental-reference` valida 20/20, la estructura y la licencia global Unicode-3.0. Las familias incluyen alias y probable subtags, reglas de plural/ordinal, idioma matching/grupos, character fallback, unidades, subdivisiones, calendarios/semana/moneda/territorio y zonas horarias.
 
 Es referencia externa, no recursos funcionales propios ni corpus literarios. No cambia 0/30.
+
+## 13. LNG-011B.10 — Unicode Character Database 18.0.0
+
+Se incorporó un subconjunto curado de 28 archivos UCD 18.0.0, 10.214.045 bytes, fijado al commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd` de `unicode-org/unicodetools`. Manifiesto y hashes: `data/reference/ucd/18.0.0/MANIFEST.json`; licencia Unicode License V3 preservada; verificación offline `npm --prefix 1 run verify:ucd-reference`; detalle `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
+
+Aporta propiedades Unicode de escrituras, caracteres, normalización, widths, bidi, shaping árabe, break properties y conformidad de grafemas/palabras/oraciones. No es un conjunto de diccionarios ni corpus lingüísticos y no permite identificar automáticamente un idioma natural. No cuenta como paquete propio ni como sustituto de las 14 familias de adquisición.

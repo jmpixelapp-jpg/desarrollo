@@ -2820,3 +2820,12 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Ejecutar el puente JSONL de Área 1 solo cuando exista un lote original propio real y verificable.
 
 Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibidos; 0 documentos empíricos admitidos; 0/97 variantes listas; 0 recursos de terceros incorporados.
+
+## Control de duplicados entre idiomas — 2026-12-01
+
+- [x] Extender readiness para detectar SHA-256 de fuente repetido entre idiomas base distintos.
+- [x] Extender readiness para detectar SHA-256 de texto canónico repetido entre idiomas base distintos.
+- [x] Rechazar todos los registros implicados con razones explícitas, evitando que un mismo documento se contabilice como cobertura multilingüe duplicada.
+- [x] Añadir prueba de regresión con fixtures sintéticos propios para las colisiones cruzadas de fuente y texto canónico.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI; el commit no reporta checks de estado todavía.
+

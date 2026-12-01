@@ -2897,3 +2897,7 @@ El primer workflow encontró una expectativa incorrecta en el fixture noruego: l
 ## Reconciliación de catálogo
 
 El resolver de locale debe usar el catálogo target versionado para comprobar pertenencia exacta de cada etiqueta a su grupo base. No deducir equivalencias de idiomas ni cambiar el catálogo por inferencia. Las pruebas recorren las 97 etiquetas declaradas. Comprobar CI posterior antes de marcar validado.
+
+## Integración del catálogo regional en ingesta
+
+La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE` antes de procesar un registro. No aceptar etiquetas no catalogadas ni cambiar casing/alias automáticamente. Consultar `docs/INGESTA_IDIOMA_VARIANTE.md`. Esta validación no reemplaza revisión de originalidad, derechos, privacidad ni revisión independiente. Confirmar CI del HEAD.

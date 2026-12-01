@@ -450,3 +450,22 @@ test("rejects source-owner and source-reference leakage across distinct document
   assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-3" &&
     item.reasons.includes("source-reference-leaks-across-partitions")));
 });
+test("enforces provenance split isolation across different languages", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceOwnerId: "shared-owner", sourceReference: "source-es", partition: "development" }),
+      record("pt", 1, { sourceOwnerId: "shared-owner", sourceReference: "source-pt", partition: "test" }),
+      record("fr", 2, { sourceOwnerId: "owner-fr", sourceReference: "shared-source-ref", partition: "validation" }),
+      record("de", 3, { sourceOwnerId: "owner-de", sourceReference: "shared-source-ref", partition: "test" })
+    ]
+  });
+  for (const [languageCode, recordId, reason] of [
+    ["es", "es-record-0", "source-owner-leaks-across-partitions"],
+    ["pt", "pt-record-1", "source-owner-leaks-across-partitions"],
+    ["fr", "fr-record-2", "source-reference-leaks-across-partitions"],
+    ["de", "de-record-3", "source-reference-leaks-across-partitions"]
+  ]) {
+    const language = report.languages.find(item => item.language === languageCode);
+    assert.ok(language.rejectedRecords.some(item => item.recordId === recordId && item.reasons.includes(reason)));
+  }
+});

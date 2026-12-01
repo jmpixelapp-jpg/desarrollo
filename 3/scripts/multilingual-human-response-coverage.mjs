@@ -58,12 +58,12 @@ async function readReviewManifest(reviewManifestPath) {
  * Joins private-byte audit outcomes and optional independent review records
  * to the closed 30-language/97-variant scope. No result is automatic admission.
  */
-export async function buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath) {
+export async function buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath, admissionLedgerAnchorPath) {
   const [parsed, audit, reviewManifest, ledgerAudit] = await Promise.all([
     countManifestRows(manifestPath),
     auditMultilingualHumanResponseManifest(manifestPath),
     readReviewManifest(reviewManifestPath),
-    admissionLedgerPath ? auditMultilingualCorpusAdmissionLedger(admissionLedgerPath) : null
+    admissionLedgerPath ? auditMultilingualCorpusAdmissionLedger(admissionLedgerPath, admissionLedgerAnchorPath) : null
   ]);
   const activeLedgerResponses = new Set(
     ledgerAudit?.status === "ledger-chain-valid"
@@ -144,6 +144,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
       reviewAcceptedAwaitingAdmission: acceptedReviewCount,
       reviewManifestMalformedRows: reviewManifest.malformed,
       admissionLedgerStatus: ledgerAudit?.status ?? "not-supplied",
+      admissionLedgerAnchorStatus: ledgerAudit?.anchorStatus ?? "not-supplied",
       admissionLedgerEventCount: ledgerAudit?.eventCount ?? 0,
       ledgerActiveAdmissionAuthorizations: variants.reduce((sum, row) => sum + row.ledgerActiveAdmissionAuthorizations, 0),
       ledgerDeniedAdmissionAuthorizations: ledgerAudit?.deniedAdmissionCount ?? 0,
@@ -181,12 +182,13 @@ if (invokedPath && import.meta.url === invokedPath) {
   const manifestPath = process.argv[2];
   const reviewManifestPath = process.argv[3];
   const admissionLedgerPath = process.argv[4];
+  const admissionLedgerAnchorPath = process.argv[5];
   if (!manifestPath) {
-    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl] [admission-ledger.jsonl]\n");
+    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl] [admission-ledger.jsonl] [external-anchor.json]\n");
     process.exitCode = 2;
   } else {
     try {
-      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath);
+      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath, admissionLedgerPath, admissionLedgerAnchorPath);
       process.stdout.write(JSON.stringify(report, null, 2) + "\n");
       if (report.summary.malformedRows > 0 || report.summary.unassignedResponses > 0 ||
           report.summary.blockedResponses > 0 || report.summary.reviewManifestMalformedRows > 0 || report.summary.admissionLedgerStatus === "ledger-invalid") process.exitCode = 1;

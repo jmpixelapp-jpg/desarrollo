@@ -23,29 +23,9 @@ Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md` y `../ARQUITECTURA_P
 
 El Motor Literario completo (áreas 1, 2 y 3) es desarrollo propio: diseñamos y construimos nuestros algoritmos, analizadores, extractores, motores, recursos funcionales y pruebas. No integres bibliotecas, frameworks, SDK, paquetes de dominio, OCR, parsers, traductores, modelos, APIs, servicios ni ejecutables de terceros para resolver capacidades del producto. No ocultes software ajeno detrás de adaptadores. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura explícita, no componentes funcionales propios ni permiso para sumar dependencias. Lee y cumple `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de cualquier cambio. La auditoría `OWN-02-01` está parcialmente cerrada: no se identificaron imports de paquetes externos, procesos ni red en el código inspeccionado, pero siguen pendientes el árbol transitivo, la procedencia de tablas lingüísticas y la auditoría CI. `OWN-02-02` está en progreso: existe un segmentador inicial propio de grafemas con cobertura Unicode limitada; no afirmes cumplimiento Unicode completo.
 
-## PRIORIDAD MÁXIMA — INCLUIR FUNCIONALMENTE LOS 30 IDIOMAS EN EL PROGRAMA
+## RESPONSABILIDAD VIGENTE — DATA-30
 
-**La orden actual del propietario es hacer que el programa trabaje realmente con los 30 idiomas.** No confundas admitir sus códigos con procesar sus textos. Debes seguir obligatoriamente docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md en cada sesión.
-
-Tu tarea prioritaria cuando el usuario diga «continúa» es implementar la siguiente capacidad de runtime que permita que uno o varios idiomas procesen entradas reales y produzcan datos observables, específicos de la escritura y trazables. El trabajo no termina en documentar, crear perfiles, añadir manifests, cambiar versiones ni endurecer auditorías auxiliares.
-
-**Contador RUNTIME-30 inicial: 0/30 aceptados.** Inglés, español y portugués solo tienen prototipos parciales. Un idioma se suma únicamente tras implementar e integrar el recorrido de entrada → adquisición de señales → salida estructurada, con reglas y pruebas específicas por idioma, offsets UTF-16, Unicode, límites, omisiones y CI aprobada. Un código en una lista, un fixture o una función aislada no suma.
-
-En cada sesión:
-1. Identifica el próximo idioma o grupo con brecha funcional.
-2. Implementa reglas y capacidades propias que el programa utilice realmente.
-3. Prueba texto de entrada de ese idioma y verifica salidas/spans/offsets; mantén unknown/unresolved cuando no exista base para afirmar más.
-4. Integra el recorrido al pipeline principal, prueba cada idioma por separado y ejecuta las verificaciones disponibles.
-5. Actualiza RUNTIME-30 y la matriz solo con evidencia real.
-6. Continúa. No vuelvas a dedicar tandas completas a auditorías de intake o controles secundarios salvo que impidan la operación real.
-
-Este contador es distinto de G-DATA-30 y G-EXTRACT-30. Alcanzar RUNTIME-30 demuestra funcionamiento de ingeniería del recorrido básico, no que ya exista validación lingüística empírica integral ni que se pueda abrir la interpretación. No inventes corpus humanos, revisiones o firmas. Todo el código, reglas, herramientas y recursos funcionales siguen siendo de desarrollo propio y sin contenido/programas de terceros.
-
-## PRIORIDAD P0 OBLIGATORIA — OBTENER DATA EN 30 IDIOMAS ANTES DE INTERPRETAR
-
-La prioridad general sigue siendo obtener primero datos en los 30 idiomas y validar la extracción antes de interpretar. La ejecución inmediata debe avanzar materialmente el runtime 30/30, en paralelo con los requisitos legítimos de G-DATA-30 y G-EXTRACT-30. No sustituir la implementación operativa por perfiles, códigos admitidos o fixtures sin métricas.
-
-Lee primero docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md y después docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Distingue las tres medidas: RUNTIME-30 (funcionamiento implementado), G-DATA-30 (recursos reales aprobados de Área 1), G-EXTRACT-30 (adquisición empírica integral validada de Área 2). La interpretación permanece bloqueada hasta superar las puertas maestras G-DATA-30 y G-EXTRACT-30.
+La inclusión funcional de los 30 idiomas en runtime pertenece a Carpeta 1. La comprensión de escritos pertenece a Carpeta 3. La misión de esta carpeta es la adquisición, preparación, almacenamiento y versionado de escritos en los 30 idiomas, una vez superada la puerta RUNTIME-30. Se mantienen los requisitos de contenido original, procedencia, derechos, privacidad y separación de muestras sintéticas frente a corpus humanos. Seguir RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md y docs/REUBICACION_RESPONSABILIDADES.md.
 
 ## INSTRUCCIÓN DE ARRANQUE PARA LA IA
 

@@ -246,3 +246,8 @@ Prueba de dispatcher: `tests/character-dialogue-workflow.integration.test.mjs`. 
 - `dialogue-quality-audit`: exige `options.utterances`; acepta `monologueWordThreshold` y `voiceSimilarityThreshold` opcionales.
 
 Ambas fuentes ejecutan los auditores y adaptadores existentes. Las entradas ambiguas o señales omitidas generan estado parcial/omisiones. La señal de similitud de voz sin evidencia textual localizada sigue sin convertirse. Prueba conjunta: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`. Límite actual: diecinueve fuentes explícitas.
+
+
+## Workflow ejecutable: dependencias de contexto
+
+La fuente `narrative-context-gap-audit` exige `options.dependencies` con IDs de dependencia/escena/información, tipo de requisito, estado, evidencia dependiente y evidencia de prerrequisito cuando el estado lo requiere. Reutiliza `auditNarrativeContextGaps` y su adaptador. La ausencia se publica solo cuando está anotada explícitamente; unknown no es missing y la retención intencional se mantiene diferenciada. Ambigüedades y señales no convertibles generan parcialidad. Prueba: `tests/narrative-context-gap-workflow.integration.test.mjs`. Límite: veinte fuentes explícitas.

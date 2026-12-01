@@ -1768,3 +1768,17 @@ La agregación hace disponible la señal a los consumidores del observador princ
 ### Validación
 
 Typecheck/build, pruebas unitarias de Área 2, integración Área 2→3 y CI global del snapshot 0.12.34: **pendiente**. Se registrarán números de ejecución y conteos exactos después de finalización. G-DATA-30 0/30; G-EXTRACT-30 0/30 integral; interpretación BLOQUEADA.
+
+
+## 2026-12-01 — DATA-INT-30: auditoría de contrato y límite de ejecución DAG
+
+La inspección de `contracts.ts` confirmó `EngineLanguage = "es" | "pt" | "en" | "und"`. El agregador de superficie declara localmente los 30 idiomas, pero esa ampliación no está presente en el snapshot compartido ni en la lista de módulos/handlers DAG. El observador 0.3.0 está disponible como API propia directa; no se anuncia como etapa DAG ni como ejecución real 30/30.
+
+Se dejó una propuesta versionada para acordar la migración con Áreas 1 y 3, incluyendo idioma base, tag BCP 47 opcional, `und`, registry, handler, artefacto y pruebas: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. No se modificó `CONTRATO_INTEGRACION.md` unilateralmente porque el mismo contrato debe mantenerse idéntico en las tres carpetas.
+
+### CI del paquete 0.12.34 — commit `d5f70936521b78e61b24a5f8e912c1e2355dba2e`
+
+- CI global [#46556755637](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755637): **success**; typecheck/build de las tres áreas; Área 1 **892/892**, Área 2 **727/727**, Área 3 **1130/1130**, integración global **21/21**.
+- Integración Área 2→3 [#46556755625](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755625): **success**; typecheck/build; Área 2 **727/727**, Área 3 **1130/1130**, integración **15/15**.
+
+Las nuevas dos pruebas del agregador están incluidas en las 727 de Área 2. CI confirma compatibilidad técnica del snapshot, no precisión lingüística ni corpus reales. G-DATA-30 y G-EXTRACT-30 permanecen 0/30; interpretación BLOQUEADA.

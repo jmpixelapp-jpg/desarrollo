@@ -245,3 +245,19 @@ Se añadieron diez grupos de pruebas técnicas con fixtures sintéticas, incluye
 El productor `observeNarrativeQuoteBoundaries` se expone ahora como `quoteBoundaries` dentro de `observeNarrativeSourceSurface`. Se conserva también su API independiente. El agregado incorpora estado parcial, offset UTF-16 pendiente y advertencias de citas a las cuatro capas anteriores. Se sube a observador 0.3.0 y paquete 0.12.34.
 
 Se añaden dos pruebas de integración de la señal combinada: anidamiento preservado y parcialidad conjunta. No se ha evaluado calidad con corpus gold ni revisores por variante; el cambio mejora disponibilidad técnica, no cobertura lingüística demostrada. G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## 17. DATA-INT-30 — contrato compartido y ejecución canónica 30/30 (2026-12-01)
+
+La auditoría de Área 2 verificó el límite actual `EngineLanguage = "es" | "pt" | "en" | "und"`. Aunque el observador directo admite 30 códigos locales, no puede considerarse integrado en el camino canónico de documentos ni en el DAG porque no hay descriptor ni handler registrado. Una función local no convierte la entrada compartida en multilingüe.
+
+Se documentó una propuesta coordinada en `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`: versión mayor del contrato, 30 códigos + `und`, tag BCP 47 explícito para variantes, actualización de las copias de las tres áreas, migración de adaptadores/consumidores, registry, handler, artefacto y CI cruzada. No se modificaron unilateralmente las otras carpetas.
+
+### Verificación CI del observador integrado 0.3.0 / paquete 0.12.34
+
+Commit: `d5f70936521b78e61b24a5f8e912c1e2355dba2e`.
+
+- [CI global #46556755637](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755637): success; typecheck/build 1/2/3; 892 pruebas de Área 1, 727 de Área 2, 1130 de Área 3 e integración global 21.
+- [Integración Área 2→3 #46556755625](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556755625): success; typecheck/build; 727 de Área 2, 1130 de Área 3 e integración 15.
+
+**No es validación gold 30/30:** las pruebas nuevas son sintéticas; G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Interpretación BLOQUEADA.

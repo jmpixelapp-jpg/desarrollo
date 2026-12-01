@@ -401,3 +401,18 @@ DATA-08 no cambia G-DATA-30 (0/30) ni G-EXTRACT-30 (0/30 integral validado). La 
 | Estado de calidad | Prototipo técnico; sin validación lingüística gold por idioma/variante |
 
 La integración no cambia DATA-08 a validado ni G-DATA-30/G-EXTRACT-30; ambos continúan 0/30.
+
+
+## Bloqueo estructural P0 — contrato de idioma y DAG 30/30
+
+| Campo | Registro |
+|---|---|
+| ID | `2-DATA-INT-30-001` |
+| Límite confirmado | `EngineLanguage = es | pt | en | und` en el contrato de Área 2 |
+| Productor 30 códigos | `NarrativeLanguageCode` en `source-surface-observations.ts` |
+| Disponibilidad | API directa propia; aún sin descriptor de registry ni handler DAG |
+| Acción | Contrato mayor coordinado 1/2/3; luego registry/handler/artefacto versionado |
+| Estado | Bloqueante P0, no validado |
+| Propuesta | `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md` |
+
+No debe afirmarse que el flujo compartido procesa 30 idiomas hasta que los snapshots canónicos puedan transportarlos y el handler ejecutor lo pruebe sobre el mismo SHA.

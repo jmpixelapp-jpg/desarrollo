@@ -59,3 +59,10 @@ Las pruebas son fixtures del contrato; no constituyen corpus literarios auténti
 ## 6. Estado de las puertas
 
 G-DATA-30 continúa 0/30 paquetes propios completos acreditados. G-EXTRACT-30 continúa 0/30 idiomas con adquisición integral real validada. DATA-08 es un prototipo técnico parcial. La Fase 2 de interpretación permanece BLOQUEADA hasta que ambas puertas se demuestren individualmente 30/30, con corpus autorizados, gold revisado, métricas y CI reproducible.
+
+
+## 7. Límite del contrato canónico y del DAG (DATA-INT-30)
+
+El contrato compartido actual de Área 2 declara `EngineLanguage = "es" | "pt" | "en" | "und"`. El tipo local `NarrativeLanguageCode` permite las 30 claves objetivo para invocar directamente este observador, pero no ensancha `DocumentSnapshot` ni el contrato compartido. Tampoco existe por ahora descriptor de `source-surface-observations` en `NARRATIVE_MODULE_REGISTRY` ni handler incorporado.
+
+Por tanto, esta ficha documenta la API directa 30-códigos y la integración de DATA-08 dentro de ella, pero no afirma ejecución canónica/DAG 30/30. La integración requiere la migración coordinada documentada en `PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`; luego se incorporarán registry, handler y artefacto versionado. No cambiar el contrato copiado en las áreas 1 y 3 unilateralmente.

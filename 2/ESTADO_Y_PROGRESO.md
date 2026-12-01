@@ -1065,3 +1065,12 @@ Las diez nuevas pruebas DATA-08 están incluidas en la suite de Área 2, que pas
 Se añadieron dos pruebas del agregador: spans de cita anidados preservados en la salida principal y propagación de parcialidad al resultado conjunto. Ficha nueva: `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`; la ficha 0.2.0 queda como histórica.
 
 **Validación de este cambio:** pendiente de la CI del commit 0.12.34. La CI exitosa registrada para 0.12.33 no se extrapola a esta integración nueva. G-DATA-30 continúa 0/30, G-EXTRACT-30 0/30 integral y la Fase 2 sigue BLOQUEADA. Las pruebas de esta integración siguen siendo sintéticas.
+
+
+## 2026-12-01 — DATA-INT-30: bloqueo del snapshot compartido para 30 idiomas
+
+Auditoría del contrato: `contracts.ts` limita `EngineLanguage` a `es | pt | en | und`, y `DocumentSnapshot.language` depende de ese tipo. El observador directo `source-surface-observations` admite 30 códigos con su tipo local, pero no está registrado como módulo DAG ni tiene handler incorporado. En consecuencia, la API directa no acredita ingestión 30/30 por el camino canónico.
+
+No se modificaron unilateralmente las copias de `CONTRATO_INTEGRACION.md` en Áreas 1 y 3. Se documentó la propuesta de migración coordinada en `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md` y se añadió DATA-INT-30 como bloqueo P0. Próximo paso: acordar versión mayor de contrato, 30 códigos más `und`, metadatos de variante/locale, migrar adaptadores y consumidores, y después registry/handler/artefacto con pruebas.
+
+**Puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral. Las pruebas de CI de los módulos nuevos son técnicas y sintéticas, no gold lingüístico. Interpretación BLOQUEADA.

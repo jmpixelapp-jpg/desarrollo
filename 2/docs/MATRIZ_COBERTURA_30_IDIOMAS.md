@@ -118,6 +118,12 @@ El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos de
 
 Diez grupos de pruebas focalizadas del productor y dos pruebas del agregador validan el contrato, la integración y la propagación de parcialidad. Las fixtures son sintéticas; no hay corpus gold, revisión competente ni métricas por variante. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 permanece 0/30 integral.
 
+## 0.5 Bloqueo P0 — contrato canónico de entrada para 30 idiomas
+
+En el snapshot actual de Área 2, `EngineLanguage` en `src/contracts.ts` sigue limitado a `es | pt | en | und`, mientras el observador de superficie admite los 30 códigos mediante `NarrativeLanguageCode` local. El agregador no está declarado todavía en `NARRATIVE_MODULE_REGISTRY` ni en los handlers incorporados. La API directa de superficie no equivale a ejecución 30/30 en el DAG.
+
+No se registra una etapa ficticia. Se requiere una evolución coordinada/versionada de las tres copias del contrato, adaptadores y consumidores, y después registry + handler + artefacto versionado. Propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Hasta entonces, G-EXTRACT-30 sigue 0/30 integral.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

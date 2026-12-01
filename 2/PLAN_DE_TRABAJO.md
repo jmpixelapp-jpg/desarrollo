@@ -102,6 +102,17 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 **Límite:** este productor encuentra delimitadores candidatos, no determina que el texto sea diálogo o pensamiento ni atribuye hablantes. Los tests son sintéticos; DATA-08 no está validado 30/30. El resultado forma parte de `quoteBoundaries` en el observador integrado 0.3.0. Fichas: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`.
 
+### Bloqueo P0 — entrada canónica de 30 idiomas y handler DAG (DATA-INT-30)
+
+- [x] Verificar el límite del contrato actual (`EngineLanguage = es | pt | en | und`) y que el agregador acepta 30 códigos solo mediante su tipo local.
+- [x] Registrar que el observador combinado no tiene todavía descriptor/handler en el DAG, sin anunciar ejecución 30/30.
+- [ ] Coordinar una versión mayor del contrato con las áreas 1 y 3 para los 30 códigos base, `und` y variante BCP 47 explícita.
+- [ ] Migrar las tres copias idénticas, adaptadores y consumidores; no modificar una copia unilateralmente.
+- [ ] Añadir el observador integrado al registry, handler y artefacto versionado después de la migración.
+- [ ] Probar runtime y CI cruzada en los 30 códigos y variantes, y solo después continuar con corpus gold/precisión/recobrado.
+
+Ficha de propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Este bloqueo es anterior a G-EXTRACT-30; DATA-INT-30 no cambia G-DATA-30 ni la aceptación de corpus real.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)

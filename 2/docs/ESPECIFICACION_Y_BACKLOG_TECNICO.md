@@ -115,6 +115,18 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 
 **Límite:** las comillas son delimitadores tipográficos candidatos; no prueban diálogo ni pensamiento, y no identifican hablantes/destinatarios. Las muestras son sintéticas. DATA-08 y G-EXTRACT-30 siguen sin validación integral 30/30. Ficha: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md`.
 
+### DATA-INT-30 — contrato canónico y ejecución DAG para 30 idiomas (BLOQUEANTE P0)
+
+- [x] Detectar y documentar que `EngineLanguage`/ `DocumentSnapshot.language` aceptan actualmente solo `es | pt | en | und`.
+- [x] Confirmar que el observador directo admite 30 códigos locales, pero aún no aparece como descriptor en `NARRATIVE_MODULE_REGISTRY` ni como handler incorporado.
+- [ ] Acordar una versión mayor coordinada del contrato compartido con 30 códigos base + `und`, variante/locale BCP 47 explícita y preservación de procedencia.
+- [ ] Actualizar simultáneamente las tres copias del contrato y los adaptadores/consumidores de Áreas 1, 2 y 3; no cambiar una copia unilateralmente.
+- [ ] Tras el contrato, registrar `source-surface-observations` en el registry, implementar el handler del DAG y publicar un artefacto versionado de superficie/citas por documento/revisión.
+- [ ] Añadir pruebas de contrato y runtime para los 30 códigos, variantes, `und`, inválidos, presupuesto, omisiones y revisión.
+- [ ] Validar la ejecución real solo con corpus originales autorizados y gold revisado por idioma/variante.
+
+**Bloqueo:** admitir códigos dentro de una función no significa que el snapshot compartido o el ejecutor puedan transportar esos idiomas. Propuesta de migración: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. No ampliar el DAG hasta que exista el contrato coordinado.
+
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 
 No priorizar hasta que Área 1 haya superado G-DATA-30 y Área 2 G-EXTRACT-30. Después abordar con corpus y evaluación por idioma:

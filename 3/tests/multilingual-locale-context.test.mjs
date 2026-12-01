@@ -4,6 +4,7 @@ import {
   parseMultilingualLocaleTag,
   resolveMultilingualLocaleContext
 } from "../dist/multilingual-locale-context.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 test("canonicalizes language, script, region and variant casing", () => {
   const parsed = parseMultilingualLocaleTag("ZH-hans-cn");

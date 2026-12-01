@@ -1203,3 +1203,13 @@ Se añadieron cinco archivos pequeños de fuente oficial: zh_Hans.xml, zh_Hans_C
 Se preservan para verificar identidad y herencia. No contienen payload local tras `</identity>`, por lo que no se incorporan a `VARIANT_MANIFEST.json` ni se cuentan como datos regionales sustantivos. La prueba `cldr-locale-aliases.test.mjs` cubre integridad y ausencia de payload.
 
 Validación: ejecución CI de la versión con estas pruebas pendiente. No declarar green hasta leer el resultado.
+
+## 2026-11-30 — LNG-011B.9: adquisición de los 20 XML suplementarios CLDR
+
+Se completó la adquisición de los 20 XML publicados en `common/supplemental/` en el commit CLDR 49 fijado. Los siete recursos iniciales se conservaron y se añadieron trece más: attributeValueValidity, characters, coverageLevels, genderList, languageGroup, languageInfo, metaZones, pluralRanges, rgScope, subdivisions, supplementalData, units y windowsZones.
+
+**Resultado:** 20 archivos, 2.231.696 bytes. Se actualizó `SUPPLEMENTAL_MANIFEST.json` a `REF-CLDR49-SUPPLEMENTAL-20`, con ruta, tamaño, SHA-256 y declaración SPDX inline por archivo. La licencia Unicode-3.0 global del snapshot sigue preservada. El verificador reconoce los formatos históricos de copyright (Copyright o ©) y avisos de términos que pueden tener saltos de línea.
+
+**Validación automatizada actualizada:** `verify-cldr-supplemental-reference-data.mjs` y `cldr-supplemental-reference-data.test.mjs` esperan 20 recursos. La ejecución CI de este cambio sigue pendiente de confirmar.
+
+**Límite:** datos externos de internacionalización/locale; no son diccionarios completos, paradigmas morfológicos, sintaxis, corpus literarios ni gold. Los paquetes propios siguen 0/30 completos.

@@ -90,8 +90,6 @@ export const MULTILINGUAL_LANGUAGE_PROFILES: Readonly<Record<LanguageSurfaceProf
 const SCRIPT_PATTERNS: Readonly<Record<ScriptCode, RegExp>> = Object.freeze({
   Latn: /\p{Script=Latin}/u,
   Cyrl: /\p{Script=Cyrillic}/u,
-  Hans: /\p{Script=Han}/u,
-  Hant: /\p{Script=Han}/u,
   Hani: /\p{Script=Han}/u,
   Hira: /\p{Script=Hiragana}/u,
   Kana: /\p{Script=Katakana}/u,

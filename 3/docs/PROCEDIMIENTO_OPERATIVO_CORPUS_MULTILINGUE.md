@@ -253,3 +253,14 @@ Se preservan los caracteres de unión U+200C (ZWNJ) y U+200D (ZWJ), importantes 
 El evaluador compara globalmente los identificadores de titulares de fuente con los identificadores de revisores gold. Si una referencia de revisor coincide con cualquier `sourceOwnerId` del manifiesto, el registro que declara esa revisión recibe `gold-reviewer-is-source-owner` y no se admite estructuralmente. La regla también detecta el conflicto cuando el titular aparece en otro idioma o en otro documento.
 
 Esta comprobación impide conflictos explícitos representados con el mismo identificador, pero no autentica personas ni detecta alias, cuentas duplicadas o identidades ocultas detrás de referencias distintas. La independencia real requiere verificación documental protegida y revisión humana. Los identificadores no deben contener datos personales directos.
+
+
+### 28. Unidad de anotación gold multilingüe
+
+Se incorpora el esquema `schemas/multilingual-gold-annotation.schema.json` y el validador `src/multilingual-gold-annotation.ts`. Cada juicio individual referencia un `recordId`, idioma y variante exactos, una tarea, un intervalo UTF-16 del snapshot canónico, una etiqueta, una justificación, un identificador seudónimo de anotador y la versión de las directrices.
+
+Las tareas iniciales son: sentido léxico, entidad nombrada, morfología, sintaxis, rol semántico, función discursiva, intención pragmática, sentimiento y registro. No se añade una tarea de equivalencia de traducción: esta fase evalúa documentos originales en su idioma, no traducciones.
+
+Los offsets son índices UTF-16 compatibles con `String.slice` de JavaScript. El validador comprueba límites, evita cortar pares sustitutos Unicode, exige coincidencia exacta de idioma/variante con el registro y requiere etiqueta, justificación y trazabilidad de directrices. No copia el texto del span a la anotación.
+
+Cada anotador debe producir una fila independiente. No se sobrescriben juicios discrepantes con la adjudicación: los originales deben conservarse para medir desacuerdo y documentar la resolución. Este primer validador no calcula acuerdo interanotador, no autentica personas, no demuestra independencia y no determina corrección lingüística. La taxonomía de etiquetas y las directrices específicas por idioma/tarea deben versionarse y aprobarse antes de crear gold de producción.

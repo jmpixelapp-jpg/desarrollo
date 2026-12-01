@@ -243,3 +243,7 @@ Ver `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. La presencia de
 ## Fuente de voz Common Voice 27.0 — cobertura catalográfica 30/30
 
 Ver `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista Scripted Speech 27.0 para los 30 idiomas objetivo con CC0-1.0, en MP3 y transcripciones TSV. Se trata de frases grabadas para ASR, no corpus literarios ni documentos largos. Locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO permanecen separados. Presencia 30/30; descarga/inspección/hash/admisión 0; no cambia la cobertura de paquetes propios 0/30.
+
+## Matriz de adquisición propia por encargo
+
+La matriz operativa detallada para seguimiento por idioma se encuentra en `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. Los 30 idiomas parten en `NOT_REQUESTED`; lote mínimo inicial 3 documentos independientes, 2 creadores/fuentes, 2 géneros, particiones por documento y derechos revisados. No se ha recibido nueva evidencia, por lo que la cobertura propia permanece 0/30.

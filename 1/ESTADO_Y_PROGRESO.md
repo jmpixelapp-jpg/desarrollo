@@ -2118,3 +2118,8 @@ Añadidas 30 muestras de puntuación/tipografía en escritura tradicional para `
 Workflow 46709093229 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46709093229), HEAD `cdc67c491439b945019fab94f245c37d93eee72c`: Área 1 build/type-check OK; 1.020/1.023 tests PASS. Todas las pruebas nuevas del lote de 62 variantes y del suplemento tradicional chino de cinco variantes pasaron, incluidas validación por variante y bytes/SHA-256 publicados. Los tres fallos de Área 1 son previos CLDR/UCD (SHA de XML suplementarios, conteo esperado UCD 28 vs real 29, digest auxiliar `LineBreakTest.txt`). Área 2 898/898 PASS, auditoría QA IA 30/97 PASS; Área 3 build y 1248/1248 PASS; integración 21/21 PASS. CI global FAILURE por esos tres checks heredados.
 
 Cobertura candidata de puntuación/tipografía: 67/67 variantes no-base, 402 muestras. Todas continúan como borradores asistidos no empíricos, pendiente revisión humana/derechos, sin integración de manifiestos. Paquetes READY_OFFLINE: 0/30; G-DATA-30 BLOQUEADA.
+
+
+## LNG-011B.27 — segmentación de palabras candidata
+
+Se publicó una base candidata de segmentación de palabras para 30 idiomas y 97 variantes: 194 sondas, dos por tag. Incluye spans UTF-16 exactos y separa los casos con espacios de los casos zh/ja/th sin espacios; Hans y Hant mantienen ejemplos distintos. Se mantiene como borrador IA no empírico, no gold, revisión nativa pendiente, sin integración. La validación estructural y reproducción byte a byte quedan a la espera de CI. No altera los 1358 pares obligatorios ni el conteo de paquetes completos. G-DATA-30 BLOQUEADA.

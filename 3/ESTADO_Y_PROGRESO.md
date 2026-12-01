@@ -3186,3 +3186,13 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Commits principales: `6a9319e` (heurísticas iniciales), `c6acf02` (corrección de regex Unicode), `4c33451` y `43739d1` (pruebas), `c4478ab` (resumen por idioma), `9272949` y `406872c` (documentación), `5bfd305` (alcance del auditor).
 - Validación: código y referencias revisados estáticamente en GitHub. No se ejecutó npm test/typecheck y no hay workflow ni status CI reportado para el commit revisado. No declarar suite aprobada.
 - Datos: sin recepción nueva. Los 157 textos propios siguen siendo material de prueba/desarrollo no validado; documentos humanos originales acreditados 0, corpus empírico admitido 0, variantes empíricas validadas 0/97.
+
+
+### 2026-12-01 — Conflicto de interés en revisión gold
+
+- Se añadió una comprobación global que impide que un titular de fuente figure como revisor gold de cualquier registro del corpus, también entre idiomas.
+- Motivo de rechazo: `gold-reviewer-is-source-owner`.
+- Pruebas añadidas: auto-revisión del mismo registro y conflicto cruzado entre idiomas.
+- Límite: compara identificadores declarados; no autentica personas ni detecta alias. La verificación independiente real sigue pendiente.
+- Commits: `4468066` (regla) y `fca8a13` (pruebas).
+- Sin nuevos documentos humanos recibidos; corpus empírico admitido y variantes empíricas validadas permanecen en cero.

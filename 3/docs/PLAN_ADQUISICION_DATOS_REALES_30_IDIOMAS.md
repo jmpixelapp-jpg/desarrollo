@@ -138,3 +138,10 @@ No se consideran documentos independientes dos identidades distintas que declare
 El inventario de adquisición debe transportar la lista `targetVariantTags` vigente de cada paquete de Área 1 como `targetVariantTagsByLanguage` en el DTO de Área 3. Para cada idioma se informan variantes objetivo, variantes presentes en documentos aceptados y variantes ausentes. Un idioma con variantes faltantes permanece parcial/bloqueado aunque alcance tres documentos en el código base.
 
 No se debe reducir el alcance omitiendo variantes del manifiesto. Si una variante no dispone de recursos, registrar el bloqueo y la necesidad de encargo/obtención específica. La presencia de una muestra no prueba representatividad dialectal: requiere revisión de dos personas competentes y adjudicación.
+
+
+## Requisito no opcional de alcance lingüístico — readiness 0.5.0
+
+Ningún idioma puede alcanzar `candidate-ready` si el DTO omite su lista explícita de variantes objetivo. El productor debe emitir `targetVariantTagsByLanguage` para los 30 idiomas, sincronizado con los manifiestos vigentes de Área 1. Una omisión genera `target-variant-scope-not-declared`; el reporte `not-scoped` es un bloqueo, no un estado neutral de adquisición.
+
+No construir el inventario a partir de las variantes encontradas en los archivos recibidos: debe proceder del registro maestro para que una variante ausente siga visible como faltante. La medida cierra una falsa señal de preparación, pero no cambia el conteo de corpus auténticos recibidos.

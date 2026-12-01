@@ -98,7 +98,16 @@ export function assessMultilingualSourceIntake(
   if (materialClass !== "human-commissioned-original") reasons.push("human-commissioned-original-required");
   if (!validReference(record.intakeId)) reasons.push("valid-intake-id-required");
   if (!validReference(record.language)) reasons.push("language-reference-required");
+  const languageIsDeclared = typeof record.language === "string" &&
+    Object.prototype.hasOwnProperty.call(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, record.language);
+  if (validReference(record.language) && !languageIsDeclared) {
+    reasons.push("language-not-in-30-language-target");
+  }
   if (!validReference(record.variantTag)) reasons.push("variant-reference-required");
+  if (languageIsDeclared && typeof record.variantTag === "string" &&
+      !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE].includes(record.variantTag)) {
+    reasons.push("variant-not-in-declared-target-scope");
+  }
   if (!validReference(record.sourceArtifactReference)) reasons.push("private-original-artifact-reference-required");
   if (!validReference(record.privateCustodyReference)) reasons.push("private-custody-reference-required");
   if (typeof record.sourceSha256 !== "string" || !SHA256.test(record.sourceSha256)) reasons.push("valid-source-sha256-required");

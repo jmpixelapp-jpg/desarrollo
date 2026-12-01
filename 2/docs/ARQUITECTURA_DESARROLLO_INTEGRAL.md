@@ -106,3 +106,11 @@ Esta familia no se mezcla aún con el grafo de asociaciones agente–acción–o
 Este es un paso de interoperabilidad documental, no un grafo semántico único. El sobre vuelve a validar estructura, contadores, enlaces, roles, metadatos y la geometría UTF-16 de la evidencia. La comparación literal del fragmento con el manuscrito continúa siendo responsabilidad de los agregadores de origen, que sí poseen los snapshots.
 
 La API aún no es una operación DAG ni un handler. No modifica el contrato común 1.0.0, no persiste y no integra los eventos de objetos al historial CAS de relaciones. La cobertura de NAR-021 continúa parcial; identidad, estados, tiempo, conocimiento, causalidad, contradicciones, backend durable y validación lingüística permanecen fuera de este hito.
+
+## Política transversal de arquitectura — desarrollo propio
+
+Las tres áreas desarrollan el Motor Literario como producto propio. Cada área implementa sus capacidades con algoritmos, motores, recursos funcionales, adaptadores y pruebas creados por el proyecto. Ninguna capacidad se delega a programas, paquetes, SDK, frameworks, binarios, APIs, servicios, OCR, parsers, traductores o modelos preentrenados de terceros. Los adaptadores no pueden ocultar una dependencia funcional externa.
+
+Node.js, TypeScript de compilación y GitHub/Actions se reconocen como infraestructura general de desarrollo y ejecución, no como capacidades del producto. Las dependencias de runtime funcionales deben ser cero; las herramientas de desarrollo externas requieren autorización, inventario y justificación. La norma completa está en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` y su copia transversal en `3/docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+
+La regla de propiedad no autoriza a Área 2 a editar carpetas ajenas ni cambia el contrato común unilateralmente. Cada IA mantiene sus cambios dentro de su carpeta y documenta propuestas compartidas.

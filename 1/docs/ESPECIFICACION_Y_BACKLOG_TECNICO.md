@@ -690,3 +690,10 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 **Dependencias y restricciones:** respetar derechos, privacidad, atribución, checksum, versiones, variantes y uso offline. No añadir código/dependencias de terceros ni servicios remotos obligatorios. Los datos externos solo se incorporan si los derechos permiten el uso previsto; de otro modo debe crearse/adquirirse una alternativa autorizada. No modificar fuentes de manuscritos ni incluir obras protegidas sin permiso.
 
 **Bloqueo:** LNG-012 (interpretación correcta de datos de los 30 idiomas) no se prioriza ni declara iniciada hasta que G-DATA-30 esté cerrada. El catálogo, recursos de prueba sintéticos, pequeños marcadores, perfiles `metadata-only` y aceptación de locale por ICU no satisfacen el gate. Criterios detallados: `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+
+### LNG-011A — reconocimiento de fuentes 30 idiomas
+
+Se publica `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`: UD 2.19 lista treebanks para los 30 códigos; se registra su inventario por idioma, pero cada repositorio requiere auditoría de licencia, procedencia del texto, volumen, género, variantes y train/dev/test. CLDR 49, OMW, OPUS-100 y Common Voice son candidatos complementarios con alcances diferentes. La mera existencia de un treebank no autoriza incorporar su contenido.
+
+**Estado:** LNG-011A PARCIAL; siguiente LNG-011A.2: auditoría legal y técnica por treebank/locale/dataset. LNG-011B aún no inicia. 0/30 paquetes completos; 0 recursos externos aprobados para incorporación al proyecto. La puerta G-DATA-30 sigue bloqueando interpretación.

@@ -5,6 +5,13 @@ export const MULTILINGUAL_LINGUISTIC_REVIEW_VERSION = "0.1.0";
 export type MultilingualLinguisticDecision = "accept" | "revise" | "reject" | "abstain";
 export type MultilingualLinguisticReviewerRole = "reviewer-1" | "reviewer-2" | "adjudicator";
 
+export const MULTILINGUAL_REVIEW_QUALITY_DIMENSIONS = [
+  "naturalness", "orthography", "grammar", "lexicalFit",
+  "pragmatics", "regionalFit", "originality", "privacy"
+] as const;
+export type MultilingualReviewQualityDimension = typeof MULTILINGUAL_REVIEW_QUALITY_DIMENSIONS[number];
+export type MultilingualReviewQualityResult = "pass" | "fail" | "uncertain";
+
 export interface MultilingualLinguisticReviewRecord {
   readonly reviewId: string;
   readonly responseId: string;
@@ -18,6 +25,7 @@ export interface MultilingualLinguisticReviewRecord {
   readonly evidenceReference: string;
   readonly conflictOfInterest: false;
   readonly independentReviewAttestation: true;
+  readonly qualityDimensions: Readonly<Record<MultilingualReviewQualityDimension, MultilingualReviewQualityResult>>;
 }
 
 export interface MultilingualLinguisticReviewAssessment {
@@ -41,6 +49,7 @@ const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 const ROLES = new Set<MultilingualLinguisticReviewerRole>(["reviewer-1", "reviewer-2", "adjudicator"]);
 const DECISIONS = new Set<MultilingualLinguisticDecision>(["accept", "revise", "reject", "abstain"]);
+const QUALITY_RESULTS = new Set<MultilingualReviewQualityResult>(["pass", "fail", "uncertain"]);
 
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
@@ -58,7 +67,13 @@ function recordShape(value: unknown): value is MultilingualLinguisticReviewRecor
     validRef(row.reviewerReference) && ROLES.has(row.role as MultilingualLinguisticReviewerRole) &&
     DECISIONS.has(row.decision as MultilingualLinguisticDecision) && validUtc(row.reviewedAt) &&
     validRef(row.guidelineVersion) && validRef(row.evidenceReference) &&
-    row.conflictOfInterest === false && row.independentReviewAttestation === true;
+    row.conflictOfInterest === false && row.independentReviewAttestation === true &&
+    row.qualityDimensions !== null && typeof row.qualityDimensions === "object" &&
+    !Array.isArray(row.qualityDimensions) &&
+    MULTILINGUAL_REVIEW_QUALITY_DIMENSIONS.every(dimension =>
+      QUALITY_RESULTS.has(row.qualityDimensions?.[dimension] as MultilingualReviewQualityResult)
+    ) &&
+    Object.keys(row.qualityDimensions).length === MULTILINGUAL_REVIEW_QUALITY_DIMENSIONS.length;
 }
 
 /**
@@ -77,6 +92,10 @@ export function assessMultilingualLinguisticReviews(
   }
   const validRows = rows.filter(recordShape);
   if (validRows.length !== rows.length) reasons.push("invalid-review-record");
+  if (validRows.some(row => row.decision === "accept" &&
+      MULTILINGUAL_REVIEW_QUALITY_DIMENSIONS.some(dimension => row.qualityDimensions[dimension] !== "pass"))) {
+    reasons.push("positive-decision-requires-all-quality-dimensions-pass");
+  }
   const firstPair = validRows.filter(row => row.role === "reviewer-1" || row.role === "reviewer-2");
   const adjudicators = validRows.filter(row => row.role === "adjudicator");
   if (firstPair.length !== 2 ||

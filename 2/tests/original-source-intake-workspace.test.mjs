@@ -260,7 +260,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.2.0");
+  assert.equal(report.version,"0.3.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantConflictSlotCount,2);
@@ -297,6 +297,53 @@ test("bloquea texto exacto duplicado entre tags aunque los sourceId sean distint
   const serialized=JSON.stringify(report);
   assert.equal(serialized.includes(first.rows[0].text),false);
   assert.equal(serialized.includes(first.rows[0].sourceId),false);
+});
+
+
+test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean distintos",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const first=await stageEnglishLiterary(f.workspace,{resourceId:"shared-resource-id"});
+  const second=await stageLiterary(f.workspace,"en-x-1",{
+    resourceOverrides:{resourceId:"shared-resource-id"}
+  });
+  assert.notEqual(first.rows[0].sourceId,second.rows[0].sourceId);
+  assert.notEqual(first.rows[0].text,second.rows[0].text);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.version,"0.3.0");
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,0);
+  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(base.status,"blocked");
+  assert.equal(regional.status,"blocked");
+  assert.equal(base.crossVariantDuplicateResourceCount,1);
+  assert.equal(regional.crossVariantDuplicateResourceCount,1);
+  assert.match(base.error,/resourceId se reutiliza entre tags BCP 47/u);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes("shared-resource-id"),false);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
+test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{resourceId:" "});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.documentCount,0);
+  assert.match(slot.error,/resourceId no vacío/u);
 });
 
 test("rechaza una ruta de workspace que sea un enlace simbólico",async t=>{

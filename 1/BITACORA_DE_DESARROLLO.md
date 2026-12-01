@@ -1680,3 +1680,12 @@ Se incorporó un generador reproducible (`scripts/create-own-regional-lexicon-dr
 **Integridad publicada:** parte 1: 672 filas, 269.391 bytes, SHA-256 `051e89383aaed3e2e1bdc3e569a89ef042024b29762dfcf7ab5bacf4e793da0b`; parte 2: 400 filas, 160.365 bytes, SHA-256 `368f5f4d3bdf75c56a0a1b951b19df3b4c070bf673005dad721fc8157874fd97`. Tests comprueban 67 tags, 1.072 filas, 16 conceptos por tag, validación por variante y correspondencia byte por byte con los archivos publicados. La suite CI inicial detectó que el fixture de test usaba códigos inválidos; se corrigió a los 30 códigos oficiales. Validación del commit corregido y de los archivos publicados: pendiente del workflow actual.
 
 No se modifican manifiestos activos ni contadores oficiales. Son borradores de contenido original asistido, no corpus humano ni gold. G-DATA-30 sigue BLOQUEADA.
+
+
+## 2026-12-01 — LNG-011B.25: baselines de puntuación/tipografía en 62 variantes
+
+Se creó `scripts/create-regional-punctuation-draft.mjs`, tests y comandos, y se publicaron 372 registros JSONL derivados de las seis muestras propias del idioma base para 62 variantes no-base compatibles. La colección excluye cinco variantes chinas de escritura tradicional porque la fuente es Hans/simplificada; no se reutiliza contenido en escritura inadecuada. Cada muestra permanece `assistant-generated-original-sample`, revisión nativa pendiente, derechos pendientes, no empírica, baseline compartida, sin afirmar diferencias regionales y sin integración al paquete.
+
+**Archivos e integridad:** `samples-part-01.jsonl`: 37 variantes, 222 muestras, 233.854 bytes, SHA-256 `38e001bc97a8e1d1be0f69941537b29ffb1cd8cb87fd83180ae8045c7237a1f3`; `samples-part-02.jsonl`: 25 variantes, 150 muestras, 164.048 bytes, SHA-256 `50b60a93e1c873e1d27268c17b524b1aab3cb7f5d113d306185e6be2e54b17f4`. Total 62 variantes, 372 muestras y 397.902 bytes. Se añadió test de generación/contrato por variante, otro de cobertura contra manifiestos y una comparación completa de archivos publicados/registro/hashes. Validación CI de esta última prueba pendiente.
+
+No se han modificado manifiestos activos ni contadores G-DATA-30. Los 372 registros no son evidencia humana empírica ni normas regionales revisadas.

@@ -195,11 +195,11 @@ test("rejects offsets outside source UTF-16 bounds and predictions on abstained 
   }), /unidad abstendida/u);
 });
 
-test("returns not-evaluated without gold or prediction units", () => {
+test("returns not-evaluated when gold review is pending", () => {
   const report = evaluateMultilingualInterpretation({
     records: [record("es-1")],
     goldAnnotations: [], systemFindings: [],
-    units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
+    units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false }]
   });
   assert.equal(report.status, "not-evaluated");
   assert.equal(report.metrics[0].goldPositiveCount, 0);
@@ -209,7 +209,7 @@ test("returns not-evaluated without gold or prediction units", () => {
 });
 
 
-test("always reports explicit coverage for all 30 target languages", () => {
+test("always reports explicit coverage for all 30 target languages when review is pending", () => {
   const report = evaluateMultilingualInterpretation({
     records: [record("es-test-only")],
     goldAnnotations: [],
@@ -219,7 +219,7 @@ test("always reports explicit coverage for all 30 target languages", () => {
       language: "es",
       phenomenon: "pronoun-reference",
       status: "analyzed",
-      goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false
     }]
   });
   assert.equal(report.languageCount, 30);
@@ -251,4 +251,28 @@ test("marks only the language and phenomenon backed by adjudicated gold as measu
   assert.equal(chinese.status, "not-evaluated");
   assert.equal(report.languagesWithGoldCount, 1);
   assert.equal(report.languagesNotEvaluatedCount, 29);
+});
+
+
+test("counts an exhaustively adjudicated negative unit as reviewed gold, not missing data", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-negative")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [{
+      recordId: "es-negative",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed",
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated",
+      goldAdjudicated: true
+    }]
+  });
+  const spanish = report.languageCoverage.find(item => item.language === "es");
+  assert.equal(spanish.status, "measured");
+  assert.equal(spanish.goldReviewedUnitCount, 1);
+  assert.equal(spanish.goldPendingUnitCount, 0);
+  assert.equal(spanish.goldPositiveCount, 0);
+  assert.equal(report.languagesWithGoldCount, 1);
 });

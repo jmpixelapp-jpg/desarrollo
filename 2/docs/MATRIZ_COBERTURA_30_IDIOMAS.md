@@ -89,6 +89,20 @@ Los tests actuales utilizan fixtures sintéticos propios (una muestra por códig
 
 El estado `complete` de la operación indica que se procesó el texto bajo el subconjunto implementado; **no significa conformidad Unicode completa** ni soporte lingüístico validado. Los fixtures son sintéticos. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 sigue 0/30 integral.
 
+## 0.3 Subcapacidad DATA-03 — unidades de texto
+
+**Implementación:** `src/source-text-units.ts` 0.1.0, integrada en `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO PARCIAL / CANDIDATOS SIN VALIDACIÓN LINGÜÍSTICA.
+
+| Familia | Señal emitida | No equivale a |
+|---|---|---|
+| Mayoría de idiomas con espacios | `orthographic-token-candidate` | Palabra morfológica confirmada |
+| Vietnamita (`vi`) | `syllable-candidate` | Palabra léxica |
+| Coreano (`ko`) | `orthographic-token-candidate` | Segmentación morfológica de eojeol |
+| Chino/japonés/tailandés (`zh/ja/th`) | Coincidencia más larga de léxico interno provisional y `unresolved-script-run` | Segmentación completa de palabras |
+| Todas las estrategias | espacios/puntuación, spans UTF-16, reconstrucción literal | Interpretación, lemas, POS, morfología o sintaxis |
+
+El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos desconocidos se conservan sin fragmentar. Todos los tests usan fixtures sintéticas. No se promueve ningún idioma; DATA-03 y G-EXTRACT-30 siguen sin validación integral 30/30.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

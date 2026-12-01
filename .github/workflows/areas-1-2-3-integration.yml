@@ -80,6 +80,10 @@ jobs:
           npm run typecheck --prefix 3
           npm run build --prefix 3
 
+      - name: Interpret original synthetic drafts across all 30 languages
+        if: ${{ always() && steps.build_area1.outcome == 'success' && steps.build_area2.outcome == 'success' && steps.build_area3.outcome == 'success' }}
+        run: npm run samples:analyze --prefix 3 -- --output "$RUNNER_TEMP/area3-sample-analysis-30.json"
+
       - name: Run Folder 1 unit suite
         if: ${{ always() && steps.build_area1.outcome == 'success' }}
         run: npm test --prefix 1

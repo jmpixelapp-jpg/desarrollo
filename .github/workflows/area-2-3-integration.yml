@@ -49,6 +49,10 @@ jobs:
         if: ${{ always() && steps.build.outcome == 'success' }}
         run: npm test --prefix 2
 
+      - name: Audit original AI-assisted QA corpus (30 languages / 97 variants)
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        run: npm run audit:assistant-corpus --prefix 2
+
       - name: Run Folder 3 unit suite
         if: ${{ always() && steps.build.outcome == 'success' }}
         run: npm test --prefix 3

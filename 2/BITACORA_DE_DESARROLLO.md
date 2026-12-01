@@ -2283,3 +2283,18 @@ Se revisaron los logs de GitHub Actions del snapshot con corpus y digest corregi
 Workflows: [Área 2→3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) · [integración cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
 
 Estado de datos sin cambio: 30 idiomas/97 tags representados por 291 borradores QA asistidos por IA; sin revisión humana, sin gold y no aptos para el intake productivo. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+
+## DATA-18 — señales numéricas nativas y auditoría ampliada de spans (2026-12-01)
+
+Se amplió el corpus QA separado con `expectedDigitSystem` en las 291 filas. El registro declara ocho sistemas de dígitos: ASCII (22 idiomas), fullwidth (zh/ja), arabic-indic (ar), Devanagari (hi), Bengali (bn), extended-arabic-indic (fa), Thai (th) y Tamil (ta). Los textos añaden un marcador numérico del sistema esperado. Digest vigente: 265.421 bytes UTF-8; SHA-256 `5860111f524a04e55a6df723b496b8fd83f75f29d80c3273225e91676490c7c9`.
+
+El auditor incorpora un mapa interno idioma→sistema esperado, valida que el registro y cada fila coincidan con él, exige al menos un candidato numérico por documento y verifica que su `digitSystems` incluya el sistema declarado. También compara spans de grafema, citas cerradas/abiertas, delimitadores y candidatos numéricos con slices literales del texto original.
+
+La suite de Área 2 se amplía a **891/891**. Los dos workflows de integración ejecutan además `npm run audit:assistant-corpus --prefix 2`, de forma que el auditor del corpus QA se prueba automáticamente en cada cambio de cualquiera de las áreas cubiertas.
+
+**CI:** [Área 2→3 #46698780001](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698780001): build/typecheck success, Área 2 891/891, auditor success, integración 2→3 15/15. [Integración cruzada #46698770831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698770831): auditor success y 21/21 integración cruzada. El workflow global sigue en failure por tests externos de Área 1 (320, 819, 974, 976) y Área 3 (564, 568, 583, 592, 622); no se modificaron 1/ ni 3/.
+
+Reporte íntegro, con desglose de 30 idiomas y 97 variantes: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. Ficha: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
+
+No se altera la cobertura de producto: los textos siguen AI-assisted, neutrales por variante, no humanos, no gold y excluidos del intake. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

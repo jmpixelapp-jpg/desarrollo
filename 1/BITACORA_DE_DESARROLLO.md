@@ -1426,3 +1426,17 @@ Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language
 - Los datos permanecen en `drafts/`, no se registran en `manifest.resources` y no cambian el contrato de Área 2. No se declara cobertura aprobada.
 - **Pruebas:** implementadas en `tests/punctuation-typography-drafts.test.mjs`; ejecución CI/local aún pendiente al registrar este cambio.
 - **Límites:** borrador IA, no corpus humano, no gold, revisión nativa y derechos pendientes; solo 30 tags base. G-DATA-30 permanece bloqueada y 0/30 READY_OFFLINE.
+
+
+## Evidencia CI — muestras tipográficas v0.1.0 (2026-12-01)
+
+Commit de datos probado: \`d72fd65bd40637e3573d917f25a077d64a373fdd\` (\`feat(area-1): add original punctuation samples for 30 languages\`).
+
+- Typecheck y build de las áreas 1, 2 y 3: **correctos**.
+- Área 1: **934/937** pruebas. Las dos pruebas nuevas de puntuación/tipografía pasaron: verificación de 180 filas en 30 idiomas y rechazo de alteración de bytes. Los tres fallos restantes son ajenos al lote: hashes del snapshot CLDR suplementario, conteo UCD 29 frente a 28 y digest de \`auxiliary/LineBreakTest.txt\`.
+- Área 2: **798/800**. Dos módulos de prueba preexistentes no pudieron parsearse por un error de sintaxis en \`2/tests/entity-mentions.test.mjs\` y \`2/tests/reviewed-descriptive-references.test.mjs\`. No se modificaron archivos de Área 2.
+- Área 3: **1180/1180**.
+- Integración real entre áreas: **21/21**.
+- Workflow global: **FAILURE** por los fallos anteriores; no se declara CI global verde.
+
+El lote tipográfico sigue fuera de \`manifest.resources\`, con revisión nativa y confirmación formal de derechos pendientes. No es corpus empírico ni gold, solo cubre los 30 tags base y no añade cobertura aprobada. G-DATA-30 permanece BLOQUEADA y los paquetes READY_OFFLINE siguen en 0/30.

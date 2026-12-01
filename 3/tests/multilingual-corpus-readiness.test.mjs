@@ -62,7 +62,7 @@ test("defines the exact 30 target languages", () => {
 });
 
 test("reports candidate readiness only when all structural thresholds are met", () => {
-  const report = assessMultilingualCorpusReadiness({ records: completeFixture() });
+  const report = assessMultilingualCorpusReadiness({\n    records: completeFixture(),\n    targetVariantTagsByLanguage: Object.fromEntries(TARGET_CORPUS_LANGUAGES.map(language => [language, [language + "-x-fixture"]]))\n  });
   assert.equal(report.status, "candidate-ready-30");
   assert.equal(report.candidateReadyLanguageCount, 30);
   assert.equal(report.partialLanguageCount, 0);
@@ -326,4 +326,15 @@ test("rejects evidence outside declared variant scope and validates target decla
     records: [],
     targetVariantTagsByLanguage: { xx: ["xx"] }
   }), /fuera del alcance/u);
+});
+
+
+test("never marks complete-looking evidence candidate-ready without declared variant scope", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [record("es", 0), record("es", 1), record("es", 2)]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.variantCoverage.status, "not-scoped");
+  assert.ok(spanish.blockers.includes("target-variant-scope-not-declared"));
+  assert.notEqual(spanish.status, "candidate-ready");
 });

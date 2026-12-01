@@ -53,3 +53,13 @@ Los 30 idiomas de infraestructura y los idiomas ficticios creados por los usuari
 - No presentar muestras sintéticas como corpus humanos.
 - No declarar terminado un dominio por tener documentación o modelos de datos.
 - Cada cierre debe indicar commit, prueba, resultado y alcance exacto.
+
+
+## Corrección de reparto y prioridad del propietario — 1 de diciembre de 2026
+
+La distribución de responsabilidades de este informe queda reemplazada por [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). El orden vinculante es:
+1. Carpeta 1: runtime funcional de los 30 idiomas.
+2. Carpeta 2: adquisición/preparación de datos de escritos en los 30 idiomas.
+3. Carpeta 3: comprensión lingüística y narrativa de esos escritos.
+
+El alcance de idiomas ficticios, mundos, mapas, imágenes, personajes, animales, objetos, interacciones, cronologías y tramas sigue siendo alcance general del producto, pero no debe sustituir ni adelantar estas tres prioridades.

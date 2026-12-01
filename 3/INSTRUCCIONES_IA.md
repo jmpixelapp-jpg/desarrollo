@@ -311,3 +311,7 @@ Leer `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md` y la sección de corrección
 ## LNG-011C.1 — auditoría de alcance por variante
 
 Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` antes de proponer adquisición o marcar cobertura. La auditoría transcribe los 93 `targetVariantTags` de los 30 manifiestos Área 1: 0/93 con evidencia y 0/30 recursos. No inferir variante por país, ni agrupar tags regionales/escrituras. Resolver con Área 1 cualquier ambigüedad de alcance (en especial chino, árabe y noruego) sin modificar manifiestos desde Área 3. Cada encargo debe declarar `languageTag`, `variantTags`, script y dirección observados.
+
+## Precedencia de la aclaración Common Voice
+
+Si el texto histórico de esta instrucción que exige "aclaración escrita del steward por locale/release antes de cualquier procesamiento" contradice la sección posterior "Corrección de términos Common Voice y nueva auditoría Leipzig", prevalece la corrección posterior: los términos oficiales permiten uso computacional bajo CC0 y el acceso de datasets se realiza por MDC; no se requiere aclaración individual general cuando el uso ordinario está cubierto. Se mantienen las prohibiciones de publicar, espejar o redistribuir, no identificar hablantes y revisar la licencia específica del dataset descargado. No usar el intake de datos propios.

@@ -132,3 +132,14 @@ Sobre el código y el conjunto de datos con identidad/digest ya corregidos:
 Ejecuciones: [Área 2 → 3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) y [integración cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
 
 La CI acredita el procesamiento técnico del material QA asistido por IA y la integración de software. No acredita naturalidad regional, revisión humana, gold ni adquisición empírica. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral permanece 0/30; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA.
+
+
+## DATA-18 — ampliación de señales numéricas y spans (2026-12-01)
+
+Se amplía el paquete DATA-17 con ocho sistemas de dígitos: ASCII, ancho completo, arábigo-índico, arábigo-índico extendido, devanagari, bengalí, tamil y tailandés. Las 291 filas llevan `expectedDigitSystem` y una muestra numérica de QA. Longitud actual: 265.421 bytes; SHA-256: `5860111f524a04e55a6df723b496b8fd83f75f29d80c3273225e91676490c7c9`.
+
+El auditor exige el sistema esperado por idioma, comprueba sus candidatos numéricos y amplía las validaciones de offsets a grafemas, citas, delimitadores y números. El reporte CI #46698780001 registra 291/291 observaciones completas, cero parciales, 28.693 puntos de código, 80.472 spans UTF-16, 869 candidatos de oración, 4.749 unidades textuales, 27.342 grafemas, 144 spans de cita y 291 candidatos numéricos con sistema esperado.
+
+Build/typecheck correcto; Área 2 891/891; auditor QA success; integración 2→3 15/15. Integración cruzada #46698770831: 21/21. Los workflows globales siguen en failure por pruebas externas: Área 1 tests 320, 819, 974, 976 y Área 3 tests 564, 568, 583, 592, 622. No se modificaron 1/ o 3/. Reporte completo: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`; ficha DATA-18: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
+
+**Límite:** los textos son AI-assisted, neutrales por variante, no humanos ni gold. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

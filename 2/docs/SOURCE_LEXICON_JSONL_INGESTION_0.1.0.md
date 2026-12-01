@@ -32,3 +32,12 @@ Las pruebas unitarias utilizan fixtures sintéticas solo para validar comportami
 ## DATA-12.1 — referencias completas de procedencia
 
 La validación exige referencias del expediente con prefijos `owner-instruction:`, `assistant-authored:` y `project-original:`, además de fecha parseable. La entrada CLI decodifica los bytes con UTF-8 fatal antes de invocar el módulo; el módulo exige que SHA-256 y longitud UTF-8 del texto coincidan con los bytes leídos. Esto comprueba la coherencia formal de los metadatos; no certifica la verdad del expediente ni sustituye una revisión humana.
+
+
+## DATA-12.2 — expansión de léxico en dos versiones por idioma
+
+El inventario de Área 1 evolucionó: cada uno de los 30 paquetes declara ahora dos recursos `lexicon`: `core-0.1.0` y `expanded-0.2.0`. La versión core utiliza `project-original-ai-assisted-draft`; la expansión declara `assistant-generated-original-draft`. DATA-12.2 acepta solo esas dos etiquetas cerradas, exige que cada recurso mantenga una sola etiqueta homogénea y conserva ambos estados en el informe. No acepta autoría humana no acreditada, fuentes externas ni filas sin revisión pendiente.
+
+La prueba en vivo deriva las cantidades desde los 30 manifiestos y los JSONL reales. Comprueba cada byteLength/SHA-256, idioma/variante, referencias internas, política de datos propios, estado de revisión y recuento por recurso, sin fijar 30 recursos ni 480 entradas. También verifica que el informe no incluya lemas, glosas ni definiciones.
+
+La auditoría de manifiestos confirma 60 recursos léxicos esperados: 30 paquetes × 2 versiones. Cada recurso de la semilla se conserva en su variante base; las variantes regionales no se cubren por inferencia. Toda la semilla continúa pendiente de revisión nativa; no es corpus humano ni gold.

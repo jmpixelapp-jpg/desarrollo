@@ -79,3 +79,24 @@ test("no permite declarar revisión aprobada sin un expediente humano",()=>{
   assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([approved])),/autoría AI-assisted y revisión pendiente/);
   assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput(rows,{review:{status:"approved",reviewerReferences:["r1","r2"],evidenceReference:"approved"}})),/revisión pending/);
 });
+
+
+test("acepta la etiqueta original AI-assisted de la expansión y conserva la trazabilidad",()=>{
+  const expandedRows=rows.map(row=>({...row,authorship:"assistant-generated-original-draft"}));
+  const result=ingestSourceLexiconJsonlResource(makeInput(expandedRows));
+  assert.equal(result.authorship,"assistant-generated-original-draft");
+  assert.equal(result.entryCount,2);
+  assert.equal(result.status,"pending-review");
+});
+
+test("rechaza mezcla de etiquetas de autoría dentro de un mismo recurso",()=>{
+  const mixed=[rows[0],{...rows[1],authorship:"assistant-generated-original-draft"}];
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput(mixed)),/mezcla etiquetas de autoría/);
+});
+
+test("rechaza autoría humana no acreditada o etiquetas desconocidas",()=>{
+  const human={...rows[0],authorship:"human-authored"};
+  const unknown={...rows[0],authorship:"third-party-derived"};
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([human])),/etiqueta admitida de autoría/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([unknown])),/etiqueta admitida de autoría/);
+});

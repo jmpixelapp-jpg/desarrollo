@@ -960,3 +960,16 @@ Los casos de prueba usan datos temporales sintéticos y no cuentan como corpus n
 
 
 DATA-12.1 CI detectó que `TextDecoder` no forma parte de las bibliotecas TypeScript configuradas para Área 2. Se eliminó esa referencia del módulo; la CLI conserva la decodificación UTF-8 fatal y el módulo mantiene la doble verificación SHA-256/byteLength.
+
+
+## DATA-12.2 — compatibilidad core + expanded
+
+- [x] Auditar los 30 manifiestos: dos recursos léxicos por idioma base.
+- [x] Admitir las dos etiquetas exactas de autoría AI-assisted presentes en los recursos core/expanded.
+- [x] Rechazar mezclas de etiquetas de autoría dentro de un mismo recurso.
+- [x] Reescribir la prueba en vivo para derivar conteos y hashes desde todos los JSONL del checkout.
+- [x] Verificar que el informe no incluya lemas, glosas ni definiciones.
+- [ ] Cerrar CI del paquete 0.12.41 con la expansión y comprobar integración.
+- [ ] Completar recursos originales para variantes regionales, sin reutilizar texto base como si fuera variante.
+- [ ] Obtener revisión lingüística competente para cada idioma; mantener pending hasta entonces.
+- [ ] Crear las otras 13 familias propias por variante y completar corpus/evaluación antes de habilitar interpretación.

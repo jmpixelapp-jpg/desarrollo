@@ -38,7 +38,10 @@ const ENTRY_KEYS = [
   "schemaVersion","entryId","conceptId","languageTag","variantTag","lemma",
   "partOfSpeech","glossEs","definitionEs","authorship","sourcePolicy","reviewStatus"
 ] as const;
-const AI_DRAFT = "project-original-ai-assisted-draft";
+const AI_DRAFT_LABELS = new Set([
+  "project-original-ai-assisted-draft",
+  "assistant-generated-original-draft"
+]);
 const PENDING = "pending-native-speaker-review";
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -149,6 +152,7 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
   }
   const entryIds = new Set<string>();
   const conceptIds = new Set<string>();
+  const authorshipLabels = new Set<string>();
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index]!;
     if (line.length === 0) throw new Error("El JSONL léxico contiene una línea vacía.");
@@ -162,10 +166,12 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
         ENTRY_KEYS.some(key => !Object.hasOwn(parsed, key))) {
       throw new TypeError("La entrada " + (index + 1) + " contiene campos ausentes o no admitidos.");
     }
-    if (parsed.schemaVersion !== "1.0.0" || parsed.authorship !== AI_DRAFT ||
+    const authorship = string(parsed.authorship, "authorship", 80);
+    if (parsed.schemaVersion !== "1.0.0" || !AI_DRAFT_LABELS.has(authorship) ||
         parsed.sourcePolicy !== "no-third-party-dataset-used" || parsed.reviewStatus !== PENDING) {
-      throw new Error("La entrada " + (index + 1) + " no conserva autoría AI-assisted y revisión pendiente.");
+      throw new Error("La entrada " + (index + 1) + " no conserva una etiqueta admitida de autoría AI-assisted y revisión pendiente.");
     }
+    authorshipLabels.add(authorship);
     const entryId = string(parsed.entryId, "entryId", 160);
     const conceptId = string(parsed.conceptId, "conceptId", 96);
     const lemma = string(parsed.lemma, "lemma", 512);
@@ -186,6 +192,10 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     if (conceptIds.has(conceptId)) throw new Error("El recurso contiene conceptId duplicados.");
     entryIds.add(entryId);
     conceptIds.add(conceptId);
+  }
+
+  if (authorshipLabels.size !== 1) {
+    throw new Error("El recurso mezcla etiquetas de autoría; cada versión debe conservar su procedencia homogénea.");
   }
 
   return Object.freeze({

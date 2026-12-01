@@ -108,3 +108,10 @@ El código 0 de `observed` significa únicamente que el inventario manifestado s
 Área 1 registró 30 recursos `lexicon`, uno por idioma base, con 16 entradas por archivo (480). DATA-12 los valida mediante `src/source-lexicon-jsonl-ingestion.ts`, separado del parser de corpus narrativo. Comprueba bytes, SHA-256, UTF-8, esquema JSONL, IDs/conceptos únicos, tags, titularidad, privacidad y procedencia. Solo acepta `project-original-ai-assisted-draft` con `no-third-party-dataset-used` y revisión `pending-native-speaker-review`. El informe no contiene lemas, glosas ni definiciones.
 
 Los 480 registros son borradores asistidos por IA, no corpus de escritura humana, no ejemplos empíricos y no gold. Cobertura de la semilla: 30/30 idiomas base, 30/97 variantes y 1/14 familias. Las otras 13 familias y las variantes regionales siguen ausentes. No se abren G-DATA-30 ni G-EXTRACT-30 y no comienza la interpretación.
+
+
+## DATA-12.2 — expansión y recepción dinámica de léxico (2026-12-01)
+
+La auditoría de los 30 manifiestos encontró dos recursos léxicos por idioma base: core 0.1.0 y expanded 0.2.0, ambos con `review.status=pending`. La versión core declara `project-original-ai-assisted-draft`; la expansión declara `assistant-generated-original-draft`. El parser de Área 2 acepta ambas etiquetas cerradas y homogéneas por recurso, no autoría humana ni fuentes de terceros.
+
+La prueba end-to-end lee todos los manifiestos y JSONL, recalcula SHA-256 y byteLength y contrasta cada recurso del informe. Comprueba también que el informe no exponga las palabras ni definiciones. La cobertura sigue limitada a las variantes base de los 30 idiomas; las variantes regionales y las otras 13 familias no quedan cubiertas. Todos los léxicos continúan pendientes de revisión nativa y no abren G-DATA-30/G-EXTRACT-30.

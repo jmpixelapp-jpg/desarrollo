@@ -89,6 +89,7 @@ function safeReportResource(item) {
     resourceReviewStatus:item.resourceReviewStatus ?? "unknown",
     documentCount:item.documentCount ?? 0,
     entryCount:item.entryCount ?? 0,
+    authorship:item.authorship ?? null,
     variants:item.variants ?? [],
     error:item.error ?? null
   });
@@ -197,6 +198,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
           summary.status=result.status;
           summary.resourceReviewStatus=result.resourceReviewStatus;
           summary.entryCount=result.entryCount;
+          summary.authorship=result.authorship;
           summary.variants=[result.languageTag];
           lexiconEntryCount+=result.entryCount;
           languageLexiconEntries+=result.entryCount;

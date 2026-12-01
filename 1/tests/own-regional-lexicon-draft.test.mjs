@@ -66,11 +66,11 @@ test("los datos generados pasan el contrato léxico por variante y conservan rev
     assert.equal(rows.length,16);
     assert.equal(new Set(rows.map(x=>x.conceptId)).size,16);
     const checked=validateLanguageLexiconJsonl({
-      text:rows.map(JSON.stringify).join("\\n")+"\\n",
+      text:rows.map(JSON.stringify).join("\n")+"\n",
       baseLanguage:variant.baseLanguage,
       targetVariantTags:[variant.variantTag]
     });
-    assert.equal(checked.status,"valid",variant.variantTag+" debe cumplir el contrato léxico");
+    assert.equal(checked.status,"valid",variant.variantTag+" debe cumplir el contrato léxico: "+JSON.stringify(checked));
   }
 });
 

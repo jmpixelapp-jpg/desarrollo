@@ -1,7 +1,7 @@
 # DATA-14 — Contrato separado de adquisición de fuente para 30 idiomas
 
 **Área:** 2 — adquisición de señales de fuente  
-**Versión:** 0.12.55  
+**Versión:** 0.12.56  
 **Fecha:** 2026-12-01
 
 ## Problema y primera corrección

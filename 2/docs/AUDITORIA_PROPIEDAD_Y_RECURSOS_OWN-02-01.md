@@ -3,7 +3,7 @@
 **ID:** OWN-02-01  
 **Área:** 2 — Inteligencia narrativa y base de conocimiento  
 **Fecha de corte:** 2026-12-01  
-**Paquete inspeccionado:** 0.12.58  
+**Paquete inspeccionado:** 0.12.59  
 **Estado:** AUDITORÍA ESTÁTICA PARCIAL / DEUDA DE PROCEDENCIA Y DEPENDENCIAS TRANSITIVAS ABIERTA  
 **Política:** docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md
 
@@ -57,7 +57,8 @@ Consumidores verificados de la vista propia:
 
 - entity-mentions.ts — normalización de formas del catálogo y búsqueda con vuelta a offsets originales.
 - reviewed-descriptive-references.ts — normalización de etiquetas y perfiles con vuelta a offsets originales.
-- pronoun-antecedents.ts — migrado en esta iteración: valida formas de pronombre con normalizeProjectLookupKey y normaliza el conjunto declarado en el mismo idioma.
+- pronoun-antecedents.ts — valida formas de pronombre con normalizeProjectLookupKey y normaliza el conjunto declarado en el mismo idioma.
+- narrative-object-event-mentions.ts — deduplica las frases del lexicón de acciones y los marcadores contextuales con normalizeProjectLookupKey según el idioma del snapshot. La búsqueda literal sigue usando RegExp /giu; esta migración solo elimina NFC/case-fold runtime en la validación de claves.
 
 Las pruebas de pronoun-antecedents cubren la equivalencia española entre Él y E + COMBINING ACUTE + l, comprueban el mismo candidato y conservan el fragmento literal y sus offsets. También impiden volver a usar normalize(), toLowerCase() o toLocaleLowerCase() directamente en ese módulo.
 
@@ -118,7 +119,7 @@ El contenido literal dentro del repositorio no equivale a corpus humano, léxico
 
 **Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan evidencia de procedencia/revisión; y siete consumidores aún usan normalización/case-fold del runtime para claves de texto.
 
-**Estado:** OWN-02-01 = PARCIALMENTE CERRADA. La inspección estática de imports/procesos/red queda documentada; permanecen abiertos los subcontroles de transitivas, procedencia de tablas y migración Unicode.
+**Estado:** OWN-02-01 = PARCIALMENTE CERRADA. La inspección estática de imports/procesos/red queda documentada; permanecen abiertos los subcontroles de transitivas y procedencia de tablas. OWN-02-02 continúa en progreso: cuatro consumidores utilizan la vista propia, mientras seis módulos mantienen normalización/case-fold del runtime.
 
 ## 7. OWN-02-02 — orden de continuidad
 

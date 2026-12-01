@@ -469,3 +469,28 @@ La autorización de admisión es un registro separado con ID, respuesta, autorid
 La función es deliberadamente evaluativa: incluso una autorización favorable devuelve \`admittedToCorpus=false\` y \`countsAsHumanCorpus=false\`. No escribe datos ni modifica el corpus. La admisión efectiva requiere un ledger append-only independiente, controles de acceso y auditoría operacional. La validez sintáctica de una referencia de autoridad no autentica la identidad ni sus facultades reales.
 
 Pruebas: \`tests/multilingual-corpus-admission.test.mjs\`. Cubren consentimiento retirado, falta de verificación de bytes, material de terceros, traducción de semilla compartida, payload privado, desacuerdo/rechazo lingüístico, autoridad separada, denegación y autorización favorable sin admisión automática.
+
+
+## 45. Ledger append-only de admisión y revocación — 2026-12-01
+
+Se añade \`scripts/multilingual-corpus-admission-ledger.mjs\`, auditor de un ledger JSONL de metadatos mínimos. Cada evento contiene \`eventId\`, secuencia consecutiva desde 1, hash del evento anterior, tipo, \`responseId\`, fecha UTC, payload y \`eventHash\`. El primer enlace usa 64 ceros. El hash de evento es SHA-256 del objeto sin \`eventHash\`, serializado con claves de objeto ordenadas recursivamente.
+
+Tipos de evento admitidos:
+
+- \`admission-authorized\`: decisión \`admit\` o \`deny\`, ID de autorización, autoridad, autor, revisores, referencia de justificación, política, timestamp coincidente y declaración de prerrequisitos satisfechos.
+- \`consent-revoked\`: revoca una admisión activa por retirada de consentimiento, con referencia de razón.
+- \`admission-revoked\`: revoca una admisión activa por otra causa documentada, con referencia de razón.
+
+El auditor rechaza JSON inválido, IDs duplicados, secuencias discontinuas, enlaces previos incorrectos, hashes alterados, eventos duplicados de admisión, revocaciones sin admisión activa y autoridades que coincidan con autor/revisores. La revocación retira la admisión activa sin borrar el evento previo. El ledger se audita, nunca se reescribe desde esta herramienta.
+
+Ejecución desde \`3/\`:
+
+\`\`\`sh
+npm run corpus:admission-ledger -- /ruta/privada/admission-ledger.jsonl
+\`\`\`
+
+Pruebas: \`tests/multilingual-corpus-admission-ledger.test.mjs\`. Incluyen hash válido, manipulación de payload, reordenamiento, revocación, revocación sin admisión, autoridad no independiente y ledger vacío.
+
+**Límites de seguridad:** la cadena detecta alteraciones relativas a un hash previo, pero si alguien sustituye el ledger entero y recalcula toda la cadena no hay detección sin anclar periódicamente el hash final en un almacenamiento externo de solo anexado o servicio de sellado. El timestamp UTC es declarado, no sellado. Los identificadores pseudónimos no autentican a sus titulares. \`prerequisitesSatisfied\` es una afirmación que debe contrastarse con los recibos, auditoría de bytes y revisiones independientes antes de emitir el evento. Incluso \`activeAdmissionCount\` es una contabilidad de eventos con cadena íntegra, no una certificación de verdad, representatividad o calidad. El auditor conserva \`countsAsHumanCorpus:false\`.
+
+No incluir texto de respuestas, identidad real, datos personales, tokens ni secretos en el ledger. Mantenerlo en custodia privada y restringida; guardar fuera del mismo sistema el anclaje del hash final.

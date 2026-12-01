@@ -3316,3 +3316,7 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 ## 2026-11-30 — Handoff formal a Área 1 para evaluación externa
 
 Se creó `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y se amplió el puente Área 1→3. El intake de paquetes propios requiere recursos creados por el equipo o encargados con derechos a favor del proyecto; no debe reutilizarse para Common Voice. Se solicita una ruta DTO separada, etiquetada `external-evaluation-only`, con licencia/waiver, hashes, verificación MP3↔TSV, separación por voz y texto, y controles de privacidad. La solicitud está pendiente; no se han descargado datos ni se ha aprobado una ruta.
+
+## 2026-11-30 — Corrección de condiciones de Common Voice
+
+Se revisaron fichas individuales de Common Voice 27.0 y se encontró la condición explícita de no identificar hablantes y no re-host/re-share. Se corrigieron la auditoría, solicitud de Área 1, puente, instrucciones y estado. Se prohíbe crear espejos, almacenamiento compartido o distribución. Se requiere aclaración escrita del steward por locale/release antes de cualquier procesamiento; si se autoriza procesamiento local temporal, deberá ser privado y cumplir retención/eliminación. No se descargó ni inspeccionó ningún recurso.

@@ -504,3 +504,18 @@ La sección histórica que describía manifiestos sin recursos corresponde a un 
 Cobertura: 30/30 idiomas base, solo 30/97 tags de variante, 2/14 familias. Las otras 67 variantes y 12 familias siguen pendientes. Corpus literario/dialogal humano recibido por el intake: 0 documentos. G-DATA-30 completo = 0/30; G-EXTRACT-30 integral = 0/30. No comenzar interpretación.
 
 Prueba de software: CI commit f3d440f, Área 2 build/typecheck correcto, 818/818 pruebas aprobadas, prueba viva de 90 recursos y prueba real 2→3 aprobadas. Workflow global aún falla en CLDR/UCD (Área 1) y zh-Hans (Área 3). No se deben atribuir esos fallos al paquete 2.
+
+
+## DATA-15 — Auditoría de borradores léxicos no registrados (0.1.0)
+
+| Campo | Registro |
+|---|---|
+| ID | 2-DATA-15-UNREGISTERED-LEXICON-DRAFT-AUDIT-001 |
+| Módulo/API | src/source-lexicon-draft-registry.ts / auditUnregisteredSourceLexiconDraftRegistry |
+| Entrada | Índice drafts/lexicon-v0.3.0/registry.json y 30 archivos JSONL locales |
+| Controles | 30 idiomas, 32 entradas/idioma, esquema exacto, UTF-8 estricto, byteLength, Git blob SHA-1, SHA-256, origen AI-assisted, revisión pending y rutas no registradas |
+| Comparación | conceptId activos exportados por DATA-12; comparación completa solo con 48 conceptos por cada uno de los 30 idiomas |
+| Salida | Conteos, hashes, estado y cobertura; no devuelve lemas, glosas ni definiciones |
+| Estado | Implementación publicada; 960 borradores quedan fuera de manifest.resources y no suman cobertura aceptada |
+
+DATA-15 audita v0.3.0 sin activarla. No cambia el conteo de 60 recursos léxicos activos/1.440 entradas, los 30 recursos ortográficos/180 muestras, G-DATA-30 ni G-EXTRACT-30. Toda la semilla sigue pending-native-speaker-review. Ficha: docs/DATA_15_UNREGISTERED_LEXICON_DRAFT_AUDIT_0.1.0.md.

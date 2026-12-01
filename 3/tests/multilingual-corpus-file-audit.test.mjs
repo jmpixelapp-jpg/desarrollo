@@ -211,7 +211,7 @@ test("flags short text for review without blocking byte verification",async t=>{
 });
 
 test("flags bidi formatting controls but preserves legitimate joiners",async t=>{
- const content="Texto árabe legítimo يستخدم رابطًا بين الحروف"+String.fromCodePoint(0x202e),bytes=Buffer.from(content);
+ const content="Texto árabe legítimo يستخدم رابطًا بين الحروف"+String.fromCodePoint(0x202e,0x061c,0x200f),bytes=Buffer.from(content);
  const {manifest,record,root}=await fixture(t,Buffer.from("source"),bytes);
  Object.assign(record,{language:"ar",scripts:["Arab"],canonicalTextSha256:hash(bytes),canonicalTextUtf8ByteLength:bytes.byteLength,canonicalTextLengthUtf16:content.length});
  await writeFile(path.join(root,"snapshots","canonical.txt"),bytes);await writeFile(manifest,JSON.stringify(record)+"\n","utf8");

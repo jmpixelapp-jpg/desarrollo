@@ -375,3 +375,8 @@ La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` conti
 ### Evaluación contrastiva sintética
 
 `data/synthetic-contrastive-evaluation-30/cases.jsonl` contiene 90 casos originales (ambigüedad, registro y privacidad ficticia), tres por idioma base. Pruebas en `tests/multilingual-synthetic-contrastive-evaluation.test.mjs`. Son estímulos sintéticos no validados; no son respuestas humanas ni adaptaciones regionales. Ver sección 54 del procedimiento operativo.
+
+
+### Matriz técnica de escritura y puntuación
+
+`tests/multilingual-writing-system-matrix.test.mjs` valida perfiles de script/dirección/segmentación y puntuación en 30 idiomas mediante los analizadores de superficie y puntuación. Incluye RTL, escrituras CJK, coma árabe, danda índica, offsets UTF-16 y normalización Unicode sin afirmar corrección ortográfica. Ver sección 55 del procedimiento operativo.

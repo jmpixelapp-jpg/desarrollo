@@ -323,3 +323,7 @@ Estos datos incluyen likely-subtags/alias, plurales, ordinales, numbering system
 La resolución oficial de zh-CN, zh-TW, zh-HK y no-NO se documenta en `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`. El auditor ejecutable es `scripts/audit-cldr-locale-aliases.mjs`; el comando es `npm --prefix 1 run audit:cldr-locale-aliases`; la regresión automatizada se encuentra en `tests/cldr-locale-aliases.test.mjs`.
 
 No contar un destino likely-subtags como datos independientes: zh-CN y zh-TW heredan de locales padres; zh-HK tiene datos en zh_Hant_HK; no-NO conserva no sin inferir nb/nn. La prueba distingue ausencia de fichero directo, identidad solamente y contenido local. CI pendiente de confirmación del commit que contiene esta prueba.
+
+## 23. Evidencia CLDR identity-only separada
+
+Cinco XML de identidad usados por la auditoría de alias se preservan en `common/main/` y se registran en `IDENTITY_ONLY_MANIFEST.json` (2.342 bytes). No son datos regionales con contenido: la prueba exige que no exista payload después de `</identity>`. No deben sumarse a los 29 archivos regionales con contenido ni a los 30 XML base.

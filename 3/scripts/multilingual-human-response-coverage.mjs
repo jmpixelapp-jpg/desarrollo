@@ -127,7 +127,7 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath,
   const acceptedReviewCount = variants.reduce((sum, row) => sum + row.reviewAcceptedAwaitingAdmission, 0);
   const blockedCount = variants.reduce((sum, row) => sum + row.blockedResponses, 0);
   return Object.freeze({
-    schemaVersion: "multilingual-human-response-coverage-0.2.0",
+    schemaVersion: "multilingual-human-response-coverage-0.3.0",
     status: parsed.malformed === 0 && blockedCount === 0 && unassignedRows.length === 0 &&
       reviewManifest.malformed === 0 && (!ledgerAudit || ledgerAudit.status === "ledger-chain-valid")
         ? "no-blocked-in-scope-responses" : "review-required",

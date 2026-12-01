@@ -65,3 +65,10 @@ No:
 - Reporte CI: `../../reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`
 
 **Estado de adquisición humana:** 0 documentos recibidos. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30. La interpretación permanece BLOQUEADA.
+
+
+## Regresión adicional DATA-18.1
+
+El paquete 0.12.66 añade dos pruebas de borde del detector numérico: sistemas de dígitos mezclados con offset UTF-16 después de emoji, y rango parcial exacto al agotar presupuesto. Ver `../../docs/DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md` y `../../reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`.
+
+Última CI del código de Área 2: **893/893** pruebas, auditor de 30/97 aprobado, integración 2→3 **15/15**, integración cruzada **21/21**. Esto prueba regresiones mecánicas sobre material QA AI-assisted; no abre las puertas de corpus humano/gold.

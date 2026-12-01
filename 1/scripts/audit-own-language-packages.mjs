@@ -15,6 +15,7 @@ import {
 } from "../dist/language-data-package.js";
 import {MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS,validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
 import {MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS,validateLanguageOrthographyJsonl,validateLanguageOrthographyCollection} from "../dist/language-orthography-jsonl.js";
+import {MAX_PUNCTUATION_JSONL_TEXT_UNITS,validateLanguagePunctuationJsonl,validateLanguagePunctuationCollection} from "../dist/language-punctuation-jsonl.js";
 
 const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dataRoot = resolve(areaRoot, "data/own-language-packs");
@@ -193,6 +194,7 @@ async function main() {
       const assets = [];
       const lexiconGroups = [];
       const orthographyGroups = [];
+      const punctuationGroups = [];
       for (const resource of validation.manifest.resources) {
         const assetPath = safeResolve(packageDir, resource.relativePath);
         const assetStat = await lstat(assetPath);
@@ -220,12 +222,22 @@ async function main() {
           if(resource.review.status==="approved"&&result.reviewStatus!=="approved")throw new Error("Manifiesto aprueba muestras orthography pendientes.");
           orthographyGroups.push({resourceId:resource.resourceId,samples:result.samples});
         }
+        if(resource.family==="punctuation-typography"&&resource.format==="jsonl"){
+          const bytes=await readFile(assetPath);if(bytes.byteLength>MAX_PUNCTUATION_JSONL_TEXT_UNITS*4)throw new Error("Punctuation JSONL supera límite.");
+          let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{throw new Error("Punctuation JSONL no es UTF-8.");}
+          const result=validateLanguagePunctuationJsonl({text,baseLanguage:language,targetVariantTags:resource.variantTags});
+          if(result.status!=="valid")throw new Error("Punctuation inválida "+resource.resourceId+": "+result.error.code);
+          if(resource.review.status==="approved"&&(result.reviewStatus!=="approved"||result.rightsReviewStatus!=="approved"))throw new Error("Manifiesto aprueba punctuation con revisión de fila pendiente.");
+          punctuationGroups.push({resourceId:resource.resourceId,samples:result.samples});
+        }
         assets.push({ resourceId: resource.resourceId, chunks: streamFile(assetPath) });
       }
       const collection=validateLanguageLexiconCollection(lexiconGroups);
       if(collection.status!=="valid")throw new Error("Colección lexicon duplicada: "+collection.error.code);
       const orthographyCollection=validateLanguageOrthographyCollection(orthographyGroups);
       if(orthographyCollection.status!=="valid")throw new Error("Colección orthography-unicode duplicada: "+orthographyCollection.error.code);
+      const punctuationCollection=validateLanguagePunctuationCollection(punctuationGroups);
+      if(punctuationCollection.status!=="valid")throw new Error("Colección punctuation-typography duplicada: "+punctuationCollection.error.code);
       const integrity = await verifyLanguageDataPackageAssets({
         manifest: validation.manifest,
         assets

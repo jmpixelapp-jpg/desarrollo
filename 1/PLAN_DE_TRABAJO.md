@@ -1093,3 +1093,20 @@ Se documentan también CLDR 49 (locale/formatos; cobertura variable), OMW (wordn
 **Estado real:** 30/30 idiomas con al menos un treebank candidato UD 2.19; 0/30 paquetes propios completos; 0 recursos acreditados con derechos finales aprobados; corpus reales/gold del proyecto no incorporados. G-DATA-30 continúa bloqueada.
 
 **Próximo paso obligatorio — LNG-011A.2:** auditar los repositorios/treebanks concretos y la licencia de sus datos fuente uno por uno, verificar volumen y splits, locales/variantes y cobertura. No iniciar LNG-011B con un recurso no aprobado. Fuentes y tabla por idioma en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`.
+
+
+## 2026-11-30 — Consolidación documental y próxima acción P0
+
+Se añadió `GUIA_MAESTRA_DOCUMENTACION.md` como índice operativo completo. Debe leerse al inicio de cada sesión y sirve para localizar las especificaciones y evidencias; no reemplaza la prioridad maestra ni el backlog.
+
+**Punto de control vigente:** LNG-011A solo tiene reconocimiento inicial de fuentes. UD 2.19 enumera treebanks candidatos para los 30 idiomas, pero no hay recursos aprobados con derechos definitivos acreditados ni datasets descargados e incorporados. Por ello, paquetes completos permanecen en **0/30**, corpus gold reales aprobados en **0 acreditados** y G-DATA-30 en **BLOQUEADO**.
+
+**Secuencia de trabajo sin saltos:**
+1. Completar LNG-011A.2: ficha individual por treebank/dataset y licencia de anotaciones y texto fuente, versión, variante, tamaño, géneros, splits, cobertura y restricciones.
+2. Aprobar únicamente recursos con derechos suficientes para el uso previsto y registrar la justificación.
+3. Ejecutar LNG-011B: adquisición autorizada, preservación del original, manifiesto, normalización no destructiva, SHA-256 y verificaciones reproducibles.
+4. Ejecutar LNG-011C: corpus representativos y gold revisado por idioma/variante, particiones sin fuga y controles de privacidad.
+5. Ejecutar LNG-011D y cerrar formalmente G-DATA-30 con evidencia 30/30.
+6. Solo entonces habilitar LNG-012 (interpretación correcta por idioma y variante).
+
+Esta actualización es de documentación; no representa ejecución de LNG-011B ni progreso numérico en los paquetes de datos.

@@ -2,6 +2,8 @@
 
 **SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).
 
+La ingesta separa la cobertura de los **30 idiomas base** de las variantes regionales: `baseLanguageResourceCoverageCount` informa cuántos idiomas base ya tienen léxico y ortografía almacenados, aunque sus recursos sigan pendientes de revisión. El estado global de ingesta no se fuerza a completo si faltan familias, variantes o revisiones.
+
 **Fase 2 · Se habilita tras Fase 1**
 
 **Objetivo:** producir y almacenar contenido original creado por el proyecto directamente en los 30 idiomas oficiales.

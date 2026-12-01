@@ -27,6 +27,7 @@ export * from "./narrative-timeline.js";
 export * from "./narrative-timeline-finding-adapter.js";
 export * from "./character-motivation-audit.js";
 export * from "./character-motivation-goal-alignment-audit.js";
+export * from "./character-motivation-goal-finding-adapter.js";
 export * from "./character-motivation-finding-adapter.js";
 export * from "./character-action-audit.js";
 export * from "./character-action-finding-adapter.js";

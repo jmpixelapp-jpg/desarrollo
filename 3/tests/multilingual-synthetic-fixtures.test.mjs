@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
+import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
 const root = new URL("../fixtures/synthetic-multilingual/", import.meta.url);
 const baseFile = new URL("synthetic-smoke-30-languages.jsonl", root);
@@ -51,4 +53,54 @@ test("regional fixture has 67 unique locale-specific records and balanced partit
   ]));
   assert.deepEqual(counts, { development: 23, validation: 22, test: 22 });
   assert.ok(rows.every(row => row.regionalAdaptation === "assistant-authored-locale-specific-smoke-sample"));
+});
+
+test("all 97 synthetic locale fixtures are rejected by human-corpus readiness", async () => {
+  const rows = [...await parseJsonl(baseFile), ...await parseJsonl(regionalFile)];
+  // Hashes and review fields below are inert placeholders used only to isolate
+  // the explicit synthetic-data rejection branch; they are not evidence.
+  const evidence = rows.map((row, index) => ({
+    recordId: row.recordId,
+    sourceDocumentId: "synthetic-test-document-" + index,
+    sourceOwnerId: "synthetic-test-owner-" + index,
+    sourceReference: "synthetic-test-only:" + row.variantTag,
+    language: row.language,
+    variantTag: row.variantTag,
+    scripts: [row.script],
+    genre: row.genre,
+    partition: row.partition,
+    sourceOrigin: "original",
+    recordKind: "single-language",
+    goldBaseLanguages: [row.language],
+    rightsBasis: "synthetic",
+    dataClassification: "synthetic",
+    piiDisposition: "none-identified",
+    sourceAvailable: true,
+    sourceSha256: "0".repeat(64),
+    sourceByteLength: 1,
+    canonicalTextSha256: "0".repeat(64),
+    canonicalTextUtf8ByteLength: 1,
+    canonicalTextLengthUtf16: row.text.length,
+    rightsStatus: "approved",
+    rightsReviewReference: "synthetic-test-placeholder",
+    privacyStatus: "approved",
+    privacyReviewReference: "synthetic-test-placeholder",
+    goldReviewStatus: "approved",
+    goldReviewReference: "synthetic-test-placeholder",
+    goldReviewerReferences: ["synthetic-reviewer-a", "synthetic-reviewer-b"],
+    goldAdjudicated: true,
+    sourceDigestStatus: "verified",
+    canonicalDigestStatus: "verified",
+    extractionStatus: "complete",
+    snapshotReference: "synthetic-test-placeholder"
+  }));
+  const report = assessMultilingualCorpusReadiness({
+    records: evidence,
+    targetVariantTagsByLanguage: createTargetCorpusVariantScope()
+  });
+  assert.equal(report.status, "blocked");
+  assert.equal(report.candidateReadyLanguageCount, 0);
+  const rejected = report.languages.flatMap(language => language.rejectedRecords);
+  assert.equal(rejected.length, 97);
+  assert.ok(rejected.every(item => item.reasons.includes("synthetic-record-not-admissible")));
 });

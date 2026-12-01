@@ -3278,3 +3278,13 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Archivos:** nuevo `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`; actualización de registro, prioridad, instrucciones, plan y estado.
 
 **Estado:** 29 README revisados; 0 LICENSE.txt revisados; 0 derechos de texto fuente acreditados; 0 descargas; 0 admitidos; 0/30 corpus completos. Sin cambios de código ni pruebas.
+
+## 2026-11-30 — Revisión LICENSE.txt y detección de conflictos
+
+**Trabajo:** recuperados 29/30 archivos LICENSE.txt de los treebanks UD seleccionados; Dutch-Alpino sigue sin contenido recuperable.
+
+**Hallazgos críticos:** Italian-ISDT declara NC-SA 3.0 en README y cabecera de LICENSE, pero el archivo contiene un bloque legal BY-SA 3.0; Turkish-IMST declara NC-SA 4.0 en README y NC-SA 3.0 en LICENSE. Ambos se bloquean hasta confirmación del titular. Turkish-IMST deriva de IMST/MST, por lo que se debe revisar la cadena de derechos. Diez candidatos declaran NC en README.
+
+**Actualización:** informe de selección actualizado con resultados de LICENSE y discrepancias. Registro, prioridad, instrucciones, plan y estado documentan la nueva puerta de licencias.
+
+**Límites:** no se descargaron datos; no hay hashes locales ni derechos de texto fuente acreditados. No se modificó código ni se ejecutaron pruebas.

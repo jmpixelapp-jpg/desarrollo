@@ -71,7 +71,7 @@ La señal de dirección es aproximada por escritura, no un análisis bidireccion
 
 ## 7. Pruebas y validación
 
-\`tests/source-surface-observations.test.mjs\` contiene siete grupos:
+\`tests/source-surface-observations.test.mjs\` contiene ocho grupos:
 
 1. Los 30 códigos y las escrituras principales de cada muestra.
 2. Offsets UTF-16 con carácter suplementario y marca combinante.
@@ -80,6 +80,7 @@ La señal de dirección es aproximada por escritura, no un análisis bidireccion
 5. Sustitutos UTF-16 aislados.
 6. Rechazo de getters, código no admitido y presupuestos inválidos.
 7. Texto vacío sin observaciones fabricadas.
+8. Vocales tailandesas separadas de marcas combinantes y signos de multiplicación/división separados de letras latinas.
 
 Las muestras son fixtures sintéticos propios. No son corpus representativo ni gold anotado.
 

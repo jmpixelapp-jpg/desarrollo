@@ -53,8 +53,9 @@
 | Señal inicial | Estado observado | Qué demuestra | Qué no demuestra |
 |---|---|---|---|
 | Código de idioma declarado | 30 códigos aceptados | El contrato local permite invocar el observador con cada código de la lista | Detección real del idioma, locale o variante |
-| Punto de código y span UTF-16 | Implementado | Recorre texto literal y devuelve offsets de uno/dos UTF-16 units con fragmento exacto | Segmentación de grafemas, palabras o tokens |
+| Punto de código y span UTF-16 | Implementado | Recorre texto literal y devuelve offsets de uno/dos UTF-16 units con fragmento exacto | Segmentación lingüística de palabras/tokens |
 | Escritura/script | Implementación inicial por rangos | Clasifica muestras propias de las escrituras principales de los 30 códigos | Cobertura Unicode completa, dialectos, scripts adicionales y todas las variantes |
+| Grafemas y span UTF-16 | Parcial / algoritmo propio 0.1.0 | Clusters literales, offsets y límites parciales con subconjunto de reglas internas | Conformidad UAX #29 completa, tablas exhaustivas y segmentación de palabras |
 | Categoría y dirección fuerte aproximada | Implementación inicial | Señales básicas de letra, marca, número, espacio, puntuación, control, símbolo y dirección aproximada | UAX #9 completo ni dirección definitiva de textos mixtos |
 | Presupuesto/omisiones | Implementado | Resultado parcial y rango exacto no procesado | Cobertura total de documentos cuando se agota el presupuesto |
 

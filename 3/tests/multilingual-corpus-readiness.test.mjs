@@ -705,3 +705,29 @@ test("allows one snapshot reference to recur for records of the same document", 
   assert.equal(result.rejectedRecords.length, 0);
   assert.equal(result.acceptedDocumentCount, 1);
 });
+
+test("rejects a source owner listed as a gold reviewer on their own record", () => {
+  const owner = "owner-self-review";
+  const report = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, {
+      sourceOwnerId: owner,
+      goldReviewerReferences: [owner, "independent-reviewer"]
+    })]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-reviewer-is-source-owner"));
+});
+
+test("rejects a gold reviewer who is a source owner elsewhere in the multilingual corpus", () => {
+  const owner = "cross-language-owner-reviewer";
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { goldReviewerReferences: [owner, "reviewer-independent"] }),
+      record("fr", 0, { sourceOwnerId: owner })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-reviewer-is-source-owner"));
+});

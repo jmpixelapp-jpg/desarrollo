@@ -389,7 +389,7 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 - [x] **LNG-001E CLI local de auditoría IANA — VALIDADA TÉCNICAMENTE EN CI:** `npm run audit:iana` recibe snapshot UTF-8 estricto y ancla JSON externa, genera informe JSON y códigos de salida; no red, sin dependencias externas y no sobrescribe entradas. Cinco grupos de pruebas Node built-in. CI #46539262907 SUCCESS sobre `7c475508dda4f40d777de2785d6b0953f3f69116`: typecheck/build 1/2/3, Área 1 856/856, Área 2 638/638, Área 3 1061/1061, integración 21/21; cero fallos. No autentica firmas ni adquiere el snapshot: el host autentica el ancla. Auditoría con snapshot oficial completo y manifiesto autenticado pendiente.
 
 
-- [~] **LNG-001F Fixture IANA completo y auditoría offline — IMPLEMENTADO, CI PENDIENTE:** snapshot fechado 2026-11-18, pin SHA-256 y CLI integrado; la nueva prueba exige parseo/validación de 9.298 registros, desglose por tipo, cinco scopes y cero incidencias. Datos CC0 1.0; el pin es de conformidad del fixture, no ancla autenticada de producción. No promueve detección lingüística ni soporte operativo de los 30 idiomas.
+- [x] **LNG-001F Fixture IANA completo y auditoría offline — VALIDADA TÉCNICAMENTE EN CI #46542746088:** snapshot fechado 2026-11-18, pin SHA-256 y CLI integrado; 9.298 registros auditados, siete categorías, cinco scopes, cero errores y 27 advertencias tipificadas (23 deprecated sin reemplazo y cuatro designaciones regionales privadas). Área 1 861/861, Área 2 656/656, Área 3 1075/1075, integración 21/21; typecheck/build aprobados. El pin es de conformidad del fixture, no ancla autenticada de producción. No promueve detección lingüística ni soporte operativo de los 30 idiomas.
 
 
 ## LNG-001F — clasificación explícita de advertencias del snapshot oficial
@@ -408,3 +408,19 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 **Pruebas:** se incorporan escenarios sintéticos para la advertencia por ausencia explícita de reemplazo, las cuatro regiones privadas y una colisión real de Preferred-Value que continúa siendo error. La prueba del snapshot completo exige 9.298 registros, las siete categorías, conteos Scope, 23+4 advertencias y cero errores. Typecheck/build y CI integrada del snapshot actualizado: pendientes hasta el resultado del commit más reciente.
 
 **Interpretación:** `valid-with-warnings` no equivale a afirmar conformidad normativa perfecta de cada dato editorial del registro. Significa que la estructura y las reglas bloqueantes implementadas pasan, mientras las excepciones del origen permanecen visibles, reproducibles y sin canonización inventada.
+
+## Cierre LNG-001F — snapshot IANA completo auditado en CI
+
+**Estado:** VALIDADA TÉCNICAMENTE EN CI para el snapshot fijado 2026-11-18.
+
+**Commit de test:** c92b741cb63deab47d4570d15b5fb8a6803b29ed.
+**Workflow:** [#46542746088](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46542746088) — SUCCESS, sobre el snapshot documental 37e8043e837e015f13931cdabf2a294d985e85ee.
+
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: 861/861; Área 2: 656/656; Área 3: 1075/1075.
+- Integración real: 21/21; fallos: 0.
+- El CLI se ejecutó sobre el fixture íntegro y confirmó File-Date 2026-11-18, SHA-256 8ac4e58567593c96e9e6d66e2017dbb8d3953dbcb42fe32ecd3b3fccdfdaba7b, 732.254 bytes UTF-8 y 9.298 registros.
+- La auditoría de metadatos registró 0 errores y 27 advertencias: 23 registros de idioma deprecated sin Preferred-Value (no hay sustitución automática) y cuatro designaciones regionales reservadas para uso privado. Estado valid-with-warnings, verificación matched y contadores errorCount/warningCount en la CLI. Las colisiones de Preferred-Value incompatibles siguen siendo errores.
+- Se añadieron regresiones para Preferred-Value de tipo variant (heploc -> alalc97), deprecated sin reemplazo, regiones privadas y colisiones incompatibles.
+
+**Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.

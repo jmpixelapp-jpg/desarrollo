@@ -1,4 +1,5 @@
 import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-readiness.js";
+import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
 
 export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.0";
 
@@ -23,6 +24,7 @@ export type MultilingualGoldTask = typeof MULTILINGUAL_GOLD_TASKS[number];
 export interface MultilingualGoldAnnotation {
   readonly annotationId: string;
   readonly recordId: string;
+  readonly reviewUnitId: string;
   readonly language: string;
   readonly variantTag: string;
   readonly task: MultilingualGoldTask;
@@ -31,6 +33,22 @@ export interface MultilingualGoldAnnotation {
   readonly label: string;
   readonly rationale: string;
   readonly annotatorReference: string;
+  readonly guidelineVersion: string;
+}
+
+export interface MultilingualGoldAdjudication {
+  readonly adjudicationId: string;
+  readonly reviewUnitId: string;
+  readonly recordId: string;
+  readonly language: string;
+  readonly variantTag: string;
+  readonly task: MultilingualGoldTask;
+  readonly spanStartUtf16: number;
+  readonly spanEndUtf16: number;
+  readonly label: string;
+  readonly rationale: string;
+  readonly sourceAnnotationIds: readonly string[];
+  readonly adjudicatorReference: string;
   readonly guidelineVersion: string;
 }
 
@@ -89,4 +107,94 @@ export function validateMultilingualGoldAnnotation(
   if (!nonEmpty(value.annotatorReference)) errors.push("annotation-annotator-reference-missing");
   if (!nonEmpty(value.guidelineVersion)) errors.push("annotation-guideline-version-missing");
   return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });
+}
+
+/**
+ * Validates a final adjudication against at least two distinct independent
+ * judgments from the same review unit, then maps it to the evaluation contract.
+ */
+export function validateMultilingualGoldAdjudication(
+  adjudication: unknown,
+  annotations: readonly MultilingualGoldAnnotation[],
+  corpusRecord: MultilingualCorpusRecordEvidence,
+  canonicalText: string
+): { readonly valid: boolean; readonly errors: readonly string[]; readonly evaluationGold: InterpretationGoldAnnotation | null } {
+  const errors: string[] = [];
+  if (!adjudication || typeof adjudication !== "object" || Array.isArray(adjudication)) {
+    return Object.freeze({ valid: false, errors: Object.freeze(["adjudication-must-be-object"]), evaluationGold: null });
+  }
+  if (!Array.isArray(annotations)) errors.push("source-annotations-must-be-array");
+  if (!corpusRecord || typeof corpusRecord !== "object" || Array.isArray(corpusRecord)) errors.push("corpus-record-must-be-object");
+  if (typeof canonicalText !== "string") errors.push("canonical-text-must-be-string");
+  const value = adjudication as Partial<MultilingualGoldAdjudication>;
+  for (const [field, code] of [
+    ["adjudicationId", "adjudication-id-invalid"],
+    ["reviewUnitId", "adjudication-review-unit-invalid"],
+    ["recordId", "adjudication-record-invalid"],
+    ["language", "adjudication-language-invalid"],
+    ["variantTag", "adjudication-variant-invalid"],
+    ["label", "adjudication-label-missing"],
+    ["rationale", "adjudication-rationale-missing"],
+    ["adjudicatorReference", "adjudicator-reference-missing"],
+    ["guidelineVersion", "adjudication-guideline-version-missing"]
+  ] as const) {
+    if (!nonEmpty(value[field])) errors.push(code);
+  }
+  if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
+  if (!Array.isArray(value.sourceAnnotationIds) || value.sourceAnnotationIds.length < 2 ||
+      value.sourceAnnotationIds.some(id => !nonEmpty(id)) ||
+      new Set(value.sourceAnnotationIds).size !== value.sourceAnnotationIds.length) {
+    errors.push("adjudication-requires-distinct-source-annotations");
+  }
+  if (corpusRecord && typeof corpusRecord === "object" && !Array.isArray(corpusRecord)) {
+    if (value.recordId !== corpusRecord.recordId) errors.push("adjudication-record-mismatch");
+    if (value.language !== corpusRecord.language) errors.push("adjudication-language-mismatch");
+    if (value.variantTag !== corpusRecord.variantTag) errors.push("adjudication-variant-mismatch");
+  }
+  if (typeof canonicalText === "string" &&
+      (!Number.isSafeInteger(value.spanStartUtf16) || !Number.isSafeInteger(value.spanEndUtf16) ||
+       (value.spanStartUtf16 as number) < 0 || (value.spanEndUtf16 as number) <= (value.spanStartUtf16 as number) ||
+       (value.spanEndUtf16 as number) > canonicalText.length)) {
+    errors.push("adjudication-span-out-of-range");
+  } else if (typeof canonicalText === "string" &&
+      (!isUtf16Boundary(canonicalText, value.spanStartUtf16 as number) ||
+       !isUtf16Boundary(canonicalText, value.spanEndUtf16 as number))) {
+    errors.push("adjudication-span-splits-surrogate-pair");
+  }
+
+  let selected: MultilingualGoldAnnotation[] = [];
+  if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
+    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
+    if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
+    const reviewerIds = new Set<string>();
+    for (const annotation of selected) {
+      const validation = validateMultilingualGoldAnnotation(annotation, corpusRecord, canonicalText);
+      if (!validation.valid) errors.push("adjudication-source-annotation-invalid");
+      if (annotation.reviewUnitId !== value.reviewUnitId ||
+          annotation.recordId !== value.recordId ||
+          annotation.language !== value.language ||
+          annotation.variantTag !== value.variantTag ||
+          annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");
+      reviewerIds.add(annotation.annotatorReference);
+    }
+    if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");
+    if (nonEmpty(value.adjudicatorReference) && reviewerIds.has(value.adjudicatorReference)) {
+      errors.push("adjudicator-is-source-annotator");
+    }
+  }
+  const uniqueErrors = Object.freeze([...new Set(errors)]);
+  const valid = uniqueErrors.length === 0;
+  const evaluationGold: InterpretationGoldAnnotation | null = valid ? Object.freeze({
+    annotationId: value.adjudicationId!,
+    recordId: value.recordId!,
+    language: value.language as InterpretationGoldAnnotation["language"],
+    phenomenon: value.task!,
+    label: value.label!,
+    start: value.spanStartUtf16!,
+    end: value.spanEndUtf16!,
+    reviewerReferences: Object.freeze([...new Set(selected.map(annotation => annotation.annotatorReference))]),
+    adjudicated: true
+  }) : null;
+  return Object.freeze({ valid, errors: uniqueErrors, evaluationGold });
 }

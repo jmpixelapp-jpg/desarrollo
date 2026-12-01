@@ -1,4 +1,4 @@
-**Estado:** paquete autónomo v0.12.70. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** DATA-17/18/19/20/21/22 mantienen QA original asistido por IA en un entorno separado: 291 borradores, 30 idiomas, 97 variantes, no humano, no gold y excluido del intake productivo. DATA-22 añade pruebas de presupuesto parcial para grafemas, citas y números en las 97 variantes; Área 2 build y 893/893 pruebas/auditor pasan en CI. El workflow global falla por compilación externa de Área 3 y pruebas externas de Área 1; los gates de Área 2 permiten conservar su resultado independiente. Corpus humano recibido: 0.
+**Estado vigente al 2026-12-01:** paquete autónomo **0.12.83**. Nueva prioridad máxima: inclusión funcional de 30 idiomas en el runtime; mandato en docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md. **RUNTIME-30 = 0/30 idiomas aceptados** bajo el criterio de recorrido integrado; inglés/español/portugués conservan solo prototipos parciales. **G-DATA-30 = 0/30**, **G-EXTRACT-30 = 0/30** con validación integral; corpus literario/dialogal humano recibido = **0**; interpretación **BLOQUEADA**. La aceptación de 30 códigos y las pruebas compartidas no constituyen 30 implementaciones funcionales. El trabajo inmediato es crear y conectar capacidades ejecutables específicas por idioma; no desplazarlo con auditorías auxiliares, documentación o versionados.
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
@@ -9,6 +9,20 @@
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-12-01
+
+## Prioridad máxima vigente — incluir funcionalmente los 30 idiomas en el programa
+
+**Orden del propietario:** «quiero que sumes los 30 idiomas de verdad de forma tangible, que realmente el programa trabaje con los 30 idiomas».
+
+RUNTIME-30 mide la implementación funcional y se mantiene separado de las puertas de recursos y validación empírica:
+- **RUNTIME-30: 0/30 aceptados.** Hay módulos comunes y prototipos parciales, pero todavía no hay 30 recorridos integrados específicos por idioma.
+- **G-DATA-30: 0/30.** Los paquetes de Área 1 todavía no están acreditados como completos.
+- **G-EXTRACT-30: 0/30.** No hay adquisición integral empíricamente validada.
+- **Interpretación: BLOQUEADA.**
+
+Un idioma solo se suma al RUNTIME-30 si el programa recibe texto de ese idioma por el recorrido real integrado, ejecuta reglas específicas, devuelve señales y spans/offsets exactos, declara límites/abstenciones, tiene pruebas individuales y de integración y pasa CI en el mismo commit. La matriz tiene las 30 filas con su estado individual. El tipo que admite un código, un fixture o un prototipo compartido no suma.
+
+**Próxima tarea de implementación:** avanzar el recorrido funcional real en el primer grupo de idiomas y seguir con los grupos definidos en docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md. Evitar otra tanda dominada por intake/auditorías secundarias mientras no aumente el funcionamiento de runtime.
 
 ## Prioridad P0 — adquisición de data 30/30 antes de interpretación
 

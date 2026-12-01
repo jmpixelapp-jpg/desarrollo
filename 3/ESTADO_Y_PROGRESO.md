@@ -2611,3 +2611,10 @@ La implementación no incorpora textos externos ni cambia el estado de adquisici
 - Commit del evaluador v0.2.0: `6fb5dd749fdce627dbd7fcff5c4547f4501b0625`.
 
 **Interpretación de resultado:** se valida el software y sus fixtures, no la calidad lingüística con datos auténticos. Corpus reales completos acreditados: **0/30**. Puerta A sigue abierta; no se declara interpretación real medida para ningún idioma.
+
+
+## Corrección de validez de cobertura gold — 2026-12-01
+
+Se identificó que el evaluador equiparaba cero anotaciones positivas con falta de revisión. Se añadió declaración explícita de revisión gold por unidad, referencias de dos revisores, estado adjudicado/pendiente y contadores por idioma/fenómeno. Esto permite representar negativos exhaustivamente adjudicados sin inflar el número de positivos y conserva como no evaluados los grupos pendientes.
+
+Pruebas añadidas para gold negativo adjudicado y estado pendiente. CI pendiente de ejecución.

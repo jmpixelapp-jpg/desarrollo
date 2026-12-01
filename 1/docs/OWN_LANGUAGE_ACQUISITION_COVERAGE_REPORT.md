@@ -114,3 +114,67 @@ La adquisición original incluye ahora, en el tag base de cada uno de los 30 idi
 La revisión de los recursos conservados en `3/data/corpus-original-seed-30/` identifica 157 textos redactados específicamente para el proyecto: 30 semillas base, expansiones de 60, 20 y 47 textos. Los manifiestos de Área 3 los clasifican como `ORIGINAL_AUTHORED_UNREVIEWED`, con autoría asistida por IA, titularidad/revisión humana pendientes y `verifiedRealWorldCorpusContribution: 0`. Por política, no son documentos humanos independientes, no son corpus empíricos ni gold y no pueden elevar el conteo de adquisición de Área 1 ni satisfacer los mínimos por variante.
 
 Estado de adquisición empírica constatado: 0 documentos humanos originales acreditados, 0 documentos admitidos como corpus y 0/97 variantes con readiness empírico. Los 157 textos pueden mantenerse como material original candidato de desarrollo, pero deben seguir separados de los recursos empíricos y de `READY_OFFLINE` hasta que exista evidencia humana original, custodia, cesión directa de derechos, privacidad aprobada y revisión lingüística independiente con adjudicación. No se copiarán desde Área 3 a los paquetes de Área 1 solo para incrementar contadores.
+
+
+## Actualización verificada 2026-12-01 — adquisición estructural en 30 paquetes
+
+La lectura de los 30 manifiestos y las pruebas CI de recursos reales establecen el siguiente estado de custodia:
+
+| Indicador | Resultado |
+|---|---:|
+| Paquetes declarados y validados | 30/30 |
+| Variantes objetivo | 97 |
+| Familias obligatorias por variante | 14 |
+| Pares familia × variante requeridos | 1.358 |
+| Pares declarados | 60 |
+| Pares con integridad de bytes/SHA-256 verificada | 60 |
+| Pares con revisión aprobada | 0 |
+| Pares sin recurso declarado | 1.298 |
+| Pares no aprobados (faltantes o pendientes) | 1.358 |
+| Paquetes READY_OFFLINE | 0/30 |
+
+Los 60 pares actuales son exactamente `lexicon` y `orthography-unicode` para la variante base de cada idioma. Los 67 tags regionales adicionales todavía no tienen ninguno de los 14 recursos. Los 30 manifiestos tienen 3 recursos registrados cada uno: dos JSONL léxicos y uno JSONL de ortografía/Unicode. Los 90 archivos contienen 1.440 entradas léxicas y 180 muestras de ortografía/Unicode; todos mantienen revisión `pending`.
+
+| Idioma base | Variantes objetivo | Variante con recursos | Familias declaradas | Pares faltantes |
+|---|---:|---|---|---:|
+| en | 5 | en | lexicon, orthography-unicode | 68 |
+| zh | 9 | zh | lexicon, orthography-unicode | 124 |
+| es | 5 | es | lexicon, orthography-unicode | 68 |
+| fr | 4 | fr | lexicon, orthography-unicode | 54 |
+| de | 4 | de | lexicon, orthography-unicode | 54 |
+| ru | 3 | ru | lexicon, orthography-unicode | 40 |
+| ja | 2 | ja | lexicon, orthography-unicode | 26 |
+| pt | 3 | pt | lexicon, orthography-unicode | 40 |
+| it | 3 | it | lexicon, orthography-unicode | 40 |
+| ar | 5 | ar | lexicon, orthography-unicode | 68 |
+| ko | 3 | ko | lexicon, orthography-unicode | 40 |
+| nl | 3 | nl | lexicon, orthography-unicode | 40 |
+| hi | 2 | hi | lexicon, orthography-unicode | 26 |
+| bn | 3 | bn | lexicon, orthography-unicode | 40 |
+| ur | 3 | ur | lexicon, orthography-unicode | 40 |
+| tr | 2 | tr | lexicon, orthography-unicode | 26 |
+| pl | 2 | pl | lexicon, orthography-unicode | 26 |
+| sv | 3 | sv | lexicon, orthography-unicode | 40 |
+| fa | 3 | fa | lexicon, orthography-unicode | 40 |
+| id | 2 | id | lexicon, orthography-unicode | 26 |
+| vi | 2 | vi | lexicon, orthography-unicode | 26 |
+| el | 3 | el | lexicon, orthography-unicode | 40 |
+| he | 2 | he | lexicon, orthography-unicode | 26 |
+| uk | 2 | uk | lexicon, orthography-unicode | 26 |
+| ro | 3 | ro | lexicon, orthography-unicode | 40 |
+| cs | 2 | cs | lexicon, orthography-unicode | 26 |
+| th | 2 | th | lexicon, orthography-unicode | 26 |
+| da | 2 | da | lexicon, orthography-unicode | 26 |
+| no | 6 | no | lexicon, orthography-unicode | 82 |
+| ta | 4 | ta | lexicon, orthography-unicode | 54 |
+| **Total** | **97** | **30 bases; 67 regionales sin cubrir** | **60 pares** | **1.298** |
+
+### Qué significa este avance
+
+- Los 60 pares superaron comprobaciones de archivos, rutas, UTF-8, byteLength y SHA-256; además, el léxico pasó validación de estructura y unicidad, y Unicode pasó correspondencia de puntos de código y seis tipos de muestra.
+- **No son 60 pares lingüísticamente aprobados.** La revisión nativa sigue pendiente en todos ellos.
+- El borrador separado de puntuación/tipografía contiene 180 muestras originales en 30 idiomas, pero sigue `unregistered-draft`; no se suma a los 60 pares ni a los paquetes.
+- Los 157 textos de Área 3 siguen fuera del cómputo de corpus humano, y las pruebas sintéticas tampoco satisfacen los requisitos de corpus/gold.
+- Los 30 paquetes permanecen `PARTIAL`; G-DATA-30 permanece `BLOCKED`. El progreso estructural no desbloquea la fase de interpretación.
+
+Evidencia de CI: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582265331. Type-check/build de las tres áreas correcto; el workflow global sigue fallando por tres referencias CLDR/UCD en Área 1 y cinco fallos del contrato de idiomas/variantes en Área 3. Las pruebas de los 30 paquetes léxicos y los 30 paquetes Unicode pasan.

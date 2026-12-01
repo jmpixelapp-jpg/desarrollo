@@ -261,9 +261,9 @@ Se implementa `scripts/stage-own-language-resource.mjs` y el comando `stage:own-
 
 Documento operativo: `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Pruebas: `tests/stage-own-language-resource.test.mjs`. Comando: `npm --prefix 1 run stage:own-data -- --help`.
 
-**Estado sin promoción:** recursos reales dentro de los 30 paquetes propios siguen en 0 hasta incorporar archivos fuente válidos y autorizados; plantillas 30/30; paquetes READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO; LNG-012/interpretación productiva aún no habilitada.
+**Estado histórico de ese hito (2026-11-30):** en aquella captura aún no se habían incorporado recursos a los paquetes. Ese valor no describe el estado posterior: hoy hay tres recursos activos por idioma base, con revisión pendiente; el corte vigente es 60/1.358 pares íntegros, 0 aprobados, 1.298 faltantes y 0/30 READY_OFFLINE.
 
-**Siguiente tarea:** incorporar recursos originales/encargados con derechos verificables, idioma y variante por idioma. Auditar cada recurso añadido y continuar con las brechas de las 14 familias. No rellenar plantillas con fixtures sintéticos ni contar CLDR/UD como contenido propio.
+**Siguiente tarea histórica (2026-11-30; sustituida por AUT-DATA-30):** incorporar recursos originales/encargados y auditar cada recurso. Para cualquier nueva sesión prevalece la producción directa de contenido en los idiomas, comenzando por el lote de 120 textos descrito en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
 
 ## 18. Continuidad prioritaria — LNG-011B.3
@@ -272,7 +272,7 @@ El ingreso de `literary-corpus`, `dialogue-corpus` y `gold-evaluation` ya no adm
 
 La versión del catálogo de etiquetas pasa a 1.2.0 para registrar Bokmål `nb`/`nb-NO` y Nynorsk `nn`/`nn-NO` como coberturas separadas del grupo noruego `no`. No eliminar esa distinción. No confundir los idiomas `ar`, `ur` y `fa`, aunque su escritura sea Arab.
 
-Siguiente sesión: seguir adquiriendo/encargando material original y autorizado, idioma y variante por variante; incorporar corpus reales; revisar expedientes de derechos y gold; ejecutar `audit:own-data`; solo después ampliar las otras familias requeridas. No empezar la interpretación LNG-012.
+Hito histórico de LNG-011B.3: incorporar corpus humanos/encargados, revisar derechos y gold y auditar paquetes. Para una nueva sesión prevalece AUT-DATA-30: crear contenido nuevo en los idiomas y sus variantes, sin esperar los aportes humanos ni sustituir la producción por `audit:own-data`. La interpretación LNG-012 como producto sigue bloqueada hasta G-DATA-30.
 
 
 ## Reconciliación inter-áreas completada — catálogo de variantes 97

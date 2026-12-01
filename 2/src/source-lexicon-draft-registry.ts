@@ -117,6 +117,73 @@ function wellFormed(value: string): boolean {
   return true;
 }
 
+function decodeUtf8Strict(bytes: Uint8Array, label: string): string {
+  const parts: string[] = [];
+  const units: number[] = [];
+  const flush = (): void => {
+    if (units.length > 0) {
+      parts.push(String.fromCharCode(...units));
+      units.length = 0;
+    }
+  };
+  const continuation = (index: number): number => {
+    if (index >= bytes.length) throw new Error(label + " termina dentro de una secuencia UTF-8.");
+    const value = bytes[index]!;
+    if ((value & 0xc0) !== 0x80) throw new Error(label + " contiene una continuación UTF-8 inválida.");
+    return value & 0x3f;
+  };
+
+  for (let index = 0; index < bytes.length; index += 1) {
+    const first = bytes[index]!;
+    let codePoint: number;
+    let second: number;
+    let third: number;
+    let fourth: number;
+    if (first <= 0x7f) {
+      codePoint = first;
+    } else if (first >= 0xc2 && first <= 0xdf) {
+      second = continuation(index + 1);
+      codePoint = ((first & 0x1f) << 6) | second;
+      index += 1;
+    } else if (first >= 0xe0 && first <= 0xef) {
+      const next = bytes[index + 1];
+      if (next === undefined || (next & 0xc0) !== 0x80) {
+        throw new Error(label + " contiene una secuencia UTF-8 de tres bytes inválida.");
+      }
+      if (first === 0xe0 && next < 0xa0) throw new Error(label + " contiene una codificación UTF-8 sobrelarga.");
+      if (first === 0xed && next >= 0xa0) throw new Error(label + " codifica un sustituto UTF-16 inválido.");
+      second = next & 0x3f;
+      third = continuation(index + 2);
+      codePoint = ((first & 0x0f) << 12) | (second << 6) | third;
+      index += 2;
+    } else if (first >= 0xf0 && first <= 0xf4) {
+      const next = bytes[index + 1];
+      if (next === undefined || (next & 0xc0) !== 0x80) {
+        throw new Error(label + " contiene una secuencia UTF-8 de cuatro bytes inválida.");
+      }
+      if (first === 0xf0 && next < 0x90) throw new Error(label + " contiene una codificación UTF-8 sobrelarga.");
+      if (first === 0xf4 && next > 0x8f) throw new Error(label + " contiene un punto de código fuera de Unicode.");
+      second = next & 0x3f;
+      third = continuation(index + 2);
+      fourth = continuation(index + 3);
+      codePoint = ((first & 0x07) << 18) | (second << 12) | (third << 6) | fourth;
+      index += 3;
+    } else {
+      throw new Error(label + " contiene un byte inicial UTF-8 inválido.");
+    }
+
+    if (codePoint <= 0xffff) {
+      units.push(codePoint);
+    } else {
+      const adjusted = codePoint - 0x10000;
+      units.push(0xd800 + (adjusted >>> 10), 0xdc00 + (adjusted & 0x3ff));
+    }
+    if (units.length >= 4096) flush();
+  }
+  flush();
+  return parts.join("");
+}
+
 function rotateLeft(value: number, count: number): number {
   return ((value << count) | (value >>> (32 - count))) >>> 0;
 }
@@ -282,9 +349,7 @@ function validateDraftFile(
   if (gitBlobSha1(bytes) !== registryEntry.gitBlobSha1) {
     throw new Error(languageTag + ": Git blob SHA-1 del borrador no coincide con el registro.");
   }
-  let jsonlText: string;
-  try { jsonlText = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-  catch { throw new Error(languageTag + ": el borrador no es UTF-8 válido."); }
+  const jsonlText = decodeUtf8Strict(bytes, languageTag + " JSONL");
   if (!jsonlText.endsWith("\n") || jsonlText.includes("\r")) {
     throw new Error(languageTag + ": JSONL debe terminar en LF y no contener CR.");
   }

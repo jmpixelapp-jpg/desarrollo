@@ -927,3 +927,13 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Área 2:** inmediatamente después falló `npm run typecheck --prefix 2` por TS2322 en `src/narrative-graph-envelope.ts(717,5)`: un array `readonly JsonValue[]` no puede asignarse al tipo mutable `JsonValue[]`.
 - **Atribución:** el error corresponde al paso de compilación de Área 2; no modificar archivos de `2/` desde esta carpeta. No se considera validación global aprobada ni se infiere el resultado de las pruebas de Área 1, que fueron omitidas.
 - **Seguimiento:** consultar la última ejecución de CI del HEAD actual de `main` antes de afirmar que el bloqueo está abierto o corregido.
+
+
+## 2026-11-30 — LNG-011A.2 revisión de metadata y licencias por treebank
+
+- **Objetivo:** pasar de una lista de posibles fuentes a recursos concretos por idioma, con licencia y procedencia identificables.
+- **Trabajo:** se consultaron README/LICENSE del tag r2.19 de UD para candidatos en los 30 idiomas; se fijaron hashes de documentación metadata; se comprobaron variantes, género y límites conocidos. Se eligió LassySmall como candidato neerlandés limitado a Wikipedia, Thai-PUD en lugar de Thai-TDT como muestra mayor de news/wiki, Turkish-PUD en lugar de solo grammar examples y Norwegian Bokmål/Nynorsk como dos variantes separadas. Para chino se registran simplificado GSDSimp y PUD como complemento aún pendiente de script.
+- **Hallazgos:** licencias por treebank distintas; algunas alternativas son NC. La licencia de anotaciones no siempre cubre texto fuente. AnCora presenta discrepancia de metadata/licencia heredada. PUD es muestra de 1.000 segmentos y usualmente solo test; no es entrenamiento ni corpus amplio. Bengali/Tamil/Thai/Greek/Turkish tienen candidatos insuficientes o de género limitado. Urdu requiere ruta adicional: ALIF preview BY-SA (5k train), Maḵẖzan 6.26M words sin redistribución de texto bruto, UD-Urdu NC-SA.
+- **Archivos:** docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md y enlaces en inventario/prioridad/instrucciones.
+- **Límite:** no se descargó ningún archivo de datos; los hashes son de README/LICENSE. No se aprobaron derechos de los textos fuente ni compatibilidad final de BY-SA. 0/30 completos.
+- **Próximo paso:** LNG-011A.3, resolver regla de terceros, derechos del texto fuente y licencia para uso/distribución; luego LNG-011B solo con recursos aprobados.

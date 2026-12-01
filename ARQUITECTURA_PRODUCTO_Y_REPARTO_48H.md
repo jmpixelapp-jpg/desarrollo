@@ -105,3 +105,8 @@ No declarar el programa completo si los flujos P0 no funcionan en una demostraci
 4. Dirección y especificación del anfitrión en `base de datos/Motor-Literario/docs/`.
 5. Contratos y README de cada área.
 6. Código y tests de la capacidad concreta antes de mover, duplicar o reescribir módulos.
+
+
+## Auditoría de estado
+
+La [auditoría inicial de alcance](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) separa módulos existentes de capacidades todavía no demostradas, incluyendo constructor de conlangs, cartografía/render de mapas, generador de imágenes y anfitrión visual.

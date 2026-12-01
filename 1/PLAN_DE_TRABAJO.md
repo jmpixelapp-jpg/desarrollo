@@ -1544,3 +1544,8 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 - [ ] Reejecutar CI cuando Área 3 corrija el build; en esta ejecución se omitieron su suite y la integración.
 - [ ] Continuar con word-segmentation en los 97 tags; mantener las fronteras de grafemas como propuestas no gold.
 - [ ] Mantener G-DATA-30 bloqueada hasta la aceptación completa.
+
+
+## 2026-12-01 — LNG-011B.22: captación original por idioma y variante
+
+Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de recepción de datos propios, con requisitos por variante, corpus original, derechos, privacidad, revisión humana y comandos de staging/auditoría. No cambia la secuencia LNG-011A–D ni G-DATA-30. No se deben generar más muestras IA para simular adquisición. La siguiente acción de adquisición efectiva es recibir material original humano encargado o creado por el equipo, verificar derechos directos y revisión competente, ingresarlo con stage:own-data y ejecutar audit:own-data. Hasta entonces el conteo empírico sigue 0/30 paquetes completos.

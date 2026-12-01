@@ -1140,3 +1140,27 @@ La CI final [Cross-area contract integration #46563430660](https://github.com/jm
 - integración real cruzada: 21/21, 0 fallos, 0 omitidos.
 
 **Verificación de datos:** el diff desde la última recepción incremental no cambió manifiestos ni añadió recursos a `data/own-language-packs/packages/`. El manifiesto noruego mantiene seis tags, pero `resources: []`; el conjunto sigue en 0/30 paquetes completos, 0/97 tags con datos y 0/1358 pares aprobados. No se fingió adquisición. El siguiente trabajo debe validar la existencia y alcance de los expedientes de cesión/derechos antes de aceptar corpus encargados.
+
+## 2026-11-30 — LNG-011B.6: adquisición CLDR regional por contenido, no por presencia nominal
+
+**Objetivo:** ampliar datos de locale reales más allá de los 30 XML base, sin confundir plantillas de identidad con datos regionales y sin promover fuentes externas a recursos propios.
+
+**Pasos ejecutados:**
+1. Fijar la fuente al commit CLDR 49 `96e54b273d2da4ec6fbad350ba19ff23fa24a588`.
+2. Consultar el árbol Git de `common/main` completo para las 97 etiquetas objetivo. Un primer listado REST limitado a 1.000 entradas se descartó porque devolvía páginas repetidas; el análisis final usa los árboles Git `root → common → main`.
+3. Clasificar los 97 tags: 59 XML con contenido, 34 archivos de identidad solamente y 4 etiquetas sin archivo directo.
+4. Adquirir 29 XML regionales con contenido y conservar los 30 XML base previamente adquiridos. Se excluyen los 34 stubs y no se crean archivos ficticios para alias.
+5. Calcular SHA-256 sobre bytes UTF-8 y registrar etiqueta, path, byteLength, hash y Unicode-3.0 en `VARIANT_MANIFEST.json`.
+6. Incorporar el verificador propio y una prueba que ejecuta la validación de los 29 archivos.
+
+**Archivos nuevos:** 29 XML en `data/reference/cldr/49/common/main/`; `data/reference/cldr/49/VARIANT_MANIFEST.json`; `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`; `scripts/verify-cldr-variant-reference-data.mjs`; `tests/cldr-variant-reference-data.test.mjs`.
+
+**Archivos actualizados:** `package.json` (script de verificación), README del snapshot, documentación CLDR base, guía maestra, estado y plan.
+
+**Resultado de adquisición:** 29 archivos/6.140.835 bytes regionales, 18 grupos de idioma; 30 XML base permanecen intactos.
+
+**Límites:** los datos son CLDR externo bajo Unicode-3.0, reference-only y fuera de runtime. 34 etiquetas solo tienen XML de identidad y 4 necesitan resolver alias/likely-subtags. Los archivos CLDR no aportan diccionarios, corpus literarios, treebanks ni gold revisado. No se modifican paquetes propios.
+
+**Estado final de datos:** 0/30 paquetes propios completos; 0/97 variantes con recursos propios aprobados; 0/1358 pares family×variant aprobados; G-DATA-30 y LNG-012 continúan bloqueadas.
+
+**Pruebas:** existe una nueva prueba que invoca el verificador local; typecheck/build/test/CI del conjunto actualizado quedan pendientes hasta consultar y registrar la ejecución del workflow correspondiente. No se declara CI exitosa por la mera creación del test.

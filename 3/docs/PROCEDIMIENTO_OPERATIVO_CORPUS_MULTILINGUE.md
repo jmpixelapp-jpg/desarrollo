@@ -545,3 +545,23 @@ Para cada autorización activa, vuelve a evaluar consentimiento vigente, origina
 El artefacto generado es un **snapshot de referencias admitidas** (\`multilingual-controlled-admission-snapshot-0.1.0\`), no una copia del texto ni una incorporación material al corpus. El archivo se crea con modo exclusivo (\`wx\`) para impedir sobrescritura accidental. Los registros llevan \`admissionStatus: admitted-reference-only\`; \`countsAsHumanCorpus\` permanece en \`false\`. Un consumidor posterior deberá resolver las referencias mediante un proceso privado y autorizado, manteniendo controles de acceso y auditoría.
 
 Pruebas añadidas en \`tests/multilingual-corpus-admission-import.test.mjs\`: caso válido, ausencia de anclaje, anclaje alterado y discrepancia entre revisores y ledger. No se crean respuestas humanas ficticias ni se incrementa la cobertura real.
+
+
+## 48. Rúbrica estructurada obligatoria por revisión — 2026-12-01
+
+Cada registro de revisión lingüística incorpora ahora ocho dimensiones explícitas, con uno de tres resultados por dimensión: \`pass\`, \`fail\` o \`uncertain\`:
+
+1. \`naturalness\`: naturalidad del texto en la variedad declarada.
+2. \`orthography\`: ortografía y convenciones de escritura.
+3. \`grammar\`: morfología y sintaxis.
+4. \`lexicalFit\`: adecuación léxica y terminológica.
+5. \`pragmatics\`: pragmática, registro y adecuación comunicativa.
+6. \`regionalFit\`: adecuación a la variante BCP 47 exacta.
+7. \`originality\`: ausencia de copia/traducción no autorizada y coherencia con la declaración de originalidad.
+8. \`privacy\`: ausencia de datos personales o contenido que no deba incorporarse.
+
+Una revisión sin las ocho dimensiones, con valores desconocidos, o con campos adicionales, queda estructuralmente bloqueada. Una decisión \`accept\` solo es válida cuando **todas las dimensiones de esa revisión** están en \`pass\`. \`fail\` o \`uncertain\` obliga a no aceptar; el desacuerdo entre revisores sigue el flujo de adjudicación existente.
+
+Esto mejora la trazabilidad de qué se evaluó, pero no demuestra que el revisor haya examinado correctamente el texto, ni autentica su competencia, independencia o identidad. Las ocho dimensiones requieren evidencia y criterios operativos propios en la guía de cada idioma; el esquema no sustituye revisión humana especializada. Los registros sintéticos de pruebas se etiquetan solo como fixtures y no son revisiones reales.
+
+Pruebas nuevas verifican aceptación bloqueada por una dimensión incierta y rechazo de rúbricas incompletas. La admisión controlada hereda esta compuerta porque consume el mismo evaluador de revisiones.

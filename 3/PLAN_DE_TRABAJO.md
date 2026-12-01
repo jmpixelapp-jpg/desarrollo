@@ -2608,3 +2608,15 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Ejecutar readiness 0.5.0 solo con evidencia original verificada; mantener Fase B bloqueada hasta Puerta A.
  
 **Resultado honesto:** MOT es candidato documental para 16/30 idiomas; documentos descargados/admitidos 0; corpus reales acreditados 0/30.
+
+
+## Ampliación de búsqueda — cruce Common Corpus + MOT
+
+- [x] Cruzar la lista visible de 12 códigos objetivo de Common Corpus con los 16 idiomas de MOT Release 1.
+- [x] Documentar la unión candidata de 22/30 y los 8 idiomas sin presencia en ambas listas: hi, sv, he, ro, cs, da, no, ta.
+- [x] Crear `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md` con estado por idioma y orden de investigación.
+- [ ] Conseguir originales autorizados y revisar registro por registro para los grupos A, B y C.
+- [ ] Identificar fuentes primarias para el grupo D sin sustituirlas por traducciones.
+- [ ] Obtener segundo propietario/fuente y segundo género por idioma; mantener readiness 0/30 hasta evidencia.
+
+**Importante:** 22/30 es cobertura de pistas de búsqueda, no corpus adquirido ni idiomas candidate-ready.

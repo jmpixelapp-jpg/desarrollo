@@ -1,7 +1,7 @@
 # PRIORIDAD MAESTRA — OBTENER LOS DATOS DE LOS 30 IDIOMAS ANTES DE INTERPRETARLOS
 
 **Prioridad rectora de Carpeta 1:** P0 — adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
-**Orden obligatorio:** primero completar la adquisición de datos de los 30 idiomas; después, y solo después, desarrollar la interpretación lingüística correcta de esos datos.  
+**Orden obligatorio:** producir y ampliar contenido propio para los 30 idiomas y 97 variantes desde ahora; verificarlo y prepararlo para revisión/aprobación sin sustituir la redacción por auditorías o herramientas. La interpretación como capacidad de producto se inicia solo después de cerrar G-DATA-30.  
 **Responsable principal:** Carpeta 1 (ingesta, lectura y preparación estructural), coordinada mediante contratos con las áreas 2 y 3.  
 **Estado real al crear esta instrucción:** catálogo de 30 idiomas y perfiles declarativos disponibles; paquetes completos de datos lingüísticos reales: **0/30 acreditados**; corpus reales multilingües con gold revisado: **no incorporados**.  
 **Esta prioridad prevalece sobre tareas lingüísticas secundarias del backlog hasta superar la puerta G-DATA-30.**
@@ -10,17 +10,17 @@
 
 ## 1. Instrucción que debe ejecutar cada sesión futura
 
-Cuando se entre en `1/` y el usuario diga «continúa», «trabaja en la carpeta 1» o una instrucción equivalente:
+Cuando se entre en `1/` y el usuario diga «continúa», «sigue» o equivalente:
 
-1. Leer `INSTRUCCIONES_IA.md`, `GUIA_MAESTRA_DOCUMENTACION.md` y este documento antes de seleccionar cualquier tarea.
-2. Mantener como objetivo inmediato terminar la obtención y verificación de los datos de los 30 idiomas de la lista oficial de la sección 3.
-3. Consultar la matriz de adquisición de este documento y registrar el progreso por idioma y por tipo de recurso.
-4. Identificar, adquirir, revisar legalmente, verificar, normalizar y empaquetar los recursos que falten. No sustituir datos reales por etiquetas, metadatos, heurísticas o fixtures sintéticos.
-5. Documentar cada fuente, versión, licencia, fecha, cobertura, checksum, formato y limitación.
-6. No iniciar una nueva fase de interpretación lingüística hasta que los 30 paquetes cumplan los criterios completos de G-DATA-30.
-7. Una vez superada la puerta, iniciar la fase de interpretación de los datos en los 30 idiomas, con evaluación independiente por idioma y variante.
+1. Leer `INSTRUCCIONES_IA.md` y `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`.
+2. Revisar los datos e IDs existentes y seleccionar una familia/clase que requiera contenido nuevo.
+3. Crear textos o recursos lingüísticos sustantivos en los idiomas/tags correspondientes y guardarlos en `data/own-language-packs/drafts/`.
+4. En tandas textuales completas, añadir contenido nuevo a cada uno de los 30 idiomas base; después ampliar cada variante con material específico.
+5. Verificar IDs, cobertura, UTF-8, bytes y hashes; actualizar el inventario de contenido creado por idioma/tag/familia.
+6. Registrar aparte la revisión humana, derechos, privacidad, gold y estado READY_OFFLINE; no inventar aprobaciones.
+7. Documentar el lote y el siguiente contenido que falta.
 
-**No cambiar esta prioridad por una tarea más pequeña o atractiva.** Las correcciones necesarias para obtener, almacenar, verificar, leer, estructurar o preservar los datos sí pertenecen a la prioridad P0. Las mejoras de análisis, comprensión, detección o interpretación que no sean necesarias para adquirirlos quedan después de G-DATA-30.
+**No cambiar esta prioridad por una tarea más pequeña o instrumental.** Las herramientas solo se añaden cuando protegen un lote concreto. No iniciar el motor de interpretación de producto antes de G-DATA-30; sí crear ahora los datos de morfología y sintaxis que se usarán después.
 
 ## 2. Qué significa «obtener los datos»
 

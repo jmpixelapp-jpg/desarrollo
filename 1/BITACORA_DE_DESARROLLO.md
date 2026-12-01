@@ -1595,3 +1595,16 @@ Sobre el HEAD `f1be208209c51e006d0ac836c23ccc3ec76e5ba0`, workflow 46696533948:
 - Workflow global FAILURE; no declarar CI verde.
 
 Los seis tests nuevos verifican 67 tags, 134 textos, las dos clases por tag y rechazo de lotes incompletos. Las muestras base también pasan. Los archivos permanecen en `drafts/`; el éxito mecánico no cambia los estados pendientes ni convierte borradores en corpus empírico/gold. No se modificaron archivos fuera de `1/`.
+
+
+## 2026-12-01 — LNG-011B.20: ortografía/Unicode regional, 402 muestras nuevas
+
+**Objetivo:** cubrir la familia `orthography-unicode` en las 67 variantes regionales que carecían de muestras propias de esta familia, respetando el contrato JSONL 1.0.0 existente y sin recurrir a datasets o software de terceros.
+
+**Datos:** 402 filas JSONL, seis tipos exactos por variante, 67 etiquetas únicas y 30 códigos base. Archivo `data/own-language-packs/drafts/orthography-regional-variants-67-v0.1.0/samples.jsonl`. El registro `registry.json` fija un SHA-256 de archivo `09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443` y 409.576 bytes.
+
+**Código y pruebas:** `scripts/verify-regional-orthography-drafts.mjs`, `tests/regional-orthography-drafts.test.mjs`, `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md` y comando `verify:regional-orthography-drafts`. El verificador reutiliza `validateLanguageOrthographyJsonl` y `validateLanguageOrthographyCollection`, valida el inventario de 67 tags, seis tipos por tag, codePoints exactos, IDs únicos, SHA-256/longitud global y por variante y mantiene el lote no registrado.
+
+**Validación de preparación:** 402 filas, 67 etiquetas, 30 grupos lingüísticos, seis muestras por variante y byteLength calculado desde UTF-8. El script de verificación y las pruebas automatizadas quedan pendientes de CI sobre el commit que incluya todos los archivos.
+
+**Límites:** borradores asistidos originales; revisión nativa, regional y derechos pendientes; no son corpus empírico ni gold. No se escribieron manifiestos funcionales ni se aumenta cobertura oficial. G-DATA-30 sigue bloqueada.

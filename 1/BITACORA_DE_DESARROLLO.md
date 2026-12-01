@@ -937,3 +937,14 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Archivos:** docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md y enlaces en inventario/prioridad/instrucciones.
 - **Límite:** no se descargó ningún archivo de datos; los hashes son de README/LICENSE. No se aprobaron derechos de los textos fuente ni compatibilidad final de BY-SA. 0/30 completos.
 - **Próximo paso:** LNG-011A.3, resolver regla de terceros, derechos del texto fuente y licencia para uso/distribución; luego LNG-011B solo con recursos aprobados.
+
+
+## 2026-11-30 — PROPIO-01 y adquisición CLDR 49 como referencia aislada
+
+- **Instrucción del propietario:** el Motor Literario completo debe ser desarrollo propio. No adoptar ni ejecutar programas, paquetes, bibliotecas, frameworks, SDK, motores, modelos preentrenados, APIs o servicios de terceros para capacidades del producto. La política PROPIO-01 se replica en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; la auditoría inicial del paquete de Área 1 queda en `docs/AUDITORIA_DESARROLLO_PROPIO_AREA_1.md`.
+- **Separación de datos y software:** los datos externos no son programas, pero tampoco son propiedad intelectual del proyecto. Solo se guardan como referencia/evaluación aislada y no se cargan en runtime. Los recursos funcionales/corpus deben crearse, encargarse o recopilarse con derechos otorgados al proyecto.
+- **Datos CLDR de referencia:** se adquirieron 30 archivos `common/main/{code}.xml`, `root.xml` y el LICENSE completo de Unicode CLDR 49; fuente fijada al commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588`. Total 32 archivos y 18.905.899 bytes. Los 30 XML incluyen identidad de idioma y SPDX Unicode-3.0; se registran bytes y SHA-256 en `data/reference/cldr/49/MANIFEST.json`.
+- **Herramienta propia:** `scripts/acquire-cldr-reference-data.mjs`, sin dependencias npm, usa solo built-ins de Node para descargar desde el commit fijado, comprobar identidad, licencia, tamaño y SHA-256, y escribir/verificar la copia local.
+- **Límite importante:** el snapshot CLDR es externo, de referencia/evaluación y no forma parte del runtime ni equivale a lexicones, corpus literarios, paradigmas morfológicos, sintaxis anotada, gold o cobertura de variantes. No se declara como recurso creado por el proyecto.
+- **Estado global:** CLDR locale data 30/30 como referencia; paquetes lingüísticos completos propios 0/30; corpus gold propios 0; G-DATA-30 bloqueada; LNG-012 bloqueada.
+- **Próximo paso:** auditoría de cumplimiento OWN-01-01 y diseño/implementación de recursos/corpus propios y pipeline de adquisición legal por idioma/variante. No iniciar interpretación.

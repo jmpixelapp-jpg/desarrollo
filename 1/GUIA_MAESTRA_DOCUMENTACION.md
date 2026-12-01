@@ -211,3 +211,20 @@ Al retomar, no iniciar interpretación ni ampliar capacidades secundarias. Conti
 ## 12. Historial de esta guía
 
 - **2026-11-30:** consolidación del índice documental, estado de adquisición, límites de fuentes candidatas, mapa de módulos/pruebas, evidencia CI existente y procedimiento de continuidad. Esta actualización es documental: no incorpora datasets, no cambia el conteo 0/30 y no declara una nueva validación de código o calidad lingüística.
+
+
+## 13. Regla transversal PROPIO-01 y clasificación de datos externos
+
+Antes de cambiar código o descargar recursos, leer `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. Todo el software funcional se desarrolla dentro del proyecto: no incorporar ni llamar programas, bibliotecas, frameworks, SDK, motores, modelos preentrenados, APIs o servicios de terceros. Los únicos elementos de infraestructura permitidos son las herramientas base descritas explícitamente en la política; no sumar paquetes sin autorización.
+
+Los datos externos no son programas, pero deben estar aislados y no pueden considerarse datos propios. Se admiten únicamente como referencia/evaluación cuando sus derechos lo permiten y permanecen fuera del runtime. Los recursos/corpus funcionales del Motor Literario deben ser creados, encargados o recopilados con derechos suficientes para el proyecto. No usar manuscritos de usuarios sin autorización expresa.
+
+### CLDR 49 como referencia externa adquirida
+
+Existe un snapshot de referencia con 30 archivos locale, `root.xml`, licencia completa y manifiesto SHA-256 en `data/reference/cldr/49/`. Está fijado al commit Unicode CLDR `96e54b273d2da4ec6fbad350ba19ff23fa24a588`, con 30/30 archivos base de locale adquiridos como referencia. No se carga en runtime, no es desarrollo propio y no completa paquetes lingüísticos. Los detalles se encuentran en `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md`.
+
+La herramienta `scripts/acquire-cldr-reference-data.mjs` es código propio y usa solamente APIs/módulos incorporados del runtime; no instala ni ejecuta software CLDR. Se puede repetir con `npm --prefix 1 run acquire:cldr-reference` y verificar con `npm --prefix 1 run verify:cldr-reference`.
+
+### Siguiente tarea obligatoria
+
+Continuar LNG-011A.3/LNG-011B bajo PROPIO-01: diseñar el esquema interno de paquetes de datos propios; definir para cada uno de los 30 idiomas las familias y variantes requeridas; planificar corpus originales creados/encargados con cesión/licencia directa al proyecto, anotación revisada y gold. La auditoría de treebanks externos sigue separada: no importar como recursos funcionales. Mantener G-DATA-30 en 0/30 hasta que cada paquete completo propio tenga evidencia.

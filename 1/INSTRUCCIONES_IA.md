@@ -7,6 +7,16 @@
 **Idioma de documentación:** español  
 **Implementación:** TypeScript/JavaScript puro.
 
+
+
+## REGLA TRANSVERSAL PROPIO-01 — DESARROLLO PROPIO, SIN PROGRAMAS DE TERCEROS
+
+El Motor Literario completo se construye por nuestro equipo, desde cero. Leer y obedecer `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de implementar. No integrar ni delegar capacidades a programas, bibliotecas, frameworks, SDK, motores, modelos preentrenados, APIs o servicios de terceros. Cada algoritmo, parser, segmentador, OCR, analizador, motor de traducción, normalizador, almacenamiento y adaptador funcional debe ser diseño e implementación propios. No añadir paquetes funcionales ni binarios externos.
+
+Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraestructura de desarrollo descritas como excepciones explícitas en PROPIO-01; no son capacidades del producto. No sumar otras herramientas/dependencias sin autorización del propietario.
+
+Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
+
 ## MANDATO PRIORITARIO ACTUAL — DATOS DE LOS 30 IDIOMAS
 
 **Guía maestra de continuidad:** antes de elegir una tarea, lee `GUIA_MAESTRA_DOCUMENTACION.md`. Este índice explica el orden de lectura, ubica las fuentes documentales de verdad, resume el estado real de adquisición y deja el procedimiento exacto para la siguiente sesión. No sustituye la prioridad maestra ni sus criterios de aceptación.

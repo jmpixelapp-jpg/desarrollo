@@ -256,3 +256,8 @@ Para la primera capa de datos anotados, UD 2.19 lista al menos un treebank para 
 ## Auditoría de licencias y brechas
 
 La auditoría por treebank está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. La lista cubre candidatos para 30/30 códigos; no son 30/30 paquetes. PUD (normalmente 1.000 segmentos/test), Bengali BRU, Thai TDT, Tamil MWTT y Greek/Turkish grammar examples no son corpus completos. Urdu dispone de ALIF preview y Maḵẖzan con restricciones de redistribución; UDTB UD es NC-SA. Los datos anotados no sustituyen corpus literarios, lexicones, morfología completa ni variantes regionales. Mantener G-DATA-30 bloqueada.
+
+
+## Referencia CLDR 49 — dato existente sin promoción de idioma
+
+Se conservan archivos locale externos de CLDR 49 para 30/30 códigos base y `root.xml` en `data/reference/cldr/49/`. Esta subcapa ayuda a documentar convenciones de locale; se mantiene fuera del runtime y no se considera un recurso funcional propio. No sustituye lexicones, corpus, anotaciones, gold ni variantes regionales probadas. **El estado de paquetes lingüísticos completos permanece 0/30; G-DATA-30 continúa bloqueada.** Consultar la procedencia, licencia, SHA-256 y limitaciones en `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md`.

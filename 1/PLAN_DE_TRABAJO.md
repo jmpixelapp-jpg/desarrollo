@@ -1123,3 +1123,12 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 **Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
 
 **Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.
+
+
+## 2026-11-30 — PROPIO-01 y LNG-011B/CLDR de referencia
+
+Se adopta en Área 1 la política transversal de desarrollo propio `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. Todo el software funcional debe ser implementado por el proyecto. No usar programas, paquetes, bibliotecas, frameworks, modelos ni servicios externos como motor funcional. Node/TypeScript/Git/CI son infraestructura de desarrollo según la política, no capacidades propias del producto.
+
+Se adquirieron 30 archivos XML CLDR 49, `root.xml` y LICENSE como referencia externa aislada, con release fijada a commit y manifiesto SHA-256. El contenido no se carga en runtime, no es autoría propia y no completa paquetes lingüísticos. El script de adquisición/verificación es propio, usa solo módulos built-in de Node y no instala dependencias.
+
+**Próximos pasos:** (1) cerrar auditoría OWN-01-01 de imports/dependencias/procesos/workflows; (2) definir schema propio para paquetes por idioma/variante; (3) diseñar corpus originales/encargados con derechos otorgados al proyecto; (4) implementar herramientas propias de captura, anotación, empaquetado y auditoría; (5) completar gold/particiones y G-DATA-30. LNG-012 permanece bloqueada. El conteo continúa 0/30 paquetes completos propios.

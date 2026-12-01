@@ -241,3 +241,20 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 ## 12. Estado de adquisición y regla de terceros
 
 La revisión de candidatos no ha aprobado por sí misma la incorporación de datasets externos. Antes de cualquier descarga/uso operativo se debe documentar si el requisito del proyecto de mantener todo propio/no incorporar terceros afecta también a los **datos** o solo al código. Si los datos externos están prohibidos, la vía válida es corpus originales creados/encargados con derechos concedidos al proyecto y revisión lingüística propia; los recursos públicos serán solo referencia no incorporada. Si se permite usar data externa, deben aprobarse fuente y licencia por componente, texto subyacente, atribución, ShareAlike, redistribución y uso comercial. No asumir permiso por tener una licencia visible en el treebank.
+
+
+## 13. Aclaración vinculante del propietario — software propio y datos propios
+
+El propietario confirma que **todo el Motor Literario es desarrollo propio**. No se debe adoptar, integrar, envolver, ejecutar ni llamar programas de terceros para resolver capacidades del producto. Quedan prohibidos paquetes funcionales, bibliotecas, frameworks, SDK, parsers, segmentadores, motores OCR/traducción, modelos preentrenados, APIs y servicios externos. Lectores, algoritmos, extractores, validadores, herramientas y motores deben diseñarse y escribirse dentro de este repositorio por nuestro equipo. La norma completa es `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` (PROPIO-01).
+
+Los datos externos no son programas, pero no son datos creados por el proyecto. Solo pueden conservarse como material de referencia/evaluación, separado del runtime, después de revisar permisos y conservar procedencia/licencia. Los paquetes funcionales y corpus propios deben crearse, encargarse o recopilarse con derechos otorgados al proyecto; ninguna fuente externa se convierte en paquete propio por copiarla. No usar manuscritos de usuarios para entrenamiento/evaluación sin autorización explícita.
+
+### Subcapa CLDR 49 — referencia real, no paquete completo
+
+Se incorporó como **referencia externa aislada** un snapshot de 30/30 archivos locale CLDR 49 más fallback root y licencia completa. Se fija al commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588`; los tamaños, SHA-256 y condiciones están en `data/reference/cldr/49/MANIFEST.json` y `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md`. El adquisidor/verificador es código propio (`scripts/acquire-cldr-reference-data.mjs`) sin dependencias de terceros.
+
+**Restricción:** estos XML no se importan en runtime ni se presentan como creación propia; solo sirven para referencia/auditoría/evaluación. Aportan una subcapa de internacionalización, no corpus literarios, léxico completo, morfología/sintaxis anotada ni gold. Por tanto, **G-DATA-30 permanece BLOQUEADA en 0/30 paquetes completos**.
+
+### Próximo trabajo obligatorio
+
+Diseñar y desarrollar el sistema propio para crear/encargar/adquirir legalmente datos originales por idioma y variante; crear corpus reales con permiso explícito, anotación competente, particiones y gold, empaquetado, checksum y verificación offline. Continuar sin comenzar LNG-012.

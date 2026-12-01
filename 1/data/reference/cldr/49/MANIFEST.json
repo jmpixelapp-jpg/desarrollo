@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "REF-CLDR49-LOCALES-30",
+  "datasetName": "Unicode Common Locale Data Repository (CLDR) — locale reference data",
+  "release": "49",
+  "source": {
+    "repository": "https://github.com/unicode-org/cldr",
+    "tag": "release-49",
+    "commit": "96e54b273d2da4ec6fbad350ba19ff23fa24a588",
+    "releaseDate": "2026-10-22",
+    "baseUrl": "https://raw.githubusercontent.com/unicode-org/cldr/96e54b273d2da4ec6fbad350ba19ff23fa24a588"
+  },
+  "acquiredAt": "2026-11-30",
+  "role": "external-reference-only",
+  "runtimeUse": false,
+  "productDependency": false,
+  "license": {
+    "path": "LICENSE",
+    "identifier": "Unicode-3.0",
+    "bytes": 3193,
+    "sha256": "65eb33419e22a297550a811b5b535f5e532f9a7e0114b516c0ea18afd53c3804",
+    "noticeRequired": true
+  },
+  "localeFiles": [
+    {
+      "code": "en",
+      "path": "common/main/en.xml",
+      "bytes": 486056,
+      "sha256": "f8cbf26964d0e349fc96d9e5a56292edcbaab25c8e64177ca4f111773dfb79cf",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "zh",
+      "path": "common/main/zh.xml",
+      "bytes": 601704,
+      "sha256": "95a7bf986c594389498b7c9243e255d3c466ab27df7efed8be11e9a1fccfa6ec",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "es",
+      "path": "common/main/es.xml",
+      "bytes": 499185,
+      "sha256": "85eb95dea0f020b13f7f615b09c86ebe568d71fd71f59c3720e23a65b9cddf50",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "fr",
+      "path": "common/main/fr.xml",
+      "bytes": 587773,
+      "sha256": "7aa6b2f783d3223fb7e8fd1b4e0f3782d9731f2f91f829e93747e20ac7b3c268",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "de",
+      "path": "common/main/de.xml",
+      "bytes": 625688,
+      "sha256": "e5289a46e85cd2384660eeac0f1665a9aa90299f4e6c2864ec138402c0fff632",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ru",
+      "path": "common/main/ru.xml",
+      "bytes": 975269,
+      "sha256": "560c49327a1ccf53fe680be779718b7a67cc304ca0044c9d8a7a571d90e05502",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ja",
+      "path": "common/main/ja.xml",
+      "bytes": 517317,
+      "sha256": "d42a5c7327f6708cb9f13384ae2b7638ccaeafc17dc80a0a56dfe1491bc21c54",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "pt",
+      "path": "common/main/pt.xml",
+      "bytes": 513887,
+      "sha256": "f5511280d86e4382116882525ae0c88c906dd6fe0cbc892122f768f2fafd46ec",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "it",
+      "path": "common/main/it.xml",
+      "bytes": 459061,
+      "sha256": "a9e8612bd4b80477de74bfac9ad2e86f1d73cf7d4c4bec1b365debb6469cbde8",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ar",
+      "path": "common/main/ar.xml",
+      "bytes": 731318,
+      "sha256": "68258620324e96ce3c219598c7676db3f1e97cd45a8dbf21250c8df8822be94c",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ko",
+      "path": "common/main/ko.xml",
+      "bytes": 510361,
+      "sha256": "b30f1aef13eca1c0067f5155736676cdcdea37b5a1f8e236aaebbf6d18dca8fd",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "nl",
+      "path": "common/main/nl.xml",
+      "bytes": 897551,
+      "sha256": "d423c9f9a880650153fc548bc8cbbc575c3478dd16b208d467ee30d0d0d52332",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "hi",
+      "path": "common/main/hi.xml",
+      "bytes": 581549,
+      "sha256": "c638f6040f5413994820fdccb5d2bb18227c3806986119dd825d6284145cec7f",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "bn",
+      "path": "common/main/bn.xml",
+      "bytes": 570538,
+      "sha256": "b0b0499a915143c37ae589928c555b720c2c3ac87c0befef44b180f3384ab02f",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ur",
+      "path": "common/main/ur.xml",
+      "bytes": 469286,
+      "sha256": "116681c6d2a6b163cc2e7c7b89d5e1f084b0c4eaa02890fdb6369f3e4f0ca2a2",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "tr",
+      "path": "common/main/tr.xml",
+      "bytes": 492155,
+      "sha256": "5193729c7cc9e12034f8ad405ca1a58f5c558f44f1e9ce8c7246b65dfda30ad4",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "pl",
+      "path": "common/main/pl.xml",
+      "bytes": 790927,
+      "sha256": "544d6f4bca919d0442ec9cfb285f1bdbe45e151941d18f057088b38feaad78d1",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "sv",
+      "path": "common/main/sv.xml",
+      "bytes": 559373,
+      "sha256": "e5eff098ff812aa897b67394132ae1319b923dc3cab5bb41f2d6f44552ba35d0",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "fa",
+      "path": "common/main/fa.xml",
+      "bytes": 515039,
+      "sha256": "bdf831e65d92bfe3691ea1bb80934a9b97df49be3063419326b8b98fc7f87b8d",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "id",
+      "path": "common/main/id.xml",
+      "bytes": 486984,
+      "sha256": "3ca7ab10ff06007266cb1800627cce7a4af171e5c12268153f5197ae239ce27a",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "vi",
+      "path": "common/main/vi.xml",
+      "bytes": 512696,
+      "sha256": "ef90f48b85b056cd3b8867a393b3aa37f29d8ce258431b7bd224ab2ae2ab68a3",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "el",
+      "path": "common/main/el.xml",
+      "bytes": 587180,
+      "sha256": "b9b4a664a07ca53e841973f3931c05ae2bf8f5681ce7ff9f1b5ca559c218c334",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "he",
+      "path": "common/main/he.xml",
+      "bytes": 656335,
+      "sha256": "751c06b1d548f2f12db869efb96a8c01feadf9961740f8c2e1922240ca52bfad",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "uk",
+      "path": "common/main/uk.xml",
+      "bytes": 864239,
+      "sha256": "2505f6305981b3b899f5d328e083f119adeb2fa06ba62462222ee96aab81f23b",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ro",
+      "path": "common/main/ro.xml",
+      "bytes": 607697,
+      "sha256": "cefaee91749db3a7a9b622fbbd664f0cbcb2eaea9312592ba824b65c65784603",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "cs",
+      "path": "common/main/cs.xml",
+      "bytes": 1035351,
+      "sha256": "8fb797e1e43178100a9cf539e68fbbe78a71e10bd64e823c70563f0e2102a727",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "th",
+      "path": "common/main/th.xml",
+      "bytes": 556167,
+      "sha256": "49a0b84341deb39d47bdf0973e50d2f9a042191e0887d11e7dc2637d3c065fb0",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "da",
+      "path": "common/main/da.xml",
+      "bytes": 493949,
+      "sha256": "d7dd5ff80b2154cc93b270f5ba50dc82a4ca0f63b8225718cee78b0b891b576e",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "no",
+      "path": "common/main/no.xml",
+      "bytes": 818840,
+      "sha256": "f86fb14e337eca3cc3b58c96a3681649d54481ee9d5808cbdc9256dd52569bb6",
+      "license": "Unicode-3.0"
+    },
+    {
+      "code": "ta",
+      "path": "common/main/ta.xml",
+      "bytes": 631926,
+      "sha256": "69ca3f6a2792ed1ce1cc01a708462ae30d5fc25e25e026b73c1fa3b1fb63c626",
+      "license": "Unicode-3.0"
+    }
+  ],
+  "sharedFiles": [
+    {
+      "path": "common/main/root.xml",
+      "bytes": 267305,
+      "sha256": "7447cc014ecf1ce2629f061c62bce6aee3c0ff4de40c25e6669408d3fd971ace",
+      "license": "Unicode-3.0",
+      "purpose": "root locale fallback"
+    }
+  ],
+  "acquisitionSummary": {
+    "baseLocaleFiles": "30/30",
+    "rootFallback": "acquired",
+    "licenseNotice": "preserved",
+    "totalFilesIncludingLicense": 32,
+    "totalBytesIncludingLicense": 18905899,
+    "approxMiB": 18.03
+  },
+  "notCovered": [
+    "complete language resource packages",
+    "lexical dictionaries and full inflectional lexicons",
+    "literary and conversational corpora",
+    "reviewed gold annotations",
+    "full variant/regional coverage",
+    "UD treebanks, whose source-text rights require separate review",
+    "OCR image/transcription gold"
+  ],
+  "limitations": [
+    "Raw CLDR XML contains inheritance markers, aliases and references to supplemental data; raw fields must not be treated as resolved runtime values.",
+    "The existence of a locale file does not imply balanced coverage or completeness across all data families.",
+    "This snapshot is segregated reference/evaluation material only; no runtime component may import or read it as a product resource.",
+    "The snapshot is not authored by the project and must never be represented as proprietary project data."
+  ]
+}

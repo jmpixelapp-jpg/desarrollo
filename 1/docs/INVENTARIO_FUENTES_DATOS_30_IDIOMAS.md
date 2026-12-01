@@ -116,3 +116,15 @@ La tarea de mapeo de candidatos está completada parcialmente para UD 2.19 (30 i
 ## Auditoría por repositorio
 
 La auditoría de licencias por treebank, con README/LICENSE blob SHAs, límites por idioma y derechos de fuente pendientes, está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. El reconocimiento general de UD 2.19 es solo una lista de candidatos; no equivale a aprobación, descarga o paquete completo.
+
+## 8. LNG-011B — snapshot CLDR 49 adquirido como referencia aislada (2026-11-30)
+
+Se incorpora el contenido XML de datos CLDR 49 para los 30 códigos base de la lista y el fallback `root.xml`, con el texto completo `LICENSE`. La fuente queda fijada al commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588` del repositorio Unicode CLDR. Los 30 XML declaran `SPDX-License-Identifier: Unicode-3.0`; el archivo de licencia contiene los términos Unicode License V3 aplicables a los archivos de datos. El snapshot se ubica en `data/reference/cldr/49/`, con tamaños y SHA-256 en `MANIFEST.json`.
+
+**Resultado:** 30/30 locales base adquiridos como datos externos de referencia; 1 fallback root; 1 licencia preservada; 32 archivos en total y 18.905.899 bytes. La verificación incluye identity del idioma, aviso SPDX, longitud exacta en UTF-8 y digest SHA-256. El script propio de repetición/verificación está en `scripts/acquire-cldr-reference-data.mjs`; usa módulos incorporados de Node, no paquetes ni programas externos.
+
+**Clasificación obligatoria PROPIO-01:** CLDR no es software, pero los datos no fueron creados por el proyecto. Se conservan como material externo de referencia/evaluación, separados de `src/` y prohibidos en runtime. No son un recurso funcional propio, no reemplazan diccionarios/corpus/gold ni cubren todas las variantes. No contar estos 30 archivos como 30 paquetes lingüísticos completos.
+
+**Conteo global sin cambios:** paquetes completos propios/aprobados 0/30; corpus gold propios incorporados 0; G-DATA-30 BLOQUEADA. El próximo trabajo es crear/encargar corpus y recursos originales con derechos del proyecto, anotación revisada y verificación, idioma por idioma.
+
+Detalle técnico y manifiesto: `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md` y `data/reference/cldr/49/MANIFEST.json`.

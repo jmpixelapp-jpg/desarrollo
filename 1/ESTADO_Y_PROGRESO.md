@@ -1549,3 +1549,16 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 **Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
 
 **Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.
+
+
+## 2026-11-30 — Regla de desarrollo propio PROPIO-01 y primera capa CLDR de referencia
+
+**Decisión del propietario:** todo el software del Motor Literario es desarrollo propio. No integrar ni llamar programas, bibliotecas, frameworks, SDK, motores, parsers, segmentadores, OCR, modelos preentrenados, APIs o servicios de terceros. Cada componente funcional debe ser diseñado e implementado por nuestro equipo. La política operativa de Área 1 es `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; la auditoría de manifiesto está en `docs/AUDITORIA_DESARROLLO_PROPIO_AREA_1.md` y permanece parcial.
+
+**Infraestructura:** `1/package.json` declara cero dependencias de runtime y TypeScript `^5.9.3` como dependencia de desarrollo; Node.js `>=22.13.0` es el entorno. No añadir dependencias funcionales ni binarios.
+
+**Adquisición de referencia CLDR 49:** se preparó snapshot con 30/30 archivos XML base, fallback root, licencia completa y SHA-256 por archivo en `data/reference/cldr/49/MANIFEST.json`; total 32 archivos / 18.905.899 bytes. Fuente fijada al commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588`. El adquisidor/verificador `scripts/acquire-cldr-reference-data.mjs` es código propio y no instala ni ejecuta software externo. CLDR se clasifica únicamente como referencia/evaluación aislada, no runtime ni contenido de autoría propia.
+
+**Estado no promovido:** CLDR 30/30 como referencia ≠ paquetes lingüísticos completos. Paquetes completos propios 0/30; corpus/gold propios 0; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA.
+
+**Próximo trabajo:** auditar dependencias/imports/procesos en Área 1 y construir el esquema y pipeline propio para crear/encargar corpus reales con derechos del proyecto, variaciones lingüísticas, anotación revisada, particiones, SHA-256 y validación offline.

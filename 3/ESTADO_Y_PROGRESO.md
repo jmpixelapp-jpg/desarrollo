@@ -3226,3 +3226,11 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - La suite de segmentación ya tenía un caso CRLF con líneas consecutivas y línea vacía; ese caso fue el que detectó el defecto. El código correctivo está en commit `1308a19bf39b924253435e3fd00b5e981dfcba57`.
 - El head previo `60f579b` falló en 2 pruebas de segmentación (1176/1178 tests del paquete Área 3 pasaron); los workflows de Área 2→3 y global también reflejaron ese fallo de Área 3. La nueva CI aún no se ha consultado.
 - No se modificó ningún archivo fuera de `3/`. Los ejemplos siguen siendo sintéticos y no corpus humano.
+
+
+## Ajuste de separadores y terminadores CJK — 2026-12-01
+
+- La siguiente CI detectó dos límites adicionales: el caso de párrafo con línea vacía CRLF no quedó resuelto por la primera expresión de separación, y el humo común `Alpha. Beta!` no dividía dos oraciones para zh porque faltaba el punto ASCII en su conjunto de terminadores.
+- Se reforzó el delimitador para reconocer líneas vacías con espacios/tabuladores y se añadieron punto ASCII y punto de ancho completo a zh/ja. Se conserva el punto de ancho completo nativo y la puntuación CJK existente.
+- Corrección de código en commit `d3f66f3a94d5abd3b4030b9a31bebc8cba17d85d`. Validación CI de este commit pendiente.
+- Los fallos observados antes de este ajuste fueron dos aserciones en la suite de segmentación; no se modifica la expectativa para ocultarlos.

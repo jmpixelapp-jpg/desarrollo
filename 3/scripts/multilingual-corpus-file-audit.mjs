@@ -53,6 +53,14 @@ function scriptEvidence(text, language, declaredScripts) {
   return findings;
 }
 
+function contentObservations(text) {
+ const out=[]; if(Array.from(text.trim()).length<40) out.push("canonical-text-short-review");
+ const chars=Array.from(text); if(chars.length>=40&&chars.filter(ch=>/\s/u.test(ch)).length/chars.length>0.45) out.push("canonical-text-whitespace-heavy-review");
+ const blocks=text.split(/\n\s*\n/u).map(x=>x.normalize("NFC").trim().replace(/\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
+ for(const block of blocks) counts.set(block,(counts.get(block)??0)+1);
+ if([...counts.values()].some(n=>n>=2)) out.push("canonical-text-repeated-paragraph-review");
+ return out;
+}
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -127,6 +135,7 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
       continue;
     }
     const findings = [];
+    const observations = [];
     if (!record || typeof record !== "object" || Array.isArray(record)) {
       records.push({ line: index + 1, recordId: null, status: "blocked", findings: ["record-must-be-object"] });
       continue;
@@ -152,6 +161,8 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
           findings.push("canonical-utf16-length-mismatch");
         }
         if (text.trim().length === 0) findings.push("canonical-text-empty-or-whitespace");
+        if (text.includes(String.fromCodePoint(0xfffd))) findings.push("canonical-text-replacement-character");
+        observations.push(...contentObservations(text));
         if (text !== text.normalize("NFC")) findings.push("canonical-text-not-nfc");
         if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/u.test(text)) {
           findings.push("canonical-text-control-character");
@@ -159,15 +170,19 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
         findings.push(...scriptEvidence(text, record.language, record.scripts));
       } catch { findings.push("canonical-text-invalid-utf8"); }
     }
-    records.push({ line: index + 1, recordId, status: findings.length === 0 ? "verified-bytes" : "blocked", findings });
+    records.push({ line: index + 1, recordId, status: findings.length === 0 ? "verified-bytes" : "blocked", findings, observations });
   }
   const verifiedCount = records.filter(record => record.status === "verified-bytes").length;
+  const observationCount = records.reduce((sum,row)=>sum+row.observations.length,0);
+  const observedRecordCount = records.filter(row=>row.observations.length>0).length;
   return Object.freeze({
     schemaVersion: "multilingual-file-audit-1.0.0",
     status: records.length > 0 && verifiedCount === records.length ? "verified-bytes" : "blocked",
     manifestRecordCount: records.length,
     verifiedRecordCount: verifiedCount,
     blockedRecordCount: records.length - verifiedCount,
+    observedRecordCount,
+    observationCount,
     records: Object.freeze(records),
     limitations: Object.freeze([
       "La auditoría recalcula integridad de bytes; no acredita autoría, originalidad, derechos ni consentimiento.",

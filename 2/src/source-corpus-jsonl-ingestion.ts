@@ -415,7 +415,22 @@ function partialFamilies(result: ReturnType<typeof observeNarrativeSourceSurface
  * del recurso y del texto de cada documento, conserva la variante y no devuelve
  * los cuerpos. No acredita derechos humanos ni aprueba un recurso pending.
  */
-export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestionOptions): SourceCorpusJsonlIngestionResult {
+interface ValidatedSourceCorpusEnvelope {
+  readonly projectId: string;
+  readonly baseLanguage: NarrativeLanguageCode;
+  readonly resource: SourceCorpusResourceManifest;
+  readonly targetTags: ReadonlySet<string>;
+  readonly resourceTags: ReadonlySet<string>;
+}
+
+/**
+ * Verifica el sobre de bytes/manifiesto sin parsear ni extraer documentos.
+ * Se usa antes de la autenticación para que el cuerpo solo se procese después
+ * de comprobar las atestaciones de creador y revisores.
+ */
+function validateSourceCorpusEnvelope(
+  input: SourceCorpusJsonlIngestionOptions
+): ValidatedSourceCorpusEnvelope {
   if (!isRecord(input)) throw new TypeError("input debe ser un objeto.");
   const projectId = requiredString(input.projectId,"projectId",256);
   const baseLanguage = input.baseLanguage;
@@ -455,7 +470,11 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     throw new Error("El recurso contiene variantes que no pertenecen al manifiesto o al idioma base.");
   }
   if (resource.rightsHolderReference !== "project") throw new Error("El titular del recurso no es el proyecto.");
+  return Object.freeze({ projectId, baseLanguage, resource, targetTags, resourceTags });
+}
 
+export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestionOptions): SourceCorpusJsonlIngestionResult {
+  const { projectId, baseLanguage, resource, targetTags, resourceTags } = validateSourceCorpusEnvelope(input);
   const maxDocuments = requiredInteger(input.maxDocuments ?? DEFAULT_MAX_DOCUMENTS,"maxDocuments",1,MAX_DOCUMENTS);
   const maxTotalTextUnits = requiredInteger(input.maxTotalTextUnits ?? DEFAULT_MAX_TOTAL_TEXT_UNITS,
     "maxTotalTextUnits",1,MAX_TOTAL_TEXT_UNITS);
@@ -766,17 +785,18 @@ export function ingestVerifiedSourceCorpusJsonlResource(
   trustStoreValue: SourceAcquisitionTrustStore,
   attestationsValue: readonly SourceAcquisitionAttestation[]
 ): SourceCorpusJsonlVerifiedIngestionResult {
-  const observed = ingestSourceCorpusJsonlResource(input);
-  const resource = readResource(input.resource);
-  const review = requireApprovedCorpusReview(resource);
-  const payload = buildSourceCorpusJsonlAttestationPayload(input, resource);
+  const envelope = validateSourceCorpusEnvelope(input);
+  const review = requireApprovedCorpusReview(envelope.resource);
+  const payload = buildSourceCorpusJsonlAttestationPayload(input, envelope.resource);
   const authenticatedSignerCount = verifySourceAcquisitionPayloadAttestations(
     payload,
     review.expectedSigners,
     attestationsValue,
     trustStoreValue,
-    input.projectId
+    envelope.projectId
   );
+  // La extracción completa solo comienza después de autenticar el recurso.
+  const observed = ingestSourceCorpusJsonlResource(input);
   return Object.freeze({
     ...observed,
     reviewAssurance: "first-party-ed25519-signatures-verified",

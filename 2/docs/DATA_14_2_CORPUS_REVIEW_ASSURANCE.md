@@ -39,3 +39,10 @@ Ejecutar la CLI de 30 paquetes con un trust store público controlado por el pro
 
 
 La integración de API y CLI queda documentada en [DATA-14.3 — Ingesta de corpus JSONL con revisión autenticada](DATA_14_3_SIGNED_JSONL_INTAKE_0.1.0.md). La CLI no cuenta las aprobaciones declaradas como aprobadas si faltan firmas verificadas.
+
+
+## DATA-14.4 — verificación antes de extraer el corpus (2026-12-01)
+
+La siguiente mejora separa la validación del sobre de entrada de la extracción documental. La ruta firmada primero valida manifiesto, idioma, bytes, longitud, SHA-256, equivalencia UTF-8, variantes y titularidad sin parsear líneas; después verifica al creador y a todos los revisores esperados contra el trust store; solo entonces ejecuta la extracción completa. La vía sin firmas continúa marcada como `caller-attested-not-authenticated`.
+
+La prueba usa una firma de revisor ausente junto con un límite de extracción inválido: debe fallar por la atestación antes de llegar al límite. Se prevé paquete 0.12.56; la CI de esta iteración debe confirmarse. El cambio no añade corpus, no abre `gateEffect` y no promueve pruebas sintéticas a datos reales. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.

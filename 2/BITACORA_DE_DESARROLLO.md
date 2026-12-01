@@ -2155,3 +2155,10 @@ Validación de código en CI (commit de código anterior a la actualización de 
 Cobertura no alterada: G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; documentos literarios/dialogales humanos recibidos = 0; interpretación de fase 2 = BLOQUEADA. Los fixtures con texto sintético y claves efímeras verifican el software, no se consideran corpus ni anotación gold.
 
 Siguiente paso: cargar el trust store público que administre el proyecto, obtener sobres reales firmados por los creadores y revisores competentes, recibir recursos originales de forma privada y ejecutar la CLI por idioma/variante. No se debe abrir la fase de interpretación hasta cerrar las puertas de adquisición reales.
+
+
+## DATA-14.4 — verificación antes de extraer el corpus (2026-12-01)
+
+La siguiente mejora separa la validación del sobre de entrada de la extracción documental. La ruta firmada primero valida manifiesto, idioma, bytes, longitud, SHA-256, equivalencia UTF-8, variantes y titularidad sin parsear líneas; después verifica al creador y a todos los revisores esperados contra el trust store; solo entonces ejecuta la extracción completa. La vía sin firmas continúa marcada como `caller-attested-not-authenticated`.
+
+La prueba usa una firma de revisor ausente junto con un límite de extracción inválido: debe fallar por la atestación antes de llegar al límite. Se prevé paquete 0.12.56; la CI de esta iteración debe confirmarse. El cambio no añade corpus, no abre `gateEffect` y no promueve pruebas sintéticas a datos reales. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.

@@ -305,6 +305,18 @@ test("la ingesta firmada rechaza firma ausente, duplicada o firmante inesperado"
   );
 });
 
+test("la ingesta firmada verifica las atestaciones antes de ejecutar la extracción",()=>{
+  const signed=signApprovedResource();
+  const constrainedInput={...signed.input,maxDocuments:0};
+  const missingReviewer=signed.attestations.filter(item=>item.signerReference!=="reviewer-b");
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(
+      constrainedInput,signed.trustStore,missingReviewer
+    ),
+    /exactamente una firma/
+  );
+});
+
 test("la ingesta firmada rechaza trust store de otro proyecto y claves revocadas",()=>{
   const signed=signApprovedResource();
   assert.throws(

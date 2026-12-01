@@ -92,3 +92,15 @@ En esta entrega no se han recibido documentos literarios/dialogales originales d
 - Interpretación: **BLOQUEADA** hasta completar adquisición real y validación por idioma, variante y familia.
 
 Siguiente trabajo: preparar y custodiar el trust store de primera parte; recibir archivos creados originalmente dentro del proyecto, conservarlos en el staging privado de Área 1; obtener firmas reales de creadores y revisores competentes; ejecutar la CLI en las 97 variantes declaradas; corregir incidencias de adquisición y luego medir la extracción con gold independiente. No usar los datos sintéticos de pruebas como evidencia de cobertura.
+
+
+## DATA-14.4 — verificación antes de extraer el corpus (2026-12-01)
+
+La siguiente mejora separa la validación del sobre de entrada de la extracción documental. La ruta firmada primero valida manifiesto, idioma, bytes, longitud, SHA-256, equivalencia UTF-8, variantes y titularidad sin parsear líneas; después verifica al creador y a todos los revisores esperados contra el trust store; solo entonces ejecuta la extracción completa. La vía sin firmas continúa marcada como `caller-attested-not-authenticated`.
+
+La prueba usa una firma de revisor ausente junto con un límite de extracción inválido: debe fallar por la atestación antes de llegar al límite. Se prevé paquete 0.12.56; la CI de esta iteración debe confirmarse. El cambio no añade corpus, no abre `gateEffect` y no promueve pruebas sintéticas a datos reales. G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
+
+
+## Orden fail-closed de la API firmada
+
+La API firmada valida el sobre y las firmas antes de parsear o extraer documentos. Una atestación faltante debe detenerse antes de cualquier presupuesto/proceso de extracción. El trust store debe proceder de configuración independiente controlada por el proyecto; no se aceptan claves privadas ni sobres dentro del repositorio.

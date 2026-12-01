@@ -2417,3 +2417,16 @@ Se establece el orden rector: **primero obtención/preservación verificable de 
 - Esta actualización es documental. No se implementó código ni se ejecutaron pruebas en este cambio; no se declara ningún idioma nuevo como validado.
 
 **Próxima acción obligatoria:** auditar el primer pendiente de obtención en la matriz de 30 idiomas y trabajar en él con fixtures, pruebas y documentación verificables.
+
+## 2026-12-01 — Corrección de validación multilingüe y CI
+
+La ampliación del tipo reveló dos mapas de reglas textuales que exigían claves para cada miembro del nuevo union. Se cambiaron a mapas parciales y se abstienen de ejecutar reglas no implementadas en el idioma. CI también detectó un test heredado que marcaba francés como inválido; se actualizó para usar `xx`. Se añadieron smoke tests para los 30 códigos en el consumidor y el analizador de calidad textual.
+
+- Typecheck: pasó en CI #46544661826.
+- Suite: en #46544661826, 1082 pruebas, 1081 aprobadas y 1 fallida; el único fallo fue la expectativa heredada de que `fr` era inválido.
+- Corrección: commit posterior `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`; CI nueva en curso al registrar este texto.
+- Integración Área 2→3: fallo externo en `2/src/narrative-graph-envelope.ts:717` por asignar `readonly JsonValue[]` a `JsonValue`; no pertenece a Área 3 y no se modifica por la restricción de carpeta.
+- Integración global: pendiente de resultado del workflow del commit actual.
+- La Fase A 30/30 sigue ABIERTA; los tests de Área 3 validan solo consumo de snapshots simulados, no extracción real.
+
+Propuesta de contrato coordinado: `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md`.

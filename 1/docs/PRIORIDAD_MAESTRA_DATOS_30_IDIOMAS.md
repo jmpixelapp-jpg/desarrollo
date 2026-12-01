@@ -427,3 +427,10 @@ CI 46699327222, HEAD probado `1e095324bd84cf14edca2bcc349e0331c70e3ff7`: typeche
 Se creó un lote de 402 propuestas (seis clases por cada una de las 67 variantes regionales adicionales) en `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/`. Las filas almacenan `candidateClusters` y `candidateBoundariesUtf16`, cuya consistencia se comprueba sin depender de un runtime segmentador. Detalles: `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`.
 
 El lote es material original asistido y no gold. La validación estructural no demuestra que los clusters sean límites normativos. Revisión independiente pendiente; no se agrega a manifiestos ni cambia G-DATA-30. Verificador `verify:grapheme-segmentation-drafts`; CI pendiente.
+
+
+## Evidencia CI — LNG-011B.21, grapheme-segmentation (2026-12-01)
+
+Workflow 46700995728, HEAD `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`: los cuatro tests nuevos de la colección pasaron (443–446), Area 1 y Área 2 compilaron, Área 1 1005/1008 por tres fallos previos CLDR/UCD, Área 2 893/893 y auditoría IA 30/97 aprobada. Área 3 no compiló por cinco errores TS2345/TS18048 en `3/src/multilingual-corpus-readiness.ts`; su suite e integración cruzada fueron omitidas. Workflow global FAILURE.
+
+El lote mantiene 402 sondas para 67 variantes, 258.052 bytes y SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Es un borrador de clusters/offsets, no gold, no empírico y fuera de manifiestos. No se cambia cobertura aprobada ni G-DATA-30.

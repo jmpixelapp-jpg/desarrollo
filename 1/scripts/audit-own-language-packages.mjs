@@ -88,11 +88,9 @@ function coverageSummary(manifest, completeness, integrityStatus) {
       !resourcesByPair.has(family + "@" + variantTag)
     );
     const unverifiedFamilies = requiredFamilies.filter((family) =>
-      resourcesByPair.has(family + "@" + variantTag) &&
       !verifiedPairs.has(family + "@" + variantTag)
     );
     const unapprovedFamilies = requiredFamilies.filter((family) =>
-      verifiedPairs.has(family + "@" + variantTag) &&
       !approvedPairs.has(family + "@" + variantTag)
     );
     return {

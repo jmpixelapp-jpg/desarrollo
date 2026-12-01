@@ -1117,3 +1117,12 @@ El auditor diferencia metadata declarada, integridad de bytes y aprobación huma
 - brecha `unapproved` cuando no hay revisión aprobada para los recursos del par.
 
 **Interpretación correcta:** `declaredFamilyVariantPairCount` no equivale a datos adquiridos. `integrityVerifiedFamilyVariantPairCount` solo confirma bytes; `reviewApprovedFamilyVariantPairCount` aún depende de las referencias de revisión, y ninguna sustituye la evaluación de calidad lingüística y representatividad. `READY_OFFLINE` y G-DATA-30 requieren la combinación completa.
+
+
+## 2026-12-01 — diagnóstico y corrección de CI del auditor 1.1.0
+
+La ejecución [Cross-area contract integration #46563192965](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46563192965), sobre el commit `c835af608fe7e45797c0fbb65d77a219239118e9`, completó build/typecheck de las tres áreas e integración cruzada 21/21. Área 2 pasó 755/755 y Área 3 1142/1142. Área 1 pasó 922/923: la única falla fue el test de complementos por variante (`en/en`), porque `unverifiedFamilies` y `unapprovedFamilies` omitían los tags sin recurso declarado, mientras sus contadores globales sí los clasificaban como no verificados/no aprobados.
+
+**Corrección:** se calculan `unverifiedFamilies` como todas las familias no verificadas (incluye las no declaradas) y `unapprovedFamilies` como todas las familias sin recursos aprobados (incluye ausencias, recursos pendientes y bloqueos). Así las tres particiones por variante son complementos completos de las 14 familias y coinciden con las listas globales.
+
+**Validación del arreglo:** pendiente de la siguiente ejecución CI. No declarar el auditor 1.1.0 aprobado antes de que pase Área 1 e integración cruzada.

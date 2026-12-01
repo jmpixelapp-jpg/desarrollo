@@ -118,7 +118,7 @@ Un idioma solo puede figurar como validado en obtención si existe: perfil versi
 
 **Estado al establecer esta directriz (2026-11-30):** objetivo y catálogo documentados; la obtención completa 30/30 NO está acreditada por esta modificación. Esta directriz no implementa por sí sola soporte lingüístico ni cambia estados de validación.
 
-## 6. Avance incremental registrado — 2026-12-01
+## 6. Avance incremental registrado — 2026-11-30
 
 Área 3 amplió su consumidor local a los 30 códigos base y añadió una E2E con un fixture TXT UTF-8 por idioma, usando el lector real y el modelo canónico de Área 1 y comprobando offsets byte↔UTF-16 y texto exacto. La prueba se encuentra en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`; su estado por idioma está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
 
@@ -126,7 +126,7 @@ La E2E está **añadida pero pendiente de ejecución**: el workflow global no ll
 
 Esto no valida la detección automática, la segmentación lingüística específica, OCR, ni todos los formatos. La Puerta A continúa ABIERTA y la Fase B continúa BLOQUEADA. El siguiente trabajo debe cerrar la ejecución E2E y ampliar adquisición por formato/codificación, sin modificar archivos fuera de `3/`.
 
-## 7. Rectificación de evidencia de integración — 2026-12-01
+## 7. Rectificación de evidencia de integración — 2026-11-30
 
 La prueba E2E Área 1→3 inicialmente agregada se retiró porque importaba `../../../1/dist/index.js`, contrario a la regla de independencia de paquetes. La prueba nueva de `tests/multilingual-document-snapshot.test.mjs` solo valida un DTO serializado de fixture en el consumidor; no valida el lector real. No considerar LANG-01 ni adquisición 30/30 acreditados. Próximo requisito: fixtures de salida serializados, trazables y generados por Área 1, consumidos bajo el contrato común sin imports privados.
 
@@ -153,12 +153,12 @@ La versión 0.2.0 del evaluador gold añade un resumen fijo de los 30 idiomas. L
 Pruebas nuevas: ausencia de gold en los 30 y gold únicamente en español (29 restantes explícitamente no evaluados). No cambia la adquisición: 0/30 corpus completos acreditados.
 
 
-## 2026-12-01 — Control de alcance gold por unidad
+## 2026-11-30 — Control de alcance gold por unidad
 
 Se actualiza la prioridad de interpretación: cada unidad debe declarar revisión gold completa o pendiente, con dos revisores distintos y adjudicación explícita. Esto es necesario para contar negativos verdaderos (fenómeno revisado, sin span positivo) sin confundirlos con falta de datos. No altera los criterios de corpus real ni habilita interpretación sin originales autorizados.
 
 
-## Integridad de independencia documental — 2026-12-01
+## Integridad de independencia documental — 2026-11-30
 
 La puerta de adquisición readiness 0.3.0 agrupa extractos por documento fuente, rechaza inconsistencias de propietario/referencia/hash, invalida todos los registros de una identidad que cruza particiones y rechaza digests de original o texto canónico duplicados entre identidades diferentes. Estos controles fortalecen el umbral de adquisición, pero no autentican el origen ni sustituyen la inspección de originales.
 
@@ -177,12 +177,12 @@ El análisis de *Multilingual Open Text Release 1* se registra en `docs/MOT_EVAL
 
 Leer `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md` para las rutas específicas de hi, sv, he, ro, cs, da, no y ta. Språkbanken, htext, Knesset, ParlaMint, ParlSpeech y ParlLawSpeech ofrecen candidatos con límites de release/licencia; Wikisource requiere selección de obra y verificación individual; JRC-Acquis es paralelo/traducido y no debe contar como texto monolingüe original automáticamente. Ninguna descarga ni incorporación se ha realizado. Mantener 0/30, solicitar el mecanismo de intake de Área 1 y revisar documentos originales autorizados antes de pasar a readiness.
 
-## Verificación de candidatos externos hi/ro/ta y estado de Área 1 — 2026-12-01
+## Verificación de candidatos externos hi/ro/ta y estado de Área 1 — 2026-11-30
 
-La evaluación documental de cuatro recursos nuevos se encuentra en `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`. IITB Hindi es CC BY-NC 4.0 para la compilación y preserva licencias por fuente; ELRC_1144 Romanian indica acceso público, pero no licencia visible; Thamizhmalai declara Apache-2.0 sin demostrar derechos de cada texto web; Tamil Literature Corpus declara CC BY-NC-SA 4.0. Ninguno se descargó ni admitió.
+La evaluación documental de cuatro recursos nuevos se encuentra en `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md`. IITB Hindi es CC BY-NC 4.0 para la compilación y preserva licencias por fuente; ELRC_1144 Romanian indica acceso público, pero no licencia visible; Thamizhmalai declara Apache-2.0 sin demostrar derechos de cada texto web; Tamil Literature Corpus declara CC BY-NC-SA 4.0. Ninguno se descargó ni admitió.
 
 Se verificaron en Área 1 el registro de 30 paquetes, README, intake y manifiestos hi/ro/ta: `resources: []` en los tres, registro `tracking-only`, paquetes READY_OFFLINE 0/30 y G-DATA-30 bloqueada. La regla PROPIO-01 exige corpus creados o encargados con derechos a favor del proyecto para los paquetes funcionales; datos externos solo pueden evaluarse de forma separada. No cambia el estado de adquisición 0/30 ni se habilita interpretación.
 
-## Actualización de inventario: UD 2.19 enumera los 30 objetivos — 2026-12-01
+## Actualización de inventario: UD 2.19 enumera los 30 objetivos — 2026-11-30
 
 La auditoría `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` confirma que la ficha CLARIN de UD 2.19 lista nominalmente los 30 nombres de idiomas objetivo. El release tiene 402 treebanks en 226 lenguas, pero la presencia en el catálogo no demuestra variantes correctas, tamaño mínimo, texto original continuo, derechos de las obras ni adecuación literaria. UD aplica licencias mixtas por treebank y advierte que la licencia de anotación puede no cubrir el texto fuente. Estado: 30/30 presencia nominal en índice; 0 treebanks aprobados; 0 descargas; 0/30 corpus completos admitidos. No cambia G-DATA-30 ni se habilita interpretación.

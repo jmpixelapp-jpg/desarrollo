@@ -1281,3 +1281,10 @@ Commit de código: [dc5d1c658b6cde326ea87e7ea3055e0a7c167ac5](https://github.com
 - Resultado atribuible a Área 2: verde en compilación, pruebas e integración; los errores del workflow se encuentran en las suites de otras áreas. No se modificó ninguna ruta fuera de `2/`.
 - La auditoría viva confirma 16 advertencias de señal mixta en el snapshot actual, y los tests verifican que las salidas no exponen texto, IDs ni arrays U+.
 - Sin cambio de cobertura ni puertas: 30/97 tags en las dos familias estructurales; 2/14 familias; corpus humano literario/dialogal recibido por este intake = 0; G-DATA-30 = 0/30 y G-EXTRACT-30 integral = 0/30. Borradores asistidos por IA siguen pending; interpretación BLOQUEADA.
+
+
+## Corrección de compilación de vista Unicode — paquete 0.12.49 (2026-12-01)
+
+El commit concurrente `8814d504e7eb1d4327096b335adeabcf25c1debf` añadió la vista reversible de consulta Unicode, pero la tabla `DECOMPOSITIONS` quedó con el par de corchetes incompleto en la entrada U+212B. TypeScript informó `TS1005: ',' expected` en la línea 42 y los dos workflows omitieron las suites al fallar el paso de compilación.
+
+Se añade el delimitador de cierre faltante y se incrementa el paquete a 0.12.49. No se cambia ningún mapeo, regla de descomposición, normalización, comportamiento ni recurso lingüístico. La CI del commit correctivo queda pendiente de comprobación antes de cerrar la incidencia.

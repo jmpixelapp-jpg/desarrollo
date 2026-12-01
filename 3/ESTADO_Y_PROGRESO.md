@@ -2964,3 +2964,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Commits: `2aea7c36ecbb3f59bf54cacc51201f672c95d7e2` (adaptador), `88bdf9721949e0255cc7d8100907c57bbb1451a3` (tipo gold opcional), `574b4f8e649009b664ab86c090d759631ce9a705` (pruebas), `1b4c2030bf68dc5a9586d1777a9445c17d8bb075` (export), `ec00fba70d94b049cbeac1eef3bd62584540377e` y `cce34e0ad2fc986214225187e636667da689ff62` (documentación).
 - Límite: todavía no existe un lote original recibido para comprobar el flujo end-to-end. El adaptador soporta el DTO JSONL 1.0.0 documentado, no extracción OCR/EPUB/DOCX ni unidades gold por fenómeno.
 - Adquisición sin cambios: 0/30 idiomas con corpus originales recibidos, 0/97 variantes aceptadas y 0/30 paquetes READY_OFFLINE.
+
+## Registro operativo granular de adquisición — 2026-12-01
+
+- Se creó `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`, derivado del catálogo ejecutable vigente de `src/multilingual-corpus-target-variants.ts`: 30 idiomas y 97 etiquetas BCP 47 en filas independientes.
+- Cada variante tiene estado explícito `NOT_REQUESTED`, contador de originales, creadores independientes, derechos, privacidad, archivo/hash, revisión lingüística y observaciones. El registro no contiene contactos personales ni datos privados.
+- El documento aclara que `BRIEF_READY` solo significa plantilla preparada, no enviada; no se inventan contactos, encargos, derechos, archivos ni hashes.
+- Se corrigió `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`, eliminando el inventario obsoleto de 93 variantes y enlazando el registro de 97. Se añadió aclaración de que el estado LISTO del brief no prueba envío ni contacto.
+- Validación del catálogo desde el código: 30 claves de idioma y 97 tags. Estado de adquisición medible al corte: 0 creadores identificados, 0 encargos acreditados, 0 originales recibidos, 0/97 variantes aceptadas y 0/30 paquetes READY_OFFLINE.
+- CI del adaptador Área 1→Área 3: run `46562482705` (build/typecheck/tests Área 3) SUCCESS; run `46562482454` (integración Área 2→3) SUCCESS; run `46562482350` (contratos e integración Áreas 1–2–3) SUCCESS. Estas pruebas verifican software/contratos, no corpus real.
+- Límite operativo sin resolver: no se han facilitado en esta sesión originales autorizados ni acceso a almacenamiento privado de autores/creadores. No se afirma que se hayan enviado encargos o descargado materiales. El siguiente paso de adquisición real requiere que el responsable de Área 1 ejecute la convocatoria con los expedientes privados de derechos y entregue los originales autorizados mediante el intake local; Área 3 está preparado para consumir el JSONL serializado.

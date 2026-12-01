@@ -2185,3 +2185,10 @@ El test de Área 2 cubre 30 idiomas/960 filas, archivos alterados, UTF-8 inváli
 Validación CI del commit 152ffb0: build/typecheck correcto; Área 2 864/864; integración 2→3 15/15; integración 1→2→3 21/21. Ejecuciones: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134664 y https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134644. El workflow global conserva fallos externos a Área 2: tests de referencias en Área 1 320/961/963 y expectativa textual en Área 3 601. La actualización de versión a 0.12.57 y sus workflows deben verificarse de forma independiente.
 
 La puerta P0 no cambia: 60 léxicos activos/1.440 filas y 30 orthography-unicode/180 muestras siguen AI-assisted/pending; los 960 v0.3.0 siguen no registrados/pending; no hay corpus literario/dialogal humano recibido; G-DATA-30 y G-EXTRACT-30 = 0/30; interpretación bloqueada.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

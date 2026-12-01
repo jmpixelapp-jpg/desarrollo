@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-fa-linguistic-data",
-  "packageVersion": "0.0.1",
+  "packageVersion": "0.0.2",
   "baseLanguage": "fa",
   "displayName": "Persa (farsi) — paquete de datos propios",
   "targetVariantTags": [
@@ -33,6 +33,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:core-concept-lexicon:0.1.0",
       "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-fa-lexicon-expanded-0.2.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-expanded-lexicon-0.2.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 12832,
+      "sha256": "6431bd978af637d8ca4d2153cde0a4d6c8927143e91484803b4a0a16f880a0b3",
+      "languageTag": "fa",
+      "variantTags": [
+        "fa"
+      ],
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
+      "createdAt": "2026-11-30T23:30:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-ja-linguistic-data",
-  "packageVersion": "0.0.1",
+  "packageVersion": "0.0.2",
   "baseLanguage": "ja",
   "displayName": "Japonés — paquete de datos propios",
   "targetVariantTags": [
@@ -34,6 +34,36 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:core-concept-lexicon:0.1.0",
       "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-ja-lexicon-expanded-0.2.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-expanded-lexicon-0.2.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 12701,
+      "sha256": "800b4cca35397fa3c0a7e850ae6ecdbdde96009b9f571bda24639acddf415b15",
+      "languageTag": "ja",
+      "variantTags": [
+        "ja"
+      ],
+      "observedScripts": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
+      "createdAt": "2026-11-30T23:30:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

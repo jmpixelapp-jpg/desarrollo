@@ -366,3 +366,7 @@ El subconjunto de referencia incluye ahora `auxiliary/LineBreakTest.txt` y queda
 ## Actualización de adquisición — 2026-11-30: LNG-011B.5
 
 La afirmación anterior de que los 30 paquetes no contenían ningún recurso queda superada. Cada paquete base tiene ahora un recurso `lexicon` propio de 16 entradas (480 en total), con manifiesto `0.0.1`, byteLength y SHA-256. Cobertura: 30/97 variantes y 30/1.358 pares; revisión independiente pendiente en los 30 recursos; 0/30 paquetes READY_OFFLINE. El contenido fue redactado para el proyecto, no importado. G-DATA-30 permanece BLOQUEADA. Detalle: `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.
+
+## Adquisición LNG-011B.6 — expansión léxica original
+
+Se incorporó una segunda entrega de 32 conceptos por idioma (960 filas nuevas), separada en `own-expanded-lexicon-0.2.0.jsonl`. Sumada a la primera semilla, hay 48 entradas por idioma (1.440 registros) en los 30 paquetes. La cobertura permanece en 30/97 variantes, solo la familia lexicon y revisión independiente pendiente. No representa G-DATA-30. Detalle y límites: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.

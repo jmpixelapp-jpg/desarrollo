@@ -99,3 +99,7 @@ El auditor verifica estructura de manifiestos, rutas locales, bytes, tamaños y 
 Estos puntos requieren expedientes privados, revisores humanos y evidencia de calidad. Fixtures sintéticos nunca cuentan como adquisición.
 
 **El informe no interpreta los datos.** LNG-012 solo se habilita cuando G-DATA-30 esté cerrada para los 30 paquetes y las 97 variantes requeridas.
+
+## Actualización 2026-11-30 — dos recursos léxicos originales por idioma
+
+La primera semilla incorporó 16 registros por idioma; LNG-011B.6 añade 32 conceptos nuevos por idioma. Acumulado: 48 registros por idioma, 1.440 registros en total. Esto **no modifica** el cálculo de G-DATA-30 por familia × variante: siguen cubiertos solamente 30 de 1.358 pares requeridos (lexicon en la variante base de cada idioma). Las otras familias y variantes siguen faltando. Los recursos están pendientes de revisión lingüística. Véase `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.

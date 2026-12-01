@@ -63,3 +63,7 @@ Ver `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. El informe no genera ni 
 ## Primera entrega de datos originales — 2026-11-30
 
 Cada paquete incluye ahora `resources/own-core-lexicon-0.1.0.jsonl`, con 16 entradas iniciales originales para el idioma base. En conjunto son 480 entradas para los 30 idiomas. Las variantes regionales y las otras 13 familias siguen pendientes. Los recursos están registrados con revisión `pending`; no son material aprobado ni cierran G-DATA-30. Detalles: `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.
+
+## Segunda entrega léxica original — 2026-11-30
+
+Se añadió `resources/own-expanded-lexicon-0.2.0.jsonl` en cada paquete: 32 conceptos nuevos por idioma (960 registros); acumulado 48 por idioma / 1.440 total. Los manifiestos pasan a `0.0.2` y conservan ambos archivos. La etiqueta base es la única cubierta y la revisión lingüística continúa pendiente. Ver `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.

@@ -1266,3 +1266,13 @@ El lote ahora incluye datos y conformance tests para grafemas, palabras, oracion
 - **Muestra multiescritura:** inglés y tamil verificados primero por separado; después la misma comprobación completa cubrió todos los idiomas.
 - **No ejecutado:** auditor local `npm --prefix 1 run audit:own-data`, typecheck/build y suite completa. No se presenta esta revisión de bytes como ejecución de esas pruebas.
 - **Estado:** recurso propio inicial registrado para los 30 idiomas base; aprobación lingüística pendiente; G-DATA-30 bloqueada.
+
+## 2026-11-30 — LNG-011B.6: expansión original de léxico, 960 registros nuevos
+
+- **Objetivo:** profundizar los datos léxicos propios de los 30 idiomas sin incorporar contenido de terceros.
+- **Contenido:** 32 conceptos (24 sustantivos y 8 verbos) por idioma; total 960 filas nuevas. Se utilizaron IDs conceptuales estables, lema, POS inicial, glosa y definición semántica en español.
+- **Persistencia:** un segundo JSONL versionado por idioma (`own-expanded-lexicon-0.2.0.jsonl`) y manifiestos `0.0.2`; se preservó sin modificación el primer recurso `0.1.0`.
+- **Controles:** 30 idiomas presentes, 32 filas por JSONL, parseo de cada línea, SHA-256 con vectores de control y byteLength en UTF-8 comprobados antes de la escritura.
+- **Revisión lingüística:** pendiente en los 30 recursos; las variantes no base y las otras 13 familias continúan pendientes.
+- **Pruebas no ejecutadas:** auditor local del paquete, typecheck/build y suite integrada. La comprobación previa de datos no se presenta como CI.
+- **Próximo paso:** verificar bytes desde main, ejecutar el auditor en CI/local cuando haya runner Node y continuar con formas flexivas/variantes y otras familias propias.

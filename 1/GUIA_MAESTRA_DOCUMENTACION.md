@@ -349,3 +349,7 @@ La selección UCD ahora contiene 29 archivos y 13.392.795 bytes, tras añadir `a
 ## Actualización de continuidad — 2026-11-30: primer contenido original registrado
 
 Ya no es correcto describir los 30 manifiestos como completamente vacíos. Cada paquete contiene ahora `resources/own-core-lexicon-0.1.0.jsonl` con 16 entradas iniciales (480 en total) y un manifiesto `0.0.1`. La cobertura actual es 30/30 idiomas base, 30/97 variantes y solo la familia `lexicon`. Los recursos esperan revisión competente; no equivalen a diccionarios completos, corpus literarios ni soporte lingüístico validado. G-DATA-30 sigue bloqueada. La especificación está en `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.
+
+## Continuidad — LNG-011B.6, segunda entrega léxica
+
+Cada uno de los 30 paquetes contiene ahora dos recursos léxicos propios: 16 entradas en `own-core-lexicon-0.1.0.jsonl` y 32 conceptos adicionales en `own-expanded-lexicon-0.2.0.jsonl`. Total acumulado: 48 entradas por idioma / 1.440 registros. Los nuevos recursos están pendientes de revisión. Cobertura: 30/97 variantes y solo la familia lexicon; G-DATA-30 no está cerrada. Ver `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.

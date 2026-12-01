@@ -1782,3 +1782,13 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - Resultado: 30/30 SHA-256 coincidentes; 30/30 byteLength coincidentes; 16 registros JSON válidos por idioma; 480 registros en total.
 - Esta comprobación se hizo sobre bytes UTF-8 reconstruidos del contenido remoto. No equivale a ejecutar `audit:own-data` en el runtime Node del proyecto.
 - La revisión lingüística sigue pendiente en los 30 recursos; no se promueve ningún paquete a READY_OFFLINE.
+
+## 2026-11-30 — Segunda expansión léxica original para los 30 idiomas (LNG-011B.6)
+
+- **Contenido incorporado:** 32 conceptos nuevos por idioma, 960 registros adicionales. Acumulado léxico: 48 entradas por idioma, 1.440 registros en 30 idiomas.
+- **Archivos:** `resources/own-expanded-lexicon-0.2.0.jsonl` añadido en cada uno de los 30 paquetes; cada manifiesto actualizado a `0.0.2`, conservando el recurso `0.1.0`.
+- **Cobertura:** 30/97 variantes base y una sola familia cubierta (`lexicon)); no contar las 32 entradas como 32 familias ni como variantes.
+- **Integridad previa a publicación:** SHA-256 y byteLength recalculados; 32 líneas JSON por archivo, controlado para los 30 idiomas.
+- **Revisión:** 30/30 nuevos recursos pendientes de revisión competente. No hay paquete READY_OFFLINE; G-DATA-30 sigue BLOQUEADA.
+- **No incorporado:** corpus de terceros, paquetes de idiomas descargados, diccionarios o modelos externos.
+- **Pendiente:** verificación remota completa y auditor local `npm --prefix 1 run audit:own-data`.

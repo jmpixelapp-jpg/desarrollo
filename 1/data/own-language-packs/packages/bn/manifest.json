@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-bn-linguistic-data",
-  "packageVersion": "0.0.1",
+  "packageVersion": "0.0.2",
   "baseLanguage": "bn",
   "displayName": "Bengalí — paquete de datos propios",
   "targetVariantTags": [
@@ -33,6 +33,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:core-concept-lexicon:0.1.0",
       "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-bn-lexicon-expanded-0.2.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-expanded-lexicon-0.2.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 12959,
+      "sha256": "15828c7bde431ee1c13dff0a5edc0d0ed7e099f32d6d401e5b301c70abac1b5c",
+      "languageTag": "bn",
+      "variantTags": [
+        "bn"
+      ],
+      "observedScripts": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
+      "createdAt": "2026-11-30T23:30:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

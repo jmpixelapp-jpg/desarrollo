@@ -58,15 +58,15 @@ En esta iteración se migró pronoun-antecedents.ts:
 
 La migración es deliberadamente parcial: el módulo solo contiene listas de es/pt/en y no se amplía a los 30 idiomas.
 
-También se migraron narrative-object-event-mentions.ts y literary-narrative-provider.ts: las claves de duplicado del lexicón de acciones y de marcadores contextuales se generan con normalizeProjectLookupKey usando el idioma del snapshot. La coincidencia literal en el texto sigue usando RegExp /giu; la migración cubre la normalización de claves, no sustituye el motor de búsqueda ni declara un case-fold completo.
+También se migraron narrative-object-event-mentions.ts y literary-narrative-provider.ts: las claves de duplicado del lexicón de acciones y de marcadores contextuales se generan con normalizeProjectLookupKey usando el idioma del snapshot. La coincidencia literal en el texto sigue usando RegExp /giu.
+
+En la cadena acción-relación también migraron narrative-action-relation-candidates.ts, narrative-action-relation-review.ts y narrative-action-relation-graph.ts. Comparten la vista propia con el idioma del snapshot y mantienen el fragmento de evidencia original. implicit-subject-candidates.ts construye una vista reversible por oración y devuelve offsets fuente a través de originalStarts/originalEnds para verbos, coordinadores y subordinadores. verbal-ellipsis-candidates.ts usa normalizeProjectLookupKey para las claves de preposición; su búsqueda literal sigue siendo RegExp /giu. Estas migraciones cubren claves/validación, no sustituyen todos los patrones de superficie ni declaran case-fold Unicode completo.
 
 ## 5. Uso restante de APIs Unicode del runtime
 
-En los módulos inspeccionados en este corte se encontraron llamadas explícitas de normalización/case-fold del runtime en estos seis consumidores:
+En el barrido de módulos actual queda una comparación NFC/case-fold del runtime para frases de acción en narrative-graph-envelope.ts. Ese envelope actualmente no transporta el idioma de origen, por lo que primero debe ampliarse el contrato antes de usar una vista Unicode dependiente de idioma.
 
-- implicit-subject-candidates.ts: normalize("NFC"), normalize("NFD") y toLowerCase() al acceder a tablas verbales/subordinantes.
-- literary-narrative-provider.ts: normalización NFC y toLocaleLowerCase() al construir claves de marcadores.
-- narrative-action-relation-candidates.ts, narrative-action-relation-graph.ts, narrative-action-relation-review.ts y narrative-graph-envelope.ts: comparación de evidencia y frases mediante NFC/case-fold.
+- narrative-graph-envelope.ts: comparación de excerpt y actionPhrase mediante NFC/case-fold sin idioma de origen.
 
 
 Otros toLowerCase() detectados operan sobre identificadores, tags BCP-47, hashes, tipos o palabras inglesas auxiliares; se deben evaluar en su contexto antes de clasificarlos como dependencia de normalización lingüística.
@@ -80,7 +80,7 @@ Resultado de la inspección:
 - No se encontraron imports de paquetes de terceros para estas tablas ni archivos de corpus externos asociados a ellas en los módulos descritos.
 - La implementación y sus literales están versionados dentro del código de Área 2.
 - No existe aún un manifiesto por tabla que registre persona creadora, fecha de redacción, fundamento semántico, ejemplos gold, idioma/variante revisados y evidencia de adjudicación.
-- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana. En este corte hay cinco consumidores que ya usan la vista Unicode propia para sus claves: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts y narrative-object-event-mentions.ts (solo deduplicación de claves).
+- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana. En este corte hay diez consumidores que ya usan la vista Unicode propia: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts, narrative-object-event-mentions.ts, literary-narrative-provider.ts, narrative-action-relation-candidates.ts, narrative-action-relation-graph.ts, narrative-action-relation-review.ts, implicit-subject-candidates.ts y verbal-ellipsis-candidates.ts (solo claves de preposición).
 - Las tablas técnicas Unicode también requieren un procedimiento de revisión de rangos y vectores internos; mientras tanto mantienen los límites declarados en las APIs.
 
 No se deben agregar nuevas entradas a estas tablas ni elevar su cobertura sin actualizar este inventario, la evidencia de origen, las pruebas por variante y el estado de revisión.

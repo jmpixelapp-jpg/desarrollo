@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición de señales desde el texto fuente  
 **Versión del módulo:** `source-acquisition-batch` 0.1.0  
-**Paquete:** 0.12.55 (integración JSONL/CLI)  
+**Paquete:** 0.12.56 (integración JSONL/CLI)  
 **Fecha:** 2026-12-01  
 **Estado:** API Ed25519 y ruta JSONL publicadas; suite de Área 2 verificada en iteración previa; CLI integrada y validación de pruebas en curso
 

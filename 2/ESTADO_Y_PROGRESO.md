@@ -1369,3 +1369,12 @@ La prueba usa una firma de revisor ausente junto con un límite de extracción i
 ### Auditoría del registro de idiomas y variantes
 
 La inspección de los manifiestos reales de Área 1 confirma 30/30 paquetes y 97 variantes declaradas. También confirma cero recursos literary-corpus, dialogue-corpus o gold-evaluation en los 30 manifiestos. Esta es la razón material por la que la adquisición de corpus permanece en 0: no se puede extraer texto que aún no se ha recibido ni contar borradores léxicos/ortográficos como corpus narrativo.
+
+
+### Cierre CI de la iteración 0.12.56 (commit 3c960d2, 2026-12-01)
+
+El test adicional lee el registro real de Área 1 y comprueba 30/30 manifiestos y 97/97 variantes declaradas. En este commit, el workflow de compilación cruzada reportó typecheck/build correcto; Área 2 855/855; integración Área 2→3 15/15; integración real 1→2→3 21/21. Resultado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
+
+El workflow global quedó en rojo únicamente por suites ajenas a Área 2: Área 1 968/971 (tests 320, 941 y 943, verificación de archivos de referencia); Área 3 1185/1190 (tests 595, 600, 601, 602 y 617, contrato de variantes regionales). Los pasos de Área 2 e integración cruzada concluyeron en verde.
+
+La auditoría de manifiestos confirma 0 recursos literarios, dialogales o gold registrados en los 30 paquetes. Por eso, a pesar de existir 97 variantes y un importador funcional, los datos narrativos humanos permanecen en 0 y G-DATA-30 sigue 0/30. La fase de interpretación continúa bloqueada.

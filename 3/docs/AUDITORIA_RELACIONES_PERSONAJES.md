@@ -1,6 +1,6 @@
 # Auditoría de relaciones entre personajes
 
-**Versión:** 0.3.0  
+**Versión:** 0.4.0  
 **Estado:** consumidor de eventos relacionales explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -20,6 +20,7 @@ Revisar la evolución de vínculos entre personajes sin volver a extraer relacio
 - Cambio explícito de categoría relacional.
 - Traición, reconciliación, ruptura o redefinición etiquetadas por la fuente.
 - Evento o tipo de relación sin clasificar.
+- Divergencia entre dos perspectivas recíprocas solo cuando comparten el mismo `relationshipId`, `timelineId` y `chronologyOrder`, y los personajes están explícitamente invertidos como observador/contraparte.
 
 Cada señal conserva ambos pasajes para que el editor pueda revisar la transición. El módulo no califica el cambio como incoherente ni exige que una relación permanezca estable.
 
@@ -47,3 +48,10 @@ Todos los eventos, incluidos los marcados como ambiguos, deben tener un `eventId
 ## Integridad de evidencia Unicode — 2026-11-30
 
 La validación de evidencia rechaza offsets que dividen pares sustitutos UTF-16. Los fragmentos relacionales deben delimitar caracteres completos, no mitades de unidades UTF-16. Se añadieron pruebas de regresión para verificar el rechazo antes de cualquier comparación cronológica o generación de transiciones. El contrato funcional y la versión del auditor permanecen sin cambios.
+
+
+## Divergencia entre perspectivas recíprocas — versión 0.4.0
+
+Se añade la señal `relationship-perspective-divergence`. Solo se genera si la fuente aporta dos eventos supported con el mismo ID estable de relación, línea temporal y orden cronológico, y los roles de observador/contraparte están invertidos. Si las categorías declaradas difieren, ambas evidencias se conservan para revisión editorial.
+
+La divergencia no se interpreta como contradicción: dos personajes pueden valorar de manera distinta el mismo vínculo. No se emparejan registros por nombres, similitud textual, proximidad ni conjetura; tampoco se comparan IDs de relación diferentes o cronologías distintas. El adaptador editorial la presenta como candidato informativo y nunca como error confirmado.

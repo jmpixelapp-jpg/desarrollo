@@ -3638,3 +3638,7 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - Los cambios están en `main`: implementación `22e1ce35092efa84ef1d524c76708ee1a7a66fbf`, pruebas `e36a72f5b58e4737505f3cdc5b05afa4ccd03e7a`. La documentación se actualizó en el commit siguiente.
 - **CI aún no verificada para esta tanda**. No declarar el cambio validado hasta observar typecheck, build y suite completa.
 - Esta mejora no cambia los contadores de COMPRENSIÓN-30 ni acredita corpus o comprensión real en ningún idioma.
+
+
+- Ampliación del mismo trabajo: se incorporó una matriz de 30 muestras sintéticas originales (una por código oficial) para ejecutar y comprobar offsets de hallazgos tipográficos en todos los idiomas. No son corpus humanos ni gold lingüístico.
+- Commit de la matriz de pruebas: `0c3d86661e613d38f370b2ae27f943e57cc52a88`; documentación de cobertura actualizada después.

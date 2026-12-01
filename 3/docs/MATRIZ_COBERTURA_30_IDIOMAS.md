@@ -235,3 +235,7 @@ La búsqueda dirigida está detallada en `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDAT
 La auditoría por repositorio se corrigió: 30/30 README (incluido README.txt de Dutch-Alpino), 30/30 LICENSE.txt y 30/30 metadatos `Includes text: yes`. El indicador no acredita derechos de textos originales. No hay textos fuente aprobados ni descargas (0/30).
 
 Riesgos de variante/procedencia: Chinese-GSD es Traditional Chinese; Chinese-GSDSimp es conversión desde tradicional, no fuente simplificada original; Portuguese-Bosque combina portugués europeo y brasileño; English-EWT contiene materiales LDC con derechos de terceros. Italian-ISDT/Turkish-IMST mantienen conflictos de licencia; Bengali-BRU/Greek-GUD son ejemplos gramaticales. Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`.
+
+## Auditoría de procedencia y particiones — 2026-11-30
+
+Ver `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. La presencia de texto en 30/30 treebanks no basta: English-EWT tiene derechos mixtos; AnCora necesita aclaración de licencia fuente; French-GSD/Thai-TUD tienen frases barajadas; Ukrainian-IU/Romanian-RRT/Dutch-Alpino requieren comprobar separación por documento; Bosque mezcla variantes; GSDSimp deriva de tradicional; PDB mezcla fuentes/traducciones. Ningún treebank se admite y ningún paquete propio se acredita (0/30).

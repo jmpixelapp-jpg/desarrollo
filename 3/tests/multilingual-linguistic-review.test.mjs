@@ -15,6 +15,10 @@ const makeReview = (role, reviewerReference, decision, overrides = {}) => ({
   evidenceReference: "vault:review-evidence/" + role,
   conflictOfInterest: false,
   independentReviewAttestation: true,
+  qualityDimensions: {
+    naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
+    pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
+  },
   ...overrides
 });
 const pair = (a = "accept", b = "accept") => [

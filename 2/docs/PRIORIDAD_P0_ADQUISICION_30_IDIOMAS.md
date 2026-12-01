@@ -218,3 +218,12 @@ Se añadió `src/source-structure-observations.ts` 0.1.0. Recupera líneas, salt
 La puntuación produce candidatos, no oraciones confirmadas. No se resuelven abreviaturas, cláusulas, hablantes ni sintaxis. Los tests son sintéticos y no cuentan como corpus gold. G-DATA-30 y G-EXTRACT-30 continúan 0/30 integral; interpretación bloqueada.
 
 Ficha técnica: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
+
+
+## 17. Unidades textuales DATA-03 — 2026-11-30
+
+Se incorporó `src/source-text-units.ts` 0.1.0, como capa propia integrada en `observeNarrativeSourceSurface`. Extrae unidades ortográficas delimitadas por espacios/puntuación, candidatos de sílaba para vietnamita, unidades eojeol candidatas para coreano y coincidencias de un léxico interno provisional para zh/ja/th. Las secuencias sin coincidencia se conservan completas como `unresolved-script-run`; no se inventan fronteras.
+
+El resultado conserva el span literal, offsets UTF-16, documento/revisión, estrategia, base de segmentación, límites, advertencias y omisiones. Las coincidencias son candidatos, no palabras confirmadas. El léxico inicial CJK/Thai es pequeño y requiere procedencia/revisión/medición. Los fixtures de los 30 códigos no cuentan como corpus gold.
+
+G-DATA-30 y G-EXTRACT-30 siguen sujetos a evidencia real 30/30; esta subcapacidad no cambia sus estados. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.

@@ -31,6 +31,14 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.variants.every(item=>item.documentCount===3));
   assert.ok(report.variants.every(item=>item.scriptCoverageComplete));
   assert.ok(report.variants.every(item=>item.directionSignalPresent));
+  assert.ok(report.variants.every(item=>item.graphemeClusters>0));
+  assert.ok(report.variants.every(item=>item.numericCandidates>=1));
+  assert.ok(report.variants.every(item=>item.expectedDigitCandidateCount===3));
+  assert.ok(report.variants.every(item=>item.expectedDigitSystemPresent));
+  assert.ok(report.variants.some(item=>item.quoteSpans>0));
+  assert.equal(report.expectedDigitCandidateCount,291);
+  assert.equal(report.numericCandidates,291);
+  assert.equal(report.digitSystemCoverage.length,8);
   assert.equal(report.humanAuthored,false);
   assert.equal(report.goldStatus,"not-gold");
   assert.equal(report.empiricalStatus,"non-human-empirical");
@@ -92,4 +100,31 @@ test("rechaza la pérdida de una variante aunque el archivo conserve JSONL váli
     ()=>auditAssistantGeneratedCorpus({registry,jsonlText}),
     /número de filas no coincide|variante incompleta/
   );
+});
+
+
+test("rechaza una ficha de idioma que falsea el sistema de dígitos esperado",async()=>{
+  const input=await loadPilot();
+  const registry={
+    ...input.registry,
+    languages:input.registry.languages.map(language=>language.baseLanguage==="ar"
+      ?{...language,expectedDigitSystem:"ascii"}
+      :language)
+  };
+  assert.throws(
+    ()=>auditAssistantGeneratedCorpus({registry,jsonlText:input.jsonlText}),
+    /ficha de idioma incompleta/
+  );
+});
+
+test("cubre los ocho sistemas numéricos internos sin mezclarlos con gold",async()=>{
+  const input=await loadPilot();
+  const report=auditAssistantGeneratedCorpus(input);
+  assert.deepEqual(report.digitSystemCoverage,[
+    "arabic-indic","ascii","bengali","devanagari",
+    "extended-arabic-indic","fullwidth","tamil","thai"
+  ]);
+  assert.ok(report.languages.every(language=>language.expectedDigitCandidateCount===language.documentCount));
+  assert.equal(report.gateEffect,"none");
+  assert.equal(report.goldStatus,"not-gold");
 });

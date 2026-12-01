@@ -244,3 +244,10 @@ El lector TXT/Markdown y el lector incremental amplían sus codificaciones a UTF
 ### Validación de implementación UTF-32LE/BE
 
 CI 46518962044, commit b18b9255: typecheck/build aprobados; Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración 21/21; fallos 0. Esta verificación cubre el mecanismo técnico de lectura TXT/Markdown y offsets, no promueve idiomas ni pares adicionales.
+
+
+## Inventario de fuentes candidatas — LNG-011A
+
+Para la primera capa de datos anotados, UD 2.19 lista al menos un treebank para cada uno de los 30 códigos base. La relación por idioma está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. La presencia de treebank no equivale a cobertura operativa ni permiso de uso: las licencias son por repositorio, algunas son NC y el texto subyacente puede tener otros derechos. CLDR/OMW/OPUS/Common Voice aportan familias separadas y no sustituyen el paquete integral.
+
+**Estado:** datos locales completos 0/30; auditoría individual de licencias pendiente; G-DATA-30 bloqueada. No se marca ningún idioma como interpretado ni validado.

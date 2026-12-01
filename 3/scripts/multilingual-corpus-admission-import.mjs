@@ -57,7 +57,7 @@ export async function buildControlledAdmissionSnapshot({
     const reviewAssessment = assessMultilingualLinguisticReviews(reviews, receipt.authorReference);
     if (reviewAssessment.decision !== "accept" ||
         !["two-reviewer-agreement-awaiting-admission", "adjudicated-awaiting-admission"].includes(reviewAssessment.status)) {
-      throw new Error("Revisión positiva completa ausente: " + state.responseId + ".");
+      throw new Error("Revisión positiva completa ausente: " + state.responseId + " (" + reviewAssessment.status + "; " + reviewAssessment.reasons.join(",") + "; decision=" + reviewAssessment.decision + ").");
     }
     const reviewerReferences = reviews.map(row => row.reviewerReference).sort();
     const ledgerReviewerReferences = [...authorization.reviewerReferences].sort();

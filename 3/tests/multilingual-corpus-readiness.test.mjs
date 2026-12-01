@@ -203,7 +203,7 @@ test("does not count case or Unicode normalization variants as distinct genres",
   const report = assessMultilingualCorpusReadiness({ records });
   const japanese = report.languages.find(item => item.language === "ja");
   assert.ok(japanese.blockers.includes("requires-at-least-2-genres-or-records"));
-  const variant = japanese.variants.find(item => item.variantTag === "ja-x-fixture");
+  const variant = japanese.variantCoverage.variants.find(item => item.variantTag === "ja-x-fixture");
   assert.equal(variant.distinctGenreCount, 1);
 });
 

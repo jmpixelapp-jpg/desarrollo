@@ -230,3 +230,8 @@ Al modificar la puerta de adquisición, mantener controles cruzados: identidad d
 ## Prioridad de adquisición — cobertura de variantes por idioma (readiness 0.4.0)
 
 La puerta de Área 3 ahora admite `targetVariantTagsByLanguage`, derivado de las listas `targetVariantTags` de los manifiestos propios de Área 1. No declarar un idioma preparado si faltan variantes dentro del alcance declarado. Revisar `variantCoverage` (target/covered/missing); si no se proporciona el alcance, el estado debe permanecer `not-scoped` y nunca interpretarse como cobertura completa. La implementación no descarga ni crea recursos: los archivos originales deben proceder de creación/encargo autorizado y pasar el intake local de Área 1.
+
+
+## Gate de variantes obligatorio — readiness 0.5.0
+
+No aceptar `candidate-ready` ni `candidate-ready-30` si falta `targetVariantTagsByLanguage` para cualquiera de los idiomas. El mapa debe proceder de los manifiestos de Área 1, no de los tags observados en los corpus. Revisar el bloqueo `target-variant-scope-not-declared`. Mantener la interpretación en pausa hasta superar Puerta A con evidencia auténtica y alcance regional/escritural completo.

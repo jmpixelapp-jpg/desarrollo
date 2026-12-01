@@ -4,7 +4,7 @@
 **Módulo:** `narrative-object-event-graph.ts`  
 **Versión de paquete prevista:** 0.12.26  
 **Proyección:** contrato 1.0.0 · **Agregación:** contrato 1.0.0  
-**Estado:** código y pruebas preparados; validación CI pendiente para el commit de esta entrega.
+**Estado:** implementado y validado por CI en SHA `3e67918b95845c32374717546cdd6686ca056cf8` (Área 2 656/656, Área 3 1069/1069, integración 2→3 15/15; matriz global Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; ambos workflows success, fallos 0, omitidas 0).
 
 ## 1. Propósito
 
@@ -87,3 +87,13 @@ Antes de consolidar ambos grafos hace falta un sobre transversal versionado con 
 - `tests/execution-planner.test.mjs`: prueba de la cadena y bloqueo por falta de decisiones.
 
 La ejecución CI de typecheck/build, suite completa, 2→3 y matriz global debe registrarse con el SHA final antes de atribuir aprobación a esta entrega.
+
+
+## 9. Validación CI final — 2026-12-01
+
+SHA de código y pruebas: `3e67918b95845c32374717546cdd6686ca056cf8`.
+
+- [Área 2→3 #46541567563](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567563): success; typecheck/build; Área 2 **656/656**, Área 3 **1069/1069**, integración **15/15**; fail 0, skipped 0.
+- [Matriz global #46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686): success; typecheck/build 1–3; Área 1 **856/856**, Área 2 **656/656**, Área 3 **1069/1069**, E2E **21/21**; fail 0, skipped 0.
+
+La validación cubre el código y las pruebas de la familia de eventos, no una implementación productiva de almacenamiento. El grafo sigue separado y efímero hasta definir el sobre transversal y coordinar la persistencia con el anfitrión.

@@ -1249,7 +1249,9 @@ Ampliar el grafo narrativo con una segunda familia de eventos sin alterar el con
 - 5 pruebas DAG/handlers: orden de dependencias, ejecución completa, rechazo/pendiente, escritura de presupuesto atómica y descriptores registrados.
 - 2 pruebas del registro: prerequisites, artefactos, capacidades y budgets.
 - 1 prueba del planner: la agregación incluye el descubrimiento, revisión, proyección y agregación en orden; sin decisiones de revisión queda bloqueada.
-- CI y resultados definitivos se registrarán después de ejecutar el commit. No se afirma todavía que haya pasado.
+- **CI Área 2→3:** [run #46541567563](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567563), SHA `3e67918b95845c32374717546cdd6686ca056cf8`; typecheck/build; Área 2 656/656, Área 3 1069/1069, integración 15/15; success, fail 0, skipped 0.
+- **CI global:** [run #46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686), mismo SHA; typecheck/build; Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; success, fail 0, skipped 0.
+- Los fallos intermedios quedaron corregidos antes de ambos workflows finales: estrechamiento estricto de evidencia, mapa de revisiones y expectativas de handler/registry/package versions y estados partial/blocked del planificador.
 
 ### Límites pendientes
 No se modifica carpeta 1/ ni 3/. Sin backend real, persistencia, auth o permisos. La cronología sigue siendo local al timeline; cobertura de vocabulario/gramática de eventos depende del léxico configurado y no representa exhaustividad multilingüe. NAR-021 continúa parcial.

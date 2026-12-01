@@ -328,4 +328,4 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Presupuestos | 1.000 eventos por defecto / 5.000 máximo; 1.000 documentos; 50.000 nodos y 50.000 aristas máximos |
 | Exclusiones | Ambiguos, rechazados y pendientes no forman nodos; rejectedCount/pendingCount se conservan en los resúmenes |
 | No cubre | Unión al historial CAS de relaciones, persistencia física, causalidad, cronología entre documentos, intervalos, alias/identidad, estados ni conocimiento |
-| Estado | Implementación y pruebas añadidas en 0.12.26; CI pendiente hasta validar el SHA de esta entrega |
+| Estado | Validado por CI en SHA `3e67918`: Área 2 656/656, Área 3 1069/1069, integración 2→3 15/15; matriz global Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; ambos success, fallos 0, omitidas 0 |

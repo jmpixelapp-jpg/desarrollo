@@ -514,3 +514,13 @@ El grafo/historial CAS anterior conserva solo asociaciones agente–acción–ob
 
 ### Límites
 El orden `chronologyOrder` no se compara entre distintos documentos ni timelines. No se infieren fechas, simultaneidad, intervalos, causas, identidad, alias, estado físico no expresado, ni canon. El descubrimiento sigue limitado al léxico de objetos/acciones configurado y no demuestra cobertura integral de idiomas.
+
+
+### Validación CI final NAR-021 — grafo de eventos de objetos 0.12.26
+
+SHA probado: `3e67918b95845c32374717546cdd6686ca056cf8`.
+
+- Área 2→3 [#46541567563](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567563): typecheck/build; Área 2 656/656, Área 3 1069/1069, E2E 2→3 15/15; success, fallos 0, omitidas 0.
+- Global [#46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686): typecheck/build; Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; success, fallos 0, omitidas 0.
+
+El resultado certifica implementación, suite y ejecución DAG en CI; no certifica persistencia física de la nueva familia ni integración a un backend de producción.

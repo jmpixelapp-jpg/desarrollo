@@ -658,7 +658,7 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 - [x] Añadir budgets de documentos/eventos/nodos/aristas y no publicar agregados incompletos.
 - [x] Registrar módulos `object-event-graph-projection` y `object-event-graph-aggregation`, contratos 1.0.0 y artefactos documents-scoped.
 - [x] Añadir 10 pruebas unitarias del grafo, 5 pruebas de handlers, 2 pruebas del registro y 1 prueba de planificación.
-- [ ] Ejecutar typecheck/build, suite completa de Área 2, integración 2→3 y matriz global 1→2→3 para el SHA final de esta entrega.
+- [x] Ejecutar typecheck/build, suite completa de Área 2, integración 2→3 y matriz global 1→2→3 sobre SHA `3e67918b95845c32374717546cdd6686ca056cf8`: [2→3 #46541567563](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567563), Área 2 656/656, Área 3 1069/1069, integración 15/15; [global #46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686), Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; ambas success, fail 0, skipped 0.
 - [ ] Añadir familias de estado, conocimiento, tiempo/intervalos y relaciones con evidencia y revisión explícita.
 - [ ] Diseñar un sobre transversal versionado antes de unir eventos al grafo/historial de relaciones existente.
 - [ ] Persistir la nueva familia mediante el backend host real una vez coordinada su integración y autorización.

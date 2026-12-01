@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.26; mantiene el grafo parcial de relaciones agente–acción–objeto, su historial append-only y el puerto host-injected read/CAS, y añade una proyección/agregación independiente de eventos de objetos confirmados por revisión humana. El código y sus suites quedan pendientes de CI para este SHA. Handler set 0.11.0 y registro 0.6.0. Siguen pendientes el backend durable real del anfitrión, autenticación/autorización, consolidación transversal de familias, estados, tiempo y conocimiento. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.26; mantiene el grafo parcial de relaciones agente–acción–objeto, su historial append-only y el puerto host-injected read/CAS, y añade una proyección/agregación independiente de eventos de objetos confirmados por revisión humana. La implementación está validada por CI en las matrices 2→3 y global 1→2→3 sobre el SHA `3e67918b95845c32374717546cdd6686ca056cf8`: Área 2 656/656, Área 3 1.069/1.069, integración 15/15; global Área 1 856/856, Área 2 656/656, Área 3 1.069/1.069, E2E 21/21; ambas success, fallos 0 y omitidas 0. Handler set 0.11.0 y registro 0.6.0. Siguen pendientes el backend durable real del anfitrión, autenticación/autorización, consolidación transversal de familias, estados, tiempo y conocimiento. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.26
 **Versión del conjunto de handlers:** 0.11.0
@@ -840,7 +840,7 @@ Se añadió `tests/helpers/narrative-action-relation-graph-history-storage-port-
 ## Grafo de eventos de objetos revisados — NAR-021 0.12.26
 
 **ID:** `2-NAR-021-OBJECT-EVENT-GRAPH-01`.  
-**Estado:** implementación añadida; CI pendiente para el SHA de esta tanda.
+**Estado:** implementación y CI aprobadas en SHA `3e67918b95845c32374717546cdd6686ca056cf8`; 656/656 tests de Área 2, 1.069/1.069 de Área 3 e integración 2→3 15/15; matriz global 856/856, 656/656, 1.069/1.069 y E2E 21/21; sin fallos ni omitidas.
 
 Se incorpora una familia de grafo separada de las asociaciones agente–acción–objeto:
 
@@ -853,3 +853,13 @@ Se incorpora una familia de grafo separada de las asociaciones agente–acción�
 - Los límites de eventos, nodos, aristas y documentos son acumulados; al excederse se suprime el agregado completo.
 
 **Separación y límites:** esta entrega no fusiona eventos con el grafo/historial de relaciones agente–acción–objeto, no persiste eventos en el puerto CAS existente, no deduce alias/identidad, orden cronológico entre documentos, intervalos, causas ni verdad narrativa. `reviewerId` sigue caller-attested; autenticación y autorización pertenecen al host. No equivale a cerrar NAR-021.
+
+
+### Validación CI final NAR-021 — grafo de eventos de objetos 0.12.26
+
+SHA de código y pruebas: `3e67918b95845c32374717546cdd6686ca056cf8`.
+
+- Área 2→3 [#46541567563](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567563): success; typecheck/build; Área 2 **656/656**, Área 3 **1069/1069**, integración **15/15**; fallos 0 y omitidas 0.
+- Global 1→2→3 [#46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686): success; typecheck/build de las tres áreas; Área 1 **856/856**, Área 2 **656/656**, Área 3 **1069/1069**, E2E **21/21**; fallos 0 y omitidas 0.
+
+Los workflows finales ejecutaron la suite completa después de corregir tres errores de tipado y las expectativas heredadas de versiones/estados del DAG. La proyección/agregación nueva quedó cubierta dentro de la suite de Área 2. Esta validación no conecta el backend productivo ni incorpora la familia al historial CAS existente.

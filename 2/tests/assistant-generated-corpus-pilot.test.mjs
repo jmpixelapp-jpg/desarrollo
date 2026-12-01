@@ -55,6 +55,16 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.equal(report.textUnitBudgetPartialCount,97);
   assert.ok(report.textUnitBudgetUnprocessedTextUnits>0);
   assert.ok(report.textUnitBudgetCheckedSpans>0);
+  assert.equal(report.unicodeBoundaryProbeCount,97);
+  assert.equal(report.unicodeBoundaryProbeVerifiedCount,97);
+  assert.equal(report.unicodeBoundaryProbeVariants.length,97);
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.status==="verified"));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.combiningBoundary.clustersEmitted===0));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.combiningBoundary.unprocessed.start===0));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.surrogateBoundary.delimitersEmitted===0));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.surrogateBoundary.unprocessed.start===0));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.numericBoundary.firstCandidate==="12/٣٤"));
+  assert.ok(report.unicodeBoundaryProbeVariants.every(item=>item.numericBoundary.nextCandidatePreserved));
   assert.equal(report.layerBudgetProbeCount,97);
   assert.equal(report.layerBudgetCompleteCount,97);
   assert.deepEqual(report.layerBudgetPartialTextUnitCounts,{

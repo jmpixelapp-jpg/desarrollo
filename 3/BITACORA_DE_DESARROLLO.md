@@ -3324,3 +3324,7 @@ Se revisaron fichas individuales de Common Voice 27.0 y se encontró la condici�
 ## 2026-11-30 — Plan operativo de encargos para corpus propios
 
 Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. El documento estructura la captación de textos originales por encargo para los 30 idiomas, derechos expresos a favor del proyecto, mínimo de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, particiones documentales disjuntas, revisión gold doble y adjudicación. La matriz se inicializa en `NOT_REQUESTED`. No se han contactado autores ni recibido obras/contratos; es un plan de ejecución, no adquisición consumada. No se modificó código ni se ejecutaron pruebas.
+
+## 2026-11-30 — LNG-011A.3: Leipzig Corpora y rectificación Common Voice
+
+Se creó `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. El catálogo Leipzig enumera los 30 idiomas objetivo, pero sus datos se derivan de fuentes web y se entregan como oraciones separadas/barajadas; no ofrece los documentos completos. La licencia aplicable por descarga sigue pendiente y no se descargó material. Además se corrigió la auditoría Common Voice tras consultar sus términos legales oficiales: CC0 para uso computacional, acceso por MDC, no espejar ni redistribuir, y prohibición de identificar hablantes. No se incorporó ningún recurso ni cambió 0/30 paquetes propios.

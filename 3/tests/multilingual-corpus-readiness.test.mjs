@@ -165,7 +165,7 @@ test("does not inflate independent-document count with excerpts from one work", 
   const records = [
     record("pt", 0, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), canonicalTextSha256: fixtureHash("same-canonical"), snapshotReference: "same-snapshot", partition: "development" }),
     record("pt", 1, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), canonicalTextSha256: fixtureHash("same-canonical"), snapshotReference: "same-snapshot", partition: "development" }),
-    record("pt", 2, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" })
+    record("pt", 2, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), canonicalTextSha256: fixtureHash("same-canonical"), snapshotReference: "same-snapshot", partition: "development" })
   ];
   const report = assessMultilingualCorpusReadiness({ records });
   const portuguese = report.languages.find(item => item.language === "pt");
@@ -694,8 +694,6 @@ test("allows one snapshot reference to recur for records of the same document", 
         snapshotReference: sharedSnapshot,
         sourceOwnerId: "one-owner",
         sourceReference: "one-source-reference",
-        sourceOwnerId: "one-owner",
-        sourceReference: "one-source-reference",
         sourceSha256: fixtureHash("one-source"),
         canonicalTextSha256: fixtureHash("one-canonical"),
         partition: "development"
@@ -703,6 +701,8 @@ test("allows one snapshot reference to recur for records of the same document", 
       record("es", 1, {
         sourceDocumentId: "one-document",
         snapshotReference: sharedSnapshot,
+        sourceOwnerId: "one-owner",
+        sourceReference: "one-source-reference",
         sourceSha256: fixtureHash("one-source"),
         canonicalTextSha256: fixtureHash("one-canonical"),
         partition: "development"

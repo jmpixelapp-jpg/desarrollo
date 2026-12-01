@@ -142,3 +142,9 @@ Esta subcapa sigue siendo CLDR externo autorizado para referencia/evaluación. N
 Se adquirieron 7 recursos XML oficiales de `common/supplemental/` desde el commit fijado: `likelySubtags.xml`, `supplementalMetadata.xml`, `dayPeriods.xml`, `grammaticalFeatures.xml`, `numberingSystems.xml`, `ordinals.xml` y `plurals.xml`. Tamaño total 1.244.989 bytes; licencia global Unicode-3.0 preservada. Manifiesto y SHA-256: `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; comando de comprobación offline: `npm --prefix 1 run verify:cldr-supplemental-reference`.
 
 Estos datos ayudan a resolver aliases, likely-subtags y convenciones de locale. No equivalen a corpora, diccionarios, paradigmas, treebanks o gold, ni cambian el conteo de paquetes propios completos.
+
+## 11. LNG-011B.8 — resolución de aliases e herencia de cuatro locales
+
+Se inspeccionaron likelySubtags.xml y supplementalMetadata.xml del commit fijado para los cuatro tags sin archivo directo. Mapeos: zh-CN → zh_Hans_CN; zh-TW → zh_Hant_TW; zh-HK → zh_Hant_HK; no-NO → no_Latn_NO. Los XML de zh_Hans_CN, zh_Hans, zh_Hant_TW, nb_NO y nn_NO solo declaran identidad; zh.xml, zh_Hant.xml, zh_Hant_HK.xml y no.xml contienen datos de locale. No se crea contenido regional ficticio.
+
+Auditoría: `npm --prefix 1 run audit:cldr-locale-aliases`; prueba `tests/cldr-locale-aliases.test.mjs`; detalle `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`. La ejecución CI sigue pendiente de confirmación; la clasificación no cambia los paquetes propios aprobados.

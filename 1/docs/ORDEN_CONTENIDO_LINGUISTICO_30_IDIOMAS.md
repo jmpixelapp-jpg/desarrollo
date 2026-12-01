@@ -2,7 +2,7 @@
 
 ---
 
-# ORDEN OPERATIVA P0 — avances reales de contenido en los 30 idiomas
+# ESPECIFICACIÓN DIFERIDA DATA-30 — contenido original en los 30 idiomas
 
 **ID:** AUT-DATA-30 / CONTENIDO-30-97  
 **Área:** 1 — Ingesta  

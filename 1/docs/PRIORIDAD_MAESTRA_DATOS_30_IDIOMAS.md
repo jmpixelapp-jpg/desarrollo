@@ -3,13 +3,13 @@
 > **ESTADO OPERATIVO:** AUT-DATA-30 / G-DATA-30 queda como fase diferida de adquisición. No usar esta matriz para decidir el siguiente trabajo de Carpeta 1 mientras RUNTIME-30 siga activa. La prioridad y el reparto vigentes están definidos en `INSTRUCCIONES_IA.md` y `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md`.
 
 
-# PRIORIDAD MAESTRA — OBTENER LOS DATOS DE LOS 30 IDIOMAS ANTES DE INTERPRETARLOS
+# ESPECIFICACIÓN HISTÓRICA DATA-30 — adquisición de datos antes de interpretación
 
-**Prioridad rectora de Carpeta 1:** P0 — adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
-**Orden obligatorio:** producir y ampliar contenido propio para los 30 idiomas y 97 variantes desde ahora; verificarlo y prepararlo para revisión/aprobación sin sustituir la redacción por auditorías o herramientas. La interpretación como capacidad de producto se inicia solo después de cerrar G-DATA-30.  
-**Responsable principal:** Carpeta 1 (ingesta, lectura y preparación estructural), coordinada mediante contratos con las áreas 2 y 3.  
+**Alcance conservado para la fase DATA-30:** adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
+**Orden diferida:** después de cerrar RUNTIME-30, Área 2 adquiere y prepara escritos propios para los 30 idiomas y sus variantes. La cobertura se revisa y aprueba conforme a los criterios de DATA-30.  
+**Responsabilidad actual:** Carpeta 1 cierra RUNTIME-30; Carpeta 2 asume adquisición/almacenamiento de escritos en DATA-30; Carpeta 3 asume comprensión en COMPRENSIÓN-30.  
 **Estado real al crear esta instrucción:** catálogo de 30 idiomas y perfiles declarativos disponibles; paquetes completos de datos lingüísticos reales: **0/30 acreditados**; corpus reales multilingües con gold revisado: **no incorporados**.  
-**Esta prioridad prevalece sobre tareas lingüísticas secundarias del backlog hasta superar la puerta G-DATA-30.**
+**Este documento es una especificación de fase futura y no prevalece sobre el mandato operativo RUNTIME-30 de Carpeta 1.**
 
 ---
 

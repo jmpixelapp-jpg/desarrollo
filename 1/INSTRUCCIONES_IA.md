@@ -201,13 +201,21 @@ Cada continuación debe elegir una capacidad de runtime pendiente y avanzar cód
 Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa: implementa tu parte funcional, adaptadores, fixtures, pruebas y documentación. Independencia significa propiedad exclusiva y ausencia de imports cruzados, no desconexión: coordina mediante contratos versionados y fixtures. Mantén 30 idiomas/870 direcciones como requisito transversal y mide cobertura por idioma, variante, operación y formato. Sigue G0–G6; no declares integración por existir módulos aislados.
 
 
-## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
-Antes de elegir cualquier tarea, leer `GUIA_MAESTRA_DOCUMENTACION.md` y `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El gate G-DATA-30 gobierna el orden por encima del orden histórico de tareas lingüísticas. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+## 13. Inventario maestro obligatorio — seguir la fase activa RUNTIME-30
 
-  
-### Subfase actual obligatoria — LNG-011A.3
-El inventario general está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y la auditoría de licencia por repositorio está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. Antes de adquirir datos, resolver derechos del texto original y compatibilidad con la regla del proyecto de no incorporar terceros. No contar license declaration ni README SHA como permiso o hash de corpus. Estado 0/30.
+Antes de elegir una tarea, leer y aplicar en este orden:
+1. `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md` — responsabilidad y aceptación del runtime.
+2. `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md` — orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 y reparto entre carpetas.
+3. `INDICE_OPERATIVO.md` — mapa de módulos, pruebas y contratos de Área 1.
+4. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` — operaciones y estado por idioma; no convertir smoke tests en aprobación integral.
+5. `docs/LANGUAGE_RUNTIME_PROFILE.md`, `docs/LANGUAGE_SEGMENTER.md`, `docs/UNICODE_GRAPHEME_AUDIT.md`, `docs/BYTE_UTF16_OFFSET_MAP.md` y `docs/CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION.md`.
+6. Revisar las implementaciones y tests públicos en `src/` y `tests/` antes de modificar.
 
+### Subfase vigente obligatoria — RUNTIME-30 por idioma
+
+Continuar las brechas de runtime con código ejecutable integrado al punto de entrada público. Ampliar pruebas positivas, negativas y ambiguas, escrituras complejas, offsets, locales aceptados y comportamiento en límites. Cada avance debe identificar qué idiomas/operaciones ejecutó, qué evidencia generó, qué omisiones conserva y qué falta. La nueva referencia de smoke test es `docs/RUNTIME30_INTEGRATION_TESTS.md`.
+
+Los inventarios de fuentes, licencias, corpus, variantes de DATA-30 y las órdenes AUT-DATA-30 se conservan para la fase posterior de Área 2. No son bloqueos previos para continuar RUNTIME-30 ni una orden de adquisición vigente para esta carpeta. Mantener la política de desarrollo propio y no incorporar programas/datos de terceros como recursos funcionales.
 
 ## 14. Recursos lingüísticos de DATA-30 — referencia diferida
 

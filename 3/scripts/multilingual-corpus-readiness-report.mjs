@@ -131,7 +131,8 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       partialLanguages: readiness.partialLanguageCount,
       blockedLanguages: readiness.blockedLanguageCount,
       candidateReadyVariants: variants.filter(item => item.status === "candidate-ready-for-independent-review").length,
-      blockedVariants: variants.filter(item => item.status === "blocked").length,\n      languagesWithReceivedRows: languages.filter(item => item.receivedRows > 0).length,\n      languagesWithByteVerifiedRows: languages.filter(item => item.byteVerifiedRows > 0).length
+      blockedVariants: variants.filter(item => item.status === "blocked").length,
+      languagesWithReceivedRows: languages.filter(item => item.receivedRows > 0).length,\n      languagesWithByteVerifiedRows: languages.filter(item => item.byteVerifiedRows > 0).length
     },
     variants,
     rejectedRecords: readiness.languages.flatMap(language => language.rejectedRecords.map(item => ({ language: language.language, ...item }))),

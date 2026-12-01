@@ -107,3 +107,5 @@ export * from "./multilingual-corpus-readiness.js";
 export * from "./multilingual-interpretation-evaluation.js";
 
 export * from "./multilingual-corpus-target-variants.js";
+
+export * from "./multilingual-corpus-target-readiness.js";

@@ -1,3 +1,7 @@
+## Restricción obligatoria — implementación propia
+
+Todas las casillas de este backlog se resolverán mediante componentes diseñados y desarrollados por el proyecto. Queda prohibido seleccionar o integrar motores de terceros, bibliotecas de dominio, OCR externo, detectores, analizadores, correctores, traductores, APIs o modelos preentrenados. En particular, sustituir el punto de «seleccionar motor generativo local/instalable» por desarrollar un motor de traducción propio y evaluar su viabilidad con recursos, datos y pruebas propios. Ningún wrapper sobre un modelo externo se considera implementación propia. Ver `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+
 > **PRIORIDAD MÁXIMA:** seguir `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`. Completar primero la obtención y preservación verificable de datos en los 30 idiomas (Fase A); la interpretación multilingüe (Fase B) no comienza como objetivo prioritario hasta superar la Puerta A. El resto del backlog queda subordinado a esta secuencia.
 
 # ESPECIFICACIÓN Y LISTA DE TRABAJO — ÁREA 3: ANÁLISIS, ESCRITURA Y TRADUCCIÓN

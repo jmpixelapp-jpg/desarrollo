@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
@@ -222,4 +222,15 @@ test("rechaza una fuente de terceros aunque tenga un permiso anotado",async t=>{
   const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   assert.equal(slot.status,"blocked");
   assert.match(slot.error,/project-authored/);
+});
+
+test("rechaza una ruta de workspace que sea un enlace simbólico",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const link=join(f.root,"workspace-link");
+  await symlink(f.workspace,link,"dir");
+  await assert.rejects(
+    ()=>auditOriginalSourceIntake({area1Root:f.area1Root,workspace:link,projectId:"project-test-intake"}),
+    /directorio real, no simbólico/
+  );
 });

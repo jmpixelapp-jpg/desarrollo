@@ -399,3 +399,10 @@ La procedencia de cualquier texto creado por IA debe decir `assistant-authored-o
 ### LNG-011B.18 — 67 variantes regionales adicionales
 
 Se creó un párrafo original candidato para cada una de las 67 etiquetas adicionales del catálogo, incluyendo las etiquetas bokmål/nynorsk del grupo noruego. El lote, su verificador y sus pruebas están en `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`, `scripts/verify-own-regional-variant-seeds.mjs` y `tests/own-regional-variant-seeds.test.mjs`. La colección base previa más este lote toca las 97 etiquetas; la revisión nativa/regional, derechos, privacidad, corpus empírico y gold continúan pendientes. No cambia el conteo de recursos aprobados.
+
+
+## LNG-011B.19 — ampliar a tres clases de muestras por variante (2026-12-01)
+
+Se añadió un suplemento de 134 textos originales: micro-narrativa y diálogo para cada una de las 67 etiquetas regionales adicionales. Combinado con el párrafo regional previo y las 90 muestras de los códigos base, el lote preliminar suma 291 textos en 97 tags, tres clases por etiqueta.
+
+Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`. El verificador y test exigen dos muestras por cada variante, identidad y tags exactos, estado pendiente y SHA-256. Los textos son originales asistidos; no son fuentes humanas independientes, corpus empírico, gold ni recursos aprobados. Permanecen fuera de `manifest.resources`; no alteran pares familia × variante ni READY_OFFLINE. G-DATA-30 continúa bloqueada.

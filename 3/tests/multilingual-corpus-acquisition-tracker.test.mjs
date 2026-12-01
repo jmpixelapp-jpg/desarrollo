@@ -63,3 +63,15 @@ test("la secuencia documental distingue brief preparado de contacto y recepción
   }
   assert.match(tracker, /NOT_REQUESTED.*No equivale a «brief enviado»/);
 });
+
+
+test("el plan y el brief aplican origen exclusivo y el mínimo por cada variante", async () => {
+  const plan = readFileSync(new URL("../docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md", import.meta.url), "utf8");
+  const brief = readFileSync(new URL("../docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md", import.meta.url), "utf8");
+  assert.match(plan, /La exclusión es absoluta e independiente de que el material sea público, gratuito, de dominio público, CC0 o tenga licencia abierta/);
+  assert.doesNotMatch(plan, /datasets externos .* permanecen aislados como referencia/i);
+  assert.match(plan, /Para cada una de las 97 variantes se abrirán recursos propios separados/);
+  assert.match(brief, /Para cada una de las 97 variantes BCP 47/);
+  assert.match(brief, /97 variantes × 3 documentos = 291 documentos originales nuevos/);
+  assert.match(brief, /3 fuentes independientes/);
+});

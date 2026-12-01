@@ -68,10 +68,17 @@ test("la secuencia documental distingue brief preparado de contacto y recepción
 test("el plan y el brief aplican origen exclusivo y el mínimo por cada variante", async () => {
   const plan = readFileSync(new URL("../docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md", import.meta.url), "utf8");
   const brief = readFileSync(new URL("../docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md", import.meta.url), "utf8");
+  const instructions = readFileSync(new URL("../INSTRUCCIONES_IA.md", import.meta.url), "utf8");
+  const workPlan = readFileSync(new URL("../PLAN_DE_TRABAJO.md", import.meta.url), "utf8");
+  const acquisitionPlan = readFileSync(new URL("../docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md", import.meta.url), "utf8");
   assert.match(plan, /La exclusión es absoluta e independiente de que el material sea público, gratuito, de dominio público, CC0 o tenga licencia abierta/);
   assert.doesNotMatch(plan, /datasets externos .* permanecen aislados como referencia/i);
   assert.match(plan, /Para cada una de las 97 variantes se abrirán recursos propios separados/);
   assert.match(brief, /cada una de las 97 variantes BCP 47/);
   assert.match(brief, /97 variantes × 3 documentos = 291 documentos originales nuevos/);
   assert.match(brief, /3 fuentes independientes/);
+  for (const document of [instructions, workPlan, acquisitionPlan]) {
+    assert.ok(document.startsWith("> **REGLA VIGENTE DE ORIGEN — OBLIGATORIA"), "falta la regla vigente al inicio del documento");
+    assert.match(document.slice(0, 1200), /tareas quedan canceladas y no deben ejecutarse/);
+  }
 });

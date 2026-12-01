@@ -321,3 +321,8 @@ La ejecución `Area 2-3 narrative integration` del commit `e25badfebdb28ccea84ab
 ## 34. Ampliación de puntuación árabe e índica — 2026-12-01
 
 El analizador `multilingual-punctuation-analysis.ts` reconoce ahora coma árabe U+060C, punto y coma árabe U+061B, signo de interrogación árabe U+061F, punto árabe U+06D4 y danda/doble danda devanagari U+0964/U+0965 como signos de puntuación para la detección conservadora de falta de espacio posterior y repetición literal. La coma árabe también entra en la detección de espacio anterior. Se mantienen intactas las reglas de no imponer espacios entre palabras o signos en perfiles chino, japonés y tailandés. Los hallazgos son candidatos tipográficos con offsets UTF-16, nunca correcciones automáticas ni juicios gramaticales. Se agregaron pruebas específicas para texto árabe y hindi. La CI del cambio queda pendiente de observar.
+
+
+## 35. Terminador árabe U+06D4 en perfiles RTL — 2026-12-01
+
+Se amplió `multilingual-surface-analysis.ts` para contar el punto árabe U+06D4 (۔) como terminador literal de oración en los perfiles `ar`, `ur` y `fa`, junto con los signos ya contemplados. Se añadió una prueba para las tres lenguas que verifica el recuento de terminadores y conserva la dirección RTL. Esta señal superficial no identifica dialecto, no segmenta oraciones y no sustituye anotación lingüística gold. La suite de Área 3 y la integración deben verificarse en CI para el commit correspondiente.

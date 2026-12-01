@@ -78,6 +78,8 @@ async function main() {
   const paths = new Set();
   const names = new Set();
   let totalBytes = 0;
+  const shaMismatches = [];
+  const blobMismatches = [];
   for (const descriptor of manifest.files) {
     if (typeof descriptor.name !== "string" || typeof descriptor.path !== "string" ||
         names.has(descriptor.name) || paths.has(descriptor.path)) {
@@ -110,11 +112,11 @@ async function main() {
     }
     const digest = sha256(bytes);
     if (digest !== descriptor.sha256) {
-      throw new Error(descriptor.name + ": SHA-256 no coincide.");
+      shaMismatches.push({ name: descriptor.name, expected: descriptor.sha256, actual: digest });
     }
     const blobDigest = gitBlobSha(bytes);
     if (blobDigest !== descriptor.sourceBlobSha) {
-      throw new Error(descriptor.name + ": Git blob SHA no coincide con la fuente fijada.");
+      blobMismatches.push({ name: descriptor.name, expected: descriptor.sourceBlobSha, actual: blobDigest });
     }
     const dataText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     if (descriptor.name !== "UnicodeData.txt") {
@@ -124,6 +126,11 @@ async function main() {
       }
     }
     totalBytes += bytes.byteLength;
+  }
+
+  if (shaMismatches.length > 0 || blobMismatches.length > 0) {
+    console.error("UCD digest diagnostics:", JSON.stringify({ shaMismatches, blobMismatches }, null, 2));
+    throw new Error("Hay hashes UCD que no coinciden con los valores del manifiesto.");
   }
 
   if (totalBytes !== EXPECTED_TOTAL_BYTES ||

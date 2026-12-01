@@ -36,6 +36,12 @@ test("el tablero de adquisición cubre exactamente los 97 tags de los 30 idiomas
   }
 });
 
+test("el registro declara el umbral mínimo de 291 documentos sin contarlos como recibidos", () => {
+  assert.match(tracker, /3 documentos originales distintos, 3 fuentes independientes, 2 titulares\/creadores, 2 géneros/);
+  assert.match(tracker, /291 documentos mínimos/);
+  assert.ok(trackerRows().every(row => row.documents === 0));
+});
+
 test("el tablero no eleva estados sin evidencia de recepción, creadores o derechos", () => {
   const rows = trackerRows();
   assert.ok(rows.every(row => row.status === "NOT_REQUESTED"));

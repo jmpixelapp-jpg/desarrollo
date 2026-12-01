@@ -179,7 +179,7 @@ function explicitScriptFromBcp47(value: string): string | undefined {
   }
   if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index] ?? "")) {
     const script = parts[index] ?? "";
-    return script[0].toUpperCase() + script.slice(1).toLowerCase();
+    return script.charAt(0).toUpperCase() + script.slice(1).toLowerCase();
   }
   return undefined;
 }

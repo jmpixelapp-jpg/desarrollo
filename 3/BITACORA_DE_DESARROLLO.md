@@ -1,3 +1,10 @@
+### 2026-11-30 — Validación CI del analizador multilingüe superficial
+
+- **CI Área 3:** typecheck y build/tests finalizaron SUCCESS para commit `4d2e364a5cd61a64b770157f9e5bfca11478df7b`. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46549162996.
+- **Correcciones incluidas:** el tipo de script observable ya no incluye alias de escritura china no distinguibles por Unicode; las comparaciones obsoletas Hans/Hant se eliminaron. La prueba de mezcla de scripts conserva Han como Hani y detecta Latn adicional. La muestra Urdu usa únicamente caracteres del script árabe.
+- **Integración cruzada:** los workflows de integración para el mismo commit seguían en ejecución en la última consulta; no se declara su resultado.
+- **Alcance validado:** CI prueba compilación y comportamiento superficial del código; no prueba corpus auténticos ni cobertura lingüística profunda.
+
 ### 2026-11-30 — Correcciones de tipado y criterios de licencia del corpus
 
 - **Hallazgo de CI:** el primer typecheck del nuevo perfil superficial falló porque el tipo de scripts observables incluía alias Hans/Hant, aunque el conteo Unicode solo puede observar el bloque Han. Se eliminó esa falsa distinción y se conservó Hani como script observado; simplificado/tradicional sigue siendo una variante que requiere gold externo.

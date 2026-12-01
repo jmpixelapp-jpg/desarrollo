@@ -1517,3 +1517,24 @@ Se verificaron además **30 archivos de borrador v0.3.0, 32 términos por idioma
 Estos 960 términos siguen fuera de los manifiestos y no cuentan como adquisición aceptada. Son borradores originales asistidos por IA con revisión nativa pendiente. La integración permanece bloqueada hasta actualizar y probar el contrato/consumidor de Área 2; esta auditoría no cambia los 60 pares activos, los 1.298 pares faltantes ni el estado 0/30 READY_OFFLINE.
 
 Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46583625793. Type-check/build correctos; nuevas pruebas aprobadas. Workflow global no verde por los tres fallos CLDR/UCD previos de Área 1 y cinco fallos del catálogo de variantes de Área 3.
+
+
+## 2026-12-01 — LNG-011B.17: colección preliminar de textos originales para 30 idiomas
+
+**Objetivo:** preparar muestras textuales originales distribuidas por todos los códigos base para revisión competente posterior, sin tratar borradores asistidos como corpus humano ni aumentar artificialmente la cobertura.
+
+**Archivos añadidos**
+- `data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl`: 90 registros UTF-8 JSONL, tres por código base.
+- `scripts/verify-own-original-language-samples.mjs`: validación de estructura, IDs, idioma/tag, escritura/dirección declaradas, clase de muestra, autoría y estado de revisión; cálculo de byteLength/SHA-256.
+- `tests/own-original-language-samples.test.mjs`: prueba de 30 idiomas/90 filas, estados pendientes y rechazo de lote incompleto.
+- `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`: descripción, tabla de alcance, requisitos de aceptación y limitaciones.
+
+**Archivo modificado:** `package.json`, que expone `verify:original-language-samples`.
+
+**Decisiones:** se eligió mantener el lote en `drafts/`, fuera de los 30 manifiestos. Los textos son redacciones originales asistidas por IA y no traducciones declaradas ni copia de corpus externos. Se eligieron tres géneros funcionales de muestra: prosa descriptiva, micro-narrativa y diálogo de dos turnos. Solo se cubren etiquetas base; variantes regionales adicionales permanecen sin datos.
+
+**Revisión y riesgos:** la corrección lingüística nativa, variantes, titularidad/cesión, privacidad e independencia de fuentes no han sido acreditadas. Por ello cada registro marca revisión pendiente y exclusión de corpus empírico/gold. No se solicita al auditor funcional elevar el número de pares cubiertos.
+
+**Verificación:** durante la preparación se comprobaron en memoria 30 códigos, 90 filas generadas, 90 IDs únicos y tres clases por idioma. El verificador/test están añadidos, pero aún **no se han ejecutado localmente ni en CI**. No se afirma que typecheck, build o pruebas hayan pasado en este commit. El SHA-256 definitivo se calcula al ejecutar el verificador sobre el archivo publicado.
+
+**Estado:** 0/30 paquetes READY_OFFLINE; G-DATA-30 sigue bloqueada. El paso siguiente es ejecutar el verificador y las pruebas en CI; después obtener revisión nativa y expediente de derechos/privacidad reales. No promover estos borradores a recursos funcionales sin esa evidencia.

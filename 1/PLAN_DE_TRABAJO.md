@@ -1408,3 +1408,19 @@ Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4658362579
 Type-check/build de las tres áreas: correcto. Área 1: **988/991**; las pruebas nuevas de validación de borradores, los 30 idiomas, el contrato léxico compartido y la mutación negativa de solapamiento pasaron. Tres pruebas ajenas a este cambio siguen fallando en referencias CLDR/UCD (320, 961, 963). Área 2: **855/855**. Área 3: **1185/1190**, con cinco fallos del catálogo de variantes (595, 600, 601, 602, 617). Integración entre áreas: **21/21**. Workflow global: **FAILURE**, no verde.
 
 El verificador confirma 30 archivos de borrador con 32 filas por idioma (960), 60 recursos activos con 48 filas por idioma (1.440), y cero solapamientos de conceptId entre v0.3.0 y el contenido activo. La prueba negativa cambia una copia temporal de un concepto activo a BREAD y confirma que el verificador lo rechaza. v0.3.0 sigue fuera de manifiestos, revisión nativa pendiente; no aumenta la cobertura ni sustituye la integración pendiente con Área 2.
+
+
+## LNG-011B.17 — preparar y auditar borradores textuales para revisión (2026-12-01)
+
+- [x] Redactar tres tipos de texto original preliminar para cada código base de la lista de 30 idiomas.
+- [x] Crear un único JSONL en `drafts/` con IDs estables, idioma/script/dirección declarados y estados explícitos de revisión pendientes.
+- [x] Mantener el lote fuera de los manifiestos de runtime y no sumarlo a la cobertura de 14 familias.
+- [x] Añadir verificador y pruebas negativas de lote incompleto.
+- [x] Documentar alcance y límites en docs, README, prioridad, bitácora y estado.
+- [ ] Ejecutar `npm --prefix 1 run verify:original-language-samples` en CI/checkout disponible y registrar SHA-256/byteLength reales.
+- [ ] Obtener revisión lingüística competente independiente por idioma y registro de correcciones.
+- [ ] Resolver derechos, titularidad/cesión y privacidad con evidencias verificables antes de cualquier promoción.
+- [ ] Crear lotes propios de corpus documental por variante con fuentes independientes y particiones sin fuga; estos 90 borradores no satisfacen sus umbrales.
+- [ ] Continuar LNG-011B en familias restantes y 97 tags; mantener LNG-012 bloqueada hasta G-DATA-30.
+
+**Resultado aceptado de esta tanda:** colección preliminar de 90 borradores disponibles para revisión; **ningún aumento** de paquetes completos ni de pares de cobertura aprobada.

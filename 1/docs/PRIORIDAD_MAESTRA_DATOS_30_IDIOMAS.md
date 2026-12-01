@@ -374,3 +374,10 @@ Se incorporó una segunda entrega de 32 conceptos por idioma (960 filas nuevas),
 ## LNG-011B.7 — muestras propias de escritura/Unicode
 
 Se incorporó la familia `orthography-unicode` para el tag base de cada idioma: 6 muestras × 30 = 180 registros, con texto literal y code points calculados. Sumada a lexicon, la cobertura declarada pasa a 60/1.358 pares familia × variante, no a 30/30 paquetes completos. Los recursos permanecen pending y las variantes regionales no base siguen sin este recurso. No se declara cierre G-DATA-30.
+
+
+## LNG-011B.17 — colección de borradores textuales originales para revisión (2026-12-01)
+
+Se creó `data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl` con tres textos distintos por cada código base: descripción, micro-narración y diálogo de dos turnos (90 registros). Los contenidos se redactaron expresamente para el proyecto y se etiquetaron como `assistant-authored-original-draft`; no se copiaron datasets ni corpus de terceros. El lote se encuentra fuera de `manifest.resources`, no se distribuyó entre las variantes regionales y no se declaró corpus empírico.
+
+Se añadió un verificador JSONL y pruebas de esquema, cobertura, unicidad y rechazo de lote incompleto. Las revisiones de hablante nativo, derechos y privacidad continúan pendientes. Por tanto, este trabajo no modifica los 60 pares familia × variante declarados, los 1.298 pares faltantes, los 1.358 pares no aprobados ni los 0/30 paquetes `READY_OFFLINE`. G-DATA-30 sigue bloqueada. Detalles: `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.

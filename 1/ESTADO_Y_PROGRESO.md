@@ -1935,3 +1935,18 @@ Se verificaron además **30 archivos de borrador v0.3.0, 32 términos por idioma
 Estos 960 términos siguen fuera de los manifiestos y no cuentan como adquisición aceptada. Son borradores originales asistidos por IA con revisión nativa pendiente. La integración permanece bloqueada hasta actualizar y probar el contrato/consumidor de Área 2; esta auditoría no cambia los 60 pares activos, los 1.298 pares faltantes ni el estado 0/30 READY_OFFLINE.
 
 Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46583625793. Type-check/build correctos; nuevas pruebas aprobadas. Workflow global no verde por los tres fallos CLDR/UCD previos de Área 1 y cinco fallos del catálogo de variantes de Área 3.
+
+
+## 2026-12-01 — LNG-011B.17: borradores textuales propios en 30 idiomas
+
+Se añadió una colección preliminar de **90 textos** (3 por cada uno de los 30 códigos base) con tres clases: descripción, micro-narración y diálogo de dos turnos. El lote está guardado en `data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl`; cada fila marca autoría asistida por IA, revisión nativa pendiente, derechos pendientes, privacidad pendiente y exclusión explícita de corpus empírico/gold.
+
+Se añadieron:
+- `scripts/verify-own-original-language-samples.mjs`: verificador propio de JSONL, IDs, cobertura por código/tipo, dirección declarada, bytes y SHA-256.
+- `tests/own-original-language-samples.test.mjs`: pruebas de lote completo, estados no aprobados y rechazo de colección incompleta.
+- `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`: especificación, cobertura y límites.
+- `verify:original-language-samples` en `package.json`.
+
+**Límite de aceptación:** no se incorporaron muestras a los manifiestos de los 30 paquetes. No hay revisión lingüística humana ni expediente de derechos/privacidad acreditado para estos textos; no son corpus empírico, corpus de diálogo gold ni datos aprobados. La colección solo prepara material para revisión competente.
+
+**Estado global no cambia:** 60/1.358 pares declarados, 1.298 pares faltantes, 1.358 pares sin aprobación, 0/30 `READY_OFFLINE`; G-DATA-30 sigue `BLOCKED`. Las pruebas recién añadidas están pendientes de ejecución en CI; no se declara typecheck, build ni suite aprobada por este cambio.

@@ -87,3 +87,8 @@ Todos son borradores asistidos por IA, pendientes de revisión humana; no son co
 ## Borrador tipográfico propio v0.1.0 — 2026-12-01
 
 Se conservan 180 muestras originales (6 × 30 tags base) para `punctuation-typography` bajo `drafts/punctuation-typography-v0.1.0/`. Están fuera de los manifiestos funcionales; revisión nativa y derechos pendientes. No se cuentan como cobertura aprobada. Ver `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md` y `npm run verify:punctuation-drafts`.
+
+ 
+## Muestras textuales originales preliminares — 2026-12-01
+
+Se añadió `drafts/own-original-language-samples-30-v0.1.0.jsonl`: 90 textos breves asistidos (descripción, micro-narración y diálogo) para los 30 idiomas base. Este lote se mantiene fuera de los manifiestos funcionales. Todos los textos requieren revisión por hablantes competentes, comprobación de derechos y privacidad; no son corpus empírico, gold ni prueba de cobertura regional. No modifica el estado de los paquetes ni G-DATA-30. Ver `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md` y ejecutar `npm --prefix 1 run verify:original-language-samples`.

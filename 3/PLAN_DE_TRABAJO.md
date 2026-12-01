@@ -2279,3 +2279,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] CI Área 3 del snapshot funcional que incluye objetivos/decisiones: **1069/1069 pruebas aprobadas**, typecheck/build correctos.
 - [ ] Puerta Área 2→3 mantiene 2 fallos en planificación de object-action/object-event graph; no son pruebas de Área 3. Integración global pendiente.
+
+
+## Ampliación del workflow — memoria y conocimiento (2026-11-30)
+
+- [x] Registrar `character-memory-audit` con eventos de memoria explícitos.
+- [x] Registrar `character-knowledge-audit` con eventos epistemológicos explícitos.
+- [x] Propagar eventos ambiguos, empates cronológicos y señales no convertibles como parcialidad/omisiones.
+- [x] Añadir integración al executor real con escenarios completo y parcial.
+- [ ] Confirmar CI de Área 3 y puertas cruzadas para este snapshot.

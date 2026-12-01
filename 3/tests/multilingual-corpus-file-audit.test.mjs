@@ -18,6 +18,8 @@ async function fixture(t, sourceBytes = Buffer.from("original-source"), canonica
   const canonicalText = new TextDecoder("utf-8", { fatal: true }).decode(canonicalBytes);
   const record = {
     recordId: "audit-fixture-001",
+    language: "hi",
+    scripts: ["Deva"],
     sourceFile: "originals/source.bin",
     canonicalTextFile: "snapshots/canonical.txt",
     sourceSha256: hash(sourceBytes),
@@ -101,6 +103,36 @@ test("rejects unexpected control characters in canonical text", async t => {
     await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
   const report = await auditMultilingualCorpusManifest(manifest);
   assert.ok(report.records[0].findings.includes("canonical-text-control-character"));
+});
+
+test("detects canonical text whose Unicode script conflicts with the declared language", async t => {
+  const bytes = Buffer.from("Привет мир", "utf8");
+  const { manifest, record, root } = await fixture(t, Buffer.from("source"), bytes);
+  record.language = "es";
+  record.scripts = ["Latn"];
+  record.canonicalTextSha256 = hash(bytes);
+  record.canonicalTextUtf8ByteLength = bytes.byteLength;
+  record.canonicalTextLengthUtf16 = "Привет мир".length;
+  await writeFile(path.join(root, "snapshots", "canonical.txt"), bytes);
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await auditMultilingualCorpusManifest(manifest);
+  assert.ok(report.records[0].findings.includes("canonical-text-script-mismatch"));
+});
+
+test("recognizes mixed Han and Kana writing in Japanese canonical text", async t => {
+  const content = "駅の古い時計の下に鍵がある";
+  const bytes = Buffer.from(content, "utf8");
+  const { manifest, record, root } = await fixture(t, Buffer.from("source"), bytes);
+  record.language = "ja";
+  record.scripts = ["Jpan"];
+  record.canonicalTextSha256 = hash(bytes);
+  record.canonicalTextUtf8ByteLength = bytes.byteLength;
+  record.canonicalTextLengthUtf16 = content.length;
+  await writeFile(path.join(root, "snapshots", "canonical.txt"), bytes);
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await auditMultilingualCorpusManifest(manifest);
+  assert.equal(report.records[0].status, "verified-bytes");
+  assert.deepEqual(report.records[0].findings, []);
 });
 
 test("prevents manifest paths from escaping the staging directory", async t => {

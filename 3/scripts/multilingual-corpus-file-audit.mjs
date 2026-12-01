@@ -1,0 +1,142 @@
+import { createHash } from "node:crypto";
+import { readFile, realpath, stat } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const SHA256 = /^[a-f0-9]{64}$/u;
+
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function isInside(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === "" || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+}
+
+async function readConfinedFile(root, relativePath, field, findings) {
+  if (typeof relativePath !== "string" || relativePath.length === 0 || path.isAbsolute(relativePath) ||
+      relativePath.split(/[\\/]/u).some(part => part === ".." || part === "")) {
+    findings.push(field + "-path-invalid");
+    return null;
+  }
+  const candidate = path.resolve(root, relativePath);
+  if (!isInside(root, candidate)) {
+    findings.push(field + "-path-escapes-staging");
+    return null;
+  }
+  try {
+    const actualPath = await realpath(candidate);
+    if (!isInside(root, actualPath)) {
+      findings.push(field + "-symlink-escapes-staging");
+      return null;
+    }
+    const metadata = await stat(actualPath);
+    if (!metadata.isFile()) {
+      findings.push(field + "-not-a-regular-file");
+      return null;
+    }
+    return await readFile(actualPath);
+  } catch {
+    findings.push(field + "-file-unavailable");
+    return null;
+  }
+}
+
+/**
+ * Audits a JSONL manifest against the actual bytes of source and canonical files.
+ * Paths are relative to the manifest directory and may not escape that directory.
+ * This checks byte integrity only; it does not prove authorship, rights, privacy,
+ * linguistic quality, or the truth of review references.
+ */
+export async function auditMultilingualCorpusManifest(manifestPath) {
+  if (typeof manifestPath !== "string" || manifestPath.trim() === "") {
+    throw new TypeError("Se requiere la ruta del manifiesto JSONL.");
+  }
+  const actualManifestPath = await realpath(path.resolve(manifestPath));
+  const root = path.dirname(actualManifestPath);
+  const manifestBytes = await readFile(actualManifestPath);
+  let manifestText;
+  try {
+    manifestText = new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes);
+  } catch {
+    throw new TypeError("El manifiesto no contiene UTF-8 válido.");
+  }
+  const lines = manifestText.split(/\\r?\\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const ids = new Set();
+  const records = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line.trim() === "") {
+      records.push({ line: index + 1, recordId: null, status: "blocked", findings: ["blank-manifest-line"] });
+      continue;
+    }
+    let record;
+    try { record = JSON.parse(line); }
+    catch {
+      records.push({ line: index + 1, recordId: null, status: "blocked", findings: ["invalid-json"] });
+      continue;
+    }
+    const findings = [];
+    if (!record || typeof record !== "object" || Array.isArray(record)) {
+      records.push({ line: index + 1, recordId: null, status: "blocked", findings: ["record-must-be-object"] });
+      continue;
+    }
+    const recordId = typeof record.recordId === "string" ? record.recordId : null;
+    if (!recordId || recordId.trim() !== recordId) findings.push("record-id-invalid");
+    else if (ids.has(recordId)) findings.push("duplicate-record-id");
+    else ids.add(recordId);
+    const source = await readConfinedFile(root, record.sourceFile, "source", findings);
+    const canonical = await readConfinedFile(root, record.canonicalTextFile, "canonical", findings);
+    if (source) {
+      const actualHash = sha256(source);
+      if (!SHA256.test(record.sourceSha256 ?? "") || record.sourceSha256 !== actualHash) findings.push("source-sha256-mismatch");
+      if (!Number.isSafeInteger(record.sourceByteLength) || record.sourceByteLength !== source.byteLength) findings.push("source-byte-length-mismatch");
+    }
+    if (canonical) {
+      const actualHash = sha256(canonical);
+      if (!SHA256.test(record.canonicalTextSha256 ?? "") || record.canonicalTextSha256 !== actualHash) findings.push("canonical-sha256-mismatch");
+      if (!Number.isSafeInteger(record.canonicalTextUtf8ByteLength) || record.canonicalTextUtf8ByteLength !== canonical.byteLength) findings.push("canonical-utf8-byte-length-mismatch");
+      try {
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(canonical);
+        if (!Number.isSafeInteger(record.canonicalTextLengthUtf16) || record.canonicalTextLengthUtf16 !== text.length) {
+          findings.push("canonical-utf16-length-mismatch");
+        }
+      } catch { findings.push("canonical-text-invalid-utf8"); }
+    }
+    records.push({ line: index + 1, recordId, status: findings.length === 0 ? "verified-bytes" : "blocked", findings });
+  }
+  const verifiedCount = records.filter(record => record.status === "verified-bytes").length;
+  return Object.freeze({
+    schemaVersion: "multilingual-file-audit-1.0.0",
+    status: records.length > 0 && verifiedCount === records.length ? "verified-bytes" : "blocked",
+    manifestRecordCount: records.length,
+    verifiedRecordCount: verifiedCount,
+    blockedRecordCount: records.length - verifiedCount,
+    records: Object.freeze(records),
+    limitations: Object.freeze([
+      "La auditoría recalcula integridad de bytes; no acredita autoría, originalidad, derechos ni consentimiento.",
+      "No autentica revisores, no valida calidad lingüística y no convierte los documentos en corpus admitido.",
+      "Los archivos se leen sin modificarlos; los paths deben ser relativos al directorio del manifiesto."
+    ])
+  });
+}
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invokedPath && import.meta.url === invokedPath) {
+  const manifestPath = process.argv[2];
+  if (!manifestPath) {
+    process.stderr.write("Uso: node scripts/multilingual-corpus-file-audit.mjs <manifest.jsonl>\\n");
+    process.exitCode = 2;
+  } else {
+    try {
+      const report = await auditMultilingualCorpusManifest(manifestPath);
+      process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+      if (report.status !== "verified-bytes") process.exitCode = 1;
+    } catch (error) {
+      process.stderr.write(String(error?.message ?? error) + "\\n");
+      process.exitCode = 2;
+    }
+  }
+}

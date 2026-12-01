@@ -1,5 +1,7 @@
 # Carpeta 2 — Obtención de datos originales
 
+**SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).
+
 **Fase 2 · Se habilita tras Fase 1**
 
 **Objetivo:** producir y almacenar contenido original creado por el proyecto directamente en los 30 idiomas oficiales.

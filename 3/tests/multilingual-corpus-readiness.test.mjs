@@ -194,6 +194,19 @@ test("requires source independence and genre diversity", () => {
   assert.ok(japanese.blockers.includes("requires-at-least-2-genres-or-records"));
 });
 
+test("does not count case or Unicode normalization variants as distinct genres", () => {
+  const records = [
+    record("ja", 0, { genre: "café" }),
+    record("ja", 1, { genre: "CAFÉ" }),
+    record("ja", 2, { genre: "cafe\\u0301" })
+  ];
+  const report = assessMultilingualCorpusReadiness({ records });
+  const japanese = report.languages.find(item => item.language === "ja");
+  assert.ok(japanese.blockers.includes("requires-at-least-2-genres-or-records"));
+  const variant = japanese.variants.find(item => item.variantTag === "ja-x-fixture");
+  assert.equal(variant.distinctGenreCount, 1);
+});
+
 test("rejects duplicate record IDs and languages outside the fixed scope", () => {
   assert.throws(() => assessMultilingualCorpusReadiness({
     records: [record("es", 0), record("es", 0)]

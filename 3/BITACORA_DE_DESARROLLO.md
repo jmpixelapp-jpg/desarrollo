@@ -1,3 +1,9 @@
+### 2026-11-30 — Revalidación CI del HEAD y persistencia del bloqueo externo
+
+- HEAD documental `8ba7e01dc3fff2454ed6d61b06e57654010128c9`: Área 3 [#46550857788](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550857788) terminó **SUCCESS** (typecheck, build y tests).
+- Área 2→3 [#46550857851](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550857851): typecheck/build, suite Área 3 e integración real pasaron; volvió a fallar la suite unitaria de Área 2 por el escáner de imports (`], key:`) en `2/src/verbal-ellipsis-candidates.ts`. No se modifica Área 2.
+- Integración global [#46550857475](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550857475): typecheck/build y suite Área 1 pasaron; suite Área 2 volvió a fallar. En la última consulta aún ejecutaba los pasos restantes de Área 3/integración.
+
 ### 2026-11-30 — Resultado de integraciones cruzadas posteriores
 
 - **Área 3:** workflow [#46550716112](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716112), commit `f8619e3e42dfdfb34739061f2ee4efb251831f17`, terminó **SUCCESS**.

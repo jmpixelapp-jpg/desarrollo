@@ -3166,3 +3166,10 @@ Se detectó que identificadores diferentes podían ocultar el mismo contenido fu
 
 
 Confirmación posterior: la integración global para el commit `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS con Área 1 892/892, Área 2 715/715, Área 3 1126/1126 e integración 21/21, cero fallos (workflow #46554548817).
+
+
+### 2026-12-01 — Readiness 0.4.0: alcance y cobertura por variante
+
+La puerta de adquisición ahora puede recibir el inventario explícito de variantes objetivo desde los manifiestos de Área 1. Se validan los tags BCP 47, se rechazan registros fuera del alcance y se muestran variantes objetivo/cubiertas/ausentes por idioma. Si falta una variante, el idioma no obtiene `candidate-ready`; sin mapa declarado se conserva `not-scoped`, evitando declarar cobertura regional por inferencia.
+
+Pruebas de variantes completas, faltantes, fuera de alcance y listas duplicadas. CI de Área 3: **1129/1129**, cero fallos (run #46555196077). Integración global #46555196084 seguía en ejecución. No se recibieron datos propios autorizados; corpus real 0/30.

@@ -150,7 +150,7 @@ test("rechaza campos gold en recursos literarios y acepta solo revisión pending
   const input=makeResource(jsonl(validRows()),{
     review:{status:"rejected",reviewerReferences:["reviewer"],evidenceReference:"rejected"}
   });
-  assert.throws(()=>ingestSourceCorpusJsonlResource(input),/resource.review no es válido/);
+  assert.throws(()=>ingestSourceCorpusJsonlResource(input),/No se procesan recursos rechazados/);
 });
 
 test("no fusiona variantes: solo informa los tags que contiene el recurso",()=>{

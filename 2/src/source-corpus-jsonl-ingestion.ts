@@ -7,7 +7,7 @@ import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluati
 import { sha256Bytes, sha256Utf8, utf8ByteLength } from "./sha256-utf8.js";
 
 export type SourceCorpusFamily = "literary-corpus" | "dialogue-corpus" | "gold-evaluation";
-export type SourceCorpusReviewStatus = "pending" | "approved";
+export type SourceCorpusReviewStatus = "pending" | "approved" | "rejected";
 
 export interface SourceCorpusResourceManifest {
   readonly resourceId: string;
@@ -221,7 +221,7 @@ function readResource(value: unknown): SourceCorpusResourceManifest {
   }
   if (!isRecord(value.review) || Object.keys(value.review).some(key =>
       !["status","reviewerReferences","evidenceReference","reviewedAt","adjudicationReference"].includes(key)) ||
-      (value.review.status !== "pending" && value.review.status !== "approved") ||
+      (value.review.status !== "pending" && value.review.status !== "approved" && value.review.status !== "rejected") ||
       !Array.isArray(value.review.reviewerReferences) ||
       !value.review.reviewerReferences.every(item => typeof item === "string")) {
     throw new TypeError("resource.review no es válido.");
@@ -542,7 +542,8 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     const sources = new Set(documents.map(item => item.sourceId));
     const owners = new Set(documents.map(item => item.sourceOwnerId));
     const genres = new Set(documents.map(item => item.genre));
-    const partitions = [...new Set(documents.map(item => item.partition))].sort();
+    const partitions: ParsedCorpusDocument["partition"][] =
+      [...new Set(documents.map(item => item.partition))].sort();
     const missing: string[] = [];
     if (documents.length < MIN_DOCUMENTS) missing.push("Faltan documentos: mínimo " + MIN_DOCUMENTS + ".");
     if (sources.size < MIN_SOURCES) missing.push("Faltan fuentes independientes: mínimo " + MIN_SOURCES + ".");

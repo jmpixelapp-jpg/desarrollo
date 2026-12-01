@@ -2715,4 +2715,15 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] No descargar Common Voice ni usar `stage:own-data` hasta resolver la ruta y la custodia.
 - [ ] Si se habilita, verificar MP3↔TSV, hashes, duplicados, locale, privacidad y particiones por voz/prompt.
 
+## Nueva tarea P0 — encargo de corpus propios 30 idiomas
+
+- [x] Crear `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` con requisitos por documento, derechos, brief de autores y matriz inicial de 30 idiomas.
+- [ ] Designar responsable de encargos y custodio privado de contratos.
+- [ ] Aprobar brief y plantilla de cesión/licencia mediante revisión legal.
+- [ ] Reclutar/encargar creadores competentes por idioma; registrar únicamente contactos y acuerdos reales en custodia privada.
+- [ ] Recibir 3 documentos originales por idioma de al menos 2 fuentes/creadores y 2 géneros, con test documental disjunto.
+- [ ] Revisar gold con dos revisores y adjudicación.
+- [ ] Entregar archivos locales a Área 1 para staging y auditoría; Área 3 solo consume DTO.
+- [ ] No cambiar G-DATA-30 hasta que los 30 paquetes superen sus gates.
+
 

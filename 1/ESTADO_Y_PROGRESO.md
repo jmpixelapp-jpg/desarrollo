@@ -1735,3 +1735,17 @@ El conjunto de referencia suplementario pasó de la selección inicial de 7 arch
 **CI:** ejecución de la suite actualizada pendiente de confirmar. Una ejecución anterior había detectado dos defectos en la validación regional/suplementaria, corregidos en commits posteriores; no declarar el conjunto validado hasta revisar la nueva CI.
 
 **Sin promoción funcional:** referencia CLDR base 30/30 + 29 regionales content-bearing + 20 XML suplementarios; 5 XML identity-only se mantienen en manifiesto separado. Paquetes propios 0/30 READY_OFFLINE, variantes propias aprobadas 0/97, pares aprobados 0/1358; G-DATA-30 y LNG-012 permanecen bloqueadas.
+
+## 2026-11-30 — LNG-011B.10: adquisición de UCD 18.0.0 como referencia técnica
+
+Se incorporó una selección curada de 28 archivos de Unicode Character Database 18.0.0 desde `unicode-org/unicodetools`, commit inmutable `013a5971c6dd7b2129a4048a58a0db38d289f2dd`. Total: **10.214.045 bytes** de datos originales. El manifiesto `data/reference/ucd/18.0.0/MANIFEST.json` registra SHA-256, Git blob SHA, tamaño, ruta fuente y familia para cada archivo.
+
+La selección cubre scripts/extensions, propiedades de caracteres, width, propiedades índicas, line break, normalización/casing, shaping árabe, bidi, grapheme/word/sentence break y Emoji. Se preservó la licencia Unicode License V3 original en `data/reference/ucd/18.0.0/LICENSE`.
+
+Se añadió el verificador `scripts/verify-ucd-reference-data.mjs`, el comando `npm --prefix 1 run verify:ucd-reference` y la prueba `tests/ucd-reference-data.test.mjs`. La documentación detallada es `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
+
+**Validación:** el workflow de CI del commit que incorpora esta prueba debe confirmarse antes de marcar el verificador aprobado. Typecheck/build y test suite de área 1 se informarán por separado.
+
+**Límite:** UCD es referencia externa de propiedades Unicode, no diccionario, corpus ni gramática, y no identifica por sí sola idiomas naturales. La selección no es UCD completa; omite Unihan, BidiTest, charts PDF y software.
+
+**Sin promoción funcional:** paquetes propios 0/30; variantes propias aprobadas 0/97; pares familia×variante aprobados 0/1358; G-DATA-30 y LNG-012 continúan bloqueadas.

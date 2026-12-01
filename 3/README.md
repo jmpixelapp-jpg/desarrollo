@@ -287,3 +287,6 @@ Las referencias `snapshotReference` son únicas por documento en todo el manifie
 El auditor de snapshots canónicos también bloquea contenido vacío o solo espacios, texto no normalizado en Unicode NFC y caracteres de control inesperados. Esto es una comprobación de integridad técnica, no una evaluación lingüística ni una prueba de autenticidad.
 
 El auditor también contrasta el snapshot con la escritura Unicode esperada para cada uno de los 30 idiomas. Es un filtro heurístico para detectar incompatibilidades evidentes, no un detector de idioma ni una validación de hablantes nativos; chino simplificado/tradicional y escrituras compartidas requieren revisión humana.
+
+
+**Revisión sensible a escrituras:** además de la compatibilidad de escritura, se señalan proporciones muy bajas de la escritura esperada y controles bidireccionales Unicode para revisión humana. Se preservan ZWNJ/ZWJ, marcas combinantes y selectores de variación; no se eliminan caracteres de conformación legítimos.

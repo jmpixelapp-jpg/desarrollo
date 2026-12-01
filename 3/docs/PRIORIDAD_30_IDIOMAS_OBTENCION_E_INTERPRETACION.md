@@ -151,3 +151,8 @@ La inspección del manifiesto productor LNG-003D 1.1.0 confirmó que `kind`, `go
 La versión 0.2.0 del evaluador gold añade un resumen fijo de los 30 idiomas. La tabla incluye documentos test/evaluados, fenómenos gold disponibles, unidades analizadas/abstenidas y cobertura. Estados: `not-evaluated`, `partial`, `measured`. Un idioma medido en un fenómeno no se considera validado globalmente.
 
 Pruebas nuevas: ausencia de gold en los 30 y gold únicamente en español (29 restantes explícitamente no evaluados). No cambia la adquisición: 0/30 corpus completos acreditados.
+
+
+## 2026-12-01 — Control de alcance gold por unidad
+
+Se actualiza la prioridad de interpretación: cada unidad debe declarar revisión gold completa o pendiente, con dos revisores distintos y adjudicación explícita. Esto es necesario para contar negativos verdaderos (fenómeno revisado, sin span positivo) sin confundirlos con falta de datos. No altera los criterios de corpus real ni habilita interpretación sin originales autorizados.

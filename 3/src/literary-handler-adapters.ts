@@ -48,6 +48,8 @@ import { auditConversationFlow, type ConversationFlowTurnInput } from "./convers
 import { adaptConversationFlowReportToEditorialFindings } from "./conversation-flow-finding-adapter.js";
 import { auditDialogueQuality, type DialogueQualityUtteranceInput } from "./dialogue-quality-audit.js";
 import { adaptDialogueQualityReportToEditorialFindings } from "./dialogue-quality-finding-adapter.js";
+import { auditNarrativeContextGaps, type NarrativeContextDependencyInput } from "./narrative-context-gap-audit.js";
+import { adaptNarrativeContextGapReportToEditorialFindings } from "./narrative-context-gap-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -496,7 +498,8 @@ type EditorialWorkflowSourceOperation =
   | "character-knowledge-audit"
   | "character-dialogue-audit"
   | "conversation-flow-audit"
-  | "dialogue-quality-audit";
+  | "dialogue-quality-audit"
+  | "narrative-context-gap-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -541,8 +544,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 19) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 19 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 20) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 20 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -573,7 +576,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "character-knowledge-audit" &&
           source.operation !== "character-dialogue-audit" &&
           source.operation !== "conversation-flow-audit" &&
-          source.operation !== "dialogue-quality-audit") ||
+          source.operation !== "dialogue-quality-audit" &&
+          source.operation !== "narrative-context-gap-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -747,7 +751,35 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                                   ]
                                 } : data;
                               })()
-                            : descriptor.operation === "conversation-flow-audit"
+                            : descriptor.operation === "narrative-context-gap-audit"
+                              ? (() => {
+                                  const dependencies = descriptor.options.dependencies;
+                                  if (!Array.isArray(dependencies)) {
+                                    throw new TypeError("narrative-context-gap-audit requiere options.dependencies explícitas.");
+                                  }
+                                  const report = auditNarrativeContextGaps({
+                                    requestId: request.requestId, snapshot: document,
+                                    dependencies: dependencies as NarrativeContextDependencyInput[]
+                                  });
+                                  const adapted = adaptNarrativeContextGapReportToEditorialFindings({
+                                    auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                    snapshot: document, report
+                                  });
+                                  const partial = report.excludedAmbiguousDependencies > 0 ||
+                                    adapted.skippedSignalCount > 0;
+                                  const data = {
+                                    status: partial ? "partial" as const : "complete" as const,
+                                    findings: adapted.findings, limitations: adapted.limitations
+                                  };
+                                  return partial ? {
+                                    executionStatus: "partial" as const, data, warnings: [],
+                                    omissions: [
+                                      ...(report.excludedAmbiguousDependencies > 0 ? ["Se excluyeron " + report.excludedAmbiguousDependencies + " dependencias de contexto ambiguas."] : []),
+                                      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de contexto no convertibles."] : [])
+                                    ]
+                                  } : data;
+                                })()
+                              : descriptor.operation === "conversation-flow-audit"
                               ? (() => {
                                   const turns = descriptor.options.turns;
                                   if (!Array.isArray(turns)) {

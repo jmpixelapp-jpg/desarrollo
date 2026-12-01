@@ -391,3 +391,12 @@ Comandos: `verify:original-language-samples`, `verify:regional-variant-seeds`, `
 ## Resultado CI vigente de la colección propia (2026-12-01)
 
 Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46696533948. El HEAD probado `f1be208209c51e006d0ac836c23ccc3ec76e5ba0` confirmó typecheck/build de las tres áreas; las pruebas 808–816 de las colecciones base/regionales pasaron; Área 1 997/1000 por tres fallos CLDR/UCD previos; Área 2 887/889; Área 3 1202/1206; integración 21/21. Workflow general FAILURE. El informe completo está en `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md` y los dos documentos OWN_ORIGINAL_REGIONAL_VARIANT_*.md. No contar los 291 borradores como corpus empírico ni como recursos aprobados.
+
+
+## Continuidad de adquisición — LNG-011B.20
+
+La familia `orthography-unicode` ya dispone de seis muestras preliminares para cada una de las 97 etiquetas objetivo:
+- 30 códigos base: 180 muestras registradas en paquetes funcionales con revisión pendiente.
+- 67 variantes regionales: 402 muestras nuevas en `drafts/orthography-regional-variants-67-v0.1.0/`.
+
+Ver `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`. Comando `npm --prefix 1 run verify:regional-orthography-drafts`. Esta ampliación regional es borrador no registrado: no actualiza manifiestos ni pares aprobados. La siguiente brecha de familia es `grapheme-segmentation` en las 97 variantes.

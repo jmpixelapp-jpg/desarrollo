@@ -528,3 +528,20 @@ El anclaje debe publicarse/custodiarse en un sistema separado, con permisos de s
 ### 46.1. Integración del anclaje en cobertura
 
 El comando de cobertura acepta un cuarto argumento opcional después del manifiesto de respuestas, revisiones y ledger: \`external-anchor.json\`. Cuando se proporciona, el estado del ledger debe superar tanto la cadena interna como el anclaje externo para que se contabilicen autorizaciones activas. El resumen muestra \`admissionLedgerAnchorStatus\` para distinguir ausencia de anclaje y coincidencia validada.
+
+
+## 47. Importador controlado y snapshot de admisión — 2026-12-01
+
+Se incorpora \`scripts/multilingual-corpus-admission-import.mjs\`, invocable mediante:
+
+\`\`\`sh
+npm run corpus:admission-import -- /ruta/privada/responses.jsonl /ruta/privada/reviews.jsonl /ruta/privada/admission-ledger.jsonl /ruta/externa/admission-anchor.json /ruta/privada/admitted-snapshot.json
+\`\`\`
+
+El importador aplica una política de fallo cerrado. No crea el snapshot si falta el anclaje externo, si la cadena del ledger no es válida, si el anclaje no coincide, si falla la auditoría de bytes, si la revisión no es positiva y completa, si no coincide la respuesta, o si el autor/revisores del ledger no coinciden exactamente con las evidencias de recibo y revisión.
+
+Para cada autorización activa, vuelve a evaluar consentimiento vigente, originalidad declarada, ausencia de material de terceros, ausencia de traducción desde semilla compartida, privacidad del recibo y requisitos de revisión. Las respuestas denegadas o revocadas no se importan. El proceso no lee ni imprime el texto privado: solo incluye referencias de custodia, hash, tamaño, alcance lingüístico, identificadores de revisión y autorización.
+
+El artefacto generado es un **snapshot de referencias admitidas** (\`multilingual-controlled-admission-snapshot-0.1.0\`), no una copia del texto ni una incorporación material al corpus. El archivo se crea con modo exclusivo (\`wx\`) para impedir sobrescritura accidental. Los registros llevan \`admissionStatus: admitted-reference-only\`; \`countsAsHumanCorpus\` permanece en \`false\`. Un consumidor posterior deberá resolver las referencias mediante un proceso privado y autorizado, manteniendo controles de acceso y auditoría.
+
+Pruebas añadidas en \`tests/multilingual-corpus-admission-import.test.mjs\`: caso válido, ausencia de anclaje, anclaje alterado y discrepancia entre revisores y ledger. No se crean respuestas humanas ficticias ni se incrementa la cobertura real.

@@ -188,16 +188,16 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
 });
 
 
-test("usa el case-fold turco del proyecto y conserva offsets UTF-16",()=>{
-  const text="😀 İPEK llegó.";
+test("expande ß a ss sin perder el rango UTF-16 de la mención",()=>{
+  const text="😀 STRASSE llegó.";
   const result=discoverEntityMentions({
-    snapshot:snapshot(text,{language:"tr"}),
-    entities:[entity("ipek","İpek")]
+    snapshot:snapshot(text),
+    entities:[entity("strasse","Straße")]
   });
   assert.equal(result.findings.length,1);
   assert.equal(result.findings[0].evidence[0].start,3);
-  assert.equal(result.findings[0].evidence[0].end,7);
-  assert.equal(result.findings[0].evidence[0].excerpt,"İPEK");
+  assert.equal(result.findings[0].evidence[0].end,10);
+  assert.equal(result.findings[0].evidence[0].excerpt,"STRASSE");
 });
 
 test("el extractor de menciones no depende de normalizadores de texto del runtime",async()=>{

@@ -391,9 +391,8 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
     const bytes = filesByLanguage.get(language);
     if (!bytes) throw new Error("Falta el archivo de borrador del idioma " + language + ".");
     const activeValues = activeMap[language];
-    const hasActiveComparison = Array.isArray(activeValues);
     const activeIds = new Set<string>();
-    if (hasActiveComparison) {
+    if (Array.isArray(activeValues)) {
       for (const value of activeValues) {
         if (typeof value !== "string" || !/^[A-Z][A-Z0-9_]{0,95}$/u.test(value)) {
           throw new TypeError(language + ": activeConceptIds contiene un ID inválido.");
@@ -401,7 +400,7 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
         if (activeIds.has(value)) throw new Error(language + ": activeConceptIds contiene duplicados.");
         activeIds.add(value);
       }
-      checkedActiveLanguages += 1;
+      if (activeIds.size === 48) checkedActiveLanguages += 1;
     }
     const result = validateDraftFile(language, bytes, registryEntry, activeIds);
     results.push(result);

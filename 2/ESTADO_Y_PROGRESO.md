@@ -988,3 +988,17 @@ Se añadió un extractor propio que recupera spans de líneas, saltos CRLF/LF/CR
 - No se detectaron fallos de pruebas en estos workflows. La advertencia de deprecación de runtime de actions pertenece a la infraestructura GitHub Actions, no a las pruebas de Área 2.
 
 Esta CI no cambia el estado de aceptación lingüística: G-DATA-30 continúa 0/30 y G-EXTRACT-30 0/30 integral validado. Los fixtures de los 30 códigos son sintéticos; faltan paquetes de recursos y corpus auténticos propios, gold, revisión y métricas por variante. Interpretación bloqueada.
+
+
+## CI global 0.12.30
+
+**Commit:** `bb82ed37d0b8ac7457a9c62d5ef0bfd9fad7cfab`. **Resultado:** SUCCESS.
+
+- Typecheck/build de Áreas 1, 2 y 3: aprobados.
+- Área 1: **892/892**.
+- Área 2: **1115/1115**.
+- Área 3: **699/699**.
+- Integración global 1→2→3: **21/21**.
+- Workflow Área 2→3: Área 2 **1115/1115**, Área 3 **699/699**, integración **15/15**.
+
+Los tests incluyen los diez grupos de `source-structure-observations.test.mjs`; los resultados son técnicos y no convierten fixtures sintéticos en corpus gold. G-DATA-30 y G-EXTRACT-30 siguen 0/30 integral y la interpretación continúa bloqueada.

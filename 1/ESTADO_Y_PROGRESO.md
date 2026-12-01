@@ -1858,3 +1858,16 @@ Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language
 Se prepararon 180 muestras originales (6 × 30 idiomas base) para la familia candidata `punctuation-typography`: cierre de enunciado, pregunta, cita, diálogo, cifra/fecha y puntos suspensivos. Se conservan como borrador no registrado en `data/own-language-packs/drafts/punctuation-typography-v0.1.0/`. No se modificaron los 30 manifiestos ni los contratos de otras áreas.
 
 La revisión nativa y la confirmación formal de derechos siguen pendientes. El lote no es corpus humano, gold ni norma tipográfica; solo cubre tags base. Verificación técnica: `npm --prefix 1 run verify:punctuation-drafts`. La suite nueva incluye prueba positiva y alteración negativa de bytes. No se afirma calidad lingüística aprobada por pasar el verificador. G-DATA-30 sigue BLOQUEADA; 0/30 READY_OFFLINE; sin efecto en cobertura declarada o aprobada.
+
+
+## Evidencia CI — muestras tipográficas v0.1.0 (2026-12-01)
+
+Commit de datos probado: \`d72fd65bd40637e3573d917f25a077d64a373fdd\`.
+
+- Typecheck y build de las áreas 1, 2 y 3: **correctos**.
+- Área 1: **934/937** pruebas. Las dos pruebas nuevas del lote pasaron (180 filas/30 idiomas y rechazo de alteración de bytes). Los tres fallos restantes corresponden a referencias CLDR/UCD: hashes suplementarios, conteo UCD 29 frente a 28 y digest de \`auxiliary/LineBreakTest.txt\`.
+- Área 2: **798/800**. Dos módulos de prueba existentes fallaron al parsearse por sintaxis en \`2/tests/entity-mentions.test.mjs\` y \`2/tests/reviewed-descriptive-references.test.mjs\`. Área 1 no modificó esa carpeta.
+- Área 3: **1180/1180**. Integración real entre áreas: **21/21**.
+- El workflow global terminó en **FAILURE**; no se declara CI global verde.
+
+El lote permanece como borrador fuera de \`manifest.resources\`, con revisión nativa y confirmación formal de derechos pendientes. No es corpus empírico ni gold, solo cubre tags base y no añade cobertura aprobada. G-DATA-30 sigue BLOQUEADA; 0/30 paquetes READY_OFFLINE.

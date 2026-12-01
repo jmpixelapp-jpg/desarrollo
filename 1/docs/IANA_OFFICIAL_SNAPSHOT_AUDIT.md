@@ -7,7 +7,7 @@
 
 ## Objetivo y aceptación
 
-La prueba de conformidad debe ejecutar la misma ruta de la herramienta de release sobre un snapshot completo, en lugar de extrapolar resultados de fixtures pequeños. La aceptación exige: File-Date exacta, SHA-256 de bytes UTF-8, longitud binaria, 9.298 registros, distribución por los siete tipos conocidos, recuentos Scope, parser estructural aceptado, validador semántico sin incidencias y salida CLI `matched`.
+La prueba de conformidad debe ejecutar la misma ruta de la herramienta de release sobre un snapshot completo, en lugar de extrapolar resultados de fixtures pequeños. La aceptación exige: File-Date exacta, SHA-256 de bytes UTF-8, longitud binaria, 9.298 registros, distribución por los siete tipos conocidos, recuentos Scope, parser estructural aceptado, validador semántico con cero errores (y advertencias históricas clasificadas) y salida CLI `matched`.
 
 ## Pin de conformidad
 
@@ -58,3 +58,21 @@ Los datos de Protocol Registries están dedicados a CC0 1.0 por la declaración 
 El hash confirma igualdad con el pin de prueba, no autentica la conexión ni el origen del archivo. Aunque las marcas se contrastaron con el endpoint oficial, esta adquisición a partir de un mirror no equivale a una firma digital o a una descarga TLS verificada del snapshot. El pin del fixture **no** se debe usar como manifiesto de producción. El host debe obtener el snapshot por HTTPS con validación TLS y proteger el trust anchor por firma, configuración de build confiable o proceso de release independiente.
 
 Superar esta prueba valida el parsing y las reglas de metadatos implementadas sobre esta edición completa del registro. No valida detector de idioma, variantes detectadas desde manuscritos, segmentación de los 30 idiomas, recursos lingüísticos ni ninguno de los 870 pares de traducción.
+
+
+## LNG-001F — clasificación explícita de advertencias del snapshot oficial
+
+La primera auditoría completa permitió parsear los 9.298 registros, pero el validador detectó colisiones históricas de `Description`. La revisión de RFC 5646 §§3.1.5–3.1.6 distingue las colisiones de alias con sustitución de los registros deprecated que declaran expresamente que no tienen `Preferred-Value`: estos últimos no tienen mapeo de reemplazo y el motor no debe inventarlo. Además, las designaciones `AA`, `ZZ`, `QM..QZ` y `XA..XZ` comparten intencionalmente la descripción `Private use`, al estar reservadas para uso privado como regiones.
+
+La API separa ahora:
+- `valid`: cero errores y cero advertencias.
+- `valid-with-warnings`: cero errores; todas las excepciones permanecen listadas y tipificadas.
+- `invalid`: al menos un error estructural o de metadatos.
+
+El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El verificador de snapshot puede devolver `matched` si la huella/fecha/recuento coinciden y el validador queda en `valid` o `valid-with-warnings`; nunca acepta `invalid`.
+
+**Advertencias conocidas en File-Date 2026-11-18:** 23 registros de idioma deprecated sin `Preferred-Value` que comparten descripción con el código vigente (agp, baz, bjq, daf, djl, duj, gji, kpp, kxu, lno, nbf, nlr, rmr, sap, sdm, sul, wgw, wiw, wit, wya, yen, yiy, zua); y cuatro designaciones regionales de uso privado (AA, ZZ, QM..QZ, XA..XZ). Total esperado: 27 advertencias, cero errores. No se generan sustituciones automáticas para los 23 idiomas sin Preferred-Value. Las colisiones con dos códigos activos o con Preferred-Value incompatibles siguen siendo errores.
+
+**Pruebas:** se incorporan escenarios sintéticos para la advertencia por ausencia explícita de reemplazo, las cuatro regiones privadas y una colisión real de Preferred-Value que continúa siendo error. La prueba del snapshot completo exige 9.298 registros, las siete categorías, conteos Scope, 23+4 advertencias y cero errores. Typecheck/build y CI integrada del snapshot actualizado: pendientes hasta el resultado del commit más reciente.
+
+**Interpretación:** `valid-with-warnings` no equivale a afirmar conformidad normativa perfecta de cada dato editorial del registro. Significa que la estructura y las reglas bloqueantes implementadas pasan, mientras las excepciones del origen permanecen visibles, reproducibles y sin canonización inventada.

@@ -281,6 +281,29 @@ function runVariantTextUnitProbe(language,variantTag,sourceText) {
     fail("el probe de unidades textuales quedó parcial para "+variantTag+".");
   }
   const unitSpanCount=assertPartitionSpans(text,result.units,"text-unit partition "+variantTag);
+  const partial=observeNarrativeTextUnits({
+    projectId:"assistant-generated-corpus-text-unit-budget-qa",
+    documentId:"unit-budget-probe-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text,
+    sourceFormat:"txt"
+  },{maxUnits:1});
+  const firstPartialUnit=partial.units[0];
+  if(partial.status!=="partial"||partial.units.length!==1||
+     !firstPartialUnit||firstPartialUnit.start!==0||
+     partial.processedTextUnits!==firstPartialUnit.end||
+     !partial.unprocessedRange||
+     partial.unprocessedRange.start!==firstPartialUnit.end||
+     partial.unprocessedRange.end!==text.length||
+     partial.unprocessedRange.start>=partial.unprocessedRange.end||
+     text.slice(partial.unprocessedRange.start,partial.unprocessedRange.end)!==
+       text.slice(firstPartialUnit.end)) {
+    fail("el probe parcial no conservó la cola exacta al agotar maxUnits para "+variantTag+".");
+  }
+  const partialSpanCount=assertPartitionSpans(text.slice(0,partial.processedTextUnits),
+    partial.units.map(unit=>({...unit,end:unit.end,surface:text.slice(unit.start,unit.end)})),
+    "partial text-unit prefix "+variantTag);
   const surfaces=result.wordCandidates.map(unit=>unit.surface);
   let expectedStrategy="whitespace-orthographic";
   let expectedUnresolved=[];
@@ -334,6 +357,12 @@ function runVariantTextUnitProbe(language,variantTag,sourceText) {
     unresolvedSurfacePreserved:JSON.stringify(unresolved)===JSON.stringify(expectedUnresolved),
     checkedUnitSpans:unitSpanCount,
     processedTextUnits:result.processedTextUnits,
+    budgetStatus:partial.status,
+    budgetProcessedTextUnits:partial.processedTextUnits,
+    budgetUnprocessedStart:partial.unprocessedRange.start,
+    budgetUnprocessedLength:partial.unprocessedRange.end-partial.unprocessedRange.start,
+    budgetOmissionPreserved:true,
+    budgetCheckedSpans:partialSpanCount,
     algorithmCoverage:result.algorithmCoverage
   });
 }
@@ -535,6 +564,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
   let textUnitProbeCandidateCount=0;
   let textUnitProbeUnresolvedRunCount=0;
   let textUnitProbeCheckedSpans=0;
+  let textUnitBudgetPartialCount=0;
+  let textUnitBudgetUnprocessedTextUnits=0;
+  let textUnitBudgetCheckedSpans=0;
   for(const language of registry.languages) {
     for(const tag of language.variantTags) {
       const sourceText=unitProbeSourceByLanguage.get(language.baseLanguage);
@@ -544,6 +576,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       textUnitProbeCandidateCount+=probe.wordCandidateCount;
       textUnitProbeUnresolvedRunCount+=probe.unresolvedRunCount;
       textUnitProbeCheckedSpans+=probe.checkedUnitSpans;
+      if(probe.budgetStatus==="partial")textUnitBudgetPartialCount+=1;
+      textUnitBudgetUnprocessedTextUnits+=probe.budgetUnprocessedLength;
+      textUnitBudgetCheckedSpans+=probe.budgetCheckedSpans;
     }
   }
 
@@ -638,6 +673,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     textUnitProbeCandidateCount,
     textUnitProbeUnresolvedRunCount,
     textUnitProbeCheckedSpans,
+    textUnitBudgetPartialCount,
+    textUnitBudgetUnprocessedTextUnits,
+    textUnitBudgetCheckedSpans,
     textUnitProbeVariants:Object.freeze(textUnitProbeSummaries),
     adversarialStressVariants:Object.freeze(stressProbeSummaries),
     languages:Object.freeze(languages),

@@ -237,7 +237,7 @@
     {
       "path": "common/main/root.xml",
       "bytes": 267305,
-      "sha256": "7447cc014ecf1ce2629f061c62bce6aee3c0ff4de40c25e6669408d3fd971ace",
+      "sha256": "7447cc014ec93a1425a2ab51e3d2b5cc48e6865c95350caa0fca36cbebcc93e6",
       "license": "Unicode-3.0",
       "purpose": "root locale fallback"
     }

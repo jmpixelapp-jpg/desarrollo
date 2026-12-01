@@ -237,3 +237,12 @@ El auditor bloquea el carácter Unicode de reemplazo U+FFFD (canonical-text-repl
 Se exponen observaciones no bloqueantes: canonical-text-short-review (menos de 40 puntos de código; revisar completitud, no es un mínimo de admisión); canonical-text-whitespace-heavy-review (más del 45 % de espacios en textos de al menos 40 puntos); y canonical-text-repeated-paragraph-review (párrafos normalizados idénticos de al menos 80 caracteres). Refranes, formularios y estribillos pueden repetir contenido legítimamente.
 
 Las observaciones no cambian verified-bytes, no alteran la admisión ni prueban plagio, truncamiento, idioma o mala calidad. Se propagan por registro, variante e idioma. No se usa puntuación final como detector automático de truncamiento porque no sería fiable entre 30 idiomas y géneros.
+
+
+### 26. Controles de escritura y caracteres direccionales
+
+Además de la presencia mínima de caracteres de la escritura esperada (sección 24), el auditor emite observaciones no bloqueantes para snapshots de al menos 100 puntos de código cuando la escritura esperada representa menos del 15 % del texto (canonical-text-low-expected-script-ratio-review). Es una señal de posible extracción contaminada, texto predominantemente ajeno o contenido mixto; no demuestra que el idioma sea incorrecto y no altera la admisión.
+
+También se marca para revisión el uso de controles bidireccionales de formato/aislamiento Unicode U+202A–U+202E y U+2066–U+2069 (canonical-text-bidi-control-review). Estos caracteres pueden ser legítimos en documentos con texto bidireccional o contenido mixto; la observación exige inspeccionar el contexto, no eliminarlos automáticamente.
+
+Se preservan los caracteres de unión U+200C (ZWNJ) y U+200D (ZWJ), importantes para la ortografía y conformación en persa, árabe y varias escrituras índicas. No se consideran controles bidi sospechosos. Los selectores de variación y marcas combinantes tampoco se eliminan. Ninguna normalización destructiva se aplica al snapshot; la única normalización exigida continúa siendo NFC.

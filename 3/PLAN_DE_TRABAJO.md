@@ -2500,3 +2500,13 @@ Las casillas completadas describen trabajo escrito; la validación CI debe verif
 - [x] Corregir el primer fallo de typecheck (accesos de índice posiblemente indefinidos en el parser BCP 47) antes de aceptar la ejecución final.
 
 Los resultados prueban el contrato y las suites técnicas; no convierten fixtures sintéticos en corpus reales ni cambian la cobertura lingüística.
+
+
+## 2026-11-30 — Resumen explícito de evaluación para 30 idiomas
+
+- [x] Extender el informe gold para que siempre emita una fila por cada uno de los 30 idiomas.
+- [x] Exponer por idioma documentos test/evaluados, fenómenos presentes, cantidad gold, unidades analizadas/abstenidas, cobertura y estado.
+- [x] Distinguir `not-evaluated`, `partial` y `measured`; `measured` se limita a los grupos de fenómeno realmente incluidos.
+- [x] Añadir pruebas que demuestran que una ejecución con datos de un solo idioma no oculta los otros 29.
+- [ ] Conectar paquetes auténticos de Área 1 y anotaciones gold adjudicadas, sin usar fixtures sintéticos como corpus.
+- [ ] Ejecutar métricas por idioma/variante/fenómeno/género cuando exista evidencia autorizada.

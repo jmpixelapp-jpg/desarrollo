@@ -134,17 +134,20 @@ export function segmentMultilingualText(input: MultilingualSegmentationInput): M
   const limit = input.maxUnits ?? MAX_SEGMENTATION_UNITS;
   if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError("maxUnits debe ser un entero no negativo.");
   if (input.text.length > limit) throw new RangeError("El texto supera el límite de unidades UTF-16.");
-  const noWordBoundaries = NO_SPACE_WORD_BOUNDARIES.has(input.language);\n  const tokens = noWordBoundaries ? splitLexiconTokens(input.text, input.language as "zh" | "ja" | "th") : splitWhitespaceTokens(input.text);
+  const noWordBoundaries = NO_SPACE_WORD_BOUNDARIES.has(input.language);
+  const tokens = noWordBoundaries
+    ? splitLexiconTokens(input.text, input.language as "zh" | "ja" | "th")
+    : splitWhitespaceTokens(input.text);
   return Object.freeze({
     language: input.language,
-    paragraphs: Object.freeze(splitParagraphs(input.text)),
-    sentences: Object.freeze(splitSentences(input.text, input.language)),
+    tokens: Object.freeze(tokens),
+    tokenization: noWordBoundaries ? "lexicon-baseline-with-unknowns" : "whitespace-baseline",
     tokens: Object.freeze(noWordBoundaries ? [] : splitWhitespaceTokens(input.text)),
     tokenization: noWordBoundaries ? "word-segmentation-unavailable" : "whitespace-baseline",
     warnings: Object.freeze([
       "Los límites de oración son heurísticos: abreviaturas, decimales, citas y puntuación literaria requieren revisión contextual.",
       ...(noWordBoundaries
-        ? ["Se usa un léxico interno pequeño con coincidencia más larga; las unidades desconocidas se marcan como unresolved-unit y no equivalen a palabras verificadas."]
+      "Los offsets son índices UTF-16 sobre el texto original; no se normaliza ni modifica la entrada."
         : ["Los tokens son unidades separadas por espacios, no análisis morfológico ni validación léxica."]),
       ...(noWordBoundaries ? ["El léxico es incompleto y no resuelve segmentación contextual, flexión ni ambigüedad."] : []),\n      "Los offsets son índices UTF-16 sobre el texto original; no se normaliza ni modifica la entrada."
     ])

@@ -42,3 +42,8 @@ El archivo `own-regional-variant-supplement-134-v0.1.0.jsonl` añade dos muestra
 ## Orthography regional variants — 67 tags / 402 samples (LNG-011B.20)
 
 Se añadió `orthography-regional-variants-67-v0.1.0/` con seis tipos propios de muestra para cada una de las 67 variantes adicionales (402 registros): escritura base, secuencia distintiva, composición/combinación, puntuación, cifras y texto mixto. Borrador no registrado; no altera recursos funcionales ni G-DATA-30. Índice y SHA-256 están en `registry.json`; comando `npm run verify:regional-orthography-drafts`. Revisión nativa y derechos pendientes.
+
+
+## Resultado de integridad — orthography regional variants v0.1.0
+
+Se corrigió el espacio final detectado por CI en una muestra mixta y se recalcularon todos los codepoints/digests. Digest final: `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`; 409.466 bytes; 402 registros; 67 variantes × 6 tipos. Los cuatro tests nuevos pasaron en workflow 46699327222 (819–822). Typecheck/build correctos; CI global sigue FAILURE por tres verificaciones CLDR/UCD previas en Área 1 y seis fallos de readiness/report/locale en Área 3. La colección permanece en borradores con revisión y derechos pendientes.

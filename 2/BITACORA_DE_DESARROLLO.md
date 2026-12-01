@@ -2490,3 +2490,12 @@ Se amplió el fixture para generar una fuente dialogal. Nueva regresión: mismo 
 Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md. Commits: regla 54f96f82530266360d335f6a4e42ae35c035ec5e; test de familia 0a0c5d634b5a63ca659353a7e311429c7bc40063; campos canónicos 351640b47ebec6f515eed2eab50e9ce55f2a0be7; prueba depurada 370a3b39bc2dbc542b82d20b2022ea1371ff798a; versión 8ddd46d1e720b6c6cc3f8c7ea8c682beabdee1d7.
 
 CI del HEAD DATA-30 aún pendiente de consulta. No declarar typecheck/build/tests aprobados. No hubo corpus nuevo; G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA. No se modificaron Área 1, Área 3 ni sus manifiestos.
+### DATA-30.1 — registrar identidad de recurso aunque falte el JSONL (2026-12-01)
+
+Se encontró que el preflight continuaba sin consultar resource.json cuando documents.jsonl tenía cero bytes. La plantilla vacía normal no debe bloquearse, pero una declaración resource.json con resourceId parseable constituye un claim de identidad: no puede reutilizarse en otro slot mientras se omite el payload. El nuevo flujo conserva not-received cuando falta resource.json; cuando existe y declara un resourceId no vacío, marca el slot blocked por payload vacío y registra la identidad en el mapa transversal.
+
+Prueba añadida: slot inglés con JSONL vacío y metadatos válidos, más slot regional que reutiliza ese ID con payload independiente; ambos blocked, un grupo de duplicación, dos slots afectados y reporte sin ID/texto. Se conserva la prueba de 194 slots vacíos not-received.
+
+Paquete 0.12.79, informe 0.5.0. Commits: implementación 052b9eb16d7779c24bceda1af7ca0363192ae5cc; test 8aaa62ecbc4a050232972e5d0b2930956f297b54; versionado informe 2a14ec5d75e216aefe471d5904df19e0e78f8414; pruebas versión  ac9ee4c17d672dc927c36c6f39cb259a995b3796; package 2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7; ficha d8387dc00d1339e48117e10fba638d73541ab392.
+
+CI del HEAD DATA-30.1 pendiente. No declarar build/typecheck/suite aprobados. Sin entrada empírica nueva: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

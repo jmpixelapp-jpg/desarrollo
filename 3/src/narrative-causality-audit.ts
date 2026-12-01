@@ -207,12 +207,62 @@ export function auditNarrativeCausality(
     links.push(link);
   }
 
+  const causalRelations = new Set<CausalRelationKind>([
+    "causes", "contributes-to", "enables", "prevents"
+  ]);
+  const adjacency = new Map<string, Array<{ target: string; link: NarrativeCausalLinkInput }>>();
+  for (const eventId of events.keys()) adjacency.set(eventId, []);
+  for (const link of links) {
+    if (!causalRelations.has(link.relation)) continue;
+    adjacency.get(link.causeEventId)?.push({ target: link.effectEventId, link });
+  }
+  for (const edges of adjacency.values()) {
+    edges.sort((a, b) => a.target.localeCompare(b.target) || a.link.linkId.localeCompare(b.link.linkId));
+  }
+
+  // DFS detects directed cycles in supported causal edges only. Each cycle is
+  // emitted once by its sorted set of link IDs; correlations never enter the graph.
+  const visitState = new Map<string, 0 | 1 | 2>();
+  const nodeStack: string[] = [];
+  const edgeStack: NarrativeCausalLinkInput[] = [];
+  const reportedCycles = new Set<string>();
+  const visit = (eventId: string): void => {
+    visitState.set(eventId, 1);
+    nodeStack.push(eventId);
+    for (const edge of adjacency.get(eventId) ?? []) {
+      const targetState = visitState.get(edge.target) ?? 0;
+      if (targetState === 0) {
+        edgeStack.push(edge.link);
+        visit(edge.target);
+        edgeStack.pop();
+      } else if (targetState === 1) {
+        const cycleStart = nodeStack.lastIndexOf(edge.target);
+        if (cycleStart < 0) continue;
+        const cycleNodes = nodeStack.slice(cycleStart);
+        const cycleEdges = [...edgeStack.slice(cycleStart), edge.link];
+        const cycleKey = cycleEdges.map(item => item.linkId).sort().join("|");
+        if (reportedCycles.has(cycleKey)) continue;
+        reportedCycles.add(cycleKey);
+        const cycleEvidence = [
+          ...cycleNodes.map(id => events.get(id)?.evidence).filter((item): item is TextEvidence => item !== undefined),
+          ...cycleEdges.map(item => item.evidence)
+        ];
+        signals.push(makeSignal("causal-cycle-detected", cycleNodes, cycleEvidence, {
+          ...edge.link,
+          linkId: cycleEdges.map(item => item.linkId).sort().join(",")
+        }));
+      }
+    }
+    nodeStack.pop();
+    visitState.set(eventId, 2);
+  };
+  for ((const eventId of [...events.keys()].sort())) {
+    if ((visitState.get(eventId) ?? 0) === 0) visit(eventId);
+  }
+
   const incomingCausal = new Set<string>();
   for (const link of links) {
-    if (link.relation === "causes" || link.relation === "contributes-to" ||
-        link.relation === "enables" || link.relation === "prevents") {
-      incomingCausal.add(link.effectEventId);
-    }
+    if (causalRelations.has(link.relation)) incomingCausal.add(link.effectEventId);
   }
   let independentEventCount = 0;
   let unknownAssessmentCount = 0;

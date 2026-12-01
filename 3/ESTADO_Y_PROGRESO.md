@@ -3229,3 +3229,17 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Commits: `0c1ee54`, `fa5a74f`, `0cfc3e9`, `c51dbb0`, `69ecad8`.
 - No autentica personas ni califica contenido; anexos humanos aprobados 0/97, corpus empírico 0.
 - Typecheck/build/suite pendientes de ejecución.
+
+
+### 2026-12-01 — Verificación CI y corrección de fixtures de procedencia
+
+- [x] Type-check de Área 3 aprobado en GitHub Actions.
+- [x] Build y suite completa aprobados: 1.248/1.248 pruebas, 0 fallidas, en commit 145b88d0d76ccd1dfee212d54ebd65efab9a25ab.
+- [x] Corregidos fixtures de 97 variantes para usar snapshots únicos y escrituras explícitas Hans/Hant cuando el tag lo declara.
+- [x] Corregidos fixtures de registros repetidos de un mismo documento para conservar titular, referencia de fuente, digest y snapshot coherentes.
+- [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
+- Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
+- La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.
+
+
+**Datos:** 0 documentos humanos originales acreditados, 0 admitidos y 0/97 variantes empíricas validadas. Los anexos gold humanos aprobados siguen en 0/97.

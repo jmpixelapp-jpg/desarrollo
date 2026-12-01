@@ -2468,3 +2468,12 @@ Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e
 - La prueba acoplada a `1/dist` ya no existe.
 
 **Lectura correcta:** el consumidor Área 3 y los puentes de integración actuales funcionan en este snapshot; la suite unitaria de Área 2 conserva un fallo de expectativa de versión. La adquisición real de Área 1 para los 30 idiomas no queda validada por la suite de Área 3.
+
+## Reauditoría de adquisición UTF-32 y CI — HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`
+
+- Se revisó el HEAD actual y se confirmó que el lector de Área 1 declara y decodifica UTF-32LE/BE, pero el modelo canónico de Área 1 todavía no acepta esos valores en sus validadores de encoding/BOM ni contempla un BOM de cuatro bytes en `expectedBom`.
+- El adaptador canónico de Área 2 también continúa sin incorporar UTF-32LE/BE en sus tipos/validadores. El bloqueo externo permanece abierto; no se modificó ningún archivo fuera de `3/`.
+- Los workflows recientes #46546265798 (Área 2→3) y #46546265787 (global 1→2→3) finalizaron SUCCESS. Esto acredita esos jobs, no una cobertura específica UTF-32 ni la Puerta A.
+- No se encontró evidencia suficiente para declarar adquisición real 30/30. Las pruebas de DTO serializado del consumidor siguen siendo pruebas de contrato con fixture, no ejecución del lector productor.
+- **Estado de puertas:** Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA.
+- **Siguiente tarea prioritaria:** solicitar/coordinar la ampliación de canonicalización UTF-32 en Áreas 1 y 2 y exigir fixture serializado trazable del productor. En Área 3, mantener prueba de consumo por contrato y no reintroducir imports de módulos privados.

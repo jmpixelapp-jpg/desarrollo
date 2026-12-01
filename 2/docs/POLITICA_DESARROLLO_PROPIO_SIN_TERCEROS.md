@@ -96,8 +96,8 @@ Si una respuesta no se conoce, el componente queda **PENDIENTE DE AUDITORÍA** y
 1. Leer `INSTRUCCIONES_IA.md` y esta política antes de tocar código.
 2. Leer `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, la matriz, el backlog, el inventario maestro y la bitácora.
 3. Revisar el HEAD de `main` y los cambios recientes; no sobrescribir trabajo concurrente ni editar fuera de `2/`.
-4. Ejecutar primero la auditoría de cumplimiento `OWN-02-01` de manifiestos, lockfiles, imports, carga dinámica, procesos externos, workflows y recursos. No borrar ni sustituir dependencias sin revisar consumidores y pruebas.
-5. Después continuar la prioridad P0 real de adquisición en los 30 idiomas: auditoría de señales, brechas, recursos autorizados/propios, extracción funcional, corpus y métricas. No saltar a interpretación.
+4. Consultar el informe `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`; no repetir controles ya ejecutados si no cambió el código. Completar los pendientes: árbol transitivo/lockfile, procedencia de tablas lingüísticas, algoritmos Unicode propios y validación CI. No borrar ni sustituir dependencias sin revisar consumidores y pruebas.
+5. Continuar la prioridad P0 real de adquisición en los 30 idiomas: obtener señales del texto fuente, ampliar algoritmos propios, generar corpus propios revisados, medir brechas y documentar recursos. No saltar a interpretación.
 6. Implementar la solución propia dentro de `2/`, añadir pruebas, ejecutar validaciones y documentar resultados exactos.
 7. Si una capacidad requiere otra área, documentar el contrato o propuesta dentro de `2/`; no editar archivos ajenos.
 

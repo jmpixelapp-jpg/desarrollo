@@ -1,3 +1,9 @@
+## Índice y estado
+
+- [Índice operativo](INDICE_OPERATIVO.md)
+- [Matriz de reubicación de responsabilidades heredadas](docs/REUBICACION_RESPONSABILIDADES.md)
+- [Estado inicial de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
+
 # Carpeta 2 — Adquisición y preparación de datos de escritos
 
 **Fase 2 · Se abre tras RUNTIME-30.** Esta carpeta adquiere, produce, prepara y almacena escritos en los 30 idiomas, con procedencia y permisos verificables.

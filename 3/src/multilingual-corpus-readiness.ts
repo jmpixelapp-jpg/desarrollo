@@ -315,6 +315,29 @@ export function assessMultilingualCorpusReadiness(
   };
   markCrossLanguageDuplicates("sourceSha256", "duplicate-source-content-across-languages");
   markCrossLanguageDuplicates("canonicalTextSha256", "duplicate-canonical-content-across-languages");
+  const markCrossLanguagePartitionLeakage = (
+    keySelector: (record: MultilingualCorpusRecordEvidence) => string,
+    reason: string
+  ): void => {
+    const groups = new Map<string, MultilingualCorpusRecordEvidence[]>();
+    for (const record of records) {
+      const key = keySelector(record);
+      if (!nonEmpty(key)) continue;
+      const group = groups.get(key) ?? [];
+      group.push(record);
+      groups.set(key, group);
+    }
+    for (const group of groups.values()) {
+      if (unique(group.map(record => record.partition)).length < 2) continue;
+      for (const record of group) {
+        const reasons = crossLanguageReasons.get(record.recordId) ?? [];
+        reasons.push(reason);
+        crossLanguageReasons.set(record.recordId, reasons);
+      }
+    }
+  };
+  markCrossLanguagePartitionLeakage(record => record.sourceOwnerId, "source-owner-leaks-across-partitions");
+  markCrossLanguagePartitionLeakage(record => record.sourceReference, "source-reference-leaks-across-partitions");
 
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);

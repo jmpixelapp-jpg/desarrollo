@@ -906,3 +906,13 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Archivos:** se crea `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`; se actualiza `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` e instrucciones de arranque para exigir la revisión de fuentes.
 - **Límite:** reconocimiento web/documental solamente. No se descargaron archivos de datos, no se ha aprobado ninguna licencia de uso del proyecto, no se ha calculado ningún checksum de paquete local. Paquetes completos siguen 0/30 y G-DATA-30 bloqueada.
 - **Próximo paso:** LNG-011A.2, inspeccionar `README`/`LICENSE`/fuente textual/splits/tamaño/variantes de cada treebank concreto; solo los autorizados avanzan a LNG-011B.
+
+
+## 2026-11-30 — Consolidación de documentación y continuidad de Área 1
+
+- **Objetivo:** hacer que todo el trabajo de la carpeta sea localizable y retomable sin depender del contexto de una conversación.
+- **Documento nuevo:** `GUIA_MAESTRA_DOCUMENTACION.md`, con orden obligatorio de lectura, fuentes de verdad, estado por fase LNG-011A–D, familias de datos, límites de las fuentes candidatas, mapa de módulos/tests/scripts, validaciones, contratos y próximo procedimiento.
+- **Documentos operativos enlazados:** se actualiza `INSTRUCCIONES_IA.md`, `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`; la prioridad maestra ya conserva el detalle de requisitos y lista oficial de idiomas.
+- **Estado confirmado:** UD 2.19 presenta candidatos para 30/30, pero ninguno se considera aprobado ni adquirido. Recursos con derechos definitivos aprobados: 0 acreditados; paquetes completos locales: 0/30; corpus reales gold incorporados: 0 acreditados. G-DATA-30 continúa bloqueado y LNG-012 no se inicia.
+- **Alcance real de esta tanda:** consolidación documental y referencias cruzadas solamente. No se descargaron datos, no se modificó código TypeScript, no se alteró el contrato compartido y no se ejecutó una nueva CI de código como parte de esta actualización.
+- **Próximo paso:** LNG-011A.2, auditar repositorio por repositorio los treebanks/datasets candidatos, con licencia de anotación y derechos del texto fuente separados. Registrar decisión y evidencia por recurso antes de adquirirlo.

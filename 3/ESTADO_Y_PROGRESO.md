@@ -2369,3 +2369,10 @@ Prueba: `tests/character-memory-knowledge-workflow.integration.test.mjs`, con ej
 Se verificó el inventario: **27 adaptadores**, **27 pruebas unitarias**, **16 fuentes conectadas al workflow** y **11 adaptadores todavía sin fuente ejecutable**. La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` identifica por separado pruebas unitarias, composiciones editoriales locales y operaciones reales del workflow, y registra las rutas de objetos para evitar duplicación.
 
 La integración de memoria/conocimiento pasó Área 3 en el snapshot funcional: **1071/1071 pruebas**, typecheck/build correctos, cero fallos y cero omitidas (run #46542034265, commit de documentación `2e35ba05`). Área 2→3 pasó en #46542060918. La puerta global #46542060959 falló únicamente en una prueba de fixture IANA de Área 1 (`snapshot IANA completo: hash, todos los registros y metadatos sin incidencias`); no se atribuye a Área 3. La matriz de cobertura se añadió en `08e9f9a0bfe53d56d3f2d5ec6a509cacea838537`; sus workflows están pendientes.
+
+
+## 2026-11-30 — Diálogo de personajes conectado al workflow
+
+Se incorporó `character-dialogue-audit` como fuente 17 del workflow. Requiere `options.events` con hablante, destinatario, orden temporal, tipo de intervención, conocimiento previo cuando aplique, enlaces explícitos y evidencia exacta. Reutiliza `auditCharacterDialogue` y `adaptCharacterDialogueReportToEditorialFindings`. No evalúa la semántica de la respuesta ni deduce conocimiento o intención. Eventos ambiguos y señales omitidas se propagan como parcialidad.
+
+Prueba nueva: `tests/character-dialogue-workflow.integration.test.mjs`. La matriz pasa a **17 fuentes ejecutables y 10 adaptadores aún no registrados**. CI pendiente.

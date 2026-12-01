@@ -24,7 +24,7 @@ export interface SourceStructureObservationOptions {
 
 export interface SourceStructureObservationResult {
   readonly extractor: "narrative-intelligence/source-structure-observations";
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -67,7 +67,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.1.0" as const;
+export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.0" as const;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_ITEMS = 100_000;
@@ -93,6 +93,42 @@ const TERMINAL_CODE_POINTS: ReadonlySet<number> = new Set([
   0x2026, // ellipsis
   0x05c3 // Hebrew sof pasuq
 ]);
+
+// Extensiones ortográficas que no se comparten entre idiomas. La puntuación
+// común y la de otras escrituras sigue reconociéndose para admitir texto mixto.
+const NO_LANGUAGE_SPECIFIC_TERMINALS: ReadonlySet<number> = new Set();
+const LANGUAGE_SPECIFIC_TERMINALS: Readonly<Record<NarrativeLanguageCode, ReadonlySet<number>>> = Object.freeze({
+  en: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  zh: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  es: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  fr: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  de: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ru: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ja: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  pt: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  it: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ar: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ko: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  nl: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  hi: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  bn: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ur: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  tr: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  pl: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  sv: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  fa: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  id: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  vi: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  el: new Set([0x003b, 0x037e]), // Greek question mark: ; / ;
+  he: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  uk: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ro: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  cs: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  th: new Set([0x0e5a, 0x0e5b]), // Thai end-of-verse / end-of-chapter signs
+  da: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  no: NO_LANGUAGE_SPECIFIC_TERMINALS,
+  ta: new Set([0x0be4, 0x0be5]) // Tamil danda / double danda
+});
 
 const OPENING_OR_CLOSING_QUOTES = new Set<number>([
   0x0022, 0x0027, 0x0028, 0x0029, 0x005b, 0x005d, 0x007b, 0x007d,
@@ -281,12 +317,14 @@ function buildParagraphs(text: string, lines: readonly LineRecord[]): {
   });
 }
 
-function isTerminal(codePoint: number): boolean {
-  return TERMINAL_CODE_POINTS.has(codePoint);
+function isTerminal(language: NarrativeLanguageCode, codePoint: number): boolean {
+  return TERMINAL_CODE_POINTS.has(codePoint) ||
+    LANGUAGE_SPECIFIC_TERMINALS[language].has(codePoint);
 }
 
 function scanSentenceCandidates(
   text: string,
+  language: NarrativeLanguageCode,
   maxEnd: number,
   maxItems: number
 ): {
@@ -311,7 +349,7 @@ function scanSentenceCandidates(
     const codePoint = text.codePointAt(scan);
     if (codePoint === undefined) break;
     const width = codePoint > 0xffff ? 2 : 1;
-    if (!isTerminal(codePoint)) {
+    if (!isTerminal(language, codePoint)) {
       scan += width;
       continue;
     }
@@ -320,7 +358,7 @@ function scanSentenceCandidates(
     scan += width;
     while (scan < maxEnd) {
       const next = text.codePointAt(scan);
-      if (next === undefined || !isTerminal(next)) break;
+      if (next === undefined || !isTerminal(language, next)) break;
       scan += next > 0xffff ? 2 : 1;
     }
 
@@ -419,6 +457,7 @@ export function observeNarrativeSourceStructure(
   const paragraphResult = buildParagraphs(snapshot.text, lineResult.lines);
   const sentenceResult = scanSentenceCandidates(
     snapshot.text,
+    snapshot.language,
     lineResult.scannedEnd,
     requestedItems
   );

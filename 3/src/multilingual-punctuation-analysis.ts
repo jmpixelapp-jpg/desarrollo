@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, OperationResult } from "./contracts.js";
 
-export const MULTILINGUAL_PUNCTUATION_ANALYSIS_VERSION = "0.1.0";
+export const MULTILINGUAL_PUNCTUATION_ANALYSIS_VERSION = "0.2.0";
 export const MAX_PUNCTUATION_ANALYSIS_UNITS = 2_000_000;
 
 export type PunctuationIssueKind =
@@ -116,14 +116,20 @@ export function analyzeMultilingualPunctuation(
     }
   }
 
+  const punctuationCharacters = new Set([
+    "!", "?", "！", "？", "؟", "。", "．", ",", "，", ";", "；",
+    ":", "：", ".", "،", "؛", "۔", "।", "॥", "…"
+  ]);
   for (let index = 0; index < text.length;) {
     const character = text.charAt(index);
-    if (!/[!?！？؟。．,，;；:：.،؛۔।॥]/u.test(character)) { index += 1; continue; }
+    if (!punctuationCharacters.has(character)) { index += 1; continue; }
     let end = index + 1;
-    while (end < text.length && text[end] === character) end += 1;
-    if (end - index > 1 && !(character === "." && end - index === 3)) {
-      issues.push(issue(text, "repeated-punctuation", index, end, text.slice(index, end), character,
-        "Repetición consecutiva de signos; puede ser expresiva o deliberada y requiere revisión editorial."));
+    while (end < text.length && punctuationCharacters.has(text.charAt(end))) end += 1;
+    const observed = text.slice(index, end);
+    const conventionalEllipsis = observed === "..." || observed === "…" || observed === "……";
+    if (observed.length > 1 && !conventionalEllipsis) {
+      issues.push(issue(text, "repeated-punctuation", index, end, observed, observed.charAt(0),
+        "Secuencia consecutiva de dos o más signos; puede ser expresiva o deliberada y requiere revisión editorial contextual."));
     }
     index = end;
   }

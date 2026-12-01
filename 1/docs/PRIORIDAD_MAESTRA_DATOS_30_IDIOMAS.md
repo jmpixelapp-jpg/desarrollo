@@ -327,3 +327,9 @@ Esta adquisición sirve como referencia para resolver etiquetas y convenciones r
 La fuente suplementaria CLDR 49 se utilizó para documentar y probar zh-CN→zh_Hans_CN, zh-TW→zh_Hant_TW, zh-HK→zh_Hant_HK y no-NO→no_Latn_NO. La auditoría no crea archivos ni promueve tags heredados. Su código, test y procedimiento están en `scripts/audit-cldr-locale-aliases.mjs`, `tests/cldr-locale-aliases.test.mjs` y `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`.
 
 Las etiquetas zh-CN/zh-TW y no-NO no tienen contenido regional independiente en el snapshot; zh-HK sí. Mantener la separación entre alias, archivo directo, contenido propio del locale y herencia. G-DATA-30 continúa 0/30 paquetes propios completos; las referencias CLDR no modifican ese contador.
+
+## LNG-011B.9 — actualización del snapshot de referencia CLDR
+
+Se incorporaron los 20 XML suplementarios oficiales de CLDR 49 (2.231.696 bytes), registrados en `SUPPLEMENTAL_MANIFEST.json` y verificados con `npm --prefix 1 run verify:cldr-supplemental-reference`. Incluyen datos útiles para identidad/locale, aliases, convenciones, numeración, reglas de plural y metadatos regionales.
+
+Esta adquisición externa no satisface las 14 familias por variante de los paquetes propios ni los requisitos de corpus/gold. No modificar el conteo de 0/30 paquetes funcionales completos ni avanzar a LNG-012.

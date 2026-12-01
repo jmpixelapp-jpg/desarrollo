@@ -494,3 +494,20 @@ Pruebas: \`tests/multilingual-corpus-admission-ledger.test.mjs\`. Incluyen hash 
 **Límites de seguridad:** la cadena detecta alteraciones relativas a un hash previo, pero si alguien sustituye el ledger entero y recalcula toda la cadena no hay detección sin anclar periódicamente el hash final en un almacenamiento externo de solo anexado o servicio de sellado. El timestamp UTC es declarado, no sellado. Los identificadores pseudónimos no autentican a sus titulares. \`prerequisitesSatisfied\` es una afirmación que debe contrastarse con los recibos, auditoría de bytes y revisiones independientes antes de emitir el evento. Incluso \`activeAdmissionCount\` es una contabilidad de eventos con cadena íntegra, no una certificación de verdad, representatividad o calidad. El auditor conserva \`countsAsHumanCorpus:false\`.
 
 No incluir texto de respuestas, identidad real, datos personales, tokens ni secretos en el ledger. Mantenerlo en custodia privada y restringida; guardar fuera del mismo sistema el anclaje del hash final.
+
+
+## 46. Cobertura integrada con el ledger de admisión — 2026-12-01
+
+El informe \`scripts/multilingual-human-response-coverage.mjs\` acepta ahora un tercer argumento opcional con el ledger JSONL:
+
+\`\`\`sh
+node scripts/multilingual-human-response-coverage.mjs /ruta/privada/responses.jsonl /ruta/privada/reviews.jsonl /ruta/privada/admission-ledger.jsonl
+\`\`\`
+
+El informe valida la cadena del ledger y cruza sus estados por \`responseId\` con el recibo cuya respuesta superó la auditoría real de bytes y con una revisión lingüística completa y positiva. Añade contadores \`ledgerActiveAdmissionAuthorizations\`, \`ledgerDeniedAdmissionAuthorizations\` y \`ledgerRevokedAdmissionAuthorizations\`, tanto en el resumen global como por idioma/variante cuando corresponde.
+
+Una autorización del ledger solo se contabiliza por variante si el ledger completo es íntegro, la respuesta está en la variante exacta del catálogo, sus bytes se verificaron y su evaluación lingüística es positiva. Una cadena inválida no genera autorizaciones activas en el informe y produce estado \`review-required\`.
+
+**Separación deliberada:** \`ledgerActiveAdmissionAuthorizations\` significa que existe un evento de autorización activa correlacionado con las otras evidencias disponibles. No equivale a afirmar que la respuesta fue incorporada materialmente al corpus. \`admittedHumanResponses\` sigue fijado en cero y \`countsAsHumanCorpus\` sigue siendo falso. La escritura efectiva del corpus requiere un importador separado, control de permisos, verificación de política y anclaje externo del ledger.
+
+La versión del informe pasa a \`multilingual-human-response-coverage-0.3.0\`. Las pruebas añadidas verifican correlación por respuesta y bloquean el conteo de autorizaciones cuando no existe revisión positiva, aunque el ledger tenga una cadena válida.

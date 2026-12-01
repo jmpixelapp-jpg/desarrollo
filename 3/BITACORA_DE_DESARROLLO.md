@@ -3642,3 +3642,17 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 
 - Ampliación del mismo trabajo: se incorporó una matriz de 30 muestras sintéticas originales (una por código oficial) para ejecutar y comprobar offsets de hallazgos tipográficos en todos los idiomas. No son corpus humanos ni gold lingüístico.
 - Commit de la matriz de pruebas: `0c3d86661e613d38f370b2ae27f943e57cc52a88`; documentación de cobertura actualizada después.
+
+
+### 2026-12-01 — Detección de ciclos en el grafo de causalidad narrativa
+
+- **Objetivo:** detectar contradicciones estructurales en relaciones causales anotadas, sin inferir causalidad desde el texto.
+- **Problema detectado:** el auditor validaba cada vínculo y la dirección temporal individual, pero no comprobaba ciclos dirigidos entre varios vínculos supported.
+- **Decisión técnica:** recorrer el grafo causal con DFS determinista. Solo entran relaciones supported `causes`, `contributes-to`, `enables` y `prevents`; correlaciones, relaciones desconocidas y vínculos ambiguos quedan fuera.
+- **Implementación:** nueva señal `causal-cycle-detected` con IDs de eventos y evidencias exactas de los eventos/vínculos del ciclo. El adaptador editorial la convierte en hallazgo candidato de continuidad, pendiente de revisión humana.
+- **Pruebas añadidas:** ciclo de dos eventos, exclusión de ciclos construidos solo con correlaciones y detección de un ciclo local dentro de un grafo mayor.
+- **Archivos:** `src/narrative-causality-audit.ts`, `src/narrative-causality-finding-adapter.ts`, `tests/narrative-causality-audit.test.mjs`, `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`.
+- **Versiones:** auditor causal 0.2.0; adaptador causal 0.2.0.
+- **Límites:** un ciclo anotado es una alerta para revisar; no prueba un error narrativo, pues puede haber cronología no lineal, paradojas temporales o anotaciones especializadas. No se extraen relaciones automáticamente del idioma.
+- **Pruebas CI:** pendientes para este conjunto exacto de commits al registrar esta entrada. No declarar aprobado hasta que termine el workflow de Área 3.
+- **Estado COMPRENSIÓN-30:** no cambia; esta mejora es una capacidad estructural del consumidor y no acredita corpus, gold ni comprensión lingüística validada en los 30 idiomas.

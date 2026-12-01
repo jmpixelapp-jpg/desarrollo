@@ -2560,3 +2560,16 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 
 
 - [x] Integración global confirmada para readiness 0.3.0: Área 1 892/892, Área 2 715/715, Área 3 1126/1126, integración 21/21, cero fallos (run #46554548817).
+
+
+## Avance 2026-12-01 — cobertura de adquisición por variante
+
+- [x] Añadir alcance opcional `targetVariantTagsByLanguage` derivado del registro de variantes de Área 1.
+- [x] Validar tags BCP 47, duplicados y pertenencia de cada registro al alcance declarado.
+- [x] Informar variantes objetivo, cubiertas y ausentes por idioma.
+- [x] Bloquear el estado candidate-ready cuando falta una variante declarada.
+- [x] Mantener `not-scoped` cuando el productor no entrega la lista, sin presumir cobertura.
+- [x] Añadir pruebas para cobertura completa, variante ausente, registro fuera de alcance y mapa inválido.
+- [x] CI de Área 3: 1129/1129, cero fallos.
+- [ ] Confirmar integración global del commit de readiness 0.4.0.
+- [ ] Recibir archivos originales autorizados, recursos gold y revisiones humanas por variante. Adquisición real sigue 0/30.

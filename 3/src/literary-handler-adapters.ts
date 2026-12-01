@@ -44,6 +44,10 @@ import { auditCharacterKnowledgeProgression, type CharacterKnowledgeEventInput }
 import { adaptCharacterKnowledgeReportToEditorialFindings } from "./character-knowledge-finding-adapter.js";
 import { auditCharacterDialogue, type CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 import { adaptCharacterDialogueReportToEditorialFindings } from "./character-dialogue-finding-adapter.js";
+import { auditConversationFlow, type ConversationFlowTurnInput } from "./conversation-flow-audit.js";
+import { adaptConversationFlowReportToEditorialFindings } from "./conversation-flow-finding-adapter.js";
+import { auditDialogueQuality, type DialogueQualityUtteranceInput } from "./dialogue-quality-audit.js";
+import { adaptDialogueQualityReportToEditorialFindings } from "./dialogue-quality-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -490,7 +494,9 @@ type EditorialWorkflowSourceOperation =
   | "character-goal-decision-audit"
   | "character-memory-audit"
   | "character-knowledge-audit"
-  | "character-dialogue-audit";
+  | "character-dialogue-audit"
+  | "conversation-flow-audit"
+  | "dialogue-quality-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -535,8 +541,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 17) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 17 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 19) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 19 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -565,7 +571,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "character-goal-decision-audit" &&
           source.operation !== "character-memory-audit" &&
           source.operation !== "character-knowledge-audit" &&
-          source.operation !== "character-dialogue-audit") ||
+          source.operation !== "character-dialogue-audit" &&
+          source.operation !== "conversation-flow-audit" &&
+          source.operation !== "dialogue-quality-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -739,7 +747,69 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                                   ]
                                 } : data;
                               })()
-                            : descriptor.operation === "character-dialogue-audit"
+                            : descriptor.operation === "conversation-flow-audit"
+                              ? (() => {
+                                  const turns = descriptor.options.turns;
+                                  if (!Array.isArray(turns)) {
+                                    throw new TypeError("conversation-flow-audit requiere options.turns explícitos.");
+                                  }
+                                  const expositionRunThreshold = descriptor.options.expositionRunThreshold;
+                                  const nonProgressRunThreshold = descriptor.options.nonProgressRunThreshold;
+                                  const report = auditConversationFlow({
+                                    requestId: request.requestId, snapshot: document,
+                                    turns: turns as ConversationFlowTurnInput[],
+                                    ...(expositionRunThreshold === undefined ? {} : { expositionRunThreshold: expositionRunThreshold as number }),
+                                    ...(nonProgressRunThreshold === undefined ? {} : { nonProgressRunThreshold: nonProgressRunThreshold as number })
+                                  });
+                                  const adapted = adaptConversationFlowReportToEditorialFindings({
+                                    auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                    snapshot: document, report
+                                  });
+                                  const partial = report.excludedAmbiguousTurns > 0 || adapted.status === "partial";
+                                  const data = {
+                                    status: partial ? "partial" as const : "complete" as const,
+                                    findings: adapted.findings, limitations: adapted.limitations
+                                  };
+                                  return partial ? {
+                                    executionStatus: "partial" as const, data, warnings: [],
+                                    omissions: [
+                                      ...(report.excludedAmbiguousTurns > 0 ? ["Se excluyeron " + report.excludedAmbiguousTurns + " turnos ambiguos del flujo conversacional."] : []),
+                                      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de flujo conversacional no convertibles."] : [])
+                                    ]
+                                  } : data;
+                                })()
+                              : descriptor.operation === "dialogue-quality-audit"
+                                ? (() => {
+                                    const utterances = descriptor.options.utterances;
+                                    if (!Array.isArray(utterances)) {
+                                      throw new TypeError("dialogue-quality-audit requiere options.utterances explícitas.");
+                                    }
+                                    const monologueWordThreshold = descriptor.options.monologueWordThreshold;
+                                    const voiceSimilarityThreshold = descriptor.options.voiceSimilarityThreshold;
+                                    const report = auditDialogueQuality({
+                                      requestId: request.requestId, snapshot: document,
+                                      utterances: utterances as DialogueQualityUtteranceInput[],
+                                      ...(monologueWordThreshold === undefined ? {} : { monologueWordThreshold: monologueWordThreshold as number }),
+                                      ...(voiceSimilarityThreshold === undefined ? {} : { voiceSimilarityThreshold: voiceSimilarityThreshold as number })
+                                    });
+                                    const adapted = adaptDialogueQualityReportToEditorialFindings({
+                                      auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                      snapshot: document, report
+                                    });
+                                    const partial = report.excludedAmbiguousUtterances > 0 || adapted.status === "partial";
+                                    const data = {
+                                      status: partial ? "partial" as const : "complete" as const,
+                                      findings: adapted.findings, limitations: adapted.limitations
+                                    };
+                                    return partial ? {
+                                      executionStatus: "partial" as const, data, warnings: [],
+                                      omissions: [
+                                        ...(report.excludedAmbiguousUtterances > 0 ? ["Se excluyeron " + report.excludedAmbiguousUtterances + " intervenciones ambiguas de calidad de diálogo."] : []),
+                                        ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de calidad de diálogo no convertibles."] : [])
+                                      ]
+                                    } : data;
+                                  })()
+                              : descriptor.operation === "character-dialogue-audit"
                               ? (() => {
                                   const events = descriptor.options.events;
                                   if (!Array.isArray(events)) {

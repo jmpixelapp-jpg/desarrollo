@@ -2296,3 +2296,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Identificar 16 fuentes activas del workflow y 11 adaptadores aún no registrados como fuentes.
 - [x] Documentar la diferencia entre prueba unitaria, composición local y ejecución real del workflow en `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md`.
 - [ ] Diseñar contratos y pruebas del siguiente grupo sin duplicar diálogo, flujo conversacional ni calidad del diálogo.
+
+
+## Integración de diálogo de personajes — 2026-11-30
+
+- [x] Registrar `character-dialogue-audit` con intervenciones explícitas y enlaces de pregunta/respuesta declarados.
+- [x] Reutilizar auditor y adaptador de diálogo existentes.
+- [x] Propagar intervenciones ambiguas y señales no convertibles como resultado parcial.
+- [x] Añadir prueba del executor/registro real con escenarios completo y parcial.
+- [ ] Confirmar CI de este snapshot.
+
+La matriz de cobertura queda actualizada a 17 fuentes ejecutables y 10 adaptadores todavía sin fuente en workflow.

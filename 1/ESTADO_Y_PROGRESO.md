@@ -2062,3 +2062,15 @@ Se creó `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.
 El archivo tiene 258.052 bytes y SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Se añadieron un verificador de estructura/integridad, cuatro pruebas positivas/negativas, índice por variante, documentación y el comando `verify:grapheme-segmentation-drafts`.
 
 **Alcance honesto:** son propuestas de segmentación asistidas, no gold, no empíricas ni una implementación propia del algoritmo de grafemas. El verificador confirma reensamblaje exacto, secuencias UTF-16 bien formadas, offsets y SHA-256; no evalúa corrección lingüística ni compara contra `Intl.Segmenter`. Revisión independiente pendiente. El lote permanece en `drafts/`, sin manifiestos ni cambios a G-DATA-30. La CI de esta entrega está pendiente.
+
+
+## Evidencia CI — LNG-011B.21, sondas candidatas de grafemas (2026-12-01)
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700995728  
+**HEAD probado:** `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`.
+
+El archivo publicado contiene **402 filas / 67 variantes / 30 grupos lingüísticos**, seis clases por variante, 258.052 bytes UTF-8 y SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Los cuatro tests nuevos pasaron (casos 443–446): cobertura íntegra, reconstrucción desde clusters/offsets, rechazo de offsets alterados y rechazo de lote incompleto.
+
+**CI global:** Type-check/build de Áreas 1 y 2 correctos; Área 3 no compila por cinco errores TypeScript de valores potencialmente `undefined` en `3/src/multilingual-corpus-readiness.ts` (líneas 176, 180 y 182). Área 1 1005/1008; los tres fallos corresponden a las mismas verificaciones previas CLDR/UCD (hashes XML suplementarios, conteo UCD 28 esperado frente a 29 y digest placeholder de `auxiliary/LineBreakTest.txt`). Área 2 893/893; auditoría transversal del corpus asistido 30/97 correcta. Las pruebas de Área 3 y la integración cruzada se omitieron por el fallo de compilación de Área 3. Workflow FAILURE; no se declara CI global verde.
+
+El lote de grafemas es una propuesta asistida y permanece en `drafts/`. El verificador acredita estructura e integridad, no corrección normativa de los límites; no es gold ni corpus empírico, no se registra en manifiestos ni modifica G-DATA-30.

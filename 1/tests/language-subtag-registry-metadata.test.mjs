@@ -224,3 +224,29 @@ test("rechaza instancias falsificadas o serializadas del snapshot", () => {
   assert.equal(result.issues[0]?.code, "invalid-registry-instance");
   assert.equal(validateIanaLanguageSubtagRegistryMetadata(null).status, "invalid");
 });
+
+
+test("Preferred-Value de variant admite un subtag, no exige una etiqueta completa", () => {
+  const variantSnapshot = validSnapshot + "\n" + [
+    "%%",
+    "Type: language", "Subtag: ja", "Description: Japanese", "Added: 2005-10-16",
+    "%%",
+    "Type: variant", "Subtag: hepburn", "Description: Hepburn romanization", "Added: 2009-10-01", "Prefix: ja-Latn",
+    "%%",
+    "Type: variant", "Subtag: alalc97", "Description: ALA-LC romanization", "Added: 2009-10-01", "Prefix: ja-Latn",
+    "%%",
+    "Type: variant", "Subtag: heploc", "Description: Hepburn romanization, Library of Congress method",
+    "Added: 2009-10-01", "Deprecated: 2010-02-07", "Preferred-Value: alalc97", "Prefix: ja-Latn-hepburn"
+  ].join("\n");
+  const parsed = parseIanaLanguageSubtagRegistry(variantSnapshot);
+  assert.equal(parsed.status, "parsed");
+  if (parsed.status !== "parsed") return;
+  const report = validateIanaLanguageSubtagRegistryMetadata(parsed.registry);
+  assert.equal(report.status, "valid");
+  assert.equal(report.issueCount, 0);
+
+  const malformedVariantValue = variantSnapshot.replace(
+    "Preferred-Value: alalc97", "Preferred-Value: 419"
+  );
+  assert.equal(parseIanaLanguageSubtagRegistry(malformedVariantValue).status, "rejected");
+});

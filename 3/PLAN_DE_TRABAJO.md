@@ -2490,3 +2490,13 @@ La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: t
 - [ ] Mantener Puerta A abierta y Fase B bloqueada hasta evidencia 30/30.
 
 Las casillas completadas describen trabajo escrito; la validación CI debe verificarse en el commit resultante.
+
+
+## Resultado CI — readiness 0.2.0 (commit de código `adef76233c454a95fdf99d9af959792a18fa0cf2`)
+
+- [x] Área 3 quality #46552439233: typecheck/build correctos; **1120/1120** pruebas.
+- [x] Integración Área 2→3 #46552439047: build de ambas áreas; Área 2 **699/699**, Área 3 **1120/1120**, integración **15/15**.
+- [x] Integración global #46552439067: build de Áreas 1/2/3; Área 1 **892/892**, Área 2 **699/699**, Área 3 **1120/1120**, integración global **21/21**.
+- [x] Corregir el primer fallo de typecheck (accesos de índice posiblemente indefinidos en el parser BCP 47) antes de aceptar la ejecución final.
+
+Los resultados prueban el contrato y las suites técnicas; no convierten fixtures sintéticos en corpus reales ni cambian la cobertura lingüística.

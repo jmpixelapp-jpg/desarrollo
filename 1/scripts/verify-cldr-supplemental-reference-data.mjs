@@ -86,7 +86,7 @@ async function main() {
     if (digest !== descriptor.sha256) shaMismatches.push({ name: descriptor.name, expected: descriptor.sha256, actual: digest });
     const xml = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const hasCopyrightNotice = xml.includes("Copyright") || xml.includes("©");
-    const hasTermsNotice = /For terms[\\s\\S]{0,32}of use/i.test(xml);
+    const hasTermsNotice = /For terms[\s\S]{0,64}of use/i.test(xml);
     if (!xml.includes("<supplementalData") ||
         !hasCopyrightNotice ||
         !xml.includes("Unicode, Inc.") ||

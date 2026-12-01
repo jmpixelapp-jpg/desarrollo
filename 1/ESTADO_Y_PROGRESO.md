@@ -2111,3 +2111,10 @@ Publicadas 372 muestras originales asistidas en 62 de 67 variantes no-base; seis
 ## LNG-011B.26 — suplemento Hant publicado
 
 Añadidas 30 muestras de puntuación/tipografía en escritura tradicional para `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-TW` y `zh-HK` (seis por variante). Archivo de 22.489 bytes, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Está separado de la baseline simplificada; borrador asistido, no empírico y pendiente de revisión nativa/derechos. Sumado al lote de 62 variantes, el inventario de puntuación/tipografía tiene candidatos en 67/67 variantes y 402 muestras. No cambia familias activas, paquetes READY_OFFLINE ni G-DATA-30.
+
+
+## CI comprobada — puntuación/tipografía en 67 variantes
+
+Workflow 46709093229 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46709093229), HEAD `cdc67c491439b945019fab94f245c37d93eee72c`: Área 1 build/type-check OK; 1.020/1.023 tests PASS. Todas las pruebas nuevas del lote de 62 variantes y del suplemento tradicional chino de cinco variantes pasaron, incluidas validación por variante y bytes/SHA-256 publicados. Los tres fallos de Área 1 son previos CLDR/UCD (SHA de XML suplementarios, conteo esperado UCD 28 vs real 29, digest auxiliar `LineBreakTest.txt`). Área 2 898/898 PASS, auditoría QA IA 30/97 PASS; Área 3 build y 1248/1248 PASS; integración 21/21 PASS. CI global FAILURE por esos tres checks heredados.
+
+Cobertura candidata de puntuación/tipografía: 67/67 variantes no-base, 402 muestras. Todas continúan como borradores asistidos no empíricos, pendiente revisión humana/derechos, sin integración de manifiestos. Paquetes READY_OFFLINE: 0/30; G-DATA-30 BLOQUEADA.

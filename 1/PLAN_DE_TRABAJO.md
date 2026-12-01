@@ -1569,3 +1569,8 @@ La colección de puntuación/tipografía ahora tiene una baseline candidata para
 ## Continuidad P0 — cierre del lote de puntuación/tipografía
 
 La familia ya dispone de un borrador candidato para las 67 variantes no-base: 372 muestras en 62 variantes de escritura compatible y 30 muestras en cinco etiquetas Hant independientes. Cerrar CI de los tests de hash/byte y contrato por variante. Después, revisar cada variante con personas competentes, prestando atención especial a zh-Hant-TW y zh-Hant-HK; documentar derechos y correcciones, no elevar automáticamente estados. Seguir con las familias obligatorias que aún no tienen recurso candidato y con la captación de corpus humanos originales para todas las 97 variantes.
+
+
+## Continuidad P0 — LNG-011B.27
+
+Se dispone de una baseline candidata de segmentación de palabras en 97 variantes (194 sondas). Cerrar CI del generador y de los offsets UTF-16; después, la revisión humana deberá adjudicar las fronteras por idioma y variante, especialmente en chino, japonés, tailandés y lenguas con clíticos/afijos. No convertir ninguna propuesta en gold por pasar pruebas estructurales. Continuar con sentence-segmentation, morphology, syntax y nombres/transliteración; mantener corpus empíricos y derechos pendientes hasta contar con aportes humanos autorizados.

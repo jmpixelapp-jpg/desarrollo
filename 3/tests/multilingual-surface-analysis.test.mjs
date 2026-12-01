@@ -123,3 +123,11 @@ test("rejects unsupported language labels and oversized documents", () => {
   assert.throws(() => analyzeMultilingualSurface(input("xx", "texto")), /perfil/u);
   assert.throws(() => analyzeMultilingualSurface(input("es", "x".repeat(2_000_001))), /límite/u);
 });
+
+test("counts Arabic full stop as a sentence terminator in Arabic-script profiles", () => {
+  for (const language of ["ar", "ur", "fa"]) {
+    const result = analyzeMultilingualSurface(input(language, "مرحبا۔كيف حالك؟"));
+    assert.equal(result.data.sentenceTerminatorCount, 2, language);
+    assert.equal(result.data.direction, "rtl", language);
+  }
+});

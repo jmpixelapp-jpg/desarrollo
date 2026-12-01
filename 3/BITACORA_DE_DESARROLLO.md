@@ -3696,3 +3696,17 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Límite:** la cronología sigue siendo anotada por la fuente; no se infiere a partir del orden del texto, IDs ni orden de entrada.
 - **CI:** pendiente de ejecución y verificación. No declarar esta tanda validada hasta observar typecheck, build y tests.
 - **COMPRENSIÓN-30:** sin cambios; no se afirma extracción lingüística automática ni aceptación de idiomas.
+
+
+### 2026-12-01 — Cruce explícito de motivaciones y objetivos
+
+- **Implementación:** nuevo módulo `character-motivation-goal-alignment-audit.ts` (0.1.0). Contrasta fases de motivación y objetivo únicamente mediante enlaces explícitos aportados por la fuente.
+- **Señales:** motivación abandonada/cumplida mientras el objetivo sigue anotado como activo; enlace no resuelto; discrepancia de identidad de personaje.
+- **Control temporal:** solo se utiliza una referencia de motivación con offset estrictamente anterior al pasaje del objetivo. El orden textual no se presenta como cronología diegética.
+- **Seguridad interpretativa:** las diferencias son candidatas a revisión, no errores narrativos; no se deducen enlaces por similitud ni se modifica el manuscrito.
+- **Pruebas:** nueva suite con enlaces explícitos, estados terminales, ausencia de precedencia textual, IDs no resueltos, identidad discordante, ambigüedad, evidencia exacta y duplicados.
+- **Exportación:** módulo agregado a `src/index.ts`.
+- **Documentación:** `docs/AUDITORIA_ALINEACION_MOTIVACIONES_OBJETIVOS.md`.
+- **Integración upstream:** pendiente; el módulo no crea un productor de anotaciones ni activa una capability nueva.
+- **CI:** pendiente para esta tanda.
+- **COMPRENSIÓN-30:** no cambia; no se declara ningún idioma aceptado por este trabajo.

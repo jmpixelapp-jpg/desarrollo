@@ -338,3 +338,8 @@ Siguiente trabajo: revisar el contrato de recepción privada con Área 1 sin mod
 ## Estado de calidad del intake — 2026-12-01
 
 La implementación del intake y las correcciones asociadas quedaron validadas por type-check, build y 1.172/1.172 pruebas en el commit `982bbc920baf962549764b8b38f7c1f328782ca0`. Consultar el workflow del HEAD documental más reciente antes de declarar el estado actual de CI. El resultado del intake sigue siendo solo una cola para verificación independiente; no admite corpus. No subir documentos humanos, contratos ni datos personales al repositorio.
+
+
+## Continuidad — auditoría de puntuación (2026-12-01)
+
+Nuevo analizador exportado: `src/multilingual-punctuation-analysis.ts`. Leer `docs/ANALISIS_PUNTUACION_MULTILINGUE.md`. Incluye perfiles para 30 códigos base y reglas conservadoras de espacios, tipografía francesa y repetición de signos. Produce candidatos con offsets UTF-16; no corrige texto ni equivale a corrector ortográfico/gramatical. Los perfiles CJK zh/ja/th no imponen espacios entre palabras. Las pruebas usan fixtures sintéticos. Antes de continuar, consultar CI del commit `a6e8ab753fab7d1dad5a075bda2d8557073c4dcc`; corregir fallos observados y documentarlos. Después priorizar especificaciones regionales y evaluadores por idioma; no declarar calibración sin corpus humano original y gold revisado.

@@ -2362,3 +2362,10 @@ Se añadieron dos operaciones al workflow:
 Ambas reutilizan los auditores y adaptadores existentes. No deducen recuerdos, conocimiento, verdad ni psicología desde prosa. Eventos ambiguos, empates cronológicos y señales no convertibles se reflejan como parcialidad y omisiones. El límite pasa a **16 fuentes explícitas**.
 
 Prueba: `tests/character-memory-knowledge-workflow.integration.test.mjs`, con ejecución completa y propagación parcial de memoria sin descartar los hallazgos válidos de conocimiento. CI pendiente.
+
+
+## 2026-11-30 — Matriz de cobertura y validación de memoria/conocimiento
+
+Se verificó el inventario: **27 adaptadores**, **27 pruebas unitarias**, **16 fuentes conectadas al workflow** y **11 adaptadores todavía sin fuente ejecutable**. La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` identifica por separado pruebas unitarias, composiciones editoriales locales y operaciones reales del workflow, y registra las rutas de objetos para evitar duplicación.
+
+La integración de memoria/conocimiento pasó Área 3 en el snapshot funcional: **1071/1071 pruebas**, typecheck/build correctos, cero fallos y cero omitidas (run #46542034265, commit de documentación `2e35ba05`). Área 2→3 pasó en #46542060918. La puerta global #46542060959 falló únicamente en una prueba de fixture IANA de Área 1 (`snapshot IANA completo: hash, todos los registros y metadatos sin incidencias`); no se atribuye a Área 3. La matriz de cobertura se añadió en `08e9f9a0bfe53d56d3f2d5ec6a509cacea838537`; sus workflows están pendientes.

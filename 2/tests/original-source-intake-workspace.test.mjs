@@ -508,6 +508,70 @@ test("documents.jsonl ausente sin resource.json sigue siendo not-received",async
   assert.equal(auditExitCode(report),3);
 });
 
+test("bloquea sourceId y texto repetidos aunque el primer payload falle por hash",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const sharedSourceId="shared-source-before-hash-validation";
+  const sharedText="An original sentence deliberately repeated only to test duplicate detection before import.";
+  const first=await stageLiterary(f.workspace,"en",{
+    resourceOverrides:{sha256:"0".repeat(64)},
+    sharedSourceId,sharedText
+  });
+  const second=await stageLiterary(f.workspace,"en-x-1",{
+    sharedSourceId,sharedText
+  });
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const firstSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const secondSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(firstSlot.status,"blocked");
+  assert.match(firstSlot.error,/SHA-256 declarado no coincide/u);
+  assert.equal(secondSlot.status,"blocked");
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(firstSlot.crossVariantDuplicateSourceCount,1);
+  assert.equal(secondSlot.crossVariantDuplicateSourceCount,1);
+  assert.equal(firstSlot.crossVariantDuplicateTextCount,1);
+  assert.equal(secondSlot.crossVariantDuplicateTextCount,1);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(sharedSourceId),false);
+  assert.equal(serialized.includes(sharedText),false);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
+test("registra sourceId y huella de texto antes de rechazar metadata ausente",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const sharedSourceId="shared-source-before-missing-metadata";
+  const sharedText="An independently created original passage repeated for the intake integrity test.";
+  const first=await stageLiterary(f.workspace,"en",{sharedSourceId,sharedText});
+  await rm(join(f.workspace,"targets","en","literary-corpus","resource.json"),{force:true});
+  const second=await stageLiterary(f.workspace,"en-x-1",{sharedSourceId,sharedText});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const firstSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const secondSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(firstSlot.status,"blocked");
+  assert.match(firstSlot.error,/Falta resource.json/u);
+  assert.equal(secondSlot.status,"blocked");
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(sharedSourceId),false);
+  assert.equal(serialized.includes(sharedText),false);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

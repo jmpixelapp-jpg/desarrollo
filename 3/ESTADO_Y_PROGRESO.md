@@ -2625,3 +2625,17 @@ Pruebas añadidas para gold negativo adjudicado y estado pendiente. CI pendiente
 La nueva versión del evaluador es **0.3.0**. El workflow de Área 3 sobre el código y pruebas de este cambio, commit `31009d1af64584bdbc3a7353f269c481e4ef58df`, terminó SUCCESS: **1123/1123 pruebas, 0 fallos** ([#46553873749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553873749)). El cambio posterior de documentación del puente (`45fd5861ecc7185f97d583980b233084134c3f6d`) tiene sus workflows en curso; no se declara aún integración final para ese commit.
 
 La adquisición sigue en 0/30. No hay anotaciones gold reales recibidas ni métricas lingüísticas reales en este cambio.
+
+
+## Readiness de adquisición 0.3.0 — control de duplicados y particiones (2026-12-01)
+
+Se endureció `src/multilingual-corpus-readiness.ts`:
+- agrupa registros/extractos por `sourceDocumentId`;
+- exige propietario, referencia y digest original coherentes dentro de la identidad documental;
+- rechaza todos los registros de un documento que aparece en más de una partición;
+- rechaza contenido original o canónico duplicado entre identidades documentales diferentes;
+- excluye los registros rechazados de los umbrales de independencia.
+
+Se añadieron pruebas para contenido duplicado, fuga de particiones, metadatos fuente incoherentes y extractos legítimos de una misma fuente. El CI de Área 3 para commit `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS: **1126/1126, cero fallos** ([#46554548922](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548922)). Integración Área 2→3 del mismo commit SUCCESS: Área 2 **715/715**, Área 3 **1126/1126**, integración **15/15** ([#46554548822](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548822)). La integración global seguía en ejecución en la última consulta.
+
+La puerta estructural no certifica originales ni hashes; corpus auténticos recibidos/verificados continúa **0/30**.

@@ -3468,3 +3468,12 @@ CI observado para ese head:
 No se alteró ningún archivo fuera de `3/`, ni el recurso/hash/test de Área 1, ni tests/código de Área 2. El PR #79 permanece abierto y no integrado; en la consulta de GitHub la rama estaba 15 commits ahead / 5 behind respecto de main y `mergeable=false`, por lo que no se realiza merge.
 
 La regla de adquisición sigue sin evidencia de encargos o recepciones: 0 documentos humanos, 0/97 variantes aceptadas, 0/291 documentos mínimos. La corrección documental y CI verde de Área 3 no se presentan como adquisición de datos reales.
+
+
+## 2026-12-01 — validador endurecido contra obras de terceros y obras preexistentes
+
+Se encontró una brecha material entre la política y la implementación: `recordReasons` permitía material de dominio público/licencia abierta si la clasificación coincidía, y no tenía campos que acreditaran que el texto se había creado específicamente para el proyecto. Se corrigió el validador para rechazar `public-domain`, `open-license` y `public-nonpersonal` sin excepciones, y para exigir modo de creación de proyecto, referencia privada al encargo/tarea y declaración trazable de originalidad.
+
+El adaptador Área 1→3 propaga estos tres campos; la ausencia de cualquiera hace que el registro sea rechazado por readiness. Se ampliaron pruebas de readiness y del adaptador. El contrato de Área 1 debe suministrar los campos antes de que pueda aceptarse un paquete real; ese cambio no se realizó aquí porque está fuera de `3/`. No se generaron textos ni se incorporó material de terceros.
+
+Commits de código/pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba02861c1bfa68192338fff15798eba7b4c2`, `60bd7800b9364f626a50cebed44fcdf786fd718d`, `dc591566e930ed33e4d40db9eaf40574f4b889d2`. Se actualizaron brief y regla de procedencia. Estado de adquisición sin cambios: 0 documentos humanos recibidos, 0/97 variantes aceptadas y 0/291 documentos mínimos.

@@ -118,3 +118,5 @@ export * from "./multilingual-punctuation-analysis.js";
 export * from "./multilingual-locale-context.js";
 
 export * from "./multilingual-gold-annotation.js";
+
+export * from "./multilingual-locale-review-catalog.js";

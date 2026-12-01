@@ -294,3 +294,14 @@ Paquete Área 2: **0.12.66**. La suite ahora contiene casos de sistemas numéric
 Las siete fallas actuales de Área 3 (564, 568, 571, 584, 593, 597, 627) y las tres de Área 1 (320, 974, 976) no forman parte del trabajo de Área 2. No modificar esas carpetas por esta continuidad.
 
 Siguiente trabajo de Área 2: continuar construyendo pruebas adversariales propias para Unicode, puntuación, citas, mixed-script, longitudes grandes y límites de recursos; medir offsets/omisiones y resultados complete/partial por cada tag. No afirmar validez dialectal. No promover QA AI-assisted a corpus humano ni gold. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación bloqueada.
+
+
+## 19. Continuidad DATA-19 — Unicode adversarial 97 variantes (2026-12-01)
+
+Paquete actual: **0.12.67**. El auditor `npm --prefix 2 run audit:assistant-corpus` incluye 97 sondas adversariales de Unicode. Las sondas verifican combinantes por escritura, dakuten japoneses (U+3099/U+309A/U+FF9E/U+FF9F), Hangul Jamo, conjunciones índicas, ZWJ/emoji, banderas RI, keycap, citas, CRLF/U+2028/U+2029, controles bidi, números y malformed surrogate. Scalar spans, grapheme clusters y script runs deben cubrir el texto exactamente, sin huecos ni solapamientos.
+
+CI de Área 2 del commit `f9f8e8548164f9f514dba87ba91ed8aa159439a4`: build success, 893/893, auditor success, 97/97 probes complete y 0 partial. Reporte: `reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`; ficha: `docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`.
+
+El build de Área 3 falla independientemente en `src/multilingual-corpus-readiness.ts` (líneas 176/180/182, referencias possibly undefined). No modificar Área 3 ni Área 1 desde esta continuidad. Gracias a los gates separados, el resultado de Área 2 y su auditor se ejecutan y reportan aunque otra área falle.
+
+Próximo trabajo de Área 2: extender probes de puntuación/segmentación, límites de presupuesto y recuperación parcial por tag; revisar cobertura de unidades textuales en escrituras no separadas por espacios, sin fingir que el algoritmo actual es completo UAX #29. Cualquier caso no resuelto debe quedar visible como partial/omission. No convertir QA AI-assisted en corpus humano/gold ni abrir interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30.

@@ -511,3 +511,20 @@ Una autorización del ledger solo se contabiliza por variante si el ledger compl
 **Separación deliberada:** \`ledgerActiveAdmissionAuthorizations\` significa que existe un evento de autorización activa correlacionado con las otras evidencias disponibles. No equivale a afirmar que la respuesta fue incorporada materialmente al corpus. \`admittedHumanResponses\` sigue fijado en cero y \`countsAsHumanCorpus\` sigue siendo falso. La escritura efectiva del corpus requiere un importador separado, control de permisos, verificación de política y anclaje externo del ledger.
 
 La versión del informe pasa a \`multilingual-human-response-coverage-0.3.0\`. Las pruebas añadidas verifican correlación por respuesta y bloquean el conteo de autorizaciones cuando no existe revisión positiva, aunque el ledger tenga una cadena válida.
+
+
+### 45.1. Verificación del anclaje externo
+
+El auditor admite un segundo argumento opcional con un archivo de anclaje custodiado fuera del almacenamiento del ledger:
+
+\`\`\`sh
+npm run corpus:admission-ledger -- /ruta/privada/admission-ledger.jsonl /ruta/externa/admission-anchor.json
+\`\`\`
+
+El JSON de anclaje contiene \`schemaVersion\` (\`multilingual-corpus-admission-anchor-0.1.0\`), \`eventCount\`, \`finalEventHash\`, \`anchoredAt\` y \`anchorReference\`. El auditor compara el número de eventos y el hash final recalculado con esos valores. Una discrepancia o anclaje no disponible invalida el resultado y pone a cero los contadores activos.
+
+El anclaje debe publicarse/custodiarse en un sistema separado, con permisos de solo escritura para el proceso de anclaje y acceso de lectura para auditoría. Un JSON local no firmado solo verifica coincidencia de valores; no autentica quién creó el anclaje. Para confianza fuerte, el proceso externo debe firmar el documento o usar almacenamiento inmutable/sellado temporal, y la clave pública/raíz de confianza debe distribuirse por un canal independiente.
+
+### 46.1. Integración del anclaje en cobertura
+
+El comando de cobertura acepta un cuarto argumento opcional después del manifiesto de respuestas, revisiones y ledger: \`external-anchor.json\`. Cuando se proporciona, el estado del ledger debe superar tanto la cadena interna como el anclaje externo para que se contabilicen autorizaciones activas. El resumen muestra \`admissionLedgerAnchorStatus\` para distinguir ausencia de anclaje y coincidencia validada.

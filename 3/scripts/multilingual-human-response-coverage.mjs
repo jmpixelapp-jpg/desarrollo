@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { TARGET_CORPUS_LANGUAGES } from "../dist/multilingual-corpus-readiness.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
+import { assessMultilingualLinguisticReviews } from "../dist/multilingual-linguistic-review.js";
 import { auditMultilingualHumanResponseManifest } from "./multilingual-human-response-audit.mjs";
 
 async function countManifestRows(manifestPath) {
@@ -33,14 +34,34 @@ async function countManifestRows(manifestPath) {
   return { rows, parseable, malformed };
 }
 
+async function readReviewManifest(reviewManifestPath) {
+  if (!reviewManifestPath) return { byResponse: new Map(), malformed: 0 };
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(reviewManifestPath));
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const byResponse = new Map();
+  let malformed = 0;
+  for (const line of lines) {
+    try {
+      const row = JSON.parse(line);
+      if (!row || typeof row !== "object" || Array.isArray(row) ||
+          !Array.isArray(row.reviews) || typeof row.responseId !== "string" ||
+          byResponse.has(row.responseId)) { malformed += 1; continue; }
+      byResponse.set(row.responseId, row.reviews);
+    } catch { malformed += 1; }
+  }
+  return { byResponse, malformed };
+}
+
 /**
- * Joins private-byte audit outcomes to the closed 30-language/97-variant scope.
- * "Received" and "bytes verified" are operational counts, never corpus admission.
+ * Joins private-byte audit outcomes and optional independent review records
+ * to the closed 30-language/97-variant scope. No result is automatic admission.
  */
-export async function buildMultilingualHumanResponseCoverageReport(manifestPath) {
-  const [parsed, audit] = await Promise.all([
+export async function buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath) {
+  const [parsed, audit, reviewManifest] = await Promise.all([
     countManifestRows(manifestPath),
-    auditMultilingualHumanResponseManifest(manifestPath)
+    auditMultilingualHumanResponseManifest(manifestPath),
+    readReviewManifest(reviewManifestPath)
   ]);
   const auditByLine = new Map(audit.records.map(record => [record.line, record]));
   const variants = TARGET_CORPUS_LANGUAGES.flatMap(language =>
@@ -48,18 +69,33 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath)
       const rows = parsed.rows.filter(({ receipt }) =>
         receipt.language === language && receipt.variantTag === variantTag
       );
-      const verified = rows.filter(({ line }) =>
+      const verifiedRows = rows.filter(({ line }) =>
         auditByLine.get(line)?.status === "bytes-verified-awaiting-independent-review"
-      ).length;
+      );
+      const assessments = verifiedRows.map(({ receipt }) => ({
+        receipt,
+        assessment: assessMultilingualLinguisticReviews(
+          reviewManifest.byResponse.get(receipt.responseId), receipt.authorReference
+        )
+      }));
+      const completedReviews = assessments.filter(({ assessment }) =>
+        assessment.status === "two-reviewer-agreement-awaiting-admission" ||
+        assessment.status === "rejected-by-review-consensus" ||
+        assessment.status === "adjudicated-awaiting-admission"
+      );
+      const acceptedReviews = completedReviews.filter(({ assessment }) => assessment.decision === "accept").length;
       return {
         language,
         variantTag,
         receivedResponses: rows.length,
-        byteVerifiedAwaitingIndependentReview: verified,
-        blockedResponses: rows.length - verified,
-        independentlyReviewedResponses: 0,
+        byteVerifiedAwaitingIndependentReview: verifiedRows.length,
+        blockedResponses: rows.length - verifiedRows.length,
+        independentlyReviewedResponses: completedReviews.length,
+        reviewAcceptedAwaitingAdmission: acceptedReviews,
         admittedHumanResponses: 0,
-        status: verified > 0 ? "awaiting-independent-review" : rows.length > 0 ? "blocked" : "no-human-responses-received",
+        status: completedReviews.length > 0 ? "reviewed-awaiting-admission" :
+          verifiedRows.length > 0 ? "awaiting-independent-review" :
+          rows.length > 0 ? "blocked" : "no-human-responses-received",
         countsAsHumanCorpus: false
       };
     })
@@ -76,12 +112,13 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath)
     reason: "language-or-variant-outside-target-scope"
   }));
   const verifiedCount = variants.reduce((sum, row) => sum + row.byteVerifiedAwaitingIndependentReview, 0);
+  const reviewedCount = variants.reduce((sum, row) => sum + row.independentlyReviewedResponses, 0);
+  const acceptedReviewCount = variants.reduce((sum, row) => sum + row.reviewAcceptedAwaitingAdmission, 0);
   const blockedCount = variants.reduce((sum, row) => sum + row.blockedResponses, 0);
   return Object.freeze({
-    schemaVersion: "multilingual-human-response-coverage-0.1.0",
-    status: parsed.malformed === 0 && blockedCount === 0 && unassignedRows.length === 0
-      ? "no-blocked-in-scope-responses"
-      : "review-required",
+    schemaVersion: "multilingual-human-response-coverage-0.2.0",
+    status: parsed.malformed === 0 && blockedCount === 0 && unassignedRows.length === 0 &&
+      reviewManifest.malformed === 0 ? "no-blocked-in-scope-responses" : "review-required",
     summary: {
       targetLanguages: TARGET_CORPUS_LANGUAGES.length,
       targetVariants: variants.length,
@@ -91,10 +128,13 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath)
       unassignedResponses: unassignedRows.length,
       byteVerifiedAwaitingIndependentReview: verifiedCount,
       blockedResponses: blockedCount,
-      independentlyReviewedResponses: 0,
+      independentlyReviewedResponses: reviewedCount,
+      reviewAcceptedAwaitingAdmission: acceptedReviewCount,
+      reviewManifestMalformedRows: reviewManifest.malformed,
       admittedHumanResponses: 0,
       variantsWithReceivedResponses: variants.filter(row => row.receivedResponses > 0).length,
-      variantsWithByteVerifiedResponses: variants.filter(row => row.byteVerifiedAwaitingIndependentReview > 0).length
+      variantsWithByteVerifiedResponses: variants.filter(row => row.byteVerifiedAwaitingIndependentReview > 0).length,
+      variantsWithCompletedReviews: variants.filter(row => row.independentlyReviewedResponses > 0).length
     },
     languages: TARGET_CORPUS_LANGUAGES.map(language => {
       const rows = variants.filter(row => row.language === language);
@@ -104,6 +144,8 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath)
         receivedResponses: rows.reduce((sum, row) => sum + row.receivedResponses, 0),
         byteVerifiedAwaitingIndependentReview: rows.reduce((sum, row) => sum + row.byteVerifiedAwaitingIndependentReview, 0),
         blockedResponses: rows.reduce((sum, row) => sum + row.blockedResponses, 0),
+        independentlyReviewedResponses: rows.reduce((sum, row) => sum + row.independentlyReviewedResponses, 0),
+        reviewAcceptedAwaitingAdmission: rows.reduce((sum, row) => sum + row.reviewAcceptedAwaitingAdmission, 0),
         variantsWithResponses: rows.filter(row => row.receivedResponses > 0).length
       };
     }),
@@ -111,22 +153,23 @@ export async function buildMultilingualHumanResponseCoverageReport(manifestPath)
     unassignedRows,
     malformedRows: parsed.malformed,
     countsAsHumanCorpus: false,
-    interpretation: "La verificación de bytes no equivale a revisión independiente ni a admisión. Este informe no certifica identidad, consentimiento legal, originalidad, calidad lingüística ni representatividad."
+    interpretation: "La verificación de bytes no equivale a revisión independiente ni a admisión. Una revisión completa tampoco admite automáticamente la respuesta. Este informe no certifica identidad, consentimiento legal, originalidad, calidad lingüística ni representatividad."
   });
 }
 
 const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
 if (invokedPath && import.meta.url === invokedPath) {
   const manifestPath = process.argv[2];
+  const reviewManifestPath = process.argv[3];
   if (!manifestPath) {
-    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl>\n");
+    process.stderr.write("Uso: node scripts/multilingual-human-response-coverage.mjs <manifest.jsonl> [reviews.jsonl]\n");
     process.exitCode = 2;
   } else {
     try {
-      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath);
+      const report = await buildMultilingualHumanResponseCoverageReport(manifestPath, reviewManifestPath);
       process.stdout.write(JSON.stringify(report, null, 2) + "\n");
       if (report.summary.malformedRows > 0 || report.summary.unassignedResponses > 0 ||
-          report.summary.blockedResponses > 0) process.exitCode = 1;
+          report.summary.blockedResponses > 0 || report.summary.reviewManifestMalformedRows > 0) process.exitCode = 1;
     } catch (error) {
       process.stderr.write(String(error?.message ?? error) + "\n");
       process.exitCode = 2;

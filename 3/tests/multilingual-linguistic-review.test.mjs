@@ -93,3 +93,24 @@ test("rechaza adjudicación innecesaria cuando hay consenso", () => {
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("adjudication-only-when-primary-reviewers-disagree"));
 });
+
+
+test("una decisión accept se bloquea si alguna dimensión no pasa", () => {
+  const reviews = pair();
+  reviews[1] = makeReview("reviewer-2", "reviewer:002", "accept", {
+    qualityDimensions: { ...reviews[1].qualityDimensions, regionalFit: "uncertain" }
+  });
+  const result = assessMultilingualLinguisticReviews(reviews);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("positive-decision-requires-all-quality-dimensions-pass"));
+});
+
+test("exige las ocho dimensiones estructuradas en cada revisión", () => {
+  const reviews = pair();
+  reviews[0] = makeReview("reviewer-1", "reviewer:001", "accept", {
+    qualityDimensions: { naturalness: "pass" }
+  });
+  const result = assessMultilingualLinguisticReviews(reviews);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("invalid-review-record"));
+});

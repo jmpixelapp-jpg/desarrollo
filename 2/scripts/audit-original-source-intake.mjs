@@ -135,9 +135,10 @@ export async function auditOriginalSourceIntake({
 }={}){
   if(typeof projectId!=="string"||!projectId.trim()||projectId.length>256)throw new TypeError("projectId debe proporcionarse explícitamente.");
   const catalog=await loadCatalog(area1Root);
-  const workspaceReal=await realpath(resolve(workspace));
-  const workspaceInfo=await lstat(workspaceReal,{bigint:true});
-  if(workspaceInfo.isSymbolicLink()||!workspaceInfo.isDirectory())throw new Error("workspace debe ser un directorio real.");
+  const workspacePath=resolve(workspace);
+  const workspaceInfo=await lstat(workspacePath,{bigint:true});
+  if(workspaceInfo.isSymbolicLink()||!workspaceInfo.isDirectory())throw new Error("workspace debe ser un directorio real, no simbólico.");
+  const workspaceReal=await realpath(workspacePath);
   const planFile=await readRegularFile(workspaceReal,"intake-plan.json","intake-plan.json",4*1024*1024);
   const plan=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(planFile.bytes),"intake-plan.json");
   assertPlan(plan,catalog);

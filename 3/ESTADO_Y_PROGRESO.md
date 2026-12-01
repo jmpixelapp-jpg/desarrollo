@@ -1,3 +1,13 @@
+## Adquisición e interpretación real 30 idiomas — avance 2026-11-30
+
+- Investigación documental: fuentes candidatas identificadas en UD, Leipzig y OPUS. Registro en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. Se localizaron treebanks UD concretos para es, zh, ar, hi, ur, fa, ta y th; varios son paralelos, datos L2 o conjuntos de frases, por lo que no sirven indistintamente como corpus nativo general/literario. No se ha aprobado ni descargado ningún corpus: licencias y condiciones deben revisarse por colección.
+- Implementación propia nueva: `src/multilingual-surface-analysis.ts`, exportada por `src/index.ts`. Perfiles iniciales para 30 códigos, scripts, dirección, modelo de tokenización, terminadores, conteo de párrafos y evaluación de compatibilidad/mix de escrituras con abstención.
+- Pruebas añadidas: `tests/multilingual-surface-analysis.test.mjs`, incluye 30 muestras de humo sintéticas, RTL, escritura compartida, mezcla, mismatch, tokenización no basada en espacios y límites. Estas pruebas **no** son corpus real ni validación lingüística de producción.
+- Documentación: `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md` y `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`.
+- Límites: no detecta lengua ni variante, no interpreta morfología/sintaxis/semántica, no segmenta CJK/Thai, no determina Hans/Hant desde script Unicode ni calibra calidad. Es auditoría superficial inicial.
+- Adquisición acreditada completa: **0/30**; corpus descargados y verificados en esta tanda: **0**. Puerta A permanece abierta; interpretación profunda no validada.
+- Próximo paso: revisar CI, después conseguir aprobación de licencia y paquetes originales para piloto es/zh/ar, con Área 1 como productor de extracción y snapshots. No se modifica ninguna otra carpeta.
+
 ## Adquisición de datos reales — 30 idiomas — auditoría 2026-11-30
 
 - Se creó `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` con definición de dato auténtico, custodia, revisión de derechos/privacidad, gold de dos revisores, hashes, particiones, umbral mínimo y catálogo individual de 30 idiomas.

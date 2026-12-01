@@ -3144,3 +3144,8 @@ Los resultados confirman compilación, pruebas unitarias y contratos técnicos d
 - Global 1→2→3 [#46553281743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281743): SUCCESS, **892/892 + 715/715 + 1122/1122 + 21/21**.
 
 No se descargó ni incorporó corpus. La cobertura de adquisición real sigue 0/30; las pruebas sintéticas validan únicamente los cálculos/estados del evaluador.
+
+
+### 2026-12-01 — Gold negativo frente a ausencia de revisión
+
+Se amplió el contrato de unidades del evaluador gold con estado de revisión, dos referencias distintas y adjudicación explícita. Se añaden contadores de unidades revisadas/pendientes y se evita que cero anotaciones positivas se interprete automáticamente como ausencia de gold. Las métricas siguen null cuando no existe denominador. Pruebas cubren negativo adjudicado y revisión pendiente.

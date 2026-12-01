@@ -1,5 +1,6 @@
 import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-readiness.js";
 import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
+import { getMultilingualLocaleReviewProfile } from "./multilingual-locale-review-catalog.js";
 
 export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.0";
 
@@ -52,6 +53,17 @@ export interface MultilingualGoldAdjudication {
   readonly guidelineVersion: string;
 }
 
+export interface MultilingualLocaleGuidelineApproval {
+  readonly approvalId: string;
+  readonly language: string;
+  readonly variantTag: string;
+  readonly task: MultilingualGoldTask;
+  readonly guidelineVersion: string;
+  readonly status: "approved";
+  readonly reviewerReferences: readonly [string, string];
+  readonly approverReference: string;
+}
+
 export interface MultilingualGoldAnnotationValidation {
   readonly valid: boolean;
   readonly errors: readonly string[];
@@ -94,6 +106,11 @@ export function validateMultilingualGoldAnnotation(
   if (value.recordId !== corpusRecord.recordId) errors.push("annotation-record-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
+  const localeProfile = typeof value.variantTag === "string"
+    ? getMultilingualLocaleReviewProfile(value.variantTag)
+    : null;
+  if (!localeProfile) errors.push("annotation-variant-outside-review-catalog");
+  else if (localeProfile.corpusLanguage !== value.language) errors.push("annotation-variant-language-group-mismatch");
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("annotation-task-unsupported");
   if (!Number.isSafeInteger(value.spanStartUtf16) || !Number.isSafeInteger(value.spanEndUtf16) ||
       (value.spanStartUtf16 as number) < 0 || (value.spanEndUtf16 as number) <= (value.spanStartUtf16 as number) ||
@@ -118,7 +135,8 @@ export function validateMultilingualGoldAdjudication(
   adjudication: unknown,
   annotations: readonly MultilingualGoldAnnotation[],
   corpusRecord: MultilingualCorpusRecordEvidence,
-  canonicalText: string
+  canonicalText: string,
+  guidelineApproval?: unknown
 ): { readonly valid: boolean; readonly errors: readonly string[]; readonly evaluationGold: InterpretationGoldAnnotation | null } {
   const errors: string[] = [];
   if (!adjudication || typeof adjudication !== "object" || Array.isArray(adjudication)) {
@@ -142,6 +160,31 @@ export function validateMultilingualGoldAdjudication(
     if (!nonEmpty(value[field])) errors.push(code);
   }
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
+  const localeProfile = typeof value.variantTag === "string"
+    ? getMultilingualLocaleReviewProfile(value.variantTag)
+    : null;
+  if (!localeProfile) errors.push("adjudication-variant-outside-review-catalog");
+  else if (localeProfile.corpusLanguage !== value.language) errors.push("adjudication-variant-language-group-mismatch");
+  if (!guidelineApproval || typeof guidelineApproval !== "object" || Array.isArray(guidelineApproval)) {
+    errors.push("adjudication-guideline-approval-required");
+  } else {
+    const approval = guidelineApproval as Partial<MultilingualLocaleGuidelineApproval>;
+    if (!nonEmpty(approval.approvalId)) errors.push("guideline-approval-id-invalid");
+    if (approval.status !== "approved") errors.push("guideline-approval-not-approved");
+    if (approval.language !== value.language || approval.variantTag !== value.variantTag ||
+        approval.task !== value.task || approval.guidelineVersion !== value.guidelineVersion) {
+      errors.push("guideline-approval-scope-mismatch");
+    }
+    if (!Array.isArray(approval.reviewerReferences) || approval.reviewerReferences.length !== 2 ||
+        approval.reviewerReferences.some(reference => !nonEmpty(reference)) ||
+        new Set(approval.reviewerReferences).size !== 2) {
+      errors.push("guideline-approval-requires-two-reviewers");
+    }
+    if (!nonEmpty(approval.approverReference) ||
+        (Array.isArray(approval.reviewerReferences) && approval.reviewerReferences.includes(approval.approverReference))) {
+      errors.push("guideline-approver-must-be-distinct");
+    }
+  }
   if (!Array.isArray(value.sourceAnnotationIds) || value.sourceAnnotationIds.length < 2 ||
       value.sourceAnnotationIds.some(id => !nonEmpty(id)) ||
       new Set(value.sourceAnnotationIds).size !== value.sourceAnnotationIds.length) {

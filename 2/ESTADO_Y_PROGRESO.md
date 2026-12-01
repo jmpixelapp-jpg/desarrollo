@@ -1,4 +1,4 @@
-**Estado:** paquete autónomo v0.12.65. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** DATA-17/18 mantienen un paquete QA separado de 291 borradores asistidos por IA para 30 idiomas/97 variantes; no es corpus humano, no es gold y no es apto para el intake productivo. DATA-18 cubre ocho sistemas de dígitos y amplía la comprobación de offsets. CI: build/typecheck aprobado, Área 2 891/891, auditor QA aprobado, integración 2→3 15/15 y cruzada 21/21; workflows globales siguen en failure por pruebas externas de Áreas 1 y 3. Corpus literario/dialogal humano recibido: 0.
+**Estado:** paquete autónomo v0.12.66. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** DATA-17/18 mantienen un paquete QA separado de 291 borradores asistidos por IA para 30 idiomas/97 variantes; no es corpus humano, no es gold y no es apto para el intake productivo. DATA-18 cubre ocho sistemas de dígitos y amplía la comprobación de offsets. CI: build/typecheck aprobado, Área 2 891/891, auditor QA aprobado, integración 2→3 15/15 y cruzada 21/21; workflows globales siguen en failure por pruebas externas de Áreas 1 y 3. Corpus literario/dialogal humano recibido: 0.
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
@@ -1502,3 +1502,21 @@ Workflows globales siguen rojos por pruebas externas: Área 1 tests 320, 819, 97
 Reporte íntegro: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. Ficha técnica: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
 
 **Puertas sin cambio:** G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El paquete QA sigue `assistant-generated-original-draft`, `humanAuthored:false`, `pending-native-speaker-review`, `not-gold`, `non-human-empirical`, `productIntakeEligible:false`.
+
+
+## DATA-18.1 — regresiones de dígitos mezclados y offsets parciales (2026-12-01)
+
+Se añadieron dos pruebas originales en `tests/assistant-generated-corpus-pilot.test.mjs`: detección de una secuencia mixta ASCII/arábigo-índica tras un emoji, con offsets UTF-16 [3,8), y detección de una segunda secuencia fullwidth [11,13); además, presupuesto `maxCandidates: 2` que debe devolver `partial` y el rango pendiente exacto [6,8). No se modifican los documentos de corpus ni el intake.
+
+CI del paquete 0.12.66:
+- Build/typecheck: success.
+- Área 2: **893/893**.
+- Auditor QA: success.
+- Integración 2→3: **15/15**.
+- Integración cruzada: **21/21**.
+
+Ejecuciones: [Área 2→3 #46700112719](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112719) y [cruzada #46700112656](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46700112656). Workflows globales siguen rojos por tests externos: Área 1 (320, 974, 976) y Área 3 (564, 568, 571, 584, 593, 597, 627). No se modificaron 1/ ni 3/.
+
+Informe: `2/reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`. Ficha: `docs/DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md`.
+
+Las pruebas no elevan las puertas: G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano = 0; interpretación BLOQUEADA.

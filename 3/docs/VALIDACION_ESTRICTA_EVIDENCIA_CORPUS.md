@@ -51,3 +51,10 @@ La primera ejecución del evaluador falló en typecheck por límites de índices
 | Global 1→2→3 #46552439067 | SUCCESS — Área 1 892/892, Área 2 699/699, Área 3 1120/1120, integración 21/21 |
 
 Estas suites validan el software y sus fixtures, no los originales, su custodia, licencias ni gold labels. La cobertura de corpus reales sigue siendo 0/30; no se abre interpretación.
+
+
+## Cobertura de variantes — readiness 0.4.0
+
+La preparación por idioma ya no debe ocultar la falta de variantes regionales o de escritura. El productor puede declarar `targetVariantTagsByLanguage` a partir del `targetVariantTags` real del manifiesto de paquete de Área 1. El consumidor valida BCP 47, rechaza registros fuera del alcance y enumera variantes objetivo, cubiertas y ausentes.
+
+Un idioma solo supera la comprobación de variantes si cada tag declarado aparece en al menos un documento independiente aceptado. Si no se entrega el mapa, la cobertura queda `not-scoped`, nunca se presume completa. Este control mide presencia documental por variante; no sustituye la revisión humana de representatividad, calidad gold ni diversidad dialectal.

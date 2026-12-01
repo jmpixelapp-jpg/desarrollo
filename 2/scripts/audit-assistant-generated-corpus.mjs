@@ -135,6 +135,125 @@ function assertSourceSpans(text, spans, label) {
   return spans.length;
 }
 
+const STRESS_PROBE_BY_LANGUAGE = Object.freeze({
+  en:"e\u0301",zh:"漢字\uFE0F",es:"a\u0301",fr:"e\u0301",de:"a\u0308",ru:"е\u0308",
+  ja:"漢字か\u3099カ\u3099",pt:"a\u0303",it:"e\u0300",ar:"ب\u0651\u064e",ko:"\u1100\u1161\u11a8",
+  nl:"e\u0301",hi:"क्‍ष",bn:"ক্ষ",ur:"ب\u0651\u064e",tr:"a\u0308",pl:"z\u0307",
+  sv:"a\u0308",fa:"ب\u0651\u064e",id:"e\u0301",vi:"a\u0301",el:"α\u0301",he:"שָׁ",
+  uk:"ї",ro:"a\u0306",cs:"r\u030c",th:"ก\u0e49",da:"a\u030a",no:"å",ta:"க்ஷ"
+});
+
+function buildAdversarialStressText(baseLanguage) {
+  const scriptProbe=STRESS_PROBE_BY_LANGUAGE[baseLanguage];
+  if(typeof scriptProbe!=="string")fail("no hay fixture adversarial de escritura para "+baseLanguage+".");
+  return scriptProbe+
+    " | e\u0301 | 👩🏽‍🚀 | 👨‍👩‍👧‍👦 | 🇧🇷 | 1\uFE0F\u20E3 "+
+    "\"ASCII quote\" «guillemet» 「角括弧」 \"unclosed tail"+
+    "\r\nCRLF\u2028LINE\u2029PARAGRAPH "+
+    "\u200eLTR\u200fRTL\u2067ISOLATE\u2069 "+
+    "12/٣٤ ５６ "+
+    "عربي עברית "+
+    "\uD800";
+}
+
+function assertPartitionSpans(text,spans,label) {
+  if(!Array.isArray(spans)||spans.length===0)fail(label+" no devolvió una partición no vacía.");
+  let offset=0;
+  for(const span of spans) {
+    if(!isRecord(span)||span.start!==offset||!Number.isSafeInteger(span.end)||
+       span.end<=span.start||span.end>text.length||
+       typeof span.surface!=="string"||text.slice(span.start,span.end)!==span.surface) {
+      fail(label+" dejó un hueco, solapamiento o desplazamiento UTF-16.");
+    }
+    offset=span.end;
+  }
+  if(offset!==text.length)fail(label+" no cubrió el final literal del texto.");
+  return spans.length;
+}
+
+function runVariantStressProbe(language,variantTag) {
+  const text=buildAdversarialStressText(language.baseLanguage);
+  const observation=observeNarrativeSourceSurface({
+    projectId:"assistant-generated-corpus-stress",
+    documentId:"stress-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text,
+    sourceFormat:"txt"
+  });
+  if(observation.status!=="complete"||observation.processedTextUnits!==text.length) {
+    fail("la prueba adversarial quedó parcial para "+variantTag+".");
+  }
+  const missingScripts=language.expectedSourceScripts.filter(script=>
+    observation.counts.scripts[script]<=0);
+  if(missingScripts.length>0) {
+    fail("la prueba adversarial no observó la escritura esperada "+missingScripts.join(",")+" para "+variantTag+".");
+  }
+  if(observation.counts.malformedSurrogates!==1||
+     observation.graphemeSegmentation.malformedSurrogateCount!==1) {
+    fail("la prueba adversarial no contabilizó exactamente un surrogate aislado para "+variantTag+".");
+  }
+  const probeClusters=observation.graphemeSegmentation.clusters;
+  const requiredClusters=[
+    "e\u0301","👩🏽‍🚀","👨‍👩‍👧‍👦","🇧🇷","1\uFE0F\u20E3","\r\n"
+  ];
+  if(language.baseLanguage==="ja")requiredClusters.push("か\u3099","カ\u3099");
+  if(language.baseLanguage==="ko")requiredClusters.push("\u1100\u1161\u11a8");
+  if(language.baseLanguage==="hi")requiredClusters.push("क्‍ष");
+  if(language.baseLanguage==="bn")requiredClusters.push("ক্ষ");
+  if(language.baseLanguage==="ta")requiredClusters.push("க்ஷ");
+  if(language.baseLanguage==="th")requiredClusters.push("ก\u0e49");
+  if(language.baseLanguage==="ar"||language.baseLanguage==="ur"||language.baseLanguage==="fa")
+    requiredClusters.push("ب\u0651\u064e");
+  if(language.baseLanguage==="he")requiredClusters.push("שָׁ");
+  for(const required of requiredClusters) {
+    if(!probeClusters.some(cluster=>cluster.surface===required)) {
+      fail("la segmentación separó indebidamente la secuencia adversarial "+JSON.stringify(required)+
+        " en "+variantTag+".");
+    }
+  }
+  const scalarCount=assertPartitionSpans(text,observation.observations,"scalar partition "+variantTag);
+  const graphemeCount=assertPartitionSpans(text,probeClusters,"grapheme partition "+variantTag);
+  const scriptRunCount=assertPartitionSpans(text,observation.scriptRuns.map(run=>({
+    start:run.start,end:run.end,surface:text.slice(run.start,run.end)
+  })),"script-run partition "+variantTag);
+  const structure=observation.sourceStructure;
+  const quote=observation.quoteBoundaries;
+  const numeric=observation.numericSequences;
+  const lineBreakCount=assertSourceSpans(text,structure.lineBreaks,"stress line breaks");
+  const quoteSpanCount=assertSourceSpans(text,quote.quotedSpans,"stress quoted spans");
+  const openQuoteCount=assertSourceSpans(text,quote.openCandidates.map(candidate=>({
+    start:candidate.start,end:candidate.observedEnd,surface:candidate.observedSurface
+  })),"stress open quote spans");
+  const delimiterCount=assertSourceSpans(text,quote.delimiters,"stress quote delimiters");
+  const numericCount=assertSourceSpans(text,numeric.candidates,"stress numeric spans");
+  if(lineBreakCount<3||quoteSpanCount<3||openQuoteCount<1||numericCount<2||
+     numeric.status!=="complete"||observation.counts.strongDirections[language.direction]<=0) {
+    fail("la prueba adversarial no cubrió estructura/cita/número/dirección para "+variantTag+".");
+  }
+  return Object.freeze({
+    baseLanguage:language.baseLanguage,
+    variantTag,
+    status:"complete",
+    processedCodePoints:observation.counts.codePoints,
+    scalarSpans:scalarCount,
+    graphemeClusters:graphemeCount,
+    scriptRuns:scriptRunCount,
+    checkedAuxiliarySpans:lineBreakCount+quoteSpanCount+openQuoteCount+delimiterCount+numericCount,
+    lineBreaks:lineBreakCount,
+    quoteSpans:quoteSpanCount,
+    openQuoteCandidates:openQuoteCount,
+    numericCandidates:numericCount,
+    malformedSurrogates:observation.counts.malformedSurrogates,
+    scriptCoverageComplete:true,
+    directionSignalPresent:true,
+    zwjEmojiPreserved:probeClusters.some(cluster=>cluster.surface==="👩🏽‍🚀")&&
+      probeClusters.some(cluster=>cluster.surface==="👨‍👩‍👧‍👦"),
+    regionalIndicatorPairPreserved:probeClusters.some(cluster=>cluster.surface==="🇧🇷"),
+    combiningSequenceCoverage:requiredClusters.length
+  });
+}
+
 function validateDocument(row, language, index) {
   assertExactKeys(row, REQUIRED_ROW_KEYS, "La fila " + index);
   if (row.schemaVersion !== "1.0.0" || row.datasetId !== ASSISTANT_CORPUS_PILOT_ID ||
@@ -325,6 +444,25 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     processedDocumentCount+=1;
   }
 
+  const stressProbeSummaries=[];
+  let stressProcessedCodePoints=0;
+  let stressCheckedSpans=0;
+  let stressGraphemeClusters=0;
+  let stressQuoteSpans=0;
+  let stressNumericCandidates=0;
+  for(const language of registry.languages) {
+    for(const tag of language.variantTags) {
+      const probe=runVariantStressProbe(language,tag);
+      stressProbeSummaries.push(probe);
+      stressProcessedCodePoints+=probe.processedCodePoints;
+      stressCheckedSpans+=probe.scalarSpans+probe.graphemeClusters+probe.scriptRuns+
+        probe.checkedAuxiliarySpans;
+      stressGraphemeClusters+=probe.graphemeClusters;
+      stressQuoteSpans+=probe.quoteSpans;
+      stressNumericCandidates+=probe.numericCandidates;
+    }
+  }
+
   const variantSummaries=[];
   for (const language of registry.languages) {
     for (const tag of language.variantTags) {
@@ -383,6 +521,15 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     numericCandidates:languages.reduce((sum,item)=>sum+item.numericCandidates,0),
     expectedDigitCandidateCount:languages.reduce((sum,item)=>sum+item.expectedDigitCandidateCount,0),
     digitSystemCoverage:Object.freeze([...new Set(registry.languages.map(item=>item.expectedDigitSystem))].sort()),
+    adversarialStressProbeCount:stressProbeSummaries.length,
+    adversarialStressProcessedCodePoints:stressProcessedCodePoints,
+    adversarialStressCheckedSpans:stressCheckedSpans,
+    adversarialStressGraphemeClusters:stressGraphemeClusters,
+    adversarialStressQuoteSpans:stressQuoteSpans,
+    adversarialStressNumericCandidates:stressNumericCandidates,
+    adversarialStressCompleteCount:stressProbeSummaries.filter(item=>item.status==="complete").length,
+    adversarialStressPartialCount:stressProbeSummaries.filter(item=>item.status==="partial").length,
+    adversarialStressVariants:Object.freeze(stressProbeSummaries),
     languages:Object.freeze(languages),
     variants:Object.freeze(variantSummaries),
     authorshipClass:EXPECTED_AUTHOURSHIP,
@@ -399,6 +546,8 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       "Este paquete fue creado por IA como material original de QA; no es escritura humana ni corpus empírico.",
       "Cada variante recibe el mismo texto base neutral de su idioma; no es evidencia de dialecto ni validación regional.",
       "La auditoría ejecuta los extractores propios sobre los 291 documentos, verifica offsets UTF-16 y registra aparte resultados complete/partial y unidades no procesadas.",
+      "La auditoría también ejecuta fixtures adversariales de QA por cada uno de los 97 tags para validar grafemas, escrituras combinantes, ZWJ, pares regionales, citas, CRLF, bidi, números y offsets.",
+      "Los fixtures adversariales son sintéticos de software, no corpus lingüístico ni dialectal.",
       "La ejecución técnica no demuestra calidad lingüística ni cobertura por dialecto, gold o cobertura productiva.",
       "No copiar estos documentos a manifest.resources ni al intake productivo."
     ])

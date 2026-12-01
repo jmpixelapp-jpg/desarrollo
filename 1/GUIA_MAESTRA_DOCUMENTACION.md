@@ -407,3 +407,10 @@ Ver `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`. Comando `npm --prefix 1 run 
 El lote final de ortografía/Unicode regional tiene 402 muestras para 67 variantes, seis tipos por tag, 409.466 bytes y SHA-256 `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`. Los cuatro tests de este lote pasaron en CI 46699327222, casos 819–822. Typecheck/build correctos; Área 1 1001/1004 (tres fallos CLDR/UCD); Área 2 891/891; Área 3 1215/1221 (seis fallos en su carpeta); integración 21/21. Workflow general FAILURE.
 
 El documento específico explica la colección y sus límites: `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`. El lote continúa en `drafts/`, fuera de manifiestos; revisión competente y derechos pendientes. Próxima familia de adquisición: `grapheme-segmentation` para las 97 variantes.
+
+
+## Continuidad de adquisición — LNG-011B.21
+
+La familia `grapheme-segmentation` tiene 402 sondas candidatas para 67 variantes regionales, seis clases por tag. Datos e índice: `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/`; documentación: `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`; verificador: `npm --prefix 1 run verify:grapheme-segmentation-drafts`.
+
+Los clusters y offsets son propuestas asistidas, no gold ni benchmarks validados. El verificador confirma reensamblaje e integridad UTF-16, no corrección normativa. La siguiente familia P0 será `word-segmentation` para las 97 etiquetas, siempre antes de interpretación LNG-012.

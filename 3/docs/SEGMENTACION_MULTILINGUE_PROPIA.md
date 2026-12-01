@@ -39,7 +39,7 @@ Código escrito específicamente para este proyecto. No incorpora texto de terce
 
 ## Actualización 0.2.0 — tokenización léxica inicial zh/ja/th
 
-Se sustituyó la abstención total por un algoritmo de coincidencia más larga sobre pequeños léxicos internos escritos para pruebas. Los términos reconocidos se marcan `lexicon-match`; cada unidad no reconocida se conserva y se marca `unresolved-grapheme`. Esto permite inspeccionar cobertura parcial sin presentar caracteres desconocidos como palabras verificadas.
+Se sustituyó la abstención total por un algoritmo de coincidencia más larga sobre pequeños léxicos internos escritos para pruebas. Los términos reconocidos se marcan `lexicon-match`; cada unidad no reconocida se conserva y se marca `unresolved-unit`. Esto permite inspeccionar cobertura parcial sin presentar caracteres desconocidos como palabras verificadas.
 
 - Léxicos internos pequeños para chino, japonés y tailandés; no se descargaron ni importaron diccionarios externos.
 - Se conserva la fuente y los offsets UTF-16.

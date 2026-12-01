@@ -3379,3 +3379,11 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Commit de datos: `e03180f0e880c7fff05a16ee788e4e4af5a5bd88`. Commit de pruebas: `d08abea5ead6af4fe94d6032ce5fafaab6957621`.
 - Conteo acumulado de material redactado: 90 documentos; 3 por idioma base. Cobertura regional etiquetada: 30/97. Corpus empírico acreditado: 0; readiness: 0/97.
 - No se incorporó contenido de terceros ni se modificó otra área. La ejecución CI de los nuevos commits debe consultarse antes de declarar la suite aprobada.
+
+### 2026-11-30 — Primera ampliación de variantes regionales: +20
+
+- Se creó `data/corpus-original-seed-30/regional-expansion-20.jsonl`: 20 textos originales etiquetados para en-US/en-GB/en-CA/en-AU, zh-Hans/zh-Hant/zh-Hant-TW/zh-Hant-HK, es-ES/es-MX/es-AR/es-419, fr-FR/fr-CA/fr-BE, de-DE/de-AT/de-CH y ru-RU/ru-UA.
+- Se añadió `regional-expansion-20.manifest.json` y un test que valida tags esperados, unicidad, idioma base, longitud, procedencia, no traducción y estado no validado.
+- Commit de datos: `625d255f2071119be297cbef2cd75e9d97a7ceee`.
+- Cobertura etiquetada: 50/97; faltan 47 etiquetas. El uso de etiquetas regionales no sustituye revisión dialectal independiente. Corpus empírico acreditado 0; readiness 0/97.
+- No se incorporó material de terceros ni se modificó otra área.

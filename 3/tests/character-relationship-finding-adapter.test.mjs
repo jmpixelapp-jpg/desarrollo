@@ -31,3 +31,12 @@ test("preserves source audit limitations and marks skipped input as partial", ()
   assert.equal(partial.findings.length, 0);
   assert.ok(partial.limitations.length >= 4);
 });
+
+
+test("maps reciprocal perspective divergence as informational candidate", () => {
+  const result = adapt([transition("relationship-perspective-divergence")]);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].status, "candidate");
+  assert.equal(result.findings[0].value.severity, "info");
+  assert.match(result.findings[0].value.impact, /ana-bruno/u);
+});

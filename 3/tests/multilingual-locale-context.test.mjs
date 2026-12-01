@@ -57,3 +57,16 @@ test("rejects unsupported empty, malformed, duplicate and overlong components", 
 test("rejects runtime language codes outside the declared 30-language contract", () => {
   assert.throws(() => resolveMultilingualLocaleContext({ language: "xx", localeTag: "xx-XX" }), /código declarado/u);
 });
+
+test("accepts every explicitly declared target variant tag under its assigned base language", () => {
+  let count = 0;
+  for (const [language, tags] of Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)) {
+    for (const localeTag of tags) {
+      const result = resolveMultilingualLocaleContext({ language, localeTag });
+      assert.equal(result.status, "valid", language + " / " + localeTag);
+      assert.equal(result.locale?.canonicalTag, localeTag);
+      count += 1;
+    }
+  }
+  assert.equal(count, 97);
+});

@@ -532,3 +532,10 @@ Este material queda fuera del intake productivo y no cuenta para G-DATA-30 ni G-
 El paquete de QA asistido por IA ejecuta también candidatos numéricos en ocho sistemas de dígitos (ASCII, fullwidth, arabic-indic, extended-arabic-indic, devanagari, bengali, thai y tamil). El auditor verifica el sistema esperado por idioma en cada documento y spans de grafemas, citas, delimitadores y números. La CI del paquete 0.12.65 procesó 291/291 documentos, 30 idiomas y 97 tags; 80.472 spans UTF-16 comprobados y 291/291 candidatos numéricos con sistema esperado.
 
 Esto es evidencia de regresión técnica de extractores propios sobre muestras AI-assisted neutrales. No acredita escritura humana, dialectos, revisión nativa, gold ni adquisición integral. El reporte se conserva en `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.
+
+
+## Enmienda DATA-18.1 — dígitos mezclados y límites de presupuesto (2026-12-01)
+
+Las pruebas propias de adquisición numérica verifican secuencias con sistemas de dígitos mezclados sin convertir su superficie y offsets, incluso después de un emoji que ocupa dos unidades UTF-16. También comprueban que agotar `maxCandidates` deja un estado `partial` y un `unprocessedRange` exacto, sin contabilizar el resto.
+
+La CI de Área 2 0.12.66 pasó 893/893, auditoría QA success, integración 2→3 15/15 y cruzada 21/21. Esto es regresión técnica sintética, no adquisición empírica ni validación lingüística. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.

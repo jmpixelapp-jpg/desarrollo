@@ -80,3 +80,8 @@ La versión 0.2.0 de assessMultilingualGuidelineCoverage añade dos proyecciones
 ## Cola de rúbricas por variante — 2026-12-01
 
 La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` contiene 97 unidades exactas, una por tag BCP 47, con ocho dimensiones y focos de investigación por idioma. Son preguntas para especialistas, no reglas normativas ni ejemplos gold. Todas siguen pendientes y ninguna aprobación se hereda entre tags. Ver procedimiento operativo, sección 49.
+
+
+## Criterios específicos por lengua — 2026-12-01
+
+Los 30 anexos incorporan la sección 7 con preguntas operativas propias de cada lengua para las ocho dimensiones. Son borradores de investigación y no normas aprobadas. La cola por tag exacto se mantiene en `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl`; ninguna aprobación se hereda entre variantes. Ver procedimiento operativo, sección 50.

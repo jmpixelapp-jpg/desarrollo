@@ -3346,3 +3346,14 @@ También se corrigió la lectura de licencia Leipzig: el catálogo externo regis
 Se consultó el catálogo MDC y la documentación oficial de Common Voice. Se identificó al menos un locale Scripted Speech v27.0 para cada idioma base de los 30 objetivos. El noruego figura como `nb-NO` y `nn-NO`; se registró la necesidad de conciliar estas variantes con el manifiesto de Área 1. Se creó `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` con la matriz de locales, límites de representatividad y aptitud exclusiva para evaluación ASR/voz.
 
 No se descargó ni inspeccionó ningún dataset, no se calcularon hashes y no se emitió DTO externo. Se mantiene el uso fuera del intake propio, acceso por MDC, sin re-host/re-share ni identificación de hablantes. No cambia el estado de corpus propios (0/30 READY_OFFLINE) ni el de variantes aceptadas (0/93).
+
+
+## 2026-11-30 — LNG-012: primera entrega de corpus original propio en 30 idiomas
+
+Se redactaron 30 microficciones originales, una por cada idioma base del catálogo. Cada pieza se compuso por separado; no se tradujo un texto fuente común ni se incorporaron corpus, diccionarios, traducciones, modelos o textos de terceros. Los archivos se guardaron en `data/corpus-original-seed-30/corpus.jsonl`, con manifiesto y SHA-256 `798ccdda0e7348f5cdc7564c7763d5d47134f5486a044025259ee5f8f8b6297e`.
+
+Se añadió `tests/original-seed-corpus-30.test.mjs`: verifica 30 idiomas, 30 IDs únicos, contenido mínimo, procedencia propia declarada, ausencia de traducción entre semillas, estado no validado y SHA-256 exacto. Se documentó el alcance en `docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md`.
+
+**Límite y honestidad:** estos son textos originales redactados para el proyecto, no observaciones empíricas recogidas del mundo real. La autoría asistida requiere confirmación de titularidad humana/proyecto y la calidad lingüística requiere revisión independiente. Por tanto, no se cuentan como corpus empírico adquirido, no superan la puerta de readiness, no cubren las 97 variantes y no generan métricas gold. No se alteró ningún contador de adquisición.
+
+Commits: corpus `86f503339564685534627609535aed00a8c6816d`; manifiesto `67b918f25f97a038b49b0ddb51645d82dc395304`; prueba `39c1bd382c7fc9266d4e5f13ff4e7435b7dc0fc3`; documentación `881f2628616f8064651054f8779da493a9d60952`. Resultado de CI aún pendiente de comprobación.

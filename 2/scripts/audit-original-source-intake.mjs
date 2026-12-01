@@ -155,6 +155,12 @@ export async function auditOriginalSourceIntake({
   const sourceOccurrences=new Map();
   const textOccurrences=new Map();
   const resourceOccurrences=new Map();
+  function recordResourceOccurrence(resourceId,target,family){
+    const occurrence=resourceOccurrences.get(resourceId)??{tags:new Set(),slots:new Set()};
+    occurrence.tags.add(target.languageTag);
+    occurrence.slots.add(slotIdentity(target.languageTag,family));
+    resourceOccurrences.set(resourceId,occurrence);
+  }
   for(const target of catalog.targets){
     for(const family of FAMILIES){
       const result=emptySlot(target,family);
@@ -162,6 +168,27 @@ export async function auditOriginalSourceIntake({
         const raw=await readRegularFile(workspaceReal,result.documentsPath,"documents.jsonl",MAX_RESOURCE_BYTES);
         result.resourceByteLength=raw.byteLength;
         if(raw.byteLength===0){
+          // Un workspace realmente vacío no reclama ningún recurso. Pero si hay
+          // resource.json, su ID declarado debe participar en la unicidad global.
+          try{
+            const resourceFile=await readRegularFile(workspaceReal,result.resourcePath,"resource.json",MAX_METADATA_BYTES);
+            const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
+            if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
+            const resource=parseJson(resourceText,"resource.json");
+            if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
+              throw new Error("resource.json requiere un resourceId no vacío.");
+            }
+            recordResourceOccurrence(resource.resourceId,target,family);
+            result.status="blocked";
+            result.error="resource.json declara un recurso, pero documents.jsonl está vacío.";
+            result.missingRequirements=[result.error];
+          }catch(error){
+            if(error?.code!=="ENOENT"){
+              result.status="blocked";
+              result.error=safeError(error);
+              result.missingRequirements=[result.error];
+            }
+          }
           slots.push(Object.freeze(result));
           continue;
         }
@@ -174,10 +201,7 @@ export async function auditOriginalSourceIntake({
         }
         // Registrar la identidad declarada antes de validar bytes/importar: un recurso
         // defectuoso también debe bloquear otra variante que reclame el mismo resourceId.
-        const resourceOccurrence=resourceOccurrences.get(resource.resourceId)??{tags:new Set(),slots:new Set()};
-        resourceOccurrence.tags.add(target.languageTag);
-        resourceOccurrence.slots.add(slotIdentity(target.languageTag,family));
-        resourceOccurrences.set(resource.resourceId,resourceOccurrence);
+        recordResourceOccurrence(resource.resourceId,target,family);
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
            !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
            resource.variantTags[0]!==target.languageTag||

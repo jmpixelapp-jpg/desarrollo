@@ -2086,3 +2086,10 @@ Commit de código: [dc5d1c658b6cde326ea87e7ea3055e0a7c167ac5](https://github.com
 El commit concurrente `8814d504e7eb1d4327096b335adeabcf25c1debf` añadió la vista reversible de consulta Unicode, pero la tabla `DECOMPOSITIONS` quedó con el par de corchetes incompleto en la entrada U+212B. TypeScript informó `TS1005: ',' expected` en la línea 42 y los dos workflows omitieron las suites al fallar el paso de compilación.
 
 Se añade el delimitador de cierre faltante y se incrementa el paquete a 0.12.49. No se cambia ningún mapeo, regla de descomposición, normalización, comportamiento ni recurso lingüístico. La CI del commit correctivo queda pendiente de comprobación antes de cerrar la incidencia.
+
+
+## Ajuste final de prueba estática de vista Unicode — paquete 0.12.50 (2026-12-01)
+
+La CI posterior al cierre de U+212B/U+00E5 completó typecheck/build, pero la suite de Área 2 detectó una prueba estática demasiado amplia: la cadena `Intl.Segmenter` aparecía en un comentario de alcance, no en una llamada del código. La prueba ahora elimina comentarios antes de comprobar que el módulo no delega segmentación ni normalización a `Intl.Segmenter`, `.normalize(`, `.toLowerCase(` o `.toLocaleLowerCase(`.
+
+La prueba de sustitutos aislados ya fue corregida concurrentemente para comprobar que U+D800 se conserva mientras la letra válida adyacente queda sometida al case-fold normal. Esta entrega conserva esos cambios, no modifica el algoritmo ni los recursos lingüísticos y mantiene el paquete en 0.12.50. La CI de este ajuste queda pendiente.

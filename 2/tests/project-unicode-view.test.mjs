@@ -57,10 +57,11 @@ test("preserva sustitutos aislados",()=>{
 test("no delega segmentación o normalización al runtime",async()=>{
   const {readFile}=await import("node:fs/promises");
   const source=await readFile(new URL("../src/project-unicode-view.ts",import.meta.url),"utf8");
-  assert.equal(source.includes("Intl.Segmenter"),false);
-  assert.equal(source.includes(".normalize("),false);
-  assert.equal(source.includes(".toLowerCase("),false);
-  assert.equal(source.includes(".toLocaleLowerCase("),false);
+  const executableSource=source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/gu,"");
+  assert.equal(executableSource.includes("Intl.Segmenter"),false);
+  assert.equal(executableSource.includes(".normalize("),false);
+  assert.equal(executableSource.includes(".toLowerCase("),false);
+  assert.equal(executableSource.includes(".toLocaleLowerCase("),false);
 });
 
 test("declara el alcance Unicode acotado",()=>{

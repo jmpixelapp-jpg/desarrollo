@@ -1554,3 +1554,8 @@ Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md como procedimiento de rec
 ## 2026-12-01 — LNG-011B.23: automatizar el inventario accionable de brechas
 
 Siguiente paso de captación: ejecutar npm --prefix 1 run plan:own-data y asignar cada par familia × variante a una entrega original propia o encargada, con derechos directos y revisión humana. Se añadió el generador y su suite de pruebas; no se generan corpus ni se cambia cobertura. Esperar CI antes de declarar la herramienta validada. Mantener la puerta G-DATA-30 cerrada hasta que cada par tenga recursos reales íntegros y aprobados.
+
+
+## Siguiente tramo P0 — LNG-011B.24
+
+La cobertura de trabajo tiene ahora un baseline léxico de 16 conceptos para las 67 variantes no-base, separado de los 30 recursos activos. Mantenerlo como borrador. El paso de adquisición que sigue es revisión por variante, corrección sustentada por revisores competentes y confirmación documental de derechos/privacidad; no cambiar `reviewStatus` por automatismo. Después, continuar creando las familias que faltan en el conjunto propio (segmentación, morfología, sintaxis, nombres/transliteración y corpus auténticos), sin contar muestras IA como empíricas ni promover cobertura hasta que las pruebas de familia y procedencia pasen.

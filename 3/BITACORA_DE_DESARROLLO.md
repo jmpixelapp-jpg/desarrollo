@@ -3444,3 +3444,12 @@ El workflow del commit `1d5061deac18de740e7121a07f5cfee3ffae10d1` completó type
 3. Un fixture chino de variante `zh-Hans` no alcanzaba el mínimo de 40 escalares impuesto por el test; se amplió con una continuación original redactada para el proyecto. Sigue marcado como texto asistido no revisado y no empírico.
 
 Commits correctivos: `fb31880303dcaacdfa13d9bab243a349228db6cf`, `f7b07888cc5fa3603b7a9b3377d3bb7ff04c9a64`, `e5af0523394dd62123de1054dceb76a02984ea45`. Se debe esperar y revisar el workflow disparado por el último commit antes de declarar la suite aprobada. El fallo previo queda documentado; no se oculta ni se etiqueta como éxito.
+
+
+## 2026-12-01 — Segunda iteración CI y correcciones adicionales
+
+El workflow `46577702942` confirmó type-check correcto y 1.170/1.172 pruebas correctas, pero detectó dos expectativas/fixtures restantes:
+- El segundo test de saltos de línea esperaba orden distinto al de aparición real CRLF→LF; se corrigió la expectativa.
+- La pieza china `zh-Hant-HK` del conjunto regional tenía menos de 40 escalares; se amplió con texto original adicional, manteniendo la etiqueta de texto asistido no revisado y no empírico.
+
+Commits: `27b1e777d1d58117af42410dd644ac411eff40d8` y `982bbc920baf962549764b8b38f7c1f328782ca0`. Se disparó un nuevo workflow Área 3 para el HEAD `982bbc9`; su resultado está pendiente. Los fallos anteriores no se consideran resueltos hasta que la ejecución finalice y el test completo quede verde.

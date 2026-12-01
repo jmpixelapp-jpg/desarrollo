@@ -1277,3 +1277,12 @@ En el CI de `a6c1f9f96ffe051bedfd690c2a374b0542668e99`, typecheck/build pasó. L
 - El test del agregado comparaba con `deepStrictEqual` un `Record` inmutable con prototipo nulo frente a un literal normal; se compara la vista de datos, sin cambiar la representación segura.
 
 Las correcciones están preparadas y su CI aún debe ejecutarse. No se declara aprobada esta tanda hasta que la suite completa pase sobre un nuevo SHA.
+
+
+### Corrección final de estados del planner — grafo de eventos
+
+El rerun del commit `90414e8` dejó la suite de Área 2 en **654/656**. Los dos fallos restantes fueron expectativas de estado del plan, no errores del handler ni del grafo:
+- La solicitud aislada de `object-event-mentions` con lexicon ausente no tiene etapa ejecutable y el estado global correcto es `blocked`.
+- La solicitud de agregación del grafo tiene una etapa anterior ejecutable (`object-event-mentions`) y la revisión sin decisiones queda bloqueada; por tanto el plan global correcto es `partial`, con la etapa `object-event-review` bloqueada.
+
+Se corrigen ambas expectativas de prueba conservando los artefactos faltantes exactos. CI del SHA siguiente pendiente.

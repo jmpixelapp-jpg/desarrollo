@@ -1644,3 +1644,16 @@ Ficha: **docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md**. Commits: código
 **Validación:** CI del HEAD que contiene DATA-29 pendiente de consulta. No se afirma typecheck/build/suite aprobados sin ejecución.
 
 **P0 sin cambios:** 194 slots de literatura/diálogo siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**. No se modificó Área 1/3 ni manifests. Próximo paso productivo: recibir originales creados dentro del proyecto por tag/familia, completar procedencia/derechos/privacidad y revisión humana independiente, registrar autorizadamente y ejecutar ingesta Ed25519.
+## DATA-30 — identidad global de resourceId entre slots y familias (2026-12-01)
+
+Paquete **0.12.78**; preflight **0.4.0**. Se amplía la unicidad de resourceId de DATA-28/29: antes se bloqueaban repeticiones entre tags BCP 47 distintos; ahora también se bloquea la reutilización entre dos slots distintos del mismo tag, por ejemplo literary-corpus y dialogue-corpus. El criterio para la identidad del recurso pasa a ser occurrence.slots.size > 1. DATA-27 conserva sus reglas previas de sourceId y SHA-256 de texto entre tags.
+
+El informe incorpora nombres canónicos duplicateResourceIdGroupCount y duplicateResourceIdCount; mantiene los antiguos crossVariantDuplicateResourceGroupCount/crossVariantDuplicateResourceCount como alias compatibles, cuyo valor ahora cubre también colisiones entre familias del mismo tag. Versión de informe 0.4.0.
+
+Nueva regresión: misma variante en, dos familias (literary/dialogue), mismo resourceId, sourceIds diferentes y textos diferentes. Ambos slots deben quedar blocked; los contadores globales y agregados por idioma deben coincidir; el reporte no revela ID ni contenido. Se amplió el fixture de pruebas para crear ambas familias.
+
+Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md. Commits principales: regla 54f96f82530266360d335f6a4e42ae35c035ec5e; informe/campos 351640b47ebec6f515eed2eab50e9ce55f2a0be7; prueba final 370a3b39bc2dbc542b82d20b2022ea1371ff798a; versión 8ddd46d1e720b6c6cc3f8c7ea8c682beabdee1d7; ficha 202017b609e3a39b04d1ced45fe3c823daa3c241.
+
+**Validación:** CI del HEAD DATA-30 pendiente; no se declaran build/typecheck/suite aprobados sin ejecución.
+
+**P0 sin cambios:** no se recibió corpus humano nuevo. G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus literario/dialogal humano recibido **0**, interpretación **BLOQUEADA**. Los 194 slots vacíos continúan not-received. No se modificó Área 1/3 ni manifiestos.

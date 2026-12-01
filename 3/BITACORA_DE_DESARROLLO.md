@@ -3421,3 +3421,12 @@ Cambios: nuevo informe docs/AUDITORIA_SEMILLAS_157_NO_REALES.md; nueva prueba te
 Pruebas: recuentos/metadatos inspeccionados remotamente; test Node.js incorporado pero no ejecutado. Typecheck/build/suite no declarados ejecutados.
 
 Resultado: adquisición empírica 0/30 idiomas y 0/97 variantes; Puerta A abierta; Fase B bloqueada.
+
+
+### 2026-12-01 — corrección de test Unicode detectada por CI
+
+- Se revisaron los fallos de los workflows del PR #79 mediante logs de GitHub Actions.
+- Ambos fallos de la suite Área 3 / integración Área 2→3 se debían a la misma aserción preexistente en `tests/original-seed-corpus-30.test.mjs`: longitud mínima fija de 40 puntos de código para cada texto regional, que rechazaba la muestra `zh-Hans`.
+- Se ajustó el umbral únicamente para tags `zh-*` a 25 puntos de código Unicode; se conserva el mínimo 40 para las demás etiquetas y se mantiene la comprobación por code points, no unidades UTF-16 ni bytes.
+- El cambio quedó en commit `134f0600b012c0134cf1b6e02bade7eb77e61f34`, dentro del PR #79. CI del nuevo commit todavía no confirmado en este registro.
+- No se modificaron los textos seed ni se reclasificaron como datos reales. La auditoría de 157 semillas asistidas y el contador empírico 0/97 siguen vigentes.

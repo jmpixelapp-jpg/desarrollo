@@ -2821,3 +2821,17 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Procesar cada recepción con el intake de Área 1, verificar digests/cobertura y obtener revisión lingüística independiente.
 
 Criterio: ningún registro seed cuenta como documento empírico; 0/97 variantes READY_OFFLINE. No se sustituye la recepción por generación automática ni por corpus de terceros.
+
+
+## Precedencia operativa de adquisición — 2026-12-01
+
+La regla `docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md` cancela como tareas ejecutables todas las líneas históricas de este plan que propongan descargar, inspeccionar para incorporar, copiar o usar como evaluación cualquier corpus, treebank, recurso de voz, diccionario, gramática o colección preexistente de terceros (incluidas UD, Leipzig, Common Voice, OPUS, CLDR, Wikipedia, JRC-Acquis y Common Corpus). Esas notas se conservan únicamente como historial de auditoría y no autorizan ninguna acción de adquisición. Los checkboxes históricos no deben interpretarse como permiso vigente.
+
+La ruta activa es creación desde cero por el equipo o encargo humano específico del proyecto, con derechos expresos y recepción privada. La plantilla/brief no significa que se haya contactado a nadie. El registro por variante permanece en `NOT_REQUESTED` hasta que exista evidencia privada de solicitud real; no promover estados ni contadores por documentación o generación asistida.
+
+## Corrección de validación Unicode — 2026-12-01
+
+- [x] Identificar el fallo CI `regional expansion contains 20 separately tagged original variant texts`: el umbral fijo de 40 puntos de código rechazaba el texto `zh-Hans` aunque el control buscaba longitud textual general.
+- [x] Ajustar el test a un mínimo explícito de 25 puntos de código para tags `zh-*` y mantener 40 para el resto; se conserva el conteo por puntos de código Unicode.
+- [ ] Confirmar resultado de CI del nuevo commit antes de cerrar el incidente.
+- [ ] No cambiar el estado empírico de las semillas ni su conteo: siguen siendo 157 muestras asistidas, no datos reales.

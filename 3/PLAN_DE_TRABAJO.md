@@ -2768,3 +2768,17 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] No afirmar descarga/inspección/hash: esta tanda solo revisó catálogo.
 
 
+
+
+## LNG-012 — corpus semilla original propio, 30 idiomas — 2026-11-30
+
+- [x] Redactar individualmente un texto original por cada uno de los 30 idiomas base, sin usar un texto maestro traducido.
+- [x] Guardar el conjunto JSONL y su manifiesto SHA-256 en `data/corpus-original-seed-30/`.
+- [x] Añadir pruebas de cobertura, unicidad, procedencia declarada, no traducción y digest.
+- [x] Documentar autoría asistida y límites de validación.
+- [ ] Revisión lingüística independiente por idioma; no fingir hablantes/revisores ni adjudicación.
+- [ ] Ampliar contenido original por variante regional y por género, manteniendo separados los textos creados de los corpus empíricos.
+- [ ] Crear anotaciones gold candidatas y someterlas a revisión/adjudicación real antes de evaluación.
+- [ ] Definir con Área 1 el mecanismo de ingestión de los textos propios sin editar su carpeta desde Área 3.
+- [ ] Mantener bloqueada la declaración de corpus real/READY_OFFLINE hasta satisfacer el contrato de evidencia y los umbrales por variante.
+

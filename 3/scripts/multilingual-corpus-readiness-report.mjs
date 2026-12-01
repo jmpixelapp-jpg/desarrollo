@@ -101,6 +101,8 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       receivedRows: rows.length,
       byteVerifiedRows,
       byteBlockedRows,
+      observedRows: rows.filter(({line})=>(byteAuditByLine.get(line)?.observations?.length??0)>0).length,
+      observations: [...new Set(rows.flatMap(({line})=>byteAuditByLine.get(line)?.observations??[]))],
       structurallyAcceptedRecordCount: acceptedRecordCount,
       acceptedDocumentCount: variant.acceptedDocumentCount,
       distinctSourceCount: variant.distinctSourceCount,
@@ -111,6 +113,8 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       blockers: variant.blockers
     };
   }));
+  const observedEvidenceRows=scopedRecords.filter(({line})=>(byteAuditByLine.get(line)?.observations?.length??0)>0).length;
+  const observationCount=scopedRecords.reduce((sum,{line})=>sum+(byteAuditByLine.get(line)?.observations?.length??0),0);
   const byteVerifiedEvidenceRows = scopedRecords.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length;
   const byteBlockedEvidenceRows = scopedRecords.length - byteVerifiedEvidenceRows;
   const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
@@ -122,6 +126,8 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       targetVariantCount: language.variantCoverage.targetVariantTags.length,
       receivedRows: rows.length,
       byteVerifiedRows: rows.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length,
+      observedRows: rows.filter(({line})=>(byteAuditByLine.get(line)?.observations?.length??0)>0).length,
+      observationCount: rows.reduce((sum,{line})=>sum+(byteAuditByLine.get(line)?.observations?.length??0),0),
       structurallyAcceptedDocuments: language.acceptedDocumentCount,
       rejectedRecordCount: language.rejectedRecords.length,
       candidateReadyVariantCount: languageVariants.filter(variant => variant.status === "candidate-ready-for-independent-review").length,
@@ -140,6 +146,10 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       malformedRows: parsed.errors.length,
       byteVerifiedRows: byteVerifiedEvidenceRows,
       byteBlockedRows: byteBlockedEvidenceRows,
+      observedRows: observedEvidenceRows,
+      observationCount,
+      rawFileAuditObservedRows: fileAudit.observedRecordCount,
+      rawFileAuditObservationCount: fileAudit.observationCount,
       rawFileAuditRows: fileAudit.manifestRecordCount,
       rawFileAuditVerifiedRows: fileAudit.verifiedRecordCount,
       rawFileAuditBlockedRows: fileAudit.blockedRecordCount,

@@ -56,3 +56,13 @@ Las pruebas positivas revisan 67/67 y 402/402. Las pruebas negativas cambian un 
 Este conjunto es un borrador técnico de ortografía/Unicode, no un corpus literario, diálogo, gramática, léxico, gold ni conjunto empírico. No satisface las otras trece familias. Permanece en `drafts/`; no se modifica ningún manifiesto funcional, contador de pares aprobados ni paquete READY_OFFLINE. G-DATA-30 sigue bloqueada.
 
 La siguiente tarea de adquisición será la familia `grapheme-segmentation` por variante, siguiendo el mismo principio de originalidad, evidencia, integridad y separación de revisión.
+
+
+## Integridad del archivo publicado
+
+- Filas: 402
+- Variantes: 67/67
+- Muestras por variante: 6
+- ByteLength UTF-8: 409.576
+- SHA-256: `09353006abdef791006a3fe1bca83d37c546464189d859c37fb200f1d6a36443`
+- Estado: no registrado; 0 muestras aprobadas; G-DATA-30 sin efecto.

@@ -77,12 +77,14 @@ test("separates received rows from bytes verified and structurally accepted reco
   const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-count-states-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifest = path.join(root, "manifest.jsonl");
-  const record = { recordId: "unassigned-001", language: "es", variantTag: "es-AR", sourceFile: "missing.bin", canonicalTextFile: "missing.txt" };
+  const record = { recordId: "unassigned-001", language: "es", variantTag: "es-CL", sourceFile: "missing.bin", canonicalTextFile: "missing.txt" };
   await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
   const report = await buildMultilingualCorpusReadinessReport(manifest);
   assert.equal(report.summary.parseableEvidenceRows, 1);
   assert.equal(report.summary.unassignedParseableRows, 1);
   assert.equal(report.summary.byteBlockedRows, 1);
+  assert.equal(report.summary.rawFileAuditRows, 1);
+  assert.equal(report.summary.rawFileAuditBlockedRows, 1);
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
   assert.equal(report.variants.find(item => item.language === "es" && item.variantTag === "es-AR").receivedRows, 0);
 });
@@ -97,6 +99,8 @@ test("classifies duplicate IDs and languages outside the 30-language scope as ma
   assert.equal(report.summary.manifestRows, 3);
   assert.equal(report.summary.parseableEvidenceRows, 1);
   assert.equal(report.summary.malformedRows, 2);
+  assert.equal(report.summary.byteBlockedRows, 1);
+  assert.equal(report.summary.rawFileAuditBlockedRows, 3);
   assert.deepEqual(report.malformedRows.map(item => item.reason), ["duplicate-record-id", "language-outside-target-scope"]);
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
 });

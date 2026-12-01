@@ -2792,3 +2792,11 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Extender la composición a las 67 variantes regionales aún no cubiertas.
 - [ ] Obtener revisión lingüística independiente y confirmación de titularidad/autoría humana antes de cualquier uso como gold.
 - [ ] Mantener separado el material redactado internamente de la adquisición empírica; no aumentar readiness con estas piezas.
+
+## Ampliación regional — 2026-11-30
+
+- [x] Redactar una pieza original para 20 variantes regionales y registrarla con su etiqueta específica.
+- [x] Añadir manifiesto de procedencia y test automatizado de cobertura, unicidad y estado no validado.
+- [ ] Completar las 47 variantes restantes sin reciclar textos de otras regiones como si fueran originales regionales.
+- [ ] Someter cada variante a revisión lingüística independiente; no atribuir validación nativa por la etiqueta.
+- [ ] Mantener el material redactado separado de la adquisición empírica y de readiness.

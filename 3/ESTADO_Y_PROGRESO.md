@@ -2494,5 +2494,5 @@ Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e
 
 - Workflow Área 3 #46547545851: **SUCCESS**; typecheck/build aprobados y **1085/1085 pruebas aprobadas, 0 fallos**. La suite incluye la prueba de imports externos prohibidos y sus casos de regresión.
 - Integración Área 2→3 #46547545876: **SUCCESS**.
-- Integración global #46547545859: pendiente al momento de esta actualización.
+- Integración global #46547545859: **SUCCESS**.
 - Esto valida el guardrail de imports directos de Área 3; no equivale a auditoría de dependencias transitivas, procesos, red, binarios o licencias.

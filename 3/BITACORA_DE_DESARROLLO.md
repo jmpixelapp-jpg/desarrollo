@@ -1,3 +1,16 @@
+## 2026-11-30 — Primer control automático de imports propios
+
+- **Objetivo:** convertir la directriz del propietario en una condición verificable para el código fuente de Área 3.
+- **Problema:** la política prohibía dependencias funcionales externas, pero aún no existía una prueba de CI que detectara imports bare en el código fuente.
+- **Decisión técnica:** crear un test Node nativo, sin instalar dependencias, que inspecciona recursivamente `src/` y permite únicamente imports relativos propios o módulos nativos explícitos `node:`.
+- **Archivos creados/modificados:** `tests/own-code-dependency-policy.test.mjs`, `docs/AUDITORIA_DEPENDENCIAS_PROPIAS.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora.
+- **Implementación:** detección de imports estáticos, re-exports, imports dinámicos con literal y llamadas CommonJS `require()`; las violaciones informan archivo y especificador.
+- **Pruebas añadidas:** una prueba de auditoría del árbol de fuentes. La ejecución real queda a cargo de CI; no se afirma que pase antes de su resultado.
+- **Límites:** no detecta dependencias transitivas de TypeScript, procesos externos, red dinámica, binarios descargados, código copiado ni licencias. No acredita independencia completa de la infraestructura.
+- **Revisión de arquitectura:** dispatcher con 32 IDs declarados; registro snapshot-first con 9 handlers directos. La brecha debe mapearse por operación antes de ampliar el registro.
+- **Restricción:** todos los cambios dentro de `3/`; no se tocó ninguna otra área.
+- **Siguiente paso:** validar CI del guardrail, corregir cualquier falso positivo/negativo y después construir la matriz de cobertura de las 32 operaciones.
+
 # Bitácora de desarrollo — Carpeta 3
 
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.

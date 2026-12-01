@@ -238,3 +238,11 @@ La matriz también separa la continuidad de objetos basada en lote del adaptador
 La fuente `character-dialogue-audit` exige `options.events` con IDs de intervención, hablante, destinatario, línea temporal, orden, tipo de acto, estado de conocimiento previo/enlaces cuando correspondan y evidencia exacta. Ejecuta `auditCharacterDialogue` y el adaptador editorial existente. Las intervenciones ambiguas o no convertibles generan parcialidad/omisiones. No evalúa la calidad semántica de las respuestas ni deduce conocimiento, intención o engaño.
 
 Prueba de dispatcher: `tests/character-dialogue-workflow.integration.test.mjs`. El workflow admite ahora hasta diecisiete fuentes explícitas.
+
+
+## Workflow ejecutable: flujo conversacional y calidad del diálogo
+
+- `conversation-flow-audit`: exige `options.turns`; acepta `expositionRunThreshold` y `nonProgressRunThreshold` opcionales.
+- `dialogue-quality-audit`: exige `options.utterances`; acepta `monologueWordThreshold` y `voiceSimilarityThreshold` opcionales.
+
+Ambas fuentes ejecutan los auditores y adaptadores existentes. Las entradas ambiguas o señales omitidas generan estado parcial/omisiones. La señal de similitud de voz sin evidencia textual localizada sigue sin convertirse. Prueba conjunta: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`. Límite actual: diecinueve fuentes explícitas.

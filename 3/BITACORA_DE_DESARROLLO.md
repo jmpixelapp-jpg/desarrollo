@@ -3453,3 +3453,8 @@ El workflow `46577702942` confirmó type-check correcto y 1.170/1.172 pruebas co
 - La pieza china `zh-Hant-HK` del conjunto regional tenía menos de 40 escalares; se amplió con texto original adicional, manteniendo la etiqueta de texto asistido no revisado y no empírico.
 
 Commits: `27b1e777d1d58117af42410dd644ac411eff40d8` y `982bbc920baf962549764b8b38f7c1f328782ca0`. Se disparó un nuevo workflow Área 3 para el HEAD `982bbc9`; su resultado está pendiente. Los fallos anteriores no se consideran resueltos hasta que la ejecución finalice y el test completo quede verde.
+
+
+## 2026-12-01 — Suite completa aprobada para el código del intake
+
+El workflow de Área 3 del commit `982bbc920baf962549764b8b38f7c1f328782ca0` terminó correctamente. Type-check correcto; build ejecutado; suite Node: **1.172 tests, 1.172 pass, 0 fail**. Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46577784123. Se documenta el resultado ligado a ese SHA; los commits documentales posteriores tienen workflows propios y no se afirma su estado hasta consultarlos.

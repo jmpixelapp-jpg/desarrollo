@@ -284,3 +284,30 @@ test("the adapter announces and validates the pronoun antecedent operation", () 
     operation: "pronoun-antecedent-candidates"
   }));
 });
+
+
+test("uses the project-owned Unicode view for composed and decomposed Spanish pronoun forms", () => {
+  const composed = snapshot("Ana llegó. Él salió.");
+  const decomposed = snapshot("Ana llegó. E\u0301l salió.");
+  const composedResult = run(composed, [entity("ana", "Ana")], [reference(composed, "Él")]);
+  const decomposedResult = run(decomposed, [entity("ana", "Ana")], [reference(decomposed, "E\u0301l")]);
+
+  assert.equal(composedResult.findings[0].value.candidateStatus, "single-candidate");
+  assert.equal(decomposedResult.findings[0].value.candidateStatus, "single-candidate");
+  assert.equal(decomposedResult.findings[0].value.candidates[0].entityId, "ana");
+  const evidence = decomposedResult.findings[0].value.pronounEvidence;
+  assert.equal(decomposed.text.slice(evidence.start, evidence.end), "E\u0301l");
+  assert.ok(decomposedResult.findings[0].limitations.some(message =>
+    message.includes("subconjunto canónico explícito")
+  ));
+});
+
+test("pronoun matching does not call runtime normalization or case conversion", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/pronoun-antecedents.ts", import.meta.url), "utf8");
+  const executableSource = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/gu, "");
+  assert.equal(executableSource.includes(".normalize("), false);
+  assert.equal(executableSource.includes(".toLowerCase("), false);
+  assert.equal(executableSource.includes(".toLocaleLowerCase("), false);
+  assert.ok(executableSource.includes('from "./project-unicode-view.js"'));
+});

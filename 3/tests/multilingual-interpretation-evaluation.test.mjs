@@ -59,7 +59,7 @@ test("computes exact-span precision, recall and F1 for a reviewed test record", 
     records: [record("es-test-1")],
     goldAnnotations: [gold("gold-1", "es-test-1")],
     systemFindings: [finding("finding-1", "es-test-1")],
-    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
   assert.equal(report.status, "complete");
   assert.equal(report.metrics.length, 1);
@@ -79,7 +79,7 @@ test("counts candidate outputs as positive but reports them separately", () => {
       finding("finding-1", "es-test-1"),
       finding("finding-2", "es-test-1", { label: "different-label", start: 30, end: 35, status: "candidate" })
     ],
-    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
   const metric = report.metrics[0];
   assert.equal(metric.supportedPredictionCount, 1);
@@ -97,8 +97,8 @@ test("reports abstentions and coverage separately from precision/recall", () => 
     goldAnnotations: [gold("gold-1", "es-test-1")],
     systemFindings: [finding("finding-1", "es-test-1")],
     units: [
-      { recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" },
-      { recordId: "es-test-2", language: "es", phenomenon: "pronoun-reference", status: "abstained", abstentionReason: "unsupported-variant" }
+      { recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true },
+      { recordId: "es-test-2", language: "es", phenomenon: "pronoun-reference", status: "abstained", abstentionReason: "unsupported-variant", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }
     ]
   });
   const metric = report.metrics[0];
@@ -118,7 +118,7 @@ test("does not count ambiguous or insufficient-evidence outputs as positive pred
       finding("finding-ambiguous", "es-test-1", { status: "ambiguous" }),
       finding("finding-insufficient", "es-test-1", { status: "insufficient-evidence", start: 40, end: 45 })
     ],
-    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
   const metric = report.metrics[0];
   assert.equal(metric.predictedPositiveCount, 0);
@@ -134,7 +134,7 @@ test("requires exact UTF-16 span and label matching", () => {
     records: [record("es-test-1")],
     goldAnnotations: [gold("gold-1", "es-test-1")],
     systemFindings: [finding("finding-1", "es-test-1", { start: 11, end: 20 })],
-    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+    units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
   const metric = report.metrics[0];
   assert.equal(metric.truePositiveCount, 0);
@@ -154,8 +154,8 @@ test("keeps language and phenomenon metrics separate", () => {
       finding("finding-ar", "ar-1", { language: "ar", phenomenon: "verbal-morphology", label: "past-tense", start: 5, end: 9 })
     ],
     units: [
-      { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" },
-      { recordId: "ar-1", language: "ar", phenomenon: "verbal-morphology", status: "analyzed" }
+      { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true },
+      { recordId: "ar-1", language: "ar", phenomenon: "verbal-morphology", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }
     ]
   });
   assert.equal(report.metrics.length, 2);
@@ -167,7 +167,7 @@ test("rejects documents without verified source, canonical text, rights or priva
   assert.throws(() => evaluateMultilingualInterpretation({
     records: [record("es-1", "es", { sourceIntegrityVerified: false })],
     goldAnnotations: [], systemFindings: [],
-    units: [{ recordId: "es-1", language: "es", phenomenon: "syntax", status: "analyzed" }]
+    units: [{ recordId: "es-1", language: "es", phenomenon: "syntax", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   }), /integridad, originalidad, derechos y privacidad/u);
 });
 
@@ -176,12 +176,12 @@ test("rejects gold without two distinct reviewers or adjudication", () => {
     records: [record("es-1")],
     goldAnnotations: [gold("gold-1", "es-1", { reviewerReferences: ["same", "same"] })],
     systemFindings: [],
-    units: [{ recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" }]
+    units: [{ recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   }), /doble revisión adjudicada/u);
 });
 
 test("rejects offsets outside source UTF-16 bounds and predictions on abstained units", () => {
-  const unit = { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed" };
+  const unit = { recordId: "es-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true };
   assert.throws(() => evaluateMultilingualInterpretation({
     records: [record("es-1")],
     goldAnnotations: [gold("gold-1", "es-1", { end: 101 })],
@@ -191,7 +191,7 @@ test("rejects offsets outside source UTF-16 bounds and predictions on abstained 
     records: [record("es-1")],
     goldAnnotations: [],
     systemFindings: [finding("finding-1", "es-1")],
-    units: [{ ...unit, status: "abstained", abstentionReason: "unsupported" }]
+    units: [{ ...unit, status: "abstained", abstentionReason: "unsupported", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   }), /unidad abstendida/u);
 });
 
@@ -199,7 +199,7 @@ test("returns not-evaluated without gold or prediction units", () => {
   const report = evaluateMultilingualInterpretation({
     records: [record("es-1")],
     goldAnnotations: [], systemFindings: [],
-    units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed" }]
+    units: [{ recordId: "es-1", language: "es", phenomenon: "semantic-role", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
   assert.equal(report.status, "not-evaluated");
   assert.equal(report.metrics[0].goldPositiveCount, 0);
@@ -218,7 +218,8 @@ test("always reports explicit coverage for all 30 target languages", () => {
       recordId: "es-test-only",
       language: "es",
       phenomenon: "pronoun-reference",
-      status: "analyzed"
+      status: "analyzed",
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true
     }]
   });
   assert.equal(report.languageCount, 30);
@@ -238,7 +239,8 @@ test("marks only the language and phenomenon backed by adjudicated gold as measu
       recordId: "es-test-gold",
       language: "es",
       phenomenon: "pronoun-reference",
-      status: "analyzed"
+      status: "analyzed",
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true
     }]
   });
   const spanish = report.languageCoverage.find(item => item.language === "es");

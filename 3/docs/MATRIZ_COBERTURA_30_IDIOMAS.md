@@ -120,3 +120,15 @@ Para cada código base y cada variante implementada, crear `docs/languages/{code
 
 ## 7. Gobierno de la matriz
 Mantener copias idénticas en las tres áreas. La actualización de estado exige enlace a commit, prueba y corpus/versiones. Los 870 pares son registros direccionales independientes; no se permite extrapolar. La lista de 30 idiomas es alcance aprobado; el diseño debe admitir ampliaciones futuras.
+
+
+## 5. Puertas de prioridad: obtención primero, interpretación después
+
+La secuencia obligatoria se define en `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`.
+
+- **Fase A — obtención/preservación:** para cada idioma, validar decodificación, Unicode/grafemas, detección y variante, escritura/dirección, segmentación, offsets UTF-16 reversibles, estructura editorial, cobertura, pérdidas/omisiones y fixtures/CI.
+- **Puerta A:** exige evidencia específica aprobada para los 30 idiomas. Si un idioma está parcial, bloqueado, no compatible o sin pruebas ejecutadas, la puerta permanece abierta. No iniciar la Fase B como prioridad ni declarar completitud global.
+- **Fase B — interpretación:** solo tras Puerta A, validar independientemente morfología, sintaxis, semántica, referencias/coreferencia, entidades, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento, pragmática y fenómenos literarios.
+- **Puerta B:** exige pruebas y evaluación 30/30 por fenómeno, variante y corpus. No extrapolar cobertura ni calidad entre idiomas.
+
+**Estado actual de las puertas:** A = ABIERTA / NO ACREDITADA; B = BLOQUEADA HASTA A. La presente anotación no cambia el estado de ninguna fila de idioma u operación.

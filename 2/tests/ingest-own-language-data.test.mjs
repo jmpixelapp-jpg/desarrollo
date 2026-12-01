@@ -242,6 +242,9 @@ test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes dec
   assert.equal(report.unregisteredLexiconDraftAudit.activeOverlapCheckStatus,"complete");
   assert.equal(report.unregisteredLexiconDraftAudit.activeOverlapCheckedLanguageCount,30);
   assert.equal(report.unregisteredLexiconDraftAudit.activeConceptOverlapCount,0);
+  assert.equal(report.unregisteredLexiconDraftAudit.manifestReferenceCheckStatus,"complete");
+  assert.equal(report.unregisteredLexiconDraftAudit.manifestReferenceCheckedLanguageCount,30);
+  assert.equal(report.unregisteredLexiconDraftAudit.activeManifestDraftReferenceCount,0);
   assert.equal(report.unregisteredLexiconDraftEntryCount,960);
   assert.equal(report.languages.reduce((sum,item)=>sum+(item.unregisteredLexiconDraftEntryCount??0),0),960);
   assert.equal(report.lexiconEntryCount,1440);

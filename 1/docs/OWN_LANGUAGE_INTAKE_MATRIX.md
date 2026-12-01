@@ -61,3 +61,8 @@ Estas pruebas son estructurales y no certifican adquisición, exactitud lingüí
 ## 6. Estado de datos
 
 La matriz es una herramienta de planificación. No incorpora corpus ni cambia G-DATA-30. Los paquetes completos acreditados continúan en 0/30 hasta que existan recursos originales, autorizados, íntegros y revisados para todas las familias y variantes exigidas.
+
+
+## Orden operativo vigente
+
+Esta matriz es una herramienta auxiliar de planificación, no el entregable de cada sesión. Cuando el propietario diga «continúa», crear el siguiente lote de contenido lingüístico en data/own-language-packs/drafts/. No dedicar la sesión a regenerar la matriz ni a escribir otro plan, salvo que un error impida comprobar el lote concreto. Primer lote pendiente: 120 textos nuevos (cuatro por cada uno de los 30 idiomas base); después, variantes regionales y recursos de morfología/sintaxis. La matriz ayuda a escoger tags/familias, no reemplaza los datos.

@@ -61,7 +61,7 @@ function scriptsFor(code,tag){
 }
 function joinerFor(code){return code==="zh"||code==="ja"?"":" ";}
 function makeSample(code,tag,index){
- const pairs=code==="zh"&&scriptsFor(code,tag)[0]==="Hant"?HANT[0]:TEXT[code];
+ const pairs=code==="zh"&&scriptsForWritingSystem(tag)==="Hant"?HANT[0]:TEXT[code];
  const sentences=pairs[index];
  const joiner=joinerFor(code);
  const segments=[];

@@ -1,5 +1,7 @@
 # Carpeta 1 — Base lingüística del proyecto
 
+**SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).
+
 **Fase 1 · Prioridad máxima**
 
 **Objetivo:** dejar configurados y probados exactamente los 30 idiomas oficiales antes de abrir la adquisición masiva de datos o la interpretación.

@@ -156,8 +156,9 @@ function isLineBreakAt(text: string, index: number): number {
 }
 
 function isWhitespaceCodePoint(codePoint: number): boolean {
-  return codePoint === 0x0009 || codePoint === 0x000b || codePoint === 0x000c ||
-    codePoint === 0x0020 || codePoint === 0x0085 || codePoint === 0x00a0 ||
+  return codePoint === 0x0009 || codePoint === 0x000a || codePoint === 0x000b ||
+    codePoint === 0x000c || codePoint === 0x000d || codePoint === 0x0020 ||
+    codePoint === 0x2028 || codePoint === 0x2029 || codePoint === 0x0085 || codePoint === 0x00a0 ||
     codePoint === 0x1680 || (codePoint >= 0x2000 && codePoint <= 0x200a) ||
     codePoint === 0x202f || codePoint === 0x205f || codePoint === 0x3000;
 }
@@ -228,7 +229,7 @@ function scanLines(text: string, maxTextUnits: number, maxItems: number): {
     if (lines.length >= maxItems && lineStart < text.length) {
       partial = true;
       unprocessedStart = lineStart;
-    } else {
+    } else if (lines.length < maxItems || lineStart === text.length && lines.length === 0) {
       lines.push(Object.freeze({
         start: lineStart,
         end: text.length,
@@ -345,9 +346,6 @@ function scanSentenceCandidates(
         terminalPunctuation: text.slice(punctuationStart, scan)
       }));
     }
-    if (sentenceEnd < maxEnd) {
-      gaps.push(makeSpan(text, "separator", sentenceEnd, sentenceEnd, gaps.length));
-    }
     cursor = sentenceEnd;
     scan = sentenceEnd;
     while (scan < maxEnd) {
@@ -424,12 +422,9 @@ export function observeNarrativeSourceStructure(
     lineResult.scannedEnd,
     requestedItems
   );
-  const candidates = [...lineResult.lines, ...paragraphResult.paragraphs, ...sentenceResult.candidates];
-  const candidateLimitReached = candidates.length > requestedItems;
   const unprocessedCandidates = [
     lineResult.unprocessedStart,
-    sentenceResult.unprocessedStart,
-    candidateLimitReached ? (candidates[requestedItems]?.start ?? 0) : null
+    sentenceResult.unprocessedStart
   ].filter((value): value is number => value !== null);
   const unprocessedStart = unprocessedCandidates.length > 0
     ? Math.min(...unprocessedCandidates)

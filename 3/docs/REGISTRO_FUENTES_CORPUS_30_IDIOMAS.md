@@ -164,3 +164,19 @@ Se recuperaron y leyeron 29/30 archivos LICENSE.txt de los treebanks seleccionad
 Diez candidatos seleccionados declaran NC en README: ru, it, ar, hi, ur, tr, pl, he, uk y ta. Para uso comercial se consideran no aptos bajo esa licencia salvo autorización alternativa válida. Los otros 19 tampoco quedan automáticamente aprobados: falta acreditar derechos de texto fuente, finalidad, procedencia, privacidad y continuidad.
 
 **Conteo:** README 29/30; LICENSE.txt 29/30; conflictos de licencia identificados 2; descargas 0; derechos de texto fuente acreditados 0; treebanks admitidos 0; corpus propios completos 0/30.
+
+## Corrección de recuperación README y control Includes text — 2026-11-30
+
+Se reintentó la recuperación de los 30 repositorios UD probando README.md y README.txt, además de LICENSE.txt. Resultado corregido: **30/30 README y 30/30 LICENSE**. Dutch-Alpino usa README.txt; su ficha oficial confirma CC BY-SA 4.0, Genre news e Includes text: yes. La cifra anterior 29/30 era un falso negativo por asumir README.md.
+
+El campo `Includes text` declara `yes` en los 30 treebanks seleccionados. Es solo un indicador de que el paquete incluye texto, no prueba de derechos del texto fuente ni permiso de reutilización comercial. Derechos del texto subyacente aprobados: 0/30; descargas: 0.
+
+Hallazgos:
+- Chinese-GSD es Traditional Chinese. Chinese-GSDSimp es una conversión automática del GSD tradicional a simplificado con OpenCC y correcciones manuales; no representa origen simplificado independiente.
+- Portuguese-Bosque mezcla portugués europeo (CETEMPúblico) y brasileño (CETENFolha): separar por variante/documento.
+- English-EWT declara CC BY-SA 4.0 para anotaciones/database rights, pero los textos de LDC2012T13 pueden incluir derechos de Google, Yahoo!, University of Pennsylvania y autores originales; bloquear hasta revisión por fragmento/titular.
+- Dutch-Alpino sí está recuperado, con README.txt y LICENSE.txt.
+- Chinese-GSD y Japanese-GSD tienen valores Parallel no triviales en README (`zhgsd`, `jagsd`); no inferir semántica sin confirmación.
+- Bengali-BRU y Greek-GUD siguen siendo grammar-examples, no corpus literarios amplios.
+
+Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Estado de admisión y adquisición no cambia: 0 treebanks aprobados; 0 corpus descargados; 0/30 corpus propios completos.

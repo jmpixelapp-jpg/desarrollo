@@ -2893,3 +2893,7 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 ## Ajuste del parser regional
 
 El primer workflow encontró una expectativa incorrecta en el fixture noruego: la API contractual declara el idioma base `no`, no `nb` ni `nn`. Se corrigió el ejemplo a `no-NO` y se añadieron validaciones de idioma base admitido y unicidad de variantes. No crear equivalencias de códigos sin una decisión explícita del contrato.
+
+## Reconciliación de catálogo
+
+El resolver de locale debe usar el catálogo target versionado para comprobar pertenencia exacta de cada etiqueta a su grupo base. No deducir equivalencias de idiomas ni cambiar el catálogo por inferencia. Las pruebas recorren las 97 etiquetas declaradas. Comprobar CI posterior antes de marcar validado.

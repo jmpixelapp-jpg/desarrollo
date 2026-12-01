@@ -1,6 +1,6 @@
 import type { EngineLanguage } from "./contracts.js";
 
-export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.2.0";
+export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.3.0";
 export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS = 3;
 export const MULTILINGUAL_CORPUS_MIN_SOURCES = 2;
 export const MULTILINGUAL_CORPUS_MIN_GENRES = 2;
@@ -281,11 +281,11 @@ export function assessMultilingualCorpusReadiness(
         canonicalDigestOwners.set(representative.canonicalTextSha256, owners);
       }
     }
-    for (const [digest, documentIds] of sourceDigestOwners) {
+    for (const documentIds of sourceDigestOwners.values()) {
       if (documentIds.size < 2) continue;
       for (const documentId of documentIds) markGroup(sourceGroups.get(documentId)!, "duplicate-source-content-across-document-identities");
     }
-    for (const [digest, documentIds] of canonicalDigestOwners) {
+    for (const documentIds of canonicalDigestOwners.values()) {
       if (documentIds.size < 2) continue;
       for (const documentId of documentIds) markGroup(sourceGroups.get(documentId)!, "duplicate-canonical-content-across-document-identities");
     }

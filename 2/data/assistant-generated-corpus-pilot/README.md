@@ -106,3 +106,11 @@ Ficha: \`../../docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; reporte: \`../../rep
 Se añadió `../../tests/source-acquisition-boundary-regressions.test.mjs`. Recorre las 97 variantes con fixtures sintéticos originales: CRLF, selectors, ZWJ, RI, enlaces Indic, citas anidadas, números con separadores y presupuestos en textos largos. Las pruebas de Área 2, build, auditoría del piloto e integración 2→3 pasaron en CI #46707402776.
 
 No se añadieron filas al JSONL ni recursos a manifiestos. Los fixtures no equivalen a corpus humano, gold ni cobertura dialectal. Estado humano: 0 documentos; G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA.
+
+## DATA-25 — auditoría de signos de tres colecciones propias
+
+El auditor de Área 2 amplía las comprobaciones mecánicas más allá del piloto de QA y verifica tres borradores de puntuación no registrados: 180 muestras base, 372 variantes compatibles y 30 Hant independientes. Total **582 muestras en 97 tags**; seis tipos por variante. Valida UTF-8, hash, bytes, JSONL, codePoints, IDs, escrituras, dirección, tags y metadatos de autoría/revisión. Ejecuta un observador tipográfico interno y no exporta el texto de las muestras.
+
+Comando: `npm --prefix 2 run audit:own-punctuation-drafts`; tests incluyen la auditoría de integridad y una mutación negativa de bytes. CI #46711320115: Área 2 909/909, auditor success, integración 2→3 15/15.
+
+Estas colecciones son borradores propios assistant-generated-original-sample, no corpus humano/empírico/gold. Revisión nativa y derechos pendientes; no se copian a manifests ni al intake. G-DATA-30 0/30, G-EXTRACT-30 0/30, interpretación BLOQUEADA.

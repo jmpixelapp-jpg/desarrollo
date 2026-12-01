@@ -1584,3 +1584,13 @@ Los cortes partial son intencionales para QA de presupuesto: el texto pendiente 
 Paquete **0.12.72**. Nueva suite con cinco pruebas por todos los 97 tags: CRLF, variation selectors, ZWJ, indicadores regionales, enlaces Indic, citas anidadas, varios candidatos numéricos y entradas largas. Se verifican superficies exactas, offsets UTF-16, profundidad de citas y cola pendiente literal.
 
 CI #46707402776: build y suite de Área 2 aprobados; auditor 30 idiomas/97 variantes aprobado; integración 2→3 aprobada. La suite de Área 3 falló de forma independiente. Los fixtures son QA sintético original, no corpus humano. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA.
+
+## DATA-25 — auditoría tipográfica propia en 30 idiomas / 97 variantes (2026-12-01)
+
+Paquete **0.12.73**. Se añadió un observador tipográfico propio con offsets UTF-16 literales y roles candidatos, más un auditor de tres colecciones no registradas de Área 1: **180 muestras base + 372 regionales compatibles + 30 Hant = 582**. Cada uno de los 97 tags presenta seis tipos.
+
+Validación: UTF-8 estricto/no BOM/LF, byteLength, SHA-256, JSONL, IDs, codePoints, scripts, dirección, procedencia y correspondencia con los 30 manifiestos actuales. El informe devuelve métricas sin reproducir textos ni notas.
+
+CI [#46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711320115): build Área 2 success, suite **909/909**, auditor 30/97 success, suite Área 3 **1259/1259**, integración 2→3 **15/15**.
+
+Límite: las 582 muestras son assistant-generated-original-sample, no escritura humana ni corpus empírico. Revisión nativa y derechos siguen pending. Las 62 variantes regionales usan baseline compartida, sin reclamar diferencias regionales. Colecciones fuera de manifests, productIntakeEligible false y gateEffect none. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA. Ver `docs/DATA_25_OWN_PUNCTUATION_DRAFT_AUDIT_30_97.md`.

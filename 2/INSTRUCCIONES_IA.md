@@ -350,3 +350,20 @@ CI [Área 2→3 #46707402776](https://github.com/jmpixelapp-jpg/desarrollo/actio
 Esto verifica límites del software, no entrada de datos literarios humanos, revisión nativa, cobertura dialectal ni gold. G-DATA-30 = **0/30**, G-EXTRACT-30 integral = **0/30**, documentos humanos recibidos = **0**, gateEffect = `none`, interpretación **BLOQUEADA**. No promover fixtures a manifiestos productivos.
 
 Siguiente prioridad: auditar bytes, codificación, offsets y procedencia de originales propios cuando sean recibidos, manteniendo separados QA sintético, documentos humanos, revisión y gold.
+
+## 24. DATA-25 — auditoría tipográfica de borradores propios (2026-12-01)
+
+Paquete actual: **0.12.73**. Área 2 incorpora `source-punctuation-observations.ts`, una tabla tipográfica interna explícita y parcial, y `scripts/audit-own-punctuation-drafts.mjs`. El auditor lee tres colecciones no registradas de Área 1 y valida integridad real de archivos antes de ejecutar el observador:
+- 180 muestras base (30 × 6 tipos).
+- 372 muestras para 62 variantes compatibles (6 tipos por variante).
+- 30 muestras Hant independientes (5 variantes × 6 tipos).
+
+Total: **582 muestras / 97 tags / 30 idiomas base**. Se verifica UTF-8 estricto, ausencia de BOM, LF final, byteLength, SHA-256, JSONL, codePoints, IDs, tags, scripts, dirección, seis tipos y correspondencia exacta con `targetVariantTags` de los 30 manifiestos.
+
+Ejecutar: `npm --prefix 2 run audit:own-punctuation-drafts`. El informe solo contiene métricas y no reproduce `text` ni `noteEs`. El comando es de solo lectura respecto a los datos fuente y no modifica manifiestos.
+
+CI [#46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711320115): Área 2 build success, suite **909/909**, auditor QA 30/97 success, Área 3 **1259/1259** e integración 2→3 **15/15**. Evidencia funcional: `docs/DATA_25_OWN_PUNCTUATION_DRAFT_AUDIT_30_97.md`.
+
+No llamar a estas muestras datos humanos ni corpus empírico. Autoría assistant-generated-original-sample, revisión nativa pending, derechos pending, packageIntegration false y productIntakeEligible false. Las variantes regionales comparten texto base y no prueban regionalismos; las cinco variantes Hant tienen borradores separados.
+
+G-DATA-30 = **0/30**; G-EXTRACT-30 integral = **0/30**; corpus humano recibido = **0**; gateEffect = `none`; interpretación **BLOQUEADA**. No registrar los borradores en manifests ni promoverlos a literary/dialogue/gold corpus.

@@ -17,3 +17,10 @@ Las filas pendientes siguen en pending-native-speaker-review. La aprobación exi
 ## Límites y estado
 
 El control no certifica que una muestra sea representativa, que el texto sea idiomático, ni que el script asignado sea correcto. Los 180 ejemplos actuales son borradores originales asistidos por IA y siguen pendientes de revisión nativa. No se añadieron ni promovieron datos; G-DATA-30 permanece bloqueada.
+
+
+## Verificación CI del 1 de diciembre de 2026
+
+La comprobación real recorrió los 30 paquetes y validó 30 recursos JSONL y 180 muestras Unicode, incluidas longitudes, SHA-256, UTF-8, seis categorías por paquete y correspondencia de cada codepoint con el texto. La prueba pasó. Type-check/build de las tres áreas también pasó. El workflow global no terminó verde por tres fallos CLDR/UCD del Área 1 y cinco fallos de contrato de idioma/variante del Área 3. Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582265331.
+
+La validación es estructural, no certifica que el contenido sea idiomático. Las 180 muestras siguen pendientes de revisión nativa y no elevan la cobertura aprobada. G-DATA-30 permanece BLOQUEADA.

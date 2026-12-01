@@ -47,7 +47,20 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
     auditMultilingualCorpusManifest(manifestPath)
   ]);
   const byteAuditByLine = new Map(fileAudit.records.map(row => [row.line, row]));
-  const evidenceRecords = parsed.records.map(({ line, record }) => {
+  const targetVariantScope = createTargetCorpusVariantScope();
+  const isTargetVariant = record =>
+    Array.isArray(targetVariantScope[record.language]) &&
+    targetVariantScope[record.language].includes(record.variantTag);
+  const unassignedRows = parsed.records
+    .filter(({ record }) => !isTargetVariant(record))
+    .map(({ line, record }) => ({
+      line,
+      language: record.language,
+      variantTag: record.variantTag ?? null,
+      reason: "variant-outside-target-scope"
+    }));
+  const scopedRecords = parsed.records.filter(({ record }) => isTargetVariant(record));
+  const evidenceRecords = scopedRecords.map(({ line, record }) => {
     const byteResult = byteAuditByLine.get(line);
     const verified = byteResult?.status === "verified-bytes";
     return {
@@ -65,7 +78,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
     new Set(language.acceptedRecordIds)
   ]));
   const variants = readiness.languages.flatMap(language => language.variantCoverage.variants.map(variant => {
-    const rows = parsed.records.filter(({ record }) =>
+    const rows = scopedRecords.filter(({ record }) =>
       record.language === language.language && record.variantTag === variant.variantTag
     );
     const acceptedIds = acceptedIdsByLanguage.get(language.language) ?? new Set();
@@ -98,11 +111,11 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       blockers: variant.blockers
     };
   }));
-  const byteVerifiedEvidenceRows = parsed.records.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length;
-  const byteBlockedEvidenceRows = parsed.records.length - byteVerifiedEvidenceRows;
+  const byteVerifiedEvidenceRows = scopedRecords.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length;
+  const byteBlockedEvidenceRows = scopedRecords.length - byteVerifiedEvidenceRows;
   const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
   const languages = readiness.languages.map(language => {
-    const rows = parsed.records.filter(({ record }) => record.language === language.language);
+    const rows = scopedRecords.filter(({ record }) => record.language === language.language);
     const languageVariants = variants.filter(variant => variant.language === language.language);
     return {
       language: language.language,
@@ -130,7 +143,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       rawFileAuditRows: fileAudit.manifestRecordCount,
       rawFileAuditVerifiedRows: fileAudit.verifiedRecordCount,
       rawFileAuditBlockedRows: fileAudit.blockedRecordCount,
-      unassignedParseableRows: parsed.records.filter(({ record }) => !variants.some(variant => variant.language === record.language && variant.variantTag === record.variantTag)).length,
+      unassignedParseableRows: unassignedRows.length,
       structurallyAcceptedDocuments: structurallyAccepted,
       candidateReadyLanguages: readiness.candidateReadyLanguageCount,
       partialLanguages: readiness.partialLanguageCount,
@@ -144,6 +157,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
     variants,
     rejectedRecords: readiness.languages.flatMap(language => language.rejectedRecords.map(item => ({ language: language.language, ...item }))),
     malformedRows: parsed.errors,
+    unassignedRows,
     fileAudit,
     readinessLimitations: readiness.limitations,
     interpretation: "candidate-ready-for-independent-review no es validación humana ni certificación de adquisición. Este informe no autentica autoría, permisos, privacidad, revisores ni calidad lingüística."

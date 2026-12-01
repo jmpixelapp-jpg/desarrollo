@@ -2642,3 +2642,13 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Resolver en contrato los campos de originalidad, titular/proveedor, custodia, adjudicación gold y cobertura de extracción antes de readiness.
  
 **Bloqueo actual:** no hay mecanismo de entrega ni paquete real recibido en esta tanda; no simular la adquisición desde Área 3.
+
+## Nueva tarea de adquisición documental — 2026-12-01
+
+**Completada (documental):** evaluación de cuatro candidatos externos en hindi, rumano y tamil; ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`. La evaluación distingue licencia de compilación y derechos de las obras subyacentes y descarta usar recursos externos como sustitutos de paquetes funcionales propios.
+
+**Hallazgos:** IITB Hindi (CC BY-NC 4.0, licencias fuente individuales); ELRC_1144 Romanian (acceso público sin licencia visible en el catálogo); Thamizhmalai (Apache-2.0 declarado, procedencia/derechos web insuficientes); Tamil Literature Corpus (CC BY-NC-SA 4.0, titularidad de colaboradores pendiente).
+
+**Siguiente prioridad:** solicitar/acreditar corpus propios creados o encargados con cesión al proyecto mediante el intake de Área 1. Para evaluación externa, resolver por escrito derechos y finalidad antes de cualquier descarga. No tocar el lector/productor de Área 1 desde Área 3.
+
+**Estado:** 0 descargas; 0 recursos externos admitidos; 0/30 corpus reales acreditados; Puerta A abierta; interpretación profunda bloqueada. No se ejecutaron pruebas porque no hubo cambios de código.

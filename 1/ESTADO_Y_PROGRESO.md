@@ -1871,3 +1871,10 @@ Commit de datos probado: \`d72fd65bd40637e3573d917f25a077d64a373fdd\`.
 - El workflow global terminó en **FAILURE**; no se declara CI global verde.
 
 El lote permanece como borrador fuera de \`manifest.resources\`, con revisión nativa y confirmación formal de derechos pendientes. No es corpus empírico ni gold, solo cubre tags base y no añade cobertura aprobada. G-DATA-30 sigue BLOQUEADA; 0/30 paquetes READY_OFFLINE.
+
+
+## 2026-12-01 — LNG-011B.13: validación del léxico propio
+
+Se añadió validación JSONL tipada para la familia lexicon e integración con stage:own-data y audit:own-data. Se comprueban un mínimo estructural de 16 entradas por variante, campos requeridos, IDs/conceptos únicos dentro y entre recursos, procedencia declarada y aprobación por fila respaldada por dos revisores, evidencia y fecha. La validación no juzga corrección lingüística.
+
+No se incorporaron ni modificaron datos/manifiestos. Los 48 registros léxicos existentes por idioma siguen pendientes de revisión nativa; no son corpus humano ni gold. Se añadieron pruebas unitarias y de staging; CI debe confirmar typecheck, build y ejecución real. G-DATA-30 sigue bloqueada y 0/30 READY_OFFLINE.

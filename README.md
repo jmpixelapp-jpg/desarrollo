@@ -1,3 +1,7 @@
+## Estado inicial de las fases
+
+Consulta [el estado inicial verificable](ESTADO_INICIAL_FASES_30_IDIOMAS.md). Los contadores actuales de aceptación son RUNTIME-30: 0/30, DATA-30: 0/30 y COMPRENSIÓN-30: 0/30. Los recursos 30/30 y los 90 borradores sintéticos no se confunden con esas puertas.
+
 # Desarrollo — Motor Literario y creador de mundos
 
 **Entrega objetivo:** 3 de diciembre de 2026.

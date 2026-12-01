@@ -16,6 +16,7 @@ import {
 import { discoverSharedSubjectCandidates } from "./shared-subject-candidates.js";
 import { discoverNarrativeActionRelationCandidates } from "./narrative-action-relation-candidates.js";
 import { validateDocumentSnapshot, validateOperationRequest } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   discoverEntityMentions,
   discoverVerbatimAssertionRecurrence,
@@ -98,7 +99,7 @@ function readObjectActionLexicon(value: unknown): readonly NarrativeObjectAction
 }
 
 
-function readObjectContextMarkers(value: unknown): readonly NarrativeObjectContextMarkerEntry[] {
+function readObjectContextMarkers(value: unknown, language: string): readonly NarrativeObjectContextMarkerEntry[] {
   if (value === undefined) return Object.freeze([]);
   if (!Array.isArray(value) || value.length > MAX_OBJECT_EVENT_CONTEXT_MARKERS) {
     throw new TypeError("options.objectEventContextMarkers debe ser una lista acotada.");
@@ -114,7 +115,7 @@ function readObjectContextMarkers(value: unknown): readonly NarrativeObjectConte
         !["negation", "modality", "conditional", "reported"].includes(String(marker.kind))) {
       throw new TypeError("options.objectEventContextMarkers[" + index + "] es inválido.");
     }
-    const key = marker.kind + ":" + marker.phrase.normalize("NFC").toLocaleLowerCase();
+    const key = marker.kind + ":" + normalizeProjectLookupKey(marker.phrase, { language });
     if (seen.has(key)) throw new TypeError("options.objectEventContextMarkers contiene duplicados.");
     seen.add(key);
     return Object.freeze({
@@ -241,7 +242,7 @@ export function provideNarrativeKnowledge(
       request.operation === ACTION_RELATION_OPERATION) {
     const objects = readObjectCatalog(request.options?.objectCatalog, request.projectId);
     const actionLexicon = readObjectActionLexicon(request.options?.objectActionLexicon);
-    const contextMarkers = readObjectContextMarkers(request.options?.objectEventContextMarkers);
+    const contextMarkers = readObjectContextMarkers(request.options?.objectEventContextMarkers, snapshot.language);
     const maxCandidates = request.budgets?.maxItems;
     if (maxCandidates !== undefined &&
         (!Number.isSafeInteger(maxCandidates) || maxCandidates < 1 || maxCandidates > 5_000)) {

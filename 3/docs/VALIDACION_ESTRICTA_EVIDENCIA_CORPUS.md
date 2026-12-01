@@ -80,3 +80,8 @@ La primera ejecución de CI tras endurecer la admisión encontró:
 - una prueba preexistente de expansión regional que infería incorrectamente el idioma base de etiquetas chinas con subtag de escritura (`zh-Hans`, `zh-Hant`). La prueba ahora reconoce `zh` como idioma base, sin cambiar los textos ni su estado.
 
 El typecheck de Área 3 pasó. La suite detectó inicialmente 2 fallos de prueba; las dos causas se corrigieron en commits posteriores. Pendiente una nueva ejecución completa de CI sobre el último HEAD para certificar el resultado.
+
+
+## Segunda revisión de regresiones CI — 2026-12-01
+
+La segunda ejecución de la suite volvió a señalar dos expectativas incorrectas, no fallos de compilación: (1) el test de exclusión de terceros esperaba códigos diagnósticos que no eran los códigos históricos conservados por el evaluador; se alinearon las aserciones con `rights-basis-invalid-or-synthetic` y `data-classification-invalid-or-synthetic`; (2) la prueba de longitud mínima aplicaba 40 puntos de código a todos los idiomas, lo que rechazaba un microtexto chino breve aunque su cobertura Unicode fuera correcta. La prueba ahora usa un umbral explícito menor para `zh`, manteniendo el mínimo original para los demás idiomas. Esta corrección solo ajusta la prueba; no aumenta ni promueve textos semilla a corpus humano.

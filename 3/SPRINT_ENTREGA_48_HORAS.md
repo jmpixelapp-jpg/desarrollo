@@ -1,3 +1,9 @@
+# ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
+
+Área 3 debe demostrar una operación integrada de análisis de coherencia/continuidad sobre el mundo, personajes, eventos y cronología de Área 2, con hallazgos trazables y sin modificar el canon. Debe integrarse a la demo del producto. Ver [alcance del Área 3](PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).
+
+---
+
 
 ## Verificación integral más reciente — CI #4214
 

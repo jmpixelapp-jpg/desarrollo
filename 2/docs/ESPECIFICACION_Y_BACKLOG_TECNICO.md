@@ -12,7 +12,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [x] **LOCKFILES:** no se encuentra lockfile bajo `2/`; árbol transitivo efectivo no acreditado.
 - [x] **IMPORTS:** revisión estática de 33 módulos previos; imports internos, sin paquetes externos identificados.
 - [x] **PROCESOS/RED:** no se identifican llamadas a procesos, binarios ni red/servicios; expresiones `import()` detectadas son anotaciones de tipos.
-- [x] **TESTS:** 42 pruebas versionadas (38 preexistentes y cuatro nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
+- [x] **TESTS:** 43 archivos de prueba versionados; Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
 - [~] **UNICODE:** se identifican dependencias de runtime `Intl.Segmenter` en dos módulos y `String.normalize`/case conversion en diez módulos; no son paquetes instalados, pero no constituyen algoritmos Unicode propios.
 - [~] **RECURSOS:** sin datasets/modelos externos como archivos en el árbol; léxicos y patrones embebidos pendientes de inventario de autoría/procedencia y revisión por idioma.
 - [~] **CI/ÁRBOL EFECTIVO:** falta lockfile para certificar transitivas y ejecutar CI del paquete en el mismo snapshot de esta auditoría.
@@ -65,7 +65,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [ ] Extender tablas y pruebas por variante, script y caracteres fuera de rango.
 - [ ] Integrar de forma controlada con el snapshot canónico después de coordinar cualquier ampliación del contrato común; no ampliar unilateralmente `EngineLanguage`.
 
-**Límite:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no interpreta. G-EXTRACT-30 permanece 0/30 integral validado. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+**Límite:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no interpreta. G-EXTRACT-30 permanece 0/30 integral validado. Ficha vigente del observador integrado: `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`.
 
 ### DATA-02 — segmentación propia de grafemas 0.1.0 (PARCIAL)
 

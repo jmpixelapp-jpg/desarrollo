@@ -2839,3 +2839,17 @@ La ruta activa es creación desde cero por el equipo o encargo humano específic
 - [x] Ajustar el test a un mínimo explícito de 25 puntos de código para tags `zh-*` y mantener 40 para el resto; se conserva el conteo por puntos de código Unicode.
 - [ ] Confirmar resultado de CI del nuevo commit antes de cerrar el incidente.
 - [ ] No cambiar el estado empírico de las semillas ni su conteo: siguen siendo 157 muestras asistidas, no datos reales.
+
+
+## Construcción del motor lingüístico desde cero — 2026-12-01
+
+- [x] Implementar segmentación inicial propia de párrafos y oraciones para los 30 códigos base.
+- [x] Preservar offsets UTF-16 y abstenerse de fingir tokenización léxica en zh/ja/th.
+- [x] Añadir pruebas sintéticas originales de control y documentar límites.
+- [ ] Ejecutar y confirmar CI de la entrega.
+- [ ] Implementar segmentadores léxicos propios para chino, japonés y tailandés.
+- [ ] Ampliar tokenización con reglas lingüísticas por idioma y variante; no extrapolar la línea base por espacios como cobertura validada.
+- [ ] Desarrollar morfología, sintaxis y semántica por idioma con código propio y pruebas sintéticas de control; mantener separado el estado de validación humana.
+- [ ] Crear una batería interna de textos originales de prueba por idioma, claramente clasificados como sintéticos/no gold, sin mezclarlos con corpus de adquisición.
+
+**Regla operativa:** la ausencia de corpus humano no detiene la implementación del programa. Sí limita las afirmaciones de precisión/validación; no limita la creación de código, algoritmos, interfaces y pruebas controladas.

@@ -469,3 +469,35 @@ test("enforces provenance split isolation across different languages", () => {
     assert.ok(language.rejectedRecords.some(item => item.recordId === recordId && item.reasons.includes(reason)));
   }
 });
+
+test("rejects one provenance reference attributed to multiple owners across languages", () => {
+  const sharedReference = "project-source:shared-001";
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-es-001" }),
+      record("fr", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-fr-001" }),
+      record("de", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-de-001" })
+    ]
+  });
+  for (const language of ["es", "fr", "de"]) {
+    const result = report.languages.find(item => item.language === language);
+    assert.equal(result.acceptedDocumentCount, 0);
+    assert.ok(result.rejectedRecords.some(item =>
+      item.reasons.includes("source-reference-owner-inconsistent")
+    ));
+  }
+});
+
+test("keeps a provenance reference valid when it consistently identifies one owner", () => {
+  const sharedReference = "project-source:shared-owner-001";
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" }),
+      record("es", 1, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" }),
+      record("es", 2, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.rejectedRecords.length, 0);
+  assert.equal(spanish.acceptedDocumentCount, 3);
+});

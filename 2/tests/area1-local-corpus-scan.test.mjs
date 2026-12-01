@@ -18,12 +18,13 @@ vi:["vi"],el:["el"],he:["he"],uk:["uk"],ro:["ro"],cs:["cs"],th:["th"],da:["da"],
 no:["no","nb","nb-NO","nn","nn-NO","no-NO"],ta:["ta"]
 };
 
-function corpusRows() {
+// Fixture sintética propia para probar el lector; no representa corpus empírico.
+function corpusRows({rightsBasis = "author-owned"} = {}) {
   const base=(documentId,text,sourceId,owner,partition,genre)=>({
     schemaVersion:"1.0.0",documentId,variantTag:"es-ES",script:"Latn",direction:"ltr",genre,
     sourceId,sourceOwnerId:owner,rightsGrantReference:"grant:"+documentId,partition,text,
     sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],
-    rightsBasis:"direct-permission",dataClassification:"owned-nonpersonal",
+    rightsBasis,dataClassification:"owned-nonpersonal",
     piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",
     rightsReviewReference:"rights:"+documentId,privacyStatus:"approved",
     privacyReviewReference:"privacy:"+documentId,goldReviewStatus:"pending",
@@ -42,13 +43,13 @@ function makeManifest(code,tags,resources=[]) {
     createdAt:"2026-11-30T00:00:00.000Z",ownerReference:"project",resources
   };
 }
-async function createArea1Root({withResource=false,wrongHash=false}={}) {
+async function createArea1Root({withResource=false,wrongHash=false,rightsBasis="author-owned"}={}) {
   const root=await mkdtemp(join(tmpdir(),"ml-area1-ingest-"));
   const packages=[];
   for(const code of CODES){
     const tags=TARGETS[code], resourceList=[];
     if(withResource&&code==="es"){
-      const jsonl=corpusRows().map(row=>JSON.stringify(row)).join("\n")+"\n";
+      const jsonl=corpusRows({rightsBasis}).map(row=>JSON.stringify(row)).join("\n")+"\n";
       const bytes=Buffer.from(jsonl,"utf8");
       await mkdir(join(root,"data","own-language-packs","packages","es","resources"),{recursive:true});
       await writeFile(join(root,"data","own-language-packs","packages","es","resources","es-lit-001.jsonl"),bytes);
@@ -118,6 +119,19 @@ test("ingiere JSONL staged de Área 1 y reporta extracción sin publicar textos"
     const serialized=JSON.stringify(result);
     assert.equal(serialized.includes("La primera historia"),false);
     assert.equal(serialized.includes("Una segunda crónica"),false);
+    assert.equal(result.gateEffect,"none");
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
+
+test("rechaza permisos directos de terceros durante el escaneo local del recurso",async()=>{
+  const root=await createArea1Root({withResource:true,rightsBasis:"direct-permission"});
+  try {
+    const result=await scanArea1Packages({area1Root:root,projectId:"project-test"});
+    assert.equal(result.documentCount,0);
+    const resource=result.resources.find(item=>item.resourceId==="es-lit-001");
+    assert.equal(resource.status,"blocked");
+    assert.match(resource.error,/titularidad original del proyecto/);
+    assert.equal(result.approvedCorpusResourceCount,0);
     assert.equal(result.gateEffect,"none");
   } finally { await rm(root,{recursive:true,force:true}); }
 });

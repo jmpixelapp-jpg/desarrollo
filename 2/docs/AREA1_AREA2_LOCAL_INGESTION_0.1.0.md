@@ -78,3 +78,7 @@ Los hashes y aprobaciones verifican coherencia declarada, no prueban por sí sol
 ## Estado de partida
 
 La rama consultada tiene 30 manifiestos vacíos; el tablero previo informó 0 recursos aprobados en 97 variantes. En esa condición el comando debe devolver 30 idiomas, las variantes que consten en los manifiestos y cero documentos, con estado `empty`/no recibido. Ese resultado no es un test fallido: es la descripción real de lo que existe localmente. Al incorporar JSONL autorizado, los contadores pasarán a reflejar únicamente esos bytes y documentos verificados.
+
+## Regresión de procedencia corregida — 2026-11-30
+
+El fixture positivo del escaneo local ahora utiliza `rightsBasis: author-owned`, coherente con PROPIO-02. El test adicional confirma que una fila marcada `direct-permission` se rechaza y que el recurso queda `blocked`, sin documentos extraídos ni cobertura aprobada. Todos los textos de estos tests son sintéticos y solo verifican el software; no son corpus ni avanzan las puertas de adquisición.

@@ -1923,3 +1923,13 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 **Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
 
 **Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
+
+## 2026-11-30 — DATA-11: corrección de regresión de procedencia en el escaneo local
+
+El CI del commit `84ce4cb63aac28a087acffa413bc997cb1b83de7` detectó que el test de recorrido local de DATA-11 esperaba tres documentos extraídos, pero su fixture JSONL seguía declarando `rightsBasis: direct-permission`. Esa entrada contradice PROPIO-02 y el parser la rechazaba correctamente; el defecto estaba en el fixture positivo, no en la política del producto.
+
+Se corrigió el fixture sintético para usar exclusivamente `rightsBasis: author-owned`, conservando su etiqueta de prueba sintética y sin presentarlo como corpus empírico. Se añadió una regresión separada que vuelve a introducir `direct-permission` y exige que el escaneo lo marque `blocked`, con cero documentos y cero recursos aprobados. No se debilitó el validador ni se admitieron permisos/licencias de terceros.
+
+**Validación:** typecheck/build pasaron en la CI anterior; en esa ejecución Área 2 quedó en 795/796 por este fixture. La nueva suite y los workflows del commit de corrección quedan pendientes al publicar. Los fallos concurrentes observados en Área 1 (hash de un XML suplementario) y Área 3 (`zh-Hans`) están fuera de `2/` y no se modifican aquí.
+
+**Efecto sobre datos reales:** ninguno. El texto del fixture solo prueba el código. No se recibió ningún documento real nuevo; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y la interpretación permanece bloqueada. Siguiente paso P0: procesar originales creados dentro del proyecto cuando estén disponibles localmente, no generar fixtures para simular adquisición.

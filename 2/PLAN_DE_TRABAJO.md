@@ -888,3 +888,13 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 **Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
 
 **Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
+
+## Continuidad P0 — corrección de DATA-11 y retorno a adquisición real
+
+- [x] Corregir la fixture positiva de DATA-11 para que declare `author-owned`, sin cambiar la regla de procedencia.
+- [x] Añadir una prueba local de escaneo que verifica que `direct-permission` queda bloqueado.
+- [ ] Cerrar CI del commit de corrección y registrar cifras exactas de Área 2.
+- [ ] Recibir y procesar originales creados por autores internos del proyecto, desde el intake local privado. No usar material externo, encargado, traducido ni sintético como dato empírico.
+- [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que cada idioma/variante tenga recursos y evidencia reales suficientes. La interpretación continúa bloqueada.
+
+Los tests de esta corrección son fixtures sintéticas propias; validan el rechazo de procedencia, no adquisición lingüística ni cobertura 30/30.

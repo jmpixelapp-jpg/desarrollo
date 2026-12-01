@@ -3504,3 +3504,7 @@ Commits: módulo `a832b19ce278a60e942144d257d389e299731b10`; pruebas `1a28152778
 El primer CI del módulo pasó type-check, pero falló 1 de 1.187 pruebas: el fixture esperaba que `nb-NO` y `nn-NO` coincidieran con el código base contractual `no`. Se corrigió el fixture para probar `no-NO`, sin introducir alias lingüísticos no definidos por el contrato. Se reforzó además el parser para rechazar códigos base fuera de los 30 admitidos y variantes duplicadas. Type-check/build/suite del HEAD corregido quedan pendientes de CI.
 
 Commits correctivos: fixture `de41f19dbf70172fb38a77b2121d0106cc375b9d`; validación de idioma y variantes `5fb00abe22318b4e9d5239260724af1b28faeb4f`; pruebas adicionales `8c9595c5058f04f5357df14f53b045d3f1cbe59c`.
+
+## Reconciliación locale con catálogo target — 2026-12-01
+
+Se conectó el resolver regional con `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`: la etiqueta debe pertenecer al alcance declarado del idioma base. Así se aceptan `nb-NO` y `nn-NO` dentro del grupo target `no` por asignación explícita del catálogo, sin convertirlos en alias ni afirmar equivalencia. Se añadió prueba exhaustiva para las 97 etiquetas. CI posterior pendiente. Los workflows cruzados anteriores fallaron en type-check por errores en archivos de otras áreas (`evidence.ts`, `implicit-subject-candidates.ts`, `pronoun-antecedents.ts`, `relative-clause-candidates.ts`, `shared-subject-candidates.ts`, `verbal-ellipsis-candidates.ts`); no atribuir esos errores al parser locale ni declararlos resueltos.

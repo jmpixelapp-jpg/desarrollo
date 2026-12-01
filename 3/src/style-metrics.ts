@@ -33,24 +33,37 @@ function validate(input: StyleMetricsInput): void {
   if (typeof input.projectId !== "string" || !input.projectId.trim()) throw new TypeError("projectId debe ser un texto no vacío.");
   if (typeof input.documentId !== "string" || !input.documentId.trim()) throw new TypeError("documentId debe ser un texto no vacío.");
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) throw new TypeError("revision debe ser un entero no negativo.");
-  if (!["es", "pt", "en", "und"].includes(input.language)) throw new TypeError("language no está admitido.");
+  if (!["en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta", "und"].includes(input.language)) throw new TypeError("language no está admitido.");
   if (!["txt", "md", "epub", "pdf", "docx", "html", "unknown"].includes(input.sourceFormat)) throw new TypeError("sourceFormat no está admitido.");
   if (typeof input.text !== "string") throw new TypeError("text debe ser una cadena.");
   if (input.text.length > MAX_STYLE_METRICS_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
 }
 
-function words(value: string): number {
-  return [...value.matchAll(WORD_PATTERN)].length;
+function words(value: string, language: string): number {
+  try {
+    const segmenter = new Intl.Segmenter(language === "und" ? undefined : language, {
+      granularity: "word"
+    });
+    let count = 0;
+    for (const segment of segmenter.segment(value)) {
+      if (segment.isWordLike) count += 1;
+    }
+    return count;
+  } catch {
+    // Fallback conservador cuando el runtime no dispone de un segmentador para el idioma.
+    return [...value.matchAll(WORD_PATTERN)].length;
+  }
 }
 
 
-function sentenceWordCounts(text: string): number[] {
+function sentenceWordCounts(text: string, language: string): number[] {
+  const terminals = new Set([".", "!", "?", "…", "。", "！", "？", "؟", "।", "॥"]);
   const counts: number[] = [];
   let start = 0;
   let index = 0;
   while (index < text.length) {
     const character = text[index] ?? "";
-    if (!".!?…".includes(character)) {
+    if (!terminals.has(character)) {
       index += 1;
       continue;
     }
@@ -61,13 +74,13 @@ function sentenceWordCounts(text: string): number[] {
       continue;
     }
     let end = index + 1;
-    while (end < text.length && ".!?…".includes(text[end] ?? "")) end += 1;
-    const count = words(text.slice(start, end));
+    while (end < text.length && terminals.has(text[end] ?? "")) end += 1;
+    const count = words(text.slice(start, end), language);
     if (count > 0) counts.push(count);
     start = end;
     index = end;
   }
-  const remaining = words(text.slice(start));
+  const remaining = words(text.slice(start), language);
   if (remaining > 0) counts.push(remaining);
   return counts;
 }
@@ -85,7 +98,7 @@ function median(values: readonly number[]): number {
  */
 export function analyzeStyleMetrics(input: StyleMetricsInput): OperationResult<StyleMetricsReport> {
   validate(input);
-  const wordCount = words(input.text);
+  const wordCount = words(input.text, input.language);
   const paragraphs = input.text
     .split(/\r\n|\n|\r/u)
     .reduce((count, line, index, lines) => {
@@ -94,7 +107,7 @@ export function analyzeStyleMetrics(input: StyleMetricsInput): OperationResult<S
       return count + (index === 0 || !previous.trim() ? 1 : 0);
     }, 0);
 
-  const sentenceLengths = sentenceWordCounts(input.text).sort((a, b) => a - b);
+  const sentenceLengths = sentenceWordCounts(input.text, input.language).sort((a, b) => a - b);
 
   const sentenceCount = sentenceLengths.length;
   const sum = sentenceLengths.reduce((total, count) => total + count, 0);
@@ -111,7 +124,8 @@ export function analyzeStyleMetrics(input: StyleMetricsInput): OperationResult<S
       over30Words: sentenceLengths.filter(count => count > 30).length
     },
     limitations: [
-      "La segmentación por signos terminales es aproximada y puede dividir abreviaturas, decimales textuales o usos expresivos.",
+      "La segmentación por signos terminales es aproximada y puede dividir abreviaturas, decimales textuales o usos expresivos; reconoce puntuación terminal latina, CJK, árabe e índica.",
+      "El recuento de palabras usa Intl.Segmenter del runtime cuando está disponible; la segmentación es descriptiva y no sustituye un segmentador lingüístico validado por idioma.",
       "Los recuentos describen la superficie del texto; no determinan calidad, ritmo percibido, voz ni intención autoral.",
       "Los párrafos se estiman por líneas no vacías separadas por una o más líneas vacías."
     ]

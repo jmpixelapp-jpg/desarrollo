@@ -98,6 +98,9 @@ function safeError(error){
   const message=error instanceof Error?error.message:"Error de preflight desconocido.";
   return message.length>500?message.slice(0,500):message;
 }
+function slotIdentity(languageTag,family){
+  return languageTag+"\u0000"+family;
+}
 function emptySlot(target,family){
   return {
     baseLanguage:target.baseLanguage,languageTag:target.languageTag,family,
@@ -105,7 +108,10 @@ function emptySlot(target,family){
     totalTextUnits:0,distinctSourceCount:0,distinctSourceOwnerCount:0,genreCount:0,
     partitions:[],resourceReviewStatus:"not-present",reviewAssurance:"not-authenticated",
     meetsStructuralMinimum:false,missingRequirements:["No se ha recibido un JSONL original."],
-    warningCount:0,omissionCount:0,error:null,
+    warningCount:0,omissionCount:0,
+    crossVariantDuplicateSourceCount:0,
+    crossVariantDuplicateTextCount:0,
+    error:null,
     documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
     resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
   };
@@ -143,6 +149,9 @@ export async function auditOriginalSourceIntake({
   const plan=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(planFile.bytes),"intake-plan.json");
   assertPlan(plan,catalog);
   const slots=[];
+  // Identificadores internos y hashes solo viven en memoria; el informe nunca los expone.
+  const sourceOccurrences=new Map();
+  const textOccurrences=new Map();
   for(const target of catalog.targets){
     for(const family of FAMILIES){
       const result=emptySlot(target,family);
@@ -179,6 +188,17 @@ export async function auditOriginalSourceIntake({
         });
         const coverage=ingestion.variantResults.find(item=>item.languageTag===target.languageTag);
         if(!coverage)throw new Error("El importador no devolvió cobertura para el tag de la fuente.");
+        for(const document of ingestion.documents){
+          const slot=slotIdentity(document.languageTag,family);
+          const sourceOccurrence=sourceOccurrences.get(document.sourceId)??{tags:new Set(),slots:new Set()};
+          sourceOccurrence.tags.add(document.languageTag);
+          sourceOccurrence.slots.add(slot);
+          sourceOccurrences.set(document.sourceId,sourceOccurrence);
+          const textOccurrence=textOccurrences.get(document.textSha256)??{tags:new Set(),slots:new Set()};
+          textOccurrence.tags.add(document.languageTag);
+          textOccurrence.slots.add(slot);
+          textOccurrences.set(document.textSha256,textOccurrence);
+        }
         Object.assign(result,{
           status:coverage.meetsStructuralMinimum
             ?(resource.review.status==="pending"?"pending-human-review":"pending-signature-verification")
@@ -214,20 +234,54 @@ export async function auditOriginalSourceIntake({
       slots.push(Object.freeze(result));
     }
   }
-  const received=slots.filter(item=>item.documentCount>0);
-  const notReceived=slots.filter(item=>item.status==="not-received").length;
-  const blocked=slots.filter(item=>item.status==="blocked").length;
-  const partial=slots.filter(item=>item.status==="partial").length;
-  const pendingReview=slots.filter(item=>item.status==="pending-human-review").length;
-  const pendingSignature=slots.filter(item=>item.status==="pending-signature-verification").length;
-  const structurallyComplete=slots.filter(item=>item.meetsStructuralMinimum).length;
+  const conflictsBySlot=new Map();
+  function registerConflict(occurrenceMap,kind){
+    let groupCount=0;
+    for(const occurrence of occurrenceMap.values()){
+      if(occurrence.tags.size<2)continue;
+      groupCount+=1;
+      for(const key of occurrence.slots){
+        const conflict=conflictsBySlot.get(key)??{sourceCount:0,textCount:0};
+        if(kind==="source")conflict.sourceCount+=1;
+        else conflict.textCount+=1;
+        conflictsBySlot.set(key,conflict);
+      }
+    }
+    return groupCount;
+  }
+  const crossVariantDuplicateSourceGroupCount=registerConflict(sourceOccurrences,"source");
+  const crossVariantDuplicateTextGroupCount=registerConflict(textOccurrences,"text");
+  const assessedSlots=slots.map(item=>{
+    const conflict=conflictsBySlot.get(slotIdentity(item.languageTag,item.family));
+    if(!conflict)return item;
+    const reasons=[];
+    if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
+    if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
+    return Object.freeze({
+      ...item,
+      status:"blocked",
+      meetsStructuralMinimum:false,
+      crossVariantDuplicateSourceCount:conflict.sourceCount,
+      crossVariantDuplicateTextCount:conflict.textCount,
+      missingRequirements:[...item.missingRequirements,...reasons],
+      error:[item.error,...reasons].filter(Boolean).join(" ")
+    });
+  });
+  const crossVariantConflictSlotCount=conflictsBySlot.size;
+  const received=assessedSlots.filter(item=>item.documentCount>0);
+  const notReceived=assessedSlots.filter(item=>item.status==="not-received").length;
+  const blocked=assessedSlots.filter(item=>item.status==="blocked").length;
+  const partial=assessedSlots.filter(item=>item.status==="partial").length;
+  const pendingReview=assessedSlots.filter(item=>item.status==="pending-human-review").length;
+  const pendingSignature=assessedSlots.filter(item=>item.status==="pending-signature-verification").length;
+  const structurallyComplete=assessedSlots.filter(item=>item.meetsStructuralMinimum).length;
   const status=received.length===0?"empty":
     (blocked>0||partial>0||notReceived>0)?"partial":
     pendingReview>0?"pending-human-review":
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.1.0",
+    version:"0.2.0",
     status,
     projectId,
     baseLanguageCount:30,
@@ -239,13 +293,16 @@ export async function auditOriginalSourceIntake({
     structurallyCompleteSlotCount:structurallyComplete,
     partialSlotCount:partial,
     blockedSlotCount:blocked,
+    crossVariantDuplicateSourceGroupCount,
+    crossVariantDuplicateTextGroupCount,
+    crossVariantConflictSlotCount,
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
     documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
     totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
     totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),
     languages:Object.freeze(makeLanguageSummary(catalog.targets,slots)),
-    slots:Object.freeze(slots),
+    slots:Object.freeze(assessedSlots),
     evidenceAssurance:"caller-attested-not-authenticated",
     humanAuthorshipAuthenticated:false,
     rightsReviewAuthenticated:false,
@@ -257,12 +314,17 @@ export async function auditOriginalSourceIntake({
       "El preflight procesa los bytes localmente y emite solo métricas; no copia manuscritos al informe.",
       "Este paso no autentica identidad, autoría humana, revisión lingüística, derechos ni firmas Ed25519.",
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
-      "La integración en Área 1 y la ingesta firmada existente son pasos separados."
+      "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
+      ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0
+        ?["Se detectaron reutilizaciones entre tags; los slots afectados se bloquean y no cuentan como adquisición independiente."]
+        :[])
     ]),
     omissions:Object.freeze([
       "Todo tag/familia sin archivo JSONL aparece como not-received.",
       "Los recursos pending requieren revisión humana independiente.",
-      "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519."
+      "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519.",
+      ...(crossVariantDuplicateSourceGroupCount>0?["Los identificadores de fuente repetidos entre tags requieren originales independientes."]:[]),
+      ...(crossVariantDuplicateTextGroupCount>0?["Los textos repetidos entre tags requieren una fuente original distinta para cada variante."]:[])
     ])
   });
   return report;
@@ -289,6 +351,7 @@ function helpText(){
     "Audita originales locales propios antes de su registro y firma.",
     "Uso: npm --prefix 2 run audit:original-intake -- --project-id ID [--area1-root RUTA] [--workspace RUTA] [--output RUTA]",
     "Lee 97 tags × 2 familias, verifica bytes/hash/JSONL y ejecuta el extractor propio.",
+    "Detecta identificadores de fuente y textos reutilizados entre variantes; bloquea los slots afectados.",
     "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
     "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
   ].join("\n");
@@ -312,7 +375,11 @@ export async function main(argv=process.argv.slice(2)){
     process.stdout.write(JSON.stringify({
       status:report.status,exitCode,receivedSlotCount:report.receivedSlotCount,
       notReceivedSlotCount:report.notReceivedSlotCount,structurallyCompleteSlotCount:report.structurallyCompleteSlotCount,
-      blockedSlotCount:report.blockedSlotCount,pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
+      blockedSlotCount:report.blockedSlotCount,
+      crossVariantDuplicateSourceGroupCount:report.crossVariantDuplicateSourceGroupCount,
+      crossVariantDuplicateTextGroupCount:report.crossVariantDuplicateTextGroupCount,
+      crossVariantConflictSlotCount:report.crossVariantConflictSlotCount,
+      pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
       pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,
       output:args.output
     })+"\n");

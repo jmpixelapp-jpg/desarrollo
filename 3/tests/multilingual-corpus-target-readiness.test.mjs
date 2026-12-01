@@ -14,7 +14,7 @@ test("la entrada de alcance completo enumera automáticamente los 93 tags ausent
   assert.equal(missing.length, 93);
   for (const item of report.languages) {
     assert.equal(item.variantCoverage.status, "partial");
-    assert.deepEqual(item.variantCoverage.targetVariantTags, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]);
+    assert.deepEqual(item.variantCoverage.targetVariantTags, [...TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[item.language]].sort());
     assert.equal(item.acceptedDocumentCount, 0);
   }
 });

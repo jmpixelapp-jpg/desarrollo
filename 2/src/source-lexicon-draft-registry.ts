@@ -6,7 +6,7 @@ const LANGUAGES = Object.freeze([
 ]);
 const REGISTRY_KEYS = new Set([
   "schemaVersion","registryId","createdAt","status","candidateFamily","packageIntegration",
-  "sourcePolicy","authorship","reviewStatus","languageCount","entriesPerLanguage",
+  "sourcePolicy","authorship","reviewStatus","reasonForSeparation","languageCount","entriesPerLanguage",
   "totalEntries","totalFiles","hashPolicy","entries"
 ]);
 const ENTRY_KEYS = new Set([
@@ -286,6 +286,7 @@ function validateRegistry(value: unknown): readonly Record<string, unknown>[] {
       value.reviewStatus !== REVIEW_PENDING) {
     throw new Error("El registro v0.3.0 no mantiene su identidad de borrador propio no registrado y pendiente.");
   }
+  string(value.reasonForSeparation, "registry.reasonForSeparation", 2048);
   const createdAt = string(value.createdAt, "registry.createdAt", 32);
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(createdAt) ||
       !Number.isFinite(Date.parse(createdAt + "T00:00:00.000Z"))) {

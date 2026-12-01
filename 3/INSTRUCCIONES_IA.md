@@ -1,3 +1,14 @@
+## Estado vigente — compuerta de ingesta por idioma y variante (2026-12-01)
+
+La ingesta de fuentes originales ahora valida contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`:
+- El código de idioma debe pertenecer al catálogo de 30 idiomas.
+- La etiqueta regional debe estar declarada exactamente dentro del grupo de ese idioma.
+- No corregir mayúsculas/minúsculas ni inferir equivalencias o alias.
+- Los motivos de bloqueo son `language-not-in-30-language-target` y `variant-not-in-declared-target-scope`.
+- Un registro estructuralmente completo sigue en `awaiting-independent-verification`; no se admite al corpus automáticamente.
+
+Leer `docs/INGESTA_IDIOMA_VARIANTE.md`. Las pruebas son fixtures sintéticos propios, no muestras humanas. Mantener corpus empírico recibido/admitido en cero mientras no existan documentos originales, derechos, privacidad, custodia y dos revisiones independientes verificables. No descargar ni incorporar fuentes de terceros.
+
 ## Evaluación gold de interpretación
 
 Se añadió `src/multilingual-interpretation-evaluation.ts`, exportado desde `src/index.ts`. Mide precision/recall/F1 y cobertura por idioma/fenómeno, con spans UTF-16 exactos, gold de dos revisores adjudicado y documentos originales de partición test con integridad/derechos/privacidad declarados. No implementa analizadores morfológicos/semánticos ni acredita calidad sin corpus real. Leer `docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md`.

@@ -43,7 +43,7 @@ Todas las casillas de este backlog se resolverán mediante componentes diseñado
 - [ ] Documento derivado/versionado; aplicar al manuscrito solo con autorización.
 
 ## 5. Traducción literaria de libros completos
-- [ ] Seleccionar motor generativo local/instalable; evaluar calidad, hardware, RAM/VRAM, CPU/GPU, tamaño, latencia, cuantización, licencias, seguridad y uso offline.
+- [ ] Diseñar y desarrollar un motor de traducción propio; evaluar viabilidad, algoritmos, corpus propios, hardware, RAM/VRAM, CPU/GPU, tamaño, latencia, seguridad y uso offline. Prohibido integrar APIs, motores, modelos preentrenados o paquetes de terceros.
 - [ ] Adaptador de inferencia intercambiable, con versión/configuración y límites.
 - [ ] Solicitud expresa con libro, origen confirmado, destino/variante, estilo y preferencias.
 - [ ] Procesar libro entero con cobertura de capítulos, bloques, notas, tablas y elementos.

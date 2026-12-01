@@ -1759,3 +1759,25 @@ El proceso solo informa consenso/adjudicación pendientes de aceptación del pro
 Se publicó el kit vacío de revisión humana para `sentence-segmentation`: `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/` contiene 194 expedientes (2 slots por muestra), hash del texto fuente por `sampleId`, metadatos de UTF-8/UTF-16 y referencias de la propuesta. El registro de kit fija 30 idiomas, 97 variantes y 388 slots de revisión en total. No contiene respuestas humanas: `humanReviewsReceived=0`, `approvedGoldCount=0`, `packageIntegration=false` y `gData30Effect=none`.
 
 El generador es idempotente: si ambos archivos existen y coinciden, los verifica; si alguno difiere, se detiene en vez de sobrescribir. Se agregó una prueba de reproducción que compara JSONL, registro, longitudes y SHA-256 con la fuente actual. La aceptación de este kit y del auditor queda sujeta al CI que ejecuta la nueva suite.
+
+
+## 2026-12-01 — LNG-011B.30: lote base de sondas originales de grafemas
+
+**Objetivo:** añadir la familia candidata grapheme-segmentation a los 30 códigos base, sin incorporar contenido de terceros ni promover borradores a datos aprobados.
+
+**Archivos creados:**
+- `data/own-language-packs/drafts/grapheme-segmentation-base-30-v0.1.0/samples.jsonl`
+- `data/own-language-packs/drafts/grapheme-segmentation-base-30-v0.1.0/registry.json`
+- `scripts/verify-own-grapheme-segmentation-base-drafts.mjs`
+- `tests/own-grapheme-segmentation-base-drafts.test.mjs`
+- `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_30.md`
+
+**Archivos actualizados:** `package.json` (comando `verify:base-grapheme-drafts`), `ESTADO_Y_PROGRESO.md` y esta bitácora.
+
+**Implementación:** 180 filas, seis clases por cada código base; reconstrucción de texto por clusters; offsets UTF-16; SHA-256 total y por idioma. El material está clasificado como borrador original asistido, pendiente de revisión competente, no gold, no empírico y fuera de los manifiestos activos.
+
+**Pruebas añadidas:** lote completo, reconstrucción/offsets, rechazo de offsets alterados y rechazo de lote incompleto. **Ejecución:** pendiente de CI; no se afirma que las pruebas hayan pasado antes del resultado del workflow.
+
+**Resultado de adquisición:** 0 corpus humanos nuevos; 0 revisiones humanas nuevas; 0 gold; 0 paquetes READY_OFFLINE nuevos; G-DATA-30 BLOQUEADA. El lote no cambia el 0/30 de paquetes completos.
+
+**Siguiente paso:** continuar adquisición original y trazabilidad sin fingir procedencia humana ni aprobación lingüística; mantener la primera prioridad en los datos, no en interpretación.

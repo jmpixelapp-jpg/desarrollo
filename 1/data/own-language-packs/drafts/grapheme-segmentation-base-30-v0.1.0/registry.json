@@ -1,0 +1,424 @@
+{
+  "schemaVersion": "0.1.0",
+  "registryId": "own-grapheme-segmentation-base-drafts-v0.1.0-30",
+  "status": "unregistered-draft",
+  "candidateFamily": "grapheme-segmentation",
+  "sourcePolicy": "no-third-party-dataset-used",
+  "authorship": "assistant-authored-original-draft",
+  "packageIntegration": false,
+  "goldStatus": "not-gold",
+  "goldContribution": 0,
+  "empiricalCorpusContribution": 0,
+  "gData30Effect": "none",
+  "reviewStatus": "pending-native-speaker-review",
+  "languageCount": 30,
+  "variantCount": 30,
+  "samplesPerLanguage": 6,
+  "totalSamples": 180,
+  "offsetUnit": "utf16-code-unit",
+  "sampleKinds": [
+    "simple-script-run",
+    "combining-mark-sequence",
+    "script-specific-unit",
+    "punctuation-whitespace-probe",
+    "emoji-extended-grapheme-probe",
+    "mixed-script-probe"
+  ],
+  "dataFile": "samples.jsonl",
+  "dataFileByteLength": 123200,
+  "dataFileSha256": "59fb2251b9a39684bc756b19b5cf994f0f0d91ea5d725431c3695aeaa76e5262",
+  "languages": [
+    {
+      "languageCode": "en",
+      "languageTag": "en",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4146,
+      "sha256": "19fa71bb22cc631520366f1f5c58df9c175393454242ab270040f9cb91a06f9e",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "zh",
+      "languageTag": "zh",
+      "scriptCodes": [
+        "Hani"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4074,
+      "sha256": "8fca719bf8eec80372552ce4dc388c5f3c57cee5f4e1913afdb3e9a4dee10d35",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "es",
+      "languageTag": "es",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4101,
+      "sha256": "850222378357d58de5b0a7bc3ca113b805d4215a1749d7a5b863f19372fd434b",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "fr",
+      "languageTag": "fr",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4090,
+      "sha256": "50fd8ccaf04490559ba99f658973d86ac5acb76945a498f8d6a286ed1b5537c4",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "de",
+      "languageTag": "de",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4124,
+      "sha256": "d0f1ab596b7b0e671f9979c95cb5e96835be69266b37d96a2691d39dd6de1fb0",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ru",
+      "languageTag": "ru",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4096,
+      "sha256": "77876f68c755aaeacb44665c3093be23f6088f9219d9a705067b80773c86a340",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ja",
+      "languageTag": "ja",
+      "scriptCodes": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4107,
+      "sha256": "c5bd2287ccfffefbcefa7ac8426fb9017a644d0ed4c7a723a0f6e589b34dca4b",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "pt",
+      "languageTag": "pt",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4085,
+      "sha256": "4c8e749375a5a74f40cf7e2fd26e27b041f95ceb1aa0f1de22adaa4943e0cb26",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "it",
+      "languageTag": "it",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4083,
+      "sha256": "e7074a8beed256c9c1acf6001a0d43be92290cb7b79342829f150b6259840dba",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ar",
+      "languageTag": "ar",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "byteLength": 4098,
+      "sha256": "5de09404f52ba2c201385a7c52e27a1f4b812e12461c4100500aa56b73785116",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ko",
+      "languageTag": "ko",
+      "scriptCodes": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4091,
+      "sha256": "e9463991d1f405b7f99d9a1fc39b46b46e89ead071a662b8e9eb90a77c9a6645",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "nl",
+      "languageTag": "nl",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4084,
+      "sha256": "17e175fa575b591a02c79be996f0d50821c770596587da919227a92ce262ea95",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "hi",
+      "languageTag": "hi",
+      "scriptCodes": [
+        "Deva"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4103,
+      "sha256": "8b91d5e5c7b9b45dbb404a698b0f1b840e498619a627b1d88781d6989a9a96de",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "bn",
+      "languageTag": "bn",
+      "scriptCodes": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4103,
+      "sha256": "ca125cd39d28ffc3ecfdf8f99934a6e481c96c0e66f76457e9865bce909814b6",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ur",
+      "languageTag": "ur",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "byteLength": 4120,
+      "sha256": "e59347465e7542ac592c68a7f6df59c66d98fa4a2e398bff22dd41d306c37c19",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "tr",
+      "languageTag": "tr",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4122,
+      "sha256": "9de65d953c4429624f26d40d936f08c3e1793f5d972529df75ed6d65e2980e57",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "pl",
+      "languageTag": "pl",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4091,
+      "sha256": "fddb8675ad388ed7e0084905c31f3bcab986182f182d0845dae91a0cc35f44e0",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "sv",
+      "languageTag": "sv",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4122,
+      "sha256": "536ab68b8d367dacbd050370725158c69c85d9f5f2274a8d042187b6f1da212f",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "fa",
+      "languageTag": "fa",
+      "scriptCodes": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "byteLength": 4118,
+      "sha256": "ef8b546091bceea1cd98654ae6947c6db010f81518955ddc119b6bada4b09d3c",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "id",
+      "languageTag": "id",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4120,
+      "sha256": "5714a0b7dc6b5c5ea76edee8db5c973ab9a712a2354d67745ef63afcd7b2dc57",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "vi",
+      "languageTag": "vi",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4112,
+      "sha256": "31c3edd0cdc5d166d1d47c5c188a1b02451896819257f1b21a9f6b19ac6b8f21",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "el",
+      "languageTag": "el",
+      "scriptCodes": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4182,
+      "sha256": "e5d11c1673f75dd72c1ae3fc62e0f73dbd9d0018df18a8452946b168818f721f",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "he",
+      "languageTag": "he",
+      "scriptCodes": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "byteLength": 4087,
+      "sha256": "8afcb7ece39e129368553142cd9641ea577e1eb975f25def75aaa088e7b6925a",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "uk",
+      "languageTag": "uk",
+      "scriptCodes": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4096,
+      "sha256": "94b0475f0585129ac5c91675f9e1757e73feafa21abf5bb5fe223a2c0341c6dc",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ro",
+      "languageTag": "ro",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4100,
+      "sha256": "e2a7bf8b93f3b362c3e3a931bae44840788e6c4d17d859c16b3f8cc75acf9fe0",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "cs",
+      "languageTag": "cs",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4111,
+      "sha256": "c0dc7c3ef8c0a335417e423a9e5526535b43f6f032c84fc1821976ae85f0bac0",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "th",
+      "languageTag": "th",
+      "scriptCodes": [
+        "Thai"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4115,
+      "sha256": "6fe18d48f1d1bf549d0c98721f7e2cfdb81c13ec98fbc2746ccfb856c796fc21",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "da",
+      "languageTag": "da",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4122,
+      "sha256": "a0d517f23a3edcdc8440fa60a4ce66112fc6f35d3e3f5f82b0b8fc9ce958dcc3",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "no",
+      "languageTag": "no",
+      "scriptCodes": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4103,
+      "sha256": "a330e5bd8ca701306aa575efe61a8ae75121ed30e57eaa99f7363d2c43242e76",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    },
+    {
+      "languageCode": "ta",
+      "languageTag": "ta",
+      "scriptCodes": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "byteLength": 4094,
+      "sha256": "0df1cd597b24ac05315d1137ebed07f005bc66352eb206b67cbe3a1256770fb5",
+      "reviewStatus": "pending-native-speaker-review",
+      "goldStatus": "not-gold"
+    }
+  ]
+}

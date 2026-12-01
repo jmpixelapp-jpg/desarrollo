@@ -2152,3 +2152,8 @@ Se añadió un kit reproducible para 194 muestras de sentence-segmentation, cada
 ## Estado actualizado — kit LNG-011B.29 publicado
 
 El kit de revisión humana ya está versionado en `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/`: 194 expedientes enlazados al hash exacto del texto, 97 variantes y dos espacios de revisión por muestra (388 espacios). Aún no hay respuestas humanas incorporadas. El auditor valida dos revisores distintos, referencias de competencia/evidencia, independencia, fecha UTC, hash y spans UTF-16; exige adjudicador distinto si hay desacuerdo. No promueve a gold ni integra paquetes. La prueba de reproducibilidad del kit quedó añadida y requiere confirmación CI.
+
+
+## 2026-12-01 — LNG-011B.30: sondas de grafemas para los 30 idiomas base
+
+Se creó un lote original asistido de 180 sondas (seis clases por cada uno de los 30 códigos base) en `data/own-language-packs/drafts/grapheme-segmentation-base-30-v0.1.0/`. Cada fila conserva clusters candidatos y offsets UTF-16. Se añadieron índice con SHA-256 global/por idioma, verificador, cuatro pruebas, comando npm y documentación específica. El lote permanece en `drafts/`: `assistant-authored-original-draft`, revisión competente pendiente, no gold, no corpus empírico, sin integración en manifiestos. No se inventan revisores ni derechos. G-DATA-30 no cambia y los paquetes completos acreditados siguen en 0/30. CI pendiente de la ejecución asociada al commit de publicación.

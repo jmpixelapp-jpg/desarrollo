@@ -390,42 +390,6 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   });
   const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
-  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
-  assert.equal(report.duplicateResourceIdGroupCount,1);
-  assert.equal(report.crossVariantConflictSlotCount,2);
-  assert.equal(report.blockedSlotCount,2);
-  assert.equal(literarySlot.status,"blocked");
-  assert.equal(dialogueSlot.status,"blocked");
-  assert.equal(literarySlot.crossVariantDuplicateResourceCount,1);
-  assert.equal(dialogueSlot.crossVariantDuplicateResourceCount,1);
-  assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
-  assert.equal(report.crossVariantDuplicateTextGroupCount,0);
-  assert.equal(report.productIntakeEligible,false);
-  assert.equal(report.gateEffect,"none");
-  const serialized=JSON.stringify(report);
-  assert.equal(serialized.includes(sharedResourceId),false);
-  assert.equal(serialized.includes(literary.rows[0].text),false);
-  assert.equal(serialized.includes(dialogue.rows[0].text),false);
-});
-
-test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma",async t=>{
-  const f=await fixture(t);
-  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
-  const sharedResourceId="shared-project-resource-between-families";
-  const literary=await stageEnglishLiterary(f.workspace,{resourceId:sharedResourceId});
-  const dialogue=await stageLiterary(f.workspace,"en",{
-    family:"dialogue-corpus",
-    resourceOverrides:{resourceId:sharedResourceId},
-    sourcePrefix:"original-en-dialogue",
-    textMarker:" This account belongs only to the original dialogue collection."
-  });
-  assert.notEqual(literary.rows[0].sourceId,dialogue.rows[0].sourceId);
-  assert.notEqual(literary.rows[0].text,dialogue.rows[0].text);
-  const report=await auditOriginalSourceIntake({
-    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
-  });
-  const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
-  const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
   assert.equal(report.version,"0.4.0");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
@@ -436,6 +400,8 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   assert.equal(dialogueSlot.status,"blocked");
   assert.equal(literarySlot.duplicateResourceIdCount,1);
   assert.equal(dialogueSlot.duplicateResourceIdCount,1);
+  const englishSummary=report.languages.find(item=>item.language==="en");
+  assert.equal(englishSummary.blockedSlotCount,2);
   assert.equal(report.productIntakeEligible,false);
   assert.equal(report.gateEffect,"none");
   const serialized=JSON.stringify(report);

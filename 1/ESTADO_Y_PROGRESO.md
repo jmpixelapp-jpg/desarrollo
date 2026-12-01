@@ -2147,3 +2147,8 @@ Cobertura candidata de sentence-segmentation: 97/97 variantes, 194 muestras, 388
 ## LNG-011B.29 — recepción de revisión humana independiente
 
 Se añadió un kit reproducible para 194 muestras de sentence-segmentation, cada una ligada al hash exacto del texto y con dos espacios de revisión. Las respuestas requieren revisores opacos distintos, competencia/evidencia referenciadas, declaración de independencia y fecha UTC. Los desacuerdos requieren una tercera persona y una razón/evidencia de adjudicación. El auditor valida offsets UTF-16 y rechaza hashes obsoletos; nunca aprueba gold ni integra el paquete. No se han recibido revisiones humanas: plantillas 194, revisiones reales 0, gold aprobados 0, integración 0. Pruebas y CI pendientes.
+
+
+## Estado actualizado — kit LNG-011B.29 publicado
+
+El kit de revisión humana ya está versionado en `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/`: 194 expedientes enlazados al hash exacto del texto, 97 variantes y dos espacios de revisión por muestra (388 espacios). Aún no hay respuestas humanas incorporadas. El auditor valida dos revisores distintos, referencias de competencia/evidencia, independencia, fecha UTC, hash y spans UTF-16; exige adjudicador distinto si hay desacuerdo. No promueve a gold ni integra paquetes. La prueba de reproducibilidad del kit quedó añadida y requiere confirmación CI.

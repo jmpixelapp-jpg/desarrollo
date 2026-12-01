@@ -3535,3 +3535,11 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - **Iteración 0.2.0:** añadido matching léxico longest-match para zh/ja/th con listas internas de prueba, marcadores `lexicon-match` / `unresolved-grapheme` y pruebas de offsets/abstención epistemológica. No se importaron diccionarios ni corpus. Validación CI pendiente.
 
 - **Incidencia de calidad detectada por CI:** en el commit `9515bb0` el typecheck falló por caracteres de salto de línea escapados introducidos en el fuente. Se reescribió el módulo completo en `adfb42c` y se actualizaron pruebas CJK en `c7ce210`. La nueva ejecución de CI debe verificar la corrección antes de considerar la etapa validada.
+
+
+### 2026-12-01 — Corrección de separación de párrafos
+
+- **Hallazgo:** CI para head `60f579ba157aa2a8f4e2870998a93f04a88a6406` falló en el test de párrafos: la función emitía tres spans al tratar cada línea como párrafo, cuando el texto contenía dos párrafos y una línea interna con salto CRLF simple.
+- **Corrección:** `splitParagraphs` ahora divide únicamente por secuencias de dos o más saltos de línea; preserva líneas simples dentro del mismo bloque y mantiene offsets UTF-16 sobre el texto fuente. Commit: `1308a19bf39b924253435e3fd00b5e981dfcba57`.
+- **Validación previa:** Área 3 registró 1176/1178 pruebas correctas; los fallos de la suite de Área 3 también propagaron a workflows de integración. El commit correctivo requiere CI propio.
+- Sin cambios fuera de `3/`, sin recursos externos y sin modificación de los contadores de corpus humano (0/97 variantes, 0/291 documentos).

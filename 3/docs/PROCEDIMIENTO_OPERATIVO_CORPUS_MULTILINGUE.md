@@ -311,3 +311,8 @@ La matriz `byVariant` contiene exactamente las 97 etiquetas objetivo; `outOfScop
 ### 33.2. Resultado CI de la auditoría por lotes — 2026-12-01
 
 La suite propia de Área 3 para el commit `e25badfebdb28ccea84abb10e0238b1c71952359` terminó correctamente: type-check aprobado, build aprobado y 1.272/1.272 pruebas superadas. La integración Área 2–3 del mismo commit también terminó con éxito. La integración global de Áreas 1–2–3 se encontraba todavía ejecutándose al registrar esta nota; no se declara aprobada hasta observar su resultado final. Este resultado verifica código y fixtures, no adquisición humana ni calidad lingüística de los textos.
+
+
+### 33.3. Resultado de integración entre áreas — 2026-12-01
+
+La ejecución `Area 2-3 narrative integration` del commit `e25badfebdb28ccea84abb10e0238b1c71952359` terminó correctamente, incluidas las pruebas de Área 3 y las pruebas reales de integración entre productor y consumidor. La integración global `Cross-area contract integration` compiló correctamente las Áreas 1, 2 y 3; las suites de Áreas 2 y 3 y las pruebas de integración cruzada terminaron correctamente. El workflow global quedó fallido exclusivamente por pruebas de Área 1: hashes/bytes de archivos suplementarios CLDR y UCD que no coinciden con sus manifiestos, además de una prueba de JSONL de segmentación que intenta analizar el archivo completo como un solo JSON. Estos fallos pertenecen a `1/` y no se modificaron desde Área 3. Deben resolverse en Área 1 antes de declarar verde la integración total. No se ocultan ni se atribuyen a la suite de Área 3.

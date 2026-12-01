@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { assessMultilingualLinguisticReviews } from "../dist/multilingual-linguistic-review.js";
+
+const makeReview = (role, reviewerReference, decision, overrides = {}) => ({
+  reviewId: "review:" + role,
+  responseId: "response:es-mx:001",
+  language: "es",
+  variantTag: "es-MX",
+  reviewerReference,
+  role,
+  decision,
+  reviewedAt: "2026-12-01T13:00:00Z",
+  guidelineVersion: "guideline:es-mx:v1",
+  evidenceReference: "vault:review-evidence/" + role,
+  conflictOfInterest: false,
+  independentReviewAttestation: true,
+  ...overrides
+});
+const pair = (a = "accept", b = "accept") => [
+  makeReview("reviewer-1", "reviewer:001", a),
+  makeReview("reviewer-2", "reviewer:002", b)
+];
+
+test("dos aceptaciones independientes esperan admisión separada", () => {
+  const result = assessMultilingualLinguisticReviews(pair());
+  assert.equal(result.status, "two-reviewer-agreement-awaiting-admission");
+  assert.equal(result.decision, "accept");
+  assert.equal(result.admittedToCorpus, false);
+  assert.equal(result.countsAsHumanCorpus, false);
+});
+
+test("dos rechazos generan consenso negativo", () => {
+  const result = assessMultilingualLinguisticReviews(pair("reject", "reject"));
+  assert.equal(result.status, "rejected-by-review-consensus");
+  assert.equal(result.decision, "reject");
+});
+
+test("desacuerdo espera un tercer adjudicador distinto", () => {
+  const result = assessMultilingualLinguisticReviews(pair("accept", "revise"));
+  assert.equal(result.status, "awaiting-adjudication");
+  assert.equal(result.decision, null);
+});
+
+test("adjudicador distinto resuelve desacuerdo sin admitir automáticamente", () => {
+  const result = assessMultilingualLinguisticReviews([
+    ...pair("accept", "reject"),
+    makeReview("adjudicator", "reviewer:003", "revise")
+  ]);
+  assert.equal(result.status, "adjudicated-awaiting-admission");
+  assert.equal(result.decision, "revise");
+  assert.equal(result.admittedToCorpus, false);
+});
+
+test("bloquea revisores duplicados y conflicto de interés", () => {
+  const duplicate = pair();
+  duplicate[1] = makeReview("reviewer-2", "reviewer:001", "accept");
+  assert.ok(assessMultilingualLinguisticReviews(duplicate).reasons.includes("reviewers-must-be-distinct"));
+  const conflicted = pair();
+  conflicted[0] = makeReview("reviewer-1", "reviewer:001", "accept", { conflictOfInterest: true });
+  assert.ok(assessMultilingualLinguisticReviews(conflicted).reasons.includes("invalid-review-record"));
+});
+
+test("bloquea revisor que coincide con la referencia de autoría", () => {
+  const result = assessMultilingualLinguisticReviews(pair(), "reviewer:001");
+  assert.ok(result.reasons.includes("reviewers-must-be-distinct-from-author"));
+});
+
+test("bloquea revisión cruzada entre variantes o versiones de guía", () => {
+  const crossVariant = pair();
+  crossVariant[1] = makeReview("reviewer-2", "reviewer:002", "accept", { variantTag: "es-AR" });
+  assert.ok(assessMultilingualLinguisticReviews(crossVariant).reasons.includes("reviews-must-reference-same-language-and-variant"));
+  const crossGuideline = pair();
+  crossGuideline[1] = makeReview("reviewer-2", "reviewer:002", "accept", { guidelineVersion: "guideline:es-mx:v2" });
+  assert.ok(assessMultilingualLinguisticReviews(crossGuideline).reasons.includes("reviews-must-use-same-guideline-version"));
+});
+
+test("abstención no se interpreta como aprobación ni rechazo", () => {
+  const result = assessMultilingualLinguisticReviews(pair("abstain", "accept"));
+  assert.equal(result.status, "awaiting-second-review");
+  assert.equal(result.decision, null);
+});
+
+test("rechaza adjudicación innecesaria cuando hay consenso", () => {
+  const result = assessMultilingualLinguisticReviews([
+    ...pair(),
+    makeReview("adjudicator", "reviewer:003", "accept")
+  ]);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("adjudication-only-when-primary-reviewers-disagree"));
+});

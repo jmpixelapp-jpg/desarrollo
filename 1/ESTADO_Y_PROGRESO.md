@@ -1899,3 +1899,10 @@ Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4658226533
 - El workflow general queda **FAILURE**, no verde. Los tres fallos restantes de Área 1 son previos y están en verificación de referencias CLDR/UCD: prueba 320 (hashes de XML suplementarios CLDR), y 941/943 (manifiesto y verificación de archivos UCD). No se alteraron ni corrigieron esos recursos externos.
 
 Las nuevas pruebas no aprobaron los datos: el resultado solo demuestra integridad estructural y de bytes. Los 1.440 registros léxicos y 180 muestras Unicode siguen siendo contenido original asistido por IA con revisión nativa pendiente. G-DATA-30 permanece BLOQUEADA; 0/30 READY_OFFLINE.
+
+
+## 2026-12-01 — LNG-011B.15: validador de puntuación y tipografía
+
+Se añadió contrato tipado para punctuation-typography e integración del staging/auditoría. El validador comprueba seis categorías por variante, texto y puntos de código Unicode, scripts y dirección, unicidad, autoría propia y estados independientes de revisión lingüística/derechos. Añadidas pruebas unitarias, prueba del borrador real de 180 muestras en 30 idiomas y pruebas de staging.
+
+El borrador permanece fuera de manifiestos: 180 muestras, 30 idiomas, 6 por idioma, 0 aprobadas; rights review pendiente en todas. No cambia el cómputo de cobertura: se mantienen 60 pares declarados/íntegros y 0 aprobados. No se incorporó ningún dato externo.

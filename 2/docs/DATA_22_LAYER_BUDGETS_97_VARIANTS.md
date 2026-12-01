@@ -87,3 +87,8 @@ La prueba valida contratos de presupuesto, offsets y preservación literal. No c
 3. Añadir casos de nesting de citas y varios candidatos numéricos con separadores regionales, verificando siempre el primer offset omitido.
 4. Conservar complete, partial, malformed y unresolved como estados distintos.
 5. No promover sondas asistidas por IA a corpus humano/gold ni alterar las puertas oficiales.
+
+
+## DATA-23 — cortes dentro de grafemas y pares surrogate
+
+Se agregan 97 pruebas de frontera para grafemas (corte antes de una marca combinante), citas (corte UTF-16 dentro de un emoji surrogate pair) y números (primera secuencia procesada, siguiente secuencia preservada). Resultado CI: **97/97 variantes verificadas**. Ficha: DATA_23_UNICODE_BOUNDARY_PRESERVATION_97_VARIANTS.md; reporte: ../reports/DATA-23-unicode-boundaries-97-2026-12-01.json.

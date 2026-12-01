@@ -180,3 +180,9 @@ Hallazgos:
 - Bengali-BRU y Greek-GUD siguen siendo grammar-examples, no corpus literarios amplios.
 
 Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Estado de admisión y adquisición no cambia: 0 treebanks aprobados; 0 corpus descargados; 0/30 corpus propios completos.
+
+## Auditoría de procedencia y continuidad — 2026-11-30
+
+Informe detallado: `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. Hallazgos confirmados en README: English-EWT contiene textos de origen LDC con posibles titulares múltiples; Spanish-AnCora declara licencia GNU heredada del dataset original mientras metadatos UD muestran CC BY 4.0; French-GSD y Thai-TUD declaran oraciones barajadas; Ukrainian-IU y Romanian-RRT presentan riesgos de documentos repartidos entre splits; Portuguese-Bosque mezcla pt-PT/pt-BR; Chinese-GSDSimp deriva del GSD tradicional; Dutch-Alpino comparte secciones de origen entre train/dev/test; Polish-PDB combina fuentes y traducciones.
+
+No se confunde `Includes text: yes` con derechos o integridad documental. Estado: derechos fuente aprobados 0/30; candidatos admitidos 0; descargas 0.

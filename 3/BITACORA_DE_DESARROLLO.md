@@ -3417,3 +3417,12 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 **Validación:** no ejecutada en este entorno; queda pendiente typecheck, build y suite de Área 3/CI. No declarar el cambio validado hasta que terminen.
 
 **Resultado material:** sin cambio; 0 documentos humanos verificados, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. Puerta A abierta, Fase B bloqueada.
+
+
+## 2026-12-01 — Diagnóstico y corrección de CI del PR #80
+
+La CI inicial confirmó que el typecheck de Área 3 pasa, pero la suite reportó 2/1159 fallos. Se localizaron:
+1. Compatibilidad de identificadores de diagnóstico de admisión: restaurados los motivos previos y conservado el motivo nuevo de exclusión de terceros.
+2. Inferencia del idioma base de etiquetas chinas con subtag de escritura en una prueba regional: corregida la expectativa para usar `zh`.
+
+La integración Área 2→3 también reveló dos errores TS18046 en Área 2. Se respeta el alcance solicitado y no se editó esa carpeta. La suite de Área 3 y la integración deben repetirse antes de cerrar el avance.

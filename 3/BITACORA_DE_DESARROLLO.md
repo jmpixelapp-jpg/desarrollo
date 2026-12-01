@@ -3627,3 +3627,14 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - La comprensión incluye lenguaje, contexto, entidades, diálogos, interacciones, relaciones, acciones, eventos, tramas, subtramas, cronologías, causalidad y continuidad.
 - Carpeta 3 consume el runtime de Carpeta 1 y los datasets versionados de Carpeta 2; no vuelve a adquirir fuentes.
 - Estado inicial COMPRENSIÓN-30: 0/30 aceptados; el análisis descriptivo de 90 muestras sintéticas no acredita comprensión completa.
+
+
+## 2026-12-01 — análisis conservador de secuencias mixtas de puntuación
+
+- Se amplió `multilingual-punctuation-analysis.ts` a versión 0.2.0 para detectar secuencias adyacentes mixtas como `?!` y `؟!`, que la implementación anterior no agrupaba.
+- Se preservan `...`, `…` y `……` como elipsis convencionales.
+- Los hallazgos siguen siendo candidatos de revisión contextual; no se modifican textos ni se declara error lingüístico.
+- Se añadió `tests/multilingual-punctuation-mixed-runs.test.mjs` con pruebas sintéticas propias de offsets UTF-16, caracteres suplementarios y puntuación en español, inglés, árabe e hindi.
+- Los cambios están en `main`: implementación `22e1ce35092efa84ef1d524c76708ee1a7a66fbf`, pruebas `e36a72f5b58e4737505f3cdc5b05afa4ccd03e7a`. La documentación se actualizó en el commit siguiente.
+- **CI aún no verificada para esta tanda**. No declarar el cambio validado hasta observar typecheck, build y suite completa.
+- Esta mejora no cambia los contadores de COMPRENSIÓN-30 ni acredita corpus o comprensión real en ningún idioma.

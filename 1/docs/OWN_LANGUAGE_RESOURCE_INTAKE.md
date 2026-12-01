@@ -109,3 +109,10 @@ Documento de referencia: `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`.
 La familia lexicon exige JSONL estructurado durante staging y auditoría offline. Se validan identidad, idioma y variante, un mínimo de 16 entradas por variante, IDs y conceptos únicos, campos completos, autoría propia declarada y revisión individual. El staging compara lotes nuevos con todos los recursos lexicon del paquete y comprueba sus hashes antes de aceptarlos. El auditor repite la validación en cada paquete.
 
 Una fila aprobada requiere dos revisores distintos, evidencia y fecha UTC. Un recurso no puede declararse aprobado si alguna fila sigue pendiente. Los recursos actuales continúan pendientes; el cambio no modifica contenido ni manifiestos. Véase docs/LANGUAGE_LEXICON_JSONL.md.
+
+
+## 13. Validación de ortografía y Unicode — LNG-011B.14
+
+La familia orthography-unicode exige JSONL estructurado y valida los seis tipos obligatorios por variante, sampleId único, texto Unicode bien formado y correspondencia exacta entre text, codePoints y codePointCount. No normaliza ni transforma el texto. Staging y auditoría verifican además hashes y unicidad de tipos/IDs entre recursos del mismo paquete. La aprobación de fila requiere revisión doble, evidencia y fecha UTC.
+
+Los 180 ejemplos existentes continúan como borradores originales asistidos por IA, pendientes de revisión nativa. La validación técnica no certifica ortografía, idiomaticidad ni representatividad. Véase docs/LANGUAGE_ORTHOGRAPHY_JSONL.md.

@@ -137,3 +137,14 @@ Los 60 recursos y las 1.440 entradas siguen pendientes de revisión nativa; toda
 La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y byteLength por archivo, comprueba autoría/procedencia/estado y no permite que el informe filtre lemas, glosas, definiciones o alcances semánticos.
 
 **CI commit 9f3ace9c:** typecheck/build de Área 2 y suite de Área 2 correctos (**811/811**); prueba real de integración Área 2→3 correcta. El workflow combinado continúa rojo por pruebas ajenas a `2/`: Área 1 reporta SHA-256 discrepantes en los recursos de referencia CLDR/UCD y un conteo de descriptors UCD desactualizado; Área 3 falla el caso de expansión regional `zh-Hans`. No se modificaron esas carpetas ni se atribuyeron esos fallos al intake de Área 2.
+
+
+## DATA-13 — recepción separada de orthography-unicode (2026-12-01)
+
+Área 2 incorpora un lector dedicado para la familia orthography-unicode. Los 30 manifiestos actuales declaran un JSONL por idioma base; cada recurso contiene seis muestras de seis tipos, 180 muestras totales. El lector comprueba archivo regular local, ruta confinada, UTF-8 estricto, byteLength, SHA-256, procedencia, idioma/variante, scripts y dirección. Valida el conjunto exacto de seis tipos, los IDs, la etiqueta de autoría AI-assisted y la revisión pendiente. Recalcula los puntos de código desde el texto literal y exige coincidencia ordenada con codePoints y codePointCount, sin normalizar el texto.
+
+El comando ingest:own-data ya procesa esta familia aparte de lexicon y de corpus literario/dialogal. El informe informa recursos y muestras, tipos, escritura y dirección, pero no devuelve text, noteEs, sampleId, codePoints ni contenido de muestra.
+
+Estado actual: 30 recursos / 180 muestras de ortografía, todos pending-native-speaker-review y AI-assisted. Se suman a 60 recursos / 1.440 entradas de léxico. Cobertura limitada a 30 tags base de 97; 2 de 14 familias. No hay corpus literario/dialogal humano recibido por esta entrada. G-DATA-30 completo = 0/30 y G-EXTRACT-30 integral = 0/30; la interpretación permanece BLOQUEADA.
+
+CI del commit f3d440f: typecheck/build Área 2 correcto, suite Área 2 818/818, test vivo de los 90 recursos correcto y prueba real de integración 2→3 correcta. La suite de Área 3 falla en zh-Hans; Área 1 mantiene errores de integridad de referencias CLDR/UCD. Ninguna carpeta fuera de 2/ fue modificada.

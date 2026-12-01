@@ -32,3 +32,8 @@ Por instrucción expresa del propietario (2026-12-01), no se espera a que el usu
 ## Borrador regional v0.1.0 — 2026-12-01
 
 `own-regional-variant-seeds-67-v0.1.0.jsonl` contiene un párrafo nuevo por cada una de las 67 etiquetas adicionales (incluye las cuatro etiquetas Bokmål/Nynorsk no/no-NO/nb/nb-NO/nn/nn-NO que completan el grupo noruego conforme al manifiesto). El lote llega a las 97 etiquetas objetivo cuando se combina con las 30 muestras base, pero no representa una familia completa ni se registra en los manifiestos. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SEEDS_67.md` y ejecutar `npm run verify:regional-variant-seeds`.
+
+
+## Suplemento regional v0.1.0 — 134 textos originales
+
+El archivo `own-regional-variant-supplement-134-v0.1.0.jsonl` añade dos muestras por cada una de las 67 variantes regionales: micro-narrativa y diálogo. Sumadas al párrafo regional anterior, hay tres clases de borrador por variante. Con las 90 muestras de los 30 tags base, el total es **291 borradores / 97 etiquetas**. No son corpus empíricos ni gold y siguen fuera de los manifiestos. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`; comando `npm run verify:regional-variant-supplements`.

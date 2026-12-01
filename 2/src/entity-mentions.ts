@@ -4,6 +4,7 @@ import type {
   TextEvidence
 } from "./contracts.js";
 import { createTextEvidence, validateDocumentSnapshot } from "./evidence.js";
+import { createProjectUnicodeView, normalizeProjectLookupKey } from "./project-unicode-view.js";
 
 export const ENTITY_MENTION_EXTRACTOR_VERSION = "0.1.0";
 export const MAX_ENTITY_CATALOG_ITEMS = 5_000;
@@ -62,8 +63,8 @@ interface NormalizedText {
   readonly originalEnds: readonly number[];
 }
 
-function normalizeForm(value: string): string {
-  return value.normalize("NFC").toLowerCase();
+function normalizeForm(value: string, language: string): string {
+  return normalizeProjectLookupKey(value, { language });
 }
 
 function escapeRegExp(value: string): string {
@@ -78,28 +79,12 @@ function validateName(value: unknown, label: string): asserts value is string {
   }
 }
 
-function normalizeWithSourceOffsets(text: string): NormalizedText {
-  if (typeof Intl.Segmenter !== "function") {
-    throw new Error("El runtime no proporciona Intl.Segmenter; no se puede garantizar el mapeo Unicode de offsets.");
-  }
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  const normalizedParts: string[] = [];
-  const originalStarts: number[] = [];
-  const originalEnds: number[] = [];
-
-  for (const part of segmenter.segment(text)) {
-    const normalized = part.segment.normalize("NFC").toLowerCase();
-    normalizedParts.push(normalized);
-    const originalEnd = part.index + part.segment.length;
-    for (let index = 0; index < normalized.length; index += 1) {
-      originalStarts.push(part.index);
-      originalEnds.push(originalEnd);
-    }
-  }
+function normalizeWithSourceOffsets(text: string, language: string): NormalizedText {
+  const view = createProjectUnicodeView(text, { language });
   return {
-    value: normalizedParts.join(""),
-    originalStarts,
-    originalEnds
+    value: view.value,
+    originalStarts: view.originalStarts,
+    originalEnds: view.originalEnds
   };
 }
 
@@ -121,7 +106,8 @@ function addFormCandidate(
 
 function buildFormGroups(
   projectId: string,
-  entities: readonly NarrativeEntityCatalogEntry[]
+  entities: readonly NarrativeEntityCatalogEntry[],
+  language: string
 ): Map<string, FormCandidate[]> {
   if (!Array.isArray(entities) || entities.length > MAX_ENTITY_CATALOG_ITEMS) {
     throw new Error("Catálogo de entidades inválido o demasiado grande.");
@@ -155,7 +141,7 @@ function buildFormGroups(
       if (formCount > MAX_ENTITY_NAME_FORMS) {
         throw new Error("El catálogo supera el máximo global de nombres y alias.");
       }
-      const normalized = normalizeForm(form.value);
+      const normalized = normalizeForm(form.value, language);
       addFormCandidate(groups, normalized, {
         entityId: entity.id,
         entityKind: entity.kind,
@@ -205,7 +191,8 @@ function createFinding(
       : "La forma textual coincide exactamente con un nombre o alias del catálogo del proyecto.",
     limitations: [
       "Una coincidencia nominal no confirma por sí sola identidad narrativa, presencia, acción ni correferencia.",
-      "No se realizan coincidencias aproximadas, fusiones de entidades ni inferencias de nombres no catalogados."
+      "No se realizan coincidencias aproximadas, fusiones de entidades ni inferencias de nombres no catalogados.",
+      "La equivalencia Unicode usa el subconjunto canónico explícito del proyecto; secuencias no cubiertas pueden producir falsos negativos y el texto fuente permanece intacto."
     ],
     extractor: {
       name: "narrative-intelligence/entity-mentions",
@@ -232,7 +219,7 @@ export function discoverEntityMentions(
     throw new Error("maxMentions debe estar entre 1 y el máximo permitido.");
   }
 
-  const groups = buildFormGroups(input.snapshot.projectId, input.entities);
+  const groups = buildFormGroups(input.snapshot.projectId, input.entities, input.snapshot.language);
   if (groups.size === 0 || input.snapshot.text.length === 0) {
     return {
       findings: [],
@@ -253,7 +240,7 @@ export function discoverEntityMentions(
     throw new Error("El catálogo genera un patrón excesivo; divídalo en grupos más pequeños.");
   }
 
-  const normalizedText = normalizeWithSourceOffsets(input.snapshot.text);
+  const normalizedText = normalizeWithSourceOffsets(input.snapshot.text, input.snapshot.language);
   const matcher = new RegExp(expression, "gu");
   const findings: EngineFinding<EntityMentionValue>[] = [];
   let truncated = false;
@@ -357,7 +344,7 @@ export function discoverVerbatimAssertionRecurrence(input: {
     const trailing = raw.length - raw.trimEnd().length;
     const excerpt = raw.slice(leading, raw.length - trailing);
     const start = (match.index ?? 0) + leading;
-    const normalized = excerpt.normalize("NFC").toLocaleLowerCase().replace(/\s+/gu, " ").trim();
+    const normalized = normalizeProjectLookupKey(excerpt, { language: input.snapshot.language, collapseWhitespace: true });
     if (normalized.length < MIN_ASSERTION_SENTENCE_UNITS) continue;
     processedSentences += 1;
     const occurrences = groups.get(normalized) ?? [];

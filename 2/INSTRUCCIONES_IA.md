@@ -7,6 +7,10 @@
 **Idioma de documentación:** español  
 **Implementación:** TypeScript/JavaScript puro.
 
+## PRINCIPIO TRANSVERSAL OBLIGATORIO — DESARROLLO PROPIO SIN PROGRAMAS DE TERCEROS
+
+El Motor Literario completo (áreas 1, 2 y 3) es desarrollo propio: diseñamos y construimos nuestros algoritmos, analizadores, extractores, motores, recursos funcionales y pruebas. No integres bibliotecas, frameworks, SDK, paquetes de dominio, OCR, parsers, traductores, modelos, APIs, servicios ni ejecutables de terceros para resolver capacidades del producto. No ocultes software ajeno detrás de adaptadores. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura explícita, no componentes funcionales propios ni permiso para sumar dependencias. Lee y cumple `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de cualquier cambio. La auditoría técnica de cumplimiento de Área 2 sigue pendiente y debe ejecutarse como `OWN-02-01`; no afirmes cumplimiento total hasta terminarla.
+
 ## PRIORIDAD P0 OBLIGATORIA — OBTENER DATA EN 30 IDIOMAS ANTES DE INTERPRETAR
 
 La prioridad principal es terminar primero la obtención de datos narrativos en los 30 idiomas y demostrarla con evidencia por idioma. **Solo después de superar la puerta 30/30 se pasa a interpretar correctamente esos datos en los mismos 30 idiomas.** No inviertas el orden ni sustituyas extracción real por perfiles, códigos admitidos, detección de idioma o fixtures sin métricas.
@@ -18,12 +22,15 @@ Lee primero docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Distingue la puerta de 
 Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
 1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
-3. `CONTRATO_INTEGRACION.md`.
-4. `PLAN_DE_TRABAJO.md`.
-5. `ESTADO_Y_PROGRESO.md`.
-6. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-7. `BITACORA_DE_DESARROLLO.md`.
+2. `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+3. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
+4. `CONTRATO_INTEGRACION.md`.
+5. `PLAN_DE_TRABAJO.md`.
+6. `ESTADO_Y_PROGRESO.md`.
+7. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+8. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+9. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`.
+10. `BITACORA_DE_DESARROLLO.md`.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
@@ -163,7 +170,7 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 
 ## 11. Prioridad inmediata
 
-Consulta primero docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: auditar señales y cobertura, identificar recursos, cerrar brechas, implementar extracción y medirla con corpus anotados. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
+Antes de continuar, ejecuta `OWN-02-01`: audita manifiestos, posibles lockfiles, imports, cargas dinámicas, ejecución de procesos, workflows y recursos del área; registra lo encontrado sin instalar ni borrar paquetes. Después retoma la prioridad P0. Consulta `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: auditar señales y cobertura, identificar recursos, cerrar brechas, implementar extracción y medirla con corpus anotados. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
 
 
 ## 12. Gobierno del desarrollo integral

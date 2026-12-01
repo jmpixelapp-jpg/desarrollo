@@ -95,7 +95,11 @@ function review(role, reviewerReference, decision = "accept", overrides = {}) {
     reviewId: "review:" + role, responseId: "response:0", language: "es", variantTag: "es-MX",
     reviewerReference, role, decision, reviewedAt: "2026-12-01T13:00:00Z",
     guidelineVersion: "guideline:es-mx:v1", evidenceReference: "vault:evidence/" + role,
-    conflictOfInterest: false, independentReviewAttestation: true, ...overrides
+    conflictOfInterest: false, independentReviewAttestation: true,
+  qualityDimensions: {
+    naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
+    pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
+  }, ...overrides
   };
 }
 async function writeReviewManifest(t, reviews) {

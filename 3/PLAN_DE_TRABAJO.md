@@ -1,3 +1,12 @@
+## Avance 2026-11-30 — evaluación reproducible de interpretación
+
+- [x] Implementar evaluador gold por idioma/fenómeno con exactitud de span UTF-16, TP/FP/FN, precision/recall/F1, candidatos, ambigüedad, abstenciones y coverage.
+- [x] Rechazar documentos no test, sin originalidad/integridad/derechos/privacidad declarados, gold sin doble revisión adjudicada, IDs duplicados y offsets fuera de rango.
+- [x] Separar estados complete/partial/not-evaluated y evitar métricas nulas convertidas en cero.
+- [ ] Conectar resultados de analizadores propios a este evaluador cuando existan salidas para fenómenos concretos.
+- [ ] Obtener corpus originales autorizados y anotaciones gold independientes para cada idioma/variante.
+- [ ] Publicar resultados por idioma/fenómeno/variante/género, sin promedios que oculten falta de evidencia.
+
 ## Avance 2026-11-30 — puerta de aceptación de evidencia real
 
 - [x] Definir DTO consumidor para manifiesto/resultado de Área 1 sin importar módulos privados entre áreas.

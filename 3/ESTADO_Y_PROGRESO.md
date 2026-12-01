@@ -2774,3 +2774,12 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - `Includes text: yes` en 30/30 no se toma como prueba de derechos o integridad.
 - Estado: derechos de textos fuente aprobados 0/30; treebanks admitidos 0; descargas 0; paquetes propios READY_OFFLINE 0/30.
 - Solo documentación dentro de 3/. Sin cambios de código ni pruebas.
+
+## Fuente complementaria de voz — Common Voice 27.0 — 2026-11-30
+
+- Nuevo informe: `3/docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`, commit `10c1522b764b45f09918d6d4bc349dc93eb55a49`.
+- El catálogo oficial lista Common Voice Scripted Speech 27.0 en los 30 idiomas objetivo, CC0-1.0; incluye locales específicos zh-CN/zh-TW/zh-HK y nb-NO/nn-NO.
+- Aporta audio MP3 y transcripciones TSV de frases para evaluación de voz/ASR; no equivale a corpus literario, documentos completos ni gold morfosintáctico.
+- Se exige revisar ficha/licencia/waiver de texto, privacidad y prohibición de identificación de hablantes.
+- Presencia catalográfica: 30/30; descargas 0; archivos inspeccionados 0; hashes 0; datasets admitidos 0.
+- Estado principal no cambia: paquetes propios READY_OFFLINE 0/30; G-DATA-30 bloqueada; Puerta A abierta.

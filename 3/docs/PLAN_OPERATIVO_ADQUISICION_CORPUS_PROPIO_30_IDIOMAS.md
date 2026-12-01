@@ -12,30 +12,38 @@ Construir treinta paquetes lingüísticos con textos originales creados por el e
 
 El intake de Área 1 `stage:own-data` acepta archivos locales creados por el equipo o recibidos mediante encargo con derechos documentados a favor del proyecto. No descarga datos ni genera textos. Área 3 no debe implementar lectores, parsers ni recalcular hashes.
 
-## 2. Lote mínimo por idioma
+## 2. Lote mínimo por variante BCP 47
 
-Para cada idioma se solicita un lote inicial de **3 documentos originales independientes**, preparado para cumplir:
-- al menos 2 creadores/titulares independientes;
-- al menos 2 géneros o registros distintos;
-- 3 documentos fuente distintos y sin reutilizar capítulos/fragmentos de una misma obra entre splits;
-- particiones documentales: development, validation y test;
-- test con documento completo que no aparezca en development/validation;
-- textos escritos originalmente en el idioma objetivo, no traducción automática ni retraducción;
+**La unidad de cobertura es cada variante objetivo, no solo el idioma base.** El validador de Área 1 exige, para cada tag declarado en `targetVariantTags`:
+
+- al menos **3 documentos originales distintos**;
+- al menos **3 fuentes independientes**;
+- al menos **2 titulares/creadores distintos**;
+- al menos **2 géneros o registros**;
+- exactamente cobertura de las tres particiones `development`, `validation` y `test`, con al menos un documento y una fuente distinta por partición;
+- no reutilizar una misma fuente entre particiones, ni dividir una obra en fragmentos para aparentar independencia.
+
+Por tanto, el mínimo técnico de arranque para el catálogo actual es **97 variantes × 3 documentos = 291 documentos originales**. Este es un suelo de validación estructural, no una recomendación de tamaño suficiente para entrenar un modelo ni la cobertura completa de todas las familias de recursos. El número de documentos debe crecer por variante según la prioridad maestra y los resultados de evaluación.
+
+Para cada variante, el lote mínimo se distribuye así:
+
+| Documento | Partición | Requisito |
+|---|---|---|
+| DOC-A | development | Original completo; fuente independiente A |
+| DOC-B | validation | Original completo y distinto; fuente independiente B |
+| DOC-C | test | Original completo, sellado; fuente independiente C |
+
+La combinación de titulares debe cumplir al menos dos titulares/creadores por variante; tres fuentes no implican necesariamente tres titulares. No se puede reutilizar el mismo texto, obra, traducción, adaptación ni material derivado para cubrir variantes distintas.
+
+Además:
+- textos escritos originalmente en la variante objetivo, no traducción automática ni retraducción;
 - variante regional, locale y script declarados por cada autor y revisados por dos lingüistas competentes;
 - derechos expresos documentados para el proyecto, incluidos los usos previstos, reproducción, almacenamiento, transformación técnica, evaluación y conservación; el alcance exacto debe aprobarse legalmente;
 - revisión de privacidad y ausencia de datos personales no necesarios;
 - original recuperable, bytes intactos, hashes del original y del texto canónico calculados por Área 1;
 - dos revisores gold independientes y adjudicación documentada cuando el recurso sea de evaluación gold.
 
-### Distribución de ejemplo (no es una asignación de autores ni evidencia)
-
-| Documento | Fuente/creador | Género | Split | Requisito |
-|---|---|---|---|---|
-| DOC-A | Creador A | Narrativa o prosa | development | Obra original completa e independiente |
-| DOC-B | Creador A o B | Diálogo, ensayo, crónica u otro género distinto | validation | Obra completa distinta, sin reutilizar contenido de DOC-A |
-| DOC-C | Creador B (independiente de A) | Uno de los géneros anteriores u otro | test | Obra completa distinta y sellada fuera de train/dev |
-
-La distribución definitiva debe asegurar dos fuentes/propietarios independientes y dos géneros. No dividir una sola obra en tres para simular documentos independientes. No se debe pedir a una IA que fabrique contenido y presentarlo como dato real de autor humano.
+La distribución por variante es un mínimo de recepción. No se debe solicitar un único paquete de tres documentos para todo un idioma cuando ese idioma tenga más de una variante objetivo. No se debe pedir a una IA que fabrique contenido y presentarlo como dato real de autor humano.
 
 ## 3. Derechos y consentimiento: evidencia mínima por creador
 
@@ -69,7 +77,7 @@ El brief no debe exigir un estilo uniforme artificial. Debe buscar variación na
 
 ## 5. Familias de recursos que deben cubrirse progresivamente
 
-El lote inicial de tres documentos no agota todas las familias exigidas por la prioridad maestra. Para cada idioma se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda:
+El lote mínimo de tres documentos por variante no agota todas las familias exigidas por la prioridad maestra. Para cada idioma se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda:
 
 | Familia | Recurso encargado/creado | Control |
 |---|---|---|
@@ -90,38 +98,38 @@ No declarar cubiertas estas familias solo porque se haya recibido el lote inicia
 
 Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibir evidencia verificable. Los IDs de paquete siguen la lista oficial de Área 1.
 
-| Código | Idioma | Brief enviado | Creador A / fuente 1 | Creador B / fuente 2 | 3 originales | 2 géneros | Derechos revisados | Gold adjudicado | Staging Área 1 | READY_OFFLINE |
-|---|---|---|---|---|---|---|---|---|---|---|
-| en | Inglés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| zh | Chino mandarín | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| es | Español | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| fr | Francés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| de | Alemán | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ru | Ruso | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ja | Japonés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| pt | Portugués | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| it | Italiano | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ar | Árabe | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ko | Coreano | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| nl | Neerlandés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| hi | Hindi | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| bn | Bengalí | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ur | Urdu | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| tr | Turco | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| pl | Polaco | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| sv | Sueco | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| fa | Persa | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| id | Indonesio | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| vi | Vietnamita | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| el | Griego | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| he | Hebreo | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| uk | Ucraniano | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ro | Rumano | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| cs | Checo | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| th | Tailandés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| da | Danés | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| no | Noruego | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
-| ta | Tamil | NOT_REQUESTED | PENDIENTE | PENDIENTE | 0/3 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| Código | Idioma | Variantes | Brief enviado | Fuentes/titulares por variante | Documentos originales mínimos (3 × variantes) | Géneros por variante | Derechos revisados | Gold adjudicado | Staging Área 1 | READY_OFFLINE |
+|---|---|---:|---|---|---:|---|---|---|---|---|
+| en | Inglés | 5 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/15 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| zh | Chino mandarín | 9 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/27 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| es | Español | 5 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/15 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| fr | Francés | 4 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/12 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| de | Alemán | 4 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/12 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ru | Ruso | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ja | Japonés | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| pt | Portugués | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| it | Italiano | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ar | Árabe | 5 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/15 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ko | Coreano | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| nl | Neerlandés | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| hi | Hindi | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| bn | Bengalí | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ur | Urdu | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| tr | Turco | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| pl | Polaco | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| sv | Sueco | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| fa | Persa | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| id | Indonesio | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| vi | Vietnamita | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| el | Griego | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| he | Hebreo | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| uk | Ucraniano | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ro | Rumano | 3 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/9 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| cs | Checo | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| th | Tailandés | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| da | Danés | 2 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/6 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| no | Noruego | 6 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/18 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
+| ta | Tamil | 4 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/12 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
 
 ## 7. Flujo de trabajo y criterios de estado
 
@@ -151,11 +159,16 @@ Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibi
 
 - Área 1/proyecto: designar responsable de encargos y custodio privado de contratos.
 - Proyecto: aprobar brief y plantilla contractual con revisión legal.
-- Proyecto: localizar y contratar dos creadores competentes por idioma o documentar un plan de reclutamiento; no registrar contactos inexistentes.
+- Proyecto: localizar y contratar, para cada variante, al menos tres fuentes originales independientes y dos titulares/creadores competentes; documentar el plan de reclutamiento sin registrar contactos inexistentes.
 - Creadores: producir textos originales por encargo y entregar originales.
 - Área 1: recibir archivos locales, verificar integridad y generar manifests.
 - Área 3: revisar DTO y evidencia, informar brechas por idioma y familia.
 
 ## 10. Estado de partida
 
-A la fecha de este plan no se han registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz comienza en 0/30 y es una herramienta de control, no un reporte de adquisiciones realizadas. G-DATA-30 continúa bloqueada y la interpretación profunda permanece detenida.
+A la fecha de este plan no se han registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz comienza en 0/30 idiomas, 0/97 variantes y 0/291 documentos mínimos; es una herramienta de control, no un reporte de adquisiciones realizadas. G-DATA-30 continúa bloqueada y la interpretación profunda permanece detenida.
+
+
+## Corrección de alcance de recepción — unidad por variante
+
+La redacción anterior de este plan describía tres documentos por idioma. Esa formulación era insuficiente frente al contrato ejecutable del intake de Área 1, que exige tres documentos, tres fuentes independientes, dos titulares y dos géneros por cada tag objetivo. Esta versión sustituye esa interpretación: el mínimo se calcula por variante BCP 47. Para el catálogo de 97 tags, el piso agregado es 291 documentos, con una distribución propia por variante y sin reutilizar obras entre variantes o particiones. Los contadores de la matriz son metas mínimas, no datos recibidos.

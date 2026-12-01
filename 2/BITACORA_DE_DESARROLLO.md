@@ -1364,7 +1364,7 @@ Cada idioma requiere recursos compatibles, texto fuente/corpus legal, fixtures a
 G-DATA-30 debe verificarse en la directriz de Área 1; Área 2 no presume que esté abierta. G-EXTRACT-30 = 0/30 integral validado. En inglés, español y portugués existen únicamente patrones/prototipos parciales; no constituyen cobertura completa. La interpretación permanece BLOQUEADA.
 
 ### Corrección técnica de la entrega 0.12.27
-Las CI anteriores detuvieron la compilación por el tipo de retorno en la congelación recursiva de arrays del sobre de grafo. Se ajustó el retorno a JsonValue mediante cast controlado de Object.freeze. También se cambió el escenario de duplicidad para partir de un sobre parcial y probar duplicidad sin superar antes el máximo de familias. Estas correcciones quedan pendientes de ejecución final en CI; no se declaran validadas aún.
+Las CI iniciales detectaron primero el conflicto entre el retorno readonly de Object.freeze y el tipo JSON mutable. La corrección final cambió deepFreezeJson a una función de efecto que retorna void, congela arrays/objetos recursivamente in situ y deja que el caller devuelva la copia validada; no se fuerza un tipo mutable sobre un array readonly. También se cambió el escenario de duplicidad para partir de un sobre parcial y probar duplicidad sin superar antes el máximo de familias. El typecheck/build posterior pasó; la suite de Área 2 encontró tres expectativas antiguas de versión/capacidad, corregidas en el commit siguiente.
 
 
 ### Dependencias cruzadas añadidas a la prioridad P0
@@ -1377,3 +1377,30 @@ Se revisó la documentación reciente de Áreas 1 y 3 para evitar duplicar respo
 - La corrección del módulo narrative-graph-envelope se cambió a una estrategia sin cast de array readonly: deepFreezeJson retorna void y congela recursivamente in situ; el caller devuelve la copia validada después de congelarla. La prueba de familia duplicada usa un sobre parcial, para alcanzar la condición de duplicidad sin exceder el máximo de familias.
 
 Estos hallazgos no abren ninguna puerta. G-DATA-30 sigue 0/30 acreditado; G-EXTRACT-30 sigue 0/30 validado; interpretación BLOQUEADA.
+
+
+## 2026-11-30 — Resultado de CI y corrección de expectativas de pruebas del adaptador (0.12.27)
+
+**Commit validado parcialmente:** fdd1bb415286cb4ac82cddf6390f114e47f073db.  
+**Workflows:** Área 2→3 #46545636433; integración global #46545636431.
+
+### Resultados observados
+- Typecheck/build de Áreas 2/3: PASS.
+- Typecheck/build de Áreas 1/2/3: PASS.
+- Área 1: 861/861 pruebas PASS.
+- Área 2: 663/666 PASS, 3 FAIL por expectativas antiguas; no fueron fallos del módulo narrative-graph-envelope.
+- Área 3: 1082/1082 PASS.
+- Integración real Área 2→3: 15/15 PASS.
+- E2E global 1→2→3: 23/23 PASS.
+
+### Causa exacta de las tres pruebas fallidas de Área 2
+1. tests/domain-extraction-audit-adapter.test.mjs: esperaba adapter.version 0.12.26; la versión real es 0.12.27.
+2. tests/entity-mentions.test.mjs: la lista exacta de capacidades no incluía narrative-graph.versioned-cross-family-envelope.programmatic.
+3. tests/implicit-subject-candidates.test.mjs: esperaba adapter.version 0.12.26; la versión real es 0.12.27.
+
+### Corrección aplicada
+- Las expectativas de versión se actualizaron a 0.12.27.
+- La prueba de capacidades incluyó la nueva capacidad programática. No se añadió una operación ejecutable al adaptador ni una etapa DAG.
+- Se mantuvieron las 10 pruebas del sobre, incluida la copia profunda inmutable, el round-trip JSON y los rechazos adversariales.
+
+**Estado tras la corrección:** los cambios de pruebas están preparados; las matrices de CI deben repetirse sobre el commit que los incorpora. No afirmar 666/666 hasta obtener el resultado del siguiente workflow.

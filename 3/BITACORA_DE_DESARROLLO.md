@@ -3710,3 +3710,12 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Integración upstream:** pendiente; el módulo no crea un productor de anotaciones ni activa una capability nueva.
 - **CI:** pendiente para esta tanda.
 - **COMPRENSIÓN-30:** no cambia; no se declara ningún idioma aceptado por este trabajo.
+
+
+### 2026-12-01 — Corrección de regresión sintáctica en pruebas de alineación
+
+- **Incidencia detectada:** la primera ejecución de CI del módulo de alineación falló porque una aserción `assert.throws` tenía mal cerrados los argumentos de la llamada de prueba. El error era sintáctico del archivo de test, no un fallo de type-check del módulo.
+- **Diagnóstico:** ejecución Área 3 #46774109008 y suite Área 2–3 #46774108794: 1.375 pruebas pasaron y una suite no pudo cargarse por `SyntaxError: missing ) after argument list`.
+- **Corrección publicada:** se reparó la llamada para que la evidencia inválida y la motivación se pasen como argumentos de la misma auditoría.
+- **Commit correctivo:** `c5d3718948726d095f113cf5d1f2d23ef7b96dba`.
+- **Validación:** nuevos workflows #46774322322, #46774322324 y #46774322343 en cola al registrar esta entrada. No se declara CI aprobada hasta completarse.

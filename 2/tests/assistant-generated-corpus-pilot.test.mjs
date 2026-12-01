@@ -55,6 +55,21 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.equal(report.textUnitBudgetPartialCount,97);
   assert.ok(report.textUnitBudgetUnprocessedTextUnits>0);
   assert.ok(report.textUnitBudgetCheckedSpans>0);
+  assert.equal(report.layerBudgetProbeCount,97);
+  assert.equal(report.layerBudgetCompleteCount,97);
+  assert.deepEqual(report.layerBudgetPartialTextUnitCounts,{
+    grapheme:97,quote:97,numeric:97
+  });
+  assert.ok(report.graphemeBudgetUnprocessedTextUnits>0);
+  assert.ok(report.quoteBudgetUnprocessedTextUnits>0);
+  assert.ok(report.numericBudgetUnprocessedTextUnits>0);
+  assert.ok(report.layerBudgetVariants.every(item=>item.grapheme.status==="partial"));
+  assert.ok(report.layerBudgetVariants.every(item=>item.quote.status==="partial"));
+  assert.ok(report.layerBudgetVariants.every(item=>item.numeric.status==="partial"));
+  assert.ok(report.layerBudgetVariants.every(item=>item.grapheme.omissionPreserved));
+  assert.ok(report.layerBudgetVariants.every(item=>item.quote.omissionPreserved));
+  assert.ok(report.layerBudgetVariants.every(item=>item.numeric.omissionPreserved));
+  assert.ok(report.layerBudgetVariants.every(item=>item.numericNextCandidatePreserved));
   assert.ok(report.textUnitProbeVariants.every(item=>item.budgetStatus==="partial"));
   assert.ok(report.textUnitProbeVariants.every(item=>item.budgetOmissionPreserved));
   assert.ok(report.textUnitProbeVariants.every(item=>item.budgetUnprocessedLength>0));

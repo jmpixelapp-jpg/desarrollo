@@ -45,7 +45,8 @@ export interface CharacterRelationshipTransition {
     | "relationship-reconciliation"
     | "relationship-severed"
     | "relationship-redefined"
-    | "relationship-unclassified";
+    | "relationship-unclassified"
+    | "relationship-perspective-divergence";
   readonly previousEvidence: TextEvidence;
   readonly currentEvidence: TextEvidence;
 }
@@ -218,6 +219,48 @@ export function auditCharacterRelationshipProgression(
         previousEvidence: Object.freeze({ ...previous.evidence }),
         currentEvidence: Object.freeze({ ...current.evidence })
       }));
+    }
+  }
+
+  // Compara perspectivas recíprocas solo si comparten ID, línea temporal y orden explícito.
+  // Una diferencia se presenta como divergencia de perspectiva, nunca como contradicción.
+  const reciprocalGroups = new Map<string, CharacterRelationshipEventInput[]>();
+  for (const event of input.events) {
+    if (event.status !== "supported") continue;
+    const key = JSON.stringify([
+      event.relationshipId, event.timelineId, event.chronologyOrder
+    ]);
+    const bucket = reciprocalGroups.get(key) ?? [];
+    bucket.push(event);
+    reciprocalGroups.set(key, bucket);
+  }
+  for (const events of reciprocalGroups.values()) {
+    for (let leftIndex = 0; leftIndex < events.length; leftIndex += 1) {
+      const left = events[leftIndex];
+      if (!left) continue;
+      for (let rightIndex = leftIndex + 1; rightIndex < events.length; rightIndex += 1) {
+        const right = events[rightIndex];
+        if (!right || left.observerCharacterId !== right.otherCharacterId ||
+            left.otherCharacterId !== right.observerCharacterId ||
+            left.relationshipKind === right.relationshipKind) continue;
+        const [first, second] = left.observerCharacterId.localeCompare(right.observerCharacterId) <= 0
+          ? [left, right] : [right, left];
+        transitionsForReview.push(Object.freeze({
+          relationshipId: first.relationshipId,
+          observerCharacterId: first.observerCharacterId,
+          otherCharacterId: first.otherCharacterId,
+          timelineId: first.timelineId,
+          previousKind: first.relationshipKind,
+          currentKind: second.relationshipKind,
+          previousEventKind: first.eventKind,
+          currentEventKind: second.eventKind,
+          previousEventId: first.eventId,
+          currentEventId: second.eventId,
+          reason: "relationship-perspective-divergence",
+          previousEvidence: Object.freeze({ ...first.evidence }),
+          currentEvidence: Object.freeze({ ...second.evidence })
+        }));
+      }
     }
   }
 

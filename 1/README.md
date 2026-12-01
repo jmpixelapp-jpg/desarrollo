@@ -22,4 +22,4 @@ Unicode, escrituras complejas, offsets UTF-16, segmentación/tokenización espec
 
 ## Último avance técnico — 2026-12-01
 
-Se añadió una prueba integrada para los 30 idiomas base en grafema, palabra y oración, con comprobación de escritura/dirección y offsets UTF-16 sobre el documento canónico. CI #4279: [resultado success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478). El smoke test no cierra la aceptación integral de RUNTIME-30; ver [detalle y límites](docs/RUNTIME30_INTEGRATION_TESTS.md) y [estado individual](ESTADO_FASE_1_30_IDIOMAS.md).
+La suite integrada contiene dos muestras sintéticas originales por cada uno de los 30 idiomas base, en grafema/palabra/oración: 60 muestras y 180 recorridos, con comprobación de escritura/dirección y offsets UTF-16 sobre el documento canónico. CI #4306: [resultado success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), Área 1 1112/1112. Los smoke tests no cierran la aceptación integral RUNTIME-30; ver [detalle y límites](docs/RUNTIME30_INTEGRATION_TESTS.md) y [estado individual](ESTADO_FASE_1_30_IDIOMAS.md).

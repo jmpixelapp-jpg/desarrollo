@@ -18,9 +18,9 @@ Obtener información documental con fidelidad, preservando texto, estructura, pr
 
 La tarea principal es integrar y probar capacidades de procesamiento para los 30 idiomas dentro del runtime principal. La adquisición de escritos/corpus pertenece a DATA-30 / Carpeta 2 después de cerrar esta fase. Las instrucciones históricas de AUT-DATA-30 se conservan como referencia futura y no ordenan la siguiente sesión de Área 1.
 
-**Primer avance integrado validado (2026-12-01):** `tests/runtime-30-integration.test.mjs`, un caso por cada idioma base y tres granularidades por caso sobre el documento canónico. CI #4279 aprobó typecheck/build y suite de Área 1; workflow cruzado completo `success`. Ver `docs/RUNTIME30_INTEGRATION_TESTS.md`.
+**Avance integrado validado (2026-12-01):** `tests/runtime-30-integration.test.mjs` contiene dos muestras originales por cada uno de los 30 idiomas base (60 muestras), cada una con grafema/palabra/oración (180 recorridos). CI #4306 aprobó typecheck/build de las tres áreas, Área 1 1112/1112, Área 2 932/932, Área 3 1372/1372 e integración 22/22. Se corrigió una expectativa japonesa para preservar `partially-determined` en vez de imponer LTR. Ver `docs/RUNTIME30_INTEGRATION_TESTS.md`.
 
-**Pendiente:** robustez multivariante, entradas difíciles/ambiguas, pruebas negativas y de límites por idioma, diferencias de ICU entre plataformas y operaciones lingüísticas aún no implementadas. No llamar completo a RUNTIME-30 por el smoke test.
+**Pendiente:** variantes regionales individuales, pruebas negativas/ambiguas más amplias, calibración lingüística humana, diferencias ICU entre plataformas y operaciones aún no implementadas. No llamar completo a RUNTIME-30 por smoke tests.
 
 ## Auditoría del anfitrión
 

@@ -4,20 +4,23 @@
 
 ## Resultado nuevo verificado
 
-Se publicó `tests/runtime-30-integration.test.mjs` en el commit [`d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`](https://github.com/jmpixelapp-jpg/desarrollo/commit/d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949).
+La suite pública `tests/runtime-30-integration.test.mjs` cubre **dos muestras originales de QA por cada uno de los 30 idiomas base**: una frase ordinaria y una frase/caso Unicode más exigente. Cada una recorre `segmentTextDocument` → `buildCanonicalTextDocumentModel` → perfil Unicode de escritura/dirección → `segmentCanonicalDocumentLanguage` en grafema, palabra y oración.
 
-La ejecución integrada validada por GitHub Actions [Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478) terminó en `success`. En ese mismo workflow:
-- typecheck y build independientes de Área 1: `success`;
-- suite `npm test --prefix 1` (incluye `node --test tests/*.test.mjs` y benchmark configurado): `success`;
-- integración cruzada de las tres áreas: `success`.
+- Muestras: **60/60** (30 ordinarias + 30 complejas).
+- Recorridos de segmentación: **180** (60 muestras × 3 granularidades).
+- Por muestra: reconstrucción exacta, cobertura completa, spans contiguos UTF-16, correspondencia `text.slice()`, locale exacto en word/sentence y ausencia de texto omitido.
+- Casos complejos: signos y diacríticos, marcas combinantes, vocalización árabe/hebreo, jamo coreano, mezcla Han/Hiragana/Katakana, escrituras índicas, ZWNJ persa, tonos vietnamitas y escritura tailandesa sin espacios.
+- La muestra japonesa mixta Han/Hiragana/Katakana devuelve `partially-determined` en el perfil direccional; se conserva esa abstención del runtime en lugar de imponer LTR.
 
-La prueba nueva procesa **30/30 idiomas base × tres granularidades (grafema, palabra y oración)** mediante el camino público de Área 1: lectura/segmentación TXT → modelo canónico → perfil Unicode de escritura/dirección → segmentación lingüística del documento. En cada caso verifica salida no vacía/estructurada para el texto de muestra, reconstrucción literal exacta, continuidad de offsets UTF-16, correspondencia de cada span con `text.slice()`, locale sin fallback silencioso y ausencia de texto omitido. Para cada idioma comprueba además la escritura y dirección esperadas.
+**Validación final:** commit [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce); GitHub Actions [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), resultado general `success`. Typecheck/build de las tres áreas: `success`. Suites: Área 1 **1112/1112**, Área 2 **932/932**, Área 3 **1372/1372**; integración real 1→2→3 **22/22**. Auditoría de paquetes, verificación de muestras e ingestión de recursos locales: `success`.
+
+El resultado prueba el recorrido técnico en Node.js 22 CI, no aceptación lingüística completa.
 
 ## Matriz individual de ejecución técnica
 
 | # | Código | Idioma | Escritura comprobada | Dirección | Resultado CI |
 |---:|---|---|---|---|---|
-| 1 | `en` | Inglés | Latn | LTR | PASS (muestra técnica) |
+| 1 | `en` | Inglés | Latn | LTR | PASS (2 muestras técnicas) |
 | 2 | `zh` | Chino mandarín | Hani | LTR | PASS (muestra técnica) |
 | 3 | `es` | Español | Latn | LTR | PASS (muestra técnica) |
 | 4 | `fr` | Francés | Latn | LTR | PASS (muestra técnica) |
@@ -48,32 +51,37 @@ La prueba nueva procesa **30/30 idiomas base × tres granularidades (grafema, pa
 | 29 | `no` | Noruego | Latn | LTR | PASS (muestra técnica) |
 | 30 | `ta` | Tamil | Taml | LTR | PASS (muestra técnica) |
 
-**Alcance del resultado:** PASS significa que una muestra sintética original de ese idioma recorrió correctamente el pipeline técnico probado. No significa precisión lingüística certificada, corpus empírico, gold humano, comprensión, traducción ni cobertura de todas las variantes.
+**Alcance del resultado:** PASS significa que las dos muestras sintéticas originales de ese idioma recorrieron correctamente el pipeline técnico probado. No significa precisión lingüística certificada, corpus empírico, gold humano, comprensión, traducción ni cobertura de todas las variantes. En japonés, el perfil de la muestra mixta no fuerza la dirección: informa `partially-determined`.
 
 ## Contadores que deben mantenerse separados
 
 - Catálogo base declarado: **30/30**.
-- Recorrido técnico de smoke test integrado: **30/30** en esta CI (90 ejecuciones de segmentación: 30 idiomas × 3 granularidades).
+- Idiomas base con dos cohortes de smoke test técnico: **30/30**.
+- Muestras sintéticas ejecutadas: **60/60**.
+- Recorridos de segmentación: **180/180** (grafema, palabra y oración para cada muestra).
 - Aceptación integral RUNTIME-30: **pendiente; no sumar 30/30 aceptados**.
-- Variantes regionales probadas individualmente por esta nueva suite: **0/97**.
-- Detección automática de idioma: **no implementada por esta prueba**; el perfil de escritura conserva `language.tag = und`.
+- Variantes regionales probadas individualmente por esta suite: **0/97**.
+- Detección automática de idioma: **no implementada por estas pruebas**; el perfil de escritura conserva `language.tag = und`.
 - Corpus gold y evaluación humana por idioma: **no aportados por estas muestras**.
+- CI #4306: Área 1 1112/1112; Área 2 932/932; Área 3 1372/1372; integración cruzada 22/22; workflow `success`.
+
 
 ## Límites actuales
 
-1. Las muestras se redactaron específicamente para pruebas de Motor Literario; son fixtures sintéticos originales, no documentos humanos ni corpus representativo.
-2. La segmentación de palabra/oración usa `Intl.Segmenter` del runtime anfitrión y depende de ICU/CLDR. Este CI prueba el entorno Node 22 del workflow; no certifica igualdad de resultados en Android WebView, Electron, Windows o macOS.
-3. El perfil de escritura reconoce las escrituras esperadas, pero no identifica idioma: árabe, urdu y persa siguen separados por locale declarado, no por detección.
+1. Las 60 muestras se redactaron específicamente para pruebas de Motor Literario; son fixtures sintéticos originales, no documentos humanos ni corpus representativo.
+2. La segmentación de palabra/oración usa `Intl.Segmenter` del runtime anfitrión y depende de ICU/CLDR. Este CI prueba el entorno Node 22; no certifica igualdad de resultados en Android WebView, Electron, Windows o macOS.
+3. El perfil de escritura reconoce scripts, pero no identifica idioma: árabe, urdu y persa siguen separados por locale declarado, no por detección. Para texto mixto japonés puede devolver `partially-determined`; no se debe forzar dirección.
 4. No se cierra aquí morfología, sintaxis, cláusulas, diálogo, transliteración, OCR, bidi visual completo, dialectos ni variantes.
 5. Los tests sintéticos no permiten medir precisión/recall, falsos positivos/negativos ni calidad lingüística humana.
+6. Los 97 tags regionales no están probados individualmente por este recorrido.
 
 ## Próximo trabajo de RUNTIME-30
 
-1. Ampliar muestras positivas, negativas, adversas y ambiguas por idioma y por escritura, sin depender de una sola frase.
+1. Ampliar muestras negativas, ambiguas, mixtas, largas y adversas por idioma; la primera tanda de dos muestras por idioma ya está verde en CI.
 2. Probar cada variante aceptada por el catálogo, separando idioma base y tag regional.
-3. Añadir pruebas de casos difíciles: combinantes, vocalización, jamo, Han/Hiragana/Katakana, Thai sin espacios, diacríticos, puntuación regional, texto mixed y controles bidi.
+3. Profundizar en controles bidi, límites de párrafo/frase, regionalización de puntuación, texto mixto y secuencias Unicode más largas; los primeros casos de combinantes, vocalización, jamo, japonés mixto y Thai ya pasan.
 4. Revisar si el runtime debe sustituir la dependencia de ICU/CLDR por algoritmos propios; no añadir paquetes funcionales de terceros.
 5. Integrar resultados de cada operación en la matriz sin convertir una prueba de humo en aprobación de calidad.
 6. Mantener separados RUNTIME-30, DATA-30 y COMPRENSIÓN-30.
 
-No aumentar el contador de aceptación integral hasta tener código, tests específicos, integración y evidencia de límites para todos los criterios del documento de responsabilidad.
+No aumentar el contador de aceptación integral hasta tener código, tests específicos, integración y evidencia de límites para todos los criterios del documento de responsabilidad. El estado 30/30 aquí se refiere solo a recorrido técnico con dos fixtures por idioma.

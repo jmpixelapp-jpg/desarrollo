@@ -1843,3 +1843,15 @@ Se crea docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato único y se 
 **Resultado medible:** 30/30 idiomas base con smoke test técnico aprobado en el runtime Node 22 del CI; 3 granularidades por idioma. El resultado no acredita precisión lingüística gold, corpus humano, detección de idioma, variantes regionales ni comprensión. `Intl.Segmenter` depende de ICU/CLDR del host. RUNTIME-30 no se declara cerrado.
 
 **Próximo paso:** ampliar pruebas adversas y por variante, fortalecer operaciones específicas por idioma y documentar límites del runtime por plataforma sin elevar estados por inferencia.
+
+## 2026-12-01 — RUNTIME-30: segunda cohorte de Unicode complejo y corrección validada
+
+**Objetivo:** probar una segunda forma de entrada por cada idioma base con características de Unicode que pueden revelar cortes de grafema, pérdida de marcas o falsas asunciones direccionales.
+
+**Cambio:** se amplió `1/tests/runtime-30-integration.test.mjs` con 30 muestras sintéticas originales adicionales. La cohorte comprende diacríticos combinantes, Han tradicional y puntuación CJK, vocalización árabe/hebreo, jamo coreano, mezcla Han/Hiragana/Katakana, escrituras índicas, ZWNJ persa, marcas tonales vietnamitas y escritura tailandesa sin espacios. Cada caso recorre grafema, palabra y oración sobre el documento canónico y comprueba reconstrucción exacta, offsets UTF-16 continuos, cobertura y locale.
+
+**Incidencia de prueba encontrada:** la primera ejecución del lote informó 1 fallo en 1112 tests, únicamente porque el test esperaba `ltr` para una muestra japonesa que mezcla Han/Hiragana/Katakana. El perfil real devuelve `partially-determined` por letras no clasificadas. No se alteró el perfil para forzar una dirección; se corrigió la expectativa de QA para preservar la abstención. Commit de corrección: `f090ab1db59556424e55fa9f650c54fcc8a658ce`.
+
+**Validación final:** [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) completado con `success` en el commit `f090ab1db59556424e55fa9f650c54fcc8a658ce`. Typecheck/build de las áreas 1, 2 y 3: success. Suite Área 1: **1112/1112**; Área 2: **932/932**; Área 3: **1372/1372**; integración real entre áreas: **22/22**. Auditoría de paquetes, verificación base 30/30 e ingestión local también success.
+
+**Resultado medible:** dos muestras sintéticas por cada uno de los 30 idiomas base, 60 muestras y 180 recorridos de segmentación aprobados en Node 22 CI. No se promueve RUNTIME-30 integral: faltan variantes individuales, detección de idioma, gold/evaluación humana, cobertura lingüística y pruebas de otras plataformas. No se añadieron dependencias funcionales externas ni se modificaron carpetas 2/3.

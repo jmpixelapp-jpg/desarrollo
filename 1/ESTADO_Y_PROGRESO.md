@@ -2220,3 +2220,9 @@ Se añadió `tests/runtime-30-integration.test.mjs`. La prueba utiliza exclusiva
 **Validación observada:** commit `d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`; [Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478) terminó en `success`. Typecheck/build independientes de Área 1, suite `npm test --prefix 1` e integración real entre áreas completados correctamente.
 
 **Interpretación:** 30/30 pasan el smoke test técnico en el entorno CI; no se promueven a aceptación integral. Las frases son fixtures sintéticos originales; la segmentación depende de ICU/CLDR, el perfil de escritura no detecta idioma y las 97 variantes, la calidad humana y las capacidades morfosintácticas continúan pendientes.
+
+## 2026-12-01 — segunda cohorte RUNTIME-30 y corrección de abstención direccional
+
+Se amplió `tests/runtime-30-integration.test.mjs` con 30 casos Unicode complejos (uno por idioma). La primera ejecución reveló un único desacuerdo en la expectativa de dirección de japonés mixto: el perfil devolvía `partially-determined`, no `ltr`. Se mantuvo el comportamiento conservador del runtime y se corrigió la expectativa del test, sin alterar el código de perfil.
+
+**Validación final:** commit `f090ab1db59556424e55fa9f650c54fcc8a658ce`; [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) `success`. Área 1 1112/1112, Área 2 932/932, Área 3 1372/1372, integración 22/22. Typecheck/build de las tres áreas, auditoría de paquetes y comprobación de muestras completados. Resultado técnico: 60 muestras originales (dos por idioma) × 3 granularidades = 180 recorridos. No implica detección de idioma, gold humano, variantes ni cierre integral RUNTIME-30.

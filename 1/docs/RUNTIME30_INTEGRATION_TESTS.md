@@ -1,92 +1,105 @@
-# RUNTIME-30 — prueba integrada de 30 idiomas
+# RUNTIME-30 — prueba integrada de los 30 idiomas
 
-**Fecha:** 2026-12-01  
+**Fecha del último avance:** 2026-12-01  
 **Área:** 1 — runtime lingüístico / ingesta  
 **Rama:** `main`  
-**Commit de la prueba:** [`d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`](https://github.com/jmpixelapp-jpg/desarrollo/commit/d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949)  
-**CI:** [Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478) — `success`
+**Commit de la suite ampliada:** [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce)  
+**CI final:** [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) — `success`
 
 ## Propósito
 
-Comprobar que el código existente de la carpeta 1 no se limite a aceptar etiquetas: debe ejecutar una entrada en cada idioma base a través de APIs públicas, generar salida estructurada y conservar fielmente el texto y sus offsets UTF-16.
+Comprobar que el código de la carpeta 1 ejecuta entradas para los 30 idiomas base a través de APIs públicas, genera salida estructurada y conserva el texto original con offsets UTF-16 correctos. Se trata de pruebas técnicas del runtime, no de demostrar comprensión o calidad lingüística gold.
 
 ## Cambio publicado
 
-Archivo: `tests/runtime-30-integration.test.mjs`.
+Archivo: `1/tests/runtime-30-integration.test.mjs`.
 
-La suite contiene 30 casos de idioma y un control final del catálogo. Las muestras son frases originales redactadas para QA, una por cada idioma base, en el orden oficial del proyecto. No se copiaron libros, corpus, diccionarios ni frases de terceros.
+La suite contiene dos cohortes de 30 muestras sintéticas originales redactadas específicamente para QA:
+- **Cohorte A — 30 muestras ordinarias:** una por idioma base.
+- **Cohorte B — 30 casos Unicode complejos:** una por idioma con rasgos ortográficos, combinantes, script o tipografía más exigentes.
+
+Total: **60 muestras originales**, **60 casos por idioma** y **180 recorridos de segmentación** (cada muestra × grafema, palabra y oración). Las muestras no se copiaron de libros, corpus, diccionarios ni fuentes de terceros.
 
 ## Pipeline probado
 
 1. `segmentTextDocument` lee y estructura la muestra TXT.
 2. `buildCanonicalTextDocumentModel` construye el documento canónico con mapa byte↔UTF-16.
-3. `profileUnicodeScriptAndDirection` comprueba la escritura y dirección esperadas; conserva `language.tag = und` porque esta operación no detecta idioma.
+3. `profileUnicodeScriptAndDirection` comprueba los scripts y la dirección observada. Mantiene `language.tag = und` porque este perfil no detecta idioma.
 4. `segmentCanonicalDocumentLanguage` recorre el documento en tres granularidades: `grapheme`, `word` y `sentence`.
-5. El test verifica reconstrucción exacta, cobertura completa, segmentos contiguos, spans UTF-16 absolutos, correspondencia entre cada span y `text.slice()`, locale resuelto sin fallback y ausencia de omisiones.
+5. Cada caso verifica estado completo, reconstrucción literal, cobertura sin huecos ni omisiones, spans UTF-16 contiguos, equivalencia con `text.slice()`, locale exacto sin fallback silencioso para word/sentence y script/dirección esperados.
 
-Resultado: **30 idiomas × 3 granularidades = 90 recorridos**.
+## Matriz por idioma
 
-## Matriz de casos
+| Código | Idioma | Cohorte A (script) | Cohorte B (caso complejo) | Resultado |
+|---|---|---|---|---|
+| `en` | Inglés | Latn | Diacríticos descompuestos y cedilla | PASS |
+| `zh` | Chino mandarín | Hani | Han tradicional y puntuación CJK | PASS |
+| `es` | Español | Latn | Signos interrogativos/exclamativos y combinantes | PASS |
+| `fr` | Francés | Latn | Ligaduras tipográficas y acentos combinantes | PASS |
+| `de` | Alemán | Latn | Umlauts y ß | PASS |
+| `ru` | Ruso | Cyrl | Ё/ё y signos cirílicos | PASS |
+| `ja` | Japonés | Hani + Hira | Han + Hiragana + Katakana en un bloque | PASS; dirección parcialmente determinada |
+| `pt` | Portugués | Latn | Acentos, tilde y puntuación | PASS |
+| `it` | Italiano | Latn | Apóstrofo tipográfico y acentos | PASS |
+| `ar` | Árabe | Arab | Harakat y vocalización | PASS |
+| `ko` | Coreano | Hang | Jamo conjoining y Hangul compuesto | PASS |
+| `nl` | Neerlandés | Latn | Diacríticos y diéresis | PASS |
+| `hi` | Hindi | Deva | Conjuntos consonánticos y matras | PASS |
+| `bn` | Bengalí | Beng | Conjuntos consonánticos y vocales dependientes | PASS |
+| `ur` | Urdu | Arab | Marcas vocálicas/diacríticas y RTL | PASS |
+| `tr` | Turco | Latn | I/İ/ı/i y diacríticos turcos | PASS |
+| `pl` | Polaco | Latn | Letras acentuadas y grupos consonánticos | PASS |
+| `sv` | Sueco | Latn | Å/Ä/Ö | PASS |
+| `fa` | Persa | Arab | ZWNJ, diacríticos y RTL | PASS |
+| `id` | Indonesio | Latn | Ortografía y puntuación narrativa | PASS |
+| `vi` | Vietnamita | Latn | Tonos precompuestos y combinantes | PASS |
+| `el` | Griego | Grek | Acentos y puntuación griega | PASS |
+| `he` | Hebreo | Hebr | Niqqud y RTL | PASS |
+| `uk` | Ucraniano | Cyrl | Ґ/ї y diacríticos | PASS |
+| `ro` | Rumano | Latn | Ș/Ț y signos diacríticos | PASS |
+| `cs` | Checo | Latn | Diacríticos y grupos consonánticos | PASS |
+| `th` | Tailandés | Thai | Escritura continua sin espacios entre palabras | PASS |
+| `da` | Danés | Latn | Æ/Ø/Å | PASS |
+| `no` | Noruego | Latn | Æ/Ø/Å | PASS |
+| `ta` | Tamil | Taml | Vocales dependientes y combinantes | PASS |
 
-| Código | Idioma | Escritura esperada | Dirección |
-|---|---|---|---|
-| `en` | Inglés | Latn | LTR |
-| `zh` | Chino mandarín | Hani | LTR |
-| `es` | Español | Latn | LTR |
-| `fr` | Francés | Latn | LTR |
-| `de` | Alemán | Latn | LTR |
-| `ru` | Ruso | Cyrl | LTR |
-| `ja` | Japonés | Hani + Hira | LTR |
-| `pt` | Portugués | Latn | LTR |
-| `it` | Italiano | Latn | LTR |
-| `ar` | Árabe | Arab | RTL |
-| `ko` | Coreano | Hang | LTR |
-| `nl` | Neerlandés | Latn | LTR |
-| `hi` | Hindi | Deva | LTR |
-| `bn` | Bengalí | Beng | LTR |
-| `ur` | Urdu | Arab | RTL |
-| `tr` | Turco | Latn | LTR |
-| `pl` | Polaco | Latn | LTR |
-| `sv` | Sueco | Latn | LTR |
-| `fa` | Persa | Arab | RTL |
-| `id` | Indonesio | Latn | LTR |
-| `vi` | Vietnamita | Latn | LTR |
-| `el` | Griego | Grek | LTR |
-| `he` | Hebreo | Hebr | RTL |
-| `uk` | Ucraniano | Cyrl | LTR |
-| `ro` | Rumano | Latn | LTR |
-| `cs` | Checo | Latn | LTR |
-| `th` | Tailandés | Thai | LTR |
-| `da` | Danés | Latn | LTR |
-| `no` | Noruego | Latn | LTR |
-| `ta` | Tamil | Taml | LTR |
+## Validación final observada
 
-## Validación observada
+Workflow [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), commit [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce), conclusión general `success`.
 
-En el workflow #4279:
-- typecheck independiente de Área 1: `success`;
-- build independiente de Área 1: `success`;
-- suite `npm test --prefix 1`: `success`;
-- typecheck/build y suites de las Áreas 2 y 3: `success`;
-- paso de integración real entre las áreas: `success`;
-- conclusión general del workflow: `success`.
+| Validación | Resultado |
+|---|---:|
+| Typecheck/build Área 1 | PASS |
+| Typecheck/build Área 2 | PASS |
+| Auditoría de los 30 paquetes propios | PASS |
+| Verificación de muestras originales base 30/30 | PASS |
+| Ingestión local de recursos propios en Área 2 | PASS |
+| Typecheck/build Área 3 | PASS |
+| Interpretación de muestras sintéticas en 30 idiomas | PASS |
+| Suite Área 1 | **1112/1112** |
+| Suite Área 2 | **932/932** |
+| Suite Área 3 | **1372/1372** |
+| Integración real 1→2→3 | **22/22** |
+| Conclusión del workflow | **success** |
 
-La suite Área 1 se ejecuta por el script `npm test`, que incluye `node --test tests/*.test.mjs`; por ello la nueva prueba forma parte del conjunto completo y no se ejecuta como un script aislado. El workflow utiliza Node.js 22.
+Se corrigió una expectativa demasiado fuerte en el test japonés: la muestra con Han/Hiragana/Katakana devuelve `partially-determined` para dirección porque el perfil detecta letras no clasificadas. El test ahora exige preservar ese estado conservador, no falsear LTR. Tras la corrección, los 30 casos complejos pasaron y Área 1 cerró 1112/1112.
 
 ## Qué demuestra / qué no demuestra
 
-**Demuestra:** que en el entorno de CI, una muestra por cada idioma base atravesó el pipeline público de documento canónico; que los scripts/direcciones declarados en el test se observaron; que grafemas, palabras y oraciones reconstruyeron el texto original sin pérdida ni desplazamiento de offsets.
+**Demuestra:** que dos muestras por cada idioma base atravesaron el pipeline público y el modelo canónico en Node.js 22 CI; que las 180 ejecuciones de segmentación reconstruyeron los textos sin huecos ni errores de offset; que se respetaron los scripts y la abstención de dirección cuando el perfil no puede determinarla con certeza.
 
-**No demuestra:** precisión de segmentación lingüística comparable con revisión humana; detección de idioma o variante; cobertura de las 97 etiquetas regionales; análisis morfológico/sintáctico, cláusulas o diálogo; OCR; transliteración; resolución bidi visual completa; corpus empírico humano ni gold adjudicado. Una muestra sintética por idioma es un smoke test, no un benchmark representativo.
+**No demuestra:** calidad lingüística certificada por personas, precisión/recall gold, detección automática de idioma o variante, cobertura de las 97 etiquetas regionales, comprensión, traducción, análisis morfológico/sintáctico, OCR, transliteración completa, bidi visual completo ni paridad entre todas las plataformas. Una prueba sintética por idioma sigue siendo un smoke test técnico, aunque cubra más de una forma ortográfica.
 
-La segmentación de palabra/oración actual usa `Intl.Segmenter` del runtime y depende de ICU/CLDR. La CI prueba Node 22; no certifica paridad en Android WebView, Electron, Windows o macOS. No se añadió ninguna dependencia funcional externa.
+La segmentación de palabra/oración usa `Intl.Segmenter` del runtime y depende de ICU/CLDR. La CI prueba Node 22; no certifica paridad en Android WebView, Electron, Windows o macOS. No se añadió ninguna dependencia funcional externa.
 
 ## Estado y próximos pasos
 
-- Catálogo: 30/30.
-- Smoke test del recorrido técnico: 30/30.
+- Catálogo base: 30/30.
+- Cohortes técnicas aprobadas: 2 por idioma base (60/60 muestras).
+- Segmentaciones técnicas aprobadas: 180/180.
 - Aceptación integral RUNTIME-30: pendiente; no promover contador completo.
 - Variantes regionales probadas individualmente por esta suite: 0/97.
 - Detección automática: pendiente; la API de perfil de escritura mantiene `und`.
+- Evaluación humana/gold: pendiente.
 
-Siguientes acciones: ampliar casos difíciles/ambiguos y negativos por idioma, probar tags regionales por separado, cubrir escrituras mixtas y marcas combinantes, evaluar estabilidad ICU entre plataformas y completar operaciones propias por idioma. Mantener el orden de fases RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.
+Siguientes acciones: ampliar controles negativos, ambiguos y mixtos; probar tags regionales por separado; endurecer controles bidi y límites de párrafo/documento; evaluar estabilidad ICU entre plataformas; implementar capacidades propias todavía pendientes. Mantener el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.

@@ -2557,3 +2557,6 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Área 3 CI: 1126/1126, cero fallos; integración Área 2→3: 715/715 + 1126/1126 + 15/15.
 - [ ] Confirmar integración global del mismo commit.
 - [ ] Recibir originales autorizados y evidencia de Área 1; adquisición acreditada 0/30.
+
+
+- [x] Integración global confirmada para readiness 0.3.0: Área 1 892/892, Área 2 715/715, Área 3 1126/1126, integración 21/21, cero fallos (run #46554548817).

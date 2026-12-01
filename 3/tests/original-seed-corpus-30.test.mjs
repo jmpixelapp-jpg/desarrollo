@@ -73,7 +73,7 @@ test("regional expansion contains 20 separately tagged original variant texts", 
   assert.deepEqual(records.map((record) => record.variantTag).sort(), [...expectedTags].sort());
   assert.equal(new Set(records.map((record) => record.documentId)).size, 20);
   for (const record of records) {
-    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.equal(record.language, record.variantTag.startsWith("zh-") ? "zh" : record.variantTag.split("-")[0]);
     assert.ok([...record.text].length >= 40, record.variantTag);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.thirdPartySource, false);

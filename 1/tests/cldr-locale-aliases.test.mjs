@@ -14,6 +14,10 @@ test("four CLDR locale aliases resolve without counting identity-only files as r
   const report = JSON.parse(run.stdout);
   assert.deepEqual(report.likelyTargets, { zhCN: "zh_Hans_CN", zhTW: "zh_Hant_TW", zhHK: "zh_Hant_HK", noNO: "no_Latn_NO" });
   assert.deepEqual(report.directRegionalContent, { "zh-CN": false, "zh-TW": false, "zh-HK": true, "no-NO": false });
+  assert.equal(report.localeFiles.zh_CN.exists, false);
+  assert.equal(report.localeFiles.zh_TW.exists, false);
+  assert.equal(report.localeFiles.zh_HK.exists, false);
+  assert.equal(report.localeFiles.no_NO.exists, false);
   assert.equal(report.localeFiles.zh_Hant.hasLocalPayload, true);
   assert.equal(report.localeFiles.zh_Hant_HK.hasLocalPayload, true);
   assert.equal(report.localeFiles.no.hasLocalPayload, true);

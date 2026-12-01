@@ -127,7 +127,7 @@ const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1]
 if (invokedPath && import.meta.url === invokedPath) {
   const manifestPath = process.argv[2];
   if (!manifestPath) {
-    process.stderr.write("Uso: node scripts/multilingual-corpus-file-audit.mjs <manifest.jsonl>\\n");
+    process.stderr.write("Uso: node scripts/multilingual-corpus-file-audit.mjs <manifest.jsonl>\n");
     process.exitCode = 2;
   } else {
     try {

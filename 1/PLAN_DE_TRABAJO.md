@@ -8,21 +8,17 @@ Modificaciones autorizadas: exclusivamente 1/.
 
 Obtener información documental con fidelidad, preservando texto, estructura, procedencia y offsets para las áreas posteriores. Esta área no decide el canon ni realiza análisis literario.
 
-## PRIORIDAD P0 VIGENTE — LNG-011: DATOS REALES DE LOS 30 IDIOMAS
+## PRIORIDAD P0 VIGENTE — AUT-DATA-30: PRODUCIR CONTENIDO EN LOS IDIOMAS
 
-**Mandato:** antes de priorizar interpretación lingüística, adquirir y verificar los recursos de los 30 idiomas de `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`. La especificación única de esta secuencia es `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+Cuando el propietario diga «continúa», la tarea principal es añadir contenido lingüístico sustantivo a archivos de datos en los 30 idiomas y sus 97 variantes. La producción de contenido tiene prioridad sobre auditorías de treebanks, planificación, kits vacíos, verificadores y herramientas.
 
-**Punto de partida verificado:** 30 códigos base en el catálogo; 30 perfiles `metadata-only`; recursos lingüísticos reales completos acreditados: **0/30**; corpus reales gold autorizados: **no incorporados**. No contar perfiles, tags BCP 47, `Intl.Segmenter`, marcadores léxicos pequeños ni tests sintéticos como data adquirida.
+**Siguiente lote pendiente:** 120 textos nuevos (cuatro por cada uno de los 30 idiomas base), redactados directamente en cada lengua y en cuatro clases distintas. Tras publicarlo y verificar 30/30, ampliar las 67 variantes regionales con contenido específico por tag; después producir recursos de morfología, sintaxis, léxico, nombres/transliteración, ortografía, puntuación, narrativa y diálogo.
 
-### Secuencia de trabajo obligatoria
+Un borrador asistido por IA sí cuenta como contenido original creado para el proyecto. No cuenta como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE hasta completar derechos, privacidad y revisión competente. Esta distinción no suspende la producción.
 
-- **LNG-011A — inventario de fuentes:** matriz para los 30 idiomas y cada familia de datos, locales/variantes, fuentes candidatas, licencias, cobertura, brechas y decisión de adquisición.
-- **LNG-011B — adquisición e integración local:** obtener recursos autorizados, preservar original, normalizar en formato documentado, calcular SHA-256, versionar, comprobar estructura y preparar acceso offline.
-- **LNG-011C — corpus/gold de 30 idiomas:** corpus reales representativos, etiquetas y revisiones independientes, particiones development/validation/test sin fuga, derechos y privacidad.
-- **LNG-011D — auditoría global G-DATA-30:** demostrar 30/30 paquetes completos y ejecutar CI reproducible de integridad, formatos, coverage y trazabilidad.
+El motor de interpretación como capacidad de producto sigue bloqueado hasta G-DATA-30. La creación de datos de morfología y sintaxis sí forma parte de la adquisición P0 y debe avanzar ahora. La orden completa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
-**Gate G-DATA-30:** la fase de interpretación queda bloqueada hasta que las 30 fichas pasen todos los requisitos. Después se inicia LNG-012 (interpretación lingüística correcta por idioma/variante). No cambiar el orden por tareas menores. Se permiten antes del gate solo tareas técnicas necesarias para obtener, leer, preservar, verificar, normalizar, licenciar o empaquetar datos.
-
+Los hitos LNG-011A/LNG-011B descritos más abajo son historial de trabajo y evidencia de decisiones anteriores. No reemplazan esta prioridad actual ni deben reiniciarse automáticamente al recibir «continúa».
 
 ## Auditoría del anfitrión
 
@@ -1079,9 +1075,9 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 **Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.
 
 
-## Orden de ejecución incorporado — 2026-12-01
+## Orden de ejecución histórico — 2026-12-01 (sustituido por AUT-DATA-30)
 
-La prioridad P0 es LNG-011, documentada en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Próximo trabajo: LNG-011A (inventario de fuentes y brechas de los 30 idiomas); luego adquisición local LNG-011B, corpus/gold LNG-011C y auditoría G-DATA-30 LNG-011D. El estado no se promueve por catálogo o perfiles: inicio 0/30 paquetes completos y ningún corpus gold real incorporado. LNG-012/interpretación queda bloqueada hasta 30/30. Mantener esta prioridad al retomar una sesión, incluso si existen tareas lingüísticas parciales en el backlog.
+Este bloque registra la secuencia anterior de inventario LNG-011A, adquisición LNG-011B, corpus/gold LNG-011C y auditoría LNG-011D. Sirve como historia de decisiones, no como instrucción para reiniciar una auditoría en cada sesión. La orden actual está al comienzo de este plan y en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md: producir contenido nuevo en los idiomas, comenzando por 120 textos (4 × 30 idiomas base), y después ampliar las variantes/familias. El cierre de G-DATA-30 sigue siendo un requisito separado para aprobar/activar los paquetes y habilitar la interpretación de producto.
 
 
 ## LNG-011A — reconocimiento inicial de fuentes, 2026-11-30

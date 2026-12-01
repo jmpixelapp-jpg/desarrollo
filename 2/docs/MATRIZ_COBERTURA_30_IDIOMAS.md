@@ -46,6 +46,19 @@
 
 **Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
 
+## 0.0 Subcapacidad DATA-01 — estructura superficial del documento
+
+**Implementación:** `src/source-structure-observations.ts` 0.1.0, integrada en `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO PARCIAL, SIN VALIDACIÓN LINGÜÍSTICA.
+
+| Señal | Qué obtiene | Límite pendiente |
+|---|---|---|
+| Líneas | Spans literales y CRLF/LF/CR/U+2028/U+2029 | Integrar bloques/secciones del libro canónico |
+| Párrafos | Agrupación por líneas no vacías y separadores vacíos | Variantes editoriales/maquetación y géneros |
+| Candidatos de oración | Segmentos por puntuación terminal y cola no terminada | Abreviaturas, elipsis, citas y convenciones regionales |
+| Omisiones | Rango UTF-16 exacto al agotar presupuesto | Medición por corpus real y variante |
+
+Los segmentos por puntuación no son análisis sintáctico ni oraciones confirmadas. Los tests son fixtures sintéticos, no corpus gold. No se promueve ningún idioma a VALIDADO; G-EXTRACT-30 sigue 0/30 integral.
+
 ## 0.1 Subcapacidad DATA-02/03 — observación inicial de superficie
 
 **Implementación:** `src/source-surface-observations.ts` 0.1.0. **Estado:** PARCIAL / PROTOTIPO DE EXTRACCIÓN. **Ficha:** `SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.

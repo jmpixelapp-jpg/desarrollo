@@ -68,6 +68,7 @@ function makeFixture() {
     sourcePolicy:"no-third-party-dataset-used",
     authorship:"assistant-generated-original-draft",
     reviewStatus:"pending-native-speaker-review",
+    reasonForSeparation:"Borrador separado mientras se completa revisión lingüística humana.",
     languageCount:30,
     entriesPerLanguage:32,
     totalEntries:960,

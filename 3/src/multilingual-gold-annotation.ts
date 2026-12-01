@@ -61,6 +61,12 @@ export function validateMultilingualGoldAnnotation(
   canonicalText: string
 ): MultilingualGoldAnnotationValidation {
   const errors: string[] = [];
+  if (!corpusRecord || typeof corpusRecord !== "object" || Array.isArray(corpusRecord)) {
+    return Object.freeze({ valid: false, errors: Object.freeze(["corpus-record-must-be-object"]) });
+  }
+  if (typeof canonicalText !== "string") {
+    return Object.freeze({ valid: false, errors: Object.freeze(["canonical-text-must-be-string"]) });
+  }
   if (!annotation || typeof annotation !== "object" || Array.isArray(annotation)) {
     return Object.freeze({ valid: false, errors: Object.freeze(["annotation-must-be-object"]) });
   }

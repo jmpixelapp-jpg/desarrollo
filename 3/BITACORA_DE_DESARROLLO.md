@@ -3397,3 +3397,23 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
 - Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
 - Todo el cambio permanece dentro de Carpeta 3.
+
+
+## 2026-12-01 — Endurecimiento de admisión: solo originales del proyecto
+
+**Objetivo:** alinear el consumidor de evidencias de Área 3 con la política vinculante de adquisición exclusiva de originales propios.
+
+**Archivos modificados:**
+- `src/multilingual-corpus-readiness.ts`
+- `tests/multilingual-corpus-readiness.test.mjs`
+- `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`
+- `ESTADO_Y_PROGRESO.md`
+- `BITACORA_DE_DESARROLLO.md`
+
+**Decisión:** excluir `public-domain`, `open-license` y `public-nonpersonal` como base de corpus propio; aceptar estructuralmente solo `author-owned` o `direct-permission` y clasificación no personal/deidentificada. La disponibilidad de licencia abierta no demuestra que el texto sea original del proyecto.
+
+**Pruebas añadidas:** rechazo de materiales preexistentes de terceros y aceptación de originales propios/encargados con permiso directo. Los fixtures son datos sintéticos de control, nunca corpus.
+
+**Validación:** no ejecutada en este entorno; queda pendiente typecheck, build y suite de Área 3/CI. No declarar el cambio validado hasta que terminen.
+
+**Resultado material:** sin cambio; 0 documentos humanos verificados, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. Puerta A abierta, Fase B bloqueada.

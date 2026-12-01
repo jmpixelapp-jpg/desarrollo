@@ -228,3 +228,12 @@ Además de recalcular SHA-256, bytes UTF-8 y longitud UTF-16, el auditor bloquea
 ### 24. Comprobación heurística de escritura real del snapshot
 
 El auditor contrasta el texto canónico con propiedades Unicode Script asociadas a los 30 idiomas objetivo y exige al menos tres caracteres reconocibles de la escritura esperada. La tabla distingue escrituras latinas, cirílicas, árabe, devanagari, bengalí, griega, hebrea, tailandesa, tamil, hangul y otras; para japonés acepta la combinación Han/Hiragana/Katakana y para chino comprueba Han. Los hallazgos son `gold-script-language-mismatch` (código ISO 15924 declarado incompatible con el idioma) y `canonical-text-script-mismatch` (evidencia insuficiente de la escritura esperada en el texto). En chino no se intenta distinguir automáticamente simplificado de tradicional porque ambos usan Han; la etiqueta explícita Hans/Hant sigue sujeta a coherencia BCP 47 y revisión humana. Árabe, persa y urdu comparten escritura árabe y no se distinguen por esta comprobación. Este filtro es un detector de incompatibilidad evidente, no un identificador de idioma, no mide fluidez ni autenticidad regional y puede bloquear textos muy cortos, nombres propios o contenido multiescritura; los casos límite requieren adjudicación documentada. No se transforma ni corrige el original.
+
+
+### 25. Anomalías de extracción y observaciones de contenido
+
+El auditor bloquea el carácter Unicode de reemplazo U+FFFD (canonical-text-replacement-character), porque indica que la decodificación o extracción pudo sustituir contenido perdido. No se corrige automáticamente: se debe volver a la fuente original y regenerar el snapshot.
+
+Se exponen observaciones no bloqueantes: canonical-text-short-review (menos de 40 puntos de código; revisar completitud, no es un mínimo de admisión); canonical-text-whitespace-heavy-review (más del 45 % de espacios en textos de al menos 40 puntos); y canonical-text-repeated-paragraph-review (párrafos normalizados idénticos de al menos 80 caracteres). Refranes, formularios y estribillos pueden repetir contenido legítimamente.
+
+Las observaciones no cambian verified-bytes, no alteran la admisión ni prueban plagio, truncamiento, idioma o mala calidad. Se propagan por registro, variante e idioma. No se usa puntuación final como detector automático de truncamiento porque no sería fiable entre 30 idiomas y géneros.

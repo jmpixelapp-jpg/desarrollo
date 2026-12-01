@@ -2485,7 +2485,7 @@ La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: t
 - [x] Rechazar explícitamente registros sintéticos, mixtos/desconocidos y discordancias de idioma.
 - [x] Validar tags BCP 47 por forma sintáctica e identificadores ISO 15924 por forma canónica.
 - [ ] Coordinar con Área 1 campos/attestations de originalidad y adjudicación gold; separar proveedor y titular.
-- [ ] Recibir fixtures serializados reales, con revisión humana y autorización trazables, por cada idioma.
+- [ ] Recibir paquetes serializados de corpus auténtico, con revisión humana, permisos y procedencia trazables, por cada idioma.
 - [ ] Ejecutar CI y revisar typecheck, build y pruebas del snapshot.
 - [ ] Mantener Puerta A abierta y Fase B bloqueada hasta evidencia 30/30.
 

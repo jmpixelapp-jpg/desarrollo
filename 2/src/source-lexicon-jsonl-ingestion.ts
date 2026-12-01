@@ -216,6 +216,7 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     status: "pending-review" as const,
     entryCount: entryIds.size,
     distinctConceptCount: conceptIds.size,
+    conceptIds: Object.freeze([...conceptIds].sort()),
     authorship: [...authorshipLabels][0]!,
     gateEffect: "none" as const,
     warnings: Object.freeze([

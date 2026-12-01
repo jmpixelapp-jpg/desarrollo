@@ -360,3 +360,8 @@ El importador scripts/multilingual-corpus-admission-import.mjs genera snapshots 
 ### Rúbrica obligatoria de revisión lingüística
 
 Cada revisión requiere ocho resultados estructurados (naturalness, orthography, grammar, lexicalFit, pragmatics, regionalFit, originality y privacy). Una decisión accept solo se admite si todas las dimensiones valen pass. La ausencia de una dimensión o cualquier fail/uncertain bloquea la aceptación y, por tanto, el importador controlado. La rúbrica mejora trazabilidad, pero no autentica al revisor ni reemplaza evaluación lingüística humana especializada. Detalles y límites en la sección 48 del procedimiento operativo.
+
+
+### Rúbricas por variante y fixtures ejecutables
+
+La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` contiene 97 fichas de investigación (30 idiomas, ocho dimensiones) pendientes de especialistas. Los anexos `docs/gold-guides/` incluyen preguntas específicas por lengua, siempre como borradores no aprobados. Además, `data/locale-review-workflow-fixtures-97/review-workflow-fixtures.jsonl` contiene 776 fixtures sintéticos (ocho escenarios por variante) ejecutados contra el evaluador de revisiones. Validan el contrato, los estados, la separación de variantes y los bloqueos; no validan naturalidad ni contienen respuestas humanas. Ver secciones 49–51 de `docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md`.

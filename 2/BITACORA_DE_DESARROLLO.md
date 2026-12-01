@@ -1428,3 +1428,26 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integralmente validados. Las señales parc
 - No se declara cerrada ninguna puerta ni completado el soporte de idioma por esta actualización documental.
 
 **Commit:** el SHA del commit que incorpora esta anotación.
+
+
+## 2026-11-30 — Política transversal de desarrollo propio, sin programas de terceros
+
+**ID:** `2-PROPIO-01-DOCS-01`. **Tipo:** decisión de dirección y alineación documental. **Estado:** norma adoptada; auditoría técnica de Área 2 pendiente.
+
+**Decisión del propietario:** todo el Motor Literario (áreas 1, 2 y 3) es desarrollo propio. Los algoritmos, extractores, analizadores, motores, recursos funcionales, adaptadores, corpus propios, pruebas y herramientas internas se diseñan y construyen dentro del proyecto. No se incorporarán programas, bibliotecas, frameworks, SDK, paquetes funcionales, binarios, parsers, OCR, traductores, modelos preentrenados, APIs ni servicios de terceros para realizar capacidades del producto. Un adaptador propio no puede ocultar ni delegar el trabajo a un motor externo.
+
+**Infraestructura diferenciada:** Node.js, TypeScript de compilación, Git, GitHub y GitHub Actions se reconocen como herramientas/plataforma de desarrollo, versionado, ejecución y CI; no son capacidades funcionales del Motor Literario. Esta excepción está declarada y no autoriza a sumar dependencias. El manifiesto de Área 2 declara cero dependencias de runtime y TypeScript `^5.9.3` como dependencia directa de desarrollo; requiere auditoría el árbol transitivo, imports, procesos, recursos y lockfiles alternativos.
+
+**Datos y corpus:** prioridad a recursos, corpus, fixtures y anotaciones creados o curados por el proyecto. Material de terceros solo puede considerarse para evaluación después de verificar permiso, licencia, versión, origen, checksum, idioma/variante y finalidad; no se convierte en implementación funcional ni en corpus de entrenamiento. Los manuscritos del usuario no se reutilizan para entrenamiento/evaluación sin autorización específica.
+
+**Documentos creados o alineados dentro de 2/:**
+- `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`: copia operativa de la política para Área 2 y estado honesto de cumplimiento.
+- `INSTRUCCIONES_IA.md`: norma de entrada y nuevo orden obligatorio de lectura.
+- `PLAN_DE_TRABAJO.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`: tarea inicial `OWN-02-01` para auditar manifiestos, lockfiles, imports, procesos, llamadas externas, workflows y recursos.
+- `ESTADO_Y_PROGRESO.md`, `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md` y `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`: restricciones de propiedad y relación con P0.
+
+**Secuencia de continuidad:** al abrir una sesión, leer primero las instrucciones y la política; completar una sola vez la auditoría `OWN-02-01` sin instalar ni borrar paquetes; después continuar inmediatamente la adquisición real de datos en los 30 idiomas. La interpretación sigue BLOQUEADA hasta superar G-DATA-30 y G-EXTRACT-30 en 30/30.
+
+**Validación de esta tanda:** se consultó el manifiesto y la documentación; los cambios son exclusivamente documentales. No se modificó código, configuración ni dependencias. No se ejecutaron typecheck, build ni pruebas automatizadas porque no hubo cambios ejecutables. La auditoría de cumplimiento del código sigue pendiente y no se declara que el área esté completamente libre de dependencias funcionales externas.
+
+**Concurrencia:** se mantuvieron los cambios recientes de las áreas 1 y 3; esta tanda solo modificó rutas bajo `2/`.

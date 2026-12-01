@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.26; mantiene el grafo parcial de relaciones agente–acción–objeto, su historial append-only y el puerto host-injected read/CAS, y añade una proyección/agregación independiente de eventos de objetos confirmados por revisión humana. La implementación está validada por CI en las matrices 2→3 y global 1→2→3 sobre el SHA `3e67918b95845c32374717546cdd6686ca056cf8`: Área 2 656/656, Área 3 1.069/1.069, integración 15/15; global Área 1 856/856, Área 2 656/656, Área 3 1.069/1.069, E2E 21/21; ambas success, fallos 0 y omitidas 0. Handler set 0.11.0 y registro 0.6.0. Siguen pendientes el backend durable real del anfitrión, autenticación/autorización, consolidación transversal de familias, estados, tiempo y conocimiento. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.27. Conserva los grafos parciales de relaciones agente–acción–objeto y eventos de objetos revisados; añade el sobre programático versionado `narrative.graph-envelope` 1.0.0 para transportarlos en familias separadas con cobertura de documentos/revisiones y validación estructural estricta. El código y 10 escenarios nuevos de prueba están añadidos; **typecheck/build/tests y CI del SHA de esta entrega siguen pendientes**. La base 0.12.26 permanece validada por CI en el SHA `3e67918b95845c32374717546cdd6686ca056cf8`: Área 2 656/656, Área 3 1.069/1.069, integración 15/15; global Área 1 856/856, Área 2 656/656, Área 3 1.069/1.069, E2E 21/21; ambas success, fallos 0 y omitidas 0. Handler set 0.11.0 y registro 0.6.0 sin cambios. Siguen pendientes backend durable real, auth/autorización del host, integración del sobre en el flujo runtime, nuevas familias de estado/tiempo/conocimiento y validación multilingüe. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.26
+**Versión del paquete:** 0.12.27
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
@@ -35,13 +35,13 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Parcial 0.12.26 | `src/narrative-object-event-mentions.ts`, `src/narrative-object-event-graph.ts`, `src/built-in-handlers.ts` | Eventos de objetos confirmados por revisión y grafo por documento/proyecto; ampliar tipos de evento/roles, temporalidad entre documentos, estados y conocimiento; precisión/recobrado por corpus |
-| Grafo narrativo e historial | Parcial 0.12.26 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts`, `src/narrative-object-event-graph.ts` | Historial y puerto CAS corresponden aún a la familia agente–acción–objeto; eventos de objetos tienen proyección/agregación separada, aún no se unen al historial común ni se persisten; falta backend durable, auth/retención, otras familias, estados y temporalidad |
+| Grafo narrativo e historial | Parcial 0.12.27 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts`, `src/narrative-object-event-graph.ts`, `src/narrative-graph-envelope.ts` | Sobre 1.0.0 contiene ambas familias por separado y valida metadatos/estructura; sigue siendo programático y efímero, no integra el DAG ni el historial CAS; falta backend durable, auth/retención, estados, conocimiento, tiempo y otras familias |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; versión 0.6.0, incluye descriptores de grafo de eventos | src/extractor-registry.ts, tests/extractor-registry.test.mjs | Completar costes medidos y evaluación por corpus |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
 | Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 21 módulos conectados; conjunto 0.11.0; incluye proyección/agregación de eventos de objetos | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, tests/object-event-graph-handler.test.mjs | Validar en CI del SHA final y autenticar/versionar el productor en el host |
 | Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
-| Adaptador público | Versión 0.12.26; anuncia grafo de relaciones y grafo separado de eventos de objetos | src/adapter.ts, src/index.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Adaptador público | Versión 0.12.27; anuncia sobre transversal programático de familias de grafo | src/adapter.ts, src/index.ts | El sobre aún no es operación del adaptador ni etapa DAG; ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -863,3 +863,19 @@ SHA de código y pruebas: `3e67918b95845c32374717546cdd6686ca056cf8`.
 - Global 1→2→3 [#46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686): success; typecheck/build de las tres áreas; Área 1 **856/856**, Área 2 **656/656**, Área 3 **1069/1069**, E2E **21/21**; fallos 0 y omitidas 0.
 
 Los workflows finales ejecutaron la suite completa después de corregir tres errores de tipado y las expectativas heredadas de versiones/estados del DAG. La proyección/agregación nueva quedó cubierta dentro de la suite de Área 2. Esta validación no conecta el backend productivo ni incorpora la familia al historial CAS existente.
+
+
+## Sobre transversal de grafo NAR-021 — 0.12.27
+
+**ID:** \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\`.  
+**Estado:** código y 10 escenarios automatizados añadidos; typecheck, build, tests y CI pendientes para el SHA final.
+
+- Se exporta \`createNarrativeGraphEnvelope\` y \`validateNarrativeGraphEnvelope\` desde el módulo \`src/narrative-graph-envelope.ts\`.
+- El sobre 1.0.0 contiene las agregaciones existentes de \`action-relation\` y/o \`object-event\`; registra familias disponibles/ausentes y estados complete/partial con significado limitado al alcance conocido.
+- Se exige el mismo proyecto, orden documental y mapa de revisiones exacto. Se revisan resúmenes, contadores, evidencias UTF-16 estructurales, referencias tipadas y enlaces de participantes sin fusionar familias.
+- Se crea copia defensiva profundamente inmutable y se limita la entrada JSON (profundidad 32, dos millones de valores y presupuesto de texto acumulado).
+- **No cubre:** integración DAG/runtime, persistencia, CAS, auth, exactitud literal del fragmento sin snapshot, nuevas familias, cobertura semántica o idiomas adicionales.
+- No se cambia handler set, registry ni contrato común 1.0.0; el capability del adaptador se declara programático.
+
+Documentación: \`docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md\`.  
+Pruebas: \`tests/narrative-graph-envelope.test.mjs\` (10 casos definidos, aún sin resultado de ejecución).

@@ -46,7 +46,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-graph.reviewed-object-events",
   "narrative-graph.object-event-evidence-and-provenance",
   "narrative-graph.multi-document-object-event-aggregation",
-  "narrative-graph.project-scoped-reference-deduplication"
+  "narrative-graph.project-scoped-reference-deduplication",
+  "narrative-graph.versioned-cross-family-envelope.programmatic"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -69,7 +70,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.26";
+  readonly version = "0.12.27";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

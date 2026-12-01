@@ -75,3 +75,12 @@ El agregado se invalida conceptualmente al cambiar cualquiera de las revisiones 
 La familia `object-event-graph-projection` → `object-event-graph-aggregation` se ejecuta después de `object-event-review` en el mismo DAG. Convierte cada evento confirmado en un nodo con evidencia/revisión y enlaces de participante a referencias opacas de objeto, personaje y lugar; agrega proyecciones de las revisiones documentales exactas.
 
 Esta familia no se mezcla aún con el grafo de asociaciones agente–acción–objeto ni con su historial CAS. `chronologyOrder` se conserva dentro de `timelineId`, pero no se ordenan documentos entre sí ni se infieren intervalos o causalidad. Los eventos no se persisten físicamente en esta versión. NAR-021 sigue parcial.
+
+
+## Sobre transversal de familias de grafo — alcance 0.12.27
+
+\`narrative-graph-envelope\` define un contenedor programático versionado para transportar los agregados revisados de relaciones agente–acción–objeto y eventos de objetos. Las familias conservan sus discriminadores, contratos, nodos, aristas, resúmenes y procedencia propios. La raíz declara el proyecto, documentos y revisiones exactas y distingue un paquete completo respecto a las dos familias conocidas de un paquete parcial.
+
+Este es un paso de interoperabilidad documental, no un grafo semántico único. El sobre vuelve a validar estructura, contadores, enlaces, roles, metadatos y la geometría UTF-16 de la evidencia. La comparación literal del fragmento con el manuscrito continúa siendo responsabilidad de los agregadores de origen, que sí poseen los snapshots.
+
+La API aún no es una operación DAG ni un handler. No modifica el contrato común 1.0.0, no persiste y no integra los eventos de objetos al historial CAS de relaciones. La cobertura de NAR-021 continúa parcial; identidad, estados, tiempo, conocimiento, causalidad, contradicciones, backend durable y validación lingüística permanecen fuera de este hito.

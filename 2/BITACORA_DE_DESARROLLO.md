@@ -1288,3 +1288,36 @@ El rerun del commit `90414e8` dejó la suite de Área 2 en **654/656**. Los dos 
 - La solicitud de agregación del grafo tiene una etapa anterior ejecutable (`object-event-mentions`) y la revisión sin decisiones queda bloqueada; por tanto el plan global correcto es `partial`, con la etapa `object-event-review` bloqueada.
 
 Se corrigen ambas expectativas de prueba conservando los artefactos faltantes exactos. CI del SHA siguiente pendiente.
+
+
+## 2026-11-30 — Sobre transversal versionado para NAR-021 (0.12.27)
+
+### Objetivo
+Crear un contrato serializable común que transporte sin mezclar los dos agregados revisados existentes: asociaciones agente–acción–objeto y eventos de objetos.
+
+### Archivos nuevos
+- \`2/src/narrative-graph-envelope.ts\`: contrato 1.0.0, composición por familia, validación estructural de grafos, presupuesto JSON y copia inmutable.
+- \`2/tests/narrative-graph-envelope.test.mjs\`: 10 pruebas positivas, negativas, de aislamiento y entrada adversarial.
+- \`2/docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md\`: esquema, API, invariantes, frontera de confianza y límites.
+
+### Archivos modificados
+- \`2/src/index.ts\`: export de la API pública.
+- \`2/src/adapter.ts\`: versión 0.12.27 y capability \`narrative-graph.versioned-cross-family-envelope.programmatic\`; no se añade operación ni handler.
+- \`2/package.json\`: versión 0.12.27.
+- Estado, plan, inventario, backlog técnico y arquitectura actualizados.
+
+### Decisiones técnicas
+1. El sobre contiene entradas discriminadas y ordenadas; cada familia mantiene su contrato/agregado independiente y sus IDs/nodos/aristas originales.
+2. El estado \`complete\` solo representa la presencia de todas las familias revisadas actualmente soportadas. No cierra NAR-021.
+3. La cobertura documental y de revisiones se valida contra el mapa exacto de la solicitud. Los contadores por documento y los endpoints tipados se vuelven a comprobar.
+4. La evidencia se verifica estructuralmente con offsets UTF-16 y longitud de fragmento. La igualdad literal con texto exige snapshot y ya se valida en los agregadores de origen; el sobre no tiene el texto para repetir esa comprobación.
+5. Se rechazan objetos con propiedades adicionales, accessors, Symbols, arrays dispersos, ciclos y valores JSON fuera de presupuesto; el resultado es una copia profundamente congelada.
+6. No se conecta a la cadena DAG ni al puerto CAS existente para no afirmar integración o persistencia que todavía no existe.
+
+### Pruebas y validación
+- 10 escenarios definidos: dos familias y no fusión; sobre parcial; ida/vuelta JSON; copia inmutable; proyecto/revisiones divergentes; referencias/evidencias/contadores inválidos; rol object obligatorio; familias duplicadas/desordenadas/status falso; getters/Symbol/sparse/cyclic; límites UTF-16; sobre vacío.
+- **Typecheck/build/tests:** pendientes; no se atribuye ejecución local.
+- **CI 2→3 y matriz global:** pendiente para el SHA final.
+
+### Límites y siguiente paso
+El contrato no autentica revisores ni añade persistencia, CAS, recuperación, retención, sincronización, nuevas familias narrativas, inferencia semántica ni cobertura de los 30 idiomas/870 pares. Siguiente paso después de validar: diseñar una familia de estados o conocimiento con evidencia y revisión propias; la conexión a backend durable corresponde al host.

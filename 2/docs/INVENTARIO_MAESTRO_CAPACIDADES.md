@@ -329,3 +329,19 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Exclusiones | Ambiguos, rechazados y pendientes no forman nodos; rejectedCount/pendingCount se conservan en los resúmenes |
 | No cubre | Unión al historial CAS de relaciones, persistencia física, causalidad, cronología entre documentos, intervalos, alias/identidad, estados ni conocimiento |
 | Estado | Validado por CI en SHA `3e67918`: Área 2 656/656, Área 3 1069/1069, integración 2→3 15/15; matriz global Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; ambos success, fallos 0, omitidas 0 |
+
+
+## Capacidad añadida — 2-NAR-021-CROSS-FAMILY-ENVELOPE-01 (0.12.27)
+
+| Campo | Definición |
+|---|---|
+| ID estable | \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\` |
+| Nombre | Sobre transversal versionado para familias de grafo revisadas |
+| Responsable | Área 2 |
+| Módulo | \`src/narrative-graph-envelope.ts\` |
+| API | \`createNarrativeGraphEnvelope\`, \`validateNarrativeGraphEnvelope\` |
+| Versión | \`narrative.graph-envelope\` 1.0.0; paquete 0.12.27 |
+| Familias admitidas | \`action-relation\` (\`narrative.action-relation-graphs\`) y \`object-event\` (\`narrative.object-event-graphs\`) |
+| Invariante | Proyecto, orden documental y revisiones exactas; validación de esquemas, contadores, endpoints y roles; no se fusionan IDs entre familias |
+| Estado | Código y 10 escenarios de pruebas añadidos; typecheck/build/tests/CI del SHA final pendientes |
+| No cubre | Handler/DAG, persistencia/CAS, backend durable, autenticación, otras familias, fusión semántica, temporalidad entre documentos ni cobertura lingüística general |

@@ -32,3 +32,5 @@ export * from "./narrative-action-relation-graph-history.js";
 export * from "./narrative-action-relation-graph-history-store.js";
 
 export * from "./narrative-object-event-graph.js";
+
+export * from "./narrative-graph-envelope.js";

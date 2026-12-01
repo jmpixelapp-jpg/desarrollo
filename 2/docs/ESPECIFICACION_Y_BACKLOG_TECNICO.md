@@ -524,3 +524,18 @@ SHA probado: `3e67918b95845c32374717546cdd6686ca056cf8`.
 - Global [#46541567686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46541567686): typecheck/build; Área 1 856/856, Área 2 656/656, Área 3 1069/1069, E2E 21/21; success, fallos 0, omitidas 0.
 
 El resultado certifica implementación, suite y ejecución DAG en CI; no certifica persistencia física de la nueva familia ni integración a un backend de producción.
+
+
+## 14. Sobre transversal versionado de NAR-021 — 0.12.27
+
+**ID:** \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\`. **Estado:** implementación y casos de prueba añadidos; CI del SHA final pendiente.
+
+- **API:** \`createNarrativeGraphEnvelope\` / \`validateNarrativeGraphEnvelope\`, módulo \`src/narrative-graph-envelope.ts\`, export público.
+- **Scope:** \`known-reviewed-families\`; por ahora solo \`action-relation\` y \`object-event\`.
+- **Entrada:** proyecto, lista ordenada de documentos, mapa completo de revisiones y uno o ambos agregados 1.0.0.
+- **Salida:** envelope 1.0.0 discriminado por \`familyId\`, \`artifactId\`, \`contractVersion\` y grafo íntegro; arrays de familias presentes/ausentes, status \`complete\`/ \`partial\`, omisiones y limitaciones.
+- **Validación:** orden y unicidad de familias/documentos; mismo proyecto/revisión; summaries y contadores por documento; enlaces de aristas a nodos/roles admitidos; referencias tipadas deduplicadas dentro de la propia familia; evidencia estructural UTF-16; clone JSON limitado y profundamente inmutable.
+- **Seguridad y límites:** getters, setters, Symbols, propiedades extra, arrays dispersos, ciclos y tipos no serializables se rechazan. Las citas no se verifican contra el texto de origen dentro del sobre; ese control permanece en los agregadores que reciben snapshots.
+- **Integración:** la capacidad del adaptador es programática. No se añade operación al \`validateRequest\`, handler ni etapa DAG y no se modifica el puerto CAS.
+- **Pruebas:** 10 escenarios en \`tests/narrative-graph-envelope.test.mjs\`; ejecución pendiente de CI.
+- **No cierra NAR-021:** persistencia durable, auth, estados, conocimiento, tiempo/intervalos, contradicciones, consultas, identidad interlingüística, evaluación sobre corpus y 30 idiomas/870 pares siguen pendientes.

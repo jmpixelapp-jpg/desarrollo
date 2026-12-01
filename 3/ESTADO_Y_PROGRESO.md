@@ -3123,3 +3123,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - En el commit de código `982bbc920baf962549764b8b38f7c1f328782ca0`, GitHub Actions completó type-check, build y suite: **1.172 pruebas, 1.172 pasaron, 0 fallaron**.
 - El commit documental posterior `0a428861612f48580db900b125d3840e0a82a172` tiene workflow propio; consultar su conclusión antes de afirmar CI verde para el HEAD exacto.
 - Corpus humano empírico admitido: 0; readiness: 0/97; material de terceros incorporado: 0.
+
+
+## Auditoría de puntuación multilingüe — 2026-12-01
+
+Nuevo módulo `src/multilingual-punctuation-analysis.ts`, exportado desde `src/index.ts`; pruebas `tests/multilingual-punctuation-analysis.test.mjs`; especificación `docs/ANALISIS_PUNTUACION_MULTILINGUE.md`.
+
+La implementación emite candidatos tipográficos con offsets UTF-16 y extractos originales. Reglas actuales: espacio antes de coma/punto y posible falta de espacio posterior para perfiles con separación por espacios; espaciado francés antes de signos altos; repeticiones consecutivas. Para zh/ja/th no impone espacios. No modifica el manuscrito ni clasifica los hallazgos como errores confirmados.
+
+Cobertura de perfiles: 30 códigos base estructuralmente aceptados, no 30 idiomas lingüísticamente validados. No existe calibración con corpus humano original. Fixtures sintéticos únicamente. CI de este nuevo commit pendiente.

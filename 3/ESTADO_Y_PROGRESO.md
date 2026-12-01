@@ -2906,3 +2906,20 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Corrección guardada en el commit `35566f16b955d79544d86ed039089b9229910439`.
 - En el momento de esta anotación no se observó una nueva ejecución CI asociada a ese commit; la corrección está pendiente de confirmación automática. No se declara suite verde.
 
+
+
+## Auditoría directa de manifiestos de Área 1 — 2026-11-30
+
+- Se inspeccionaron los 30 manifiestos `1/data/own-language-packs/packages/<lang>/manifest.json`: los 30 declaran `schemaVersion=1.0.0`, `packageVersion=0.0.0` y `resources=[]`.
+- Por tanto, hay 0 recursos originales declarados en los paquetes. No se generaron DTOs ficticios ni se contó ninguna plantilla como adquisición.
+- Se detectó divergencia de alcance: `no/manifest.json` declara `no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO` (6); el snapshot de Área 3 conserva 2 tags noruegos y 93 tags totales. No se cambió el snapshot ni los manifiestos; se requiere decisión del dueño del catálogo.
+- El contrato de puente se corrigió para reflejar la versión 1.0.0 realmente observada y dejar explícito que los campos enriquecidos de readiness no están presentes en los manifiestos actuales.
+- Inventario reproducible: [AUDITORIA_MANIFIESTOS_AREA1_30_IDIOMAS_2026-11-30.md](docs/AUDITORIA_MANIFIESTOS_AREA1_30_IDIOMAS_2026-11-30.md).
+
+## CI tras corregir orden de variantes y auditar productor
+
+- Área 3 SUCCESS: [#46561574026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46561574026), commit `27cb28eeb67ff72fdb512e074e672eee71be722e`; la suite ya no falla por la comparación del orden de tags.
+- Área 2→3 SUCCESS: [#46561574095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46561574095), mismo commit.
+- Integración global [#46561574033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46561574033) FAILURE: 1 prueba de Área 1 (`language-corpus-jsonl.test.mjs:402`) esperaba rechazar texto que no contiene la escritura declarada/dirección RTL incompatible y recibió `valid`. Otra prueba cercana de Área 1 exige cobertura separada de Bokmål y Nynorsk. Se documenta para Área 1; no se modificó ese código desde Área 3.
+- En el último sondeo, los workflows de los commits de documentación de auditoría estaban en ejecución. No se declara CI global verde.
+- Estado de datos: 0/30 manifiestos con recursos, 0 documentos originales recibidos, 0/93 variantes del snapshot aceptadas y 0/30 paquetes listos.

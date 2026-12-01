@@ -47,3 +47,14 @@ El evaluador no lee documentos ni autentica hashes, licencias, privacidad, proce
 ## Criterio de uso real
 
 Primero se debe completar el puente de evidencia de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`, recibir documentos originales autorizados en test y gold adjudicado por fenómeno. Publicar siempre métricas por idioma, variante, fenómeno y género; no agregar los 30 idiomas en un único promedio que oculte ausencia de cobertura.
+
+
+## Cobertura explícita de los 30 idiomas — evaluación 0.2.0
+
+Cada informe incluye `languageCoverage` con exactamente 30 entradas, aunque solo se hayan recibido unidades para uno o ninguno. Por idioma informa documentos test recibidos, documentos evaluados, fenómenos presentes, cantidad gold, unidades analizadas/abstenidas, cobertura y estado:
+
+- `not-evaluated`: no existe gold adjudicado para los grupos presentes; no se computan métricas de calidad.
+- `partial`: existe gold, pero falta cobertura completa o algún grupo no tiene gold.
+- `measured`: los grupos presentes tienen gold y cobertura completa. No significa que el idioma esté globalmente validado ni que cubra todos sus fenómenos, variantes o géneros.
+
+El resumen evita que un idioma ausente desaparezca del informe. El estado global sigue limitado a los grupos realmente incluidos. La salida no crea gold ni añade corpus.

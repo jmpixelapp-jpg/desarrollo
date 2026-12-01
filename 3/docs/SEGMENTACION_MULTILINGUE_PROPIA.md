@@ -1,6 +1,6 @@
 # Segmentación multilingüe propia — primera implementación
 
-**Versión:** 0.2.3  
+**Versión:** 0.2.4  
 **Fecha:** 2026-12-01  
 **Clasificación de pruebas:** ejemplos sintéticos escritos para pruebas internas; no son datos humanos ni corpus auténtico.
 
@@ -18,9 +18,9 @@
 
 Los offsets usan unidades UTF-16 para mantener compatibilidad con los contratos JS/TS del área. La iteración de caracteres de la segmentación respeta puntos de código suplementarios, pero los offsets se mantienen como índices UTF-16. Los párrafos se separan por saltos de línea. Las oraciones se cortan después de terminadores configurados y sus signos de cierre inmediatos.
 
-## Corrección 0.2.2 — bloques de párrafo
+## Correcciones 0.2.2–0.2.4 — bloques de párrafo
 
-La separación de párrafos ahora reconoce líneas vacías incluso si contienen espacios o tabuladores; los saltos simples permanecen dentro del mismo bloque. También se añadieron los puntos ASCII y de ancho completo a los terminadores zh/ja, para que la puntuación de prueba común no deje oraciones sin separar.
+La separación de párrafos reconoce líneas vacías incluso si contienen espacios o tabuladores; los saltos simples permanecen dentro del mismo bloque. El patrón usa escapes regex reales, no barras invertidas literales. También se añadieron los puntos ASCII y de ancho completo a los terminadores zh/ja, para que la puntuación de prueba común no deje oraciones sin separar.
 
 ## Límites conocidos
 

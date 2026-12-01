@@ -99,6 +99,21 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
     };
   }));
   const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
+  const languages = readiness.languages.map(language => {
+    const rows = parsed.records.filter(({ record }) => record.language === language.language);
+    const languageVariants = variants.filter(variant => variant.language === language.language);
+    return {
+      language: language.language,
+      targetVariantCount: language.variantCoverage.targetVariantTags.length,
+      receivedRows: rows.length,
+      byteVerifiedRows: rows.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length,
+      structurallyAcceptedDocuments: language.acceptedDocumentCount,
+      rejectedRecordCount: language.rejectedRecords.length,
+      candidateReadyVariantCount: languageVariants.filter(variant => variant.status === "candidate-ready-for-independent-review").length,
+      blockedVariantCount: languageVariants.filter(variant => variant.status === "blocked").length,
+      missingVariantTags: language.variantCoverage.missingVariantTags
+    };
+  });
   return {
     schemaVersion: "multilingual-corpus-readiness-audit-1.0.0",
     status: readiness.status,
@@ -116,7 +131,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       partialLanguages: readiness.partialLanguageCount,
       blockedLanguages: readiness.blockedLanguageCount,
       candidateReadyVariants: variants.filter(item => item.status === "candidate-ready-for-independent-review").length,
-      blockedVariants: variants.filter(item => item.status === "blocked").length
+      blockedVariants: variants.filter(item => item.status === "blocked").length,\n      languagesWithReceivedRows: languages.filter(item => item.receivedRows > 0).length,\n      languagesWithByteVerifiedRows: languages.filter(item => item.byteVerifiedRows > 0).length
     },
     variants,
     rejectedRecords: readiness.languages.flatMap(language => language.rejectedRecords.map(item => ({ language: language.language, ...item }))),

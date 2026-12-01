@@ -2706,3 +2706,13 @@ Estado sin cambio: 0/30 corpus propios completos, 0 treebanks externos admitidos
 - [ ] Mantener adquisición de documentos originales y corpus propios para G-DATA-30.
 
 Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; paquetes propios READY_OFFLINE 0/30.
+
+## Handoff a Área 1 — solicitud de ruta externa Common Voice
+
+- [x] Crear `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` con campos y controles propuestos.
+- [x] Añadir al puente Área 1→3 la separación entre paquete propio y corpus externo de evaluación.
+- [ ] Obtener respuesta de Área 1: ruta separada existente, aceptada o rechazada.
+- [ ] No descargar Common Voice ni usar `stage:own-data` hasta resolver la ruta y la custodia.
+- [ ] Si se habilita, verificar MP3↔TSV, hashes, duplicados, locale, privacidad y particiones por voz/prompt.
+
+

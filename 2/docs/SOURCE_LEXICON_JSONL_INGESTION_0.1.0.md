@@ -85,3 +85,10 @@ La familia orthography-unicode se valida mediante un parser aparte; no se mezcla
 Conteo estructural actual del intake: 60 recursos lexicon / 1.440 entradas y 30 recursos orthography-unicode / 180 muestras. Ambos grupos son AI-assisted y siguen pendientes de revisión humana. Cobertura solo en 30 tags base de 97 y dos de 14 familias. No hay corpus literario/dialogal humano recibido por este intake. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completas; interpretación bloqueada.
 
 CI commit f3d440f: Área 2 typecheck/build y 818/818 pruebas aprobadas; integración real 2→3 aprobada. El workflow combinado mantiene fallos ajenos a Área 2: integridad CLDR/UCD en Área 1 y prueba zh-Hans en Área 3.
+
+
+## DATA-15 — auditoría de expansión léxica no registrada v0.3.0 (2026-12-01)
+
+El validador DATA-12 expone ahora la lista ordenada de conceptIds validados, sin devolver lemas, glosas ni definiciones. Área 2 usa esos identificadores exclusivamente para contrastar la expansión v0.3.0, registrada fuera de manifest.resources. El nuevo parser source-lexicon-draft-registry.ts valida el índice, los 30 archivos, 32 filas por idioma, UTF-8, identidad Git blob SHA-1, SHA-256, tags base, autoría AI-assisted y revisión pendiente. Comprueba solapamiento de conceptId con los 48 conceptos activos por idioma y solo declara la comparación completa si verificó los 30 idiomas.
+
+El informe local expone la auditoría como un campo separado. No incrementa lexiconResourceCount, lexiconEntryCount ni las cifras de recursos aprobados. Los 960 borradores permanecen fuera de los manifiestos y en pending-native-speaker-review; no son corpus humano ni gold. Detalle: DATA_15_UNREGISTERED_LEXICON_DRAFT_AUDIT_0.1.0.md.

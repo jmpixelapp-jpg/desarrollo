@@ -52,6 +52,12 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.textUnitProbeCheckedSpans>0);
   assert.ok(report.textUnitProbeVariants.every(item=>item.status==="complete"));
   assert.ok(report.textUnitProbeVariants.every(item=>item.unresolvedSurfacePreserved));
+  assert.equal(report.textUnitBudgetPartialCount,97);
+  assert.ok(report.textUnitBudgetUnprocessedTextUnits>0);
+  assert.ok(report.textUnitBudgetCheckedSpans>0);
+  assert.ok(report.textUnitProbeVariants.every(item=>item.budgetStatus==="partial"));
+  assert.ok(report.textUnitProbeVariants.every(item=>item.budgetOmissionPreserved));
+  assert.ok(report.textUnitProbeVariants.every(item=>item.budgetUnprocessedLength>0));
   const noSpace=report.textUnitProbeVariants.filter(item=>["zh","ja","th"].includes(item.baseLanguage));
   assert.equal(noSpace.length,13);
   assert.ok(noSpace.every(item=>item.strategy==="provisional-longest-match-with-unresolved-runs"));

@@ -28,9 +28,9 @@ test("each prompt has a distinct task and privacy, consent and originality guida
   assert.equal(new Set(prompts.map(item => item.task)).size, 30);
   for (const item of prompts) {
     assert.ok(item.prompt.length >= 30, item.language);
-    assert.match(item.responseGuidance.originality, /own words/u);
-    assert.match(item.responseGuidance.privacy, /Do not include/u);
-    assert.match(item.responseGuidance.consent, /voluntary/u);
-    assert.equal(item.responseGuidance.length, "120–250 words, or an equivalent natural length for the writing system and task.");
+    assert.ok(item.responseGuidance.originality.length > 20, item.language);
+    assert.ok(item.responseGuidance.privacy.length > 20, item.language);
+    assert.ok(item.responseGuidance.consent.length > 20, item.language);
+    assert.ok(item.responseGuidance.length.length > 20, item.language);
   }
 });

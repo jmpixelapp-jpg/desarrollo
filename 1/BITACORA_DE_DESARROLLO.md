@@ -1064,3 +1064,29 @@ Se detectó que Área 3 publicó un snapshot de 93 tags y un helper `assessFullT
 Además del recuento, el readiness actual de Área 3 exige igualdad entre el primer subtag y `language`, lo que rechaza los subtags primarios nb/nn aun cuando Área 1 los resuelve como miembros explícitos del paquete no. Solicitud: validar forma BCP 47 y correspondencia exacta tag→paquete desde manifiestos actuales, sin fallback y manteniendo etiquetas originales. No se modificaron carpetas ajenas.
 
 **Estado de datos:** 0/97 variantes aceptadas, 0/30 paquetes completos, G-DATA-30 BLOQUEADA. La modificación de catálogo no incorpora corpus.
+
+## 2026-11-30 — LNG-011B.4: adquisición incremental por variante
+
+**Objetivo:** poder recibir recursos auténticos de una variante a la vez sin disminuir el alcance objetivo completo del idioma/paquete.
+
+**Implementación**
+- `scripts/stage-own-language-resource.mjs` exige `--variant-tags` para corpus JSONL.
+- Cada lote valida únicamente el subconjunto explícito seleccionado; todos sus tags deben pertenecer al manifiesto maestro y estar completos en el JSONL.
+- Las variantes no seleccionadas permanecen como pares familia × variante ausentes. Un recurso nuevo usa otro `resourceId`.
+- El manifiesto conserva todos sus tags objetivo; la suma de recursos parciales se evalúa con el validador y auditoría del paquete.
+- Se rechazan tags no objetivos y la omisión de `--variant-tags`.
+
+**Pruebas añadidas**
+- Dos lotes separados para `es` y `es-MX` dentro del mismo paquete; el conteo de pares pendientes pasa de 27 a 26 sin cerrar el paquete.
+- Tag `es-AR` rechazado cuando no está en el manifiesto de la fixture.
+- Omisión de `--variant-tags` rechazada.
+- La entrada conserva la prueba de bytes, hash, derechos, privacidad y revisión pendiente.
+
+**Límite:** los textos de estas pruebas son fixtures sintéticos y no cuentan como corpus. En esta tanda no se incorporó ningún documento real. El paquete real permanece 0/30 READY_OFFLINE; el alcance sigue en 97 variantes y 0/97 con evidencia aceptada; G-DATA-30 y LNG-012 siguen bloqueadas.
+
+**Validación:** pendiente de CI del commit que incorpora este cambio. No marcar la herramienta validada hasta que typecheck, build, Área 1 y la integración cruzada terminen correctamente.
+
+
+## 2026-11-30 — reconciliación 97/97 de alcance entre Área 1 y Área 3
+
+Área 3 incorporó `nb`, `nb-NO`, `nn`, `nn-NO` dentro de `no`, elevó el catálogo de 93 a 97 tags y ajustó la validación BCP 47 para aceptar los primarios `nb`/`nn` solo bajo el grupo `no`. Los tests de catálogo comprueban 30 grupos/97 tags. Commit de aplicación: `c9fd566e4cc39d8985c6d2016e3be79208c68b30`. Área 3 Literary Analysis Quality #46562106480 terminó en success; la CI de integración cruzada estaba en curso al registrar la actualización. El catálogo queda reconciliado; la cobertura de documentos sigue 0/97.

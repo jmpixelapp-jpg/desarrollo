@@ -1203,3 +1203,11 @@ Se implementa el primer bloque de infraestructura de adquisición propia:
 **Prioridad alta.** Ingresar literatura, diálogo y gold únicamente como JSONL 1.0.0 por documento. Para cada variante: 3 documentos auténticos, 3 fuentes independientes, 2 titulares, 2 géneros y particiones `development`/`validation`/`test` sin reutilizar fuentes. Cada fila requiere texto original en su variante, script presente en el texto, dirección coherente, derechos y privacidad aprobados con referencia verificable, y propietario/proveedor diferenciados.
 
 **Criterio de cierre de esta tarea:** los tests verifican estructura multiescritura para los 30 códigos base y variantes críticas, hashes y copia exacta. Estos tests no equivalen a adquisición. Incorporar archivos verdaderos, revisar contratos y pasar `audit:own-data`. Mantener G-DATA-30 bloqueada hasta completar 14 familias por todas las variantes acordadas.
+
+
+## LNG-011B.4 — recepción incremental por variante
+
+Para corpora literarios, diálogo y gold, permitir recursos JSONL por una o varias variantes explícitas. `--variant-tags` es obligatorio y solo puede seleccionar tags del manifiesto. El validador exige documentos y particiones completos para cada tag seleccionado, pero no exige que un único archivo cubra todas las variantes de ese idioma. Continuar recibiendo lotes por variante y familia hasta cerrar las 14 × 97 combinaciones objetivo. Ejecutar auditoría global después de cada lote; no marcar paquete completo antes de tiempo.
+
+
+**Estado de la dependencia de variantes:** Área 3 sincronizó el scope a 97 y añadió la validación específica Bokmål/Nynorsk. No volver a tratar 93 como alcance vigente; la obtención real continúa 0/97.

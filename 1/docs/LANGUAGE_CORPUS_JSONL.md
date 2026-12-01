@@ -103,7 +103,7 @@ No copiar el marcador del campo `text`. Para pasar el validador debe contener el
 
 `npm --prefix 1 run stage:own-data -- --language es --resource-id es-literary-001 --family literary-corpus --input "/ruta/corpus-es.jsonl" --format jsonl --origin project-commissioned --rights-grant-reference "grant:contrato-autor-001" --creator-reference "creator:autor-001" --source-reference "expediente:corpus-es-001" --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal`
 
-La lista de variantes procede del manifiesto maestro; cada una debe aparecer con sus propios documentos en el JSONL. El recurso utiliza como `languageTag` de metadatos la primera variante realmente observada, no una variante inventada.
+El manifiesto maestro conserva todas las variantes objetivo. Cada ejecución selecciona explícitamente el subconjunto del archivo con `--variant-tags`; el JSONL debe cubrir íntegramente cada etiqueta seleccionada. Los tags restantes se pueden incorporar en lotes posteriores con otro `resourceId`, y permanecen como brechas en la auditoría. El recurso utiliza como `languageTag` de metadatos la primera variante realmente observada, no una variante inventada.
 
 ## 7. Qué no acredita este validador
 
@@ -130,3 +130,12 @@ Documento completo de formato de líneas: `docs/LANGUAGE_CORPUS_JSONL.md`. El pu
 La salida incluye `targetVariantTags`, derivado de la entrada que procede del manifiesto vigente, además de `variantTags`, calculado a partir de los documentos presentes. Ambos deben compararse; para que la validación sea `valid`, cada variante objetivo debe tener los documentos y particiones mínimos. El futuro agregador de los 30 idiomas debe poblar `targetVariantTagsByLanguage` usando los 30 manifiestos fuente, nunca inferir el alcance a partir de documentos recibidos.
 
 El catálogo del grupo noruego `no` contiene ahora seis etiquetas: `no`, `no-NO`, `nb`, `nb-NO`, `nn` y `nn-NO`. El número total de variantes objetivo declaradas en los 30 paquetes pasa de 93 a **97**. Siguen presentes `0/97` recursos con evidencia aceptada.
+
+
+## 11. Recepción incremental por subconjunto de variantes
+
+`targetVariantTags` del manifiesto sigue definiendo el alcance completo del paquete. Cada ejecución del staging debe pasar `--variant-tags` con el subconjunto que pretende incorporar en ese archivo JSONL; el validador exige que todas esas etiquetas estén dentro del manifiesto y que cada una tenga el mínimo de documentos, fuentes, titulares, géneros y particiones. El resto de tags sigue como brecha pendiente y se obtiene en otro lote/recurso.
+
+El comando de un lote monovariante debe incluir `--variant-tags es-ES`. Para un lote plurivariante se usa `--variant-tags es-ES,es-MX`, pero cada variante debe cumplir los mínimos de forma independiente. Omitir `--variant-tags` se rechaza en familias corpus.
+
+La puerta de cierre no cambia: el paquete necesita las 14 familias por todas las variantes del manifiesto. El staging incremental solo permite progreso verificable sin atribuir cobertura ausente.

@@ -113,7 +113,10 @@ export async function stageOwnLanguageResource(input) {
     if(input.languageTag!==undefined && input.languageTag!==language) {
       fail("Para JSONL, la identidad base del recurso debe coincidir con --language; cada variante se deriva de los registros.");
     }
-    if(input.variantTags!==undefined) variantTags=stringList(input.variantTags,"--variant-tags");
+    if(input.variantTags===undefined) {
+      fail("Los corpus JSONL requieren --variant-tags explícito para permitir recepción incremental por variante.");
+    }
+    variantTags=stringList(input.variantTags,"--variant-tags");
     if(input.observedScripts!==undefined) observedScripts=stringList(input.observedScripts,"--observed-scripts");
     if(input.direction!==undefined) direction=requiredString(input.direction,"--direction");
     languageTag=language;
@@ -185,6 +188,9 @@ export async function stageOwnLanguageResource(input) {
     const current=validateLanguageDataPackageManifest(manifest);
     if(current.status!=="valid") fail("El manifiesto actual no pasa validación: "+current.error.code+" — "+current.error.message);
     if(manifest.baseLanguage!==language) fail("El idioma del manifiesto no coincide con el registro.");
+    if(isCorpusFamily && variantTags.some(tag=>!manifest.targetVariantTags.includes(tag))) {
+      fail("--variant-tags contiene etiquetas que no pertenecen al alcance objetivo del manifiesto.");
+    }
     if(manifest.resources.some(x=>x.resourceId===resourceId)) fail("resourceId ya existe en el paquete: "+resourceId);
 
     const sourceBefore=await requireRegularFile(inputPath,"archivo de entrada");
@@ -197,7 +203,7 @@ export async function stageOwnLanguageResource(input) {
       const corpus=validateLanguageCorpusJsonl({
         text:corpusText,
         baseLanguage:language,
-        targetVariantTags:manifest.targetVariantTags,
+        targetVariantTags:variantTags,
         family
       });
       if(corpus.status!=="valid") {
@@ -360,11 +366,13 @@ const USAGE=[
   "Uso:",
   "  Corpus JSONL (variantTags, scripts, dirección y contadores se derivan del contenido):",
   "  npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-001",
-  "    --family literary-corpus --input \"/ruta/corpus.jsonl\" --format jsonl",
+  "    --family literary-corpus --input \"/ruta/corpus.jsonl\" --format jsonl --variant-tags es-ES",
   "    --origin project-commissioned --rights-grant-reference \"grant:contrato-001\"",
   "    --creator-reference \"autor:001\" --source-reference \"expediente:corpus-001\"",
   "    --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal",
   "",
+  "  Cada JSONL declara con --variant-tags el subconjunto de variantes que cubre por completo.",
+  "  Los demás tags objetivo permanecen pendientes y pueden recibirse en lotes posteriores.",
   "  Recurso no corpus: añadir --language-tag, --variant-tags, --observed-scripts y --direction.",
   "  La revisión queda pending por defecto. Gold requiere dos revisores y adjudicación."
 ].join("\n");

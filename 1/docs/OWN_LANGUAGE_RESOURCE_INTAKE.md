@@ -28,9 +28,9 @@ El archivo de entrada debe ser local, regular y no simbólico. No se sobrescribe
 
 Ejemplo ilustrativo para un corpus encargado; las referencias deben corresponder a documentos reales y verificables, nunca a valores inventados:
 
-`npm --prefix 1 run stage:own-data -- --language es --resource-id es-literary-001 --family literary-corpus --input "/ruta/corpus-es.txt" --format txt --language-tag es-ES --variant-tags es-ES --observed-scripts Latn --direction ltr --origin project-commissioned --rights-grant-reference "grant:contrato-autor-001" --creator-reference "creator:autor-001" --source-reference "expediente:corpus-es-001" --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal --document-count 3 --independent-source-count 2 --genre-count 2 --test-document-count 1`
+`npm --prefix 1 run stage:own-data -- --language es --resource-id es-literary-esES-001 --family literary-corpus --input "/ruta/es-ES.jsonl" --format jsonl --variant-tags es-ES --origin project-commissioned --rights-grant-reference "grant:contrato-autor-001" --creator-reference "creator:autor-001" --source-reference "expediente:esES-001" --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal`
 
-Las listas usan comas: `--variant-tags es-ES,es-MX` y `--observed-scripts Latn`. `--language-tag` debe pertenecer al paquete y también estar incluido en `--variant-tags`. Las variantes declaradas deben existir en `targetVariantTags` del manifiesto.
+En corpus JSONL, `--variant-tags` es obligatorio y selecciona el subconjunto exacto del manifiesto que se está incorporando en este lote; las etiquetas pueden separarse por comas. Cada una debe tener documentos completos dentro del archivo. `--language-tag`, scripts, dirección y contadores se derivan del contenido JSONL; no se declaran manualmente.
 
 ## 4. Revisión y derechos
 
@@ -40,7 +40,7 @@ La revisión por defecto es `pending`; el campo de evidencia usa un marcador exp
 
 ## 5. Familias de corpus y contadores
 
-Para `literary-corpus`, `dialogue-corpus` y `gold-evaluation` se requieren los cuatro contadores: documentos, fuentes independientes, géneros/registros y documentos de test. El validador exige al menos 3 documentos, 2 fuentes independientes, 2 géneros y 1 documento de test separado, con test menor que el total. Estos contadores son declaraciones auditables, no una prueba automática de contenido. El responsable debe comprobar los documentos, que el test no comparte obra con train/dev y que las cifras coinciden con los archivos.
+Para `literary-corpus`, `dialogue-corpus` y `gold-evaluation`, las métricas se calculan desde los registros JSONL individuales; no se aceptan contadores introducidos manualmente como prueba de contenido. Cada variante del lote requiere al menos 3 documentos, 3 fuentes independientes sin cruce de particiones, 2 titulares y 2 géneros, y muestras en `development`, `validation` y `test`. Estos son mínimos estructurales, no volúmenes suficientes para declarar calidad de producción.
 
 `gold-evaluation` solo se admite con dos revisores, aprobación y adjudicación. La ausencia de prueba de adjudicación bloquea el recurso en vez de crear una anotación ficticia.
 
@@ -56,7 +56,7 @@ Para `literary-corpus`, `dialogue-corpus` y `gold-evaluation` se requieren los c
 
 ## 7. Pruebas
 
-`tests/stage-own-language-resource.test.mjs` comprueba copia exacta multiescritura, hash independiente, versión, revisión pendiente, origen externo rechazado, contadores insuficientes para corpus, protección contra duplicados y locks, y bloqueo de gold sin adjudicación. La ejecución efectiva se registra por separado en la bitácora y en CI; la existencia de estos tests no equivale a que ya hayan pasado.
+`tests/stage-own-language-resource.test.mjs` comprueba copia exacta multiescritura, hash independiente, versión, revisión pendiente, origen externo rechazado, derivación de contadores desde documentos JSONL, ingreso incremental por variante, protección contra duplicados y locks, y bloqueo de gold sin adjudicación. La ejecución efectiva se registra por separado en la bitácora y en CI; la existencia de estos tests no equivale a que ya hayan pasado.
 
 
 ## 8. Corrección vinculante — JSONL por documento (LNG-011B.3)
@@ -70,3 +70,18 @@ Cada variante requiere al menos tres documentos y tres fuentes independientes, d
 La salida de `validateLanguageCorpusJsonl` incorpora `documents[]` como evidencia serializable por documento. Sus hashes se calculan sobre los bytes UTF-8 exactos del campo `text`, que es el documento textual conservado. No son hash de un PDF/DOCX externo ni de su OCR: esos formatos exigen su propia evidencia de archivo y extracción. La capa informa `extractionStatus=complete` únicamente para la aceptación directa del texto sin transformarlo; no afirma haber ejecutado OCR o parseado un libro.
 
 **Estado:** el validador de esquema y las pruebas no aportan obras/corpus. Los recursos reales no aumentan hasta recibir documentos auténticos y derechos verificables. G-DATA-30 sigue bloqueada.
+
+
+## 9. Recepción incremental por variante — LNG-011B.4
+
+Un JSONL de corpus no tiene que contener desde el primer lote todas las variantes de `targetVariantTags` del manifiesto del idioma. El manifiesto sigue siendo el alcance maestro completo; el parámetro obligatorio `--variant-tags` selecciona el subconjunto exacto que ese archivo cubre. La herramienta valida que esos tags sean objetivos del manifiesto y exige que **cada uno** aparezca en el JSONL con sus tres particiones y mínimos completos.
+
+Así pueden recibirse, revisar y empaquetar por separado, por ejemplo, `es-ES`, después `es-MX`, y luego `es-AR` y `es-419`, sin falsificar cobertura regional ni tener que esperar a reunirlas todas en un único lote. Cada lote/familia usa un `resourceId` distinto. Los tags no incluidos en el JSONL quedan sin cubrir; el auditor conserva visibles las brechas familia × variante.
+
+Ejemplo para un lote español únicamente `es-ES`:
+
+`npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-esES-001 --family literary-corpus --input "/ruta/es-ES.jsonl" --format jsonl --variant-tags es-ES --origin project-commissioned --rights-grant-reference "grant:contrato-autor-001" --creator-reference "creator:autor-001" --source-reference "expediente:esES-001" --created-at 2026-11-30T20:00:00.000Z --privacy-status non-personal`
+
+Para incorporar dos variantes juntas, declarar ambas: `--variant-tags es-ES,es-MX`, y cada una debe tener su propio mínimo completo. No se puede declarar un tag que no aparezca en el JSONL, ni un tag fuera del manifiesto.
+
+**Regla global intacta:** G-DATA-30 requiere las 14 familias para todas las 97 variantes objetivo; recibir una familia o una variante nunca completa el paquete por sí solo.

@@ -8,7 +8,7 @@ import { stageOwnLanguageResource } from "../scripts/stage-own-language-resource
 
 const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const timestamp="2026-11-30T20:00:00.000Z";
-async function fixture(t) {
+async function fixture(t,targetVariantTags=["es"]) {
   const areaRoot=await mkdtemp(join(tmpdir(),"own-language-stage-"));
   t.after(async()=>rm(areaRoot,{recursive:true,force:true}));
   const dataRoot=join(areaRoot,"data","own-language-packs");
@@ -23,7 +23,7 @@ async function fixture(t) {
   const manifest={
     schemaVersion:"1.0.0",packageId:"own-es-linguistic-data",packageVersion:"0.0.0",
     baseLanguage:"es",displayName:"Español — paquete de datos propios",
-    targetVariantTags:["es"],createdAt:timestamp,ownerReference:"project",resources:[]
+    targetVariantTags,createdAt:timestamp,ownerReference:"project",resources:[]
   };
   await writeFile(join(packageRoot,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");
   const inputPath=join(areaRoot,"fuente.txt");
@@ -154,5 +154,52 @@ test("rechaza contadores manuales que contradicen el JSONL",async t=>{
     resourceId:"es-literary-002",family:"literary-corpus",format:"jsonl",
     corpusStats:{documentCount:99,independentSourceCount:99,genreCount:99,testDocumentCount:0}
   })),/contadores manuales no coinciden/);
+  assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
+});
+
+
+test("permite recibir corpus por variante en lotes separados sin reducir el alcance completo del paquete",async t=>{
+  const state=await fixture(t,["es","es-MX"]);
+  const makeRecords=(variantTag,prefix)=>[
+    {schemaVersion:"1.0.0",documentId:prefix+"-development",variantTag,script:"Latn",direction:"ltr",genre:"narrative",sourceId:prefix+"-source-dev",sourceOwnerId:prefix+"-owner-a",rightsGrantReference:"rights:"+prefix+":dev",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review:"+prefix+":dev",privacyStatus:"approved",privacyReviewReference:"privacy-review:"+prefix+":dev",goldReviewStatus:"pending",goldAdjudicated:false,partition:"development",text:"Texto original de desarrollo "+prefix+"."},
+    {schemaVersion:"1.0.0",documentId:prefix+"-validation",variantTag,script:"Latn",direction:"ltr",genre:"dialogue",sourceId:prefix+"-source-validation",sourceOwnerId:prefix+"-owner-b",rightsGrantReference:"rights:"+prefix+":validation",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review:"+prefix+":validation",privacyStatus:"approved",privacyReviewReference:"privacy-review:"+prefix+":validation",goldReviewStatus:"pending",goldAdjudicated:false,partition:"validation",text:"Texto original de validación "+prefix+"."},
+    {schemaVersion:"1.0.0",documentId:prefix+"-test",variantTag,script:"Latn",direction:"ltr",genre:"narrative",sourceId:prefix+"-source-test",sourceOwnerId:prefix+"-owner-a",rightsGrantReference:"rights:"+prefix+":test",sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["es"],rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",rightsReviewReference:"rights-review:"+prefix+":test",privacyStatus:"approved",privacyReviewReference:"privacy-review:"+prefix+":test",goldReviewStatus:"pending",goldAdjudicated:false,partition:"test",text:"Texto original de prueba "+prefix+"."}
+  ];
+
+  const firstInput=resourceInput(state,{
+    resourceId:"es-literary-base-001",family:"literary-corpus",format:"jsonl",variantTags:["es"]
+  });
+  await writeFile(state.inputPath,Buffer.from(makeRecords("es","es-base").map(JSON.stringify).join("\n")+"\n","utf8"));
+  const first=await stageOwnLanguageResource(firstInput);
+  assert.equal(first.status,"staged");
+  assert.equal(first.missingFamilyVariantPairs,27);
+  let manifest=JSON.parse(await readFile(join(state.packageRoot,"manifest.json"),"utf8"));
+  assert.deepEqual(manifest.targetVariantTags,["es","es-MX"]);
+  assert.deepEqual(manifest.resources[0].variantTags,["es"]);
+
+  const secondInput=resourceInput(state,{
+    resourceId:"es-literary-mx-001",family:"literary-corpus",format:"jsonl",variantTags:["es-MX"]
+  });
+  await writeFile(state.inputPath,Buffer.from(makeRecords("es-MX","es-mx").map(JSON.stringify).join("\n")+"\n","utf8"));
+  const second=await stageOwnLanguageResource(secondInput);
+  assert.equal(second.status,"staged");
+  assert.equal(second.missingFamilyVariantPairs,26);
+  manifest=JSON.parse(await readFile(join(state.packageRoot,"manifest.json"),"utf8"));
+  assert.equal(manifest.resources.length,2);
+  assert.deepEqual(manifest.resources.map((item)=>item.variantTags),[["es"],["es-MX"]]);
+
+  await assert.rejects(stageOwnLanguageResource(resourceInput(state,{
+    resourceId:"es-literary-unrequested",family:"literary-corpus",format:"jsonl",variantTags:["es-AR"]
+  })),/no pertenecen al alcance objetivo/);
+  assert.equal(JSON.parse(await readFile(join(state.packageRoot,"manifest.json"),"utf8")).resources.length,2);
+});
+
+test("exige declarar explícitamente las variantes que cubre cada JSONL",async t=>{
+  const state=await fixture(t);
+  const input=resourceInput(state,{
+    resourceId:"es-literary-no-scope",family:"literary-corpus",format:"jsonl"
+  });
+  delete input.variantTags;
+  await assert.rejects(stageOwnLanguageResource(input),/requieren --variant-tags explícito/);
   assert.deepEqual(await readdir(state.packageRoot),["manifest.json"]);
 });

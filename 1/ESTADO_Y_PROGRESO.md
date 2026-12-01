@@ -1636,3 +1636,18 @@ El catálogo 1.2.0 añade las etiquetas explícitas de Bokmål y Nynorsk al paqu
 
 **Sin promoción:** no se suministraron corpus reales ni contratos de autor en esta tanda; fixtures sintéticos solo validan lógica; READY_OFFLINE 0/30, G-DATA-30 BLOQUEADO, LNG-012 bloqueado.
 **Validación:** pendiente del workflow de CI del commit final. No declarar verde hasta confirmar build, tests e integración del snapshot.
+
+
+## 2026-11-30 — LNG-011B.4: entrada incremental por variantes
+
+El staging de corpus JSONL ahora requiere `--variant-tags` para indicar una o varias variantes objetivo cubiertas por el archivo. La herramienta comprueba que esos tags pertenezcan al manifiesto y que el JSONL cubra de manera íntegra cada uno; el resto de las variantes del paquete puede recibirse en lotes posteriores y queda visible como brecha. Se evita así exigir un único JSONL que mezcle todas las regiones/variedades de un idioma y se evita promover una variante ausente por declaración.
+
+Se añadieron pruebas de dos lotes en un mismo paquete (`es` y `es-MX`), rechazo de `es-AR` no objetivo y rechazo de `--variant-tags` omitido. La documentación del intake, el contrato JSONL y el formato de paquete reflejan el nuevo flujo.
+
+**Estado de adquisición sin promoción:** no se incorporaron corpus reales en esta tanda. Recursos READY_OFFLINE 0/30; 97 etiquetas objetivo; 0/97 variantes con evidencia aceptada; G-DATA-30 BLOQUEADA; interpretación LNG-012 BLOQUEADA.
+**Validación:** pendiente de la CI del commit final. Los fixtures sintéticos no cuentan como adquisición.
+
+
+## Reconciliación de alcance 97 aplicada en Área 3
+
+La discrepancia entre el snapshot 93 y los 97 tags del catálogo propietario fue corregida en Área 3. La nota histórica es `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`. El catálogo consumidor reconoce `nb`/`nb-NO` y `nn`/`nn-NO` como variantes independientes del grupo `no`. No queda pendiente el ajuste de scope; permanece pendiente la adquisición de datos para esas y todas las demás variantes.

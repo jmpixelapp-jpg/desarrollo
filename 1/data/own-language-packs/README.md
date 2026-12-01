@@ -38,3 +38,8 @@ Usa `npm --prefix 1 run stage:own-data -- --help` para incorporar un archivo loc
 ## Ingreso de corpus literarios/diálogo/gold
 
 Desde LNG-011B.3, estos recursos se aportan como JSONL 1.0.0, una fila por documento, con fuente, titular, variante, script/dirección, derechos/privacidad, originalidad y partición. Cada variante exige tres fuentes/particiones, dos titulares y dos géneros. Los contadores se derivan del texto, no se suministran manualmente. Consulta `docs/LANGUAGE_CORPUS_JSONL.md`; no confundas los fixtures de tests con datos adquiridos.
+
+
+## Recepción progresiva por variante
+
+Cada JSONL de corpus debe pasar `--variant-tags` explícito. Puede seleccionar uno o más tags del manifiesto, y todos los tags seleccionados deben estar completos dentro del archivo. Las variantes no seleccionadas permanecen pendientes y se incorporan en lotes posteriores; la puerta global sigue exigiendo las 14 familias en todas las variantes objetivo.

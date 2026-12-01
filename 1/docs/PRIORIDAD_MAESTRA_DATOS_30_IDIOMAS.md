@@ -280,3 +280,15 @@ La salida añade `documents[]` serializable con identidad, titular/proveedor, va
 **Noruego:** se registran explícitamente `nb`/`nb-NO` (Bokmål) y `nn`/`nn-NO` (Nynorsk) dentro del grupo `no`. Cada una requiere datos propios, no una equivalencia por etiqueta. Árabe, urdu y persa se mantienen como tres idiomas distintos con escritura Arab/RTL; chino simplificado y tradicional como variantes Han.
 
 **Estado:** 0/30 paquetes completos y 0 corpus reales agregados en esta tanda. Las pruebas contienen fixtures sintéticos y no se cuentan como datos. G-DATA-30 continúa BLOQUEADA; LNG-012 continúa bloqueada.
+
+
+## LNG-011B.4 — recepción incremental sin reducir cobertura
+
+El archivo JSONL de literatura, diálogo o gold debe pasar `--variant-tags` con el subconjunto exacto de etiquetas que cubre el recurso. Se permite recibir una o varias variantes en cada lote; cada etiqueta seleccionada debe cumplir por sí misma los mínimos de corpus, fuentes, titulares, géneros y particiones. Las etiquetas no seleccionadas siguen pendientes y se recibirán en recursos/lotes posteriores.
+
+El manifiesto mantiene el catálogo completo de variantes; la cobertura se agrega mediante pares familia × variante. G-DATA-30 sigue requiriendo todas las 14 familias en todas las 97 etiquetas objetivo. No rebajar el alcance ni inferir cobertura por región/idioma vecino.
+
+
+## Reconciliación de alcance 97 aplicada en Área 3
+
+La discrepancia entre el snapshot 93 y los 97 tags del catálogo propietario fue corregida en Área 3. La nota histórica es `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`. El catálogo consumidor reconoce `nb`/`nb-NO` y `nn`/`nn-NO` como variantes independientes del grupo `no`. No queda pendiente el ajuste de scope; permanece pendiente la adquisición de datos para esas y todas las demás variantes.

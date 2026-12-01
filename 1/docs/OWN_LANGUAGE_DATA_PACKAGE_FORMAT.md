@@ -84,7 +84,7 @@ Consolidar fuentes y encargos de textos originales por idioma/variante; recopila
 
 El formato del manifiesto se alimenta mediante `scripts/stage-own-language-resource.mjs`. El CLI copia un único archivo local al paquete del idioma, conserva los bytes originales y calcula SHA-256. No descarga corpus, no normaliza ni convierte datos externos en datos propios.
 
-El recurso debe declarar `project-authored` o `project-commissioned`, `rightsHolderReference: "project"`, una referencia real a la cesión, creador y origen, idioma/variantes, script, dirección y privacidad. La revisión se mantiene `pending` por defecto. Los datos `gold-evaluation` requieren aprobación doble y adjudicación. Los archivos de corpus requieren contadores mínimos contrastables con documentos reales.
+El recurso debe declarar `project-authored` o `project-commissioned`, `rightsHolderReference: "project"`, una referencia real a la cesión, creador y origen, idioma/variantes, script, dirección y privacidad. La revisión se mantiene `pending` por defecto. Los recursos `gold-evaluation` requieren aprobación doble y adjudicación. Los recursos de corpus usan JSONL por documento; el importador calcula los contadores desde los registros y exige mínimos por cada variante incluida en el lote.
 
 La incorporación no significa que el paquete esté completo. Ejecutar `npm --prefix 1 run audit:own-data` y revisar el informe; únicamente `READY_OFFLINE` cuenta para G-DATA-30. El proceso íntegro y ejemplos CLI están en `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`.
 
@@ -96,3 +96,8 @@ Para corpus literario, diálogo y gold, una fila corresponde a un documento fuen
 Las particiones son `development`, `validation` y `test`, con fuentes disjuntas. Por cada variante se exige un mínimo estructural de tres documentos/fuentes, dos titulares y dos géneros. El test queda separado por fuente, incluso entre variantes.
 
 `validateLanguageCorpusJsonl` calcula contadores, hashes de texto, byteLength y evidencia por documento. Los hashes devueltos sobre `text` no acreditan un archivo fuente PDF/DOCX diferente; cuando el original esté en otro formato, su hash, bytes, snapshot y estado de extracción deben acompañarse mediante la ruta documental específica. Gold requiere anotación, dos revisores y adjudicación por documento y del recurso completo.
+
+
+## 11. Lotes de adquisición parciales sin reducir el objetivo
+
+Un recurso puede declarar en `variantTags` un subconjunto de `targetVariantTags`. Esto permite incorporar progresivamente la misma familia para cada variante. El auditor de paquete calcula `missingFamilyVariantPairs` sobre el manifiesto completo; las variantes y familias que aún no se entregaron permanecen bloqueadas. El objetivo de G-DATA-30 sigue siendo la cobertura completa de todos los pares familia × variante.

@@ -278,3 +278,11 @@ Siguiente sesión: seguir adquiriendo/encargando material original y autorizado,
 ## Reconciliación inter-áreas pendiente — catálogo de variantes 97
 
 Leer `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md` antes de cerrar G-DATA-30. Área 1 amplió el manifiesto `no` a seis tags (incluidos `nb`, `nb-NO`, `nn`, `nn-NO`), lo que eleva el alcance a 97. Área 3 publicó un snapshot y helper global de readiness basados en 93. Debe actualizar su snapshot y revisar la validación de etiquetas primarias BCP 47 para mantener nb/nn dentro del paquete no sin fallback. Área 1 no modifica `3/`.
+
+
+**Actualización LNG-011B.4:** la entrada JSONL de corpus permite lotes explícitos por subconjunto de variantes con `--variant-tags`. No obligar a reunir todas las variantes objetivo en un solo archivo; cada tag del lote debe estar completo y las brechas del resto siguen visibles. Ver `docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` y `docs/LANGUAGE_CORPUS_JSONL.md`.
+
+
+## Reconciliación de alcance 97 aplicada en Área 3
+
+La discrepancia entre el snapshot 93 y los 97 tags del catálogo propietario fue corregida en Área 3. La nota histórica es `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`. El catálogo consumidor reconoce `nb`/`nb-NO` y `nn`/`nn-NO` como variantes independientes del grupo `no`. No queda pendiente el ajuste de scope; permanece pendiente la adquisición de datos para esas y todas las demás variantes.

@@ -70,3 +70,13 @@ No sustituir el idioma/variante de origen ni guardar `no` en `variantTag` cuando
 - interpretación LNG-012: BLOQUEADA.
 
 Este documento es una solicitud de integración, no una afirmación de que Área 3 ya incorporó los cambios.
+
+## 7. Resultado de la reconciliación — 2026-11-30
+
+Área 3 aplicó la actualización en los commits `0b1e9465945669c5d82ae18432a081ddaac3ab10` y `c9fd566e4cc39d8985c6d2016e3be79208c68b30`:
+- `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE.no` ahora declara seis tags y el total del catálogo es 97.
+- `isValidBcp47Tag` admite `nb`/`nb-NO` y `nn`/`nn-NO` únicamente bajo el grupo `no`.
+- La prueba de catálogo de Área 3 verifica ahora 30 grupos y 97 tags.
+- La ejecución Area 3 Literary Analysis Quality #46562106480 terminó en success. La integración cruzada del commit `c9fd566` seguía en curso cuando se redactó este registro; comprobarla antes de declarar la reconciliación inter-áreas completamente integrada.
+
+La divergencia del alcance 93/97 quedó corregida en el código publicado de Área 3. Se conserva esta ficha como historial y fuente del razonamiento.

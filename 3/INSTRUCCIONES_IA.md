@@ -245,3 +245,8 @@ Antes de usar MOT como fuente para los 30 idiomas, leer `docs/MOT_EVALUACION_CAN
 ## Matriz consolidada de fuentes candidatas — 30 idiomas
 
 Consultar `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md` después de revisar los documentos individuales de Common Corpus y MOT. La unión de listas aporta 22/30 pistas y deja 8 códigos sin presencia en ambas; esto NO significa adquisición. No cambiar el estado 0/30 hasta recibir originales autorizados, extracción propia de Área 1, verificación de derechos/privacidad/digests, alcance de variantes y gold adjudicado. Investigar los ocho idiomas ausentes con fuentes primarias, no rellenar con traducciones.
+
+
+## Nuevas fuentes candidatas — ocho idiomas sin presencia en Common Corpus/MOT
+
+Antes de continuar la adquisición de hi, sv, he, ro, cs, da, no y ta, leer `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. Es una lista de rutas de búsqueda, no corpus admitidos. Confirmar derechos por documento/release, originalidad, idioma/variante y fuente/titular. No usar JRC-Acquis ni columnas machine-translated de ParlSpeech como corpus monolingüe original. Área 1 debe proporcionar mecanismo de intake y generar extracción/digests; Área 3 no descarga ni vuelve a extraer. Mantener 0/30 hasta readiness y revisión independiente.

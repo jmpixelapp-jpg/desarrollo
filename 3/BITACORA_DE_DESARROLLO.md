@@ -1,3 +1,9 @@
+### 2026-11-30 — Corrección detectada por typecheck de la puerta de corpus
+
+- La primera ejecución de CI de Área 3 (#46549903664) encontró dos errores de tipo: el acumulador mutable de registros rechazados no aceptaba los objetos inmutables congelados que se insertaban. Se ajustó la declaración del acumulador para reflejar exactamente `readonly` en sus propiedades y motivos.
+- Corrección aplicada en `src/multilingual-corpus-readiness.ts`, commit `c7fb5b3f2e8b325205cd7db55313b91a89ffde8b`. El workflow de Área 3 y los workflows cruzados de ese commit se iniciaron; su resultado queda pendiente hasta consulta posterior.
+- No se declara test/build aprobado por el fallo anterior; se espera la ejecución del commit correctivo.
+
 ### 2026-11-30 — Puerta estructural de evidencia de corpus para 30 idiomas
 
 - **Inspección de productor:** lectura de `1/src/language-corpus-manifest.ts`, `1/src/language-corpus-evaluation.ts` y documentación asociada, sin modificar Área 1. El esquema LNG-003D 1.1.0 aporta hashes, longitudes, particiones, etiquetas gold, derechos, privacidad, procedencia y revisores, pero no expresa de forma suficiente original-vs-traducción, proveedor vs titular, disponibilidad/custodia del original, adjudicación explícita ni estado de extracción/snapshot por documento.

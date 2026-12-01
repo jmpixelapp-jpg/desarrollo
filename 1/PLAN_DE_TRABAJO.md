@@ -1282,3 +1282,16 @@ Después, continuar la auditoría de derechos de treebanks y la recepción de re
 Se añadió `auxiliary/LineBreakTest.txt`: el snapshot UCD de referencia queda en 29 archivos / 13.392.795 bytes. El manifiesto, verificador y test se ajustaron a ese total. La prueba cubre datos de conformidad de línea junto con grafemas, palabras y oraciones.
 
 No registrar `BidiTest.txt` como adquirido: la transferencia completa falló y sigue pendiente. La validación CI del manifiesto de 29 archivos es el siguiente chequeo.
+
+
+## Continuidad P0 — actualización 2026-12-01
+
+- [x] Añadir tercer lote léxico candidato (32 conceptos × 30 idiomas base) y actualizar 30 manifiestos a 0.0.4.
+- [x] Verificar desde GitHub los 30 JSONL: 32 filas cada uno, parseo JSON, SHA-256 y byteLength contra su manifiesto.
+- [ ] Ejecutar `npm --prefix 1 run audit:own-data`, typecheck, build y suite completa en un checkout local actualizado.
+- [ ] Obtener revisión lingüística humana y derechos/autoría verificables; los borradores AI-assisted permanecen pending.
+- [ ] Recibir o encargar corpus originales auténticos, diálogo y gold; no sustituirlos por texto sintético.
+- [ ] Completar las 12 familias restantes y las 67 variantes regionales no cubiertas; conservar la separación entre tag base y variantes.
+- [ ] Superar G-DATA-30 (30/30 READY_OFFLINE) antes de iniciar LNG-012.
+
+Detalle de la entrega: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.

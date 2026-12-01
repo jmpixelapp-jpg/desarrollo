@@ -1819,3 +1819,12 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - SHA-256: 30/30 coincidente; byteLength: 30/30 coincidente.
 - Status checks de GitHub para el commit de datos: ninguno reportado por la consulta; no se atribuye CI exitosa.
 - Auditor local `audit:own-data` pendiente; revisión lingüística pendiente en los 30 paquetes.
+
+
+## 2026-12-01 — expansión léxica propia asistida por IA v0.3.0
+
+Se incorporó un tercer lote léxico de 32 conceptos por cada uno de los 30 idiomas base: 960 filas nuevas en 30 JSONL, con manifiestos en versión 0.0.4. Los recursos quedan etiquetados como borrador asistido por IA y todos siguen en revisión pendiente. No se presentan como corpus humano, gold ni datos aprobados.
+
+Verificación remota posterior a la publicación: 30/30 archivos recuperados; 32 filas JSONL parseables por archivo; 960 filas totales; 30/30 SHA-256 y byteLength coinciden con los manifiestos. Resultado limitado a integridad de los bytes y esquema superficial del lote; no es validación lingüística.
+
+Acumulado de los tres paquetes léxicos: 80 borradores por idioma base / 2.400 filas totales. Más las 180 muestras previas de ortografía/Unicode. Cobertura sigue en 2/14 familias y 30/97 variantes (60/1.358 pares declarados); 0/30 READY_OFFLINE; G-DATA-30 continúa bloqueada. No se ejecutaron auditoría oficial local, typecheck, build ni suite completa en esta sesión. El detalle, lista de idiomas, commits y límites está en `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.

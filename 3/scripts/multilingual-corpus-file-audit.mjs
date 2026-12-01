@@ -57,11 +57,11 @@ function contentObservations(text, language) {
  const out=[];
  const chars=Array.from(text);
  if(Array.from(text.trim()).length<40) out.push("canonical-text-short-review");
- if(chars.length>=40&&chars.filter(ch=>/\\s/u.test(ch)).length/chars.length>0.45) out.push("canonical-text-whitespace-heavy-review");
- const blocks=text.split(/\\n\\s*\\n/u).map(x=>x.normalize("NFC").trim().replace(/\\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
+ if(chars.length>=40&&chars.filter(ch=>/\s/u.test(ch)).length/chars.length>0.45) out.push("canonical-text-whitespace-heavy-review");
+ const blocks=text.split(/\n\s*\n/u).map(x=>x.normalize("NFC").trim().replace(/\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
  for(const block of blocks) counts.set(block,(counts.get(block)??0)+1);
  if([...counts.values()].some(n=>n>=2)) out.push("canonical-text-repeated-paragraph-review");
- if(/[\\u202A-\\u202E\\u2066-\\u2069]/u.test(text)) out.push("canonical-text-bidi-control-review");
+ if(/[\u202A-\u202E\u2066-\u2069]/u.test(text)) out.push("canonical-text-bidi-control-review");
  const requirement=LANGUAGE_SCRIPT_CHECKS[language];
  if(requirement&&chars.length>=100){
    const scriptCount=(text.match(requirement.pattern)??[]).length;

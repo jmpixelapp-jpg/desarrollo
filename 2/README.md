@@ -1,6 +1,6 @@
 # Carpeta 2 — Obtención de datos originales
 
-<badge>Fase 2 · Se habilita tras Fase 1</badge>
+**Fase 2 · Se habilita tras Fase 1**
 
 **Objetivo:** producir y almacenar contenido original creado por el proyecto directamente en los 30 idiomas oficiales.
 

@@ -8,7 +8,7 @@
 
 ## Alcance de esta selección
 
-Se adquirieron 28 archivos de texto oficiales, con se calcula en el manifiesto bytes en total (valor exacto en `MANIFEST.json`). La selección cubre:
+Se adquirieron 28 archivos de texto oficiales, con **10.214.045 bytes** en total (valor exacto en `MANIFEST.json`). La selección cubre:
 - Identidad de escrituras, extensiones, bloques, nombres/propiedades y valores.
 - Propiedades básicas y derivadas de caracteres.
 - Ancho East Asian, categorías silábicas/posicionales de escrituras índicas y conformación de formas árabes.

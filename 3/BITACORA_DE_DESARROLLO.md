@@ -3328,3 +3328,9 @@ Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. El docum
 ## 2026-11-30 — LNG-011A.3: Leipzig Corpora y rectificación Common Voice
 
 Se creó `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. El catálogo Leipzig enumera los 30 idiomas objetivo, pero sus datos se derivan de fuentes web y se entregan como oraciones separadas/barajadas; no ofrece los documentos completos. La licencia aplicable por descarga sigue pendiente y no se descargó material. Además se corrigió la auditoría Common Voice tras consultar sus términos legales oficiales: CC0 para uso computacional, acceso por MDC, no espejar ni redistribuir, y prohibición de identificar hablantes. No se incorporó ningún recurso ni cambió 0/30 paquetes propios.
+
+## 2026-11-30 — LNG-011B.2: brief de autoría y recepción de recursos originales
+
+Se detectó y revisó el commit de Área 1 `d4c2f8a389c29ce19bd14fa4d529f4a949bd3289` (`feat(area-1): add safe intake for own language resources`). La herramienta `stage-own-language-resource.mjs` admite archivos locales propios/encargados, conserva bytes y calcula SHA-256; la auditoría local valida archivos y manifiestos. No descarga ni genera recursos.
+
+Se inspeccionaron los 30 manifiestos remotos: todos existen, todos tienen `resources: []`, registry `tracking-only`. Se añadieron el brief `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y el tablero `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. No se contactaron creadores, no hay encargos firmados ni archivos recibidos; no se ejecutó el auditor local. El estado real se mantiene 0/30.

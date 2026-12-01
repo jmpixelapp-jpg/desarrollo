@@ -110,8 +110,9 @@ async function readConfinedFile(root, relativePath, field, findings) {
 /**
  * Audits a JSONL manifest against the actual bytes of source and canonical files.
  * Paths are relative to the manifest directory and may not escape that directory.
- * This checks byte integrity only; it does not prove authorship, rights, privacy,
- * linguistic quality, or the truth of review references. It rejects empty/whitespace-only snapshots, non-NFC text, and unexpected control characters.
+ * Recalculates byte integrity and checks deterministic snapshot defects. It also
+ * emits non-blocking content observations for human review; none proves authorship,
+ * rights, privacy, language identity, or linguistic quality.
  */
 export async function auditMultilingualCorpusManifest(manifestPath) {
   if (typeof manifestPath !== "string" || manifestPath.trim() === "") {

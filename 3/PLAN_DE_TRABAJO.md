@@ -2934,3 +2934,6 @@ La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_
 - [ ] Definir y revisar taxonomías de etiquetas y directrices por idioma/tarea.
 - [ ] Incorporar anotadores humanos independientes, adjudicación documentada y métricas de acuerdo.
 - [ ] Ejecutar typecheck/build/tests en un entorno CI verificable.
+
+
+**Guía de anotación:** el marco común v0.1.0 está en `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md`. No reemplaza los anexos específicos ni la revisión humana; ver el estado 0/97 variantes con anexo aprobado.

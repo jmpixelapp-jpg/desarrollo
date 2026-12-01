@@ -3656,3 +3656,8 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Límites:** un ciclo anotado es una alerta para revisar; no prueba un error narrativo, pues puede haber cronología no lineal, paradojas temporales o anotaciones especializadas. No se extraen relaciones automáticamente del idioma.
 - **Pruebas CI:** pendientes para este conjunto exacto de commits al registrar esta entrada. No declarar aprobado hasta que termine el workflow de Área 3.
 - **Estado COMPRENSIÓN-30:** no cambia; esta mejora es una capacidad estructural del consumidor y no acredita corpus, gold ni comprensión lingüística validada en los 30 idiomas.
+
+
+- **Corrección detectada por CI:** el primer typecheck encontró dos incidencias: el recorrido DFS tenía un error de sintaxis y la unión pública de razones no incluía el nuevo tipo de señal. Ambas se corrigieron antes de aceptar el cambio.
+- **CI de Área 3:** workflow [#46772592035](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592035), commit `fa254a38af1ee88a9cd92d4c6ae7f125bca05969`, terminó **SUCCESS**: typecheck, build y suite automatizada aprobados.
+- **Integraciones cruzadas:** workflows [#46772592034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592034) y [#46772592079](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592079) seguían en ejecución al registrar este resultado; no se declara éxito global.

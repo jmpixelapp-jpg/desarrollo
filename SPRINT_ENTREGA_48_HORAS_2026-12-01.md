@@ -4,6 +4,12 @@
 **Fecha límite objetivo:** 3 de diciembre de 2026 (48 horas desde el inicio del sprint).  
 **Objetivo único:** entregar una versión funcional, integrada y comprobada de las carpetas 1, 2 y 3.
 
+## Incremento de interpretación validado — CI #4201
+
+[GitHub Actions #4201](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733918021) terminó con **success**. La nueva suite de integración de Carpeta 3 procesó los 90 borradores sintéticos originales de Carpeta 1 (3 por cada uno de los 30 idiomas) y confirmó métricas completas para las 30 etiquetas base. `style-metrics` ahora admite los 30 códigos, usa `Intl.Segmenter` cuando existe y reconoce terminadores CJK, árabe e índicos. Esto valida métricas descriptivas sobre las muestras; no certifica gramática, corpus humano ni revisión lingüística.
+
+Además se añadió un ejecutable `3/scripts/analyze-own-language-sample-drafts.mjs` y el comando `npm run samples:analyze --prefix 3 -- --output RUTA`. El workflow #4207 ejecuta ahora la generación de un informe JSON de análisis, aún pendiente de terminar.
+
 ## CI integrada completada — ejecución #4193
 
 [GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382): compilación/typecheck de las tres carpetas, auditoría de paquetes, verificación de muestras originales, ingesta local, suites unitarias de las tres carpetas y pruebas de integración cruzada terminaron correctamente.

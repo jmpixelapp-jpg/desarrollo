@@ -62,3 +62,22 @@ Si no se cumple, Área 3 devuelve parcial o bloqueado y enumera las razones. No 
 ## Límites
 
 El DTO puede contener afirmaciones falsas o desactualizadas si el productor no las verifica. Los campos de estado son evidencia declarada, no una firma criptográfica ni prueba legal. La certificación final exige revisar los originales, sus licencias, las constancias de custodia y el trabajo de anotación por un responsable autorizado.
+
+
+## Ampliación de campos obligatorios para readiness 0.2.0 — 2026-11-30
+
+Área 3 exige conservar desde el manifiesto de Área 1 `kind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition` en el DTO de consumo:
+
+| DTO Área 3 | Manifiesto Área 1 | Regla |
+|---|---|---|
+| recordKind | kind | Solo `single-language` cuenta como corpus monolingüe |
+| goldBaseLanguages | goldBaseLanguages | Debe coincidir exactamente con el idioma evaluado |
+| rightsBasis | rightsBasis | Se rechaza `synthetic` |
+| dataClassification | dataClassification | Se rechaza `synthetic` |
+| piiDisposition | piiDisposition | `deidentified` requiere `redacted` |
+
+La clasificación `owned-nonpersonal` exige `author-owned` o `direct-permission`; `public-nonpersonal` exige `public-domain` u `open-license`. Estos controles son estructurales y no certifican validez jurídica.
+
+**Bloqueos pendientes del productor:** el manifiesto 1.1.0 no declara independientemente `sourceOrigin` ni evidencia explícita de `goldAdjudicated`. Área 1 debe aportar attestations versionadas y verificables. Dos referencias de revisores no prueban adjudicación. Separar proveedor de la fuente y titular de derechos cuando sean entidades distintas.
+
+La sintaxis BCP 47 se valida sin consultar el registro IANA; el formato ISO 15924 se valida sin comprobar pertenencia a un release del registro. `candidate-ready` sigue significando preparado para revisión independiente, nunca adquisición certificada. Ver `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`.

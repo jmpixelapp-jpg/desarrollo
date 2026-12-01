@@ -107,3 +107,10 @@ La primera semilla incorporó 16 registros por idioma; LNG-011B.6 añade 32 conc
 ## Actualización 2026-11-30 — incorporación de orthography-unicode
 
 La adquisición original incluye ahora, en el tag base de cada uno de los 30 idiomas, dos familias declaradas: `lexicon` y `orthography-unicode`. Se han creado 180 muestras ortográficas (6 por idioma), además de 1.440 entradas léxicas. Total de registros: 1.620. Cobertura de familias × variantes: 60/1.358; íntegra y aprobada debe calcularse por auditoría de custodia y revisión. No confundir muestras con 30 variantes regionales completas ni con cierre de G-DATA-30.
+
+
+## Actualización 2026-12-01 — separación de textos originales asistidos y corpus empírico
+
+La revisión de los recursos conservados en `3/data/corpus-original-seed-30/` identifica 157 textos redactados específicamente para el proyecto: 30 semillas base, expansiones de 60, 20 y 47 textos. Los manifiestos de Área 3 los clasifican como `ORIGINAL_AUTHORED_UNREVIEWED`, con autoría asistida por IA, titularidad/revisión humana pendientes y `verifiedRealWorldCorpusContribution: 0`. Por política, no son documentos humanos independientes, no son corpus empíricos ni gold y no pueden elevar el conteo de adquisición de Área 1 ni satisfacer los mínimos por variante.
+
+Estado de adquisición empírica constatado: 0 documentos humanos originales acreditados, 0 documentos admitidos como corpus y 0/97 variantes con readiness empírico. Los 157 textos pueden mantenerse como material original candidato de desarrollo, pero deben seguir separados de los recursos empíricos y de `READY_OFFLINE` hasta que exista evidencia humana original, custodia, cesión directa de derechos, privacidad aprobada y revisión lingüística independiente con adjudicación. No se copiarán desde Área 3 a los paquetes de Área 1 solo para incrementar contadores.

@@ -29,6 +29,12 @@ Las dos primeras no prueban una contradicción. Puede haber subobjetivos, cambio
 
 Las fases y estados de objetivos y motivaciones se validan contra los catálogos admitidos. Valores desconocidos o estados fuera de `supported/ambiguous` producen error de entrada; no se descartan silenciosamente como si fueran anotaciones ambiguas.
 
+## Integración editorial
+
+El adaptador `character-motivation-goal-finding-adapter.ts` convierte las cuatro señales conocidas en hallazgos editoriales `candidate/unreviewed`. Conserva los identificadores de personaje, objetivo y motivación, así como las evidencias exactas del snapshot. Las discrepancias de fase se mantienen informativas; un enlace no resuelto tiene severidad menor y un personaje discordante es una señal de continuidad para revisión. Las señales desconocidas o con evidencia ajena al snapshot se omiten y hacen que el resultado sea parcial.
+
+El test de integración de Áreas 2–3 ejecuta la auditoría, serializa su informe, lo convierte a hallazgos, vuelve a serializar y lo agrega al lote editorial. Verifica la procedencia de las evidencias y que el manuscrito no se modifique.
+
 ## Límites e integración
 
 El módulo consume tipos de objetivo y motivación ya anotados; no extrae entidades, estados ni relaciones del texto. La comparación temporal usa offsets estrictos del snapshot como orden de aparición, que puede diferir de la cronología narrativa. La integración con el productor upstream de Carpeta 2 continúa pendiente. No se activa una nueva capability de runtime ni se modifica el manuscrito.

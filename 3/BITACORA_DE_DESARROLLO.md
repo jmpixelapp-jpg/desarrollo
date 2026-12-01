@@ -3533,3 +3533,5 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - **Adquisición humana:** 0 documentos recibidos/verificados. Esto no detiene la implementación del programa; los fixtures sintéticos se mantienen separados y nunca se consideran corpus auténtico.
 
 - **Iteración 0.2.0:** añadido matching léxico longest-match para zh/ja/th con listas internas de prueba, marcadores `lexicon-match` / `unresolved-grapheme` y pruebas de offsets/abstención epistemológica. No se importaron diccionarios ni corpus. Validación CI pendiente.
+
+- **Incidencia de calidad detectada por CI:** en el commit `9515bb0` el typecheck falló por caracteres de salto de línea escapados introducidos en el fuente. Se reescribió el módulo completo en `adfb42c` y se actualizaron pruebas CJK en `c7ce210`. La nueva ejecución de CI debe verificar la corrección antes de considerar la etapa validada.

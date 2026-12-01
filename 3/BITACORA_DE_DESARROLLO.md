@@ -2881,3 +2881,13 @@ CI de Área 3 detectó que dos mapas de reglas específicas de idioma estaban ti
 La integración Área 2→3 falló en CI #46544661892 por `2/src/narrative-graph-envelope.ts:717`: `readonly JsonValue[]` no asignable a `JsonValue`. Es un error externo al alcance de Área 3; se registra para coordinación y no se modifica el archivo ajeno. La CI del commit de corrección debe confirmar la suite final.
 
 Se crea `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md` para una futura actualización coordinada de contrato; no se cambió el contrato común ni las Áreas 1/2.
+
+## 2026-12-01 — Prueba E2E real de lector TXT para los 30 idiomas
+
+Se creó `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`. Los 30 fixtures pasan por `readTextDocument`, `segmentTextDocument` y `buildCanonicalTextDocumentModel` de Área 1; se verifica reconstrucción exacta, cobertura, longitud UTF-16, mapeo byte↔UTF-16 y recepción en el resolver de snapshots de Área 3. Un segundo caso prueba escrituras mixtas, marca combinante, emoji y ZWJ.
+
+**CI:** Área 3 #46544740772 aprobó typecheck/build y **1082/1082** pruebas en el commit `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`. Esta suite no incluye los tests bajo `tests/integration/`. La prueba nueva E2E sigue pendiente de ejecución.
+
+**Bloqueo:** los workflows Área 2→3 #46544741014 y global #46544740756 no alcanzan las suites: el typecheck de Área 2 falla en `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). No se modifica fuera de `3/`.
+
+**Límites:** TXT UTF-8 con idioma pasado explícitamente; no valida detección, variante, OCR ni EPUB/DOCX/PDF. No se declara cobertura 30/30 de adquisición.

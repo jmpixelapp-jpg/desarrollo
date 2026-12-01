@@ -6,6 +6,12 @@ Paquete TypeScript autónomo para análisis literario, continuidad y evaluación
 
 Capacidades iniciales: `text-quality`, un conjunto acotado de reglas deterministas y experimentales de puntuación, concordancia nominal y concordancia sujeto-verbo con evidencia UTF-16 y retención limitada de candidatos, y `style-metrics`, un informe descriptivo de recuentos y distribución de longitud de oraciones. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
 
+## Fixtures multilingües sintéticos
+
+La suite de pruebas contiene muestras originales sintéticas para las **97 etiquetas BCP-47** del catálogo: 30 etiquetas base y 67 variantes regionales/no base. Los archivos están en [fixtures/synthetic-multilingual](fixtures/synthetic-multilingual/README.md), con el detalle regional en [REGIONAL-67-README.md](fixtures/synthetic-multilingual/REGIONAL-67-README.md).
+
+La prueba `tests/multilingual-synthetic-fixtures.test.mjs` verifica cobertura única de las 97 etiquetas, metadatos de escritura, normalización NFC y rechazo de los registros sintéticos por `assessMultilingualCorpusReadiness`. Estas muestras solo ejercitan rutas técnicas: **no son corpus humano, no validan autenticidad regional y no deben contabilizarse como adquisición**. La ejecución local se realiza con `npm test`; no se declara CI aprobada hasta disponer de un resultado verificable.
+
 ## Desarrollo
 
 Requiere Node.js 22.13 o superior y TypeScript 5.9 como herramienta de desarrollo.

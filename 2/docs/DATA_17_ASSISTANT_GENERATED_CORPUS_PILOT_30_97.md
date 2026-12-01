@@ -1,0 +1,108 @@
+# DATA-17 — Paquete piloto de contenido original asistido por IA para QA multilingüe
+
+**Versión:** 0.1.0  
+**Fecha de creación:** 2026-12-01  
+**Área:** 2 — Inteligencia narrativa  
+**Paquete Área 2:** 0.12.64  
+**Estado:** DATOS CREADOS; AUDITOR PROPIO IMPLEMENTADO; CI PENDIENTE  
+**Titularidad/procedencia declarada:** material original generado dentro del proyecto con asistencia de IA.  
+**Política:** cero contenido de terceros.
+
+## 1. Instrucción de continuidad del propietario
+
+El propietario indicó que cualquier material o herramienta que haga falta para continuar debe crearse dentro del propio proyecto y documentarse. En respuesta, Área 2 crea un paquete de QA multilingüe propio. Esta decisión no modifica la política de contenido 100 % original ni permite atribuir autoría humana a textos generados por IA.
+
+Cuando una dependencia sea realmente humana —por ejemplo, revisión nativa competente o una autoría humana empírica requerida por las puertas oficiales— no se inventarán personas, firmas, contratos, derechos ni validaciones. El sistema seguirá desarrollándose con material original asistido por IA, claramente separado, mientras las dependencias humanas permanecen identificadas como pendientes.
+
+## 2. Archivos creados
+
+- `data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl`: 291 documentos originales breves.
+- `data/assistant-generated-corpus-pilot/registry.json`: registro versionado de idioma, tags, escrituras, dirección, procedencia, bytes y SHA-256.
+- `scripts/audit-assistant-generated-corpus.mjs`: auditor ejecutable que valida el registro, los 291 JSONL, la cobertura por tag y ejecuta el observador propio de superficie.
+- `tests/assistant-generated-corpus-pilot.test.mjs`: pruebas de integridad, procedencia, exclusión de datos humanos/gold y ausencia de variantes.
+
+## 3. Cobertura declarada del paquete
+
+| Elemento | Cantidad |
+|---|---:|
+| Idiomas base | 30 |
+| Variantes BCP 47 del manifiesto auditado | 97 |
+| Documentos AI-assisted | 291 |
+| Documentos por variante | 3 |
+| Géneros de QA | fiction, memoir, dialogue |
+| Particiones técnicas | development, validation, test |
+| Archivos de corpus | 1 JSONL |
+
+El inventario de tags se tomó de los 30 manifiestos de Área 1 inspeccionados y se fija en el registro del paquete para que el test sea reproducible. Incluye tags base, regionales y los seis tags noruegos declarados (no/nb/nn y sus regiones).
+
+## 4. Procedencia y clasificación obligatorias
+
+Cada fila incluye:
+
+- `authorshipClass: assistant-generated-original-draft`
+- `creatorReference: assistant:openai-gpt-6`
+- `origin: project-created-ai-assisted`
+- `humanAuthored: false`
+- `humanReviewStatus: pending-native-speaker-review`
+- `goldStatus: not-gold`
+- `empiricalStatus: non-human-empirical`
+- `thirdPartyContentUsed: false`
+- `productIntakeEligible: false`
+
+No se usó scraping, corpus público/privado, obra de dominio público, traducción de terceros, biblioteca de corpus ni API de terceros. Los textos breves fueron redactados originalmente para el propio paquete por el asistente y quedaron registrados como borradores asistidos por IA.
+
+## 5. Límite regional deliberado
+
+Los tres textos de cada idioma base se reutilizan para los tags de variante de ese idioma. El texto es neutral y **no está dialectalizado ni revisado por hablantes regionales**. Para chino se preparan formas de escritura simplificada/tradicional coherentes con los tags Hans/Hant y zh-CN/TW/HK, pero esto tampoco equivale a evaluación nativa.
+
+Por tanto, el paquete sirve para comprobar:
+- routing de los 97 tags;
+- preservación de los metadatos de variante;
+- observación de escrituras y direcciones;
+- procesamiento de textos originales en las 30 escrituras/idiomas previstos;
+- spans, offsets UTF-16, estructura, unidades textuales y regresiones mecánicas.
+
+No sirve para demostrar dialecto, naturalidad regional, competencia nativa, precisión lingüística, representatividad, corpus empírico ni gold.
+
+## 6. Integridad del archivo
+
+- Ruta: `2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl`
+- Filas: 291
+- UTF-8: 251.882 bytes
+- SHA-256: `fdab113c596092a650c97e5e4c93bd330f7119e1508a7560a0d231428a32c347`
+
+El auditor recalcula el tamaño UTF-8 y SHA-256 con la implementación propia del proyecto antes de procesar documentos.
+
+## 7. Auditoría ejecutable
+
+Comando:
+
+```sh
+npm --prefix 2 run audit:assistant-corpus
+```
+
+El comando construye el paquete y ejecuta `scripts/audit-assistant-generated-corpus.mjs`. La auditoría verifica 30 idiomas, 97 variantes, 291 IDs, particiones/géneros, procedencia exacta, escrituras/dirección y checksums; después ejecuta `observeNarrativeSourceSurface` de Área 2 sobre cada fila.
+
+Por documento, registra estado complete/partial del observador, puntos de código procesados, spans UTF-16 comprobados, candidatos de oración/unidad y unidades no procesadas. Nunca imprime el texto fuente. El reporte separa métricas por idioma y por variante.
+
+Un estado técnico de auditoría completa solo indica que el propio paquete QA tiene estructura, procedencia, integridad y ejecución reproducible. Los resultados parciales del extractor se conservan como parciales y no se ocultan.
+
+## 8. Exclusión de las puertas oficiales
+
+Este paquete permanece fuera de los manifiestos de Área 1 y del intake productivo. No debe copiarse a `manifest.resources`, a `literary-corpus`, `dialogue-corpus` o `gold-evaluation`. Tampoco debe convertirse en entradas humanas o gold.
+
+- G-DATA-30: **sin cambio, 0/30**.
+- G-EXTRACT-30 integral: **sin cambio, 0/30**.
+- Corpus literario/dialogal humano recibido: **0 documentos**.
+- Interpretación: **BLOQUEADA**.
+- Efecto del auditor: `gateEffect: none`.
+
+El paquete solo habilita QA del software con material original asistido por IA. Para cambiar el estado empírico hacen falta originales humanos internos del proyecto, revisión competente y evidence real por idioma/variante, conforme a la política rectora.
+
+## 9. Continuidad obligatoria
+
+1. Ejecutar la CLI y revisar sus métricas complete/partial por las 97 variantes.
+2. Corregir bugs de observación, spans, Unicode, estructura y reportes que sean reproducibles.
+3. Añadir nuevos documentos sintéticos propios cuando hagan falta casos de prueba, marcándolos de la misma forma.
+4. No reutilizar el paquete para aprobar interpretación ni para inflar G-DATA-30/G-EXTRACT-30.
+5. Mantener la búsqueda/recepción de corpus humano original como bloqueo separado; nunca simular las firmas o revisiones requeridas.

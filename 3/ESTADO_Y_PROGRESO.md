@@ -3041,3 +3041,15 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Se añadió diagnóstico de bloqueos al test integral en commit `e3fb257ff4d4574deddec261e67dd74b6f7b71c0`; sus ejecuciones CI estaban en curso al registrar esta nota.
 - El primer test integral falló porque los hashes del fixture no eran únicos entre documentos; se corrigió generando digests específicos por variante/documento. El fallo se conserva como antecedente técnico y no se contabiliza como adquisición.
 - Estado real: 0 originales acreditados, 0/97 variantes aceptadas, 0/291 documentos mínimos recibidos y 0/30 paquetes READY_OFFLINE.
+
+
+## Corpus semilla original redactado para el proyecto — 2026-11-30
+
+- Se incorporó `data/corpus-original-seed-30/corpus.jsonl`: 30 textos de microficción compuestos individualmente en los 30 idiomas base. No son traducciones entre sí ni se incorporó contenido de terceros.
+- Se incorporó el manifiesto `data/corpus-original-seed-30/manifest.json`, con SHA-256 fijado: `798ccdda0e7348f5cdc7564c7763d5d47134f5486a044025259ee5f8f8b6297e`.
+- Los textos son de autoría asistida en esta sesión; titularidad humana/proyecto y revisión lingüística independiente siguen pendientes. No se atribuye validación nativa ni adjudicación gold.
+- Se añadió `tests/original-seed-corpus-30.test.mjs` para cobertura 30/30, unicidad, procedencia declarada, no traducción y verificación SHA-256.
+- **Límite esencial:** este corpus es original redactado, no observaciones ni documentos recopilados del mundo real. No cuenta para adquisición empírica, para el mínimo de 291 documentos, para las 97 variantes ni para READY_OFFLINE. No se alteran los estados de adquisición verificada.
+- Documentación: `docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md`.
+- Commits de los artefactos: corpus `86f503339564685534627609535aed00a8c6816d`; manifiesto `67b918f25f97a038b49b0ddb51645d82dc395304`; test `39c1bd382c7fc9266d4e5f13ff4e7435b7dc0fc3`; documentación `881f2628616f8064651054f8779da493a9d60952`.
+- CI de este avance: pendiente de consulta; no se declara aún suite aprobada.

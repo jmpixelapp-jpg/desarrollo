@@ -51,12 +51,11 @@ test("clasifica los signos tailandeses de sección y capítulo fuera de la puntu
   const result = observeNarrativePunctuation(snapshot("th", text));
   const sectionMarks = result.marks.filter(mark => mark.role === "section-boundary");
   assert.equal(result.status, "complete");
-  assert.deepEqual(sectionMarks.map(mark => mark.surface), ["๚", "๛"]);
+  assert.deepEqual(sectionMarks.map(mark => mark.surface), ["๚", "๚", "๛"]);
   assert.deepEqual(sectionMarks.map(mark => [mark.start, mark.end]), [
-    [text.indexOf("๚"), text.indexOf("๚") + 1],
-    [text.indexOf("๛"), text.indexOf("๛") + 1]
+    ...[...text.matchAll(/๚|๛/gu)].map(match => [match.index, match.index + match[0].length])
   ]);
-  assert.equal(result.countsByRole["section-boundary"], 2);
+  assert.equal(result.countsByRole["section-boundary"], 3);
   assert.equal(result.countsByRole["other-mark"], 0);
   assert.equal(result.countsByRole["sentence-terminal"], 0);
 });

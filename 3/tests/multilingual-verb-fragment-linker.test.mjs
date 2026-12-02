@@ -10,3 +10,21 @@ test("supports unspaced Chinese surface candidates conservatively",()=>{const r=
 test("reports accounting without treating links as unique syntax",()=>{const r=linkMultilingualVerbalFormsToFragments(snap("pt","Ela vai, porque ele vem."));assert.equal(r.counts.links,r.links.length);assert.equal(r.counts.unassignedVerbCandidates,r.unassigned.length);assert.ok(r.counts.linkedVerbCandidates<=r.counts.verbalCandidates);});
 test("keeps source snapshot unchanged",()=>{const s=snap("fr","Elle va, mais il vient.");const before=s.text;linkMultilingualVerbalFormsToFragments(s);assert.equal(s.text,before);});
 test("returns immutable top-level collections",()=>{const r=linkMultilingualVerbalFormsToFragments(snap("de","Sie geht, weil er kommt."));assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.links));assert.ok(Object.isFrozen(r.unassigned));});
+
+test("indexes verbal candidates by fragment span in long documents",()=>{
+ const text=Array.from({length:400},()=>"She went home because he came late.").join(" ");
+ const result=linkMultilingualVerbalFormsToFragments(snap("en",text));
+ assert.ok(result.counts.verbalCandidates>=800);
+ assert.ok(result.counts.fragmentHypotheses>=400);
+ assert.ok(result.links.length>0);
+ for(const link of result.links){
+  assert.ok(link.verbalEvidence.length>0);
+  for(const evidence of link.verbalEvidence){
+   assert.ok(evidence.start>=link.fragmentEvidence.start);
+   assert.ok(evidence.end<=link.fragmentEvidence.end);
+   assert.equal(text.slice(evidence.start,evidence.end),evidence.excerpt);
+  }
+ }
+ assert.equal(result.counts.links,result.links.length);
+ assert.equal(result.counts.unassignedVerbCandidates,result.unassigned.length);
+});

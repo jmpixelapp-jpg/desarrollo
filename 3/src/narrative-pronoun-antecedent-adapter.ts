@@ -62,7 +62,7 @@ function requireString(value: unknown, label: string, max = 256): asserts value 
   }
 }
 
-function requireMessageList(value: unknown, label: string): readonly string[] {
+function requireCanonicalId(value: unknown, label: string, max = 256): asserts value is string {\n  requireString(value, label, max);\n  if (value !== value.trim()) {\n    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores.");\n  }\n}\n\nfunction requireMessageList(value: unknown, label: string): readonly string[] {
   if (!Array.isArray(value) || value.length > 1_000) {
     throw new TypeError(label + " debe ser una lista de mensajes acotada.");
   }
@@ -120,7 +120,7 @@ function adaptFinding(
   if (!isRecord(raw) || raw.kind !== "pronoun-antecedent") {
     throw new TypeError("findings[" + index + "] no es un hallazgo pronoun-antecedent.");
   }
-  requireString(raw.id, "finding.id", 1_500_000);
+  requireCanonicalId(raw.id, "finding.id", 1_500_000);
   if (!isRecord(raw.value)) throw new TypeError("findings[" + index + "].value no es válido.");
   const value = raw.value;
   if (value.projectId !== snapshot.projectId ||
@@ -147,7 +147,7 @@ function adaptFinding(
     if (!isRecord(candidate) || !isRecord(candidate.mention)) {
       throw new TypeError("El candidato " + candidateIndex + " está mal formado.");
     }
-    requireString(candidate.entityId, "candidate.entityId");
+    requireCanonicalId(candidate.entityId, "candidate.entityId");
     requireString(candidate.entityKind, "candidate.entityKind", 128);
     requireString(candidate.mention.matchedForm, "candidate.mention.matchedForm", 160);
     if (candidate.entityKind !== "character" ||
@@ -274,7 +274,7 @@ export function adaptNarrativePronounAntecedents(
         finding.extractor.name !== "narrative-intelligence/pronoun-antecedents") {
       throw new TypeError("La procedencia del hallazgo " + index + " no corresponde al extractor pronominal.");
     }
-    requireString(finding.id, "finding.id", 1_500_000);
+    requireCanonicalId(finding.id, "finding.id", 1_500_000);
     if (findingIds.has(finding.id)) {
       throw new RangeError("La respuesta repite un identificador de hallazgo pronominal.");
     }

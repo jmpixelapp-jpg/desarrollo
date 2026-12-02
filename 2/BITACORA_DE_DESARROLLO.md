@@ -2739,3 +2739,20 @@ El error del primer workflow queda registrado como fallo real, no se oculta. El 
 **Fallo fuera de alcance:** el mismo workflow globaliza en failure porque el typecheck/build de Carpeta 3 falla en seis referencias de tipos dentro de `3/src/` (incluidos parámetros implícitos any y un destino tipado como never). No se modificó Carpeta 3. La integración real 2→3 queda bloqueada por ese error externo.
 
 **Puertas y cautelas:** el éxito de suite/auditoría comprueba comportamiento técnico sobre fixtures y borradores sintéticos, no rendimiento empírico humano por variante. RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; gold 0; interpretación BLOQUEADA.
+
+
+## 2026-12-01 — DATA-38: preservar controles de formato invisibles (paquete 0.12.89)
+
+**Brecha observada:** `isPunctuationCodePoint` incluía todo U+2000–U+206F, lo que trataba algunos controles Unicode invisibles como puntuación y podía introducir cortes falsos en spans RTL o con marcas de unión/dirección.
+
+**Implementación en `src/source-text-units.ts` 0.3.0:** se excluyen los controles U+200B–U+200F, U+202A–U+202E, U+2060–U+206F y U+FEFF de la clasificación de puntuación. U+200B ZERO WIDTH SPACE se clasifica como separador explícito, conservando superficie y offsets UTF-16. ZWNJ/ZWJ y marcas direccionales/de aislamiento permanecen en las unidades, sin eliminarse ni normalizarse.
+
+**Pruebas nuevas (3):** ZWNJ en persa y urdu por ruta integrada; LRM/RLM/WORD JOINER/bidi isolates en persa/árabe/hebreo; U+200B entre candidatos tailandeses con offsets exactos.
+
+**Archivos:** `src/source-text-units.ts`, `tests/source-text-units.test.mjs`, `package.json`, `docs/SOURCE_TEXT_UNITS-0.3.0.md`, `INDICE_OPERATIVO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora; todos dentro de Carpeta 2.
+
+**Commits:** implementación `3d83ffc89049f8aa351e67f9e19bce8d5a9bb3df`; índice `b2b2938b838e24cab2f76119b7c48040c14fd61e`; plan `79170f27ad26fd3211732ccd77a15360ae90cacc`; estado `c5b30c7978ebe5c1a3774b5272a0350964d847c1`; esta entrada de bitácora en un commit posterior.
+
+**Validación:** las tres pruebas están añadidas. No se declara ejecución ni typecheck/build hasta leer CI del HEAD documental final. Son fixtures técnicos originales, no corpus humano/gold ni validación de variantes.
+
+**Puertas sin cambio:** RUNTIME-30 0/30, G-DATA-30 0/30 y G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA. Sin dependencias ni ediciones fuera de 2/.

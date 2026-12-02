@@ -58,6 +58,13 @@ export function bridgeMultilingualEventsToParticipants(input:{
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
  const usedDependencies=new Set<number>();
+ const dependencyBuckets=new Map<string,number[]>();
+ for(let j=0;j<deps.links.length;j++){
+  const d=deps.links[j]!;
+  const key=JSON.stringify([d.entityId,d.mentionEvidence.projectId,d.mentionEvidence.documentId,
+   d.mentionEvidence.revision,d.mentionEvidence.start,d.mentionEvidence.end,d.mentionEvidence.excerpt]);
+  const bucket=dependencyBuckets.get(key)??[];bucket.push(j);dependencyBuckets.set(key,bucket);
+ }
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(!e||(e.annotationOrigin!=="human-authored"&&e.annotationOrigin!=="synthetic-test")||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
@@ -67,13 +74,10 @@ export function bridgeMultilingualEventsToParticipants(input:{
    e.mentionEvidence.documentId!==documentId||e.mentionEvidence.revision!==revision||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
    throw new RangeError("El enlace narrativo de entidad no corresponde al snapshot o a su evidencia.");
-  const matches:number[]=[];
-  for(let j=0;j<deps.links.length;j++){
-   const d=deps.links[j]!;
-   if(d.entityId===e.entityId&&sameEvidence(d.mentionEvidence,e.mentionEvidence)) matches.push(j);
-  }
+  const matchKey=JSON.stringify([e.entityId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,
+   e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
-  const candidates=matches.filter(j=>!usedDependencies.has(j));
+  const candidates=(dependencyBuckets.get(matchKey)??[]).filter(j=>!usedDependencies.has(j));
   if(candidates.length!==1){unmatchedEvent.push(i);if(candidates.length>1||e.status==="ambiguous")ambiguousEvents.add(e.eventId);continue;}
   const j=candidates[0]!,d=deps.links[j]!;
   // The event report supplies the mention evidence; dependency bridge guarantees exact-span linking.

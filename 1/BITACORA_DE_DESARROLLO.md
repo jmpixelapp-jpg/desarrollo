@@ -2002,3 +2002,15 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Límites:** revisión competente nativa/regional, derechos y privacidad pendientes. No se presenta como corpus humano ni gold; no se afirma representatividad o norma regional. No se ejecutaron typecheck/build/CI por tratarse de datos y documentación.
 
 **Próximo avance:** crear datos morfológicos/sintácticos candidatos específicos de variantes y ampliar contenido base en distintos registros.
+
+## 2026-12-01 — OWN-REGIONAL-MORPH-SYNTAX-134
+
+**Objetivo:** ampliar material morfológico y sintáctico candidato en las 67 variantes adicionales.
+
+**Archivo de datos:** `data/own-language-packs/drafts/own-regional-morphology-syntax-134-v0.1.0.jsonl`. Se añadieron 134 registros: 67 paradigmas/estrategias morfológicas y 67 oraciones con subordinada, principal, nexo y relación candidata. Todas las filas mantienen tag regional exacto, autoría original asistida, revisión pendiente y no integración.
+
+**Verificación post-publicación:** recuperación desde `main`; 134 filas JSONL válidas; 67 tags exactos; 134 IDs únicos; dos familias por tag; offsets UTF-16 de conectores y cláusulas verificados contra la oración. Tamaño UTF-8 187712 bytes; SHA-256 `9df05f35e56766c31e087dc35c91221de55f9f3fb3d4353605413318b6662015`. Commit del archivo: `73d4b8065c9b8fe3b969d36fe23d5785184a75e9`. Ficha técnica: `docs/OWN_REGIONAL_MORPHOLOGY_SYNTAX_134.md`.
+
+**Límites:** son borradores creados por IA, no corpus humano, gold ni normas regionales certificadas. Revisión por hablantes competentes, derechos y privacidad pendientes. Los tags de escritura/territorio amplio no demuestran por sí solos una variante gramatical diferente. No se ejecutaron typecheck/build/CI porque no se modificó runtime.
+
+**Siguiente paso:** añadir nuevos paradigmas verbales, concordancia y subordinación en cada uno de los 30 idiomas base; mantener separados los contadores de contenido, aprobación, corpus humano, gold y runtime.

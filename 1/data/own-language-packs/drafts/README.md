@@ -117,3 +117,7 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Morfología y sintaxis regional — 67 tags / 134 registros (2026-12-01)
 
 `own-regional-morphology-syntax-134-v0.1.0.jsonl` añade un registro morfológico y uno sintáctico por cada una de las 67 variantes regionales adicionales. Incluye paradigmas flexivos o construcciones analíticas y oraciones con spans UTF-16. Se mantiene como borrador asistido, con revisión nativa/regional, derechos y privacidad pendientes; no es corpus humano ni gold y no se integra a manifiestos. Bytes: 187712. SHA-256: `9df05f35e56766c31e087dc35c91221de55f9f3fb3d4353605413318b6662015`. Ficha: `docs/OWN_REGIONAL_MORPHOLOGY_SYNTAX_134.md`.
+
+## Paradigmas verbales y sintaxis causal — 30 idiomas (2026-12-01)
+
+`own-original-verb-syntax-60-v0.1.0.jsonl` añade 60 registros, dos por cada idioma base: 30 paradigmas verbales y 30 oraciones con subordinación causal. El archivo fue recuperado desde `main` y se verificaron filas, códigos, IDs, spans UTF-16, bytes y SHA-256. Sigue como borrador asistido, no empírico ni gold, fuera de manifiestos. Revisión nativa, derechos y privacidad pendientes. Ficha: `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`.

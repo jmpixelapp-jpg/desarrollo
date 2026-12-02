@@ -74,7 +74,7 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   bn:["সে দরজা খুলল।","এদিকে","সে চলে গেল।"],
   ur:["اس نے دروازہ کھولا۔","اسی دوران","وہ چلا۔"],
   tr:["Mara kapıyı açtı.","Bu sırada","Mara ayrıldı."],
-  pl:["Mara otworzyła drzwi.","W międzyczasie","Mara odeszła."],
+  pl:["On otworzył drzwi.","W międzyczasie","On odszedł."],
   sv:["Mara öppnade dörren.","Under tiden","Mara lämnade."],
   fa:["او در را بازکرد.","در همین حال","او رفت."],
   id:["Mara membuka pintu.","Sementara itu","Mara pergi."],

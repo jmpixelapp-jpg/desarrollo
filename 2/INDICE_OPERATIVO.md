@@ -124,3 +124,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Corpus: 582 escritos únicos, seis por tag (cuatro literarios y dos dialogales); 180 base + 402 regionales.
 - Ejecutor: reporte `dialogueStructure` para comprobar 194 diálogos y 97/97 tags con dos muestras.
 - Paquete Área 2: 0.26.0; CI 46830178224 confirmó 582/582 completos y suite Área 2 1.021/1.021 pass.
+
+
+## DATA-62 — prueba de presupuesto limitado sobre las 97 narraciones
+- [Ficha DATA-62](docs/DATA_62_BUDGET_TAIL_97_VARIANTS.md): prueba integrada de `maxCodePoints: 32` sobre las 97 narraciones largas.
+- Aceptación: estado partial, cola exacta hasta longitud UTF-16, máximo 32 puntos de código y sin exponer texto fuente.
+- Paquete Área 2: 0.27.0; CI pendiente.

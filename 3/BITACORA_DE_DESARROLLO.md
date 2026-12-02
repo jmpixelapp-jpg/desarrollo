@@ -1333,3 +1333,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se ajustó la expectativa de la prueba española y se añadió una regresión con tres oraciones para impedir que el contexto de la oración anterior o posterior se cuele en los fragmentos.
 - Commits: implementación `cc08c18071a0f6c9a72347edb4741dadcb9127b1`; pruebas `ff7db622cfcd8fd483ef91ce4bb4a965d6558e88`.
 - CI pendiente. Los fragmentos siguen siendo hipótesis geométricas, no análisis de cláusulas.
+
+
+## 2026-12-02 — regresiones multilingües de fragmentos
+
+- Se añadieron pruebas de conectores compuestos en francés (`parce que`) para verificar que el disparador completo se excluye de ambos fragmentos y que el texto posterior empieza después de la expresión completa.
+- Se añadió una prueba de puntuación española que comprueba que los fragmentos a ambos lados de la coma no invaden las oraciones contiguas.
+- La suite específica del commit `ff7db622cfcd8fd483ef91ce4bb4a965d6558e88` terminó correctamente; el primer workflow integral `46853944858` había fallado por ejecutar el código corregido con la expectativa antigua del test previo. La ejecución posterior `46853970916` pasó, y el workflow integral de documentación `46853992890` también pasó, incluyendo ambas suites e integración 2→3.
+- Nuevas regresiones: commit `2353a5d723814c8a1133da3006a9445871f86255`. Validación de este último commit pendiente.

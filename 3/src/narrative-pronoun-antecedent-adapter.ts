@@ -250,14 +250,33 @@ export function adaptNarrativePronounAntecedents(
     throw new TypeError("processedReferences debe coincidir con la cantidad de hallazgos recibidos.");
   }
   const versions = new Set<string>();
+  const findingIds = new Set<string>();
+  const pronounRanges = new Set<string>();
   const references = discovery.findings.map((finding: unknown, index: number) => {
     if (!isRecord(finding) || !isRecord(finding.extractor) ||
         finding.extractor.name !== "narrative-intelligence/pronoun-antecedents") {
       throw new TypeError("La procedencia del hallazgo " + index + " no corresponde al extractor pronominal.");
     }
+    requireString(finding.id, "finding.id", 1_500_000);
+    if (findingIds.has(finding.id)) {
+      throw new RangeError("La respuesta repite un identificador de hallazgo pronominal.");
+    }
+    findingIds.add(finding.id);
     requireString(finding.extractor.version, "extractor.version", 64);
     versions.add(finding.extractor.version);
-    return adaptFinding(finding, index, snapshot as unknown as DocumentSnapshot);
+    const reference = adaptFinding(finding, index, snapshot as unknown as DocumentSnapshot);
+    const rangeKey = JSON.stringify([
+      reference.pronounEvidence.projectId,
+      reference.pronounEvidence.documentId,
+      reference.pronounEvidence.revision,
+      reference.pronounEvidence.start,
+      reference.pronounEvidence.end
+    ]);
+    if (pronounRanges.has(rangeKey)) {
+      throw new RangeError("La respuesta repite la misma referencia pronominal en el mismo snapshot.");
+    }
+    pronounRanges.add(rangeKey);
+    return reference;
   });
   if (versions.size > 1) throw new TypeError("Una respuesta no puede mezclar versiones del extractor pronominal.");
   const warnings = requireMessageList(discovery.warnings, "discovery.warnings");

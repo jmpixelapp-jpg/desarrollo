@@ -2176,3 +2176,11 @@ Total objetivo: **1.067 escritos**, 330 base + 737 regionales, once por tag. Dis
 Run [46841690175](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841690175), commit `e1f8b45707c40589e5571505892e3b9ab0a2eee0`: typecheck/build independiente de Carpeta 2, suite y auditoría QA 30/97 aprobados. La suite registró 1.028/1.028 pruebas correctas (0 fallos). El observador confirmó 30 idiomas, 97 tags, 330 documentos base, 737 regionales, 1.067/1.067 documentos completos, 0 parciales, 231.299 unidades procesadas, 1.067 textos únicos, 291 narraciones cortas (3/tag), 194 descripciones (2/tag), 194 cartas (2/tag), 291 diálogos (3/tag), 0 discrepancias de escritura y 0 de dirección. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. Ese resultado no corresponde al build, suite ni auditoría de Carpeta 2.
 
 Carpeta 2: typecheck/build, suite y auditoría QA 30/97 aprobados en el commit de DATA-68. El flujo conjunto falló en el build independiente de Carpeta 3; por ello no se ejecutó la integración 2→3. Los contadores empíricos G-DATA-30/G-EXTRACT-30 no cambian y la fase de interpretación sigue bloqueada.
+
+## DATA-69 — tercera descripción original en los 97 tags (2026-12-02)
+
+Se añadieron 97 descripciones originales únicas de un párrafo, una por cada tag (30 base +67 regionales). Siete shards contienen ahora 1.164 escritos únicos, doce por tag: 360 base, 804 regionales, 873 literarios y 291 dialogales. La distribución incorpora tres narraciones cortas, tres descripciones, tres diálogos, dos cartas y una narración larga.
+
+El preparador y las pruebas fueron ampliados para el séptimo shard, el tercer género descriptivo, la métrica de 291 descripciones y la adquisición completa del conjunto.
+
+**CI DATA-69:** pendiente. No declarar los 1.164 textos procesados completos hasta confirmar el run de typecheck/build, suite y QA sobre el commit final. Los gates empíricos no cambian; interpretación bloqueada.

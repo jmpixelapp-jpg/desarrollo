@@ -1,6 +1,6 @@
 {
   "name": "motor-literario-narrative-intelligence",
-  "version": "0.12.97",
+  "version": "0.12.98",
   "private": true,
   "type": "module",
   "description": "Paquete autónomo de inteligencia narrativa para Motor Literario",
@@ -16,7 +16,8 @@
     "audit:own-punctuation-drafts": "npm run build && node scripts/audit-own-punctuation-drafts.mjs",
     "prepare:original-intake": "node scripts/prepare-original-source-intake.mjs",
     "audit:original-intake": "npm run build && node scripts/audit-original-source-intake.mjs",
-    "observe:source-text": "npm run build && node scripts/observe-source-text.mjs"
+    "observe:source-text": "npm run build && node scripts/observe-source-text.mjs",
+    "ingest:source-corpus-jsonl": "npm run build && node scripts/ingest-source-corpus-jsonl.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1,17 +1,18 @@
-# CONTINUIDAD VIGENTE DATA-55 — COBERTURA ESCRITA DE 97 TAGS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-57 — CUATRO GÉNEROS EN LOS 97 TAGS (2026-12-02)
 
-**Orden del propietario:** producir, almacenar y procesar los escritos originales en todos los idiomas y variantes del proyecto. No esperar textos humanos certificados. Identificar autoría asistida por IA sin falsear escritura humana ni gold.
+**Orden del propietario:** producir y preparar los escritos originales en los 30 idiomas y sus 97 tags. No esperar textos humanos certificados. Marcar la procedencia real como creación original asistida por IA; no atribuir autoría humana ni gold.
 
-**Resultado implementado y medido:** 187 escritos únicos distribuidos entre los 97 tags del catálogo local: 30 códigos base con cuatro géneros cada uno (120 documentos), más 67 escenas originales para las variantes adicionales. CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 187/187 extracciones completas, 0 parciales, 32.670 unidades, 0 mismatches de escritura/dirección, suite 2/ 1.021/1.021 pass.
+**Entrega vigente en datos y código:** 388 escritos únicos, cuatro por cada tag del catálogo: 120 textos base (30 idiomas × cuatro géneros) y 268 textos regionales (67 variantes × cuatro géneros). `prepare-written-corpus-30` valida familia/género, vínculo base↔tag y ejecuta cada documento mediante `acquireSourceText`. Ver `docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. Ampliar las 67 variantes con varios textos propios y géneros distintos, no una sola escena.
-2. Construir pruebas de contraste específicas para las características escritas que se usen en cada variante, y mantener el estado como muestra preliminar hasta acumular más ejemplos.
-3. Incrementar las longitudes, registros, diálogos y correspondencia por variante.
-4. Medir la cobertura de cada perfil regional, y corregir los fallos de preparación por tag; nunca extrapolar reglas entre idiomas sin evidencia.
-5. Mantener la separación entre escrito original asistido por IA, autoría humana y gold. La ausencia de textos humanos certificados no bloquea crear y procesar el corpus propio.
+1. Ejecutar CI de la versión 0.22.0 y registrar métricas exactas de los 388 escritos: completos/parciales, unidades, escrituras, dirección, estructura, unidades textuales, citas, números, puntuación y omisiones.
+2. Ampliar cada tag a varios documentos por género y aumentar las longitudes para medir comportamiento sostenido.
+3. Crear pares/tríadas de ejemplos por rasgos escritos que distingan cada familia de variantes; usar casos positivos y negativos y conservar abstenciones si la señal no es concluyente.
+4. Ajustar reglas y extractores de adquisición regional solo a partir de evidencia propia etiquetada correctamente, con pruebas por tag y regresiones.
+5. Mantener el estado como `sample-present-not-dialect-certified` mientras las métricas solo demuestren presencia de muestras, sin afirmar cobertura dialectal exhaustiva.
+6. Mantener la procedencia AI-assisted original, no humana/no gold. La ausencia de certificación humana no bloquea crear, almacenar o procesar los escritos del proyecto.
 
-`sample-present-not-dialect-certified` indica que hay un texto independiente para el tag validado por el catálogo y procesado técnicamente; no declara validación dialectal exhaustiva.
+No desviar sesiones a intake, documentación auxiliar o gates humanos mientras falten escritos, diversidad o capacidad funcional de adquisición.
 
 ---
 

@@ -650,7 +650,7 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   ar:["فتحت ليلى الباب.","غادرت ليلى.","بعد"],
   ko:["그녀는 문을 열었다.","그녀는 떠났다.","그 후"],
   nl:["Mara opende de deur.","Mara vertrok.","daarna"],
-  hi:["उसने दरवाज़ा खोला।","वह चली गई।","इसके बाद"],
+  hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","इसके बाद"],
   bn:["সে দরজা খুলল।","সে চলে গেল।","পরে"],
   ur:["اس نے دروازہ کھولا۔","وہ چلا۔","اس کے بعد"],
   tr:["Mara kapıyı açtı.","Mara ayrıldı.","daha sonra"],

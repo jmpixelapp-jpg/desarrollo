@@ -540,3 +540,11 @@
 - Por ello, el motor no puede afirmar contradicciones semánticas entre descripciones. Una diferencia de fragmentos («Ana» / «Eva») queda como `multiple-forms-unverified` y requiere revisión; no es prueba de alias ni de contradicción. La ausencia de variación literal tampoco prueba identidad.
 - Se hicieron explícitos estos límites en el informe y se añadieron aserciones a la prueba sintética. No se inventó un detector de contradicciones sin datos suficientes.
 - Commits: motor `387e877bfd7aa5f1b65480a83b5245d863546f2c`; prueba `cf666e83100c48aac242627b8d824a0c63f95448`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — conflictos de clase en enlaces entidad–acontecimiento
+
+- Auditoría de `narrative-event-entity-linking`: los enlaces se basan en coocurrencia dentro de una oración; el módulo no asigna roles semánticos.
+- Se añadió la detección de un mismo `entityId` declarado con más de un `entityKind` en el mismo informe. Los IDs afectados se exponen en `identityKindConflictEntityIds` y todos sus enlaces quedan `ambiguous`; el motor conserva el conflicto y no elige arbitrariamente una clase.
+- Prueba sintética: una identidad aparece como `character` en una mención y `object` en otra oración. Se comprueba que el ID queda listado y que ambos enlaces son ambiguos.
+- Esto detecta una contradicción de metadatos de clasificación, no una contradicción semántica de la historia. No demuestra que la entidad esté bien identificada ni asigna agente/paciente.
+- Commits: motor `1b809786ab701c02215b6fa57a01bc00a8898261`; prueba `123d1a2af0dfb1a0a0c38e58cf6361ab9bb13096`. Suite no ejecutada; CI no confirmado.

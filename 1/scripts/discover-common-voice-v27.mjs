@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const API_URL = "https://mozilladatacollective.com/api/datasets";
-const QUERY = "Common Voice";
+const QUERY = null;
 const DEFAULT_PAGE_SIZE = 100;
 const MAX_PAGE_SIZE = 100;
 const MAX_PAGES = 30;
@@ -23,12 +23,13 @@ export function buildCatalogUrl(page, pageSize = DEFAULT_PAGE_SIZE) {
     throw new RangeError("pageSize debe estar entre 1 y " + MAX_PAGE_SIZE + ".");
   }
   const url = new URL(API_URL);
-  url.searchParams.set("q", QUERY);
+  if (QUERY) url.searchParams.set("q", QUERY);
   url.searchParams.set("task", "ASR");
   url.searchParams.set("license", "CC0-1.0");
   url.searchParams.set("limit", String(pageSize));
   url.searchParams.set("page", String(page));
-  url.searchParams.set("sort", "relevance");
+  url.searchParams.set("sort", "newest");
+  url.searchParams.set("sortDirection", "desc");
   return url;
 }
 
@@ -212,6 +213,7 @@ export async function discoverCommonVoiceV27(options = {}, dependencies = {}) {
     reviewedAt: capturedAt,
     apiEndpoint: API_URL,
     query: QUERY,
+    searchMode: "unfiltered-public-catalog",
     authenticationRequiredForCatalog: false,
     authenticationRequiredForDownload: true,
     downloadPerformed: false,
@@ -225,13 +227,14 @@ export async function discoverCommonVoiceV27(options = {}, dependencies = {}) {
     variantCandidates: Object.freeze(variantCandidates),
     // A missing locale means only that the locale was absent from this
     // filtered search result; it is not proof that no official page exists.
-    searchScope: "public-catalog-search-results-filtered-by-task-ASR-and-license-CC0-1.0",
+    searchScope: "unfiltered-public-catalog-results-filtered-by-task-ASR-and-license-CC0-1.0",
     unmatchedTargetLanguagesInSearchResults: Object.freeze(unmatchedTargetLanguages),
     unmatchedTargetLanguages: Object.freeze(unmatchedTargetLanguages),
     notes: Object.freeze([
       "Discovery reads public metadata only; it does not accept terms, request download URLs or download archives.",
-      "Only exact base-locale matches count toward exact matches returned by this query; regional variants require explicit linguistic review.",
-      "A locale absent from this filtered search result may still have an official dataset page; absence is not a global availability claim.",
+      "The public catalog is paginated without a free-text q filter and narrowed only by ASR task and CC0-1.0 license.",
+      "Only exact base-locale release matches count; regional variants require explicit linguistic review.",
+      "A locale absent from the current public catalog snapshot is not proof that no package exists in other releases or data platforms.",
       "A catalog match is not a downloaded, imported, audited or trained corpus."
     ])
   });

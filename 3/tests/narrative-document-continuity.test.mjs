@@ -130,3 +130,15 @@ test("rejects partially overlapping mention ranges across different identities",
   ]);
   assert.throws(() => run([entry]), /no pueden solaparse/u);
 });
+
+test("exposes different surface forms under one upstream ID without treating them as verified aliases", () => {
+  const result = run([
+    doc("chapter-1", "Ana llegó.", [{ entityId: "person-1", start: 0 }]),
+    doc("chapter-2", "Eva volvió.", [{ entityId: "person-1", start: 0 }])
+  ]);
+  assert.equal(result.recurringCharacters.length, 1);
+  const character = result.recurringCharacters[0];
+  assert.deepEqual(character.observedForms, ["Ana", "Eva"]);
+  assert.equal(character.surfaceVariationStatus, "multiple-forms-unverified");
+  assert.ok(result.limitations.some(item => item.includes("no se presumen alias válidos")));
+});

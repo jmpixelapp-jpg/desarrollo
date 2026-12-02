@@ -1920,3 +1920,7 @@ En revisión se añadió otra salvaguarda: caracteres Han presentes en texto jap
 **Validación:** verificador preparado para comprobar UTF-8 fatal, 120 filas, 30 idiomas, cuatro muestras/clases por idioma, IDs nuevos, escritura Unicode, dirección, estado de revisión, byteLength y SHA-256. Resultado de ejecución/CI pendiente de la ejecución automatizada; no se afirma aún PASS.
 
 **Límite:** contenido original de borrador no equivale a aprobación lingüística, corpus humano, gold, paquete READY_OFFLINE ni aceptación RUNTIME-30.
+
+## 2026-12-01 — CONTENIDO-30.2: corrección de longitud detectada en CI
+
+La primera ejecución de la suite informó fallo en Área 1. La inspección del archivo localizó seis textos por debajo del mínimo del validador (70 unidades UTF-16): `zh-004`, `zh-005`, `zh-006`, `zh-007`, `ja-004` y `ja-005`. Se enriquecieron esos textos en chino y japonés; no se redujo el límite ni se alteraron los IDs, clases, tag, script o estados de revisión. La comprobación estructural posterior confirma 120 filas, 30 idiomas, cuatro clases por idioma, y mínimo 73 unidades. La nueva CI del commit de corrección queda pendiente hasta su conclusión.

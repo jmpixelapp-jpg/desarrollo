@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {scanMultilingualVerbalFormCandidates} from "../dist/multilingual-verbal-form-candidates.js";
+const snap=(language,text)=>({projectId:"p",documentId:"d",revision:3,language,text,sourceFormat:"txt"});
+const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+test("has explicit surface inventories for all 30 target codes",()=>{for(const l of languages){const r=scanMultilingualVerbalFormCandidates(snap(l,""));assert.equal(r.language,l);assert.ok(r.counts.lexiconForms>0);}});
+test("finds English copula, auxiliary and lexical verb forms",()=>{const r=scanMultilingualVerbalFormCandidates(snap("en","She is ready and has gone home."));assert.ok(r.candidates.some(c=>c.lexeme==="is"&&c.formClass==="copula"));assert.ok(r.candidates.some(c=>c.lexeme==="has"&&c.formClass==="auxiliary"));assert.ok(r.candidates.some(c=>c.lexeme==="gone"&&c.formClass==="lexical-verb"));});
+test("finds Spanish forms and retains class ambiguity",()=>{const r=scanMultilingualVerbalFormCandidates(snap("es","Ella es capaz y puede venir."));assert.ok(r.candidates.some(c=>c.lexeme==="es"&&c.formClass==="copula"));assert.ok(r.candidates.some(c=>c.lexeme==="puede"&&c.formClass==="auxiliary"));});
+test("finds Chinese verbal surface candidates without spaces",()=>{const r=scanMultilingualVerbalFormCandidates(snap("zh","他去学校然后回来。"));assert.ok(r.candidates.some(c=>c.lexeme==="去"));assert.ok(r.candidates.some(c=>c.lexeme==="来"));});
+test("finds Japanese candidates without whitespace",()=>{const r=scanMultilingualVerbalFormCandidates(snap("ja","彼は学校へ行く。"));assert.ok(r.candidates.some(c=>c.lexeme==="行く"));});
+test("finds Thai candidates without whitespace",()=>{const r=scanMultilingualVerbalFormCandidates(snap("th","เขาไปบ้าน"));assert.ok(r.candidates.some(c=>c.lexeme==="ไป"));});
+test("preserves UTF-16 offsets after emoji",()=>{const s=snap("en","😀She is ready.");const r=scanMultilingualVerbalFormCandidates(s);const c=r.candidates.find(x=>x.lexeme==="is");assert.ok(c);assert.equal(s.text.slice(c.evidence.start,c.evidence.end),"is");assert.equal(c.evidence.start,6);});
+test("rejects word-internal English matches",()=>{const r=scanMultilingualVerbalFormCandidates(snap("en","The visitor went home."));assert.equal(r.candidates.filter(c=>c.lexeme==="go").length,0);});
+test("retains exact source revision and immutable text",()=>{const s=snap("pt","Ela vai e escreve.");const original=s.text;const r=scanMultilingualVerbalFormCandidates(s);assert.equal(s.text,original);for(const c of r.candidates){assert.equal(c.evidence.revision,3);assert.equal(s.text.slice(c.evidence.start,c.evidence.end),c.evidence.excerpt);}});
+test("marks results as surface candidates, not predicates",()=>{const r=scanMultilingualVerbalFormCandidates(snap("de","Sie ist hier."));assert.ok(r.candidates.every(c=>c.status==="surface-form-candidate-not-predicate"));});
+test("rejects unsupported language and oversized text",()=>{assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("und","text")));assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("es","x".repeat(2_000_001))),/límite/u);});

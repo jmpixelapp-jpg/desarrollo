@@ -2721,3 +2721,21 @@ Todos los registros siguen siendo borradores propios asistidos por IA, con revis
 El primer typecheck del workflow `46798729273` detectó que el objeto de salida aún devolvía la literal de algoritmo `project-orthographic-and-provisional-lexicon-2026-11`, incompatible con el contrato actualizado a `2026-12`. Se corrigió la literal de retorno para que coincida con el tipo y el nuevo algoritmo. Commit de corrección: `97bb0f705443e9c17f3cfed9b576dc8ea3d64b46`.
 
 El error del primer workflow queda registrado como fallo real, no se oculta. El rerun por el nuevo HEAD debe confirmar typecheck/build/tests; no se declara la corrección validada hasta obtener esos resultados.
+
+
+## DATA-37 — resultados CI tras corregir expectativas obsoletas (2026-12-01)
+
+**Snapshot probado:** `d4a99aa400d8609d8577915706bbdb499ed23db3`. Se ejecutó GitHub Actions workflow [Area 2-3 narrative integration #46798960228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46798960228).
+
+**Resultados propios de Carpeta 2:**
+- Typecheck independiente: success.
+- Build independiente: success.
+- Suite `npm test --prefix 2`: **959 pruebas aprobadas, 0 fallidas**.
+- Auditoría de QA sintético: **30 idiomas / 97 variantes, success**.
+- Las regresiones japonesas y tailandesas de DATA-37 pasaron (tests 912–916 dentro de esa ejecución).
+
+**Mantenimiento de pruebas incorporado:** el lote de QA DATA-36 cambió el contrato numérico: `numericCandidates` suma 291 candidatos de dígitos y 49 símbolos ideográficos adicionales (340 total), mientras `expectedDigitCandidateCount` se mantiene en 291 porque cuenta solo dígitos decimales. Se actualizaron las aserciones exactas de ambos candidatos para incluir `ideographicNumeralCount`, `numericSymbolCount` y `numericSystems`. Esto elimina expectativas anteriores al contrato 0.2.0; no añade datos productivos ni corpus.
+
+**Fallo fuera de alcance:** el mismo workflow globaliza en failure porque el typecheck/build de Carpeta 3 falla en seis referencias de tipos dentro de `3/src/` (incluidos parámetros implícitos any y un destino tipado como never). No se modificó Carpeta 3. La integración real 2→3 queda bloqueada por ese error externo.
+
+**Puertas y cautelas:** el éxito de suite/auditoría comprueba comportamiento técnico sobre fixtures y borradores sintéticos, no rendimiento empírico humano por variante. RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; gold 0; interpretación BLOQUEADA.

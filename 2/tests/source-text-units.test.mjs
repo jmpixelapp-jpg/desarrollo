@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { observeNarrativeTextUnits } from "../dist/index.js";
+import { observeNarrativeSourceSurface, observeNarrativeTextUnits } from "../dist/index.js";
 
 function snapshot(language, text, overrides = {}) {
   return {
@@ -109,11 +109,39 @@ test("reconoce candidatos japoneses provisionales sin confundirlos con interpret
   assert.ok(result.warnings.some(warning => warning.includes("léxico interno")));
 });
 
+test("conserva el punto medio japonés dentro de un tramo ortográfico no resuelto", () => {
+  const text = "マリー・キュリー";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["unresolved-script-run", text]
+  ]);
+});
+
+test("el observador integrado conserva el punto medio japonés en su salida de unidades", () => {
+  const text = "マリー・キュリー";
+  const result = observeNarrativeSourceSurface(snapshot("ja", text));
+  assert.deepEqual(result.textUnits.units.map(unit => [unit.kind, unit.surface]), [
+    ["unresolved-script-run", text]
+  ]);
+});
+
 test("procesa coincidencias tailandesas a través de grafemas con marcas combinantes", () => {
   const text = "ฉันรักแมว";
   const result = observeNarrativeTextUnits(snapshot("th", text));
   assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["ฉัน", "รัก", "แมว"]);
   assert.equal(result.unresolvedRuns.length, 0);
+});
+
+test("mantiene los marcadores tailandeses ๆ y ฯ unidos al tramo precedente", () => {
+  const repeated = observeNarrativeTextUnits(snapshot("th", "แมวๆ"));
+  assert.equal(repeated.units.length, 1);
+  assert.equal(repeated.units[0].surface, "แมวๆ");
+  assert.equal(repeated.units[0].kind, "lexicon-word-candidate");
+
+  const abbreviated = observeNarrativeTextUnits(snapshot("th", "กรุงเทพฯ"));
+  assert.equal(abbreviated.units.length, 1);
+  assert.equal(abbreviated.units[0].surface, "กรุงเทพฯ");
+  assert.equal(abbreviated.units[0].kind, "unresolved-script-run");
 });
 
 test("conserva secuencias desconocidas junto a coincidencias léxicas japonesas", () => {

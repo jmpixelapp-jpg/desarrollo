@@ -36,8 +36,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.1.0";
-  readonly algorithm: "project-orthographic-and-provisional-lexicon-2026-11";
+  readonly version: "0.2.0";
+  readonly algorithm: "project-orthographic-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -80,7 +80,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.1.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.2.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -200,11 +200,19 @@ function isPunctuationCluster(cluster: NarrativeGrapheme): boolean {
 
 function isInternalConnector(
   clusters: readonly NarrativeGrapheme[],
-  index: number
+  index: number,
+  language: NarrativeLanguageCode
 ): boolean {
-  const surface = clusters[index]?.surface;
-  if (surface !== "'" && surface !== "\u2019" && surface !== "-" &&
-      surface !== "\u2010" && surface !== "\u2011") return false;
+  const cluster = clusters[index];
+  if (!cluster) return false;
+  const surface = cluster.surface;
+  const codePoint = firstCodePoint(cluster);
+  const commonConnector = surface === "'" || surface === "\u2019" ||
+    surface === "-" || surface === "\u2010" || surface === "\u2011";
+  // U+30FB se usa como separador de elementos en nombres japoneses; entre
+  // elementos contiguos no debe destruir el span ortográfico.
+  const japaneseNameConnector = language === "ja" && codePoint === 0x30fb;
+  if (!commonConnector && !japaneseNameConnector) return false;
   const left = clusters[index - 1];
   const right = clusters[index + 1];
   return Boolean(left && right &&
@@ -212,11 +220,27 @@ function isInternalConnector(
     !isWhitespaceCluster(right) && !isPunctuationCluster(right));
 }
 
+function isLanguageSuffixMarker(
+  clusters: readonly NarrativeGrapheme[],
+  index: number,
+  language: NarrativeLanguageCode
+): boolean {
+  if (language !== "th") return false;
+  const codePoint = firstCodePoint(clusters[index]!);
+  // U+0E46 (mai yamok) y U+0E2F (paiyannoi) se adhieren al tramo previo.
+  if (codePoint !== 0x0e46 && codePoint !== 0x0e2f) return false;
+  const left = clusters[index - 1];
+  return Boolean(left && !isWhitespaceCluster(left));
+}
+
 function isBoundaryPunctuation(
   clusters: readonly NarrativeGrapheme[],
-  index: number
+  index: number,
+  language: NarrativeLanguageCode
 ): boolean {
-  return isPunctuationCluster(clusters[index]!) && !isInternalConnector(clusters, index);
+  return isPunctuationCluster(clusters[index]!) &&
+    !isInternalConnector(clusters, index, language) &&
+    !isLanguageSuffixMarker(clusters, index, language);
 }
 
 function createTrie(words: readonly string[]): TrieNode {
@@ -328,9 +352,9 @@ function buildUnits(
       if (!append("whitespace", "source-whitespace", start, index)) break;
       continue;
     }
-    if (isBoundaryPunctuation(clusters, index)) {
+    if (isBoundaryPunctuation(clusters, index, language)) {
       const start = index;
-      while (index < clusters.length && isBoundaryPunctuation(clusters, index)) index += 1;
+      while (index < clusters.length && isBoundaryPunctuation(clusters, index, language)) index += 1;
       if (!append("punctuation", "source-punctuation", start, index)) break;
       continue;
     }
@@ -338,16 +362,21 @@ function buildUnits(
     if (trie) {
       const matchedLength = longestMatch(clusters, index, trie);
       if (matchedLength > 0) {
+        let matchedEnd = index + matchedLength;
+        while (matchedEnd < clusters.length &&
+            isLanguageSuffixMarker(clusters, matchedEnd, language)) {
+          matchedEnd += 1;
+        }
         if (!append("lexicon-word-candidate", "internal-provisional-lexicon",
-          index, index + matchedLength)) break;
-        index += matchedLength;
+          index, matchedEnd)) break;
+        index = matchedEnd;
         continue;
       }
       const start = index;
       index += 1;
       while (index < clusters.length &&
           !isWhitespaceCluster(clusters[index]!) &&
-          !isBoundaryPunctuation(clusters, index) &&
+          !isBoundaryPunctuation(clusters, index, language) &&
           longestMatch(clusters, index, trie) === 0) {
         index += 1;
       }
@@ -359,7 +388,7 @@ function buildUnits(
     index += 1;
     while (index < clusters.length &&
         !isWhitespaceCluster(clusters[index]!) &&
-        !isBoundaryPunctuation(clusters, index)) {
+        !isBoundaryPunctuation(clusters, index, language)) {
       index += 1;
     }
     const kind: SourceTextUnitKind = language === "vi"
@@ -464,6 +493,12 @@ export function observeNarrativeTextUnits(
   }
   if (snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th") {
     warnings.push("El léxico interno es una semilla pequeña creada para esta implementación; no sustituye recursos completos ni revisión lingüística.");
+  }
+  if (snapshot.language === "ja") {
+    warnings.push("El punto medio japonés ・ entre elementos contiguos se conserva dentro del tramo ortográfico; no confirma que el tramo sea un nombre ni una palabra.");
+  }
+  if (snapshot.language === "th") {
+    warnings.push("Los marcadores tailandeses ๆ y ฯ se adjuntan al tramo ortográfico precedente; su función no se interpreta.");
   }
   const omissions = partial
     ? ["La cola del texto no se segmentó por alcanzar maxUnits, maxCodePoints o maxTextUnits; consulte unprocessedRange."]

@@ -215,3 +215,11 @@
 - Ahora el analizador rechaza IDs no canónicos en proyecto, documento y entidad: deben ser cadenas no vacías, de hasta 256 unidades y sin espacios al inicio o al final. No normaliza ni fusiona IDs automáticamente.
 - Se añadió una regresión sintética para los tres campos. Commits: motor `4456f30`, pruebas `6eb8816`.
 - Validación local y CI todavía pendientes; no se declara aprobada la suite. El cambio protege consistencia de claves, pero no resuelve identidades ni demuestra correferencia.
+
+
+## 2026-12-01 — identificadores canónicos en el adaptador de antecedentes pronominales
+
+- La auditoría detectó que el adaptador aceptaba IDs con espacios exteriores, aunque después los utilizaba como claves de identidad. Esto podía crear identidades textualmente distintas por un error de formato.
+- Se añadió validación canónica (rechazo, no normalización) para proyecto, documento, hallazgo y entidad candidata. Se mantienen intactos los textos de evidencia y los mensajes explicativos.
+- Regresión sintética añadida para los cuatro campos. Commits: motor `a55bcdb`, pruebas `549cf21`.
+- Ejecución local y CI pendientes; no se afirma que la prueba pase ni que la correferencia esté resuelta. El cambio solo endurece la integridad de identificadores.

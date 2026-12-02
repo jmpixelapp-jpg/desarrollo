@@ -1677,3 +1677,15 @@ No se ejecutaron typecheck/build/CI: lote de datos y documentación, sin cambios
 - [ ] Añadir más construcciones sintácticas diferenciadas sin afirmar normas regionales no verificadas.
 
 No se ejecutaron typecheck/build/CI: se añadieron datos y documentación, no código de runtime.
+
+## Hito — OWN-BASE-VERB-AND-SYNTAX-60
+
+- [x] Crear un registro verbal y uno sintáctico para cada uno de los 30 idiomas base.
+- [x] Representar flexión o recursos analíticos según la lengua.
+- [x] Verificar 60 filas, 30 idiomas, IDs únicos y offsets UTF-16 tras publicar.
+- [x] Registrar longitud UTF-8 y SHA-256 en ficha técnica.
+- [ ] Crear derivación y composición léxica para los 30 idiomas.
+- [ ] Añadir subordinación condicional para los 30 idiomas.
+- [ ] Ampliar después cláusulas relativas y completivas y revisar con hablantes competentes.
+
+No se ejecutaron typecheck/build/CI: no se modificó código de runtime.

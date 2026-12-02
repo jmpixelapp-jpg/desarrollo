@@ -23,3 +23,8 @@ Unicode, escrituras complejas, offsets UTF-16, segmentación/tokenización espec
 ## Último avance técnico — 2026-12-01
 
 La suite integrada contiene dos muestras sintéticas originales por cada uno de los 30 idiomas base, en grafema/palabra/oración: 60 muestras y 180 recorridos, con comprobación de escritura/dirección y offsets UTF-16 sobre el documento canónico. CI #4306: [resultado success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), Área 1 1112/1112. Los smoke tests no cierran la aceptación integral RUNTIME-30; ver [detalle y límites](docs/RUNTIME30_INTEGRATION_TESTS.md) y [estado individual](ESTADO_FASE_1_30_IDIOMAS.md).
+
+
+## Contenido lingüístico original — corte 2026-12-01
+
+Por solicitud expresa del propietario, la producción de contenido original en los 30 idiomas base es la prioridad operativa activa. Se incorporó un segundo lote de **120 textos nuevos (4 por idioma)**, con cuatro clases por lengua. El inventario de textos breves originales asciende a **210 borradores (7 por idioma)**. Ninguno se presenta como corpus humano, gold o recurso aprobado sin revisión competente. Detalle: [lote v0.2.0](docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md). Verificación: `npm --prefix 1 run verify:content-batch-120`.

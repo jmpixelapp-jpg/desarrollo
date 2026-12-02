@@ -35,3 +35,17 @@ test("keeps document ordering independent of caller array order",()=>{
  const input={snapshots:[snap("z","Zeta"),snap("a","Alfa")],reports:[report("z","Zeta","ez","z"),report("a","Alfa","ea","a")]};
  const r=buildNarrativeWorkContext(input);assert.deepEqual(r.documents.map(x=>x.documentId),["a","z"]);
 });
+
+test("rejects temporal or causal links that cross document boundaries",()=>{
+ const r1=report("c1","Texto uno","e1","ana");
+ r1.causalEdges=[{linkId:"cross-cause",causeEventId:"e1",effectEventId:"e2",relation:"causes",status:"supported",evidence:evidence("c1","Texto uno")}];
+ const r2=report("c2","Texto dos","e2","bob");
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/fuera del documento/u);
+});
+test("rejects character index references to impacts outside its document report",()=>{
+ const r1=report("c1","Texto uno","e1","ana");
+ r1.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto uno")}];
+ const r2=report("c2","Texto dos","e2","bob");
+ r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/impacto fuente inexistente/u);
+});

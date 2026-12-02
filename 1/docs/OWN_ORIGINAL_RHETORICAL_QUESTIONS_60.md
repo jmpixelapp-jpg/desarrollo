@@ -38,4 +38,8 @@ El verificador valida forma JSONL, cobertura, IDs y textos únicos, perfiles de 
 
 Los textos son composiciones originales asistidas por IA, redactadas para Motor Literario directamente en cada lengua objetivo. No se copiaron ni importaron corpus, diccionarios, traducciones ni datasets de terceros. Permanecen como candidate, no son escritura humana, corpus empírico ni gold y no deben considerarse datos validados por hablantes. La revisión nativa/regional, registro, prosodia, derechos y privacidad sigue pendiente. No incrementan DATA-30, RUNTIME-30 o COMPRENSIÓN-30.
 
-**CI de este commit:** pendiente hasta consultar GitHub Actions; no declarar PASS de antemano.
+## Validación CI — workflow #46842562247
+
+La ejecución sobre el commit 66b0327416e39185f8aea08e33517cf99f9e633a confirmó typecheck/build de Carpeta 1 PASS y suite completa 1.436/1.436 PASS, 0 fallos. El verificador aprobó 60 registros, 30/30 idiomas, 30 preguntas negativas evaluativas y 30 afirmativas evidentes; 105.365 bytes UTF-8; SHA-256 40b6774004206acc7d988463ec8ff56f91977b91cc1776998c8966cfc5de486f.
+
+Carpeta 2 también pasó typecheck/build y suite 1.028/1.028. El workflow global terminó en FAILURE por errores TypeScript del build independiente de Carpeta 3; su suite y la integración cruzada se omitieron. La validación de Carpeta 1 se registra por separado.

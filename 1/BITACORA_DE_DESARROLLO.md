@@ -2371,3 +2371,10 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 - Procedencia: redacción original asistida por IA, sin datos de terceros copiados/importados. No integrado en manifiestos ni recursos funcionales.
 - Límites: lectura retórica, naturalidad, registro, revisión competente, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. No cambia DATA-30/RUNTIME-30/COMPRENSIÓN-30.
 - CI del commit: pendiente; no declarar PASS hasta inspeccionar GitHub Actions.
+
+
+## Validación CI — workflow #46842562247
+
+La ejecución sobre el commit 66b0327416e39185f8aea08e33517cf99f9e633a confirmó typecheck/build de Carpeta 1 PASS y suite completa 1.436/1.436 PASS, 0 fallos. El verificador aprobó 60 registros, 30/30 idiomas, 30 preguntas negativas evaluativas y 30 afirmativas evidentes; 105.365 bytes UTF-8; SHA-256 40b6774004206acc7d988463ec8ff56f91977b91cc1776998c8966cfc5de486f.
+
+Carpeta 2 también pasó typecheck/build y suite 1.028/1.028. El workflow global terminó en FAILURE por errores TypeScript del build independiente de Carpeta 3; su suite y la integración cruzada se omitieron. La validación de Carpeta 1 se registra por separado.

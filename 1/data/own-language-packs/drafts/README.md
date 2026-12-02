@@ -425,3 +425,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841259277: 
 ## DATA-76 — Preguntas retóricas / 60 ejemplos en 30 idiomas
 
 Se añadió own-original-rhetorical-questions-60-v0.1.0.jsonl: una pregunta retórica de evaluación negativa y otra de afirmación evidente por idioma base. Se distinguen de preguntas informativas y confirmatorias. Ficha docs/OWN_ORIGINAL_RHETORICAL_QUESTIONS_60.md; verificar con npm --prefix 1 run verify:rhetorical-questions. Son borradores originales asistidos por IA; revisión competente, derechos y privacidad pendientes; no corpus humano, no gold, no integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — DATA-76 (2026-12-02)
+
+Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46842562247: typecheck/build y suite de Carpeta 1 PASS (1.436/1.436, cero fallos). El verificador DATA-76 aprobó 60 filas y cobertura 30/30 idiomas, con dos estrategias retóricas. El workflow global falló en el build de Carpeta 3 por errores TypeScript; no son fallos de este lote. Ejemplos IA candidatos, no corpus humano ni gold; revisión competente, derechos y privacidad pendientes.

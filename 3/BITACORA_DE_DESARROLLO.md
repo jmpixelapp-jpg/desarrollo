@@ -947,3 +947,15 @@
 - Commits: inventario/detección `a2f3267914830ca502ad274887b2e35d151fcb2f`; corrección de regex `1936aa82c70837eb43f51afe8e87c206d13c6a9b`; pruebas `1a10f32f6723ca61e7179093847692c17a0d0746`; documentación `547397794a67c6fe7b98120d41481ef39ec0fb1b`.
 - No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos y no constituyen validación humana ni cobertura morfológica completa de los 30 idiomas.
 - Siguiente prioridad: revisar negación morfológica por idioma sin aplicar reglas universales; priorizar análisis de clíticos y afijos con evidencia y controles de falsos positivos antes de ampliar inventarios.
+
+
+## 2026-12-02 — detección acotada de sufijos modales turcos
+
+- La revisión del inventario reveló que las formas `-ebilir`, `-meli` y `-malı` estaban almacenadas con guion morfológico, pero el buscador intentaba encontrar el guion literalmente. En texto real, ese guion no aparece: las formas están unidas a la raíz.
+- Se corrigió el buscador para tratar las entradas que comienzan por guion como sufijos de final de palabra, exclusivamente para turco. Se añadieron `-abilir` y `-ebilir` para la pista de posibilidad/capacidad y se mantienen `-meli` y `-malı` para obligación.
+- Los candidatos incluyen `cueMorphology`: `suffix-form` o `lexical-form`. La evidencia contiene solo el tramo sufijal con offsets del snapshot.
+- Pruebas sintéticas nuevas: `yapabilir`, `gitmeli`, control de no coincidencia dentro de `yapılabilirlik`, y preservación de una pista léxica (`gerekir`). El archivo de pruebas de modalidad pasa a contener 14 pruebas declaradas.
+- Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- Commits: motor `e2a73846e942f647eb778f401b102208eede64cd`; pruebas `2fadb87afe3e79291397b94e96919d44529d9b9d`; documentación `25fdd0261c4c0d08cd2b68e42d56c238677ce22a`.
+- No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos; no hay validación de hablantes ni análisis morfológico productivo completo del turco.
+- Siguiente prioridad: revisar reglas de coincidencia dentro de palabra para cada escritura/idioma, separando segmentación ortográfica, afijación y clíticos. No se generalizará la regla turca a otros idiomas.

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCanonicalTextDocumentModel,
+  LANGUAGE_CATALOG,
   profileUnicodeScriptAndDirection,
   segmentCanonicalDocumentLanguage,
   segmentTextDocument
@@ -341,4 +342,49 @@ test("RUNTIME-30 integrado: conserva y audita controles bidi en texto mixto RTL/
   assert.equal(unbalancedProfile.direction.controlAudit.unclosedIsolateCount, 1);
   assert.equal(unbalancedProfile.direction.controlAudit.issues[0].startUtf16, unbalancedText.indexOf("\u2067"));
   assert.equal(unbalancedProfile.source.endUtf16, unbalancedText.length);
+});
+
+test("RUNTIME-30 integrado: ejecuta los 97 tags catalogados sin fallback silencioso", () => {
+  const targets = LANGUAGE_CATALOG.flatMap(entry =>
+    [entry.tag, ...entry.variants].map(tag => ({ baseLanguage: entry.tag, tag }))
+  );
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  assert.equal(targets.length, 97);
+  assert.equal(new Set(targets.map(item => item.tag.toLowerCase())).size, 97);
+
+  for (const entry of LANGUAGE_CATALOG) {
+    const sample = samples.find(item => item.tag === entry.tag);
+    assert.ok(sample, entry.tag + ": muestra de idioma base");
+    const document = buildCanonicalDocument(sample);
+
+    for (const tag of [entry.tag, ...entry.variants]) {
+      for (const granularity of ["word", "sentence"]) {
+        const result = segmentCanonicalDocumentLanguage({
+          document,
+          granularity,
+          languageTag: tag
+        });
+        assert.equal(result.status, "complete", tag + ": " + granularity);
+        assert.equal(result.language.tag, tag, tag + ": tag declarado");
+        assert.equal(result.coverage.uncoveredTextUnitsUtf16, 0, tag + ": sin huecos");
+        assert.equal(result.coverage.omittedBlocks, 0, tag + ": sin bloques omitidos");
+        assert.equal(result.segments.map(part => part.text).join(""), sample.text,
+          tag + ": reconstrucción " + granularity);
+        assert.equal(result.blocks.length, 1, tag + ": bloque procesado");
+        assert.equal(result.blocks[0].locales.length, 1, tag + ": locale único");
+        assert.equal(result.blocks[0].locales[0].requestedTag, tag, tag + ": tag solicitado");
+        assert.equal(result.blocks[0].locales[0].resolvedTag, tag, tag + ": locale exacto");
+        assert.equal(result.blocks[0].locales[0].resolution, "exact", tag + ": no fallback");
+        let expectedStart = 0;
+        for (const part of result.segments) {
+          assert.equal(part.startUtf16, expectedStart, tag + ": offset contiguo " + granularity);
+          assert.equal(part.endUtf16, part.startUtf16 + part.text.length, tag + ": ancho UTF-16");
+          assert.equal(part.text, sample.text.slice(part.startUtf16, part.endUtf16),
+            tag + ": tramo literal " + granularity);
+          expectedStart = part.endUtf16;
+        }
+        assert.equal(expectedStart, sample.text.length, tag + ": cobertura final " + granularity);
+      }
+    }
+  }
 });

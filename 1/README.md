@@ -125,3 +125,8 @@ Se añadieron 60 oraciones candidatas originales, dos por cada idioma base: 30 c
 ## DATA-74 — preguntas directas de razón y manera en los 30 idiomas (2026-12-02)
 
 Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*) y otra de manera/método (*cómo*) por cada idioma base. Archivo: `data/own-language-packs/drafts/own-original-direct-wh-reason-manner-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_DIRECT_WH_REASON_MANNER_60.md`. Verificador: `npm run verify:direct-wh-reason-manner`; diez pruebas en `tests/own-direct-wh-reason-manner-60.test.mjs`. Se anotan expresión interrogativa, función semántica, tipo de respuesta, posición superficial y offsets UTF-16. Completa DATA-71/72 sin repetir agente, lugar, objeto ni tiempo. Borradores IA candidate; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## DATA-94 — cuatro formas de texto en 30 idiomas (2026-12-02)
+
+Se incorporaron 120 textos originales breves, cuatro por idioma base: observación descriptiva, instrucción procedimental, micro-narrativa y discurso directo. Archivo `data/own-language-packs/drafts/own-original-four-text-forms-120-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_FOUR_TEXT_FORMS_120.md`; verificador `npm run verify:four-text-forms`; cinco pruebas específicas. Los textos son borradores IA candidate, no corpus empírico ni gold; revisión nativa/regional/cultural, derechos y privacidad pendientes, sin integración. No incrementan DATA-30/RUNTIME-30/COMPRENSIÓN-30.

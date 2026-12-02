@@ -2,13 +2,13 @@
 
 ## Contenido DATA-70: 1.261 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con trece escritos por tag:
+El corpus cubre los **97 tags del catálogo**, con trece escritos por tag:
 
 - 30 idiomas base × 13 documentos = 390 documentos.
 - 67 variantes regionales × 13 documentos = 871 documentos.
 - Total: **1.261 escritos únicos**.
 
-Cada código base y cada variante regional dispone de trece escritos: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una narración extendida y una nota de campo original. Cada texto se compuso directamente para su idioma/tag; no se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -18,11 +18,10 @@ Desde la raíz del repositorio:
 
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags desde ocho shards JSONL;
-- exige trece escritos para cada código base y cada variante regional (tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y narración larga);
+- exige trece escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
 - valida 1.261 IDs de documento/fuente y 1.261 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas tres muestras narrativas cortas, tres descriptivas, tres epistolares y tres dialogales por tag;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas tres narraciones cortas, tres descripciones, dos cartas, tres diálogos y una nota de campo por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
-
 ## Enfoque de longitud
 
 Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las muestras se compusieron directamente en el idioma o variante; no se creó cobertura regional reutilizando o traduciendo el texto base. Los offsets son UTF-16 y los límites de longitud se controlan sin usar un umbral único que penalice escrituras densas.
@@ -153,3 +152,10 @@ El preparador carga ocho shards, exige trece documentos por tag y calcula `lette
 Procedencia DATA-70: textos originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. Las variantes son muestras de proyecto, no certificaciones dialectales. G-DATA-30/G-EXTRACT-30 no cambian.
 
 **CI DATA-70:** pendiente de ejecución y confirmación sobre el HEAD final.
+
+
+## DATA-70 — notas de campo originales para los 97 tags
+
+El octavo shard `written-corpus-30-data70.jsonl` contiene 97 notas de campo originales: 30 códigos base y 67 variantes regionales. El registro maestro declara 1.261 escritos únicos, trece por tag: 390 base y 871 regionales. El preparador valida una nota por cada tag mediante `fieldNoteStructure`.
+
+Los textos DATA-70 son originales con asistencia de IA; no son autoría humana ni gold, no usan contenido de terceros y no presentan una cadena de traducción. No certifican por sí mismos naturalidad regional ni elevan gates empíricos.

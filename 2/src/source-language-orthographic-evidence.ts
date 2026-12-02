@@ -34,7 +34,8 @@ export interface SourceLanguageOrthographicEvidenceResult {
   readonly status: SourceOrthographicEvidenceStatus;
   readonly observedMarkerCount: number;
   readonly distinctObservedMarkerCount: number;
-  readonly observedMarkerCodePoints: readonly number[];
+  readonly matchedMarkerCodePoints: readonly number[];
+  readonly comparisonNormalization: "NFC-temporary-comparison-only";
   readonly caution: string;
 }
 
@@ -139,24 +140,28 @@ export function assessDeclaredSourceLanguageOrthographicEvidence(
       status: "script-profile-only",
       observedMarkerCount: 0,
       distinctObservedMarkerCount: 0,
-      observedMarkerCodePoints: Object.freeze([]),
+      matchedMarkerCodePoints: Object.freeze([]),
+      comparisonNormalization: "NFC-temporary-comparison-only",
       caution: profile.caution
     });
   }
 
+  // NFC exists only as a transient comparison view. The source string,
+  // byte hashes, stored JSONL, spans and returned receipts remain unchanged.
+  const comparisonText = text.normalize("NFC");
   let observedMarkerCount = 0;
-  const observedMarkerCodePoints: number[] = [];
+  const matchedMarkerCodePoints: number[] = [];
   for (const marker of profile.candidateMarkers) {
     let cursor = 0;
     let count = 0;
-    while (cursor <= text.length - marker.length) {
-      const next = text.indexOf(marker, cursor);
+    while (cursor <= comparisonText.length - marker.length) {
+      const next = comparisonText.indexOf(marker, cursor);
       if (next < 0) break;
       observedMarkerCount += 1;
       count += 1;
       cursor = next + marker.length;
     }
-    if (count > 0) observedMarkerCodePoints.push(marker.codePointAt(0)!);
+    if (count > 0) matchedMarkerCodePoints.push(marker.codePointAt(0)!);
   }
 
   return Object.freeze({
@@ -167,8 +172,9 @@ export function assessDeclaredSourceLanguageOrthographicEvidence(
     evidenceStrength: profile.evidenceStrength,
     status: observedMarkerCount > 0 ? "markers-observed" : "no-marker-observed",
     observedMarkerCount,
-    distinctObservedMarkerCount: observedMarkerCodePoints.length,
-    observedMarkerCodePoints: Object.freeze(observedMarkerCodePoints),
+    distinctObservedMarkerCount: matchedMarkerCodePoints.length,
+    matchedMarkerCodePoints: Object.freeze(matchedMarkerCodePoints),
+    comparisonNormalization: "NFC-temporary-comparison-only",
     caution: profile.caution
   });
 }

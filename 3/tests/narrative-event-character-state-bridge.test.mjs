@@ -20,3 +20,5 @@ test("rejects cross-project evidence",()=>{assert.throws(()=>run({actionReports:
 test("rejects duplicate event IDs",()=>{assert.throws(()=>run({eventChains:{...eventChains,nodes:[node,node]}}),/eventId duplicado/u);});
 test("rejects an impact that references a missing event",()=>{assert.throws(()=>run({consequenceImpacts:[{...impact,sourceEventId:"missing"}]}),/evento inexistente/u);});
 test("rejects duplicate impact IDs",()=>{assert.throws(()=>run({consequenceImpacts:[impact,impact]}),/duplicado/u);});
+
+test("rejects impact evidence from a different document or revision than its source event",()=>{assert.throws(()=>run({consequenceImpacts:[{...impact,evidence:{...impactEvidence,documentId:"d2"}}]}),/mismo documento y revisión/u);assert.throws(()=>run({consequenceImpacts:[{...impact,evidence:{...impactEvidence,revision:2}}]}),/mismo documento y revisión/u);});

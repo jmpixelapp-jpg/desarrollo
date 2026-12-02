@@ -588,3 +588,11 @@
 - Prueba sintética: snapshot en español con informe narrativo etiquetado en inglés; debe rechazarse.
 - La igualdad de etiquetas evita mezclar perfiles declarados, pero no demuestra que el idioma real del texto haya sido identificado correctamente ni resuelve correferencia o roles semánticos.
 - Commits: motor `af7834d9139ea1e2a50e68e703692a300315c846`; prueba `cb326e86c41eac2929343e76d94d2b3e49fbd647`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — integridad de las oraciones fuente del contexto pronominal
+
+- La auditoría de `narrative-pronoun-event-context` detectó que el cruce de cada acontecimiento con su oración buscaba por `sentence.index`, pero no validaba globalmente que los índices fueran únicos ni que toda la evidencia de `signalReport.sentences` perteneciera al snapshot actual.
+- Se añadió una validación previa: cada oración debe tener índice entero seguro no negativo, índice único y evidencia textual exacta del mismo proyecto, documento y revisión. Se rechazan duplicados y evidencia de otra revisión antes de generar contexto pronominal.
+- Pruebas sintéticas añadidas para índice repetido y evidencia de oración con revisión ajena.
+- Esta validación protege la integridad estructural del informe; no mejora por sí sola la identificación de personajes, la correferencia ni la comprensión semántica.
+- Commits: motor `93a0d5938a7e67e6ddfd278eda47fcd9501df7a1`; prueba `15eb8586538981d1713595a93d559be49fd4c352`. Suite no ejecutada; CI no confirmado.

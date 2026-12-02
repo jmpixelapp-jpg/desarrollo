@@ -219,3 +219,8 @@ Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 3
 ## DATA-111 — eventos meteorológicos (2026-12-02)
 
 Se incorporaron 60 borradores originales asistidos por IA en los 30 idiomas base: 30 eventos de precipitación y 30 de viento fuerte. Archivo `data/own-language-packs/drafts/own-original-meteorological-events-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_METEOROLOGICAL_EVENTS_60.md`; verificador `npm run verify:meteorological-events`; ocho pruebas. Cada registro anota la señal meteorológica, el predicado, el marco temporal y el lugar con offsets UTF-16. Revisión competente/nativa, regional, cultural, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.
+
+
+## DATA-112 — transiciones de fase del agua (2026-12-02)
+
+Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 ejemplos de congelación del agua y 30 de fusión del hielo. Archivo `data/own-language-packs/drafts/own-original-phase-transitions-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PHASE_TRANSITIONS_60.md`; verificador `npm run verify:phase-transitions`; ocho pruebas. Se anotan material de origen, predicado de transición, estado resultante, tiempo y ubicación con offsets UTF-16. Revisión competente/nativa, regional, cultural, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.

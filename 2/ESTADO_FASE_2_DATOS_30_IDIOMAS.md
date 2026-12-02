@@ -135,3 +135,8 @@ El ejecutor `scripts/prepare-written-corpus-30.mjs` valida el JSONL y envía cad
 Archivos: `data/original-written-corpus-30/written-corpus-30.jsonl`, `registry.json`, `scripts/prepare-written-corpus-30.mjs`, `tests/written-corpus-30.test.mjs`, `docs/DATA_53_ORIGINAL_WRITTEN_CORPUS_30.md` y `package.json` v0.18.0.
 
 **Siguiente trabajo inmediato:** ampliar los escritos por idioma (longitud, géneros, registros y estructuras) y ejecutar el flujo para obtener resultados comparables; no volver a priorizar únicamente auditorías de manifiestos/intake ni esperar corpus humano certificado.
+
+
+### DATA-53 — resultado medido de adquisición 30 idiomas
+
+CI [46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354): 30/30 idiomas, 60/60 documentos únicos (30 narrativos + 30 dialogales), 60/60 extracciones completas, 0 parciales, 12.252 unidades procesadas, 0 conflictos de escritura y 0 de dirección. Suite Área 2: **1.021/1.021 pass**; typecheck/build de Área 2: success; auditoría QA 30/97: success. El workflow global aparece failure por el typecheck/build independiente de Área 3, no por Área 2; no se modificó esa carpeta. El informe y la ficha DATA-53 conservan estos resultados.

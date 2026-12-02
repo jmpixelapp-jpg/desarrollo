@@ -793,3 +793,13 @@
 - Commits: continuidad `56cb22b9366899ea9f7aa8d651d154436b8c33ed`; contexto pronominal `db1bb301b01376eb7080f7b875e10c765eef5bd0`; enlaces `152734ea5eda4e9c86675769bc425c1ac8687cae`; tests continuidad `4689ffafd94f3cc37e5d1a1617edc50e22ee20d5`, contexto `dd16850bd7054633b48090973e75e038bc5f9199`, enlaces `175da0aecd1d3291c6f409c79e703fb144906366`.
 - No se ejecutó la suite en este entorno; CI no confirmado. Las pruebas son sintéticas y no representan datos humanos auténticos ni validación lingüística exhaustiva.
 - Versionado de contratos: continuidad documental `0.2.0` (commit `5b593de29feee2d540a6a7a97b7c9dc03b0f057f`); contexto pronominal `0.3.0`; enlace acontecimiento-entidad `0.2.0`, ahora también declarado en cada informe mediante `version` (commit `74376a036984be551326fad91099014f29d6e8b7`); pruebas de versión `fae54ed89261be09395d017d98fb4744f3f281c3` y `205dfb0d29ce8c9b1a2140a8951c9a5cf4b484d0`.
+
+
+## 2026-12-02 — procedencia explícita en los puentes pronombre–acontecimiento y pronombre–diálogo
+
+- Auditoría del flujo downstream: el contexto pronombre–acontecimiento consumía enlaces evento–entidad sin exigir la versión del contrato ni el campo estructurado `linkBasis`. Un objeto serializado podía omitir la procedencia declarada por el productor y aun así entrar al cruce.
+- `narrative-pronoun-event-context.ts`: ahora exige informe evento–entidad versión `0.2.0` y que cada enlace declare `linkBasis: same-sentence-cooccurrence`. Cada elemento de salida conserva `contextBasis: same-sentence-cooccurrence`; el informe declara versión `0.2.0`. Esto impide interpretar la co-localización como participación semántica.
+- `narrative-pronoun-dialogue-bridge.ts`: cada coincidencia conserva `matchBasis: pronoun-contained-in-utterance` y `participantSource: upstream-dialogue-annotation`. El informe declara versión `0.2.0`. La coincidencia de ID de participante con candidato sigue sin confirmar correferencia.
+- Pruebas sintéticas añadidas: rechazo de enlaces sin base explícita, base inventada o versión obsoleta; comprobación de procedencia y base explícitas en resultados de diálogo, incluidos los no coincidentes.
+- Commits: contexto acontecimiento `5a69299436b17902539e2e555ba88978cf24154d`; puente diálogo `e34e663dbd7da49f053a510c634877591587d64b`; pruebas acontecimiento `74b16f5deca5e9ccc21f4211afa927ca0da00cfb`; pruebas diálogo `41089575c4846884957cf30b21880796b0fdf820`.
+- Los cuatro archivos se recuperaron de `main` después de los commits y se verificaron sus versiones y campos nuevos. La suite no se ejecutó en esta sesión y no se declara CI aprobada. Los casos son sintéticos y no prueban comprensión lingüística humana ni cobertura real de los 30 idiomas.

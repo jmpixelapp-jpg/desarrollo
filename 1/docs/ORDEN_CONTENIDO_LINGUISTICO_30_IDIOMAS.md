@@ -537,3 +537,8 @@ Se añadieron 60 preguntas directas originales, una sobre objeto (*qué*) y otra
 ## Resultado CI conjunto — DATA-71/DATA-72 (2026-12-02)
 
 Workflow [#46838388685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46838388685), commit `191c4be208fc8731a037858e5eb8e423bc18c6e9`: Carpeta 1 type-check/build PASS y suite **1400/1400 PASS**. DATA-71: 60 preguntas directas, 30/30 idiomas (agente 30/ubicación 30), SHA-256 `0e8733bf2686b39242a2fddb1f853e5b91d1cc7b1aa9cc9f633b47f13f3887a6`. DATA-72: 60 preguntas directas, 30/30 idiomas (objeto 30/tiempo 30), SHA-256 `dbbcd9250f1f3ff31e39129efbad4a2731908a56b35460b1f93297f4bcce8378`. El workflow global reportó FAILURE en el build de Carpeta 3, fuera del alcance de Carpeta 1. No modificar Carpetas 2 o 3.
+
+
+## DATA-73 — condicionales contrafactuales y remotos en 30 idiomas (2026-12-02)
+
+Se añadieron 60 oraciones candidatas originales, dos por cada idioma base: 30 condicionales pasados contrafactuales candidatos y 30 condicionales hipotéticos remotos. Archivo: `data/own-language-packs/drafts/own-original-counterfactual-hypothetical-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_COUNTERFACTUAL_HYPOTHETICAL_60.md`. Verificador: `npm run verify:counterfactual-hypothetical`; diez pruebas en `tests/own-counterfactual-hypothetical-60.test.mjs`. Se anotan condición, consecuencia, señales y offsets UTF-16. Se distinguen explícitamente de los condicionales abiertos DATA-67; no se asume un sistema modal uniforme entre lenguas. Borradores IA candidate; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

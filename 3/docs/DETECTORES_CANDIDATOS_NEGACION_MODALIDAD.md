@@ -86,3 +86,8 @@ Cada candidato modal incorpora `matchContext`:
 - `word-internal-context-required`: forma adyacente a letras/marcas/números; requiere análisis contextual y no se considera lectura modal confirmada.
 
 El linker propaga la marca. No se suprimen estas coincidencias, pues algunas construcciones válidas unen gráficamente los elementos modales; tampoco se interpretan como modalidad confirmada. Las pruebas añadidas son sintéticas.
+
+
+## Prioridad de expresiones modales completas
+
+La revisión detectó que una expresión compuesta podía producir además candidatos espurios por sus subcadenas. En francés, `peut-être` se encontraba como posibilidad, pero la secuencia `peut` contenida en ella también podía activar la categoría de permiso. El detector ahora conserva la coincidencia léxica más larga cuando varias formas empiezan exactamente en el mismo offset. Esta regla no resuelve ambigüedad de la expresión completa: `peut` independiente continúa marcado como posibilidad/permiso cuando corresponde al inventario. Se añadieron pruebas sintéticas para ambos escenarios.

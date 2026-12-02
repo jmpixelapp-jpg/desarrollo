@@ -193,3 +193,5 @@ export * from "./narrative-event-character-state-bridge.js";
 export * from "./narrative-cross-document-character-evolution.js";
 
 export * from "./narrative-character-timeline-comparison.js";
+
+export * from "./narrative-character-state-synthesis.js";

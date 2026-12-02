@@ -227,3 +227,5 @@ export * from "./multilingual-event-frame-concordance.js";
 export * from "./multilingual-document-interpretation-ledger.js";
 
 export * from "./multilingual-sentence-units.js";
+
+export * from "./multilingual-connective-candidates.js";

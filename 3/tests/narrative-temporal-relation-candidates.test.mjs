@@ -238,3 +238,27 @@ test("preserves an unnegated temporal link as a candidate",()=>{
  assert.equal(result.relations[0].relation,"sequence-unspecified");
  assert.equal(result.relations[0].status,"candidate");
 });
+
+
+test("marks sentences with multiple action predicates as ambiguous event candidates",()=>{
+ const report=analyzeNarrativeSignals({
+  requestId:"multi-predicate",
+  snapshot:{projectId:"synthetic",documentId:"multi-event",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara opened the door and left."}
+ });
+ assert.equal(report.sentences.length,1);
+ assert.equal(report.sentences[0].interpretation,"ambiguous");
+ assert.equal(report.eventCandidates.length,1);
+ assert.equal(report.eventCandidates[0].status,"ambiguous");
+ assert.equal(report.eventCandidates[0].predicateSignals.filter(x=>x.kind==="action").length,2);
+});
+
+test("keeps a single explicit predicate as an event candidate",()=>{
+ const report=analyzeNarrativeSignals({
+  requestId:"single-predicate",
+  snapshot:{projectId:"synthetic",documentId:"single-event",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara opened the door."}
+ });
+ assert.equal(report.sentences[0].interpretation,"event-candidate");
+ assert.equal(report.eventCandidates[0].status,"candidate");
+});

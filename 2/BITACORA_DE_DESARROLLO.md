@@ -3195,3 +3195,14 @@ La prueba valida la ejecución técnica de los datos originales asistidos por IA
 - **Documentación:** ficha DATA-65, README raíz/corpus, matriz, instrucciones, prioridad P0, plan y estado.
 - **Validación:** CI pendiente; aún no declarar typecheck/build ni suite aprobados para DATA-65.
 - **Procedencia:** escritos propios asistidos por IA, no humanos/no gold y sin terceros. No se incrementan gates empíricos ni se inicia interpretación.
+
+### DATA-65 — resultado CI medido
+
+Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508):
+- **Adquisición integrada:** 776/776 documentos completos; 0 parciales; 188.640 unidades procesadas.
+- **Cobertura:** 30 idiomas, 97 tags; 240 documentos base y 536 regionales; dos narraciones cortas, dos descripciones y dos diálogos en cada tag (194 documentos por cada género).
+- **Señales:** 0 discrepancias de escritura y 0 de dirección.
+- **Área 2:** typecheck/build success; suite **1.025/1.025 pass**; auditoría original QA 30/97 success.
+- **Workflow global:** failure por el build independiente de Área 3; la integración 2→3 quedó omitida. No se modificó la carpeta 3.
+
+La prueba valida ejecución técnica de los datos originales asistidos por IA; no certifica autoría humana, naturalidad dialectal, corpus gold ni interpretación narrativa. Los gates empíricos siguen separados.

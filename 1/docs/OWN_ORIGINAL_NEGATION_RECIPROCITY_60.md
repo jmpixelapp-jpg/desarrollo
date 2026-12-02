@@ -56,3 +56,8 @@ Workflow [Cross-area contract integration #46807624819](https://github.com/jmpix
 - Workflow global: **FAILURE** por error sintáctico TypeScript ajeno a esta carpeta: `3/src/narrative-event-entity-linking.ts`, línea 36 (TS1005 / TS1434). Los pasos posteriores de Carpeta 3 e integración 1→2→3 quedaron omitidos.
 
 Conclusión: el lote y la suite propia de Carpeta 1 están validados por CI. No se declara verde el workflow global ni se atribuye su fallo a este lote.
+
+
+## Auditoría posterior de no repetición — 2026-12-02
+
+Al comparar este lote con el inventario completo de borradores se detectó que los 30 ejemplos de negación repiten la **familia gramatical** ya presente en `own-original-negation-interrogative-60-v0.1.0.jsonl`. Las oraciones y los IDs de este archivo son nuevos, pero la negación no constituye una familia nueva de cobertura. Por tanto, el lote conserva 60 registros originales y 30 ejemplos recíprocos nuevos, pero **no debe contabilizarse como dos familias nuevas**. No producir más lotes de negación para ampliar cobertura. Esta corrección de clasificación no eleva ni reduce los contadores de runtime, corpus empírico, revisión o gold.

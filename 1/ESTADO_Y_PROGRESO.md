@@ -2316,3 +2316,9 @@ Los textos son borradores originales asistidos por IA, no corpus empírico human
 ## 2026-12-01 — OWN-REGIONAL-MORPH-SYNTAX-134
 
 Publicado `data/own-language-packs/drafts/own-regional-morphology-syntax-134-v0.1.0.jsonl`: 134 registros, dos por cada una de las 67 variantes regionales adicionales, con una muestra morfológica y una sintáctica por tag. Ver `docs/OWN_REGIONAL_MORPHOLOGY_SYNTAX_134.md`. Son borradores originales asistidos, no corpus humano ni gold; revisión nativa/regional, derechos y privacidad pendientes. El lote se recuperó desde `main` y se verificó: 134 filas JSONL, 67 tags, 134 IDs únicos, dos familias por tag y offsets UTF-16 correctos. Bytes UTF-8: 187712; SHA-256: `9df05f35e56766c31e087dc35c91221de55f9f3fb3d4353605413318b6662015`. Archivo: `73d4b8065c9b8fe3b969d36fe23d5785184a75e9`. La siguiente tarea es ampliar fenómenos verbales y construcciones sintácticas en los 30 idiomas base, sin confundir muestras de tag con diferencias normativas demostradas.
+
+## 2026-12-01 — OWN-BASE-VERB-AND-SYNTAX-60
+
+Se publicó `data/own-language-packs/drafts/own-original-verb-syntax-60-v0.1.0.jsonl`: 60 registros, dos por cada idioma base. Incluye 30 paradigmas verbales (o construcciones analíticas) y 30 oraciones con subordinación causal. Tras recuperar el archivo de `main` se verificaron 60 filas JSONL, 30 idiomas, dos filas por idioma, 60 IDs únicos y offsets UTF-16 correctos para subordinada, principal y nexo. Tamaño UTF-8: 82698 bytes; SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Commit del archivo: `34347200c776b27b75b7c34efeb2c54eedde9d1d`. Detalle en `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`.
+
+Los datos son borradores originales asistidos, no corpus humano ni gold; revisión nativa, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI: no hubo cambios de runtime.

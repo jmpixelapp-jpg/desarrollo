@@ -105,3 +105,7 @@ DATA-47 no incrementa:
 - No autoriza la fase de interpretación.
 
 La próxima tarea es incorporar lotes originales auténticos del proyecto por idioma/variante, resolver brechas observadas en sus recibos y completar la revisión humana real. No se inventan autores, consentimientos, titulares, revisores, aprobaciones ni gold para llenar los slots.
+
+## Evidencia CI de DATA-47
+
+GitHub Actions [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320), snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`: Carpeta 2 typecheck/build aprobado, **992/992 tests aprobados, 0 fallidos**, auditoría QA 30/97 aprobada. El workflow global falla solo por un error TypeScript en Carpeta 3 (`3/src/narrative-event-entity-linking.ts:38`, TS1127); no se modificó esa carpeta. La evidencia de 30 idiomas procede de fixtures técnicos sintéticos, no de corpus humano. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.

@@ -154,7 +154,7 @@ export function buildNarrativePronounContinuityContext(input: {
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase() ||
         reference.resolutionStatus !== "not-confirmed" ||
         !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
-      throw new TypeError("La referencia pronominal no cumple el contrato del adaptador o su evidencia no es válida.");
+      throw new TypeError("La referencia pronominal no cumple el contrato del adaptador; se requiere evidencia válida.");
     }
     requireCanonicalId(reference.findingId, "reference.findingId");
     requireCanonicalId(reference.pronounEvidence.projectId, "reference.pronounEvidence.projectId");

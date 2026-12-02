@@ -25,7 +25,6 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly counts:Readonly<{links:number;eventEntityLinks:number;entityDependencyLinks:number;unmatchedEventLinks:number;unmatchedDependencyLinks:number;ambiguousLinks:number;syntheticLinks:number;humanAuthoredLinks:number}>;
  readonly limitations:readonly string[];
 }
-function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**

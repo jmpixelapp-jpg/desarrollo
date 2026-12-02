@@ -25,7 +25,7 @@ test("construye una consulta pública con filtros de release, tarea y licencia",
   const url = buildCatalogUrl(2, 50);
   assert.equal(url.origin, "https://mozilladatacollective.com");
   assert.equal(url.pathname, "/api/datasets");
-  assert.equal(url.searchParams.get("q"), "Common Voice Scripted Speech 27.0");
+  assert.equal(url.searchParams.get("q"), "Common Voice");
   assert.equal(url.searchParams.get("task"), "ASR");
   assert.equal(url.searchParams.get("license"), "CC0-1.0");
   assert.equal(url.searchParams.get("page"), "2");
@@ -91,6 +91,8 @@ test("pagina catálogo y separa locales exactos de variantes y registros no ofic
   assert.equal(result.variantCandidateCount, 1);
   assert.equal(result.variantCandidates[0].languageBase, "sv");
   assert.equal(result.variantCandidates[0].locale, "sv-SE");
+  assert.equal(result.searchScope, "public-catalog-search-results-filtered-by-task-ASR-and-license-CC0-1.0");
+  assert.ok(result.unmatchedTargetLanguagesInSearchResults.includes("fr"));
   assert.ok(result.unmatchedTargetLanguages.includes("fr"));
   assert.ok(result.unmatchedTargetLanguages.includes("sv"));
   assert.equal(result.unmatchedTargetLanguages.includes("en"), false);

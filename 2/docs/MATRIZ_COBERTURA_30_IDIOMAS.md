@@ -1,3 +1,113 @@
+## DATA-56 — cobertura de escritos por variante (estado actual)
+
+El corpus vigente contiene **254 escritos únicos**. Cada código base tiene cuatro géneros; cada una de las 67 variantes regionales adicionales tiene una escena y un diálogo propios. La matriz de 97 tags queda así:
+
+| Idioma base | Tag | Documentos | Tipo de muestra |
+|---|---|---:|---|
+| en | en | 4 | Base · 4 géneros |
+| en | en-US | 2 | Variante · escena + diálogo |
+| en | en-GB | 2 | Variante · escena + diálogo |
+| en | en-CA | 2 | Variante · escena + diálogo |
+| en | en-AU | 2 | Variante · escena + diálogo |
+| zh | zh | 4 | Base · 4 géneros |
+| zh | zh-Hans | 2 | Variante · escena + diálogo |
+| zh | zh-Hant | 2 | Variante · escena + diálogo |
+| zh | zh-Hans-CN | 2 | Variante · escena + diálogo |
+| zh | zh-Hant-TW | 2 | Variante · escena + diálogo |
+| zh | zh-Hant-HK | 2 | Variante · escena + diálogo |
+| zh | zh-CN | 2 | Variante · escena + diálogo |
+| zh | zh-TW | 2 | Variante · escena + diálogo |
+| zh | zh-HK | 2 | Variante · escena + diálogo |
+| es | es | 4 | Base · 4 géneros |
+| es | es-ES | 2 | Variante · escena + diálogo |
+| es | es-MX | 2 | Variante · escena + diálogo |
+| es | es-AR | 2 | Variante · escena + diálogo |
+| es | es-419 | 2 | Variante · escena + diálogo |
+| fr | fr | 4 | Base · 4 géneros |
+| fr | fr-FR | 2 | Variante · escena + diálogo |
+| fr | fr-CA | 2 | Variante · escena + diálogo |
+| fr | fr-BE | 2 | Variante · escena + diálogo |
+| de | de | 4 | Base · 4 géneros |
+| de | de-DE | 2 | Variante · escena + diálogo |
+| de | de-AT | 2 | Variante · escena + diálogo |
+| de | de-CH | 2 | Variante · escena + diálogo |
+| ru | ru | 4 | Base · 4 géneros |
+| ru | ru-RU | 2 | Variante · escena + diálogo |
+| ru | ru-UA | 2 | Variante · escena + diálogo |
+| ja | ja | 4 | Base · 4 géneros |
+| ja | ja-JP | 2 | Variante · escena + diálogo |
+| pt | pt | 4 | Base · 4 géneros |
+| pt | pt-BR | 2 | Variante · escena + diálogo |
+| pt | pt-PT | 2 | Variante · escena + diálogo |
+| it | it | 4 | Base · 4 géneros |
+| it | it-IT | 2 | Variante · escena + diálogo |
+| it | it-CH | 2 | Variante · escena + diálogo |
+| ar | ar | 4 | Base · 4 géneros |
+| ar | ar-EG | 2 | Variante · escena + diálogo |
+| ar | ar-SA | 2 | Variante · escena + diálogo |
+| ar | ar-MA | 2 | Variante · escena + diálogo |
+| ar | ar-AE | 2 | Variante · escena + diálogo |
+| ko | ko | 4 | Base · 4 géneros |
+| ko | ko-KR | 2 | Variante · escena + diálogo |
+| ko | ko-KP | 2 | Variante · escena + diálogo |
+| nl | nl | 4 | Base · 4 géneros |
+| nl | nl-NL | 2 | Variante · escena + diálogo |
+| nl | nl-BE | 2 | Variante · escena + diálogo |
+| hi | hi | 4 | Base · 4 géneros |
+| hi | hi-IN | 2 | Variante · escena + diálogo |
+| bn | bn | 4 | Base · 4 géneros |
+| bn | bn-BD | 2 | Variante · escena + diálogo |
+| bn | bn-IN | 2 | Variante · escena + diálogo |
+| ur | ur | 4 | Base · 4 géneros |
+| ur | ur-PK | 2 | Variante · escena + diálogo |
+| ur | ur-IN | 2 | Variante · escena + diálogo |
+| tr | tr | 4 | Base · 4 géneros |
+| tr | tr-TR | 2 | Variante · escena + diálogo |
+| pl | pl | 4 | Base · 4 géneros |
+| pl | pl-PL | 2 | Variante · escena + diálogo |
+| sv | sv | 4 | Base · 4 géneros |
+| sv | sv-SE | 2 | Variante · escena + diálogo |
+| sv | sv-FI | 2 | Variante · escena + diálogo |
+| fa | fa | 4 | Base · 4 géneros |
+| fa | fa-IR | 2 | Variante · escena + diálogo |
+| fa | fa-AF | 2 | Variante · escena + diálogo |
+| id | id | 4 | Base · 4 géneros |
+| id | id-ID | 2 | Variante · escena + diálogo |
+| vi | vi | 4 | Base · 4 géneros |
+| vi | vi-VN | 2 | Variante · escena + diálogo |
+| el | el | 4 | Base · 4 géneros |
+| el | el-GR | 2 | Variante · escena + diálogo |
+| el | el-CY | 2 | Variante · escena + diálogo |
+| he | he | 4 | Base · 4 géneros |
+| he | he-IL | 2 | Variante · escena + diálogo |
+| uk | uk | 4 | Base · 4 géneros |
+| uk | uk-UA | 2 | Variante · escena + diálogo |
+| ro | ro | 4 | Base · 4 géneros |
+| ro | ro-RO | 2 | Variante · escena + diálogo |
+| ro | ro-MD | 2 | Variante · escena + diálogo |
+| cs | cs | 4 | Base · 4 géneros |
+| cs | cs-CZ | 2 | Variante · escena + diálogo |
+| th | th | 4 | Base · 4 géneros |
+| th | th-TH | 2 | Variante · escena + diálogo |
+| da | da | 4 | Base · 4 géneros |
+| da | da-DK | 2 | Variante · escena + diálogo |
+| no | no | 4 | Base · 4 géneros |
+| no | no-NO | 2 | Variante · escena + diálogo |
+| no | nb | 2 | Variante · escena + diálogo |
+| no | nb-NO | 2 | Variante · escena + diálogo |
+| no | nn | 2 | Variante · escena + diálogo |
+| no | nn-NO | 2 | Variante · escena + diálogo |
+| ta | ta | 4 | Base · 4 géneros |
+| ta | ta-IN | 2 | Variante · escena + diálogo |
+| ta | ta-LK | 2 | Variante · escena + diálogo |
+| ta | ta-SG | 2 | Variante · escena + diálogo |
+
+**Cobertura de muestras:** 97/97 tags. Los 254 documentos tienen IDs y fuentes separados, y el validador exige cuatro géneros base y dos géneros de variante. No se considera que una o dos muestras certifiquen toda la gramática o dialecto de la variante; el estado continúa siendo muestra presente, no dialecto certificado.
+
+CI DATA-56 se registrará aquí cuando concluya la suite del lote de 254 documentos.
+
+---
+
 ## DATA-55 — presencia de escritos en cada uno de los 97 tags
 
 El lote ahora contiene 187 escritos únicos distribuidos en todos los tags del catálogo local. Cada código base tiene cuatro géneros (120 escritos en total); cada una de las 67 variantes adicionales tiene una escena original propia (67 escritos). Cada variante se valida contra el idioma base al que está vinculada.

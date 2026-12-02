@@ -12,6 +12,8 @@ Registrar y operacionalizar la autorización expresa del propietario para usar c
 
 ## Archivos
 - Actualizado docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md con la enmienda 11.
+- Actualizado INSTRUCCIONES_IA.md para reconocer la excepción de datos autorizados sin alterar la responsabilidad de adquisición de Área 2.
+- Enlaces incorporados en INDICE_OPERATIVO.md.
 - Creado docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md.
 - Creado docs/SOLICITUD_CORPUS_EXTERNO_A_AREA2_2026-12-02.md.
 - Actualizado ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md e INDICE_OPERATIVO.md.

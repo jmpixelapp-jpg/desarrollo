@@ -135,3 +135,8 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Concordancia e invariancia y orden de constituyentes — 30 idiomas (2026-12-01)
 
 `own-original-agreement-order-60-v0.1.0.jsonl` añade 60 borradores: 30 patrones de concordancia/invariancia y 30 de orden de constituyentes, dos por idioma base. Se anotan controladores, formas concordantes, sujeto, predicado, objeto, adjunto y orden lineal con offsets UTF-16. Verificación desde `main`: 60 filas/IDs, 30 códigos, dos por idioma, cero errores de offsets/orden. Tamaño: 80936 bytes UTF-8; SHA-256: `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`. Borrador IA, no corpus humano ni gold, fuera de manifiestos y pendiente de revisión nativa, derechos y privacidad. Ficha: `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.
+
+
+## Negación e interrogación polar — 30 idiomas (2026-12-01)
+
+`own-original-negation-interrogative-60-v0.1.0.jsonl` contiene 60 borradores originales: una oración negativa y una pregunta polar (sí/no) por cada idioma base. Se anotan alcance de negación, partículas/afijos/auxiliares o marcadores interrogativos, orden y puntuación mediante offsets UTF-16. La versión final publicada se verificó: 60 filas/IDs, 30 códigos, dos por idioma, offsets y procedencia correctos, notas explicativas en español. Tamaño: 82738 bytes UTF-8; SHA-256: `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`. Borrador asistido por IA, no corpus humano ni gold, fuera de manifiestos y pendiente de revisión nativa, derechos y privacidad. Ficha: `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.

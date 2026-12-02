@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-65: 776 escritos únicos
+## Contenido DATA-66: 873 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con siete escritos por tag:
+El lote cubre los **97 tags del catálogo**, con nueve escritos por tag:
 
-- 30 idiomas base × 8 documentos = 240 documentos.
-- 67 variantes regionales × 8 documentos = 536 documentos.
-- Total: **776 escritos únicos**.
+- 30 idiomas base × 9 documentos = 270 documentos.
+- 67 variantes regionales × 9 documentos = 603 documentos.
+- Total: **873 escritos únicos**.
 
-Cada código base y cada variante regional dispone de ocho escritos: dos narraciones cortas, dos descripciones, dos diálogos, una carta y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base y cada variante regional dispone de nueve escritos: dos narraciones cortas, dos descripciones, dos diálogos, dos cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -18,9 +18,9 @@ Desde la raíz del repositorio:
 
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
-- exige ocho escritos para cada código base y cada variante regional (dos narraciones cortas, dos descripciones, dos diálogos, carta y narración larga);
-- valida 776 IDs de documento/fuente y 776 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras narrativas cortas, dos descriptivas y dos dialogales por tag;
+- exige nueve escritos para cada código base y cada variante regional (dos narraciones cortas, dos descripciones, dos diálogos, dos cartas y narración larga);
+- valida 873 IDs de documento/fuente y 873 textos únicos;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras narrativas cortas, dos descriptivas, dos epistolares y dos dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
 ## Enfoque de longitud
@@ -92,3 +92,12 @@ El total es 776 escritos únicos: 240 base y 536 regionales; 582 literarios y 19
 ### CI DATA-65 — adquisición confirmada
 
 Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 30 idiomas, 97 tags y 776/776 escritos completos (240 base + 536 regionales), 0 parciales, 188.640 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. La métrica de narraciones cortas queda en 194 (dos por tag), descripciones en 194 (dos por tag) y diálogos en 194 (dos por tag). Suite Área 2: **1.025/1.025 pass**; typecheck/build y auditoría QA 30/97: success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta.
+
+
+## DATA-66 — segunda carta original para los 97 tags
+
+Se agregaron 97 cartas originales independientes en el cuarto shard `written-corpus-30-data66.jsonl`: 30 base (`original-letter-2`) y 67 regionales (`original-variant-letter-2`). El preparador carga los cuatro shards y exige nueve documentos por tag.
+
+Cobertura total: 873 escritos únicos, 270 base + 603 regionales. La familia literaria cuenta 679 documentos y la dialogal 194. El informe `letterStructure` medirá 194 cartas, dos por cada uno de los 97 tags. Las cartas son originales asistidas por IA, no humanas/no gold y sin contenido de terceros.
+
+CI DATA-66 pendiente de verificación. El siguiente paso planificado después de validar esta tanda es una tercera muestra de diálogo por tag.

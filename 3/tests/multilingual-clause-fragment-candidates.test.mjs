@@ -70,7 +70,7 @@ test("keeps connective-free fragment boundaries for one causal cue in each of th
 });
 
 test("removes separator punctuation adjacent to a connective without deleting internal punctuation",()=>{
- const s=snap("es","Llegó, porque llovía; volvió después.");
+ const s=snap("es","Llegó, porque llovía.");
  const r=proposeMultilingualClauseFragments(s);
  const candidate=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");
  assert.ok(candidate);

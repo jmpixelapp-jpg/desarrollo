@@ -1930,3 +1930,13 @@ Se añadió `scripts/observe-source-text.mjs` como punto de entrada ejecutable d
 El informe predeterminado no expone superficies del manuscrito; `--include-spans` habilita explícitamente su inclusión. La entrada UTF-8 es estricta y no se normaliza. Se añadió `npm run observe:source-text` y una suite específica para las 30 muestras base, los 97 tags, incompatibilidades de variante, privacidad, decodificación y CLI.
 
 **Límites:** las variantes se validan, pero DATA-46 aplica todavía las reglas del perfil de idioma base, no reglas regionales distintas. Las pruebas usan fixtures sintéticos de QA. El CLI no crea corpus, no autentica autoría y no aprueba recursos. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral permanece 0/30; interpretación BLOQUEADA. La CI del HEAD final debe confirmar typecheck/build y la suite antes de considerar validada esta entrega.
+
+## DATA-47 — importación local de corpus original JSONL (2026-12-02)
+
+Se añadió `scripts/ingest-source-corpus-jsonl.mjs` y el comando `npm run ingest:source-corpus-jsonl` (paquete 0.12.98). La ruta recibe un manifiesto JSON y un archivo JSONL original local o stdin. Calcula longitud y SHA-256 desde los bytes reales, exige que el idioma tenga exactamente el alcance 30/97 declarado en el catálogo local, valida la variante del recurso y las escrituras, y ejecuta el importador propio por documento.
+
+El contrato valida textos originales monolingües del proyecto, titularidad propia, referencias de derechos y privacidad aprobados, fuente/titular, género, partición, Unicode válido y variante coincidente. Rechaza origen de terceros, traducciones/adaptaciones, duplicados, inconsistencias de bytes y fugas de partición. El informe devuelve recibos, hashes y conteos, no textos; no persiste ni altera el corpus. La revisión pending sigue pending; una declaración approved se etiqueta como caller-attested-not-authenticated y esta ruta no autentica firmas.
+
+Se añadió suite que construye lotes sintéticos de QA para los 30 idiomas (3 documentos cada uno, con fuente, titular, género, variante y partición) y verifica la extracción, además de controles negativos, UTF-8, privacidad, CLI y no sobrescritura. Esos fixtures no son corpus humano ni elevan gates.
+
+**Puertas sin cambio:** G-DATA-30 0/30; G-EXTRACT-30 0/30; los documentos originales humanos revisados y gold siguen pendientes. La interpretación permanece BLOQUEADA. DATA-47 mejora la ruta real de ingesta; no inventa ni genera los documentos humanos ausentes.

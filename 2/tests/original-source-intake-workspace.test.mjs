@@ -611,7 +611,7 @@ test("prepara y audita los 194 slots por defecto con el catálogo local de Área
   assert.equal(report.catalogSource,"area2-local-target-registry");
   assert.equal(report.status,"empty");
   assert.equal(report.documentCount,0);
-  assert.equal(report.expectedVariantCount,97);
+  assert.equal(report.targetVariantCount,97);
   assert.equal(report.expectedSlotCount,194);
   assert.equal(report.notReceivedSlotCount,194);
   assert.equal(report.gateEffect,"none");

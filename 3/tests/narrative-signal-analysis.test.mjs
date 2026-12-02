@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeNarrativeSignals, NARRATIVE_SIGNAL_LEXICONS, NARRATIVE_CONDITIONAL_MARKERS } from "../dist/narrative-signal-analysis.js";
+import { analyzeNarrativeSignals, NARRATIVE_SIGNAL_LEXICONS, NARRATIVE_CONDITIONAL_MARKERS, NARRATIVE_MODALITY_MARKERS } from "../dist/narrative-signal-analysis.js";
 
 const make = (language,text) => ({requestId:"test-"+language,snapshot:{
   projectId:"original-fixture",documentId:"doc-"+language,revision:1,language,text,sourceFormat:"txt"
@@ -67,7 +67,7 @@ test("supports RTL, CJK and non-space-delimited script signals without translati
 test("does not claim resolved character identity, causality or confirmed facts", () => {
   const result=analyzeNarrativeSignals(make("en","Mira said, “I never left.” Then she went."));
   assert.ok(result.limitations.some(x=>x.includes("no se resuelven")));
-  assert.ok(result.sentences.every(x=>["event-candidate","dialogue-candidate","context-only","ambiguous"].includes(x.interpretation)));
+  assert.ok(result.sentences.every(x=>["event-candidate","dialogue-candidate","context-only","ambiguous","hypothetical","modal"].includes(x.interpretation)));
 });
 
 
@@ -183,4 +183,27 @@ test("does not treat a conditional predicate as an asserted event",()=>{
  assert.equal(result.sentences[0].interpretation,"hypothetical");
  assert.equal(result.eventCandidates[0].status,"hypothetical");
  assert.ok(result.eventCandidates[0].predicateSignals.some(signal=>signal.value==="abrió"));
+});
+
+test("recognizes explicit modality markers in all 30 languages without asserting the event",()=>{
+ assert.equal(Object.keys(NARRATIVE_MODALITY_MARKERS).length,30);
+ for(const language of Object.keys(NARRATIVE_MODALITY_MARKERS)){
+  const marker=NARRATIVE_MODALITY_MARKERS[language][0];
+  const predicate=NARRATIVE_SIGNAL_LEXICONS[language].action[0];
+  const text=marker+" "+predicate;
+  const result=analyzeNarrativeSignals(make(language,text));
+  assert.ok(result.signals.some(signal=>signal.kind==="modality"&&signal.value===marker),language);
+  assert.equal(result.sentences[0].interpretation,"modal",language);
+  assert.equal(result.eventCandidates[0]?.status,"modal",language);
+  assert.ok(result.eventCandidates[0]?.modalitySignals.length,language);
+  for(const signal of result.signals){
+   assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.evidence.excerpt,language);
+  }
+ }
+});
+
+test("conditional markers take precedence over modality markers",()=>{
+ const result=analyzeNarrativeSignals(make("es","Quizá si Mara abrió la puerta."));
+ assert.equal(result.sentences[0].interpretation,"hypothetical");
+ assert.equal(result.eventCandidates[0].status,"hypothetical");
 });

@@ -635,3 +635,8 @@
 
 - Se comparó la lista de términos que la extracción considera temporal (`temporal + simultaneidad + direccionales`) con la puerta de entrada del clasificador. La puerta solo admitía los direccionales, por lo que rechazaba los marcadores simultáneos válidos aunque ya estuvieran extraídos y catalogados por idioma.
 - La clasificación ahora admite explícitamente el catálogo simultáneo del idioma; no se amplía la clasificación con términos de otros idiomas. Se añadieron tres casos sintéticos (inglés, español y portugués) para evitar la regresión. Commits: `530867576ee76457a74bf3a2832394d220cedf68` y `f68c297c4db3244a590092a2b25b15d2f41914c5`. Ejecución pendiente.
+
+## 2026-12-02 — cobertura de extracción simultánea en 30 perfiles
+
+- Se agregó una prueba sintética con un marcador simultáneo por perfil lingüístico. La aserción comprueba que cada forma configurada aparece en `report.signals` como señal `temporal`; no presupone que la extracción léxica por sí sola comprenda el alcance, el evento paralelo o la cronología.
+- La validación de relaciones simultáneas con acontecimientos reales sintéticos en todos los perfiles sigue pendiente. Commit `81862f3123d684d2db95dab0cb3dd6272e425c14`. Pruebas no ejecutadas.

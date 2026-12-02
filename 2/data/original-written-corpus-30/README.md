@@ -175,4 +175,12 @@ El décimo shard `written-corpus-30-data72.jsonl` contiene 97 entradas de diario
 
 El registro maestro y el preparador declaran 1.455 escritos únicos: 450 base y 1.005 regionales, quince por tag. `diaryEntryStructure` exige 97 entradas, una por cada tag. Procedencia AI-assisted, no humana/no gold, sin contenido de terceros ni traducciones reutilizadas. G-DATA-30/G-EXTRACT-30 no cambian.
 
-**CI DATA-72:** pendiente de validación de build, suite y auditoría 30/97 de Carpeta 2.
+**CI DATA-72 confirmado:** workflow [46851597292](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851597292), código probado en HEAD `92be5d8c7abc8a1792295064c3d1cc3f670c6a1b`.
+
+- Build/typecheck independiente de Carpeta 2: **success**.
+- Suite completa de Carpeta 2: **1.032/1.032 pass, 0 fail**.
+- Auditoría independiente del corpus QA de 30 idiomas / 97 tags: **success**.
+- Adquisición integrada: **1.455/1.455 documentos completos**, 0 parciales; 373.020 unidades de texto; 1.455 textos únicos; 97 entradas de diario; 0 discrepancias de escritura y 0 de dirección.
+- Integración real 2→3: **16/16 pass**.
+
+La suite independiente de Carpeta 3 tuvo 14 fallos en 2.210 pruebas (2.196 pass). El build de Carpeta 3 sí pasó; el fallo restante pertenece a su propia suite, no al build, suite ni auditoría de Carpeta 2. No se modificó `3/`.

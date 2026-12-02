@@ -199,3 +199,11 @@
 - El adaptador ahora rechaza rangos de mención idénticos atribuidos a candidatos distintos, además de conservar la validación previa de IDs de entidad repetidos y evidencia exacta del snapshot.
 - Se añadió una prueba sintética de regresión con dos identidades candidatas que reclaman el mismo fragmento.
 - Commits: implementación `3006548`; prueba `c9a533b`. No se ha ejecutado la suite en este entorno ni se ha confirmado CI; validación pendiente. La correferencia sigue sin confirmarse.
+
+
+## 2026-12-02 — validación defensiva de candidatos en contexto de acontecimientos
+
+- La auditoría de `narrative-pronoun-event-context.ts` encontró que el consumidor confiaba en la forma de las referencias pronominales recibidas: no comprobaba la cardinalidad declarada de candidatos ni verificaba que la evidencia de cada mención candidata perteneciera al snapshot y coincidiera con su forma literal.
+- Ahora valida rol (`speaker`/`addressee`), estado y cardinalidad (uno para `single-candidate`, dos o más para `ambiguous`, cero para `unresolved`), clase personaje, evidencia exacta del snapshot, mención anterior al pronombre y coincidencia literal normalizada.
+- Se actualizó el fixture para aportar evidencia completa y se añadieron regresiones sintéticas para cardinalidad incoherente, revisión ajena y forma nominal discordante.
+- Commits: motor `ef729a8`; pruebas `abbdd3d`. Ejecución local y CI pendientes; no se declara validación aprobada ni correferencia resuelta.

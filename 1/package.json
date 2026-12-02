@@ -145,7 +145,8 @@
     "prepare:external-training-manifest": "node scripts/prepare-external-training-manifest.mjs",
     "verify:external-training-manifest": "node --test tests/external-training-manifest.test.mjs",
     "read:external-training-manifest": "node scripts/read-external-training-manifest.mjs",
-    "verify:external-training-reader": "node --test tests/external-training-reader.test.mjs"
+    "verify:external-training-reader": "node --test tests/external-training-reader.test.mjs",
+    "discover:common-voice-v27": "node scripts/discover-common-voice-v27.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -6,12 +6,14 @@ Verificar que el puente `bridgeMultilingualVerbalCandidatesToFrames` conserva la
 
 ## Cobertura añadida
 
-La prueba `tests/multilingual-verb-frame-bridge-30-languages.test.mjs` contiene un ejemplo sintético por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+Las pruebas `tests/multilingual-verb-frame-bridge-30-languages.test.mjs` y `tests/multilingual-dependency-relation-audit-30-languages.test.mjs` contienen un ejemplo sintético por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
 
 Comprueba:
 - que el inventario superficial encuentre el lexema de prueba y el puente produzca una coincidencia exacta de span;
 - que los offsets y extractos se correspondan con el snapshot original;
 - que la procedencia siga marcada como `synthetic-test`;
+- que las relaciones de dependencia explícitamente anotadas se validen por separado en los 30 códigos;
+- que rol semántico, función sintáctica y voz permanezcan como dimensiones independientes;
 - que ninguna coincidencia sintética se contabilice como anotación humana;
 - que el estado del puente siga siendo `annotation-alignment-only-not-predicate-validation`.
 
@@ -43,4 +45,4 @@ Para elevar la cobertura a comprensión evaluada hacen falta textos de origen, a
 
 ## Estado de ejecución
 
-La prueba se ha añadido al repositorio, pero no se declara ejecutada ni aprobada hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.
+Las dos pruebas se han añadido al repositorio, pero no se declaran ejecutadas ni aprobadas hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.

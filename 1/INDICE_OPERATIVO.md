@@ -50,3 +50,8 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Continuidad de contenido — 2026-12-01
 
 Último lote base: `data/own-language-packs/drafts/own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl` (30 evidenciales reportativos + 30 autocorrecciones, cobertura 30/30). Ficha: `docs/OWN_ORIGINAL_REPORTATIVE_EVIDENCE_DISCOURSE_SELF_REPAIR_60.md`. Próxima tanda propuesta: evidencialidad testimonial/observacional y reformulación metalingüística, 30 por familia. Los borradores no son corpus empírico, gold ni aceptación de RUNTIME-30.
+
+
+## Última tanda CONTENIDO-30
+
+`data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`: 30 observaciones testimoniales auditivas con testigo identificado + 30 reformulaciones metalingüísticas, 30/30 idiomas. Ficha: `docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`. Prevalidación estructural sin errores de spans; borradores IA pendientes de revisión y sin integración.

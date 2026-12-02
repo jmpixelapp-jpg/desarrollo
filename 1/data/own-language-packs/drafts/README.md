@@ -530,3 +530,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-94 — Cuatro formas de texto en 30 idiomas
 
 `own-original-four-text-forms-120-v0.1.0.jsonl` contiene 120 textos originales breves (4 × 30): observación descriptiva, instrucción procedimental, micro-narrativa y discurso directo. Borradores IA con spans UTF-16, revisión pendiente, no corpus empírico ni gold, sin integración. Ver `docs/OWN_ORIGINAL_FOUR_TEXT_FORMS_120.md`; ejecutar `npm run verify:four-text-forms`.
+
+
+## DATA-95 — Polaridad afirmativa y negativa (2026-12-02)
+
+`own-original-polarity-affirmative-negative-60-v0.1.0.jsonl` añade 60 borradores originales IA: un par afirmativo/negativo por idioma base. Ver `docs/OWN_ORIGINAL_POLARITY_AFFIRMATIVE_NEGATIVE_60.md`; ejecutar `npm --prefix 1 run verify:polarity`. La negación se expresa según cada lengua y requiere revisión humana. No corpus empírico ni gold, no integración.

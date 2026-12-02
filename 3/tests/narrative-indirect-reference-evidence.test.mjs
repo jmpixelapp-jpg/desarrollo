@@ -18,10 +18,12 @@ function evidence(s, excerpt) {
     revision: s.revision, start, end: start + excerpt.length, excerpt };
 }
 function claim(s1, s2, id = "claim-1") {
+  const sourceExcerpt = ["door", "puerta", "ENTITY_A"].find(value => s1.text.includes(value)) ?? s1.text;
+  const targetExcerpt = ["hinge", "bisagra", "ENTITY_B"].find(value => s2.text.includes(value)) ?? s2.text;
   return { claimId: id, sourceEntityId: "entity-source",
     targetEntityId: "entity-target", relationKind: "part-whole",
-    status: "supported", sourceEvidence: evidence(s1, "door"),
-    targetEvidence: evidence(s2, "hinge"), annotationId: "annotation-1" };
+    status: "supported", sourceEvidence: evidence(s1, sourceExcerpt),
+    targetEvidence: evidence(s2, targetExcerpt), annotationId: "annotation-1" };
 }
 
 test("validates an explicit cross-document indirect relation without confirming it", () => {

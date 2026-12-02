@@ -1,8 +1,8 @@
-> **ARCHIVO DE REFERENCIA / PRIORIDAD DIFERIDA (actualizado 2026-12-01).** Esta orden describe la autorización histórica AUT-DATA-30 para crear contenido propio, pero **no es la orden operativa actual de Carpeta 1**. Durante RUNTIME-30, Carpeta 1 no debe sustituir el desarrollo del runtime por tandas de corpus. La adquisición de escritos corresponde a Carpeta 2 después de la puerta de salida de Fase 1. Seguir ahora [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md), [RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md](../RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+> **ORDEN OPERATIVA ACTIVA — actualizada 2026-12-01 por solicitud del propietario.** La prioridad inmediata es crear y ampliar contenido/datos originales directamente en los 30 idiomas base dentro de `data/own-language-packs/drafts/`. Esta orden prevalece sobre las referencias históricas que la marcaban como diferida. Los borradores IA cuentan como contenido producido, pero no como corpus humano, gold ni recursos aprobados. Mantener revisión lingüística, derechos, privacidad y aceptación de runtime como contadores separados. Seguir también el mandato vigente de [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md).
 
 ---
 
-# ESPECIFICACIÓN DIFERIDA DATA-30 — contenido original en los 30 idiomas
+# ORDEN ACTIVA CONTENIDO-30 — datos originales en los 30 idiomas
 
 **ID:** AUT-DATA-30 / CONTENIDO-30-97  
 **Área:** 1 — Ingesta  

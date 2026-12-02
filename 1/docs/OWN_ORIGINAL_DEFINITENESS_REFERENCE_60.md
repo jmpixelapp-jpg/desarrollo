@@ -45,3 +45,15 @@ El lote suma únicamente CONTENIDO-30. No incrementa DATA-30, G-DATA-30, RUNTIME
 ## Estado de validación
 
 La generación comprueba las 60 filas, cobertura 30/30, parejas contrastivas, unicidad y spans UTF-16 calculados sobre el texto literal. La verificación de lectura de vuelta, ejecución Node.js, type-check, build, suite completa y GitHub Actions se actualizará únicamente después de observar los resultados correspondientes al commit final.
+
+
+## Resultado CI de Carpeta 1 — 2026-12-02
+
+Workflow [#46837356450](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837356450), commit probado `54850ff66feb66bfc479b18b8f9902cacef70513`:
+
+- Type-check y build independiente de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1380/1380 PASS**, cero fallos.
+- Verificador DATA-70: `PASS own definiteness/reference: 60 rows; 30/30 languages; definite=30; indefinite=30`.
+- SHA-256 del JSONL en ese commit: `e065910c0ba235a51331359aeb4bcf5a38e1bfca298b6a06343c49fbade479c1`.
+
+El workflow global acabó en `failure` por el build independiente de Carpeta 3. Esto no cambia los resultados aprobados de Carpeta 1; no se modificó Carpeta 3. La ejecución corresponde al commit que contenía datos, verificador y pruebas; las actualizaciones posteriores de documentación/comando se registran en commits posteriores y tienen su propia ejecución de CI.

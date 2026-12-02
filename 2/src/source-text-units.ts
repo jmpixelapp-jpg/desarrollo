@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.0";
+  readonly version: "0.6.1";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.1" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -212,7 +212,6 @@ function isPunctuationCodePoint(codePoint: number): boolean {
     codePoint === 0x00a1 || codePoint === 0x00ab || codePoint === 0x00bb ||
     codePoint === 0x00bf || codePoint === 0x060c || codePoint === 0x061b ||
     codePoint === 0x061f || codePoint === 0x06d4 || codePoint === 0x0964 ||
-    codePoint === 0x0be4 || codePoint === 0x0be5 ||
     codePoint === 0x0965 || codePoint === 0x0e2f || codePoint === 0x0e46 ||
     codePoint === 0x0e4f || codePoint === 0x0e5a || codePoint === 0x0e5b;
 }
@@ -536,6 +535,9 @@ export function observeNarrativeTextUnits(
   }
   if (snapshot.language === "th") {
     warnings.push("Los marcadores tailandeses ๆ y ฯ se adjuntan al tramo ortográfico precedente; su función no se interpreta.");
+  }
+  if (snapshot.text.includes("\\u0be4") || snapshot.text.includes("\\u0be5")) {
+    warnings.push("U+0BE4 y U+0BE5 son puntos reservados en Unicode; se conservan como texto fuente y no se clasifican como puntuación. Para danda y doble danda en tamil se reconocen U+0964 y U+0965.");
   }
   if (["fa", "ur"].includes(snapshot.language)) {
     warnings.push("U+200C ZERO WIDTH NON-JOINER se conserva dentro del span ortográfico; no se trata como límite de palabra ni se separan sus componentes.");

@@ -64,11 +64,12 @@ test("orients before relative to the current event, not the earlier event",()=>{
  assert.notEqual(relation.referenceEventId,relation.currentEventId);
  assert.equal("earlierOrReferenceEventId" in relation,false);
 });
-test("recognizes simultaneous markers only as candidates, never as causal links",()=>{
+test("keeps simultaneous relations ambiguous without explicit interval evidence",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la ventana. Mientras tanto, Leo abrió la puerta."));
  assert.equal(result.relations.length,1);
  assert.equal(result.relations[0].relation,"simultaneous");
- assert.equal(result.relations[0].status,"candidate");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.ambiguousRelationCount,1);
  assert.equal("causalRelation" in result.relations[0],false);
 });
 test("does not invent a reference event when the temporal cue is first",()=>{
@@ -123,7 +124,8 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   const result=identifyNarrativeTemporalRelationCandidates(analyze(first+" "+marker+" "+last,language));
   assert.equal(result.relations.length,1,language);
   assert.equal(result.relations[0].relation,"simultaneous",language);
-  assert.equal(result.relations[0].status,"candidate",language);
+  assert.equal(result.relations[0].status,"ambiguous",language);
+  assert.equal(result.ambiguousRelationCount,1,language);
  }
 });
 

@@ -92,7 +92,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   }
  }
  const concordances:EventFrameParticipantConcordance[]=[];
- const frameParticipantIds:string[]=[];
+ const unmatchedFrameParticipantIds:string[]=[];
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(e?.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);
@@ -110,7 +110,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   const f=candidates[0]!;
   const id=f.participantId;
   if(used.has(id)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
-  used.add(id);frameParticipantIds.push(id);
+  used.add(id);
   const comparison=e.participantRole===f.role?"same-label":
    ["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(e.participantRole)?"different-label":"not-comparable";
   concordances.push(Object.freeze({eventId:e.eventId,entityId:e.entityId,propositionId:e.propositionId,
@@ -120,8 +120,8 @@ export function compareMultilingualEventFrameParticipants(input:{
    annotationOrigins:Object.freeze([...e.annotationOrigins,p.frame.annotationOrigin]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
  }
  for(const p of frames.propositions)for(const participant of p.frame.participants)
-  if(participant.expressionStatus==="expressed"&&!used.has(participant.participantId))frameParticipantIds.push(participant.participantId);
- const unmatchedFrameParticipantIds=[...new Set(frameParticipantIds)].sort();
+  if(participant.expressionStatus==="expressed"&&!used.has(participant.participantId))unmatchedFrameParticipantIds.push(participant.participantId);
+ const unmatchedFrameParticipantIdsSorted=[...new Set(unmatchedFrameParticipantIds)].sort();
  concordances.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.propositionId.localeCompare(b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
  const sameRoleLabels=concordances.filter(x=>x.roleLabelComparison==="same-label").length;
  const differentRoleLabels=concordances.filter(x=>x.roleLabelComparison==="different-label").length;
@@ -129,10 +129,10 @@ export function compareMultilingualEventFrameParticipants(input:{
  const humanAuthoredConcordances=concordances.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
  return Object.freeze({version:MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION,projectId:events.projectId,documentId:events.documentId,revision:events.revision,language:frames.language,
   concordances:Object.freeze(concordances),unmatchedEventParticipantIndexes:Object.freeze(unmatchedEvents),
-  unmatchedFrameParticipantIds:Object.freeze(unmatchedFrameParticipantIds),ambiguousEventIds:Object.freeze([...ambiguous].sort()),
+  unmatchedFrameParticipantIds:Object.freeze(unmatchedFrameParticipantIdsSorted),ambiguousEventIds:Object.freeze([...ambiguous].sort()),
   counts:Object.freeze({concordances:concordances.length,eventParticipants:events.links.length,
    expressedFrameParticipants:frames.counts.expressedParticipants,unmatchedEventParticipants:unmatchedEvents.length,
-   unmatchedFrameParticipants:unmatchedFrameParticipantIds.length,ambiguousConcordances:concordances.filter(x=>x.associationStatus==="ambiguous").length,
+   unmatchedFrameParticipants:unmatchedFrameParticipantIdsSorted.length,ambiguousConcordances:concordances.filter(x=>x.associationStatus==="ambiguous").length,
    sameRoleLabels,differentRoleLabels,syntheticConcordances,humanAuthoredConcordances}),
   limitations:Object.freeze(["La unión exige el mismo propositionId y coincidencia exacta de proyecto, documento, revisión, offsets y fragmento de la mención con el participante expresado del marco.",
    "Los participantes no expresados o desconocidos no tienen span y no se emparejan.",

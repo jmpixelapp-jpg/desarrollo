@@ -3138,3 +3138,12 @@ Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - **Workflow global:** failure por el build independiente de Área 3. Suite de Área 3 e integración 2→3 quedaron skipped por esa dependencia. No se modificó Área 3.
 
 Conclusión: el manejo conjunto de presupuesto reducido y cola se verifica sobre cada una de las 97 narraciones largas. No equivale a cobertura integral de todos los límites/capas ni a certificación lingüística.
+
+
+## 2026-12-02 — DATA-63: presupuestos independientes de seis capas por tag
+
+- Se añadió una prueba integrada en tests/written-corpus-30.test.mjs que toma las 97 narraciones long-form originales, una por cada tag.
+- Por tag ejecuta seis límites: grafemas (maxGraphemes: 3), unidades (maxUnits: 2), estructura (maxItems: 2), citas (maxQuoteMarks: 2), números (maxCandidates: 2) y puntuación (maxMarks: 1).
+- Total: 582 comprobaciones de presupuesto. Cada una exige partial, unprocessedRange no vacío, processedTextUnits igual a unprocessedRange.start, final UTF-16 igual al largo original y cola literal recuperable.
+- Se reutiliza el corpus propio para las narraciones; los pequeños textos técnicos de comillas/números/puntuación solo activan los presupuestos de esas capas y no son muestras añadidas al corpus.
+- Paquete 0.28.0. CI pendiente de resultado medido.

@@ -60,3 +60,16 @@ Este lote aumenta únicamente **CONTENIDO-30**. No aumenta DATA-30, RUNTIME-30 n
 ## CI
 
 La verificación estructural remota de los 60 registros pasó. El workflow de GitHub Actions del commit final debe confirmarse antes de declarar typecheck/build/suite aprobados.
+
+## Validación CI — ejecución #46810182436
+
+[Workflow GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810182436), sobre `main` en la revisión `14ff6dcee9406b4b7e72cb461277cc8ea8081b22`:
+
+- Type-check/build de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1204/1204 PASS**, cero fallos y cero omitidas. Los cuatro tests del lote instrumental/comitativo aparecen aprobados como 860–863.
+- Type-check/build de Carpeta 2: **PASS**; suite de Carpeta 2: **986/986 PASS**.
+- Auditoría de los paquetes lingüísticos propios, verificación de muestras base de 30 idiomas, ingesta de recursos a Área 2 y auditoría del corpus de QA: **PASS**.
+- El workflow global terminó en **FAILURE** exclusivamente por el type-check de Carpeta 3: `3/src/narrative-event-entity-linking.ts:38`, TS1127 (carácter inválido), con errores sintácticos derivados. Los pasos dependientes de interpretación e integración cruzada se omitieron.
+- Carpeta 1 no modificó archivos de Carpeta 3 ni de Carpeta 2.
+
+Conclusión: el lote instrumental/comitativo y la suite de Carpeta 1 están validados. La integración global no queda declarada completa mientras persista el error de Carpeta 3.

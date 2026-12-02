@@ -19,7 +19,9 @@
     "report:original-coverage": "npm run build && node scripts/report-original-source-coverage.mjs",
     "observe:source-text": "npm run build && node scripts/observe-source-text.mjs",
     "ingest:source-corpus-jsonl": "npm run build && node scripts/ingest-source-corpus-jsonl.mjs",
-    "prepare:written-corpus-30": "npm run build && node scripts/prepare-written-corpus-30.mjs"
+    "prepare:written-corpus-30": "npm run build && node scripts/prepare-written-corpus-30.mjs",
+    "prepare:external-training-corpus": "node scripts/prepare-external-training-corpus.mjs --mode prepare",
+    "train:external-language-profiles": "node scripts/prepare-external-training-corpus.mjs --mode train"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

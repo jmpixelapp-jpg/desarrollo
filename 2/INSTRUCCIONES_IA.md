@@ -1,3 +1,16 @@
+# ACTUALIZACIÓN PRIORITARIA — DATA-78: ENTRENAMIENTO AUXILIAR EXTERNO (2026-12-02)
+
+El propietario autorizó el uso de corpus externos solo para entrenamiento auxiliar; el código, importador, entrenador y puntuador permanecen propios. No utilizar código, APIs, dependencias ni modelos externos. Textos y modelos externos solo en `2/.private-training-corpus/`, excluidos de Git y separados de DATA-30.
+
+- Common Corpus: filtrar cada documento por Public Domain/CC0; CC-BY-4.0 y ODC-By-1.0 solo con `--allow-attribution` y registro de atribución. Rechazar licencia ausente/desconocida.
+- Common Voice v27.0: solo columna `sentence` CC0; no importar audio, client_id, identificadores ni datos demográficos; no intentar identificar hablantes.
+- FineWeb2 queda bloqueado hasta revisión por documento de las fuentes y términos de CommonCrawl.
+- Comandos: `npm --prefix 2 run prepare:external-training-corpus -- --help`; `npm --prefix 2 run train:external-language-profiles -- --help`.
+- Entrenador inicial: perfil n-grama de caracteres propio, no LLM; estado provisional, con holdout; no afirmar exactitud/semántica sin evaluación.
+- No mezclar con DATA-30, QA ni gold; no cambia gates ni habilita interpretación.
+
+---
+
 # ACTUALIZACIÓN PRIORITARIA — DATA-77 (2026-12-02)
 
 - El shard `data/original-written-corpus-30/written-corpus-30-data77.jsonl` añade **97 avisos públicos originales**, uno para cada tag de los **30 idiomas base / 97 tags**.
@@ -5,7 +18,7 @@
 - La familia nueva es `public-notice-corpus`; géneros `original-public-notice` y `original-variant-public-notice`.
 - El preparador de `scripts/prepare-written-corpus-30.mjs` debe ser el camino de adquisición integral; pruebas en `tests/written-corpus-30.test.mjs`. Verificar 97/97 tags, unicidad de IDs/textos, dos párrafos, mínimo 100 puntos de código, procedencia e integración mediante `acquireSourceText`.
 - Procedencia honesta: asistidos por IA, `humanAuthored:false`, `goldStatus:not-gold`, sin terceros, no elegibles para intake como corpus humano/gold. Las variantes no son certificación dialectal.
-- CI de DATA-77: pendiente hasta inspeccionar las ejecuciones ligadas al commit integrado. No declarar el lote validado antes de confirmar 1.940/1.940 completos y 0 parciales.
+- CI DATA-77 verificado: Area 2-3 run 46868229873 en SHA 910b5587a16bbc6b34433057efee6b2396d6601b; 1.940/1.940 completos, 0 parciales, 539.444 unidades, 0 discrepancias script/dirección; suite Área 2 1.037/1.037, integración 2→3 16/16.
 - Mantener el trabajo exclusivamente en `2/`; no iniciar interpretación ni elevar G-DATA-30/G-EXTRACT-30 por añadir muestras sintéticas propias.
 
 ---

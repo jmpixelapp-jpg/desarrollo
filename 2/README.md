@@ -32,11 +32,11 @@
 
 ## Estado DATA-30
 
-Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario), tres diálogos, un parte de incidencia y un acta de reunión originales, compuestos directamente en su idioma o variante declarada: diecinueve documentos por tag.
+Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario), tres diálogos, un parte de incidencia y un acta de reunión originales, compuestos directamente en su idioma o variante declarada: veinte documentos por tag tras DATA-77.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-Todo el contenido es original del proyecto creado con asistencia de IA; no se presenta como escritura humana ni gold. No se incorporó material de terceros. No se necesita certificación humana para crear y procesar estos datos propios.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Por autorización expresa del propietario (2026-12-02), se admite además corpus externo exclusivamente para entrenamiento auxiliar en un workspace separado, con licencias por documento verificadas; no se mezcla con DATA-30 ni se versiona en Git.
 
 ## Siguiente prioridad
 
@@ -54,3 +54,11 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 
 - [DATA-77 — avisos públicos originales en 97 tags](docs/DATA_77_ORIGINAL_PUBLIC_NOTICES_97_TAGS.md)
+- [DATA-78 — corpus externo privado para entrenamiento auxiliar](docs/DATA_78_EXTERNAL_TRAINING_CORPUS.md)
+
+
+## Entrenamiento auxiliar con corpus externo (autorización 2026-12-02)
+
+El código de importación y entrenamiento es propio. Los textos externos se limitan a licencias permitidas, se conservan fuera de Git en `2/.private-training-corpus/` y no se suman al corpus original DATA-30. Comandos nuevos: `npm --prefix 2 run prepare:external-training-corpus -- --help` y `npm --prefix 2 run train:external-language-profiles -- --help`.
+
+DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.

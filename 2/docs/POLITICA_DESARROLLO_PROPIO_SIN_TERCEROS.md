@@ -120,3 +120,14 @@ Comprobación documental del manifiesto de Área 2 en la revisión actual:
 ## Enmienda del propietario — contenido 100 % original (2026-11-30)
 
 Esta enmienda sustituye cualquier frase anterior que permitiera usar corpus, textos, fixtures o datos externos para evaluación. **No se incorpora contenido de terceros bajo ninguna finalidad.** El único origen admitido para datos narrativos del corpus es creación dentro del proyecto: `project-created` en DATA-10 y `project-authored` en DATA-11, con `rightsHolderReference: project` y `rightsBasis: author-owned`. No se admiten obras de dominio público, corpus abiertos, licencias, permisos, cesiones ni encargos externos. La autoría humana debe declararse como tal; el contenido generado por IA debe marcarse correctamente y no puede presentarse como corpus humano empírico. No suma a G-DATA-30 como muestra humana.
+
+
+## 8. Excepción limitada autorizada por el propietario — texto externo solo para entrenamiento (2026-12-02)
+
+El propietario autorizó incorporar datos de corpus externos exclusivamente a un workspace privado de entrenamiento auxiliar. Esta excepción no permite copiar código, añadir dependencias funcionales, usar modelos preentrenados, APIs, servicios externos ni ejecutables. Importador, entrenador y código de puntuación deberán ser propios.
+
+Condiciones: licencia y procedencia verificadas por documento; rechazar derechos ausentes/desconocidos/restrictivos; atribución para CC-BY/ODC-By al activar expresamente esa opción; almacenamiento fuera de Git en `2/.private-training-corpus/`; ninguna mezcla con DATA-30, QA sintético o gold; cobertura por idioma medida desde registros reales; no inferir tags regionales sin evidencia.
+
+Common Voice se limita al texto CC0 de la columna `sentence`, sin audio, client IDs ni demografía; nunca intentar identificar hablantes. FineWeb2 permanece en revisión por los términos de CommonCrawl y la procedencia por fuente.
+
+Esta excepción cambia solo el uso permitido de TEXTO externo para entrenamiento; no cambia la titularidad del código ni convierte el texto externo en contenido original del proyecto.

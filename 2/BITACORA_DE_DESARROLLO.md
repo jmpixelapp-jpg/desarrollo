@@ -3366,3 +3366,15 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Metadatos: creación original asistida por IA; no humano, no gold, sin terceros, sin traducción reutilizada. No certifica dialectos ni altera gates empíricos.
 - Commit de integración: `074a3245cc6feedccfe9c15b216820a4781c43c3`; corrección de fixture de narraciones largas: `f6e3630b80179178ad62669673e98af2f7772977`.
 - Estado CI al documentar: en ejecución para el commit corregido; el resultado del lote permanece PENDIENTE hasta leer la ejecución completa.
+
+
+## 2026-12-02 — DATA-78: vía externa de entrenamiento separada
+
+- Autorización expresa del propietario: usar corpus externos exclusivamente para entrenamiento auxiliar; no para integrar textos externos en DATA-30, QA, gold o el producto.
+- Añadido `scripts/prepare-external-training-corpus.mjs`: importación Common Corpus JSONL con filtro de licencia por fila y Common Voice TSV que conserva solo `sentence`; rechazo de fuentes sin URL HTTPS, licencias no permitidas, tags fuera de los 30 idiomas, duplicados, texto demasiado corto/largo y patrones directos de email/teléfono.
+- Licencias por defecto: Public Domain y CC0. CC-BY-4.0 y ODC-By-1.0 requieren `--allow-attribution` y archivo de atribuciones. Licencias NC/ND/desconocidas quedan bloqueadas.
+- Creador de modelo n-grama de caracteres propio (n=2..4), por idioma base, normalización NFC/minúsculas, holdout determinista del 10 %, límites de documentos/ngramas y estado `trained-provisional` solo desde 10 documentos y 10.000 puntos de código.
+- Datos/modelos externos se guardan localmente en `2/.private-training-corpus/`, excluido por `.gitignore`; no se versionan ni alteran la cuenta DATA-30.
+- Fuentes seleccionadas: PleIAs Common Corpus (por licencia/documento) y Mozilla Common Voice v27.0 (texto CC0 solamente). FineWeb2 en espera de revisión adicional de CommonCrawl.
+- Código publicado en commit DATA-78: `94104ea1154faf664c55055b86cc089507b91d57`. Registro, comandos y política operativa se actualizarán en el commit de documentación.
+- CI de DATA-78: pendiente de ejecución en la rama principal tras conectar los comandos y ejecutar las pruebas nuevas. El modelo no se declara entrenado hasta importar datos externos reales; los tests usan fixtures técnicas propias.

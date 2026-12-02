@@ -1,3 +1,5 @@
+> **ENMIENDA DEL PROPIETARIO (2026-12-02):** se autoriza el uso de corpus externo exclusivamente para entrenamiento auxiliar. La excepción afecta solo a DATOS; la prohibición de copiar código, añadir dependencias funcionales y usar modelos/APIs/servicios externos permanece. Fuentes, licencia y procedencia se filtran por documento; los archivos se aíslan en `2/.private-training-corpus/`, no se mezclan con DATA-30/QA/gold y no elevan gates. Common Voice solo sentence CC0, sin audio/identificadores/demografía; FineWeb2 en revisión de derechos CommonCrawl.
+
 > **CORRECCIÓN VIGENTE DEL PROPIETARIO:** la prioridad que se ejecuta aquí es desarrollar exclusivamente la carpeta 2/. No hay que esperar a Carpeta 1 ni utilizarla como requisito para implementar, ejecutar o probar los extractores de Área 2. No editar carpetas ajenas. Los perfiles, extractores, métricas y pruebas se desarrollan dentro de 2/ con texto original propio y entradas directas del programa.
 
 # MANDATO P0 — INCLUSIÓN FUNCIONAL REAL DE LOS 30 IDIOMAS

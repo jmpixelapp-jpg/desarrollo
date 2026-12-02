@@ -32,7 +32,7 @@ export interface NarrativeKnowledgeTransmissionReport {
  readonly limitations:readonly string[];
 }
 function id(v:unknown,n:string):asserts v is string {if(typeof v!=="string"||!v.trim()||v!==v.trim()||v.length>256)throw new TypeError(n+" inválido.");}
-function cmp(a:{documentOrder:number;chronologyOrder:number},b:{documentOrder:number;chronologyOrder:number}):number{return a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder;}
+function cmp(a:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}},b:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}}):number{return a.documentOrder-b.documentOrder||(a.event?.chronologyOrder??a.chronologyOrder??0)-(b.event?.chronologyOrder??b.chronologyOrder??0);}
 function evidenceOK(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&e.excerpt===s.text.slice(e.start,e.end);}
 
 /**
@@ -77,7 +77,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
    else if(candidates.length){status="source-acquisition-after-transfer";prior=candidates.sort((a,b)=>cmp(a,b))[0];}
    else status="source-prior-acquisition-not-observed";
   }
-  findings.push(Object.freeze({findingId:"knowledge-transfer:"+e.eventId,status,...base,sourceAcquisitionEventId:prior?.event.eventId,sourceEvidence:prior?Object.freeze({...prior.event.evidence}):undefined}));
+  findings.push(Object.freeze({findingId:"knowledge-transfer:"+e.eventId,status,...base,...(prior?{sourceAcquisitionEventId:prior.event.eventId,sourceEvidence:Object.freeze({...prior.event.evidence})}:{})}));
  }
  findings.sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.findingId.localeCompare(b.findingId));
  return Object.freeze({version:NARRATIVE_KNOWLEDGE_TRANSMISSION_VERSION,projectId,findings:Object.freeze(findings),counts:Object.freeze({

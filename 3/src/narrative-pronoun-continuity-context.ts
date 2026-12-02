@@ -92,7 +92,7 @@ export function buildNarrativePronounContinuityContext(input: {
           evidence.start < 0 || evidence.end <= evidence.start ||
           typeof evidence.excerpt !== "string" || !evidence.excerpt.trim() ||
           evidence.excerpt.length !== evidence.end - evidence.start) {
-        throw new RangeError("Una aparición de continuidad tiene metadatos o evidencia incoherentes.");
+        throw new RangeError("Una aparición de continuidad tiene metadatos o evidencia incoherentes; todas deben pertenecer al mismo proyecto.");
       }
       requireCanonicalId(occurrence.documentId, "occurrence.documentId");
       requireCanonicalId(evidence.projectId, "occurrence.evidence.projectId");
@@ -154,11 +154,14 @@ export function buildNarrativePronounContinuityContext(input: {
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase() ||
         reference.resolutionStatus !== "not-confirmed" ||
         !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
-      throw new TypeError("La referencia pronominal no cumple el contrato del adaptador.");
+      throw new TypeError("La referencia pronominal no cumple el contrato del adaptador o su evidencia no es válida.");
     }
     requireCanonicalId(reference.findingId, "reference.findingId");
     requireCanonicalId(reference.pronounEvidence.projectId, "reference.pronounEvidence.projectId");
     requireCanonicalId(reference.pronounEvidence.documentId, "reference.pronounEvidence.documentId");
+    if (reference.pronounEvidence.projectId !== input.continuity.projectId) {
+      throw new RangeError("La referencia pronominal debe pertenecer al mismo proyecto que el informe de continuidad.");
+    }
     if (seenFindings.has(reference.findingId)) throw new RangeError("La lista repite un hallazgo pronominal.");
     const candidateIds = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
@@ -173,7 +176,7 @@ export function buildNarrativePronounContinuityContext(input: {
           typeof candidate.mentionEvidence.excerpt !== "string" ||
           !candidate.mentionEvidence.excerpt.trim() ||
           candidate.mentionEvidence.excerpt.length !== candidate.mentionEvidence.end - candidate.mentionEvidence.start) {
-        throw new RangeError("El candidato y el pronombre deben pertenecer al mismo documento y revisión y ser personajes con evidencia válida.");
+        throw new RangeError("El candidato y el pronombre deben pertenecer al mismo proyecto, documento y revisión y ser personajes con evidencia válida.");
       }
       requireCanonicalId(candidate.entityId, "candidate.entityId");
       requireCanonicalId(candidate.mentionEvidence.projectId, "candidate.mentionEvidence.projectId");

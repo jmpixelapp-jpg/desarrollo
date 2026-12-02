@@ -47,7 +47,7 @@ Estados:
 - `no-marker-observed`: el perfil tiene candidatos, pero no se observan en esta muestra.
 - `script-profile-only`: el perfil no usa marcadores ortográficos candidatos.
 
-El resultado contiene `profileId`, `evidenceMode`, `evidenceStrength`, recuento total, número de marcadores distintos, la lista de marcadores observados y una advertencia. No contiene texto completo, spans ni offsets.
+El resultado contiene `profileId`, `evidenceMode`, `evidenceStrength`, recuento total, número de marcadores distintos, sus puntos de código Unicode numéricos y una advertencia. No devuelve glifos literales, texto completo, spans ni offsets.
 
 La evaluación de variante incorpora este resultado en `baseLanguageOrthographicEvidence`; por tanto, los informes DATA-46 y DATA-47 lo transportan automáticamente. Los informes JSONL mantienen una entrada por documento y no incluyen superficies fuente.
 

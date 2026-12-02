@@ -331,3 +331,8 @@
 
 - `narrative-pronoun-dialogue-bridge.ts` ya no marca `candidate` cuando el ID del hablante/destinatario del turno no coincide con ninguno de los candidatos pronominales. El caso pasa a `ambiguous`; no se reemplaza el candidato por el participante del diálogo.
 - Se actualizó la regresión que antes aceptaba incorrectamente el estado `candidate` ante el desacuerdo. Commits: motor `3e506557dd9b7b2729a1aab94bce1421f658927b`; prueba `322d63b5e9b3ab2ae6eb54e43f7aa4af59004299`. Pruebas y CI no ejecutados/confirmados.
+
+## 2026-12-02 — identificadores canónicos en el puente pronombre-diálogo
+
+- `narrative-pronoun-dialogue-bridge.ts` ahora valida identificadores canónicos (no vacíos, sin espacios exteriores y con máximo de 256 unidades) para `utteranceId`, `speakerId`, `recipientId`, `findingId` y cada `candidate.entityId`. Esto evita que diferencias accidentales de formato se interpreten como identidades distintas o coincidentes.
+- Se añadió una regresión sintética con IDs que contienen espacios exteriores para cada campo. Commits: motor `ba40b1022129d37aa54b77823db14fc425cc2c9c`; prueba `93a7173c46949c0bbfbbbb1461546c565af3abad`. Pruebas no ejecutadas; CI no confirmado.

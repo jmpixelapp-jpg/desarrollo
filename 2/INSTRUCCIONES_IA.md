@@ -706,10 +706,14 @@ Este resultado establece **RUNTIME-30 = 30/30 solo para la ruta técnica de adqu
 
 **Siguiente prioridad vinculante:** recibir y procesar documentos originales creados por el proyecto, diferenciados por idioma, variante y familia. Usar esta ruta DAG en los snapshots reales; comparar señales, tramos sin resolver, escritura y parcialidad; extender reglas propias solo a partir de evidencia original apropiada. No elevar el estado con fixtures sintéticos, borradores asistidos por IA o traducciones reutilizadas. No modificar carpetas 1 ni 3.
 
-## DATA-69 — estado vigente para continuidad (2026-12-02)
+## Historial de continuidad DATA-69 y DATA-70
 
-El corpus local ya contiene siete shards y 1.164 escritos (360 base +804 regionales), doce por tag. DATA-69 agregó 97 descripciones originales (30 base +67 regionales) y la ruta de preparación, métricas y pruebas ya reconoce los nuevos géneros. CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2. La siguiente entrega es DATA-70: tercera carta original por tag. No usar traducciones ni contenido externo; declarar la procedencia IA; no abrir interpretación ni elevar gates humanos/gold.
+DATA-69 añadió 97 terceras descripciones y elevó el inventario a 1.164 escritos, doce por tag. Su CI específico confirmó build/typecheck, suite y auditoría QA de Carpeta 2.
 
-## DATA-70 — estado vigente de continuidad (2026-12-02)
+DATA-70 añadió 97 notas de campo (30 base + 67 regionales), no terceras cartas. La primera ficha de DATA-70 que describía cartas quedó reemplazada por `docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md`. El CI específico confirmó build/typecheck, 1.030/1.030 pruebas de Carpeta 2 y auditoría QA 30/97; el workflow global falló por build independiente de Carpeta 3. No modificar esa otra carpeta.
 
-El corpus suma 1.261 escritos en ocho shards; trece por tag, 390 base +871 regionales. DATA-70 añadió 97 cartas originales de terceros en la secuencia de géneros (30 base +67 regionales), y el preparador/pruebas reconocen `original-letter-3` y `original-variant-letter-3`. CI DATA-70 debe confirmar el HEAD de código y registro. La siguiente tarea es DATA-71: una segunda narración larga por tag. No atribuir escritura humana, no usar traducciones comunes, no elevar gates humanos/gold, no iniciar interpretación.
+## DATA-71 — estado vigente de continuidad (2026-12-02)
+
+El corpus local contiene nueve shards y 1.358 escritos: 420 base + 938 regionales, catorce por tag. DATA-71 añadió 97 segundas narraciones extensas originales, una por cada tag, con tres párrafos cada una. El preparador reconoce `original-long-form-2` y `original-variant-long-form-2`, valida dos narraciones largas y catorce documentos por tag. CI de DATA-71 pendiente; no declarar procesamiento final hasta confirmar build/typecheck, suite y auditoría QA 30/97 del HEAD exacto.
+
+Todos los nuevos escritos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no iniciar interpretación y no modificar carpetas 1 ni 3.

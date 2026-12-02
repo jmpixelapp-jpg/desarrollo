@@ -122,3 +122,14 @@ La próxima tarea es incorporar lotes originales auténticos del proyecto por id
 ## Evidencia CI de DATA-47
 
 GitHub Actions [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: Carpeta 2 typecheck/build aprobado, **993/993 tests aprobados, 0 fallidos**, auditoría QA 30/97 aprobada. La suite incluye las 97 variantes y la escritura privada de extremo a extremo en workspace temporal. El workflow global falla solo por un error TypeScript en Carpeta 3 (`3/src/narrative-event-entity-linking.ts:38`, TS1127); no se modificó esa carpeta. La evidencia de 30 idiomas procede de fixtures técnicos sintéticos, no de corpus humano. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+## Revalidación posterior de DATA-47
+
+### Revalidación de Área 2 en HEAD posterior — 2026-12-02
+
+La ejecución [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566), sobre el HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`, volvió a confirmar:
+- Typecheck/build independiente de `2/`: success.
+- Suite de `2/`: **993 tests, 993 pass, 0 fail, 0 skipped**.
+- Auditoría del piloto QA 30 idiomas/97 variantes: success.
+
+La integración de `2/` con `3/` no terminó porque el typecheck de `3/` falló en módulos ajenos a esta entrega (`narrative-document-continuity.ts`, `narrative-pronoun-continuity-context.ts`, `narrative-pronoun-dialogue-bridge.ts` y `narrative-pronoun-event-context.ts`). No se modificó `3/`. Esta evidencia confirma el estado de Área 2 en un HEAD posterior; no acredita corpus humano productivo. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.

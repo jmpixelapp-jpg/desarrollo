@@ -2089,3 +2089,10 @@ CI de DATA-61: pendiente de resultado al registrar esta entrada. No se declarar�
 ### DATA-61 — cierre CI del segundo diálogo en los 97 tags
 
 Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224), sobre el snapshot de prueba que incluyó la corrección final de la aserción regional: **30 idiomas / 97 variantes, 582 escritos únicos (180 base + 402 regionales), 582/582 completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura y 0 de dirección**. La familia dialogal suma 194 documentos; se verifican dos por tag. Suite Área 2: **1.021/1.021 pass, 0 fail**; typecheck/build Área 2 y auditoría QA 30/97 success. El workflow general queda failure por el build independiente de Área 3; las pruebas e integración de Área 3 fueron omitidas. No se editó Área 3. Los datos siguen siendo originales asistidos por IA, no humanos/no gold y sin terceros. G-DATA-30/G-EXTRACT-30 no cambian; interpretación BLOQUEADA.
+
+
+## DATA-62 — regresión de presupuesto reducido en las 97 variantes (2026-12-02)
+
+Se añadió un test integrado que toma la narración larga de cada uno de los 97 tags y ejecuta `acquireSourceText` con `maxCodePoints: 32`. Por cada entrada exige `status: partial`, `unprocessedRange` hasta el final del texto, `processedTextUnits === unprocessedRange.start`, máximo 32 puntos de código, no exposición de texto/superficies, hash presente, cola literal preservada y límite que no corte un par sustituto UTF-16. Reutiliza corpus propio ya existente y catálogo local.
+
+Paquete 0.27.0. CI de DATA-62 pendiente; no se declara la regresión aprobada hasta ejecutar el workflow completo. Sin cambios al corpus, límites predeterminados ni gates; interpretación bloqueada.

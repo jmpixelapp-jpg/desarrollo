@@ -316,3 +316,8 @@ Se añadieron 60 oraciones originales asistidas por IA: 30 eventos de entrega co
 ## Entrega — OWN-BASE-EMOTIONAL-EXPERIENCER-STIMULUS-60 (2026-12-02)
 
 Se añadieron 60 oraciones originales asistidas por IA en los 30 idiomas base: 30 experimentantes emocionales y 30 estímulos que desencadenan una respuesta emocional. Archivo `data/own-language-packs/drafts/own-original-emotional-experiencer-stimulus-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EMOTIONAL_EXPERIENCER_STIMULUS_60.md`. Prevalidación: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 210 spans UTF-16 correctos. Verificador, cuatro pruebas y comando npm añadidos. CI pendiente; borradores sin revisión nativa/derechos/privacidad aprobados, no corpus humano ni gold, sin integración.
+
+
+## CI — lote emocional del 2026-12-02
+
+El workflow #46812705379 confirmó Área 1 type-check/build y suite 1216/1216 PASS, incluidos los cuatro tests propios del lote (848–851). Auditoría de paquetes, muestras base e ingesta PASS. El workflow global quedó FAILURE por suites ajenas: Área 2 1001/1002, Área 3 1535/1554 e integración entre áreas 16/23; las compilaciones de las tres áreas habían pasado. No se modificaron archivos fuera de Carpeta 1.

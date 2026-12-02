@@ -2432,3 +2432,17 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - **Prevalidación:** 60 filas, 30/30 idiomas, IDs únicos y subcadenas que coinciden con spans UTF-16. Node/npm, pruebas y CI para este lote todavía deben ejecutarse.
 - **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración.
 - **Siguiente lote:** 60 ejemplos de cláusulas relativas y completivas.
+
+
+
+## 2026-12-01 — OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
+
+- **Contenido publicado:** 60 oraciones originales candidatas en 30 idiomas base: una estructura tópico–comentario y un ejemplo de discurso referido indirecto por idioma.
+- **Archivo:** `1/data/own-language-packs/drafts/own-original-information-structure-reported-speech-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_INFORMATION_STRUCTURE_REPORTED_SPEECH_60.md`.
+- **Procedencia:** borradores asistidos por IA escritos para Motor Literario; `translatedFrom: null`, `externalTextCopied: false`; no se usaron datasets ni textos de terceros.
+- **Prevalidación efectuada durante generación:** 60 filas, 30/30 códigos, 60 IDs únicos, 30 registros por clase y 0 errores de spans UTF-16. Tamaño UTF-8: 99.131 bytes.
+- **Verificación reproducible agregada:** `scripts/verify-own-information-structure-reported-speech-60.mjs`; prueba `tests/own-information-structure-reported-speech-60.test.mjs`; comando `npm run verify:information-structure-reported-speech`.
+- **Pruebas no ejecutadas en esta sesión:** Node.js/npm, typecheck, build, suite y CI. No marcar estas pruebas como PASS hasta observar una ejecución real.
+- **Estado:** CONTENIDO-30 aumenta en 60 borradores; revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado, sin integración. No aumenta DATA-30 ni RUNTIME-30 ni COMPRENSIÓN-30.
+- **Continuidad:** siguiente tanda propuesta: 30 ejemplos de foco contrastivo/realce y 30 preguntas indirectas o interrogativas subordinadas, uno de cada clase por idioma base.

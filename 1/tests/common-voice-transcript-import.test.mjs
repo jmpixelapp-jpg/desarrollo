@@ -189,7 +189,7 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
     assert.ok(targetCodes.has(item.languageBase));
     languages.add(item.languageBase);
     assert.equal(item.locale, item.languageBase);
-    assert.match(item.datasetId, /^[a-z0-9]{24}$/u);
+    assert.match(item.datasetId, /^[a-z0-9]{25}$/u);
     assert.equal(item.datasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
     assert.ok(item.archiveSize.length > 0);
   }

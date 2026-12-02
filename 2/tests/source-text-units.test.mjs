@@ -180,6 +180,18 @@ test("reconoce cinco candidatos japoneses repetidos sin inventar segmentación p
   assert.ok(result.warnings.some(warning => warning.includes("léxico interno")));
 });
 
+test("reconoce seis candidatos nominales japoneses de la segunda tanda", () => {
+  const text = "状態、資料室、入口、前回、午後、駅前";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [
+    "状態", "資料室", "入口", "前回", "午後", "駅前"
+  ]);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.ok(result.wordCandidates.every(unit =>
+    unit.basis === "internal-provisional-lexicon"));
+});
+
 test("conserva secuencias desconocidas junto a coincidencias léxicas japonesas", () => {
   const text = "山中の物語";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

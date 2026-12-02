@@ -2141,4 +2141,4 @@ El tercer shard es written-corpus-30-data65.jsonl. El preparador 0.30.0 carga lo
 
 Procedencia: creación original asistida por IA, no humana/no gold, sin terceros. Las nuevas descripciones regionales son borradores propios, no certificación dialectal ni gold. G-DATA-30/G-EXTRACT-30 no cambian; interpretación BLOQUEADA.
 
-**CI DATA-65:** pendiente de verificación sobre el HEAD con el shard, el preparador y las pruebas actualizadas.
+**CI DATA-65:** run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 776/776 completos, 0 parciales, 188.640 unidades, 0 discrepancias de escritura/dirección, dos descripciones por tag en 97/97, suite Área 2 1.025/1.025 pass, typecheck/build y auditoría QA success. El workflow global falló por el build independiente de Área 3.

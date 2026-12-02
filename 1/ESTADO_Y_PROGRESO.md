@@ -2396,3 +2396,15 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - **Pruebas no ejecutadas:** no se ejecutaron Node.js/npm, typecheck, build, suite completa ni CI en esta sesión. No afirmar que el verificador automatizado haya pasado hasta ejecutar el comando en el entorno Node del repo y revisar CI.
 - **Estado:** borrador original asistido por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no recurso aprobado, no integración en manifiestos ni paquetes READY_OFFLINE.
 - **Próximo lote:** 60 ejemplos de evidencialidad y modalidad epistémica, dos por idioma base. No repetir aspecto o contraste pasado/futuro.
+
+
+## OWN-BASE-EVIDENTIAL-EPISTEMIC-60 — contenido original en 30 idiomas (2026-12-01)
+
+- **Datos:** `data/own-language-packs/drafts/own-original-evidential-epistemic-60-v0.1.0.jsonl`.
+- **Cobertura:** 60 registros; 30 idiomas base; 30 inferencias a partir de evidencia visual y 30 ejemplos de posibilidad/incertidumbre epistémica.
+- **Anotación:** señal observacional/proposición inferida o marcador/alcance epistémico; offsets UTF-16; nota analítica en español; tag, escritura y dirección.
+- **IDs:** 60 nuevos y únicos, espacio `own-base-ext10-{code}-...`.
+- **Soporte:** verificador `scripts/verify-own-evidential-epistemic-60.mjs`, cuatro pruebas `tests/own-evidential-epistemic-60.test.mjs`, comando `npm run verify:evidential-epistemic`, ficha `docs/OWN_ORIGINAL_EVIDENTIAL_EPISTEMIC_60.md`.
+- **Prevalidación:** 60 filas, 30/30 idiomas, 60 IDs únicos, 30 por clase; todos los spans coinciden con las subcadenas UTF-16 durante la generación. Node/npm, suite y CI de este commit no se ejecutaron desde el entorno de edición.
+- **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y no integrado a paquetes.
+- **Siguiente lote:** 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar.

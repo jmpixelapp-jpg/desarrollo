@@ -333,4 +333,4 @@ DATA-75 añade 97 partes de incidencia originales de dos párrafos: 30 códigos 
 
 El corpus previsto alcanza 1.746 escritos únicos: 540 base y 1.206 regionales, dieciocho por cada uno de los 97 tags. El preparador consume trece shards, exige dieciocho documentos por tag y añade `structuredReportStructure` con 97 partes, una por tag.
 
-**CI DATA-75:** pendiente de ejecución y comprobación tras los commits. Hasta entonces, 1.746 representa la cobertura estructural prevista, no una afirmación de adquisición integrada exitosa. Las puertas humanas, dialectales y gold no cambian.
+**CI DATA-75 confirmado:** run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`. La prueba integrada de Área 2 comprobó 1.746/1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección; typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración 2→3: success. Las puertas humanas, dialectales y gold no cambian.

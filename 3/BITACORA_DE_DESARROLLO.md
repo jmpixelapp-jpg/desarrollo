@@ -1383,3 +1383,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión que usa un `propositionId` con separador y comprueba unicidad y recuperación de los tres componentes.
 - Commits: implementación `1147d714a2e1e45f095b085384a8776ecfe2cf47`; prueba `1fddb856d68042af787d41d2a7622989b41e221b`.
 - La modificación está en la rama del PR #88. La suite local/remota para estos commits aún no se ha observado; no se declara validación hasta comprobar CI.
+
+
+## 2026-12-02 — indexación de menciones por oración para escalar enlaces evento-entidad
+
+- El enlazador recorría todas las menciones por cada acontecimiento, aunque la mención ya había sido validada y asignada a una oración de origen. Esto producía comparaciones innecesarias entre oraciones no relacionadas.
+- Se conserva el índice de oración de cada mención validada y se agrupan las menciones por ese índice. Cada acontecimiento consulta únicamente el grupo de su propia oración.
+- Se mantiene la verificación exacta de evidencia, la ambigüedad de identidades solapadas y el estado semántico `not-assessed`; no se cambia la regla de coocurrencia ni se asignan roles.
+- Se añadió una regresión con 250 candidatos de acontecimiento y una mención situada en otra oración, verificando que no se creen enlaces cruzados.
+- Commits: optimización `2aaffe74e5538f43451fa1f33b4a9c874275a193`; prueba `891a16c85527a9f501faa646fdd2670861e985a0`.
+- La validación CI de la nueva tanda queda pendiente de resultado remoto.

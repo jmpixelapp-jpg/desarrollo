@@ -330,3 +330,8 @@ Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Duración de eventos y plazos límite — 60 ejemplos / 30 idiomas
 
 `own-original-duration-deadline-60-v0.1.0.jsonl` añade 30 duraciones de actividad (intervalo durante el que ocurre el evento) y 30 plazos máximos de cumplimiento, dos filas por idioma base. Cada fila anota la oración, el predicado y la expresión temporal con offsets UTF-16. Verificador: `npm run verify:duration-deadline`; ficha `docs/OWN_ORIGINAL_DURATION_DEADLINE_60.md`. Borradores IA candidate, revisión competente/derechos/privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI del lote duración/deadline — 2026-12-02
+
+Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820813689) SUCCESS: Área 1 1244/1244; Área 2 1019/1019; Área 3 1570/1570; integración 23/23. Los cuatro tests del lote pasaron. El material sigue candidate, con revisión lingüística competente, derechos y privacidad pendientes.

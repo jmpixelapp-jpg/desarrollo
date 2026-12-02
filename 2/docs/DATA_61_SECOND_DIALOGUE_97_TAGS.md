@@ -132,3 +132,8 @@ La segunda muestra permite medir más estructuras dialogales de superficie por t
 ## Verificación
 
 **CI DATA-61 confirmada:** run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224), HEAD de prueba `09515803bacc3dc3fb27bb48f33b77f7d564efe5`: 30 idiomas, 97 tags, 582/582 escritos únicos y completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura y 0 de dirección; suite de Área 2 1.021/1.021 pass (0 fail), typecheck/build Área 2 success y auditoría QA 30/97 success. El workflow general marcó failure por el build independiente de Área 3; tests de Área 3 e integración se omitieron por esa dependencia. Área 3 no se modificó.
+
+
+## Continuidad DATA-62
+
+La siguiente entrega incorpora una regresión de presupuesto reducido sobre las 97 narraciones largas. Ver `DATA_62_BUDGET_TAIL_97_VARIANTS.md`; no afecta al contenido DATA-61 ni a sus métricas CI.

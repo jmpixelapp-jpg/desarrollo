@@ -11,6 +11,7 @@ export interface ModalityCandidate {
  readonly evidence:TextEvidence;
  readonly contextEvidence:TextEvidence;
  readonly categoryAmbiguity:"single-category-lexical-cue"|"cross-category-ambiguous";
+ readonly lexicalContextRisk:"known-nonmodal-homograph-possible"|"no-specific-homograph-flag";
  readonly cueMorphology:"lexical-form"|"suffix-form";
  readonly matchContext:"word-boundary-or-prefix"|"word-internal-context-required";
  readonly status:"lexical-candidate";
@@ -118,7 +119,7 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  ));
  found.length=0;found.push(...longestFirst);
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
- const classified=found.map(candidate=>{const sameSpan=found.filter(other=>other.evidence.start===candidate.evidence.start&&other.evidence.end===candidate.evidence.end);const kinds=new Set(sameSpan.map(x=>x.kind));return Object.freeze({...candidate,categoryAmbiguity:kinds.size>1?"cross-category-ambiguous" as const:"single-category-lexical-cue" as const});});
+ const classified=found.map(candidate=>{const sameSpan=found.filter(other=>other.evidence.start===candidate.evidence.start&&other.evidence.end===candidate.evidence.end);const kinds=new Set(sameSpan.map(x=>x.kind));return Object.freeze({...candidate,categoryAmbiguity:kinds.size>1?"cross-category-ambiguous" as const:"single-category-lexical-cue" as const,lexicalContextRisk:(NON_MODAL_HOMOGRAPH_RISK[language]?.has(candidate.normalizedLexeme)??false)?"known-nonmodal-homograph-possible" as const:"no-specific-homograph-flag" as const});});
  const counts=Object.freeze({candidates:classified.length,possibility:classified.filter(x=>x.kind==="possibility").length,obligation:classified.filter(x=>x.kind==="obligation").length,permission:classified.filter(x=>x.kind==="permission").length});
  return Object.freeze({version:MULTILINGUAL_MODALITY_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(classified),counts,
  limitations:Object.freeze(["Inventario léxico inicial y explícito; no constituye gramática exhaustiva ni cubre dialectos.",

@@ -43,3 +43,8 @@ La comprobación estructural no certifica naturalidad ni interpretación percept
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46825456155 (snapshot inicial del lote)
+
+Workflow [#46825456155](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825456155), commit `3d3f188ca5e1028a10c8f8445f23cfc01438baaf`: Carpeta 1 type-check/build y suite unitaria **PASS**, incluyendo los cuatro tests del lote visual/auditivo. Carpeta 2 type-check/build, auditoría de paquetes de 30 idiomas, verificación de muestras base e ingesta local **PASS**. El type-check/build de Carpeta 3 reportó **FAILURE**; su suite e integración quedaron omitidas. Al consultar, la suite de Carpeta 2 y la auditoría QA 30/97 seguían pendientes; no se declara resultado global ni de Carpeta 2 completo. No se modificaron otras áreas. CI estructural no sustituye revisión lingüística competente, derechos ni privacidad.

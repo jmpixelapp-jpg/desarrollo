@@ -4,6 +4,7 @@ import type { NarrativeDescriptiveReference } from "./narrative-descriptive-refe
 
 export const NARRATIVE_PRONOUN_DESCRIPTIVE_CONTEXT_VERSION = "0.1.0" as const;
 export const MAX_PRONOUN_DESCRIPTIVE_REFERENCES = 5_000;
+export const MAX_PRONOUN_DESCRIPTIVE_CONTEXT_LINKS = 250_000;
 
 export interface NarrativePronounDescriptiveMentionContext {
   readonly descriptiveFindingId: string;
@@ -125,7 +126,21 @@ export function connectPronounsToDescriptiveContext(input: {
     if (descriptiveIds.has(item.findingId)) throw new RangeError("findingId descriptivo duplicado.");
     descriptiveIds.add(item.findingId);
   }
+  // Ordenar una sola vez permite localizar el prefijo textual con búsqueda binaria.
+  // Se impone además un límite al tamaño del informe expandido (referencias × menciones).
+  descriptive.sort((a, b) => a.evidence.end - b.evidence.end ||
+    a.evidence.start - b.evidence.start || a.findingId.localeCompare(b.findingId));
+  const precedingCount = (offset: number): number => {
+    let low = 0, high = descriptive.length;
+    while (low < high) {
+      const middle = low + Math.floor((high - low) / 2);
+      if (descriptive[middle].evidence.end <= offset) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
   const pronounIds = new Set<string>();
+  let contextLinkCount = 0;
   let referencesWithDescriptiveContext = 0, ambiguousContextCount = 0, noContextCount = 0;
   const items = input.references.map((reference, index) => {
     if (!reference || typeof reference.findingId !== "string" ||
@@ -139,7 +154,12 @@ export function connectPronounsToDescriptiveContext(input: {
     canonicalId(reference.findingId, "reference.findingId");
     if (pronounIds.has(reference.findingId)) throw new RangeError("findingId pronominal duplicado.");
     pronounIds.add(reference.findingId);
-    const preceding = descriptive.filter(item => item.evidence.end <= reference.pronounEvidence.start)
+    const precedingEnd = precedingCount(reference.pronounEvidence.start);
+    contextLinkCount += precedingEnd;
+    if (contextLinkCount > MAX_PRONOUN_DESCRIPTIVE_CONTEXT_LINKS) {
+      throw new RangeError("El informe supera el límite de enlaces de contexto descriptivo.");
+    }
+    const preceding = descriptive.slice(0, precedingEnd)
       .map(item => Object.freeze({
         descriptiveFindingId: item.findingId, surface: item.surface,
         entityIds: item.entityIds, status: item.status,

@@ -188,3 +188,17 @@ test("rejects annotations whose locale tag is outside the declared review catalo
   );
   assert.ok(result.errors.includes("annotation-variant-outside-review-catalog"));
 });
+
+
+test("rejects duplicate source annotation IDs instead of silently selecting the last row", () => {
+  const judgments = independentAnnotations();
+  const duplicateRows = [
+    judgments[0],
+    { ...judgments[0], annotatorReference: "reviewer-b" },
+    judgments[1]
+  ];
+  const result = validateMultilingualGoldAdjudication(adjudication(), duplicateRows, corpusEvidence, "Hola mundo", guidelineApproval);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("adjudication-source-annotation-id-duplicate"));
+  assert.equal(result.evaluationGold, null);
+});

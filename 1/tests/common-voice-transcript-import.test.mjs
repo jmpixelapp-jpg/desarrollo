@@ -174,15 +174,24 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   assert.equal(catalog.release, "27.0");
   assert.equal(catalog.license, "CC0-1.0");
   assert.equal(catalog.projectTargetLanguageCount, 30);
-  assert.equal(catalog.verifiedPackageMatchCount, 12);
-  assert.equal(catalog.unverifiedTargetLanguageCount, 18);
+  assert.equal(catalog.verifiedPackageMatchCount, 15);
+  assert.equal(catalog.unverifiedTargetLanguageCount, 15);
   assert.equal(catalog.downloadedPackageCount, 0);
-  assert.equal(catalog.packages.length, 12);
+  assert.equal(catalog.packages.length, 15);
   const sourceRegistry = JSON.parse(await readFile(
     new URL("../data/external-corpus/sources.json", import.meta.url), "utf8"
   ));
   const targetCodes = new Set(sourceRegistry.sources.find((item) => item.id === "tatoeba").languageCodes.map((item) => item.base));
   assert.equal(catalog.matchStatus, "catalog-verified-not-downloaded");
+  const newlyVerified = new Map(catalog.packages.map((item) => [item.languageBase, item]));
+  assert.deepEqual(
+    ["el", "nl", "pl"].map((code) => newlyVerified.get(code)?.datasetId),
+    ["cmu62fru800nko107kvyi4hrc", "cmu62gjbl00nso107n7ct8dyl", "cmu5wsxwp00e0nq07m8v0274j"]
+  );
+  assert.deepEqual(
+    ["el", "nl", "pl"].map((code) => newlyVerified.get(code)?.archiveSize),
+    ["772.78 MB", "3.17 GB", "4.49 GB"]
+  );
   const languages = new Set();
   for (const item of catalog.packages) {
     assert.ok(!languages.has(item.languageBase));

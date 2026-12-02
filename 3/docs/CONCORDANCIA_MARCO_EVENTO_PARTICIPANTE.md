@@ -1,0 +1,25 @@
+# Concordancia de participantes de evento y marco proposicional
+
+**Versión:** 0.2.0  
+**Módulo:** `src/multilingual-event-frame-concordance.ts`  
+**Área:** 3 / COMPRENSIÓN-30.
+
+## Propósito
+
+Compara participantes vinculados a acontecimientos con participantes expresados de marcos predicativos. Solo registra concordancia cuando coinciden propositionId y span literal. Las etiquetas de rol se mantienen independientes; la igualdad textual no constituye validación lingüística.
+
+## Contrato y verificación
+
+La función `compareMultilingualEventFrameParticipants` exige ahora el `DocumentSnapshot` original y consume el puente evento–participante 0.2.0. Se elevó su propio contrato a 0.2.0.
+
+Cada evidencia de acontecimiento, mención, proposición y participante del marco se contrasta con `snapshot.text.slice(start, end)`. Se comprueban proyecto, documento, revisión, límites y fragmento exacto. El snapshot debe coincidir con ambos informes.
+
+## Pruebas
+
+Se añadieron casos sintéticos para excerpts falsificados de igual longitud, evidencia de participante falsificada, ausencia de snapshot y revisión discordante. Se mantienen los casos de coincidencia exacta, span distinto, proposición distinta, participantes no expresados, etiquetas de rol divergentes y procedencia.
+
+**Ejecución:** pruebas añadidas; todavía no se ejecutaron typecheck, build ni suite completa. No se declara CI aprobada.
+
+## Límites
+
+La verificación confirma correspondencia textual de offsets, no que los roles, dependencias o marcos sean lingüísticamente correctos. Las diferencias entre etiquetas se informan sin elegir una interpretación. Los fixtures sintéticos no son corpus humano ni validación de cobertura de los 30 idiomas.

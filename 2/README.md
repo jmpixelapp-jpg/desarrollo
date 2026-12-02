@@ -20,13 +20,13 @@
 - [DATA-67: tercer diálogo original en los 97 tags](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md)
 - [DATA-68: tercera narración corta original en los 97 tags](docs/DATA_68_THIRD_SHORT_PROSE_ALL_97_TAGS.md)
 - [DATA-69: tercera descripción original en los 97 tags](docs/DATA_69_THIRD_DESCRIPTION_ALL_97_TAGS.md)
-- [DATA-70: tercera carta original en los 97 tags](docs/DATA_70_THIRD_LETTER_ALL_97_TAGS.md)
+- [DATA-70: nota de campo original en los 97 tags](docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote DATA-70 contiene **1.261 escritos originales únicos**, trece por cada uno de los 97 tags: 390 documentos base (30 idiomas) y 871 regionales (67 variantes). Cada tag tiene diez escritos literarios (tres narraciones cortas, tres descripciones, tres cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
+Cada tag tiene diez escritos literarios (tres narraciones cortas, tres descripciones, dos cartas, una narración larga y una nota de campo) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 

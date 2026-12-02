@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "external-corpus-candidate-review/1.0.0",
+  "reviewedAt": "2026-12-02",
+  "purpose": "training-only",
+  "status": "candidate-metadata-only-no-acquisition",
+  "rules": [
+    "A provider's CC0 label for a corpus package or database compilation is not proof that every underlying web text is public domain or licensed for model training.",
+    "Do not download or train on HPLT web texts until source-level rights, permitted use, robots/crawl conditions, privacy and takedown status can be filtered and audited.",
+    "Do not treat large package size or word count as usable/approved text volume.",
+    "Do not put corpus archives, extracts, manifests containing private data, or derived training data in Git."
+  ],
+  "candidates": [
+    {
+      "candidateId": "hplt-v2-ko",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "ko",
+      "sourceLocale": "kor-Hang",
+      "language": "Korean (Hangul)",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "201.89 GB",
+      "cleanedDocuments": "38.87M",
+      "cleanedWords": "19.69B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-filter-and-volume-plan"
+    },
+    {
+      "candidateId": "hplt-v2-tr",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "tr",
+      "sourceLocale": "tur-Latn",
+      "language": "Turkish",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "426.16 GB",
+      "cleanedDocuments": "116.57M",
+      "cleanedWords": "51.67B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-filter-and-volume-plan",
+      "alternativeCandidate": "MaCoCu-Genre Turkish subset is listed separately as a smaller focused candidate."
+    },
+    {
+      "candidateId": "hplt-v2-id",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "id",
+      "sourceLocale": "ind-Latn",
+      "language": "Indonesian",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "386.04 GB",
+      "cleanedDocuments": "98.14M",
+      "cleanedWords": "54.62B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-filter-and-volume-plan"
+    },
+    {
+      "candidateId": "hplt-v2-vi",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "vi",
+      "sourceLocale": "vie-Latn",
+      "language": "Vietnamese",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "494.66 GB",
+      "cleanedDocuments": "100.75M",
+      "cleanedWords": "83.20B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-filter-and-volume-plan"
+    },
+    {
+      "candidateId": "hplt-v2-ro",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "ro",
+      "sourceLocale": "ron-Latn",
+      "language": "Romanian",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "259.17 GB",
+      "cleanedDocuments": "65.88M",
+      "cleanedWords": "40.05B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-filter-and-volume-plan"
+    },
+    {
+      "candidateId": "hplt-v2-fa",
+      "source": "HPLT v2.0",
+      "projectLanguageBase": "fa",
+      "sourceLocale": "pes-Arab",
+      "language": "Persian (Arabic script; source locale identifies pes)",
+      "matchType": "regional-or-specific-language-candidate-requires-explicit-target-mapping",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "Not granted or warranted by HPLT; provider states it does not own the source text. Document-level rights verification required.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "cleanedArchiveSize": "799.58 GB",
+      "cleanedDocuments": "90.50M",
+      "cleanedWords": "88.55B",
+      "url": "https://hplt-project.org/datasets/v2.0",
+      "status": "blocked-until-source-rights-and-fa-versus-pes-mapping-review"
+    },
+    {
+      "candidateId": "macocu-genre-tr",
+      "source": "MaCoCu-Genre",
+      "projectLanguageBase": "tr",
+      "sourceLocale": "tr",
+      "language": "Turkish",
+      "packageLicense": "CLARIN.SI item metadata lists CC0-No Rights Reserved",
+      "underlyingTextRights": "Web-crawled text with notice-and-takedown terms. Item-level CC0 metadata is not treated as blanket proof for every source page; verify applicable source rights and removal status before ingestion.",
+      "format": "JSONL.GZ",
+      "archiveSize": "13.46 GB",
+      "sourceDocuments": "Turkish subset of a 13-language web-corpus collection",
+      "md5": "abe376c21256798ded30e54770666aa0",
+      "issuedAt": "2024-10-07",
+      "url": "https://www.clarin.si/repository/xmlui/handle/11356/1969",
+      "status": "candidate-awaiting-document-rights-and-content-quality-audit",
+      "notes": [
+        "The collection provides genre labels such as prose/lyrical, news, forum and instruction, which may enable a domain-aware subcorpus after rights clearance.",
+        "The corpus is automatically genre-classified; genre labels are not human adjudication."
+      ]
+    },
+    {
+      "candidateId": "mihai-ro-tts",
+      "source": "Mihai 1.0",
+      "projectLanguageBase": "ro",
+      "sourceLocale": "ro",
+      "language": "Romanian",
+      "packageLicense": "CC0-1.0",
+      "underlyingTextRights": "Dataset metadata identifies text source as Piper Recording Studio and Microsoft sample TTS scripts; text must be separated from speech data and provenance checked.",
+      "task": "TTS scripted speech",
+      "archiveSize": "66.31 MB",
+      "contentScope": "About two hours of read speech from one speaker; not a general Romanian language corpus.",
+      "url": "https://mozilladatacollective.com/datasets/cmiupa1t801hwmf07xcawi3ve",
+      "status": "not-suitable-as-general-language-corpus; auxiliary-TTS-review-only",
+      "notes": [
+        "Do not use the speaker recordings for this text-corpus work.",
+        "Source listing states that text/audio were not post-processed or validated; the text should not be treated as gold."
+      ]
+    }
+  ]
+}

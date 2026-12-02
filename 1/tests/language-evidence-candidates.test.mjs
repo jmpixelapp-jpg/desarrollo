@@ -72,6 +72,76 @@ test("busca marcadores internos en chino, japonés, tailandés y tamil sin asign
   }
 });
 
+
+test("recupera evidencia léxica propia en los 30 idiomas base", () => {
+  const samples = [
+    ["en", "although the story continued", "although", "whole-token"],
+    ["zh", "因为我们知道这个问题，所以继续前进。", "因为", "substring"],
+    ["es", "aunque la noche parecía tranquila", "aunque", "whole-token"],
+    ["fr", "toujours ensemble pendant la nuit", "toujours", "whole-token"],
+    ["de", "während der langen Nacht", "während", "whole-token"],
+    ["ru", "потому что история продолжается", "потому", "whole-token"],
+    ["ja", "しかし物語はまだ続いています。", "しかし", "substring"],
+    ["pt", "sempre juntos durante a noite", "sempre", "whole-token"],
+    ["it", "perché la storia continua", "perché", "whole-token"],
+    ["ar", "لأن الكتاب جديد", "لأن", "whole-token"],
+    ["ko", "왜냐하면 이야기는 계속된다", "왜냐하면", "whole-token"],
+    ["nl", "terwijl het verhaal doorgaat", "terwijl", "whole-token"],
+    ["hi", "क्योंकि कहानी अभी जारी है", "क्योंकि", "whole-token"],
+    ["bn", "কারণ গল্পটি এখনও চলছে", "কারণ", "whole-token"],
+    ["ur", "کیونکہ کہانی ابھی جاری ہے", "کیونکہ", "whole-token"],
+    ["tr", "çünkü hikâye devam ediyor", "çünkü", "whole-token"],
+    ["pl", "ponieważ opowieść nadal trwa", "ponieważ", "whole-token"],
+    ["sv", "eftersom berättelsen fortsätter", "eftersom", "whole-token"],
+    ["fa", "زیرا داستان ادامه دارد", "زیرا", "whole-token"],
+    ["id", "karena cerita masih berlanjut", "karena", "whole-token"],
+    ["vi", "vì câu chuyện vẫn tiếp tục", "vì", "whole-token"],
+    ["el", "επειδή η ιστορία συνεχίζεται", "επειδή", "whole-token"],
+    ["he", "מפני שהסיפור עדיין נמשך", "מפני", "whole-token"],
+    ["uk", "тому що історія триває", "тому", "whole-token"],
+    ["ro", "deoarece povestea continuă", "deoarece", "whole-token"],
+    ["cs", "protože příběh pokračuje", "protože", "whole-token"],
+    ["th", "เพราะเรื่องราวยังคงดำเนินต่อไป", "เพราะ", "substring"],
+    ["da", "fordi historien fortsætter", "fordi", "whole-token"],
+    ["no", "fordi historien fortsetter", "fordi", "whole-token"],
+    ["ta", "ஆனால் கதை இன்னும் தொடர்கிறது", "ஆனால்", "substring"]
+  ];
+
+  assert.equal(samples.length, 30);
+  for (const [language, text, marker, kind] of samples) {
+    const startUtf16 = 900;
+    const result = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16 }));
+    assert.equal(result.language.tag, "und", language + ": conserva abstención");
+    const candidate = result.candidates.find(item => item.baseLanguage === language);
+    assert.ok(candidate, language + ": candidato");
+    const span = candidate.evidence.find(item => item.normalizedToken === marker && item.matchKind === kind);
+    assert.ok(span, language + ": marcador recuperado");
+    assert.equal(text.slice(span.startUtf16 - startUtf16, span.endUtf16 - startUtf16), span.text,
+      language + ": rango UTF-16 literal");
+  }
+});
+
+test("reconoce marcadores con diacríticos opcionales sin alterar el fragmento fuente", () => {
+  const samples = [
+    ["ar", "إِنَّ الْكِتَابَ جَدِيدٌ", "الكتاب"],
+    ["ur", "نَہِیں یہ ایک کتاب ہے", "نہیں"],
+    ["fa", "خَوب است و این کتاب است", "خوب"],
+    ["he", "שָׁלוֹם לכולם", "שלום"]
+  ];
+
+  for (const [language, text, marker] of samples) {
+    const result = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16: 1400 }));
+    const candidate = result.candidates.find(item => item.baseLanguage === language);
+    assert.ok(candidate, language + ": candidato con marcas opcionales");
+    const span = candidate.evidence.find(item => item.normalizedToken === marker);
+    assert.ok(span, language + ": marcador sin marcas");
+    assert.notEqual(span.text, span.normalizedToken, language + ": conserva el literal marcado");
+    assert.equal(text.slice(span.startUtf16 - 1400, span.endUtf16 - 1400), span.text,
+      language + ": offsets UTF-16");
+    assert.equal(result.language.tag, "und", language + ": no asigna idioma");
+  }
+});
+
 test("conserva offsets UTF-16 absolutos y extractos literales", () => {
   const text = "La casa está en el bosque.";
   const result = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16: 250 }));

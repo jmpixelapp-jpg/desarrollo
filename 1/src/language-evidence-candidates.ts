@@ -162,6 +162,45 @@ const LANGUAGE_MARKERS: Readonly<Record<CataloguedLanguageCode, readonly string[
   ta: []
 });
 
+const LANGUAGE_MARKER_EXTENSIONS: Readonly<Partial<Record<CataloguedLanguageCode, readonly string[]>>> = Object.freeze({
+  en: ["although", "because", "however", "therefore", "perhaps", "several", "another", "enough", "throughout", "within", "whose", "whether"],
+  es: ["aunque", "mientras", "siempre", "nunca", "todavía", "entonces", "durante", "quizás", "quienes", "aquello", "sería", "habrían"],
+  fr: ["toujours", "jamais", "cependant", "pourtant", "lorsque", "puisque", "pendant", "depuis", "étaient", "avaient", "plusieurs", "quelque"],
+  de: ["während", "obwohl", "deshalb", "trotzdem", "zwischen", "niemals", "vorher", "danach", "welcher", "welches", "mehrere", "vielleicht"],
+  ru: ["потому", "чтобы", "хотя", "никогда", "всегда", "сейчас", "почему", "между", "несколько", "возможно", "вместе", "однажды"],
+  pt: ["sempre", "nunca", "embora", "enquanto", "portanto", "talvez", "durante", "entretanto", "ninguém", "algumas", "qualquer", "deveria"],
+  it: ["perché", "sebbene", "tuttavia", "durante", "sempre", "nessuno", "qualcuno", "mentre", "quindi", "oppure", "qualunque", "sarebbe"],
+  ar: ["لأن", "الكتاب", "جديد", "المنزل", "دائما", "أبدا", "ربما", "الذين", "يمكن", "أيضا", "لكن", "عندما"],
+  ko: ["왜냐하면", "그래서", "그러나", "그동안", "이것", "그것", "어디", "항상", "절대로", "함께", "먼저", "이야기"],
+  nl: ["terwijl", "hoewel", "daarom", "misschien", "wanneer", "waarom", "tijdens", "meerdere", "niemand", "iedereen", "daardoor", "eindelijk"],
+  hi: ["क्योंकि", "लेकिन", "हालाँकि", "इसलिए", "हमेशा", "कभी", "शायद", "कहानी", "समय", "लोग", "किसी", "कहाँ"],
+  bn: ["কারণ", "কিন্তু", "যখন", "তখন", "সবসময়", "কখনও", "সেখানে", "এখানে", "আমরা", "তাদের", "গল্প", "সময়"],
+  ur: ["کیونکہ", "نہیں", "ہمیشہ", "کبھی", "شاید", "کہانی", "وقت", "لوگ", "درمیان", "اگر", "لیکن", "کہاں"],
+  tr: ["çünkü", "ancak", "rağmen", "herhangi", "birlikte", "hiçbir", "sonrasında", "öncesinde", "hikâye", "arasında", "özellikle", "muhtemelen"],
+  pl: ["ponieważ", "chociaż", "jednak", "zawsze", "nigdy", "później", "wcześniej", "pomiędzy", "dlaczego", "opowieść", "ktokolwiek", "niektóre"],
+  sv: ["eftersom", "medan", "därför", "ändå", "kanske", "aldrig", "alltid", "fortfarande", "berättelse", "människor", "någon", "flera"],
+  fa: ["زیرا", "خوب", "داستان", "همیشه", "هرگز", "شاید", "هنوز", "دوباره", "بنابراین", "وقتی", "مردم", "میان"],
+  id: ["karena", "tetapi", "namun", "selalu", "pernah", "mungkin", "meskipun", "sehingga", "kemudian", "cerita", "waktu", "mereka"],
+  vi: ["vì", "nhưng", "luôn", "chưa", "trước", "sau", "giữa", "chuyện", "người", "nếu", "dù", "đang"],
+  el: ["επειδή", "αλλά", "πάντα", "ποτέ", "ίσως", "ανάμεσα", "χωρίς", "ιστορία", "χρόνος", "άνθρωποι", "μπορεί", "ενώ"],
+  he: ["מפני", "שלום", "אבל", "כאשר", "תמיד", "לעולם", "אולי", "אחרי", "לפני", "סיפור", "אנשים", "בגלל"],
+  uk: ["тому", "але", "завжди", "ніколи", "можливо", "після", "перед", "між", "історія", "люди", "час", "хоча"],
+  ro: ["deoarece", "întotdeauna", "niciodată", "poate", "după", "înainte", "între", "poveste", "oameni", "timp", "oricine", "nimeni"],
+  cs: ["protože", "ačkoli", "vždy", "nikdy", "možná", "potom", "před", "mezi", "příběh", "lidé", "čas", "někdo"],
+  da: ["fordi", "selvom", "altid", "aldrig", "måske", "efter", "før", "mellem", "historie", "mennesker", "stadig", "allerede"],
+  no: ["fordi", "alltid", "aldri", "kanskje", "etter", "før", "mellom", "historie", "mennesker", "fortsatt", "allerede", "sammen"]
+});
+
+const ALL_LANGUAGE_MARKERS = Object.freeze(
+  Object.fromEntries(LANGUAGE_CATALOG.map(entry => [
+    entry.tag,
+    Object.freeze([
+      ...LANGUAGE_MARKERS[entry.tag],
+      ...(LANGUAGE_MARKER_EXTENSIONS[entry.tag] ?? [])
+    ])
+  ])) as Record<CataloguedLanguageCode, readonly string[]>
+);
+
 const SUBSTRING_MARKERS: Readonly<Partial<Record<CataloguedLanguageCode, readonly string[]>>> = Object.freeze({
   zh: ["因为", "但是", "我们", "他们", "没有", "这个", "一个", "已经", "可以", "所以", "如果", "什么", "时候", "这样", "不过", "因此", "虽然", "还是", "自己", "知道"],
   ja: ["です", "ます", "でした", "ません", "する", "した", "して", "いる", "ある", "こと", "もの", "ため", "から", "まで", "そして", "しかし", "では", "には", "という", "それ", "これ", "その", "また", "ので", "ように", "だった", "ない"],
@@ -257,7 +296,30 @@ function buildMarkerIndex(
   return index;
 }
 
-const MARKER_INDEX = buildMarkerIndex(LANGUAGE_MARKERS);
+const MARKER_INDEX = buildMarkerIndex(ALL_LANGUAGE_MARKERS);
+
+// Arabic, Urdu, Persian and Hebrew often omit vowel marks in ordinary writing.
+// Match those optional marks for candidate retrieval while preserving the
+// literal source span. Do not fold marks for Vietnamese or Indic languages.
+const OPTIONAL_DIACRITIC_LANGUAGES = new Set<CataloguedLanguageCode>(["ar", "ur", "fa", "he"]);
+function normalizeWithoutOptionalMarks(value: string): string {
+  return value.normalize("NFC").toLowerCase().replace(/\\p{Mark}/gu, "");
+}
+function buildOptionalDiacriticMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
+  const mutable = new Map<string, CataloguedLanguageCode[]>();
+  for (const language of OPTIONAL_DIACRITIC_LANGUAGES) {
+    for (const rawMarker of ALL_LANGUAGE_MARKERS[language]) {
+      const marker = normalizeWithoutOptionalMarks(rawMarker);
+      const current = mutable.get(marker) ?? [];
+      if (!current.includes(language)) current.push(language);
+      mutable.set(marker, current);
+    }
+  }
+  return new Map([...mutable].map(([marker, languages]) =>
+    [marker, Object.freeze([...languages].sort())]
+  ));
+}
+const OPTIONAL_DIACRITIC_MARKER_INDEX = buildOptionalDiacriticMarkerIndex();
 const SUBSTRING_MARKER_INDEX = buildMarkerIndex(SUBSTRING_MARKERS);
 const CATALOG_BY_LANGUAGE = new Map<CataloguedLanguageCode, LanguageCatalogEntry>(
   LANGUAGE_CATALOG.map((entry) => [entry.tag, entry])
@@ -408,6 +470,26 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
 
       for (const language of matchedLanguages) {
         recordMarkerEvidence(language, normalizedToken, span);
+      }
+    }
+
+    const optionalMarkKey = normalizeWithoutOptionalMarks(literalToken);
+    const optionalMarkLanguages = OPTIONAL_DIACRITIC_MARKER_INDEX.get(optionalMarkKey);
+    if (optionalMarkLanguages) {
+      const newOptionalMatches = optionalMarkLanguages.filter(language => !matchedLanguages?.includes(language));
+      if (newOptionalMatches.length > 0) {
+        if (!matchedLanguages) lexicalMarkerOccurrences++;
+        const startUtf16 = scriptResult.source.startUtf16 + match.index;
+        const optionalSpan: LanguageEvidenceSpan = Object.freeze({
+          startUtf16,
+          endUtf16: startUtf16 + literalToken.length,
+          text: literalToken,
+          normalizedToken: optionalMarkKey,
+          matchKind: "whole-token"
+        });
+        for (const language of newOptionalMatches) {
+          recordMarkerEvidence(language, optionalMarkKey, optionalSpan);
+        }
       }
     }
 

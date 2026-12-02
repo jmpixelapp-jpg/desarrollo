@@ -172,8 +172,11 @@ export async function auditCommonVoiceCorpus(options = {}) {
     outputBytes += output.byteLength;
     summaries.push({
       summaryFile: summaryName,
+      outputFile,
       languageBase: base,
       locale: summary.sourceLocale,
+      release: summary.sourceRelease,
+      license: summary.license,
       recordCount: validRecords,
       inputFileSha256: summary.inputFileSha256,
       outputFileSha256: outputDigest

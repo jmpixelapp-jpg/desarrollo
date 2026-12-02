@@ -44,3 +44,8 @@ La validación estructural no certifica naturalidad, idiomaticidad ni interpreta
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46826166956
+
+Workflow [#46826166956](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826166956), commit `083e870cb50015f2c83e91016a572958e1dfcc1e`: Carpeta 1 type-check/build **PASS** y suite **1284/1284 PASS**, incluidos los cuatro tests gustativos; Carpeta 2 type-check/build **PASS** y suite **1021/1021 PASS**. Auditoría de los paquetes lingüísticos, verificación de muestras base, ingesta local y auditoría QA de 30 idiomas/97 variantes **PASS**. El workflow global terminó FAILURE por type-check/build de Carpeta 3, con suite e integración de esa carpeta omitidas. No se modificaron otras áreas. CI estructural no sustituye revisión lingüística competente, derechos ni privacidad.

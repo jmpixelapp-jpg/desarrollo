@@ -2042,3 +2042,8 @@ La presencia de muestra no se declara validación dialectal exhaustiva. Próxima
 ## DATA-57 — ampliación a 388 escritos (2026-12-02)
 
 Cada uno de los 97 tags tiene cuatro escritos originales: prosa/escena, diálogo, descripción y carta. Se añadieron 134 documentos regionales (descripción + carta para 67 tags), con lo que el lote queda en 388 (120 base + 268 regionales). El validador y el test exigen esa distribución por tag y ejecutan todos los documentos por el observador integrado. Paquete 0.22.0; CI de DATA-57 pendiente de resultado.
+
+
+### DATA-57 — resultados de adquisición
+
+Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617) procesó 388/388 textos únicos: 30 idiomas, 97 tags, 120 base y 268 regionales; cuatro géneros por tag; 63.046 unidades; 0 parciales; 0 conflictos de escritura/dirección. Área 2 build/typecheck success; suite 1.021/1.021 pass; auditoría QA success. El workflow global falla por el build independiente de Área 3, que no se modificó.

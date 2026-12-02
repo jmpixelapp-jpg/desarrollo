@@ -188,3 +188,15 @@ No se ejecutaron Node.js/npm, typecheck, build, pruebas ni CI desde esta sesión
 ### Resultado CI observado para OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
 
 El workflow `46803876137` confirmó typecheck/build de Carpeta 1 PASS y suite 1.172/1.172 PASS, incluidos los casos de validación del nuevo lote. La integración global continúa en FAILURE por una prueba de versión en Carpeta 2 (`0.5.0` esperado, `0.6.0` real) y un carácter inválido en el typecheck de Carpeta 3 (`src/narrative-event-entity-linking.ts:36`). Estos errores no pertenecen a Carpeta 1 y no se modificaron desde esta área. [Workflow #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137).
+
+
+
+## Entrega posterior — OWN-BASE-CONTRASTIVE-FOCUS-INDIRECT-QUESTIONS-60 — 2026-12-01
+
+Se publicaron 60 oraciones originales candidatas para los 30 idiomas base: 30 ejemplos de foco contrastivo y 30 de interrogativas indirectas/subordinadas. Archivo: `data/own-language-packs/drafts/own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_CONTRASTIVE_FOCUS_INDIRECT_QUESTIONS_60.md`.
+
+La prevalidación de generación comprobó 60 filas, 30/30 idiomas, dos registros por idioma, 60 IDs únicos, 30 focos contrastivos, 30 preguntas subordinadas (23 de contenido y 7 polares) y cero errores de spans UTF-16. Tamaño: 97.139 bytes UTF-8. Se añadieron verificador y cuatro pruebas en `scripts/verify-own-contrastive-focus-indirect-questions-60.mjs` y `tests/own-contrastive-focus-indirect-questions-60.test.mjs`; comando: `npm run verify:contrastive-focus-indirect-questions`.
+
+Esta sesión no ejecutó Node.js/npm, typecheck, build, suite ni CI; la validación anterior corresponde a los controles ejecutados durante generación. Los datos continúan como borradores asistidos por IA, con revisión lingüística nativa/regional, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a paquetes.
+
+**Siguiente lote propuesto:** 30 ejemplos de evidencialidad reportativa (fuente humana/rumor/registro explícito) y 30 de reformulación/eco correctivo del discurso, uno de cada tipo por idioma base. Evitar repetir la inferencia visual y la modalidad epistémica ya incorporadas; comprobar el inventario antes de redactar.

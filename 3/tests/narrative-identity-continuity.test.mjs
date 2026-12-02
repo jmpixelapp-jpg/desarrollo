@@ -10,3 +10,21 @@ test("keeps undetermined decisions outside continuity groups",()=>{const r=build
 test("rejects references to characters absent from the work context",()=>{assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([link("d1","a","missing","same-entity")])}),/personaje ausente/u);});
 test("rejects duplicate pairs in a review report",()=>{assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([link("d1","a","b","same-entity"),link("d2","b","a","same-entity")])}),/mismo par/u);});
 test("rejects duplicated character IDs and mismatched document endpoints",()=>{const duplicateWork={projectId:"p",characters:[work.characters[0],work.characters[0]]};assert.throws(()=>buildNarrativeIdentityContinuity({work:duplicateWork,review:review([])}),/IDs de personaje duplicados/u);const bad={...link("d1","a","b","same-entity"),leftDocumentId:"wrong"};assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([bad])}),/extremos documentales/u);});
+
+test("consolida una cadena larga de identidades sin depender de recursión profunda",()=>{
+ const size=12000;
+ const characters=Array.from({length:size},(_,i)=>{
+  const n=size-1-i,id="c"+String(n).padStart(5,"0");
+  return {scopedCharacterId:id,sourceCharacterId:id,documentId:"doc-"+id,revision:1,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"not-cross-document-verified"};
+ });
+ const links=Array.from({length:size-1},(_,i)=>{
+  const left=characters[i],right=characters[i+1];
+  return {decisionId:"decision-"+i,leftScopedCharacterId:left.scopedCharacterId,rightScopedCharacterId:right.scopedCharacterId,
+   leftDocumentId:left.documentId,rightDocumentId:right.documentId,status:"same-entity",reviewerId:"r",reviewReference:"ticket",evidence:[{},{}],reviewStatus:"human-review-declared"};
+ });
+ const result=buildNarrativeIdentityContinuity({work:{projectId:"p",characters},review:review(links)});
+ assert.equal(result.groups.length,1);
+ assert.equal(result.groups[0].memberScopedCharacterIds.length,size);
+ assert.equal(result.groups[0].status,"reviewed-continuity");
+ assert.equal(result.counts.linkedCharacters,size);
+});

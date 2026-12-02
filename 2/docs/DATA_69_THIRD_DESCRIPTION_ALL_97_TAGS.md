@@ -2,7 +2,7 @@
 
 **Área:** 2/ · adquisición y preparación de datos  
 **Fecha:** 2026-12-02  
-**Estado:** lote escrito y guardado; integración al preparador y pruebas añadidas; CI pendiente.
+**Estado:** lote escrito y guardado; integración de Carpeta 2 validada por CI; workflow global bloqueado por build independiente de Carpeta 3.
 
 ## Entrega material
 
@@ -47,4 +47,4 @@ Comandos:
 
 Este lote es contenido original asistido por IA para adquisición y QA. No se presenta como escritura humana, corpus humano certificado ni gold; tampoco se reclama revisión dialectal. Los gates G-DATA-30/G-EXTRACT-30 no cambian y la fase de interpretación continúa bloqueada. Los cambios se limitan a `2/`.
 
-**CI DATA-69:** pendiente.
+**CI DATA-69:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.

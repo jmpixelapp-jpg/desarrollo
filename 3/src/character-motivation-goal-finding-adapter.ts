@@ -19,6 +19,8 @@ export interface CharacterMotivationGoalFindingAdapterResult {
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
   readonly limitations: readonly string[];
 }
 interface Mapping {
@@ -136,6 +138,8 @@ export function adaptCharacterMotivationGoalAlignmentReportToEditorialFindings(
     findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
+    warnings: Object.freeze([]),
+    omissions: Object.freeze(skippedSignalCount > 0 ? [skippedSignalCount + " señales de alineación se omitieron por ser desconocidas o no válidas."] : []),
     limitations: Object.freeze([
       "Solo se convierten señales conocidas con identificadores válidos y evidencias exactas del snapshot.",
       "Los hallazgos son candidatos informativos; no se promueven a contradicciones ni observaciones confirmadas.",

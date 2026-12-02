@@ -31,8 +31,8 @@ function sentenceBounds(text:string,start:number,end:number):{start:number;end:n
  let left=start,right=end;
  for(let i=start-1;i>=0;i--){if(boundaries.has(text[i])){left=i+1;break;}}
  for(let i=end;i<text.length;i++){if(boundaries.has(text[i])){right=i;break;}}
- while(left<right&&/\\s/u.test(text[left]))left++;
- while(right>left&&/\\s/u.test(text[right-1]))right--;
+ while(left<right&&/\s/u.test(text[left]))left++;
+ while(right>left&&/\s/u.test(text[right-1]))right--;
  return {start:left,end:right};
 }
 function findMatches(text:string,form:string,allowInsideWord=false):number[]{

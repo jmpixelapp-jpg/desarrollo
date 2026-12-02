@@ -1,3 +1,9 @@
+> **MANDATO VIGENTE DEL PROPIETARIO — 2026-12-02:** no esperar ni depender de corpus humano certificado. El proyecto debe crear por sí mismo los escritos originales en los 30 idiomas y utilizarlos para desarrollar, alimentar, preparar y probar el recorrido DATA-30. Todo escrito se marca con su procedencia real de creación asistida por IA; jamás se presenta como humano o gold. La ausencia de certificación humana NO bloquea la producción, el almacenamiento ni el procesamiento técnico de estos datos originales. Los contadores que representan evidencia humana/gold mantienen su significado y no se elevan falsamente. Prioridad diaria: crear más escritos originales independientes por idioma y ejecutar el procesamiento real sobre ellos.
+
+**Entrega DATA-53 incorporada:** `data/original-written-corpus-30/written-corpus-30.jsonl` contiene 60 escritos (30 narrativos y 30 dialogales) en los 30 idiomas base; `scripts/prepare-written-corpus-30.mjs` ejecuta los 60 mediante `acquireSourceText`. Comando: `npm --prefix 2 run prepare:written-corpus-30`. Continuar aumentando cantidad, longitud, géneros y señales por idioma. No dejar DATA-30 detenido esperando entrada humana externa.
+
+---
+
 # PRIORIDAD P0 — OBTENER DATA EN LOS 30 IDIOMAS ANTES DE INTERPRETARLA
 
 **Área propietaria:** Carpeta 2 — Inteligencia narrativa y base de conocimiento.  

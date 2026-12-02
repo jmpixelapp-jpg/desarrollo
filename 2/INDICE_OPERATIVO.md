@@ -152,3 +152,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Corpus actual: 873 escritos, nueve por tag; dos narraciones cortas, dos descripciones, dos diálogos y dos cartas por tag, además de una narración larga.
 - El cuarto shard ya está publicado; el preparador 0.31.0 y la suite se actualizaron para cargar y validar los cuatro shards.
 - CI 46837540784: Área 2 build/typecheck y QA success; suite 1.026/1.026; 873/873 documentos completos, 0 parciales, 201.338 unidades, 0 discrepancias de escritura/dirección; 194 cartas, dos por tag. El workflow global falló por el build independiente de Área 3.
+
+## DATA-67 — tercer diálogo original en los 97 tags
+- [Ficha DATA-67](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md): 97 escenas, una por tag, cuatro intervenciones; 30 base y 67 regionales.
+- Corpus: 970 documentos, diez por tag; tres diálogos por cada uno de los 97 tags.
+- Quinto shard publicado; runner 0.32.0 y suite ampliados para cinco shards.
+- CI DATA-67 pendiente de confirmación. No iniciar interpretación.

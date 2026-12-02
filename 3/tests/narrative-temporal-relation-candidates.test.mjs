@@ -86,7 +86,7 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   cs:["On otevřel dveře.","Mezitím","On odešel."],
   th:["เธอเปิดประตู.","ในขณะเดียวกัน","เธอออก."],
   da:["Mara åbnede døren.","Samtidig","Mara forlod."],
-  no:["Mara åpnet døren.","I mellomtiden","Mara dro."],
+  no:["Han åpnet døren.","I mellomtiden","Han gikk."],
   ta:["அவள் கதவைத் திறந்தாள்.","இதற்கிடையில்","அவள் சென்றாள்."]
  };
  for(const [language,[first,marker,last]] of Object.entries(fixtures)){

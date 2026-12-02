@@ -169,3 +169,8 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Comparativos y cuantificación escalar — 30 idiomas base
 
 `own-original-comparison-quantity-60-v0.1.0.jsonl` añade 60 borradores originales: 30 comparativos de grado y 30 ejemplos de cantidad pequeña/restringida, dos por idioma. Se anotan construcción comparativa, referentes/estándar y marcador/alcance cuantificado con spans UTF-16. IDs: `own-base-ext11-{code}-...`. Verificador/pruebas: `scripts/verify-own-comparison-quantity-60.mjs`, `tests/own-comparison-quantity-60.test.mjs`; comando `npm run verify:comparison-quantity`. Borradores IA, revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold ni integración. Ficha: `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`.
+
+
+## Relaciones espaciales y trayectorias — 30 idiomas base
+
+`own-original-spatial-path-60-v0.1.0.jsonl` añade 60 borradores originales: 30 relaciones locativas estáticas y 30 trayectorias con actor, origen, recorrido y meta, dos por idioma. IDs: `own-base-ext12-{code}-...`. Verificador/pruebas: `scripts/verify-own-spatial-path-60.mjs`, `tests/own-spatial-path-60.test.mjs`; comando `npm run verify:spatial-path`. Borradores asistidos por IA, revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold ni integración. Ficha: `docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`.

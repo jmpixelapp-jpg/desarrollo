@@ -34,7 +34,7 @@ export function integrateNarrativeEventEpistemicBridge(input:{
  readonly eventChains:NarrativeEventChainAuditReport;
 }):NarrativeEventEpistemicBridgeReport{
  const {evolution,trajectories,eventChains}=input??{} as typeof input;
- if(!evolution||!trajectories||!eventChains||evolution.version!=="0.1.0"||trajectories.version!=="0.2.0"||eventChains.version!=="0.1.0"||!Array.isArray(evolution.tracks)||!Array.isArray(trajectories.findings)||!Array.isArray(eventChains.nodes))throw new TypeError("Se requieren informes compatibles de evolución, trayectorias y cadenas de eventos.");
+ if(!evolution||!trajectories||!eventChains||evolution.version!=="0.1.0"||!["0.1.0","0.2.0"].includes(trajectories.version as string)||eventChains.version!=="0.1.0"||!Array.isArray(evolution.tracks)||!Array.isArray(trajectories.findings)||!Array.isArray(eventChains.nodes))throw new TypeError("Se requieren informes compatibles de evolución, trayectorias y cadenas de eventos.");
  if(!evolution.projectId||evolution.projectId!==trajectories.projectId||evolution.projectId!==eventChains.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const nodes=new Map(eventChains.nodes.map(n=>[n.eventId,n]));if(nodes.size!==eventChains.nodes.length)throw new RangeError("eventId duplicado en cadenas de eventos.");
  const byEvidence=new Map<string,string>();for(const n of eventChains.nodes){const k=evidenceKey(n.evidence);if(byEvidence.has(k))throw new RangeError("Dos eventos comparten exactamente la misma evidencia; enlace ambiguo.");byEvidence.set(k,n.eventId);}

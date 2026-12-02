@@ -140,7 +140,7 @@ export function buildNarrativePronounContinuityContext(input: {
       identityStatus: item.identityStatus });
   }
   const seenFindings = new Set<string>();
-  const contexts = input.references.map(reference => {
+  const contexts = input.references.map((reference: NarrativePronounReference) => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
@@ -190,7 +190,7 @@ export function buildNarrativePronounContinuityContext(input: {
       throw new RangeError("candidateStatus no coincide con la cantidad o unicidad de candidatos.");
     }
     seenFindings.add(reference.findingId);
-    const candidates = reference.candidates.map(candidate => {
+    const candidates = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       const group = recurring.get(candidate.entityId);
       const exactOccurrence = group?.occurrences.some(occurrence =>
         occurrence.documentId === candidate.mentionEvidence.documentId &&

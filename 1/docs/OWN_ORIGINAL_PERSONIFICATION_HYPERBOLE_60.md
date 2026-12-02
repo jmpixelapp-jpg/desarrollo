@@ -42,3 +42,10 @@ Las pruebas comprueban cobertura, clases, procedencia, metadatos de script/direc
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, recurso aprobado ni paquete integrado. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+
+
+## CI del lote — ejecución #46822080010
+
+[Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822080010), commit `b85cd35e14c8822bc2b0f5f4c405f6907f7e2754`: Carpeta 1 type-check/build PASS y suite unitaria PASS; Carpeta 2 type-check/build y suite PASS; auditoría de paquetes, muestras base, ingesta local y auditoría QA 30 idiomas/97 variantes PASS. El workflow global terminó FAILURE por type-check/build de Carpeta 3. La suite de Carpeta 3 y la integración cruzada quedaron omitidas por ese bloqueo. El fallo es externo a Carpeta 1; no se modificaron otras áreas. CI no reemplaza revisión lingüística competente, derechos ni privacidad.

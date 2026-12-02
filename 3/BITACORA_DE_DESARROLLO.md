@@ -94,3 +94,11 @@
 - La CI detectó que el analizador de señales emitía correctamente `Enquanto isso` (pt), pero el clasificador temporal no incluía esa expresión y devolvía `unresolved`. El mismo desfase existía para los marcadores italianos usados por la matriz (`Nel frattempo`).
 - Se sincronizó `CUES.simultaneous` con las formas propias ya declaradas por el catálogo de señales: `enquanto isso`, `ao mesmo tempo`, `simultaneamente`, `nel frattempo`, `allo stesso tempo` y `contemporaneamente`.
 - No se amplía la afirmación de cobertura: son reglas explícitas iniciales y fixtures sintéticos, no comprensión validada por hablantes. La corrección se envió a CI en el commit `583954c475949d904b4da95e8a0f2966850a6f65`; workflows pendientes al documentar.
+
+
+## 2026-12-02 — catálogo compartido y segmentación hindi
+
+- Se eliminó la duplicación del catálogo de simultaneidad: `NARRATIVE_SIMULTANEOUS_MARKERS` queda exportado desde `narrative-signal-analysis.ts` y `narrative-temporal-relation-candidates.ts` deriva su conjunto `simultaneous` de ese catálogo compartido. Así una expresión incorporada en la capa de señales no puede quedar ausente en la capa de relaciones por mantenimiento manual independiente.
+- CI identificó que el fixture hindi no generaba dos acontecimientos. La causa real era que `splitSentences` no reconocía el danda devanagari `।`; por tanto, el texto de dos oraciones se trataba como una sola. Se incorporó `।` al patrón de segmentación y el fixture conserva dos predicados explícitos del léxico inicial.
+- Commits: `c68a9ea1` (exportación), `0832493d` (reutilización), `84f19775` (referencia actualizada), `41f46fb3` (segmentación danda) y `d5042edb` (fixture hindi). Los commits intermedios tuvieron fallos de CI: primero una referencia antigua al nombre del catálogo y luego la segmentación hindi; no se consideran aprobados.
+- Workflows de Área 3 e integración lanzados para `41f46fb3` estaban en ejecución al registrar esta nota. Los casos son sintéticos y no validan comprensión humana ni morfología completa de hindi.

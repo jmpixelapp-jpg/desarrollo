@@ -2678,3 +2678,16 @@ Pruebas incorporadas: 8 pruebas del contrato regional y una integración del CLI
 Todos los registros siguen siendo borradores propios asistidos por IA, con revisión nativa/regional, derechos y privacidad pendientes; no son gold ni corpus empírico y no se integran en `manifest.resources`. `packageIntegration: false`; `gateEffect: none`.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El siguiente trabajo continúa en adquisición/recepción y validación original por idioma/variante. No iniciar interpretación por haber recibido estos candidatos.
+
+
+## 2026-12-01 — DATA-36: adquisición literal de numerales ideográficos chinos y japoneses
+
+- **Objetivo:** recuperar spans numéricos ideográficos en las escrituras china y japonesa sin convertirlos ni interpretarlos.
+- **Brecha:** el extractor numérico 0.1.0 cubría ocho bloques decimales explícitos, pero no obtenía los símbolos numéricos ideográficos habituales en zh/ja.
+- **Implementación:** source-numeric-observations.ts 0.2.0 añade cjk-ideographic, conteos separados de dígitos decimales y numerales ideográficos, conteo agregado, aliases compatibles y preservación literal de offsets UTF-16. La regla solo se activa para zh/ja declarados.
+- **Pruebas:** cinco casos nuevos para chino, japonés, numerales financieros, presupuesto/omisión, offsets con emoji y no extrapolación a coreano. Ejecución local aislada: TypeScript compiló; Node 22.16.0: 15/15, 0 fallidas.
+- **Alcance de la ejecución:** harness aislado con stub mínimo de tipos; no es build completo, npm test de 2/ ni CI. CI del commit final pendiente de comprobación.
+- **Archivos:** src/source-numeric-observations.ts; tests/source-numeric-observations.test.mjs; docs/SOURCE_NUMERIC_OBSERVATIONS-0.2.0.md; INDICE_OPERATIVO.md; package.json; ESTADO_Y_PROGRESO.md; PLAN_DE_TRABAJO.md; BITACORA_DE_DESARROLLO.md.
+- **Commits del cambio:** código 77af8a9; pruebas 4bd9241; ficha ddb124b; versiones y documentación adicional posteriores en main.
+- **Límites:** los numerales son candidatos literales; no hay conversión de valores, parseo de fechas ni desambiguación léxica. Puede haber falsos positivos y no se declara precisión lingüística.
+- **Puertas:** RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen 0/30; los fixtures no son corpus gold ni humanos; interpretación continúa bloqueada.

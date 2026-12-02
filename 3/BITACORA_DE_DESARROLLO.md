@@ -298,3 +298,9 @@
 - Commits: d526f3c, effe0a1, 56b215d, 85b093d.
 - Pendiente: typecheck, build, suite completa y CI remota. No afirmar éxito hasta comprobarlo.
 - Pruebas sintéticas originales; no son corpus humano ni evaluación gold. No aumenta el contador de COMPRENSIÓN-30 validada.
+## 2026-12-02 — pruebas de clasificación temporal posterior en los 30 idiomas
+
+- Se agregaron 30 escenarios sintéticos con eventos en ambas oraciones y un marcador explícito de posterioridad en la oración actual.
+- La prueba verifica la relación `after`, su estado candidato y la vinculación al evento previo del texto, para los 30 perfiles.
+- Commit: 36ea9b7.
+- No se ha ejecutado la suite en este entorno; la consulta de estados de CI no devolvió estados. Mantener el resultado como pendiente hasta ejecutar npm test y revisar fallos.

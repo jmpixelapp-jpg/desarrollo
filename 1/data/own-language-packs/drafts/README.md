@@ -435,3 +435,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46842562247: 
 ## DATA-77 — Felicitación y condolencia / 60 ejemplos en 30 idiomas
 
 Se incorporó `own-original-congratulation-condolence-60-v0.1.0.jsonl`: una felicitación por logro y una condolencia por duelo con ofrecimiento de compañía por cada uno de los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_CONGRATULATION_CONDOLENCE_60.md`; comando `npm --prefix 1 run verify:congratulation-condolence`. Incluye spans UTF-16 para marcador, contexto y reconocimiento/oferta. Borradores IA, revisión competente/cultural, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos activos.
+
+
+## DATA-77 — CI tras corregir el test (2026-12-02)
+
+Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843890130, commit `a85472327f8223d2a23787d0269b311b9b793b94`: Carpeta 1 typecheck/build y suite **PASS**; Carpeta 2 typecheck/build, suite y auditoría QA 30/97 **PASS**. El workflow global falló por errores TypeScript del build de Carpeta 3; sus pruebas e integración se omitieron. Los dos defectos de test detectados en el primer intento de DATA-77 están corregidos. Las muestras siguen candidate, no corpus humano/gold, y pendientes de revisión lingüística/cultural, derechos y privacidad.

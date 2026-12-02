@@ -36,4 +36,6 @@ npm run verify:congratulation-condolence
 node --test tests/own-congratulation-condolence-60.test.mjs
 ```
 
-La validación mecánica comprueba 60 registros, cobertura 30/30, un acto de cada clase por idioma, unicidad global de IDs y oraciones, procedencia, estado candidate y offsets UTF-16. El test del verificador CLI importa sus utilidades de forma estática, sin top-level await dentro de callbacks síncronos. CI del commit pendiente de confirmación.
+La validación mecánica comprueba 60 registros, cobertura 30/30, un acto de cada clase por idioma, unicidad global de IDs y oraciones, procedencia, estado candidate y offsets UTF-16. El test del verificador CLI importa sus utilidades de forma estática, sin top-level await dentro de callbacks síncronos. ## Validación CI — workflow #46843890130
+
+La ejecución sobre el commit `a85472327f8223d2a23787d0269b311b9b793b94` confirmó typecheck/build y suite completa de Carpeta 1: **PASS**. La suite de Carpeta 2 y su build también terminaron **PASS**, junto con la auditoría de QA de 30 idiomas/97 variantes. El workflow global terminó en `failure` por errores TypeScript del build independiente de Carpeta 3; su interpretación, suite e integración cruzada quedaron omitidas. La primera ejecución del lote falló por un test propio con import dinámico inválido y por la comprobación no global de oraciones duplicadas; ambos problemas se corrigieron antes del commit validado.

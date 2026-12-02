@@ -2394,3 +2394,12 @@ Carpeta 2 también pasó typecheck/build y suite 1.028/1.028. El workflow global
 ## DATA-77 — corrección tras CI inicial (2026-12-02)
 
 La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843481382) confirmó build/typecheck de Carpeta 1 PASS, pero la suite de Carpeta 1 FAIL. La revisión de los archivos propios identificó dos defectos introducidos en DATA-77: un `await import()` dentro de un callback síncrono del test CLI y una comprobación de unicidad de oraciones limitada por idioma, mientras la regresión esperaba unicidad global. Se sustituyó por imports estáticos de Node y una comprobación global de la oración. No se modifica el JSONL ni los textos. La CI de esta corrección debe confirmar el resultado; la primera ejecución también falló en el build independiente de Carpeta 3 por errores TypeScript ajenos.
+
+
+## CI confirmada — DATA-77 tras corrección / workflow #46843890130
+
+- Commit validado: `a85472327f8223d2a23787d0269b311b9b793b94`; [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843890130).
+- Carpeta 1: typecheck/build **PASS** y suite completa **PASS**. El verificador del lote se ejecuta como parte de dicha suite; ocho pruebas específicas de DATA-77.
+- Carpeta 2: typecheck/build y suite **PASS**; auditoría de QA 30 idiomas/97 variantes **PASS**.
+- Workflow global: **FAILURE** por errores TypeScript en el build independiente de Carpeta 3. Interpretación, suite de Carpeta 3 e integración cruzada omitidas.
+- Primer intento DATA-77: suite de Carpeta 1 falló debido a un `await import()` dentro de callback síncrono y a una comprobación de unicidad limitada por idioma. Se corrigieron ambos defectos en el commit validado; el JSONL de muestras no cambió.

@@ -2570,3 +2570,13 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 - Archivos: `data/own-language-packs/drafts/own-original-congratulation-condolence-60-v0.1.0.jsonl`, `docs/OWN_ORIGINAL_CONGRATULATION_CONDOLENCE_60.md`, `scripts/verify-own-congratulation-condolence-60.mjs`, `tests/own-congratulation-condolence-60.test.mjs`; comando `verify:congratulation-condolence`.
 - Prevalidación: 60/60 filas, 30/30 idiomas, IDs/textos únicos, spans UTF-16 exactos; 110081 bytes.
 - Estado: candidate; revisión lingüística/cultural competente, derechos y privacidad pendientes; no corpus humano/empírico, no gold ni integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## DATA-77 — validación final tras corregir el test (2026-12-02)
+
+Workflow [#46843890130](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843890130), commit `a85472327f8223d2a23787d0269b311b9b793b94`:
+
+- Carpeta 1 typecheck/build: **PASS**; suite completa: **PASS**.
+- Carpeta 2 typecheck/build y suite: **PASS**; auditoría QA 30/97: **PASS**.
+- Workflow global **FAILURE** por errores TypeScript del build independiente de Carpeta 3; su interpretación, suite e integración cruzada se omitieron.
+- La primera suite fallida de DATA-77 llevó a corregir un import dinámico dentro de callback síncrono y a exigir unicidad global de oraciones. El JSONL y sus 60 textos no cambiaron.

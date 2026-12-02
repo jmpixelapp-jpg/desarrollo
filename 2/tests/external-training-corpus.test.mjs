@@ -8,14 +8,14 @@ import {
 
 const targets = [
   { baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en-US" },
-  { baseLanguage: "zh", languageTag: "zh" }, { baseLanguage: "no", languageTag: "no" },
+  { baseLanguage: "zh", languageTag: "zh" }, { baseLanguage: "bn", languageTag: "bn" }, { baseLanguage: "no", languageTag: "no" },
   { baseLanguage: "no", languageTag: "nb" }, { baseLanguage: "no", languageTag: "nn" },
   { baseLanguage: "pt", languageTag: "pt" }, { baseLanguage: "pt", languageTag: "pt-BR" }
 ];
 const catalog = {
   targets,
   packages: new Map([
-    ["en", { targetVariantTags: ["en", "en-US"] }], ["zh", { targetVariantTags: ["zh"] }],
+    ["en", { targetVariantTags: ["en", "en-US"] }], ["zh", { targetVariantTags: ["zh"] }], ["bn", { targetVariantTags: ["bn"] }],
     ["no", { targetVariantTags: ["no", "nb", "nn"] }], ["pt", { targetVariantTags: ["pt", "pt-BR"] }]
   ])
 };

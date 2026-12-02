@@ -116,6 +116,20 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
     completeDocuments: report.completeDocuments,
     partialDocuments: report.partialDocuments,
     processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0),
+    acquisitionSignals: {
+      codePoints: report.acquisitionSignals.source.codePoints,
+      utf16Units: report.acquisitionSignals.source.utf16Units,
+      graphemeClusters: report.acquisitionSignals.graphemes.clusters,
+      paragraphs: report.acquisitionSignals.structure.paragraphs,
+      sentenceCandidates: report.acquisitionSignals.structure.sentenceCandidates,
+      textUnits: report.acquisitionSignals.textUnits.units,
+      unresolvedRuns: report.acquisitionSignals.textUnits.unresolvedRuns,
+      quotedSpans: report.acquisitionSignals.quotes.quotedSpans,
+      numericCandidates: report.acquisitionSignals.numbers.candidates,
+      punctuationMarks: report.acquisitionSignals.punctuation.marks,
+      scripts: report.acquisitionSignals.source.scripts,
+      strongDirections: report.acquisitionSignals.source.strongDirections
+    },
     scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
     directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
   }));
@@ -133,6 +147,53 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
   assert.deepEqual(report.longFormStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97, minimumParagraphCount: 3, maximumParagraphCount: 3, averageParagraphCount: 3 });
   assert.ok(report.documents.every(item => item.paragraphCount >= 1));
   assert.equal(report.uniqueTextCount, 1940);
+  const acquisition = report.acquisitionSignals;
+  assert.equal(acquisition.documents, 1940);
+  assert.equal(acquisition.completeDocuments, 1940);
+  assert.equal(acquisition.partialDocuments, 0);
+  assert.equal(acquisition.source.codePoints,
+    report.documents.reduce((sum, item) => sum + item.codePoints, 0));
+  assert.equal(acquisition.source.utf16Units,
+    report.documents.reduce((sum, item) => sum + item.utf16Units, 0));
+  assert.equal(acquisition.source.malformedSurrogates,
+    report.documents.reduce((sum, item) => sum + item.malformedSurrogates, 0));
+  assert.equal(acquisition.graphemes.clusters,
+    report.documents.reduce((sum, item) => sum + item.graphemes.clusterCount, 0));
+  assert.equal(acquisition.structure.paragraphs,
+    report.documents.reduce((sum, item) => sum + item.structure.paragraphs, 0));
+  assert.equal(acquisition.textUnits.unresolvedRuns,
+    report.documents.reduce((sum, item) => sum + item.textUnits.unresolvedRuns, 0));
+  assert.equal(acquisition.quotes.delimiters,
+    report.documents.reduce((sum, item) => sum + item.quotes.delimiterCount, 0));
+  assert.equal(acquisition.numbers.candidates,
+    report.documents.reduce((sum, item) => sum + item.numbers.candidateCount, 0));
+  assert.equal(acquisition.punctuation.marks,
+    report.documents.reduce((sum, item) => sum + item.punctuation.markCount, 0));
+  for (const layer of ["graphemes", "structure", "textUnits", "quotes", "numbers", "punctuation"]) {
+    assert.equal(acquisition[layer].completeDocuments + acquisition[layer].partialDocuments, 1940, layer);
+    assert.equal(acquisition[layer].partialDocuments, 0, layer);
+  }
+  assert.equal(Object.values(acquisition.textUnits.strategies).reduce((a, b) => a + b, 0), 1940);
+  assert.equal(Object.values(acquisition.textUnits.algorithmCoverage).reduce((a, b) => a + b, 0), 1940);
+  for (const language of report.languages) {
+    assert.equal(language.acquisitionSignals.documents, language.documents, language.language);
+    assert.equal(language.acquisitionSignals.completeDocuments, language.documents, language.language);
+    assert.equal(language.acquisitionSignals.partialDocuments, 0, language.language);
+  }
+  assert.equal(report.languages.reduce((sum, item) => sum + item.acquisitionSignals.source.codePoints, 0),
+    acquisition.source.codePoints);
+  assert.equal(report.variantCoverage.length, 97);
+  assert.ok(report.variantCoverage.every(item =>
+    item.acquisitionSignals.documents === 20 &&
+    item.acquisitionSignals.completeDocuments === 20 &&
+    item.acquisitionSignals.partialDocuments === 0));
+  assert.equal(report.variantCoverage.reduce((sum, item) =>
+    sum + item.acquisitionSignals.graphemes.clusters, 0), acquisition.graphemes.clusters);
+  const serializedAcquisition = JSON.stringify(acquisition);
+  assert.equal(serializedAcquisition.includes('"documentId"'), false);
+  assert.equal(serializedAcquisition.includes('"surface"'), false);
+  assert.equal(serializedAcquisition.includes('"sourceText"'), false);
+  assert.equal(serializedAcquisition.includes('"text"'), false);
   assert.equal(report.literaryCount, 1358);
   assert.equal(report.dialogueCount, 291);
   assert.equal(report.structuredReportCount, 97);

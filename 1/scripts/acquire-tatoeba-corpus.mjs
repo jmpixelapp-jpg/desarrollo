@@ -199,7 +199,7 @@ async function fetchJson(url, fetchImpl, delayMs) {
       lastError = error;
       const httpPrefix = "Tatoeba API respondió HTTP ";
       const httpMessage = String(error?.message ?? "");
-      const httpCodeText = httpMessage.startsWith(httpPrefix) ? httpMessage.slice(httpPrefix.length).replace(/\\.$/u, "") : "";
+      const httpCodeText = httpMessage.startsWith(httpPrefix) ? httpMessage.slice(httpPrefix.length).replace(/[.]$/u, "") : "";
       const httpCode = Number(httpCodeText);
       const nonRetryableClientError = Number.isInteger(httpCode) && httpCode >= 400 && httpCode < 500 && httpCode !== 429;
       if (attempt === 3 || nonRetryableClientError) {

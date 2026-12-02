@@ -653,3 +653,10 @@
 - Se eliminó únicamente esa secuencia inválida; no se alteró la lógica del enlazador.
 - Corrección publicada en `668e54f3f5e0395fc7b3b44ff55892eca24ad6b1`.
 - Se dispararon nuevamente los workflows de calidad de Área 3 e integración. Resultado pendiente; no se declara compilación aprobada hasta finalizar CI.
+
+## 2026-12-02 — corrección de tipado en puentes de comprensión pronominal
+
+- La CI de los workflows 46811875537, 46811875541 y 46811875533 detectó parámetros implícitos any en los consumidores de contexto pronominal y un resultado unmatched que omitía el campo obligatorio contextBasis.
+- Se tiparon explícitamente las referencias, candidatos, turnos, acontecimientos y enlaces en los callbacks afectados. El resultado sin acontecimiento ahora conserva la misma base declarada por el contrato: same-sentence-cooccurrence.
+- Cambios publicados: continuidad pronominal 06d6d6e23120f7102175b6f698acf8408b087106; puente de diálogo 273f5e448ade0b21cbf24aee7b0d9632e6adefae; contexto de acontecimientos 4392b1ed345750fb9ae48d15967582e4b5712479.
+- Estas correcciones son de tipado y consistencia del contrato; no amplían la capacidad semántica ni resuelven antecedentes. Las pruebas son originales y sintéticas. Pendiente nueva CI; no declarar compilación aprobada hasta verificar los workflows.

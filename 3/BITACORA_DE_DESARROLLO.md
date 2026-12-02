@@ -434,3 +434,11 @@
 - Auditoría del módulo `narrative-pronoun-event-context.ts` encontró cinco secuencias de escape `\\n` escritas literalmente en el fuente. Se sustituyeron por saltos de línea reales para restaurar la sintaxis TypeScript.
 - La suite ya contenía una regresión que espera el rechazo de enlaces evento-entidad duplicados, pero el módulo solo los acumulaba. Se añadió detección de duplicados usando evento, entidad y evidencia/rango de mención; además, `link.eventId` y `link.entityId` deben ser IDs canónicos.
 - Commit de corrección: `d8630e375ee9d6eb3c62ac76dfd275481cec7207`. Los casos de prueba son sintéticos y originales. No se declara ejecución de pruebas ni CI verde hasta verificar el resultado remoto.
+
+
+
+## 2026-12-02 — cierre de validación canónica de IDs de eventos
+
+- Se detectó que el contexto pronominal aceptaba IDs de acontecimiento con espacios exteriores, aunque aplicaba la regla canónica a IDs de snapshot, referencias, enlaces y candidatos. Esto permitía un identificador formalmente no canónico en el índice `eventById`.
+- Se incorporó `requireCanonicalId(event.id, "event.id")` y se alineó la regresión sintética preexistente con el mensaje de error esperado. Commits: motor `79112e08fc01e76fe7a99592ead4a743176aab9f`; prueba `a296b3973cd52f6c46b06479709009b9feb3bd00`.
+- Los fixtures siguen siendo originales y sintéticos. La publicación no demuestra que la suite se haya ejecutado ni que la CI haya terminado correctamente.

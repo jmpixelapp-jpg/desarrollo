@@ -247,4 +247,6 @@ El cuarto shard DATA-66 se lee junto a los tres anteriores. El preparador 0.31.0
 
 Los textos son originales asistidos por IA, no humanos/no gold y sin terceros. No certifican naturalidad dialectal. Los gates empíricos permanecen sin cambios; interpretación bloqueada.
 
-**CI DATA-66:** pendiente.
+### DATA-66 — resultado de CI
+
+Run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784): 873/873 documentos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Narraciones cortas: 194, dos por tag; descripciones: 194, dos por tag; cartas: 194, dos por tag; diálogos: 194. Suite Área 2 **1.026/1.026 pass**, typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3; la interpretación sigue bloqueada.

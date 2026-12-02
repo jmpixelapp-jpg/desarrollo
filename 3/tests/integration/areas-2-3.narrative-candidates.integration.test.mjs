@@ -37,6 +37,7 @@ function evidence(source, excerpt) {
   const start = source.text.indexOf(excerpt);
   assert.notEqual(start, -1, "evidence must occur literally in the source snapshot");
   return {
+    projectId: source.projectId,
     documentId: source.documentId,
     revision: source.revision,
     start,

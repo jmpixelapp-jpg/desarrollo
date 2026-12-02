@@ -269,6 +269,10 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   assert.equal(result.relations.length,1,language+" should link the event-bearing temporal sentence");
   assert.equal(result.relations[0].relation,"after",language+" should classify "+cue);
   assert.equal(result.relations[0].status,"candidate",language);
+  assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact marker value");
+  assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve the exact marker evidence");
+  assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
+  assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(last),language+" should preserve the current event");
  }
 });
 
@@ -676,6 +680,10 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
   assert.equal(result.relations[0].relation,"after",language+" should classify "+cue);
   assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should preserve a classified or explicitly ambiguous relation");
+  assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact marker value");
+  assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve the exact marker evidence");
+  assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
+  assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(current),language+" should preserve the current event");
  }
 });
 

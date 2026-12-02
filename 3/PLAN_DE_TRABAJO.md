@@ -1,3 +1,14 @@
+## Demo — integrar hallazgos editoriales al auditor global
+
+- [x] Crear hallazgos editoriales con la fábrica pública y evidencia del snapshot.
+- [x] Pasar hallazgos por `adaptEditorialFindingsForGlobalCoherence`.
+- [x] Validar observaciones adaptadas antes de construir el transporte de coherencia global.
+- [x] Ejecutar por executor, proveedor documental y registro real de handlers.
+- [x] Afirmar en la prueba el productor del adaptador y las señales de auditoría.
+- [ ] Ejecutar build y prueba en CI/checkout y registrar resultado real.
+- [ ] Sustituir fixture sintético por DTOs reales versionados de Área 2 cuando estén disponibles y aprobados.
+
+
 ## Revisión de la implementación de delimitadores
 
 - [x] Revisar contrato de offsets del helper y corregir el uso de `baseOffset` para que se aplique una sola vez.

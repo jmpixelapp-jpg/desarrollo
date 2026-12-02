@@ -82,3 +82,11 @@ Se añadió `source-language-orthographic-evidence.ts`, con 30 perfiles propios:
 La evaluación se incorpora a `baseLanguageOrthographicEvidence` dentro de DATA-48, por lo que llega al informe de texto individual y a cada recibo JSONL sin añadir rutas externas. Los conjuntos compartidos (francés/nórdicos/persa) se etiquetan como señales familiares, no exclusivas. El conteo no detecta automáticamente idioma ni dialecto.
 
 **Paquete previsto:** 0.14.0. CI del HEAD final está pendiente. Los tests utilizan fixtures sintéticos, no obras humanas. G-DATA-30 y G-EXTRACT-30 siguen 0/30; no se modifica la puerta de interpretación.
+
+## DATA-50 — comparación Unicode canónica de señales ortográficas
+
+La capa DATA-49 ahora compara sus marcadores mediante una vista temporal NFC, de modo que una letra precompuesta y una secuencia letra+marca combinante puedan activar la misma evidencia. La salida informa `comparisonNormalization: NFC-temporary-comparison-only` y `matchedMarkerCodePoints` numéricos. Se conserva intacto el texto recibido, sus bytes, hash y JSONL local; no se guarda una versión normalizada ni se exponen glifos o spans.
+
+La prueba explícita compara `niño` con `nin\u0303o`, verifica que ambas generen U+00F1 y que la segunda cadena permanezca descompuesta. Se conserva el conteo y los límites de los 30 perfiles (16 con candidatos, 14 script-only). El trabajo no incrementa G-DATA-30 ni G-EXTRACT-30.
+
+CI HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, ejecución [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): build/typecheck de Carpeta 2 success, suite de Carpeta 2 success y auditoría QA 30/97 success. La suite de Carpeta 3/integración se procesa por separado; no hubo cambios en esa carpeta.

@@ -51,14 +51,15 @@ const LANGUAGE_SAMPLES = [
 
 function createRows(language, variantTag, text) {
   const partitions = ["development", "validation", "test"];
+  const tagKey = variantTag.replace(/[^A-Za-z0-9]/gu, "-");
   return partitions.map((partition, index) => ({
     schemaVersion: "1.0.0",
-    documentId: "qa-" + language + "-document-" + index,
+    documentId: "qa-" + language + "-" + tagKey + "-document-" + index,
     variantTag,
     script: LANGUAGE_SAMPLES.find(item => item[0] === language)[2],
     direction: LANGUAGE_SAMPLES.find(item => item[0] === language)[3],
     genre: index === 1 ? "memoir" : "short-story",
-    sourceId: "qa-" + language + "-source-" + index,
+    sourceId: "qa-" + language + "-" + tagKey + "-source-" + index,
     sourceOwnerId: index === 1 ? "qa-" + language + "-owner-b" : "qa-" + language + "-owner-a",
     partition,
     text: text + " " + (index + 1),
@@ -83,7 +84,7 @@ function buildJsonl(rows) {
   return rows.map(row => JSON.stringify(row)).join("\n") + "\n";
 }
 
-function buildManifest(language, variantTag, bytes, tags) {
+function buildManifest(language, variantTag, bytes, tags, resourceVariantTags = [variantTag]) {
   const [, , script, direction] = LANGUAGE_SAMPLES.find(item => item[0] === language);
   return {
     schemaVersion: "1.0.0",
@@ -95,7 +96,7 @@ function buildManifest(language, variantTag, bytes, tags) {
       family: "literary-corpus",
       relativePath: "fixtures/" + language + "/literary.jsonl",
       languageTag: variantTag,
-      variantTags: [variantTag],
+      variantTags: [...resourceVariantTags],
       observedScripts: [script],
       direction,
       origin: "project-authored",
@@ -114,37 +115,43 @@ function buildManifest(language, variantTag, bytes, tags) {
   };
 }
 
-test("el importador de corpus procesa documentos originales sintéticos en los 30 idiomas", async () => {
+test("el importador de corpus recorre los 30 idiomas y los 97 tags con tres documentos por variante", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   assert.equal(LANGUAGE_SAMPLES.length, 30);
   assert.equal(catalog.baseLanguageCount, 30);
   assert.equal(catalog.targetVariantCount, 97);
 
+  let observedVariants = 0;
   for (const [language, sample, script, direction] of LANGUAGE_SAMPLES) {
-    const variantTag = catalog.packages.get(language).targetVariantTags[0];
-    const rows = createRows(language, variantTag, sample);
+    const targetTags = catalog.packages.get(language).targetVariantTags;
+    const rows = targetTags.flatMap(variantTag => createRows(language, variantTag, sample));
     const jsonlText = buildJsonl(rows);
     const rawBytes = new TextEncoder().encode(jsonlText);
     const manifest = buildManifest(
-      language, variantTag, rawBytes, catalog.packages.get(language).targetVariantTags
+      language, targetTags[0], rawBytes, targetTags, targetTags
     );
     const validated = await validateSourceCorpusJsonlManifest(manifest, rawBytes, catalog);
     const result = ingestSourceCorpusJsonlResource({ ...validated, jsonlText });
 
     assert.equal(result.baseLanguage, language, language);
-    assert.equal(result.documentCount, 3, language);
+    assert.equal(result.documentCount, targetTags.length * 3, language);
     assert.equal(result.resourceReviewStatus, "pending", language);
     assert.equal(result.reviewAssurance, "caller-attested-not-authenticated", language);
-    assert.equal(result.variantResults.length, 1, language);
-    assert.equal(result.variantResults[0].languageTag, variantTag, language);
-    assert.equal(result.variantResults[0].meetsStructuralMinimum, true, language);
-    assert.equal(result.variantResults[0].completeDocumentCount, 3, language);
+    assert.equal(result.variantResults.length, targetTags.length, language);
     assert.equal(result.gateEffect, "none", language);
     assert.ok(result.documents.every(document => document.script === script), language);
     assert.ok(result.documents.every(document => document.sourceDirection === direction), language);
+    for (const variant of result.variantResults) {
+      assert.ok(targetTags.includes(variant.languageTag), language + ":" + variant.languageTag);
+      assert.equal(variant.meetsStructuralMinimum, true, language + ":" + variant.languageTag);
+      assert.equal(variant.documentCount, 3, language + ":" + variant.languageTag);
+      assert.equal(variant.completeDocumentCount, 3, language + ":" + variant.languageTag);
+      observedVariants += 1;
+    }
     const serialized = JSON.stringify(result);
     for (const row of rows) assert.equal(serialized.includes(row.text), false, language);
   }
+  assert.equal(observedVariants, 97);
 });
 
 test("rechaza alcances de variante incompletos, mezclados o ajenos al idioma base", async () => {

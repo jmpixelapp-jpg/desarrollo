@@ -111,3 +111,14 @@ El reporte se calcula sobre el workspace indicado y no rellena ni modifica archi
 El informe no crea datos originales: el estado empírico real solo cambia cuando se reciben documentos escritos por el proyecto para una variante y familia concretas. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30; interpretación BLOQUEADA. El próximo paso P0 es utilizar esta cola para priorizar la incorporación de originales propios auténticos y resolver las brechas de cada tag sin traducir una misma semilla entre variantes.
 
 **CI DATA-51:** HEAD `b23e53a6f09327ed1151cd305cca671f197667a3`, [ejecución 46816674139](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816674139) success. `2/` typecheck/build correctos, 1.013/1.013 tests pass, auditoría QA 30/97 success; integración 2–3 completa success (Área 3 1.556/1.556 e integración 16/16). Los cuatro tests de reporte DATA-51 están incluidos en la suite de Área 2.
+
+
+## DATA-52 — recorrido DAG de adquisición de superficie (2026-12-02)
+
+Área 2 0.17.0 incorpora `source-surface-acquisition` como módulo nativo del DAG. La entrada `narrative.source-document-snapshot-set.v1.0.0` permite que el caller proporcione snapshots con uno de los 30 códigos base y un tag BCP 47 validado, enlazados a los IDs/revisiones del plan. La salida `narrative.source-surface-observations` 1.0.0 contiene observaciones por documento y resumen de la ejecución.
+
+La prueba de recorrido procesa una muestra independiente de cada uno de los 30 perfiles y comprueba escritura, dirección, estrategia de unidades, spans/reconstrucción UTF-16, grafemas, estructura, citas, números y puntuación. El handler conserva completo/parcial, rangos pendientes, advertencias y omisiones por documento. Existen pruebas de variante zh-Hant-TW y fallback es-MX, y rechazos de tag cruzado, revisión incorrecta y duplicados.
+
+CI del HEAD de código `40ec48c16b009675a95efe5e849bf936deb0fabb`, [workflow Área 2–3 46819483897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819483897): success. Typecheck/build de `2/` y `3/`; Área 2 **1.019/1.019**, auditoría QA 30/97 success; Área 3 **1.559/1.559**; integración 2→3 **16/16**.
+
+Esta validación establece RUNTIME-30 **30/30 exclusivamente para la ruta técnica de adquisición de superficie sobre los códigos base**. No se extiende a 97 variantes con reglas regionales específicas ni demuestra extracción lingüística integral. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30, corpus humano/gold acreditado = 0. La interpretación permanece BLOQUEADA. La próxima prioridad es recibir originales propios, separados por variante y familia, y medir con revisión/gold auténticos.

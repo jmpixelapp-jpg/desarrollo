@@ -1405,3 +1405,12 @@ Pruebas incorporadas: 8 pruebas del contrato regional y una integración del CLI
 Todos los registros siguen siendo borradores propios asistidos por IA, con revisión nativa/regional, derechos y privacidad pendientes; no son gold ni corpus empírico y no se integran en `manifest.resources`. `packageIntegration: false`; `gateEffect: none`.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El siguiente trabajo continúa en adquisición/recepción y validación original por idioma/variante. No iniciar interpretación por haber recibido estos candidatos.
+
+
+## DATA-36 — siguiente ampliación de adquisición numérica (2026-12-01)
+
+Se amplía el productor numérico de fuente a 0.2.0. Además de ocho bloques decimales explícitos, recupera secuencias literales de numerales ideográficos en zh/ja. Los resultados separan dígitos decimales de símbolos ideográficos y preservan offsets UTF-16 y omisiones. Los campos antiguos se mantienen como aliases; no hay conversión de valores ni interpretación.
+
+Cinco regresiones nuevas cubren chino, japonés, escrituras financieras, límites, offsets y no extrapolación a ko. El módulo aislado pasó typecheck y 15/15 pruebas con Node 22.16.0; falta ejecutar el paquete completo y CI. El paquete avanza a 0.12.87.
+
+**Siguiente tarea P0:** ampliar la adquisición literal de señales para las escrituras y variantes restantes con reglas explícitas, pruebas individualizadas y salida conectada al observador integrado. Medir familias por idioma sin convertir los fixtures en corpus; no abrir interpretación.

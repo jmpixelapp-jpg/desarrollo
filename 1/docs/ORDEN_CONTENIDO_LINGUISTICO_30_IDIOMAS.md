@@ -95,11 +95,20 @@ Cuando el propietario diga «continúa», avanzar los idiomas **escribiendo y am
 
 - OWN-BASE-VOICE-MODALITY-60: 60 registros publicados y verificados (30 ejemplos de voz/diátesis y 30 de modalidad), dos por idioma base; ficha `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
 
-**Siguiente trabajo prioritario:** crear 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia/relación temporal. No repetir lotes anteriores ni sustituir los datos por herramientas o documentación.
+**Trabajo posterior ejecutado:** se publicaron 60 registros de aspecto perfectivo/resultativo y referencia pasada/futura para los 30 idiomas base. La ficha y el estado actual aparecen en el registro de entrega al final de este documento.
 
 
 ## Entrega posterior al lote de voz/modalidad — 2026-12-01
 
 Se publicó `OWN-BASE-ASPECT-TEMPORAL-60`: 60 filas nuevas, 30 idiomas × 2 clases (aspecto en curso y secuencia temporal), con anotaciones y offsets UTF-16 comprobados durante la generación. Archivo: `data/own-language-packs/drafts/own-original-aspect-temporal-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md`; comando: `npm run verify:aspect-temporal`. Borradores IA, no corpus humano ni gold, sin integración a paquetes; revisión lingüística nativa, derechos y privacidad pendientes.
 
-**Siguiente tanda de contenido:** ampliar contrastes de aspecto perfectivo/resultativo y referencia de tiempo pasado/futuro en los 30 idiomas. No repetir aspecto progresivo ni la relación de anterioridad-secuencia ya incorporados.
+**Siguiente tanda de contenido:** crear 60 ejemplos originales de evidencialidad y modalidad epistémica (30 de fuente/evidencia del evento y 30 de posibilidad/probabilidad o certeza) para los 30 idiomas base. No repetir las construcciones aspectuales ni los contrastes temporales ya incorporados.
+
+
+## Entrega posterior — OWN-BASE-PERFECTIVE-PAST-FUTURE-60 (2026-12-01)
+
+Se añadieron 60 registros nuevos en `data/own-language-packs/drafts/own-original-perfective-past-future-60-v0.1.0.jsonl`: 30 ejemplos de aspecto perfectivo/resultativo y 30 ejemplos que contrastan evento pasado y referencia futura, dos por cada idioma base. Cada registro incluye notas en español y spans UTF-16. Ficha: `docs/OWN_ORIGINAL_PERFECTIVE_PAST_FUTURE_60.md`.
+
+Se añadieron verificador, pruebas automatizadas y comando `npm run verify:perfective-past-future`. La prevalidación durante la generación comprobó las 60 filas, unicidad de IDs, cobertura 30/30 y subcadenas UTF-16 exactas. Se corrigieron los spans de auxiliares franceses y rumanos y la dirección RTL del hebreo antes de actualizar el inventario. No se ejecutaron Node.js/npm ni CI desde esta sesión. Los datos permanecen en borrador IA, sin revisión nativa, derechos o privacidad aprobados, sin gold, sin corpus humano y sin integración a paquetes.
+
+**Siguiente trabajo obligatorio:** producir directamente 60 registros de evidencialidad y modalidad epistémica en los 30 idiomas base. La producción de contenido sigue siendo la prioridad; herramientas y documentación son soporte.

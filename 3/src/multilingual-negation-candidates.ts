@@ -27,6 +27,7 @@ const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
 function isWordLike(c:string|undefined):boolean{return !!c&&LETTER_OR_MARK.test(c);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
 function findMatches(text:string,form:string):number[]{
+ const escaped=form.replace(/[.*+?^${}()|[\]\\]/g,"\\function findMatches(text:string,form:string):number[]{
  const needle=normalize(form),haystack=normalize(text),out:number[]=[];
  if(!needle)return out;
  let from=0;
@@ -39,6 +40,18 @@ function findMatches(text:string,form:string):number[]{
   const rightBoundary=!isWordLike(last)||!isWordLike(after);
   if(leftBoundary&&rightBoundary)out.push(at);
   from=at+Math.max(1,needle.length);
+ }
+ return out;
+}");
+ const expression=new RegExp(escaped,"giu"),out:number[]=[];
+ let match:RegExpExecArray|null;
+ while((match=expression.exec(text))!==null){
+  const at=match.index,end=at+match[0].length;
+  const before=at>0?Array.from(text.slice(0,at)).at(-1):undefined;
+  const after=Array.from(text.slice(end))[0];
+  const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
+  if((!isWordLike(first)||!isWordLike(before))&&(!isWordLike(last)||!isWordLike(after)))out.push(at);
+  if(match[0].length===0)expression.lastIndex++;
  }
  return out;
 }

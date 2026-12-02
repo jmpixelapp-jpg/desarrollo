@@ -832,3 +832,16 @@
 - La consulta de workflows y estados de commit para la prueba no devolvió ejecuciones ni checks. No se afirma que typecheck, build o tests hayan pasado.
 - Los fixtures siguen siendo sintéticos. Esta mejora acredita correspondencia literal de spans con el snapshot suministrado, no correferencia, análisis sintáctico automático ni comprensión validada de ningún idioma.
 - Pendiente inmediato: auditar invocadores del contrato 0.3.0, ejecutar suite completa y conectar snapshots reales versionados de DATA-30 cuando estén disponibles.
+
+
+## 2026-12-02 — verificación contra snapshot en puente acontecimiento–participante (contrato 0.2.0)
+
+- Se elevó `multilingual-event-participant-bridge.ts` a 0.2.0 y ahora requiere el `DocumentSnapshot` original.
+- Se verifican literalmente contra `snapshot.text.slice(start, end)` la evidencia del acontecimiento, la mención y la mención del enlace de dependencia. Se rechazan excerpts falsificados de igual longitud y snapshots con identidad/revisión discordante.
+- Se valida cada DTO de dependencia antes de emparejarlo: IDs canónicos, participante, proposición, relación, función, voz, rol, estado de expresión, marcador `exact-span` y procedencia.
+- Se mantiene la regla conservadora: solo se enlaza una coincidencia única de entidad + span exacto. Coocurrencia no se convierte en participación semántica.
+- Pruebas sintéticas añadidas para evidencia falsa, falta de snapshot, identidad discordante, procedencia ausente, IDs no canónicos y DTOs mal formados.
+- Documentación: `docs/PUENTE_EVENTO_PARTICIPANTE_MULTILINGUE.md`.
+- Commits: motor `58b8bcbc2f2e0c6b17438bf52b7d2a962d330fb2`; pruebas base `4062f936ae07e513ddf189cecc3bc8d592e41535`; validación estricta `89590a5f45db989d73416c98e5862014af038020`; pruebas adversariales `4fc50984c48427b8f12ee7a732b5c113fb38b180`; documentación `945ad1b22e4035beaa7f593f411b571c78728e61`.
+- No se ejecutó typecheck/build/suite y no hay confirmación CI. Las pruebas son fixtures sintéticos, no evaluación lingüística humana.
+- Siguiente tarea: auditar invocadores del contrato 0.2.0, actualizar cualquier fixture/consumidor y conseguir ejecución CI antes de integrar este puente en flujos activos.

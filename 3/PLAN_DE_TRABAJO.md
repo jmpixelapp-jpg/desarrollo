@@ -1,3 +1,16 @@
+# Corrección operativa — desarrollo de COMPRENSIÓN-30 en paralelo (2026-12-01)
+
+La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación integrada, **no prohíbe desarrollar en paralelo el motor de Área 3**. Carpeta 3 debe construir ahora sus analizadores propios sobre contratos locales y snapshots de prueba originales. La validación con datos adquiridos reales y la integración final quedan pendientes hasta que Áreas 1 y 2 entreguen sus productos. No duplicar runtime ni adquisición.
+
+- [x] Iniciar un analizador propio de señales narrativas con léxicos explícitos para los 30 idiomas.
+- [x] Extraer candidatos de acción, habla, marcadores temporales, negación, pronombres y diálogo citado.
+- [x] Conservar evidencia literal con offsets UTF-16 ligados al snapshot.
+- [x] Añadir pruebas originales para los 30 perfiles y muestras en escrituras RTL/CJK/no segmentadas por espacios.
+- [ ] Ampliar cobertura de formas flexionadas, variantes y fenómenos gramaticales por idioma.
+- [ ] Implementar resolución de entidades/correferencia y estructura de eventos con abstención.
+- [ ] Conectar los DTO reales de Área 2 y capacidades de Área 1; validar por idioma cuando estén disponibles.
+- [ ] Ejecutar typecheck/build/tests y registrar CI del commit final.
+
 ## BLOQUEO P0 — no abrir COMPRENSIÓN-30 antes de RUNTIME-30 y DATA-30
 
 - [x] Consultar arquitectura maestra y estados versionados de Áreas 1 y 2.

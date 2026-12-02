@@ -3,14 +3,45 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 60,
-  "documentsPerLanguage": 2,
+  "documentCount": 120,
+  "documentsPerLanguage": 4,
   "familyCounts": {
-    "literary-corpus": 30,
+    "literary-corpus": 90,
     "dialogue-corpus": 30
   },
-  "languages": ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"],
-  "composition": "Each text was composed independently in its declared language. No common source text or translation chain was used.",
+  "languages": [
+    "en",
+    "zh",
+    "es",
+    "fr",
+    "de",
+    "ru",
+    "ja",
+    "pt",
+    "it",
+    "ar",
+    "ko",
+    "nl",
+    "hi",
+    "bn",
+    "ur",
+    "tr",
+    "pl",
+    "sv",
+    "fa",
+    "id",
+    "vi",
+    "el",
+    "he",
+    "uk",
+    "ro",
+    "cs",
+    "th",
+    "da",
+    "no",
+    "ta"
+  ],
+  "composition": "Every text was composed independently in its declared language. No common source text or translation chain was used. Each base language has narrative prose, dialogue, description, and a letter.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -20,5 +51,11 @@
     "goldStatus": "not-gold",
     "productIntakeEligible": false
   },
-  "gateEffect": "none"
+  "gateEffect": "none",
+  "genreCounts": {
+    "original-short-prose": 30,
+    "original-dialogue": 30,
+    "original-description": 30,
+    "original-letter": 30
+  }
 }

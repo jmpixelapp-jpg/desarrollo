@@ -140,3 +140,11 @@
 - Se incorporó una comprobación contextual conservadora: un apóstrofo ASCII o tipográfico entre caracteres de letra, marca o número se trata como parte de palabra y no como delimitador. Las comillas simples que delimitan una cita siguen siendo reconocidas.
 - Se añadieron dos regresiones con contracciones inglesas y citas posteriores; ambas exigen que solo se extraiga el contenido realmente entrecomillado y que la evidencia conserve offsets exactos.
 - Este cambio mejora la delimitación de citas; no amplía el inventario léxico ni demuestra comprensión de diálogo/hablantes. Validación automatizada pendiente de CI.
+
+
+## 2026-12-02 — corrección de regresión en límites de apóstrofos
+
+- La primera ejecución de CI detectó que la nueva comprobación de apóstrofos no estaba aplicando correctamente las clases Unicode: dos pruebas fallaron porque el detector aún capturaba el apóstrofo de contracciones como `didn't` y `wouldn't`.
+- Se corrigió la expresión regular Unicode y la comparación del apóstrofo tipográfico, manteniendo la distinción entre apóstrofos internos de palabra y comillas simples delimitadoras.
+- El fallo no se ocultó ni se modificaron las expectativas: se corrigió la implementación. Commit correctivo: `e29dd703`.
+- Las dos pruebas de regresión permanecen activas. Nueva ejecución de CI pendiente; no se declara validado hasta obtener resultado exitoso.

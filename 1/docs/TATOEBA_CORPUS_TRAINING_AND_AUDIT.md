@@ -1,0 +1,93 @@
+# Tatoeba — adquisición y auditoría de corpus externos para entrenamiento
+
+**Área:** 1 — Ingesta y datos lingüísticos  
+**Estado:** herramientas implementadas; adquisición real y entrenamiento del modelo todavía no demostrados  
+**Fecha:** 2026-12-02  
+**Rama de integración:** `main`
+
+## 1. Alcance autorizado
+
+El propietario autorizó el uso de corpus lingüísticos externos exclusivamente como datos de entrenamiento. Esta autorización no incluye código fuente, librerías, frameworks, SDK, pesos de modelos preentrenados, servicios externos de inferencia ni dependencias funcionales de terceros.
+
+El código del importador y del auditor es propio del proyecto. La procedencia de los datos se mantiene separada y no se deben describir los textos externos como contenido original del equipo.
+
+## 2. Fuente habilitada
+
+La fuente inicial es la API oficial estable v1 de Tatoeba:
+
+- Endpoint: `https://api.tatoeba.org/v1/sentences`
+- Licencias admitidas: `CC0 1.0` y `CC BY 2.0 FR`.
+- Filtros: idioma exacto, licencia, oración aprobada, colaborador identificado, sin traducciones incluidas en esta descarga.
+- Orden: creación más reciente primero; la paginación se sigue solo mediante URLs HTTPS del endpoint oficial.
+- Audio: no incluido. Las grabaciones requieren revisión independiente de la licencia individual.
+
+Se conserva por registro: ID y URL de origen, colaborador, texto literal, idioma/código ISO, licencia y URL de licencia, indicador y texto de atribución, fecha de captura, SHA-256, finalidad de entrenamiento y estado de revisión.
+
+## 3. Comandos
+
+Desde la raíz del repositorio:
+
+```bash
+npm install --prefix 1 --no-audit --no-fund
+npm run acquire:tatoeba --prefix 1 -- --dry-run
+npm run acquire:tatoeba --prefix 1 -- --languages=all --max-per-language=2000
+npm run audit:tatoeba --prefix 1
+npm run verify:tatoeba-intake --prefix 1
+npm run verify:tatoeba-regression --prefix 1
+```
+
+La adquisición real usa la API de Tatoeba. El modo `--dry-run` solo verifica el catálogo y produce las consultas; no descarga texto.
+
+Parámetros disponibles: `--languages=all|en,es,...`, `--max-per-language=N`, `--page-size=N`, `--delay-ms=N`, `--cc0-only`, `--output-dir=RUTA`, `--overwrite` y `--dry-run`.
+
+## 4. Destino y protección
+
+Los lotes se guardan localmente en:
+
+`1/data/external-corpus/acquired/tatoeba/`
+
+El directorio está excluido en `1/.gitignore`. No se deben incluir los JSONL descargados ni sus copias en commits, releases o artefactos públicos. El repositorio conserva el código, la documentación, los manifiestos y pruebas; no las copias del corpus.
+
+## 5. Estados y cobertura
+
+El importador informa por idioma el número aceptado, rechazado por filtro, páginas consultadas y errores. También registra el total de idiomas con datos, los idiomas sin datos y el porcentaje de cobertura dentro de la selección solicitada.
+
+- `acquired`: hubo registros y todos los idiomas seleccionados obtuvieron datos, sin errores.
+- `acquired-with-gaps`: hay datos, pero al menos un idioma seleccionado quedó sin registros.
+- `partial-with-errors`: hubo errores de API o de adquisición.
+- `empty`: no se obtuvo ningún registro.
+
+Ningún idioma se considera cubierto por aparecer en el catálogo. La cobertura debe salir de registros recibidos y auditados.
+
+La auditoría devuelve:
+- `pass`: integridad correcta y cobertura de los 30 idiomas registrados;
+- `pass-with-coverage-gaps`: integridad correcta, pero falta cobertura en uno o más idiomas;
+- `blocked`: archivos ausentes, discrepancias de hashes/conteos, registros inválidos o ningún dato;
+- `no-corpus-found`: todavía no existe adquisición local.
+
+El informe no imprime frases, glosas ni fragmentos del corpus. Comprueba UTF-8, estructura JSONL, hashes de texto/archivo, licencia, atribución, mapeo de idioma, IDs duplicados y textos idénticos repetidos.
+
+## 6. Separación de entrenamiento y evaluación
+
+Los registros Tatoeba se marcan como `model-training-only` y `split=train`. No se reutilizan para validation/test; hacerlo contaminaría la evaluación. Las métricas de corpus propio, borradores asistidos por IA, datos externos, revisión humana y material gold se mantienen en contadores independientes.
+
+Una auditoría correcta prueba integridad y trazabilidad del lote, no calidad lingüística, representatividad, privacidad completa ni aceptación humana.
+
+## 7. Entrenamiento real: límite actual
+
+La carpeta 1 incorpora adquisición, normalización y auditoría de los datos. No contiene todavía un entrenador de modelo multilingüe identificado por una arquitectura, objetivo de aprendizaje, tokenizer, configuración de parámetros, checkpoints y pruebas de evaluación. No se debe afirmar que el modelo fue entrenado por descargar o auditar un corpus.
+
+El siguiente paso de entrenamiento requiere definir e implementar ese circuito de forma propia, compatible con el stack autorizado, sin introducir frameworks, pesos o servicios externos. Hasta entonces, los JSONL son datos de entrenamiento preparados y trazables, no un modelo entrenado.
+
+## 8. Pruebas nuevas
+
+`tests/tatoeba-corpus-regression.test.mjs` cubre:
+
+1. Reintento de HTTP 429.
+2. Paginación con filtros conservados y atribución de la URL real de la página.
+3. Medición de cobertura sobre los 30 idiomas.
+4. Estado `empty` cuando el origen no entrega registros.
+5. Rechazo de texto alterado aunque se recalculase el hash del archivo JSONL.
+6. Ausencia del texto original en el informe de auditoría.
+
+La suite completa de Área 1 y su workflow independiente deben aprobarse antes de considerar aceptada la integración técnica.

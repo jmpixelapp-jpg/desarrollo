@@ -26,4 +26,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. DATA-62 añade una regresión de presupuesto reducido en las 97 narraciones largas; CI 0.27.0 pendiente. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.
+CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. Próximo: presupuestos independientes por capa y regresiones de colas/offsets para unidades, estructura, citas, números y puntuación.

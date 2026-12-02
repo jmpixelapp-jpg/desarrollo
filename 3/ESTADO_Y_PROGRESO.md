@@ -692,3 +692,9 @@
 - Commits: 917e99313cb494c35dd962b184e45249635b56aa; 276192182e176185917f9d7656ca8f4d02f7f3bc; 07f8e3158103e48e1119eb88df71c64feb4f5f26; b91f7970ad3f150c707a68f13022fe73b29d1bdc; 04d45dc2500e0db5498a71e9e382d57f8f71c35a; a8231346387ee4c7f9f933f725f82ead73aa734c.
 - La nueva CI del commit a823134 está en cola al registrar esta nota. No se afirma todavía que la suite esté limpia.
 - Las pruebas siguen siendo sintéticas y no demuestran calidad semántica humana en los 30 idiomas.
+## 2026-12-02 — Área 3: suite completa aprobada
+
+- La ejecución de CI `46813438977` sobre el commit `739d04b384cbab527d52fb034c17796e34f05695` terminó correctamente: Type-check aprobado, build aprobado y 1.554 pruebas aprobadas / 0 fallidas.
+- Causas corregidas respecto a la ejecución anterior: ambas aserciones de rangos solapados usan la terminología real del error; el marcador tamil பின்னர் se mantiene como secuencia no especificada (y no se confunde con after); el marcador checo poté se reserva para after y se elimina de sequence-unspecified.
+- La integración Folder 2 → Folder 3 y la verificación transversal 1-2-3 siguen ejecutándose; la suite local de Área 3 aprobada no sustituye esos controles.
+- Este resultado acredita consistencia de compilación y pruebas automatizadas sintéticas, no comprensión lingüística humana validada ni cobertura dialectal real de los 30 idiomas.

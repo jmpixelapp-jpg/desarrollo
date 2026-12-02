@@ -183,3 +183,5 @@ export * from "./narrative-reference-relation-comparison.js";
 export * from "./narrative-global-reference-coherence.js";
 
 export * from "./narrative-cross-document-event-trace.js";
+
+export * from "./narrative-event-chain-audit.js";

@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA30_LANGUAGES, DATA30_BASE_DOCUMENT_COUNT, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT, DATA30_DOCUMENT_COUNT, prepareWrittenCorpus30 } from "../scripts/prepare-written-corpus-30.mjs";
+import { acquireSourceText } from "../scripts/observe-source-text.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30.jsonl");
@@ -109,4 +111,55 @@ test("los 582 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.sourceSurfacesIncluded, false);
   assert.equal(report.gateEffect, "none");
+});
+
+
+test("DATA-62 conserva la cola UTF-16 al limitar la adquisición de las 97 narraciones largas", async () => {
+  const source = await readFile(CORPUS, "utf8");
+  const records = source.trimEnd().split("\n").map(line => JSON.parse(line));
+  const narratives = records.filter(item =>
+    item.genre === "original-long-form" || item.genre === "original-variant-long-form"
+  );
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  assert.equal(narratives.length, 97);
+  assert.equal(new Set(narratives.map(item => item.variantTag)).size, 97);
+
+  for (const record of narratives) {
+    const report = await acquireSourceText({
+      language: record.baseLanguage,
+      variantTag: record.variantTag,
+      projectId: "AREA2-DATA62-BUDGET-REGRESSION",
+      documentId: record.documentId,
+      revision: record.revision,
+      text: record.text,
+      options: { maxCodePoints: 32 },
+      includeSpans: false,
+      catalog
+    });
+    assert.equal(report.status, "partial", record.variantTag);
+    assert.ok(report.unprocessedRange, record.variantTag);
+    assert.equal(report.unprocessedRange.end, record.text.length, record.variantTag);
+    assert.equal(report.processedTextUnits, report.unprocessedRange.start, record.variantTag);
+    assert.ok(report.processedTextUnits < record.text.length, record.variantTag);
+    assert.ok(report.signals.source.codePoints <= 32, record.variantTag);
+    assert.equal(report.sourceTextIncluded, false, record.variantTag);
+    assert.equal(report.sourceSurfacesIncluded, false, record.variantTag);
+    assert.equal(report.sourceFingerprintSha256.length, 64, record.variantTag);
+    assert.ok(!JSON.stringify(report).includes(record.text), record.variantTag);
+
+    const start = report.unprocessedRange.start;
+    if (start > 0 && start < record.text.length) {
+      const before = record.text.charCodeAt(start - 1);
+      const after = record.text.charCodeAt(start);
+      assert.ok(
+        !(before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff),
+        record.variantTag + " no debe cortar un par sustituto UTF-16"
+      );
+    }
+    assert.equal(
+      record.text.slice(report.unprocessedRange.start, report.unprocessedRange.end),
+      record.text.slice(report.processedTextUnits),
+      record.variantTag
+    );
+  }
 });

@@ -1,0 +1,94 @@
+import type {MultilingualEventParticipantBridgeReport} from "./multilingual-event-participant-bridge.js";
+import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual-proposition-frame-integration.js";
+import type {TextEvidence} from "./contracts.js";
+
+export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.1.0" as const;
+export interface EventFrameParticipantConcordance {
+ readonly eventId:string;readonly entityId:string;readonly propositionId:string;
+ readonly mentionEvidence:TextEvidence;readonly eventEvidence:TextEvidence;
+ readonly dependencyParticipantId:string;readonly dependencyRelationId:string;
+ readonly dependencyRole:string;readonly syntacticFunction:string;readonly voice:string;
+ readonly frameParticipantId:string;readonly frameRole:string;
+ readonly annotationOrigins:readonly ("human-authored"|"synthetic-test")[];
+ readonly associationStatus:"candidate"|"ambiguous";
+ readonly roleLabelComparison:"same-label"|"different-label"|"not-comparable";
+}
+export interface MultilingualEventFrameConcordanceReport {
+ readonly version:typeof MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:string;
+ readonly concordances:readonly EventFrameParticipantConcordance[];
+ readonly unmatchedEventParticipantIndexes:readonly number[];
+ readonly unmatchedFrameParticipantIds:readonly string[];
+ readonly ambiguousEventIds:readonly string[];
+ readonly counts:Readonly<{concordances:number;eventParticipants:number;expressedFrameParticipants:number;unmatchedEventParticipants:number;unmatchedFrameParticipants:number;ambiguousConcordances:number;sameRoleLabels:number;differentRoleLabels:number;syntheticConcordances:number;humanAuthoredConcordances:number}>;
+ readonly limitations:readonly string[];
+}
+function exact(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
+function valid(e:TextEvidence,p:string,d:string,r:number):boolean{return !!e&&e.projectId===p&&e.documentId===d&&e.revision===r&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;}
+/**
+ * Compares independently annotated dependency participants and predicate-frame
+ * participants only when proposition IDs and their expressed text spans match exactly.
+ * Role labels remain separate annotations; agreement is not linguistic validation.
+ */
+export function compareMultilingualEventFrameParticipants(input:{
+ readonly eventParticipants:MultilingualEventParticipantBridgeReport;
+ readonly propositionFrames:MultilingualPropositionFrameIntegrationReport;
+}):MultilingualEventFrameConcordanceReport{
+ const events=input?.eventParticipants,frames=input?.propositionFrames;
+ if(!events||!frames||events.version!=="0.1.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
+  throw new TypeError("Se requieren informes compatibles de participantes de eventos y marcos proposicionales.");
+ if(events.projectId!==frames.projectId||events.documentId!==frames.documentId||events.revision!==frames.revision)
+  throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión.");
+ const propositionMap=new Map<string,typeof frames.propositions[number]>();
+ for(const p of frames.propositions){if(!p||!p.frame||!p.propositionEvidence||propositionMap.has(p.propositionId))throw new TypeError("Marco proposicional ausente o propositionId duplicado.");propositionMap.set(p.propositionId,p);}
+ const used=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
+ const concordances:EventFrameParticipantConcordance[]=[];
+ const frameParticipantIds:string[]=[];
+ for(let i=0;i<events.links.length;i++){
+  const e=events.links[i]!;
+  if(!e||typeof e.eventId!=="string"||!e.eventId||typeof e.propositionId!=="string"||!e.propositionId||
+   !valid(e.eventEvidence,events.projectId,events.documentId,events.revision)||!valid(e.mentionEvidence,events.projectId,events.documentId,events.revision)||
+   e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
+   throw new RangeError("Participante de evento con evidencia inválida.");
+  const p=propositionMap.get(e.propositionId);
+  if(!p){unmatchedEvents.push(i);continue;}
+  if(!valid(p.propositionEvidence,events.projectId,events.documentId,events.revision)||
+   e.mentionEvidence.start<p.propositionEvidence.start||e.mentionEvidence.end>p.propositionEvidence.end)
+   throw new RangeError("La mención no está contenida en la proposición anotada.");
+  const candidates=p.frame.participants.filter(x=>x.expressionStatus==="expressed"&&x.evidence&&exact(x.evidence,e.mentionEvidence));
+  if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
+  const f=candidates[0]!;
+  const id=f.participantId;
+  if(used.has(id)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
+  used.add(id);frameParticipantIds.push(id);
+  const comparison=e.participantRole===f.role?"same-label":
+   ["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(e.participantRole)?"different-label":"not-comparable";
+  concordances.push(Object.freeze({eventId:e.eventId,entityId:e.entityId,propositionId:e.propositionId,
+   mentionEvidence:Object.freeze({...e.mentionEvidence}),eventEvidence:Object.freeze({...e.eventEvidence}),
+   dependencyParticipantId:e.participantId,dependencyRelationId:e.dependencyRelationId,dependencyRole:e.participantRole,
+   syntacticFunction:e.syntacticFunction,voice:e.voice,frameParticipantId:f.participantId,frameRole:f.role,
+   annotationOrigins:Object.freeze([...e.annotationOrigins]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
+ }
+ for(const p of frames.propositions)for(const participant of p.frame.participants)
+  if(participant.expressionStatus==="expressed"&&!used.has(participant.participantId))frameParticipantIds.push(participant.participantId);
+ const unmatchedFrameParticipantIds=[...new Set(frameParticipantIds)].sort();
+ concordances.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.propositionId.localeCompare(b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
+ const sameRoleLabels=concordances.filter(x=>x.roleLabelComparison==="same-label").length;
+ const differentRoleLabels=concordances.filter(x=>x.roleLabelComparison==="different-label").length;
+ const syntheticConcordances=concordances.filter(x=>x.annotationOrigins.includes("synthetic-test")).length;
+ const humanAuthoredConcordances=concordances.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
+ return Object.freeze({version:MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION,projectId:events.projectId,documentId:events.documentId,revision:events.revision,language:frames.language,
+  concordances:Object.freeze(concordances),unmatchedEventParticipantIndexes:Object.freeze(unmatchedEvents),
+  unmatchedFrameParticipantIds:Object.freeze(unmatchedFrameParticipantIds),ambiguousEventIds:Object.freeze([...ambiguous].sort()),
+  counts:Object.freeze({concordances:concordances.length,eventParticipants:events.links.length,
+   expressedFrameParticipants:frames.counts.expressedParticipants,unmatchedEventParticipants:unmatchedEvents.length,
+   unmatchedFrameParticipants:unmatchedFrameParticipantIds.length,ambiguousConcordances:concordances.filter(x=>x.associationStatus==="ambiguous").length,
+   sameRoleLabels,differentRoleLabels,syntheticConcordances,humanAuthoredConcordances}),
+  limitations:Object.freeze(["La unión exige el mismo propositionId y coincidencia exacta de proyecto, documento, revisión, offsets y fragmento de la mención con el participante expresado del marco.",
+   "Los participantes no expresados o desconocidos no tienen span y no se emparejan.",
+   "Las etiquetas de rol de dependencias y marcos se conservan como anotaciones independientes; same-label y different-label describen solo igualdad textual de etiquetas.",
+   "Una diferencia de etiquetas no demuestra error: los inventarios, criterios o niveles de anotación pueden diferir.",
+   "La coincidencia no valida la corrección lingüística de los roles ni demuestra que la entidad cause o realice el acontecimiento.",
+   "La asociación del evento continúa siendo coocurrencia en la misma oración y conserva su estado candidato o ambiguo.",
+   "Los datos sintéticos no son corpus humano ni validación de comprensión en los 30 idiomas."])});
+}

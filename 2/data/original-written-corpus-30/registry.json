@@ -3,10 +3,10 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 418,
+  "documentCount": 485,
   "documentsPerLanguage": 4,
   "familyCounts": {
-    "literary-corpus": 321,
+    "literary-corpus": 388,
     "dialogue-corpus": 97
   },
   "languages": [
@@ -41,7 +41,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language and regional-variant text was composed independently in its declared language/variant. The 30 base languages include an additional long-form multi-paragraph narrative. No common source text or translation chain was used.",
+  "composition": "Each base-language and regional-variant text was composed independently in its declared language/variant. All 97 tags have a multi-paragraph long-form narrative as well as their other four writing genres. No common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -61,15 +61,16 @@
     "original-variant-scene": 67,
     "original-variant-dialogue": 67,
     "original-variant-description": 67,
-    "original-variant-letter": 67
+    "original-variant-letter": 67,
+    "original-variant-long-form": 67
   },
   "baseLanguageDocumentCount": 150,
-  "regionalVariantDocumentCount": 268,
+  "regionalVariantDocumentCount": 335,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "baseTagsWithFiveGenres": 30,
-    "regionalTagsWithFourGenres": 67,
+    "regionalTagsWithFiveGenres": 67,
     "registryPath": "data/source-corpus-intake/target-registry.json"
   }
 }

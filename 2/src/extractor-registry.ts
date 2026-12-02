@@ -1,5 +1,19 @@
 import type { EngineLanguage } from "./contracts.js";
 import {
+  SOURCE_SURFACE_ACQUISITION_HANDLER_VERSION,
+  DEFAULT_SOURCE_SURFACE_ACQUISITION_DOCUMENTS,
+  MAX_SOURCE_SURFACE_ACQUISITION_DOCUMENTS,
+  DEFAULT_SOURCE_SURFACE_ACQUISITION_TEXT_UNITS,
+  MAX_SOURCE_SURFACE_ACQUISITION_TEXT_UNITS,
+  DEFAULT_SOURCE_SURFACE_ACQUISITION_CODE_POINTS,
+  MAX_SOURCE_SURFACE_ACQUISITION_CODE_POINTS,
+  DEFAULT_SOURCE_SURFACE_ACQUISITION_NUMERIC_CANDIDATES,
+  MAX_SOURCE_SURFACE_ACQUISITION_NUMERIC_CANDIDATES,
+  DEFAULT_SOURCE_SURFACE_ACQUISITION_PUNCTUATION_MARKS,
+  MAX_SOURCE_SURFACE_ACQUISITION_PUNCTUATION_MARKS,
+  SOURCE_SURFACE_ACQUISITION_CONTRACT_VERSION
+} from "./source-surface-acquisition-handler.js";
+import {
   NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ADAPTER_VERSION,
   NARRATIVE_DOMAIN_EXTRACTION_AUDIT_INPUT_CONTRACT,
   DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_DOCUMENTS,
@@ -172,7 +186,7 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
-export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.6.0";
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.7.0";
 
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
@@ -1205,6 +1219,62 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Prior stored evidence is structurally checked but cannot be revalidated against manuscript text unless the corresponding historical snapshot is supplied by the host.",
       "Opaque reference equality is not semantic identity; this stage does not infer aliases, syntax, causality, truth or canon.",
       "If a cumulative history budget is exceeded, no new history artifact is published."
+    ]
+  }),
+  descriptor({
+    id: "source-surface-acquisition",
+    role: "extractor",
+    modulePath: "src/source-surface-acquisition-handler.ts",
+    version: SOURCE_SURFACE_ACQUISITION_HANDLER_VERSION,
+    operation: "source-surface-acquisition",
+    capabilities: [
+      "source-surface.scalar-script-and-direction-signals",
+      "source-surface.grapheme-spans-utf16",
+      "source-surface.document-structure",
+      "source-surface.orthographic-unit-candidates",
+      "source-surface.quote-boundaries",
+      "source-surface.numeric-sequences",
+      "source-surface.punctuation-spans"
+    ],
+    inputContracts: [
+      "narrative.source-document-snapshot-set.v" + SOURCE_SURFACE_ACQUISITION_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "SourceDocumentSnapshotSet 1.0.0 with caller-declared base language and BCP 47 languageTag"
+    ],
+    outputs: [
+      "SourceSurfaceAcquisitionArtifactPayload " + SOURCE_SURFACE_ACQUISITION_CONTRACT_VERSION,
+      "per-document script runs, grapheme spans, structure, unit candidates, quotes, numbers, punctuation and omissions"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.source-document-snapshot-set"],
+    producedArtifacts: ["narrative.source-surface-observations"],
+    externalDependencies: [],
+    defaultBudgets: {
+      documents: DEFAULT_SOURCE_SURFACE_ACQUISITION_DOCUMENTS,
+      textUnits: DEFAULT_SOURCE_SURFACE_ACQUISITION_TEXT_UNITS,
+      codePoints: DEFAULT_SOURCE_SURFACE_ACQUISITION_CODE_POINTS,
+      numericCandidates: DEFAULT_SOURCE_SURFACE_ACQUISITION_NUMERIC_CANDIDATES,
+      punctuationMarks: DEFAULT_SOURCE_SURFACE_ACQUISITION_PUNCTUATION_MARKS
+    },
+    maximumBudgets: {
+      documents: MAX_SOURCE_SURFACE_ACQUISITION_DOCUMENTS,
+      textUnits: MAX_SOURCE_SURFACE_ACQUISITION_TEXT_UNITS,
+      codePoints: MAX_SOURCE_SURFACE_ACQUISITION_CODE_POINTS,
+      numericCandidates: MAX_SOURCE_SURFACE_ACQUISITION_NUMERIC_CANDIDATES,
+      punctuationMarks: MAX_SOURCE_SURFACE_ACQUISITION_PUNCTUATION_MARKS
+    },
+    testFile: "tests/source-surface-acquisition-handler.test.mjs",
+    definedTestCases: 6,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Uses a dedicated source-snapshot artifact with declared language and BCP 47 tag; it does not widen the legacy EngineLanguage type or enable legacy narrative extractors.",
+      "Variant-specific rules remain limited: the current Chinese script/region contrast is a small project-authored signal set; other variants explicitly fall back to base-language rules.",
+      "The observer uses limited internal Unicode ranges and selected grapheme-break rules, not complete Unicode or bidi conformance.",
+      "Orthographic spans are candidates, syllables, eojeol or unresolved runs; they are not validated lexical words, morphology or syntax.",
+      "A completed handler can include partial per-document observations; exact status, warnings and unprocessed UTF-16 range remain in the artifact."
     ]
   })
 ]);

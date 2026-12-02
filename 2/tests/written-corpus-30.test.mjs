@@ -45,7 +45,8 @@ test("los 120 escritos atraviesan el observador integrado sin filtrar el texto f
     partialDocuments: report.partialDocuments,
     processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0),
     scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
-    directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
+    directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length,
+    processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0)
   }));
   assert.equal(report.languageCount, 30);
   assert.equal(report.documentCount, 120);
@@ -54,6 +55,9 @@ test("los 120 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.dialogueCount, 30);
   assert.equal(report.documents.length, 120);
   assert.ok(report.documents.every(item => item.sha256.length === 64 && item.utf8Bytes > 0 && item.codePoints > 0));
+  assert.ok(report.documents.every(item => item.status === "complete"));
+  assert.ok(report.documents.every(item => item.scriptFit !== "mismatch"));
+  assert.ok(report.documents.every(item => item.directionFit !== "mismatch"));
   assert.deepEqual(report.genreCounts, {
     "original-short-prose": 30,
     "original-dialogue": 30,

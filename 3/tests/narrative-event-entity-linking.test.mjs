@@ -117,3 +117,19 @@ test("keeps partially overlapping competing entity spans ambiguous", () => {
  assert.equal(result.overlappingIdentityConflictCount,2);
  assert.equal(result.ambiguousLinkCount,2);
 });
+
+test("rejects a report that mixes revisions even when each event matches its own sentence", () => {
+ const mixed={
+  ...report,
+  sentences:report.sentences.map(sentence=>sentence.index===1?{
+   ...sentence,evidence:{...sentence.evidence,revision:2}
+  }:sentence),
+  eventCandidates:report.eventCandidates.map(event=>event.sentenceIndex===1?{
+   ...event,evidence:{...event.evidence,revision:2}
+  }:event)
+ };
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:mixed,entityMentions:[]}),
+  /mezcla oraciones de snapshots/u
+ );
+});

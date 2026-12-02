@@ -2506,3 +2506,15 @@ El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/nar
 - **Soporte:** `scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs`; `tests/own-testimonial-observation-metalinguistic-reformulation-60.test.mjs`; comando `npm run verify:testimonial-observation-metalinguistic-reformulation`.
 - **Ejecución Node/npm y CI:** pendiente de confirmación para este commit; no marcar PASS anticipadamente.
 - **Límites:** revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. Aumenta CONTENIDO-30; no cambia DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+
+## Validación CI — ejecución #46806089532
+
+[Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46806089532), sobre la revisión que incluye estos datos, confirmó:
+
+- Typecheck/build de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1.184/1.184 PASS**, 0 fallos y 0 omitidas.
+- Los cuatro tests añadidos por este lote aparecen aprobados: cobertura 30 idiomas (test 900), identidad del testigo con span desplazado (901), ID duplicado (902) y término corregido con span desplazado (903).
+
+La integración general encontró un error independiente en el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36`, TS1127 (carácter inválido), junto con errores sintácticos derivados. En el momento de registrar esta nota, el workflow seguía en curso en otros pasos. No se modificó Carpeta 3.

@@ -1,3 +1,48 @@
+## DATA-53 — cobertura de escritos originales preparados
+
+**WRITTEN-DATA-30: 30/30 idiomas base con escritos originales propios**. El lote contiene 60 documentos únicos: un texto narrativo (`literary-corpus`) y un diálogo (`dialogue-corpus`) por idioma. Todos se compusieron directamente en la lengua declarada; no se tradujo una semilla común ni se reutilizó el mismo escrito entre idiomas.
+
+| Idioma base | Narrativo | Diálogo | Documentos | Preparación integrada |
+|---|---:|---:|---:|---|
+| en | 1 | 1 | 2/2 | 2/2 completas |
+| zh | 1 | 1 | 2/2 | 2/2 completas |
+| es | 1 | 1 | 2/2 | 2/2 completas |
+| fr | 1 | 1 | 2/2 | 2/2 completas |
+| de | 1 | 1 | 2/2 | 2/2 completas |
+| ru | 1 | 1 | 2/2 | 2/2 completas |
+| ja | 1 | 1 | 2/2 | 2/2 completas |
+| pt | 1 | 1 | 2/2 | 2/2 completas |
+| it | 1 | 1 | 2/2 | 2/2 completas |
+| ar | 1 | 1 | 2/2 | 2/2 completas |
+| ko | 1 | 1 | 2/2 | 2/2 completas |
+| nl | 1 | 1 | 2/2 | 2/2 completas |
+| hi | 1 | 1 | 2/2 | 2/2 completas |
+| bn | 1 | 1 | 2/2 | 2/2 completas |
+| ur | 1 | 1 | 2/2 | 2/2 completas |
+| tr | 1 | 1 | 2/2 | 2/2 completas |
+| pl | 1 | 1 | 2/2 | 2/2 completas |
+| sv | 1 | 1 | 2/2 | 2/2 completas |
+| fa | 1 | 1 | 2/2 | 2/2 completas |
+| id | 1 | 1 | 2/2 | 2/2 completas |
+| vi | 1 | 1 | 2/2 | 2/2 completas |
+| el | 1 | 1 | 2/2 | 2/2 completas |
+| he | 1 | 1 | 2/2 | 2/2 completas |
+| uk | 1 | 1 | 2/2 | 2/2 completas |
+| ro | 1 | 1 | 2/2 | 2/2 completas |
+| cs | 1 | 1 | 2/2 | 2/2 completas |
+| th | 1 | 1 | 2/2 | 2/2 completas |
+| da | 1 | 1 | 2/2 | 2/2 completas |
+| no | 1 | 1 | 2/2 | 2/2 completas |
+| ta | 1 | 1 | 2/2 | 2/2 completas |
+
+**Validación:** [CI 46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354) ejecutó el observador para los 60 documentos: 60 completos, 0 parciales, 12.252 unidades procesadas, 0 conflictos de escritura y 0 conflictos de dirección. Suite Área 2 1.021/1.021 pass; build/typecheck Área 2 success.
+
+**Clasificación:** contenido original de proyecto creado con asistencia de IA, no autoría humana ni gold. No se incluye material de terceros. No se necesita certificación humana para producir y procesar este corpus propio. WRITTEN-DATA-30 mide disponibilidad y preparación técnica del contenido de proyecto; no reemplaza ni falsifica puertas independientes que midan corpus humano o evaluación gold.
+
+**Cobertura no incluida todavía:** las 97 variantes/regional tags no se consideran cubiertas por este lote, porque estos 60 documentos usan los 30 códigos base. Próximo paso: componer escritos independientes por variante y ampliar longitud, géneros y registros.
+
+---
+
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 **Matriz operativa de Carpeta 2:** adquisición, perfiles, extracción de señales y datasets propios en 30 idiomas. La integración posterior con otras áreas no es condición de desarrollo.
 **Estado actual:** la matriz separa funcionamiento técnico del runtime (RUNTIME-30), disponibilidad de paquetes reales (G-DATA-30) y validación integral con corpus revisado (G-EXTRACT-30). Estar operativo en la capa de superficie no significa que un idioma esté validado lingüísticamente.

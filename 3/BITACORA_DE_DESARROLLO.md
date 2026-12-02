@@ -1141,3 +1141,9 @@ Se añadió una regresión que enlaza mediante `sourceEventId` un recuerdo atrib
 
 Se añadió `sourceId` opcional a los eventos de memoria para conservar la referencia explícita a quien comunica un recuerdo (`told-by-other`) o al documento de origen (`document`). El campo se valida como identificador no vacío, se propaga desde `CharacterMemoryEventInput` a las entradas de evolución y se conserva en los elementos de revisión del auditor. `sourceId` es distinto de `sourceEventId`: el primero identifica la fuente comunicadora/documental declarada; el segundo identifica el acontecimiento al que el recuerdo se refiere. No se exige `sourceId` cuando la fuente no está identificada y su presencia no autentica existencia, consulta ni fiabilidad. Se añadieron pruebas sintéticas de propagación para una persona y un documento, además de una revisión de memoria.
 - Tests, typecheck y build no ejecutados; CI no confirmada.
+
+
+## Cadena de procedencia: fuente inmediata y fuente original
+
+Se incorpora `sourceChain` opcional a eventos de conocimiento y memoria. La lista se ordena desde la fuente inmediata (`sourceId`, primer elemento) hasta la fuente original conocida. Para declarar una transmisión indirecta se requieren al menos dos identificadores; se rechazan IDs vacíos, repetidos/cíclicos y discrepancias entre `sourceId` y el primer eslabón. La cadena se conserva en las observaciones de revisión y en las entradas de evolución narrativa. La comprobación temporal existente de adquisición solo puede cotejar el vínculo inmediato cuando hay una adquisición anotada para esa fuente, identidad de conocimiento y línea temporal compatibles; no valida automáticamente los eslabones posteriores. Todas las cadenas siguen siendo atribuciones declaradas, no prueba de que cada intermediario transmitiera fielmente el dato ni de que la fuente original sea fiable.
+- Pruebas sintéticas añadidas; no ejecutadas localmente. Build, typecheck y CI no confirmados.

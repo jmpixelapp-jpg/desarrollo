@@ -179,3 +179,11 @@
 - Se añadieron regresiones para rechazar una mención situada en el espacio entre oraciones y otra cuyo texto no coincide con el rango declarado. Se conserva la regla de no asignar roles semánticos por coocurrencia.
 - Commits: `4ab57ae7236c56ae0ace38ec8f6bbce770fe5bdd` (validación), `9edfd6c24426bb64e52498abde9ada0a5d21286e` (pruebas) y `5e1f17d494885534b48a965aba2ea232737a9b0b` (ajuste del fixture para aislar el caso de evidencia alterada).
 - La suite no se ha ejecutado localmente ni se ha observado aún un resultado CI asociado; estado de validación: **pendiente**.
+
+
+## 2026-12-01 — integridad del vínculo entre acontecimiento y oración fuente
+
+- Se endureció `narrative-event-entity-linking.ts`: antes de enlazar menciones, cada candidato de acontecimiento debe referenciar un índice de oración existente y su evidencia completa (proyecto, documento, revisión, offsets y fragmento literal) debe coincidir exactamente con esa oración.
+- Se rechazan índices de oración duplicados, acontecimientos mal formados e identificadores de acontecimiento repetidos, para evitar enlaces ambiguos o evidencia desacoplada del texto fuente.
+- Se añadieron regresiones sintéticas para evidencia de acontecimiento alterada y colisión de identificadores. Se mantiene la abstención semántica: coocurrencia no asigna agente, paciente ni correferencia.
+- Validación local/CI de estos cambios: pendiente; no se declara aprobada.

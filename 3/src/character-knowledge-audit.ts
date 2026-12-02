@@ -24,6 +24,8 @@ export interface CharacterKnowledgeEventInput {
   readonly useMode?: KnowledgeUseMode;
   /** Persona o fuente que comunica la información, si la fuente la identifica. */
   readonly sourceId?: string;
+  /** Cadena declarada desde la fuente inmediata hasta la fuente original conocida. */
+  readonly sourceChain?: readonly string[];
   readonly evidence: TextEvidence;
 }
 
@@ -43,6 +45,7 @@ export interface CharacterKnowledgeReviewItem {
   readonly eventId: string;
   readonly relatedEventId?: string;
   readonly sourceId?: string;
+  readonly sourceChain?: readonly string[];
   readonly eventKind: CharacterKnowledgeEventKind;
   readonly epistemicKind: KnowledgeEpistemicKind;
   readonly evidence: TextEvidence;
@@ -130,6 +133,12 @@ export function auditCharacterKnowledgeProgression(
       throw new TypeError("useMode no admitido.");
     }
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
+    if (event.sourceChain !== undefined) {
+      if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
+      const chainIds = new Set<string>();
+      for (const source of event.sourceChain) { requireIdentifier(source, "sourceChain[]"); if (chainIds.has(source)) throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas."); chainIds.add(source); }
+      if (event.sourceId !== event.sourceChain[0]) throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");
+    }
     if (event.eventKind === "used" && event.useMode === undefined) {
       throw new TypeError("useMode es obligatorio para eventos used.");
     }
@@ -299,7 +308,7 @@ export function auditCharacterKnowledgeProgression(
         reason: "acquired-before-source-knew",
         eventId: recipientEvent.eventId,
         relatedEventId: sourceEvent.eventId,
-        sourceId: recipientEvent.sourceId,
+        sourceId: recipientEvent.sourceId, ...(recipientEvent.sourceChain ? { sourceChain: Object.freeze([...recipientEvent.sourceChain]) } : {}),
         eventKind: recipientEvent.eventKind,
         epistemicKind: recipientEvent.epistemicKind,
         evidence: Object.freeze({ ...recipientEvent.evidence }),
@@ -331,7 +340,8 @@ export function auditCharacterKnowledgeProgression(
       "La etiqueta fact no verifica la verdad objetiva de la información ni la fiabilidad del narrador.",
       "Las correcciones se comparan con la referencia previa de clasificación distinta; no se infiere quién mintió ni por qué.",
       "Los eventos de un grupo con chronologyOrder empatado se excluyen de comparaciones de precedencia y corrección; su cantidad se informa en excludedUnorderedEvents.",
-      "No se deducen secretos, recuerdos, omisiones ni conocimiento por ausencia de referencias. Los eventos ambiguos se excluyen y el manuscrito permanece intacto."
+      "No se deducen secretos, recuerdos, omisiones ni conocimiento por ausencia de referencias. Los eventos ambiguos se excluyen y el manuscrito permanece intacto.",
+      "sourceChain se ordena desde la fuente inmediata (sourceId) hasta la fuente original conocida. Solo se coteja temporalmente el primer vínculo inmediato cuando hay eventos de adquisición compatibles; los eslabones restantes son atribuciones declaradas, no verificaciones independientes."
     ])
   });
 }

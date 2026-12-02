@@ -1,0 +1,64 @@
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {linkMultilingualCuesToPropositionScopes,type ExplicitPropositionScope,type PropositionCueLink} from "./multilingual-proposition-cue-linker.js";
+
+export const MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION="0.1.0" as const;
+export type OperatorTextOrder="negation-before-modality"|"modality-before-negation"|"same-start";
+export interface PropositionOperatorPair {
+ readonly pairId:string;readonly propositionId:string;
+ readonly negation:PropositionCueLink;readonly modality:PropositionCueLink;
+ readonly textOrder:OperatorTextOrder;
+ readonly relationStatus:"co-occurrence-only-not-semantic-scope";
+ readonly semanticScope:"unresolved";
+ readonly warning:string;
+}
+export interface PropositionOperatorAuditReport {
+ readonly version:typeof MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;
+ readonly language:DocumentSnapshot["language"];
+ readonly pairs:readonly PropositionOperatorPair[];
+ readonly counts:Readonly<{propositions:number;negationModalityPairs:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number}>;
+ readonly limitations:readonly string[];
+}
+/**
+ * Compares negation and modality candidates only after both have been linked
+ * to the same explicitly supplied proposition span. Text order is not scope.
+ */
+export function auditMultilingualPropositionOperators(input:{
+ readonly snapshot:DocumentSnapshot;readonly scopes:readonly ExplicitPropositionScope[];
+}):PropositionOperatorAuditReport{
+ const linked=linkMultilingualCuesToPropositionScopes(input);
+ const byScope=new Map<string,PropositionCueLink[]>();
+ for(const link of linked.links){
+  const list=byScope.get(link.propositionId)??[];
+  list.push(link);byScope.set(link.propositionId,list);
+ }
+ const pairs:PropositionOperatorPair[]=[];
+ let propositionsWithBoth=0,negationOnly=0,modalityOnly=0;
+ for(const scope of input.scopes){
+  const links=byScope.get(scope.propositionId)??[];
+  const contained=links.filter(x=>x.scopeMatch==="contained-in-scope");
+  const negations=contained.filter(x=>x.kind==="negation");
+  const modalities=contained.filter(x=>x.kind!=="negation");
+  if(negations.length&&modalities.length)propositionsWithBoth++;
+  else if(negations.length)negationOnly++;
+  else if(modalities.length)modalityOnly++;
+  for(const negation of negations)for(const modality of modalities){
+   const textOrder:OperatorTextOrder=negation.evidence.start<modality.evidence.start?"negation-before-modality":
+    negation.evidence.start>modality.evidence.start?"modality-before-negation":"same-start";
+   pairs.push(Object.freeze({pairId:scope.propositionId+":"+negation.linkId+":"+modality.linkId,
+    propositionId:scope.propositionId,negation,modality,textOrder,
+    relationStatus:"co-occurrence-only-not-semantic-scope",semanticScope:"unresolved",
+    warning:"El orden lineal y la coocurrencia no determinan qué operador tiene alcance sobre el otro; requiere análisis sintáctico y revisión."}));
+  }
+ }
+ pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||a.propositionId.localeCompare(b.propositionId));
+ return Object.freeze({version:MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION,projectId:linked.projectId,documentId:linked.documentId,revision:linked.revision,language:linked.language,
+ pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
+ boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates}),
+ limitations:Object.freeze(["Solo compara pistas léxicas emitidas por los detectores existentes; sus inventarios son iniciales.",
+ "Una pareja significa únicamente que una pista de negación y otra modal están contenidas en el mismo tramo proposicional declarado explícitamente.",
+ "El orden textual no equivale a orden sintáctico ni determina alcance semántico; semanticScope permanece unresolved.",
+ "No distingue ni interpreta lecturas como negación de modalidad frente a modalidad de una proposición negativa.",
+ "No infiere polaridad, verdad, intención, atribución, causalidad ni estados mentales.",
+ "Los segmentos y ejemplos de prueba son proporcionados o sintéticos; no constituyen corpus humano ni validación lingüística."])});
+}

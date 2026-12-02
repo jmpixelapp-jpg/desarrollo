@@ -1,7 +1,7 @@
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 
-export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.1.0" as const;
+export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.2.0" as const;
 
 function requireCanonicalId(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
@@ -113,6 +113,11 @@ export function buildNarrativePronounContinuityContext(input: {
       }
       occurrenceKeys.add(key);
       occurrenceDocuments.add(occurrence.documentId);
+    }
+    const evidenceForms = new Set(item.occurrences.map(occurrence => occurrence.evidence.excerpt));
+    if (evidenceForms.size !== item.observedForms.length ||
+        item.observedForms.some(form => !evidenceForms.has(form))) {
+      throw new RangeError("observedForms no coincide exactamente con las formas literales de las apariciones.");
     }
     let previousOrder = -1;
     let previousStart = -1;

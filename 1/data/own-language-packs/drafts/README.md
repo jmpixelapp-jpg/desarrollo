@@ -515,3 +515,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-91 — Condicionales abiertas y construcciones exceptivas (2026-12-02)
 
 `own-original-conditional-unless-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 condiciones abiertas con consecuencia y 30 estrategias condicionales negativas/exceptivas. Ver `docs/OWN_ORIGINAL_CONDITIONAL_UNLESS_60.md`; ejecutar `npm --prefix 1 run verify:conditional-unless`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-92 — Deixis demostrativa proximal y distal (2026-12-02)
+
+`own-original-demonstrative-proximal-distal-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 referencias proximales y 30 distales. Ver `docs/OWN_ORIGINAL_DEMONSTRATIVE_PROXIMAL_DISTAL_60.md`; ejecutar `npm --prefix 1 run verify:demonstrative-proximal-distal`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

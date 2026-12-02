@@ -32,9 +32,9 @@ test("DATA-65 contiene ocho escritos por tag, dos narraciones cortas, dos descri
   assert.equal(records.filter(item => item.variantTag === item.baseLanguage).length, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(records.filter(item => item.variantTag !== item.baseLanguage).length, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.deepEqual([...new Set(records.map(item => item.baseLanguage))], DATA30_LANGUAGES);
-  assert.equal(new Set(records.map(item => item.documentId)).size, 679);
-  assert.equal(new Set(records.map(item => item.sourceId)).size, 679);
-  assert.equal(new Set(records.map(item => item.text)).size, 679);
+  assert.equal(new Set(records.map(item => item.documentId)).size, 776);
+  assert.equal(new Set(records.map(item => item.sourceId)).size, 776);
+  assert.equal(new Set(records.map(item => item.text)).size, 776);
   const longFormRecords = records.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
   assert.equal(longFormRecords.length, 97);
   const secondDialogues = records.filter(item => item.genre === "original-dialogue-2" || item.genre === "original-variant-dialogue-2");

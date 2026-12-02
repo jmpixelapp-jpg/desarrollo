@@ -782,3 +782,13 @@
 - Pruebas sintéticas: variación Ana/Eva propagada sin confirmar identidad; rechazo de etiqueta incompatible; candidato sin aparición recurrente marcado `not-recurring`.
 - Commits: consumidor `744efbc1896aa1026f9087ae9a2c0050de9ea39c`; pruebas `2ea975de9ddc1ca0c737d343582a89ebb0f3f2a8`. Suite no ejecutada; CI no confirmado.
 - Endurecimiento adicional del consumidor: `observedForms` ahora debe coincidir exactamente con el conjunto de fragmentos de las apariciones de continuidad, no solo con la etiqueta `surfaceVariationStatus`. Se añadió prueba para formas inventadas/no respaldadas y se incrementó `NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION` a `0.2.0` por el cambio del contrato. Commits: motor `0e9598767e6f18d5482153bf5716d0e9b36bb013`; prueba `b61d5a629aa596702c50e6780b007c448cf38540`.
+
+## 2026-12-02 — identidad upstream explícitamente no verificada y base de enlace de eventos
+
+- Auditoría conjunta de continuidad documental, contexto pronominal y enlaces acontecimiento-entidad. Se detectó que la advertencia general sobre IDs upstream no estaba representada como estado estructurado en cada grupo recurrente; asimismo, el enlace evento-entidad indicaba coocurrencia en texto, pero no nombraba esa base en un campo específico.
+- `narrative-document-continuity`: cada grupo recurrente expone `identityStatus: upstream-id-unverified`. El estado deja claro que el ID compartido fue recibido del extractor y no demuestra identidad de persona.
+- `narrative-pronoun-continuity-context`: propaga y valida el mismo estado por candidato. La continuidad exacta y la recurrencia nunca cambian el estado a identidad verificada. Se incrementa el contrato a `0.3.0`.
+- `narrative-event-entity-linking`: cada enlace expone `linkBasis: same-sentence-cooccurrence`; el campo hace explícito que el vínculo solo significa que la mención y el evento comparten oración. No implica agente, paciente, causa, participante ni correferencia. Se incrementa el contrato a `0.2.0`.
+- Pruebas sintéticas añadidas/extendidas: estado no verificado en informes de continuidad; propagación al contexto pronominal; rechazo de un informe que falsifica el estado; conservación del estado para candidatos sin coincidencia exacta; base de coocurrencia en enlaces.
+- Commits: continuidad `56cb22b9366899ea9f7aa8d651d154436b8c33ed`; contexto pronominal `db1bb301b01376eb7080f7b875e10c765eef5bd0`; enlaces `152734ea5eda4e9c86675769bc425c1ac8687cae`; tests continuidad `4689ffafd94f3cc37e5d1a1617edc50e22ee20d5`, contexto `dd16850bd7054633b48090973e75e038bc5f9199`, enlaces `175da0aecd1d3291c6f409c79e703fb144906366`.
+- No se ejecutó la suite en este entorno; CI no confirmado. Las pruebas son sintéticas y no representan datos humanos auténticos ni validación lingüística exhaustiva.

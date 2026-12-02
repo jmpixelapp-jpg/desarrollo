@@ -175,30 +175,31 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   assert.equal(catalog.release, "27.0");
   assert.equal(catalog.license, "CC0-1.0");
   assert.equal(catalog.projectTargetLanguageCount, 30);
-  assert.equal(catalog.verifiedPackageMatchCount, 14);
-  assert.equal(catalog.unverifiedTargetLanguageCount, 16);
+  assert.equal(catalog.verifiedPackageMatchCount, 27);
+  assert.equal(catalog.unverifiedTargetLanguageCount, 3);
   assert.equal(catalog.downloadedPackageCount, 0);
-  assert.equal(catalog.regionalVariantCandidateCount, 3);
-  assert.equal(catalog.regionalVariantCandidates.length, 3);
+  assert.equal(catalog.regionalVariantCandidateCount, 4);
+  assert.equal(catalog.regionalVariantCandidates.length, 4);
   assert.deepEqual(
     catalog.regionalVariantCandidates.map((item) => [item.languageBase, item.locale, item.datasetId]),
     [
+      ["sv", "sv-SE", "cmu5w9ub700b4o10780ew57mk"],
       ["zh", "zh-CN", "cmu5lcunh00qimh078sdd5so8"],
       ["zh", "zh-HK", "cmu5wp2bp00dgnq07ylmgbnrz"],
       ["zh", "zh-TW", "cmu5wkw5i00c6o107jnm3t51u"]
     ]
   );
-  assert.equal(catalog.regionalVariantCandidates[2].license, "CC0-1.0");
-  assert.equal(catalog.regionalVariantCandidates[2].release, "27.0");
-  assert.equal(catalog.packages.length, 14);
+  assert.equal(catalog.regionalVariantCandidates.find((item) => item.locale === "zh-TW").license, "CC0-1.0");
+  assert.equal(catalog.regionalVariantCandidates.find((item) => item.locale === "zh-TW").release, "27.0");
+  assert.equal(catalog.packages.length, 27);
   assert.deepEqual(catalog.packages.map((item) => item.languageBase), [
-    "ar", "bn", "cs", "da", "de", "el", "en", "es", "hi", "ko", "nl", "ro", "ru", "uk"
+    "ar", "bn", "cs", "da", "de", "el", "en", "es", "fa", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "ro", "ru", "ta", "th", "tr", "uk", "ur", "vi"
   ]);
   const sourceRegistry = JSON.parse(await readFile(
     new URL("../data/external-corpus/sources.json", import.meta.url), "utf8"
   ));
   const targetCodes = new Set(sourceRegistry.sources.find((item) => item.id === "tatoeba").languageCodes.map((item) => item.base));
-  assert.equal(catalog.matchStatus, "live-catalog-exact-base-locale-metadata-only");
+  assert.equal(catalog.matchStatus, "live-unfiltered-catalog-exact-base-locale-metadata-only");
   const newlyVerified = new Map(catalog.packages.map((item) => [item.languageBase, item]));
   assert.deepEqual(
     ["el", "nl"].map((code) => newlyVerified.get(code)?.datasetId),
@@ -209,9 +210,14 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
     ["772.78 MB", "3.17 GB"]
   );
   assert.equal(catalog.archiveDownloaded, false);
-  assert.deepEqual(catalog.unmatchedTargetLanguages, [
-    "fa", "fr", "he", "id", "it", "ja", "no", "pl", "pt", "sv", "ta", "th", "tr", "ur", "vi", "zh"
-  ]);
+  assert.deepEqual(catalog.unmatchedTargetLanguages, ["no", "sv", "zh"]);
+  assert.equal(catalog.catalogReportedTotal, 410);
+  assert.equal(catalog.apiItemsRead, 410);
+  assert.equal(catalog.lastLiveDiscovery.searchMode, "unfiltered-public-catalog");
+  assert.deepEqual(
+    catalog.lastLiveDiscovery.exactBaseLocaleLanguages,
+    catalog.packages.map((item) => item.languageBase)
+  );
   const languages = new Set();
   for (const item of catalog.packages) {
     assert.ok(!languages.has(item.languageBase));

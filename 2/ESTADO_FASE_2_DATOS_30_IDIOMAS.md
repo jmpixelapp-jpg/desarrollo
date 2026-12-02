@@ -100,3 +100,12 @@ La validación del HEAD `3ce8c5321d646dc40b227c055b0eb69057c90fc5` terminó succ
 Esto prueba el funcionamiento técnico con fixtures, no la recepción de obras humanas. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30; fase de interpretación BLOQUEADA.
 
 Documentos: `docs/DATA_49_ORTHOGRAPHIC_ACQUISITION_EVIDENCE_0.1.0.md` y `docs/DATA_50_CANONICAL_UNICODE_ORTHOGRAPHIC_MATCHING_0.1.0.md`.
+
+
+## DATA-51 — informe operativo de brechas (2026-12-02)
+
+El CLI `report:original-coverage` convierte la auditoría privada en una cola por idioma, variante y familia: 30 idiomas, 97 tags y 194 espacios separados entre literatura y diálogo. Ofrece formatos Markdown, JSON y TSV; cada slot incluye estado, documentos observados, mínimo estructural, requisitos pendientes y siguiente acción.
+
+El reporte se calcula sobre el workspace indicado y no rellena ni modifica archivos. Excluye texto fuente, IDs internos y hashes; no autentica autoría, permisos, revisión o firmas, y no eleva gates. La suite usa workspaces temporales y fixtures de estado para verificar los 194 espacios y las transiciones de revisión.
+
+El informe no crea datos originales: el estado empírico real solo cambia cuando se reciben documentos escritos por el proyecto para una variante y familia concretas. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30; interpretación BLOQUEADA. El próximo paso P0 es utilizar esta cola para priorizar la incorporación de originales propios auténticos y resolver las brechas de cada tag sin traducir una misma semilla entre variantes.

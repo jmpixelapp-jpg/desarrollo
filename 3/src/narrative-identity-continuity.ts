@@ -24,16 +24,22 @@ export function buildNarrativeIdentityContinuity(input: {
 }): NarrativeIdentityContinuityReport {
  if(!input?.work||!input.review||input.work.projectId!==input.review.projectId) throw new RangeError("Contexto y revisión deben pertenecer al mismo proyecto.");
  const ids=input.work.characters.map(c=>c.scopedCharacterId);
+ if(new Set(ids).size!==ids.length) throw new RangeError("El contexto de obra contiene IDs de personaje duplicados.");
+ if(!Array.isArray(input.review.links)) throw new TypeError("El informe de revisión no contiene una lista de enlaces.");
+ const characterById=new Map(input.work.characters.map(c=>[c.scopedCharacterId,c]));
  const parent=new Map(ids.map(id=>[id,id]));
  const find=(id:string):string=>{const p=parent.get(id);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===id)return id;const root=find(p);parent.set(id,root);return root;};
  const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
  const decisionIds=new Set<string>(); const pairs=new Set<string>();
  for(const link of input.review.links){
   if(link.reviewStatus!=="human-review-declared") throw new RangeError("La revisión contiene un estado de revisión no admitido.");
+  if(!["same-entity","different-entities","undetermined"].includes(link.status)) throw new TypeError("La revisión contiene un estado de identidad no admitido.");
   if(decisionIds.has(link.decisionId)) throw new RangeError("decisionId duplicado en el informe de revisión."); decisionIds.add(link.decisionId);
   const pair=JSON.stringify([link.leftScopedCharacterId,link.rightScopedCharacterId].sort());
   if(pairs.has(pair)) throw new RangeError("El informe contiene más de una decisión para el mismo par."); pairs.add(pair);
   find(link.leftScopedCharacterId); find(link.rightScopedCharacterId);
+  const left=characterById.get(link.leftScopedCharacterId)!;const right=characterById.get(link.rightScopedCharacterId)!;
+  if(left.documentId===right.documentId||link.leftDocumentId!==left.documentId||link.rightDocumentId!==right.documentId) throw new RangeError("Los extremos documentales de la decisión no coinciden con los personajes inventariados.");
   if(link.status==="same-entity") union(link.leftScopedCharacterId,link.rightScopedCharacterId);
  }
  const members=new Map<string,string[]>();

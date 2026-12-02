@@ -79,7 +79,8 @@
     "verify:simile-metaphor": "node scripts/verify-own-simile-metaphor-60.mjs",
     "verify:sensory-imagery": "node scripts/verify-own-sensory-imagery-tactile-olfactory-60.mjs",
     "verify:sensory-visual-auditory": "node scripts/verify-own-sensory-imagery-visual-auditory-60.mjs",
-    "verify:sensory-gustatory": "node scripts/verify-own-sensory-imagery-gustatory-bitter-sweet-60.mjs"
+    "verify:sensory-gustatory": "node scripts/verify-own-sensory-imagery-gustatory-bitter-sweet-60.mjs",
+    "verify:sensory-thermal-kinesthetic": "node scripts/verify-own-sensory-imagery-thermal-kinesthetic-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

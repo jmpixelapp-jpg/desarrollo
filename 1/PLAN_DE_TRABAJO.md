@@ -1640,3 +1640,15 @@ La prioridad de trabajo de contenido vuelve a estar activa: producir material su
 - [ ] Ampliar paradigmas y construcciones sintácticas en nuevos lotes por idioma.
 
 No se ejecutaron typecheck/build/CI: el hito modificó datos y documentación, no el runtime.
+
+## Hito completado — OWN-REGIONAL-LEXICAL-67 (2026-12-01)
+
+- [x] Añadir un registro léxico contextual original para cada una de las 67 etiquetas adicionales.
+- [x] Contrastar la lista de tags con el inventario regional previo: 67/67.
+- [x] Verificar JSONL, 67 IDs únicos, tamaño UTF-8 y estados de borrador/no integración.
+- [x] Documentar diferencias candidatas, límites y necesidad de revisión nativa.
+- [ ] Crear diálogos originales para las 67 variantes.
+- [ ] Crear micro-narrativas originales para las 67 variantes.
+- [ ] Ampliar paradigmas morfológicos y estructuras sintácticas regionales tras distinguir variantes con evidencia.
+
+No se ejecutaron typecheck/build/CI: el cambio contiene datos y documentación, no código de runtime.

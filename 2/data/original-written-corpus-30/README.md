@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-66: 873 escritos únicos
+## Contenido DATA-67: 970 escritos únicos
 
 El lote cubre los **97 tags del catálogo**, con nueve escritos por tag:
 
-- 30 idiomas base × 9 documentos = 270 documentos.
-- 67 variantes regionales × 9 documentos = 603 documentos.
-- Total: **873 escritos únicos**.
+- 30 idiomas base × 10 documentos = 300 documentos.
+- 67 variantes regionales × 10 documentos = 670 documentos.
+- Total: **970 escritos únicos**.
 
-Cada código base y cada variante regional dispone de nueve escritos: dos narraciones cortas, dos descripciones, dos diálogos, dos cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base y cada variante regional dispone de diez escritos: dos narraciones cortas, dos descripciones, tres diálogos, dos cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -18,9 +18,9 @@ Desde la raíz del repositorio:
 
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
-- exige nueve escritos para cada código base y cada variante regional (dos narraciones cortas, dos descripciones, dos diálogos, dos cartas y narración larga);
-- valida 873 IDs de documento/fuente y 873 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras narrativas cortas, dos descriptivas, dos epistolares y dos dialogales por tag;
+- exige diez escritos para cada código base y cada variante regional (dos narraciones cortas, dos descripciones, tres diálogos, dos cartas y narración larga);
+- valida 970 IDs de documento/fuente y 970 textos únicos;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras narrativas cortas, dos descriptivas, dos epistolares y tres dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
 ## Enfoque de longitud
@@ -105,3 +105,12 @@ Cobertura total: 873 escritos únicos, 270 base + 603 regionales. La familia lit
 Run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784) confirmó 30 idiomas, 97 tags y 873/873 escritos completos (270 base + 603 regionales), 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Narraciones cortas: 194 (dos por tag); descripciones: 194 (dos por tag); cartas: 194 (dos por tag); diálogos: 194. Suite Área 2: **1.026/1.026 pass**; typecheck/build y auditoría QA 30/97: success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta.
 
 Siguiente tarea: un tercer diálogo original por tag.
+
+
+## DATA-67 — tercer diálogo original para los 97 tags
+
+Se añadieron 97 escenas dialogales originales, una por tag, cada una con cuatro intervenciones. El quinto shard es `written-corpus-30-data67.jsonl`: 30 base (`original-dialogue-3`) y 67 regionales (`original-variant-dialogue-3`). El preparador procesa los cinco shards y exige diez escritos por tag.
+
+Cobertura total: 970 escritos únicos, 300 base y 670 regionales. La familia literaria permanece en 679 documentos y la dialogal aumenta a 291. `dialogueStructure` medirá tres diálogos por cada uno de los 97 tags.
+
+Procedencia: escenas originales asistidas por IA, no humanas/no gold, sin material de terceros. La variación regional no equivale a certificación dialectal. CI DATA-67 pendiente de verificación.

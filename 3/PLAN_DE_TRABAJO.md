@@ -1,3 +1,14 @@
+## P0 — Demo ejecutable de coherencia global
+
+- [x] Crear escenario original sintético de coherencia global.
+- [x] Ejecutar el escenario a través del executor y del registro real de handlers de Área 3.
+- [x] Añadir prueba automatizada para observaciones, auditorías, vínculo y señal de contradicción.
+- [x] Documentar comandos, alcance, límites y siguiente integración.
+- [x] Añadir comando `npm run demo:coherence`.
+- [ ] Obtener resultado CI del commit de la demo; no marcar la prueba como aprobada hasta verificarlo.
+- [ ] Sustituir/expandir las anotaciones de demostración por DTOs versionados reales de Área 2 cuando exista productor aprobado; no inferir datos ausentes.
+
+
 # PRIORIDAD OPERATIVA — COMPRENSIÓN-30 (PREVALECE SOBRE EL HISTORIAL)
 
 La misión vigente de Carpeta 3 es Fase 3: comprender los escritos de los 30 idiomas después de RUNTIME-30 y DATA-30. No asumir adquisición de corpus como responsabilidad propia. La comprensión abarca análisis lingüístico, semántico y literario, personajes, diálogos, interacciones, tramas, subtramas, cronologías y continuidad. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).

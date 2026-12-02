@@ -1506,3 +1506,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 3: **SUCCESS**, workflow [46872593478](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593478), typecheck/build y suite **2240/2240**, 0 fallos.
 - Integración Área 2→3: **SUCCESS**, workflow [46872593479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593479), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
 - Las nuevas pruebas de 400 fragmentos y 500 anotaciones predicativas pasaron. Se valida la integridad técnica de la indexación, no la corrección semántica de los marcos ni la comprensión humana.
+
+
+### Indexación de alcances proposicionales
+
+- Se reemplazó el cruce completo candidatos léxicos × alcances explícitos por un árbol de intervalos centrado.
+- Se conservan todos los alcances solapados, la clasificación contenido/límite y el orden original; no se fuerza una proposición única.
+- Prueba de estrés añadida: 800 proposiciones y 800 pistas de negación, con comprobación de cero pérdidas y cero falsos enlaces entre tramos adyacentes.
+- Commits: índice `52f42520e15a935c727bd8dc7cc38f9d7f39e653`; test `c84dca0f2f40c862f3cb58f4af98f9b137356585`.
+- CI pendiente. Alcance técnico: indexación de evidencias, no interpretación semántica de operadores.

@@ -321,3 +321,8 @@
 - `narrative-event-entity-linking.ts` ahora valida IDs canónicos de acontecimientos y menciones. Rechaza registros de mención exactamente duplicados.
 - Si identidades de entidad distintas reclaman el mismo rango textual dentro del snapshot, todos los enlaces afectados quedan `ambiguous`; no se elige una identidad por orden de entrada ni se conserva falsamente como `candidate`.
 - Se añadieron regresiones sintéticas para identidades en conflicto, duplicados y IDs no canónicos. Commits de motor: `0dfc23bc2c21a98457155159b4fe2baf6e9101a5`, `946652dbd55b9b86491841c00f429e3317c09ac9`; prueba: `1d413953d435b71bb9c9cffb5fa8e68c96792c64`. Pruebas no ejecutadas localmente; CI pendiente.
+
+## 2026-12-02 — co-localización necesaria para respaldar candidatos pronominales
+
+- `narrative-pronoun-event-context.ts` ya no devuelve `candidate` cuando el pronombre está dentro de un acontecimiento pero ninguno de los candidatos nominales aparece enlazado a ese mismo contexto. En ese caso devuelve `ambiguous` y conserva los candidatos originales sin sustituirlos.
+- La nueva regresión enfrenta el candidato `ana` con un enlace a `different-character`: la lista co-localizada queda vacía y el resultado es ambiguo, nunca una resolución. Commits: motor `4213733d5afe9a24cd1abc2bbe185524039e48d9`; prueba `74c33086807716ce6be84e007d0f8672f0902996`. Pruebas no ejecutadas; CI pendiente.

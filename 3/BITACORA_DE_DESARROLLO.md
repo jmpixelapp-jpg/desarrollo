@@ -1246,3 +1246,12 @@ Validación posterior: workflows de Área 3 disparados por estos commits aún en
 - Quedaron corregidos los fallos de identidad de snapshot entre informes, trazabilidad de participantes expresados y versión de fixtures epistemológicos.
 - La CI confirma salud técnica del paquete de Carpeta 3 en ese SHA. No equivale a validación humana de comprensión semántica para 30 idiomas ni certifica calidad dialectal; los datos de prueba siguen requiriendo evaluación lingüística independiente.
 - El commit de documentación de esta entrada no altera código. La siguiente prioridad es avanzar desde validación sintética/estructural a evaluación real por idioma y registrar cobertura, abstenciones y errores semánticos por separado.
+
+
+## 2026-12-02 — CI PASS de Carpeta 3
+
+Ejecución **Area 3 Literary Analysis Quality** #46851874572, commit probado `1d19dff9d5ac506ccfa55ab5ee036d7cbf8a00dc`: TypeScript PASS, build PASS, **2.210 pruebas PASS / 0 FAIL**. URL: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851874572
+
+Correcciones finales de la ronda: unmatched frame participant IDs ahora excluye participantes ya emparejados; el puente evento-entidad/dependencias valida metadatos de snapshot opcionales cuando están presentes; el puente epistemológico admite reportes de trayectoria 0.1.0 y 0.2.0 y conserva la validación de IDs/evidencias de checkpoints. Las pruebas cubren además fixtures de 30 códigos lingüísticos, pero siguen siendo sintéticas donde así se declara.
+
+No interpretar el PASS como validación lingüística real. Queda pendiente la evaluación humana/corpus real por idioma, con métricas de calidad y separación estricta entre datos sintéticos y humanos.

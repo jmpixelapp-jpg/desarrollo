@@ -45,7 +45,7 @@ test("does not treat an exact connective span as proof of its relation label",()
  assert.equal(r.relations[0].connectiveEvidenceStatus,"verified");
  assert.equal(r.relations[0].relationType,"causal");
  assert.equal(r.relations[0].connectiveEvidence.excerpt,"que");
- assert.ok(r.limitations.some(x=>x.includes("no se deducen causalidad")));
+ assert.ok(r.limitations.some(x=>/no se deducen causalidad/iu.test(x)));
 });
 test("counts human-authored relation provenance separately from synthetic fixtures",()=>{
  const s=snap("Ana dice que Luis canta.");

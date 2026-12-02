@@ -2907,3 +2907,7 @@ La prueba de extremo a extremo crea un workspace temporal de 194 slots, importa 
 La matriz de adquisición técnica ahora procesa los 97 tags completos (tres documentos sintéticos por variante), junto con los 30 códigos base. No es corpus humano ni gold.
 
 **CI:** ejecución [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: typecheck/build Área 2 success, 993/993 pass, audit 30/97 success. La integración global falla por TS1127 en Carpeta 3; no se modificó. Los gates productivos siguen 0/30.
+
+## 2026-12-02 — revalidación de Área 2 después de cambios concurrentes
+
+Workflow [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566), HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`: Área 2 volvió a pasar typecheck/build y **993/993 tests**; auditoría QA 30/97 correcta. La integración externa falló en typecheck de Área 3 con errores TS2345/TS7006/TS2322 en módulos document/pronoun continuity. Área 3 permaneció fuera del alcance y no fue modificada. G-DATA-30/G-EXTRACT-30 siguen 0/30; los fixtures 30/97 son sintéticos.

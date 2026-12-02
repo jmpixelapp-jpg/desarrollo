@@ -415,3 +415,8 @@ Se incorporó `own-original-pragmatics-warning-reassurance-60-v0.1.0.jsonl`: 60 
 ## DATA-75 — Marcadores de confirmación / 60 ejemplos en 30 idiomas
 
 Se incorporó `own-original-confirmation-tags-60-v0.1.0.jsonl`: una pregunta confirmatoria con aserción afirmativa y otra negativa por idioma base. Incluye polaridad, expresión final y offsets UTF-16. Ficha `docs/OWN_ORIGINAL_CONFIRMATION_TAGS_60.md`; verificar con `npm --prefix 1 run verify:confirmation-tags`. Borradores originales asistidos por IA; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — DATA-75 (2026-12-02)
+
+Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841259277: typecheck/build y suite de Carpeta 1 PASS (1.428/1.428, cero fallos). El verificador DATA-75 aprobó las 60 filas, 30 idiomas, 30 afirmativas y 30 negativas. El workflow global falló en el build de Carpeta 3 por errores TypeScript en módulos narrativos; no son fallos de esta carpeta. DATA-75 sigue siendo borrador IA, no corpus humano ni gold, y espera revisión competente, derechos y privacidad.

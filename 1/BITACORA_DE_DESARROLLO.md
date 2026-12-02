@@ -2350,3 +2350,12 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 - Procedencia: redacción original asistida por IA, sin datos externos copiados/importados. No se integró en paquetes funcionales ni manifiestos.
 - Estado: candidate; revisión nativa/regional, registro/prosodia, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.
 - CI y ejecución Node/npm de este commit: pendientes de confirmación; no declarar PASS anticipadamente.
+
+
+## CI confirmada — DATA-75 / workflow #46841259277 (2026-12-02)
+
+- Commit probado: f2309f7a64fa2c07985d99bd302b22149967926e; ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841259277.
+- Carpeta 1: typecheck/build PASS; suite completa 1.428/1.428 PASS, 0 fallos. El verificador DATA-75 confirmó 60 filas, 30/30 idiomas, 30 afirmativas/30 negativas, UTF-8 95.374 bytes y SHA-256 3949b12851e3f83f0ff0730e3ef58a91b14a3a6d92bf7d90522585c2fb3aad29.
+- Carpeta 2: typecheck/build PASS y suite 1.028/1.028 PASS; auditoría QA 30 idiomas/97 tags completada.
+- La integración global terminó en FAILURE por errores TypeScript del build independiente de Carpeta 3 (módulos src/narrative-*, con errores de tipado e inferencia any/valores posiblemente undefined). La interpretación de borradores, suite de Carpeta 3 e integración cruzada quedaron omitidas.
+- Alcance: DATA-75 y la validación independiente de Carpeta 1 están correctas en el commit probado. No se tocaron Carpetas 2 o 3.

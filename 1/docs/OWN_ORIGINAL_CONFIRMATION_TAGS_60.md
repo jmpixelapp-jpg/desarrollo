@@ -35,3 +35,14 @@ Las 60 muestras son redacción original asistida por IA para Motor Literario, co
 Siguen pendientes revisión por hablantes competentes de cada lengua/variante, registro, prosodia, derechos y privacidad. No son corpus humanos/empíricos, no son gold, no constituyen adquisición de datos reales validados ni deben usarse como evidencia de precisión lingüística. No actualizan DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
 
 **CI del commit:** pendiente hasta consultar GitHub Actions; no declarar PASS anticipadamente.
+
+
+## Validación CI — workflow #46841259277
+
+La ejecución sobre el commit f2309f7a64fa2c07985d99bd302b22149967926e confirmó:
+
+- Typecheck/build de Carpeta 1: PASS.
+- Suite completa de Carpeta 1: 1.428/1.428 PASS, 0 fallos.
+- Verificador DATA-75: 60 registros, 30/30 idiomas, 30 afirmativos y 30 negativos; 95.374 bytes UTF-8; SHA-256 3949b12851e3f83f0ff0730e3ef58a91b14a3a6d92bf7d90522585c2fb3aad29.
+
+El workflow global terminó en FAILURE por errores TypeScript en el build independiente de Carpeta 3 (módulos narrativos). La suite de Carpeta 3 y la integración cruzada se omitieron. Los resultados satisfactorios de Carpeta 1 se mantienen diferenciados de ese fallo ajeno.

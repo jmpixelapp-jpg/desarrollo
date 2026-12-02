@@ -1,3 +1,7 @@
+## Autorización vigente para corpus externos de entrenamiento — 2026-12-02
+
+Se permite corpus lingüístico externo exclusivamente para entrenamiento del proyecto, con verificación de fuente/licencia/procedencia y almacenamiento privado. No se permite incorporar código, bibliotecas, pesos preentrenados ni servicios de terceros. Los datasets Common Voice no se descargan/republican desde Git; sus identificadores de hablante, audio, rutas y demografía se descartan. Catálogo de disponibilidad no equivale a descarga ni entrenamiento. Política: [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md).
+
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 
 **Fase 1 · Prioridad máxima.** El objetivo es procesar realmente los 30 idiomas dentro del runtime principal.

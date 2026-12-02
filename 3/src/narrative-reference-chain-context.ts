@@ -11,7 +11,7 @@ export interface NarrativeReferenceChainLinkedClaim {
  readonly resolutionStatus:"not-confirmed";
  readonly matchedEndpoint:"source"|"target";
  readonly matchedEntityId:string;
- readonly matchedDocumentId:string;
+ readonly matchedDocumentId:string;\n readonly matchedContinuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked";
  readonly relatedEndpoint:Readonly<{entityId:string;scopedCharacterId:string;documentId:string;revision:number;continuityGroupId:string;continuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked"}>;
  readonly sourceEvidence:TextEvidence;
  readonly targetEvidence:TextEvidence;
@@ -61,12 +61,12 @@ export function buildNarrativeReferenceChainContext(input:{
    const matched=endpoint==="source"?claim.source:claim.target;
    if(!docSet.has(matched.documentId))continue;
    const related=endpoint==="source"?claim.target:claim.source;
-   linked.push(Object.freeze({claimId:claim.claimId,annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,resolutionStatus:"not-confirmed",matchedEndpoint:endpoint,matchedEntityId:matched.entityId,matchedDocumentId:matched.documentId,relatedEndpoint:Object.freeze({...related}),sourceEvidence:Object.freeze({...claim.sourceEvidence}),targetEvidence:Object.freeze({...claim.targetEvidence}),evidencePairVerified:claim.evidencePairVerified,evidenceDocumentRelation:claim.evidenceDocumentRelation}));
+   linked.push(Object.freeze({claimId:claim.claimId,annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,resolutionStatus:"not-confirmed",matchedEndpoint:endpoint,matchedEntityId:matched.entityId,matchedDocumentId:matched.documentId,matchedContinuityStatus:matched.continuityStatus,relatedEndpoint:Object.freeze({...related}),sourceEvidence:Object.freeze({...claim.sourceEvidence}),targetEvidence:Object.freeze({...claim.targetEvidence}),evidencePairVerified:claim.evidencePairVerified,evidenceDocumentRelation:claim.evidenceDocumentRelation}));
   }
   linked.sort((a,b)=>a.claimId.localeCompare(b.claimId));
   const relatedDocumentIds=[...new Set([...candidateContextDocuments,...linked.map(c=>c.relatedEndpoint.documentId)])];
   const ambiguous=linked.some(c=>c.annotationStatus==="ambiguous");
-  const conflict=context.identityContextStatus==="identity-conflict"||linked.some(c=>c.relatedEndpoint.continuityStatus==="identity-conflict"||(c.matchedEndpoint==="source"?input.indirectContinuity.items.find(x=>x.claimId===c.claimId)!.source.continuityStatus:input.indirectContinuity.items.find(x=>x.claimId===c.claimId)!.target.continuityStatus)==="identity-conflict");
+  const conflict=context.identityContextStatus==="identity-conflict"||linked.some(c=>c.relatedEndpoint.continuityStatus==="identity-conflict"||c.matchedContinuityStatus==="identity-conflict");
   if(linked.length)contextsWithLinkedClaims++;
   linkedClaims+=linked.length;
   ambiguousLinkedClaims+=linked.filter(c=>c.annotationStatus==="ambiguous").length;

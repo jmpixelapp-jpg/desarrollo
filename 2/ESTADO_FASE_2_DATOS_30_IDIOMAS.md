@@ -51,3 +51,13 @@ DATA-47 ahora ofrece modo explícito `--store-private-intake` para copiar los by
 La suite extendida procesa todos los **97 tags** con tres documentos sintéticos por tag y prueba la recepción persistente de extremo a extremo en un workspace temporal. En CI [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`, Área 2 pasó typecheck/build y **993/993 tests**; auditoría QA 30/97 success. El fallo global es el typecheck externo de Carpeta 3, no Área 2.
 
 **No confundir:** los slots temporales de prueba no son corpus productivo. G-DATA-30 y G-EXTRACT-30 siguen 0/30; la interpretación continúa bloqueada hasta recibir, verificar y revisar originales reales.
+
+## DATA-48 — adquisición consciente de variante (2026-12-02)
+
+Se añadió `source-language-variant-acquisition.ts` e integración en las dos entradas: observación de texto y recepción JSONL. El módulo separa tag validado de perfil regional efectivamente implementado y entrega `ruleCoverage`, tipo de variante, subtags de escritura/región y señales de compatibilidad.
+
+En esta versión solo hay reglas propias limitadas para el contraste simplificado/tradicional de ocho tags chinos (`zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`). Los otros 89 tags mantienen `base-language-rules-only` / `not-profiled` cuando son regionales; los tags base se marcan `not-applicable`; `nb` y `nn` son aliases del perfil base `no`. El conjunto de caracteres chino es interno, limitado, no transforma el texto y no equivale a un diccionario ni a una validación lingüística completa.
+
+Los CLI de texto y JSONL exponen el diagnóstico por tag/documento sin filtrar texto fuente. Las pruebas cubren los 97 tags, las ocho variantes chinas, consistencia, conflicto, mezcla, falta de evidencia, fallback, alias noruegos y privacidad.
+
+**Pendiente de CI del HEAD que contiene DATA-48:** build y suite completa de Área 2. Los fixtures son sintéticos; no incrementan G-DATA-30 ni G-EXTRACT-30. La cobertura humana sigue 0/30 y la interpretación continúa BLOQUEADA.

@@ -2028,3 +2028,11 @@ Se añadieron 60 escritos originales independientes al lote DATA-53. El corpus t
 ### DATA-54 — CI medida
 
 Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743): 30 idiomas, 120 textos únicos, cuatro géneros con 30 documentos cada uno, 120/120 extracciones completas, 0 parciales, 22.530 unidades procesadas, 0 conflictos de escritura/dirección y suite Área 2 1.021/1.021 pass. Typecheck/build Área 2 y auditoría QA 30/97 success. El fallo del workflow global está en el build independiente de Área 3, fuera del alcance de esta carpeta.
+
+
+
+## DATA-55 — cobertura de escritos de 97 tags comprobada
+
+El lote contiene 187 escritos únicos (120 de códigos base con cuatro géneros, 67 escenas específicas de variantes regionales). CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 97/97 tags con muestra presente; 187/187 extracciones completas; 0 parciales; 32.670 unidades; 0 mismatches de escritura/dirección; suite Área 2 1.021/1.021 pass; build/typecheck de Área 2 success y auditoría QA 30/97 success. No se modificó Área 3; el workflow global falla en su build independiente.
+
+La presencia de muestra no se declara validación dialectal exhaustiva. Próxima prioridad: ampliar los 67 tags adicionales a varios géneros y longitudes, con más contraste por variante.

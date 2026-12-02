@@ -73,7 +73,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
     throw new TypeError("snapshot.revision debe ser un entero seguro no negativo.");
   }
   const utteranceIds = new Set<string>();
-  const events = input.dialogueEvents.map((event, index) => {
+  const events = input.dialogueEvents.map((event: CharacterDialogueEventInput, index: number) => {
     if (!event || typeof event.utteranceId !== "string" || !event.utteranceId.trim() ||
         utteranceIds.has(event.utteranceId) ||
         typeof event.speakerId !== "string" || !event.speakerId.trim() ||
@@ -92,7 +92,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
   let matchedReferenceCount = 0;
   let unmatchedReferenceCount = 0;
   let ambiguousUtteranceReferenceCount = 0;
-  const matches = input.references.map(reference => {
+  const matches = input.references.map((reference: NarrativePronounReference) => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
@@ -105,7 +105,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
       throw new TypeError("La referencia pronominal está duplicada, mal clasificada o no coincide con el snapshot.");
     }
     requireCanonicalId(reference.findingId, "reference.findingId");
-    const candidateIds = reference.candidates.map(candidate => {
+    const candidateIds = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character") {
         throw new TypeError("Cada candidato debe identificar un personaje válido.");

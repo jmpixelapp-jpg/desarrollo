@@ -1,6 +1,6 @@
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 2 es Fase 2: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas, después de RUNTIME-30. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+Carpeta 2 desarrolla por sí misma los perfiles, extractores, pruebas y flujo de adquisición de texto en los 30 idiomas. No existe dependencia de RUNTIME-30, recursos, código ni permisos de otra carpeta para avanzar dentro de 2/. Todo cambio de esta continuidad permanece en 2/. Ver [responsabilidad vigente](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [prioridad 30 idiomas](docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
 
 ---
 
@@ -12,7 +12,7 @@ Este plan es vivo. Marcar una tarea como terminada exige implementación comprob
 
 La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
 
-**RUNTIME-30: 0/30 aceptados** al 2026-12-01. Inglés, español y portugués cuentan solo como prototipos parciales; los otros 27 no tienen recorrido integrado demostrado. No contar tipos, enums, perfiles, manifests, tests de aceptación de código o funciones aisladas.
+**PROFILE-30: 30/30 perfiles propios implementados** en DATA-40 y consumidos por los extractores de superficie/unidades. Esto no equivale a cobertura léxica, morfológica ni validación empírica integral. **G-EXTRACT-30: 0/30 integralmente acreditados** hasta incorporar corpus humano autorizado, anotación/revisión y métricas por idioma.
 
 ### Camino de entrega por idioma
 
@@ -23,13 +23,13 @@ Para cada idioma:
 4. Extraer señales observables: script/mezcla, dirección aproximada, grafemas, offsets, estructura, unidades ortográficas, puntuación, citas y números; conservar unresolved/abstenciones.
 5. Añadir pruebas individuales de contenido/escritura y pruebas de integración que ejerciten el recorrido real.
 6. Ejecutar typecheck, build y suite; registrar commit y CI.
-7. Solo entonces cambiar el estado del idioma y aumentar RUNTIME-30.
+7. Solo entonces cambiar el estado de la capacidad que se haya demostrado; no convertir perfil ejecutable en cobertura lingüística integral.
 
 ### Orden de grupos
 
 Latinos y vietnamita (en, es, pt, fr, de, it, nl, tr, pl, sv, id, vi, ro, cs, da, no); cirílico/griego (ru, uk, el); CJK/coreano (zh, ja, ko); RTL (ar, ur, fa, he); índicos (hi, bn, ta); tailandés (th). Cada idioma se valida individualmente; el grupo no se suma de una sola vez.
 
-No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime, y no usar contenido/programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
+Priorizar una brecha funcional concreta por idioma/escritura en cada continuidad. No esperar resultados de otras carpetas. No incorporar contenido ni programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
 
 G-DATA-30, G-EXTRACT-30 e interpretación permanecen como contadores independientes. RUNTIME-30 acredita implementación funcional básica, no validez lingüística empírica integral ni interpretación correcta.
 

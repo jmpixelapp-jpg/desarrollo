@@ -1,6 +1,6 @@
 # Índice operativo — Carpeta 2
 
-**Fase 2: DATA-30.** Se trabaja tras la aceptación de RUNTIME-30 de Carpeta 1.
+**P0 de Carpeta 2: adquisición propia en 30 idiomas.** El desarrollo y la validación técnica de esta carpeta no esperan a otras áreas.
 
 ## Orden de lectura
 1. [Mandato operativo](INSTRUCCIONES_IA.md)
@@ -10,6 +10,10 @@
 5. [Formato de lote y procedencia](docs/SOURCE_ACQUISITION_BATCH_0.1.0.md), [ingesta corpus JSONL](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), [atestaciones](docs/SOURCE_ACQUISITION_ATTESTATIONS_0.1.0.md)
 6. [Contrato con Área 1](docs/AREA1_AREA2_LOCAL_INGESTION_0.1.0.md) y contrato común.
 7. Revisar scripts, esquemas y pruebas de adquisición antes de cambiar.
+
+## Perfiles propios por idioma
+
+- [DATA-40 — perfiles ejecutables de adquisición para 30 idiomas](docs/SOURCE_LANGUAGE_ACQUISITION_PROFILES_0.1.0.md)
 
 ## Nuevas versiones de adquisición
 

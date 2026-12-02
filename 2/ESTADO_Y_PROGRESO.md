@@ -1,4 +1,4 @@
-**Estado vigente al 2026-12-01:** paquete autónomo **0.12.90**. Nueva prioridad máxima: inclusión funcional de 30 idiomas en el runtime; mandato en docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md. **RUNTIME-30 = 0/30 idiomas aceptados** bajo el criterio de recorrido integrado; inglés/español/portugués conservan solo prototipos parciales. **G-DATA-30 = 0/30**, **G-EXTRACT-30 = 0/30** con validación integral; corpus literario/dialogal humano recibido = **0**; interpretación **BLOQUEADA**. La aceptación de 30 códigos y las pruebas compartidas no constituyen 30 implementaciones funcionales. El trabajo inmediato es crear y conectar capacidades ejecutables específicas por idioma; no desplazarlo con auditorías auxiliares, documentación o versionados.
+**Estado vigente al 2026-12-02:** paquete Área 2 **0.12.91**. DATA-40 añade **30/30 perfiles propios ejecutables**; el observador de superficie y el extractor de unidades los consumen. El observador compara escritura/dirección observadas con la etiqueta declarada y devuelve consistent, mixed, mismatch, unverifiable o partial sin modificar el texto. La prueba técnica de los 30 códigos y los casos mismatch/mezcla/sin letras están incorporados. Typecheck/build de 2/ pasó en CI del commit de corrección; la suite inicial dio **967/968** por una expectativa obsoleta sourceSurfaceVersion=0.5.0, actualizada a 0.6.0; repetir CI en el nuevo HEAD. **G-EXTRACT-30 integral: 0/30**, corpus humano/gold acreditado: 0. Los fixtures de prueba siguen siendo sintéticos. No existe dependencia de otra carpeta para continuar el desarrollo dentro de 2/.
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
@@ -10,31 +10,21 @@
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-12-01
 
-## Prioridad máxima vigente — incluir funcionalmente los 30 idiomas en el programa
+## Prioridad máxima vigente — adquisición propia en 30 idiomas
 
-**Orden del propietario:** «quiero que sumes los 30 idiomas de verdad de forma tangible, que realmente el programa trabaje con los 30 idiomas».
+**Orden del propietario:** desarrollar el procesamiento real de datos en los 30 idiomas trabajando exclusivamente en 2/.
 
-RUNTIME-30 mide la implementación funcional y se mantiene separado de las puertas de recursos y validación empírica:
-- **RUNTIME-30: 0/30 aceptados.** Hay módulos comunes y prototipos parciales, pero todavía no hay 30 recorridos integrados específicos por idioma.
-- **G-DATA-30: 0/30.** Los paquetes de Área 1 todavía no están acreditados como completos.
-- **G-EXTRACT-30: 0/30.** No hay adquisición integral empíricamente validada.
-- **Interpretación: BLOQUEADA.**
+- **PROFILE-30: 30/30** perfiles propios en código y consumidos por los extractores.
+- **PROFILE-CHECK-30:** prueba de escritura esperada para los 30 idiomas; los nuevos casos de mismatch/mezcla/sin letras están añadidos. La suite del HEAD corregido sigue pendiente de resultado.
+- **G-EXTRACT-30: 0/30** validación integral con corpus humano/gold, anotación, revisión y métricas.
+- **Corpus humano/gold acreditado: 0.** Los fixtures propios son sintéticos y no se cuentan como corpus.
+- **Interpretación profunda:** no priorizar hasta tener datos de adquisición suficientes y evaluación real.
 
-Un idioma solo se suma al RUNTIME-30 si el programa recibe texto de ese idioma por el recorrido real integrado, ejecuta reglas específicas, devuelve señales y spans/offsets exactos, declara límites/abstenciones, tiene pruebas individuales y de integración y pasa CI en el mismo commit. La matriz tiene las 30 filas con su estado individual. El tipo que admite un código, un fixture o un prototipo compartido no suma.
+Ningún contador de esta carpeta depende de RUNTIME-30 o G-DATA-30 de otra carpeta. El desarrollo de perfiles, observadores, segmentadores, intake, almacenamiento y pruebas se realiza dentro de 2/, sin modificar carpetas ajenas.
 
-**Próxima tarea de implementación:** avanzar el recorrido funcional real en el primer grupo de idiomas y seguir con los grupos definidos en docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md. Evitar otra tanda dominada por intake/auditorías secundarias mientras no aumente el funcionamiento de runtime.
+**DATA-40 implementado:** source-language-acquisition-profiles.ts contiene 30 perfiles con escrituras esperadas, direcciones y estrategias de unidades. source-surface-observations.ts calcula el ajuste sobre los puntos de código realmente observados; source-text-units.ts despacha la estrategia desde el perfil y devuelve languageProfileId y versión. El texto original y los offsets se conservan. Mismatch o mezcla son avisos verificables, no sustituyen una detección de idioma ni implican error de ingestión.
 
-## Prioridad P0 — adquisición de data 30/30 antes de interpretación
-
-**Decisión del usuario:** primero garantizar que Área 2 obtenga datos en los 30 idiomas; después interpretar correctamente esos datos en los mismos 30 idiomas.
-
-- **Fase 1 activa:** obtención real de datos desde el texto fuente: cobertura/estructura, idioma/variante/script, unidades y segmentos, datos léxicos/morfológicos, estructuras candidatas, menciones, spans de diálogo/cita, señales de acción/evento, tiempo/espacio/discurso, evidencia y procedencia.
-- **Dependencia de Área 1:** paquetes de recursos lingüísticos autorizados y verificables bajo G-DATA-30. Los perfiles metadata-only, los locales aceptados y los fixtures sintéticos no cuentan como paquetes completos.
-- **Puerta propia de Área 2:** G-EXTRACT-30 exige extracción funcional, corpus anotados, métricas, spans UTF-16, pruebas y CI reproducible para cada idioma.
-- **Estado honesto:** G-EXTRACT-30 = 0/30 validado integralmente. En inglés, español y portugués hay patrones experimentales parciales, no cobertura completa; los otros 27 idiomas no tienen adquisición integral demostrada en este paquete.
-- **Fase 2 bloqueada:** no priorizar interpretación semántica/narrativa hasta superar G-DATA-30 y G-EXTRACT-30 en 30/30.
-
-Lista, señales requeridas, puertas y secuencia: docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md.
+La siguiente brecha es propagar languageFit a los recibos de lote, ampliar pruebas de variantes/escrituras mixtas y especializar las reglas de extracción por idioma.
 
 ## Alcance
 Construir el subsistema que comprende y organiza lo que ocurre en la obra con evidencias exactas, procedencia, límites y ambigüedades visibles.

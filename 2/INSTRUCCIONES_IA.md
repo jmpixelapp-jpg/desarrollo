@@ -1,14 +1,12 @@
 # MANDATO OPERATIVO VIGENTE — FASE 2 / DATA-30
 
-**Este bloque prevalece sobre cualquier instrucción histórica incompatible más abajo.** Carpeta 2 es responsable de adquirir, producir, preparar, almacenar y versionar datos de escritos en los 30 idiomas, solo después de la puerta RUNTIME-30 de Carpeta 1. Seguir [RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). No redefinir esta carpeta como constructor de mundos ni como responsable de comprensión narrativa. Los textos propios creados por IA son sintéticos y se etiquetan como tales; para corpus humano se exige texto humano y autorización. No copiar material de terceros ni inventar procedencia. La entrega a Carpeta 3 debe ser un dataset íntegro, versionado y trazable.
+**Este bloque prevalece sobre cualquier instrucción histórica incompatible más abajo.** La responsabilidad de esta continuidad es desarrollar íntegramente dentro de 2/ el sistema propio de adquisición, preparación, observación, almacenamiento y versionado de texto en los 30 idiomas. No existe una condición previa ni dependencia de RUNTIME-30, G-DATA-30, código, recursos o permisos de otra carpeta para desarrollar, ejecutar y probar los módulos de 2/. No modificar archivos fuera de 2/; no modificar las carpetas 1 ni 3. Desarrollar perfiles, reglas, extractores, pruebas y métricas aquí. El texto original suministrado por el propietario puede entrar al flujo según sus permisos; los ejemplos creados para QA se etiquetan como sintéticos. Nunca presentar texto sintético como autoría humana ni corpus gold. No incorporar contenido, código, modelos, paquetes ni datos de terceros. Documentar cada avance.
 
 ---
 
-# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+# PRIORIDAD P0 VIGENTE — ADQUISICIÓN PROPIA EN LOS 30 IDIOMAS
 
-Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md`. Área 2 es propietaria del constructor de universo/mundo, entidades (personajes, animales, criaturas, objetos, lugares, especies, culturas y organizaciones), relaciones, eventos, acciones, diálogos, estados, conocimiento, tiempo, causalidad y grafo narrativo. También debe definir e implementar el modelo cartográfico (geometrías, capas, regiones, rutas, fronteras, escalas, leyendas, mapas históricos) y el catálogo/vínculo de activos visuales. Un modelo de datos o metadato de imagen no equivale a render de mapas ni generación de imágenes. No declarar esas funciones listas sin flujo ejecutable, integración anfitriona y tests. Área 1 prepara documentos y lenguas; Área 3 interpreta y evalúa. Integrar por contratos, no copiar código. El P0 de estas 48 horas es entregar una ruta funcional de extremo a extremo del producto; el trabajo de 30 idiomas sigue activo pero no puede desplazar la integración del producto. Mantener las restricciones de desarrollo propio, privacidad, evidencia y canon del escritor.
-
----
+El mandato prioritario de esta continuidad es construir y demostrar las capacidades de adquisición de datos dentro de 2/. Ninguna tarea de producto secundaria ni dependencia de otras carpetas puede desplazar esta prioridad. Toda implementación, documentación, prueba y reporte debe quedar dentro de 2/. El desarrollo usa TypeScript/JavaScript puro y recursos originales propios. Los módulos deben poder recibir directamente una instantánea de texto con idioma y variante declarados y producir datos de adquisición verificables sin modificar la fuente.
 
 # CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
@@ -25,7 +23,7 @@ El Motor Literario completo (áreas 1, 2 y 3) es desarrollo propio: diseñamos y
 
 ## RESPONSABILIDAD VIGENTE — DATA-30
 
-La inclusión funcional de los 30 idiomas en runtime pertenece a Carpeta 1. La comprensión de escritos pertenece a Carpeta 3. La misión de esta carpeta es la adquisición, preparación, almacenamiento y versionado de escritos en los 30 idiomas, una vez superada la puerta RUNTIME-30. Se mantienen los requisitos de contenido original, procedencia, derechos, privacidad y separación de muestras sintéticas frente a corpus humanos. Seguir RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md y docs/REUBICACION_RESPONSABILIDADES.md.
+La misión vigente de esta carpeta es construir y validar sus propios perfiles por idioma, observadores de escritura, unidades de texto, estructura, puntuación, citas, números, lotes de adquisición, procedencia y datasets. No esperar runtime, datos ni autorización de otras carpetas como precondición para desarrollar este trabajo. La integración futura puede consumir los contratos de 2/, pero no controla el avance de estos módulos. Mantener la separación entre entradas originales humanas autorizadas, QA sintético propio y corpus gold revisado.
 
 ## INSTRUCCIÓN DE ARRANQUE PARA LA IA
 

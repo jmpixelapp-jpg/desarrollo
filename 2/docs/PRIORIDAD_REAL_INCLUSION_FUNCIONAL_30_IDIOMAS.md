@@ -1,4 +1,4 @@
-> **NOTA DE REASIGNACIÓN:** la inclusión funcional de los 30 idiomas corresponde operativamente a Carpeta 1. Carpeta 2 es responsable de DATA-30 (adquisición y preparación de escritos) una vez superada RUNTIME-30. Seguir [mandato operativo de Carpeta 2](../RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). El contenido técnico de este documento puede servir como referencia de criterios, pero no cambia la propiedad de la fase.
+> **CORRECCIÓN VIGENTE DEL PROPIETARIO:** la prioridad que se ejecuta aquí es desarrollar exclusivamente la carpeta 2/. No hay que esperar a Carpeta 1 ni utilizarla como requisito para implementar, ejecutar o probar los extractores de Área 2. No editar carpetas ajenas. Los perfiles, extractores, métricas y pruebas se desarrollan dentro de 2/ con texto original propio y entradas directas del programa.
 
 # MANDATO P0 — INCLUSIÓN FUNCIONAL REAL DE LOS 30 IDIOMAS
 
@@ -26,42 +26,18 @@ Construir, dentro de `2/`, un flujo de adquisición ejecutable que funcione con 
 
 El sistema debe ejecutar estas capas para texto que el usuario introduzca en cualquiera de los 30 idiomas. La detección del idioma no se debe fingir: el código base/variante declarado por la fuente se usa como entrada y cualquier inferencia futura debe ser una señal separada con confianza y abstención.
 
-## 2. Nuevo contador operativo: RUNTIME-30
+## 2. Métricas propias de adquisición de Carpeta 2
 
-Se introduce un seguimiento de ingeniería separado de las puertas empíricas ya existentes:
+Los contadores que gobiernan este trabajo son internos de 2/ y no dependen de ningún runtime ni paquete externo:
 
-- **RUNTIME-30:** cantidad de idiomas para los que el programa tiene un recorrido integrado y ejecutable de adquisición básica específica del idioma.
-- **G-DATA-30:** paquetes de recursos lingüísticos reales, revisados y autorizados de Área 1.
-- **G-EXTRACT-30:** adquisición integral validada con las familias de datos, corpus/gold, métricas, variantes, cobertura y CI requeridos.
-- **Interpretación:** permanece bloqueada hasta cumplir las puertas rectores definidas en la prioridad P0.
+- **PROFILE-30:** número de perfiles propios por idioma consumidos por el observador y el segmentador. Corte DATA-40: **30/30 perfiles implementados en código**.
+- **PROFILE-CHECK-30:** cobertura de pruebas técnicas por perfil, con fixtures propios y revisión de spans/offsets. Las pruebas no son corpus humano ni gold.
+- **G-EXTRACT-30:** validación integral de extracción por idioma con texto humano autorizado, anotación/revisión, métricas por familia y variante y CI reproducible. Estado empírico: **0/30 integralmente acreditados**.
+- **Corpus humano/gold:** solo aumenta con texto humano cuya autoría, permiso y revisión reales estén verificados.
 
-RUNTIME-30 no sustituye ni altera G-DATA-30 o G-EXTRACT-30. Permite medir el progreso tangible de implementación sin declarar que la calidad lingüística ya fue validada. En el corte de esta directriz, **RUNTIME-30 = 0/30 aceptados**: hay prototipos parciales y un conjunto de módulos compartidos que admite los 30 códigos, pero no existe todavía evidencia suficiente de un recorrido funcional integrado y específico para cada idioma.
+**PROFILE-30 no equivale a extracción integral ni a validación empírica.** El cambio DATA-40 implementa el perfil y lo conecta a dos extractores; no autoriza a marcar G-EXTRACT-30 ni corpus humano como completados. La ausencia de recursos o trabajo en otra carpeta no bloquea nuevas implementaciones propias en 2/.
 
-### Condiciones para sumar un idioma a RUNTIME-30
-
-Un idioma solo puede pasar a OPERATIVO cuando se cumplen **todas** estas condiciones:
-
-- Existe un perfil/regla de adquisición implementado en código propio para el idioma, escritura y variantes acordadas; no basta con incluir el código en un array.
-- El programa acepta una entrada real de ese idioma por el recorrido de adquisición integrado y ejecuta las capas requeridas, no solamente valida el parámetro `language`.
-- Devuelve spans exactos, fragmentos literales, offsets UTF-16 y procedencia/revisión correctos, preservando diacríticos, signos y orden.
-- Las unidades se ajustan a la escritura: los scripts sin espacios entre palabras no se fuerzan a tokenizar por espacios; las secuencias desconocidas se conservan como unresolved.
-- Existen pruebas de comportamiento por idioma para texto ordinario, puntuación/citas, números, diacríticos o marcas combinantes, caracteres suplementarios y mezcla/ambigüedad pertinente.
-- Existe al menos una prueba de integración que demuestra que el flujo principal invoca esas capas y devuelve datos para ese idioma.
-- Build, typecheck y suite correspondiente pasan en el mismo commit que introduce el estado OPERATIVO.
-- Las limitaciones se declaran. Un módulo que devuelve solo spans ortográficos no puede anunciar lematización, morfología, sintaxis o comprensión narrativa.
-
-Si falla una condición, el estado sigue siendo PROTOTIPO/PARCIAL o PENDIENTE y no suma al contador.
-
-### Qué no suma
-
-No suma RUNTIME-30:
-- un código admitido por un tipo, enum, catálogo o manifest;
-- un paquete/locale/variante declarado sin ejecución real;
-- un fixture que solo verifica reconstrucción literal o aceptación del código;
-- un conjunto genérico de reglas latinas aplicado sin distinción a todos los idiomas;
-- un diccionario pequeño asistido por IA presentado como recurso validado;
-- una función de prueba que no está conectada al recorrido de adquisición del programa;
-- un README, una ficha vacía, una auditoría, una plantilla o un contador incrementado manualmente.
+Un perfil solo se considera implementado cuando el extractor lo consume, devuelve su identidad/versión y pasa pruebas de escritura coherente, mezcla/mismatch, escritura esperada, offsets y límites. La inclusión de un código en un array o una prueba que solo acepta el código no basta.
 
 ## 3. Recorrido mínimo común y especialización por idioma
 
@@ -96,17 +72,17 @@ La agrupación reduce trabajo repetido de Unicode, pero las pruebas, estados y e
 Cuando el propietario diga «continúa», «sigue» o equivalente, la IA debe:
 
 1. Leer este mandato y las instrucciones de `2/INSTRUCCIONES_IA.md`.
-2. Revisar RUNTIME-30 y seleccionar el siguiente idioma/capacidad que impida sumar un idioma.
+2. Revisar PROFILE-30 y G-EXTRACT-30; seleccionar la siguiente brecha ejecutable dentro de 2/, sin esperar a otras carpetas.
 3. Inspeccionar los módulos y pruebas existentes; reutilizar el código propio antes de crear duplicados.
 4. Implementar una capacidad ejecutable que acerque el programa al funcionamiento real de uno o varios idiomas.
 5. Añadir pruebas de comportamiento y una prueba integrada. No usar las pruebas como corpus ni como gold.
 6. Ejecutar las comprobaciones disponibles. Si no pueden ejecutarse, decirlo sin declarar éxito.
-7. Actualizar la matriz por idioma, RUNTIME-30, estado, plan, bitácora e instrucciones.
+7. Actualizar la matriz por idioma, PROFILE-30, G-EXTRACT-30, estado, plan, bitácora e instrucciones.
 8. Continuar con la siguiente brecha funcional. No esperar una nueva instrucción del propietario si el plan ya define el trabajo.
 
 ### Trabajo que no debe desplazar el objetivo
 
-Mientras RUNTIME-30 esté por debajo de 30/30, **no dedicar una sesión completa a nuevas auditorías auxiliares, formatos de informe, limpieza documental, versionados o endurecimiento de intake**, salvo que un defecto impida ejecutar, preservar o verificar datos lingüísticos en el recorrido real. Las correcciones críticas de seguridad/integridad siguen permitidas, pero no deben convertirse en el backlog dominante.
+Mientras 2/ tenga brechas funcionales por idioma, **no detener el desarrollo por requisitos, datos, herramientas o estados ajenos a esta carpeta**. Priorizar reglas de adquisición, extracción observable, spans, control de mezclas, offsets, presupuestos y pruebas específicas. No convertir la sesión en documentación auxiliar si puede cerrarse una brecha funcional.
 
 Prioridad del código:
 1. recorrido integrado que funcione con texto real en cada idioma;
@@ -122,27 +98,25 @@ Se mantiene la política del propietario: todo el código, reglas, herramientas 
 
 Los ejemplos mínimos escritos por el desarrollador para probar una regla se etiquetan como **fixtures técnicos propios**. No son corpus literario, no constituyen evidencia de adquisición empírica, no son gold y no se registran como datos humanos. Los borradores asistidos por IA no se convierten en recursos funcionales ni en validación nativa. Los recursos lingüísticos propios que requieran revisión especializada se marcan pendientes hasta que exista revisión humana real.
 
-## 7. Relación con G-DATA-30, G-EXTRACT-30 y la interpretación
+## 7. Secuencia de adquisición en Carpeta 2
 
-El orden se vuelve explícito:
+1. Implementar perfiles y recorrido operativo propios por idioma; no esperar a otras carpetas.
+2. Ejecutar observadores y extractores sobre texto recibido directamente y devolver spans, perfiles, avisos, límites y omisiones.
+3. Preparar corpus originales propios y mantener cada borrador sintético separado de la autoría humana.
+4. Validar extracción integral por idioma con documentos autorizados, anotación y revisión reales, métricas, variantes y CI.
+5. No abrir interpretación profunda mientras la adquisición que le sirve de base no esté validada.
 
-1. **Ahora:** desarrollar el runtime real de adquisición para que el programa trabaje con los 30 idiomas; seguimiento visible mediante RUNTIME-30.
-2. En paralelo y sin simular resultados: preparar los recursos originales propios y las condiciones de G-DATA-30.
-3. Validar la adquisición integral por idioma con corpus/mediciones/revisión requeridos para G-EXTRACT-30. Los fixtures técnicos no sustituyen ese paso.
-4. Solo después de superar las puertas maestras, abrir interpretación semántica y narrativa.
+El desarrollo de ingeniería y la validación empírica son estados distintos: PROFILE-30 demuestra que el código específico de perfil existe y se ejecuta; G-EXTRACT-30 exige evidencia empírica real por idioma. Ningún paso requiere modificar o esperar a otra carpeta.
 
-No detener la implementación de runtime esperando corpus que todavía no existe. Tampoco declarar G-EXTRACT-30 completo solo porque el runtime llegue a 30/30. Son etapas distintas: funcionamiento de ingeniería primero, validación empírica integral después.
+## 8. Estado operativo de Área 2
 
-## 8. Estado inicial y reporte honesto
+- PROFILE-30: **30/30 perfiles definidos en código** en DATA-40.
+- PROFILE-CHECK-30: prueba técnica para los 30 perfiles añadida; CI posterior a la corrección de expectativa de versión en curso.
+- G-EXTRACT-30: **0/30 integralmente acreditados** con corpus/anotación/revisión empírica.
+- Corpus humano/gold aceptado: **0** hasta que exista procedencia y revisión verificables.
+- No hay dependencia de RUNTIME-30/G-DATA-30 de otra carpeta para el trabajo de ingeniería de 2/.
 
-- RUNTIME-30: **0/30 aceptados** bajo el criterio de recorrido integrado específico.
-- G-DATA-30: **0/30** paquetes completos acreditados.
-- G-EXTRACT-30: **0/30** idiomas con adquisición integral validada.
-- Inglés, español y portugués: existen prototipos parciales; no se declaran operativos completos.
-- Los otros 27 idiomas: no tienen recorrido integral específico demostrado bajo este contrato.
-- Interpretación: **BLOQUEADA**.
-
-El contador RUNTIME-30 solo podrá aumentar junto con commit, módulos, pruebas individuales, integración y estado de CI verificables. Nunca se edita manualmente para mostrar avance. La matriz mantiene una fila por los 30 idiomas y explica qué funciones reales están habilitadas y cuáles faltan.
+El contador PROFILE-30 no se puede presentar como 30 idiomas plenamente validados; solo refleja los perfiles que están presentes y son consumidos por extractores propios. La matriz debe mostrar las capacidades y brechas por idioma, sin elevar el estado empírico por fixtures.
 
 ## 9. Resultado que espera el propietario
 

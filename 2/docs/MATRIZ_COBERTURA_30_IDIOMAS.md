@@ -1,12 +1,15 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
-**Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
+**Matriz operativa de Carpeta 2:** adquisición, perfiles, extracción de señales y datasets propios en 30 idiomas. La integración posterior con otras áreas no es condición de desarrollo.
 **Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.
 
 ## 0. Prioridad P0 y seguimiento de las puertas 30/30
 
-**Secuencia obligatoria:** G-DATA-30 (paquetes lingüísticos reales de Área 1) → G-EXTRACT-30 (datos obtenidos desde textos fuente por Área 2) → interpretación correcta por Área 2. La Fase 2 permanece bloqueada hasta que ambas puertas alcancen 30/30 con evidencia individual por idioma y variante. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
+**Secuencia de Carpeta 2:** perfil ejecutable por idioma → extracción de señales desde texto fuente → adquisición integral evaluada con textos autorizados, variantes, anotación, revisión y métricas. No hay puerta previa de otra carpeta para el desarrollo de 2/. Ver [PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md](PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
 
-**Estado de corte documentado al 2026-11-30:**
+**Estado de corte documentado al 2026-12-02:**
+- PROFILE-30: **30/30 perfiles propios implementados y consumidos por los extractores** (DATA-40).
+- PROFILE-CHECK-30: prueba técnica de escritura esperada en 30/30 códigos base; no es corpus empírico.
+- G-EXTRACT-30: **0/30** con adquisición integral acreditada con corpus humano/gold, anotación y métricas.
 - G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
 - G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.
 - Interpretación: **BLOQUEADA** hasta que ambas puertas estén aprobadas en 30/30.

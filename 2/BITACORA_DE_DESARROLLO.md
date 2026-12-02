@@ -2797,3 +2797,16 @@ Se ejecutó [Area 2-3 narrative integration #46801494731](https://github.com/jmp
 **Fallo externo:** el workflow global termina en failure por errores TypeScript en `3/src/`; suite e integración de Carpeta 3 omitidas. No se modificó Carpeta 3.
 
 **Alcance:** borradores sintéticos, no corpus humano ni gold. No acredita precisión por variante. Puertas sin cambio: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.
+
+
+## 2026-12-02 — DATA-40: perfiles ejecutables y contraste de escritura en los 30 idiomas
+
+- **Objetivo:** dar al flujo propio de Carpeta 2 una regla consumida por runtime para cada idioma, sin depender de otra carpeta.
+- **Brecha:** el extractor de unidades elegía la estrategia con tres condiciones especiales y aplicaba el resto de forma genérica; el observador no contrastaba la etiqueta declarada con las escrituras realmente vistas.
+- **Implementación:** nuevo src/source-language-acquisition-profiles.ts con 30 perfiles (script esperado, dirección aproximada y estrategia de unidades). source-surface-observations.ts consulta el perfil y devuelve languageFit con estados consistent/mixed/mismatch/unverifiable/partial y avisos explícitos. source-text-units.ts consume la estrategia del perfil y devuelve languageProfileId y versión. No se modifica ni normaliza la fuente.
+- **Pruebas:** las 30 muestras técnicas propias comprueban el ajuste esperado. Se agregan regresiones para etiqueta incompatible (hindi declarado con escritura árabe), mezcla árabe/latina y fuente sin letras; la suite de unidades comprueba despacho por perfil para los 30 códigos.
+- **Archivos de código y prueba:** src/source-language-acquisition-profiles.ts, src/source-surface-observations.ts, src/source-text-units.ts, src/index.ts, tests/source-surface-observations.test.mjs, tests/source-text-units.test.mjs, tests/source-acquisition-gold-evaluation.test.mjs y package.json. Todo permanece en 2/.
+- **Versión:** paquete 0.12.91; perfiles 0.1.0; superficie 0.6.0; unidades 0.5.0; algoritmo de unidades versionado como project-language-profiled-orthographic-and-provisional-lexicon-2026-12.
+- **CI observada:** typecheck/build independiente de Carpeta 2 pasó en el commit 3141b0c1ac74fcb4762007bba5ae53c397015657. La primera suite de ese snapshot resultó 967/968 por una aserción obsoleta de sourceSurfaceVersion (esperaba 0.5.0, real 0.6.0). La aserción se corrigió en 05ff60ad3dafa1b7565d5b9fa75edc6f6bd6f5c2; la repetición está en curso, por lo que no se declara aún la suite aprobada.
+- **Límites:** PROFILE-30 30/30 significa perfiles en código y consumidos por extractores; los fixtures son sintéticos y no acreditan corpus humano, dialecto ni gold. G-EXTRACT-30 empírico continúa 0/30 hasta tener fuentes autorizadas, anotación, revisión y métricas reales.
+- **Dependencias:** ninguna dependencia de Carpetas 1 o 3 para desarrollar y probar 2/; no se modificó ninguna ruta fuera de 2/.

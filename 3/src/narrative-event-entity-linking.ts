@@ -50,6 +50,37 @@ export function linkNarrativeEventEntities(input: {
   const { report, entityMentions } = input;
   const events = report.eventCandidates;
   if (!Array.isArray(events)) throw new TypeError("El informe no contiene candidatos de acontecimientos.");
+  if (!Array.isArray(report.sentences)) {
+    throw new TypeError("El informe no contiene segmentos de oración verificables.");
+  }
+  const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
+  for (const sentence of report.sentences) {
+    if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
+        !sentence.evidence || !validEvidence(sentence.evidence) ||
+        sentenceByIndex.has(sentence.index)) {
+      throw new TypeError("El informe contiene una oración mal formada o un índice duplicado.");
+    }
+    sentenceByIndex.set(sentence.index, sentence);
+  }
+  const eventIds = new Set<string>();
+  for (const event of events) {
+    if (!event || typeof event.id !== "string" || !event.id.trim() ||
+        eventIds.has(event.id) || !Number.isSafeInteger(event.sentenceIndex) ||
+        !event.evidence || !validEvidence(event.evidence)) {
+      throw new TypeError("El informe contiene un acontecimiento mal formado o un identificador duplicado.");
+    }
+    eventIds.add(event.id);
+    const sourceSentence = sentenceByIndex.get(event.sentenceIndex);
+    if (!sourceSentence ||
+        event.evidence.projectId !== sourceSentence.evidence.projectId ||
+        event.evidence.documentId !== sourceSentence.evidence.documentId ||
+        event.evidence.revision !== sourceSentence.evidence.revision ||
+        event.evidence.start !== sourceSentence.evidence.start ||
+        event.evidence.end !== sourceSentence.evidence.end ||
+        event.evidence.excerpt !== sourceSentence.evidence.excerpt) {
+      throw new RangeError("La evidencia del acontecimiento no coincide con su oración de origen.");
+    }
+  }
   for (const mention of entityMentions) {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
@@ -58,11 +89,7 @@ export function linkNarrativeEventEntities(input: {
       throw new TypeError("Una mención de entidad está mal formada.");
     }
     const e = mention.evidence;
-    const sentences = report.sentences;
-    if (!Array.isArray(sentences)) {
-      throw new TypeError("El informe no contiene segmentos de oración verificables.");
-    }
-    const containingSentence = sentences.find(sentence =>
+    const containingSentence = report.sentences.find(sentence =>
       e.start >= sentence.evidence.start && e.end <= sentence.evidence.end
     );
     if (!containingSentence) {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {integrateNarrativeEventCharacterState} from "../dist/index.js";
 const synthetic_test={fixtureOrigin:"synthetic_test"};
-const evEvidence={projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"evento"};
+const evEvidence={projectId:"p",documentId:"d1",revision:1,start:0,end:6,excerpt:"evento"};
 const decisionEvidence={projectId:"p",documentId:"d1",revision:1,start:6,end:12,excerpt:"decide"};
 const impactEvidence={projectId:"p",documentId:"d1",revision:1,start:13,end:20,excerpt:"impacto"};
 const node={eventId:"e1",evidence:evEvidence,incomingTemporalEdgeIds:[],outgoingTemporalEdgeIds:[],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[]};

@@ -602,3 +602,37 @@ test("rejects an unknown language profile before temporal cue classification",()
   /30 perfiles lingüísticos admitidos/u
  );
 });
+
+test("keeps multiple preceding events as competing references instead of silently choosing one",()=>{
+ const report=analyze(
+  "Mara abrió la puerta. Leo encendió la luz. Después, Mara salió."
+ );
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ const relation=result.relations[0];
+ assert.equal(relation.relation,"unresolved");
+ assert.equal(relation.status,"ambiguous");
+ assert.equal(relation.referenceSelectionStatus,"ambiguous");
+ assert.equal(relation.referenceEventCandidateIds.length,2);
+ assert.equal(relation.referenceEventId,relation.referenceEventCandidateIds[1]);
+ assert.deepEqual(
+  relation.referenceEventCandidateIds,
+  report.eventCandidates.slice(0,2).map(event=>event.id)
+ );
+ assert.equal(relation.currentEventId,report.eventCandidates[2].id);
+ assert.ok(relation.referenceEventCandidateIds.every(id=>id!==relation.currentEventId));
+});
+
+test("does not include future events among candidate temporal references",()=>{
+ const report=analyze(
+  "Mara abrió la puerta. Después, Mara salió. Leo encendió la luz."
+ );
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ const relation=result.relations[0];
+ assert.equal(relation.referenceEventCandidateIds.length,1);
+ assert.equal(relation.referenceEventCandidateIds[0],report.eventCandidates[0].id);
+ assert.equal(relation.currentEventId,report.eventCandidates[1].id);
+ assert.ok(!relation.referenceEventCandidateIds.includes(report.eventCandidates[2].id));
+});
+

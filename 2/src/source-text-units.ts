@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
   readonly version: "0.5.0";
-  readonly algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-and-japanese-iteration-2026-12";
+  readonly algorithm: "project-language-profiled-orthographic-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"

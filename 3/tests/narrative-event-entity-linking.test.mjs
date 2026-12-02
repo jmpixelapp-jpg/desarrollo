@@ -80,7 +80,7 @@ test("rejects mention offsets that split a Unicode surrogate pair", () => {
  const unicodeReport=analyzeNarrativeSignals({requestId:"unicode-links",snapshot:unicodeSnapshot});
  const broken={entityId:"emoji",entityKind:"character",status:"supported",evidence:{
   projectId:unicodeSnapshot.projectId,documentId:unicodeSnapshot.documentId,
-  revision:unicodeSnapshot.revision,start:0,end:1,excerpt:"\\ud83d"
+  revision:unicodeSnapshot.revision,start:0,end:1,excerpt:"\ud83d"
  }};
  assert.throws(
   ()=>linkNarrativeEventEntities({report:unicodeReport,entityMentions:[broken]}),

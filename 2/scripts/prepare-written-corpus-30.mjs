@@ -166,6 +166,12 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   const longFormDocuments = documents.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
   const longFormParagraphCounts = longFormDocuments.map(item => item.paragraphCount);
+  const dialogueDocuments = documents.filter(item => item.family === "dialogue-corpus");
+  const dialogueCountsByTag = targetCatalog.targets.map(target => ({
+    language: target.baseLanguage,
+    variant: target.languageTag,
+    count: dialogueDocuments.filter(item => item.variant === target.languageTag).length
+  }));
   const report = {
     schemaVersion: "1.0.0",
     reportId: "AREA2-DATA30-WRITTEN-CORPUS-ACQUISITION",
@@ -186,6 +192,13 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       minimumParagraphCount: Math.min(...longFormParagraphCounts),
       maximumParagraphCount: Math.max(...longFormParagraphCounts),
       averageParagraphCount: longFormParagraphCounts.reduce((sum, count) => sum + count, 0) / longFormParagraphCounts.length
+    },
+    dialogueStructure: {
+      documentCount: dialogueDocuments.length,
+      minimumPerTag: Math.min(...dialogueCountsByTag.map(item => item.count)),
+      maximumPerTag: Math.max(...dialogueCountsByTag.map(item => item.count)),
+      averagePerTag: dialogueCountsByTag.reduce((sum, item) => sum + item.count, 0) / dialogueCountsByTag.length,
+      tagsWithTwoDocuments: dialogueCountsByTag.filter(item => item.count === 2).length
     },
     variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"sample-present-not-dialect-certified"})),
     completeDocuments: documents.filter(item => item.status === "complete").length,

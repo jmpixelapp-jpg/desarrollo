@@ -157,3 +157,6 @@
 - Esto permite separar párrafos/unidades explícitamente delimitados por el documento; no es un segmentador lingüístico tailandés ni resuelve límites de oración dentro de una misma línea.
 - El campo histórico `sentenceCount` sigue contando segmentos heurísticos, incluidos los separados por salto de línea; la limitación queda documentada para evitar interpretarlo como segmentación lingüística completa.
 - Validación automatizada pendiente de CI.
+
+
+- Revisión posterior al commit inicial: se detectó que el patrón se había escrito con barras invertidas duplicadas y, por tanto, no reconocía saltos de línea reales. Se corrigió en `3a877033` para usar CR/LF efectivos. La validación CI de esta corrección queda pendiente.

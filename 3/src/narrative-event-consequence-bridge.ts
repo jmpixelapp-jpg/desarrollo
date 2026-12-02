@@ -69,7 +69,7 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   readonly causality: NarrativeCausalityAuditInput;
   readonly consequences: CharacterConsequencePropagationAuditInput;
 }): NarrativeEventConsequenceBridgeReport {
-  if (!input || typeof input !== "object" || !input.eventGraph || !input.causality || !input.consequences) {
+  if (!input || typeof input !== "object" || !input.eventGraph || !Array.isArray(input.eventGraph.events) || !input.causality || !input.consequences) {
     throw new TypeError("Se requieren grafo, auditoría causal y auditoría de impactos.");
   }
   const projectId = input.eventGraph.projectId;
@@ -94,7 +94,10 @@ export function bridgeNarrativeEventsAndConsequences(input: {
       throw new RangeError("Cada evento causal debe enlazar con el mismo eventId y evidencia exacta del grafo.");
     }
   }
+  const causalLinkIds = new Set<string>();
   const causalEdges: NarrativeEventCausalEdge[] = input.causality.links.map(link => {
+    if (causalLinkIds.has(link.linkId)) throw new RangeError("La entrada causal repite linkId.");
+    causalLinkIds.add(link.linkId);
     const cause = causalEvents.get(link.causeEventId);
     const effect = causalEvents.get(link.effectEventId);
     if (!cause || !effect || !graphEvents.has(link.causeEventId) || !graphEvents.has(link.effectEventId)) {

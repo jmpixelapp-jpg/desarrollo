@@ -52,3 +52,14 @@ Ahora el detector:
 - marca las formas léxicas ordinarias como `cueMorphology: "lexical-form"`.
 
 La condición de final de palabra reduce coincidencias internas como `yapılabilirlik`, pero no valida raíz, armonía vocálica, morfemas intermedios ni lectura modal. Es un detector de candidatos acotado, no un analizador morfológico turco.
+
+## Límites de palabra frente a prefijos negativos (checo y coreano)
+
+La revisión de coincidencias internas encontró que permitir cualquier posición dentro de palabra para checo y coreano era demasiado permisivo: la forma checa `ne` podía aparecer dentro de palabras como `konečně`, y la forma coreana `안` podía aparecer en `동안` sin funcionar como negación.
+
+Se restringió el comportamiento:
+- Checo: `ne` puede detectarse como prefijo solo al comienzo de una palabra; las demás formas checas conservan límites ordinarios.
+- Coreano: se eliminó la búsqueda interna general. Solo `않` conserva una regla acotada de prefijo de palabra para formas flexionadas como `않았다`; las demás pistas deben respetar límites ordinarios.
+- Chino, japonés y tailandés conservan búsqueda interna por sus convenciones de segmentación escrita, pero eso sigue siendo una fuente potencial de falsos positivos y requiere revisión por idioma.
+
+Se añadieron pruebas adversariales para `konečně`, `nepřišel`, `동안` y `않았다`. Estas reglas reducen dos falsos positivos concretos; no constituyen segmentación morfológica ni validación lingüística humana.

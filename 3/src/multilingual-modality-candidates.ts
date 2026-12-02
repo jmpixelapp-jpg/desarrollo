@@ -12,6 +12,7 @@ export interface ModalityCandidate {
  readonly contextEvidence:TextEvidence;
  readonly categoryAmbiguity:"single-category-lexical-cue"|"cross-category-ambiguous";
  readonly cueMorphology:"lexical-form"|"suffix-form";
+ readonly matchContext:"word-boundary-or-prefix"|"word-internal-context-required";
  readonly status:"lexical-candidate";
  readonly warning:string;
 }
@@ -98,10 +99,13 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
    const matchedForm=form.startsWith("-")?form.slice(1):form;
    const end=start+matchedForm.length,excerpt=snapshot.text.slice(start,end);
    if(normalize(excerpt)!==normalize(matchedForm))continue;
+   const before=start>0?Array.from(snapshot.text.slice(0,start)).at(-1):undefined;
+   const after=Array.from(snapshot.text.slice(end))[0];
+   const matchContext=(form.startsWith("-")&&language==="tr")||(!wordLike(before)&&!wordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
    const segment=bounds(snapshot.text,start,end);
    const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:segment.start,end:segment.end,excerpt:snapshot.text.slice(segment.start,segment.end)});
-   found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
+   found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,matchContext,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
   }
  }
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
@@ -113,5 +117,6 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  "No resuelve alcance, fuerza modal, negación modal, tiempo, aspecto, evidencialidad, ironía ni dependencia sintáctica.",
  "La búsqueda de sufijos turcos es una regla superficial de final de palabra para -abilir/-ebilir y -malı/-meli; no segmenta la morfología ni valida la raíz, armonía vocálica o función contextual.",
  "Conserva offsets UTF-16 y segmento ortográfico local; abreviaturas y puntuación no estándar pueden afectar la segmentación.",
+ "Las coincidencias modales adyacentes a letras/marcas/números se etiquetan word-internal-context-required; la coincidencia no confirma función modal, especialmente en escrituras sin separación regular.",
  "Cobertura de códigos significa inventario inicial, no comprensión lingüística validada."])});
 }

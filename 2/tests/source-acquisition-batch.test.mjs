@@ -490,3 +490,44 @@ test("rechaza un presupuesto inválido de marcas de puntuación en el lote", () 
     /maxPunctuationMarks/
   );
 });
+
+
+test("el recibo expone el ajuste de escritura y bloquea la variante cuando la etiqueta no coincide", () => {
+  const doc = makeDocument("hi", "hi", "doc-hi-mismatch", "مرحبا", {
+    evidence: { scriptTag: "Arab", direction: "rtl" }
+  });
+  const result = observeSourceAcquisitionBatch(batch([doc]));
+  const receipt = result.documents[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "hi");
+  assert.equal(result.status, "partial");
+  assert.equal(receipt.extractionStatus, "complete");
+  assert.equal(receipt.languageFit.status, "mismatch");
+  assert.equal(receipt.languageFit.profileId, "hi-devanagari");
+  assert.deepEqual(receipt.languageFit.observedScripts, ["arabic"]);
+  assert.equal(variant.profileFitStatusCounts.mismatch, 1);
+  assert.equal(variant.profileFitStatusCounts.consistent, 0);
+  assert.equal(variant.readyForGoldAnnotation, false);
+  assert.ok(variant.missingRequirements.some(item => item.includes("ajuste de perfil mismatch")));
+});
+
+test("el recibo y la cobertura preservan escrituras mixtas como revisión, no como idioma inferido", () => {
+  const doc = makeDocument("ar", "ar-EG", "doc-ar-mixed", "مرحبا English", {
+    evidence: { scriptTag: "Arab", direction: "rtl" }
+  });
+  const result = observeSourceAcquisitionBatch(batch([doc]));
+  const receipt = result.documents[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "ar-EG");
+  assert.equal(receipt.languageFit.status, "mixed");
+  assert.deepEqual(receipt.languageFit.observedScripts, ["arabic", "latin"]);
+  assert.equal(variant.profileFitStatusCounts.mixed, 1);
+  assert.equal(variant.readyForGoldAnnotation, false);
+  assert.ok(result.warnings.some(item => item.includes("doc-ar-mixed") && item.includes("mixed")));
+});
+
+test("el recibo conserva el perfil consistente cuando idioma y escritura declarados coinciden", () => {
+  const doc = makeDocument("es", "es-ES", "doc-es-profile-ok", "El libro llegó.");
+  const result = observeSourceAcquisitionBatch(batch([doc]));
+  assert.equal(result.documents[0].languageFit.status, "consistent");
+  assert.equal(result.documents[0].languageFit.profileId, "es-latin");
+  assert.equal(result.variantCoverage.find(item => item.languageTag === "es-ES").profileFitStatusCounts.consistent, 1);
+});

@@ -17,6 +17,7 @@
 
 ## Nuevas versiones de adquisición
 
+- [Lote con perfiles de escritura por documento 0.3.0 (DATA-41)](docs/SOURCE_ACQUISITION_BATCH_0.3.0.md)
 - [Lote con familia punctuation-mark 0.2.0](docs/SOURCE_ACQUISITION_BATCH_0.2.0.md)
 - [Ingesta JSONL con familia punctuation-mark 0.2.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.2.0.md)
 - [Evaluación gold con familia punctuation-mark 0.3.0](docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.3.0.md)

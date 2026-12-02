@@ -6,6 +6,7 @@ import {
   type NarrativeSourceSnapshot
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
+import type { SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
   from "./source-punctuation-observations.js";
 import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
@@ -80,6 +81,7 @@ export interface SourceAcquisitionBatchVariantCoverage {
   readonly readyForGoldAnnotation: boolean;
   readonly missingRequirements: readonly string[];
   readonly familyMetrics: readonly SourceAcquisitionBatchFamilyMetrics[];
+  readonly profileFitStatusCounts: Readonly<Record<SourceLanguageFitResult["status"], number>>;
 }
 
 export interface SourceAcquisitionBatchLanguageCoverage {
@@ -105,6 +107,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
   readonly partition: SourceAcquisitionPartition;
   readonly scriptTag: string;
   readonly direction: "ltr" | "rtl";
+  readonly languageFit: SourceLanguageFitResult;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
@@ -115,7 +118,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.2.0";
+  readonly version: "0.3.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -141,6 +144,7 @@ interface ObservedBatchDocument {
   readonly input: ValidatedBatchDocument;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
   readonly partialFamilies: readonly SourceAcquisitionFamily[];
+  readonly languageFit: SourceLanguageFitResult;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly warningCount: number;
@@ -165,7 +169,7 @@ export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily
   "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.2.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.3.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -528,7 +532,8 @@ function buildNotReceivedVariantCoverage(
     meetsMinimumCorpusStructure: false,
     readyForGoldAnnotation: false,
     missingRequirements: Object.freeze(missing),
-    familyMetrics: buildFamilyMetrics([])
+    familyMetrics: buildFamilyMetrics([]),
+    profileFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 })
   });
 }
 
@@ -610,6 +615,15 @@ function buildVariantCoverage(
   const directions = [...new Set(documents.map(item => item.input.evidence.direction))].sort() as Array<"ltr" | "rtl">;
   const resourceIds = [...new Set(documents.map(item => item.input.evidence.sourceResourceId))].sort();
   const missing: string[] = [];
+  const profileFitStatusCounts: Record<SourceLanguageFitResult["status"], number> = {
+    consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0
+  };
+  for (const document of documents) {
+    profileFitStatusCounts[document.languageFit.status] += 1;
+    if (document.languageFit.status !== "consistent") {
+      missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": ajuste de perfil " + document.languageFit.status + ".");
+    }
+  }
   if (documents.length < MIN_SOURCE_ACQUISITION_DOCUMENTS_PER_VARIANT) {
     missing.push("Se requieren al menos " + MIN_SOURCE_ACQUISITION_DOCUMENTS_PER_VARIANT + " documentos completos.");
   }
@@ -643,7 +657,8 @@ function buildVariantCoverage(
     meetsMinimumCorpusStructure,
     readyForGoldAnnotation: meetsMinimumCorpusStructure,
     missingRequirements: Object.freeze(missing),
-    familyMetrics: buildFamilyMetrics(documents)
+    familyMetrics: buildFamilyMetrics(documents),
+    profileFitStatusCounts: Object.freeze({ ...profileFitStatusCounts })
   });
 }
 
@@ -715,6 +730,7 @@ export function observeSourceAcquisitionBatch(
       input: document,
       familyCounts,
       partialFamilies,
+      languageFit: extraction.languageFit,
       extractionStatus: extraction.status,
       processedTextUnits: extraction.processedTextUnits,
       warningCount: extraction.warnings.length,
@@ -780,6 +796,7 @@ export function observeSourceAcquisitionBatch(
       partition: document.input.evidence.partition,
       scriptTag: document.input.evidence.scriptTag,
       direction: document.input.evidence.direction,
+      languageFit: document.languageFit,
       extractionStatus: document.extractionStatus,
       processedTextUnits: document.processedTextUnits,
       familyCounts: document.familyCounts,
@@ -790,13 +807,14 @@ export function observeSourceAcquisitionBatch(
   );
 
   const anyPartial = observed.some(item => item.extractionStatus === "partial");
+  const anyProfileFitNeedsReview = observed.some(item => item.languageFit.status !== "consistent");
   return Object.freeze({
     intake: "narrative-intelligence/source-acquisition-batch",
     version: SOURCE_ACQUISITION_BATCH_VERSION,
     sourceSurfaceVersion: SOURCE_SURFACE_OBSERVATIONS_VERSION,
     projectId,
     status: observed.length === 0 ? "empty" :
-      anyPartial || !variantCoverage.every(item => item.meetsMinimumCorpusStructure) ? "partial" : "complete",
+      anyPartial || anyProfileFitNeedsReview || !variantCoverage.every(item => item.meetsMinimumCorpusStructure) ? "partial" : "complete",
     documentCount: observed.length,
     expectedVariantCount: targetVariants.size,
     totalTextUnits,
@@ -807,9 +825,12 @@ export function observeSourceAcquisitionBatch(
     gateEffect: "none",
     warnings: Object.freeze([
       "El lote solo procesa snapshots con referencias de derechos, privacidad, originalidad y revisión declaradas; Área 2 no autentica contratos, identidades ni competencia de revisores.",
-      "sourceSha256 y canonicalTextSha256 se validan por formato; la verificación de bytes/hash corresponde al intake y auditor de Área 1. canonicalTextByteLength sí se contrasta con UTF-8 del snapshot recibido.",
+      "sourceSha256 y canonicalTextSha256 se validan por formato; el ingreso del recurso debe verificar sus bytes y hash antes de esta observación. canonicalTextByteLength sí se contrasta con UTF-8 del snapshot recibido.",
       "observed significa que el extractor produjo observaciones para los documentos recibidos; no significa precisión lingüística, corpus representativo ni validación gold.",
-      "readyForGoldAnnotation solo indica que una variante alcanza el mínimo estructural de documentos/fuentes/creadores/géneros/particiones y extracción completa; no equivale a anotación gold ni abre G-EXTRACT-30."
+      "readyForGoldAnnotation solo indica que una variante alcanza mínimos estructurales, extracción completa y perfil de escritura consistente; no equivale a anotación gold ni abre G-EXTRACT-30.",
+      "languageFit compara la escritura y dirección observadas con el perfil base declarado. mixed, mismatch, unverifiable o partial exigen revisión y bloquean readyForGoldAnnotation; no se corrige ni descarta el texto automáticamente.",
+      ...observed.filter(item => item.languageFit.status !== "consistent")
+        .map(item => item.input.snapshot.documentId + ": ajuste de perfil " + item.languageFit.status + " (" + item.languageFit.profileId + ").")
     ]),
     omissions: Object.freeze(observed.length === 0
       ? ["No se recibieron documentos; las 30 filas de languageCoverage y todas las variantes objetivo permanecen not-received."]

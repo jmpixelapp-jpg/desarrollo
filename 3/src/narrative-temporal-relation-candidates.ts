@@ -37,10 +37,15 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "sedan","då","apoi","poté","ต่อมา","பிறகு"
   ]),
   simultaneous: Object.freeze([
-    "meanwhile","at the same time","mientras tanto","al mismo tiempo","pendant ce temps",
-    "gleichzeitig","тем временем","同時に","与此同时","في الوقت نفسه","در همان زمان",
-    "उसी समय","একই সময়ে","aynı zamanda","w tym samym czasie","samtidigt","samtidig",
-    "în același timp","současně","ในเวลาเดียวกัน","அதே நேரத்தில்"
+    "meanwhile","at the same time","mientras tanto","al mismo tiempo","simultáneamente",
+    "pendant ce temps","en même temps","simultanément","währenddessen","gleichzeitig",
+    "zur gleichen zeit","тем временем","одновременно","в то же время","同時に","その間に",
+    "与此同时","同时","في الوقت نفسه","في نفس الوقت","بالتزامن","در همان زمان","در همین حال",
+    "همزمان","उसी समय","इस बीच","একই সময়ে","এদিকে","اسی دوران","اسی وقت","bu sırada",
+    "aynı zamanda","w międzyczasie","w tym samym czasie","jednocześnie","under tiden",
+    "samtidigt","i mellomtiden","på samme tid","în același timp","între timp","simultan",
+    "současně","mezitím","ve stejnou dobu","ในเวลาเดียวกัน","ในขณะเดียวกัน","พร้อมกัน",
+    "அதே நேரத்தில்","இதற்கிடையில்"
   ]),
   unresolved: Object.freeze([])
 });

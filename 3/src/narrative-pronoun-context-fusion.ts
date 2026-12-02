@@ -116,7 +116,7 @@ export function fuseNarrativePronounContexts(input: {
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
     const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous";
-    const candidates = candidateIds.map(entityId => {
+    const candidates = candidateIds.map((entityId:string) => {
       const continuityRecurrence = continuityIds.has(entityId);
       const eventCoLocation = eventIds.has(entityId);
       const dialogueParticipantMatch = dialogueIds.has(entityId);
@@ -130,7 +130,7 @@ export function fuseNarrativePronounContexts(input: {
       });
     });
     const hasConvergence = candidates.some((candidate: NarrativePronounFusedCandidate) => candidate.independentContextCount >= 2);
-    const hasAnySignal = candidates.some(candidate => candidate.independentContextCount > 0);
+    const hasAnySignal = candidates.some((candidate:NarrativePronounFusedCandidate) => candidate.independentContextCount > 0);
     const contextAgreement = ambiguous ? "ambiguous-source" as const :
       hasConvergence ? "convergent" as const :
       hasAnySignal ? "partial" as const : "no-agreement" as const;

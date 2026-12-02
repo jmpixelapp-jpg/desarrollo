@@ -129,3 +129,9 @@ La revisión 2bd2f93b042d7a2640296337af37582f49469ea6 del workflow [Cross-area c
 Se corrigió scripts/verify-own-relative-complement-60.mjs porque contenía escapes literales de backtick e interpolación que causaban un SyntaxError al importar su suite. Commit del arreglo: 5d4108dff73ede1f5cccbefaebb938f21e6dcc77.
 
 **Resultado global:** workflow #46801357232 concluyó con fallo en **Type-check and build Folder 3 independently**; las pruebas posteriores de Área 3 y la integración se omitieron. El estado de Carpeta 1 sí fue verde en typecheck/build y suite. RUNTIME-30 continúa abierto; esta mejora no equivale a aceptación integral de los 30 idiomas.
+
+## Integración bidi al pipeline — CI #46801614344 (2026-12-02)
+
+Se agregó un caso a tests/runtime-30-integration.test.mjs que procesa texto mixto inglés/hebreo mediante segmentTextDocument y buildCanonicalTextDocumentModel, y después invoca profileUnicodeScriptAndDirection. Verifica isolate equilibrado, isolate abierto, balance estructural y offsets absolutos UTF-16 sin alterar el texto.
+
+**Evidencia CI:** [workflow #46801614344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801614344), commit faeac7968ca93625ef4c60aa913bba55de807785: typecheck/build de Carpeta 1 **success** y suite de Carpeta 1 **success**. El workflow completo no fue verde porque el typecheck de Carpeta 3 falló; no se ejecutaron las pruebas posteriores de Área 3 ni la integración cruzada. RUNTIME-30 permanece abierto.

@@ -35,3 +35,10 @@ Cuatro pruebas: conteos/cobertura; rechazo de span distributivo alterado; rechaz
 ## Estado
 
 Borradores originales asistidos por IA, estado `candidate`; revisión por hablantes competentes pendiente, derechos pendientes de revisión humana y privacidad pendiente. No son corpus empírico humano, gold, recursos aprobados ni paquetes integrados (`packageIntegration=false`). No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — workflow #46820129234
+
+Ejecución [Cross-area contract integration #46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820129234) sobre el commit `15b1e4a2143d24dc5d9861335935a0e82b8d9299`: **SUCCESS**. Carpeta 1 type-check/build PASS y suite **1240/1240 PASS**, incluidos los cuatro tests de este lote (cobertura 30 idiomas, span distributivo, span colectivo e IDs duplicados). Carpeta 2 **1019/1019 PASS**; Carpeta 3 **1569/1569 PASS**; integración cruzada **23/23 PASS**. También pasaron auditoría de los 30 paquetes, verificación de muestras base, ingesta local, interpretación de borradores de los 30 idiomas y auditoría del corpus QA 30 idiomas/97 variantes.
+
+La CI demuestra build, integridad estructural y regresión automatizada; no sustituye la revisión lingüística competente. Los registros se mantienen como borradores IA `candidate`, con revisión nativa, derechos y privacidad pendientes; no son corpus empírico humano, gold, recursos aprobados ni paquetes integrados. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {bridgeMultilingualEventsToParticipants} from "../src/multilingual-event-participant-bridge.js";
 const base={projectId:"p",documentId:"d",revision:1};
+const snapshot={...base,language:"es",text:"Ana abre la puerta",sourceFormat:"txt"};
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});
-function eventLink(overrides={}){return {eventId:"evt1",eventEvidence:ev(0,12,"Ana abre la puerta"),entityId:"e1",entityKind:"person",mentionEvidence:ev(0,3,"Ana"),status:"candidate",relation:"co-occurs-in-sentence",linkBasis:"same-sentence-cooccurrence",semanticRole:"not-assessed",...overrides};}
+function eventLink(overrides={}){return {eventId:"evt1",eventEvidence:ev(0,18,"Ana abre la puerta"),entityId:"e1",entityKind:"person",mentionEvidence:ev(0,3,"Ana"),status:"candidate",relation:"co-occurs-in-sentence",linkBasis:"same-sentence-cooccurrence",semanticRole:"not-assessed",...overrides};}
 function depLink(overrides={}){return {mentionId:"m1",entityId:"e1",propositionId:"p1",participantId:"part1",dependencyRelationId:"rel1",mentionEvidence:ev(0,3,"Ana"),syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",evidenceMatch:"exact-span",annotationOrigins:["synthetic-test"],...overrides};}
-function input(es=[eventLink()],ds=[depLink()],overrides={}){return {eventEntities:{version:"0.2.0",links:es},entityDependencies:{version:"0.3.0",...base,links:ds,...overrides}};}
+function input(es=[eventLink()],ds=[depLink()],overrides={}){return {snapshot,eventEntities:{version:"0.2.0",links:es},entityDependencies:{version:"0.3.0",...base,links:ds,...overrides}};}
 test("joins cooccurring entity with explicit dependency annotation",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.counts.links,1);assert.equal(r.links[0].participantId,"part1");});
 test("preserves cooccurrence as candidate rather than semantic certainty",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink({status:"ambiguous"})]));assert.equal(r.links[0].eventAssociationStatus,"ambiguous");});
 test("keeps syntactic function and semantic role separate",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.links[0].syntacticFunction,"subject");assert.equal(r.links[0].participantRole,"agent");});
@@ -17,3 +18,9 @@ test("rejects incompatible snapshots",()=>{const r=input();r.entityDependencies.
 test("provenance of synthetic dependency link is counted",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.counts.syntheticLinks,1);});
 test("does not create a link from ambiguous entity mention to arbitrary participant",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink()], [depLink(),depLink({dependencyRelationId:"rel2",participantId:"part2"})]));assert.equal(r.counts.links,0);assert.equal(r.counts.unmatchedEventLinks,1);});
 test("same entity ID with different mention span does not link",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink()],[depLink({mentionEvidence:ev(4,7,"abr")})]));assert.equal(r.counts.links,0);assert.deepEqual(r.unmatchedEventLinkIndexes,[0]);});
+
+test("rejects same-length forged event excerpt against snapshot",()=>{const r=input();r.eventEntities.links[0].eventEvidence={...ev(0,18,"Ana abre la puerta"),excerpt:"Xna abre la puerta"};assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("rejects forged mention excerpt against snapshot",()=>{const r=input();r.eventEntities.links[0].mentionEvidence=ev(0,3,"Xna");assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("rejects forged dependency mention excerpt against snapshot",()=>{const r=input();r.entityDependencies.links[0].mentionEvidence=ev(0,3,"Xna");assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("rejects snapshot identity mismatch",()=>{const r=input();r.snapshot.revision=2;assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("requires the original document snapshot",()=>{const r=input();delete r.snapshot;assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});

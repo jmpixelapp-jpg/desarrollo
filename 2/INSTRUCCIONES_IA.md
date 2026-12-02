@@ -616,3 +616,13 @@ CI de Área 2 snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: 993/993 pass;
 ### Última CI de Área 2 — HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`
 
 Ejecución [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566): typecheck/build de `2/` success; suite **993/993 pass**; auditoría QA 30/97 success. La integración se bloqueó por errores de TypeScript en `3/` (document continuity y pronoun continuity); no corregir esos módulos desde esta tarea. Continuar únicamente adquisición en `2/`.
+
+## 19. Continuidad DATA-48 — no confundir tags con soporte regional
+
+El módulo `src/source-language-variant-acquisition.ts` clasifica los 97 tags y reporta la cobertura regional real. Los informes DATA-46/47 incluyen `variantProfile` y `variantAssessment(s)`. El objetivo de esta etapa no es solo aceptar el tag, sino medir si la muestra corresponde a señales escriturales esperadas.
+
+**Alcance implementado hoy:** contraste limitado de simplificado/tradicional para ocho tags zh. La tabla de marcadores es una señal interna, parcial y no transformadora; nunca etiquetar una muestra como íntegramente correcta solo por esos caracteres. Para los otros 89 tags, mantener `base-language-rules-only` y `not-profiled`; para tags base usar `not-applicable`. Los alias `nb`/`nn` permanecen en fallback `no`.
+
+**Siguiente P0:** obtener documentos originales propios autorizados para cada variante y usar recibos de DATA-47 para identificar brechas. Construir perfiles regionales adicionales solo a partir de señales verificables en muestras propias, con fixtures QA diferenciados de corpus humano y revisión competente. No inventar dialectos, revisiones o muestras humanas y no iniciar interpretación. G-DATA-30/G-EXTRACT-30 siguen 0/30.
+
+Documentación: `docs/DATA_48_VARIANT_AWARE_ACQUISITION_PROFILES_0.1.0.md`. Confirmar CI del HEAD exacto antes de declarar aceptación.

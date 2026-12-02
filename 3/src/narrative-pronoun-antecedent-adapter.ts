@@ -149,7 +149,7 @@ function adaptFinding(
   }
   const candidates: NarrativePronounCandidate[] = [];
   const seen = new Set<string>();
-  const seenMentionRanges: Array<{ start: number; end: number }> = [];
+  const seenMentionRanges = new Set<string>();
   for (let candidateIndex = 0; candidateIndex < value.candidates.length; candidateIndex += 1) {
     const candidate = value.candidates[candidateIndex];
     if (!isRecord(candidate) || !isRecord(candidate.mention)) {

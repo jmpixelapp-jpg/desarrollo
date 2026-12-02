@@ -147,7 +147,8 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       !s.projectId?.trim() || !s.documentId?.trim()) throw new TypeError("snapshot documental inválido.");
   if (s.language === "und" || !Object.hasOwn(NARRATIVE_SIGNAL_LEXICONS, s.language)) throw new TypeError("Se requiere uno de los 30 idiomas objetivo.");
   if (s.text.length > MAX_NARRATIVE_SIGNAL_TEXT_UNITS) throw new RangeError("El texto supera el límite de 1.000.000 unidades UTF-16.");
-  const language = s.language as Language;\n  const l = NARRATIVE_SIGNAL_LEXICONS[language];
+  const language = s.language as Language;
+  const l = NARRATIVE_SIGNAL_LEXICONS[language];
   const ranges = dialogueRanges(s.text);
   const signals: NarrativeSignal[] = [];
   const sentences: NarrativeSentence[] = [];

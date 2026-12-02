@@ -1577,6 +1577,6 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Añadir `letterStructure` para medir 194 cartas y dos por tag.
 - [x] Ampliar las pruebas para cobertura, unicidad, procedencia y adquisición integrada.
 - [x] Actualizar manifiesto, versión del paquete e instrucciones.
-- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición DATA-66 por GitHub Actions.
+- [x] Confirmar typecheck/build de Área 2, suite y auditoría QA: run #46837540784, 1.026/1.026 pruebas pass; 873/873 completos, 0 parciales, 201.338 unidades y 0 mismatches de escritura/dirección.
 
-**Siguiente tarea tras CI:** crear un tercer diálogo original e independiente en cada uno de los 97 tags y procesarlo. No iniciar interpretación.
+**Siguiente tarea:** crear un tercer diálogo original e independiente en cada uno de los 97 tags y procesarlo. La interpretación permanece bloqueada.

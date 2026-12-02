@@ -211,3 +211,11 @@
 - Se añadió la misma protección de límites UTF-16 que ya existe en el adaptador de menciones: los offsets no pueden dividir un par sustituto de un carácter Unicode suplementario. Esto evita aceptar fragmentos parciales de caracteres representados por dos unidades UTF-16.
 - Los fixtures sintéticos ahora incluyen explícitamente `projectId`; se agregaron regresiones para proyecto ajeno, identidad ausente y corte de par sustituto.
 - No se cambia el estado epistemológico: candidatos siguen sin confirmar y la compatibilidad gramatical permanece `not-assessed`. Textos sintéticos propios. Ejecución local/CI pendiente.
+
+
+## 2026-12-02 — integridad de menciones para continuidad de personajes
+
+- Se reforzó `narrative-context.ts`, que agrupa recurrencias de entidades previamente identificadas: ahora rechaza que una misma aparición textual (mismo proyecto, documento, revisión y rango) se atribuya a dos hallazgos distintos, aunque tengan IDs de entidad diferentes. Evita que la recurrencia consolide silenciosamente una colisión de identidad.
+- El analizador también rechaza offsets que dividen pares sustitutos UTF-16, incluso cuando se invoca directamente y no a través del adaptador upstream.
+- Se agregaron dos regresiones sintéticas: rango idéntico asignado a dos personajes y evidencia que corta un carácter suplementario.
+- La recurrencia sigue describiendo menciones ya resueltas; no confirma identidad, correferencia ni continuidad narrativa. Fixtures originales; ejecución local/CI pendiente.

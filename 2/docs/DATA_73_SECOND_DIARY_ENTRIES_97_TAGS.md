@@ -53,5 +53,5 @@ Los 97 textos son contenido original del proyecto creado con asistencia de IA. N
 
 ## Validación
 
-CI DATA-73 pendiente sobre el commit que integra el shard, preparador, suite y documentación. No declarar 1.552 escritos procesados hasta confirmar build/typecheck independiente de Carpeta 2, suite completa y auditoría QA de 30 idiomas / 97 tags. Si el workflow global falla por otra carpeta, separar explícitamente los resultados de Área 2.
+CI DATA-73 pendiente sobre el commit que integra el shard, preparador, suite y documentación. No declarar 1.552 escritos procesados hasta confirmar build/typecheck independiente de Carpeta 2, suite completa y el resumen `DATA-30_ACQUISITION_SUMMARY` de la prueba integrada `written-corpus-30`. El workflow también ejecuta `audit:assistant-corpus`, pero ese comando audita un piloto separado de 291 registros; no es una auditoría de los 1.552 escritos de este corpus. Si el workflow global falla por otra carpeta, separar explícitamente los resultados de Área 2.
 

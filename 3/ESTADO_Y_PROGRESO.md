@@ -1259,3 +1259,13 @@ Las últimas correcciones eliminaron los tres fallos residuales de la iteración
 Este PASS acredita compilación e integridad de las pruebas automatizadas de Carpeta 3 en el commit indicado. **No** acredita comprensión lingüística humana, precisión semántica ni cobertura de corpus real para los 30 idiomas. La cobertura de idioma en inventarios/fixtures sigue siendo distinta de comprensión validada.
 
 Siguiente fase: ampliar evaluación contrastiva y corpus de textos reales por idioma, con anotaciones humanas, métricas de precisión/recall y análisis de falsos positivos; mantener separados los resultados sintéticos y los resultados humanos.
+
+
+## 2026-12-02 — endurecimiento del criterio global de evaluación de 30 idiomas
+
+- Auditoría del evaluador `multilingual-interpretation-evaluation.ts`: el estado global `complete` admitía que 29 idiomas estuvieran `not-evaluated`, siempre que al menos uno tuviera gold adjudicado. Eso podía presentar una evaluación parcial como completa.
+- Corregido: `complete` ahora exige que los 30 idiomas objetivo tengan estado `measured` (cobertura de unidades revisadas/adjudicadas); si falta cualquiera, el estado es `partial`. Si ninguno tiene gold revisado, sigue `not-evaluated`.
+- Añadidas regresiones: un único idioma evaluado no completa el total; un conjunto exhaustivamente revisado de los 30 idiomas sí puede alcanzar `complete` (incluidos negativos adjudicados sin positivos). La prueba usa fixtures sintéticos y no se presenta como corpus real.
+- Commits: lógica `d489d163896da861c7e313baed263aafecfd0ac6`; regresiones `8a753368247095128d16b003f18486fca60f2112`, `d19de9b9ab5d4249262cc8b96f847d53421a845c`.
+- CI posterior: workflows de Área 3 disparados por los commits de cambio aún en cola al documentar; no se declara PASS hasta inspeccionar ejecución del HEAD más reciente.
+- Próximo paso: usar corpus original con derechos/privacidad verificados y adjudicación humana independiente por idioma/variante/fenómeno; no rellenar la cobertura con traducciones de semillas compartidas ni fixtures.

@@ -52,7 +52,7 @@ export function analyzeNarrativeEntityRecurrence(input: NarrativeContextInput): 
   if (!Number.isSafeInteger(minOccurrences) || minOccurrences < 2 || minOccurrences > MAX_NARRATIVE_REFERENCE_MENTIONS) throw new RangeError("minOccurrences debe estar entre 2 y 10.000.");
   const groups = new Map<string, { entityKind: string; evidence: TextEvidence[] }>();
   const seen = new Set<string>();
-  const seenRanges = new Set<string>();
+  const seenRanges = new Map<string, string>();
   let processedMentions = 0;
   let excludedAmbiguousMentions = 0;
   for (let index = 0; index < input.entityMentions.length; index += 1) {
@@ -76,12 +76,15 @@ export function analyzeNarrativeEntityRecurrence(input: NarrativeContextInput): 
       throw new RangeError("La evidencia de entityMentions[" + index + "] no coincide con el snapshot exacto.");
     }
     const rangeKey = JSON.stringify([evidence.projectId, evidence.documentId, evidence.revision, evidence.start, evidence.end]);
-    if (seenRanges.has(rangeKey)) throw new RangeError("La misma aparición textual no puede atribuirse a más de un hallazgo de mención.");
-    seenRanges.add(rangeKey);
-    if (mention.status === "ambiguous") { excludedAmbiguousMentions += 1; continue; }
     const occurrenceKey = JSON.stringify([mention.entityId, evidence.start, evidence.end]);
     if (seen.has(occurrenceKey)) throw new RangeError("La misma mención de entidad y rango aparece duplicada.");
     seen.add(occurrenceKey);
+    const previousEntityId = seenRanges.get(rangeKey);
+    if (previousEntityId !== undefined && previousEntityId !== mention.entityId) {
+      throw new RangeError("La misma aparición textual no puede atribuirse a más de un hallazgo de mención.");
+    }
+    seenRanges.set(rangeKey, mention.entityId);
+    if (mention.status === "ambiguous") { excludedAmbiguousMentions += 1; continue; }
     processedMentions += 1;
     const group: { entityKind: string; evidence: TextEvidence[] } = groups.get(mention.entityId) ?? { entityKind: mention.entityKind, evidence: [] as TextEvidence[] };
     if (group.entityKind !== mention.entityKind) throw new RangeError("Una entidad no puede cambiar de entityKind dentro de la misma entrada.");

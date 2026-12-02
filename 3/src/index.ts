@@ -154,3 +154,4 @@ export * from "./narrative-indirect-reference-evidence.js";
 export * from "./narrative-pronoun-descriptive-context.js";
 export * from "./narrative-descriptive-reference-trails.js";
 export * from "./narrative-character-denomination-audit.js";
+export * from "./narrative-character-role-timeline.js";

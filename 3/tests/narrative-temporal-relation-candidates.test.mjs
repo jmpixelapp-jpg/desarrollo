@@ -84,7 +84,7 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   uk:["Він відкрив двері.","Тим часом","Він пішов."],
   ro:["Mara deschise ușa.","Între timp","Mara plecă."],
   cs:["On otevřel dveře.","Mezitím","On odešel."],
-  th:["เธอเปิดประตู","ในขณะเดียวกัน","เธอออก"],
+  th:["เธอเปิดประตู.","ในขณะเดียวกัน","เธอออก."],
   da:["Mara åbnede døren.","Samtidig","Mara forlod."],
   no:["Mara åpnet døren.","I mellomtiden","Mara dro."],
   ta:["அவள் கதவைத் திறந்தாள்.","இதற்கிடையில்","அவள் சென்றாள்."]

@@ -95,6 +95,40 @@ export const NARRATIVE_RELATION_TEMPORAL_MARKERS: Readonly<Record<Language, read
   ta: Object.freeze(["அதன் பிறகு","பின்னர்","அதற்கு முன்","முன்னர்","பிறகு"])
 });
 
+/** Marcadores explícitos de condición/hipótesis; no resuelven alcance ni estructura subordinada. */
+export const NARRATIVE_CONDITIONAL_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+ en:Object.freeze(["if","unless","provided that","would"]),
+ zh:Object.freeze(["如果","假如","除非","要是"]),
+ es:Object.freeze(["si","a menos que","con tal de que","en caso de que"]),
+ fr:Object.freeze(["si","à moins que","à condition que","au cas où"]),
+ de:Object.freeze(["wenn","falls","sofern","es sei denn"]),
+ ru:Object.freeze(["если","если бы","при условии","разве что"]),
+ ja:Object.freeze(["もし","なら","場合","であれば"]),
+ pt:Object.freeze(["se","a menos que","desde que","caso"]),
+ it:Object.freeze(["se","a meno che","purché","nel caso in cui"]),
+ ar:Object.freeze(["إذا","لو","إن","ما لم"]),
+ ko:Object.freeze(["만약","-다면","경우","아니라면"]),
+ nl:Object.freeze(["als","indien","tenzij","mits"]),
+ hi:Object.freeze(["अगर","यदि","काश","जब तक"]),
+ bn:Object.freeze(["যদি","যদি না","শর্তে"]),
+ ur:Object.freeze(["اگر","جب تک","بشرطیکہ"]),
+ tr:Object.freeze(["eğer","şayet","olursa","-se"]),
+ pl:Object.freeze(["jeśli","gdyby","pod warunkiem że","chyba że"]),
+ sv:Object.freeze(["om","ifall","såvida inte","förutsatt att"]),
+ fa:Object.freeze(["اگر","چنانچه","مگر اینکه"]),
+ id:Object.freeze(["jika","kalau","asalkan","kecuali jika"]),
+ vi:Object.freeze(["nếu","giả sử","trừ khi","miễn là"]),
+ el:Object.freeze(["αν","εάν","εκτός αν","υπό τον όρο"]),
+ he:Object.freeze(["אם","אילו","בתנאי ש","אלא אם כן"]),
+ uk:Object.freeze(["якщо","якби","за умови","хіба що"]),
+ ro:Object.freeze(["dacă","în cazul în care","cu condiția să","decât dacă"]),
+ cs:Object.freeze(["pokud","jestliže","kdyby","ledaže"]),
+ th:Object.freeze(["ถ้า","หาก","เว้นแต่","สมมติว่า"]),
+ da:Object.freeze(["hvis","såfremt","medmindre","forudsat at"]),
+ no:Object.freeze(["hvis","dersom","med mindre","forutsatt at"]),
+ ta:Object.freeze(["என்றால்","ஒருவேளை","இல்லையெனில்","நிபந்தனையாக"])
+});
+
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
   en: lex("said|asked|went|ran|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
@@ -129,7 +163,7 @@ export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Ob
   ta: lex("சொன்னான்|கேட்டான்|சென்றான்|சென்றாள்|ஓடினான்|திறந்தான்|திறந்தாள்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
 });
 
-export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "pronoun" | "dialogue";
+export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "conditional" | "pronoun" | "dialogue";
 export interface NarrativeSignal {
   readonly id: string;
   readonly kind: NarrativeSignalKind;
@@ -141,14 +175,14 @@ export interface NarrativeSentence {
   readonly index: number;
   readonly evidence: TextEvidence;
   readonly signals: readonly NarrativeSignal[];
-  readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous";
+  readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous" | "hypothetical";
 }
 export interface NarrativeEventCandidate {
   readonly id: string;
   readonly sentenceIndex: number;
   readonly evidence: TextEvidence;
   readonly kind: "action" | "speech" | "mixed";
-  readonly status: "candidate" | "ambiguous";
+  readonly status: "candidate" | "ambiguous" | "hypothetical";
   readonly predicateSignals: readonly NarrativeSignal[];
   readonly temporalSignals: readonly NarrativeSignal[];
   readonly negationSignals: readonly NarrativeSignal[];
@@ -279,7 +313,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       )
     );
     for(const hit of temporalHits) add("temporal",text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
-    collect("negation",l.negation); collect("pronoun",l.pronouns);
+    collect("negation",l.negation); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("pronoun",l.pronouns);
     for (const r of ranges) {
       const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);
       if (b>a) add("dialogue",s.text.slice(a,b),a,b,i);
@@ -290,13 +324,14 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     const hasAction = actionSignals.length > 0;
     const hasTemporal = local.some(x=>x.kind==="temporal");
     const hasNegation = local.some(x=>x.kind==="negation");
+    const hasConditional = local.some(x=>x.kind==="conditional");
     // Una oración con varios predicados puede contener varios eventos o una
     // construcción compleja. Sin segmentación sintáctica, no se fusionan en
     // un único evento afirmado.
     // La negación se detecta a nivel de oración, no de alcance: ante cualquier
     // marcador explícito se evita presentar el predicado como afirmado.
     const hasMultiplePredicates = actionSignals.length > 1;
-    const interpretation = hasNegation || hasMultiplePredicates ||
+    const interpretation = hasConditional ? "hypothetical" : hasNegation || hasMultiplePredicates ||
       (hasDialogue && local.some(x=>x.kind==="action"))
       ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
@@ -312,7 +347,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       sentenceIndex: sentence.index,
       evidence: sentence.evidence,
       kind: hasAction && hasSpeech ? "mixed" as const : hasSpeech ? "speech" as const : "action" as const,
-      status: sentence.interpretation === "ambiguous" ? "ambiguous" as const : "candidate" as const,
+      status: sentence.interpretation === "hypothetical" ? "hypothetical" as const : sentence.interpretation === "ambiguous" ? "ambiguous" as const : "candidate" as const,
       predicateSignals,
       temporalSignals: sentence.signals.filter(x => x.kind === "temporal"),
       negationSignals: sentence.signals.filter(x => x.kind === "negation"),
@@ -330,6 +365,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       "Los pronombres no se resuelven a personajes; los nombres propios y las entidades no se identifican en esta versión.",
       "Las comillas delimitan diálogo citado, pero no identifican hablante ni distinguen siempre cita de diálogo.",
       "La negación se marca a nivel de oración: no se determina su alcance sintáctico y cualquier predicado co-presente queda ambiguo para evitar afirmarlo indebidamente.",
+      "Los marcadores condicionales explícitos vuelven hipotéticos los predicados de la oración completa; todavía no se delimita el alcance de la subordinada ni se interpreta el modo verbal.",
       "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
     ])
   };

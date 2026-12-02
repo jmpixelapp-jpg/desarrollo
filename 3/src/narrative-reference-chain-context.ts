@@ -52,7 +52,7 @@ export function buildNarrativeReferenceChainContext(input:{
  const items=input.referenceContext.items.map(context=>{
   if(!context||typeof context.findingId!=="string"||!context.findingId.trim()||findingIds.has(context.findingId)||context.contextResolutionStatus!=="not-confirmed"||typeof context.candidateEntityId!=="string"||!context.candidateEntityId.trim()||!Array.isArray(context.descriptiveOccurrences)||!Array.isArray(context.pronounOccurrences))throw new TypeError("Contexto de referencia inválido o duplicado.");
   findingIds.add(context.findingId);
-  const documentOrder=[context.pronounDocumentId,...context.descriptiveOccurrences.map(o=>o.documentId)];
+  const documentOrder=[context.pronounDocumentId,...context.descriptiveOccurrences.map((o:NarrativeCrossDocumentReferenceContextReport["items"][number]["descriptiveOccurrences"][number])=>o.documentId)];
   const candidateContextDocuments=[...new Set(documentOrder)];
   const docSet=new Set(candidateContextDocuments);
   const linked:NarrativeReferenceChainLinkedClaim[]=[];

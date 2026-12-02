@@ -333,3 +333,8 @@ Se añadieron 60 registros originales candidatos para los 30 idiomas base: 30 de
 ## Entrega — OWN-BASE-APOLOGY-GRATITUDE-60 (2026-12-02)
 
 Se incorporaron 60 ejemplos candidatos originales asistidos por IA en los 30 idiomas base: 30 disculpas con reconocimiento y compromiso de reparación + 30 agradecimientos por ayuda concreta. Archivo `data/own-language-packs/drafts/own-original-apology-gratitude-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_APOLOGY_GRATITUDE_60.md`; verificador, pruebas y comando `npm run verify:apology-gratitude`. Prevalidación: 60 IDs/oraciones únicas, 30/30 idiomas y 210 spans UTF-16 exactos. Revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico, gold ni integración. No altera métricas de recursos aprobados.
+
+
+
+
+**CI de OWN-BASE-VOCATIVE-DIRECT-QUOTATION-60:** workflow [#46816549994](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816549994) success. Área 1 type-check/build PASS, suite 1220/1220; Área 2 1013/1013; Área 3 1556/1556; integración cruzada 23/23. No cambia el estado lingüístico candidato ni reemplaza revisión humana.

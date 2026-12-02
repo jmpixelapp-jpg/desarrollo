@@ -39,10 +39,10 @@ test("pagina catálogo y separa locales exactos de variantes y registros no ofic
     [1, [
       dataset(),
       dataset({
-        id: "cmu62svvariant000000000000",
+        id: "cmu62svvariant00000000000",
         name: "Common Voice Scripted Speech 27.0 - Swedish",
         locale: "sv-SE",
-        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62svvariant000000000000"
+        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62svvariant00000000000"
       })
     ]],
     [2, [
@@ -53,19 +53,19 @@ test("pagina catálogo y separa locales exactos de variantes y registros no ofic
         datasetUrl: "https://mozilladatacollective.com/datasets/cmu5wsxwp00e0nq07m8v0274j"
       }),
       dataset({
-        id: "cmu62wrongorg0000000000000",
+        id: "cmu62wrongorg000000000000",
         locale: "fr",
         name: "Common Voice Scripted Speech 27.0 - French",
-        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongorg0000000000000",
+        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongorg000000000000",
         organization: { name: "Unrelated Publisher" }
       })
     ]],
     [3, [
       dataset({
-        id: "cmu62oldrelease000000000000",
+        id: "cmu62oldrelease0000000000",
         locale: "de",
         name: "Common Voice Scripted Speech 26.0 - German",
-        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62oldrelease000000000000"
+        datasetUrl: "https://mozilladatacollective.com/datasets/cmu62oldrelease0000000000"
       })
     ]]
   ]);
@@ -99,9 +99,9 @@ test("pagina catálogo y separa locales exactos de variantes y registros no ofic
 test("ignora dataset con licencia, tarea, organización o ID incorrectos", async () => {
   const items = [
     dataset({ id: "short", locale: "es" }),
-    dataset({ id: "cmu62wronglic0000000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wronglic0000000000000", licenseAbbreviation: "CC-BY-4.0" }),
-    dataset({ id: "cmu62wrongtask0000000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongtask0000000000000", task: "MT" }),
-    dataset({ id: "cmu62wrongowner000000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongowner000000", organization: { name: "Other" } })
+    dataset({ id: "cmu62wronglic000000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wronglic000000000000", licenseAbbreviation: "CC-BY-4.0" }),
+    dataset({ id: "cmu62wrongtask00000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongtask00000000000", task: "MT" }),
+    dataset({ id: "cmu62wrongowner0000000000", locale: "es", datasetUrl: "https://mozilladatacollective.com/datasets/cmu62wrongowner000000", organization: { name: "Other" } })
   ];
   const result = await discoverCommonVoiceV27(
     { capturedAt },

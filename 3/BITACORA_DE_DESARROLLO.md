@@ -693,3 +693,11 @@
 - Se añadió una prueba sintética con una etiqueta `alias`; verifica conservación del texto y del tipo declarado, estado de verificación no confirmada y `resolutionStatus: "not-confirmed"`.
 - No se creó un reconciliador automático ni se fusionaron entidades por coincidencia de nombres. Para verificar alias se necesitaría una fuente de identidad independiente y evidencia trazable, que el contrato actual no proporciona.
 - Commits: adaptador `44f58f922bccabf7113071f8930374f1aacb67a7`; prueba `8ff5f2b28921c35c2f520f3e695de27d27d20de0`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — variación de nombres bajo un mismo identificador
+
+- Se amplió `narrative-document-continuity`: además de seguir `entityId` upstream, ahora registra las formas literales observadas en la evidencia de cada aparición (`observedForms`).
+- Si un mismo ID aparece con más de una forma literal, el resultado expone `surfaceVariationStatus: "multiple-forms-unverified"`. Esto señala una variación que requiere revisión; no declara que las formas sean alias, no fusiona IDs distintos y tampoco divide automáticamente un ID compartido.
+- Se añadió una prueba sintética con «Ana» y «Eva» bajo el mismo ID upstream para comprobar que ambas formas se muestran y quedan explícitamente sin verificar.
+- La prueba complementa el control existente que impide unir nombres iguales con IDs distintos. No se ha demostrado la identidad real de ningún personaje.
+- Commits: motor `499812a8c66b2922c9344c1bb4a23bfa32e98829`; prueba `d08cfeba49339b261d97680ffba48dd14cc39617`. Suite no ejecutada; CI no confirmado.

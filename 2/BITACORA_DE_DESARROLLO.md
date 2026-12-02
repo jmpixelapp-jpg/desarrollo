@@ -3067,3 +3067,9 @@ Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 ### DATA-57 — validación CI cerrada
 
 Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617) confirmó 30/30 idiomas base, 97/97 tags, 388/388 escritos únicos, 120 documentos base y 268 regionales; cuatro géneros por tag; 388 completos, 0 parciales, 63.046 unidades y 0 mismatches de escritura/dirección. Typecheck/build Área 2: success; suite Área 2: 1.021/1.021 pass; auditoría QA: success. El workflow general falla en la compilación independiente de Área 3, fuera de alcance.
+
+
+
+### DATA-58 — cierre CI de la narración extendida
+
+Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782) confirmó 418/418 textos únicos completos: 30 idiomas, 97 tags, 150 base, 268 regionales, 87.128 unidades, 0 parciales y 0 mismatches de escritura/dirección. Suite Área 2 1.021/1.021 pass, typecheck/build y auditoría QA success. El workflow general aparece failure por el build independiente de Área 3; no se modificó esa carpeta.

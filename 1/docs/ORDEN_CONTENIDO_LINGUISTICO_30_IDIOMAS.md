@@ -490,3 +490,8 @@ Workflow [#46832377741](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 Se añadieron 60 oraciones originales candidatas en los 30 idiomas base: 30 usos de apertura física de una puerta y 30 usos de abrir/iniciar una reunión o sesión. Cada idioma aporta ambos contextos enlazados por un mismo grupo y lema. Archivo `data/own-language-packs/drafts/own-original-lexical-polysemy-open-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_POLYSEMY_OPEN_60.md`.
 
 Se incorporaron verificador, siete pruebas y comando `npm run verify:lexical-polysemy-open`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs/oraciones únicas y 60 spans UTF-16 exactos. La idiomaticidad del uso institucional y el análisis de polisemia siguen pendientes de revisión competente. Borradores IA; derechos/privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.
+
+
+## Resultado CI — OWN-BASE-LEXICAL-POLYSEMY-OPEN-60 (2026-12-02)
+
+Workflow [#46833051162](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46833051162): Carpeta 1 build/type-check PASS y suite **1334/1334 PASS**; verificador DATA-65: 60 registros, 30/30 idiomas, 30 contextos físicos y 30 institucionales; JSONL SHA-256 `202cdfe5cb629208bfa34d7538a3541227185a143a804887db46ad2795d132cd`. Carpeta 2 suite **1023/1023 PASS**, auditorías de paquetes, muestras, ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.

@@ -150,3 +150,15 @@ Verificación estructural inicial sobre el archivo recuperado desde `main`: 60 f
 Es borrador original asistido por IA; revisión nativa, derechos y privacidad pendientes. No corpus humano, no corpus empírico, no gold, no traducción profesional, no integración a manifiestos.
 
 **Siguiente lote propuesto:** 30 construcciones concesivas/contrastivas y 30 construcciones finales/de propósito, con dos registros por idioma base, tras comprobar que no existan duplicados en el inventario.
+
+
+
+## Entrega — OWN-BASE-CONCESSIVE-PURPOSE-60 (2026-12-02)
+
+Se añadieron 60 oraciones originales asistidas por IA en los 30 idiomas base: 30 relaciones concesivas/contrastivas y 30 relaciones finales/de propósito, dos filas por idioma. Datos: `data/own-language-packs/drafts/own-original-concessive-purpose-60-v0.1.0.jsonl`. Se incluyen conectores candidatos, oración completa y spans UTF-16.
+
+Prevalidación sobre el contenido recuperado de `main`: 60 filas, 60 IDs únicos, 60 oraciones únicas, 30 idiomas, dos filas por idioma, 30 concesivas, 30 finales y cero errores de spans. Se añadieron verificador, prueba automatizada y comando `npm run verify:concessive-purpose`; CI pendiente.
+
+Borradores originales asistidos por IA, no corpus humano/empírico ni gold. Revisión lingüística competente, derechos y privacidad pendientes; sin integración en manifiestos.
+
+**Siguiente lote propuesto:** 30 ejemplos de estructura informativa (tópico/foco) y 30 de discurso referido/indirecto, uno de cada tipo por idioma, después de comprobar que no se duplican recursos existentes.

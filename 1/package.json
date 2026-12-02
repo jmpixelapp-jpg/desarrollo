@@ -57,7 +57,8 @@
     "verify:testimonial-observation-metalinguistic-reformulation": "node scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs",
     "verify:alternative-coordination-resultative-clauses": "node scripts/verify-own-alternative-coordination-resultative-clauses-60.mjs",
     "verify:negation-reciprocity": "node scripts/verify-own-negation-reciprocity-60.mjs",
-    "verify:reflexive-causative": "node scripts/verify-own-reflexive-causative-60.mjs"
+    "verify:reflexive-causative": "node scripts/verify-own-reflexive-causative-60.mjs",
+    "verify:possession-existential": "node scripts/verify-own-possession-existential-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

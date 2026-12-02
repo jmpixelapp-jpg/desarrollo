@@ -44,3 +44,8 @@ La verificación estructural no certifica naturalidad, idiomaticidad ni interpre
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46824964667 (snapshot con corrección hebrea)
+
+Workflow [#46824964667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824964667), commit `c550ee868920af79e4e9c992681dda844a31c4b6`: Carpeta 1 type-check/build y suite unitaria **PASS**, incluyendo los cuatro tests del lote sensorial. Carpeta 2 type-check/build y verificación de muestras base/ingesta reportadas **PASS**. El type-check/build de Carpeta 3 reportó **FAILURE**, por lo que sus pruebas e integración cruzada no se ejecutaron. Al registrar esta nota, la suite de Carpeta 2 aún estaba en curso; no se declara resultado global ni de Carpeta 2 completo. La corrección de la pista olfativa hebrea está incluida en este snapshot. CI estructural no sustituye revisión lingüística competente, derechos ni privacidad.

@@ -91,6 +91,7 @@ export function connectPronounsToDescriptiveContext(input: {
           typeof candidate.reviewId !== "string" || !candidate.reviewId.trim() ||
           !profile || typeof profile !== "object" ||
           typeof profile.projectId !== "string" || !profile.projectId.trim() ||
+          profile.projectId !== snapshot.projectId ||
           typeof profile.documentId !== "string" || !profile.documentId.trim() ||
           !Number.isSafeInteger(profile.revision) || profile.revision < 0 ||
           !Number.isSafeInteger(profile.start) || !Number.isSafeInteger(profile.end) ||

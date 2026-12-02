@@ -22,6 +22,7 @@ export interface NarrativeEventEntityLink {
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventEntityLinkReport {
+  readonly version: typeof NARRATIVE_EVENT_ENTITY_LINKING_VERSION;
   readonly links: readonly NarrativeEventEntityLink[];
   readonly linkedEventCount: number;
   readonly unlinkedEventCount: number;
@@ -210,6 +211,7 @@ export function linkNarrativeEventEntities(input: {
     }
   }
   return Object.freeze({
+    version: NARRATIVE_EVENT_ENTITY_LINKING_VERSION,
     links: Object.freeze(links),
     linkedEventCount: linkedEvents.size,
     unlinkedEventCount: events.length - linkedEvents.size,

@@ -1564,6 +1564,6 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Añadir el recibo de métricas descriptionStructure (194, dos por tag).
 - [x] Ampliar la suite con cobertura, unicidad, procedencia y adquisición integrada.
 - [x] Documentar la distribución por idioma y la procedencia de los textos.
-- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición DATA-65 por GitHub Actions.
+- [x] Confirmar typecheck/build de Área 2, suite y auditoría QA: run #46836175508, 1.025/1.025 pruebas pass; 776/776 escritos completos, 0 parciales, 188.640 unidades, 0 discrepancias de escritura/dirección, dos descripciones en 97/97 tags.
 
-**Siguiente tarea tras CI:** crear una segunda carta original e independiente para los 97 tags y procesarla. No iniciar interpretación.
+**Siguiente tarea:** crear una segunda carta original e independiente para los 97 tags y procesarla. La interpretación permanece bloqueada.

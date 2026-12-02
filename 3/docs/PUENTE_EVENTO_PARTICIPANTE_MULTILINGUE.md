@@ -50,3 +50,8 @@ La auditoría de consumidores detectó que `narrative-event-context-graph.ts` se
 ## Procedencia conservada en la integración de consecuencias
 
 La auditoría del siguiente consumidor encontró que `narrative-event-consequence-bridge.ts` aceptaba cualquier versión del grafo de contexto y omitía por completo `participants` al producir sus nodos de consecuencia. Eso cortaba la trazabilidad de entidades justo al integrar causalidad e impactos. El contrato del puente pasa a 0.2.0, exige `NarrativeEventContextGraphReport` 0.2.0, registra `eventGraphVersion` y conserva la lista de participantes, incluidos sus `annotationOrigin`. Se añadieron regresiones para rechazo del grafo antiguo y conservación de procedencia sintética. La procedencia sigue siendo declarativa, no una auditoría independiente de autoría.
+
+
+## Integridad documental del impacto en el puente de estado de personaje
+
+La revisión del consumidor `narrative-event-character-state-bridge.ts` encontró que un impacto podía declarar un `sourceEventId` válido y, aun así, aportar evidencia de otro documento o revisión del mismo proyecto. El puente lo asociaba al evento únicamente por ID, creando una unión documental no sustentada. Ahora exige que la evidencia del impacto pertenezca al mismo `documentId` y `revision` del evento de origen; offsets distintos siguen permitidos porque el impacto puede citar otro tramo del mismo documento. El contrato del puente pasa a 0.2.0 y se añadieron pruebas negativas para documento y revisión discordantes. Sin snapshot textual en esta interfaz, el puente no puede verificar aquí que el excerpt coincida con el texto fuente; esa validación debe permanecer en la auditoría upstream.

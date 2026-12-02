@@ -6,7 +6,7 @@ const snapshot={...base,language:"es",text:"Ana abre la puerta",sourceFormat:"tx
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});
 function eventLink(overrides={}){return {eventId:"evt1",eventEvidence:ev(0,18,"Ana abre la puerta"),entityId:"e1",entityKind:"person",mentionEvidence:ev(0,3,"Ana"),status:"candidate",relation:"co-occurs-in-sentence",linkBasis:"same-sentence-cooccurrence",semanticRole:"not-assessed",...overrides};}
 function depLink(overrides={}){return {mentionId:"m1",entityId:"e1",propositionId:"p1",participantId:"part1",dependencyRelationId:"rel1",mentionEvidence:ev(0,3,"Ana"),syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",evidenceMatch:"exact-span",annotationOrigins:["synthetic-test"],...overrides};}
-function input(es=[eventLink()],ds=[depLink()],overrides={}){return {snapshot,eventEntities:{version:"0.2.0",links:es},entityDependencies:{version:"0.3.0",...base,links:ds,...overrides}};}
+function input(es=[eventLink()],ds=[depLink()],overrides={}){return {snapshot:{...snapshot},eventEntities:{version:"0.2.0",links:es},entityDependencies:{version:"0.3.0",...base,links:ds,...overrides}};}
 test("joins cooccurring entity with explicit dependency annotation",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.counts.links,1);assert.equal(r.links[0].participantId,"part1");});
 test("preserves cooccurrence as candidate rather than semantic certainty",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink({status:"ambiguous"})]));assert.equal(r.links[0].eventAssociationStatus,"ambiguous");});
 test("keeps syntactic function and semantic role separate",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.links[0].syntacticFunction,"subject");assert.equal(r.links[0].participantRole,"agent");});
@@ -24,3 +24,7 @@ test("rejects forged mention excerpt against snapshot",()=>{const r=input();r.ev
 test("rejects forged dependency mention excerpt against snapshot",()=>{const r=input();r.entityDependencies.links[0].mentionEvidence=ev(0,3,"Xna");assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
 test("rejects snapshot identity mismatch",()=>{const r=input();r.snapshot.revision=2;assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
 test("requires the original document snapshot",()=>{const r=input();delete r.snapshot;assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+
+test("rejects malformed dependency link before matching",()=>{const r=input();r.entityDependencies.links[0].participantId=" ";assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("rejects dependency link with missing provenance",()=>{const r=input();r.entityDependencies.links[0].annotationOrigins=[];assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});
+test("rejects noncanonical event identity",()=>{const r=input([eventLink({eventId:" evt1"})]);assert.throws(()=>bridgeMultilingualEventsToParticipants(r));});

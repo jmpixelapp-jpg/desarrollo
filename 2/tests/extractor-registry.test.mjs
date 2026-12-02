@@ -164,6 +164,21 @@ test("registers multi-document object-event graph aggregation as a separate fami
   assert.ok(module.limitations.some(item => /does not infer aliases or semantic identity/u.test(item)));
 });
 
+test("registers the source surface acquisition handler for all 30 caller-declared languages", () => {
+  const module = getNarrativeModuleById("source-surface-acquisition");
+  assert.ok(module);
+  assert.deepEqual(module.languageSupport, {
+    mode: "caller-declared-source-language",
+    codes: [
+      "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
+      "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
+    ]
+  });
+  assert.equal(module.operation, "source-surface-acquisition");
+  assert.deepEqual(module.requiredArtifacts, ["narrative.source-document-snapshot-set"]);
+  assert.deepEqual(module.producedArtifacts, ["narrative.source-surface-observations"]);
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);

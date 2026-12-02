@@ -160,3 +160,11 @@
 
 
 - Revisión posterior al commit inicial: se detectó que el patrón se había escrito con barras invertidas duplicadas y, por tanto, no reconocía saltos de línea reales. Se corrigió en `3a877033` para usar CR/LF efectivos. La validación CI de esta corrección queda pendiente.
+
+## 2026-12-02 — ampliación de señales temporales relacionales en 30 perfiles
+
+- Se añadió NARRATIVE_RELATION_TEMPORAL_MARKERS con formas explícitas propias por idioma para relaciones de anterioridad, posterioridad y secuencia; se conectó al extractor de señales para que los marcadores lleguen al informe trazable.
+- Se amplió el catálogo de clasificación de relaciones temporales y se agregó una prueba sintética de extracción de dos marcadores por cada uno de los 30 idiomas (60 comprobaciones).
+- Commits: catálogo d526f3c; conexión de extracción effe0a1; clasificación 56b215d; pruebas 85b093d.
+- No declarar validación aún: falta ejecutar typecheck/build/suite y revisar CI remoto. La detección de un marcador no resuelve su significado contextual: formas polisémicas y categorías no clasificadas permanecen unresolved; no se infieren fechas absolutas ni causalidad.
+- Los ejemplos son originales y sintéticos. COMPRENSIÓN-30 sigue sin validación humana/corpus gold en estos 30 idiomas.

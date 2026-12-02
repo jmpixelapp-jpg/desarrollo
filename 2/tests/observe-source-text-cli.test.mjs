@@ -81,7 +81,11 @@ test("el catálogo local valida individualmente los 97 tags sin asignar reglas r
     const resolved = resolveDeclaredSourceVariant(catalog, target.baseLanguage, target.languageTag);
     assert.equal(resolved.baseLanguage, target.baseLanguage);
     assert.equal(resolved.variantTag, target.languageTag);
-    assert.equal(resolved.variantProfileStatus, "base-language-rules-only");
+    if (target.baseLanguage === "zh" && target.languageTag !== "zh") {
+      assert.equal(resolved.variantProfileStatus, "project-authored-script-specific-rules");
+    } else {
+      assert.equal(resolved.variantProfileStatus, "base-language-rules-only");
+    }
   }
   assert.equal(resolveDeclaredSourceVariant(catalog, "es", "ES-mx").variantTag, "es-MX");
   assert.throws(
@@ -148,6 +152,9 @@ test("el CLI procesa un archivo UTF-8 local y escribe solo el informe", async t 
   assert.equal(report.declaredVariant, "es-MX");
   assert.equal(report.status, "complete");
   assert.equal(report.sourceTextIncluded, false);
+  assert.equal(report.variantProfileStatus, "base-language-rules-only");
+  assert.equal(report.variantAssessment.status, "not-profiled");
+  assert.equal(report.variantAssessment.profile.languageTag, "es-MX");
   assert.equal(stdout.includes("El niño llegó al puerto."), false);
 });
 

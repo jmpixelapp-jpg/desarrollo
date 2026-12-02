@@ -2482,3 +2482,15 @@ El workflow de integración global terminó en FAILURE por dos incidencias ajena
 - **Pruebas no ejecutadas en la sesión de publicación:** Node.js/npm, typecheck, build, suite y CI. No afirmar PASS hasta que una ejecución real lo confirme.
 - **Estado:** aumenta CONTENIDO-30 en 60 borradores; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico, no gold, no aprobado, sin integración. No aumenta DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
 - **Continuidad:** siguiente tanda propuesta: evidencialidad testimonial/observacional con testigo identificado y reformulación metalingüística, 30 por familia, sin duplicar las familias previas.
+
+
+
+## Anexo de validación CI — 2026-12-02 UTC
+
+El workflow [Cross-area contract integration #46805262186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46805262186), ejecutado sobre el commit `7edda6ad8ae70691c8aa5e392bfcbb8223fab00c`, confirmó para Carpeta 1:
+
+- Typecheck/build independientes: **PASS**.
+- Suite completa de Carpeta 1: **1.180/1.180 PASS**, 0 fallos y 0 omitidas.
+- Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
+
+El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.

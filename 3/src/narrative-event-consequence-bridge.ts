@@ -78,15 +78,15 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   if (!projectId || input.causality.snapshot.projectId !== projectId || input.consequences.snapshot.projectId !== projectId) {
     throw new RangeError("Todos los informes deben pertenecer al mismo proyecto.");
   }
-  const causalAudit = auditNarrativeCausality(input.causality);
-  const consequenceAudit = auditCharacterConsequencePropagation(input.consequences);
-  const graphEvents = new Map(input.eventGraph.events.map(event => [event.eventId, event]));
-  if (graphEvents.size !== input.eventGraph.events.length) throw new RangeError("El grafo repite eventId.");
   if (input.causality.snapshot.documentId !== input.consequences.snapshot.documentId ||
       input.causality.snapshot.revision !== input.consequences.snapshot.revision ||
       input.causality.snapshot.text !== input.consequences.snapshot.text) {
     throw new RangeError("Las auditorías causal y de consecuencias deben usar el mismo snapshot exacto.");
   }
+  const causalAudit = auditNarrativeCausality(input.causality);
+  const consequenceAudit = auditCharacterConsequencePropagation(input.consequences);
+  const graphEvents = new Map(input.eventGraph.events.map(event => [event.eventId, event]));
+  if (graphEvents.size !== input.eventGraph.events.length) throw new RangeError("El grafo repite eventId.");
   const causalEvents = new Map(input.causality.events.map(event => [event.eventId, event]));
   if (causalEvents.size !== input.causality.events.length) throw new RangeError("La entrada causal repite eventId.");
   for (const event of input.causality.events) {

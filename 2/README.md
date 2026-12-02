@@ -31,7 +31,7 @@
 
 ## Estado DATA-30
 
-Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
+Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario), tres diálogos y un parte de incidencia original, compuestos directamente en su idioma o variante declarada: dieciocho documentos por tag.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 

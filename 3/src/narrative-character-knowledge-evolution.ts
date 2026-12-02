@@ -181,9 +181,9 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   for(const [key,list] of sequenceGroups){
     list.sort(compare);
     const tied=new Set<string>();
-    for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i];if(a.documentOrder===b.documentOrder&&a.chronologyOrder===b.chronologyOrder){tied.add(a.entryId);tied.add(b.entryId);}}
+    for(let i=1;i<list.length;i++){const a=list[i-1]!,b=list[i]!;if(a.documentOrder===b.documentOrder&&a.chronologyOrder===b.chronologyOrder){tied.add(a.entryId);tied.add(b.entryId);}}
     const finalized=list.map(e=>Object.freeze({...e,sequenceStatus:tied.has(e.entryId)?"order-tie" as const:"ordered" as const}));
-    const first=list[0];
+    const first=list[0]!;
     const status=finalized.some(e=>e.sourceStatus==="ambiguous")?"contains-ambiguity":finalized.some(e=>e.sequenceStatus==="order-tie")?"contains-order-ties":"ordered-observations";
     tracks.push(Object.freeze({trackId:"knowledge-evolution:"+key,continuityGroupId:first.continuityGroupId,domain:first.domain,itemId:first.itemId,timelineId:first.timelineId,entries:Object.freeze(finalized),status}));
   }

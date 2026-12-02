@@ -170,3 +170,4 @@ export * from "./narrative-denomination-transition-review.js";
 export * from "./narrative-descriptive-evolution.js";
 export * from "./narrative-character-knowledge-evolution.js";
 export * from "./narrative-knowledge-transmission.js";
+export * from "./narrative-epistemic-divergence.js";

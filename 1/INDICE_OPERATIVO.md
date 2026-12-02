@@ -121,3 +121,8 @@ Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote CONTENIDO-30 — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-greeting-farewell-60-v0.1.0.jsonl`: 30 saludos/aperturas fáticas + 30 despedidas con referencia explícita a contacto posterior, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_GREETING_FAREWELL_60.md`. Verificador: `npm run verify:greeting-farewell`. Son borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold, sin integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — OWN-BASE-GREETING-FAREWELL-60
+
+Workflow [#46818641557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46818641557): Carpeta 1 type-check/build PASS; suite **1232/1232 PASS**, tests del lote 864–867; integración cruzada **23/23 PASS**, Área 3 **1558/1558 PASS**. Fallo global ajeno en Área 2: suite **1008/1019**, 11 fallos en `2/tests/`, incluidos desajustes de versiones de handlers y una aserción de rango DATA-52. No modificar Área 2 desde Carpeta 1.

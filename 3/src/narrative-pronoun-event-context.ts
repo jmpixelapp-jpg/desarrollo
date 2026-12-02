@@ -82,6 +82,7 @@ export function connectNarrativePronounsToEvents(input: {
         !validEvidence(event.evidence, snapshot)) {
       throw new RangeError("Acontecimiento mal formado, duplicado o ajeno al snapshot exacto.");
     }
+    requireCanonicalId(event.id, "event.id");
     const sentence = signalReport.sentences.find(s => s && s.index === event.sentenceIndex);
     if (!sentence || !sameEvidence(sentence.evidence, event.evidence)) {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");

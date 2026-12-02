@@ -13,7 +13,7 @@ import {
   sha256Utf8
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
-import { assessSourceLanguageVariant } from "../dist/index.js";
+import { assessSourceLanguageVariant, resolveSourceLanguageVariantProfile } from "../dist/index.js";
 
 export const SOURCE_TEXT_ACQUISITION_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_TEXT_INPUT_BYTES = 8 * 1024 * 1024;
@@ -123,11 +123,13 @@ export function resolveDeclaredSourceVariant(catalog, language, variantTag) {
   if (!canonicalTag) {
     throw new Error("La variante " + variantTag + " no está registrada para el idioma " + language + ".");
   }
+  const variantProfile = resolveSourceLanguageVariantProfile(language, canonicalTag);
   return Object.freeze({
     baseLanguage: language,
     variantTag: canonicalTag,
     variantCatalogVersion: "1.0.0",
-    variantProfileStatus: "base-language-rules-only"
+    variantProfileStatus: variantProfile.ruleCoverage,
+    variantProfile
   });
 }
 

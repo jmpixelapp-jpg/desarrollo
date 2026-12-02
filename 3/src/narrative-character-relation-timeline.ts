@@ -12,6 +12,7 @@ export interface NarrativeCharacterRelationClaim {
   readonly status: "supported" | "ambiguous";
   readonly sourceEvidence: TextEvidence;
   readonly targetEvidence: TextEvidence;
+  readonly relationEvidence: TextEvidence;
 }
 export interface NarrativeCharacterRelationOccurrence {
   readonly claim: NarrativeCharacterRelationClaim;
@@ -26,8 +27,8 @@ export interface NarrativeCharacterRelationTransition {
   readonly toRelationLabel: string;
   readonly fromClaimId: string;
   readonly toClaimId: string;
-  readonly fromEvidence: readonly [TextEvidence, TextEvidence];
-  readonly toEvidence: readonly [TextEvidence, TextEvidence];
+  readonly fromEvidence: readonly [TextEvidence, TextEvidence, TextEvidence];
+  readonly toEvidence: readonly [TextEvidence, TextEvidence, TextEvidence];
   readonly status: "relationship-change-candidate";
   readonly reviewStatus: "requires-human-review";
 }
@@ -114,16 +115,21 @@ export function analyzeNarrativeCharacterRelationTimelines(input: {
     }
     const sourceSnapshot = snapshots.get(claim.sourceEvidence?.documentId);
     const targetSnapshot = snapshots.get(claim.targetEvidence?.documentId);
-    if (!sourceSnapshot || !targetSnapshot || sourceSnapshot.snapshot.documentId !== targetSnapshot.snapshot.documentId ||
-        sourceSnapshot.snapshot.revision !== targetSnapshot.snapshot.revision) {
+    const relationSnapshot = snapshots.get(claim.relationEvidence?.documentId);
+    if (!sourceSnapshot || !targetSnapshot || !relationSnapshot || sourceSnapshot.snapshot.documentId !== targetSnapshot.snapshot.documentId ||
+        sourceSnapshot.snapshot.revision !== targetSnapshot.snapshot.revision || sourceSnapshot.snapshot.documentId !== relationSnapshot.snapshot.documentId ||
+        sourceSnapshot.snapshot.revision !== relationSnapshot.snapshot.revision) {
       throw new RangeError("Las evidencias de ambos personajes deben pertenecer al mismo snapshot incluido.");
     }
     validateEvidence(claim.sourceEvidence, sourceSnapshot.snapshot, "sourceEvidence");
     validateEvidence(claim.targetEvidence, targetSnapshot.snapshot, "targetEvidence");
+    validateEvidence(claim.relationEvidence, relationSnapshot.snapshot, "relationEvidence");
+    if (claim.relationLabel !== claim.relationEvidence.excerpt) throw new RangeError("relationLabel debe coincidir con la evidencia exacta de la relación.");
     const occurrence = Object.freeze({
       claim: Object.freeze({ ...claim,
         sourceEvidence: Object.freeze({ ...claim.sourceEvidence }),
-        targetEvidence: Object.freeze({ ...claim.targetEvidence }) }),
+        targetEvidence: Object.freeze({ ...claim.targetEvidence }),
+        relationEvidence: Object.freeze({ ...claim.relationEvidence }) }),
       documentOrder: sourceSnapshot.order
     });
     const key = JSON.stringify([claim.sourceEntityId, claim.targetEntityId]);
@@ -150,8 +156,8 @@ export function analyzeNarrativeCharacterRelationTimelines(input: {
           toRelationLabel: occurrence.claim.relationLabel,
           fromClaimId: previousSupported.claim.claimId,
           toClaimId: occurrence.claim.claimId,
-          fromEvidence: Object.freeze([previousSupported.claim.sourceEvidence, previousSupported.claim.targetEvidence]) as readonly [TextEvidence, TextEvidence],
-          toEvidence: Object.freeze([occurrence.claim.sourceEvidence, occurrence.claim.targetEvidence]) as readonly [TextEvidence, TextEvidence],
+          fromEvidence: Object.freeze([previousSupported.claim.sourceEvidence, previousSupported.claim.targetEvidence, previousSupported.claim.relationEvidence]) as readonly [TextEvidence, TextEvidence, TextEvidence],
+          toEvidence: Object.freeze([occurrence.claim.sourceEvidence, occurrence.claim.targetEvidence, occurrence.claim.relationEvidence]) as readonly [TextEvidence, TextEvidence, TextEvidence],
           status: "relationship-change-candidate" as const,
           reviewStatus: "requires-human-review" as const
         }));

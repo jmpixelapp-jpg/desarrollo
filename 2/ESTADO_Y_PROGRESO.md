@@ -2184,3 +2184,9 @@ Se añadieron 97 descripciones originales únicas de un párrafo, una por cada t
 El preparador y las pruebas fueron ampliados para el séptimo shard, el tercer género descriptivo, la métrica de 291 descripciones y la adquisición completa del conjunto.
 
 **CI DATA-69:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. Los gates empíricos no cambian; interpretación bloqueada.
+
+## DATA-70 — tercera carta original en los 97 tags (2026-12-02)
+
+Se incorporaron 97 cartas originales, una por tag, 30 base y 67 regionales. El corpus suma 1.261 escritos únicos, trece por tag: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración larga de tres párrafos. Los ocho shards alimentan el preparador con una métrica de 291 cartas y tres por tag.
+
+**CI DATA-70:** pendiente de typecheck/build, suite y auditoría QA sobre el HEAD exacto. No declarar los 1.261 procesados completos hasta confirmación. Interpretación bloqueada; gates empíricos sin cambios.

@@ -1,3 +1,9 @@
+## 2026-12-02 — DATA-113: evaporación y condensación en 30 idiomas
+
+Se añadieron 60 borradores originales asistidos por IA: 30 eventos de evaporación del agua líquida a vapor y 30 eventos de condensación del vapor en gotas. Cada idioma tiene un ejemplo de cada clase dentro de un mismo marco de observación (charco/camino de piedra y ventana fría). Se publicaron el JSONL, verificador, ocho pruebas y ficha técnica. La prevalidación confirmó 60 registros, 30/30 idiomas, 60 enunciados únicos y coincidencia exacta de los seis spans UTF-16 por registro.
+
+DATA-113 complementa DATA-112 (congelación/fusión) sin reiterar esos procesos. Los registros permanecen como candidate, no corpus empírico, no gold y fuera de paquetes funcionales. Revisión competente/nativa, regional, cultural, derechos y privacidad pendiente. La CI del último commit debe consultarse antes de afirmar el éxito final de todas las suites.
+
 ## 2026-12-02 — DATA-112: transiciones de fase del agua
 
 Se añadieron 60 borradores originales asistidos por IA: 30 eventos de congelación del agua y 30 eventos de fusión del hielo, uno de cada clase por idioma base. Se publicaron el JSONL, el verificador de cobertura/semántica/offsets UTF-16, ocho pruebas automatizadas y la ficha técnica. La prevalidación antes de publicar confirmó 60 registros, cobertura 30/30, 60 oraciones únicas y cero discrepancias en los seis spans por registro.

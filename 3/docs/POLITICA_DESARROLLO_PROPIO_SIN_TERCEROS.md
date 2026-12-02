@@ -112,3 +112,25 @@ Esta política no reduce la meta: primero obtención y preservación verificable
 - Cumplimiento del principio de producto propio sin motores/servicios externos: política obligatoria; requiere revisión continua del repositorio completo y de las otras áreas.
 
 **Esta política es una decisión de dirección del proyecto, no una afirmación de que toda la auditoría ya esté completada.**
+
+
+## 11. Enmienda del propietario — autorización expresa de corpus externo (2026-12-02)
+
+El propietario autorizó expresamente el uso de corpus externos para acelerar el desarrollo multilingüe. Esta autorización modifica únicamente la restricción sobre el uso de **datos textuales externos**; no autoriza software, código, modelos, pesos, bibliotecas, APIs, servicios ni dependencias de terceros.
+
+Usos autorizados, sujetos a licencia y trazabilidad:
+- análisis de patrones lingüísticos y narrativos como referencia de investigación;
+- creación de conjuntos de entrenamiento para algoritmos/modelos desarrollados por el proyecto, solo cuando exista una estrategia de entrenamiento propia, reproducible y documentada;
+- evaluación, regresión y calibración de analizadores propios;
+- extracción de estadísticas y ejemplos de fenómenos por idioma/variante.
+
+Condiciones obligatorias:
+1. Verificar licencia y derechos del documento concreto, no solo la licencia general del agregador o repositorio. Bloquear licencias incompatibles con el uso previsto, restricciones no comerciales cuando el uso sea comercial, textos sin procedencia y derechos inciertos.
+2. Registrar fuente, titular/autor cuando conste, URL o identificador estable, versión/release, fecha de obtención, checksum, licencia, atribución requerida, idioma, variante, género, finalidad y restricciones.
+3. Mantener separados corpus externos, textos originales propios y fixtures sintéticos. No atribuir autoría propia a textos externos ni presentarlos como producción del proyecto.
+4. No copiar anotaciones, código, esquemas propietarios ni implementaciones de los productores. Las anotaciones externas solo podrán usarse como datos/etiquetas si su licencia lo permite y se conserva su procedencia.
+5. No considerar un corpus automáticamente gold: idioma/variante, calidad, privacidad, duplicados y anotaciones requieren controles independientes; las etiquetas automáticas no se convierten en verdad de referencia.
+6. Área 3 no asume la adquisición primaria de fuentes: consume paquetes/snapshots suministrados por Área 2 según el contrato de integración. Cualquier solicitud de adquisición se documenta para Área 2; no se modifica ni invade su carpeta.
+7. No afirmar que se ha entrenado un modelo por el mero hecho de consultar o evaluar un corpus. Todo entrenamiento real exige código propio, datos autorizados, protocolo, recursos computacionales, métricas y resultados reproducibles.
+
+La autorización no elimina la obligación de mantener el código, la arquitectura y los algoritmos funcionales propios. El corpus aporta **datos**, no código ni capacidad de ejecución. Esta enmienda prevalece sobre la prohibición anterior de uso de corpus externos únicamente dentro del alcance aquí descrito.

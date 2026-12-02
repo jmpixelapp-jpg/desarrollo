@@ -177,7 +177,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 const FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark
+  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
 export const SOURCE_ACQUISITION_GOLD_EVALUATION_VERSION = "0.4.0" as const;

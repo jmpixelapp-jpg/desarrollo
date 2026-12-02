@@ -1884,3 +1884,7 @@ La señal queda conectada de extremo a extremo: observador de unidades 0.6.0 y o
 Se añadieron pruebas directas, integradas, de lote, JSONL y comparación gold, incluidos offsets UTF-16 y propagación de parcialidad por presupuesto. No se han ejecutado localmente en esta sesión; la validación técnica depende de CI del commit final.
 
 **Límites y puertas:** los eojeol son agrupaciones ortográficas candidatas por espacios, no palabras o morfemas confirmados. Las frases de las pruebas son fixtures de código propios, no corpus humano ni gold. No se reciben textos humanos nuevos. RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA.
+
+## DATA-42 — corrección tras primera CI
+
+La primera ejecución del commit `0b2588a9d697a4eeba2c1a1184c576397493751e` detuvo typecheck de Carpeta 2 por dos literales de lista de familias sin comilla de cierre en los módulos batch y gold. Se conserva el fallo como resultado real: el typecheck no pasó y la suite no llegó a ejecutarse. Esta corrección cierra ambos literales; el nuevo HEAD debe repetir typecheck/build y suite antes de dar DATA-42 por validado.

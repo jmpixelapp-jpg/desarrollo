@@ -2826,3 +2826,7 @@ Se ejecutó [Area 2-3 narrative integration #46801494731](https://github.com/jmp
 **Validación:** typecheck/build y suite completa pendientes de la CI del commit que integra código, tests y documentación. No declarar aprobado hasta observar el resultado del HEAD exacto.
 
 **Puertas:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. No se incorporan dependencias ni recursos ajenos; todos los cambios permanecen en `2/`.
+
+## DATA-42 — corrección tras primera CI
+
+La primera ejecución del commit `0b2588a9d697a4eeba2c1a1184c576397493751e` detuvo typecheck de Carpeta 2 por dos literales de lista de familias sin comilla de cierre en los módulos batch y gold. Se conserva el fallo como resultado real: el typecheck no pasó y la suite no llegó a ejecutarse. Esta corrección cierra ambos literales; el nuevo HEAD debe repetir typecheck/build y suite antes de dar DATA-42 por validado.

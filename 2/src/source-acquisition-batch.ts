@@ -169,7 +169,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark
+  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
 export const SOURCE_ACQUISITION_BATCH_VERSION = "0.5.0" as const;

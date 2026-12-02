@@ -233,7 +233,7 @@ test("DATA-75 incorpora un parte de incidencia original para cada uno de los 97 
     assert.equal(item.baseLanguage, target.baseLanguage);
     assert.equal(item.family, "structured-report-corpus");
     assert.equal(item.genre, item.variantTag === item.baseLanguage ? "original-incident-report" : "original-variant-incident-report");
-    assert.equal(item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length, 2, item.variantTag);
+    assert.equal(item.text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length, 2, item.variantTag);
     assert.ok(Array.from(item.text).length >= 100, item.variantTag);
     assert.equal(item.humanAuthored, false);
     assert.equal(item.thirdPartyContentUsed, false);

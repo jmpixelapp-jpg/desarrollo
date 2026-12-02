@@ -197,3 +197,5 @@ export * from "./narrative-character-timeline-comparison.js";
 export * from "./narrative-character-state-synthesis.js";
 
 export * from "./narrative-proposition-scope-audit.js";
+
+export * from "./multilingual-negation-candidates.js";

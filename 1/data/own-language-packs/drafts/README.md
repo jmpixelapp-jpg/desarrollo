@@ -355,3 +355,13 @@ Se añadió `own-original-characterization-direct-indirect-60-v0.1.0.jsonl`: 60 
 ## Objetivos narrativos y decisiones que los desafían — 2026-12-02
 
 Se añadió `own-original-character-goal-decision-60-v0.1.0.jsonl`: 60 registros en 30 idiomas base, uno de objetivo explícito y otro de decisión posterior por idioma. Los pares comparten personaje, objetivo y línea temporal; la decisión utiliza para una reparación urgente el recurso reservado al objetivo, pero la anotación conserva lecturas alternativas y no confirma incoherencia. Ficha `docs/OWN_ORIGINAL_CHARACTER_GOAL_DECISION_60.md`; comando `npm --prefix 1 run verify:character-goal-decision`. Borradores IA, pendientes de revisión competente, derechos y privacidad; fuera de manifiestos activos.
+
+
+## Objetivos de personaje y decisiones en tensión (2026-12-02)
+
+Se incorporó `own-original-character-goal-decision-60-v0.1.0.jsonl`: 60 registros en 30 idiomas base, un objetivo explícito y una decisión posterior por idioma. Los pares comparten personaje, objetivo y línea temporal; la decisión usa para una reparación urgente un recurso reservado para el objetivo, sin declarar contradicción confirmada. Ficha `docs/OWN_ORIGINAL_CHARACTER_GOAL_DECISION_60.md`; comando `npm --prefix 1 run verify:character-goal-decision`. Borradores IA, fuera de manifiestos activos y pendientes de revisión competente, derechos y privacidad.
+
+
+## Evolución de confianza entre personajes (2026-12-02)
+
+Se incorporó `own-original-character-relationship-trust-evolution-60-v0.1.0.jsonl`: 60 eventos en 30 idiomas base, un vínculo profesional establecido y un debilitamiento posterior de confianza por idioma. La perspectiva está limitada a Niko; no se afirma reciprocidad. Ficha `docs/OWN_ORIGINAL_CHARACTER_RELATIONSHIP_TRUST_EVOLUTION_60.md`; comando `npm --prefix 1 run verify:character-relationship-trust`. Borradores IA, fuera de manifiestos activos y pendientes de revisión competente, derechos y privacidad.

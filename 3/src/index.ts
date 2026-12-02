@@ -219,3 +219,5 @@ export * from "./multilingual-clause-graph-audit.js";
 export * from "./multilingual-proposition-entity-bridge.js";
 
 export * from "./multilingual-entity-dependency-bridge.js";
+
+export * from "./multilingual-event-participant-bridge.js";

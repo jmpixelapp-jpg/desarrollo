@@ -448,4 +448,4 @@
 
 - Se amplió el inventario del clasificador temporal con marcadores explícitos de secuencia para los 30 perfiles, incluyendo formas como `随后`, `entonces`, `anschließend`, `それから`, `em seguida`, `그다음`, `তারপর`, `ardından`, `následně`, `จากนั้น`, `deretter` y `பின்னர்`.
 - Se añadieron casos sintéticos para los 30 idiomas que verifican que esos marcadores produzcan una relación `sequence-unspecified` y no una dirección temporal más específica. La cobertura de pruebas documenta el comportamiento esperado; no equivale a evaluación lingüística humana ni a comprensión completa.
-- Commits: inventario `e76b6d9c0e240e6e45f2b04c7c6629992479a53a` y corrección de separador `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`; pruebas `5f429b7783a122e4645dfec179fba6c385ec66d0`. No se han ejecutado las pruebas; CI no confirmado.
+- Commits: inventario `e76b6d9c0e240e6e45f2b04c7c6629992479a53a` y corrección de separador `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`; pruebas `599846865c3b825a9ca7206121c4e48cbb20b86d`. No se han ejecutado las pruebas; CI no confirmado.

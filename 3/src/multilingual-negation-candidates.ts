@@ -27,7 +27,7 @@ const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
 function isWordLike(c:string|undefined):boolean{return !!c&&LETTER_OR_MARK.test(c);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
 function sentenceBounds(text:string,start:number,end:number):{start:number;end:number}{
- const boundaries=new Set([".","!","?","。","！","？","؟","؛","\\n","\\r"]);
+ const boundaries=new Set([".","!","?","。","！","？","؟","؛","\n","\r"]);
  let left=start,right=end;
  for(let i=start-1;i>=0;i--){if(boundaries.has(text[i])){left=i+1;break;}}
  for(let i=end;i<text.length;i++){if(boundaries.has(text[i])){right=i;break;}}

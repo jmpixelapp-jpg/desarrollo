@@ -2290,3 +2290,14 @@ El lote de 180 entradas y su verificador se validaron en [Cross-area contract in
 La conclusión global fue FAILURE por un único test de Área 3: `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, simultaneidad para hindi (`hi`, esperado 1, observado 0), suite 1412/1413. No pertenece a Área 1 y no se modificó la carpeta 3.
 
 El lote mantiene 180 entradas nuevas y únicas (6 × 30), con lema, definición y ejemplo en la lengua objetivo. Los 6 conceptId no se solapan con el léxico anterior; el script también compara IDs y lemas por idioma. No se registra en manifiestos, no cuenta como gold ni corpus humano y permanece en revisión pendiente.
+
+## 2026-12-01 — OWN-MORPH-SYNTAX-120
+
+Se publicó el borrador `data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl`: **120 registros nuevos, cuatro por cada uno de los 30 idiomas base**. Se cubren dos clases morfológicas (paradigma o estrategia analítica de número; derivación/composición) y dos sintácticas (cláusula declarativa y relación subordinada-principal).
+
+**Verificación sobre el archivo recuperado de `main`:** 120 filas JSONL parseables; 30 códigos; exactamente 4 filas por idioma; 120 IDs únicos; 4 clases por idioma; spans y conectores sintácticos coinciden con el texto mediante offsets UTF-16. Tamaño UTF-8 exacto: **149.031 bytes**. SHA-256: `67e95ca682514d5edd7c9d1507f7642c01a650073693c0d3d6e9fe7f5fbde7ba`.
+
+**Estado del recurso:** borrador original asistido, redactado directamente en cada lengua; revisión nativa, derechos y privacidad pendientes; no es corpus empírico humano ni gold; no se incorpora a manifiestos funcionales. El lote no incrementa aceptación RUNTIME-30 ni G-DATA-30. No se ejecutaron typecheck, build ni CI porque este cambio añade datos y documentación, no código de runtime.
+
+Detalle completo: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`. Commit del archivo de datos: `0962a0379d953808bddd42531146f185790ad3df`. Commit de la ficha documental: `d981a24da3c863b0d18b1d965d032b65f8dda3a1`.
+

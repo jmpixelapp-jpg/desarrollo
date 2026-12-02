@@ -30,3 +30,5 @@ test("report identity fields must be valid",()=>{const x=reports();x.entities.pr
 test("same-length forged excerpt is rejected against original snapshot",()=>{const m=mention("m1");m.evidence.excerpt="Xna";assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
 test("snapshot revision mismatch is rejected",()=>{const x=reports();x.snapshot.revision=2;assert.throws(()=>bridgeMultilingualEntityDependencies(x));});
 test("evidence end beyond snapshot text is rejected",()=>{const m=mention("m1","e1",0,4);assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
+
+test("UTF-16 offsets validate supplementary Unicode characters",()=>{const snapshot={...base,language:"en",text:"😀Ana",sourceFormat:"txt"};const m={...mention("m1","e1",2,5),evidence:{...base,start:2,end:5,excerpt:"Ana"}};const rel={...relation("r1",2,5),participantEvidence:{...base,start:2,end:5,excerpt:"Ana"}};const x=reports([m],[rel]);x.snapshot=snapshot;const out=bridgeMultilingualEntityDependencies(x);assert.equal(out.counts.links,1);});

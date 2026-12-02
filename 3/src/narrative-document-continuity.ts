@@ -40,8 +40,8 @@ export interface NarrativeDocumentContinuityReport {
   readonly limitations: readonly string[];
 }
 function requireId(value: unknown, label: string): asserts value is string {
-  if (typeof value !== "string" || !value.trim() || value.length > 256) {
-    throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico, sin espacios exteriores y de hasta 256 unidades.");
   }
 }
 function splitsSurrogatePair(text: string, offset: number): boolean {

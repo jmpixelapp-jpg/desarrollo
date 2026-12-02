@@ -221,4 +221,4 @@ El decimotercer shard `written-corpus-30-data75.jsonl` contiene 97 partes de inc
 
 El registro maestro y el preparador declaran 1.746 escritos: 540 base y 1.206 regionales, dieciocho por tag. `structuredReportStructure` exige 97 informes, uno por cada tag. Los escenarios son ficticios y los textos son originales asistidos por IA, no humanos/no gold, no dialectalmente certificados y sin contenido de terceros.
 
-**Preflight DATA-75:** 97/97 tags, textos e IDs únicos; dos párrafos por escrito. CI y observación integrada posteriores a este cambio quedan pendientes hasta obtener resultados.
+**CI DATA-75 confirmado:** run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`. La suite verificó 1.746/1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección; typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3 en success.

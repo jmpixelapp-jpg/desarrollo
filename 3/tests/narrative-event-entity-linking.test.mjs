@@ -144,3 +144,16 @@ test("exposes the exact basis and version of every event-entity link", () => {
 
 test("preserves mention provenance on each event-entity link",()=>{const human=mention("mara",0,4);human.annotationOrigin="human-authored";const result=linkNarrativeEventEntities({report,entityMentions:[human]});assert.equal(result.links[0].annotationOrigin,"human-authored");const synthetic=linkNarrativeEventEntities({report,entityMentions:[mention("synthetic",0,4)]});assert.equal(synthetic.links[0].annotationOrigin,"synthetic-test");});
 test("rejects a mention without explicit provenance",()=>{const m=mention("missing-origin",0,4);delete m.annotationOrigin;assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[m]}),/mal formada/u);});
+
+test("indexes mentions by their source sentence before joining event candidates",()=>{
+ const firstSentence=report.sentences[0];
+ const firstEvent=report.eventCandidates[0];
+ const manyEvents=Array.from({length:250},(_,index)=>({...firstEvent,id:"same-sentence-event-"+index}));
+ const indexedReport={...report,eventCandidates:manyEvents};
+ const secondSentenceMention=mention("second-sentence-only",31,35);
+ const result=linkNarrativeEventEntities({report:indexedReport,entityMentions:[secondSentenceMention]});
+ assert.equal(result.links.length,0);
+ assert.equal(result.linkedEventCount,0);
+ assert.equal(result.unlinkedEventCount,250);
+ assert.ok(firstSentence.index!==report.sentences[1].index);
+});

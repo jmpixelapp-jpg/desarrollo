@@ -140,7 +140,7 @@ export function connectNarrativePronounsToEvents(input: {
   }
   const findingIds = new Set<string>();
   let eventContextCount = 0, unmatchedCount = 0, ambiguousCount = 0, unresolvedCount = 0;
-  const items = input.references.map(reference => {
+  const items = input.references.map((reference: NarrativePronounReference) => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
@@ -178,26 +178,26 @@ export function connectNarrativePronounsToEvents(input: {
         semanticRole: "not-assessed" as const });
     }
     const p = reference.pronounEvidence;
-    const containing = signalReport.eventCandidates.filter(event =>
+    const containing = signalReport.eventCandidates.filter((event: NarrativeSignalReport["eventCandidates"][number]) =>
       p.start >= event.evidence.start && p.end <= event.evidence.end
     );
     if (containing.length === 0) {
       unmatchedCount += 1;
-      return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
+      return Object.freeze({ findingId: reference.findingId, contextBasis: "same-sentence-cooccurrence" as const, eventIds: Object.freeze([]),
         candidateEntityIds: Object.freeze(candidateEntityIds), coLocatedCandidateEntityIds: Object.freeze([]),
         coLocatedAmbiguousCandidateEntityIds: Object.freeze([]), status: "unmatched" as const, resolutionStatus: "not-confirmed" as const,
         semanticRole: "not-assessed" as const });
     }
-    const linkedIds = new Set(containing.flatMap(event =>
-      (linksByEvent.get(event.id) ?? []).map(link => link.entityId)
+    const linkedIds = new Set(containing.flatMap((event: NarrativeSignalReport["eventCandidates"][number]) =>
+      (linksByEvent.get(event.id) ?? []).map((link: NarrativeEventEntityLinkReport["links"][number]) => link.entityId)
     ));
     const coLocated = candidateEntityIds.filter((id: string) => linkedIds.has(id));
-    const ambiguousLinkedIds = new Set(containing.flatMap(event =>
+    const ambiguousLinkedIds = new Set(containing.flatMap((event: NarrativeSignalReport["eventCandidates"][number]) =>
       (linksByEvent.get(event.id) ?? [])
-        .filter(link => link.status === "ambiguous")
-        .map(link => link.entityId)
+        .filter((link: NarrativeEventEntityLinkReport["links"][number]) => link.status === "ambiguous")
+        .map((link: NarrativeEventEntityLinkReport["links"][number]) => link.entityId)
     ));
-    const coLocatedAmbiguous = coLocated.filter(id => ambiguousLinkedIds.has(id));
+    const coLocatedAmbiguous = coLocated.filter((id: string) => ambiguousLinkedIds.has(id));
     const status = containing.length !== 1 || reference.candidateStatus === "ambiguous" ||
       containing.some(event => event.status === "ambiguous") ||
       coLocatedAmbiguous.length > 0 || coLocated.length === 0

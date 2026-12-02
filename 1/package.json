@@ -86,7 +86,8 @@
     "verify:pragmatics-warning-reassurance": "node scripts/verify-own-pragmatics-warning-reassurance-60.mjs",
     "verify:spatial-temporal-deixis": "node scripts/verify-own-spatial-temporal-deixis-60.mjs",
     "verify:lexical-antonymy-converse": "node scripts/verify-own-lexical-antonymy-converse-60.mjs",
-    "verify:narrative-analepsis-prolepsis": "node scripts/verify-own-narrative-analepsis-prolepsis-60.mjs"
+    "verify:narrative-analepsis-prolepsis": "node scripts/verify-own-narrative-analepsis-prolepsis-60.mjs",
+    "verify:lexical-hyponymy-cohyponymy": "node scripts/verify-own-lexical-hyponymy-cohyponymy-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

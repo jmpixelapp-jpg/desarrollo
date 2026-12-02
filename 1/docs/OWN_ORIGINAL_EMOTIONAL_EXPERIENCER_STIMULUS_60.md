@@ -39,8 +39,15 @@ Los textos se redactaron directamente en cada lengua objetivo; no se tradujeron 
 - Pruebas: `tests/own-emotional-experiencer-stimulus-60.test.mjs`
 - Comando: `npm run verify:emotional-experiencer-stimulus`
 - Prevalidación: 60 filas; 30/30 idiomas; 60 IDs únicos; 60 oraciones únicas; 210 spans UTF-16 exactos.
-- CI: pendiente de ejecución para el commit de esta tanda.
+- CI verificada en workflow #46812705379 sobre la revisión 5b0e17262c72450ca90e7c5539406d974f056b89: Carpeta 1 type-check/build PASS y suite 1216/1216 PASS, incluidos los cuatro tests de este lote (848–851). Carpeta 2 y 3 también pasaron type-check/build; auditoría de paquetes, muestras base e ingesta PASS. Workflow global FAILURE por suites ajenas a este lote: Carpeta 2 1001/1002 (test 454), Carpeta 3 1535/1554 y la integración entre áreas 16/23. No se modificaron carpetas 2 ni 3.
 
 ## Límites
 
 Las estructuras psicológicas varían entre idiomas; un mismo verbo puede admitir distinto régimen o matices según contexto. La naturalidad, caso, adposición y segmentación requieren revisión competente por idioma/variante. Son borradores asistidos por IA: revisión lingüística, derechos y privacidad pendientes; no gold, no corpus empírico, sin integración. El lote aumenta únicamente **CONTENIDO-30**, no DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## Resultado de CI — 2026-12-02
+
+La ejecución #46812705379 confirmó la aceptación técnica de Carpeta 1: type-check/build PASS y suite 1216/1216 PASS, sin fallos ni omitidas. Los cuatro tests del lote son los casos 848–851 y todos pasaron.
+
+Las validaciones de auditoría de los paquetes lingüísticos propios, muestras base de 30 idiomas e ingesta local también pasaron. Las compilaciones de Carpetas 2 y 3 pasaron. El workflow global no quedó verde por pruebas de otras áreas: Carpeta 2 1001/1002, Carpeta 3 1535/1554 e integración 16/23. Este lote no modificó Carpetas 2 o 3 y no se atribuye esos fallos.

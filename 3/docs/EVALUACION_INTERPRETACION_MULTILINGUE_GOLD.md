@@ -79,3 +79,8 @@ undefined
 ## Consistencia entre adjudicación y alcance de unidad — v0.3.1
 
 Una anotación gold adjudicada no puede pertenecer a una unidad cuyo estado de revisión siga siendo `pending`. El evaluador rechaza esa contradicción en lugar de contarla como gold positivo y alterar precisión/recall mientras el resumen declara que el alcance sigue pendiente. Para incluir anotaciones gold en las métricas, la unidad completa debe declarar `goldReviewStatus: "adjudicated"` y `goldAdjudicated: true`.
+
+
+## Claves compuestas y unicidad de anotaciones fuente — v0.3.2
+
+Las claves internas de unidades y predicciones se serializan como tuplas JSON, no mediante concatenación con separadores que puedan aparecer en identificadores o etiquetas. Así se evita que valores con caracteres separadores colisionen y se mezclen métricas de documentos/fenómenos distintos. En la adjudicación gold, los IDs de anotaciones fuente duplicados se rechazan explícitamente; no se permite que un mapa sobrescriba silenciosamente una de las filas y cambie qué juicio independiente se utiliza.

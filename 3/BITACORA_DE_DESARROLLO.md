@@ -651,3 +651,10 @@
 - Ajuste semántico: una relación marcada como `simultaneous` ya no recibe estado `candidate` únicamente porque exista un marcador explícito y dos candidatos de acontecimiento en oraciones distintas. Pasa a `ambiguous` hasta que exista evidencia temporal de intervalos que permita justificar solapamiento; el marcador se conserva como señal, no como demostración de simultaneidad física.
 - Se actualizaron las pruebas sintéticas para los 30 perfiles y el caso general: comprueban `relation: simultaneous`, `status: ambiguous` y el recuento de ambigüedad. No se modifican las clasificaciones `after`, `before` o `sequence-unspecified`.
 - Commits: motor `d726f72c957b2731e9fa8755a41f0f956f2df18a`; pruebas `954c40a8b97b38fc40fa5ab868b3f3dce91d54b9`. Pruebas no ejecutadas en este entorno; CI pendiente de confirmación.
+
+## 2026-12-02 — referencias temporales competidoras explícitas
+
+- El informe temporal ahora expone `referenceEventCandidateIds` con todos los acontecimientos anteriores que podrían servir de referencia local y `referenceSelectionStatus` (`unique` o `ambiguous`). El campo heredado `referenceEventId` conserva el acontecimiento previo más cercano solo por compatibilidad y no debe interpretarse como selección confirmada cuando hay competidores.
+- Se añadieron pruebas para el escenario con Mara, Leo y dos acontecimientos previos, y para el caso con una única referencia previa. La relación sigue siendo ambigua cuando hay más de un antecedente local; no se asigna un actor ni un rol semántico a partir de coocurrencia.
+- Commits: motor `9fc720cb25407e43c7255084638235fdd1965f76`; pruebas `67de9e588fbf7a62fe6620608b80a879ea73ce5a`. No se ejecutó la suite; CI no confirmado.
+- Limitación mantenida: el analizador admite como máximo un candidato de acontecimiento por oración y marca como ambiguas las oraciones con varios predicados detectados. Resolver sujetos, agentes y cambios de escena requiere análisis sintáctico/discursivo adicional y evidencia anotada; esta ampliación no lo simula.

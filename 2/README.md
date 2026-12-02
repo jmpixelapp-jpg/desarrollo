@@ -64,6 +64,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 - [DATA-84 — candidatos léxicos japoneses derivados del corpus propio](docs/DATA_84_JAPANESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 - [DATA-85 — segunda tanda de candidatos léxicos japoneses](docs/DATA_85_JAPANESE_SECOND_LEXICON_BATCH.md)
 - [DATA-86 — métricas de grafemas y puntos de código no reconocidos](docs/DATA_86_UNRESOLVED_GRAPHEME_METRICS.md)
+- [DATA-87 — candidatos léxicos chinos del corpus propio](docs/DATA_87_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 
 
 ## Entrenamiento auxiliar con corpus externo (autorización 2026-12-02)

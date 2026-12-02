@@ -1,18 +1,18 @@
-# CONTINUIDAD VIGENTE DATA-59 — NARRACIONES EXTENDIDAS PARA LOS 97 TAGS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-60 — PROFUNDIDAD DE LAS 97 NARRACIONES (2026-12-02)
 
 **Orden del propietario:** producir escritos originales en los 30 idiomas y sus 97 tags, procesarlos en el programa y avanzar sin esperar textos humanos certificados. Mantener procedencia AI-assisted original, sin falsear autoría humana/gold.
 
 **Entrega vigente en datos/código:** 485 escritos únicos; cinco por cada tag del catálogo. Los 30 códigos base tienen 150 documentos (cinco géneros cada uno) y las 67 variantes regionales tienen 335 (cinco géneros cada una). DATA-58 añadió narración larga para los códigos base; DATA-59 añade narración extendida independiente a las 67 variantes. Ver `docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. Confirmar CI 0.24.0 sobre los 485 documentos y registrar métricas por tag, incluidos estados parciales, rangos no procesados y uso de presupuestos.
-2. Ejecutar pruebas con textos largos y presupuestos reducidos por capa para comprobar offsets UTF-16, conservación de colas y resultados parciales explícitos.
-3. Añadir varias piezas largas por género/tag y comparar variación de párrafos, diálogos, citas, puntuación y números.
-4. Especializar perfiles y estrategias regionales donde las muestras indiquen diferencias observables, sin extrapolar reglas entre tags.
-5. Mantener `sample-present-not-dialect-certified` mientras los datos solo demuestren muestras procesadas, no amplitud dialectal exhaustiva.
-6. Mantener clasificación AI-assisted original, no humana/no gold. No bloquear este trabajo por falta de certificación humana.
+1. Confirmar CI 0.25.0 sobre los 485 documentos, incluyendo 97 narraciones largas con tres párrafos.
+2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos.
+3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
+4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
+5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.
+6. Mantener procedencia IA original, no humana/no gold y sin terceros. La falta de revisión humana no bloquea producir ni procesar escritos propios.
 
-La prioridad es producción de escritos, adquisición real y mejora de su preparación; no convertir la continuidad en intake o documentación auxiliar solamente.
+No iniciar interpretación narrativa mientras la prioridad de adquisición y los gates correspondientes sigan pendientes.
 
 ---
 

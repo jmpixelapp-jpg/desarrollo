@@ -303,6 +303,8 @@ export function adaptNarrativePronounAntecedents(
       "La compatibilidad gramatical permanece not-assessed; no se infieren género, número, persona ni función sintáctica.",
       "Los resultados ambiguous y unresolved se conservan; no se selecciona ni inventa una identidad.",
       "La evidencia se valida contra el proyecto, documento, revisión y texto exactos; los offsets UTF-16 originales se conservan.",
+      "distanceInUtf16 representa solo el espacio literal entre rangos en unidades UTF-16; no equivale a distancia entre oraciones, párrafos ni distancia discursiva.",
+      "No se evalúan límites de oración, concordancia, función sintáctica, saliencia discursiva ni continuidad de personaje; esas dimensiones requieren evidencia estructurada que el contrato upstream actual no aporta.",
       "Este adaptador no detecta pronombres ni vuelve a buscar menciones nominales."
     ])
   });

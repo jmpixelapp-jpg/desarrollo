@@ -2328,3 +2328,14 @@ Los datos son borradores originales asistidos, no corpus humano ni gold; revisi�
 Se publicó `data/own-language-packs/drafts/own-original-derivation-conditional-60-v0.1.0.jsonl`: 60 registros, dos por cada idioma base (30 derivación/formación de palabras y 30 subordinadas condicionales). Se recuperó desde `main` y se verificaron 60 filas JSONL, 30 idiomas, 60 IDs únicos, dos filas por idioma y offsets UTF-16 correctos. Bytes: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. Commit: `451cf65d4be2030d58e0e4e3093245f1078d620c`. Ficha: `docs/OWN_ORIGINAL_DERIVATION_CONDITIONAL_60.md`.
 
 Borrador original asistido, no corpus humano ni gold; revisión nativa, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI por no cambiar el runtime.
+
+
+## 2026-12-01 — OWN-BASE-RELATIVE-COMPLEMENT-60
+
+- **Objetivo:** ampliar datos sintácticos propios de los 30 idiomas base con cláusulas relativas y complementos oracionales.
+- **Archivo:** `data/own-language-packs/drafts/own-original-relative-complement-60-v0.1.0.jsonl`.
+- **Resultado:** 60 registros nuevos (30 relativos + 30 completivos), exactamente dos por idioma; cada uno tiene oración redactada en la lengua objetivo, spans UTF-16 y metadatos de procedencia.
+- **Verificación sobre el archivo recuperado de `main`:** 60 filas, 60 IDs únicos, 30/30 códigos, dos por idioma, 30/30 registros de cada clase y cero offsets inconsistentes. Tamaño: 83336 bytes UTF-8. SHA-256: `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d`.
+- **Commit:** `f9ae19fa3e0c1c6065b1e01af676180014c48d90`. Ficha: `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.
+- **Estado:** borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y fuera de manifiestos.
+- **Pruebas:** no se ejecutaron typecheck/build/CI porque no hubo cambios de runtime. La verificación de JSONL, cobertura, unicidad y offsets se ejecutó sobre el contenido publicado.

@@ -130,6 +130,33 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       scripts: report.acquisitionSignals.source.scripts,
       strongDirections: report.acquisitionSignals.source.strongDirections
     },
+    languageBreakdown: report.languages.map(item => ({
+      language: item.language,
+      documents: item.documents,
+      codePoints: item.acquisitionSignals.source.codePoints,
+      graphemes: item.acquisitionSignals.graphemes.clusters,
+      textUnits: item.acquisitionSignals.textUnits.units,
+      unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
+      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.graphemes.clusters
+        ? Number((item.acquisitionSignals.textUnits.unresolvedRuns * 1000 /
+          item.acquisitionSignals.graphemes.clusters).toFixed(2))
+        : 0,
+      sentenceCandidates: item.acquisitionSignals.structure.sentenceCandidates,
+      scriptMismatches: item.scriptFit.filter(value => value === "mismatch").length,
+      directionMismatches: item.directionFit.filter(value => value === "mismatch").length
+    })),
+    topVariantUnresolvedRates: report.variantCoverage.map(item => ({
+      language: item.language,
+      variant: item.variant,
+      graphemes: item.acquisitionSignals.graphemes.clusters,
+      unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
+      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.graphemes.clusters
+        ? Number((item.acquisitionSignals.textUnits.unresolvedRuns * 1000 /
+          item.acquisitionSignals.graphemes.clusters).toFixed(2))
+        : 0
+    })).sort((left, right) =>
+      right.unresolvedRunsPer1000Graphemes - left.unresolvedRunsPer1000Graphemes ||
+      left.variant.localeCompare(right.variant)).slice(0, 10),
     scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
     directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
   }));

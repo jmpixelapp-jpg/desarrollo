@@ -545,3 +545,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-97 — Localización espacial interior/exterior (2026-12-02)
 
 `own-original-spatial-containment-in-out-60-v0.1.0.jsonl` añade 60 borradores originales IA: una localización interior y otra exterior por idioma base. Ver `docs/OWN_ORIGINAL_SPATIAL_CONTAINMENT_IN_OUT_60.md`; ejecutar `npm --prefix 1 run verify:spatial-containment`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-98 — Localización espacial arriba/abajo (2026-12-02)
+
+`own-original-spatial-above-below-60-v0.1.0.jsonl` añade 60 borradores originales IA: una localización superior y otra inferior por idioma base. Ver `docs/OWN_ORIGINAL_SPATIAL_ABOVE_BELOW_60.md`; ejecutar `npm --prefix 1 run verify:spatial-above-below`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

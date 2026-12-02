@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de unidades de texto  
 **Módulo:** `src/source-text-units.ts`  
 **Versión:** 0.6.4  
-**Estado:** implementación y regresión incorporadas; validación integrada pendiente.
+**Estado:** implementación, regresión, preparación integral y CI confirmadas. Run [46887072437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46887072437), HEAD probado `983957604949ddc069980a0f54df9e3cc6b2f520`: Área 1 **1.737/1.737**, Área 2 **1.061/1.061**, Área 3 **2.243/2.243** e integración **23/23**, todo en success.
 
 ## Fuente y partición
 
@@ -33,7 +33,7 @@ Se exigieron candidatos Han de 2–6 grafemas, recurrencia en al menos tres docu
 
 En una simulación sobre los 180 documentos usando el mismo matcher, añadir los cuatro términos aumenta la cantidad de tramos desconocidos en **36** porque algunos tramos extensos quedan divididos alrededor de coincidencias reconocidas. Sin embargo, reduce en **208 grafemas** el contenido que permanece sin reconocer (de 15.460 a 15.252). Por eso no se debe medir esta mejora solo por la cantidad de tramos: DATA-86 conserva y expone ambas señales, además del número de puntos de código.
 
-Estas cifras son una simulación previa; el recuento aceptado será el de la preparación integrada y CI del commit.
+La preparación integrada confirmó el efecto en los 1.940 escritos completos (0 parciales): chino `zh` conserva 18.657 grafemas y reduce los desconocidos de **15.460 a 15.252** (−208; densidad **828,64 → 817,49 por 1.000**). La cantidad de tramos aumenta de **2.252 a 2.288** (+36), porque algunas secuencias largas se fragmentan alrededor de los términos reconocidos. En el total global, los grafemas desconocidos bajan de **24.830 a 24.622** (densidad **48,08 → 47,68 por 1.000**), mientras los tramos aumentan de **3.930 a 3.966** y las unidades de texto de **183.867 a 184.007**. Se informan ambas direcciones del cambio; no se presenta el aumento de tramos como una reducción.
 
 ## Límites
 

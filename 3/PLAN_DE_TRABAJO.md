@@ -9,7 +9,7 @@ La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación in
 - [ ] Ampliar cobertura de formas flexionadas, variantes y fenómenos gramaticales por idioma.
 - [ ] Implementar resolución de entidades/correferencia y estructura de eventos con abstención.
 - [ ] Conectar los DTO reales de Área 2 y capacidades de Área 1; validar por idioma cuando estén disponibles.
-- [ ] Ejecutar typecheck/build/tests y registrar CI del commit final.
+- [x] Ejecutar typecheck/build/tests en CI: Area 3 SUCCESS, workflow 46778793681, commit `6f0a120547c6f356c53a235b26f99195cb1eb36d`.
 
 ## REGISTRO HISTÓRICO — bloqueo de inicio sustituido por desarrollo paralelo
 

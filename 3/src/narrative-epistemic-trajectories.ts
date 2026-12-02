@@ -2,7 +2,7 @@ import type {TextEvidence} from "./contracts.js";
 import type {NarrativeCharacterKnowledgeEvolutionReport,NarrativeKnowledgeEvolutionEntry} from "./narrative-character-knowledge-evolution.js";
 import type {NarrativeIdentityContinuityReport} from "./narrative-identity-continuity.js";
 
-export const NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION="0.1.0" as const;
+export const NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION="0.2.0" as const;
 export type EpistemicTrajectoryStatus="annotation-states-remain-different"|"annotation-states-converge"|"annotation-states-diverge"|"insufficient-comparable-history"|"ambiguous-or-tied-history"|"identity-conflict";
 export interface EpistemicTrajectoryCheckpoint {
  readonly documentOrder:number;readonly leftEntryId:string;readonly rightEntryId:string;
@@ -34,8 +34,10 @@ export function auditNarrativeEpistemicTrajectories(input:{
  readonly evolution:NarrativeCharacterKnowledgeEvolutionReport;
  readonly continuity:NarrativeIdentityContinuityReport;
 }):NarrativeEpistemicTrajectoryReport{
- if(!input?.evolution||!input.continuity||input.evolution.projectId!==input.continuity.projectId)throw new RangeError("Evolución y continuidad deben pertenecer al mismo proyecto.");
- const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ if(!input?.evolution||!input.continuity||input.evolution.version!=="0.1.0"||input.continuity.version!=="0.1.0"||!Array.isArray(input.evolution.tracks)||!Array.isArray(input.continuity.groups)||input.evolution.projectId!==input.continuity.projectId)throw new RangeError("Se requieren informes compatibles de evolución y continuidad del mismo proyecto.");
+ const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));if(groups.size!==input.continuity.groups.length)throw new RangeError("groupId duplicado en continuidad.");
+ const seenEntryIds=new Set<string>();
+ for(const track of input.evolution.tracks){if(!track||!["knowledge","memory"].includes(track.domain)||!Array.isArray(track.entries))throw new TypeError("Pista de evolución inválida.");const g=groups.get(track.continuityGroupId);if(!g)throw new RangeError("La pista referencia un grupo de continuidad ausente.");if(typeof track.itemId!=="string"||!track.itemId.trim()||typeof track.timelineId!=="string"||!track.timelineId.trim())throw new TypeError("Identidad de pista inválida.");for(const e of track.entries){if(!e||e.domain!==track.domain||e.continuityGroupId!==track.continuityGroupId||e.itemId!==track.itemId||e.timelineId!==track.timelineId)throw new RangeError("La entrada no coincide con la identidad de su pista.");if(typeof e.entryId!=="string"||!e.entryId.trim()||seenEntryIds.has(e.entryId))throw new RangeError("entryId inválido o duplicado.");seenEntryIds.add(e.entryId);if(!g.memberScopedCharacterIds.includes(e.scopedCharacterId)||e.scopedCharacterId!==e.documentId+"@"+e.revision+"::"+e.sourceCharacterId)throw new RangeError("La entrada no pertenece al personaje acotado del grupo de continuidad.");if(!Number.isSafeInteger(e.documentOrder)||e.documentOrder<0||!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!e.evidence||e.evidence.projectId!==input.evolution.projectId||e.evidence.documentId!==e.documentId||e.evidence.revision!==e.revision||!Number.isSafeInteger(e.evidence.start)||!Number.isSafeInteger(e.evidence.end)||e.evidence.start<0||e.evidence.end<=e.evidence.start||typeof e.evidence.excerpt!=="string"||e.evidence.excerpt.length!==e.evidence.end-e.evidence.start)throw new RangeError("La evidencia o el orden de la entrada de evolución son inválidos.");}}
  const buckets=new Map<string,Map<string,NarrativeKnowledgeEvolutionEntry[]>>();
  for(const track of input.evolution.tracks){
   if(track.domain!=="knowledge")continue;

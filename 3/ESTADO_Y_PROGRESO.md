@@ -175,3 +175,11 @@
 - Commit: 36ea9b7.
 - La CI no publica estados asociados a este commit en la consulta realizada; ejecución local de npm test/typecheck/build no disponible en esta sesión. Resultado de ejecución: pendiente, no asumir aprobado.
 - Próximo control: revisar si las 30 plantillas generan candidatos de acontecimiento en todos los perfiles; si un perfil falla, corregir la cobertura léxica o abstenerse, nunca relajar la aserción para ocultar el fallo.
+
+## 2026-12-01 — propagación conservadora de ambigüedad pronominal al contexto de diálogo
+
+- Auditoría de `narrative-pronoun-dialogue-bridge.ts`: el puente podía marcar como `candidate` una referencia pronominal cuya lista upstream ya era ambigua, siempre que coincidiera con un único turno de diálogo. Eso rebajaba indebidamente la incertidumbre.
+- Corrección: una referencia solo puede resultar `candidate` cuando su estado upstream es `single-candidate`, existe exactamente un candidato personaje y el turno no es ambiguo. Los estados `ambiguous` y `unresolved` se validan contra la cardinalidad de candidatos; se comprueba también que el pronombre coincida con su evidencia literal.
+- Pruebas sintéticas añadidas para propagación de ambigüedad, cardinalidad incoherente, clase de entidad inválida y discrepancia entre pronombre y evidencia.
+- Commits: implementación `f1e812a316afb58bf2b648537c079d9ad58e20c4`; pruebas `7c7c4597797a9330b9753d44ad4bf14e31ce9596`.
+- Los escenarios son originales y sintéticos. No constituyen validación humana ni demuestran comprensión completa en los 30 idiomas. La ejecución local/CI de esta modificación está pendiente; la consulta de ejecuciones asociadas al commit de pruebas no devolvió workflows.

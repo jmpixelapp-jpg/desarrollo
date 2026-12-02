@@ -1,3 +1,11 @@
+# Corrección de estado — COMPRENSIÓN-30 sí puede desarrollarse en paralelo (2026-12-01)
+
+El bloqueo de RUNTIME-30 y DATA-30 afecta la **validación integrada con entradas reales**, no impide construir los analizadores de Área 3. Se corrige la interpretación anterior: Carpeta 3 desarrolla ahora el motor de interpretación con contratos/snapshots propios; no desarrolla runtime ni adquisición. Los fixtures originales solo prueban el comportamiento del código y no cuentan como corpus real ni como aceptación lingüística.
+
+**Primer incremento de código:** `src/narrative-signal-analysis.ts` implementa señales narrativas léxicas conservadoras para los 30 códigos objetivo, evidencia UTF-16, segmentos de diálogo citado y clasificación de oraciones como candidatas. La API se exporta desde `src/index.ts`; pruebas originales en `tests/narrative-signal-analysis.test.mjs`.
+
+**Límites explícitos:** este primer incremento no resuelve identidades de personajes, correferencia, morfología, sintaxis, causalidad ni contradicciones semánticas. No acredita comprensión completa ni corpus real. Las pruebas aún deben ejecutarse en CI.
+
 ## BLOQUEO VIGENTE — COMPRENSIÓN-30 espera RUNTIME-30 y DATA-30 (2026-12-01)
 
 Se revisaron los estados versionados de Áreas 1 y 2 y la arquitectura maestra. Área 1 declara catálogo y recorrido smoke 30/30, pero aceptación integral RUNTIME-30 pendiente; Área 2 declara G-EXTRACT-30 0/30, corpus literario/dialogal humano recibido 0 e interpretación bloqueada. Los contadores de ambas áreas no se armonizan por inferencia. Por tanto, **Área 3 no puede declarar COMPRENSIÓN-30 iniciada/validada ni sumar idiomas**.

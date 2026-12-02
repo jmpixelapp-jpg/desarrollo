@@ -1,3 +1,14 @@
+## DATA-73 — segunda entrada de diario en los 97 tags
+
+DATA-73 incorpora 97 segundas entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales, una segunda por tag. Los géneros son `original-diary-entry-2` (30) y `original-variant-diary-entry-2` (67).
+
+El corpus contiene 1.552 escritos únicos: 480 base + 1.072 regionales, dieciséis por tag. La composición incorpora tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y dos entradas de diario.
+
+Los textos son originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. Su presencia y procesamiento no elevan G-DATA-30/G-EXTRACT-30 ni habilitan interpretación.
+
+**CI DATA-73:** pendiente de build, suite y auditoría QA 30/97 de Carpeta 2.
+
+---
 ## DATA-72 — entrada de diario en los 97 tags
 
 DATA-72 incorpora 97 entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales, una por tag. Los géneros son `original-diary-entry` (30) y `original-variant-diary-entry` (67).

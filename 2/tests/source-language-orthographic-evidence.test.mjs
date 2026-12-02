@@ -83,7 +83,7 @@ test("mantiene el modo escritura-base en idiomas sin marcadores candidatos", () 
     const result = assessDeclaredSourceLanguageOrthographicEvidence(language, text);
     assert.equal(result.status, "script-profile-only", language);
     assert.equal(result.observedMarkerCount, 0, language);
-    assert.deepEqual(result.observedMarkers, [], language);
+    assert.deepEqual(result.observedMarkerCodePoints, [], language);
   }
 });
 

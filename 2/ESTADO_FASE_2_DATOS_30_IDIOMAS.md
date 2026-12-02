@@ -250,3 +250,13 @@ Los textos son originales asistidos por IA, no humanos/no gold y sin terceros. N
 ### DATA-66 — resultado de CI
 
 Run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784): 873/873 documentos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Narraciones cortas: 194, dos por tag; descripciones: 194, dos por tag; cartas: 194, dos por tag; diálogos: 194. Suite Área 2 **1.026/1.026 pass**, typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3; la interpretación sigue bloqueada.
+
+## DATA-67 — tercer diálogo original para los 97 tags (2026-12-02)
+
+Se añadió una tercera muestra dialogal para cada uno de los 97 tags (30 códigos base +67 variantes regionales), con cuatro intervenciones por diálogo. El corpus asciende a 970 registros, diez por tag: 300 base y 670 regionales. Distribución: dos relatos cortos, dos descripciones, tres diálogos, dos cartas y una narración larga.
+
+El quinto shard DATA-67 se incorpora al lector de corpus; el preparador 0.32.0 exige diez documentos/tag y calcula `dialogueStructure` con 291 diálogos, tres por tag. Las pruebas comprueban cobertura, unicidad, procedencia y adquisición integrada.
+
+Textos asistidos por IA, no humanos/no gold y sin terceros. No elevan gates empíricos ni abren interpretación.
+
+**CI DATA-67:** pendiente.

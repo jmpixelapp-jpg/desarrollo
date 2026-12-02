@@ -383,3 +383,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:character-go
 Se añadieron 60 ejemplos candidatos originales en los 30 idiomas base: 30 vínculos profesionales establecidos y 30 eventos posteriores de debilitamiento de confianza, siempre desde la perspectiva de Niko. Los pares comparten identidad relacional, cronología, observador y contraparte; no afirman que ambas partes compartan la misma interpretación. Archivo `data/own-language-packs/drafts/own-original-character-relationship-trust-evolution-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_CHARACTER_RELATIONSHIP_TRUST_EVOLUTION_60.md`.
 
 Se añadieron verificador, cuatro pruebas y comando `npm run verify:character-relationship-trust`. Prevalidación directa: 60 filas, 30/30 idiomas, 30 pares, 60 IDs y oraciones únicas y 240 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión lingüística competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-CHARACTER-ROLE-CHANGE-60 (2026-12-02)
+
+Se incorporaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 afirmaciones explícitas del rol inicial de responsable del archivo y 30 sustituciones posteriores por el rol de coordinador del equipo de reparación del puente. Cada par comparte entidad y línea temporal, pero cambia `roleId`; la segunda afirmación declara el rol previo y orden posterior. Archivo `data/own-language-packs/drafts/own-original-character-role-change-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_CHARACTER_ROLE_CHANGE_60.md`.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:character-role-change`. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 180 spans UTF-16 exactos. CI pendiente al registrar esta nota. Los ejemplos son borradores IA y no validan la comprensión del consumidor ni equivalencias de roles entre idiomas. Revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

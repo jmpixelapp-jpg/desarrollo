@@ -338,3 +338,22 @@ test("keeps evaluation units distinct when identifiers contain separator charact
   assert.equal(report.metrics.length, 2);
   assert.equal(report.metrics.reduce((sum, metric) => sum + metric.analyzedUnitCount, 0), 2);
 });
+
+ 
+test("rejects malformed or repeated reviewer references instead of filtering them away", () => {
+  const baseUnit = { recordId: "es-reviewers", language: "es", phenomenon: "syntax", status: "analyzed", goldReviewStatus: "adjudicated", goldAdjudicated: true };
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")], goldAnnotations: [], systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-b", ""] }]
+  }), /Unidad de evaluación inválida/u);
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")],
+    goldAnnotations: [gold("gold-reviewers", "es-reviewers", { reviewerReferences: ["reviewer-a", "reviewer-b", ""] })],
+    systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-b"] }]
+  }), /Gold inválido/u);
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")], goldAnnotations: [], systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-a"] }]
+  }), /Unidad de evaluación inválida/u);
+});

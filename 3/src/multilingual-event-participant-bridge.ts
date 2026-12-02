@@ -57,7 +57,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    throw new TypeError("Una relación de dependencia contiene campos o evidencia inválidos.");
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
- const usedDependencies=new Set<number>();
+ const matchedDependencies=new Set<number>();
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(!e||(e.annotationOrigin!=="human-authored"&&e.annotationOrigin!=="synthetic-test")||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
@@ -73,11 +73,11 @@ export function bridgeMultilingualEventsToParticipants(input:{
    if(d.entityId===e.entityId&&sameEvidence(d.mentionEvidence,e.mentionEvidence)) matches.push(j);
   }
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
-  const candidates=matches.filter(j=>!usedDependencies.has(j));
+  const candidates=matches;
   if(candidates.length!==1){unmatchedEvent.push(i);if(candidates.length>1||e.status==="ambiguous")ambiguousEvents.add(e.eventId);continue;}
   const j=candidates[0]!,d=deps.links[j]!;
   // The event report supplies the mention evidence; dependency bridge guarantees exact-span linking.
-  usedDependencies.add(j);
+  matchedDependencies.add(j);
   links.push(Object.freeze({eventId:e.eventId,eventEvidence:Object.freeze({...e.eventEvidence}),entityId:e.entityId,
    entityKind:e.entityKind,mentionEvidence:Object.freeze({...e.mentionEvidence}),propositionId:d.propositionId,
    participantId:d.participantId,dependencyRelationId:d.dependencyRelationId,syntacticFunction:d.syntacticFunction,
@@ -85,7 +85,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:e.status,evidenceJoin:"exact-mention-and-entity",
    annotationOrigins:Object.freeze([e.annotationOrigin,...d.annotationOrigins])}));
  }
- for(let j=0;j<deps.links.length;j++)if(!usedDependencies.has(j))unmatchedDependency.push(j);
+ for(let j=0;j<deps.links.length;j++)if(!matchedDependencies.has(j))unmatchedDependency.push(j);
  links.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));
  const syntheticLinks=links.filter(x=>x.annotationOrigins.includes("synthetic-test")).length;
  const humanAuthoredLinks=links.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
@@ -100,6 +100,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    "Cada evidencia de evento, mención y dependencia se vuelve a contrastar literalmente con el snapshot original; esto acredita el span, no la corrección lingüística de la anotación.",
    "La función sintáctica, la voz y el rol semántico permanecen separados y se copian sin reinterpretación.",
    "Los enlaces ambiguos no se elevan a confirmados; las asociaciones no emparejadas se conservan en índices de revisión.",
+   "Una misma relación de participante puede asociarse con varios eventos coocurrentes; el puente no consume globalmente una anotación al crear el primer enlace.",
    "No se infieren correferencia, agencia, causalidad, intención, cronología ni participación no expresada.",
    "Los fixtures sintéticos no son corpus humano ni validación lingüística de los 30 idiomas."])});
 }

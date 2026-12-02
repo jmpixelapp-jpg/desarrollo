@@ -2756,3 +2756,16 @@ El error del primer workflow queda registrado como fallo real, no se oculta. El 
 **Validación:** las tres pruebas están añadidas. No se declara ejecución ni typecheck/build hasta leer CI del HEAD documental final. Son fixtures técnicos originales, no corpus humano/gold ni validación de variantes.
 
 **Puertas sin cambio:** RUNTIME-30 0/30, G-DATA-30 0/30 y G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA. Sin dependencias ni ediciones fuera de 2/.
+
+
+## DATA-38 — resultados CI y regresiones (HEAD 03d58ca1)
+
+Se ejecutó [Area 2-3 narrative integration #46800881786](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46800881786) sobre el HEAD documental final de DATA-38.
+
+**Resultados de Carpeta 2:** typecheck/build success; suite `npm test --prefix 2` **962/962, 0 fallidas**; regresiones nuevas 922–924 aprobadas; auditoría de QA sintético **30 idiomas / 97 variantes: success**.
+
+**Fallo externo:** el workflow global queda en failure por typecheck/build de Carpeta 3 en archivos `3/src/`; no se modificó Carpeta 3 y la integración real 2→3 no se ejecutó. Los errores se mantienen separados de la validación de Carpeta 2.
+
+**Naturaleza de la auditoría:** borradores asistidos por IA; `humanAuthored: false`, revisión nativa pendiente, `goldStatus: not-gold`, `empiricalStatus: non-human-empirical`, `gateEffect: none`. No es corpus humano ni gold y no aumenta las puertas oficiales.
+
+**Contadores sin cambio:** RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.

@@ -191,3 +191,5 @@ export * from "./narrative-event-epistemic-bridge.js";
 export * from "./narrative-event-character-state-bridge.js";
 
 export * from "./narrative-cross-document-character-evolution.js";
+
+export * from "./narrative-character-timeline-comparison.js";

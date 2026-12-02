@@ -8,8 +8,10 @@
 
 **CI DATA-83:** [Área 2→3 run 46881460117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46881460117): Área 2 1.057/1.057 pruebas, QA 30/97, Área 3 2.243/2.243 e integración 2→3 16/16, todo en success. La adquisición es evidencia técnica del funcionamiento de los extractores; no certifica lenguaje humano, comprensión, naturalidad o dialecto.
 
+**Actualización DATA-84 — japonés:** se añadieron cinco candidatos léxicos extraídos de los escritos originales del proyecto y observados también en documentos holdout. En la auditoría completa, `ja` pasó de 1.122 a 1.085 tramos no resueltos (227,31 → 219,81 por 1.000 grafemas); el global bajó de 3.996 a 3.959. Área 2→3 run [46883418472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46883418472): Área 2 1.058/1.058, Área 3 2.243/2.243 e integración 16/16, success.
+
 **Siguiente trabajo ejecutable:**
-1. La matriz DATA-83 localizó los 3.996 tramos no resueltos en tres perfiles: japonés 1.122/4.936 grafemas (227,31 por 1.000), chino 2.252/18.657 (120,71) y tailandés 622/7.533 (82,57). Priorizar japonés, luego chino y tailandés. Los otros 27 idiomas dan cero porque usan candidatos por espacios, no porque estén validados léxicamente; cada tramo no resuelto requiere inspección antes de tratarlo como defecto.
+1. Tras DATA-84, los 3.959 tramos no resueltos están en japonés 1.085/4.936 grafemas (219,81 por 1.000), chino 2.252/18.657 (120,71) y tailandés 622/7.533 (82,57). Mantener el japonés como prioridad morfológica, después chino y tailandés. Los otros 27 idiomas dan cero porque usan candidatos por espacios, no porque estén validados léxicamente; cada tramo no resuelto requiere inspección antes de tratarlo como defecto.
 2. Inspeccionar primero la capa de coincidencia más larga y el léxico interno japonés de `source-text-units.ts`; buscar una mejora medible que no convierta secuencias desconocidas en palabras inventadas. Después repetir el análisis para chino y tailandés. Cualquier mejora requiere regresión específica e integración.
 3. Mantener en CI la preparación de los 1.940 escritos mediante `acquireSourceText` y comprobar sumas globales contra los 30 agregados por idioma y los 97 por tag.
 4. Mantener separados RUNTIME-30, G-DATA-30 y G-EXTRACT-30. Los escritos originales asistidos por IA no son corpus humano ni gold.

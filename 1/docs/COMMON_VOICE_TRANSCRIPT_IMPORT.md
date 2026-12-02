@@ -55,6 +55,10 @@ Parámetros (release, licencia y locale se confirman de forma obligatoria):
 
 La descarga desde Mozilla Data Collective requiere el flujo de acceso de esa plataforma; no se automatiza ni se sortea la autenticación. El importador trabaja sobre el archivo local elegido por el operador.
 
+El índice de paquetes verificados está en `data/external-corpus/common-voice-v27-availability.json`. En la revisión del 2 de diciembre de 2026 se confirmaron **12 paquetes** que coinciden con idiomas del catálogo de 30: inglés, portugués, urdu, árabe, japonés, italiano, ruso, checo, tamil, persa, tailandés y hebreo. Los otros 18 están marcados como no verificados en esta revisión, no como inexistentes.
+
+Los tamaños mostrados son los archivos completos publicados, que incluyen audio: van desde 143.78 MB (hebreo) hasta 88.43 GB (inglés). El importador solo lee el TSV, pero el paquete de origen puede ser grande y requiere espacio/descarga antes de extraer el TSV. No se han descargado esos 12 paquetes por el mero hecho de catalogarlos.
+
 ## 4. Validación y privacidad
 
 El importador comprueba:

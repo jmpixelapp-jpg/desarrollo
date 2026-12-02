@@ -46,6 +46,21 @@ test("observa signos ASCII, árabes, CJK, comillas y delimitadores con roles tip
   assert.equal(result.countsByRole["bracket-close"], 1);
 });
 
+test("clasifica los signos tailandeses de sección y capítulo fuera de la puntuación de oración", () => {
+  const text = "บทแรก๚ะ บทสอง๚ะ๛";
+  const result = observeNarrativePunctuation(snapshot("th", text));
+  const sectionMarks = result.marks.filter(mark => mark.role === "section-boundary");
+  assert.equal(result.status, "complete");
+  assert.deepEqual(sectionMarks.map(mark => mark.surface), ["๚", "๛"]);
+  assert.deepEqual(sectionMarks.map(mark => [mark.start, mark.end]), [
+    [text.indexOf("๚"), text.indexOf("๚") + 1],
+    [text.indexOf("๛"), text.indexOf("๛") + 1]
+  ]);
+  assert.equal(result.countsByRole["section-boundary"], 2);
+  assert.equal(result.countsByRole["other-mark"], 0);
+  assert.equal(result.countsByRole["sentence-terminal"], 0);
+});
+
 test("conserva offsets UTF-16 después de emoji y no confunde puntos de código con unidades", () => {
   const text = "📘،正文。";
   const result = observeNarrativePunctuation(snapshot("zh", text));

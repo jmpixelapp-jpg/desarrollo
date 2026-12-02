@@ -512,3 +512,6 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 
 > **DATA-92 — DEIXIS DEMOSTRATIVA — 2026-12-02:** 60 borradores originales IA en 30/30 idiomas: 30 referencias proximales y 30 distales. Archivo `data/own-language-packs/drafts/own-original-demonstrative-proximal-distal-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_DEMONSTRATIVE_PROXIMAL_DISTAL_60.md`; verificador `npm run verify:demonstrative-proximal-distal`; siete pruebas. Revisar sistemas de dos/tres grados, visibilidad, anáfora, concordancia y variación regional; no imponer una oposición universal. No corpus humano/empírico, no gold ni integración; no modificar DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni carpetas 2/3.
+
+
+> **DATA-93 — NÚMERO GRAMATICAL — 2026-12-02:** 60 borradores originales IA en 30/30 idiomas: 30 referencias singulares y 30 plurales. Archivo `data/own-language-packs/drafts/own-original-number-singular-plural-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_NUMBER_SINGULAR_PLURAL_60.md`; verificador `npm run verify:number-singular-plural`; siete pruebas. Revisar morfología nominal, numerales, clasificadores, concordancia, animacidad y variación regional; no asumir plural morfológico obligatorio. No corpus humano/empírico, no gold ni integración; no modificar DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni carpetas 2/3.

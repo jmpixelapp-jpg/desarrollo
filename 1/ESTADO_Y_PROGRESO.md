@@ -2281,3 +2281,12 @@ Se añadió `data/own-language-packs/drafts/own-contextual-lexicon-6x30-v0.1.0.j
 IDs `{code}-{concept}-004`. El lote permanece en drafts y no cambia manifest.resources. La verificación compara entryId, conceptId y lemma con los 80 registros léxicos previos de cada idioma (core v0.1, activo v0.2 y borrador v0.3); cualquier solapamiento detiene la validación. Se añade script, cuatro tests y comando `npm run verify:contextual-lexicon-180`.
 
 Revisión por hablantes competentes, derechos y privacidad: pendientes; corpus empírico y gold: cero; integración a paquetes: false. Typecheck/build/CI del lote: pendiente de ejecución.
+
+
+## CI CONTEXTUAL-LEXICON-180 #46782440924 — resultado
+
+El lote de 180 entradas y su verificador se validaron en [Cross-area contract integration #46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46782440924), commit probado `e804563974d6b01ef17fd0f39165595ef867bbab`: type-check/build Áreas 1/2/3 PASS; Área 1 **1131/1131**; Área 2 **936/936**; auditoría QA 30/97 PASS; integración real **23/23 PASS**. Las cuatro pruebas de CONTEXTUAL-LEXICON-180 están incluidas en el total de Área 1.
+
+La conclusión global fue FAILURE por un único test de Área 3: `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, simultaneidad para hindi (`hi`, esperado 1, observado 0), suite 1412/1413. No pertenece a Área 1 y no se modificó la carpeta 3.
+
+El lote mantiene 180 entradas nuevas y únicas (6 × 30), con lema, definición y ejemplo en la lengua objetivo. Los 6 conceptId no se solapan con el léxico anterior; el script también compara IDs y lemas por idioma. No se registra en manifiestos, no cuenta como gold ni corpus humano y permanece en revisión pendiente.

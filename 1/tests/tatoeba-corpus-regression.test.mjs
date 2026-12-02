@@ -154,3 +154,47 @@ test("la auditoría bloquea cambios de texto aunque se actualice el hash del arc
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test("5xx se reintenta, mientras que un 4xx definitivo no se reintenta", async () => {
+  const retryDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-5xx-"));
+  const rejectDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-reject-4xx-"));
+  const optionsFor = (directory) => parseOptions([
+    "--languages=en",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ]);
+  try {
+    let retryCalls = 0;
+    const retried = await runAcquisition(optionsFor(retryDirectory), {
+      capturedAt,
+      fetchImpl: async () => {
+        retryCalls += 1;
+        if (retryCalls === 1) return { ok: false, status: 503, headers: { get: () => "0" } };
+        return { ok: true, json: async () => ({ data: [sample], paging: { has_next: false } }) };
+      }
+    });
+    assert.equal(retryCalls, 2);
+    assert.equal(retried.status, "acquired");
+    assert.equal(retried.totalRecords, 1);
+
+    let rejectedCalls = 0;
+    const rejected = await runAcquisition(optionsFor(rejectDirectory), {
+      capturedAt,
+      fetchImpl: async () => {
+        rejectedCalls += 1;
+        return { ok: false, status: 403, headers: { get: () => null } };
+      }
+    });
+    assert.equal(rejectedCalls, 1);
+    assert.equal(rejected.status, "partial-with-errors");
+    assert.equal(rejected.errors.length, 1);
+    assert.match(rejected.errors[0].message, /HTTP 403/u);
+  } finally {
+    await rm(retryDirectory, { recursive: true, force: true });
+    await rm(rejectDirectory, { recursive: true, force: true });
+  }
+});
+

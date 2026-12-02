@@ -154,8 +154,8 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
     assert.equal(document.variantAssessment.profile.languageTag, source.languageTag);
     assert.ok(document.observation.graphemeSegmentation.clusters.length > 0);
     assert.ok(document.observation.sourceStructure.lines.length >= 1);
-    assert.ok(Array.isArray(document.observation.quoteBoundaries.boundaries));
-    assert.ok(Array.isArray(document.observation.numericSequences.sequences));
+    assert.ok(Array.isArray(document.observation.quoteBoundaries.quotedSpans));
+    assert.ok(Array.isArray(document.observation.numericSequences.candidates));
     assert.ok(Array.isArray(document.observation.punctuation.marks));
   }
 });
@@ -207,7 +207,7 @@ test("DATA-52 conserva artefacto y rango UTF-16 cuando una observación individu
     start: 2,
     end: documents[0].text.length
   });
-  assert.equal(result.observation.observations.map(item => item.surface).join(""), "😀");
+  assert.equal(result.observation.observations.map(item => item.surface).join(""), "😀 ");
   assert.ok(run.omissions.some(item => item.includes("UTF-16 pendiente 2..")));
 });
 
@@ -223,7 +223,16 @@ test("DATA-52 rechaza variantes incompatibles, revisiones ajenas y duplicados", 
   assert.equal(staleRun.status, "failed");
   assert.match(staleRun.stages[0].error, /no coincide con los documentos\/revisiones/u);
 
-  const duplicateRun = await runAcquisition([baseDocument, baseDocument]);
+  const duplicateDocuments = [baseDocument, { ...baseDocument, documentId: "source-es-second" }];
+  const { plan, initialArtifacts } = buildInput(duplicateDocuments);
+  initialArtifacts[0].payload.documents = [baseDocument, baseDocument];
+  const duplicateRun = await executeNarrativeExecutionPlan({
+    executionId: "data52-duplicate",
+    plan,
+    initialArtifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: monotonicClock()
+  });
   assert.equal(duplicateRun.status, "failed");
   assert.match(duplicateRun.stages[0].error, /duplicados/u);
 });

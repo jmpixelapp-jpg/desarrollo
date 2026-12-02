@@ -1742,7 +1742,22 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [x] Uniformar las notas `analysisNoteEs` en español y volver a verificar el archivo.
 - [x] Registrar 82738 bytes UTF-8 y SHA-256 `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`.
 - [ ] Revisar ejemplos y segmentación con hablantes competentes.
-- [ ] Crear datos de voz/diátesis y modalidad en los 30 idiomas.
+- [x] Crear datos de voz/diátesis y modalidad en los 30 idiomas.
 - [ ] Mantener borradores fuera de manifiestos hasta revisión, derechos y privacidad.
 
 No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación, no código de runtime.
+
+
+## 2026-12-01 — OWN-BASE-VOICE-MODALITY-60
+
+- **Objetivo:** añadir ejemplos originales de voz/diátesis y modalidad para los 30 idiomas base, sin traducir desde una lengua pivote ni usar textos/datasets de terceros.
+- **Archivo:** `data/own-language-packs/drafts/own-original-voice-modality-60-v0.1.0.jsonl`.
+- **Ficha:** `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
+- **Contenido:** 30 construcciones pasivas candidatas y 30 construcciones de obligación/necesidad, dos por idioma; se anotan paciente, agente, partes del predicado, marcadores, expresión modal y alcance.
+- **Verificación publicada:** recuperación desde GitHub `main`; 60 JSONL parseables, 60 IDs únicos, 30 idiomas, 30 registros por clase, cero errores en spans UTF-16 o metadatos; 78.839 bytes UTF-8; SHA-256 `0b4ebbbe0608ca5d3642520230228fccbb25b9a25fd3284747065b41b818027b`.
+- **Correcciones realizadas antes del cierre:** separar auxiliar/predicado discontinuo en noruego y ajustar la estructura paciente-agente de la muestra pasiva urdu; después se volvió a recuperar y validar el archivo.
+- **Commit final de datos:** `782699b9bd1e5b1b8775b39f31cd5b66d5436f1f`. Commit de la ficha: `19d9343ac14ad9f9e615d6392b5c98240ec9c233`.
+- **Estado:** borradores originales asistidos; revisión lingüística por hablantes competentes, derechos y privacidad pendientes; no corpus empírico, no gold, no integración en manifiestos.
+- **Pruebas:** validación estructural de datos, cobertura, unicidad, offsets, procedencia y SHA-256 ejecutada sobre el archivo publicado. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
+
+**Continuidad prioritaria:** producir el siguiente lote de 60 registros: aspecto verbal y referencia temporal, con un ejemplo de cada clase por idioma base.

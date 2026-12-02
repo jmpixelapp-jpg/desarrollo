@@ -69,7 +69,8 @@
     "verify:greeting-farewell": "node scripts/verify-own-greeting-farewell-60.mjs",
     "verify:manner-frequency": "node scripts/verify-own-manner-frequency-60.mjs",
     "verify:distributive-collective": "node scripts/verify-own-distributive-collective-60.mjs",
-    "verify:duration-deadline": "node scripts/verify-own-duration-deadline-60.mjs"
+    "verify:duration-deadline": "node scripts/verify-own-duration-deadline-60.mjs",
+    "verify:anaphora-cataphora": "node scripts/verify-own-anaphora-cataphora-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

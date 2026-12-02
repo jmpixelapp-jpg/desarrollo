@@ -121,3 +121,7 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Paradigmas verbales y sintaxis causal — 30 idiomas (2026-12-01)
 
 `own-original-verb-syntax-60-v0.1.0.jsonl` añade 60 registros, dos por cada idioma base: 30 paradigmas verbales y 30 oraciones con subordinación causal. El archivo fue recuperado desde `main` y se verificaron filas, códigos, IDs, spans UTF-16, bytes y SHA-256. Sigue como borrador asistido, no empírico ni gold, fuera de manifiestos. Revisión nativa, derechos y privacidad pendientes. Ficha: `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`.
+
+## Derivación y subordinación condicional — 30 idiomas (2026-12-01)
+
+`own-original-derivation-conditional-60-v0.1.0.jsonl` contiene 60 registros: 30 de derivación/formación de palabras y 30 de subordinación condicional. Incluye ejemplos redactados en los 30 idiomas base, spans sintácticos UTF-16 y estados de revisión pendientes. Recuperado de `main`; filas, códigos, IDs y offsets verificados. Bytes: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. No es corpus humano, gold ni recurso integrado. Ficha: `docs/OWN_ORIGINAL_DERIVATION_CONDITIONAL_60.md`.

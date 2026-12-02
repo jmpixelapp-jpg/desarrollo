@@ -224,3 +224,13 @@ El workflow [Cross-area contract integration #46805262186](https://github.com/jm
 - Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
 
 El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.
+
+
+## Entrega siguiente — OWN-BASE-TESTIMONIAL-OBSERVATION-METALINGUISTIC-60
+
+Se publicaron 60 registros originales candidatos, dos por idioma base: 30 ejemplos de testimonio/observación auditiva directa con testigo identificado y 30 reformulaciones metalingüísticas que afinan una etiqueta léxica. Archivo: `data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`.
+
+Prevalidación de generación: 60 filas, 30/30 idiomas, 60 IDs únicos y cero spans UTF-16 inconsistentes; 109.418 bytes UTF-8. Se añadieron verificador, cuatro pruebas y comando `npm run verify:testimonial-observation-metalinguistic-reformulation`. CI de esta tanda queda pendiente hasta observar el workflow de la revisión actual.
+
+Los ejemplos son borradores originales asistidos por IA. Revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado y sin integración en paquetes.
+

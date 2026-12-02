@@ -2885,3 +2885,15 @@ Se añadieron pruebas de fixtures sintéticos de 30 idiomas (3 documentos con 3 
 Actualizaciones: `package.json` pasa a 0.12.98; `INDICE_OPERATIVO.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `INSTRUCCIONES_IA.md` y esta bitácora registran DATA-47. No se escribieron datos de corpus en Git ni en staging. El informe no persiste documentos; el archivo original sigue bajo control local del responsable.
 
 **Pendiente de CI:** typecheck/build y suite completa de Carpeta 2 deben aprobarse para el HEAD con DATA-47. Mantener gates G-DATA-30 0/30 y G-EXTRACT-30 0/30; no declarar cobertura empírica ni desbloquear interpretación.
+
+## 2026-12-02 — DATA-47: verificación CI del importador JSONL
+
+Ejecución GitHub Actions [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320), snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`:
+- Typecheck y build de Carpeta 2: success.
+- Suite completa de Carpeta 2: 992/992 pass, 0 fail, 0 cancelled, 0 skipped.
+- Auditoría del piloto QA asistido 30 idiomas / 97 variantes: success.
+- Test DATA-47 recorrió lotes JSONL de los 30 idiomas, verificó estructura, privacidad del informe, y controles negativos. Son datos sintéticos de QA.
+
+El workflow total terminó failure por un error de sintaxis independiente en Carpeta 3: `3/src/narrative-event-entity-linking.ts:38`, TS1127 Invalid character. No se tocó Carpeta 3. Esta fase de integración fallida no cambia que el build y suite de Carpeta 2 hayan aprobado de forma independiente.
+
+No hubo corpus humano nuevo ni se aprobaron recursos productivos: G-DATA-30 0/30, G-EXTRACT-30 0/30, interpretación BLOQUEADA.

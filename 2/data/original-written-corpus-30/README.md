@@ -193,3 +193,5 @@ El undécimo shard `written-corpus-30-data73.jsonl` contiene 97 segundas entrada
 El registro maestro y el preparador declaran 1.552 escritos: 480 base y 1.072 regionales, dieciséis por tag. `diaryEntryStructure` exige 194 entradas, dos por cada tag. Los textos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. G-DATA-30/G-EXTRACT-30 no cambian.
 
 **CI DATA-73:** pendiente de build/typecheck, suite y auditoría QA 30/97 de Carpeta 2.
+
+El paso CI `audit:assistant-corpus` valida un piloto independiente de 291 muestras (tres por tag); no valida el inventario DATA-30 de 1.552 escritos. La evidencia de DATA-30 es el recorrido completo de `prepare-written-corpus-30` y su prueba de adquisición integrada en `written-corpus-30.test.mjs`.

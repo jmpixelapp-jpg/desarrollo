@@ -1,0 +1,454 @@
+# MANDATO OPERATIVO VIGENTE — FASE 2 / DATA-30
+
+**Este bloque prevalece sobre cualquier instrucción histórica incompatible más abajo.** Carpeta 2 es responsable de adquirir, producir, preparar, almacenar y versionar datos de escritos en los 30 idiomas, solo después de la puerta RUNTIME-30 de Carpeta 1. Seguir [RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). No redefinir esta carpeta como constructor de mundos ni como responsable de comprensión narrativa. Los textos propios creados por IA son sintéticos y se etiquetan como tales; para corpus humano se exige texto humano y autorización. No copiar material de terceros ni inventar procedencia. La entrega a Carpeta 3 debe ser un dataset íntegro, versionado y trazable.
+
+---
+
+# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+
+Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md`. Área 2 es propietaria del constructor de universo/mundo, entidades (personajes, animales, criaturas, objetos, lugares, especies, culturas y organizaciones), relaciones, eventos, acciones, diálogos, estados, conocimiento, tiempo, causalidad y grafo narrativo. También debe definir e implementar el modelo cartográfico (geometrías, capas, regiones, rutas, fronteras, escalas, leyendas, mapas históricos) y el catálogo/vínculo de activos visuales. Un modelo de datos o metadato de imagen no equivale a render de mapas ni generación de imágenes. No declarar esas funciones listas sin flujo ejecutable, integración anfitriona y tests. Área 1 prepara documentos y lenguas; Área 3 interpreta y evalúa. Integrar por contratos, no copiar código. El P0 de estas 48 horas es entregar una ruta funcional de extremo a extremo del producto; el trabajo de 30 idiomas sigue activo pero no puede desplazar la integración del producto. Mantener las restricciones de desarrollo propio, privacidad, evidencia y canon del escritor.
+
+---
+
+# CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+
+**Repositorio:** `jmpixelapp-jpg/desarrollo`  
+**Carpeta asignada:** `2/`  
+**Identificador del área:** `narrative-intelligence`  
+**Rama:** `main`  
+**Idioma de documentación:** español  
+**Implementación:** TypeScript/JavaScript puro.
+
+## PRINCIPIO TRANSVERSAL OBLIGATORIO — DESARROLLO PROPIO SIN PROGRAMAS DE TERCEROS
+
+El Motor Literario completo (áreas 1, 2 y 3) es desarrollo propio: diseñamos y construimos nuestros algoritmos, analizadores, extractores, motores, recursos funcionales y pruebas. No integres bibliotecas, frameworks, SDK, paquetes de dominio, OCR, parsers, traductores, modelos, APIs, servicios ni ejecutables de terceros para resolver capacidades del producto. No ocultes software ajeno detrás de adaptadores. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura explícita, no componentes funcionales propios ni permiso para sumar dependencias. Lee y cumple `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de cualquier cambio. La auditoría `OWN-02-01` está parcialmente cerrada: no se identificaron imports de paquetes externos, procesos ni red en el código inspeccionado, pero siguen pendientes el árbol transitivo, la procedencia de tablas lingüísticas y la auditoría CI. `OWN-02-02` está en progreso: existe un segmentador inicial propio de grafemas con cobertura Unicode limitada; no afirmes cumplimiento Unicode completo.
+
+## RESPONSABILIDAD VIGENTE — DATA-30
+
+La inclusión funcional de los 30 idiomas en runtime pertenece a Carpeta 1. La comprensión de escritos pertenece a Carpeta 3. La misión de esta carpeta es la adquisición, preparación, almacenamiento y versionado de escritos en los 30 idiomas, una vez superada la puerta RUNTIME-30. Se mantienen los requisitos de contenido original, procedencia, derechos, privacidad y separación de muestras sintéticas frente a corpus humanos. Seguir RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md y docs/REUBICACION_RESPONSABILIDADES.md.
+
+## INSTRUCCIÓN DE ARRANQUE PARA LA IA
+
+Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
+
+1. `INSTRUCCIONES_IA.md` (este archivo).
+2. `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+3. `docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md` (mandato prioritario del propietario).
+4. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
+5. `CONTRATO_INTEGRACION.md`.
+6. `PLAN_DE_TRABAJO.md`.
+7. `ESTADO_Y_PROGRESO.md`.
+8. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+9. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`.
+11. `BITACORA_DE_DESARROLLO.md`.
+
+Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
+
+## 1. Tu misión
+## Misión exclusiva
+Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
+
+### Incluye
+- Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
+- Resolución de identidad, nombres, alias, homónimos, cambios de nombre, identidades ocultas y fusiones solo con autorización explícita.
+- Correferencia nominal, pronominal, descriptiva y elíptica; sujetos omitidos, hablantes y participantes del diálogo.
+- Acciones, predicados, participantes, roles semánticos, estados, intenciones explícitas y cambios de estado.
+- Acontecimientos, escenas como unidades referidas por la ingesta, secuencias, cadenas de eventos y vínculos explícitos.
+- Relaciones entre personajes y sus transiciones, alianzas, conflictos y cambios, siempre con evidencia.
+- Conocimiento de personajes: qué sabe, cree, ignora, descubre, oculta, comunica o recibe cada personaje y cuándo.
+- Ideas, temas, observaciones, preguntas y respuestas, compromisos, promesas, secretos, revelaciones y asimetrías de información.
+- Objetos, atributos, posesión, localización, estados y trayectorias.
+- Lugares, presencia, desplazamientos y transiciones.
+- Referencias temporales, anclas, intervalos, simultaneidad y orden parcial de acontecimientos.
+- Grafo de conocimiento narrativo, afirmaciones, procedencia, historial y actualizaciones incrementales.
+- Resolución de contradicciones entre afirmaciones narrativas, sin decidir silenciosamente cuál es verdadera.
+
+### No incluye
+- Leer binarios ni reconstruir maquetación/OCR: consume el resultado de Carpeta 1.
+- Diagnóstico de ortografía, gramática editorial, estilo, ritmo o calidad del texto.
+- Dictaminar si una novela funciona, si una trama está bien cerrada o recomendar reescrituras.
+- Modificar el manuscrito o confirmar automáticamente el canon del escritor.
+- Crear interfaz gráfica o ejecutar procesos por cuenta propia.
+
+
+## 2. Restricción absoluta de carpeta
+
+**Todo lo que desarrolles, modifiques o documentes debe permanecer dentro de `2/`.**
+
+- No editar, crear, borrar, renombrar ni mover archivos fuera de `2/`.
+- No modificar `base de datos/Motor-Literario/`, `docs/`, la raíz ni las otras carpetas numeradas.
+- No modificar archivos de las otras dos IA.
+- No escribir documentación de tu trabajo en otra ubicación.
+- No copiar ni reemplazar módulos existentes fuera de tu carpeta.
+- Puedes leer documentación/código del motor principal para comprender el estado actual, los contratos y evitar duplicaciones; la lectura no autoriza a modificarlos.
+- Si detectas que una corrección requiere tocar un archivo externo, documenta en tu carpeta una propuesta de integración con ruta, motivo, cambio sugerido, riesgos y pruebas. No la ejecutes.
+
+Estas reglas son obligatorias incluso si una solución parece más rápida modificando el motor principal.
+
+## 3. Desarrollo independiente y futura integración
+
+- Trabaja como paquete autónomo integrable, no como prototipo aislado.
+- Sigue exactamente `CONTRATO_INTEGRACION.md`.
+- No importes código fuente de `../1`, `../2` ni `../3`; durante el trabajo paralelo no dependas de la implementación de otra IA.
+- Implementa adaptadores, contratos públicos y pruebas propios.
+- Usa datos serializables y contratos explícitos. No acoples tu paquete a la interfaz gráfica ni a detalles privados del anfitrión.
+- Mantén identificadores, tipos, offsets UTF-16, evidencia, estados y versiones compatibles con el contrato común.
+- Diseña dependencias de forma que la integración final sea composición de paquetes/adaptadores, no una reescritura.
+- Si necesitas una capacidad de otra área, define la entrada/salida requerida y usa fixtures o dobles de prueba; no la implementes dentro de tu carpeta como duplicado de la otra área.
+
+## 4. Reglas permanentes del motor
+
+- El runtime de producto es TypeScript/JavaScript puro. No ampliar Rust como runtime.
+- No usar servicios remotos ni exigir conexión a internet.
+- El motor no actúa autónomamente: las operaciones especializadas requieren una solicitud explícita del usuario. La carga inicial del libro solo permite la preparación necesaria para incorporarlo.
+- No modificar el manuscrito, confirmar el canon ni aplicar sugerencias por iniciativa propia.
+- No inventar hechos, personajes, relaciones, motivaciones, causalidad, cronología, páginas ni evidencia.
+- Diferenciar dato explícito, candidato, inferencia, ambigüedad, falta de evidencia, contradicción y dato desconocido.
+- Preservar proyecto, documento, revisión, fragmento literal, offsets y procedencia.
+- Aislar todos los datos por proyecto.
+- Usar límites de memoria, texto, tiempo y cantidad; informar cuándo se alcanzan.
+- Preferir algoritmos deterministas, pruebas reproducibles y errores explícitos.
+- No declarar completado lo que no se haya implementado y probado.
+
+## Meta estratégica obligatoria: 30 idiomas
+
+La meta oficial comprende los 30 idiomas del catálogo de docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. El orden obligatorio es: (1) obtener señales reales del texto fuente en los 30 idiomas, conservando evidencia, variantes, recursos, procedencia y métricas; (2) solo después de superar G-DATA-30 (recursos de Área 1) y G-EXTRACT-30 (extracción de Área 2) interpretar correctamente esos datos en los 30 idiomas. No extrapoles gramática ni recursos entre idiomas. Mantén cada variante y límite explícito. Consulta siempre docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md y no priorices nuevas capacidades de interpretación mientras la puerta siga cerrada.
+
+## 5. Documentación obligatoria de cada avance
+
+**No existe avance sin documentación completa.** En el mismo cambio/commit que el código:
+
+1. Actualiza `ESTADO_Y_PROGRESO.md`: qué quedó implementado, qué es parcial, qué falta y qué no se verificó.
+2. Añade una entrada en `BITACORA_DE_DESARROLLO.md`: fecha, objetivo, archivos, decisiones, implementación, pruebas, resultados, límites y commit.
+3. Actualiza `PLAN_DE_TRABAJO.md` si cambian prioridades o tareas.
+4. Actualiza o añade documentos técnicos específicos en `docs/` cuando cambien contratos, algoritmos, formatos, límites o arquitectura.
+5. Añade pruebas automatizadas para cada comportamiento nuevo y cada corrección.
+6. Registra explícitamente pruebas ejecutadas y su resultado real. No afirmar que una prueba pasó si no se ejecutó.
+7. Documenta decisiones descartadas y por qué, cuando sean relevantes.
+
+La documentación debe permitir que otra IA continúe sin preguntarte qué hiciste ni por qué.
+
+## 6. Calidad y validación
+
+Antes de cerrar cada avance:
+- Ejecuta typecheck, build y pruebas locales disponibles en tu paquete.
+- Añade pruebas positivas, negativas, casos límite, entradas malformadas, ambigüedades y regresiones.
+- Comprueba determinismo, aislamiento por proyecto y protección de recursos.
+- Comprueba que las evidencias apuntan a los offsets correctos.
+- Revisa que no haya importaciones externas ni archivos modificados fuera de `2/`.
+- Declara las pruebas que no pudiste ejecutar y el motivo.
+- No ocultes fallos de CI.
+
+## 7. Forma de trabajo en cada sesión
+
+1. Lee los once documentos operativos enumerados en la instrucción de arranque, en especial el mandato PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md, la política de desarrollo propio y la prioridad P0.
+2. Revisa los últimos commits y cambios de tu carpeta.
+3. Comprueba el estado real del código y de las pruebas; no confíes ciegamente en la bitácora.
+4. Selecciona una tarea prioritaria y concreta.
+5. Diseña antes de codificar, evitando duplicar funciones.
+6. Implementa con límites y manejo de errores.
+7. Escribe pruebas.
+8. Ejecuta validaciones.
+9. Documenta completamente.
+10. Publica cambios en `main` únicamente dentro de tu carpeta.
+11. Deja el estado listo para que otra sesión continúe.
+
+Si el usuario solo dice «continúa», continúa el siguiente elemento pendiente de tu plan. No repitas análisis ya resueltos ni te quedes en propuestas: desarrolla código real, pruebas y documentación.
+
+## 8. Cierre obligatorio de cada tanda
+
+Al terminar, informa brevemente al usuario:
+- Qué capacidad real implementaste.
+- Archivos creados/modificados dentro de tu carpeta.
+- Pruebas ejecutadas y resultado exacto.
+- Limitaciones pendientes.
+- Commit y próximo paso.
+
+No afirmes que el motor completo está integrado: cada carpeta desarrolla un paquete independiente hasta la integración final coordinada.
+
+
+## 10. Concurrencia con las otras dos IA
+
+Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propietaria exclusiva de su carpeta.
+
+- Antes de publicar, actualiza tu copia local/remota de `main` y comprueba los cambios recientes.
+- Tu commit solo puede contener rutas que comiencen por `2/`.
+- Nunca uses force-push ni sobrescribas commits ajenos.
+- Si otra IA publicó mientras trabajabas, integra primero los cambios nuevos de `main` y vuelve a publicar tu commit; conserva íntegramente sus carpetas.
+- No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
+- No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
+
+## 11. Prioridad inmediata
+
+Consulta `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md` y el estado de `OWN-02-01`; no repitas controles ya ejecutados salvo que haya cambios de manifiestos, imports, recursos o workflows. Completa los subcontroles pendientes (transitivas, procedencia de tablas, normalización Unicode propia y CI) sin instalar ni borrar paquetes. El segmentador inicial está en `src/grapheme-segmentation.ts`; continúa ampliando DATA-03 con léxicos internos trazables por variante y corpus propios auténticos revisados; distingue tokens ortográficos, sílabas, unidades eojeol, candidatos léxicos y tramos no resueltos. No conviertas una semilla léxica en cobertura lingüística ni abras interpretación. Después retoma la prioridad P0. Consulta `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: ampliar DATA-01/02/03 con estructura del libro canónico, palabras/unidades por escritura, recursos propios y corpus auténticos revisados por variantes; luego cubrir léxico/morfología, diálogo, acciones, tiempo/espacio y discurso con métricas por idioma. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
+
+
+## 12. Gobierno del desarrollo integral
+Lee docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. En Área 2, la adquisición 30/30 es P0 y bloquea la interpretación. Los 870 pares de traducción son un objetivo separado y posterior; no sustituyen las puertas de adquisición. Sigue G0–G6.
+
+
+## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
+Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+
+
+## 14. Continuidad vigente — DATA-13 y siguiente prioridad P0 (2026-12-01)
+
+Paquete Área 2 actual: 0.12.46. DATA-13 ya implementa y conecta la recepción separada de la familia orthography-unicode. El escáner procesa recursos lexicon y orthography-unicode desde los 30 manifiestos. Inventario de Área 1 verificado: 60 JSONL léxicos / 1.440 entradas (core 16 e expanded 32 por idioma) y 30 JSONL ortográficos / 180 muestras (seis tipos por idioma). Los 90 recursos son AI-assisted y pending-native-speaker-review; no equivalen a corpus humano ni gold.
+
+CI verificada sobre commit f3d440f: build/typecheck Área 2 correcto, 818/818 pruebas de Área 2 aprobadas, prueba viva de los 90 recursos aprobada e integración real 2→3 aprobada. El workflow cruzado permanece rojo por tests de Área 1 (integridad CLDR/UCD) y Área 3 (zh-Hans); no tocar esas carpetas.
+
+Al recibir la instrucción «continúa», antes de escribir vuelve a revisar HEAD de main y los documentos obligatorios. Próximo trabajo dentro de 2/:
+1. Auditar qué recursos nuevos de otras familias aparecen en los manifiestos de Área 1; nunca suponer que siguen siendo 3 recursos por paquete.
+2. Si hay recursos propios publicados, inspeccionar esquemas y procedencia, crear un parser separado por familia y conectarlo al intake local con redacción de contenido.
+3. Si no hay recursos reales de otra familia, no inventar corpus ni declarar aumento de cobertura. Continuar endureciendo adquisición/observabilidad y documentar el bloqueo real.
+4. Conseguir corpus originales y revisión competente; los borradores AI-assisted siguen pending.
+5. Mantener la secuencia P0: recepción/adquisición 30 idiomas y 97 variantes, revisión, extracción integral gold, y solo después interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completos; la interpretación no puede comenzar.
+
+Inventario actual: 2/14 familias con recursos estructurales, 30/97 tags base, 67 variantes pendientes, 0 documentos de corpus literario/dialogal humano recibidos por el intake. No sumes muestras o fixtures sintéticas a datos humanos. El test vivo actual se llama tests/area1-live-lexicon-ingestion.test.mjs aunque también cubre orthography-unicode; renombrarlo requiere preservar la ruta/función existente o actualizar todas las referencias con prueba.
+
+
+## 15. Continuidad DATA-15 — borradores lexicon-v0.3.0 no registrados (2026-12-01)
+
+Área 2 implementa DATA-15 para auditar por separado los 30 JSONL v0.3.0/960 filas que Área 1 mantiene fuera de manifest.resources. El parser propio verifica el índice, rutas exactas, UTF-8, tamaño, Git blob SHA-1, SHA-256, esquema, IDs, autoría assistant-generated-original-draft, política no-third-party-dataset-used y estado pending-native-speaker-review. Reutiliza solo conceptIds validados por DATA-12 para comparar con 48 conceptos activos por idioma; marca comparison complete solo si verifica los 30. El resultado aparece en la CLI como auditoría no registrada y no incrementa los recursos/entradas activos ni corpus humano.
+
+Al continuar, revisar primero HEAD/CI. Preservar esta separación. No activar v0.3.0 hasta que haya revisión lingüística competente y acuerdo del dueño de Área 1; no llamar gold o humano a los borradores AI-assisted. La prioridad P0 sigue siendo recibir corpus original propio, con procedencia, derechos y revisión, por idioma/variante, y demostrar extracción antes de interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.
+
+
+## DATA-15.1 — cierre CI y auditoría viva del paquete 0.12.58 (2026-12-01)
+
+Código verificado en el commit f4fa8e2d (paquete 0.12.58): typecheck/build de Áreas 2 y 3 correcto; suite de Área 2 **867/867**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991103. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991090. Aunque el workflow global concluyó failure por suites externas, los pasos de Área 2 y las pruebas de integración cruzada finalizaron en verde.
+
+La auditoría viva del registro v0.3.0 verificó los 30 archivos/960 filas, 48 conceptId activos por idioma, 30/30 comparaciones sin solapamiento y las rutas reales de manifest.resources de 30/30 paquetes; referencias activas a los JSONL de borrador: **0**. Un manifiesto incompleto o una ruta no canónica deja el resultado partial/blocked; no puede elevarse a verified-unregistered-draft.
+
+Fallos externos del workflow cruzado: Área 1, tests 320, 961 y 963 (comprobaciones de archivos de referencia); Área 3, test 601 (expectativa textual del catálogo de idiomas). No se modificaron archivos fuera de 2/ para esta entrega.
+
+**Cobertura de producto sin cambios:** los 960 borradores siguen assistant-generated-original-draft y pending-native-speaker-review, fuera de manifest.resources. Los recursos activos anteriores (1.440 filas léxicas y 180 muestras ortográficas) también siguen pendientes de revisión nativa. Corpus literario/dialogal humano recibido: 0. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## OWN-02-02 — migración Unicode reversible de consumidores (paquete 0.12.62, 2026-12-01)
+
+Se añadieron migraciones de la vista Unicode propia en pronoun-antecedents.ts, narrative-object-event-mentions.ts, literary-narrative-provider.ts, narrative-action-relation-candidates.ts, narrative-action-relation-review.ts, narrative-action-relation-graph.ts, implicit-subject-candidates.ts y verbal-ellipsis-candidates.ts. Sumados a entity-mentions.ts y reviewed-descriptive-references.ts, hay **10 consumidores** que usan project-unicode-view.ts para claves/validación. En implicit-subject-candidates.ts los patrones se ejecutan sobre una vista reversible por oración y cada coincidencia se remapea al texto fuente mediante originalStarts/originalEnds; se mantienen offsets UTF-16 y evidencia literal. En verbal-ellipsis-candidates.ts se migraron las claves de preposición; la búsqueda de superficie sigue usando regex Unicode.
+
+**Validación CI del paquete 0.12.62 (commit de versión 70c3dbc):** typecheck/build correcto; Área 2 **884/884**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590443849. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590443838. Los workflows globales concluyeron failure por pruebas externas a Área 2: Área 1 tests 320/961/963 (referencias XML/UCD) y Área 3 test 601 (contrato/catálogo regional). Los pasos de Área 2 y las integraciones concluyeron en verde.
+
+**Pendiente técnico Unicode:** narrative-graph-envelope.ts sigue comparando excerpt/actionPhrase con NFC/case-fold del runtime porque el envelope no transporta el idioma del documento. No se sustituye esa comparación hasta ampliar el contrato y las pruebas de ambos productores. También quedan conversiones minúsculas auxiliares en relative-clause-candidates.ts y etiquetas de clase/identificadores; no se clasifican como case-fold lingüístico. La vista del proyecto es un subconjunto canónico explícito: no es NFC/NFD completo, CaseFolding completo ni UAX #29.
+
+**P0 sin cambios:** 30 idiomas/97 variantes declaradas; recursos de corpus literario/dialogal humanos recibidos = 0; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación bloqueada. Los léxicos activos y los borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review, no equivalen a corpus humano ni gold.
+
+
+## OWN-02-02.3 — cierre CI de las migraciones Unicode reversibles (paquete 0.12.62, 2026-12-01)
+
+Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts, narrative-object-event-mentions.ts, literary-narrative-provider.ts, narrative-action-relation-candidates.ts, narrative-action-relation-review.ts, narrative-action-relation-graph.ts, implicit-subject-candidates.ts y verbal-ellipsis-candidates.ts (claves de preposición). En implicit-subject-candidates.ts la vista se construye por oración y las coincidencias se mapean de vuelta a los offsets UTF-16 originales. En verbal-ellipsis-candidates.ts se migran las claves de preposición, pero la búsqueda literal sigue usando regex Unicode.
+
+**CI del código incluido en 0.12.62 (commit previo a la documentación final):** build/typecheck de las áreas 2 y 3 correcto; Área 2 **884/884**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590293491. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590293450. El resultado global concluyó failure por tres pruebas externas de Área 1 (320, 961, 963: validación de recursos XML/UCD) y un test de Área 3 (601: contrato/catálogo de códigos regionales). Los pasos de Área 2 y las integraciones terminaron en verde.
+
+**Deuda restante:** narrative-graph-envelope.ts sigue comparando excerpt/actionPhrase con NFC+case-fold del runtime. El envelope no recibe ni serializa el idioma de origen del documento; migrarlo correctamente requiere un cambio versionado del contrato y pruebas en ambos lados, no una inferencia silenciosa. También quedan conversiones de minúsculas auxiliares/identificadores y regex de búsqueda, que no son equivalentes a una normalización lingüística completa.
+
+La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
+
+**Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+
+## 16. Continuidad DATA-16 — siguiente trabajo de adquisición (2026-12-01)
+
+Paquete Área 2: 0.12.63. La auditoría de manifiestos de Área 1 sobre el HEAD base verificó 30/30 manifiestos, 97 variantes y 90 recursos: 60 `lexicon` + 30 `orthography-unicode`; cero recursos `literary-corpus`, `dialogue-corpus` y `gold-evaluation`. No asumir que seguirán siendo exactamente tres por paquete: el intake enumera por recurso y variante toda familia no implementada y la clasifica como `partial`, sin leer contenido ni abrir puertas.
+
+DATA-16 no crea cobertura lingüística: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral. Los recursos lexicon/orthography siguen AI-assisted y pendientes de revisión nativa. Corpus narrativo/dialogal humano recibido = 0. La interpretación permanece BLOQUEADA.
+
+Siguiente paso obligatorio: recibir originales creados dentro del proyecto por autores humanos, por idioma y variante, en staging privado de Área 1; verificar autoría, titularidad, privacidad, hash y firmas reales de creador/revisores con claves privadas fuera de Git; auditar cada familia y cada manifiesto; procesar únicamente literary-corpus/dialogue-corpus/gold-evaluation con parsers propios aprobados; después medir extracción por idioma/variante/familia. No completar con datos externos, traducciones, textos generados presentados como humanos ni fixtures sintéticas. No tocar carpetas 1/ o 3/.
+
+
+### DATA-16.1 — estado de verificación (2026-12-01)
+
+La salida pública por variante normaliza los contadores de familia y evita diferencias de prototipo. El commit correctivo `97056365811b395e11904208a8f1d48f5c7ef54b` pasó build/typecheck, la suite de Área 2 (885/885) y la integración Área 2→3 (15/15). Los workflows globales muestran fallos en suites de otras carpetas; no modificar Áreas 1 ni 3 desde esta continuidad. Cobertura empírica sigue 0/30 y la interpretación permanece bloqueada.
+
+
+## 17. Continuidad DATA-17 — el asistente crea el material QA que haga falta (2026-12-01)
+
+El propietario aclaró que cualquier material o herramienta necesaria debe crearse dentro del propio proyecto. Área 2 creó un paquete de QA original asistido por IA en `data/assistant-generated-corpus-pilot/`: 291 documentos, 30 idiomas base, 97 tags, tres muestras por tag (fiction/memoir/dialogue), con SHA-256, procedencia explícita y auditor propio. No es contenido de terceros.
+
+Regla innegociable: todas las filas son `assistant-generated-original-draft`, `humanAuthored:false`, `pending-native-speaker-review`, `not-gold`, `non-human-empirical` y `productIntakeEligible:false`. Las variantes regionales reciben texto neutral de su idioma base; no hay prueba dialectal o revisión nativa. No copiarlas al intake productivo ni sumarlas a las puertas. La existencia de archivos de QA no satisface las dependencias humanas de G-DATA-30 ni la evidencia gold/humana exigida por G-EXTRACT-30.
+
+Ejecutar `npm --prefix 2 run audit:assistant-corpus`. El auditor verifica el registro, el número de variantes/documentos, checksums, procedencia, escritura/dirección y spans UTF-16 ejecutando el observador propio de Área 2. Registra por variante el estado complete/partial y unidades no procesadas, sin imprimir texto. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`.
+
+En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o herramientas de QA que pueden generarse originalmente dentro del proyecto. Sí mantener pendiente y explícita cualquier tarea que dependa realmente de autoría humana, revisión nativa competente, adjudicación o firmas reales: no falsificarla ni reemplazarla por IA. La fase de interpretación sigue BLOQUEADA hasta superar las puertas oficiales.
+
+
+### DATA-17.2 — evidencia CI y continuidad (2026-12-01)
+
+El paquete 0.12.64 con el ID de dataset y checksum corregidos pasó build/typecheck, Área 2 889/889, integración 2→3 15/15 e integración cruzada 21/21. Las suites globales tienen fallos ajenos en Área 1 (tests 320, 970, 972) y Área 3 (557, 562, 581, 616); no modificar esas carpetas desde Área 2. El corpus sigue AI-assisted, neutral por variante, no humano y no gold. Nunca copiarlo al intake productivo ni abrir las puertas P0. Al continuar, ejecutar `npm --prefix 2 run audit:assistant-corpus` y conservar las métricas complete/partial por variante.
+
+
+## 18. Continuidad DATA-18 — señales numéricas y QA siempre en CI (2026-12-01)
+
+Paquete actual: 0.12.65. DATA-18 amplió el QA original asistido por IA con ocho familias de dígitos, 291 marcadores numéricos y validación exacta de spans para grafemas, citas, delimitadores y números. El auditor contiene un mapa cerrado idioma→sistema previsto y debe rechazar discrepancias entre código, registro y filas.
+
+Ejecutar manualmente `npm --prefix 2 run audit:assistant-corpus`. Los workflows `.github/workflows/area-2-3-integration.yml` y `.github/workflows/areas-1-2-3-integration.yml` ya ejecutan este mismo comando automáticamente después de la suite de Área 2. Reporte CI: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`; ficha: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
+
+Último resultado validado: Área 2 891/891; auditor 30/30 idiomas, 97/97 variantes, 291/291 documentos completos, 80.472 spans UTF-16, 291/291 candidatos numéricos con sistema esperado; integración 2→3 15/15 y cruzada 21/21. Los cinco fallos de Área 3 y cuatro de Área 1 son externos y no autorizan modificar esas carpetas desde esta continuidad.
+
+El paquete es QA, no corpus humano/gold. No sumarlo a intake ni abrir G-DATA-30/G-EXTRACT-30. Próxima tarea: ampliar QA a señales Unicode y puntuación más adversariales (marcas combinantes, ZWJ, emoji, números mixtos, pares de comillas y escrituras RTL) con casos propios, mantener CI automática y documentar cualquier parcial. En paralelo, continúa pendiente adquisición real de originales humanos internos y revisión competente por idioma/variante. La interpretación sigue BLOQUEADA.
+
+
+### DATA-18.1 — regresiones numéricas y continuidad (2026-12-01)
+
+Paquete Área 2: **0.12.66**. La suite ahora contiene casos de sistemas numéricos mezclados, comprobación de offsets después de un emoji y preservación del rango no procesado cuando se agota el presupuesto. Evidencia CI: Área 2 **893/893**, auditor success, integración 2→3 **15/15**, cruzada **21/21**. Workflows: #46700112719 y #46700112656. Reporte: `reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`.
+
+Las siete fallas actuales de Área 3 (564, 568, 571, 584, 593, 597, 627) y las tres de Área 1 (320, 974, 976) no forman parte del trabajo de Área 2. No modificar esas carpetas por esta continuidad.
+
+Siguiente trabajo de Área 2: continuar construyendo pruebas adversariales propias para Unicode, puntuación, citas, mixed-script, longitudes grandes y límites de recursos; medir offsets/omisiones y resultados complete/partial por cada tag. No afirmar validez dialectal. No promover QA AI-assisted a corpus humano ni gold. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación bloqueada.
+
+
+## 19. Continuidad DATA-19 — Unicode adversarial 97 variantes (2026-12-01)
+
+Paquete actual: **0.12.67**. El auditor `npm --prefix 2 run audit:assistant-corpus` incluye 97 sondas adversariales de Unicode. Las sondas verifican combinantes por escritura, dakuten japoneses (U+3099/U+309A/U+FF9E/U+FF9F), Hangul Jamo, conjunciones índicas, ZWJ/emoji, banderas RI, keycap, citas, CRLF/U+2028/U+2029, controles bidi, números y malformed surrogate. Scalar spans, grapheme clusters y script runs deben cubrir el texto exactamente, sin huecos ni solapamientos.
+
+CI de Área 2 del commit `f9f8e8548164f9f514dba87ba91ed8aa159439a4`: build success, 893/893, auditor success, 97/97 probes complete y 0 partial. Reporte: `reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`; ficha: `docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`.
+
+El build de Área 3 falla independientemente en `src/multilingual-corpus-readiness.ts` (líneas 176/180/182, referencias possibly undefined). No modificar Área 3 ni Área 1 desde esta continuidad. Gracias a los gates separados, el resultado de Área 2 y su auditor se ejecutan y reportan aunque otra área falle.
+
+Próximo trabajo de Área 2: extender probes de puntuación/segmentación, límites de presupuesto y recuperación parcial por tag; revisar cobertura de unidades textuales en escrituras no separadas por espacios, sin fingir que el algoritmo actual es completo UAX #29. Cualquier caso no resuelto debe quedar visible como partial/omission. No convertir QA AI-assisted en corpus humano/gold ni abrir interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## 20. Continuidad DATA-20 — candidatos ortográficos y unresolved por variante (2026-12-01)
+
+Paquete actual: 0.12.68. El auditor ejecuta una sonda de unidades por cada uno de los 97 tags. Usa sondas específicas para no-space zh/ja/th, eojeol coreano, sílabas vietnamitas y texto del paquete QA para los demás idiomas. Verifica reconstrucción literal y spans completos. Si un léxico no reconoce una secuencia, la salida debe conservarla como unresolved-script-run, no inventar palabras.
+
+Última evidencia CI [#46703475239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46703475239): Área 2 build success, 893/893, auditor success, 97/97 complete, 0 partial, 1.709 candidatos, 11 unresolved y 3.607 spans. Reporte: reports/DATA-20-text-unit-probes-97-2026-12-01.json; ficha: docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md.
+
+No llamar palabras validadas a orthographic-token-candidate; no llamar palabras confirmadas a sílabas vietnamitas o eojeol coreanos; las coincidencias zh/ja/th son lexicón provisional. Las variantes regionales reutilizan texto neutral y no reciben validación dialectal. Los workflows globales siguen con fallos externos de Área 1/3; no reparar esas carpetas desde esta continuidad.
+
+Siguiente trabajo: medir cobertura/unresolved por casos propios y por escritura, ampliar material provisional solo con procedencia transparente y mantener CI. No abrir interpretación, no copiar QA al intake y no modificar G-DATA-30/G-EXTRACT-30 con fixtures.
+
+
+## 21. Continuidad DATA-21 — presupuesto y cola pendiente por variante (2026-12-01)
+
+Paquete actual: **0.12.69**. Cada uno de los 97 tags ejecuta las sondas completas y otra pasada con \`maxUnits: 1\`. La pasada limitada debe dejar exactamente una unidad, estado \`partial\` y una cola literal cuyo inicio coincide con \`firstUnit.end\`. No sumar la cola a processedTextUnits ni descartarla.
+
+Evidencia CI [#46704554145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704554145): Área 2 build success, 893/893, auditor success; 97 complete + 97 partial intencionales; 9.672 unidades UTF-16 no procesadas y 97 spans de prefijo correctos. Reporte: \`reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`.
+
+La compilación de Área 3 sigue fallando en su módulo \`multilingual-corpus-readiness.ts\`; no modificar Área 3 desde esta continuidad. Las pruebas y métricas de Área 2 están aisladas y visibles.
+
+Siguiente trabajo: probar presupuestos de grafemas/puntos de código/citas/números por variante con la misma exigencia de cola literal; revisar que ningún span exceda el límite. Mantener unresolved explícito. No sumar muestras sintéticas a G-DATA-30 o G-EXTRACT-30. No iniciar interpretación.
+
+
+## 22. Continuidad DATA-22 — presupuestos parciales en todas las capas (2026-12-01)
+
+Paquete actual: **0.12.70**. El auditor ejecuta tres pruebas de presupuesto por cada uno de los 97 tags: \`maxGraphemes:1\`, \`maxQuoteMarks:1\` y \`maxCandidates:1\`. Cada capa debe devolver \`partial\`, \`processedTextUnits\` igual al inicio de \`unprocessedRange\`, final en la longitud del texto y preservación literal de la cola. Citas conservan apertura \`open-at-budget\`; números preservan primer candidato y siguiente secuencia pendiente.
+
+CI [#46705341634](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46705341634): build Área 2 success, suite 893/893, auditor success; grafemas 97/97 partial con 14.578 unidades pendientes; citas 97/97 partial con 9.215; números 97/97 partial con 194. Unidades DATA-21: 97/97 partial con 9.672. Procesamiento completo DATA-20: 97/97 complete.
+
+Reporte: \`reports/DATA-22-layer-budgets-97-2026-12-01.json\`; ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`. La compilación de Área 3 continúa fallando fuera de esta carpeta; no tocar esa área desde esta continuidad.
+
+Siguiente trabajo: aplicar presupuestos en puntos de código/grafemas combinantes y entradas largas, anidar citas y agrupar varios números/separadores; comprobar que ningún corte divide surrogate, grafema ni delimitador y siempre registrar la cola literal. No elevar fixtures a corpus humano ni abrir interpretación.
+
+## 23. DATA-24 — regresiones avanzadas de límites por las 97 variantes (2026-12-01)
+
+Paquete: **0.12.72**. La suite `tests/source-acquisition-boundary-regressions.test.mjs` recorre los 97 tags BCP 47 del registro y añade cinco pruebas: límites de CRLF, variation selectors, ZWJ, indicadores regionales y enlaces índicos; citas anidadas completas y con presupuesto; números mixtos y varios separadores; lectura escalar limitada tras emoji; y grafemas en textos largos.
+
+La batería ejecuta 1.067 pasadas de extractores sobre fixtures sintéticos originales (97 tags × 11 pasadas), sin añadir texto al JSONL ni al intake. Exige offsets UTF-16 coherentes, prefijos verificables y colas literales exactas en estados `partial`.
+
+CI [Área 2→3 #46707402776](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46707402776): build/typecheck Área 2, suite Área 2, auditor 30/97 e integración real 2→3: **success**. La suite de Área 3 terminó en failure independiente de esta entrega; no se modificó esa área.
+
+Esto verifica límites del software, no entrada de datos literarios humanos, revisión nativa, cobertura dialectal ni gold. G-DATA-30 = **0/30**, G-EXTRACT-30 integral = **0/30**, documentos humanos recibidos = **0**, gateEffect = `none`, interpretación **BLOQUEADA**. No promover fixtures a manifiestos productivos.
+
+Siguiente prioridad: auditar bytes, codificación, offsets y procedencia de originales propios cuando sean recibidos, manteniendo separados QA sintético, documentos humanos, revisión y gold.
+
+## 24. DATA-25 — auditoría tipográfica de borradores propios (2026-12-01)
+
+Paquete actual: **0.12.73**. Área 2 incorpora `source-punctuation-observations.ts`, una tabla tipográfica interna explícita y parcial, y `scripts/audit-own-punctuation-drafts.mjs`. El auditor lee tres colecciones no registradas de Área 1 y valida integridad real de archivos antes de ejecutar el observador:
+- 180 muestras base (30 × 6 tipos).
+- 372 muestras para 62 variantes compatibles (6 tipos por variante).
+- 30 muestras Hant independientes (5 variantes × 6 tipos).
+
+Total: **582 muestras / 97 tags / 30 idiomas base**. Se verifica UTF-8 estricto, ausencia de BOM, LF final, byteLength, SHA-256, JSONL, codePoints, IDs, tags, scripts, dirección, seis tipos y correspondencia exacta con `targetVariantTags` de los 30 manifiestos.
+
+Ejecutar: `npm --prefix 2 run audit:own-punctuation-drafts`. El informe solo contiene métricas y no reproduce `text` ni `noteEs`. El comando es de solo lectura respecto a los datos fuente y no modifica manifiestos.
+
+CI [#46711320115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711320115): Área 2 build success, suite **909/909**, auditor QA 30/97 success, Área 3 **1259/1259** e integración 2→3 **15/15**. Evidencia funcional: `docs/DATA_25_OWN_PUNCTUATION_DRAFT_AUDIT_30_97.md`.
+
+No llamar a estas muestras datos humanos ni corpus empírico. Autoría assistant-generated-original-sample, revisión nativa pending, derechos pending, packageIntegration false y productIntakeEligible false. Las variantes regionales comparten texto base y no prueban regionalismos; las cinco variantes Hant tienen borradores separados.
+
+G-DATA-30 = **0/30**; G-EXTRACT-30 integral = **0/30**; corpus humano recibido = **0**; gateEffect = `none`; interpretación **BLOQUEADA**. No registrar los borradores en manifests ni promoverlos a literary/dialogue/gold corpus.
+
+## 25. DATA-26 — workspace privado para originales reales (2026-12-01)
+
+Paquete **0.12.74**. El hueco previo a la ingesta firmada era la recepción local antes de que Área 1 registre un recurso en `manifest.resources`. Se añade un staging privado y un preflight de solo métricas en `scripts/prepare-original-source-intake.mjs` y `scripts/audit-original-source-intake.mjs`.
+
+Ejecutar:
+- `npm --prefix 2 run prepare:original-intake`
+- `npm --prefix 2 run audit:original-intake -- --project-id ID`
+
+El workspace `2/.private-source-intake/` está ignorado por Git. Organiza **30 idiomas, 97 tags, 2 familias (literary/dialogue) y 194 slots vacíos**. No genera textos. El preflight valida los manifiestos vigentes, UTF-8, bytes, SHA-256, metadatos y JSONL, y ejecuta el importador real de corpus; informa solo métricas y estados.
+
+Ninguna entrada se considera autenticada por estar en staging. `pending-human-review` requiere revisión independiente; `pending-signature-verification` requiere el importador Ed25519 existente. El preflight nunca modifica manifests ni puertas oficiales.
+
+CI [Área 2→3 #46714559310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46714559310): build Áreas 2/3 success; Área 2 **918/918**; auditor QA success; Área 3 **1275/1275**; integración 2→3 **15/15**. Cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, integración 1→2→3 21/21; Área 1 falló únicamente en tests 320/1002/1004 de XML/UCD/hash/licencia.
+
+Ficha: `docs/DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`. La plantilla vacía no es recepción; hasta que se incorporen originales humanos internos y pasen revisión/firma, G-DATA-30 0/30, G-EXTRACT-30 0/30 y la interpretación continúa BLOQUEADA.
+
+## 26. DATA-27 — impedir reutilización entre variantes (2026-12-01)
+
+Paquete **0.12.75**. El preflight de recepción ahora compara los 194 slots y bloquea todos los tags afectados si detecta un `sourceId` repetido entre tags BCP 47 o SHA-256 de texto idéntico entre tags, aunque los identificadores sean diferentes. Esto evita contar un mismo texto/fuente como adquisición independiente de dos variantes.
+
+El informe pasa a versión **0.2.0** y emite únicamente contadores de grupos/slots en conflicto, nunca `sourceId`, hashes del texto ni manuscritos. Se añaden pruebas negativas para ambos tipos de duplicación. No se rechaza que el mismo autor interno escriba en varios idiomas: se contrasta identidad de la fuente, no del autor.
+
+Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`. Este control no detecta paráfrasis/traducciones encubiertas ni autentica autoría/competencia/derechos; siguen necesarias revisión humana independiente y firmas Ed25519. No abre puertas P0.
+
+**CI DATA-27:** workflow Área 2→3 #46717402787 aprobado: Área 2 **920/920**, auditor QA success, Área 3 **1294/1294** e integración 2→3 **15/15**. Workflow cruzado #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294 e integración 1→2→3 21/21; Área 1 falló tests 320/870/1009/1011. No corresponden a Área 2. G-DATA-30 y G-EXTRACT-30 no se modifican.
+## 27. Continuidad DATA-28 — unicidad del resourceId y estado real del catálogo (2026-12-01)
+
+El preflight DATA-28 (paquete 0.12.76, informe 0.3.0) exige `resourceId` no vacío y bloquea todos los slots cuando una identidad de recurso se reutiliza entre tags BCP 47. Mantiene además los controles DATA-27 de sourceId y texto literal repetidos. Consulta `docs/DATA_28_CROSS_VARIANT_RESOURCE_ID_UNIQUENESS.md` y las pruebas `tests/original-source-intake-workspace.test.mjs`. El informe solo entrega métricas/estados, no IDs, hashes de texto ni manuscritos.
+
+Auditoría read-only del registro y los 30 manifiestos de Área 1: 30 paquetes, 97 tags, 90 recursos declarados (3 por paquete: lexicon core/expanded y orthography-unicode); los 90 tienen revisión pending y variantTags limitado al idioma base. No se encontró otra familia de recursos. No modificar Área 1 desde esta carpeta ni tratar esas muestras como corpus humano/gold.
+
+Al continuar, consultar HEAD de main y el estado CI exacto posterior a DATA-28. No afirmar typecheck/build/tests aprobados sin ejecución. G-DATA-30 y G-EXTRACT-30 siguen 0/30; corpus literario/dialogal humano recibido 0; interpretación BLOQUEADA. La tarea P0 pendiente es conseguir originales internos reales por cada tag/familia, completar procedencia/derechos/privacidad, revisión humana independiente, registro autorizado en Área 1 y luego ingesta Ed25519 en Área 2. Mantener vacíos y not-received los slots sin original. No generar texto para fingir corpus ni importar contenido/software de terceros.
+## 28. Continuidad DATA-29 — detectar IDs declarados aunque falle el payload (2026-12-01)
+
+DATA-29, paquete 0.12.77, corrige el orden de detección en el preflight privado. Todo resourceId parseable y no vacío se registra en memoria en cuanto se lee resource.json, antes de validar bytes, hash, estructura o llamar al importador. Así, un recurso inválido con ese ID también bloquea otra variante que pretenda reutilizarlo. Prueba específica: primer tag con SHA-256 incorrecto y segundo tag con mismo resourceId, pero payload/sourceId/texto distintos; ambos slots quedan blocked. Ficha: docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md.
+
+El importador principal sigue exigiendo byteLength y SHA-256 obligatorios y exactos; no duplicar ni debilitar esa verificación. Los IDs no se escriben en los informes. Consultar CI del HEAD exacto antes de declarar aprobado build/typecheck/tests.
+
+La situación empírica no cambia: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus literario/dialogal humano recibido 0, interpretación BLOQUEADA. Continuar con adquisición real y recepción de originales del proyecto por idioma/tag/familia; mantener not-received sin fuente. No producir textos de IA para simular corpus y no integrar contenido/software de terceros.
+## 29. Continuidad DATA-30 — resourceId único entre todos los slots (2026-12-01)
+
+El paquete 0.12.78 amplía la unicidad de resourceId a cualquier par de slots distintos del staging privado, incluidas las dos familias literary-corpus y dialogue-corpus del mismo tag BCP 47. El informe 0.4.0 expone duplicateResourceIdGroupCount y duplicateResourceIdCount; conserva crossVariantDuplicateResource* como alias. DATA-27 mantiene su control de sourceId y texto exacto entre tags. Leer docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md y ejecutar la prueba nueva en tests/original-source-intake-workspace.test.mjs.
+
+La CI del HEAD DATA-30 debe consultarse antes de declarar build/typecheck/tests aprobados. La situación empírica sigue en G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No crear corpus de prueba para simular cobertura. Priorizar la recepción de originales internos reales, su revisión humana independiente y la ingesta firmada; no incorporar contenido ni programas funcionales de terceros.
+## 30. Continuidad DATA-30.1 — claims de recurso sin payload (2026-12-01)
+
+Paquete 0.12.79, informe 0.5.0. El preflight debe consultar resource.json cuando documents.jsonl esté vacío: si no hay resource.json, mantener not-received; si existe y declara resourceId no vacío, bloquear por payload ausente y registrar esa identidad para la comparación global entre slots. No inferir IDs ni modificar silenciosamente plantillas. Prueba: un slot declarado pero vacío y otro con el mismo ID y payload válido deben quedar ambos blocked. La ficha vigente es docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
+
+Consultar el CI del HEAD exacto antes de afirmar resultados de build/typecheck/tests. No ha cambiado la adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0; interpretación BLOQUEADA. Mantener los slots sin originales en not-received. No inventar contenido, corpus o servicios de terceros.
+## 31. Continuidad DATA-30.2 — clasificar claims vacíos como blocked (2026-12-01)
+
+Paquete 0.12.80, preflight 0.6.0. Si no hay documentos y no hay recursos declarados, el reporte es empty (CLI 3). Si hay un resource.json declarado con JSONL vacío y por ello algún slot bloqueado, el reporte global debe ser blocked (CLI 2), aunque documentCount sea cero. Si hay documentos en otros slots y problemas restantes, se conserva partial. No reducir un error de integridad a ausencia de adquisición.
+
+La regresión exige 1 bloqueado + 193 not-received, status blocked, exitCode 2; la plantilla de 194 slots totalmente vacía mantiene empty/CLI 3. Revisar docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md y CI del HEAD exacto antes de declarar aprobación. G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA.
+## 32. Continuidad DATA-31 — resourceId declarado sin documents.jsonl (2026-12-01)
+
+Paquete 0.12.81, informe 0.7.0. Cuando documents.jsonl no existe, consultar resource.json antes de clasificar el slot. Si existe y declara resourceId no vacío, registrar esa identidad y bloquear por payload ausente; las reutilizaciones del mismo ID en otros slots deben bloquearse globalmente. Si resource.json tampoco existe (aunque exista resource.template.json), conservar not-received. No tratar plantillas como claims ni ocultar declaraciones incompletas.
+
+Ejecutar las dos regresiones DATA-31 en tests/original-source-intake-workspace.test.mjs. Leer docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md. Consultar CI para el HEAD exacto antes de declarar build/typecheck/tests aprobados. No hay datos humanos nuevos: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. La siguiente prioridad material sigue siendo recibir originales internos propios, no añadir muestras sintéticas.
+## 33. Continuidad DATA-32 — registrar identidad de filas antes de importar (2026-12-01)
+
+Paquete 0.12.83, informe 0.9.0. sourceId y SHA-256 de text se deben reclamar antes de validar hash/bytes/metadata y antes de llamar al importador. El mapa no puede depender de ingestion.documents porque una carga que falla antes ocultaría sus identidades. Revisar recordDocumentIdentityClaims en scripts/audit-original-source-intake.mjs: solo escanea filas JSON parseables dentro de límites; sourceId/text deben satisfacer los límites/carácter del importador y los hashes deben calcularse con sha256Utf8 propio. Las identidades se ligan al slot/tag recibido y nunca se imprimen.
+
+Ejecutar las dos regresiones DATA-32: hash inválido y resource.json ausente, ambos con sourceId/texto compartidos con otro tag. Ambos slots deben bloquearse; el reporte no expone valores. Ficha docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
+
+Consultar CI del HEAD exacto antes de declarar typecheck/build/tests aprobados. No hay corpus humano nuevo: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No rellenar los 30 idiomas con texto IA ni fuentes de terceros.
+
+
+## 34. Continuidad DATA-33 — puntuación conectada al observador (2026-12-02)
+
+Paquete 0.12.84; observador conjunto 0.5.0. El productor `observeNarrativePunctuation` se conecta a `observeNarrativeSourceSurface` como propiedad `punctuation`. La opción nueva `maxPunctuationMarks` propaga estado parcial y rango pendiente al resultado combinado. U+037E se clasifica como interrogación griega y U+003B ASCII continúa como separador.
+
+Consultar `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`. Ejecutar pruebas del agregado y de puntuación. No sumar ningún idioma por estas fixtures: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Consultar CI del HEAD exacto antes de declarar validación.

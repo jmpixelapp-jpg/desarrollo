@@ -1,0 +1,449 @@
+# MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
+**Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
+**Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.
+
+## 0. Prioridad P0 y seguimiento de las puertas 30/30
+
+**Secuencia obligatoria:** G-DATA-30 (paquetes lingüísticos reales de Área 1) → G-EXTRACT-30 (datos obtenidos desde textos fuente por Área 2) → interpretación correcta por Área 2. La Fase 2 permanece bloqueada hasta que ambas puertas alcancen 30/30 con evidencia individual por idioma y variante. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
+
+**Estado de corte documentado al 2026-11-30:**
+- G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
+- G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.
+- Interpretación: **BLOQUEADA** hasta que ambas puertas estén aprobadas en 30/30.
+
+## 0.1. Nuevo seguimiento de funcionamiento real — RUNTIME-30
+
+**Orden del propietario:** hacer que el programa trabaje efectivamente con los 30 idiomas, no solo que admita sus códigos. El criterio de inclusión, el orden de implementación y las reglas permanentes están definidos en [PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md](PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
+
+**Corte 2026-12-01: RUNTIME-30 = 0/30 aceptados.** Inglés, español y portugués tienen prototipos parciales, pero no cumplen todavía el recorrido integrado y específico necesario para sumar. Los otros 27 están pendientes de demostración funcional integrada. Esta cifra no contradice que los módulos compartidos acepten los 30 códigos: aceptación de tipo no es soporte operativo.
+
+Un idioma suma RUNTIME-30 cuando el programa procesa entrada de ese idioma por el recorrido integrado, ejecuta reglas específicas de escritura/variante, extrae señales concretas, preserva spans/offsets UTF-16, declara omisiones y límites, tiene pruebas individuales y de integración, y pasa build/typecheck/tests en el mismo commit. Una prueba que solo reconstruye el texto o confirma que el código es aceptado no basta.
+
+RUNTIME-30 mide implementación operativa de ingeniería. No sustituye G-DATA-30 (paquetes reales de recursos lingüísticos) ni G-EXTRACT-30 (validación empírica integral con corpus, revisión y métricas). Los tres contadores deben permanecer separados. No actualizar a OPERATIVO por una lista, perfil vacío, fixtures aislados o documentación.
+
+
+| N.º | Idioma | Código base | RUNTIME-30: funcionamiento integrado | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
+|---:|---|---|---|---|---|---|
+| 1 | Inglés | `en` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 2 | Chino mandarín | `zh` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 3 | Español | `es` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 4 | Francés | `fr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 5 | Alemán | `de` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 6 | Ruso | `ru` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 7 | Japonés | `ja` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 8 | Portugués | `pt` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 9 | Italiano | `it` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 10 | Árabe | `ar` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 11 | Coreano | `ko` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 12 | Neerlandés (holandés) | `nl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 13 | Hindi | `hi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 14 | Bengalí | `bn` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 15 | Urdu | `ur` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 16 | Turco | `tr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 17 | Polaco | `pl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 18 | Sueco | `sv` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 19 | Persa (farsi) | `fa` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 20 | Indonesio | `id` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 21 | Vietnamita | `vi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 22 | Griego | `el` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 23 | Hebreo | `he` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 24 | Ucraniano | `uk` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 25 | Rumano | `ro` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 26 | Checo | `cs` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 27 | Tailandés | `th` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 28 | Danés | `da` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 29 | Noruego | `no` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 30 | Tamil | `ta` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+
+**Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
+
+## 0.0 Subcapacidad DATA-01 — estructura superficial del documento
+
+**Implementación:** `src/source-structure-observations.ts` 0.1.0, integrada en `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO PARCIAL, SIN VALIDACIÓN LINGÜÍSTICA.
+
+| Señal | Qué obtiene | Límite pendiente |
+|---|---|---|
+| Líneas | Spans literales y CRLF/LF/CR/U+2028/U+2029 | Integrar bloques/secciones del libro canónico |
+| Párrafos | Agrupación por líneas no vacías y separadores vacíos | Variantes editoriales/maquetación y géneros |
+| Candidatos de oración | Segmentos por puntuación terminal y cola no terminada | Abreviaturas, elipsis, citas y convenciones regionales |
+| Omisiones | Rango UTF-16 exacto al agotar presupuesto | Medición por corpus real y variante |
+
+Los segmentos por puntuación no son análisis sintáctico ni oraciones confirmadas. Los tests son fixtures sintéticos, no corpus gold. No se promueve ningún idioma a VALIDADO; G-EXTRACT-30 sigue 0/30 integral.
+
+## 0.1 Subcapacidad DATA-02/03 — observación inicial de superficie
+
+**Implementación:** `src/source-surface-observations.ts` 0.1.0. **Estado:** PARCIAL / PROTOTIPO DE EXTRACCIÓN. **Ficha:** `SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+
+| Señal inicial | Estado observado | Qué demuestra | Qué no demuestra |
+|---|---|---|---|
+| Código de idioma declarado | 30 códigos aceptados | El contrato local permite invocar el observador con cada código de la lista | Detección real del idioma, locale o variante |
+| Punto de código y span UTF-16 | Implementado | Recorre texto literal y devuelve offsets de uno/dos UTF-16 units con fragmento exacto | Segmentación lingüística de palabras/tokens |
+| Escritura/script | Implementación inicial por rangos | Clasifica muestras propias de las escrituras principales de los 30 códigos | Cobertura Unicode completa, dialectos, scripts adicionales y todas las variantes |
+| Grafemas y span UTF-16 | Parcial / algoritmo propio 0.1.0 | Clusters literales, offsets y límites parciales con subconjunto de reglas internas | Conformidad UAX #29 completa, tablas exhaustivas y segmentación de palabras |
+| Categoría y dirección fuerte aproximada | Implementación inicial | Señales básicas de letra, marca, número, espacio, puntuación, control, símbolo y dirección aproximada | UAX #9 completo ni dirección definitiva de textos mixtos |
+| Presupuesto/omisiones | Implementado | Resultado parcial y rango exacto no procesado | Cobertura total de documentos cuando se agota el presupuesto |
+
+Los tests actuales utilizan fixtures sintéticos propios (una muestra por código y casos Unicode/RTL). **No son corpus gold ni evaluación de textos reales.** Por ello no se cambia ninguna celda de G-EXTRACT-30 a VALIDADO por esta subcapacidad. El estado global sigue **0/30 integralmente validado** y la Fase 2 permanece bloqueada.
+
+## 0.2 Subcapacidad DATA-02 — segmentación inicial de grafemas
+
+**Implementación:** `src/grapheme-segmentation.ts` 0.1.0; integrada dentro de `observeNarrativeSourceSurface`. **Estado:** PARCIAL / ALGORITMO PROPIO CON RANGOS LIMITADOS. **Ficha:** `GRAPHEME_SEGMENTATION-0.1.0.md`.
+
+| Señal | Resultado de código | Evidencia de prueba | Pendiente |
+|---|---|---|---|
+| Marcas combinantes y spans | Agrupación inicial | Devanagari, bengalí, tamil, hebreo y árabe con offsets UTF-16 | Ampliar clases/rangos y revisar variantes |
+| Emoji/ZWJ/modificadores/banderas | Reglas internas aproximadas | Familias ZWJ, modificador de piel y RI en pares | Tablas Extended_Pictographic y casos de conformidad |
+| Hangul | Reglas L/V/T y LV/LVT | Secuencias Jamo y sílabas | Mayor batería Unicode |
+| CR/LF/controles | Reglas explícitas | CR × LF y separación de controles | Cobertura de propiedades Unicode |
+| Conjunciones Indic | Subconjunto propio | Viramas comunes Devanagari/Bengali/Tamil | Más scripts, reglas y gold |
+| Integración con superficie | La API devuelve ambas capas | 30 fixtures de código con reconstrucción literal | Corpus auténticos y variantes |
+
+El estado `complete` de la operación indica que se procesó el texto bajo el subconjunto implementado; **no significa conformidad Unicode completa** ni soporte lingüístico validado. Los fixtures son sintéticos. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 sigue 0/30 integral.
+
+## 0.3 Subcapacidad DATA-03 — unidades de texto
+
+**Implementación:** `src/source-text-units.ts` 0.1.0, integrada en `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO PARCIAL / CANDIDATOS SIN VALIDACIÓN LINGÜÍSTICA.
+
+| Familia | Señal emitida | No equivale a |
+|---|---|---|
+| Mayoría de idiomas con espacios | `orthographic-token-candidate` | Palabra morfológica confirmada |
+| Vietnamita (`vi`) | `syllable-candidate` | Palabra léxica |
+| Coreano (`ko`) | `orthographic-token-candidate` | Segmentación morfológica de eojeol |
+| Chino/japonés/tailandés (`zh/ja/th`) | Coincidencia más larga de léxico interno provisional y `unresolved-script-run` | Segmentación completa de palabras |
+| Todas las estrategias | espacios/puntuación, spans UTF-16, reconstrucción literal | Interpretación, lemas, POS, morfología o sintaxis |
+
+El léxico inicial de zh/ja/th es pequeño, interno y provisional. Los tramos desconocidos se conservan sin fragmentar. Todos los tests usan fixtures sintéticas. No se promueve ningún idioma; DATA-03 y G-EXTRACT-30 siguen sin validación integral 30/30.
+
+## 0.4 Subcapacidad DATA-08 — límites literales de cita
+
+**Implementación:** `src/source-quote-observations.ts` 0.1.0, expuesta de forma independiente y como `quoteBoundaries` dentro de `observeNarrativeSourceSurface` 0.3.0. **API combinada:** `observeNarrativeSourceSurface`. **Estado:** PROTOTIPO TÉCNICO PARCIAL / SIN VALIDACIÓN 30/30.
+
+| Señal | Evidencia recuperada | Límite |
+|---|---|---|
+| Citas completas | Span literal, contenido, delimitadores y offsets UTF-16 | Candidato tipográfico; no identifica diálogo ni cita semántica |
+| Anidamiento | Profundidad y vínculo de pareja | No resuelve cambios de voz ni atribución |
+| Límites incompletos | Apertura no cerrada al final o al presupuesto | No determina causa editorial |
+| Cierres huérfanos | Marca de cierre sin apertura asociada | Incidencia tipográfica candidata |
+| Variantes de comillas | Subconjunto ASCII, fullwidth, curvas, guillemets y japonesas | No cubre todas las convenciones regionales |
+| 30 códigos declarados | Una fixture sintética por código | No acredita idioma, locale, variante ni corpus real |
+
+Diez grupos de pruebas focalizadas del productor y dos pruebas del agregador validan el contrato, la integración y la propagación de parcialidad. Las fixtures son sintéticas; no hay corpus gold, revisión competente ni métricas por variante. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 permanece 0/30 integral.
+
+## 0.5 Bloqueo P0 — contrato canónico de entrada para 30 idiomas
+
+En el snapshot actual de Área 2, `EngineLanguage` en `src/contracts.ts` sigue limitado a `es | pt | en | und`, mientras el observador de superficie admite los 30 códigos mediante `NarrativeLanguageCode` local. El agregador no está declarado todavía en `NARRATIVE_MODULE_REGISTRY` ni en los handlers incorporados. La API directa de superficie no equivale a ejecución 30/30 en el DAG.
+
+No se registra una etapa ficticia. Se requiere una evolución coordinada/versionada de las tres copias del contrato, adaptadores y consumidores, y después registry + handler + artefacto versionado. Propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Hasta entonces, G-EXTRACT-30 sigue 0/30 integral.
+
+## 0.6 DATA-EVAL-30 — evaluador propio de adquisición con corpus gold
+
+**Módulo:** `src/source-acquisition-gold-evaluation.ts` 0.1.0. **API:** `evaluateSourceAcquisitionGold`. **Estado:** infraestructura de medición implementada; corpus auténticos todavía no incorporados.
+
+El evaluador compara predicciones de superficie contra anotaciones gold adjudicadas en la partición test. Exige corpus creado/encargado para el proyecto, referencias de derechos/procedencia/creador, tres documentos, dos fuentes, dos géneros, train/dev/test, dos revisores y adjudicación. Comprueba revisión, idioma/tag, longitud UTF-16 y que cada excerpt gold sea exactamente el slice del snapshot. Exige una matriz exhaustiva documento test × familia; los ceros deben ser revisados y adjudicados explícitamente.
+
+Informa TP/FP/FN, precisión, recobrado y F1 por idioma, variante y familia, sin promedios entre lenguas. Si falta una lengua aparece como `not-evaluable`; si un extractor trunca, la métrica queda parcial. La palabra `measured` indica que se ejecutó la comparación, nunca que se superó un umbral.
+
+**Límite real:** las diez pruebas añadidas son sintéticas y validan el evaluador, no la calidad de un idioma. En la auditoría simultánea, los 30 manifiestos de Área 1 siguen con `resources: []`; no hay corpus gold reales propios disponibles. G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30. El evaluador no abre puertas y la interpretación continúa bloqueada. Ficha: `SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
+
+## DATA-33 — puntuación literal conectada al agregado de superficie
+
+**Implementación:** `src/source-punctuation-observations.ts` 0.1.0 y `src/source-surface-observations.ts` 0.5.0. **Estado:** CAPA TÉCNICA CONECTADA / SIN VALIDACIÓN EMPÍRICA.
+
+La propiedad `punctuation` del observador conjunto devuelve spans literales, código de punto, rol candidato y offsets UTF-16. El agregador ejecuta la capa sobre los 30 códigos declarados y propaga estado parcial/rango pendiente cuando se agota `maxPunctuationMarks`. Se añade una regresión para U+037E (interrogación griega) frente a U+003B ASCII.
+
+La suite recorre una fixture técnica propia de cada uno de los 30 códigos; verifica que cada span coincide con el texto fuente. No mide precisión/recobrado, no cubre exhaustivamente variantes, no acredita corpus gold ni integración DAG. Los ejemplos son sintéticos.
+
+No se promueve ningún idioma ni contador: **RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30**. Interpretación **BLOQUEADA**.
+
+## 1. Catálogo
+| Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
+| en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| zh | Chino mandarín | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| es | Español | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| fr | Francés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| de | Alemán | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ru | Ruso | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ja | Japonés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| pt | Portugués | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| it | Italiano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ar | Árabe | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ko | Coreano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| nl | Neerlandés (holandés) | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| hi | Hindi | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| bn | Bengalí | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ur | Urdu | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| tr | Turco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| pl | Polaco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| sv | Sueco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| fa | Persa/farsi | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| id | Indonesio | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| vi | Vietnamita | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| el | Griego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| he | Hebreo | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| uk | Ucraniano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ro | Rumano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| cs | Checo | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| th | Tailandés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| da | Danés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| no | Noruego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| ta | Tamil | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+
+## 2. Estado P0 de obtención de datos por idioma (Área 2)
+
+Estado inicial conservador: **0/30 idiomas con adquisición integral de señales validada en Área 2**. Inglés, español y portugués disponen de patrones/prototipos parciales; no cuentan como completos. Los paquetes de recursos de Área 1 se controlan de forma independiente mediante G-DATA-30.
+
+| N.º | Código | Idioma | Recursos lingüísticos (Área 1) | Datos extraídos del texto (Área 2) | Interpretación (Área 2) |
+|---:|---|---|---|---|---|
+| 1 | en | Inglés | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 2 | zh | Chino mandarín | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 3 | es | Español | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 4 | fr | Francés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 5 | de | Alemán | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 6 | ru | Ruso | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 7 | ja | Japonés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 8 | pt | Portugués | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 9 | it | Italiano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 10 | ar | Árabe | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 11 | ko | Coreano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 12 | nl | Neerlandés (holandés) | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 13 | hi | Hindi | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 14 | bn | Bengalí | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 15 | ur | Urdu | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 16 | tr | Turco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 17 | pl | Polaco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 18 | sv | Sueco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 19 | fa | Persa (farsi) | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 20 | id | Indonesio | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 21 | vi | Vietnamita | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 22 | el | Griego | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 23 | he | Hebreo | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 24 | uk | Ucraniano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 25 | ro | Rumano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 26 | cs | Checo | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 27 | th | Tailandés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 28 | da | Danés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 29 | no | Noruego | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 30 | ta | Tamil | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+
+### Familias de datos que debe obtener Área 2
+
+| ID | Familia de datos observables | Criterio de obtención | Estado inicial |
+|---|---|---|---|
+| DATA-01 | Cobertura de fuente y estructura del libro | Documentos, bloques, párrafos, líneas, oraciones, orden y omisiones | PENDIENTE 30/30 |
+| DATA-02 | Idioma, variante, escritura y dirección | Locale/script/RTL-LTR, texto mixto, confianza y abstención | PENDIENTE 30/30 |
+| DATA-03 | Unidades y segmentación | Grafemas, tokens, palabras/unidades léxicas, segmentos y límites | PENDIENTE 30/30 |
+| DATA-04 | Léxico | Formas, lemas candidatos, POS/categoría, expresiones multipalabra | PENDIENTE 30/30 |
+| DATA-05 | Morfología | Flexión, derivación y rasgos, con fuente y versión | PENDIENTE 30/30 |
+| DATA-06 | Estructuras gramaticales candidatas | Frases, cláusulas, constituyentes/dependencias cuando exista recurso | PENDIENTE 30/30 |
+| DATA-07 | Menciones | Nombres, nominales, pronombres, descripciones, entidades, objetos y lugares como spans | PENDIENTE 30/30 |
+| DATA-08 | Diálogo y discurso | Citas, turnos visibles, marcadores de habla/pensamiento y atribución explícita | PROTOTIPO TÉCNICO 0.1.0; SIN VALIDACIÓN 30/30 |
+| DATA-09 | Señales de acción/evento | Verbos, predicados, perífrasis, nominalizaciones y marcadores como candidatos | PENDIENTE 30/30 |
+| DATA-10 | Señales temporales/espaciales | Fechas, duraciones, deícticos, topónimos y expresiones espaciales | PENDIENTE 30/30 |
+| DATA-11 | Discurso y perspectiva | Negación, modalidad, aspecto, evidencialidad, condición, rumor y cita | PENDIENTE 30/30 |
+| DATA-12 | Evidencia y procedencia | Fragmento literal, UTF-16 absoluto, documento/revisión, recurso/versión y cobertura | PENDIENTE 30/30 |
+
+El estado de cada familia se registra por idioma, variante y formato. PENDIENTE 30/30 no significa que no exista ningún prototipo: significa que falta la prueba de adquisición integral exigida para abrir G-EXTRACT-30.
+
+### Puertas de prioridad
+
+- **G-DATA-30 (Área 1):** paquetes lingüísticos reales, autorizados, versionados, íntegros y disponibles para el uso previsto, con corpus/gold y licencias verificadas.
+- **G-EXTRACT-30 (Área 2):** obtención real de las familias de datos DATA-01…DATA-12 sobre textos fuente de los 30 idiomas, con spans verificables, corpus, métricas, regresión y CI.
+- **Fase de interpretación:** BLOQUEADA hasta G-DATA-30 y G-EXTRACT-30 superadas en 30/30. No se promedian idiomas ni se aceptan metadata-only o fixtures sintéticos como evidencia suficiente.
+
+Directriz detallada: docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md.
+
+## 3. Capacidades por idioma (30 × matriz de operaciones)
+Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: locale BCP 47, script ISO 15924, dirección, variante, detector, confianza, segmentador, normalización reversible, tipografía, puntuación, recursos léxicos/morfológicos/sintácticos, transliteración, corpus, licencia, versión, pruebas y limitaciones.
+
+| ID | Operación a validar para cada idioma | Área principal | Estado inicial |
+|---|---|---|---|
+| LANG-01 | Decodificación, Unicode, grafemas, combinantes, normalización reversible y offsets UTF-16 | 1 | PENDIENTE |
+| LANG-02 | Detección idioma/variante/script/mezcla y abstención | 1 | PENDIENTE |
+| LANG-03 | Segmentación editorial, párrafo, oración, cláusula y diálogo | 1 | PENDIENTE |
+| LANG-04 | OCR y reconstrucción de formato cuando corresponda | 1 | PENDIENTE |
+| LANG-05 | Morfología, flexión, lematización y rasgos gramaticales | 2/3 | PENDIENTE |
+| LANG-06 | Sintaxis, dependencias, orden, elipsis y construcciones | 2/3 | PENDIENTE |
+| LANG-07 | Menciones, entidades, alias, nombres, transliteración y coreferencia | 2 | PENDIENTE |
+| LANG-08 | Diálogo, hablantes, eventos, relaciones, tiempo y conocimiento | 2 | PENDIENTE |
+| LANG-09 | Ortografía, puntuación, gramática y redacción | 3 | PENDIENTE |
+| LANG-10 | Estilo, registro, pragmática, idiomatismos, humor y metáfora | 3 | PENDIENTE |
+| LANG-11 | Análisis de estructura, continuidad y trama | 3 (consume 2) | PENDIENTE |
+| LANG-12 | Asistencia de escritura con voz autoral y variante | 3 | PENDIENTE |
+| LANG-13 | Traducción como idioma origen | 3 | PENDIENTE |
+| LANG-14 | Traducción como idioma destino | 3 | PENDIENTE |
+| LANG-15 | Evaluación humana, regresión, cobertura y calibración | 1/2/3 | PENDIENTE |
+
+No extrapolar una operación desde otro idioma. Las reglas compartidas requieren evidencia de compatibilidad. CJK, tailandés, RTL, diacríticos, vocalización, caracteres combinantes y texto mixto necesitan fixtures específicos.
+
+## 4. Matriz de 870 pares direccionales
+Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.
+
+- [ ] **Origen en (Inglés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-en-XX, sin incluir en→en.
+- [ ] **Origen zh (Chino mandarín):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-zh-XX, sin incluir zh→zh.
+- [ ] **Origen es (Español):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-es-XX, sin incluir es→es.
+- [ ] **Origen fr (Francés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-fr-XX, sin incluir fr→fr.
+- [ ] **Origen de (Alemán):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-de-XX, sin incluir de→de.
+- [ ] **Origen ru (Ruso):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ru-XX, sin incluir ru→ru.
+- [ ] **Origen ja (Japonés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ja-XX, sin incluir ja→ja.
+- [ ] **Origen pt (Portugués):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-pt-XX, sin incluir pt→pt.
+- [ ] **Origen it (Italiano):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-it-XX, sin incluir it→it.
+- [ ] **Origen ar (Árabe):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ar-XX, sin incluir ar→ar.
+- [ ] **Origen ko (Coreano):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ko-XX, sin incluir ko→ko.
+- [ ] **Origen nl (Neerlandés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-nl-XX, sin incluir nl→nl.
+- [ ] **Origen hi (Hindi):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-hi-XX, sin incluir hi→hi.
+- [ ] **Origen bn (Bengalí):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-bn-XX, sin incluir bn→bn.
+- [ ] **Origen ur (Urdu):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ur-XX, sin incluir ur→ur.
+- [ ] **Origen tr (Turco):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-tr-XX, sin incluir tr→tr.
+- [ ] **Origen pl (Polaco):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-pl-XX, sin incluir pl→pl.
+- [ ] **Origen sv (Sueco):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-sv-XX, sin incluir sv→sv.
+- [ ] **Origen fa (Persa/farsi):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-fa-XX, sin incluir fa→fa.
+- [ ] **Origen id (Indonesio):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-id-XX, sin incluir id→id.
+- [ ] **Origen vi (Vietnamita):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-vi-XX, sin incluir vi→vi.
+- [ ] **Origen el (Griego):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-el-XX, sin incluir el→el.
+- [ ] **Origen he (Hebreo):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-he-XX, sin incluir he→he.
+- [ ] **Origen uk (Ucraniano):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-uk-XX, sin incluir uk→uk.
+- [ ] **Origen ro (Rumano):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ro-XX, sin incluir ro→ro.
+- [ ] **Origen cs (Checo):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-cs-XX, sin incluir cs→cs.
+- [ ] **Origen th (Tailandés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-th-XX, sin incluir th→th.
+- [ ] **Origen da (Danés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-da-XX, sin incluir da→da.
+- [ ] **Origen no (Noruego):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-no-XX, sin incluir no→no.
+- [ ] **Origen ta (Tamil):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-ta-XX, sin incluir ta→ta.
+
+Cada registro de par debe incluir:
+- idioma/variante fuente y destino, escritura, dirección y corpus;
+- modelo/motor, versión, cuantización/configuración, prompt/política, recursos y licencias;
+- cobertura del libro, segmentos alineados y porcentaje sin traducir;
+- evaluación semántica, omisiones/adiciones, nombres, glosario, voz, tono, ritmo, naturalidad, formato;
+- evaluación automática y revisión humana bilingüe, desacuerdos, errores críticos y ejemplos;
+- resultados de regresión, limitaciones, umbral de aceptación y decisión final.
+
+**No declarar un par validado** por probar solo frases cortas, por traducción indirecta o por compartir familia lingüística. Probar dirección real, libros extensos, diálogos, poesía, humor, metáforas, nombres propios, dialectos, ambigüedades y texto mixto.
+
+## 5. Requisitos transversales de traducción
+- solicitud expresa; origen detectado y confirmado o seleccionado; destino/variante y preferencias.
+- procesar el libro completo y verificar capítulos, párrafos, notas, tablas y demás bloques traducibles.
+- utilizar contexto de 2 y estructura de 1; mantener glosario/memoria terminológica.
+- conservar sentido, intención, voz, tono, ritmo, humor, metáforas, referencias y hechos.
+- preservar estructura editorial y alineación fuente/destino.
+- detectar omisiones, adiciones, alucinaciones, segmentos sin traducir, inconsistencias, alteraciones semánticas y pérdida de formato.
+- entregar artefacto separado, informe y revisión humana; nunca sobrescribir original.
+- motor generativo real con evaluación de hardware, licencia, seguridad, ejecución local/instalable y límites; reglas deterministas no son traductor literario.
+
+## 6. Criterios de soporte
+Niveles independientes por idioma y operación: **no evaluado**, **investigación**, **prototipo**, **parcial**, **validado**, **bloqueado**. «Validado» exige corpus legal, pruebas positivas/negativas/ambiguas, evaluación humana competente, regresión y documentación de límites. El soporte general de un idioma se deriva del conjunto de operaciones validadas, nunca del máximo nivel de una sola operación.
+
+## 7. Ficha obligatoria por idioma
+Para cada código base y cada variante implementada, crear `docs/languages/{code}.md` dentro del área propietaria con: perfil, scripts/dirección, segmentación, gramática/morfología, recursos/licencias, dialectos, casos difíciles, pruebas, métricas, falsos positivos/negativos, calibración, compatibilidad de módulos y limitaciones. No inventar recursos o cobertura.
+
+## 8. Gobierno de la matriz
+Mantener copias idénticas en las tres áreas. La actualización de estado exige enlace a commit, prueba y corpus/versiones. Los 870 pares son registros direccionales independientes; no se permite extrapolar. La lista de 30 idiomas es alcance aprobado; el diseño debe admitir ampliaciones futuras.
+
+
+**Enmienda DATA-EVAL-30:** los mínimos de tres documentos, dos fuentes y dos géneros se aplican por variante BCP 47, no solo en el agregado del corpus. El snapshot de cada documento test debe declarar la misma variante que el gold. La batería final contiene 12 grupos sintéticos; no son un corpus lingüístico.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## DATA-09 — secuencias numéricas literales (estado parcial, no validado)
+
+Implementación: src/source-numeric-observations.ts 0.1.0; integración: source-surface-observations 0.4.0; evaluación: source-acquisition-gold-evaluation 0.2.0.
+
+| Señal | Estado técnico | Límite para la matriz 30/30 |
+|---|---|---|
+| Ocho bloques decimales explícitos | Implementado como extractor propio | No cubre todos los bloques Unicode Nd ni todas las convenciones regionales |
+| Separadores internos | Implementado con conjunto conservador y dígitos a ambos lados | No interpreta agrupación, decimal, fecha u hora |
+| Spans y offsets | Conserva superficie exacta y UTF-16 | Debe validarse con corpus gold auténtico por variante |
+| Evaluación gold | Familia numeric-sequence disponible | No hay anotaciones reales ni métricas lingüísticas ejecutadas |
+
+La prueba smoke de los 30 códigos usa la misma secuencia ASCII sintética y solo verifica el contrato de entrada. Las ocho muestras de sistemas de dígitos también son fixtures sintéticas. No son observaciones de 30 libros ni corpus de evaluación.
+
+No cambiar ningún estado individual de la tabla inicial por este avance: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado. Las 30 filas permanecen pendientes/parciales según su estado previo; la Fase 2 sigue BLOQUEADA.
+
+
+## DATA-10 — recepción real por variante
+
+La API de Área 2 recibe explícitamente `targetVariantTags` extraídos de los 30 manifiestos de Área 1 y conserva una fila independiente por cada tag. La implementación admite hasta 500 variantes y agrupa `nb`/`nn` bajo el idioma noruego `no`, sin fusionar los tags.
+
+`not-received` significa sin documentos; `partial` significa recepción incompleta, mínimos no alcanzados o presupuesto agotado; `observed` significa que esa variante alcanza los mínimos estructurales y sus extracciones terminaron. Ningún estado equivale a gold aprobado o calidad lingüística validada.
+
+Auditoría documental del corte 2026-11-30: 30 manifiestos, 0 recursos declarados, 97 variantes objetivo, 0 variantes con originales aceptados. No se modifica ninguna fila de idioma como validada. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral.
+
+
+## DATA-11 — conexión ejecutable de JSONL staged a extracción de Área 2
+
+El comando `ingest:own-data` obtiene el alcance de 30 idiomas y tags regionales directamente de los manifiestos de Área 1, y procesa los JSONL locales de literatura, diálogo y gold. Las otras once familias siguen siendo brechas explícitas; no se confunden con corpus narrativo. El informe por variante distingue `not-received`, `partial`, `observed`, recurso `pending` y recurso `approved`, además de los bloqueos de integridad.
+
+No se fija el número de variantes en el código: la suma real del manifiesto se lee en cada ejecución (inventario actual: 97). El objetivo sigue siendo cobertura aprobada de 14 familias para cada tag. La extracción de superficie por documento es una etapa de observación, no un score gold ni una aprobación lingüística.
+
+
+## Estado estructural actual — DATA-12 + DATA-13 (2026-12-01)
+
+| Familia | Recursos JSONL | Registros/muestras | Idiomas base | Variantes objetivo con recurso | Revisión |
+|---|---:|---:|---:|---:|---|
+| lexicon core 0.1.0 | 30 | 480 | 30/30 | 30/97 | Pending |
+| lexicon expanded 0.2.0 | 30 | 960 | 30/30 | 30/97 | Pending |
+| orthography-unicode 0.1.0 | 30 | 180 | 30/30 | 30/97 | Pending |
+| **Total** | **90** | **1.620** | **30/30** | **30/97** | **Todo pendiente** |
+
+Las 1.620 filas no se consideran una sola clase de corpus: 1.440 son entradas léxicas y 180 son muestras ortográficas estructuradas. Todas son borradores originales asistidos por IA y aún no revisados por hablantes nativos competentes. Los tags regionales no heredan cobertura por similitud con el tag base.
+
+Familias con recursos estructurales: 2/14. Familias sin recursos: 12/14. Corpus literario/dialogal humano recibido por el intake: 0 documentos. Ninguna de estas cifras equivale a aprobación lingüística o gold.
+
+G-DATA-30 completo = 0/30. G-EXTRACT-30 integral = 0/30. Interpretación BLOQUEADA.
+
+CI commit f3d440f: Área 2 build/typecheck correcto, 818/818 tests pasados y prueba real 2→3 aprobada. El workflow global continúa fallando en CLDR/UCD de Área 1 y zh-Hans de Área 3, fuera de este ámbito.
+
+
+## Auditoría separada DATA-15 — lexicon v0.3.0 (2026-12-01)
+
+La expansión no registrada contiene 30 lotes base y 960 filas. Área 2 valida integridad y no solapamiento con 48 conceptId activos por idioma, pero conserva todos los borradores como AI-assisted y pending-native-speaker-review, fuera de manifest.resources. Esta información diagnóstica no constituye cobertura aceptada de léxico, morfología, corpus ni gold y no altera la matriz de 30 idiomas × 97 variantes. Se informan por separado 960 filas auditadas; cobertura humana aceptada y G-DATA-30/G-EXTRACT-30 permanecen sin cambios.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.
+
+
+## DATA-15.1 — cierre CI y auditoría viva del paquete 0.12.58 (2026-12-01)
+
+Código verificado en el commit f4fa8e2d (paquete 0.12.58): typecheck/build de Áreas 2 y 3 correcto; suite de Área 2 **867/867**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991103. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991090. Aunque el workflow global concluyó failure por suites externas, los pasos de Área 2 y las pruebas de integración cruzada finalizaron en verde.
+
+La auditoría viva del registro v0.3.0 verificó los 30 archivos/960 filas, 48 conceptId activos por idioma, 30/30 comparaciones sin solapamiento y las rutas reales de manifest.resources de 30/30 paquetes; referencias activas a los JSONL de borrador: **0**. Un manifiesto incompleto o una ruta no canónica deja el resultado partial/blocked; no puede elevarse a verified-unregistered-draft.
+
+Fallos externos del workflow cruzado: Área 1, tests 320, 961 y 963 (comprobaciones de archivos de referencia); Área 3, test 601 (expectativa textual del catálogo de idiomas). No se modificaron archivos fuera de 2/ para esta entrega.
+
+**Cobertura de producto sin cambios:** los 960 borradores siguen assistant-generated-original-draft y pending-native-speaker-review, fuera de manifest.resources. Los recursos activos anteriores (1.440 filas léxicas y 180 muestras ortográficas) también siguen pendientes de revisión nativa. Corpus literario/dialogal humano recibido: 0. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## OWN-02-02 — migración Unicode reversible de consumidores (paquete 0.12.62, 2026-12-01)
+
+Se añadieron migraciones de la vista Unicode propia en pronoun-antecedents.ts, narrative-object-event-mentions.ts, literary-narrative-provider.ts, narrative-action-relation-candidates.ts, narrative-action-relation-review.ts, narrative-action-relation-graph.ts, implicit-subject-candidates.ts y verbal-ellipsis-candidates.ts. Sumados a entity-mentions.ts y reviewed-descriptive-references.ts, hay **10 consumidores** que usan project-unicode-view.ts para claves/validación. En implicit-subject-candidates.ts los patrones se ejecutan sobre una vista reversible por oración y cada coincidencia se remapea al texto fuente mediante originalStarts/originalEnds; se mantienen offsets UTF-16 y evidencia literal. En verbal-ellipsis-candidates.ts se migraron las claves de preposición; la búsqueda de superficie sigue usando regex Unicode.
+
+**Validación CI del paquete 0.12.62 (commit de versión 70c3dbc):** typecheck/build correcto; Área 2 **884/884**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590443849. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590443838. Los workflows globales concluyeron failure por pruebas externas a Área 2: Área 1 tests 320/961/963 (referencias XML/UCD) y Área 3 test 601 (contrato/catálogo regional). Los pasos de Área 2 y las integraciones concluyeron en verde.
+
+**Pendiente técnico Unicode:** narrative-graph-envelope.ts sigue comparando excerpt/actionPhrase con NFC/case-fold del runtime porque el envelope no transporta el idioma del documento. No se sustituye esa comparación hasta ampliar el contrato y las pruebas de ambos productores. También quedan conversiones minúsculas auxiliares en relative-clause-candidates.ts y etiquetas de clase/identificadores; no se clasifican como case-fold lingüístico. La vista del proyecto es un subconjunto canónico explícito: no es NFC/NFD completo, CaseFolding completo ni UAX #29.
+
+**P0 sin cambios:** 30 idiomas/97 variantes declaradas; recursos de corpus literario/dialogal humanos recibidos = 0; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación bloqueada. Los léxicos activos y los borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review, no equivalen a corpus humano ni gold.
+
+
+## OWN-02-02.3 — cierre CI de las migraciones Unicode reversibles (paquete 0.12.62, 2026-12-01)
+
+Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts, narrative-object-event-mentions.ts, literary-narrative-provider.ts, narrative-action-relation-candidates.ts, narrative-action-relation-review.ts, narrative-action-relation-graph.ts, implicit-subject-candidates.ts y verbal-ellipsis-candidates.ts (claves de preposición). En implicit-subject-candidates.ts la vista se construye por oración y las coincidencias se mapean de vuelta a los offsets UTF-16 originales. En verbal-ellipsis-candidates.ts se migran las claves de preposición, pero la búsqueda literal sigue usando regex Unicode.
+
+**CI del código incluido en 0.12.62 (commit previo a la documentación final):** build/typecheck de las áreas 2 y 3 correcto; Área 2 **884/884**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590293491. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46590293450. El resultado global concluyó failure por tres pruebas externas de Área 1 (320, 961, 963: validación de recursos XML/UCD) y un test de Área 3 (601: contrato/catálogo de códigos regionales). Los pasos de Área 2 y las integraciones terminaron en verde.
+
+**Deuda restante:** narrative-graph-envelope.ts sigue comparando excerpt/actionPhrase con NFC+case-fold del runtime. El envelope no recibe ni serializa el idioma de origen del documento; migrarlo correctamente requiere un cambio versionado del contrato y pruebas en ambos lados, no una inferencia silenciosa. También quedan conversiones de minúsculas auxiliares/identificadores y regex de búsqueda, que no son equivalentes a una normalización lingüística completa.
+
+La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
+
+**Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.

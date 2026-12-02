@@ -290,3 +290,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Lote base — nominalización eventiva y aposición explicativa (2026-12-02)
 
 Archivo: `own-original-nominalization-apposition-60-v0.1.0.jsonl`. Incorpora 30 nominalizaciones eventivas + 30 aposiciones explicativas, dos registros por cada idioma base (30/30), con spans UTF-16. Verificador: `npm run verify:nominalization-apposition`; ficha: `docs/OWN_ORIGINAL_NOMINALIZATION_APPOSITION_60.md`. Son borradores IA candidate; requieren revisión competente/derechos/privacidad y no se integran en paquetes. No sumar a DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## CI del lote de nominalización/aposición — 2026-12-02
+
+Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46817805097): type-check/build Área 1 PASS y suite Área 1 **1228/1228 PASS**, incluidas las cuatro pruebas del lote (890–893); integración cruzada 23/23 PASS. El workflow global falló por una prueba de Área 3 ajena al lote (caso bengalí `bn`, estado temporal ambiguo). Los borradores siguen en estado candidate, revisión competente/derechos/privacidad pendientes.

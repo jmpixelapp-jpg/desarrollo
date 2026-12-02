@@ -346,3 +346,9 @@
 
 - El puente ahora valida que `snapshot.projectId` y `snapshot.documentId` sean IDs canónicos y que `snapshot.revision` sea un entero seguro no negativo antes de procesar evidencias. Esto evita que referencias aparentemente válidas se evalúen contra snapshots con identidad o revisión mal formadas.
 - Regresión sintética: IDs con espacios exteriores, revisión negativa, fraccionaria y fuera del rango entero seguro. Commits: motor `a16eb5feb408f3cabe8e4ea0f3dc559573d1e433`; prueba `fc112e942354b6a33b5c9f6205389b94e1e82000`. No se ejecutaron pruebas ni se confirmó CI.
+
+## 2026-12-02 — revisión segura en contexto pronominal de acontecimientos
+
+- `narrative-pronoun-event-context.ts` ahora exige que `snapshot.revision` sea un entero seguro no negativo, además de los IDs canónicos y las evidencias exactas ya validadas.
+- Se añadieron pruebas sintéticas para revisiones negativas, fraccionarias y fuera del rango seguro, y una regresión de evidencia que intenta cortar un par sustituto Unicode (la validación de límites Unicode ya estaba implementada en este módulo).
+- Commits: motor `d871ee3a07ae3ce9f7c1103f38afae5c6865259a`; pruebas `8e5d4ba3b93749cfbeaa34920c56935d37cb6013`. No se ejecutaron pruebas ni se confirmó CI.

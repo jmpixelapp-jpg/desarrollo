@@ -2103,3 +2103,10 @@ Paquete 0.27.0. CI de DATA-62 pendiente; no se declara la regresión aprobada ha
 Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276), HEAD de ejecución `77d6c5f2dba46f8d7e09f6cacffe0fabd33d43f8): Área 2 typecheck/build success; suite **1.022/1.022 pass, 0 fail**; auditoría QA 30/97 success. La regresión nueva recorrió las 97 narraciones largas con `maxCodePoints: 32` y aprobó estado parcial explícito, `unprocessedRange` hasta el final UTF-16, `processedTextUnits` igual al inicio de la cola, límite de 32 puntos de código, hash presente, reporte sin contenido fuente/superficies, cola literal intacta y frontera que no corta pares sustitutos.
 
 El workflow global terminó failure por el build independiente de Área 3; las pruebas de Área 3 y la integración se omitieron. No se modificó ninguna ruta fuera de `2/`. No se modificó el corpus DATA-61 (582 documentos); G-DATA-30 y G-EXTRACT-30 conservan su estado, y la interpretación sigue BLOQUEADA.
+
+
+## DATA-63 — límites independientes por capa en las 97 narraciones (2026-12-02)
+
+Se añadió una regresión que toma la narración larga del JSONL para cada uno de los 97 tags y aplica seis límites independientes: grafemas (maxGraphemes: 3), unidades (maxUnits: 2), estructura (maxItems: 2), comillas (maxQuoteMarks: 2), candidatos numéricos (maxCandidates: 2) y signos (maxMarks: 1). La prueba espera 582 casos de capa (97 × 6), todos con estado partial, rango UTF-16 válido, inicio igual a processedTextUnits y cola literal exacta al final de la entrada.
+
+Los fixtures técnicos de comillas/números/puntuación se usan solo para activar presupuestos de software y no se incorporan al corpus. Paquete 0.28.0. CI pendiente de medición; no declarar aprobados los 582 casos antes del resultado real. Sin cambios a corpus, gates ni fase de interpretación.

@@ -231,3 +231,5 @@ export * from "./multilingual-sentence-units.js";
 export * from "./multilingual-connective-candidates.js";
 
 export * from "./multilingual-clause-fragment-candidates.js";
+
+export * from "./multilingual-verbal-form-candidates.js";

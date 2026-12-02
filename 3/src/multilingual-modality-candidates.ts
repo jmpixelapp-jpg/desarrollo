@@ -61,6 +61,7 @@ const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,Lexicon>>=Object.fre
  ta:{possibility:["முடியும்","கூடும்","ஒருவேளை"],obligation:["வேண்டும்","அவசியம்","கட்டாயம்"],permission:["அனுமதி","அனுமதிக்கப்படுகிறது"]}
 });
 const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
+const NON_MODAL_HOMOGRAPH_RISK:Readonly<Record<string,ReadonlySet<string>>>=Object.freeze({en:new Set(["can","may","must"])});
 function wordLike(value:string|undefined):boolean{return !!value&&LETTER_OR_MARK.test(value);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
 function bounds(text:string,start:number,end:number):{start:number;end:number}{

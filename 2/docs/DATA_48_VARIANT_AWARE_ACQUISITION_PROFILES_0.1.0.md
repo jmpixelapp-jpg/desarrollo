@@ -1,6 +1,7 @@
 # DATA-48 — perfiles de adquisición conscientes de la variante (0.1.0)
 
 **Área:** 2 — adquisición de originales y señales por idioma/variante  
+**Paquete:** 0.13.0  
 **Módulo:** `src/source-language-variant-acquisition.ts`  
 **Entradas integradas:** `scripts/observe-source-text.mjs` y `scripts/ingest-source-corpus-jsonl.mjs`  
 **Catálogo:** `data/source-corpus-intake/target-registry.json` (30 idiomas / 97 tags)
@@ -88,3 +89,8 @@ Las pruebas de entrada individual y JSONL comprueban que las evaluaciones aparec
 2. Usar los informes para identificar diferencias reales y errores de adquisición por variante.
 3. Añadir nuevos conjuntos internos solo cuando haya muestras y pruebas que permitan justificar las reglas; conservar `not-profiled` para las variantes sin evidencia.
 4. Extender el test de 97 tags con casos empíricos propios y revisión competente sin promover automáticamente los fixtures de QA.
+
+
+## CI de DATA-48
+
+GitHub Actions [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`: typecheck/build de Área 2, suite completa de Área 2 y auditoría QA 30/97: success. El workflow global terminó failure por pruebas/integración de Área 3; esta entrega no modificó esa carpeta. La aceptación aquí descrita es solo la validación independiente de Área 2. Los fixtures son QA sintético y no alteran G-DATA-30/G-EXTRACT-30.

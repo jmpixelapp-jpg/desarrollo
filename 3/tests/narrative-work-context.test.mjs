@@ -49,3 +49,14 @@ test("rejects character index references to impacts outside its document report"
  r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/impacto fuente inexistente/u);
 });
+
+test("rejects duplicate character IDs inside one document report",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.characters.push({...r.characters[0]});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/characterId duplicado/u);
+});
+test("rejects collisions in composed scoped character IDs across document and character delimiters",()=>{
+ const first=report("x@1::y","Texto uno","e1","z");
+ const second=report("x","Texto dos","e2","y@1::z");
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("x@1::y","Texto uno"),snap("x","Texto dos")],reports:[first,second]}),/scopedCharacterId compuesto duplicado/u);
+});

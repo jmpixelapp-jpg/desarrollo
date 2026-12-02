@@ -33,7 +33,7 @@ function candidate(entityId, surface, start, overrides = {}) {
       entityId,
       entityKind: "character",
       matchedForm: overrides.matchedForm ?? surface,
-      matchType: "canonical-name"
+      matchType: overrides.matchType ?? "canonical-name"
     },
     mentionEvidence,
     pronounEvidence: evidence("Ella", text.indexOf("Ella")),
@@ -371,4 +371,18 @@ test("rejects negative, fractional, and unsafe snapshot revisions", () => {
       discovery: discovery([])
     }), /revisión y texto válidos/u);
   }
+});
+
+test("preserves alias labels as unverified upstream metadata without confirming identity", () => {
+  const aliasCandidate = candidate("traveler", "Bruno", text.indexOf("Bruno"), {
+    matchType: "alias",
+    matchedForm: "Bruno"
+  });
+  const result = adapt(discovery([finding("candidate", { candidates: [aliasCandidate] })]));
+  const adapted = result.references[0].candidates[0];
+  assert.equal(adapted.matchType, "alias");
+  assert.equal(adapted.matchTypeVerification, "upstream-unverified");
+  assert.equal(adapted.mentionEvidence.excerpt, "Bruno");
+  assert.equal(result.references[0].resolutionStatus, "not-confirmed");
+  assert.ok(result.limitations.some(item => item.includes("no valida la relación entre alias y personaje")));
 });

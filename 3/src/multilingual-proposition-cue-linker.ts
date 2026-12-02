@@ -18,7 +18,7 @@ export interface MultilingualPropositionCueLinkReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly links:readonly PropositionCueLink[];
- readonly counts:Readonly<{scopes:number;negation:number;possibility:number;obligation:number;permission:number;contained:number;boundary:number;outside:number;unmatchedCandidates:number}>;
+ readonly counts:Readonly<{scopes:number;negation:number;possibility:number;obligation:number;permission:number;contained:number;boundary:number;unmatchedCandidates:number}>;
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}

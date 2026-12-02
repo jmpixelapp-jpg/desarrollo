@@ -3408,3 +3408,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - La suite prueba el parser Tatoeba CC0 en inglés, mandarín y bengalí, conversión ISO-639-3, URL/ID de origen, CC0 y rechazo de filas malformadas/duplicadas. No se incorporó ningún texto externo al repositorio.
 - Estado del corpus externo real: **pendiente de ejecución en máquina con acceso de red**. Este entorno no resuelve DNS hacia `downloads.tatoeba.org`; el comando descargador está implementado y probado por fixtures, pero no se declara que el archivo completo ya se haya descargado o entrenado.
 - Comando: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. El informe resultante guarda URL final, bytes, SHA-256, recuentos por idioma, licencias, modelos y rutas privadas; textos y modelos nunca se versionan.
+
+
+## 2026-12-02 — DATA-78.2: preparación de Common Voice multiidioma por carpeta
+
+- Nuevo modo `prepare-common-voice-directory` y comando `prepare:common-voice-30` para descubrir múltiples `validated.tsv` bajo carpetas cuyo locale coincide con el catálogo de Área 2.
+- Escáner recursivo: no sigue symlinks; valida rutas reales; ignora tags desconocidos; IDs namespaced por ruta de archivo.
+- El parser lee solo `sentence`; descarta `client_id`, path de audio, edad, género, acentos y demás columnas. No se conserva el TSV en bruto.
+- Se corrigió deduplicación: una frase idéntica en tags distintos no elimina la muestra de otro idioma/variante.
+- El informe enumera fuentes con hash/bytes, tags presentes y faltantes (30/97), distribución por idioma/licencia y estado provisional de entrenamiento. No eleva DATA-30/gates.
+- Pruebas añadidas con locales `en` y `pt-BR`, ignorar locale no admitido y comprobar separación de duplicados por tag.
+- No se afirma importación real hasta ejecutar con archivos CC0 descargados de Mozilla Data Collective.

@@ -63,3 +63,14 @@ La descarga directa Tatoeba requiere conexión de red desde el equipo que ejecut
 ## DATA-78.1 — CI de la descarga y parser Tatoeba CC0
 
 CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214), SHA `8401b7a7466d59b7ceaf5b5f6bec8556fa6a7c48`: success; typecheck/build Área 2/3; Área 2 **1.049/1.049 pass**; auditoría QA 30/97 success; Área 3 **2.241/2.241 pass**; integración 2→3 **16/16 pass**. Se validó parser CC0 en en/cmn/ben, licencia, mapeo y rechazos. El archivo CC0 completo no se descargó desde esta sesión por bloqueo DNS; su descarga/entrenamiento real siguen pendientes en un equipo con red.
+
+
+## Importación Common Voice multilingüe (v27.0)
+
+Descarga en Mozilla Data Collective los paquetes CC0 Scripted Speech v27.0 para los locales objetivo y extrae sus carpetas en un directorio común. Conserva el layout estándar `.../<locale>/validated.tsv` (no necesitas copiar los MP3). Ejecuta:
+
+```bash
+npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root
+```
+
+El escáner recorre directorios sin seguir enlaces simbólicos, toma solo `validated.tsv` bajo carpetas cuyo locale coincide con el catálogo de Área 2, conserva exclusivamente `sentence` y descarta IDs, rutas de audio y datos demográficos. Informa los idiomas y tags realmente presentes y los faltantes entre 30 idiomas/97 tags; no infiere regionales. El JSONL y los perfiles resultantes quedan privados en `.private-training-corpus/mozilla-common-voice/v27.0-multi/`.

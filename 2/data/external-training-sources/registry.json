@@ -34,7 +34,7 @@
       "datasetUrl": "https://common-voice.github.io/common-voice-docs/en/datasets/",
       "verifiedRelease": "v27.0",
       "verifiedCutoff": "2026-09",
-      "use": "CC0 sentence text only; supplemental surface-language training, not literary corpus",
+      "use": "CC0 sentence text only; multi-locale batch surface-language training, not literary corpus",
       "license": "CC0-1.0",
       "importFields": [
         "sentence"
@@ -48,7 +48,8 @@
         "audio"
       ],
       "restriction": "Never attempt to identify speakers.",
-      "status": "approved-text-only"
+      "status": "approved-text-only-bulk-directory-import",
+      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag"
     },
     {
       "datasetId": "huggingface-fineweb-2",

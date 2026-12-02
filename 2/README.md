@@ -71,3 +71,6 @@ Fuente externa adicional DATA-78: export oficial Tatoeba CC0, con descarga y ent
 
 
 DATA-78.1 CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214): Área 2 1.049/1.049, Área 3 2.241/2.241, integración 16/16, typecheck/build y QA success. Parser Tatoeba CC0 probado; descarga y entrenamiento del archivo real pendientes de ejecutar con acceso de red.
+
+
+Para preparar Common Voice en varios idiomas de una sola vez, descarga los paquetes CC0 Scripted Speech v27.0 desde Mozilla Data Collective, extrae las carpetas de locale y ejecuta `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El informe mide los locales que realmente existen y lista los idiomas/tags faltantes.

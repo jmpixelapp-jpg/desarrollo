@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import {
-  mapExternalLanguage, classifyExternalLicense, normalizeCommonCorpusRows,
+  mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
   parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
@@ -76,6 +79,37 @@ test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenanc
 test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () => {
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tOnly three columns", { datasetVersion: "2026-11-28" }), /cuatro campos TSV/u);
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
+});
+
+test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {
+  const root = await mkdtemp(join(tmpdir(), "area2-commonvoice-"));
+  try {
+    const englishDir = join(root, "cv-corpus-27.0-2026-09-05", "en");
+    const portugueseDir = join(root, "cv-corpus-27.0-2026-09-05", "pt-BR");
+    const ignoredDir = join(root, "cv-corpus-27.0-2026-09-05", "xx");
+    await Promise.all([englishDir, portugueseDir, ignoredDir].map(path => mkdir(path, { recursive: true })));
+    const header = "client_id\\tpath\\tsentence\\tage\\tgender\\taccents";
+    await writeFile(join(englishDir, "validated.tsv"), header + "\\nspk-1\\tclip.mp3\\tA short sentence for the English corpus.\\tadult\\tunknown\\t\\n");
+    await writeFile(join(portugueseDir, "validated.tsv"), header + "\\nspk-2\\tclip.mp3\\tUma frase curta para o corpus em português.\\tadult\\tunknown\\t\\n");
+    await writeFile(join(ignoredDir, "validated.tsv"), header + "\\nspk-3\\tclip.mp3\\tThis unsupported locale is ignored.\\tadult\\tunknown\\t\\n");
+    const found = await findCommonVoiceValidatedTsvFiles(root, catalog);
+    assert.equal(found.length, 2);
+    assert.deepEqual(found.map(item => item.languageTag), ["en", "pt-BR"]);
+    assert.ok(found.every(item => item.relativePath.endsWith("validated.tsv")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("Common Voice deduplication remains independent between language tags", () => {
+  const sharedSentence = "A sentence that can legitimately appear in two language releases.";
+  const rows = [
+    { sourceRecordId: "en-1", sourceUrl: "https://common-voice.github.io/common-voice-docs/en/datasets/", language: "en", license: "CC0-1.0", text: sharedSentence },
+    { sourceRecordId: "pt-1", sourceUrl: "https://common-voice.github.io/common-voice-docs/en/datasets/", language: "pt-BR", license: "CC0-1.0", text: sharedSentence }
+  ];
+  const prepared = prepareExternalTrainingRecords(rows, { datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog });
+  assert.equal(prepared.accepted.length, 2);
+  assert.equal(prepared.duplicates.length, 0);
 });
 
 test("Common Voice TSV imports only sentence and drops speaker/audio/demographic fields", () => {

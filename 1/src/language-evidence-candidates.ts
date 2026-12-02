@@ -457,7 +457,7 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
   const omittedEvidenceSpans = selected.reduce((sum, candidate) => sum + candidate.omittedDistinctMarkers, 0);
   const partial = tokenBudgetReached || omittedCandidates > 0 || omittedEvidenceSpans > 0;
   const candidates: LanguageEvidenceCandidate[] = selected.map((candidate) => {
-    const evidenceKinds: ("script-compatibility" | "lexical-marker")[] = [];
+    const evidenceKinds: ("script-compatibility" | "lexical-marker" | "substring-marker")[] = [];
     if (candidate.scriptCompatible) evidenceKinds.push("script-compatibility");
     if (candidate.distinctMarkers.size > 0 && candidate.substringMarkers.size < candidate.distinctMarkers.size) {
       evidenceKinds.push("lexical-marker");

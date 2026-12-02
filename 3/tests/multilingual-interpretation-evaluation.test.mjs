@@ -320,3 +320,21 @@ test("reports complete only when every target language has adjudicated review co
   assert.equal(report.languagesNotEvaluatedCount, 0);
   assert.ok(report.languageCoverage.every(item => item.status === "measured"));
 });
+
+
+test("keeps evaluation units distinct when identifiers contain separator characters", () => {
+  const separator = String.fromCharCode(0);
+  const firstId = "record";
+  const secondId = "record" + separator + "en" + separator + "syntax";
+  const report = evaluateMultilingualInterpretation({
+    records: [record(firstId, "en"), record(secondId, "en")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [
+      { recordId: firstId, language: "en", phenomenon: "syntax" + separator + "en" + separator + "tail", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true },
+      { recordId: secondId, language: "en", phenomenon: "tail", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }
+    ]
+  });
+  assert.equal(report.metrics.length, 2);
+  assert.equal(report.metrics.reduce((sum, metric) => sum + metric.analyzedUnitCount, 0), 2);
+});

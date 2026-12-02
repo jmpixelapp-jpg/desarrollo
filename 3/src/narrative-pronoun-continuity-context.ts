@@ -69,7 +69,7 @@ export function buildNarrativePronounContinuityContext(input: {
         item.documentCount < 2 || !Number.isSafeInteger(item.occurrenceCount) ||
         item.occurrenceCount < 2 || !Array.isArray(item.occurrences) ||
         !Array.isArray(item.observedForms) || item.observedForms.length < 1 ||
-        item.observedForms.some(form => typeof form !== "string" || !form.trim()) ||
+        item.observedForms.some((form: string) => typeof form !== "string" || !form.trim()) ||
         new Set(item.observedForms).size !== item.observedForms.length ||
         (item.surfaceVariationStatus !== "single-form" && item.surfaceVariationStatus !== "multiple-forms-unverified") ||
         item.surfaceVariationStatus !== (item.observedForms.length > 1 ? "multiple-forms-unverified" : "single-form") ||
@@ -116,9 +116,9 @@ export function buildNarrativePronounContinuityContext(input: {
       occurrenceKeys.add(key);
       occurrenceDocuments.add(occurrence.documentId);
     }
-    const evidenceForms = new Set(item.occurrences.map(occurrence => occurrence.evidence.excerpt));
+    const evidenceForms = new Set(item.occurrences.map((occurrence: NarrativeDocumentContinuityReport["recurringCharacters"][number]["occurrences"][number]) => occurrence.evidence.excerpt));
     if (evidenceForms.size !== item.observedForms.length ||
-        item.observedForms.some(form => !evidenceForms.has(form))) {
+        item.observedForms.some((form: string) => !evidenceForms.has(form))) {
       throw new RangeError("observedForms no coincide exactamente con las formas literales de las apariciones.");
     }
     let previousOrder = -1;
@@ -160,7 +160,7 @@ export function buildNarrativePronounContinuityContext(input: {
     requireCanonicalId(reference.pronounEvidence.projectId, "reference.pronounEvidence.projectId");
     requireCanonicalId(reference.pronounEvidence.documentId, "reference.pronounEvidence.documentId");
     if (seenFindings.has(reference.findingId)) throw new RangeError("La lista repite un hallazgo pronominal.");
-    const candidateIds = reference.candidates.map(candidate => {
+    const candidateIds = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character" || !candidate.mentionEvidence ||
           candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId ||

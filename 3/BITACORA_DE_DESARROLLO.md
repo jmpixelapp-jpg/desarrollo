@@ -1523,3 +1523,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
 - Prueba nueva de 800 proposiciones/800 pistas aprobada. El índice conserva asociaciones geométricas y no interpreta alcance semántico.
 - La integración transversal 1→2→3 del mismo commit está ejecutándose; no se declara aprobada todavía.
+
+
+### Integración transversal completa confirmada
+
+- Área 1→2→3: **SUCCESS**, workflow [46873037533](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037533). Compilación independiente de las tres áreas, auditoría de los 30 paquetes lingüísticos, muestras base originales en 30 idiomas, ingestión de recursos locales en Área 2, ejecución de borradores sintéticos en 30 idiomas, suites de las tres áreas y pruebas reales de integración **23/23**, 0 fallos.
+- Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), integración **16/16**, 0 fallos.
+- Área 3 aislada: **SUCCESS**, workflow [46873037468](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037468), suite **2241/2241**, 0 fallos.
+- La verificación con borradores sintéticos demuestra funcionamiento del recorrido técnico en 30 idiomas; no equivale a corpus humano, comprensión general ni validación de calidad lingüística.

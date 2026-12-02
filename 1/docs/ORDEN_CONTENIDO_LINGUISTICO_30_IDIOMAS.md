@@ -432,3 +432,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-ther
 Se incorporaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 onomatopeyas de una gota que golpea una vasija vacía y 30 construcciones de paralelismo con tres cláusulas coordinadas. Cada idioma contiene una muestra de cada fenómeno. Archivo `data/own-language-packs/drafts/own-original-onomatopoeia-syntactic-parallelism-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_ONOMATOPOEIA_SYNTACTIC_PARALLELISM_60.md`.
 
 Se añadieron verificador, cuatro pruebas y comando `npm run verify:onomatopoeia-parallelism`. Las anotaciones conservan palabra imitativa/fuente/evento y, para paralelismo, tres unidades más tres elementos repetidos. Prevalidación directa: 60 filas, 30/30 idiomas, IDs/textos únicos y 360 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-PRAGMATICS-ACCEPTANCE-REFUSAL-60 (2026-12-02)
+
+Se añadieron 60 respuestas conversacionales candidatas originales en los 30 idiomas base: 30 aceptaciones con compromiso y 30 rechazos condicionados con alternativa. Cada idioma tiene un par para la misma petición de abrir la sala del archivo. Archivo `data/own-language-packs/drafts/own-original-pragmatics-acceptance-refusal-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PRAGMATICS_ACCEPTANCE_REFUSAL_60.md`.
+
+Se registraron `dialoguePairId`, petición común, respuesta y spans de marcador ilocutivo, tarea, compromiso o condición/alternativa. Se añadieron verificador, cuatro pruebas y comando `npm run verify:pragmatics-acceptance-refusal`. Prevalidación: 60 filas, 30/30 idiomas, 30 pares, IDs/respuestas únicas y 270 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

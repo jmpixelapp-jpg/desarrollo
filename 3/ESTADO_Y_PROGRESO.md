@@ -1360,3 +1360,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se amplió `trimSpan` para retirar puntuación separadora al inicio y al final de los fragmentos, incluyendo coma, punto y coma, dos puntos y variantes de puntuación CJK y árabe. La evidencia del disparador sigue conservándose por separado.
 - Se añadieron regresiones para español, chino y árabe con conectores precedidos por coma. Se verifica que los fragmentos no retengan esa puntuación de borde.
 - Commits: implementación `3235c5310725fa987d6f0cbabc5b73795ecff212`; pruebas `c45bd22` y ajuste de fixtures `17131ae0f330f484eef3fbc384b5097cbc866323`. Validación CI pendiente.
+
+- Ajuste de fixture: el caso español de puntuación se limita ahora a una oración sin una segunda relación interna, para que la prueba mida exclusivamente la limpieza del borde junto al conector; commit `63cf3482ac36411c56a7cee68ad43d63a32371fe`. También se corrigieron las muestras china y árabe para que los tramos esperados coincidan exactamente con los conectores reales del inventario (`17131ae0f330f484eef3fbc384b5097cbc866323`).

@@ -151,3 +151,8 @@ Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote CONTENIDO-30 — duración y plazo límite
 
 `data/own-language-packs/drafts/own-original-duration-deadline-60-v0.1.0.jsonl`: 30 duraciones de evento + 30 plazos límite, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_DURATION_DEADLINE_60.md`. Verificador: `npm run verify:duration-deadline`. Borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes. No corpus humano, gold ni integración; no sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — OWN-BASE-DURATION-DEADLINE-60
+
+Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820813689) SUCCESS: Área 1 1244/1244 PASS (tests del lote 856–859); Área 2 1019/1019; Área 3 1570/1570; integración cruzada 23/23. Auditorías lingüísticas e ingesta PASS. La revisión humana y los estados de derechos/privacidad siguen pendientes.

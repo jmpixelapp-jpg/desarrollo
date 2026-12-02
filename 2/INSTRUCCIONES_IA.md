@@ -612,3 +612,7 @@ El modo de persistencia exige `resource.variantTags=[resource.languageTag]`, `re
 Un slot con mínimos estructurales cumplidos pero `review.status=pending` queda `pending-human-review`, no aprobado. La auditoría no autentica autoría, derechos, personas ni firmas; las referencias del manifiesto deben corresponder a expedientes reales. No importar material asistido por IA como si fuera humano, no fabricar evidencia y no subir el contenido privado al repo.
 
 CI de Área 2 snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: 993/993 pass; ver [run 46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466). La matriz cubre los 97 tags, pero solo con fixtures sintéticos. G-DATA-30/G-EXTRACT-30 permanecen 0/30; fase de interpretación BLOQUEADA.
+
+### Última CI de Área 2 — HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`
+
+Ejecución [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566): typecheck/build de `2/` success; suite **993/993 pass**; auditoría QA 30/97 success. La integración se bloqueó por errores de TypeScript en `3/` (document continuity y pronoun continuity); no corregir esos módulos desde esta tarea. Continuar únicamente adquisición en `2/`.

@@ -419,3 +419,9 @@
 - Se añadió `ambiguousRelationCount` al informe temporal para separar dos situaciones que antes quedaban mezcladas: marcadores sin relación interpretable (`unresolvedCueCount`) y relaciones emitidas con referencia/etiqueta tentativa pero sin estado candidato (`ambiguousRelationCount`).
 - Las pruebas sintéticas comprueban ambos contadores en marcadores no clasificables, antecedentes competidores y señales sin acontecimiento ancla. El cambio es aditivo y no altera la clasificación de las relaciones existentes.
 - Commits: motor `fc1502eec636d806578afa9d0439060dfab4f944`; pruebas `fe762ce1983a029dd53af4ee46e4145901e83533`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — validación íntegra de evidencia de oración
+
+- El análisis de relaciones temporales ahora valida cada evidencia de oración con el mismo contrato estricto usado para evidencias de eventos y señales: IDs de proyecto/documento canónicos, revisión entera segura no negativa, offsets enteros seguros y coherentes, longitud exacta del fragmento y ausencia de sustitutos Unicode aislados en los extremos.
+- Se añadieron regresiones sintéticas para IDs con espacios exteriores y fragmentos cuyo rango no coincide con su longitud. Así se rechazan snapshots mal formados antes de calcular relaciones o referencias temporales.
+- Commits: motor `d7150e456d4a24f059cbf08478c0e53d4ac2a619`; pruebas `2b17f76aaf183cda2f248c6cb05d8ef6661fdb17`. Pruebas no ejecutadas; CI no confirmado.

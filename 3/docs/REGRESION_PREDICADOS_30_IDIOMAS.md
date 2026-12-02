@@ -60,3 +60,11 @@ La regresión del enlazador conserva explícitamente la ambigüedad de categorí
 Los contadores de enlaces describen asociaciones entre candidatos y alcances proporcionados explícitamente. Una misma forma puede producir más de un enlace por ambigüedad de categoría o por alcances solapados; por tanto, no deben interpretarse como número de operadores semánticos independientes ni como número de proposiciones comprendidas.
 
 No se ha añadido una resolución automática de homógrafos, alcance modal, alcance de negación ni segmentación morfológica. La validación de esas lecturas requiere anotaciones contextualizadas y revisión lingüística por idioma.
+
+## Relaciones entre cláusulas: hipótesis paralelas y procedencia
+
+La auditoría de relaciones entre cláusulas valida que cada extremo apunte a un marco proposicional existente y que la evidencia de relación abarque las dos proposiciones anotadas. Si se aporta un conector, verifica que el tramo pertenezca a esa evidencia y al snapshot exacto.
+
+La etiqueta de relación sigue siendo una anotación explícita. Un conector verificado no demuestra por sí mismo causalidad, subordinación, temporalidad ni otra relación semántica. La nueva regresión conserva dos hipótesis distintas para el mismo par de proposiciones, sin seleccionar una como verdadera, y verifica que la procedencia humana se contabilice separada de la sintética.
+
+Esto mejora la trazabilidad y la representación de desacuerdo/anotación alternativa; no incorpora un analizador automático de cláusulas ni acredita comprensión en los 30 idiomas. Los tests nuevos son estructurales y usan ejemplos sintéticos.

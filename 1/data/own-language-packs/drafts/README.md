@@ -585,3 +585,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-105 — Preguntas de lugar y tiempo (2026-12-02)
 
 `own-original-interrogative-place-time-60-v0.1.0.jsonl` añade 60 borradores originales IA: una pregunta de lugar y otra de tiempo por cada idioma base. Documentación: `docs/OWN_ORIGINAL_INTERROGATIVE_PLACE_TIME_60.md`; verificación: `npm --prefix 1 run verify:interrogative-place-time`. No corpus empírico ni gold; revisión humana pendiente y sin integración.
+
+
+## DATA-106 — Lecturas distributivas y colectivas (2026-12-02)
+
+`own-original-distributive-collective-60-v0.1.0.jsonl` incorpora 60 borradores originales IA: una lectura distributiva y otra colectiva por idioma base. Ficha: `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`; ejecutar `npm --prefix 1 run verify:distributive-collective`. La CI #46820129234 confirmó build y 1240/1240 pruebas PASS. La revisión lingüística humana sigue pendiente; no corpus empírico ni gold, sin integración.

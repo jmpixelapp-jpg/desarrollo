@@ -37,7 +37,7 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 
 ## Siguiente trabajo
 
-Confirmar CI DATA-64 para 679 escritos. Después, ampliar la descripción con una segunda muestra original e independiente para cada uno de los 97 tags y procesar las 97 entradas con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+Confirmar CI DATA-71 para los 1.358 escritos y la segunda narración extensa en los 97 tags. Después, ampliar la diversidad de géneros/longitudes con escritos originales independientes y procesarlos con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
 
 
 ## Estructura larga DATA-60
@@ -142,17 +142,11 @@ Los textos DATA-69 son originales asistidos por IA, no escritura humana ni gold;
 **CI DATA-69:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 
 
-## DATA-70 — tercera carta original en los 97 tags
+## DATA-70 — nota de campo original (corrección de ficha histórica)
 
-El octavo shard `written-corpus-30-data70.jsonl` incorpora 97 cartas originales: 30 para códigos base y 67 para tags regionales. Cada cuerpo tiene un ID de documento y un ID de fuente propios, con saludo, contenido y cierre, y fue escrito directamente para el tag declarado.
+El octavo shard `written-corpus-30-data70.jsonl` contiene 97 **notas de campo**, no terceras cartas: 30 códigos base y 67 variantes regionales. Cada tag conserva dos cartas y una nota de campo. La clasificación inicial como carta fue sustituida por los géneros `original-field-note` y `original-variant-field-note` en el preparador, las pruebas y el registro maestro.
 
-El corpus suma **1.261 escritos únicos**: 390 base, 871 regionales, 970 literarios y 291 dialogales. Cada tag dispone de trece escritos: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida de tres párrafos.
-
-El preparador carga ocho shards, exige trece documentos por tag y calcula `letterStructure` con 291 cartas (tres por cada uno de los 97 tags). Las pruebas verifican la tercera carta, los IDs, la unicidad, la procedencia y la adquisición completa por el observador.
-
-Procedencia DATA-70: textos originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. Las variantes son muestras de proyecto, no certificaciones dialectales. G-DATA-30/G-EXTRACT-30 no cambian.
-
-**CI DATA-70:** pendiente de ejecución y confirmación sobre el HEAD final.
+La ficha histórica `DATA_70_THIRD_LETTER_ALL_97_TAGS.md` quedó marcada como reemplazada. La documentación vigente está en `docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md`. CI de DATA-70 confirmó build/typecheck y QA 30/97 de Carpeta 2 success, y suite de Carpeta 2 1.030/1.030 pass; el workflow global falló por build independiente de Carpeta 3, fuera de esta carpeta.
 
 
 ## DATA-70 — notas de campo originales para los 97 tags

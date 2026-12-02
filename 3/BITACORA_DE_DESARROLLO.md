@@ -102,3 +102,10 @@
 - CI identificó que el fixture hindi no generaba dos acontecimientos. La causa real era que `splitSentences` no reconocía el danda devanagari `।`; por tanto, el texto de dos oraciones se trataba como una sola. Se incorporó `।` al patrón de segmentación y el fixture conserva dos predicados explícitos del léxico inicial.
 - Commits: `c68a9ea1` (exportación), `0832493d` (reutilización), `84f19775` (referencia actualizada), `41f46fb3` (segmentación danda) y `d5042edb` (fixture hindi). Los commits intermedios tuvieron fallos de CI: primero una referencia antigua al nombre del catálogo y luego la segmentación hindi; no se consideran aprobados.
 - Workflows de Área 3 e integración lanzados para `41f46fb3` estaban en ejecución al registrar esta nota. Los casos son sintéticos y no validan comprensión humana ni morfología completa de hindi.
+
+
+## 2026-12-02 — ajuste de fixture hebreo y revisión de matriz temporal
+
+- La matriz sintética de simultaneidad detectó que el ejemplo hebreo usaba formas femeninas `פתחה` y `עזבה`, ausentes del léxico explícito inicial. Se cambió a `הוא פתח את הדלת` / `הוא עזב`, que utiliza formas incluidas (`פתח`, `עזב`). Esto corrige el fixture; no añade flexión hebrea al motor.
+- La misma revisión ya había exigido alinear ejemplos hindi, urdu y polaco con las formas que el prototipo declara reconocer. La cobertura sigue siendo de coincidencias explícitas, no de comprensión morfológica.
+- Commit de fixture hebreo: `0cc7c707`. CI de Área 3, integración 2→3 e integración transversal iniciadas para este commit; pendientes al registrar esta nota.

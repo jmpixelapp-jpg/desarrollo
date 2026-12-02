@@ -449,3 +449,9 @@
 - Se amplió el inventario del clasificador temporal con marcadores explícitos de secuencia para los 30 perfiles, incluyendo formas como `随后`, `entonces`, `anschließend`, `それから`, `em seguida`, `그다음`, `তারপর`, `ardından`, `následně`, `จากนั้น`, `deretter` y `பின்னர்`.
 - Se añadieron casos sintéticos para los 30 idiomas que verifican que esos marcadores produzcan una relación `sequence-unspecified` y no una dirección temporal más específica. La cobertura de pruebas documenta el comportamiento esperado; no equivale a evaluación lingüística humana ni a comprensión completa.
 - Commits: inventario `e76b6d9c0e240e6e45f2b04c7c6629992479a53a` y corrección de separador `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`; pruebas `599846865c3b825a9ca7206121c4e48cbb20b86d`. No se han ejecutado las pruebas; CI no confirmado.
+
+## 2026-12-02 — ampliación direccional de anterioridad y posterioridad
+
+- Se completaron asignaciones direccionales ausentes en el clasificador temporal para marcadores presentes en catálogos lingüísticos, incluyendo portugués `mais tarde`, griego `μετά`/`πριν`, danés y noruego `senere`/`tidligere`, además de formas de anterioridad en persa, hebreo, ucraniano y tailandés.
+- Se corrigieron asignaciones para evitar que marcadores de posterioridad quedaran en la lista de anterioridad. Las coincidencias que continúan siendo polisémicas o se encuentran en más de una categoría siguen devolviendo `unresolved`.
+- Se añadió una regresión sintética con casos localizados en portugués, griego, danés, noruego, inglés y español para verificar relaciones `after` y `before`. Commits: motor `237f7328ea29f66799d245a9de25db25a64a0363`, corrección `fef829055882224f1b8715124c5c85466f255dde`, ampliación final `f91c4da25258fe2bc7b5546d3c41d4983ab6ca1c`; prueba `d8cff15d623a605c58d0e3133271da5bde26dd6d`. No se han ejecutado pruebas; CI no confirmado.

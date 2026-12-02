@@ -1,5 +1,5 @@
 import type { NarrativeCharacterKnowledgeEvolutionReport, NarrativeKnowledgeEvolutionEntry } from "./narrative-character-knowledge-evolution.js";
-import type { NarrativeEpistemicTrajectoryReport, EpistemicTrajectoryCheckpoint } from "./narrative-epistemic-trajectories.js";
+import type { NarrativeEpistemicTrajectoryReport } from "./narrative-epistemic-trajectories.js";
 import type { NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
 import type { TextEvidence } from "./contracts.js";
 

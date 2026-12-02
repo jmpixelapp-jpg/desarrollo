@@ -613,3 +613,9 @@
 
 - Se corrigió una debilidad de `classifyCue`: consultaba un conjunto combinado de marcadores de los idiomas y podía asignar una relación por coincidencia léxica ajena al idioma del documento. Ahora recibe `report.language`, filtra por `NARRATIVE_RELATION_TEMPORAL_MARKERS[language]` y limita la simultaneidad a `NARRATIVE_SIMULTANEOUS_MARKERS[language]`.
 - La clasificación sigue siendo conservadora: coincidencias ausentes o con varias orientaciones se mantienen como `unresolved`; la forma española `después` conserva su tratamiento ambiguo. Se añadió regresión sintética con informe inglés etiquetado como español. Commits: `11c6838e7d028b29f9fa1416fc73aef271b9be20`, `8b59309e771615332213c5256fb948ed6fdc3448`. No se afirma ejecución de pruebas.
+
+## 2026-12-02 — marcadores de secuencia explícita para los 30 perfiles
+
+- Se identificaron formas temporales presentes en los catálogos lingüísticos que no tenían categoría en `CUES`. Se incorporaron marcadores de secuencia no direccional para los perfiles correspondientes, evitando atribuirles `before` o `after` cuando la forma solo expresa continuación u orden narrativo.
+- Se incorporó una prueba sintética parametrizada con un caso por cada uno de los 30 idiomas. Se exige una relación `sequence-unspecified` con estado candidato. Los ejemplos son originales y sintéticos. La ejecución de pruebas queda pendiente; no se declara validación humana.
+- Commits: `e76b6d9c0e240e6e45f2b04c7c6629992479a53a`, `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`, `5f429b7783a122e4645dfec179fba6c385ec66d0`.

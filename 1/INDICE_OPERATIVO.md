@@ -116,3 +116,8 @@ Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI confirmada — OWN-BASE-NOMINALIZATION-APPOSITION-60
 
 Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46817805097): Carpeta 1 type-check/build PASS; suite **1228/1228 PASS**, incluidos los tests 890–893 del lote. Integración cruzada **23/23 PASS**. Fallo global ajeno a Carpeta 1: Carpeta 3, test 1407 de `narrative-temporal-relation-candidates.test.mjs` (caso `bn`, esperaba `candidate`, recibió `ambiguous`). No editar Carpeta 3.
+
+
+## Nuevo lote CONTENIDO-30 — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-greeting-farewell-60-v0.1.0.jsonl`: 30 saludos/aperturas fáticas + 30 despedidas con referencia explícita a contacto posterior, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_GREETING_FAREWELL_60.md`. Verificador: `npm run verify:greeting-farewell`. Son borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold, sin integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

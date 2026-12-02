@@ -315,3 +315,8 @@ Workflow [#46818641557](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI del lote de manera/frecuencia — 2026-12-02
 
 Workflow [#46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819351555): type-check/build y suite de Área 1 PASS; auditoría de QA 30 idiomas/97 variantes PASS; integración cruzada 23/23 PASS. El workflow global falló en las suites de Áreas 2 y 3, fuera del lote. Los registros siguen candidate, con revisión lingüística, derechos y privacidad pendientes.
+
+
+## Lecturas distributivas y colectivas — 60 ejemplos / 30 idiomas
+
+`own-original-distributive-collective-60-v0.1.0.jsonl` añade 30 lecturas distributivas (participación miembro por miembro) y 30 colectivas (evento realizado por el grupo como unidad), dos filas por idioma base. Se anotan grupo participante, predicado y marcador con offsets UTF-16. Verificador: `npm run verify:distributive-collective`; ficha: `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`. Borradores IA candidate, revisión competente/derechos/privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

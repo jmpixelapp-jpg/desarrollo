@@ -16,7 +16,8 @@ export interface KnowledgeTransmissionSourceBinding {
 export type KnowledgeTransmissionStatus =
  | "source-prior-acquisition-observed" | "source-prior-acquisition-not-observed"
  | "source-acquisition-after-transfer" | "source-and-transfer-order-tied"
- | "source-identity-unresolved" | "ambiguous-transfer" | "ambiguous-source-acquisition";
+ | "source-identity-unresolved" | "ambiguous-transfer" | "ambiguous-source-acquisition"
+ | "source-acquisition-order-tied";
 export interface KnowledgeTransmissionFinding {
  readonly findingId:string; readonly status:KnowledgeTransmissionStatus;
  readonly knowledgeId:string; readonly timelineId:string;
@@ -68,11 +69,13 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
   else {
    const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
-   const before=candidates.filter(x=>cmp(x,transfer)<0);
-   const ambiguousBefore=before.filter(x=>x.event.status==="ambiguous");
-   prior=before.filter(x=>x.event.status==="supported").sort((a,b)=>cmp(b,a))[0];
-   if(prior){status="source-prior-acquisition-observed";}
-   else if(ambiguousBefore.length){status="ambiguous-source-acquisition";prior=ambiguousBefore.sort((a,b)=>cmp(b,a))[0];}
+   const before=candidates.filter(x=>cmp(x,transfer)<0).sort((a,b)=>cmp(a,b));
+   const latestBefore=before.at(-1);
+   const latestBeforeOrder=latestBefore?cmp(latestBefore,transfer):undefined;
+   const tiedLatest=latestBefore?before.filter(x=>cmp(x,latestBefore)===0):[];
+   if(latestBefore&&tiedLatest.length>1){status="source-acquisition-order-tied";prior=latestBefore;}
+   else if(latestBefore?.event.status==="ambiguous"){status="ambiguous-source-acquisition";prior=latestBefore;}
+   else if(latestBefore){status="source-prior-acquisition-observed";prior=latestBefore;}
    else if(candidates.some(x=>cmp(x,transfer)===0)){status="source-and-transfer-order-tied";prior=candidates.find(x=>cmp(x,transfer)===0);}
    else if(candidates.length){status="source-acquisition-after-transfer";prior=candidates.sort((a,b)=>cmp(a,b))[0];}
    else status="source-prior-acquisition-not-observed";
@@ -84,7 +87,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   transfers:findings.length,priorAcquisitions:findings.filter(f=>f.status==="source-prior-acquisition-observed").length,
   missingPriorAcquisitions:findings.filter(f=>f.status==="source-prior-acquisition-not-observed"||f.status==="source-acquisition-after-transfer").length,
   unresolvedSources:findings.filter(f=>f.status==="source-identity-unresolved").length,
-  ambiguous:findings.filter(f=>f.status==="ambiguous-transfer"||f.status==="ambiguous-source-acquisition").length,
+  ambiguous:findings.filter(f=>f.status==="ambiguous-transfer"||f.status==="ambiguous-source-acquisition"||f.status==="source-acquisition-order-tied").length,
   orderTies:findings.filter(f=>f.status==="source-and-transfer-order-tied").length}),
  limitations:Object.freeze(["Solo se examinan eventos acquired con sourceId explícito; el diálogo no se interpreta automáticamente como transmisión de conocimiento.",
  "La identidad del emisor requiere sourceBindings exactos por documento y revisión; no se resuelve por nombre.",

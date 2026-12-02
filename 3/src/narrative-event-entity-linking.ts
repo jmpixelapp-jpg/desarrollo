@@ -117,9 +117,15 @@ export function linkNarrativeEventEntities(input: {
     }
   }
   const mentionClaims = new Map<string, Set<string>>();
+  const mentionKeys = new Set<string>();
   for (const mention of entityMentions) {
     const e = mention.evidence;
     const key = JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]);
+    const exactKey = JSON.stringify([key, mention.entityId]);
+    if (mentionKeys.has(exactKey)) {
+      throw new RangeError("El informe repite una mención de entidad idéntica.");
+    }
+    mentionKeys.add(exactKey);
     const ids = mentionClaims.get(key) ?? new Set<string>();
     ids.add(mention.entityId);
     mentionClaims.set(key, ids);

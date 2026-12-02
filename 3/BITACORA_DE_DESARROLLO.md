@@ -645,3 +645,9 @@
 
 - Se añadieron pruebas negativas para evitar que un marcador de simultaneidad de otro perfil lingüístico o una expresión dentro de diálogo citado se interpreten como cronología narrativa. El motor ya aplica el filtro por idioma y la detección de diálogo; las pruebas fijan ambos comportamientos como contrato.
 - Commit `bf5c2dd35f47bc042523e420a8768f538e417e8f`. Ejecución de suite pendiente; no se afirma validación humana.
+
+## 2026-12-02 — simultaneidad sin evidencia de intervalos
+
+- Ajuste semántico: una relación marcada como `simultaneous` ya no recibe estado `candidate` únicamente porque exista un marcador explícito y dos candidatos de acontecimiento en oraciones distintas. Pasa a `ambiguous` hasta que exista evidencia temporal de intervalos que permita justificar solapamiento; el marcador se conserva como señal, no como demostración de simultaneidad física.
+- Se actualizaron las pruebas sintéticas para los 30 perfiles y el caso general: comprueban `relation: simultaneous`, `status: ambiguous` y el recuento de ambigüedad. No se modifican las clasificaciones `after`, `before` o `sequence-unspecified`.
+- Commits: motor `d726f72c957b2731e9fa8755a41f0f956f2df18a`; pruebas `954c40a8b97b38fc40fa5ab868b3f3dce91d54b9`. Pruebas no ejecutadas en este entorno; CI pendiente de confirmación.

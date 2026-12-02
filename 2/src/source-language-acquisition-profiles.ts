@@ -135,7 +135,7 @@ export function assessDeclaredSourceScriptTagFit(
   observations: readonly SourceLanguageFitObservation[],
   completeScan: boolean
 ): SourceScriptTagFitResult {
-  const expectedScripts = ISO_15924_SCRIPT_EXPECTATIONS[scriptTag];
+  const expectedScripts = (ISO_15924_SCRIPT_EXPECTATIONS as Readonly<Record<string, readonly SourceSurfaceScript[]>>)[scriptTag];
   const letters = observations.filter(item => item.category === "letter");
   const observedScripts = [...new Set(letters.map(item => item.script))].sort();
   if (!expectedScripts) {

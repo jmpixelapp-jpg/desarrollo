@@ -255,3 +255,13 @@
 - Si más de un turno contiene el pronombre o el turno es ambiguo, el resultado queda ambiguo. Las referencias sin turno y los pronombres no resueltos se conservan.
 - Se añadieron seis pruebas sintéticas originales y se exportó el módulo desde `3/src/index.ts`.
 - Commits: motor `e978012`, pruebas `c1ea93e`, exportación `9581f56`. Build, tests y CI pendientes de confirmación.
+
+
+## 2026-12-01 — contexto de acontecimientos para candidatos pronominales
+
+- Nuevo `3/src/narrative-pronoun-event-context.ts`: conecta referencias pronominales adaptadas con acontecimientos del analizador narrativo y menciones ya enlazadas al mismo acontecimiento.
+- Exige que la evidencia del pronombre, las oraciones, los acontecimientos y las menciones coincidan exactamente con el snapshot (proyecto, documento, revisión, offsets y fragmentos); también valida que el fragmento literal corresponda al pronombre declarado.
+- Informa candidatos de personaje co-localizados dentro de la evidencia de un acontecimiento, pero no selecciona antecedentes, no confirma correferencia y mantiene `semanticRole: not-assessed`. Conserva estados ambiguos, no resueltos y sin acontecimiento.
+- Se añadieron pruebas sintéticas originales para contexto coincidente, ausencia de acontecimiento, múltiples acontecimientos, enlaces ambiguos, referencias no resueltas y evidencia/snapshot inválidos. El módulo se exporta desde `3/src/index.ts`.
+- Commits: módulo inicial `0826a7f`, pruebas `72411a9`, validación literal `366346a`, fixtures `f56782b`, exportación `07f48ba`.
+- No se incorporaron datos ni código de terceros. Build, ejecución local de pruebas y CI quedan pendientes de verificación; no se declara comprensión de correferencia validada.

@@ -110,12 +110,16 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--locale=es",
+      "--release=27.0",
       "--license=CC-BY"
     ]), /Solo se admite CC0-1.0/u);
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
-      "--locale=fr"
+      "--locale=fr",
+      "--release=27.0",
+      "--license=CC0-1.0"
     ]), /no corresponde al idioma base/u);
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),

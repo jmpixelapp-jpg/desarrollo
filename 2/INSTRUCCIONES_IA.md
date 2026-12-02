@@ -594,3 +594,7 @@ La herramienta `scripts/ingest-source-corpus-jsonl.mjs` y el comando `npm run in
 **Siguiente P0:** procesar originales internos autorizados con DATA-47. Resolver las omisiones por documento/variante que informe el recibo. Completar 30 idiomas × variantes reales, distintos géneros/fuentes y particiones; obtener revisión real, y después evaluación empírica. No traducir un corpus monolingüe común para llenar tags. G-DATA-30 y G-EXTRACT-30 siguen 0/30; no comenzar interpretación antes de superar los gates.
 
 Documentación: `docs/DATA_47_LOCAL_ORIGINAL_JSONL_INGESTION_CLI_0.1.0.md`. Consultar CI del HEAD exacto con las pruebas DATA-47 antes de declarar el cambio validado.
+
+### Resultado CI DATA-47
+
+GitHub Actions del snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e` (ejecución [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320)): Carpeta 2 typecheck/build aprobado, **992/992 tests** sin fallos y auditor 30/97 QA aprobado. La fase completa de integración no pasó porque Carpeta 3 presenta `TS1127` en `3/src/narrative-event-entity-linking.ts:38`; no tocar Carpeta 3 por ese fallo. G-DATA-30/G-EXTRACT-30 siguen 0/30 y la interpretación continúa bloqueada.

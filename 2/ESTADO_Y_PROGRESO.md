@@ -1948,3 +1948,11 @@ El workflow [Area 2-3 narrative integration, ejecución 46810475320](https://git
 El workflow global terminó `failure` porque el typecheck separado de Carpeta 3 falló en `3/src/narrative-event-entity-linking.ts:38` (`TS1127 Invalid character`, seguido de errores de parseo). Carpeta 3 permanece fuera del alcance y no se modificó. Este fallo no invalida el resultado independiente de Carpeta 2.
 
 Los 992 tests incluyen fixtures sintéticos y validan el comportamiento del extractor; no demuestran existencia de documentos humanos originales ni revisión. G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA.
+
+### DATA-47.1 — recepción persistente en staging privado (2026-12-02)
+
+Se amplió DATA-47 con `--store-private-intake`. Tras validar el manifiesto y extraer las señales, el CLI puede guardar los bytes JSONL exactos en el slot vacío `2/.private-source-intake/targets/<tag>/<family>/`, escribir `resource.json` con hash/longitud calculados y ejecutar el preflight de todo el workspace. Requiere que `prepare:original-intake` se haya ejecutado antes; acepta exactamente una variante por recurso y rechaza sobrescrituras. Sin la opción sigue en modo de análisis sin persistencia. El informe nunca contiene texto fuente.
+
+La suite verifica ahora las **30 lenguas y los 97 tags** (tres documentos estructurales por variante) y una recepción persistente real en un workspace temporal: 194 slots preparados, un slot recibido, preflight pending-human-review y rechazo de segunda escritura. Todas las muestras son sintéticas de QA.
+
+GitHub Actions [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: typecheck/build de Área 2 success, **993/993 pruebas pass**, auditoría QA 30/97 success. La integración completa falla solo en Carpeta 3 (`TS1127` en `3/src/narrative-event-entity-linking.ts:38`), fuera del alcance. Los datos de prueba fueron temporales: el intake productivo sigue sin documentos humanos acreditados; G-DATA-30 0/30 y G-EXTRACT-30 0/30.

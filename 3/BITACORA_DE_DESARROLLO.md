@@ -482,3 +482,11 @@
 - La auditoría encontró que el puente validaba que IDs de turnos y participantes fueran strings no vacíos, pero no rechazaba espacios exteriores. Esto permitía que `ana` y ` ana` fueran tratados como entidades diferentes, creando discrepancias silenciosas entre módulos.
 - Se incorporó `requireCanonicalId` para IDs de turno, hablante, destinatario, hallazgo pronominal y candidatos. No se normalizan silenciosamente los IDs: se rechazan para conservar integridad referencial. Se añadió prueba sintética para los cinco campos.
 - Commits: `ba40b1022129d37aa54b77823db14fc425cc2c9c`, `93a7173c46949c0bbfbbbb1461546c565af3abad`. No se ejecutaron pruebas ni se confirmó CI.
+
+
+
+## 2026-12-02 — límites Unicode seguros en evidencias de diálogo
+
+- Auditoría de offsets: `validEvidence` comprobaba límites enteros y coincidencia exacta con `String.slice`, pero no impedía que `start` o `end` cortaran un par sustituto UTF-16. Un rango de media unidad de un carácter suplementario no representa un límite de carácter válido.
+- Corrección: se detecta si cada límite cae entre un sustituto alto y uno bajo; en tal caso la evidencia se rechaza. Se incorporó una prueba sintética con emoji para cubrir el límite de cierre.
+- Commits: `0c8723cde37945d217aac20d981001b98420fab9`, `4f5edaefa9bbcb5cb9331b66c99d4a6b6b69df86`. Sin ejecución de pruebas ni CI confirmado.

@@ -225,6 +225,9 @@ export interface NarrativeEventCandidate {
   readonly dialogueSignals: readonly NarrativeSignal[];
 }
 export interface NarrativeSignalReport {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
   readonly language: Language;
   readonly sentenceCount: number;
   readonly dialogueSpanCount: number;
@@ -396,6 +399,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     }];
   });
   return {
+    projectId:s.projectId, documentId:s.documentId, revision:s.revision,
     language:s.language, sentenceCount:sentences.length, dialogueSpanCount:ranges.length,
     eventCandidateCount:sentences.filter(x=>x.interpretation==="event-candidate").length,
     signals, sentences, eventCandidates,

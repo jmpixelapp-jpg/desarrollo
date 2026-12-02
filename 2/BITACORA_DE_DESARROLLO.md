@@ -2855,3 +2855,21 @@ La integración completa se detuvo por sintaxis en `3/src/narrative-event-entity
 Se amplió `audit-assistant-generated-corpus.mjs` para medir `eojeolCandidateCount` por idioma, variante y total sobre los 291 borradores AI-assisted, así como en las 97 sondas. CI del HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2`: Área 2 build/typecheck correcto; 979/979 tests aprobados; auditoría QA 30/97 aprobada; 138 candidatos eojeol en los 291 textos, seis en sondas (dos por cada una de las tres variantes coreanas), cero en las otras 94 variantes.
 
 El resultado es mecánico y solo QA. No es corpus humano/gold y no abre G-DATA-30, G-EXTRACT-30 ni interpretación. El intake narrativo productivo continúa en cero documentos; revisión nativa de recursos lingüísticos pendiente.
+
+## 2026-12-02 — DATA-46: entrada directa de adquisición multilingüe
+
+**Objetivo:** convertir la observación integrada existente de Área 2 en una ruta de uso directo con texto original recibido por archivo local o entrada estándar, sin depender de otra carpeta.
+
+**Archivos nuevos:** `scripts/observe-source-text.mjs`, `tests/observe-source-text-cli.test.mjs`, `docs/DATA_46_DIRECT_SOURCE_TEXT_ACQUISITION_CLI_0.1.0.md`.
+
+**Archivos actualizados:** `package.json` (versión 0.12.97 y comando `observe:source-text`), `INDICE_OPERATIVO.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora.
+
+**Implementación:** se añade un CLI que lee archivos UTF-8 locales o `stdin`, limita la entrada binaria a 8 MiB, rechaza UTF-8 malformado y BOM, verifica que el idioma pertenezca a los 30 códigos base y que la variante esté entre los 97 tags del registro propio. Ejecuta `observeNarrativeSourceSurface` con el perfil vigente y produce un JSON agregado con SHA-256, ajuste de escritura/dirección, conteos y estados de grafemas, estructura, unidades, citas, números y puntuación, límites y advertencias. Los spans/superficies solo se incluyen con `--include-spans`; no se escribe ni altera el manuscrito.
+
+**Pruebas añadidas:** recorrido individual de 30 códigos base, validación individual de los 97 tags, rechazo de combinación idioma/variante ajena, privacidad agregada por defecto, inclusión explícita de spans, UTF-8 estricto y ejecución del CLI sobre archivo local. Los ejemplos son fixtures sintéticos de QA, nunca corpus humano ni gold.
+
+**Verificación:** se incorporaron pruebas automatizadas, pero no se ejecutó una suite local desde esta sesión. La ejecución de GitHub Actions asociada al push de DATA-46 debe consultarse en el HEAD resultante; no se declara aprobada hasta verificar el resultado final. No afirmar que el CLI procesa 97 variantes con reglas regionales propias: el catálogo valida sus tags, mientras el extractor sigue usando el perfil de idioma base (`base-language-rules-only`).
+
+**Procedencia y puertas:** no se añadieron datos de terceros, paquetes funcionales, modelos, servicios ni APIs. No se generó contenido de corpus; el número de documentos humanos recibidos continúa en 0. PROFILE-30 no aumenta; G-DATA-30 y G-EXTRACT-30 permanecen 0/30 y la interpretación sigue BLOQUEADA.
+
+**Secuencia de commits del cambio:** CLI inicial `456e5b70f9bb781810253cd7995ca32ba243de79`; suite nueva `52fd11f40e183162538a5486048e6f5bfeba783a`; ajuste de privacidad/imports `56a2219d0763a385f6270626e01dd639f7bdd901`; comando y versión `b34f04b7dd1bdacc0cd6f6793aefddff28520a38`; documentación técnica `8f32e5ed93bcb0f8a14f0e393b360b0c232dcf2c`.

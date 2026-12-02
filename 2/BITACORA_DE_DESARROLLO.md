@@ -3038,3 +3038,14 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 ### DATA-54 — cierre de la validación automatizada
 
 Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743) confirmó 30/30 idiomas; 120/120 documentos y textos únicos; 30 por género (prosa, diálogo, descripción, carta); 120 completas y 0 parciales; 22.530 unidades de texto procesadas; 0 mismatches de escritura y 0 de dirección. Typecheck/build de Área 2: success. Suite Área 2: 1.021/1.021 pass. Auditoría QA 30/97: success. El workflow global falló por el build de Área 3; no se modificó esa carpeta. El siguiente trabajo es iniciar los escritos independientes para los 97 tags regionales.
+
+
+
+## 2026-12-02 — DATA-55: adquisición de muestras para los 97 tags
+
+- **Objetivo:** ampliar DATA-30 desde los 30 códigos base a todos los 97 tags del catálogo, sin reetiquetar textos base ni traducir una semilla común.
+- **Datos:** 67 escenas nuevas, una por cada tag regional adicional. Total actual: 187 escritos únicos; 120 base (cuatro géneros por idioma) + 67 de variante.
+- **Validación:** el ejecutor importa el catálogo local y comprueba la relación base↔tag, cuatro géneros por código base y una escena independiente por tag adicional. Los alias noruegos nb y nn se verifican por el catálogo, no por prefijos asumidos.
+- **Resultado CI 46824257164:** 97/97 tags con muestra, 187/187 extracciones completas, 0 parciales, 32.670 unidades procesadas, 0 mismatches de escritura/dirección, Área 2 1.021/1.021 tests pass, typecheck/build y auditoría QA 30/97 success. El workflow global falla por el build independiente de Área 3; no se modificó esa carpeta.
+- **Límite:** el estado significa muestra presente y procesada; no certifica dialecto, naturalidad ni cobertura gramatical integral.
+- **Siguiente prioridad:** producir más géneros y longitudes por cada uno de los 67 tags adicionales, y especializar la adquisición regional con evidencia de esas muestras.

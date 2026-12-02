@@ -684,3 +684,11 @@
 - Commits de la ronda: 0f1f2046622859ba79478ea8d26f2eb069149fce; 54c40edb40b58f7445013d80c6ff4cc25d646e38; 482244d5361573f7cb442871a446dd973f5fe3f2; 381ca51c0f0aa31b02c2b96e9bd318635870c748; e4b8e9a6c7d1c1645c49b3a63c0734a32783be52; 9c41cd89b4a1e3dd57b062ef96f687d32d829e7b; 683dbaa18a276d8cde877efb7cd099be72e0f4ae; a004654db4b8eea8c5bba8892462ce033d02ea40; 6464dc3ffdb7a20287d05956351766bc195219ff; c33ea12a21ca032913a2f719fbf64f8e6083185b; 7c36c57b6b35e232829768c42639947a6081106d; 511b33543eaa56819371576e8278059ca5a7d174; 905932aad6db08ef9a4bc402d620fcf1d3bca87b; a9f9602fc84c22ccafb54af02f376fbda4f8c3fb.
 - Validación: la última suite de Área 3 observada corresponde al commit 8959abf y aún falló con 20 casos. La nueva ejecución de Área 3 para los commits posteriores todavía no aparece confirmada; no se declara suite aprobada.
 - Todo lo añadido continúa siendo software y fixtures sintéticos originales. No se incorporan escritos de terceros ni se presentan las pruebas como datos humanos auténticos.
+## 2026-12-02 — cuarta ronda: reducción de regresiones de Área 3
+
+- La suite de Área 3 del commit db449d2 pasó Type-check y alcanzó 1.547/1.554 pruebas aprobadas; quedaron 7 fallos concretos. Se aislaron: cuatro expectativas de texto de error que habían quedado desfasadas tras precisar mensajes de validación, y dos colisiones de clasificación del marcador tamil பின்னர் (la misma forma estaba catalogada como after y sequence-unspecified), además de una aserción de ID canónico que esperaba un mensaje genérico.
+- Se actualizaron las aserciones para comprobar el contrato actual sin debilitar las validaciones: rangos solapados, proyecto cruzado e ID canónico.
+- Se eliminó la colisión tamil en el inventario de marcadores de relación temporal. பின்னர் queda clasificado únicamente como after en este módulo, no como secuencia sin dirección.
+- Commits: 917e99313cb494c35dd962b184e45249635b56aa; 276192182e176185917f9d7656ca8f4d02f7f3bc; 07f8e3158103e48e1119eb88df71c64feb4f5f26; b91f7970ad3f150c707a68f13022fe73b29d1bdc; 04d45dc2500e0db5498a71e9e382d57f8f71c35a; a8231346387ee4c7f9f933f725f82ead73aa734c.
+- La nueva CI del commit a823134 está en cola al registrar esta nota. No se afirma todavía que la suite esté limpia.
+- Las pruebas siguen siendo sintéticas y no demuestran calidad semántica humana en los 30 idiomas.

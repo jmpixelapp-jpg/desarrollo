@@ -1307,3 +1307,10 @@ El paquete pasa a **0.12.84**; el agregado de superficie a **0.5.0**. Conectar `
 Pruebas agregadas: fixture por cada código declarado, exactitud de spans, regresión griega y presupuesto de marcas. Ejecutar typecheck/build/tests y CI del mismo commit antes de declarar validado. Las fixtures son técnicas/sintéticas, no gold ni corpus humano.
 
 Continuación: conectar siguientes señales P0 al recorrido de adquisición, una por una; auditar su ejecución integrada y mantener RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30 integral hasta evidencia suficiente. Interpretación sigue BLOQUEADA.
+
+
+## DATA-33 — CI final aprobada (2026-12-02)
+
+El commit correctivo `2cceda1cda30b6702038cf02e08ebbf322677063` sincronizó la expectativa heredada `sourceSurfaceVersion = 0.5.0` en `tests/source-acquisition-gold-evaluation.test.mjs`. Workflow Área 2→3 #46780713665: **success**. Typecheck/build Área 2 y Área 3: success; suite Área 2: **936/936**, suite Área 3: **1411/1411**, auditoría QA sintético (30 códigos/97 variantes): success, integración real 2→3: **16/16**. Todas las suites indicadas finalizaron con 0 fallos. Evidencia: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46780713665
+
+Los fixtures son sintéticos y no acreditan corpus humano, revisión nativa ni cobertura empírica. Las puertas no cambian: RUNTIME-30 0/30 aceptados, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Próximo trabajo: nuevas señales de adquisición conectadas y medibles, sin empezar interpretación.

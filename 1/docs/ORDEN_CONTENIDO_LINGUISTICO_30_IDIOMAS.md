@@ -111,7 +111,7 @@ Se añadieron 60 registros nuevos en `data/own-language-packs/drafts/own-origina
 
 Se añadieron verificador, pruebas automatizadas y comando `npm run verify:perfective-past-future`. La prevalidación durante la generación comprobó las 60 filas, unicidad de IDs, cobertura 30/30 y subcadenas UTF-16 exactas. Se corrigieron los spans de auxiliares franceses y rumanos y la dirección RTL del hebreo antes de actualizar el inventario. No se ejecutaron Node.js/npm ni CI desde esta sesión. Los datos permanecen en borrador IA, sin revisión nativa, derechos o privacidad aprobados, sin gold, sin corpus humano y sin integración a paquetes.
 
-**Siguiente trabajo obligatorio:** producir 60 registros de relaciones espaciales, trayectorias y localización en los 30 idiomas base. La producción de contenido sigue siendo la prioridad; herramientas y documentación son soporte.
+**Siguiente trabajo obligatorio:** producir 60 registros de cláusulas relativas y completivas en los 30 idiomas base. La producción de contenido sigue siendo la prioridad; herramientas y documentación son soporte.
 
 
 ## Entrega posterior — OWN-BASE-EVIDENTIAL-EPISTEMIC-60 (2026-12-01)
@@ -130,3 +130,12 @@ Se añadieron 60 registros en `data/own-language-packs/drafts/own-original-compa
 Se añadieron verificador, pruebas y comando `npm run verify:comparison-quantity`. La prevalidación de generación comprobó IDs, cobertura y offsets; la prueba automatizada y CI para este lote quedan pendientes de ejecución. El contenido sigue como borrador IA, sin revisión nativa, derechos ni privacidad aprobados; no corpus humano, no gold y sin integración a paquetes.
 
 **Siguiente trabajo:** 60 ejemplos originales de relaciones espaciales, trayectorias y localización, dos por idioma base.
+
+
+## Entrega posterior — OWN-BASE-SPATIAL-PATH-60 (2026-12-01)
+
+Se añadieron 60 registros en `data/own-language-packs/drafts/own-original-spatial-path-60-v0.1.0.jsonl`: 30 relaciones estáticas de posición inferior y 30 trayectorias de movimiento con actor, origen, recorrido y meta. Cobertura 30/30, dos filas por idioma, IDs nuevos, spans UTF-16. Ficha `docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`.
+
+Se añadieron verificador, pruebas y comando `npm run verify:spatial-path`. La prevalidación de generación comprobó cobertura e offsets. El workflow y las pruebas Node deben confirmarse; los registros siguen como borradores IA, con revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y sin integración.
+
+**Siguiente trabajo:** 60 ejemplos originales de cláusulas relativas y completivas.

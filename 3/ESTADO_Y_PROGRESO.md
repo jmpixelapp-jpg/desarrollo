@@ -956,3 +956,14 @@
 - Commits: motor `e2a73846e942f647eb778f401b102208eede64cd`; pruebas `2fadb87afe3e79291397b94e96919d44529d9b9d`; documentación `25fdd0261c4c0d08cd2b68e42d56c238677ce22a`.
 - No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos; no hay validación de hablantes ni análisis morfológico productivo completo del turco.
 - Siguiente prioridad: revisar reglas de coincidencia dentro de palabra para cada escritura/idioma, separando segmentación ortográfica, afijación y clíticos. No se generalizará la regla turca a otros idiomas.
+
+
+## 2026-12-02 — límites de palabra para negación en checo y coreano
+
+- Auditoría de falsos positivos: la búsqueda interna general para checo podía detectar `ne` dentro de `konečně`; para coreano podía detectar `안` dentro de `동안`.
+- Se restringió checo: `ne` se admite solo como prefijo al inicio de palabra; las otras formas checas requieren límites ordinarios.
+- Se restringió coreano: se eliminó la búsqueda interna general y se conserva solo `않` como prefijo acotado para formas flexionadas como `않았다`. Las formas `안`, `못`, `없` y `아니` ya no se buscan arbitrariamente dentro de palabras.
+- Pruebas adversariales nuevas: rechazo de `konečně`, detección de `nepřišel`, rechazo de `동안` y detección de `않았다`. El archivo de pruebas de negación contiene ahora 34 pruebas declaradas.
+- Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- Commits: motor `9c993b3da0784b77c39fa657adaba2296dee587c` y `c1278dd13ce75a31823ab72b24b9b25f863489fe`; pruebas `2b805f3408487ace3eb2fbae16a04411dec57f80`; documentación `4f962fa30377a1292ef31947e3782ec53a5216b6`.
+- No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos; no hay validación de hablantes ni segmentación morfológica completa.

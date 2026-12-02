@@ -7,6 +7,8 @@ import {
 } from "./source-surface-observations.js";
 import { DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES, MAX_SOURCE_NUMERIC_CANDIDATES }
   from "./source-numeric-observations.js";
+import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
+  from "./source-punctuation-observations.js";
 
 export type SourceAcquisitionFamily =
   | "unicode-scalar"
@@ -22,7 +24,8 @@ export type SourceAcquisitionFamily =
   | "quote-span"
   | "quote-open"
   | "quote-delimiter"
-  | "numeric-sequence";
+  | "numeric-sequence"
+  | "punctuation-mark";
 
 export type SourceGoldPartition = "train" | "dev" | "test";
 export type SourceGoldOrigin = "project-created" | "project-commissioned";
@@ -95,6 +98,7 @@ export interface SourceAcquisitionGoldCorpus {
 export interface SourceAcquisitionGoldEvaluationOptions {
   readonly maxCodePoints?: number;
   readonly maxNumericCandidates?: number;
+  readonly maxPunctuationMarks?: number;
 }
 
 export interface SourceAcquisitionFamilyMetrics {
@@ -126,7 +130,7 @@ export interface SourceAcquisitionLanguageCoverage {
 
 export interface SourceAcquisitionGoldEvaluationResult {
   readonly evaluator: "narrative-intelligence/source-acquisition-gold-evaluation";
-  readonly version: "0.2.0";
+  readonly version: "0.3.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly corpusId: string;
@@ -172,10 +176,10 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 const FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence"
+  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_GOLD_EVALUATION_VERSION = "0.2.0" as const;
+export const SOURCE_ACQUISITION_GOLD_EVALUATION_VERSION = "0.3.0" as const;
 export const DEFAULT_MAX_SOURCE_ACQUISITION_CODE_POINTS = 100_000;
 export const MAX_SOURCE_ACQUISITION_CODE_POINTS = 250_000;
 export const MAX_SOURCE_ACQUISITION_DOCUMENTS = 1_000;
@@ -294,7 +298,7 @@ function createEmptyFamilyStatus(): Record<SourceAcquisitionFamily, boolean> {
     paragraph: true, "sentence-candidate": true, "line-break": true,
     "blank-line": true, "whitespace-gap": true, "text-unit": true,
     "quote-span": true, "quote-open": true, "quote-delimiter": true,
-    "numeric-sequence": true
+    "numeric-sequence": true, "punctuation-mark": true
   };
 }
 
@@ -314,9 +318,12 @@ function collectPredictions(
   snapshot: EvaluationSnapshot,
   families: ReadonlySet<SourceAcquisitionFamily>,
   maxCodePoints: number,
-  maxNumericCandidates: number
+  maxNumericCandidates: number,
+  maxPunctuationMarks: number
 ): { predictions: readonly PredictedSpan[]; familyComplete: Readonly<Record<SourceAcquisitionFamily, boolean>> } {
-  const result = observeNarrativeSourceSurface(snapshot as NarrativeSourceSnapshot, { maxCodePoints, maxNumericCandidates });
+  const result = observeNarrativeSourceSurface(snapshot as NarrativeSourceSnapshot, {
+    maxCodePoints, maxNumericCandidates, maxPunctuationMarks
+  });
   const predictions: PredictedSpan[] = [];
   const complete = createEmptyFamilyStatus();
   for (const family of families) {
@@ -392,6 +399,12 @@ function collectPredictions(
           appendSpan(predictions, snapshot.documentId, family, item.digitSystems.join("+"), item.start, item.end);
         }
         complete[family] = result.numericSequences.status === "complete";
+        break;
+      case "punctuation-mark":
+        for (const item of result.punctuation.marks) {
+          appendSpan(predictions, snapshot.documentId, family, item.role, item.start, item.end);
+        }
+        complete[family] = result.punctuation.status === "complete";
         break;
     }
   }
@@ -627,6 +640,9 @@ export function evaluateSourceAcquisitionGold(
   const maxNumericCandidates=Object.hasOwn(options,"maxNumericCandidates")
     ?requireInteger(options.maxNumericCandidates,"maxNumericCandidates",1,MAX_SOURCE_NUMERIC_CANDIDATES)
     :DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES;
+  const maxPunctuationMarks = Object.hasOwn(options, "maxPunctuationMarks")
+    ? requireInteger(options.maxPunctuationMarks, "maxPunctuationMarks", 1, MAX_SOURCE_PUNCTUATION_MARKS)
+    : DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS;
 
   const testDocuments = corpusInfo.documents.filter(item => item.partition === "test");
   const rawSnapshots = readArray(input.snapshots, "input.snapshots", MAX_SOURCE_ACQUISITION_DOCUMENTS);
@@ -689,7 +705,7 @@ export function evaluateSourceAcquisitionGold(
   const evaluated: EvaluatedDocument[] = [];
   for (const document of testDocuments) {
     const snapshot = snapshotsById.get(document.documentId)!;
-    const extracted = collectPredictions(snapshot, familySet, maxCodePoints, maxNumericCandidates);
+    const extracted = collectPredictions(snapshot, familySet, maxCodePoints, maxNumericCandidates, maxPunctuationMarks);
     evaluated.push(Object.freeze({
       source: snapshot,
       languageTag: document.languageTag,

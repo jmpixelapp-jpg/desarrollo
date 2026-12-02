@@ -337,7 +337,7 @@ test("mide spans de secuencias numéricas sin interpretar su significado", () =>
     projectId: "project-own-data", snapshots: [snapshot],
     goldCorpus: makeCorpus([snapshot], ["numeric-sequence"], gold)
   });
-  assert.equal(result.version, "0.2.0");
+  assert.equal(result.version, "0.3.0");
   assert.equal(result.sourceSurfaceVersion, "0.5.0");
   assert.equal(result.metrics[0].family, "numeric-sequence");
   assert.equal(result.metrics[0].truePositive, 1);
@@ -361,4 +361,46 @@ test("el evaluador marca parcialidad si se agota el presupuesto numérico", () =
   assert.equal(result.metrics[0].status, "partial");
   assert.equal(result.metrics[0].truePositive, 1);
   assert.equal(result.metrics[0].falseNegative, 1);
+});
+
+
+test("evalúa marcas de puntuación como familia gold con spans y roles literales", () => {
+  const snapshot = makeSnapshot("es", "chapter-punctuation", "Hola, mundo?");
+  const gold = [
+    annotation("chapter-punctuation", "es", "es", "punctuation-mark", "separator", 4, 5, ","),
+    annotation("chapter-punctuation", "es", "es", "punctuation-mark", "interrogative", 11, 12, "?","b")
+  ];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["punctuation-mark"], gold)
+  });
+  const metric = result.metrics[0];
+  assert.equal(metric.family, "punctuation-mark");
+  assert.equal(metric.truePositive, 2);
+  assert.equal(metric.falsePositive, 0);
+  assert.equal(metric.falseNegative, 0);
+  assert.equal(metric.f1, 1);
+  assert.equal(metric.status, "complete");
+});
+
+test("propaga el presupuesto de marcas al estado parcial de la métrica gold", () => {
+  const text = "Hola, mundo? Adiós!";
+  const snapshot = makeSnapshot("es", "chapter-punctuation-budget", text);
+  const gold = [
+    annotation(snapshot.documentId, "es", "es", "punctuation-mark", "separator", 4, 5, ","),
+    annotation(snapshot.documentId, "es", "es", "punctuation-mark", "interrogative", 11, 12, "?","b"),
+    annotation(snapshot.documentId, "es", "es", "punctuation-mark", "sentence-terminal", 18, 19, "!","c")
+  ];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["punctuation-mark"], gold)
+  }, { maxPunctuationMarks: 1 });
+  const metric = result.metrics[0];
+  assert.equal(result.status, "partial");
+  assert.equal(metric.status, "partial");
+  assert.equal(metric.truePositive, 1);
+  assert.equal(metric.falseNegative, 2);
+  assert.equal(metric.predictedCount, 1);
 });

@@ -2518,3 +2518,16 @@ El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/nar
 - Los cuatro tests añadidos por este lote aparecen aprobados: cobertura 30 idiomas (test 900), identidad del testigo con span desplazado (901), ID duplicado (902) y término corregido con span desplazado (903).
 
 La integración general encontró un error independiente en el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36`, TS1127 (carácter inválido), junto con errores sintácticos derivados. En el momento de registrar esta nota, el workflow seguía en curso en otros pasos. No se modificó Carpeta 3.
+
+
+
+## CONTENIDO-30 — OWN-BASE-ALTERNATIVE-COORDINATION-RESULTATIVE-CLAUSES-60
+
+- 60 oraciones originales candidatas: 30 de coordinación alternativa/disyuntiva y 30 de cláusulas consecutivas/resultativas de grado.
+- Archivo: `1/data/own-language-packs/drafts/own-original-alternative-coordination-resultative-clauses-60-v0.1.0.jsonl`.
+- Ficha: `1/docs/OWN_ORIGINAL_ALTERNATIVE_COORDINATION_RESULTATIVE_CLAUSES_60.md`.
+- Procedencia: borradores IA compuestos para el proyecto y directamente en cada idioma; `translatedFrom: null`, `externalTextCopied: false`, sin datasets de terceros.
+- Prevalidación: 60 registros, 30/30 idiomas, 60 IDs únicos, 60 oraciones distintas, dos por idioma y 0 errores de spans UTF-16; 103.789 bytes UTF-8.
+- Soporte: `scripts/verify-own-alternative-coordination-resultative-clauses-60.mjs`; `tests/own-alternative-coordination-resultative-clauses-60.test.mjs`; comando `npm run verify:alternative-coordination-resultative-clauses`.
+- CI de la revisión actual pendiente; no declarar PASS hasta resultado real.
+- Revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. Aumenta CONTENIDO-30; no cambia DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.

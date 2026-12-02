@@ -5,8 +5,8 @@
 **Entrega vigente en datos/código:** 485 escritos únicos; cinco por cada tag del catálogo. Los 30 códigos base tienen 150 documentos (cinco géneros cada uno) y las 67 variantes regionales tienen 335 (cinco géneros cada una). DATA-58 añadió narración larga para los códigos base; DATA-59 añade narración extendida independiente a las 67 variantes. Ver `docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. Confirmar CI 0.25.0 sobre los 485 documentos, incluyendo 97 narraciones largas con tres párrafos.
-2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos.
+1. CI DATA-60 ya confirmó 485/485 completos, 0 parciales y 1.021/1.021 tests pass en Área 2; conservar el fallo independiente de build de Área 3 como externo al alcance.
+2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos en cada una de las 30 escrituras.
 3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.

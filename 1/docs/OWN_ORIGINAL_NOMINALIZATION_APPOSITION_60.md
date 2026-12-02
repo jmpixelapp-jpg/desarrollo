@@ -30,3 +30,10 @@ La suite añade cuatro pruebas: cobertura y totales, corrupción de offset en no
 Son borradores originales asistidos por IA, no corpus empírico humano, no datos `gold`, no recursos aprobados y no están integrados en manifiestos o paquetes (`packageIntegration=false`). Requieren revisión por hablantes competentes de cada idioma/variante, adjudicación, validación de derechos y revisión de privacidad. Las comprobaciones automatizadas demuestran integridad estructural, no naturalidad, adecuación pragmática ni análisis sintáctico certificado.
 
 No se incrementan DATA-30, RUNTIME-30 ni COMPRENSIÓN-30 por esta tanda; únicamente se amplía CONTENIDO-30.
+
+
+## CI confirmada — workflow #46817805097
+
+La ejecución [Cross-area contract integration #46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46817805097), sobre el commit de corrección `4a4843ebf787874dc804aa51a4b54c5a33a35494`, terminó en **failure global**, pero la carpeta 1 quedó completamente verde: type-check/build PASS y suite **1228/1228 PASS**, incluidas las cuatro pruebas nuevas de esta tanda (tests 890–893). La auditoría de paquetes propios, verificación de muestras base de 30 idiomas, ingesta local y type-check/build de las tres áreas también pasaron; la integración cruzada terminó **23/23 PASS**. El único fallo observado fue externo a esta entrega, en Carpeta 3: `3/tests/narrative-temporal-relation-candidates.test.mjs:639`, donde el caso bengalí (`bn`) esperaba `candidate` y recibió `ambiguous` (test 1407; suite Área 3 1556/1557). No se modificó ni se debe modificar Área 3 desde esta carpeta.
+
+El resultado CI verifica integridad del lote, ejecución del verificador, compilación y regresión automática; no equivale a validación de naturalidad lingüística por hablantes competentes. Los 60 registros siguen como borradores IA `candidate`, con revisión nativa, derechos y privacidad pendientes, sin integración y sin efecto en DATA-30/RUNTIME-30/COMPRENSIÓN-30.

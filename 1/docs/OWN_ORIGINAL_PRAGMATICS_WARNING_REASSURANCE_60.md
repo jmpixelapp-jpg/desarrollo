@@ -47,3 +47,8 @@ La comprobación estructural no acredita por sí sola validez factual de la adve
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46828327905
+
+Workflow [#46828327905](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46828327905), commit `bafd089a0124707bce6fddad5ce30e5fc4212cef`: Carpeta 1 type-check/build **PASS** y suite unitaria **1300/1300 PASS**, incluidos los cuatro tests de advertencia/tranquilización. Carpeta 2 type-check/build **PASS**; auditoría de paquetes, muestras base, ingesta y QA 30 idiomas/97 variantes **PASS**. Carpeta 2 suite **1019/1021** por dos expectativas desactualizadas de `written-corpus-30.test.mjs` (20 frente a 16 para `en`; 5 documentos `en-US` encontrados frente a 4 esperados). Carpeta 3 build **FAILURE** por errores de tipado en otros módulos narrativos; suite e integración omitidas. La suite de Carpeta 1 queda verde para los lotes de este documento; siguen pendientes revisión lingüística competente, derechos y privacidad.

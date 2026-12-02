@@ -57,7 +57,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
    let boundaryEnd=i+1;
    while(boundaryEnd<text.length&&TERMINAL.has(text[boundaryEnd]!))boundaryEnd++;
    while(boundaryEnd<text.length&&CLOSERS.has(text[boundaryEnd]!))boundaryEnd++;
-   emit(cursor,i+1,i,boundaryEnd,"terminal-punctuation");cursor=boundaryEnd;i=boundaryEnd;continue;
+   emit(cursor,i,i,boundaryEnd,"terminal-punctuation");cursor=boundaryEnd;i=boundaryEnd;continue;
   }
   i++;
  }

@@ -658,3 +658,9 @@
 - Se añadieron pruebas para el escenario con Mara, Leo y dos acontecimientos previos, y para el caso con una única referencia previa. La relación sigue siendo ambigua cuando hay más de un antecedente local; no se asigna un actor ni un rol semántico a partir de coocurrencia.
 - Commits: motor `9fc720cb25407e43c7255084638235fdd1965f76`; pruebas `67de9e588fbf7a62fe6620608b80a879ea73ce5a`. No se ejecutó la suite; CI no confirmado.
 - Limitación mantenida: el analizador admite como máximo un candidato de acontecimiento por oración y marca como ambiguas las oraciones con varios predicados detectados. Resolver sujetos, agentes y cambios de escena requiere análisis sintáctico/discursivo adicional y evidencia anotada; esta ampliación no lo simula.
+
+## 2026-12-02 — ambigüedad pronominal limitada a la identidad candidata
+
+- Corrección en el contexto pronombre-acontecimiento: antes, cualquier enlace ambiguo de cualquier personaje co-localizado en la oración podía marcar como ambigua la referencia pronominal, incluso si pertenecía a una identidad distinta de los candidatos del pronombre. Ahora la ambigüedad se calcula sobre los enlaces de las identidades candidatas coincidentes y se expone `coLocatedAmbiguousCandidateEntityIds`.
+- Se conserva la cautela: un enlace ambiguo de la propia identidad candidata mantiene el resultado ambiguo; un personaje ajeno no contamina esa referencia. Ningún estado confirma correferencia ni rol semántico.
+- Commits: motor `27aceae9189e120ec935ad79f89b3dca10a61f03`; pruebas `b064c9c5811f2660494a329d4aecf0562ead27de`. Suite no ejecutada; CI pendiente.

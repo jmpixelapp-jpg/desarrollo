@@ -48,6 +48,7 @@ function createAudits() {
         summaryFile: "common-voice-pt-27.0-2026-12-02.summary.json",
         outputFile: "common-voice-pt-27.0-2026-12-02.training.jsonl",
         languageBase: "pt",
+        sourceLanguageCode: "por",
         locale: "pt",
         release: "27.0",
         license: "CC0-1.0",

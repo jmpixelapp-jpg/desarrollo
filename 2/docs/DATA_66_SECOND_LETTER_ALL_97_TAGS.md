@@ -45,4 +45,4 @@ DATA-66 no eleva RUNTIME-30, G-DATA-30 ni G-EXTRACT-30. La interpretación perma
 
 ## Resultado de CI
 
-**Pendiente de verificación** al crear esta ficha. Se anotarán únicamente las métricas confirmadas por GitHub Actions para el HEAD que contenga los cuatro shards, el preparador y las pruebas.
+**CI confirmada:** run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784) procesó 873/873 documentos completos (270 base + 603 regionales), 0 parciales, 201.338 unidades, 0 discrepancias de escritura/dirección y 97/97 tags con dos cartas (194 documentos). El informe también confirma 194 narraciones cortas y 194 descripciones. Suite Área 2 **1.026/1.026 pass**; typecheck/build de Área 2 y auditoría QA 30 idiomas / 97 variantes: success. El workflow global terminó failure por el build independiente de Área 3; sus pruebas e integración fueron omitidas. No se modificó esa carpeta.

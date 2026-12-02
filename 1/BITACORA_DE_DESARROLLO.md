@@ -1947,3 +1947,14 @@ La conclusión global fue FAILURE exclusivamente por el test de Área 3 `3/tests
 **Procedencia:** textos y definiciones asistidos y compuestos para el proyecto; sin datasets externos. Revisión nativa, derechos y privacidad pendientes; no corpus humano ni gold.
 
 **Archivos:** `data/own-language-packs/drafts/own-contextual-lexicon-6x30-v0.1.0.jsonl`, `scripts/verify-own-contextual-lexicon-180.mjs`, `tests/own-contextual-lexicon-180.test.mjs`, `docs/OWN_ORIGINAL_CONTEXTUAL_LEXICON_180.md`; comando `verify:contextual-lexicon-180`. Validación CI pendiente.
+
+
+## 2026-12-02 — cierre de CI para CONTEXTUAL-LEXICON-180
+
+Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46782440924), commit probado `e804563974d6b01ef17fd0f39165595ef867bbab`.
+
+**PASS:** type-check/build de las tres áreas; Área 1 **1131/1131**, Área 2 **936/936**, auditoría QA 30 idiomas/97 variantes e integración real **23/23**. Los cuatro tests del nuevo léxico contextual quedaron dentro de la suite aprobada de Área 1. El verificador compara cada idioma con los recursos léxicos activos v0.1/v0.2 y el borrador v0.3, detectando cualquier colisión de ID, concepto o lema.
+
+**Fallo global ajeno:** Área 3 **1412/1413**; `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, simultaneidad hindi (`hi`, esperado 1, observado 0). El workflow completo queda FAILURE; no se declara todo el repositorio verde ni se modifica Área 3.
+
+**Entrega registrada:** 180 entradas nuevas en 30 idiomas, seis conceptos no existentes por idioma, definición contextual y oración de ejemplo directamente en cada lengua. Borrador aislado, sin integración activa ni cambio de READY_OFFLINE/G-DATA-30; revisión nativa, derechos y privacidad pendientes.

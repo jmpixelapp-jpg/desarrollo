@@ -13,3 +13,10 @@ test("rejects annotation evidence that does not match source text",()=>{const s=
 test("supports English snapshot and retains exact UTF-16 offsets",()=>{const s=snap("Ana went bread.","en");const f={annotationId:"a1",propositionId:"p1",language:"en",propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,8),participants:[{participantId:"x",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)}],annotationOrigin:"synthetic-test"};const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]});for(const l of r.links)assert.equal(s.text.slice(l.candidateEvidence.start,l.candidateEvidence.end),l.candidateEvidence.excerpt);});
 test("rejects duplicate participant identifiers through frame audit",()=>{const s=snap("Ana va pan.");const f=frame(s);f.participants.push({...f.participants[0]});assert.throws(()=>bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]}));});
 test("empty annotations do not invent participant or predicate links",()=>{const s=snap("Ana va pan.");const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[]});assert.equal(r.links.length,0);assert.equal(r.counts.annotations,0);});
+test("counts unique annotations rather than overlapping candidate links",()=>{
+ const s=snap("Ana puede ir.");
+ const annotation=frame(s,{predicateStart:0,predicateEnd:s.text.length});
+ const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[annotation]});
+ assert.ok(r.links.length>=2);
+ assert.equal(r.counts.annotationsWithParticipants,1);
+});

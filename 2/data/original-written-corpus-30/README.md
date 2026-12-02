@@ -31,9 +31,13 @@ Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las 
 
 Contenido original del proyecto creado con asistencia de IA. No es escritura humana ni gold y no se presenta como tal. No se incorporó contenido de terceros. No se requiere certificación humana para crear, almacenar, procesar y utilizar estos datos propios.
 
+## CI DATA-61
+
+Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224) confirmó 582/582 escritos completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura/dirección y 1.021/1.021 pruebas de Área 2 aprobadas. El build independiente de Área 3 falló fuera del alcance de esta carpeta.
+
 ## Siguiente trabajo
 
-Ampliar la cantidad de narraciones largas por tag, introducir variación de estructuras y probar lotes grandes con presupuestos distintos. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+Ampliar los escritos por género/tag y probar lotes grandes con presupuestos distintos, offsets UTF-16 y colas parciales por capa. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
 
 
 ## Estructura larga DATA-60

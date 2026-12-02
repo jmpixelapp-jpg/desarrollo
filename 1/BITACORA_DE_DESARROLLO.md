@@ -1,3 +1,9 @@
+## 2026-12-02 — DATA-112: transiciones de fase del agua
+
+Se añadieron 60 borradores originales asistidos por IA: 30 eventos de congelación del agua y 30 eventos de fusión del hielo, uno de cada clase por idioma base. Se publicaron el JSONL, el verificador de cobertura/semántica/offsets UTF-16, ocho pruebas automatizadas y la ficha técnica. La prevalidación antes de publicar confirmó 60 registros, cobertura 30/30, 60 oraciones únicas y cero discrepancias en los seis spans por registro.
+
+Este asiento registra la creación del lote; la CI del commit de cierre debe consultarse antes de afirmar el éxito de compilación o pruebas. Los datos siguen como candidate, no empíricos, no gold y sin integración. Revisión lingüística competente, regional, cultural, de derechos y privacidad pendiente.
+
 ## 2026-12-02 — DATA-111: eventos meteorológicos en 30 idiomas
 
 Se añadieron 60 borradores originales asistidos por IA: 30 eventos de precipitación y 30 de viento fuerte, uno de cada clase por cada idioma base. Se publicaron JSONL, verificador, ocho pruebas y ficha técnica. La prevalidación confirmó 60 registros, 30/30 idiomas, 60 oraciones únicas y coincidencia exacta de todos los spans UTF-16 (oración, señal meteorológica, predicado, tiempo y lugar).

@@ -198,6 +198,51 @@ test("preserva dirección visual y diacríticos de secuencias árabes y hebreas"
   }
 });
 
+test("preserva ZWNJ dentro de unidades persas y urdu sin dividir el texto fuente", () => {
+  const cases = [
+    ["fa", "می\u200cخواهم"],
+    ["fa", "فارسی\u200cزبان"],
+    ["ur", "غیر\u200cسرکاری"]
+  ];
+  for (const [language, text] of cases) {
+    const result = observeNarrativeSourceSurface(snapshot(language, text));
+    assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text, language);
+    assert.equal(result.textUnits.wordCandidates.length, 1, language);
+    assert.deepEqual(
+      [result.textUnits.wordCandidates[0].start, result.textUnits.wordCandidates[0].end],
+      [0, text.length],
+      language
+    );
+  }
+});
+
+test("preserva marcas de formato y dirección sin clasificarlas como puntuación", () => {
+  const cases = [
+    ["fa", "\u200eفارسی\u2060زبان\u200f"],
+    ["ar", "\u2067العربية\u2069"],
+    ["he", "\u200eעברית\u200f"]
+  ];
+  for (const [language, text] of cases) {
+    const result = observeNarrativeTextUnits(snapshot(language, text));
+    assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+    assert.equal(result.wordCandidates.length, 1, language);
+    assert.equal(result.units.some(unit => unit.kind === "punctuation"), false, language);
+  }
+});
+
+test("trata ZERO WIDTH SPACE como separador explícito sin eliminarlo", () => {
+  const text = "ฉัน\u200bรัก";
+  const result = observeNarrativeTextUnits(snapshot("th", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "ฉัน"],
+    ["whitespace", "\u200b"],
+    ["lexicon-word-candidate", "รัก"]
+  ]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.units[1].start, 3);
+  assert.equal(result.units[1].end, 4);
+});
+
 test("mantiene separadores y caracteres suplementarios con offsets UTF-16 absolutos", () => {
   const text = "😀 cat";
   const result = observeNarrativeTextUnits(snapshot("en", text));

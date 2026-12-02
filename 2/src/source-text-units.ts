@@ -36,8 +36,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.2.0";
-  readonly algorithm: "project-orthographic-and-provisional-lexicon-2026-12";
+  readonly version: "0.3.0";
+  readonly algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -80,7 +80,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.2.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.3.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -110,7 +110,24 @@ const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly st
 
 const WHITESPACE_CODE_POINTS = new Set([
   0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x0085, 0x00a0,
-  0x1680, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000
+  0x1680, 0x200b, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000
+]);
+
+/**
+ * Unicode format controls that must not be misclassified as punctuation.
+ * They remain literal source data; U+200B is additionally treated as an
+ * explicit zero-width separator by WHITESPACE_CODE_POINTS.
+ */
+const NON_PUNCTUATION_FORMAT_CONTROLS: ReadonlySet<number> = new Set([
+  0x200b, // ZERO WIDTH SPACE
+  0x200c, // ZERO WIDTH NON-JOINER
+  0x200d, // ZERO WIDTH JOINER
+  0x200e, // LEFT-TO-RIGHT MARK
+  0x200f, // RIGHT-TO-LEFT MARK
+  0x202a, 0x202b, 0x202c, 0x202d, 0x202e, // bidi embedding/override controls
+  0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x2065,
+  0x2066, 0x2067, 0x2068, 0x2069, 0x206a, 0x206b, 0x206c, 0x206d, 0x206e, 0x206f,
+  0xfeff // ZERO WIDTH NO-BREAK SPACE / BOM
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -173,6 +190,9 @@ function isWhitespaceCluster(cluster: NarrativeGrapheme): boolean {
 }
 
 function isPunctuationCodePoint(codePoint: number): boolean {
+  // General Punctuation includes both visible punctuation and invisible
+  // format controls. Exclude the latter before applying the broad range.
+  if (NON_PUNCTUATION_FORMAT_CONTROLS.has(codePoint)) return false;
   return (codePoint >= 0x0021 && codePoint <= 0x002f) ||
     (codePoint >= 0x003a && codePoint <= 0x0040) ||
     (codePoint >= 0x005b && codePoint <= 0x0060) ||
@@ -500,6 +520,18 @@ export function observeNarrativeTextUnits(
   if (snapshot.language === "th") {
     warnings.push("Los marcadores tailandeses ๆ y ฯ se adjuntan al tramo ortográfico precedente; su función no se interpreta.");
   }
+  if (["fa", "ur"].includes(snapshot.language)) {
+    warnings.push("U+200C ZERO WIDTH NON-JOINER se conserva dentro del span ortográfico; no se trata como límite de palabra ni se separan sus componentes.");
+  }
+  if (snapshot.text.includes("\u200b")) {
+    warnings.push("U+200B ZERO WIDTH SPACE se conserva literalmente y se emite como separador de ancho cero.");
+  }
+  if (snapshot.text.includes("\u200e") || snapshot.text.includes("\u200f") ||
+      snapshot.text.includes("\u2060") || snapshot.text.includes("\u2066") ||
+      snapshot.text.includes("\u2067") || snapshot.text.includes("\u2068") ||
+      snapshot.text.includes("\u2069")) {
+    warnings.push("Las marcas direccionales y de unión invisibles se preservan como controles de formato; no se clasifican como puntuación.");
+  }
   const omissions = partial
     ? ["La cola del texto no se segmentó por alcanzar maxUnits, maxCodePoints o maxTextUnits; consulte unprocessedRange."]
     : [];
@@ -507,7 +539,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-orthographic-and-provisional-lexicon-2026-12",
+    algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,

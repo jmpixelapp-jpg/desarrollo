@@ -121,8 +121,10 @@ export function linkNarrativeEventEntities(input: {
     const localStart = e.start - sentenceEvidence.start;
     const localEnd = e.end - sentenceEvidence.start;
     if (splitsSurrogatePair(sentenceEvidence.excerpt, localStart) ||
-        splitsSurrogatePair(sentenceEvidence.excerpt, localEnd) ||
-        sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+        splitsSurrogatePair(sentenceEvidence.excerpt, localEnd)) {
+      throw new RangeError("Los límites Unicode de la mención dividen un par sustituto.");
+    }
+    if (sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
       throw new RangeError("El fragmento de mención no coincide con la oración de evidencia.");
     }
   }

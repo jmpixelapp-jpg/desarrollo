@@ -275,3 +275,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Experimentante y estímulo emocional — 60 ejemplos / 30 idiomas
 
 `own-original-emotional-experiencer-stimulus-60-v0.1.0.jsonl` añade 30 ejemplos de experimentante emocional y 30 de estímulo que desencadena una respuesta emocional. Dos filas por cada idioma base, frases originales redactadas directamente en cada lengua, anotaciones UTF-16. Borradores IA, sin revisión nativa/derechos/privacidad aprobados, no corpus empírico, no gold y sin integración. Ver `docs/OWN_ORIGINAL_EMOTIONAL_EXPERIENCER_STIMULUS_60.md`; comando `npm run verify:emotional-experiencer-stimulus`.
+
+
+## Vocativo y cita directa — 60 ejemplos / 30 idiomas
+
+`own-original-vocative-direct-quotation-60-v0.1.0.jsonl` añade 30 vocativos de llamada directa y 30 citas directas con hablante y predicado introductor anotados. Dos oraciones originales por cada idioma base; spans UTF-16. Ficha `docs/OWN_ORIGINAL_VOCATIVE_DIRECT_QUOTATION_60.md`; verificador `scripts/verify-own-vocative-direct-quotation-60.mjs`; prueba `tests/own-vocative-direct-quotation-60.test.mjs`; comando `npm run verify:vocative-direct-quotation`. Borradores IA candidatos, revisión nativa/regional, derechos y privacidad pendientes; no corpus humano, no gold, sin integración.

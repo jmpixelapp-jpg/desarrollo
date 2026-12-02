@@ -38,10 +38,24 @@ Las oraciones se redactaron directamente en la lengua objetivo, adaptando la est
 - Pruebas: `tests/own-meronymy-material-composition-60.test.mjs`
 - Comando: `npm run verify:meronymy-material-composition`
 - Prevalidación durante la construcción: 60 filas; 30/30 idiomas; 60 IDs y 60 oraciones únicas; 30 filas de cada clase; 240 spans UTF-16 comprobados sin desajustes.
-- CI de GitHub Actions: pendiente de ejecutarse sobre el commit de esta entrega. Esta sesión no declara ejecutados Node.js/npm ni el workflow remoto.
+- CI de GitHub Actions: validado en workflow #46811116354 sobre el commit `c5e13f60bf9ba99da0ef183ff3ebc8733a89ea1c`. Type-check/build de Carpeta 1: PASS; suite completa de Carpeta 1: 1208/1208 PASS, incluidos los cuatro tests de este lote (874–877). Type-check/build y suite de Carpeta 2: PASS, 992/992. Auditoría de paquetes, verificación de las muestras base e ingesta local a Área 2: PASS. El workflow global no quedó verde porque la compilación de Carpeta 3 falló en `3/src/narrative-event-entity-linking.ts:40` con TS1127 (carácter inválido) y errores sintácticos derivados. No se modificó Carpeta 3.
 
 ## Límites
 
 Las equivalencias semánticas no prueban que cada forma sea idiomática en todas las regiones ni que la estrategia analítica sea la preferida por sus hablantes. Deben revisarse la terminología de herrajes, la naturalidad de las construcciones parte–todo, las expresiones de materia/composición y las segmentaciones por personas competentes de cada idioma y variante.
 
 Este lote aumenta únicamente **CONTENIDO-30**. No aumenta DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. No es corpus humano/empírico, gold, recurso aprobado ni paquete READY_OFFLINE.
+
+
+## Resultado de CI y corrección del verificador — 2026-12-02
+
+La primera ejecución del lote detectó que el separador de líneas del verificador/pruebas estaba doblemente escapado. Se corrigió en commits `229914a6a2cad5e09476febca2ebcbdd37b5dbbf` (verificador) y `c5e13f60bf9ba99da0ef183ff3ebc8733a89ea1c` (pruebas).
+
+La ejecución posterior #46811116354 verificó la versión corregida:
+- Carpeta 1: type-check/build PASS; suite completa **1208/1208 PASS**, sin fallos ni omitidas.
+- Tests de este lote: 874–877 PASS.
+- Carpeta 2: type-check/build PASS; suite **992/992 PASS**.
+- Auditoría de paquetes propios, muestras base de 30 idiomas e ingesta local: PASS.
+- Workflow global: FAILURE por un problema ajeno en Carpeta 3, `3/src/narrative-event-entity-linking.ts:40`, TS1127 (carácter inválido). La compilación de esa carpeta falló; no se modificó.
+
+El workflow posterior #46811151387, ejecutado sobre una revisión más reciente de `main`, volvió a informar el mismo bloqueo de Carpeta 3. La validación de datos y pruebas de Carpeta 1 permanece aprobada en la ejecución #46811116354.

@@ -1715,3 +1715,18 @@ No se ejecutaron typecheck/build/CI: el cambio añade datos, no código de runti
 - [ ] Mantener los registros fuera de manifiestos hasta cumplir revisión, derechos y privacidad.
 
 No se ejecutaron typecheck/build/CI: esta entrega modifica datos y documentación, no runtime.
+
+
+## Hito — OWN-BASE-AGREEMENT-ORDER-60
+
+- [x] Crear un patrón de concordancia o invariancia por idioma base.
+- [x] Crear un ejemplo de orden de constituyentes por idioma base.
+- [x] Separar concordancia visible, parcial e invariancia; no forzar categorías equivalentes.
+- [x] Anotar spans UTF-16 y secuencias superficiales.
+- [x] Verificar 60 filas, 60 IDs, cobertura 30/30, dos por idioma y orden lineal.
+- [x] Registrar 80936 bytes UTF-8 y SHA-256 `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`.
+- [ ] Revisar la naturalidad y el análisis de cada lengua con hablantes competentes.
+- [ ] Crear negación e interrogación para los 30 idiomas.
+- [ ] Mantener todos estos datos fuera de manifiestos hasta revisión, derechos y privacidad.
+
+No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación, no código de runtime.

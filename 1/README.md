@@ -150,3 +150,8 @@ Se añadieron 60 borradores originales IA: 30 ubicaciones interiores y 30 exteri
 ## DATA-98 — localización espacial arriba/abajo en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 ubicaciones superiores y 30 inferiores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-above-below-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_ABOVE_BELOW_60.md`; verificador `npm run verify:spatial-above-below`; seis pruebas. No se presupone equivalencia universal de preposiciones; revisar casos, partículas y marcos de referencia por lengua. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.
+
+
+## DATA-99 — localización espacial delante/detrás en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 ubicaciones anteriores y 30 posteriores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-front-behind-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_FRONT_BEHIND_60.md`; verificador `npm run verify:spatial-front-behind`; seis pruebas. La referencia delante/detrás depende del punto de vista y del marco espacial; revisión por variedad pendiente. Borradores no empíricos/no gold, sin integración.

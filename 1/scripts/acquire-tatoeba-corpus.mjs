@@ -184,12 +184,23 @@ async function fetchJson(url, fetchImpl, delayMs) {
       const retryable = response.status === 429 || response.status >= 500;
       const error = new Error("Tatoeba API respondió HTTP " + response.status + ".");
       if (!retryable || attempt === 3) throw error;
-      const retryAfter = Number(response.headers?.get?.("retry-after"));
-      await wait(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : Math.max(delayMs, 500 * (attempt + 1)));
+      const retryAfterHeader = response.headers?.get?.("retry-after");
+      const retryAfterSeconds = Number(retryAfterHeader);
+      const retryAfterDate = Date.parse(retryAfterHeader ?? "");
+      const fallbackDelay = Math.max(delayMs, 500 * (attempt + 1));
+      const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? retryAfterSeconds * 1000
+        : Number.isFinite(retryAfterDate)
+          ? Math.max(0, retryAfterDate - Date.now())
+          : fallbackDelay;
+      await wait(retryAfterMs);
       lastError = error;
     } catch (error) {
       lastError = error;
-      if (attempt === 3 || String(error?.message ?? "").startsWith("Tatoeba API respondió HTTP 4")) throw error;
+      const httpStatus = /^Tatoeba API respondió HTTP (\\d{3})\\.$/u.exec(String(error?.message ?? ""));
+      if (attempt === 3 || (httpStatus && Number(httpStatus[1]) !== 429 && Number(httpStatus[1]) < 500)) {
+        throw error;
+      }
       await wait(Math.max(delayMs, 500 * (attempt + 1)));
     }
   }
@@ -232,7 +243,6 @@ async function collectLanguage(language, options, dependencies) {
       license,
       limit: options.pageSize
     });
-    const firstPageUrl = String(pageUrl);
     let hasMore = true;
     let pagesForLicense = 0;
     while (hasMore && accepted.length < options.maxPerLanguage) {
@@ -244,7 +254,7 @@ async function collectLanguage(language, options, dependencies) {
           throw new Error("Respuesta Tatoeba incompleta: faltan data o paging.has_next.");
         }
         for (const raw of payload.data) {
-          const normalized = normalizeTatoebaSentence(raw, language, capturedAt, firstPageUrl);
+          const normalized = normalizeTatoebaSentence(raw, language, capturedAt, String(pageUrl));
           if (!normalized.record) {
             skipped[normalized.reason] = (skipped[normalized.reason] ?? 0) + 1;
             continue;
@@ -341,9 +351,18 @@ export async function runAcquisition(options, dependencies = {}) {
     });
   }
 
+  const languagesWithData = languageSummaries.filter((item) => item.accepted > 0);
+  const languagesWithoutData = languageSummaries.filter((item) => item.accepted === 0);
+  const status = errors.length > 0
+    ? "partial-with-errors"
+    : languagesWithData.length === 0
+      ? "empty"
+      : languagesWithoutData.length > 0
+        ? "acquired-with-gaps"
+        : "acquired";
   const summary = {
     schemaVersion: "external-corpus-acquisition-summary/1.0.0",
-    status: errors.length === 0 ? "acquired" : "partial-with-errors",
+    status,
     source: "tatoeba",
     sourceApi: tatoeba.apiEndpoint,
     sourceApiStability: tatoeba.apiStability,
@@ -356,6 +375,14 @@ export async function runAcquisition(options, dependencies = {}) {
     maxPerLanguage: options.maxPerLanguage,
     pageSize: options.pageSize,
     languageCountRequested: selectedLanguages.length,
+    languagesWithDataCount: languagesWithData.length,
+    languagesWithoutData: languagesWithoutData.map((item) => ({
+      languageBase: item.languageBase,
+      sourceLanguageCode: item.sourceLanguageCode
+    })),
+    languageCoveragePercent: selectedLanguages.length === 0
+      ? 0
+      : Number(((languagesWithData.length / selectedLanguages.length) * 100).toFixed(2)),
     totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
     files: fileSummaries,
     languages: languageSummaries,
@@ -384,7 +411,7 @@ async function main() {
   }
   const result = await runAcquisition(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (result.status === "partial-with-errors") process.exitCode = 1;
+  if (result.status !== "acquired") process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

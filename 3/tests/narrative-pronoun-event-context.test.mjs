@@ -71,3 +71,24 @@ test("rejects mismatched snapshots, event evidence and duplicate finding IDs", (
   assert.throws(() => run([], { ...report, eventCandidates: [null] }, { ...links, links: [] }), /Acontecimiento/u);
   assert.throws(() => run([], report, { ...links, links: [{ ...links.links[0], entityKind: "object" }] }), /personaje/u);
 });
+
+
+test("rejects non-canonical IDs in snapshots, events, links, references and candidates", () => {
+  assert.throws(() => connectNarrativePronounsToEvents({
+    snapshot: { ...snapshot, projectId: " p " }, references: [reference()],
+    signalReport: report, entityLinkReport: links
+  }), /identificador canónico/u);
+  assert.throws(() => run([reference({ findingId: " f1 " })]), /duplicada|snapshot/u);
+  const badEvent = { ...report, eventCandidates: [{ ...event, id: " e1 " }] };
+  assert.throws(() => run([reference()], badEvent, links), /Acontecimiento/u);
+  const badLink = { ...links, links: [{ ...links.links[0], entityId: " ana " }] };
+  assert.throws(() => run([reference()], report, badLink), /identificador canónico/u);
+  assert.throws(() => run([reference({ candidates: [{
+    entityId: " ana ", entityKind: "character", matchedForm: "Ana", mentionEvidence: mention
+  }] })]), /mal formado/u);
+});
+
+test("rejects duplicate event-entity links rather than inflating co-location evidence", () => {
+  const duplicateLinks = { ...links, links: [...links.links, { ...links.links[0] }] };
+  assert.throws(() => run([reference()], report, duplicateLinks), /repite un enlace/u);
+});

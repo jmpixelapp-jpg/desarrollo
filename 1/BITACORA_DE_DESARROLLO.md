@@ -1958,3 +1958,19 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Fallo global ajeno:** Área 3 **1412/1413**; `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, simultaneidad hindi (`hi`, esperado 1, observado 0). El workflow completo queda FAILURE; no se declara todo el repositorio verde ni se modifica Área 3.
 
 **Entrega registrada:** 180 entradas nuevas en 30 idiomas, seis conceptos no existentes por idioma, definición contextual y oración de ejemplo directamente en cada lengua. Borrador aislado, sin integración activa ni cambio de READY_OFFLINE/G-DATA-30; revisión nativa, derechos y privacidad pendientes.
+
+## 2026-12-01 — OWN-MORPH-SYNTAX-120
+
+**Objetivo:** ampliar directamente los datos originales de los 30 idiomas base con material de morfología y sintaxis, sin importar corpus ni recursos de terceros.
+
+**Entrega de datos:** `data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl`; 120 registros nuevos, 4 por idioma. Se incluyen paradigma flexivo o estrategia analítica de número, derivación/composición, cláusula declarativa simple y relación de subordinación. Los spans sintácticos incluyen offsets UTF-16 sobre la oración literal.
+
+**Documentación actualizada:** `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`, `data/own-language-packs/drafts/README.md`, `INSTRUCCIONES_IA.md`, `README.md`, `INDICE_OPERATIVO.md` y `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`; se actualiza también este estado, esta bitácora y el plan de trabajo.
+
+**Validaciones realizadas tras publicar:** el JSONL se recuperó desde GitHub `main` y se parsearon las 120 filas; 30/30 códigos, cuatro filas por código, 120 IDs únicos y cuatro clases por idioma. Se comprobaron los offsets de constituyentes, cláusulas y conectores contra el texto. Tamaño UTF-8: 149.031 bytes. SHA-256: `67e95ca682514d5edd7c9d1507f7642c01a650073693c0d3d6e9fe7f5fbde7ba`. Archivo publicado en el commit `0962a0379d953808bddd42531146f185790ad3df`; ficha publicada en `d981a24da3c863b0d18b1d965d032b65f8dda3a1`.
+
+**No ejecutado:** typecheck, build y CI; no se modificó código de runtime. No se afirma que estas pruebas se hayan ejecutado.
+
+**Límites:** es contenido original asistido por IA, con revisión lingüística nativa, derechos y privacidad aún pendientes. No constituye corpus empírico humano, gold ni recurso aprobado; queda fuera de manifiestos. No eleva RUNTIME-30, G-DATA-30 ni la cobertura de variantes regionales.
+
+**Continuación:** crear contenido realmente diferenciado para las 67 variantes regionales (sin reutilizar textos base cambiando solo el tag) y continuar ampliando datos morfológicos/sintácticos por lengua.

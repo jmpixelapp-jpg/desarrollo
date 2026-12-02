@@ -252,3 +252,8 @@ La matriz operativa detallada para seguimiento por idioma se encuentra en `docs/
 ## Control técnico transversal de preservación Unicode — 2026-12-01
 
 La implementación `src/multilingual-text-integrity.ts` está disponible para revisar cadenas de cualquier idioma del catálogo, con offsets UTF-16 del texto original. Las pruebas son sintéticas. Este control no modifica estados de adquisición ni valida una fila de idioma: corpus real acreditado continúa 0/30; las variantes empíricas permanecen pendientes.
+
+
+## Smoke test positivo de formas verbales por idioma — 2026-12-02
+
+`tests/multilingual-verbal-form-candidates.test.mjs` incluye ahora al menos un texto sintético positivo para cada uno de los 30 códigos, verifica una forma del inventario y valida el span UTF-16. CI Área 3 #46852345379: 2.211 pruebas PASS, 0 FAIL. Esto demuestra que cada ruta de inventario devuelve al menos una forma superficial en un ejemplo; **no** valida morfología productiva, sintaxis, predicación ni comprensión semántica. Los 30 idiomas siguen sin corpus real/gold acreditado (0/30).

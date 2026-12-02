@@ -173,3 +173,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## Continuidad DATA-72
 
 - [DATA-72 — entrada de diario original para los 97 tags](docs/DATA_72_ORIGINAL_DIARY_ENTRIES_97_TAGS.md)
+
+
+## Continuidad DATA-73
+
+- [DATA-73 — segunda entrada de diario original para los 97 tags](docs/DATA_73_SECOND_DIARY_ENTRIES_97_TAGS.md)

@@ -593,3 +593,8 @@
 
 - El informe ahora expone `ambiguousRelationCount` aparte de `unresolvedCueCount`. El primer contador informa cuántas relaciones tentativas fueron emitidas pero permanecen ambiguas por diálogo citado, varios marcadores, negación, eventos no afirmativos o antecedentes competidores. El segundo conserva el recuento de señales temporales sin una relación interpretable.
 - Se añadieron aserciones sintéticas para comprobar que un marcador no resuelto con antecedente puede producir una relación ambigua, mientras que un marcador sin evento ancla no produce relación ambigua. Commits `fc1502eec636d806578afa9d0439060dfab4f944` y `fe762ce1983a029dd53af4ee46e4145901e83533`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — contrato de evidencia de oración en el análisis temporal
+
+- Se eliminó la validación parcial de la evidencia de oración y se reutilizó `validEvidence`, que verifica IDs canónicos, revisión, offsets, correspondencia exacta entre longitud y fragmento, y límites Unicode. La validación ocurre antes de relacionar eventos, evitando aceptar snapshots cuyas oraciones tengan offsets incompatibles con su texto.
+- Pruebas sintéticas nuevas: rechazo de `projectId` con espacios exteriores y de un `end` que no corresponde a la longitud del fragmento. Commits `d7150e456d4a24f059cbf08478c0e53d4ac2a619` y `2b17f76aaf183cda2f248c6cb05d8ef6661fdb17`. Ejecución de pruebas pendiente; CI no confirmado.

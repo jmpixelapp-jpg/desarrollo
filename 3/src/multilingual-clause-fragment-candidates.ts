@@ -18,6 +18,11 @@ export interface MultilingualClauseFragmentCandidateReport {
  readonly limitations:readonly string[];
 }
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
+const FRAGMENT_SEPARATORS=new Set([",",";",":","，","、","；","：","،","؛"]);
+function isNumericSeparator(text:string,index:number):boolean{
+ return (text[index]===","||text[index]===":")&&index>0&&index+1<text.length&&
+  /\p{N}/u.test(text[index-1]!)&&/\p{N}/u.test(text[index+1]!);
+}
 function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undefined{
  const edgePunctuation=new Set([".",",",";",":","!","?","。","，","、","；","：","！","？","؟","،","؛","۔","।","॥","…"]);
  while(start<end&&(/\s/u.test(s.text[start]!)||edgePunctuation.has(s.text[start]!)))start++;
@@ -25,8 +30,11 @@ function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undef
  return end>start?ev(s,start,end):undefined;
 }
 function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{
- const left=trimSpan(s,Math.max(unitEvidence.start,c.leftContext.start),c.evidence.start);
- const right=trimSpan(s,c.evidence.end,Math.min(unitEvidence.end,c.rightContext.end));
+ let leftStart=Math.max(unitEvidence.start,c.leftContext.start),rightEnd=Math.min(unitEvidence.end,c.rightContext.end);
+ for(let i=leftStart;i<c.evidence.start;i++)if(FRAGMENT_SEPARATORS.has(s.text[i]!)&&!isNumericSeparator(s.text,i))leftStart=i+1;
+ for(let i=c.evidence.end;i<rightEnd;i++)if(FRAGMENT_SEPARATORS.has(s.text[i]!)&&!isNumericSeparator(s.text,i)){rightEnd=i;break;}
+ const left=trimSpan(s,leftStart,c.evidence.start);
+ const right=trimSpan(s,c.evidence.end,rightEnd);
  return Object.freeze({candidateId:"cue:"+c.candidateId,unitId,triggerId:c.candidateId,triggerKind:"connective",triggerEvidence:c.evidence,
   ...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),status:"fragment-boundary-hypothesis-not-clause"});
 }

@@ -1,3 +1,14 @@
+## Calidad textual — delimitadores multilingües 2026-12-01
+
+Se añadieron dos reglas estructurales genéricas a `analyzeTextQuality`: `unmatched-closing-delimiter` y `unclosed-opening-delimiter`. Reconocen pares ASCII, full-width, CJK y árabes, anidamiento y desajustes. Conservan evidencia UTF-16 exacta, aceptan los 30 códigos declarados y no proponen ni aplican correcciones. Se excluyen comillas ambiguas y signos angulares ASCII para evitar falsos positivos.
+
+- Versión de `LITERARY_QUALITY_VERSION`: 0.3.0.
+- Pruebas añadidas para offsets con caracteres suplementarios, anidamiento, CJK/full-width, árabe, desajustes y los 30 códigos.
+- Especificación: `docs/INTEGRIDAD_DELIMITADORES_MULTILINGUE.md`.
+- Publicado en commits `8f44263` (código), `4ec63e2` (tests), `bcec15a` (versión) y documentación posterior.
+
+**Estado:** implementación publicada, no validada aún por ejecución local ni CI en esta sesión. Esta regla es una comprobación estructural compartida, no demuestra análisis gramatical/semántico ni calidad humana en los 30 idiomas.
+
 ## Demo ejecutable de coherencia narrativa global — 2026-12-01
 
 Se incorporó un recorrido ejecutable de Área 3 para una operación narrativa integrada:

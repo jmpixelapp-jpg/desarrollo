@@ -68,7 +68,7 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
  links:Object.freeze(links),counts:Object.freeze({scopes:scopes.length,negation:count("negation"),possibility:count("possibility"),obligation:count("obligation"),permission:count("permission"),
  contained:links.filter(x=>x.scopeMatch==="contained-in-scope").length,boundary:links.filter(x=>x.scopeMatch==="intersects-scope-boundary").length,
- outside:0,unmatchedCandidates:unmatched}),
+ unmatchedCandidates:unmatched}),
  limitations:Object.freeze(["Solo se enlazan candidatos de los dos detectores léxicos ya existentes; los inventarios no son exhaustivos.",
  "Los alcances deben ser proporcionados explícitamente y su evidencia debe coincidir exactamente con el snapshot.",
  "La relación geométrica entre offsets no demuestra alcance sintáctico o semántico; los enlaces requieren revisión.",

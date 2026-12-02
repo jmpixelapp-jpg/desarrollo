@@ -1317,3 +1317,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se agregó una regresión negativa para una evidencia que cubre el primer predicado pero omite el segundo.
 - Commits: implementación `3c4abb402ade0b8217435b79d86f3b11712b8a50`; prueba `5fc75e95ad0e97d2740af14be1621f774c137b45`.
 - CI pendiente para estos commits.
+
+
+## 2026-12-02 — cobertura de proposiciones completas en evidencia relacional
+
+- Se reforzó `auditMultilingualClauseRelations`: la evidencia de una relación debe abarcar los tramos completos de evidencia de ambas proposiciones anotadas, no solamente los dos predicados. Así se evita certificar una relación usando un fragmento que omite parte de una de las cláusulas.
+- La prueba negativa ahora cubre ambos predicados, pero omite el comienzo de la primera proposición; el auditor debe rechazar ese caso.
+- Commits: implementación `c34cf31494f0cd3e7bfa9af6ae4c917812d5d831`; prueba `5cf3c2232ec079ce5e587b8e98b68bd7b7b4ed8c`.
+- CI pendiente. La validación sigue siendo estructural: no confirma que la relación anotada sea semántica o gramaticalmente correcta.

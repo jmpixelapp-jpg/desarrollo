@@ -257,8 +257,11 @@ export function identifyNarrativeTemporalRelationCandidates(
     // temporal como ambiguo en vez de descartar la evidencia o confirmar el evento.
     const hasNegatedPredicate = prior.negationSignals.length > 0 ||
       current.negationSignals.length > 0;
+    // Una relación temporal no convierte en hechos los predicados hipotéticos,
+    // modales o interrogativos. Solo dos candidatos afirmativos pueden producir
+    // una relación con estado candidate.
     const isAmbiguous = relation === "unresolved" ||
-      prior.status === "ambiguous" || current.status === "ambiguous" ||
+      prior.status !== "candidate" || current.status !== "candidate" ||
       hasNegatedPredicate;
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
@@ -280,6 +283,7 @@ export function identifyNarrativeTemporalRelationCandidates(
       "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología.",
       "Los marcadores ambiguos o con más de una lectura se conservan como unresolved y no se convierten en orden confirmado.",
       "La presencia de negación en cualquiera de los dos acontecimientos mantiene la relación temporal como ambigua; no se interpreta automáticamente el alcance de la negación.",
+      "Si el acontecimiento previo o actual es ambiguo, hipotético, modal o interrogativo, la relación temporal nunca recibe estado candidate; se conserva como ambigua sin afirmar la ocurrencia de ninguno de los predicados.",
       "La secuencia narrativa no demuestra causalidad, simultaneidad física ni duración.",
       "No se infieren fechas, intervalos, zonas horarias ni orden absoluto.",
       "El catálogo de marcadores es inicial y no constituye cobertura lingüística validada de los 30 idiomas."

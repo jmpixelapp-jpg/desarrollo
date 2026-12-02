@@ -768,3 +768,10 @@
 - El resto de la matriz «before» volvió a pasar en esa ejecución; la matriz «after» requiere nueva validación completa.
 - Commit correctivo: 4394bb4af7da04166ef47f127b57e6d972b3a28c.
 
+### Verificación de evidencia literal en relaciones «before/after» de 30 perfiles
+
+- Se reforzaron ambas matrices para que no baste con producir la etiqueta temporal correcta: cada caso debe conservar el valor exacto del marcador, su fragmento de evidencia, el texto del acontecimiento de referencia y el del acontecimiento actual.
+- Esto detecta falsos positivos donde la clasificación coincida por accidente, pero la evidencia asociada no corresponda al marcador o a los eventos de la fixture.
+- Son fixtures sintéticos y verificaciones de integridad de evidencia; no certifican por sí solos la naturalidad idiomática ni comprensión validada por hablantes.
+- Commit de pruebas: 6a76f939f42d6d75f28d5018061540d303e8d15f.
+

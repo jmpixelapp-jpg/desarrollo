@@ -203,3 +203,11 @@
 - El informe ahora declara expresamente que esa medida no es distancia entre oraciones/párrafos ni distancia discursiva. También deja constancia de que el adaptador no evalúa límites de oración, concordancia, función sintáctica, saliencia ni continuidad de personaje porque el contrato upstream actual no aporta evidencia estructurada suficiente para hacerlo sin inventar inferencias.
 - Se añadió una regresión sintética que verifica el cálculo literal y la presencia de ambas limitaciones. Se mantienen candidatos únicos sin confirmar y ambigüedades sin resolver.
 - Textos sintéticos propios. No se afirma comprensión pronominal plena ni cobertura lingüística validada de 30 idiomas. Ejecución local/CI pendiente.
+
+
+## 2026-12-02 — identidad de proyecto y límites Unicode en evidencia pronominal
+
+- Se endureció `adaptEvidence` para exigir que cada fragmento upstream declare el mismo `projectId`, además de documento y revisión. Antes el adaptador reconstruía el proyecto desde el snapshot y podía ocultar una evidencia que omitiera o declarara otro proyecto.
+- Se añadió la misma protección de límites UTF-16 que ya existe en el adaptador de menciones: los offsets no pueden dividir un par sustituto de un carácter Unicode suplementario. Esto evita aceptar fragmentos parciales de caracteres representados por dos unidades UTF-16.
+- Los fixtures sintéticos ahora incluyen explícitamente `projectId`; se agregaron regresiones para proyecto ajeno, identidad ausente y corte de par sustituto.
+- No se cambia el estado epistemológico: candidatos siguen sin confirmar y la compatibilidad gramatical permanece `not-assessed`. Textos sintéticos propios. Ejecución local/CI pendiente.

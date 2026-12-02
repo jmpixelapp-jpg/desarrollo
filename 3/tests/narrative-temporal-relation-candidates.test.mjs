@@ -490,6 +490,16 @@ test("never upgrades temporal links involving hypothetical, modal, or interrogat
  }
 });
 
+test("classifies temporal cues using the report language",()=>{
+ const english=analyze("Mara opened the door. Later, Mara left.","en");
+ const mislabeled={...english,language:"es"};
+ const result=identifyNarrativeTemporalRelationCandidates(mislabeled);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"unresolved");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.unresolvedCueCount,1);
+});
+
 test("retains candidate temporal links when both events are affirmative candidates",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(
   analyze("Mara opened the door. Later, Mara left.","en")

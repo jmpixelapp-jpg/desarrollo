@@ -47,7 +47,7 @@ export function auditMultilingualDependencyRelations(input:{
   seen.add(r.relationId);
   const frame=frameMap.get(r.propositionId);
   if(!frame)throw new RangeError("La relación apunta a una proposición sin marco.");
-  const participant=frame.participants.find(p=>p.participantId===r.participantId);
+  const participant=frame.participants.find((p: PredicateFrameAnnotation["participants"][number])=>p.participantId===r.participantId);
   if(!participant)throw new RangeError("La relación apunta a un participante inexistente en su marco.");
   if(r.relationEvidence){verify(r.relationEvidence,s,"relationEvidence");if(r.relationEvidence.start<frame.propositionEvidence.start||r.relationEvidence.end>frame.propositionEvidence.end)throw new RangeError("La evidencia de relación debe quedar dentro de la proposición.");}
   if(r.voice==="active")active++;else if(r.voice==="passive")passive++;else if(r.voice==="middle")middle++;else voiceUnknown++;

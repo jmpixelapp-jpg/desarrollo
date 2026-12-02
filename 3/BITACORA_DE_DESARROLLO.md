@@ -1069,3 +1069,10 @@ Se detectó que el enlace narrativo evento–entidad no transportaba la proceden
 La auditoría de consumidores detectó que `narrative-event-context-graph.ts` seguía exigiendo `NarrativeEventEntityLinkReport` 0.2.0 tras la actualización del productor a 0.3.0, y descartaba `annotationOrigin` al construir participantes. Se actualizó el consumidor a 0.3.0; ahora valida y conserva el origen en cada participante y expone contadores separados de coapariciones sintéticas y humanas. Se añadieron regresiones para mezcla de procedencias y rechazo de informes antiguos o enlaces sin origen. El contador refleja la procedencia declarada, no una verificación independiente de autoría.
 
 - No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.
+
+
+## Procedencia conservada en la integración de consecuencias
+
+La auditoría del siguiente consumidor encontró que `narrative-event-consequence-bridge.ts` aceptaba cualquier versión del grafo de contexto y omitía por completo `participants` al producir sus nodos de consecuencia. Eso cortaba la trazabilidad de entidades justo al integrar causalidad e impactos. El contrato del puente pasa a 0.2.0, exige `NarrativeEventContextGraphReport` 0.2.0, registra `eventGraphVersion` y conserva la lista de participantes, incluidos sus `annotationOrigin`. Se añadieron regresiones para rechazo del grafo antiguo y conservación de procedencia sintética. La procedencia sigue siendo declarativa, no una auditoría independiente de autoría.
+
+- No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.

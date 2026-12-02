@@ -52,3 +52,16 @@ test("no transmite conocimiento a través de un grupo de identidad en conflicto"
  assert.equal(r.findings[0].sourceAcquisitionEventId,undefined);
  assert.equal(r.counts.unresolvedSources,1);
 });
+
+test("rechaza informes de continuidad con groupId duplicado",()=>{
+ const malformed={...continuity,groups:[...continuity.groups,{...continuity.groups[0]}]};
+ assert.throws(()=>auditNarrativeKnowledgeTransmissions({work,continuity:malformed,snapshots:[a,b],
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
+  characterBindings:bindings,sourceBindings,events:[sourceEvent,transfer]}),/groupId duplicado/u);
+});
+test("rechaza continuidad que no particiona exactamente los personajes de la obra",()=>{
+ const malformed={...continuity,groups:continuity.groups.filter(g=>g.groupId!=="ana")};
+ assert.throws(()=>auditNarrativeKnowledgeTransmissions({work,continuity:malformed,snapshots:[a,b],
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
+  characterBindings:bindings,sourceBindings,events:[sourceEvent,transfer]}),/particionar todos/u);
+});

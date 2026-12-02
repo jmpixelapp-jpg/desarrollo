@@ -140,3 +140,16 @@ La automatización puede validar formato, rutas, tamaños, hashes, conteos y par
 ## 8. Relación con la orden de producir contenido — AUT-DATA-30
 
 La recepción de corpus humano descrita aquí se realiza cuando existan documentos auténticos con sus derechos y expedientes. No es un bloqueo para seguir creando contenido lingüístico original asistido. El trabajo inmediato de Área 1 sigue siendo añadir datos sustantivos a los idiomas: lote de 120 textos nuevos (4 × 30 idiomas base), después las variantes regionales y los datos de morfología, sintaxis, léxico y nombres/transliteración. Ese contenido se cuenta como producción propia, no como corpus empírico humano. La instrucción operativa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
+
+## 9. Adenda del propietario — corpus externos de entrenamiento (2026-12-02)
+
+La prohibición de usar corpus externos contenida en la versión original de este plan queda modificada por autorización expresa del propietario, exclusivamente para datos destinados al entrenamiento del modelo multilingüe. Se mantiene la captación de contenido propio y encargado como una vía separada y necesaria.
+
+Los corpus externos deben ingresar por el registro y el importador definidos en:
+- docs/AUTORIZACION_CORPUS_EXTERNOS_2026-12-02.md
+- data/external-corpus/sources.json
+- scripts/acquire-tatoeba-corpus.mjs
+
+La primera fuente habilitada es Tatoeba, con licencias CC0 1.0 y CC BY 2.0 FR y conservación de atribución. La descarga inicial es train-only, excluye audio y no se almacena en Git. Las otras fuentes requieren revisión individual de versión, licencia, uso permitido y procedencia antes de descargarse.
+
+Los recuentos externos se publican por separado. No alteran los contadores de contenido propio, corpus empírico revisado, gold, DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. La autorización no permite copiar código ni introducir software, modelos o servicios de terceros en el producto.

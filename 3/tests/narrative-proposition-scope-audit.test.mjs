@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditNarrativePropositionScopes } from "../src/narrative-proposition-scope-audit.js";
+const fixtureOrigin="synthetic_test";
+const snapshot={projectId:"p",documentId:"d",revision:1,language:"es",text:"Quizá Ana no llegue mañana.",sourceFormat:"txt"};
+const ev=(start,end)=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt:snapshot.text.slice(start,end)});
+function annotation(){return {annotationId:"a1",propositionId:"p1",language:"es",propositionEvidence:ev(6,26),scopeEvidence:ev(0,26),
+ cues:[{cueId:"c1",kind:"negation",evidence:ev(11,13)},{cueId:"c2",kind:"possibility",evidence:ev(0,5)}],
+ readings:[{readingId:"r1",status:"ambiguous",polarity:"negated",modality:"possible",attribution:"narrator",rationale:"La negación y la posibilidad se anotan como lectura de prueba."}],annotationOrigin:"synthetic-test"};}
+test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
+test("1. valida evidencia y conserva lectura anotada",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.counts.annotations,1);assert.equal(r.findings[0].status,"ambiguous");});
+test("2. conserva pistas y alcance",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.counts.cues,2);assert.equal(r.findings[0].scopeContainsProposition,true);});
+test("3. no acepta excerpt alterado",()=>{const a=annotation();a.scopeEvidence={...a.scopeEvidence,excerpt:"texto distinto"};assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
+test("4. no acepta idioma distinto al snapshot",()=>{const a=annotation();a.language="en";assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
+test("5. exige que la pista toque el alcance",()=>{const a=annotation();a.cues[0].evidence=ev(25,26);assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
+test("6. conserva lecturas alternativas sin resolverlas",()=>{const a=annotation();a.readings.push({readingId:"r2",status:"candidate",polarity:"undetermined",modality:"undetermined",attribution:"unspecified",rationale:"Lectura alternativa sintética."});const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});assert.equal(r.counts.readings,2);assert.equal(r.counts.candidateReadings,1);});
+test("7. rechaza IDs de lectura duplicados",()=>{const a=annotation();a.readings.push({...a.readings[0]});assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
+test("8. rechaza evidencia de otro documento",()=>{const a=annotation();a.propositionEvidence={...a.propositionEvidence,documentId:"other"};assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
+test("9. separa procedencia sintética de anotación humana",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.counts.syntheticAnnotations,1);assert.equal(r.counts.humanAuthoredAnnotations,0);});
+test("10. no interpreta el alcance como relación causal",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.findings[0].status,"ambiguous");assert.ok(r.limitations.some(x=>x.includes("no descubre")) );});

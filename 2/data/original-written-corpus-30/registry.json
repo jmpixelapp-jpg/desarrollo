@@ -3,9 +3,9 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 582,
+  "documentCount": 679,
   "familyCounts": {
-    "literary-corpus": 388,
+    "literary-corpus": 485,
     "dialogue-corpus": 194
   },
   "languages": [
@@ -40,7 +40,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language and regional-variant text was composed independently in its declared language/variant. All 97 tags have six writings, including two separately composed dialogue samples and a three-paragraph long-form narrative. No common source text or translation chain was used.",
+  "composition": "Each base-language and regional-variant tag has seven independently composed writings: two short narratives, two dialogue samples, one description, one letter and one three-paragraph long-form narrative. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -53,32 +53,41 @@
   "gateEffect": "none",
   "genreCounts": {
     "original-short-prose": 30,
+    "original-short-prose-2": 30,
     "original-dialogue": 30,
+    "original-dialogue-2": 30,
     "original-description": 30,
     "original-letter": 30,
     "original-long-form": 30,
     "original-variant-scene": 67,
+    "original-variant-short-prose-2": 67,
     "original-variant-dialogue": 67,
+    "original-variant-dialogue-2": 67,
     "original-variant-description": 67,
     "original-variant-letter": 67,
-    "original-variant-long-form": 67,
-    "original-dialogue-2": 30,
-    "original-variant-dialogue-2": 67
+    "original-variant-long-form": 67
   },
-  "baseLanguageDocumentCount": 180,
-  "regionalVariantDocumentCount": 402,
+  "baseLanguageDocumentCount": 210,
+  "regionalVariantDocumentCount": 469,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "registryPath": "data/source-corpus-intake/target-registry.json",
     "baseTagsWithSixGenres": 30,
-    "regionalTagsWithSixGenres": 67
+    "regionalTagsWithSixGenres": 67,
+    "baseTagsWithSevenWritings": 30,
+    "regionalTagsWithSevenWritings": 67
   },
-  "documentsPerTag": 6,
+  "documentsPerTag": 7,
   "longFormNarratives": {
     "documentCount": 97,
     "paragraphsPerDocument": 3,
     "baseLanguageDocuments": 30,
     "regionalVariantDocuments": 67
-  }
+  },
+  "corpusFiles": [
+    "data/original-written-corpus-30/written-corpus-30.jsonl",
+    "data/original-written-corpus-30/written-corpus-30-data64.jsonl"
+  ],
+  "corpusShardCount": 2
 }

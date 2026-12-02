@@ -2158,3 +2158,16 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, suite, build ni CI para este lote. El workflow nuevo debe confirmar ejecución.
 - **Estado:** borrador asistido por IA, revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y sin integración.
 - **Continuidad:** siguiente lote, 60 muestras de relaciones espaciales, trayectorias y localización.
+
+
+## 2026-12-01 — OWN-BASE-SPATIAL-PATH-60
+
+- **Objetivo:** ampliar las muestras de los 30 idiomas con relación locativa estática y estructura de trayectoria.
+- **Datos:** `1/data/own-language-packs/drafts/own-original-spatial-path-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`.
+- **Contenido:** 30 oraciones con relación "debajo de" y 30 trayectorias actor→origen→recorrido→meta, dos registros por idioma; IDs `own-base-ext12-{code}-...`.
+- **Soporte:** verificador, cuatro pruebas y comando npm dedicado.
+- **Prevalidación:** 60 registros, 30/30 idiomas, IDs únicos y spans UTF-16 exactos. Se ajustó el span nominal flexionado del ejemplo tamil antes de publicar.
+- **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, build, suite ni CI para este lote. El workflow deberá confirmarlo.
+- **Estado:** borrador asistido por IA; revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold y sin integración.
+- **Continuidad:** siguiente lote, 60 ejemplos originales de cláusulas relativas y completivas.

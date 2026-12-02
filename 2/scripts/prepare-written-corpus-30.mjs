@@ -72,7 +72,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
   if (decodedChunks.some(chunk => chunk.startsWith("\uFEFF"))) fail("los shards no admiten BOM UTF-8.");
   const source = decodedChunks.map(chunk => chunk.replace(/\n+$/, "")).join("\n") + "\n";
   const bytes = Buffer.from(source, "utf8");
-  if (bytes.byteLength === 0 || bytes.byteLength > 2 * 1024 * 1024) fail("JSONL vacío o superior a 2 MiB.");
+  if (bytes.byteLength === 0 || bytes.byteLength > 4 * 1024 * 1024) fail("JSONL vacío o superior a 4 MiB.");
   const lines = source.split("\n");
   if (lines.at(-1) === "") lines.pop();
   if (lines.some(line => line.trim() === "")) fail("hay una línea JSONL vacía.");

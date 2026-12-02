@@ -273,7 +273,7 @@ test("DATA-77 incorpora un aviso público original para cada uno de los 97 tags"
     assert.equal(item.baseLanguage, target.baseLanguage);
     assert.equal(item.family, "public-notice-corpus");
     assert.equal(item.genre, item.variantTag === item.baseLanguage ? "original-public-notice" : "original-variant-public-notice");
-    assert.equal(item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length, 2, item.variantTag);
+    assert.equal(item.text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length, 2, item.variantTag);
     assert.ok(Array.from(item.text).length >= 100, item.variantTag);
     assert.equal(item.humanAuthored, false);
     assert.equal(item.thirdPartyContentUsed, false);

@@ -55,3 +55,8 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Última tanda CONTENIDO-30
 
 `data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`: 30 observaciones testimoniales auditivas con testigo identificado + 30 reformulaciones metalingüísticas, 30/30 idiomas. Ficha: `docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`. Prevalidación estructural sin errores de spans; borradores IA pendientes de revisión y sin integración.
+
+
+## Última tanda CONTENIDO-30
+
+`data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`: 30 observaciones testimoniales auditivas con testigo identificado + 30 reformulaciones metalingüísticas, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`. Prevalidación sin errores de spans; borradores IA pendientes de revisión, no integrados.

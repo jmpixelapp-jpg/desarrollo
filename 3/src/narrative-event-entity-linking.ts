@@ -25,6 +25,7 @@ export interface NarrativeEventEntityLinkReport {
   readonly linkedEventCount: number;
   readonly unlinkedEventCount: number;
   readonly ambiguousLinkCount: number;
+  readonly identityKindConflictEntityIds: readonly string[];
   readonly limitations: readonly string[];
 }
 
@@ -130,6 +131,7 @@ export function linkNarrativeEventEntities(input: {
   }
   const mentionClaims = new Map<string, Set<string>>();
   const mentionKeys = new Set<string>();
+  const entityKinds = new Map<string, Set<string>>();
   for (const mention of entityMentions) {
     const e = mention.evidence;
     const key = JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]);
@@ -138,6 +140,9 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("El informe repite una mención de entidad idéntica.");
     }
     mentionKeys.add(exactKey);
+    const kinds = entityKinds.get(mention.entityId) ?? new Set<string>();
+    kinds.add(mention.entityKind);
+    entityKinds.set(mention.entityId, kinds);
     const ids = mentionClaims.get(key) ?? new Set<string>();
     ids.add(mention.entityId);
     mentionClaims.set(key, ids);
@@ -165,7 +170,8 @@ export function linkNarrativeEventEntities(input: {
           entityKind: mention.entityKind,
           mentionEvidence: e,
           status: mention.status === "supported" && event.status === "candidate" &&
-            (mentionClaims.get(JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]))?.size ?? 0) === 1
+            (mentionClaims.get(JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]))?.size ?? 0) === 1 &&
+            (entityKinds.get(mention.entityId)?.size ?? 0) === 1
             ? "candidate" : "ambiguous",
           relation: "co-occurs-in-sentence",
           semanticRole: "not-assessed"
@@ -178,11 +184,16 @@ export function linkNarrativeEventEntities(input: {
     linkedEventCount: linkedEvents.size,
     unlinkedEventCount: events.length - linkedEvents.size,
     ambiguousLinkCount: links.filter(link => link.status === "ambiguous").length,
+    identityKindConflictEntityIds: Object.freeze([...entityKinds.entries()]
+      .filter(([, kinds]) => kinds.size > 1)
+      .map(([entityId]) => entityId)
+      .sort()),
     limitations: Object.freeze([
       "La coocurrencia en una oración no demuestra que una entidad sea agente, paciente, hablante, destinatario ni participante causal.",
       "Cada mención debe quedar contenida en una oración del mismo snapshot y reconstruir su fragmento literal antes de intentar el enlace.",
       "Las menciones ambiguas o las identidades distintas que reclaman el mismo rango textual se conservan como enlaces ambiguos.",
       "Las menciones ambiguas se conservan como ambiguas y nunca se convierten en identidades confirmadas.",
+      "Si un mismo entityId aparece con más de un entityKind, se registra el ID en identityKindConflictEntityIds y todos sus enlaces quedan ambiguos; el módulo no decide cuál clase es correcta.",
       "Las entidades y sus evidencias deben proceder de una extracción externa validada; este módulo no vuelve a descubrirlas.",
       "El enlace depende de la segmentación de oraciones del informe narrativo; menciones que cruzan límites no se enlazan.",
       "La identidad, la correferencia y el rol semántico permanecen sin resolver."

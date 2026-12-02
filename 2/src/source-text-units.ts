@@ -507,7 +507,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-orthographic-and-provisional-lexicon-2026-11",
+    algorithm: "project-orthographic-and-provisional-lexicon-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,

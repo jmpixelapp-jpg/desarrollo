@@ -185,3 +185,5 @@ export * from "./narrative-global-reference-coherence.js";
 export * from "./narrative-cross-document-event-trace.js";
 
 export * from "./narrative-event-chain-audit.js";
+
+export * from "./narrative-event-epistemic-bridge.js";

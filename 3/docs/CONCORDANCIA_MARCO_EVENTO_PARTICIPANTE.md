@@ -30,3 +30,17 @@ La verificación confirma correspondencia textual de offsets, no que los roles, 
 La versión 0.2.0 también valida todos los participantes de todos los marcos, incluidos los que no encuentran un evento asociado. Rechaza evidencia falsificada, participantes marcados como expresados sin span y duplicación de un `participantId` en cualquier marco del documento. Además, cualquier evento cuyo estado de asociación sea `ambiguous` queda reflejado en `ambiguousEventIds`, incluso si existe una concordancia de spans; la concordancia no elimina la ambigüedad de origen.
 
 Se añadieron pruebas sintéticas para estas tres condiciones y se corrigió la expectativa del caso ambiguo. La ejecución sigue pendiente.
+
+
+## Revalidación independiente del informe de marcos
+
+El consumidor de concordancia no confía únicamente en el tipo ni en los contadores del informe integrado. Revalida:
+
+- idioma del snapshot frente al informe y cada marco;
+- identidad de proposición, documento y revisión del marco;
+- procedencia de la anotación y evidencia exacta de predicado;
+- contención del predicado y de cada participante expresado dentro de la proposición;
+- roles y estados de expresión permitidos;
+- recuento de participantes expresados, recalculado desde los marcos recibidos.
+
+Se añadieron regresiones sintéticas para contadores manipulados, identidad/idioma discordantes y evidencia fuera del tramo proposicional. El contrato de integración de marcos sigue en 0.1.0; esta defensa adicional se aplica al consumidor de concordancia 0.2.0.

@@ -171,7 +171,7 @@ function adaptFinding(
     seen.add(candidate.entityId);
     const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
     if (seenMentionRanges.some(range => mentionEvidence.start < range.end && mentionEvidence.end > range.start)) {
-      throw new RangeError("Dos identidades candidatas reclaman rangos de aparición textual solapados.");
+      throw new RangeError("Dos identidades candidatas reclaman la misma aparición textual o rangos de aparición textual solapados.");
     }
     seenMentionRanges.push({ start: mentionEvidence.start, end: mentionEvidence.end });
     const candidatePronounEvidence = adaptEvidence(

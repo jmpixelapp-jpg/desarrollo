@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {bridgeMultilingualPropositionsToEntities} from "../src/multilingual-proposition-entity-bridge.js";
-import {auditMultilingualClauseGraph} from "../src/multilingual-clause-graph-audit.js";
+import {bridgeMultilingualPropositionsToEntities} from "../dist/multilingual-proposition-entity-bridge.js";
+import {auditMultilingualClauseGraph} from "../dist/multilingual-clause-graph-audit.js";
 const fixtureOrigin="synthetic_test";
 function setup(){
  const snapshot={projectId:"p",documentId:"d",revision:1,language:"es",text:"Ana dice que Luis canta."};

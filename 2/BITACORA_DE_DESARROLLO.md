@@ -2691,3 +2691,26 @@ Todos los registros siguen siendo borradores propios asistidos por IA, con revis
 - **Commits del cambio:** código 77af8a9; pruebas 4bd9241; ficha ddb124b; versiones y documentación adicional posteriores en main.
 - **Límites:** los numerales son candidatos literales; no hay conversión de valores, parseo de fechas ni desambiguación léxica. Puede haber falsos positivos y no se declara precisión lingüística.
 - **Puertas:** RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen 0/30; los fixtures no son corpus gold ni humanos; interpretación continúa bloqueada.
+
+
+## 2026-12-01 — DATA-37: preservación de unidades ja/th (paquete 0.12.88)
+
+**Objetivo:** corregir dos reglas de superficie que fragmentaban texto fuente japonés y tailandés durante la obtención de unidades.
+
+**Implementación:**
+- `src/source-text-units.ts` pasa a 0.2.0 e incorpora U+30FB como conector interno japonés en secuencias contiguas.
+- Los marcadores tailandeses U+0E46 (`ๆ`) y U+0E2F (`ฯ`) se mantienen unidos al tramo precedente, tanto para candidatos léxicos provisionales como para tramos no resueltos.
+- Se conserva el fragmento literal y el offset UTF-16; las reglas no se aplican a otros idiomas.
+- El extractor sigue sin reconocer nombres, confirmar palabras ni interpretar el significado de las marcas.
+
+**Pruebas incorporadas:** dos pruebas japonesas (módulo directo y salida integrada de `observeNarrativeSourceSurface`) y una prueba tailandesa para ambas marcas. El resto de las pruebas existentes permanece.
+
+**Archivos de código y documentación:** `src/source-text-units.ts`, `tests/source-text-units.test.mjs`, `package.json`, `docs/SOURCE_TEXT_UNITS-0.2.0.md`, `INDICE_OPERATIVO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora. Todos dentro de `2/`.
+
+**Commits:** implementación `5fa54cef399a5e6cf98d842853032cecbba2108c`; índice `1c33943761ee1760f972a0d6609fd00c3efa7d65`; plan `231614bba50532f99634ab1e53200f74814ddf56`; estado `79e4dc8f67fd723e7104d965cab29cd5c667bb01`.
+
+**Ejecución:** no se ejecutó Node/npm local. Las regresiones están añadidas pero no se declaran aprobadas; queda comprobar CI del commit exacto que contiene todo el registro.
+
+**Límites y contadores:** corrección localizada ja/th; no equivale a soporte integral 30/30. Fixtures propias, no corpus humano ni gold. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0; interpretación BLOQUEADA.
+
+**Próximo paso:** continuar adquiriendo spans de fuente por idioma/variante allí donde los marcadores ortográficos específicos aún introduzcan cortes falsos, con prueba directa e integración en la ruta del observador.

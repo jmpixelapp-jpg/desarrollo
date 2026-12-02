@@ -108,7 +108,8 @@
     "verify:apology-accountable-repair": "node scripts/verify-own-apology-accountable-repair-60.mjs",
     "verify:permission-consent-conditions": "node scripts/verify-own-permission-consent-conditions-60.mjs",
     "verify:uncertainty-verification": "node scripts/verify-own-uncertainty-verification-60.mjs",
-    "verify:scope-boundary-delivery": "node scripts/verify-own-scope-boundary-delivery-60.mjs"
+    "verify:scope-boundary-delivery": "node scripts/verify-own-scope-boundary-delivery-60.mjs",
+    "verify:ellipsis-proform-substitution": "node scripts/verify-own-ellipsis-proform-substitution-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

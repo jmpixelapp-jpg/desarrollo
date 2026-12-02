@@ -1046,3 +1046,5 @@
 La auditoría de consumidores encontró que `ModalityCandidate` ya distinguía `suffix-form` y `lexical-form`, pero `PropositionCueLink` no exponía esa propiedad. El linker ahora conserva `cueMorphology` en cada enlace; para candidatos de negación se usa `not-applicable`. Se añadieron regresiones sintéticas para el sufijo turco `-meli` y la forma léxica `gerekir`. La propagación solo conserva la clasificación superficial del detector: no valida segmentación ni interpreta modalidad.
 
 - No se ejecutaron tests, typecheck ni build en este entorno; no hay CI confirmada.
+
+- Commits publicados en esta tanda: linker `70e4a6851e382ce7e58e9cb12fa616df92ae0b80`; regresiones `5e0ce0905facbe75f13ceffa9c6f976264cf4089`; documentación `d2a0b2847da90ece9d73ffec0cbc54d394ed4ec8`; estado `392f89fdc0575f0b98c6861f1c5f9243aa615c49` y cierre de bitácora `286887607f39808643a40334116f97948a2162f8`.

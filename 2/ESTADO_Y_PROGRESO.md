@@ -2161,4 +2161,4 @@ El quinto shard es `written-corpus-30-data67.jsonl`. El preparador 0.32.0 debe l
 
 Procedencia: originales asistidos por IA, no humanos/no gold y sin terceros. Las escenas regionales son borradores de trabajo y no certifican naturalidad dialectal. G-DATA-30/G-EXTRACT-30 sin cambios; interpretación BLOQUEADA.
 
-**CI DATA-67:** pendiente de verificación sobre el HEAD que combina los cinco shards, preparador y suite.
+**CI DATA-67:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.

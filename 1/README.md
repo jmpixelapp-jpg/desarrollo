@@ -165,3 +165,8 @@ Se añadieron 60 borradores originales IA: 30 movimientos hacia una meta y 30 qu
 ## DATA-101 — directiva afirmativa y prohibición en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 peticiones corteses para cerrar una ventana y 30 prohibiciones de cerrarla. Archivo `data/own-language-packs/drafts/own-original-imperative-prohibitive-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_IMPERATIVE_PROHIBITIVE_60.md`; verificador `npm run verify:imperative-prohibitive`; seis pruebas. La forma directiva y el registro varían tipológicamente; revisión por variedad pendiente. Borradores no empíricos/no gold, sin integración.
+
+
+## DATA-102 — modalidad: capacidad y obligación en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 expresiones de capacidad para abrir una puerta y 30 de obligación. Archivo `data/own-language-packs/drafts/own-original-modality-ability-obligation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_MODALITY_ABILITY_OBLIGATION_60.md`; verificador `npm run verify:modality-ability-obligation`; seis pruebas. La modalidad se expresa de formas distintas según lengua y variedad; revisión pendiente. Borradores no empíricos/no gold, sin integración.

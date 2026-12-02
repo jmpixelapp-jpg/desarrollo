@@ -5,7 +5,7 @@ const a={projectId:"p",documentId:"d1",revision:1,language:"es",sourceFormat:"tx
 const b={...a,documentId:"d2",text:"Ana recibe la clave."};
 const evidence=(s,q)=>{const start=s.text.indexOf(q);return {projectId:"p",documentId:s.documentId,revision:s.revision,start,end:start+q.length,excerpt:q};};
 const work={projectId:"p",characters:[{scopedCharacterId:"d1@1::luis",sourceCharacterId:"luis",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::luis",sourceCharacterId:"luis",documentId:"d2",revision:1},{scopedCharacterId:"d1@1::ana",sourceCharacterId:"ana",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::ana",sourceCharacterId:"ana",documentId:"d2",revision:1}]};
-const continuity={projectId:"p",groups:[{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis"],status:"reviewed-continuity"},{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity"}]};
+const continuity={projectId:"p",groups:[{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis"],status:"reviewed-continuity",acceptedDecisionIds:["luis-reviewed"],conflictingDecisionIds:[]},{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity",acceptedDecisionIds:["ana-reviewed"],conflictingDecisionIds:[]}]};
 const bindings=[{scopedCharacterId:"d1@1::luis",continuityGroupId:"luis"},{scopedCharacterId:"d2@1::luis",continuityGroupId:"luis"},{scopedCharacterId:"d1@1::ana",continuityGroupId:"ana"},{scopedCharacterId:"d2@1::ana",continuityGroupId:"ana"}];
 const sourceBindings=[{documentId:"d2",revision:1,sourceId:"luis",scopedCharacterId:"d2@1::luis"}];
 const sourceEvent={eventId:"luis-learned",characterId:"luis",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:evidence(a,"Luis conoce la clave.")};
@@ -44,7 +44,7 @@ test("una adquisición supported posterior a una ambigua más antigua puede conf
 });
 
 test("no transmite conocimiento a través de un grupo de identidad en conflicto",()=>{
- const conflicted={...continuity,groups:continuity.groups.map(g=>g.groupId==="luis"?{...g,status:"identity-conflict"}:g)};
+ const conflicted={...continuity,groups:continuity.groups.map(g=>g.groupId==="luis"?{...g,status:"identity-conflict",conflictingDecisionIds:["identity-conflict-review"]}:g)};
  const r=auditNarrativeKnowledgeTransmissions({work,continuity:conflicted,snapshots:[a,b],
   documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
   characterBindings:bindings,sourceBindings,events:[sourceEvent,transfer]});

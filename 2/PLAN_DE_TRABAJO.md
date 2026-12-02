@@ -1501,3 +1501,13 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [ ] Solo después de demostrar adquisición y revisión, preparar gold humano; mantener interpretación bloqueada hasta cerrar esa etapa.
 
 **Línea base CI DATA-43:** 30/30 paquetes base presentes; corpus narrativo 0 documentos / 0 recursos. Los 291 drafts AI-assisted son QA no humano y no sustituyen datos narrativos revisados.
+
+## DATA-44 — siguiente incremento de verificación de adquisición
+
+- [x] Separar el conteo eojeol del total genérico en la auditoría de 291 textos QA.
+- [x] Exponer el conteo por 30 idiomas, 97 variantes y total; comprobar cero en las 94 variantes no coreanas.
+- [x] Verificar seis candidatos en las tres sondas coreanas (dos por variante).
+- [x] Ejecutar CI: Carpeta 2 979/979 tests y auditoría QA aprobados.
+- [ ] Continuar el intake de documentos narrativos originales de las 30 lenguas, con procedencia y revisión verificables.
+
+**Límite:** DATA-44 mide un extractor sobre datos AI-assisted de QA. No es corpus humano/empírico ni gold. La ingesta productiva permanece en 0 documentos.

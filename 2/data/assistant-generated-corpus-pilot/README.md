@@ -114,3 +114,9 @@ El auditor de Área 2 amplía las comprobaciones mecánicas más allá del pilot
 Comando: `npm --prefix 2 run audit:own-punctuation-drafts`; tests incluyen la auditoría de integridad y una mutación negativa de bytes. CI #46711320115: Área 2 909/909, auditor success, integración 2→3 15/15.
 
 Estas colecciones son borradores propios assistant-generated-original-sample, no corpus humano/empírico/gold. Revisión nativa y derechos pendientes; no se copian a manifests ni al intake. G-DATA-30 0/30, G-EXTRACT-30 0/30, interpretación BLOQUEADA.
+
+## DATA-44 — conteo específico de eojeol en la auditoría de 291 documentos
+
+La auditoría de QA registra por separado `eojeol-candidate` en la extracción de los 291 documentos y en las 97 sondas de variante. En CI del HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2`, el piloto produjo 138 candidatos eojeol en los 291 documentos; las sondas produjeron seis: dos en cada una de las tres variantes coreanas. Las otras 94 variantes registraron cero.
+
+Estos textos son originales generados por IA para QA: no son escritura humana, gold ni corpus productivo. No cambian G-DATA-30 ni G-EXTRACT-30.

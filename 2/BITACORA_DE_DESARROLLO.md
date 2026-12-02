@@ -2849,3 +2849,9 @@ La integración de áreas también verificó los recursos originales: 30 idiomas
 La integración completa se detuvo por sintaxis en `3/src/narrative-event-entity-linking.ts:36` al compilar Área 3, fuera de Carpeta 2. Carpeta 2 sí superó build y suite en el workflow independiente. No se tocaron archivos de `1/` ni `3/`.
 
 **Próxima prioridad:** desarrollar el intake de documentos narrativos propios para 30 lenguas con trazabilidad y revisión nativa, sin fingir origen humano ni usar material de terceros. Interpretación sigue bloqueada hasta que adquisición y revisión estén demostradas.
+
+## 2026-12-02 — DATA-44: métrica eojeol en el piloto 291/97
+
+Se amplió `audit-assistant-generated-corpus.mjs` para medir `eojeolCandidateCount` por idioma, variante y total sobre los 291 borradores AI-assisted, así como en las 97 sondas. CI del HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2`: Área 2 build/typecheck correcto; 979/979 tests aprobados; auditoría QA 30/97 aprobada; 138 candidatos eojeol en los 291 textos, seis en sondas (dos por cada una de las tres variantes coreanas), cero en las otras 94 variantes.
+
+El resultado es mecánico y solo QA. No es corpus humano/gold y no abre G-DATA-30, G-EXTRACT-30 ni interpretación. El intake narrativo productivo continúa en cero documentos; revisión nativa de recursos lingüísticos pendiente.

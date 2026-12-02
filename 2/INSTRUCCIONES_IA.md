@@ -562,3 +562,9 @@ Resultados confirmados en CI: Área 2 compila y su suite pasó 979/979; el audit
 No confundas paquetes lexicales/ortográficos, borradores o QA AI-assisted con corpus narrativo humano. La siguiente tarea es desarrollar el intake y revisión verificable de documentos narrativos originales para las 30 lenguas, manteniendo autoría, derechos, privacidad, variante y procedencia auténticos. Nunca falsifiques humanAuthored, aprobación o adjudicación. No interpretar antes de que los datos reales estén recibidos y validados. No tocar `1/` ni `3/` mientras se trabaja en Área 2.
 
 Ver `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md` para los resultados DATA-43 y la incidencia externa de compilación de Área 3.
+
+## 45. Continuidad DATA-44 — eojeol medido en el QA de 291 documentos
+
+La auditoría `assistant-generated-corpus-pilot` publica `eojeolCandidateCount` por idioma, variante y total sobre los 291 documentos y también sobre 97 sondas. CI en HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2`: Área 2 979/979 tests, auditoría aprobada, 138 spans eojeol en el conjunto y seis en las sondas coreanas. Las otras 94 sondas registran cero.
+
+Son datos QA originales AI-assisted, no corpus humano/gold; el intake productivo sigue en 0 documentos. Mantener esa separación y continuar P0 con la adquisición verificable de documentos narrativos propios para las 30 lenguas. No iniciar interpretación.

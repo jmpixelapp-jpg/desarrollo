@@ -1910,3 +1910,9 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 **Siguiente trabajo P0:** construir y validar la entrada de documentos originales del proyecto en las 30 lenguas, con procedencia, titular, consentimiento/derechos, privacidad, variante, género, partición y revisión nativa verificables. No fabricar autoría humana, aprobaciones, gold ni datos de producción. Primero adquisición y revisión; solo después evaluación lingüística y, al final, interpretación.
 
 **Incidencia externa al alcance:** la integración 2–3 no pudo completar las fases posteriores porque el typecheck independiente de `3/` reportó errores de sintaxis en `3/src/narrative-event-entity-linking.ts:36`. No se modificó Carpeta 3.
+
+## DATA-44 — verificación de eojeol por idioma y variante
+
+El auditor reporta `eojeolCandidateCount` separado de `textUnitCandidates` por idioma, variante y total. La CI del HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2` aprobó la suite Carpeta 2 (979/979) y la auditoría 30/97; registró 138 candidatos eojeol en los 291 documentos AI-assisted y seis en las 97 sondas (dos para cada variante coreana). Las demás 94 variantes registraron cero.
+
+**No equivale a adquisición humana:** el piloto sigue excluido del intake, no es gold ni empírico, y no incrementa ningún gate. La ingesta productiva sigue en 0 documentos narrativos. Interpretación BLOQUEADA.

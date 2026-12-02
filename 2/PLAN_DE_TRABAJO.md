@@ -1454,3 +1454,14 @@ Los controles se preservan como datos del manuscrito; no se eliminan ni se norma
 - Auditoría de borradores técnicos: success, 30 idiomas / 97 variantes; sigue siendo sintética, no corpus humano/gold.
 - Carpeta 3 typecheck falla en archivos propios de `3/src/`; integración 2→3 bloqueada, sin cambios en esa carpeta.
 - [GitHub Actions 46800881786](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46800881786).
+
+
+## DATA-39 — marcas japonesas de repetición en adquisición (paquete 0.12.90)
+
+- [x] Conservar U+3005, U+303B y U+3031–U+3035 dentro del tramo japonés precedente.
+- [x] Adjuntar las marcas hiragana/katakana U+309D–U+309E y U+30FD–U+30FE al candidato precedente.
+- [x] Añadir regresiones directas e integración de `observeNarrativeSourceSurface`.
+- [ ] Comprobar typecheck/build y suite completa de Carpeta 2 en CI del HEAD documental final.
+- [ ] Continuar la siguiente brecha funcional específica de escritura que fragmente spans de origen.
+
+Los signos repetidos no se expanden ni interpretan; el código solo preserva spans literales. Las pruebas técnicas no son corpus ni gold.

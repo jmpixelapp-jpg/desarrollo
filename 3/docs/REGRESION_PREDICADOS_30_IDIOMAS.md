@@ -142,3 +142,6 @@ La compilación del contexto de obra valida las referencias de impactos progenit
 ## Unicidad de IDs en impactos ambiguos
 
 La auditoría de propagación comprueba la unicidad de `impactId` antes de excluir impactos con estado `ambiguous`. Por tanto, un ID no puede identificar simultáneamente un impacto ambiguo y otro `supported`, ni repetirse entre dos registros ambiguos. La exclusión de registros ambiguos de las métricas y cadenas no elimina su participación en la integridad del espacio de identificadores.
+## Conteo de anotaciones con participantes en el puente verbal
+
+La métrica `annotationsWithParticipants` cuenta ahora IDs de anotación distintos, no enlaces candidato-anotación. Una anotación de predicado puede solaparse con más de un candidato verbal superficial; esos enlaces se conservan todos, pero no deben inflar el número de anotaciones. La regresión usa una anotación que abarca dos candidatos en «Ana puede ir.» y verifica que la métrica cuente una sola anotación.

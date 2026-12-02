@@ -41,7 +41,8 @@
     "verify:base-grapheme-drafts": "node scripts/verify-own-grapheme-segmentation-base-drafts.mjs",
     "create:word-segmentation-review-kit": "npm run build && node scripts/word-segmentation-review-intake.mjs --create-template",
     "audit:word-segmentation-reviews": "npm run build && node scripts/word-segmentation-review-intake.mjs --audit",
-    "verify:word-segmentation-review-intake": "npm run build && node --test tests/word-segmentation-review-intake.test.mjs"
+    "verify:word-segmentation-review-intake": "npm run build && node --test tests/word-segmentation-review-intake.test.mjs",
+    "verify:content-batch-120": "node scripts/verify-own-language-content-batch-120.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1877,3 +1877,10 @@ El workflow total terminó en failure por errores de typecheck de Carpeta 3 en `
 ## DATA-39 — marcas japonesas de repetición (2026-12-01)
 
 El extractor `source-text-units.ts` pasa a 0.4.0. En idioma declarado `ja`, marcas de repetición ideográfica/vertical y kana (`々`, `〻`, `〱–〵`, `ゝ/ゞ`, `ヽ/ヾ`) se adhieren al tramo previo, no se clasifican como puntuación ni se expanden. Se añadieron dos pruebas (módulo directo y salida integrada). Paquete 0.12.90; CI del HEAD final pendiente. Los contadores RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen sin cambio; fixtures no son corpus humano/gold.
+
+
+## DATA-39 — CI de Carpeta 2
+
+En el snapshot `5ff3df57eaed50e66e69e1bc83ddce322503f912`, CI confirmó typecheck/build de Carpeta 2 **success**, suite **964/964 aprobadas, 0 fallidas**, las dos regresiones japonesas aprobadas y auditoría técnica sintética de **30 idiomas / 97 variantes: success**. Evidencia: [workflow 46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731).
+
+El workflow global falla en typecheck de Carpeta 3 (`3/src/`), por lo que se omitió su suite e integración. No se modificó Carpeta 3. La auditoría es sintética; no es corpus humano ni gold. **RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.**

@@ -32,3 +32,10 @@ Son fixtures técnicos originales; no son corpus humano, gold ni evidencia de pr
 ## Límites y validación
 
 La regla solo se activa para `ja`; no reconoce lemas ni hace análisis morfológico o interpretación. Los spans y offsets UTF-16 siguen correspondiendo al texto fuente. Versión del extractor 0.4.0 y paquete 0.12.90. Typecheck/build/suite completa deberán quedar acreditados por CI del HEAD que contiene este cambio. Las puertas empíricas no cambian.
+
+
+## Validación CI
+
+En el snapshot `5ff3df57eaed50e66e69e1bc83ddce322503f912`, GitHub Actions verificó typecheck/build independiente de Carpeta 2: success; suite de Carpeta 2: **964/964 aprobadas, 0 fallidas**; ambas regresiones DATA-39 pasaron; auditoría técnica sintética de 30 idiomas / 97 variantes: success.
+
+El workflow global terminó en failure por errores TypeScript de Carpeta 3 en archivos bajo `3/src/`; se omitieron la suite e integración de esa área. No se modificó Carpeta 3. [Workflow 46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731). La auditoría es sintética, no corpus humano/gold y no cambia las puertas.

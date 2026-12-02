@@ -2786,3 +2786,14 @@ Se ejecutó [Area 2-3 narrative integration #46800881786](https://github.com/jmp
 **Validación:** pruebas escritas; typecheck/build y suite completa pendientes de CI del HEAD documental final. Fixtures propias, no corpus humano, gold ni evaluación de idioma/variante.
 
 **Puertas:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.
+
+
+## DATA-39 — resultados CI (snapshot 5ff3df57)
+
+Se ejecutó [Area 2-3 narrative integration #46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731) sobre el snapshot que ya incluía el código y pruebas DATA-39.
+
+**Resultados de Carpeta 2:** typecheck/build success; suite **964/964 aprobadas, 0 fallidas**; las dos regresiones japonesas pasaron; auditoría de QA sintético 30 idiomas / 97 variantes success.
+
+**Fallo externo:** el workflow global termina en failure por errores TypeScript en `3/src/`; suite e integración de Carpeta 3 omitidas. No se modificó Carpeta 3.
+
+**Alcance:** borradores sintéticos, no corpus humano ni gold. No acredita precisión por variante. Puertas sin cambio: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.

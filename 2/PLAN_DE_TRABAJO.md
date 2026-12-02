@@ -1461,7 +1461,16 @@ Los controles se preservan como datos del manuscrito; no se eliminan ni se norma
 - [x] Conservar U+3005, U+303B y U+3031–U+3035 dentro del tramo japonés precedente.
 - [x] Adjuntar las marcas hiragana/katakana U+309D–U+309E y U+30FD–U+30FE al candidato precedente.
 - [x] Añadir regresiones directas e integración de `observeNarrativeSourceSurface`.
-- [ ] Comprobar typecheck/build y suite completa de Carpeta 2 en CI del HEAD documental final.
+- [x] CI del snapshot `5ff3df57eaed50e66e69e1bc83ddce322503f912`: typecheck/build de Carpeta 2 success; suite **964/964, 0 fallidas**; auditoría sintética 30 idiomas / 97 variantes success. Workflow global falla en Carpeta 3; run 46801494731.
 - [ ] Continuar la siguiente brecha funcional específica de escritura que fragmente spans de origen.
 
 Los signos repetidos no se expanden ni interpretan; el código solo preserva spans literales. Las pruebas técnicas no son corpus ni gold.
+
+
+### Evidencia CI DATA-39
+
+- Carpeta 2 typecheck/build: success.
+- Suite Carpeta 2: **964/964**, cero fallos; las dos pruebas japonesas nuevas pasaron.
+- Auditoría técnica sintética: 30 idiomas / 97 variantes, success; no constituye corpus humano/gold.
+- Carpeta 3 falla en su propio typecheck y bloquea su suite/integración; no se modificó.
+- [Workflow 46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731).

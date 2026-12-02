@@ -184,6 +184,8 @@ export function analyzeNarrativeDocumentContinuity(
       "La continuidad entre documentos depende de entityId estables y previamente resueltos; este módulo no reconcilia personajes ni alias.",
       "Una coincidencia de entityId entre documentos es una identidad upstream asumida para el análisis, no una correferencia demostrada por este módulo.",
       "Las formas literales distintas bajo un mismo entityId se exponen como multiple-forms-unverified; no se presumen alias válidos ni se fusionan o separan identidades a partir del texto superficial.",
+      "Este contrato solo recibe fragmentos literales y metadatos de atribución; no contiene atributos semánticos de identidad (por ejemplo edad, parentesco o biografía), por lo que no puede confirmar contradicciones entre descripciones. La ausencia de variación literal tampoco demuestra identidad.",
+      "Una forma distinta es una señal para revisión, no una contradicción semántica ni una prueba de alias; las menciones ambiguas permanecen excluidas del agrupamiento.",
       "Las menciones ambiguas se excluyen y no se usan para unir identidades.",
       "El orden de documentos es exactamente el orden recibido; no se infiere cronología a partir de nombres, fechas o contenido.",
       "El resultado mide presencia de una entidad en varios documentos; no evalúa evolución psicológica, cambios de rol, continuidad temporal ni coherencia de la trama."

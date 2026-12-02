@@ -33,3 +33,24 @@ test("un conjunto de lecturas exclusivamente supported conserva ese estado",()=>
  const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});
  assert.equal(r.findings[0].status,"supported");
 });
+
+test("exige attributionId para una lectura atribuida a un personaje",()=>{
+ const a=annotation();a.readings[0].attribution="character";
+ assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));
+ a.readings[0].attributionId="character-ana";
+ const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});
+ assert.equal(r.findings[0].readings[0].attributionId,"character-ana");
+});
+test("exige attributionId para una fuente externa",()=>{
+ const a=annotation();a.readings[0].attribution="external-source";
+ assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));
+ a.readings[0].attributionId="source-report-1";
+ const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});
+ assert.equal(r.findings[0].readings[0].attribution,"external-source");
+});
+test("no exige identidad externa para narrador o atribución no especificada",()=>{
+ const a=annotation();a.readings[0].attribution="narrator";
+ assert.doesNotThrow(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));
+ a.readings[0].attribution="unspecified";
+ assert.doesNotThrow(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));
+});

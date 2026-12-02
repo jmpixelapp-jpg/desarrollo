@@ -1,3 +1,17 @@
+## Integración editorial → coherencia global — 2026-12-01
+
+Se amplió la demo ejecutable para probar el puente público entre hallazgos editoriales y auditoría global, en vez de construir observaciones narrativas directamente en el script.
+
+- `scripts/run-global-coherence-demo.mjs` ahora crea dos hallazgos tipados mediante `createEditorialFinding`, con evidencia exacta, categoría de continuidad, sujeto y cronología.
+- Los hallazgos pasan por `adaptEditorialFindingsForGlobalCoherence`; el script exige dos observaciones y cero omisiones antes de construir el DTO de transporte.
+- La operación sigue ejecutándose mediante `LiteraryOperationExecutor`, resolución documental y `createSnapshotLiteraryHandlerRegistry()`.
+- La prueba ahora comprueba el identificador del productor del adaptador y conserva las aserciones sobre 2 observaciones, 2 auditorías, 1 vínculo y la señal de contradicción.
+- Documentación actualizada en `docs/DEMO_EJECUTABLE_COHERENCIA_GLOBAL.md`.
+
+Commits: `2eaf73f2af790bd3af9cd59ea9fda8bccc0f05ef` (script), `b7548c4f2bbc6444ed7175977ad2acd352f9f456` (test), `6dcd862d8bf0f308d3618f27667ac21c88fa9891` (documentación).
+
+**Límite:** esta demo consume hallazgos ya anotados; no extrae entidades ni descubre contradicciones desde el texto. El escenario sigue siendo sintético y español. No acredita comprensión multilingüe, corpus humano, creación de mundo/idioma ficticio ni render cartográfico. Los cambios están publicados, pero no se ejecutó npm/CI en esta sesión; no marcar como validado.
+
 ## Corrección estática del escáner de delimitadores — 2026-12-01
 
 En revisión del propio cambio se detectó que el helper `add()` aplica `baseOffset` internamente. El escáner ahora le pasa offsets relativos para evitar doble suma; además, el mapa inverso de delimitadores usa tuplas readonly explícitas para TypeScript estricto. Corrección publicada en `2ee65f73` y `ef44c36c`. La prueba de offset con emoji está diseñada para detectar la regresión. CI sigue sin resultado observable; no declarar validado.

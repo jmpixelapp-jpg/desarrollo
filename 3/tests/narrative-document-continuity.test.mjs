@@ -141,4 +141,6 @@ test("exposes different surface forms under one upstream ID without treating the
   assert.deepEqual(character.observedForms, ["Ana", "Eva"]);
   assert.equal(character.surfaceVariationStatus, "multiple-forms-unverified");
   assert.ok(result.limitations.some(item => item.includes("no se presumen alias válidos")));
+  assert.ok(result.limitations.some(item => item.includes("no contiene atributos semánticos")));
+  assert.ok(result.limitations.some(item => item.includes("no demuestra identidad")));
 });

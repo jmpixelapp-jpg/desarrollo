@@ -64,22 +64,28 @@ export function connectNarrativePronounsToEvents(input: {
     throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
   }
   const { snapshot, signalReport, entityLinkReport } = input;
-  const eventById = new Map(signalReport.eventCandidates.map(event => [event.id, event]));
-  if (eventById.size !== signalReport.eventCandidates.length) {
-    throw new RangeError("El informe repite identificadores de acontecimientos.");
+  if (!Array.isArray(signalReport.sentences)) {
+    throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }
+  const eventById = new Map<string, typeof signalReport.eventCandidates[number]>();
   for (const event of signalReport.eventCandidates) {
     if (!event || typeof event.id !== "string" || !event.id.trim() ||
+        eventById.has(event.id) || !Number.isSafeInteger(event.sentenceIndex) ||
         !validEvidence(event.evidence, snapshot)) {
-      throw new RangeError("Un acontecimiento no coincide con el snapshot exacto.");
+      throw new RangeError("Acontecimiento mal formado, duplicado o ajeno al snapshot exacto.");
     }
-    const sentence = signalReport.sentences.find(s => s.index === event.sentenceIndex);
+    const sentence = signalReport.sentences.find(s => s && s.index === event.sentenceIndex);
     if (!sentence || !sameEvidence(sentence.evidence, event.evidence)) {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
     }
+    eventById.set(event.id, event);
   }
   const linksByEvent = new Map<string, typeof entityLinkReport.links[number][]>();
   for (const link of entityLinkReport.links) {
+    if (!link || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
+        !link.entityId.trim() || link.entityKind !== "character") {
+      throw new TypeError("Enlace evento-entidad mal formado; se requiere una entidad personaje.");
+    }
     const event = eventById.get(link.eventId);
     if (!event || !sameEvidence(link.eventEvidence, event.evidence) ||
         !validEvidence(link.mentionEvidence, snapshot) ||

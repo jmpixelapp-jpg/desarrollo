@@ -22,7 +22,7 @@ Las cinco decisiones concluyentes requieren evidencia `supported` en ambos extre
 ## Integridad y cautelas
 
 - Se valida cada evidencia contra el snapshot exacto.
-- Se exige orden documental ascendente según el orden de snapshots recibido.
+- Se exige orden documental ascendente según el orden de snapshots recibido y, dentro de un mismo documento, orden textual creciente. Cada afirmación debe coincidir con el documento y revisión exactos del personaje vinculado.
 - Se exige binding explícito de ambos entityId.
 - Se rechazan pares duplicados y decisiones sin justificación.
 - `decisionSource: human` es una declaración del productor; no autentica la identidad del revisor.
@@ -31,7 +31,7 @@ Las cinco decisiones concluyentes requieren evidencia `supported` en ambos extre
 
 ## Pruebas
 
-Siete grupos de pruebas sintéticas originales: transición de título; decisión indeterminada; rechazo de fuente no humana; orden incorrecto; evidencia ambigua; personajes en grupos separados; evidencia modificada.
+Nueve grupos de pruebas sintéticas originales: transición de título; decisión indeterminada; rechazo de fuente no humana; orden documental incorrecto; evidencia ambigua; personajes en grupos separados; evidencia modificada; binding a personaje de otro documento; orden de offsets dentro de un mismo documento.
 
 Los fixtures no son corpus auténtico ni validación lingüística humana.
 

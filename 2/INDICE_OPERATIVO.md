@@ -110,3 +110,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Matriz por tag](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): 97 filas con la distribución actual.
 - Ejecutar: `npm --prefix 2 run prepare:written-corpus-30`.
 - Siguiente trabajo: presupuestos parciales, offsets/rangos pendientes y textos largos adicionales por variante.
+
+
+## DATA-60 — tres párrafos en las 97 narraciones largas
+- [Ficha DATA-60](docs/DATA_60_LONG_FORM_DEPTH_97_TAGS.md): dos párrafos originales nuevos en cada uno de los 67 textos regionales.
+- Corpus: 485 documentos únicos; 97 narraciones largas, todas con tres párrafos.
+- Ejecutor: cinco documentos por tag y métricas `paragraphCount` / `longFormStructure`.
+- Paquete Área 2: 0.25.0; CI pendiente de confirmación.

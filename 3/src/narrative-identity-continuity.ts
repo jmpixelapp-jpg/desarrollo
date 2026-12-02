@@ -17,6 +17,17 @@ export interface NarrativeIdentityContinuityReport {
  readonly counts: Readonly<{groups:number; linkedCharacters:number; unlinkedCharacters:number; conflictingGroups:number; unresolvedDecisions:number}>;
  readonly limitations: readonly string[];
 }
+function requireCanonicalId(value:unknown,label:string):asserts value is string{
+ if(typeof value!=="string"||!value.trim()||value!==value.trim()||value.length>512)throw new TypeError(label+" debe ser un identificador canónico.");
+}
+function validateLinkEvidence(evidence:unknown,projectId:string,documentId:string,revision:number,label:string):void{
+ if(!evidence||typeof evidence!=="object")throw new TypeError(label+" debe contener evidencia.");
+ const e=evidence as {projectId?:unknown;documentId?:unknown;revision?:unknown;start?:unknown;end?:unknown;excerpt?:unknown};
+ if(e.projectId!==projectId||e.documentId!==documentId||e.revision!==revision||
+  !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||(e.start as number)<0||(e.end as number)<=(e.start as number)||
+  typeof e.excerpt!=="string"||e.excerpt.length!==(e.end as number)-(e.start as number))
+  throw new RangeError(label+" no corresponde al proyecto, documento, revisión y rango declarados.");
+}
 /** Agrupa solo enlaces same-entity declarados; conserva IDs y detecta contradicciones internas. */
 export function buildNarrativeIdentityContinuity(input: {
  readonly work: NarrativeWorkContextReport;
@@ -31,7 +42,10 @@ export function buildNarrativeIdentityContinuity(input: {
  const find=(id:string):string=>{let current=id;const path:string[]=[];while(true){const p=parent.get(current);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===current)break;path.push(current);current=p;}for(const member of path)parent.set(member,current);return current;};
  const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
  const decisionIds=new Set<string>(); const pairs=new Set<string>();
- for(const link of input.review.links){
+ for(const [index,link] of input.review.links.entries()){
+  if(!link||typeof link!=="object")throw new TypeError("Enlace de revisión inválido en índice "+index+".");
+  requireCanonicalId(link.decisionId,"decisionId");requireCanonicalId(link.leftScopedCharacterId,"leftScopedCharacterId");requireCanonicalId(link.rightScopedCharacterId,"rightScopedCharacterId");
+  requireCanonicalId(link.reviewerId,"reviewerId");requireCanonicalId(link.reviewReference,"reviewReference");
   if(link.reviewStatus!=="human-review-declared") throw new RangeError("La revisión contiene un estado de revisión no admitido.");
   if(!["same-entity","different-entities","undetermined"].includes(link.status)) throw new TypeError("La revisión contiene un estado de identidad no admitido.");
   if(decisionIds.has(link.decisionId)) throw new RangeError("decisionId duplicado en el informe de revisión."); decisionIds.add(link.decisionId);
@@ -40,6 +54,9 @@ export function buildNarrativeIdentityContinuity(input: {
   find(link.leftScopedCharacterId); find(link.rightScopedCharacterId);
   const left=characterById.get(link.leftScopedCharacterId)!;const right=characterById.get(link.rightScopedCharacterId)!;
   if(left.documentId===right.documentId||link.leftDocumentId!==left.documentId||link.rightDocumentId!==right.documentId) throw new RangeError("Los extremos documentales de la decisión no coinciden con los personajes inventariados.");
+  if(!Array.isArray(link.evidence)||link.evidence.length!==2)throw new RangeError("Cada enlace debe conservar las dos evidencias documentales.");
+  validateLinkEvidence(link.evidence[0],input.work.projectId,left.documentId,left.revision,"evidence[0]");
+  validateLinkEvidence(link.evidence[1],input.work.projectId,right.documentId,right.revision,"evidence[1]");
   if(link.status==="same-entity") union(link.leftScopedCharacterId,link.rightScopedCharacterId);
  }
  const members=new Map<string,string[]>();

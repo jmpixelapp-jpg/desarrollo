@@ -106,3 +106,8 @@ La prioridad ya no se limita a candidatos que empiezan en el mismo offset. Si un
 ## Auditoría adicional de expresiones contenidas
 
 La comparación de inventarios generó nuevas regresiones sintéticas: danés `må gerne` debe prevalecer sobre la coincidencia contenida `må`, y tailandés `เป็นไปได้` debe prevalecer sobre `ได้`. Un control con danés `måske` comprueba que una secuencia que solo comparte prefijo no se detecta dentro de una palabra. La comparación de cadenas es una herramienta de auditoría, no una prueba de que las expresiones sean semánticamente equivalentes ni de que el inventario sea exhaustivo.
+
+
+## Homógrafos no modales conocidos
+
+El detector modal añade `lexicalContextRisk`. En el inventario inglés marca `can`, `may` y `must` como `known-nonmodal-homograph-possible`, porque pueden aparecer también como sustantivos u otros usos no modales. No interpreta el contexto ni elige una lectura: el candidato permanece léxico y requiere revisión. Las demás formas reciben `no-specific-homograph-flag`, que significa únicamente que no hay una regla específica implementada, no que estén libres de ambigüedad. El linker propaga la marca. Las pruebas son sintéticas y no equivalen a evaluación lingüística humana.

@@ -34,6 +34,7 @@ test("adquisiciones más recientes empatadas no se resuelven por orden de entrad
  assert.equal(r.findings[0].status,"source-acquisition-order-tied");
  assert.equal(r.counts.priorAcquisitions,0);
  assert.equal(r.counts.ambiguous,1);
+ assert.equal(r.counts.orderTies,1);
 });
 test("una adquisición supported posterior a una ambigua más antigua puede confirmar la última observación",()=>{
  const oldAmbiguous={...sourceEvent,eventId:"luis-old-uncertain",chronologyOrder:0,status:"ambiguous"};

@@ -48,7 +48,8 @@ export function auditMultilingualClauseRelations(input:{
   if(r.connectiveEvidence){verify(r.connectiveEvidence,s,"connectiveEvidence");
    if(r.connectiveEvidence.start<r.relationEvidence.start||r.connectiveEvidence.end>r.relationEvidence.end)
     throw new RangeError("El conector debe quedar dentro de la evidencia de relación.");}
-  counts[r.relationType]++;
+  const relationType=r.relationType as ClauseRelationType;
+  counts[relationType]++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
   findings.push(Object.freeze({...r,headPredicateEvidence:Object.freeze({...head.predicateEvidence}),
    dependentPredicateEvidence:Object.freeze({...dependent.predicateEvidence}),

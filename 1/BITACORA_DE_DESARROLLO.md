@@ -2182,3 +2182,11 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - Recuperación de bloqueo preexistente en Carpeta 1: corregidos escapes literales en plantillas de 1/scripts/verify-own-relative-complement-60.mjs, que impedían cargar sus pruebas. Commit: 5d4108dff73ede1f5cccbefaebb938f21e6dcc77.
 - Estado global de CI: workflow #46801357232 falló después, en typecheck de Carpeta 3; no atribuirlo a Carpeta 1. Los pasos de interpretación y de integración posterior fueron omitidos.
 - Estado de fase: RUNTIME-30 sigue abierto; se añadió una subcapacidad de seguridad Unicode, no se cerró el runtime de los 30 idiomas.
+
+## 2026-12-02 — Prueba de controles bidi a través del pipeline canónico
+
+- Se amplió tests/runtime-30-integration.test.mjs con dos escenarios mixtos inglés/hebreo: isolate RTL equilibrado y isolate RTL abierto.
+- El texto recorre segmentTextDocument → buildCanonicalTextDocumentModel → profileUnicodeScriptAndDirection; se comprueba direction.controlAudit y el offset UTF-16 absoluto de la apertura no cerrada.
+- CI #46801614344, commit faeac7968ca93625ef4c60aa913bba55de807785: typecheck/build de Carpeta 1 PASS; suite de Carpeta 1 PASS.
+- Workflow global #46801614344: fallo independiente en typecheck de Carpeta 3; pasos posteriores omitidos. No etiquetar la integración global como PASS.
+- La implementación sigue siendo una auditoría estructural de controles explícitos, no UBA completo ni renderizado bidi. RUNTIME-30 no está cerrado.

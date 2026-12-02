@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { connectNarrativePronounsToEvents } from "../dist/index.js";
+
+const text = "Ana abrió la puerta. Ella salió.";
+const snapshot = { projectId: "p", documentId: "d", revision: 1, language: "es", sourceFormat: "txt", text };
+const evidence = (start, end) => ({ projectId: "p", documentId: "d", revision: 1, start, end, excerpt: text.slice(start, end) });
+const sentence = evidence(0, 20);
+const event = { id: "e1", sentenceIndex: 0, evidence: sentence, kind: "action", status: "candidate",
+  predicateSignals: [], temporalSignals: [], negationSignals: [], participantReferenceSignals: [], dialogueSignals: [] };
+const report = { language: "es", sentenceCount: 2, dialogueSpanCount: 0, eventCandidateCount: 1,
+  signals: [], sentences: [{ index: 0, evidence: sentence }, { index: 1, evidence: evidence(21, text.length) }],
+  eventCandidates: [event], limitations: [] };
+const mention = evidence(0, 3);
+const links = { links: [{ eventId: "e1", eventEvidence: sentence, entityId: "ana", entityKind: "character",
+  mentionEvidence: mention, status: "candidate", relation: "co-occurs-in-sentence", semanticRole: "not-assessed" }],
+  linkedEventCount: 1, unlinkedEventCount: 0, ambiguousLinkCount: 0, limitations: [] };
+const reference = (overrides = {}) => ({ findingId: "f1", role: "speaker", pronoun: "Ella",
+  pronounEvidence: evidence(21, 25), candidates: [{ entityId: "ana", entityKind: "character" }],
+  candidateStatus: "single-candidate", resolutionStatus: "not-confirmed", reviewStatus: "candidate", ...overrides });
+const run = (references = [reference()], signalReport = report, entityLinkReport = links) =>
+  connectNarrativePronounsToEvents({ snapshot, references, signalReport, entityLinkReport });
+
+test("provides co-location context without confirming a pronoun antecedent", () => {
+  const result = run([reference({ pronounEvidence: evidence(4, 9) })]);
+  assert.deepEqual(result.items[0].coLocatedCandidateEntityIds, ["ana"]);
+  assert.equal(result.items[0].status, "candidate");
+  assert.equal(result.items[0].resolutionStatus, "not-confirmed");
+  assert.equal(result.items[0].semanticRole, "not-assessed");
+});
+test("does not link a pronoun outside every event", () => {
+  const result = run();
+  assert.equal(result.items[0].status, "unmatched");
+  assert.deepEqual(result.items[0].coLocatedCandidateEntityIds, []);
+});
+test("marks multiple containing events and ambiguous upstream evidence as ambiguous", () => {
+  const second = { ...event, id: "e2", sentenceIndex: 0 };
+  const multi = { ...report, eventCandidates: [event, second] };
+  assert.equal(run([reference({ pronounEvidence: evidence(4, 9) })], multi,
+    { ...links, links: [...links.links, { ...links.links[0], eventId: "e2" }] }).items[0].status, "ambiguous");
+  const ambiguousLinks = { ...links, links: [{ ...links.links[0], status: "ambiguous" }] };
+  assert.equal(run([reference({ pronounEvidence: evidence(4, 9) })], report, ambiguousLinks).items[0].status, "ambiguous");
+});
+test("preserves unresolved references without attempting event matching", () => {
+  const result = run([reference({ candidateStatus: "unresolved", candidates: [] })]);
+  assert.equal(result.items[0].status, "unresolved");
+  assert.equal(result.unresolvedCount, 1);
+});
+test("rejects mismatched snapshots, event evidence and duplicate finding IDs", () => {
+  const wrongLinks = { ...links, links: [{ ...links.links[0], mentionEvidence: { ...mention, revision: 2 } }] };
+  assert.throws(() => run([reference({ pronounEvidence: evidence(4, 9) })], report, wrongLinks), /snapshot/u);
+  const wrongReport = { ...report, eventCandidates: [{ ...event, evidence: { ...sentence, excerpt: "other" } }] };
+  assert.throws(() => run([], wrongReport, links), /snapshot|oración/u);
+  assert.throws(() => run([reference(), reference()]), /duplicada/u);
+});

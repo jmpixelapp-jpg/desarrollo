@@ -49,6 +49,28 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
   unresolved: Object.freeze([])
 });
 
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+function validEvidence(e: NarrativeEventCandidate["evidence"]): boolean {
+  return !!e && typeof e.projectId === "string" && e.projectId.length > 0 &&
+    e.projectId === e.projectId.trim() && e.projectId.length <= 256 &&
+    typeof e.documentId === "string" && e.documentId.length > 0 &&
+    e.documentId === e.documentId.trim() && e.documentId.length <= 256 &&
+    Number.isSafeInteger(e.revision) && e.revision >= 0 &&
+    Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
+    e.start >= 0 && e.end > e.start &&
+    typeof e.excerpt === "string" && e.excerpt.length === e.end - e.start &&
+    !splitsSurrogatePair(e.excerpt, 0) && !splitsSurrogatePair(e.excerpt, e.excerpt.length);
+}
 function classifyCue(value: string): NarrativeTemporalRelation {
   const normalized = value.normalize("NFC").toLocaleLowerCase();
   const matches = (Object.keys(CUES) as NarrativeTemporalRelation[])
@@ -90,10 +112,14 @@ export function identifyNarrativeTemporalRelationCandidates(
   const sameSnapshot = (a: NarrativeEventCandidate["evidence"], b: NarrativeEventCandidate["evidence"]) =>
     a.projectId === b.projectId && a.documentId === b.documentId &&
     a.revision === b.revision;
+  const snapshotKeys = new Set([...sentences.values()].map(s =>
+    JSON.stringify([s.evidence.projectId, s.evidence.documentId, s.evidence.revision])
+  ));
+  if (snapshotKeys.size > 1) {
+    throw new RangeError("Todas las oraciones deben pertenecer al mismo snapshot documental.");
+  }
   const matchesText = (e: NarrativeEventCandidate["evidence"]) =>
-    Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
-    e.start >= 0 && e.end > e.start && e.end <= sentencesTextLength &&
-    typeof e.excerpt === "string";
+    validEvidence(e) && e.end <= sentencesTextLength;
   // El informe mantiene cada señal dos veces: en la lista global y en su oración.
   // Se exige identidad estructural para impedir que ambas vistas diverjan.
   const globalSignals = new Map<string, NarrativeSignal>();
@@ -104,6 +130,7 @@ export function identifyNarrativeTemporalRelationCandidates(
         !signal.evidence || !matchesText(signal.evidence)) {
       throw new TypeError("El informe contiene señales globales mal formadas o IDs duplicados.");
     }
+    requireCanonicalId(signal.id, "signal.id");
     const sentence = sentences.get(signal.sentenceIndex);
     if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
         signal.evidence.start < sentence.evidence.start ||
@@ -160,6 +187,7 @@ export function identifyNarrativeTemporalRelationCandidates(
         event.evidence.excerpt !== sentence.evidence.excerpt) {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
     }
+    requireCanonicalId(event.id, "event.id");
     eventIds.add(event.id);
     if (bySentence.has(event.sentenceIndex)) {
       throw new RangeError("El informe contiene más de un candidato de acontecimiento por oración.");
@@ -176,6 +204,7 @@ export function identifyNarrativeTemporalRelationCandidates(
         !matchesText(signal.evidence)) {
       throw new TypeError("Una señal temporal tiene ID, valor o evidencia inválidos.");
     }
+    requireCanonicalId(signal.id, "temporalSignal.id");
     const sentence = sentences.get(signal.sentenceIndex);
     if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
         signal.evidence.start < sentence.evidence.start ||

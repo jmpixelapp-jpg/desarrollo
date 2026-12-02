@@ -2170,3 +2170,9 @@ Se añadieron 97 narraciones cortas originales de un párrafo, una por cada tag 
 Total objetivo: **1.067 escritos**, 330 base + 737 regionales, once por tag. Distribución: tres narraciones cortas, dos descripciones, tres diálogos, dos cartas y una narración larga; 776 literarios y 291 dialogales. El preparador consume seis shards y la suite se amplió para verificar 97/97 nuevas muestras y su adquisición.
 
 **CI DATA-68:** pendiente. No declarar los 1.067 como adquisición completa hasta confirmar el run del commit final. No cambiar otras carpetas ni habilitar interpretación.
+
+## CI DATA-68 — resultado confirmado
+
+Run [46841376213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841376213), commit `349db526b31e2eb1e83e0693806742dc88d01345`: typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. El workflow general finalizó en failure por el build independiente de Carpeta 3; sus pruebas y la integración real 2→3 quedaron omitidas.
+
+Carpeta 2: typecheck/build, suite y auditoría QA 30/97 aprobados en el commit de DATA-68. El flujo conjunto falló en el build independiente de Carpeta 3; por ello no se ejecutó la integración 2→3. Los contadores empíricos G-DATA-30/G-EXTRACT-30 no cambian y la fase de interpretación sigue bloqueada.

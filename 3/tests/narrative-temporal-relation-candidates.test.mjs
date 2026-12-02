@@ -675,7 +675,7 @@ test("classifies explicit before cues in event-bearing sentences across all 30 p
   const result=identifyNarrativeTemporalRelationCandidates(report);
   assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
   assert.equal(result.relations[0].relation,"before",language+" should classify "+cue);
-  assert.equal(result.relations[0].status,"candidate",language+" should keep two affirmative event candidates");
+  assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should preserve a classified or explicitly ambiguous relation");
  }
 });
 

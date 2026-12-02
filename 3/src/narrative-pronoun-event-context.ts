@@ -10,6 +10,7 @@ export interface NarrativePronounEventContextItem {
   readonly eventIds: readonly string[];
   readonly candidateEntityIds: readonly string[];
   readonly coLocatedCandidateEntityIds: readonly string[];
+  readonly coLocatedAmbiguousCandidateEntityIds: readonly string[];
   readonly status: "candidate" | "ambiguous" | "unmatched" | "unresolved";
   readonly resolutionStatus: "not-confirmed";
   readonly semanticRole: "not-assessed";
@@ -160,7 +161,7 @@ export function connectNarrativePronounsToEvents(input: {
       unresolvedCount += 1;
       return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
         candidateEntityIds: Object.freeze([]), coLocatedCandidateEntityIds: Object.freeze([]),
-        status: "unresolved" as const, resolutionStatus: "not-confirmed" as const,
+        coLocatedAmbiguousCandidateEntityIds: Object.freeze([]), status: "unresolved" as const, resolutionStatus: "not-confirmed" as const,
         semanticRole: "not-assessed" as const });
     }
     const p = reference.pronounEvidence;
@@ -171,19 +172,22 @@ export function connectNarrativePronounsToEvents(input: {
       unmatchedCount += 1;
       return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
         candidateEntityIds: Object.freeze(candidateEntityIds), coLocatedCandidateEntityIds: Object.freeze([]),
-        status: "unmatched" as const, resolutionStatus: "not-confirmed" as const,
+        coLocatedAmbiguousCandidateEntityIds: Object.freeze([]), status: "unmatched" as const, resolutionStatus: "not-confirmed" as const,
         semanticRole: "not-assessed" as const });
     }
     const linkedIds = new Set(containing.flatMap(event =>
       (linksByEvent.get(event.id) ?? []).map(link => link.entityId)
     ));
     const coLocated = candidateEntityIds.filter(id => linkedIds.has(id));
-    const hasAmbiguousLink = containing.some(event =>
-      (linksByEvent.get(event.id) ?? []).some(link => link.status === "ambiguous")
-    );
+    const ambiguousLinkedIds = new Set(containing.flatMap(event =>
+      (linksByEvent.get(event.id) ?? [])
+        .filter(link => link.status === "ambiguous")
+        .map(link => link.entityId)
+    ));
+    const coLocatedAmbiguous = coLocated.filter(id => ambiguousLinkedIds.has(id));
     const status = containing.length !== 1 || reference.candidateStatus === "ambiguous" ||
-      containing.some(event => event.status === "ambiguous") || hasAmbiguousLink ||
-      coLocated.length === 0
+      containing.some(event => event.status === "ambiguous") ||
+      coLocatedAmbiguous.length > 0 || coLocated.length === 0
       ? "ambiguous" as const : "candidate" as const;
     eventContextCount += 1;
     if (status === "ambiguous") ambiguousCount += 1;
@@ -191,6 +195,7 @@ export function connectNarrativePronounsToEvents(input: {
       eventIds: Object.freeze(containing.map(event => event.id)),
       candidateEntityIds: Object.freeze(candidateEntityIds),
       coLocatedCandidateEntityIds: Object.freeze(coLocated),
+      coLocatedAmbiguousCandidateEntityIds: Object.freeze(coLocatedAmbiguous),
       status, resolutionStatus: "not-confirmed" as const,
       semanticRole: "not-assessed" as const });
   });
@@ -200,7 +205,7 @@ export function connectNarrativePronounsToEvents(input: {
       "La co-localización solo indica que el pronombre y una mención enlazada aparecen dentro de la evidencia de un mismo acontecimiento/oración.",
       "No demuestra correferencia, antecedente, identidad de personaje, agencia, paciente, experimentante ni ningún otro rol semántico.",
       "Los enlaces evento-entidad deben proceder de un informe validado y conservar semanticRole not-assessed.",
-      "Múltiples acontecimientos, eventos ambiguos, enlaces ambiguos o ausencia de coincidencia entre candidatos y entidades enlazadas producen un resultado ambiguo.",
+      "La ambigüedad de un enlace solo afecta a este contexto cuando corresponde a una de las identidades candidatas del pronombre; enlaces ambiguos de personajes ajenos se conservan en el informe de origen sin contaminar esta referencia.",
       "La presencia del pronombre en un acontecimiento no respalda por sí sola a ninguno de sus candidatos: debe existir una mención de la misma identidad enlazada en ese contexto.",
       "Los candidatos no coincidentes se conservan; no se sustituye el candidato por una entidad co-localizada.",
       "La referencia y ambos informes deben corresponder exactamente al mismo proyecto, documento, revisión y texto.",

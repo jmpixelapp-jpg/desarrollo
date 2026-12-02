@@ -72,6 +72,9 @@ export function connectNarrativePronounsToEvents(input: {
   const { snapshot, signalReport, entityLinkReport } = input;
   requireCanonicalId(snapshot.projectId, "snapshot.projectId");
   requireCanonicalId(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
+    throw new TypeError("snapshot.revision debe ser un entero seguro no negativo.");
+  }
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }

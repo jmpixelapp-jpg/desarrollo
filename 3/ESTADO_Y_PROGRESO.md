@@ -407,3 +407,9 @@
 - Se conserva el acontecimiento previo más cercano como referencia provisional, pero cuando hay más de un acontecimiento anterior posible, la relación queda `ambiguous`. El motor ya no presenta una elección heurística de antecedente como inequívoca.
 - Se añadió una prueba sintética con dos acontecimientos anteriores y un marcador `Later`; verifica que se conserva la evidencia del antecedente más cercano, pero sin elevar la relación a candidata confirmada.
 - Commits: motor `7fdf80047da2172181d0c35e5b3355bf7ac92e76`; prueba `9382839f7aacb76f90f79622a3084bb03d1f9993`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — registro de marcadores temporales sin acontecimiento ancla
+
+- Corregido el contador `unresolvedCueCount`: si una señal temporal aparece en una oración sin acontecimiento candidato, ahora se cuenta explícitamente como no resuelta y no se inventa una relación con un acontecimiento anterior.
+- Se añadió una prueba sintética para «Mara opened the door. Later, in the evening.»: espera cero relaciones, cero eventos con marcador anclado y una señal temporal no resuelta.
+- Commits: motor `7f3ae02d7ed438794b062fc38d4ad3c09d847524`; prueba `080e5974307dc8a2d2a0ca07cca1a21066181e6d`. Pruebas no ejecutadas; CI no confirmado.

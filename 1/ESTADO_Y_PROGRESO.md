@@ -2408,3 +2408,15 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - **Prevalidación:** 60 filas, 30/30 idiomas, 60 IDs únicos, 30 por clase; todos los spans coinciden con las subcadenas UTF-16 durante la generación. Node/npm, suite y CI de este commit no se ejecutaron desde el entorno de edición.
 - **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y no integrado a paquetes.
 - **Siguiente lote:** 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar.
+
+
+## OWN-BASE-COMPARISON-QUANTITY-60 — contenido original en 30 idiomas (2026-12-01)
+
+- **Datos:** `data/own-language-packs/drafts/own-original-comparison-quantity-60-v0.1.0.jsonl`.
+- **Cobertura:** 60 registros; 30 idiomas base; 30 comparativos de grado y 30 de cuantificación de cantidad pequeña/restringida.
+- **Anotación:** construcción comparativa, elemento comparado y estándar; marcador cuantificador y alcance nominal; spans UTF-16, tags, escritura y dirección.
+- **IDs:** 60 nuevos y únicos, espacio `own-base-ext11-{code}-...`.
+- **Soporte:** verificador `scripts/verify-own-comparison-quantity-60.mjs`, cuatro pruebas `tests/own-comparison-quantity-60.test.mjs`, comando `npm run verify:comparison-quantity`, ficha `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`.
+- **Prevalidación:** 60 filas, 30/30 idiomas, 60 IDs únicos, 30 por clase y subcadenas que coinciden con sus offsets UTF-16. Node/npm, pruebas y CI para este lote no se han ejecutado desde el entorno de edición.
+- **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y no integrado.
+- **Siguiente lote:** 60 ejemplos de relaciones espaciales, trayectorias y localización.

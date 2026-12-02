@@ -6,7 +6,7 @@ export interface NegationCandidate { readonly candidateId:string; readonly langu
 export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
 
 const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,readonly string[]>> = Object.freeze({
-en:["not","no","never","neither","nor"], zh:["不","没","沒有","没有","未","无","無","别","別"],
+en:["not","no","never","neither","nor","n't"], zh:["不","没","沒有","没有","未","无","無","别","別"],
 es:["no","nunca","jamás","jamas","tampoco","nadie","ningún","ningun","ninguna","ninguno"],
 fr:["ne","n'","pas","jamais","aucun","aucune","personne","rien"], de:["nicht","kein","keine","keiner","keines","nie","niemals","nichts"],
 ru:["не","ни","нет","никогда","ничего","никто"], ja:["ない","ません","ぬ","ず","ないで","なく","ではない","じゃない"],
@@ -58,7 +58,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();
  for(const form of forms){
-  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th","cs"].includes(language))){
+  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th","cs","ko"].includes(language)||form==="n't")){
    const start=normalizedAt,end=start+form.length;
    if([...Array(end-start)].some((_,i)=>occupied.has(start+i)))continue;
    const excerpt=snapshot.text.slice(start,end);

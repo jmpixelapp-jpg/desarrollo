@@ -20,7 +20,9 @@ export type TextQualityRuleId =
   | "es-article-number-agreement"
   | "pt-article-number-agreement"
   | "es-subject-verb-agreement"
-  | "pt-subject-verb-agreement";
+  | "pt-subject-verb-agreement"
+  | "unmatched-closing-delimiter"
+  | "unclosed-opening-delimiter";
 
 export interface TextQualityValue {
   readonly ruleId: TextQualityRuleId;
@@ -170,7 +172,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "es-article-number-agreement": 0,
     "pt-article-number-agreement": 0,
     "es-subject-verb-agreement": 0,
-    "pt-subject-verb-agreement": 0
+    "pt-subject-verb-agreement": 0,
+    "unmatched-closing-delimiter": 0,
+    "unclosed-opening-delimiter": 0
   };
   let totalCandidates = 0;
   const storedCounts: Record<TextQualityRuleId, number> = {
@@ -183,7 +187,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "es-article-number-agreement": 0,
     "pt-article-number-agreement": 0,
     "es-subject-verb-agreement": 0,
-    "pt-subject-verb-agreement": 0
+    "pt-subject-verb-agreement": 0,
+    "unmatched-closing-delimiter": 0,
+    "unclosed-opening-delimiter": 0
   };
   const add = (
     ruleId: TextQualityRuleId,
@@ -210,6 +216,42 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       ...(suggestedInsertion === undefined ? {} : { suggestedInsertion })
     });
   };
+
+  // Comprobación estructural conservadora de delimitadores emparejados.
+  // No analiza comillas rectas ni signos angulares ASCII para evitar apóstrofos,
+  // operadores y usos matemáticos. Los offsets permanecen en unidades UTF-16.
+  const delimiterPairs: Readonly<Record<string, string>> = Object.freeze({
+    "(": ")", "[": "]", "{": "}",
+    "（": "）", "［": "］", "｛": "｝",
+    "【": "】", "〔": "〕", "〖": "〗", "〘": "〙", "〚": "〛",
+    "「": "」", "『": "』", "《": "》", "〈": "〉",
+    "﴿": "﴾"
+  });
+  const closingToOpening = new Map(
+    Object.entries(delimiterPairs).map(([opening, closing]) => [closing, opening])
+  );
+  const delimiterStack: { readonly character: string; readonly offset: number }[] = [];
+  for (let offset = 0; offset < text.length; ) {
+    const character = String.fromCodePoint(text.codePointAt(offset)!);
+    if (Object.hasOwn(delimiterPairs, character)) {
+      delimiterStack.push({ character, offset });
+    } else if (closingToOpening.has(character)) {
+      const expectedOpening = closingToOpening.get(character);
+      const current = delimiterStack[delimiterStack.length - 1];
+      if (!current || current.character !== expectedOpening) {
+        add("unmatched-closing-delimiter", base + offset, base + offset + character.length,
+          "El delimitador de cierre no tiene una apertura compatible inmediatamente pendiente; revisar la estructura manualmente.");
+      } else {
+        delimiterStack.pop();
+      }
+    }
+    offset += character.length;
+  }
+  for (const opening of delimiterStack) {
+    add("unclosed-opening-delimiter", base + opening.offset,
+      base + opening.offset + opening.character.length,
+      "El delimitador de apertura no tiene un cierre compatible posterior; revisar la estructura manualmente.");
+  }
 
   let previousWord: RegExpMatchArray | undefined;
   // Compara secuencias literales de 2–5 palabras dentro de una misma unidad

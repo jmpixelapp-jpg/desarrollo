@@ -35,7 +35,7 @@ test("rejects mentions outside every sentence boundary even when document metada
  );
 });
 test("rejects altered mention excerpts before event linking",()=>{
- const altered={...mention("altered",0,4),evidence:{...mention("altered",0,4).evidence,excerpt:"MaraX"}};
+ const altered={...mention("altered",0,4),evidence:{...mention("altered",0,4).evidence,excerpt:"Xara"}};
  assert.throws(
   ()=>linkNarrativeEventEntities({report,entityMentions:[altered]}),
   /no coincide con la oración/u

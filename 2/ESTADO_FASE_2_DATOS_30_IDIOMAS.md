@@ -61,3 +61,7 @@ En esta versión solo hay reglas propias limitadas para el contraste simplificad
 Los CLI de texto y JSONL exponen el diagnóstico por tag/documento sin filtrar texto fuente. Las pruebas cubren los 97 tags, las ocho variantes chinas, consistencia, conflicto, mezcla, falta de evidencia, fallback, alias noruegos y privacidad.
 
 **Pendiente de CI del HEAD que contiene DATA-48:** build y suite completa de Área 2. Los fixtures son sintéticos; no incrementan G-DATA-30 ni G-EXTRACT-30. La cobertura humana sigue 0/30 y la interpretación continúa BLOQUEADA.
+
+### Validación DATA-48 en CI
+
+La ejecución [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`, confirmó typecheck/build de Área 2, suite completa de Área 2 y auditoría QA 30/97 en success. El workflow global falló en la suite de Área 3 y la integración 2–3; no se modificó `3/`. Los resultados de QA siguen siendo sintéticos y no cambian G-DATA-30/G-EXTRACT-30 (0/30).

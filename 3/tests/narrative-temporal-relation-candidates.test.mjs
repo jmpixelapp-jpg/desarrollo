@@ -120,3 +120,29 @@ test("rejects duplicated event IDs and event evidence detached from source sente
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(detached),/oración/u);
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates({...report,eventCandidates:[null]}),/acontecimiento|ID|evidencia/u);
 });
+
+
+test("rejects divergence between global and sentence-local signal evidence",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const cue=report.signals.find(signal=>signal.kind==="temporal");
+ assert.ok(cue);
+ const alteredLocal={...report,sentences:report.sentences.map(sentence=>({
+   ...sentence,
+   signals:sentence.signals.map(signal=>signal.id===cue.id
+     ? {...signal,evidence:{...signal.evidence,excerpt:"Earlier"}} : signal)
+ }))};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(alteredLocal),/señales locales|coinciden/u);
+ const missingLocal={...report,sentences:report.sentences.map(sentence=>({
+   ...sentence,signals:sentence.signals.filter(signal=>signal.id!==cue.id)
+ }))};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(missingLocal),/omite señales|coinciden/u);
+});
+
+test("rejects a global signal detached from its sentence evidence",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const cue=report.signals.find(signal=>signal.kind==="temporal");
+ assert.ok(cue);
+ const altered={...report,signals:report.signals.map(signal=>signal.id===cue.id
+   ? {...signal,value:"Earlier"} : signal)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(altered),/señal global|literal/u);
+});

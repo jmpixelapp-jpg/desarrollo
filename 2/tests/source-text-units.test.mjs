@@ -167,6 +167,19 @@ test("mantiene los marcadores tailandeses ๆ y ฯ unidos al tramo precedente",
   assert.equal(abbreviated.units[0].kind, "unresolved-script-run");
 });
 
+test("reconoce cinco candidatos japoneses repetidos sin inventar segmentación para el resto", () => {
+  const text = "写真を記録した担当者の名前と番号";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [
+    "写真", "を", "記録", "担当者", "の", "名前", "と", "番号"
+  ]);
+  assert.deepEqual(result.unresolvedRuns.map(unit => unit.surface), ["した"]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.ok(result.wordCandidates.every(unit =>
+    unit.basis === "internal-provisional-lexicon"));
+  assert.ok(result.warnings.some(warning => warning.includes("léxico interno")));
+});
+
 test("conserva secuencias desconocidas junto a coincidencias léxicas japonesas", () => {
   const text = "山中の物語";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

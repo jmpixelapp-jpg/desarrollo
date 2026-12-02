@@ -41,3 +41,28 @@ Cuatro géneros por tag dan una matriz de escritura tangible y más rica, pero n
 ## CI
 
 La suite y el resultado de procesamiento de la versión 0.22.0 se registrarán después de que finalice la ejecución automatizada. No se afirma que los 388 hayan pasado hasta confirmar sus contadores en CI.
+
+
+
+## Validación ejecutada — CI 2026-12-02
+
+Run [Área 2–3 narrative integration #46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617) confirmó:
+
+| Métrica | Resultado |
+|---|---:|
+| Idiomas base | 30/30 |
+| Tags del catálogo | 97/97 |
+| Documentos base | 120 |
+| Documentos regionales | 268 |
+| Documentos / textos únicos | 388/388 |
+| Géneros | 8 clases, 30 base o 67 regionales cada uno |
+| Extracciones completas | 388/388 |
+| Extracciones parciales | 0 |
+| Unidades de texto procesadas | 63.046 |
+| Mismatch de escritura | 0 |
+| Mismatch de dirección | 0 |
+| Pruebas de Área 2 | 1.021/1.021 pass |
+
+El typecheck/build de Área 2 y la auditoría QA 30/97 terminaron en success. El workflow general aparece en failure por el paso independiente de typecheck/build de Área 3; Área 2 terminó correctamente y no se modificó la carpeta 3.
+
+El informe de DATA-57 mantiene privacidad agregada: no exporta texto fuente ni spans literales. La presencia de cuatro géneros en un tag significa que hay datos escritos propios procesados para ese tag, pero no certifica por sí sola calidad dialectal exhaustiva.

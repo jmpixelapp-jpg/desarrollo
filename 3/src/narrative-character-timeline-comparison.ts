@@ -23,7 +23,7 @@ export interface NarrativeCharacterTimelineComparisonReport {
  readonly counts:Readonly<{tracks:number;checkpoints:number;transitions:number;differingTransitions:number;ambiguousCheckpoints:number;facetsWithoutTimelineId:number}>;
  readonly limitations:readonly string[];
 }
-function stable(values:readonly string[]):string[]{return [...new Set(values)].sort();}
+function stable<T extends string>(values:readonly T[]):T[]{return [...new Set(values)].sort() as T[];}
 function checkpointSignature(values:readonly string[]):string{return JSON.stringify(stable(values));}
 /**
  * Compara etiquetas anotadas entre checkpoints documentales de una misma
@@ -39,7 +39,7 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
    for(const facet of doc.facets){
     if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
     if(facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
-      !Array.isArray(facet.itemIds)||!Array.isArray(facet.evidence)||false) { /* evidence is a single record; checked below */ }
+      !Array.isArray(facet.itemIds)) throw new RangeError("La faceta no coincide con los metadatos de su checkpoint.");
     if(!facet.evidence||facet.evidence.documentId!==doc.documentId||facet.evidence.revision!==doc.revision||
       typeof facet.evidence.excerpt!=="string"||facet.evidence.end-facet.evidence.start!==facet.evidence.excerpt.length)
       throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");

@@ -128,7 +128,7 @@ export function buildNarrativeCharacterContextDossiers(input: {
     eventsByEntity.set(link.entityId, list);
   }
   const entityIds = new Set<string>(roleByEntity.keys());
-  for (const [entityId, peers] of relationsByEntity) { entityIds.add(entityId); for (const peer of peers.keys()) entityIds.add(peer); }
+  for (const [entityId, peers] of relationsByEntity) { entityIds.add(entityId); for (const peer of peers.values()) entityIds.add(peer.otherEntityId); }
   for (const entityId of eventsByEntity.keys()) entityIds.add(entityId);
   const dossiers = [...entityIds].sort().map(entityId => {
     const peers = relationsByEntity.get(entityId) ?? new Map();

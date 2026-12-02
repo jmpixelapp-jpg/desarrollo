@@ -289,3 +289,12 @@
 - Se añadieron regresiones sintéticas para divergencia de evidencia local/global, omisión local y valor global alterado.
 - Commits: motor 67a5adc1; pruebas 974358fc.
 - El cambio protege la integridad del informe consumido; no amplía el léxico ni acredita comprensión lingüística. Ejecución de pruebas y CI pendiente de confirmación.
+
+## 2026-12-02 — ampliación de señales temporales relacionales en 30 perfiles
+
+- Se creó un catálogo interno de marcadores temporales relacionales adicionales por idioma y se conectó a la extracción de señales temporales.
+- La cobertura de extracción se prueba con dos formas explícitas por cada uno de los 30 perfiles (60 casos sintéticos); los offsets y fragmentos continúan procediendo del snapshot.
+- Se amplió el clasificador con términos adicionales conservadores. Los términos que no estén clasificados inequívocamente se mantienen como unresolved en lugar de forzar before/after.
+- Commits: d526f3c, effe0a1, 56b215d, 85b093d.
+- Pendiente: typecheck, build, suite completa y CI remota. No afirmar éxito hasta comprobarlo.
+- Pruebas sintéticas originales; no son corpus humano ni evaluación gold. No aumenta el contador de COMPRENSIÓN-30 validada.

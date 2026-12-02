@@ -6,19 +6,21 @@
 
 - [Índice operativo](INDICE_OPERATIVO.md)
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
-- [Plan y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md)
-- [Ficha DATA-53: corpus original 30 idiomas](docs/DATA_53_ORIGINAL_WRITTEN_CORPUS_30.md)
-- [Escritos originales](data/original-written-corpus-30/README.md)
-- [Arquitectura maestra y lista fija](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+- [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
+- [Prioridad de adquisición](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md)
+- [DATA-57: cuatro géneros para todos los tags](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
+- [DATA-58: narración extendida en los 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
+- [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
+- [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-Existe un lote concreto de **60 escritos originales**: 30 narrativos y 30 dialogales, dos por cada idioma base. El contenido fue creado directamente en cada idioma, sin semilla común traducida ni reutilización entre idiomas. El ejecutor `scripts/prepare-written-corpus-30.mjs` procesa cada documento mediante `acquireSourceText` y genera métricas/hash por idioma y documento.
+El lote contiene **418 escritos originales únicos** distribuidos en los 97 tags: cinco géneros para los 30 códigos base (150 documentos) y cuatro géneros para las 67 variantes regionales (268 documentos). Cada código base incluye una narración extendida de varios párrafos, además de prosa, diálogo, descripción y carta.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-Los escritos son originales de proyecto creados con asistencia de IA; se identifican como tales, no como autoría humana ni gold. No se necesita certificación humana para continuar creando, almacenando y procesando los datos originales del proyecto. El gate humano/gold conserva su propio significado y no bloquea esta línea de desarrollo.
+Todo el contenido es original del proyecto creado con asistencia de IA. No se presenta como escritura humana ni gold. No se incorporó material de terceros y no se requiere certificación humana para producir y procesar estos datos propios.
 
-## Responsabilidad
+## Siguiente prioridad
 
-Producción propia de escritos, preparación por idioma, adquisición de señales, procedencia, integridad, almacenamiento, versionado y datasets trazables. La prioridad es producir más escritos y mejorar su procesamiento real en los 30 idiomas antes de abrir interpretación.
+Procesar y medir los 418 escritos, ampliar textos largos para variantes regionales y añadir nuevas piezas por género/tag. No reetiquetar ni traducir un texto base para simular cobertura regional. La calidad dialectal exhaustiva sigue siendo un objetivo distinto de la presencia y procesamiento de muestras.

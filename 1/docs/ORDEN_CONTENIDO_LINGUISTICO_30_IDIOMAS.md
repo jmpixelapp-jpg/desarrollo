@@ -446,3 +446,10 @@ Se registraron `dialoguePairId`, petición común, respuesta y spans de marcador
 Se añadieron 60 intervenciones candidatas originales en los 30 idiomas base: 30 advertencias que identifican objeto, causa y consecuencia posible; y 30 tranquilizaciones con afirmación de seguridad y evidencia narrativa declarada. Cada idioma contiene una pareja para la misma situación de estantería. Archivo `data/own-language-packs/drafts/own-original-pragmatics-warning-reassurance-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md`.
 
 Se añadieron spans UTF-16 para marcador, objetivo, causa/consecuencia de riesgo y afirmación/evidencia de seguridad, además de verificador, cuatro pruebas y comando `npm run verify:pragmatics-warning-reassurance`. Prevalidación: 60 filas, 30/30 idiomas, 30 pares, 60 IDs/textos únicos y 270 spans exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-SPATIAL-TEMPORAL-DEIXIS-60 (2026-12-02)
+
+Se incorporaron 60 oraciones originales candidatas en los 30 idiomas base: 30 contrastes de deixis espacial proximal/distal desde la ubicación del hablante y 30 referencias de deixis temporal ancladas al momento de enunciación. Cada idioma tiene una muestra de cada tipo. Archivo `data/own-language-packs/drafts/own-original-spatial-temporal-deixis-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_TEMPORAL_DEIXIS_60.md`.
+
+Se añadieron verificador, seis pruebas y comando `npm run verify:spatial-temporal-deixis`. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas, 150 spans de marcadores y 60 spans de oración exactos en UTF-16. No repetir estas familias. Los registros son borradores originales IA; revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, gold ni integrados. El lote solo suma CONTENIDO-30.

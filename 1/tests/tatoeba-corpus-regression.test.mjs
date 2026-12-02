@@ -198,3 +198,19 @@ test("5xx se reintenta, mientras que un 4xx definitivo no se reintenta", async (
   }
 });
 
+test("el comando dry-run termina con código cero y lista las 30 consultas sin descargar", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const scriptPath = fileURLToPath(new URL("../scripts/acquire-tatoeba-corpus.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [scriptPath, "--dry-run"], {
+    encoding: "utf8",
+    timeout: 15000
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, "dry-run");
+  assert.equal(report.selectedLanguageCount, 30);
+  assert.equal(report.queries.length, 30);
+});
+

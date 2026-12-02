@@ -1,0 +1,704 @@
+{
+  "schemaVersion": "external-corpus-language-source-signals/1.0.0",
+  "reviewedAt": "2026-12-02",
+  "targetLanguageCount": 30,
+  "signalDefinition": "At least one temporary Tatoeba record or one exact Common Voice metadata package or a separately tagged regional candidate. This is availability evidence only, not persistent acquisition or model readiness.",
+  "evidence": {
+    "tatoeba": {
+      "workflowRun": "46880416161",
+      "targetLanguages": 30,
+      "records": 29,
+      "languagesWithSamples": 29,
+      "licenses": {
+        "CC0 1.0": 20,
+        "CC BY 2.0 FR": 9
+      },
+      "languagesWithoutRecords": [
+        "fa"
+      ],
+      "auditStatus": "pass-with-coverage-gaps",
+      "auditIssueCount": 0,
+      "retention": "runner-temp-only"
+    },
+    "commonVoice": {
+      "workflowRun": "46880906879",
+      "catalogReportedTotal": 410,
+      "apiItemsRead": 410,
+      "exactBaseLocalePackages": 27,
+      "regionalCandidates": 4,
+      "downloadedPackageCount": 0,
+      "filteredBy": {
+        "task": "ASR",
+        "license": "CC0-1.0",
+        "release": "Scripted Speech 27.0",
+        "organization": "Mozilla Common Voice"
+      }
+    }
+  },
+  "aggregates": {
+    "tatoebaLanguagesWithSamples": 29,
+    "commonVoiceExactBaseLocales": 27,
+    "commonVoiceRegionalCandidates": 4,
+    "combinedLanguagesWithSignal": 30,
+    "combinedLanguagesWithoutSignal": []
+  },
+  "training": {
+    "externalDataPersistedInRepository": false,
+    "commonVoiceDownloaded": false,
+    "modelTrainingExecuted": false
+  },
+  "languages": [
+    {
+      "languageBase": "ar",
+      "language": "Arabic",
+      "iso639_3": "ara",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ar",
+        "datasetId": "cmu5wom3z00ceo107guxtg4xa",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "bn",
+      "language": "Bengali",
+      "iso639_3": "ben",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "bn",
+        "datasetId": "cmu5kut0d00pomh07yay2f34r",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "cs",
+      "language": "Czech",
+      "iso639_3": "ces",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "cs",
+        "datasetId": "cmu5wz04e00eenq07xy4d6rhz",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "da",
+      "language": "Danish",
+      "iso639_3": "dan",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "da",
+        "datasetId": "cmu5unqiw008jnq079btgdfgm",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "de",
+      "language": "German",
+      "iso639_3": "deu",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "de",
+        "datasetId": "cmu5ktqhe00pgmh07p1xamabd",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "el",
+      "language": "Greek",
+      "iso639_3": "ell",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "el",
+        "datasetId": "cmu62fru800nko107kvyi4hrc",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "en",
+      "language": "English",
+      "iso639_3": "eng",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "en",
+        "datasetId": "cmu5jplf300nwmh07iqvk9leo",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "es",
+      "language": "Spanish",
+      "iso639_3": "spa",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "es",
+        "datasetId": "cmu5kitx700pemi073feoiqqu",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "fa",
+      "language": "Persian",
+      "iso639_3": "fas",
+      "tatoeba": {
+        "sampleRecords": 0,
+        "sampleStatus": "no-record-returned",
+        "license": null,
+        "persisted": false,
+        "acquisitionNote": "HTTP 400 for source code fas with both permitted license queries; mapping review required."
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "fa",
+        "datasetId": "cmu5xazgy00finq074vaqo1b3",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "fr",
+      "language": "French",
+      "iso639_3": "fra",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "fr",
+        "datasetId": "cmu5kub4600pkmh078n7n5ogl",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "he",
+      "language": "Hebrew",
+      "iso639_3": "heb",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "he",
+        "datasetId": "cmu5pryjm010xmi07rcfd1gs1",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "hi",
+      "language": "Hindi",
+      "iso639_3": "hin",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "hi",
+        "datasetId": "cmu5vlext009to107ev1s9lk8",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "id",
+      "language": "Indonesian",
+      "iso639_3": "ind",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "id",
+        "datasetId": "cmu5wcato00cknq07yjnu14e0",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "it",
+      "language": "Italian",
+      "iso639_3": "ita",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "it",
+        "datasetId": "cmu5xagm300dyo1075qdhf20m",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ja",
+      "language": "Japanese",
+      "iso639_3": "jpn",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ja",
+        "datasetId": "cmu5xbhnf00fmnq07z9p3aa70",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ko",
+      "language": "Korean",
+      "iso639_3": "kor",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ko",
+        "datasetId": "cmu5rwtaf003dnq07e7n3q6tf",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "nl",
+      "language": "Dutch",
+      "iso639_3": "nld",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "nl",
+        "datasetId": "cmu62gjbl00nso107n7ct8dyl",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "no",
+      "language": "Norwegian Bokmål",
+      "iso639_3": "nob",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": false,
+        "locale": null,
+        "datasetId": null,
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "pl",
+      "language": "Polish",
+      "iso639_3": "pol",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "pl",
+        "datasetId": "cmu5wsxwp00e0nq07m8v0274j",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "pt",
+      "language": "Portuguese",
+      "iso639_3": "por",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "pt",
+        "datasetId": "cmu5wui2w00e8nq07idithpm6",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ro",
+      "language": "Romanian",
+      "iso639_3": "ron",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ro",
+        "datasetId": "cmu5w65wf00ccnq07n7jxral6",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ru",
+      "language": "Russian",
+      "iso639_3": "rus",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ru",
+        "datasetId": "cmu5x45pn00dao107j4o9w2yv",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "sv",
+      "language": "Swedish",
+      "iso639_3": "swe",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": false,
+        "locale": null,
+        "datasetId": null,
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": [
+          {
+            "locale": "sv-SE",
+            "datasetId": "cmu5w9ub700b4o10780ew57mk",
+            "status": "pending-regional-review"
+          }
+        ]
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ta",
+      "language": "Tamil",
+      "iso639_3": "tam",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ta",
+        "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "th",
+      "language": "Thai",
+      "iso639_3": "tha",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "th",
+        "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "tr",
+      "language": "Turkish",
+      "iso639_3": "tur",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "tr",
+        "datasetId": "cmu5wkah500c2o10719lem8m8",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "uk",
+      "language": "Ukrainian",
+      "iso639_3": "ukr",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "uk",
+        "datasetId": "cmu5wgebl00d0nq07ktip1i6c",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "ur",
+      "language": "Urdu",
+      "iso639_3": "urd",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "ur",
+        "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "vi",
+      "language": "Vietnamese",
+      "iso639_3": "vie",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": true,
+        "locale": "vi",
+        "datasetId": "cmu5vci3w00agnq07hy4nbauv",
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": []
+      },
+      "combinedSourceSignal": true
+    },
+    {
+      "languageBase": "zh",
+      "language": "Mandarin Chinese",
+      "iso639_3": "cmn",
+      "tatoeba": {
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC0 1.0",
+        "persisted": false,
+        "acquisitionNote": null
+      },
+      "commonVoice": {
+        "exactBaseLocalePackage": false,
+        "locale": null,
+        "datasetId": null,
+        "metadataOnly": true,
+        "downloaded": false,
+        "regionalCandidates": [
+          {
+            "locale": "zh-CN",
+            "datasetId": "cmu5lcunh00qimh078sdd5so8",
+            "status": "pending-regional-review"
+          },
+          {
+            "locale": "zh-HK",
+            "datasetId": "cmu5wp2bp00dgnq07ylmgbnrz",
+            "status": "pending-regional-review"
+          },
+          {
+            "locale": "zh-TW",
+            "datasetId": "cmu5wkw5i00c6o107jnm3t51u",
+            "status": "pending-regional-review"
+          }
+        ]
+      },
+      "combinedSourceSignal": true
+    }
+  ]
+}

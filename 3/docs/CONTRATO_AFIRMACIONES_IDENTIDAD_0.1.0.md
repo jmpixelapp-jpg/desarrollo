@@ -62,3 +62,8 @@ Las pruebas verifican contratos, validación de evidencia, exclusión de ambigü
 El comparador realiza una evaluación por pares dentro de cada grupo `(entityId, attributeId)`. Para evitar entradas que provoquen un coste cuadrático excesivo, calcula previamente los pares posibles entre documentos distintos y rechaza la solicitud si supera `MAX_IDENTITY_CLAIM_PAIRS = 250_000`. El cálculo excluye pares del mismo documento, pero incluye pares con afirmaciones ambiguas porque también requieren clasificación. La respuesta al exceso es `RangeError`; el llamador debe dividir el trabajo en lotes que conserven el contexto de comparación necesario. Este límite es una protección de ejecución, no un límite de cobertura lingüística ni una medida de comprensión.
 
 La prueba correspondiente usa 708 afirmaciones sintéticas distribuidas en 708 documentos para superar el presupuesto sin depender de datos externos.
+
+
+## Cobertura técnica de los 30 códigos de idioma — actualización 2026-12-02
+
+Se añadió `tests/narrative-identity-claim-audit.multilingual.test.mjs`: recorre los 30 códigos de idioma admitidos por el motor y usa marcadores sintéticos originales en escrituras representativas para comprobar que el auditor conserva los fragmentos de evidencia exactos y genera el mismo tipo de candidato sin alterar los offsets. La prueba no evalúa gramática, léxico, correferencia ni interpretación semántica; tampoco constituye revisión humana. Por tanto, no modifica el estado de comprensión lingüística validada, que continúa en 0/30.

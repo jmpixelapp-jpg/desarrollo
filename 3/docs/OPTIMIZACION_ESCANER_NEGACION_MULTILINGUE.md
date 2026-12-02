@@ -25,3 +25,8 @@ El cambio reduce trabajo evitable y acota recursos, pero el escáner sigue recor
 
 ## Validación
 Código y pruebas publicados en commits separados. No se ejecutó typecheck/build/tests localmente; se debe verificar la CI del commit de pruebas antes de declarar el cambio validado.
+
+
+## Variantes tipográficas de apóstrofo
+
+Se añadieron variantes con apóstrofo tipográfico U+2019 para el clítico inglés `n’t` y la elisión negativa francesa `n’`. El clítico inglés se conserva como coincidencia interna de palabra; la elisión francesa se clasifica como prefijo declarado, sin afirmar que el alcance negativo esté resuelto. Se añadieron pruebas específicas con offsets exactos.

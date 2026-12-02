@@ -2,10 +2,12 @@ import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-a
 import type { DocumentSnapshot } from "./contracts.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 
-export const NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION = "0.1.0" as const;
+export const NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION = "0.2.0" as const;
 
 export interface NarrativePronounDialogueMatch {
   readonly findingId: string;
+  readonly matchBasis: "pronoun-contained-in-utterance";
+  readonly participantSource: "upstream-dialogue-annotation";
   readonly utteranceIds: readonly string[];
   readonly role: "speaker" | "addressee";
   readonly participantId?: string;
@@ -15,6 +17,7 @@ export interface NarrativePronounDialogueMatch {
   readonly resolutionStatus: "not-confirmed";
 }
 export interface NarrativePronounDialogueBridgeReport {
+  readonly version: typeof NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION;
   readonly matches: readonly NarrativePronounDialogueMatch[];
   readonly matchedReferenceCount: number;
   readonly unmatchedReferenceCount: number;
@@ -124,7 +127,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
     if (containing.length === 0) {
       unmatchedReferenceCount += 1;
       return Object.freeze({
-        findingId: reference.findingId, utteranceIds: Object.freeze([]),
+        findingId: reference.findingId, matchBasis: "pronoun-contained-in-utterance", participantSource: "upstream-dialogue-annotation", utteranceIds: Object.freeze([]),
         role: reference.role, candidateEntityIds: Object.freeze(candidateIds),
         participantCandidateMatch: false, status: "unmatched" as const,
         resolutionStatus: "not-confirmed" as const
@@ -144,6 +147,8 @@ export function bridgeNarrativePronounsToDialogue(input: {
     if (status === "ambiguous") ambiguousUtteranceReferenceCount += 1;
     return Object.freeze({
       findingId: reference.findingId,
+      matchBasis: "pronoun-contained-in-utterance",
+      participantSource: "upstream-dialogue-annotation",
       utteranceIds: Object.freeze(containing.map(event => event.utteranceId)),
       role: reference.role,
       ...(participantId ? { participantId } : {}),
@@ -154,11 +159,13 @@ export function bridgeNarrativePronounsToDialogue(input: {
     });
   });
   return Object.freeze({
+    version: NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION,
     matches: Object.freeze(matches),
     matchedReferenceCount,
     unmatchedReferenceCount,
     ambiguousUtteranceReferenceCount,
     limitations: Object.freeze([
+      "matchBasis registra contención literal del pronombre en el turno; participantSource identifica que los IDs proceden de la anotación upstream.",
       "La coincidencia se basa únicamente en que el rango del pronombre está contenido en la evidencia literal de un turno.",
       "Los IDs de hablante y destinatario proceden de la fuente conversacional; este puente no vuelve a atribuir diálogos.",
       "La ausencia de coincidencia entre el ID del participante y los candidatos pronominales impide marcar el resultado como candidate.",

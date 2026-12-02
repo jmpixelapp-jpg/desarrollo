@@ -88,6 +88,55 @@ export function identifyNarrativeTemporalRelationCandidates(
     Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
     e.start >= 0 && e.end > e.start && e.end <= sentencesTextLength &&
     typeof e.excerpt === "string";
+  // El informe mantiene cada señal dos veces: en la lista global y en su oración.
+  // Se exige identidad estructural para impedir que ambas vistas diverjan.
+  const globalSignals = new Map<string, NarrativeSignal>();
+  for (const signal of report.signals) {
+    if (!signal || typeof signal.id !== "string" || !signal.id.trim() ||
+        globalSignals.has(signal.id) || typeof signal.kind !== "string" ||
+        typeof signal.value !== "string" || !Number.isSafeInteger(signal.sentenceIndex) ||
+        !signal.evidence || !matchesText(signal.evidence)) {
+      throw new TypeError("El informe contiene señales globales mal formadas o IDs duplicados.");
+    }
+    const sentence = sentences.get(signal.sentenceIndex);
+    if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
+        signal.evidence.start < sentence.evidence.start ||
+        signal.evidence.end > sentence.evidence.end ||
+        sentence.evidence.excerpt.slice(
+          signal.evidence.start - sentence.evidence.start,
+          signal.evidence.end - sentence.evidence.start
+        ) !== signal.evidence.excerpt ||
+        signal.value !== signal.evidence.excerpt) {
+      throw new RangeError("La señal global no coincide con su oración y evidencia literal.");
+    }
+    globalSignals.set(signal.id, signal);
+  }
+  const sentenceSignalIds = new Set<string>();
+  for (const sentence of sentences.values()) {
+    if (!Array.isArray(sentence.signals)) {
+      throw new TypeError("Cada oración debe contener su lista de señales.");
+    }
+    for (const localSignal of sentence.signals) {
+      const globalSignal = localSignal && globalSignals.get(localSignal.id);
+      if (!globalSignal || sentenceSignalIds.has(localSignal.id) ||
+          globalSignal.kind !== localSignal.kind ||
+          globalSignal.value !== localSignal.value ||
+          globalSignal.sentenceIndex !== sentence.index ||
+          localSignal.sentenceIndex !== sentence.index ||
+          globalSignal.evidence.projectId !== localSignal.evidence?.projectId ||
+          globalSignal.evidence.documentId !== localSignal.evidence?.documentId ||
+          globalSignal.evidence.revision !== localSignal.evidence?.revision ||
+          globalSignal.evidence.start !== localSignal.evidence?.start ||
+          globalSignal.evidence.end !== localSignal.evidence?.end ||
+          globalSignal.evidence.excerpt !== localSignal.evidence?.excerpt) {
+        throw new RangeError("Las señales locales y globales del informe no coinciden.");
+      }
+      sentenceSignalIds.add(localSignal.id);
+    }
+  }
+  if (sentenceSignalIds.size !== globalSignals.size) {
+    throw new RangeError("El informe omite señales en la vista local de sus oraciones.");
+  }
   const events = [...report.eventCandidates];
   const bySentence = new Map<number, NarrativeEventCandidate>();
   const eventIds = new Set<string>();

@@ -278,3 +278,18 @@ test("marks candidates without an exact recurring occurrence as not recurring", 
   assert.deepEqual(candidate.observedForms, []);
   assert.equal(candidate.continuityOccurrenceVerified, false);
 });
+
+test("rejects observed name forms that are not present in the exact continuity occurrences", () => {
+  const base = continuity();
+  const malformed = { ...base, recurringCharacters: base.recurringCharacters.map(item => ({
+    ...item, observedForms: ["Ana", "Eva"], surfaceVariationStatus: "multiple-forms-unverified"
+  })) };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformed, references: []
+  }), /no coincide exactamente/u);
+});
+
+test("publishes the revised pronoun continuity context contract version", () => {
+  const result = buildNarrativePronounContinuityContext({ continuity: continuity(), references: [] });
+  assert.equal(result.version, "0.2.0");
+});

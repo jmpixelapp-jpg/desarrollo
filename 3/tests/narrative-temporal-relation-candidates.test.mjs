@@ -605,7 +605,7 @@ test("rejects an unknown language profile before temporal cue classification",()
 
 test("keeps multiple preceding events as competing references instead of silently choosing one",()=>{
  const report=analyze(
-  "Mara abrió la puerta. Leo encendió la luz. Después, Mara salió."
+  "Mara abrió la puerta. Leo abrió la ventana. Después, Mara salió."
  );
  const result=identifyNarrativeTemporalRelationCandidates(report);
  assert.equal(result.relations.length,1);

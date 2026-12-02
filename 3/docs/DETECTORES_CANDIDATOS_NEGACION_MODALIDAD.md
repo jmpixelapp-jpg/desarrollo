@@ -116,3 +116,8 @@ El detector modal añade `lexicalContextRisk`. En el inventario inglés marca `c
 ## Corrección de integración de `lexicalContextRisk`
 
 Una auditoría posterior detectó y corrigió dos omisiones: el mapa inglés de homógrafos ahora está declarado en el detector, y el linker copia `lexicalContextRisk` a cada enlace emitido. Las pruebas existentes incluyen comprobaciones para `can`, `may`, `must` y para la propagación de `can`. Estas pruebas están escritas pero no se han ejecutado en este entorno.
+
+
+## Conservación de morfología modal en el enlace proposicional
+
+La auditoría de consumidores encontró que `ModalityCandidate` ya distinguía `suffix-form` y `lexical-form`, pero `PropositionCueLink` no exponía esa propiedad. El linker ahora conserva `cueMorphology` en cada enlace; para candidatos de negación se usa `not-applicable`. Se añadieron regresiones sintéticas para el sufijo turco `-meli` y la forma léxica `gerekir`. La propagación solo conserva la clasificación superficial del detector: no valida segmentación ni interpreta modalidad.

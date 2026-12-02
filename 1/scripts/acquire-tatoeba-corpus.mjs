@@ -79,7 +79,7 @@ export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
   const skip = (reason) => ({ record: null, reason });
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return skip("invalid-record");
   if (!Number.isSafeInteger(raw.id) || raw.id < 1) return skip("invalid-id");
-  if (raw.lang !== language.iso639_3) return skip("language-mismatch");
+  if (raw.lang !== sourceLanguageCode(language)) return skip("language-mismatch");
   if (typeof raw.text !== "string" || raw.text.trim().length === 0 || raw.text.length > 20000) {
     return skip("invalid-text");
   }
@@ -243,7 +243,7 @@ async function collectLanguage(language, options, dependencies) {
   for (const license of options.licenses) {
     if (accepted.length >= options.maxPerLanguage) break;
     let pageUrl = buildTatoebaSearchUrl({
-      languageCode: language.iso639_3,
+      languageCode: sourceLanguageCode(language),
       license,
       limit: options.pageSize
     });
@@ -281,7 +281,7 @@ async function collectLanguage(language, options, dependencies) {
       } catch (error) {
         errors.push({
           languageBase: language.base,
-          sourceLanguageCode: language.iso639_3,
+          sourceLanguageCode: sourceLanguageCode(language),
           license,
           message: String(error?.message ?? error)
         });
@@ -313,9 +313,9 @@ export async function runAcquisition(options, dependencies = {}) {
       maxPerLanguage: options.maxPerLanguage,
       queries: selectedLanguages.map((language) => ({
         languageBase: language.base,
-        sourceLanguageCode: language.iso639_3,
+        sourceLanguageCode: sourceLanguageCode(language),
         urls: options.licenses.map((license) => String(buildTatoebaSearchUrl({
-          languageCode: language.iso639_3,
+          languageCode: sourceLanguageCode(language),
           license,
           limit: options.pageSize
         })))
@@ -339,7 +339,7 @@ export async function runAcquisition(options, dependencies = {}) {
       await atomicWrite(filePath, jsonl + "\n", options.overwrite);
       fileSummaries.push({
         languageBase: language.base,
-        sourceLanguageCode: language.iso639_3,
+        sourceLanguageCode: sourceLanguageCode(language),
         recordCount: result.records.length,
         file: filename,
         fileSha256: createHash("sha256").update(jsonl + "\n", "utf8").digest("hex")
@@ -347,7 +347,7 @@ export async function runAcquisition(options, dependencies = {}) {
     }
     languageSummaries.push({
       languageBase: language.base,
-      sourceLanguageCode: language.iso639_3,
+      sourceLanguageCode: sourceLanguageCode(language),
       accepted: result.records.length,
       skipped: result.skipped,
       pages: result.pageCount,

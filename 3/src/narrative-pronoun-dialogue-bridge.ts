@@ -116,7 +116,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
     const participantCandidateMatch = Boolean(participantId && candidateIds.includes(participantId));
     const hasAmbiguousUtterance = containing.some(event => event.status === "ambiguous");
     const status = containing.length !== 1 || !uniqueParticipant || hasAmbiguousUtterance ||
-      reference.candidateStatus !== "single-candidate"
+      reference.candidateStatus !== "single-candidate" || !participantCandidateMatch
       ? "ambiguous" as const : "candidate" as const;
     matchedReferenceCount += 1;
     if (status === "ambiguous") ambiguousUtteranceReferenceCount += 1;
@@ -139,6 +139,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
     limitations: Object.freeze([
       "La coincidencia se basa únicamente en que el rango del pronombre está contenido en la evidencia literal de un turno.",
       "Los IDs de hablante y destinatario proceden de la fuente conversacional; este puente no vuelve a atribuir diálogos.",
+      "La ausencia de coincidencia entre el ID del participante y los candidatos pronominales impide marcar el resultado como candidate.",
       "Una coincidencia entre ID de participante y candidato pronominal no demuestra correferencia ni función sintáctica.",
       "Si varios turnos contienen el mismo pronombre o hay turnos ambiguos, el resultado permanece ambiguo.",
       "Los turnos y referencias deben pertenecer exactamente al mismo proyecto, documento, revisión y texto.",

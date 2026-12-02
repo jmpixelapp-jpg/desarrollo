@@ -724,3 +724,11 @@
 - Se añadió una prueba sintética con los rangos «Mara» y «ara» atribuidos a IDs distintos. Ambos enlaces deben permanecer ambiguos.
 - El solapamiento puede representar una atribución incompatible o entidades textuales anidadas; el motor no tiene evidencia para decidirlo. No se interpreta como contradicción semántica confirmada.
 - Commits: motor `88e11af6bbd5fb2292e769f083bad1d46503b1c0`; prueba `2068603ce356c115e96ae803bc05a0525c44076a`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — aislamiento de revisión en informes narrativos
+
+- Auditoría de `narrative-event-entity-linking`: el módulo ya exigía que cada evento coincidiera con su oración y que cada mención coincidiera con el snapshot de su oración, pero no imponía que todas las oraciones de un mismo informe pertenecieran a la misma revisión.
+- Se añadió una validación global: todas las oraciones del informe deben compartir `projectId`, `documentId` y `revision`. Un informe que mezcla revisiones se rechaza antes de producir enlaces, incluso si cada evento coincide individualmente con su oración.
+- Prueba sintética: se altera la revisión de la segunda oración y de su evento correspondiente; el módulo debe rechazar el informe completo.
+- Esto evita mezclar versiones documentales, pero no compara el contenido de revisiones sucesivas ni determina cuál es semánticamente correcta.
+- Commits: motor `62e6b982c4eaee87ccb7dba8dbaecd4eee39ac41`; prueba `8156287601a9d7dbb63d1bf1eb8f96e61c33418f`. Suite no ejecutada; CI no confirmado.

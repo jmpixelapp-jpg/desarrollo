@@ -2,7 +2,7 @@ import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-rea
 import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
 import { getMultilingualLocaleReviewProfile } from "./multilingual-locale-review-catalog.js";
 
-export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.0";
+export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.1";
 
 export const MULTILINGUAL_GOLD_TASKS = Object.freeze([
   "lexical-sense",

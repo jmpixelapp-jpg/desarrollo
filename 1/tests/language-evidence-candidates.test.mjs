@@ -48,7 +48,7 @@ test("rankea marcadores léxicos sin convertir el conteo en confianza", () => {
 test("busca marcadores internos en chino, japonés, tailandés y tamil sin asignar idioma", () => {
   const cases = [
     { language: "zh", text: "我想知道这个问题，因为没有时间，所以没有去。", markers: ["这个", "因为", "没有", "所以"] },
-    { language: "ja", text: "これは小さな物語です。彼は静かに歩いていました。しかし、誰も気づきませんでした。", markers: ["これ", "です", "して", "しかし"] },
+    { language: "ja", text: "これは小さな物語です。彼は静かに話していました。しかし、誰も気づきませんでした。", markers: ["これ", "です", "して", "しかし"] },
     { language: "th", text: "วันนี้ฉันจะไปที่ตลาด เพราะมีของที่ต้องซื้อ", markers: ["จะ", "ที่", "เพราะ", "มี", "ของ"] },
     { language: "ta", text: "நான் இன்று வீட்டிற்கு சென்றேன், ஆனால் அவர் அங்கு இல்லை.", markers: ["நான்", "ஆனால்", "அவர்", "இல்"] }
   ];

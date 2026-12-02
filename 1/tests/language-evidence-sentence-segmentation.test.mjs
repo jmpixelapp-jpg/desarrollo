@@ -236,7 +236,7 @@ test("es determinista, serializable e inmutable", () => {
   assert.ok(Object.isFrozen(first.sentences[0].candidates[0].evidence));
   assert.equal(
     LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION,
-    "1.0.0"
+    "1.1.0"
   );
 });
 

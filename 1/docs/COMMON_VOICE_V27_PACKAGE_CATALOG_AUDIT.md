@@ -8,17 +8,17 @@
 
 ## Resultado del catálogo
 
-Tras ampliar la primera revisión, el índice `data/external-corpus/common-voice-v27-availability.json` registra 15 locales exactos que coinciden con códigos base del catálogo del proyecto, de los 30 idiomas objetivo. Quedan 15 sin coincidencia exacta verificada en este corte. Esto no demuestra que no existan paquetes en otras versiones, locales regionales o fuentes autorizadas.
+Tras ampliar la primera revisión, el índice `data/external-corpus/common-voice-v27-availability.json` registra **14 locales exactos** que coinciden con códigos base del catálogo del proyecto, de los 30 idiomas objetivo. Quedan **16 sin coincidencia exacta** en la consulta en vivo del 2 de diciembre de 2026. La consulta leyó los 170 elementos reportados por la API pública. Esto no demuestra que no existan paquetes en otras versiones, locales regionales o fuentes autorizadas.
 
 ## Altas verificadas en esta revisión
 
 | Idioma | Locale exacto | Dataset ID | Tamaño publicado | Ficha oficial |
 |---|---|---|---:|---|
-| Griego (`el`) | `el` | `cmu62fru800nko107kvyi4hrc` | 772.78 MB | https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc |
+| Bengali (`bn`) | `bn` | `cmu5kut0d00pomh07yay2f34r` | No re-medido en smoke | https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc |
 | Neerlandés (`nl`) | `nl` | `cmu62gjbl00nso107n7ct8dyl` | 3.17 GB | https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl |
 | Polaco (`pl`) | `pl` | `cmu5wsxwp00e0nq07m8v0274j` | 4.49 GB | https://mozilladatacollective.com/datasets/cmu5wsxwp00e0nq07m8v0274j |
 
-Las tres fichas muestran Scripted Speech 27.0, fecha de publicación 2026-09-17 y licencia CC0-1.0. El portal prohíbe intentar determinar la identidad de los hablantes y re-alojar o redistribuir los paquetes.
+Las fichas mostradas en la consulta en vivo coinciden con Scripted Speech 27.0 y los filtros CC0-1.0 del descubridor. Los tamaños no re-medidos se dejan sin cifra, en vez de reutilizar tamaños de un paquete distinto. El portal prohíbe intentar determinar la identidad de los hablantes y re-alojar o redistribuir los paquetes.
 
 ## Reglas de clasificación
 
@@ -49,7 +49,7 @@ La ruta de entrada y el directorio de salida deben permanecer fuera de Git. No s
 
 Common Voice es habla leída. No debe describirse como corpus equilibrado de literatura, diálogo espontáneo ni evaluación gold. La licencia del texto no convierte las transcripciones en validación lingüística nativa del Motor Literario. Los resultados sirven como evidencia adicional para entrenamiento lingüístico, con dominio, sesgo de fuentes y cobertura por idioma documentados.
 
-El catálogo se obtuvo de fichas públicas; las pruebas CI verifican estructura y consistencia local, no la descarga ni el entrenamiento real. Estado siguiente: localizar más locales exactos, descargar paquetes de manera privada, ejecutar auditoría real y registrar por idioma el número de transcripciones aceptadas antes de entrenar.
+El catálogo dinámico se obtuvo de la API pública (170 elementos reportados y leídos); la ejecución CI revisó 14 locales exactos y 3 regionales. Las pruebas CI verifican estructura y consistencia local, no la descarga ni el entrenamiento real. Estado siguiente: localizar más locales exactos, descargar paquetes de manera privada, ejecutar auditoría real y registrar por idioma el número de transcripciones aceptadas antes de entrenar.
 
 ## Consulta pública y acceso a descarga
 
@@ -63,4 +63,4 @@ Documentación oficial de la API: https://mozilladatacollective.com/api-referenc
 
 Se verificó también el paquete **Chinese (Taiwan)** (`zh-TW`), dataset `cmu5wkw5i00c6o107jnm3t51u`, 2.96 GB, CC0-1.0, Scripted Speech 27.0. La ficha lo describe expresamente como *Taiwan Mandarin* (`cmn-TW`) y chino tradicional (`zh-TW`): https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u
 
-Se registra en `regionalVariantCandidates`, asociado al objetivo base `zh`, pero **no suma** a los 15 locales base exactos. Su incorporación requiere mantener una etiqueta regional/ortográfica explícita y decidir si el proyecto acepta mandarín taiwanés y texto tradicional como variante del perfil de mandarín. No se debe colapsar con cantonés (`zh-HK`) ni con mandarín genérico sin esa política.
+Se registran en `regionalVariantCandidates`, asociados al objetivo base `zh`, pero **no suman** a los 14 locales base exactos. Su incorporación requiere mantener una etiqueta regional/ortográfica explícita y decidir si el proyecto acepta mandarín taiwanés y texto tradicional como variante del perfil de mandarín. No se debe colapsar con cantonés (`zh-HK`) ni con mandarín genérico sin esa política.

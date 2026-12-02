@@ -326,3 +326,8 @@
 
 - `narrative-pronoun-event-context.ts` ya no devuelve `candidate` cuando el pronombre está dentro de un acontecimiento pero ninguno de los candidatos nominales aparece enlazado a ese mismo contexto. En ese caso devuelve `ambiguous` y conserva los candidatos originales sin sustituirlos.
 - La nueva regresión enfrenta el candidato `ana` con un enlace a `different-character`: la lista co-localizada queda vacía y el resultado es ambiguo, nunca una resolución. Commits: motor `4213733d5afe9a24cd1abc2bbe185524039e48d9`; prueba `74c33086807716ce6be84e007d0f8672f0902996`. Pruebas no ejecutadas; CI pendiente.
+
+## 2026-12-02 — coincidencia obligatoria en puente pronominal-diálogo
+
+- `narrative-pronoun-dialogue-bridge.ts` ya no marca `candidate` cuando el ID del hablante/destinatario del turno no coincide con ninguno de los candidatos pronominales. El caso pasa a `ambiguous`; no se reemplaza el candidato por el participante del diálogo.
+- Se actualizó la regresión que antes aceptaba incorrectamente el estado `candidate` ante el desacuerdo. Commits: motor `3e506557dd9b7b2729a1aab94bce1421f658927b`; prueba `322d63b5e9b3ab2ae6eb54e43f7aa4af59004299`. Pruebas y CI no ejecutados/confirmados.

@@ -213,3 +213,28 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   assert.equal(result.relations[0].status,"candidate",language);
  }
 });
+
+
+test("keeps temporal links involving an explicitly negated event ambiguous",()=>{
+ const prior=identifyNarrativeTemporalRelationCandidates(
+  analyze("Mara no abrió la puerta. Después, Mara salió.")
+ );
+ assert.equal(prior.relations.length,1);
+ assert.equal(prior.relations[0].relation,"unresolved");
+ assert.equal(prior.relations[0].status,"ambiguous");
+
+ const current=identifyNarrativeTemporalRelationCandidates(
+  analyze("Mara abrió la puerta. Later, Mara did not leave.","en")
+ );
+ assert.equal(current.relations.length,1);
+ assert.equal(current.relations[0].relation,"after");
+ assert.equal(current.relations[0].status,"ambiguous");
+});
+
+test("preserves an unnegated temporal link as a candidate",()=>{
+ const result=identifyNarrativeTemporalRelationCandidates(
+  analyze("Mara abrió la puerta. Luego, Mara salió.")
+ );
+ assert.equal(result.relations[0].relation,"sequence-unspecified");
+ assert.equal(result.relations[0].status,"candidate");
+});

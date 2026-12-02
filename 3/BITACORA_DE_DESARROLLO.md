@@ -219,3 +219,12 @@
 - El analizador también rechaza offsets que dividen pares sustitutos UTF-16, incluso cuando se invoca directamente y no a través del adaptador upstream.
 - Se agregaron dos regresiones sintéticas: rango idéntico asignado a dos personajes y evidencia que corta un carácter suplementario.
 - La recurrencia sigue describiendo menciones ya resueltas; no confirma identidad, correferencia ni continuidad narrativa. Fixtures originales; ejecución local/CI pendiente.
+
+
+## 2026-12-02 — continuidad de personajes entre documentos
+
+- Nuevo `3/src/narrative-document-continuity.ts`: agrega menciones ya resueltas de varios documentos del mismo proyecto y detecta IDs de personaje presentes en al menos dos documentos.
+- La secuencia respeta el orden de documentos recibido; cada aparición conserva documento, revisión, rango y fragmento exacto. Se excluyen menciones ambiguas y se rechazan documentos repetidos, proyectos ajenos, colisiones de rango, cambios de clase de entidad y offsets que corten pares sustitutos UTF-16.
+- El módulo no reconcilia nombres ni alias entre capítulos: requiere IDs estables upstream. La igualdad de ID se trata como identidad previamente aportada, no como correferencia probada. Tampoco infiere cronología, evolución psicológica ni coherencia de trama.
+- Exportado desde `3/src/index.ts`. Pruebas sintéticas originales en `3/tests/narrative-document-continuity.test.mjs`.
+- Validación local y CI pendientes; no se declara comprensión longitudinal validada.

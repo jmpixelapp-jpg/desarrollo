@@ -182,7 +182,7 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   for (const item of catalog.packages) {
     assert.ok(!languages.has(item.languageBase));
     languages.add(item.languageBase);
-    assert.equal(item.license, undefined);
+    assert.equal(item.locale, item.languageBase);
     assert.match(item.datasetId, /^[a-z0-9]{24}$/u);
     assert.equal(item.datasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
     assert.ok(item.archiveSize.length > 0);

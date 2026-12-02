@@ -37,3 +37,21 @@ test("rejects narrative event link without explicit mention provenance",()=>{con
 
 test("reuses one exact participant relation for multiple cooccurring events",()=>{const second=eventLink({eventId:"evt2",eventEvidence:ev(0,18,"Ana abre la puerta")});const r=bridgeMultilingualEventsToParticipants(input([eventLink(),second],[depLink()]));assert.equal(r.counts.links,2);assert.deepEqual(r.links.map(x=>x.eventId),["evt1","evt2"]);assert.deepEqual(r.unmatchedEventLinkIndexes,[]);assert.deepEqual(r.unmatchedDependencyLinkIndexes,[]);});
 test("still refuses to choose when multiple dependency relations match one mention",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink()],[depLink(),depLink({dependencyRelationId:"rel2",participantId:"part2"})]));assert.equal(r.counts.links,0);assert.deepEqual(r.unmatchedEventLinkIndexes,[0]);assert.deepEqual(r.unmatchedDependencyLinkIndexes,[0,1]);});
+
+test("indexes exact mention joins across a larger batch without cross-linking entities",()=>{
+ const text="Ana ".repeat(400).trimEnd();
+ const s={...base,language:"es",text,sourceFormat:"txt"};
+ const full=ev(0,text.length,text);
+ const events=[],deps=[];
+ for(let i=0;i<400;i++){
+  const start=i*4;
+  const mention={...ev(start,start+3,"Ana")};
+  events.push(eventLink({eventId:"evt"+i,eventEvidence:full,entityId:"entity"+i,mentionEvidence:mention}));
+  deps.push(depLink({mentionId:"m"+i,entityId:"entity"+i,propositionId:"p"+i,participantId:"part"+i,dependencyRelationId:"rel"+i,mentionEvidence:mention}));
+ }
+ const r=bridgeMultilingualEventsToParticipants({snapshot:s,eventEntities:{version:"0.3.0",...base,links:events},entityDependencies:{version:"0.3.0",...base,links:deps}});
+ assert.equal(r.counts.links,400);
+ assert.equal(r.counts.unmatchedEventLinks,0);
+ assert.equal(r.counts.unmatchedDependencyLinks,0);
+ assert.equal(new Set(r.links.map(x=>x.dependencyRelationId)).size,400);
+});

@@ -136,3 +136,19 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Ficha DATA-63: docs/DATA_63_INDEPENDENT_LAYER_BUDGETS_97_TAGS.md. Prueba seis capas (grafemas, unidades, estructura, comillas, números, puntuación) sobre 97 narraciones largas.
 - Cobertura esperada: 582 comprobaciones de presupuesto, cada una con partial y cola UTF-16 exacta.
 - Paquete Área 2: 0.28.0; CI 46832128230 confirmó 582/582 presupuestos de capa y 1.023/1.023 tests pass.
+
+## DATA-64 — segunda narración corta original en los 97 tags
+- [Ficha DATA-64](docs/DATA_64_SECOND_SHORT_PROSE_ALL_97_TAGS.md): 97 relatos cortos independientes, uno por tag; 30 base y 67 regionales.
+- Corpus: 679 escritos, siete por tag; dos narraciones cortas por cada uno de los 97 tags.
+- CI 46835260976: Área 2 build/typecheck y QA success; 1.024/1.024 pruebas; 679/679 completos.
+
+## DATA-65 — segunda descripción original en los 97 tags
+- [Ficha DATA-65](docs/DATA_65_SECOND_DESCRIPTION_ALL_97_TAGS.md): 97 descripciones independientes, una por tag.
+- Corpus: 776 escritos, ocho por tag; dos narraciones cortas y dos descripciones por cada tag.
+- CI 46836175508: Área 2 build/typecheck y QA success; 1.025/1.025 pruebas; 776/776 completos.
+
+## DATA-66 — segunda carta original en los 97 tags
+- [Ficha DATA-66](docs/DATA_66_SECOND_LETTER_ALL_97_TAGS.md): 97 cartas independientes, una por tag; 30 base y 67 regionales.
+- Corpus actual: 873 escritos, nueve por tag; dos narraciones cortas, dos descripciones, dos diálogos y dos cartas por tag, además de una narración larga.
+- El cuarto shard ya está publicado; el preparador 0.31.0 y la suite se actualizaron para cargar y validar los cuatro shards.
+- CI DATA-66: pendiente de confirmación sobre el HEAD completo. No adelantar interpretación.

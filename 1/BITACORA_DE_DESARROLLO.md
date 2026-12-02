@@ -2200,3 +2200,22 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - CI #46802028793, commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`: typecheck/build Carpeta 1 PASS; suite completa Carpeta 1 PASS.
 - El workflow global mantiene fallo en el typecheck de Carpeta 3. No declarar verde la integración cruzada.
 - RUNTIME-30 no se cierra con esta prueba; solo acredita resolución exacta del locale y recorrido técnico de segmentación en el entorno CI.
+
+
+## 2026-12-02 — Dos lotes nuevos de contenido directo en 30 idiomas
+
+**OWN-BASE-DIRECTIVES-REQUESTS-60**
+- Añadidos 60 enunciados: 30 directivas/imperativos y 30 peticiones corteses, dos por idioma base.
+- Archivo `data/own-language-packs/drafts/own-original-directives-requests-60-v0.1.0.jsonl`.
+- Verificador `scripts/verify-own-directives-requests-60.mjs`, test `tests/own-directives-requests-60.test.mjs`, comando `npm run verify:directives-requests`.
+- Prevalidación: 60 IDs únicos, 60 oraciones únicas, 30/30 idiomas, dos por lengua, 0 errores de spans UTF-16, 8 registros RTL.
+- CI #46802614579: typecheck/build Carpeta 1 PASS y suite 1164/1164 PASS. Workflow global FAILURE por typecheck de Carpeta 3.
+
+**OWN-BASE-CONCESSIVE-PURPOSE-60**
+- Añadidas 60 oraciones: 30 cláusulas concesivas/contrastivas y 30 finales/de propósito, dos por idioma base.
+- Archivo `data/own-language-packs/drafts/own-original-concessive-purpose-60-v0.1.0.jsonl`.
+- Verificador `scripts/verify-own-concessive-purpose-60.mjs`, test `tests/own-concessive-purpose-60.test.mjs`, comando `npm run verify:concessive-purpose`.
+- Prevalidación: 60 IDs únicos, 60 oraciones únicas, 30/30 idiomas, dos por lengua, 0 errores de spans UTF-16, 8 registros RTL.
+- CI #46803023046: typecheck/build Carpeta 1 PASS y suite 1168/1168 PASS. Workflow global FAILURE por typecheck de Carpeta 3.
+
+Ambos lotes declaran texto original asistido por IA, escrito directamente en la lengua objetivo, sin traducción pivote ni copia de terceros. Revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, no gold, sin integración a manifiestos.

@@ -287,3 +287,5 @@ test("still flags explicit reliance after forgetting", () => {
 });
 
 test("preserves the declared external source on memory review items",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:mar"},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.equal(item.sourceId,"speaker:mar");});
+
+test("validates and preserves an indirect source chain in memory review",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:bea",sourceChain:["speaker:bea","speaker:carlos","document:letter-7"]},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.deepEqual(item.sourceChain,["speaker:bea","speaker:carlos","document:letter-7"]);});

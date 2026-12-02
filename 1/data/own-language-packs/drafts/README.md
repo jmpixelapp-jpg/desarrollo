@@ -101,3 +101,7 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Léxico contextual original v0.1.0 — 180 entradas / 30 idiomas
 
 `own-contextual-lexicon-6x30-v0.1.0.jsonl` incorpora seis conceptos nuevos por idioma base (brújula, farol portátil, huella de pie, bisagra, ondulación de agua y susurrar). Cada fila contiene lema, definición contextual y ejemplo de uso escrito en la lengua objetivo. IDs `{code}-{concept}-004`. Se contrasta contra el léxico activo v0.1/v0.2 y el borrador v0.3: cero solapamientos de IDs, conceptos y lemas. Mantener como borrador fuera de manifiestos; revisión nativa, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_CONTEXTUAL_LEXICON_180.md`; comando `npm run verify:contextual-lexicon-180`.
+
+## Morfología y sintaxis originales para 30 idiomas — 2026-12-01
+
+`own-original-morphology-syntax-120-v0.1.0.jsonl` incorpora 120 registros nuevos: cuatro por idioma base (paradigma/estrategia de número, derivación/composición, cláusula simple y relación subordinada-principal). Contiene ejemplos compuestos directamente en cada lengua y spans sintácticos con offsets UTF-16. Material original asistido, fuera de manifiestos, no empírico ni gold; revisión nativa y de derechos pendiente. Detalle, cobertura, bytes y SHA-256: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`.

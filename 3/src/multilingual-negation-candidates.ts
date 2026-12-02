@@ -35,7 +35,7 @@ function sentenceBounds(text:string,start:number,end:number):{start:number;end:n
  while(right>left&&/\s/u.test(text[right-1]))right--;
  return {start:left,end:right};
 }
-function findMatches(text:string,form:string,allowInsideWord=false):number[]{
+function findMatches(text:string,form:string,allowInsideWord=false,allowWordPrefix=false):number[]{
  const escaped=form.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
  const expression=new RegExp(escaped,"giu"),out:number[]=[];
  let match:RegExpExecArray|null;
@@ -44,7 +44,9 @@ function findMatches(text:string,form:string,allowInsideWord=false):number[]{
   const before=at>0?Array.from(text.slice(0,at)).at(-1):undefined;
   const after=Array.from(text.slice(end))[0];
   const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
-  if(allowInsideWord||((!isWordLike(first)||!isWordLike(before))&&(!isWordLike(last)||!isWordLike(after))))out.push(at);
+  const wholeWordOrBoundary=(!isWordLike(first)||!isWordLike(before))&&(!isWordLike(last)||!isWordLike(after));
+  const wordPrefix=allowWordPrefix&&(!isWordLike(first)||!isWordLike(before))&&isWordLike(last)&&isWordLike(after);
+  if(allowInsideWord||wholeWordOrBoundary||wordPrefix)out.push(at);
   if(match[0].length===0)expression.lastIndex++;
  }
  return out;
@@ -58,7 +60,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();
  for(const form of forms){
-  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th","cs","ko"].includes(language)||form==="n't")){
+  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",language==="cs"&&form==="ne")){
    const start=normalizedAt,end=start+form.length;
    if([...Array(end-start)].some((_,i)=>occupied.has(start+i)))continue;
    const excerpt=snapshot.text.slice(start,end);

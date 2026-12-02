@@ -121,8 +121,9 @@ export function getSourceLanguageOrthographicEvidenceProfile(
 }
 
 /**
- * Counts candidate graphemes in the original text. It does not normalize,
- * translate, infer another language, reject a sample, or expose text spans.
+ * Counts candidate graphemes in a transient NFC comparison view only. The
+ * original text remains unchanged; the result exposes numeric code points,
+ * not literal glyphs, spans, or offsets.
  */
 export function assessDeclaredSourceLanguageOrthographicEvidence(
   language: NarrativeLanguageCode,

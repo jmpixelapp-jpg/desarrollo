@@ -186,3 +186,9 @@ CI [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825
 ### DATA-57 — CI confirmada para 97 tags y 388 escritos
 
 CI [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617): 30/30 idiomas base, 97/97 tags, 388/388 textos únicos, 120 documentos base y 268 regionales. Cada tag tiene cuatro géneros propios. Resultado: 388 completos, 0 parciales, 63.046 unidades, 0 mismatch de escritura y 0 de dirección. Typecheck/build Área 2 success; suite Área 2 **1.021/1.021 pass**; auditoría QA 30/97 success. El workflow general falló en el build independiente de Área 3, fuera del alcance de esta carpeta.
+
+
+
+### DATA-58 — resultado de adquisición extendida
+
+CI [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782): 418/418 textos únicos procesados, 150 documentos base y 268 regionales, 97/97 tags; 418 completos, 0 parciales, **87.128 unidades** y 0 mismatches de escritura/dirección. Suite de Área 2 **1.021/1.021 pass**, typecheck/build Área 2 success y auditoría QA success. El workflow global falló únicamente en el build independiente de Área 3, fuera del alcance de esta continuidad.

@@ -618,4 +618,4 @@
 
 - Se identificaron formas temporales presentes en los catálogos lingüísticos que no tenían categoría en `CUES`. Se incorporaron marcadores de secuencia no direccional para los perfiles correspondientes, evitando atribuirles `before` o `after` cuando la forma solo expresa continuación u orden narrativo.
 - Se incorporó una prueba sintética parametrizada con un caso por cada uno de los 30 idiomas. Se exige una relación `sequence-unspecified` con estado candidato. Los ejemplos son originales y sintéticos. La ejecución de pruebas queda pendiente; no se declara validación humana.
-- Commits: `e76b6d9c0e240e6e45f2b04c7c6629992479a53a`, `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`, `5f429b7783a122e4645dfec179fba6c385ec66d0`.
+- Commits: `e76b6d9c0e240e6e45f2b04c7c6629992479a53a`, `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`, `599846865c3b825a9ca7206121c4e48cbb20b86d`.

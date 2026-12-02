@@ -48,11 +48,19 @@ function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:stri
 export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):MultilingualClauseFragmentCandidateReport{
  const units=segmentMultilingualSentenceUnits(snapshot),connectives=scanMultilingualConnectiveCandidates(snapshot);
  const candidates:ClauseFragmentCandidate[]=[];
+ // Both collections are ordered by source offset: advance one cursor instead of
+ // rescanning every connective for every sentence unit.
+ let connectiveIndex=0;
  for(const unit of units.units){
-  for(const c of connectives.candidates){
-   if(c.evidence.start<unit.evidence.start||c.evidence.end>unit.evidence.end)continue;
-   candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,c));
+  while(connectiveIndex<connectives.candidates.length&&connectives.candidates[connectiveIndex]!.evidence.end<=unit.evidence.start)connectiveIndex++;
+  let cursor=connectiveIndex;
+  while(cursor<connectives.candidates.length&&connectives.candidates[cursor]!.evidence.start<unit.evidence.end){
+   const connective=connectives.candidates[cursor]!;
+   if(connective.evidence.start>=unit.evidence.start&&connective.evidence.end<=unit.evidence.end)
+    candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,connective));
+   cursor++;
   }
+  connectiveIndex=cursor;
   for(let i=unit.evidence.start;i<unit.evidence.end;i++){
    const ch=snapshot.text[i]!;
    if(ch!==","&&ch!==";"&&ch!==":")continue;

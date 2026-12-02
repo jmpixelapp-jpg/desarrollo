@@ -2,7 +2,7 @@ import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts
 
 export const MULTILINGUAL_NEGATION_CANDIDATES_VERSION = "0.1.0" as const;
 export interface NegationLexeme { readonly form: string; readonly normalized: string; readonly language: Exclude<EngineLanguage,"und">; }
-export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly status:"lexical-candidate"; readonly warning:string; }
+export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly contextEvidence:TextEvidence; readonly status:"lexical-candidate"; readonly warning:string; }
 export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
 
 const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,readonly string[]>> = Object.freeze({
@@ -11,7 +11,7 @@ es:["no","nunca","jamás","jamas","tampoco","nadie","ningún","ningun","ninguna"
 fr:["ne","n'","pas","jamais","aucun","aucune","personne","rien"], de:["nicht","kein","keine","keiner","keines","nie","niemals","nichts"],
 ru:["не","ни","нет","никогда","ничего","никто"], ja:["ない","ません","ぬ","ず","ないで","なく","ではない","じゃない"],
 pt:["não","nao","nunca","jamais","tampouco","ninguém","ninguem","nenhum","nenhuma"],
-it:["non","mai","nessuno","nessuna","niente","neanche"], ar:["لا","لم","لن","ليس","ليست","ما","لماذا"],
+it:["non","mai","nessuno","nessuna","niente","neanche"], ar:["لا","لم","لن","ليس","ليست","ما"],
 ko:["안","못","없","아니","않","않다"], nl:["niet","geen","nooit","niemand","niets"],
 hi:["नहीं","नही","मत","न","कभी नहीं"], bn:["না","নয়","নয়","নেই","কখনোই না"],
 ur:["نہیں","نہ","مت","ہرگز"], tr:["değil","degil","yok","hiç","hic","asla"],
@@ -26,6 +26,15 @@ no:["ikke","ingen","ingenting","aldri","nei"], ta:["இல்லை","இல்"
 const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
 function isWordLike(c:string|undefined):boolean{return !!c&&LETTER_OR_MARK.test(c);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
+function sentenceBounds(text:string,start:number,end:number):{start:number;end:number}{
+ const boundaries=new Set([".","!","?","。","！","？","؟","؛","\\n","\\r"]);
+ let left=start,right=end;
+ for(let i=start-1;i>=0;i--){if(boundaries.has(text[i])){left=i+1;break;}}
+ for(let i=end;i<text.length;i++){if(boundaries.has(text[i])){right=i;break;}}
+ while(left<right&&/\\s/u.test(text[left]))left++;
+ while(right>left&&/\\s/u.test(text[right-1]))right--;
+ return {start:left,end:right};
+}
 function findMatches(text:string,form:string,allowInsideWord=false):number[]{
  const escaped=form.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
  const expression=new RegExp(escaped,"giu"),out:number[]=[];
@@ -56,7 +65,9 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    if(normalize(excerpt)!==normalize(form))continue;
    for(let i=start;i<end;i++)occupied.add(i);
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
-   found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,status:"lexical-candidate",warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
+   const bounds=sentenceBounds(snapshot.text,start,end);
+   const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:bounds.start,end:bounds.end,excerpt:snapshot.text.slice(bounds.start,bounds.end)});
+   found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
   }
  }
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end);

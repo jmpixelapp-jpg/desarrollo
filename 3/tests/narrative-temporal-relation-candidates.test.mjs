@@ -378,6 +378,15 @@ test("rejects sentence evidence with inconsistent offsets or invalid snapshot re
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badRevision),/oraciones mal formadas/u);
 });
 
+test("rejects overlapping sentence evidence spans",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const first=report.sentences[0].evidence;
+ const overlapping={...report,sentences:report.sentences.map((sentence,index)=>index===1
+  ? {...sentence,evidence:{...sentence.evidence,start:first.start+1,end:first.start+1+sentence.evidence.excerpt.length}}
+  : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(overlapping),/se solapan/u);
+});
+
 test("rejects sentence indices whose source offsets run backwards",()=>{
  const report=analyze("Mara opened the door. Later, she left.","en");
  const first=report.sentences[0].evidence;

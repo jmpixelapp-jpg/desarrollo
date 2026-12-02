@@ -9,7 +9,7 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30.jsonl");
 const TARGET_CATALOG = resolve(DIR, "../data/source-corpus-intake/target-registry.json");
 
-test("DATA-30 contiene cuatro géneros independientes por cada uno de los 97 tags", async () => {
+test("DATA-30 contiene cinco géneros en idiomas base y cuatro géneros por variante regional", async () => {
   const text = await readFile(CORPUS, "utf8");
   const records = text.trimEnd().split("\n").map(line => JSON.parse(line));
   const catalog = JSON.parse(await readFile(TARGET_CATALOG, "utf8"));
@@ -17,14 +17,14 @@ test("DATA-30 contiene cuatro géneros independientes por cada uno de los 97 tag
   assert.equal(records.filter(item => item.variantTag === item.baseLanguage).length, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(records.filter(item => item.variantTag !== item.baseLanguage).length, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.deepEqual([...new Set(records.map(item => item.baseLanguage))], DATA30_LANGUAGES);
-  assert.equal(new Set(records.map(item => item.documentId)).size, 388);
-  assert.equal(new Set(records.map(item => item.sourceId)).size, 388);
-  assert.equal(new Set(records.map(item => item.text)).size, 388);
+  assert.equal(new Set(records.map(item => item.documentId)).size, 418);
+  assert.equal(new Set(records.map(item => item.sourceId)).size, 418);
+  assert.equal(new Set(records.map(item => item.text)).size, 418);
   for (const code of DATA30_LANGUAGES) {
     const group = records.filter(item => item.baseLanguage === code);
     const baseDocs = group.filter(item => item.variantTag === code);
-    assert.equal(baseDocs.length, 4, code);
-    for (const genre of ["original-short-prose","original-dialogue","original-description","original-letter"]) {
+    assert.equal(baseDocs.length, 5, code);
+    for (const genre of ["original-short-prose","original-dialogue","original-description","original-letter","original-long-form"]) {
       assert.equal(baseDocs.filter(item => item.genre === genre).length, 1, code + " " + genre);
     }
     const target = catalog.languages.find(item => item.baseLanguage === code);
@@ -46,7 +46,7 @@ test("DATA-30 contiene cuatro géneros independientes por cada uno de los 97 tag
   assert.ok(records.every(item => item.productIntakeEligible === false));
 });
 
-test("los 388 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
+test("los 418 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
   console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
     languages: report.languageCount,
@@ -69,10 +69,10 @@ test("los 388 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.baseDocumentCount, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(report.regionalVariantDocumentCount, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.equal(report.documentCount, DATA30_DOCUMENT_COUNT);
-  assert.equal(report.uniqueTextCount, 388);
-  assert.equal(report.literaryCount, 291);
+  assert.equal(report.uniqueTextCount, 418);
+  assert.equal(report.literaryCount, 321);
   assert.equal(report.dialogueCount, 97);
-  assert.equal(report.documents.length, 388);
+  assert.equal(report.documents.length, 418);
   assert.ok(report.documents.every(item => item.sha256.length === 64 && item.utf8Bytes > 0 && item.codePoints > 0));
   assert.ok(report.documents.every(item => item.status === "complete"));
   assert.ok(report.documents.every(item => item.scriptFit !== "mismatch"));
@@ -85,13 +85,14 @@ test("los 388 escritos atraviesan el observador integrado sin filtrar el texto f
     "original-variant-scene": 67,
     "original-variant-dialogue": 67,
     "original-variant-description": 67,
-    "original-variant-letter": 67
+    "original-variant-letter": 67,
+    "original-long-form": 30
   });
   assert.equal(report.variantCoverage.length, 97);
   assert.ok(report.variantCoverage.every(item => item.status === "sample-present-not-dialect-certified" && item.documentCount > 0));
-  assert.equal(report.variantCoverage.filter(item => item.documentCount === 4).length, 97);
+  assert.equal(report.variantCoverage.filter(item => item.language === item.variant && item.documentCount === 5).length, 30);
   assert.equal(report.variantCoverage.filter(item => item.language !== item.variant && item.documentCount === 4).length, 67);
-  assert.ok(report.languages.every(item => item.documents >= 4 && item.literary >= 3 && item.dialogue >= 1));
+  assert.ok(report.languages.every(item => item.documents >= 5 && item.literary >= 4 && item.dialogue >= 1));
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.sourceSurfacesIncluded, false);
   assert.equal(report.gateEffect, "none");

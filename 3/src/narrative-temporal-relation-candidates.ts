@@ -273,7 +273,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     // no necesariamente la cronología de la voz narrativa.
     const relation = cuesInSentence.length > 1 || cueInsideDialogue
       ? "unresolved" as const
-      : classifyCue(cue.value);
+      : classifyCue(cue.value, report.language);
     if (relation === "unresolved") unresolvedCueCount += 1;
     // Una acción negada no se trata como un acontecimiento afirmado.
     // El alcance de la negación puede ser complejo; por eso se conserva el vínculo

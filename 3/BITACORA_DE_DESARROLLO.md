@@ -1290,3 +1290,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - Workflow Área 3 `46852509886`: **SUCCESS**, commit `d37a1023e2daf58e746391a885380c2257c2ca02`.
 - Type-check y build aprobados; logs confirman **2.212/2.212 pruebas, 0 fallos**. Esta ejecución valida ese HEAD, que incluye la matriz de formas superficiales; no incluye todavía la corrección posterior de duplicados `734db3b`/`dfa7c36`, cuya CI sigue pendiente.
+
+
+## 2026-12-02 — corrección de fixture turco en conectores causales
+
+- La CI del escáner de conectores causales falló en el caso turco porque el texto de prueba empezaba con mayúscula `Çünkü`, mientras la aserción comparaba literalmente con `çünkü`. El patrón del motor ya busca sin distinguir mayúsculas/minúsculas; el defecto estaba en la aserción, que confundía coincidencia válida con conservación de caja.
+- Se cambió la prueba de los 30 idiomas para comparar las formas tras normalización a minúsculas, manteniendo intacta la evidencia original del documento.
+- Commit correctivo: `4129583fea9a4f4817897dfeac9bbd3ce8964335`. CI pendiente.
+- No se presenta esta prueba como comprensión causal: el módulo solo detecta candidatos léxicos y no determina límites de cláusula ni relación causal real.
+- Las CI previas de deduplicación verbal también fallaron por el mismo test causal turco incluido en el HEAD; sus pruebas específicas aún deben confirmarse en un HEAD posterior a esta corrección.

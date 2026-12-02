@@ -148,3 +148,4 @@ export * from "./narrative-pronoun-dialogue-bridge.js";
 export * from "./narrative-pronoun-event-context.js";
 
 export * from "./narrative-identity-claim-audit.js";
+export * from "./narrative-pronoun-context-fusion.js";

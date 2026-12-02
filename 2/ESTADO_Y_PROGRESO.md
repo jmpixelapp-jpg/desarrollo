@@ -2142,3 +2142,13 @@ El tercer shard es written-corpus-30-data65.jsonl. El preparador 0.30.0 carga lo
 Procedencia: creación original asistida por IA, no humana/no gold, sin terceros. Las nuevas descripciones regionales son borradores propios, no certificación dialectal ni gold. G-DATA-30/G-EXTRACT-30 no cambian; interpretación BLOQUEADA.
 
 **CI DATA-65:** run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 776/776 completos, 0 parciales, 188.640 unidades, 0 discrepancias de escritura/dirección, dos descripciones por tag en 97/97, suite Área 2 1.025/1.025 pass, typecheck/build y auditoría QA success. El workflow global falló por el build independiente de Área 3.
+
+## DATA-66 — segunda carta original en cada uno de los 97 tags (2026-12-02)
+
+Se incorporaron 97 cartas originales independientes, una por tag: 30 códigos base y 67 variantes regionales. El corpus asciende a **873 escritos únicos**, 270 base y 603 regionales, nueve por tag. Cada tag tiene dos narraciones cortas, dos descripciones, dos diálogos, dos cartas y una narración extendida de tres párrafos.
+
+El cuarto shard `written-corpus-30-data66.jsonl` ya está publicado. El preparador 0.31.0 carga los cuatro shards, exige nueve documentos por tag y agrega `letterStructure` con 194 cartas, mínimo/máximo/promedio de dos por tag y 97/97 tags. Las pruebas verifican las 873 entradas, unicidad de IDs/source IDs/textos y procedencia, además de comprobar los 97 nuevos documentos epistolares.
+
+Procedencia: creación original asistida por IA, no humana/no gold y sin terceros. Las cartas regionales son borradores propios; no certifican dialectos ni hablantes nativos. G-DATA-30/G-EXTRACT-30 sin cambios; interpretación BLOQUEADA.
+
+**CI DATA-66:** pendiente de verificación para el HEAD que combina los cuatro shards, runner y suite actualizados.

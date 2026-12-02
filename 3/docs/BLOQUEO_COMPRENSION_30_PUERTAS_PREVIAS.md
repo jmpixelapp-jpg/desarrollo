@@ -1,4 +1,4 @@
-# Bloqueo operativo de COMPRENSIÓN-30 por puertas previas
+# Corrección de decisión — 2026-12-01\n\nEste documento conserva la evidencia de las puertas de integración que estaban pendientes en la fecha de revisión. **Su decisión de bloquear el desarrollo de Área 3 queda sustituida:** las puertas RUNTIME-30 y DATA-30 condicionan la integración y validación con datos reales, pero no impiden construir COMPRENSIÓN-30 en paralelo. Área 3 debe desarrollar sus analizadores propios con fixtures originales, sin duplicar runtime ni adquisición. No declarar aceptación integrada hasta recibir snapshots/DTOs reales y superar evaluación por idioma.\n\n---\n\n# Bloqueo operativo de COMPRENSIÓN-30 por puertas previas
 
 **Fecha de revisión:** 2026-12-01  
 **Área:** 3 — comprensión de escritos  

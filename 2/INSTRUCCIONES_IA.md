@@ -639,3 +639,11 @@ Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarr
 - Auditoría QA 30 idiomas / 97 variantes: success.
 
 La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.
+
+## 20. Continuidad DATA-49 — evidencia ortográfica de adquisición
+
+El módulo `source-language-orthographic-evidence.ts` añade observación conservadora de grafemas candidatos para 30 idiomas. Hay 16 conjuntos candidatos y 14 perfiles de solo escritura. La señal se transporta dentro de `variantAssessment.baseLanguageOrthographicEvidence` a los informes DATA-46/47.
+
+No usar marcadores para identificar automáticamente el idioma, aceptar/rechazar textos o adjudicar variantes. La evidencia puede ser compartida, aparecer en préstamos/nombres/citas, o no aparecer en un documento válido. No normalizar Unicode ni cambiar la superficie. Cada perfil incluye una cautela explícita y los perfiles sin conjunto fiable permanecen script-only.
+
+Siguiente P0: comparar con documentos originales del proyecto autorizados por variante, registrar falsos positivos/ausencias y solo ampliar perfiles cuando haya evidencia adecuada. No fabricar muestras humanas, derechos ni revisión. Fixtures de QA no cuentan como corpus. G-DATA-30/G-EXTRACT-30 0/30; interpretación BLOQUEADA.

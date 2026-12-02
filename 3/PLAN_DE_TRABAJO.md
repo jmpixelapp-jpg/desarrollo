@@ -1,3 +1,13 @@
+## Calidad textual — integridad de delimitadores
+
+- [x] Añadir comprobación de aperturas/cierres emparejados con stack y offsets UTF-16.
+- [x] Cubrir pares ASCII, full-width, CJK y árabes sin añadir dependencias.
+- [x] Añadir pruebas positivas, negativas, anidamiento, offsets tras caracteres suplementarios y humo en 30 códigos.
+- [x] Documentar reglas, abstenciones y límites.
+- [ ] Ejecutar typecheck/build/tests en CI y corregir fallos antes de validar.
+- [ ] Integrar resultados de calidad textual con reportes editoriales manteniendo estado candidate y revisión humana.
+
+
 ## P0 — Demo ejecutable de coherencia global
 
 - [x] Crear escenario original sintético de coherencia global.

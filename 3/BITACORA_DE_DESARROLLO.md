@@ -934,3 +934,16 @@
 - Commits: detector `8937eb82d66b717f00df7223f747b4c238872b55`; pruebas `063b00ffdc2859b712d0e04807a78677f8fa60f8`; linker `1cce10eea6afff8604ade25396901eb77c241203`; auditor `b412d4c4f986851a9682a5109dfa35051c0bb307`; pruebas linker `0d9251b9969a421bf2f3bf97d2a8ce874106b21a`; pruebas auditor `540c475f4af5d3a7e19447dfdd59ed0738fae370`; documentación `cfbb8b5482aa946f940fc7cbbb096d9f6aa0ef9a`.
 - No se ejecutaron tests, typecheck ni build. Los casos agregados son fixtures sintéticos; no hay validación humana de esta heurística.
 - Limitación explícita: la puntuación no determina función discursiva. La heurística puede dar falsos positivos y falsos negativos; debe sustituirse o complementarse con análisis contextual validado.
+
+
+## 2026-12-02 — morfología negativa unida a la palabra
+
+- La inspección mostró que el detector por defecto exige límites de palabra, por lo que no encontraba de forma fiable morfemas negativos unidos a una base verbal.
+- Se incorporó el clítico inglés `n't` al inventario y se permite buscarlo dentro de una forma verbal (ejemplo sintético: `isn't`), conservando offsets UTF-16 exactos.
+- Para coreano se habilitó la búsqueda interna de las formas negativas ya presentes en el inventario; esto permite detectar `않` dentro de `않았다`. No se afirma que el detector segmente morfemas ni resuelva la conjugación.
+- Se corrigió además la expresión regular de espacios de la señal de puntuación discursiva: ahora utiliza un espacio en blanco real (`\\s`) en vez de una clase que podía interpretarse como barra o letra s.
+- Pruebas sintéticas nuevas: clítico inglés unido, control negativo con `tenant`, y morfema coreano dentro de forma flexionada.
+- Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- Commits: inventario/detección `a2f3267914830ca502ad274887b2e35d151fcb2f`; corrección de regex `1936aa82c70837eb43f51afe8e87c206d13c6a9b`; pruebas `1a10f32f6723ca61e7179093847692c17a0d0746`; documentación `547397794a67c6fe7b98120d41481ef39ec0fb1b`.
+- No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos y no constituyen validación humana ni cobertura morfológica completa de los 30 idiomas.
+- Siguiente prioridad: revisar negación morfológica por idioma sin aplicar reglas universales; priorizar análisis de clíticos y afijos con evidencia y controles de falsos positivos antes de ampliar inventarios.

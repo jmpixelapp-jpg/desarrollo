@@ -1,7 +1,7 @@
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 
-export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.2.0" as const;
+export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.3.0" as const;
 
 function requireCanonicalId(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
@@ -12,6 +12,7 @@ function requireCanonicalId(value: unknown, label: string): asserts value is str
 export interface NarrativePronounContinuityCandidate {
   readonly entityId: string;
   readonly identityBasis: "upstream-entity-id";
+  readonly identityStatus: "upstream-id-unverified";
   readonly candidateStatus: "single-candidate" | "ambiguous";
   readonly recursAcrossDocuments: boolean;
   readonly recurringDocumentCount: number;
@@ -57,13 +58,14 @@ export function buildNarrativePronounContinuityContext(input: {
     occurrences: NarrativeDocumentContinuityReport["recurringCharacters"][number]["occurrences"];
     observedForms: readonly string[];
     surfaceVariationStatus: "single-form" | "multiple-forms-unverified";
+    identityStatus: "upstream-id-unverified";
   }>();
   const documentByOrder = new Map<number, string>();
   const orderByDocument = new Map<string, number>();
   let continuityProjectId: string | undefined;
   for (const item of input.continuity.recurringCharacters) {
     if (!item || item.entityKind !== "character" || typeof item.entityId !== "string" ||
-        !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
+        !item.entityId.trim() || item.identityStatus !== "upstream-id-unverified" || !Number.isSafeInteger(item.documentCount) ||
         item.documentCount < 2 || !Number.isSafeInteger(item.occurrenceCount) ||
         item.occurrenceCount < 2 || !Array.isArray(item.occurrences) ||
         !Array.isArray(item.observedForms) || item.observedForms.length < 1 ||
@@ -134,7 +136,8 @@ export function buildNarrativePronounContinuityContext(input: {
       throw new RangeError("documentCount no coincide con los documentos únicos de las apariciones.");
     }
     recurring.set(item.entityId, { documentCount: item.documentCount, occurrences: item.occurrences,
-      observedForms: item.observedForms, surfaceVariationStatus: item.surfaceVariationStatus });
+      observedForms: item.observedForms, surfaceVariationStatus: item.surfaceVariationStatus,
+      identityStatus: item.identityStatus });
   }
   const seenFindings = new Set<string>();
   const contexts = input.references.map(reference => {
@@ -201,6 +204,7 @@ export function buildNarrativePronounContinuityContext(input: {
       return Object.freeze({
         entityId: candidate.entityId,
         identityBasis: "upstream-entity-id" as const,
+        identityStatus: group && exactOccurrence ? group.identityStatus : "upstream-id-unverified" as const,
         candidateStatus: reference.candidateStatus === "ambiguous" ? "ambiguous" as const : "single-candidate" as const,
         recursAcrossDocuments: Boolean(group && exactOccurrence),
         recurringDocumentCount: group && exactOccurrence ? group.documentCount : 0,
@@ -225,7 +229,7 @@ export function buildNarrativePronounContinuityContext(input: {
     contexts: Object.freeze(contexts),
     limitations: Object.freeze([
       "La recurrencia solo se adjunta cuando la mención nominal candidata coincide exactamente con una aparición del informe de continuidad.",
-      "La identidad entre documentos se basa únicamente en el entityId upstream compartido; no demuestra que dos menciones nominales sean la misma persona ni reconcilia alias.",
+      "identityStatus upstream-id-unverified recuerda que incluso una recurrencia exacta depende del entityId upstream; no demuestra que dos menciones nominales sean la misma persona ni reconcilia alias.",
       "La variación de formas observadas se propaga al contexto pronominal como multiple-forms-unverified; no se trata como alias confirmado ni se usa para resolver el pronombre.",
       "La recurrencia documental no demuestra que el personaje sea el antecedente del pronombre.",
       "Los candidatos ambiguos permanecen ambiguos; no se ordenan ni se seleccionan.",

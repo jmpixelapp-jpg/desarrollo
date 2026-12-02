@@ -1479,3 +1479,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones para reutilización en dos eventos y para conservar la ambigüedad ante dos relaciones coincidentes.
 - Commits: implementación ae4a7543ca9a8cd3b00af9ab2b2f727b918588cd; pruebas 86ba65436f812ed1d0e1d24297f39de3845796c5.
 - Pruebas locales no ejecutadas; CI remota pendiente de verificación.
+
+
+## 2026-12-02 — indexación de uniones exactas evento-participante
+
+- El puente evento-participante comparaba cada enlace evento-entidad contra toda la lista de relaciones de dependencia. Se reemplazó el doble recorrido por un índice de relaciones construido una vez con la identidad completa de entidad y evidencia (proyecto, documento, revisión, offsets y excerpt).
+- El lookup conserva la regla conservadora: solo una coincidencia exacta produce enlace; cero coincidencias queda sin emparejar y varias coincidencias siguen ambiguas. La misma relación puede respaldar eventos distintos sin ser consumida globalmente.
+- Se añadió una regresión con 400 menciones/relaciones distintas para comprobar que no hay cruces entre entidades y que todos los enlaces se conservan.
+- La mejora optimiza el emparejamiento estructural; no añade análisis gramatical, semántico ni validación lingüística.
+- Commits: implementación cb8c7ed05741a4bac3da20e3abded9041606458f; prueba 9d798688ee2fa6ffa00ae5abec5b485dc3481018.
+- Pruebas locales no ejecutadas; CI remota pendiente de confirmación.

@@ -49,3 +49,8 @@ Se eliminaron dos cruces completos adicionales. El enlazador verbo-fragmento ord
 ## Indexación de alcances proposicionales para enlazar operadores
 
 El enlazador de pistas proposicionales comparaba cada candidato léxico con todos los alcances anotados. Se sustituyó ese cruce por un árbol de intervalos centrado sobre los alcances explícitos. Cada pista consulta solo los tramos que se solapan y después conserva la clasificación exacta (contenido o cruce de límite), el orden original de los alcances y la posibilidad de enlazar una pista a varios alcances solapados. Se añadió una prueba de estrés con 800 proposiciones y 800 pistas de negación. El índice acelera la asociación geométrica: no crea proposiciones, no resuelve alcance sintáctico ni interpreta polaridad o modalidad.
+
+
+## Índice de coincidencias exactas entre eventos y dependencias
+
+El puente de participantes comparaba cada enlace evento-entidad con todas las anotaciones de dependencia, aunque la unión solo es válida por la combinación exacta de entityId y evidencia de mención. Ahora indexa las dependencias por entityId, proyecto, documento, revisión, offsets y excerpt; cada enlace narrativo consulta únicamente su cubeta. Se conserva el comportamiento cuando hay cero, una o varias coincidencias disponibles, incluida la exclusión de dependencias ya consumidas. Prueba de estrés: 1.200 menciones/eventos y 1.200 dependencias con correspondencia exacta. La mejora acelera una unión de anotaciones, no infiere participación semántica ni resuelve correferencia.

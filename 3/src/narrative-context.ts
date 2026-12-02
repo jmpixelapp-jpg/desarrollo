@@ -28,6 +28,13 @@ export interface NarrativeContextReport {
 function requireIdentifier(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value.length > 256) throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
 }
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff &&
+    after >= 0xdc00 && after <= 0xdfff;
+}
 function validateSnapshot(snapshot: DocumentSnapshot): void {
   if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   requireIdentifier(snapshot.projectId, "snapshot.projectId");
@@ -45,6 +52,7 @@ export function analyzeNarrativeEntityRecurrence(input: NarrativeContextInput): 
   if (!Number.isSafeInteger(minOccurrences) || minOccurrences < 2 || minOccurrences > MAX_NARRATIVE_REFERENCE_MENTIONS) throw new RangeError("minOccurrences debe estar entre 2 y 10.000.");
   const groups = new Map<string, { entityKind: string; evidence: TextEvidence[] }>();
   const seen = new Set<string>();
+  const seenRanges = new Set<string>();
   let processedMentions = 0;
   let excludedAmbiguousMentions = 0;
   for (let index = 0; index < input.entityMentions.length; index += 1) {
@@ -61,10 +69,15 @@ export function analyzeNarrativeEntityRecurrence(input: NarrativeContextInput): 
         !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
         evidence.start < 0 || evidence.end <= evidence.start ||
         evidence.end > input.snapshot.text.length ||
+        splitsSurrogatePair(input.snapshot.text, evidence.start) ||
+        splitsSurrogatePair(input.snapshot.text, evidence.end) ||
         typeof evidence.excerpt !== "string" ||
         input.snapshot.text.slice(evidence.start, evidence.end) !== evidence.excerpt) {
       throw new RangeError("La evidencia de entityMentions[" + index + "] no coincide con el snapshot exacto.");
     }
+    const rangeKey = JSON.stringify([evidence.projectId, evidence.documentId, evidence.revision, evidence.start, evidence.end]);
+    if (seenRanges.has(rangeKey)) throw new RangeError("La misma aparición textual no puede atribuirse a más de un hallazgo de mención.");
+    seenRanges.add(rangeKey);
     if (mention.status === "ambiguous") { excludedAmbiguousMentions += 1; continue; }
     const occurrenceKey = JSON.stringify([mention.entityId, evidence.start, evidence.end]);
     if (seen.has(occurrenceKey)) throw new RangeError("La misma mención de entidad y rango aparece duplicada.");

@@ -72,7 +72,7 @@ test("429 se reintenta, la paginación conserva la URL real y la cobertura se mi
     assert.match(record.sourceApiQueryUrl, /after=page-two/u);
 
     const audit = await auditTatoebaCorpus({ inputDirectory: directory });
-    assert.equal(audit.status, "pass");
+    assert.equal(audit.status, "pass-with-coverage-gaps");
     assert.equal(audit.totalRecords, 1);
     assert.equal(audit.languagesWithDataCount, 1);
     assert.equal(audit.languagesWithoutData.length, 29);

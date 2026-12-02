@@ -31,3 +31,12 @@ El detector de negación añade `contextSignal`:
 - `propositional-context-unresolved`: no se activa esa señal superficial. Este valor no confirma que la negación sea proposicional.
 
 La señal se propaga por el linker. El auditor de operadores excluye provisionalmente las pistas marcadas como posible marcador discursivo de sus combinaciones negación-modalidad y las cuenta en `discourseMarkedNegationCues`. El enlace aún puede mostrarlas para revisión. La regla es deliberadamente conservadora y no es un clasificador discursivo: puede excluir casos legítimos de negación proposicional con puntuación enfática, y puede no detectar respuestas discursivas sin puntuación.
+
+## Morfemas negativos unidos a la palabra
+
+Se amplió la detección superficial para dos fenómenos concretos:
+
+- Inglés: `n't` se busca como clítico unido a la forma verbal (por ejemplo, `isn't`). La coincidencia se devuelve con sus offsets propios; no se reconstruye ni clasifica el verbo auxiliar.
+- Coreano: se permite localizar los elementos negativos del inventario dentro de una forma verbal (por ejemplo, `않` en `않았다`). El hallazgo sigue siendo un candidato morfológico superficial, no una segmentación morfémica validada.
+
+Se agregaron pruebas para las formas positivas y para una palabra inglesa que no contiene el clítico. Esto no equivale a cobertura morfológica completa: no se generaliza la regla a todos los idiomas ni se resuelve alomorfía, segmentación, alcance o ambigüedad.

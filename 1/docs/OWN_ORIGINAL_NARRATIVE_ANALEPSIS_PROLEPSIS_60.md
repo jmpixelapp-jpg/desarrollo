@@ -27,3 +27,17 @@ La verificación comprueba 60 filas, dos por idioma, 30/30 de cada clase, IDs ú
 ## Límites
 
 Los ejemplos son borradores originales asistidos por IA, compuestos directamente en cada lengua, no traducciones ni texto copiado. Revisión por hablantes competentes, derechos y privacidad pendientes; no son corpus humano/empírico, gold, recursos aprobados ni paquetes integrados. La interpretación estructural es candidata y debe revisarse lingüísticamente. Este lote incrementa únicamente CONTENIDO-30; no altera DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## CI — DATA-63 (2026-12-02)
+
+Workflow [Cross-area contract integration #46831673900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46831673900), commit probado `d6aeb1755926c88823e6e0adf9d45222e11341f0`:
+
+- Carpeta 1 type-check/build: **PASS**.
+- Suite completa Carpeta 1: **1319/1319 PASS**, cero fallos.
+- El verificador ejecutado por CI confirmó 60 registros, 30/30 idiomas, 30 analepsis y 30 prolepsis; UTF-8 113.773 bytes; SHA-256 `be42ba5c635e3290e8955b64025d261ead32b5aa243fb955351214e12f6d404b`.
+- Carpeta 2 build y suite: **PASS**, 1022/1022.
+- Auditoría QA de 30 idiomas/97 variantes, verificación de muestras base e ingesta local: **PASS**.
+- Workflow global: **FAILURE** por el type-check/build de Carpeta 3; su suite y la integración cruzada quedaron omitidas. Los errores TS están en archivos de Carpeta 3 (incluidos `multilingual-modality-candidates.ts`, `multilingual-negation-candidates.ts` y módulos narrativos). No corregir desde Carpeta 1 ni editar esa área.
+
+Este resultado sí certifica la compilación y regresión automatizada de Carpeta 1 para el commit indicado; no sustituye la revisión lingüística nativa, de derechos y privacidad de los borradores.

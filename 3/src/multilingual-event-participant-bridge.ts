@@ -25,6 +25,7 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly limitations:readonly string[];
 }
 function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
+function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Joins explicit entity-to-dependency links with narrative event co-occurrence
@@ -40,14 +41,23 @@ export function bridgeMultilingualEventsToParticipants(input:{
  if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.2.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
- if(typeof projectId!=="string"||!projectId||typeof documentId!=="string"||!Number.isSafeInteger(revision)||revision<0||
+ if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||!validId(projectId)||!validId(documentId)||!Number.isSafeInteger(revision)||revision<0||
   snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision)
   throw new TypeError("El informe de dependencias no contiene identidad de snapshot válida.");
+ for(const d of deps.links){
+  if(!d||!validId(d.mentionId)||!validId(d.entityId)||!validId(d.propositionId)||!validId(d.participantId)||
+   !validId(d.dependencyRelationId)||!validId(d.syntacticFunction)||!validId(d.voice)||!validId(d.participantRole)||
+   !["expressed","not-expressed","unknown"].includes(d.participantExpressionStatus)||
+   d.evidenceMatch!=="exact-span"||!d.mentionEvidence||!validEvidence(d.mentionEvidence,snapshot)||
+   !Array.isArray(d.annotationOrigins)||d.annotationOrigins.length===0||
+   !d.annotationOrigins.every(o=>o==="human-authored"||o==="synthetic-test"))
+   throw new TypeError("Una relación de dependencia contiene campos o evidencia inválidos.");
+ }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
  const usedDependencies=new Set<number>();
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
-  if(!e||typeof e.eventId!=="string"||!e.eventId||typeof e.entityId!=="string"||!e.entityId||
+  if(!e||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
    (e.status!=="candidate"&&e.status!=="ambiguous")||!e.eventEvidence||!e.mentionEvidence||
    !validEvidence(e.eventEvidence,snapshot)||!validEvidence(e.mentionEvidence,snapshot)||
    e.eventEvidence.documentId!==documentId||e.eventEvidence.revision!==revision||
@@ -57,8 +67,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
   const matches:number[]=[];
   for(let j=0;j<deps.links.length;j++){
    const d=deps.links[j]!;
-   if(d.entityId===e.entityId&&d.mentionId&&d.propositionId&&d.evidenceMatch==="exact-span"&&
-      d.mentionEvidence&&validEvidence(d.mentionEvidence,snapshot)&&sameEvidence(d.mentionEvidence,e.mentionEvidence)&&Array.isArray(d.annotationOrigins)&&d.annotationOrigins.length>0&&d.annotationOrigins.every(o=>o==="human-authored"||o==="synthetic-test")) matches.push(j);
+   if(d.entityId===e.entityId&&sameEvidence(d.mentionEvidence,e.mentionEvidence)) matches.push(j);
   }
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
   const candidates=matches.filter(j=>!usedDependencies.has(j));

@@ -53,5 +53,13 @@ Los 97 textos son contenido original del proyecto creado con asistencia de IA. N
 
 ## Validación
 
-CI DATA-74 pendiente sobre el commit que integra el shard, preparador, suite y documentación. No declarar 1.649 escritos procesados hasta confirmar build/typecheck independiente de Carpeta 2, suite completa y el resumen `DATA-30_ACQUISITION_SUMMARY` de la prueba integrada `written-corpus-30`. El paso `audit:assistant-corpus` comprueba un piloto separado de 291 muestras, no el corpus DATA-30 de 1.649 escritos. Si el workflow global falla por otra carpeta, separar explícitamente los resultados de Área 2.
+**CI DATA-74 confirmado:** workflow [46856163626](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46856163626), código probado en HEAD `19c1f6af82fe26438e5e5f0a11bec5e68c5ab901`.
 
+- Build/typecheck independiente de Carpeta 2: **success**.
+- Build/typecheck independiente de Carpeta 3: **success**.
+- Suite de Carpeta 2: **1.034/1.034 pass, 0 fail**.
+- Adquisición integrada DATA-30: **1.649/1.649 documentos completos**, 0 parciales; **433.935 unidades** procesadas; 1.649 textos únicos; 0 discrepancias de escritura y 0 de dirección.
+- Métricas de género: **291 cartas (3 por tag)**, 194 diarios (2 por tag), 194 narraciones extensas (2 por tag), 291 diálogos (3 por tag), 291 descripciones y 291 narraciones cortas.
+- Suite de Carpeta 3: **2.224/2.224 pass, 0 fail**.
+- Integración real Carpeta 2→3: **16/16 pass**.
+- `audit:assistant-corpus`: success para su piloto independiente de 291 muestras (tres por tag); este resultado no se usa como auditoría de los 1.649 documentos DATA-30, cuyo recorrido completo queda acreditado por `DATA-30_ACQUISITION_SUMMARY` y la prueba integrada `written-corpus-30`.

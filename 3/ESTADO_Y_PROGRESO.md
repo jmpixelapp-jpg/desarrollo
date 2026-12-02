@@ -437,3 +437,9 @@
 - Se endureció la validación de orden documental: además de exigir offsets iniciales crecientes según el índice de oración, ahora exige que la siguiente oración comience después del final de la anterior. Así se rechazan spans superpuestos que podrían asignar un mismo fragmento a dos oraciones y contaminar la selección de antecedentes temporales.
 - Se añadió una regresión sintética que construye dos evidencias de oración solapadas y comprueba que el informe se rechaza. Se permiten huecos entre oraciones; solo se prohíbe el solapamiento.
 - Commits: motor `324e2dd143d6abca2ab59c9fd6a4417b87655e60`; prueba `26bc991af83825db0dc66e234cd68544f9bb5302`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — clasificación temporal limitada al idioma del informe
+
+- La capa de relaciones temporales ahora exige que el marcador esté presente en el inventario temporal del idioma declarado por el informe. Los marcadores de simultaneidad también deben pertenecer al catálogo específico de ese idioma. Esto evita clasificar, por ejemplo, `later` como marcador válido de un informe español solo porque la palabra existe en el catálogo general de otro idioma.
+- Se mantiene la salida `unresolved` cuando el marcador no está catalogado para ese idioma, cuando hay varias orientaciones posibles o cuando `después` es ambiguo en español. No se infiere una traducción ni se amplía automáticamente el vocabulario.
+- Prueba sintética añadida para impedir la clasificación cruzada entre idiomas. Commits: motor `11c6838e7d028b29f9fa1416fc73aef271b9be20`; prueba `8b59309e771615332213c5256fb948ed6fdc3448`. Pruebas no ejecutadas; CI no confirmado.

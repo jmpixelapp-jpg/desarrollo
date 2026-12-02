@@ -3106,3 +3106,13 @@ Run [46828799383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 - **Pruebas:** se amplía la prueba de cobertura a dos diálogos por tag, seis géneros/documentos por tag, 582 IDs/fuentes/textos únicos y 582 recorridos del observador. Se conservan las comprobaciones de 97 narraciones largas de tres párrafos.
 - **Paquete:** 0.26.0. **CI:** pendiente de medición; no anticipar éxito.
 - **Procedencia:** assistant-generated original project writing, no humana/no gold, sin contenido de terceros. Los nuevos textos no certifican dialecto, naturalidad ni atribución dialogal semántica. Gates e interpretación no cambian.
+
+
+### DATA-61 — resultado CI medido
+
+Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224):
+- **Adquisición:** 30 idiomas / 97 variantes; 582 textos únicos, 180 base + 402 regionales; 582 completos; 0 parciales; 159.899 unidades; 0 mismatches de script y 0 de dirección.
+- **Cobertura dialogal:** 194 diálogos en total; dos documentos por cada uno de los 97 tags.
+- **Área 2:** typecheck/build success; suite **1.021/1.021 pass, 0 fail**; auditoría QA 30/97 success.
+- **Workflow general:** failure por el typecheck/build independiente de Área 3; por esa dependencia, tests de Área 3 e integración 2→3 quedan skipped. Área 3 no fue modificada.
+- **Conclusión:** procesamiento técnico del corpus DATA-61 confirmado en Área 2. No constituye certificación humana, dialectal, gold ni validación semántica de atribución de hablantes.

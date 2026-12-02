@@ -51,7 +51,7 @@ export function auditMultilingualPropositionOperators(input:{
   for(const negation of negations)for(const modality of modalities){
    const textOrder:OperatorTextOrder=negation.evidence.start<modality.evidence.start?"negation-before-modality":
     negation.evidence.start>modality.evidence.start?"modality-before-negation":"same-start";
-   pairs.push(Object.freeze({pairId:scope.propositionId+":"+negation.linkId+":"+modality.linkId,
+   pairs.push(Object.freeze({pairId:JSON.stringify([scope.propositionId,negation.linkId,modality.linkId]),
     propositionId:scope.propositionId,negation,modality,textOrder,
     pairingBasis:"cartesian-cooccurrence-not-operator-pairing",relationStatus:"co-occurrence-only-not-semantic-scope",semanticScope:"unresolved",
     warning:"El orden lineal y la coocurrencia no determinan qué operador tiene alcance sobre el otro; requiere análisis sintáctico y revisión."}));

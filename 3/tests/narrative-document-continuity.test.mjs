@@ -24,6 +24,7 @@ test("tracks a previously resolved character across ordered documents", () => {
   assert.equal(result.recurringCharacters.length, 1);
   assert.equal(result.recurringCharacters[0].entityId, "ana");
   assert.equal(result.recurringCharacters[0].documentCount, 3);
+  assert.equal(result.recurringCharacters[0].identityStatus, "upstream-id-unverified");
   assert.deepEqual(result.recurringCharacters[0].occurrences.map(x => x.documentId), ["chapter-1", "chapter-2", "chapter-3"]);
 });
 test("does not merge equal surface names with different upstream identities", () => {
@@ -152,4 +153,14 @@ test("exposes the project identity even when no character recurs", () => {
   assert.equal(result.projectId, "p");
   assert.deepEqual(result.recurringCharacters, []);
   assert.ok(Object.isFrozen(result));
+});
+
+
+test("marks every cross-document identity as upstream-unverified", () => {
+  const result = run([
+    doc("chapter-1", "Ana llegó.", [{ entityId: "person-1", start: 0 }]),
+    doc("chapter-2", "Ana volvió.", [{ entityId: "person-1", start: 0 }])
+  ]);
+  assert.equal(result.recurringCharacters[0].identityStatus, "upstream-id-unverified");
+  assert.ok(result.limitations.some(item => item.includes("identityStatus upstream-id-unverified")));
 });

@@ -14,3 +14,28 @@ test("keeps source text immutable and evidence revision-bound",()=>{const s=snap
 test("rejects unsupported language and oversized input",()=>{assert.throws(()=>scanMultilingualConnectiveCandidates(snap("und","text")));assert.throws(()=>scanMultilingualConnectiveCandidates(snap("es","x".repeat(2_000_001))),/límite/u);});
 test("finds connective substrings in Chinese, Japanese and Thai without spaces",()=>{const zh=scanMultilingualConnectiveCandidates(snap("zh","因为下雨，所以延期。"));assert.ok(zh.candidates.some(x=>x.lexeme==="因为"));const ja=scanMultilingualConnectiveCandidates(snap("ja","雨なので延期します。"));assert.ok(ja.candidates.some(x=>x.lexeme==="ので"));const th=scanMultilingualConnectiveCandidates(snap("th","เพราะฝนตก"));assert.ok(th.candidates.some(x=>x.lexeme==="เพราะ"));});
 test("records connective candidates without declaring clause relations",()=>{const r=scanMultilingualConnectiveCandidates(snap("de","Weil es regnet, bleiben wir."));assert.ok(r.candidates.every(c=>c.status==="lexical-candidate-not-clause-relation"));});
+
+test("finds a causal connective candidate in a supplied text for each target language",()=>{
+ const samples=[
+  ["en","She stayed because it rained.","because"],["zh","因为下雨，他留下。","因为"],
+  ["es","Se quedó porque llovía.","porque"],["fr","Il reste parce que la pluie tombe.","parce que"],
+  ["de","Er blieb, weil es regnet.","weil"],["ru","Он остался, потому что шёл дождь.","потому что"],
+  ["ja","雨なので、彼は残った。","ので"],["pt","Ela ficou porque chovia.","porque"],
+  ["it","Resta perché piove.","perché"],["ar","بقي لأن الجو ممطر.","لأن"],
+  ["ko","왜냐하면 비가 오기 때문이다.","왜냐하면"],["nl","Hij bleef omdat het regende.","omdat"],
+  ["hi","वह रुका क्योंकि बारिश हुई।","क्योंकि"],["bn","সে থাকল কারণ বৃষ্টি হচ্ছিল।","কারণ"],
+  ["ur","وہ ٹھہرا کیونکہ بارش ہو رہی تھی۔","کیونکہ"],["tr","Çünkü yağmur yağıyordu.","çünkü"],
+  ["pl","Został, ponieważ padało.","ponieważ"],["sv","Han stannade eftersom det regnade.","eftersom"],
+  ["fa","او ماند چون باران می‌بارید.","چون"],["id","Dia tinggal karena hujan.","karena"],
+  ["vi","Anh ở lại vì trời mưa.","vì"],["el","Έμεινε επειδή έβρεχε.","επειδή"],
+  ["he","הוא נשאר כי ירד גשם.","כי"],["uk","Він залишився, тому що йшов дощ.","тому що"],
+  ["ro","A rămas pentru că ploua.","pentru că"],["cs","Zůstal, protože pršelo.","protože"],
+  ["th","เขาอยู่ต่อเพราะฝนตก","เพราะ"],["da","Han blev, fordi det regnede.","fordi"],
+  ["no","Han ble fordi det regnet.","fordi"],["ta","அவன் தங்கினான் ஏனெனில் மழை பெய்தது.","ஏனெனில்"]
+ ];
+ for(const [language,text,lexeme] of samples){
+  const snapshot=snap(language,text),report=scanMultilingualConnectiveCandidates(snapshot);
+  assert.ok(report.candidates.some(candidate=>candidate.lexeme===lexeme),language+" must find "+lexeme);
+  for(const candidate of report.candidates)assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
+ }
+});

@@ -140,7 +140,8 @@
     "verify:tatoeba-intake": "node --test tests/tatoeba-corpus-acquisition.test.mjs",
     "verify:tatoeba-regression": "node --test tests/tatoeba-corpus-regression.test.mjs",
     "import:common-voice": "node scripts/import-common-voice-transcripts.mjs",
-    "verify:common-voice-import": "node --test tests/common-voice-transcript-import.test.mjs"
+    "verify:common-voice-import": "node --test tests/common-voice-transcript-import.test.mjs",
+    "audit:common-voice": "node scripts/audit-common-voice-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

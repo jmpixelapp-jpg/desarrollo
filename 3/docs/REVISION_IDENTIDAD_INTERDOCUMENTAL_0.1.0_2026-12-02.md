@@ -41,7 +41,8 @@ Seis grupos de pruebas sintéticas:
 2. Distinción entre identidad común, entidades distintas e indeterminación.
 3. Rechazo de evidencia que no coincide con el snapshot.
 4. Rechazo de pares del mismo documento y personajes inexistentes.
-5. Rechazo de pares duplicados o invertidos y snapshots ausentes.\n6. Rechazo de decisiones cuyo origen no se declara explícitamente como humano.
+5. Rechazo de pares duplicados o invertidos y snapshots ausentes.
+6. Rechazo de decisiones cuyo origen no se declara explícitamente como humano.
 
 Los fixtures son sintéticos y estructurales; no constituyen corpus ni validación lingüística humana.
 

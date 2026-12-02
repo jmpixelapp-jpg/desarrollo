@@ -16,10 +16,49 @@ interface Lexicon {
   readonly negation: readonly string[];
   readonly pronouns: readonly string[];
 }
-const lex = (action: string, speech: string, temporal: string, negation: string, pronouns: string): Lexicon => Object.freeze({
-  action: Object.freeze(action.split("|")), speech: Object.freeze(speech.split("|")),
-  temporal: Object.freeze(temporal.split("|")), negation: Object.freeze(negation.split("|")),
-  pronouns: Object.freeze(pronouns.split("|"))
+const lex = (action: string, speech: string, temporal: string, negation: string, pronouns: string): Lexicon => {
+  const speechTerms = speech.split("|");
+  // Un verbo de habla no se clasifica también como acción genérica por duplicación léxica.
+  const actionTerms = action.split("|").filter(term => !speechTerms.includes(term));
+  return Object.freeze({
+    action: Object.freeze(actionTerms), speech: Object.freeze(speechTerms),
+    temporal: Object.freeze(temporal.split("|")), negation: Object.freeze(negation.split("|")),
+    pronouns: Object.freeze(pronouns.split("|"))
+  });
+};
+
+/** Marcadores explícitos de simultaneidad; catálogo inicial, no exhaustivo. */
+const SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+  en: Object.freeze(["meanwhile","at the same time"]),
+  zh: Object.freeze(["与此同时","同时"]),
+  es: Object.freeze(["mientras tanto","al mismo tiempo","simultáneamente"]),
+  fr: Object.freeze(["pendant ce temps","en même temps","simultanément"]),
+  de: Object.freeze(["währenddessen","gleichzeitig","zur gleichen Zeit"]),
+  ru: Object.freeze(["тем временем","одновременно","в то же время"]),
+  ja: Object.freeze(["同時に","その間に"]),
+  pt: Object.freeze(["enquanto isso","ao mesmo tempo","simultaneamente"]),
+  it: Object.freeze(["nel frattempo","allo stesso tempo","contemporaneamente"]),
+  ar: Object.freeze(["في الوقت نفسه","في نفس الوقت","بالتزامن"]),
+  ko: Object.freeze(["그동안","동시에"]),
+  nl: Object.freeze(["ondertussen","tegelijkertijd","op hetzelfde moment"]),
+  hi: Object.freeze(["इस बीच","उसी समय","एक ही समय पर"]),
+  bn: Object.freeze(["এদিকে","একই সময়ে"]),
+  ur: Object.freeze(["اسی دوران","اسی وقت","ایک ہی وقت میں"]),
+  tr: Object.freeze(["bu sırada","aynı zamanda","eşzamanlı olarak"]),
+  pl: Object.freeze(["w międzyczasie","w tym samym czasie","jednocześnie"]),
+  sv: Object.freeze(["under tiden","samtidigt"]),
+  fa: Object.freeze(["در همین حال","همزمان","در همان زمان"]),
+  id: Object.freeze(["sementara itu","pada saat yang sama","bersamaan"]),
+  vi: Object.freeze(["trong khi đó","cùng lúc","đồng thời"]),
+  el: Object.freeze(["εν τω μεταξύ","ταυτόχρονα","την ίδια στιγμή"]),
+  he: Object.freeze(["בינתיים","באותו זמן","במקביל"]),
+  uk: Object.freeze(["тим часом","одночасно","у той самий час"]),
+  ro: Object.freeze(["între timp","în același timp","simultan"]),
+  cs: Object.freeze(["mezitím","současně","ve stejnou dobu"]),
+  th: Object.freeze(["ในขณะเดียวกัน","พร้อมกัน","ระหว่างนั้น"]),
+  da: Object.freeze(["imens","samtidig","på samme tid"]),
+  no: Object.freeze(["i mellomtiden","samtidig","på samme tid"]),
+  ta: Object.freeze(["இதற்கிடையில்","அதே நேரத்தில்","ஒரே நேரத்தில்"])
 });
 
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
@@ -177,7 +216,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       for (const hit of findTerms(text,terms)) add(kind,text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     };
     const before = signals.length;
-    collect("action",l.action); collect("speech",l.speech); collect("temporal",l.temporal);
+    collect("action",l.action); collect("speech",l.speech); collect("temporal",[...l.temporal,...SIMULTANEOUS_MARKERS[language]]);
     collect("negation",l.negation); collect("pronoun",l.pronouns);
     for (const r of ranges) {
       const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);

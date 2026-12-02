@@ -1088,3 +1088,10 @@ La revisión del consumidor `narrative-event-character-state-bridge.ts` encontr�
 La auditoría de `narrative-event-epistemic-bridge.ts` encontró que un checkpoint de trayectoria se vinculaba a eventos mediante `leftEvidence` y `rightEvidence`, pero copiaba `leftEntryId` y `rightEntryId` sin comprobar que esos IDs identificaran las entradas de evolución que contenían exactamente esas evidencias. También faltaba comprobar que ambas entradas pertenecieran al `knowledgeId` y `timelineId` del hallazgo. Ahora cada checkpoint debe resolver dos entradas existentes, cotejar sus evidencias completas y confirmar conocimiento y línea temporal antes de crear la comparación. El contrato del puente pasa a 0.2.0. Se añadieron regresiones para IDs inexistentes, evidencia intercambiada e identidad de conocimiento/línea temporal discordante. Los checkpoints cuyos spans no enlazan a eventos siguen sin convertirse en comparaciones, pero ya no pueden atribuirse a entradas arbitrarias.
 
 - No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.
+
+
+## Validación estructural de las pistas de evolución epistemológica
+
+La revisión de `narrative-epistemic-trajectories.ts` detectó que consumía informes sin comprobar sus versiones y aceptaba entradas cuyas identidades podían contradecir la pista contenedora (dominio, grupo, conocimiento o línea temporal). Tampoco impedía `entryId` repetidos entre pistas ni verificaba que el personaje acotado perteneciera al grupo de continuidad. El auditor ahora exige los contratos 0.1.0 de evolución y continuidad, valida IDs únicos, coherencia pista–entrada, pertenencia del personaje al grupo, formato de evidencia y órdenes no negativos antes de comparar. La salida se versiona como 0.2.0. Se añadieron pruebas para identidad de pista contradictoria, IDs repetidos y versiones no admitidas. La validación estructural no sustituye el cotejo con snapshots, que corresponde al productor de evolución.
+
+- No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.

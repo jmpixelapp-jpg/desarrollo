@@ -1299,3 +1299,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Commit correctivo: `4129583fea9a4f4817897dfeac9bbd3ce8964335`. CI pendiente.
 - No se presenta esta prueba como comprensión causal: el módulo solo detecta candidatos léxicos y no determina límites de cláusula ni relación causal real.
 - Las CI previas de deduplicación verbal también fallaron por el mismo test causal turco incluido en el HEAD; sus pruebas específicas aún deben confirmarse en un HEAD posterior a esta corrección.
+
+
+## 2026-12-02 — robustez del inventario de conectores
+
+- Se eliminan formas duplicadas dentro de cada clase funcional antes de compilar el patrón de búsqueda, evitando evidencia duplicada para la misma entrada repetida. Se mantienen las coincidencias entre clases distintas porque pueden reflejar ambigüedad funcional genuina.
+- Se añadió una prueba de unicidad de `candidateId` para los 30 códigos y una comprobación de conservación de una lectura complementante inglesa.
+- Commits: implementación `5b88b277dd8309e84f48c07abd4b7096b4fd398e`; regresión `a89f45393f618077d74e1baf7643cff7b9d1dea6`.
+- CI de estos cambios pendiente.
+- La detección sigue siendo léxica: no interpreta cláusulas ni demuestra causalidad, aunque el lexema detectado sea causal en un contexto de ejemplo.

@@ -45,3 +45,15 @@ Material original asistido por IA, solo borrador candidato. Requiere revisión l
 ## Continuidad
 
 Inspeccionar de nuevo el inventario tras esta tanda y continuar con otros fenómenos originales no duplicados. Este lote amplía CONTENIDO-30 solamente; no aumenta por sí mismo DATA-30, RUNTIME-30, COMPRENSIÓN-30 ni READY_OFFLINE.
+
+
+
+## Validación CI — ejecución #46806604951
+
+[Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46806604951), correspondiente al commit que registra el verificador npm de esta tanda:
+
+- Typecheck/build independientes de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1.188/1.188 PASS**, 0 fallos.
+- Los cuatro tests nuevos aparecen aprobados: cobertura de disyunción/resultativas (821), coordinante desplazado (822), ID duplicado (823) y cláusula resultativa desplazada (824).
+
+El workflow global terminó en `failure` por errores independientes en Carpeta 2: `src/source-acquisition-batch.ts:172` y `src/source-acquisition-gold-evaluation.ts:180`, ambos TS1002 (`Unterminated string literal`). No se modificó Carpeta 2. La suite y compilación de Carpeta 1 sí finalizaron satisfactoriamente.

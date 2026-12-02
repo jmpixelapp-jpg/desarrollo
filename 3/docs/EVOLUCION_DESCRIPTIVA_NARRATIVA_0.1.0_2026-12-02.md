@@ -28,7 +28,7 @@ Los grupos con `identity-conflict` se conservan y se identifican como conflictiv
 
 ## Pruebas
 
-Siete grupos sintéticos originales: evolución candidata, ambigüedad, observación insuficiente, evidencia alterada, documento fuera del grupo, binding duplicado y conflicto de identidad.
+Ocho grupos sintéticos originales: evolución candidata, ambigüedad, observación insuficiente, evidencia alterada, documento fuera del grupo, binding duplicado, conflicto de identidad y deduplicación de una mención ambigua asignada a dos entidades del mismo grupo.
 
 ## Validación pendiente
 

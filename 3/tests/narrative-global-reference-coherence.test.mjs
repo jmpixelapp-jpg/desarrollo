@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { integrateNarrativeReferenceCoherenceGlobally } from "../dist/index.js";
+
+const base={version:"0.1.0",projectId:"p",globalCoherence:{},epistemicSignals:[],counts:{signals:0,reviewRequired:0,notComparable:0,converged:0,diverged:0,persistentlyDifferent:0},limitations:[]};
+const relations={version:"0.1.0",projectId:"p",comparisons:[{entityPair:["a","b"],claimIds:["c1","c2"],documentIds:["d1","d2"],relationKinds:["kinship","alliance"],directions:["forward"],annotationStatuses:["supported"],signals:["relation-kind-variation"],reviewStatus:"annotation-variation-requires-review-not-proven-contradiction"}],counts:{contexts:1,uniqueClaims:2,entityPairs:1,pairsWithSignals:1,relationKindVariations:1,oppositeDirectionPairs:0,annotationStatusVariations:0,endpointBindingVariations:0},limitations:[]};
+const cycles={version:"0.1.0",projectId:"p",cycles:[{entityIds:["a","b","c"],claimIds:["c1","c2","c3"],cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}],reciprocalPatterns:[{entityPair:["a","b"],forwardClaimIds:["c1"],reverseClaimIds:["c2"],relationKinds:["alliance"],reviewStatus:"reciprocal-direction-review-not-proven-contradiction"}],counts:{contexts:1,uniqueClaims:3,cyclicComponents:1,entitiesInCycles:3,reciprocalPatterns:1,ambiguousClaimsInCycles:0,identityConflictClaimsInCycles:0},limitations:[]};
+const run=(overrides={})=>integrateNarrativeReferenceCoherenceGlobally({epistemicCoherence:base,relationComparison:relations,cycleAudit:cycles,...overrides});
+
+test("integrates relation variation, cycle and reciprocal pattern",()=>{const r=run();assert.equal(r.referenceSignals.length,3);assert.equal(r.counts.relationVariations,1);assert.equal(r.counts.directedCycles,1);assert.equal(r.counts.reciprocalPatterns,1);});
+test("preserves original epistemic report by reference",()=>{const r=run();assert.equal(r.epistemicCoherence,base);});
+test("keeps every reference signal non-conclusive",()=>{const r=run();assert.ok(r.referenceSignals.every(s=>s.interpretation==="review-required-not-proven-contradiction"));});
+test("counts unique claims across overlapping signals",()=>{const r=run();assert.equal(r.counts.uniqueClaims,3);});
+test("rejects project mismatch",()=>{assert.throws(()=>run({cycleAudit:{...cycles,projectId:"other"}}),/mismo proyecto/u);});
+test("rejects unsupported report version",()=>{assert.throws(()=>run({relationComparison:{...relations,version:"9.0.0"}}),/compatibles/u);});
+test("rejects invalid cycle classification",()=>{assert.throws(()=>run({cycleAudit:{...cycles,cycles:[{...cycles.cycles[0],reviewStatus:"contradiction"}]}}),/Ciclo estructural inválido/u);});
+test("returns a frozen report and signal collection",()=>{const r=run();assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.referenceSignals));});

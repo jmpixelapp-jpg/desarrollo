@@ -368,3 +368,12 @@
 - Se corrigió además el bloque del validador canónico que había quedado serializado con secuencias literales `\\n`; el código fuente quedó normalizado con saltos de línea reales. Se verificó mediante una nueva lectura del archivo.
 - Pruebas sintéticas añadidas para IDs de snapshot no canónicos y rangos parcialmente solapados. Commits principales: `d69ea26`, `105c57d`, `f03f3fa`, `a94db63`.
 - No se ha ejecutado `npm test` ni se dispone de confirmación CI en esta sesión; el cambio está publicado, pero su validación de ejecución sigue pendiente.
+
+
+## 2026-12-01 — integridad del contexto pronominal de acontecimientos
+
+- Se reforzó `narrative-pronoun-event-context.ts`: IDs de proyecto/documento, acontecimientos, enlaces evento-entidad, hallazgos pronominales y candidatos deben ser canónicos (sin espacios exteriores, no vacíos y con límite de longitud).
+- Se detectó además que el informe de enlaces podía repetir exactamente una misma relación evento-entidad, inflando la evidencia de co-localización. Ahora se rechaza la repetición exacta.
+- Se añadieron pruebas sintéticas para IDs no canónicos y enlaces duplicados. Commits: motor `ce37659`, pruebas `1de5701`, ajuste de validación `876432b`.
+- Alcance conservador: la co-localización sigue sin confirmar correferencia ni rol semántico. No se añadieron recursos ni datos externos.
+- No se han ejecutado pruebas locales ni se ha confirmado CI; la validación de ejecución permanece pendiente.

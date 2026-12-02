@@ -538,3 +538,11 @@
 - La auditoría de `narrative-temporal-relation-candidates.ts` encontró que la vista de oraciones aceptaba evidencias sin validar la longitud exacta de fragmento, revisión documental y coherencia de snapshot. Se añadió validación común para IDs canónicos, revisión segura, offsets, fragmentos y rechazo de límites Unicode que dividen pares sustitutos.
 - Se exige que las oraciones del informe pertenezcan al mismo proyecto/documento/revisión. Se añadieron pruebas sintéticas de evidencia truncada, revisión negativa y límite Unicode inválido. No se cambia la política conservadora: marcadores múltiples, diálogo citado y negación no se elevan a hechos confirmados.
 - Commits: `343088c2ee9dc99b6e7d443182b8db9dcb7bfd0b`, `2eeceb902380edf9c7fddd6e764c598a0a524fcf`, `5c27fce5973651220954ac81987d49a80d12d146`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — integridad de identidad en análisis narrativo inicial
+
+- La auditoría de `narrative-signal-analysis.ts` detectó que el snapshot aceptaba IDs con espacios exteriores y el `requestId` no aplicaba una regla canónica. Ahora los tres identificadores se validan de forma estricta, sin normalizarlos silenciosamente, y se limita su longitud a 256 unidades.
+- Se redujeron búsquedas repetidas del catálogo temporal dentro de cada oración: la lista de coincidencias se calcula una vez y se conserva la selección de coincidencias máximas para evitar señales redundantes de subfrases.
+- Se añadieron regresiones con entradas sintéticas. Este cambio refuerza integridad y eficiencia; no amplía por sí solo la comprensión lingüística. Commits: `26cdb05536933038495cd900f058a84c39042a33`, `3f3fbeae8afcaa12cfc64ae7fbbb26f39eacdfa9`. Pruebas no ejecutadas; CI no confirmado.

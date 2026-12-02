@@ -2190,3 +2190,8 @@ El preparador y las pruebas fueron ampliados para el séptimo shard, el tercer g
 Se incorporaron 97 cartas originales, una por tag, 30 base y 67 regionales. El corpus suma 1.261 escritos únicos, trece por tag: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración larga de tres párrafos. Los ocho shards alimentan el preparador con una métrica de 291 cartas y tres por tag.
 
 **CI DATA-70:** pendiente de typecheck/build, suite y auditoría QA sobre el HEAD exacto. No declarar los 1.261 procesados completos hasta confirmación. Interpretación bloqueada; gates empíricos sin cambios.
+
+
+## 2026-12-02 — DATA-75: familia de partes de incidencia en los 97 tags
+
+Se incorpora un lote de 97 partes de incidencia originales, uno por tag, en `written-corpus-30-data75.jsonl`. El preparador se amplía a 1.746 registros, dieciocho por tag, y reporta la familia independiente `structured-report-corpus`. Procedencia IA/no humana/no gold. La validación de CI queda pendiente de ejecución posterior a los cambios de código.

@@ -155,3 +155,8 @@ Se añadieron 60 borradores originales IA: 30 ubicaciones superiores y 30 inferi
 ## DATA-99 — localización espacial delante/detrás en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 ubicaciones anteriores y 30 posteriores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-front-behind-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_FRONT_BEHIND_60.md`; verificador `npm run verify:spatial-front-behind`; seis pruebas. La referencia delante/detrás depende del punto de vista y del marco espacial; revisión por variedad pendiente. Borradores no empíricos/no gold, sin integración.
+
+
+## DATA-100 — movimiento hacia/desde un punto en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 movimientos hacia una meta y 30 que se alejan de un punto de referencia. Archivo `data/own-language-packs/drafts/own-original-motion-toward-away-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_MOTION_TOWARD_AWAY_60.md`; verificador `npm run verify:motion-toward-away`; seis pruebas. La expresión de meta, fuente y trayectoria varía tipológicamente y requiere revisión por variedad. Borradores no empíricos/no gold, sin integración.

@@ -2351,3 +2351,14 @@ Borrador original asistido, no corpus humano ni gold; revisión nativa, derechos
 - **Commit de datos:** `464d2a8de6e38941ea40bdceaba9389db27d3efb`. Ficha: `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.
 - **Límites:** borradores IA; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y fuera de manifiestos.
 - **Pruebas:** se verificaron JSONL, unicidad, cobertura, procedencia, spans y secuencia superficial contra el archivo recuperado de `main`. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
+
+
+## 2026-12-01 — OWN-BASE-NEGATION-INTERROGATIVE-60
+
+- **Objetivo:** añadir datos sintácticos originales para negación y preguntas polares en los 30 idiomas base.
+- **Archivo:** `data/own-language-packs/drafts/own-original-negation-interrogative-60-v0.1.0.jsonl`.
+- **Contenido:** 30 oraciones negativas con alcance/marcadores/estrategia y 30 preguntas sí/no con marcadores interrogativos o estrategia de orden, partícula, morfología, entonación y puntuación.
+- **Verificación sobre la versión final recuperada de `main`:** 60 filas, 60 IDs, cobertura 30/30, dos filas por idioma, 30 por clase, cero offsets UTF-16 inconsistentes, procedencia válida y notas explicativas en español. Tamaño: 82738 bytes UTF-8; SHA-256: `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`.
+- **Commit final de datos:** `9aaf6f34352bd52a8a0353c3087df7352c6d4d09`. Ficha: `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.
+- **Estado:** borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y fuera de manifiestos.
+- **Pruebas:** verificación de JSONL, IDs, cobertura, spans y metadatos ejecutada sobre el archivo publicado. No se ejecutaron typecheck/build/CI porque no cambió código de runtime.

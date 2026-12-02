@@ -4,7 +4,6 @@
   "createdAt": "2026-12-02",
   "languageCount": 30,
   "documentCount": 485,
-  "documentsPerLanguage": 4,
   "familyCounts": {
     "literary-corpus": 388,
     "dialogue-corpus": 97
@@ -72,5 +71,12 @@
     "baseTagsWithFiveGenres": 30,
     "regionalTagsWithFiveGenres": 67,
     "registryPath": "data/source-corpus-intake/target-registry.json"
+  },
+  "documentsPerTag": 5,
+  "longFormNarratives": {
+    "documentCount": 97,
+    "paragraphsPerDocument": 3,
+    "baseLanguageDocuments": 30,
+    "regionalVariantDocuments": 67
   }
 }

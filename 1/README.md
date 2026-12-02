@@ -32,3 +32,7 @@ Por solicitud expresa del propietario, la producción de contenido original en l
 ## Prioridad y lote vigente — 2026-12-01
 
 La prioridad operativa actual es CONTENIDO-30: crear datos lingüísticos originales directamente en los idiomas objetivo. Se publicó OWN-MORPH-SYNTAX-120 con 120 registros (4 × 30) de morfología y sintaxis. Los contadores de contenido, revisión, corpus empírico, gold y runtime permanecen separados. Detalle: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`.
+
+## Nuevo lote regional — 2026-12-01
+
+Se publicó un lote de 67 entradas léxicas contextuales originales, una para cada tag regional adicional del catálogo. Se mantiene separado del contenido base y de los paquetes aprobados. Revisión nativa, derechos y privacidad pendientes; no es corpus empírico ni gold. Detalle: `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.

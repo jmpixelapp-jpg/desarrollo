@@ -203,7 +203,19 @@ export function identifyNarrativeTemporalRelationCandidates(
       unresolvedCueCount += 1;
       continue;
     }
-    const relation = classifyCue(cue.value);
+    const sentence = sentences.get(cue.sentenceIndex)!;
+    const cuesInSentence = temporalSignals.filter(item => item.sentenceIndex === cue.sentenceIndex);
+    const cueInsideDialogue = sentence.signals.some(item =>
+      item.kind === "dialogue" &&
+      item.evidence.start <= cue.evidence.start &&
+      item.evidence.end >= cue.evidence.end
+    );
+    // Varias señales temporales en una oración pueden competir entre sí.
+    // Un marcador dentro de diálogo citado expresa palabras de un personaje,
+    // no necesariamente la cronología de la voz narrativa.
+    const relation = cuesInSentence.length > 1 || cueInsideDialogue
+      ? "unresolved" as const
+      : classifyCue(cue.value);
     if (relation === "unresolved") unresolvedCueCount += 1;
     // Una acción negada no se trata como un acontecimiento afirmado.
     // El alcance de la negación puede ser complejo; por eso se conserva el vínculo

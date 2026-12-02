@@ -39,3 +39,7 @@ La segunda ruta consume recursos authored por el proyecto y exige referencias de
 Se han añadido fixtures de QA de los 30 idiomas y pruebas del CLI. Su resultado no cuenta como corpus humano, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea interpretación.
 
 **Prioridad inmediata:** usar el intake local con documentos originales propios reales, empezar por uno o más idiomas y cerrar todas las advertencias estructurales; luego ampliar a las otras variantes del mismo idioma, sin traducir una única semilla. Repetir por los 30 idiomas; exigir revisión auténtica por variante antes de subir gates.
+
+### Validación técnica DATA-47 (GitHub Actions)
+
+En el snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`, la ejecución [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320) confirmó typecheck/build de Área 2, **992/992 pruebas aprobadas** y auditoría del paquete QA 30/97 correcta. La integración completa se detuvo únicamente en el typecheck de Carpeta 3 por `TS1127 Invalid character` en `3/src/narrative-event-entity-linking.ts:38`; no se modificó esa carpeta. Los fixtures DATA-47 siguen siendo QA sintético, no corpus humano aprobado; no se alteran los gates.

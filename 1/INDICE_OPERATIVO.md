@@ -17,6 +17,10 @@
 
 [HPLT v2, MaCoCu-Genre y Mihai: revisión de licencia, dominio y límites](docs/EXTERNAL_CORPUS_SOURCE_CANDIDATES_REVIEW_2026-12-02.md). Ningún paquete de esa lista se considera incorporado o autorizado hasta resolver los derechos del texto subyacente.
 
+## Matriz externa por idioma
+
+[`language-source-signals-2026-12-02.json`](data/external-corpus/language-source-signals-2026-12-02.json): evidencia Tatoeba/Common Voice, licencia, locale exacto/variante y estado de persistencia para los 30 objetivos. Test: `tests/external-corpus-language-source-signals.test.mjs`.
+
 ## Cobertura integrada de corpus externos
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.

@@ -53,6 +53,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
    const leftId=ids[i]!,rightId=ids[j]!,lg=groups.get(leftId)!,rg=groups.get(rightId)!;
    const left=byCharacter.get(leftId)!.slice().sort(cmp),right=byCharacter.get(rightId)!.slice().sort(cmp);
+   if(left.length===0||right.length===0)continue;
    const checkpoints:EpistemicTrajectoryCheckpoint[]=[];
    const orders=[...new Set([...left,...right].map(e=>JSON.stringify([e.documentOrder,e.chronologyOrder])))].map(s=>JSON.parse(s) as [number,number]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
    let previousLeft:NarrativeKnowledgeEvolutionEntry|undefined,previousRight:NarrativeKnowledgeEvolutionEntry|undefined;

@@ -781,3 +781,4 @@
 - El consumidor valida que `observedForms` sea una lista no vacía, sin duplicados y con etiquetas compatibles: una forma → `single-form`; varias → `multiple-forms-unverified`.
 - Pruebas sintéticas: variación Ana/Eva propagada sin confirmar identidad; rechazo de etiqueta incompatible; candidato sin aparición recurrente marcado `not-recurring`.
 - Commits: consumidor `744efbc1896aa1026f9087ae9a2c0050de9ea39c`; pruebas `2ea975de9ddc1ca0c737d343582a89ebb0f3f2a8`. Suite no ejecutada; CI no confirmado.
+- Endurecimiento adicional del consumidor: `observedForms` ahora debe coincidir exactamente con el conjunto de fragmentos de las apariciones de continuidad, no solo con la etiqueta `surfaceVariationStatus`. Se añadió prueba para formas inventadas/no respaldadas y se incrementó `NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION` a `0.2.0` por el cambio del contrato. Commits: motor `0e9598767e6f18d5482153bf5716d0e9b36bb013`; prueba `b61d5a629aa596702c50e6780b007c448cf38540`.

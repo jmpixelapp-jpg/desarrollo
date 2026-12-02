@@ -1,0 +1,64 @@
+import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
+import type { NarrativeCrossDocumentIdentityReviewReport } from "./narrative-cross-document-identity-review.js";
+
+export const NARRATIVE_IDENTITY_CONTINUITY_VERSION = "0.1.0" as const;
+export interface NarrativeIdentityContinuityGroup {
+ readonly groupId: string;
+ readonly memberScopedCharacterIds: readonly string[];
+ readonly acceptedDecisionIds: readonly string[];
+ readonly conflictingDecisionIds: readonly string[];
+ readonly status: "reviewed-continuity" | "identity-conflict" | "unlinked";
+}
+export interface NarrativeIdentityContinuityReport {
+ readonly version: typeof NARRATIVE_IDENTITY_CONTINUITY_VERSION;
+ readonly projectId: string;
+ readonly groups: readonly NarrativeIdentityContinuityGroup[];
+ readonly unresolvedDecisionIds: readonly string[];
+ readonly counts: Readonly<{groups:number; linkedCharacters:number; unlinkedCharacters:number; conflictingGroups:number; unresolvedDecisions:number}>;
+ readonly limitations: readonly string[];
+}
+/** Agrupa solo enlaces same-entity declarados; conserva IDs y detecta contradicciones internas. */
+export function buildNarrativeIdentityContinuity(input: {
+ readonly work: NarrativeWorkContextReport;
+ readonly review: NarrativeCrossDocumentIdentityReviewReport;
+}): NarrativeIdentityContinuityReport {
+ if(!input?.work||!input.review||input.work.projectId!==input.review.projectId) throw new RangeError("Contexto y revisión deben pertenecer al mismo proyecto.");
+ const ids=input.work.characters.map(c=>c.scopedCharacterId);
+ const parent=new Map(ids.map(id=>[id,id]));
+ const find=(id:string):string=>{const p=parent.get(id);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===id)return id;const root=find(p);parent.set(id,root);return root;};
+ const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
+ const decisionIds=new Set<string>(); const pairs=new Set<string>();
+ for(const link of input.review.links){
+  if(link.reviewStatus!=="human-review-declared") throw new RangeError("La revisión contiene un estado de revisión no admitido.");
+  if(decisionIds.has(link.decisionId)) throw new RangeError("decisionId duplicado en el informe de revisión."); decisionIds.add(link.decisionId);
+  const pair=JSON.stringify([link.leftScopedCharacterId,link.rightScopedCharacterId].sort());
+  if(pairs.has(pair)) throw new RangeError("El informe contiene más de una decisión para el mismo par."); pairs.add(pair);
+  find(link.leftScopedCharacterId); find(link.rightScopedCharacterId);
+  if(link.status==="same-entity") union(link.leftScopedCharacterId,link.rightScopedCharacterId);
+ }
+ const members=new Map<string,string[]>();
+ for(const id of ids){const root=find(id);const list=members.get(root)??[];list.push(id);members.set(root,list);}
+ const acceptedByRoot=new Map<string,string[]>(); const conflictsByRoot=new Map<string,string[]>(); const unresolved:string[]=[];
+ for(const link of input.review.links){
+  const root=find(link.leftScopedCharacterId);
+  if(link.status==="same-entity"){const list=acceptedByRoot.get(root)??[];list.push(link.decisionId);acceptedByRoot.set(root,list);}
+  else if(link.status==="different-entities"&&find(link.leftScopedCharacterId)===find(link.rightScopedCharacterId)){const list=conflictsByRoot.get(root)??[];list.push(link.decisionId);conflictsByRoot.set(root,list);}
+  else if(link.status==="undetermined") unresolved.push(link.decisionId);
+ }
+ const groups=[...members.entries()].map(([root,memberIds])=>{
+  memberIds.sort();const accepted=(acceptedByRoot.get(root)??[]).sort();const conflicts=(conflictsByRoot.get(root)??[]).sort();
+  const status=conflicts.length?"identity-conflict":memberIds.length>1?"reviewed-continuity":"unlinked";
+  return Object.freeze({groupId:"identity-group:"+memberIds[0],memberScopedCharacterIds:Object.freeze(memberIds),acceptedDecisionIds:Object.freeze(accepted),conflictingDecisionIds:Object.freeze(conflicts),status});
+ }).sort((a,b)=>a.groupId.localeCompare(b.groupId));
+ const linkedCharacters=groups.filter(g=>g.status!=="unlinked").reduce((n,g)=>n+g.memberScopedCharacterIds.length,0);
+ return Object.freeze({version:NARRATIVE_IDENTITY_CONTINUITY_VERSION,projectId:input.work.projectId,groups:Object.freeze(groups),
+  unresolvedDecisionIds:Object.freeze(unresolved.sort()),
+  counts:Object.freeze({groups:groups.length,linkedCharacters,unlinkedCharacters:ids.length-linkedCharacters,conflictingGroups:groups.filter(g=>g.status==="identity-conflict").length,unresolvedDecisions:unresolved.length}),
+  limitations:Object.freeze(["Solo las decisiones same-entity declaradas en el informe de revisión conectan personajes; no se infiere identidad por texto ni por nombres.",
+   "Los IDs originales por documento y revisión se conservan; los grupos son vistas derivadas y no sustituyen ni fusionan registros fuente.",
+   "Una decisión different-entities dentro de un componente conectado genera identity-conflict y bloquea su interpretación como continuidad limpia.",
+   "Las decisiones undetermined se conservan como pendientes y nunca conectan ni separan personajes.",
+   "La transitividad de same-entity es una consolidación estructural de decisiones revisadas, no una verificación independiente de identidad.",
+   "La integridad y autenticidad de las decisiones humanas depende del proceso editorial externo; este módulo no autentica revisores.",
+   "Los grupos singleton no demuestran que el personaje sea único en la obra; solo indican ausencia de enlaces aceptados en esta entrada."])});
+}

@@ -2259,3 +2259,17 @@ Ambos lotes declaran texto original asistido por IA, escrito directamente en la 
 - **Pruebas:** añadidos cuatro casos automatizados para cobertura, span de foco desplazado, ID duplicado y elemento interrogativo desplazado. No se ejecutaron Node.js/npm, typecheck, build, suite ni CI en esta sesión.
 - **Estado:** borradores IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado y sin integración a manifiestos/paquetes.
 - **Siguiente paso:** evidencialidad reportativa y reformulación/eco correctivo, 30 registros por familia, tras nueva inspección del inventario.
+
+
+
+## 2026-12-01 — OWN-BASE-REPORTATIVE-EVIDENCE-DISCOURSE-SELF-REPAIR-60
+
+- **Datos publicados:** 60 oraciones originales candidatas, 30 de evidencialidad reportativa atribuida a registro documental y 30 de autocorrección discursiva, dos por idioma base.
+- **Archivo:** `1/data/own-language-packs/drafts/own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_REPORTATIVE_EVIDENCE_DISCOURSE_SELF_REPAIR_60.md`.
+- **Soporte:** `1/scripts/verify-own-reportative-evidence-discourse-self-repair-60.mjs`, `1/tests/own-reportative-evidence-discourse-self-repair-60.test.mjs`; comando npm `verify:reportative-evidence-discourse-self-repair`.
+- **Prevalidación de generación:** 60 filas, 30/30 idiomas, 60 IDs únicos, dos por lengua, 0 spans UTF-16 inconsistentes; 104.191 bytes UTF-8.
+- **Commits:** datos `3fc2c56d1b516585eb31e38f71c6732e3885cc7c`; ficha `e027198fb9f8b1c27b7c50b2d5d5230739941127`; verificador `3d2b201883a73056069fe3f60d7cc61c65e2d3fd`; prueba `dc0eca63bffe6d889ed8369490ca4ce124d75ec3`; package `7edda6ad8ae70691c8aa5e392bfcbb8223fab00c`.
+- **Pruebas:** cuatro casos automatizados para cobertura, fuente desplazada, ID duplicado y expresión corregida desplazada. Node.js/npm, typecheck, build, suite y CI no se ejecutaron en esta sesión.
+- **Estado:** borradores asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado y sin integración.
+- **Siguiente paso:** 30 ejemplos de evidencialidad testimonial/observacional y 30 de reformulación metalingüística, tras comprobar inventario actualizado.

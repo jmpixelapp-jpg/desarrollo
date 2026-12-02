@@ -136,3 +136,5 @@ export * from "./multilingual-corpus-admission.js";
 export * from "./narrative-signal-analysis.js";
 
 export * from "./narrative-event-entity-linking.js";
+
+export * from "./narrative-temporal-relation-candidates.js";

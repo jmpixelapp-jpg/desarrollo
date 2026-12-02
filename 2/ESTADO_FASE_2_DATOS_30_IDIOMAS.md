@@ -74,3 +74,11 @@ Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarr
 - Auditoría QA 30 idiomas / 97 variantes: success.
 
 La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.
+
+## DATA-49 — señales ortográficas candidatas en los 30 idiomas
+
+Se añadió `source-language-orthographic-evidence.ts`, con 30 perfiles propios: 16 idiomas tienen conjuntos candidatos de grafemas y 14 se mantienen en `script-profile-only`. El resultado conserva modo/fuerza de evidencia, marcadores observados y advertencia; no devuelve spans ni el texto completo.
+
+La evaluación se incorpora a `baseLanguageOrthographicEvidence` dentro de DATA-48, por lo que llega al informe de texto individual y a cada recibo JSONL sin añadir rutas externas. Los conjuntos compartidos (francés/nórdicos/persa) se etiquetan como señales familiares, no exclusivas. El conteo no detecta automáticamente idioma ni dialecto.
+
+**Paquete previsto:** 0.14.0. CI del HEAD final está pendiente. Los tests utilizan fixtures sintéticos, no obras humanas. G-DATA-30 y G-EXTRACT-30 siguen 0/30; no se modifica la puerta de interpretación.

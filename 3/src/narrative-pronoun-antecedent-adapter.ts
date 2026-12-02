@@ -254,8 +254,8 @@ export function adaptNarrativePronounAntecedents(
     throw new TypeError("input y snapshot deben ser objetos válidos.");
   }
   const snapshot = input.snapshot;
-  requireString(snapshot.projectId, "snapshot.projectId");
-  requireString(snapshot.documentId, "snapshot.documentId");
+  requireCanonicalId(snapshot.projectId, "snapshot.projectId");
+  requireCanonicalId(snapshot.documentId, "snapshot.documentId");
   if (!Number.isSafeInteger(snapshot.revision) || (snapshot.revision as number) < 0 ||
       typeof snapshot.text !== "string") {
     throw new TypeError("snapshot debe contener revisión y texto válidos.");

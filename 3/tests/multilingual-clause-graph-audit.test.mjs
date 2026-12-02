@@ -23,3 +23,17 @@ test("self edge is rejected by clause relation audit",()=>{const x=setup();asser
 test("duplicate proposition frame identifiers are rejected",()=>{const x=setup();assert.throws(()=>auditMultilingualClauseGraph({snapshot:x.s,frames:[...x.frames,{...x.frames[0],annotationId:"a2"}],relations:[]}));});
 test("preserves disconnected root and reports it as unreachable only if no root reaches it",()=>{const x=setup();const third={...x.frames[1],annotationId:"c",propositionId:"p3"};const r=auditMultilingualClauseGraph({snapshot:x.s,frames:[...x.frames,third],relations:[x.relation("r1","p1","p2")]});assert.deepEqual(r.roots,["p1","p3"]);assert.equal(r.counts.unreachable,0);});
 test("cycle relation IDs are exact",()=>{const x=setup();const r=auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:[x.relation("r1","p1","p2"),x.relation("r2","p2","p1")]});assert.deepEqual(r.cycles[0].relationIds,["r1","r2"]);});
+
+test("audits a large acyclic chain without rescanning all edges for every component",()=>{
+ const count=1200,s=snap("A"),e=ev(s,0,1);
+ const frames=Array.from({length:count},(_,i)=>({annotationId:"a"+i,propositionId:"p"+i,language:"es",
+  propositionEvidence:e,predicateEvidence:e,participants:[],annotationOrigin:"synthetic-test"}));
+ const relations=Array.from({length:count-1},(_,i)=>({relationId:"r"+i,headPropositionId:"p"+i,
+  dependentPropositionId:"p"+(i+1),relationType:"subordination",relationEvidence:e,annotationOrigin:"synthetic-test"}));
+ const r=auditMultilingualClauseGraph({snapshot:s,frames,relations});
+ assert.equal(r.counts.propositions,count);
+ assert.equal(r.counts.relations,count-1);
+ assert.deepEqual(r.roots,["p0"]);
+ assert.equal(r.counts.unreachable,0);
+ assert.equal(r.counts.cyclicComponents,0);
+});

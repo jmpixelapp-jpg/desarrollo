@@ -35,6 +35,7 @@ export interface NarrativeCharacterContinuity {
 export interface NarrativeDocumentContinuityReport {
   readonly status: "complete";
   readonly version: typeof NARRATIVE_DOCUMENT_CONTINUITY_VERSION;
+  readonly projectId: string;
   readonly documentCount: number;
   readonly processedMentions: number;
   readonly excludedAmbiguousMentions: number;
@@ -176,6 +177,7 @@ export function analyzeNarrativeDocumentContinuity(
   return Object.freeze({
     status: "complete",
     version: NARRATIVE_DOCUMENT_CONTINUITY_VERSION,
+    projectId: input.projectId,
     documentCount: input.documents.length,
     processedMentions,
     excludedAmbiguousMentions,

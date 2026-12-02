@@ -1,0 +1,7 @@
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const rows=fs.readFileSync(new URL('../data/own-language-packs/drafts/own-original-modality-ability-obligation-60-v0.1.0.jsonl',import.meta.url),'utf8').trim().split(/\r?\n/).map(JSON.parse);
+const codes=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+assert.equal(rows.length,60);assert.deepEqual([...new Set(rows.map(x=>x.languageCode))].sort(),[...codes].sort());assert.equal(new Set(rows.map(x=>x.entryId)).size,60);assert.equal(new Set(rows.map(x=>x.sentence)).size,60);
+assert.equal(rows.filter(x=>x.semanticRole==='ability-to-open-door').length,30);assert.equal(rows.filter(x=>x.semanticRole==='obligation-to-open-door').length,30);
+for(const x of rows){assert.equal(x.batchId,'OWN-BASE-MODAL-ABILITY-OBLIGATION-60-2026-12-02');assert.equal(x.sentenceSpan.startUtf16,0);assert.equal(x.sentenceSpan.endUtf16,x.sentence.length);assert.equal(x.sentenceSpan.text,x.sentence);assert.equal(x.packageIntegration,false);assert.equal(x.annotationStatus,'candidate');assert.equal(x.review.goldStatus,'not-gold');assert.equal(x.review.empiricalCorpusStatus,'not-empirical-corpus');assert.equal(x.authorship.externalTextCopied,false);assert.equal(x.authorship.translatedFrom,null);}
+console.log('DATA-102 OK: 60 records; 30 languages; balanced ability/obligation; unique IDs/sentences; spans and metadata valid.');

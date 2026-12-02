@@ -4,7 +4,7 @@ import type {MultilingualDependencyRelationReport} from "./multilingual-dependen
 export const MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION="0.1.0" as const;
 export interface EntityDependencyLink {
  readonly mentionId:string;readonly entityId:string;readonly propositionId:string;
- readonly participantId:string;readonly dependencyRelationId:string;
+ readonly participantId:string;readonly dependencyRelationId:string;readonly mentionEvidence:import("./contracts.js").TextEvidence;
  readonly syntacticFunction:string;readonly voice:string;readonly participantRole:string;
  readonly participantExpressionStatus:"expressed"|"not-expressed"|"unknown";
  readonly evidenceMatch:"exact-span";
@@ -54,7 +54,7 @@ export function bridgeMultilingualEntityDependencies(input:{
   const mention=mentions[0]!;
   for(const relation of relations){
    matchedMentions.add(mention.mentionId);matchedRelations.add(relation.relationId);
-   links.push(Object.freeze({mentionId:mention.mentionId,entityId:mention.entityId,propositionId:mention.propositionId,
+   links.push(Object.freeze({mentionId:mention.mentionId,entityId:mention.entityId,propositionId:mention.propositionId,mentionEvidence:Object.freeze({...mention.evidence}),
     participantId:relation.participantId,dependencyRelationId:relation.relationId,syntacticFunction:relation.syntacticFunction,
     voice:relation.voice,participantRole:relation.participantRole,participantExpressionStatus:relation.participantExpressionStatus,
     evidenceMatch:"exact-span",annotationOrigins:Object.freeze([mention.annotationOrigin,relation.annotationOrigin])}));

@@ -1,3 +1,23 @@
+## 2026-12-01 — Demo ejecutable de coherencia global
+
+**Objetivo:** cerrar una brecha de demostración ejecutable de Área 3, usando un handler ya integrado sin duplicar analizadores ni consumir dependencias externas.
+
+**Archivos creados/modificados (todos dentro de `3/`):**
+- `scripts/run-global-coherence-demo.mjs` — escenario reproducible que pasa por executor, resolución del snapshot y registro integrado.
+- `tests/literary-global-coherence-demo.test.mjs` — prueba E2E local del pipeline y de la señal de contradicción explícitamente anotada.
+- `docs/DEMO_EJECUTABLE_COHERENCIA_GLOBAL.md` — especificación de ejecución, criterios y limitaciones.
+- `package.json` — comando `demo:coherence`.
+
+**Diseño:** dos observaciones apoyadas por fragmentos exactos del snapshot español, pertenecientes a auditorías distintas, conectadas por una relación `contradicts`. La demo comprueba la composición del pipeline, no descubre automáticamente los hechos ni decide si la contradicción es un error narrativo.
+
+**Pruebas:** añadida la prueba `literary-global-coherence-demo.test.mjs`. No ejecutada en esta sesión: no hay checkout local del repositorio ni ejecución npm disponible mediante el conector GitHub. Pendiente resultado CI tras los commits publicados. No afirmar PASS hasta verificar Actions.
+
+**Originalidad y datos:** texto de escenario escrito desde cero para QA y marcado/documentado como sintético. No es corpus humano, gold ni muestra de terceros. No cambia los contadores de corpus o de cobertura de idioma.
+
+**Commits publicados:** `fceb6fc55f92df65be58bcda116860ef93e8d252` (script), `895676bd03e9022dd0788a49bcd3aec11586be2a` (test), `600e3c0675ecf670706a354cb6bc782299901bd1` (documentación), `6997f9e592c67200e5abaffde94d3630f5581058` (comando npm).
+
+**Siguiente paso:** verificar CI del último commit y corregir cualquier fallo; después ampliar el escenario con DTOs narrativos reales de Área 2 cuando estén disponibles y aprobados, manteniendo la prohibición de importar código fuente de otra carpeta.
+
 ### 2026-12-01 — Directriz permanente para priorizar inclusión efectiva de los 30 idiomas
 
 - Se creó `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` como instrucción rectora para futuras sesiones.

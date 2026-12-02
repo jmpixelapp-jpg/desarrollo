@@ -159,3 +159,8 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Aspecto perfectivo/resultativo y referencia pasada/futura — 30 idiomas base
 
 `own-original-perfective-past-future-60-v0.1.0.jsonl` incorpora 60 borradores originales nuevos: 30 muestras de aspecto perfectivo/resultativo y 30 muestras que contrastan un evento pasado con una referencia futura, dos por idioma base. Se anotan construcción/predicado, marcadores, eventos y spans UTF-16. Los IDs pertenecen al espacio `own-base-ext9-{code}-...`. Incluye verificador y prueba automatizada en `scripts/verify-own-perfective-past-future-60.mjs` y `tests/own-perfective-past-future-60.test.mjs`; comando `npm run verify:perfective-past-future`. Borradores asistidos por IA, revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración a paquetes. Ficha: `docs/OWN_ORIGINAL_PERFECTIVE_PAST_FUTURE_60.md`.
+
+
+## Evidencialidad y modalidad epistémica — 30 idiomas base
+
+`own-original-evidential-epistemic-60-v0.1.0.jsonl` incorpora 60 borradores: 30 inferencias a partir de evidencia visual y 30 ejemplos de posibilidad/incertidumbre epistémica, dos por idioma base. Se anotan señal/proposición o marcador/alcance con spans UTF-16. IDs nuevos: `own-base-ext10-{code}-...`. Verificador y pruebas: `scripts/verify-own-evidential-epistemic-60.mjs`, `tests/own-evidential-epistemic-60.test.mjs`; comando `npm run verify:evidential-epistemic`. Borradores asistidos por IA, revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración. Ficha: `docs/OWN_ORIGINAL_EVIDENTIAL_EPISTEMIC_60.md`.

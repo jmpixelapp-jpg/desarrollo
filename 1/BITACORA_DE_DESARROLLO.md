@@ -2190,3 +2190,13 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - CI #46801614344, commit faeac7968ca93625ef4c60aa913bba55de807785: typecheck/build de Carpeta 1 PASS; suite de Carpeta 1 PASS.
 - Workflow global #46801614344: fallo independiente en typecheck de Carpeta 3; pasos posteriores omitidos. No etiquetar la integración global como PASS.
 - La implementación sigue siendo una auditoría estructural de controles explícitos, no UBA completo ni renderizado bidi. RUNTIME-30 no está cerrado.
+
+
+## 2026-12-02 — Recorrido canónico de los 97 tags de catálogo
+
+- Se amplió `1/tests/runtime-30-integration.test.mjs` para probar 30 tags base + 67 variantes (97 únicos).
+- Para cada tag, segmenta word y sentence a través de `segmentCanonicalDocumentLanguage` sobre un documento canónico; exige estado complete, cero bloques omitidos/huecos, locale solicitado y resuelto exacto, reconstrucción literal y spans UTF-16 contiguos.
+- Muestras: una sintética original por idioma base, reutilizada para los tags asociados; no se presenta como texto regional auténtico ni prueba dialectal.
+- CI #46802028793, commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`: typecheck/build Carpeta 1 PASS; suite completa Carpeta 1 PASS.
+- El workflow global mantiene fallo en el typecheck de Carpeta 3. No declarar verde la integración cruzada.
+- RUNTIME-30 no se cierra con esta prueba; solo acredita resolución exacta del locale y recorrido técnico de segmentación en el entorno CI.

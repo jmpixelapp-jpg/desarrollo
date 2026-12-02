@@ -3215,5 +3215,5 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Código:** paquete 0.31.0; preparador carga cuatro shards, exige nueve escritos por tag y reporta `letterStructure` (194, dos por tag).
 - **Pruebas:** cobertura 97/97 cartas, unicidad de document IDs/source IDs/textos, clasificación base/regional y procedencia; lector de corpus unificado para cuatro shards.
 - **Documentación:** ficha DATA-66, README de carpeta y corpus, matriz, instrucciones, prioridad P0, plan y estado.
-- **Validación:** CI DATA-66 pendiente; todavía no declarar ejecución completa.
+- **Validación:** CI [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784): adquisición 873/873 completa, 0 parciales, 201.338 unidades, 0 mismatches de escritura/dirección; Área 2 build/typecheck success, suite 1.026/1.026 pass y QA 30/97 success. El workflow global falló por el build independiente de Área 3; sus tests e integración quedaron omitidos.
 - **Procedencia:** originales asistidos por IA, no humanos/no gold, sin terceros. No se incrementan gates humanos/gold ni se inicia interpretación.

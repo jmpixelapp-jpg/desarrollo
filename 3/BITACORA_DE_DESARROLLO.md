@@ -228,3 +228,10 @@
 - El módulo no reconcilia nombres ni alias entre capítulos: requiere IDs estables upstream. La igualdad de ID se trata como identidad previamente aportada, no como correferencia probada. Tampoco infiere cronología, evolución psicológica ni coherencia de trama.
 - Exportado desde `3/src/index.ts`. Pruebas sintéticas originales en `3/tests/narrative-document-continuity.test.mjs`.
 - Validación local y CI pendientes; no se declara comprensión longitudinal validada.
+
+
+## 2026-12-02 — tipado estricto del informe de continuidad de personajes
+
+- Se detectó una incoherencia de contrato: el informe se denomina continuidad de personajes, pero aceptaba cualquier `entityKind` y podía incluir objetos o lugares en `recurringCharacters`.
+- El módulo ahora exige `entityKind: character` en cada mención, antes de agruparla. Se añadió una regresión sintética para impedir que una entidad no-personaje se presente como personaje recurrente.
+- No se amplía la resolución de identidad: los IDs siguen siendo aportados por el extractor upstream. Validación local/CI pendiente.

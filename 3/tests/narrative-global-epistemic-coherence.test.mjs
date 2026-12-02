@@ -9,7 +9,7 @@ function run(status="annotation-states-converge",projectId="p",checkpoints){retu
 test("integra convergencia como señal para revisión",()=>{const r=run();assert.equal(r.epistemicSignals[0].kind,"epistemic-states-converge");assert.equal(r.epistemicSignals[0].interpretation,"review-required");assert.equal(r.epistemicSignals[0].documentIds.length,4);});
 test("integra divergencia sin llamarla contradicción factual",()=>{const r=run("annotation-states-diverge");assert.equal(r.epistemicSignals[0].kind,"epistemic-states-diverge");assert.equal(r.epistemicSignals[0].interpretation,"review-required");});
 test("conserva diferencias persistentes",()=>{const r=run("annotation-states-remain-different");assert.equal(r.counts.persistentlyDifferent,1);});
-test("ambigüedad queda no comparable",()=>{const r=run("ambiguous-or-tied-history",[cp(1,false,false)]);assert.equal(r.epistemicSignals[0].interpretation,"not-comparable");});
-test("conflicto de identidad queda no comparable",()=>{assert.equal(run("identity-conflict",[cp(1,false,false)]).epistemicSignals[0].kind,"epistemic-identity-conflict");});
+test("ambigüedad queda no comparable",()=>{const r=run("ambiguous-or-tied-history","p",[cp(1,false,false)]);assert.equal(r.epistemicSignals[0].interpretation,"not-comparable");});
+test("conflicto de identidad queda no comparable",()=>{assert.equal(run("identity-conflict","p",[cp(1,false,false)]).epistemicSignals[0].kind,"epistemic-identity-conflict");});
 test("rechaza projectId distinto",()=>{assert.throws(()=>run("annotation-states-converge","otro"),/no coincide/u);});
 test("conserva intacto el informe global original",()=>{const r=run();assert.equal(r.globalCoherence,global);assert.equal(r.globalCoherence.indexedClusters,0);});

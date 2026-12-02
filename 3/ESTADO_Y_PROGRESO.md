@@ -967,3 +967,12 @@
 - Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
 - Commits: motor `9c993b3da0784b77c39fa657adaba2296dee587c` y `c1278dd13ce75a31823ab72b24b9b25f863489fe`; pruebas `2b805f3408487ace3eb2fbae16a04411dec57f80`; documentación `4f962fa30377a1292ef31947e3782ec53a5216b6`.
 - No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos; no hay validación de hablantes ni segmentación morfológica completa.
+
+
+## 2026-12-02 — trazabilidad de coincidencias internas en negación (zh/ja/th)
+
+- Auditoría de falsos positivos potenciales: la búsqueda interna necesaria en chino/japonés/tailandés también captura secuencias que pueden no ser negación, por ejemplo `不` en `不但` y `ない` en `危ない`. En tailandés la escritura sin espacios hace que el límite de palabra no pueda inferirse con esta heurística.
+- El detector ahora añade `matchContext`: `word-boundary-or-prefix` o `word-internal-context-required`. No se suprimen indiscriminadamente las coincidencias internas porque también existen negaciones productivas válidas; quedan explícitamente pendientes de contexto léxico.
+- El linker propaga la marca sin alterar `interpretationStatus: not-interpreted`. Se agregaron cuatro pruebas al detector y una prueba de propagación al linker, todas con fixtures sintéticos.
+- Documentación actualizada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- No se ejecutaron tests, typecheck ni build. No hay CI confirmada para estos cambios. Esto reduce el riesgo de interpretar coincidencias internas como negación, pero no resuelve homógrafos ni valida comprensión de chino, japonés o tailandés.

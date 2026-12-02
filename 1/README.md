@@ -1,4 +1,4 @@
-# Carpeta 1 — Runtime funcional de los 30 idiomas
+# Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 
 **Fase 1 · Prioridad máxima.** El objetivo es procesar realmente los 30 idiomas dentro del runtime principal.
 
@@ -28,3 +28,7 @@ La suite integrada contiene dos muestras sintéticas originales por cada uno de 
 ## Contenido lingüístico original — corte 2026-12-01
 
 Por solicitud expresa del propietario, la producción de contenido original en los 30 idiomas base es la prioridad operativa activa. Se incorporó un segundo lote de **120 textos nuevos (4 por idioma)**, con cuatro clases por lengua. El inventario de textos breves originales asciende a **210 borradores (7 por idioma)**. Ninguno se presenta como corpus humano, gold o recurso aprobado sin revisión competente. Detalle: [lote v0.2.0](docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md). Verificación: `npm --prefix 1 run verify:content-batch-120`.
+
+## Prioridad y lote vigente — 2026-12-01
+
+La prioridad operativa actual es CONTENIDO-30: crear datos lingüísticos originales directamente en los idiomas objetivo. Se publicó OWN-MORPH-SYNTAX-120 con 120 registros (4 × 30) de morfología y sintaxis. Los contadores de contenido, revisión, corpus empírico, gold y runtime permanecen separados. Detalle: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`.

@@ -11,12 +11,12 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl")]);
+const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data69.jsonl")]);
 const DEFAULT_REPORT = resolve(HERE, "../reports/data30-written-corpus-acquisition.json");
 export const DATA30_LANGUAGES = Object.freeze(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
-export const DATA30_BASE_DOCUMENT_COUNT = 330;
-export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 737;
-export const DATA30_DOCUMENT_COUNT = 1067;
+export const DATA30_BASE_DOCUMENT_COUNT = 360;
+export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 804;
+export const DATA30_DOCUMENT_COUNT = 1164;
 const GENRE_FAMILY = Object.freeze({
   "original-short-prose": "literary-corpus",
   "original-short-prose-2": "literary-corpus",
@@ -26,6 +26,7 @@ const GENRE_FAMILY = Object.freeze({
   "original-dialogue-3": "dialogue-corpus",
   "original-description": "literary-corpus",
   "original-description-2": "literary-corpus",
+  "original-description-3": "literary-corpus",
   "original-letter": "literary-corpus",
   "original-letter-2": "literary-corpus",
   "original-long-form": "literary-corpus",
@@ -37,11 +38,12 @@ const GENRE_FAMILY = Object.freeze({
   "original-variant-dialogue-3": "dialogue-corpus",
   "original-variant-description": "literary-corpus",
   "original-variant-description-2": "literary-corpus",
+  "original-variant-description-3": "literary-corpus",
   "original-variant-letter": "literary-corpus",
   "original-variant-letter-2": "literary-corpus",
   "original-variant-long-form": "literary-corpus"
 });
-const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-letter","original-letter-2","original-long-form"]);
+const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-description-3","original-letter","original-letter-2","original-long-form"]);
 const SUPPORTED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
 const digest = value => createHash("sha256").update(value).digest("hex");
 const fail = message => { throw new Error("DATA-30: " + message); };
@@ -62,7 +64,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1067 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1164 escritos.");
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
@@ -100,8 +102,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (record.variantTag === record.baseLanguage) {
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
-    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-letter","original-variant-letter-2","original-variant-long-form"].includes(record.genre)) {
-      fail("el tag regional requiere once escritos originales, incluidos tres relatos cortos, dos descripciones, tres diálogos y dos cartas: " + record.documentId);
+    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-long-form"].includes(record.genre)) {
+      fail("el tag regional requiere doce escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos y dos cartas: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }
@@ -114,8 +116,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   for (const [tag, count] of variantCoverage) {
     const target = targetCatalog.targets.find(item => item.languageTag === tag);
-    const expected = 11;
-    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (once escritos), encontrados " + count);
+    const expected = 12;
+    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (doce escritos), encontrados " + count);
   }
 
   const documents = [];
@@ -178,7 +180,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   const letterDocuments = documents.filter(item => ["original-letter","original-letter-2","original-variant-letter","original-variant-letter-2"].includes(item.genre));
   const letterCountsByTag = targetCatalog.targets.map(target => ({ language: target.baseLanguage, variant: target.languageTag, count: letterDocuments.filter(item => item.variant === target.languageTag).length }));
-  const descriptionDocuments = documents.filter(item => ["original-description","original-description-2","original-variant-description","original-variant-description-2"].includes(item.genre));
+  const descriptionDocuments = documents.filter(item => ["original-description","original-description-2","original-description-3","original-variant-description","original-variant-description-2","original-variant-description-3"].includes(item.genre));
   const descriptionCountsByTag = targetCatalog.targets.map(target => ({ language: target.baseLanguage, variant: target.languageTag, count: descriptionDocuments.filter(item => item.variant === target.languageTag).length }));
   const shortProseDocuments = documents.filter(item => ["original-short-prose","original-short-prose-2","original-short-prose-3","original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3"].includes(item.genre));
   const shortProseCountsByTag = targetCatalog.targets.map(target => ({ language: target.baseLanguage, variant: target.languageTag, count: shortProseDocuments.filter(item => item.variant === target.languageTag).length }));
@@ -206,7 +208,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,
     genreCounts: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
     letterStructure: { documentCount: letterDocuments.length, minimumPerTag: Math.min(...letterCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...letterCountsByTag.map(item => item.count)), averagePerTag: letterCountsByTag.reduce((sum, item) => sum + item.count, 0) / letterCountsByTag.length, tagsWithTwoDocuments: letterCountsByTag.filter(item => item.count === 2).length },
-    descriptionStructure: { documentCount: descriptionDocuments.length, minimumPerTag: Math.min(...descriptionCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...descriptionCountsByTag.map(item => item.count)), averagePerTag: descriptionCountsByTag.reduce((sum, item) => sum + item.count, 0) / descriptionCountsByTag.length, tagsWithTwoDocuments: descriptionCountsByTag.filter(item => item.count === 2).length },
+    descriptionStructure: { documentCount: descriptionDocuments.length, minimumPerTag: Math.min(...descriptionCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...descriptionCountsByTag.map(item => item.count)), averagePerTag: descriptionCountsByTag.reduce((sum, item) => sum + item.count, 0) / descriptionCountsByTag.length, tagsWithThreeDocuments: descriptionCountsByTag.filter(item => item.count === 3).length },
     shortProseStructure: { documentCount: shortProseDocuments.length, minimumPerTag: Math.min(...shortProseCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...shortProseCountsByTag.map(item => item.count)), averagePerTag: shortProseCountsByTag.reduce((sum, item) => sum + item.count, 0) / shortProseCountsByTag.length, tagsWithThreeDocuments: shortProseCountsByTag.filter(item => item.count === 3).length },
     longFormStructure: {
       documentCount: longFormDocuments.length,

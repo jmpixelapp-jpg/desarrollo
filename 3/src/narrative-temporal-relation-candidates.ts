@@ -69,7 +69,9 @@ function validEvidence(e: NarrativeEventCandidate["evidence"]): boolean {
     Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
     e.start >= 0 && e.end > e.start &&
     typeof e.excerpt === "string" && e.excerpt.length === e.end - e.start &&
-    !splitsSurrogatePair(e.excerpt, 0) && !splitsSurrogatePair(e.excerpt, e.excerpt.length);
+    !(e.excerpt.length > 0 && e.excerpt.charCodeAt(0) >= 0xdc00 && e.excerpt.charCodeAt(0) <= 0xdfff) &&
+    !(e.excerpt.length > 0 && e.excerpt.charCodeAt(e.excerpt.length - 1) >= 0xd800 &&
+      e.excerpt.charCodeAt(e.excerpt.length - 1) <= 0xdbff);
 }
 function classifyCue(value: string): NarrativeTemporalRelation {
   const normalized = value.normalize("NFC").toLocaleLowerCase();
@@ -135,6 +137,8 @@ export function identifyNarrativeTemporalRelationCandidates(
     if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
         signal.evidence.start < sentence.evidence.start ||
         signal.evidence.end > sentence.evidence.end ||
+        splitsSurrogatePair(sentence.evidence.excerpt, signal.evidence.start - sentence.evidence.start) ||
+        splitsSurrogatePair(sentence.evidence.excerpt, signal.evidence.end - sentence.evidence.start) ||
         sentence.evidence.excerpt.slice(
           signal.evidence.start - sentence.evidence.start,
           signal.evidence.end - sentence.evidence.start
@@ -209,6 +213,8 @@ export function identifyNarrativeTemporalRelationCandidates(
     if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
         signal.evidence.start < sentence.evidence.start ||
         signal.evidence.end > sentence.evidence.end ||
+        splitsSurrogatePair(sentence.evidence.excerpt, signal.evidence.start - sentence.evidence.start) ||
+        splitsSurrogatePair(sentence.evidence.excerpt, signal.evidence.end - sentence.evidence.start) ||
         sentence.evidence.excerpt.slice(
           signal.evidence.start - sentence.evidence.start,
           signal.evidence.end - sentence.evidence.start

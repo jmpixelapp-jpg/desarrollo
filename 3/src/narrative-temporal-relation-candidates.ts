@@ -115,6 +115,11 @@ export function identifyNarrativeTemporalRelationCandidates(
       !Array.isArray(report.signals) || !Array.isArray(report.sentences)) {
     throw new TypeError("Se requiere un informe de señales narrativas válido con oraciones.");
   }
+  if (typeof report.language !== "string" ||
+      !Object.prototype.hasOwnProperty.call(NARRATIVE_RELATION_TEMPORAL_MARKERS, report.language) ||
+      !Object.prototype.hasOwnProperty.call(NARRATIVE_SIMULTANEOUS_MARKERS, report.language)) {
+    throw new TypeError("El informe debe declarar uno de los 30 perfiles lingüísticos admitidos.");
+  }
   const sentences = new Map<number, NarrativeSignalReport["sentences"][number]>();
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||

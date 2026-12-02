@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "common-voice-package-availability/1.0.0",
+  "source": "mozilla-common-voice",
+  "datasetType": "Scripted Speech",
+  "release": "27.0",
+  "releaseDate": "2026-09-16",
+  "reviewedAt": "2026-12-02",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialDatasetIndex": "https://mozilladatacollective.com/organization/cmfh0j9o10006ns07jq45h7xk",
+  "downloadPortal": "https://mozilladatacollective.com/",
+  "projectTargetLanguageCount": 30,
+  "verifiedPackageMatchCount": 12,
+  "unverifiedTargetLanguageCount": 18,
+  "matchStatus": "catalog-verified-not-downloaded",
+  "packages": [
+    {
+      "languageBase": "en",
+      "locale": "en",
+      "language": "English",
+      "datasetId": "cmu5jplf300nwmh07iqvk9leo",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5jplf300nwmh07iqvk9leo",
+      "archiveSize": "88.43 GB"
+    },
+    {
+      "languageBase": "pt",
+      "locale": "pt",
+      "language": "Portuguese",
+      "datasetId": "cmu5wui2w00e8nq07idithpm6",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
+      "archiveSize": "4.85 GB"
+    },
+    {
+      "languageBase": "ur",
+      "locale": "ur",
+      "language": "Urdu",
+      "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
+      "archiveSize": "5.79 GB"
+    },
+    {
+      "languageBase": "ar",
+      "locale": "ar",
+      "language": "Arabic",
+      "datasetId": "cmu5wom3z00ceo107guxtg4xa",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa",
+      "archiveSize": "3.30 GB"
+    },
+    {
+      "languageBase": "ja",
+      "locale": "ja",
+      "language": "Japanese",
+      "datasetId": "cmu5xbhnf00fmnq07z9p3aa70",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
+      "archiveSize": "14.36 GB"
+    },
+    {
+      "languageBase": "it",
+      "locale": "it",
+      "language": "Italian",
+      "datasetId": "cmu5xagm300dyo1075qdhf20m",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
+      "archiveSize": "9.82 GB"
+    },
+    {
+      "languageBase": "ru",
+      "locale": "ru",
+      "language": "Russian",
+      "datasetId": "cmu5x45pn00dao107j4o9w2yv",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x45pn00dao107j4o9w2yv",
+      "archiveSize": "6.61 GB"
+    },
+    {
+      "languageBase": "cs",
+      "locale": "cs",
+      "language": "Czech",
+      "datasetId": "cmu5wz04e00eenq07xy4d6rhz",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wz04e00eenq07xy4d6rhz",
+      "archiveSize": "5.57 GB"
+    },
+    {
+      "languageBase": "ta",
+      "locale": "ta",
+      "language": "Tamil",
+      "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+      "archiveSize": "8.58 GB"
+    },
+    {
+      "languageBase": "fa",
+      "locale": "fa",
+      "language": "Persian",
+      "datasetId": "cmu5xazgy00finq074vaqo1b3",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
+      "archiveSize": "10.46 GB"
+    },
+    {
+      "languageBase": "th",
+      "locale": "th",
+      "language": "Thai",
+      "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+      "archiveSize": "8.38 GB"
+    },
+    {
+      "languageBase": "he",
+      "locale": "he",
+      "language": "Hebrew",
+      "datasetId": "cmu5pryjm010xmi07rcfd1gs1",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",
+      "archiveSize": "143.78 MB"
+    }
+  ],
+  "operationalRules": [
+    "Package listing is evidence of availability only; it does not mean the project has downloaded or imported the archive.",
+    "Confirm release, locale, CC0-1.0 and current file metadata in the portal before downloading.",
+    "Common Voice archives contain audio and metadata; do not re-host or re-share downloaded datasets.",
+    "Never attempt to identify speakers. The importer retains transcript text and provenance but discards speaker IDs, clip paths, audio and demographic columns.",
+    "Only train.tsv or train.tsv.gz is accepted. dev/test/validated/invalidated/other are rejected by this training importer.",
+    "These are read-speech transcripts, not a balanced literary corpus or proof of human linguistic adjudication for the project.",
+    "The archive sizes are the full published package sizes; the importer consumes the local train TSV file only."
+  ],
+  "notMatchedNote": "The remaining 18 target languages were not matched to an exact Common Voice Scripted Speech 27.0 package in this catalog review. This is not proof that no other release or suitable dataset exists."
+}

@@ -341,3 +341,8 @@
 
 - `narrative-pronoun-dialogue-bridge.ts` ahora rechaza evidencias cuyos límites cortan un par sustituto UTF-16. Antes una anotación podía seleccionar solo la mitad de un carácter fuera del plano básico y aun así coincidir con `slice()`, contaminando los offsets de texto.
 - Se añadió una regresión sintética con un emoji y un rango cuyo final divide el par sustituto. Commits: motor `0c8723cde37945d217aac20d981001b98420fab9`; prueba `4f5edaefa9bbcb5cb9331b66c99d4a6b6b69df86`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — identidad y revisión del snapshot en el puente de diálogo
+
+- El puente ahora valida que `snapshot.projectId` y `snapshot.documentId` sean IDs canónicos y que `snapshot.revision` sea un entero seguro no negativo antes de procesar evidencias. Esto evita que referencias aparentemente válidas se evalúen contra snapshots con identidad o revisión mal formadas.
+- Regresión sintética: IDs con espacios exteriores, revisión negativa, fraccionaria y fuera del rango entero seguro. Commits: motor `a16eb5feb408f3cabe8e4ea0f3dc559573d1e433`; prueba `fc112e942354b6a33b5c9f6205389b94e1e82000`. No se ejecutaron pruebas ni se confirmó CI.

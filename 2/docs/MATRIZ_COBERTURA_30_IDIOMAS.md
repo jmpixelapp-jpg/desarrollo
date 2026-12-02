@@ -1,3 +1,9 @@
+## DATA-62 — presupuesto limitado sobre las 97 narraciones largas
+
+La prueba integrada del paquete 0.27.0 procesa una narración de cada uno de los 97 tags con `maxCodePoints: 32`. Comprueba `partial`, límite UTF-16 válido, cola literal hasta el final y reporte sin texto fuente. CI pendiente de confirmación.
+
+---
+
 ## DATA-61 — dos diálogos originales por tag (paquete 0.26.0)
 
 Se añadieron 97 diálogos propios, uno para cada tag, y se amplió el corpus a **582 escritos únicos**: 180 base y 402 regionales. Los 97 tags tienen dos documentos de la familia dialogal y cuatro de la familia literaria, incluida una narración de tres párrafos.

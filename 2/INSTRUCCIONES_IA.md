@@ -1,14 +1,14 @@
-> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-71):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-71 agrega una segunda narración extensa (tres párrafos) para cada tag; el corpus alcanza **1.358 escritos únicos, catorce por tag (420 base + 938 regionales)**. Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas. Todo el contenido es asistido por IA, no autoría humana, no gold ni certificación dialectal. No usar terceros, no alterar gates humanos y no tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación.
+> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-72):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-72 agrega una entrada de diario de dos párrafos por tag; el corpus alcanza **1.455 escritos únicos, quince por tag (450 base + 1.005 regionales)**. Composición por tag: tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y un diario. Todo el contenido es asistido por IA, no autoría humana, no gold ni certificación dialectal. No usar terceros, no alterar gates humanos y no tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación.
 
-## CONTINUIDAD INMEDIATA — DATA-71 (2026-12-02)
+## CONTINUIDAD INMEDIATA — DATA-72 (2026-12-02)
 
-DATA-71 incorpora 97 segundas narraciones extensas originales: 30 base y 67 variantes regionales. Cada narración tiene tres párrafos, ID de documento y source ID únicos, y se compuso directamente para su idioma/tag sin traducir la primera narración ni una plantilla compartida.
+DATA-72 incorpora 97 entradas de diario originales de dos párrafos: 30 base y 67 regionales. Cada texto tiene IDs propios y se compuso directamente en su idioma/tag, sin traducción ni semilla común.
 
-El corpus pasa a nueve shards JSONL y 1.358 escritos: 420 base, 938 regionales y catorce por tag. El preparador valida los géneros `original-long-form-2` y `original-variant-long-form-2`, exige dos narraciones largas por cada uno de los 97 tags y reporta 194 documentos con tres párrafos por narración. Ejecutar `npm --prefix 2 run prepare:written-corpus-30` y `npm --prefix 2 test`; validar también auditoría QA 30/97 en el SHA exacto.
+El corpus tiene diez shards y 1.455 escritos: 450 base, 1.005 regionales y quince por tag. El preparador reconoce `original-diary-entry` y `original-variant-diary-entry`, exige una entrada de diario por cada uno de los 97 tags y reporta `diaryEntryStructure` con 97 documentos y dos párrafos por entrada. Ejecutar `npm --prefix 2 run prepare:written-corpus-30` y `npm --prefix 2 test`; validar la auditoría QA 30/97 en el SHA exacto.
 
 Procedencia: texto original del proyecto con asistencia de IA, no humano/no gold, sin terceros, sin traducción ni semilla reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no habilitar intake productivo y no iniciar interpretación. Solo trabajar dentro de `2/`; no modificar `1/` ni `3/`.
 
-**Siguiente prioridad:** seguir aumentando la adquisición original por idioma/tag, validar longitud y diversidad por escritura, y mantener el recorrido integrado antes de cualquier interpretación.
+**Siguiente prioridad:** continuar ampliando escritos originales por idioma y variante, con comprobación de diversidad, longitud y recorrido integrado antes de cualquier interpretación.
 ---
 
 # MANDATO OPERATIVO VIGENTE — FASE 2 / DATA-30

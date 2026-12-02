@@ -179,7 +179,8 @@ export function connectNarrativePronounsToEvents(input: {
       (linksByEvent.get(event.id) ?? []).some(link => link.status === "ambiguous")
     );
     const status = containing.length !== 1 || reference.candidateStatus === "ambiguous" ||
-      containing.some(event => event.status === "ambiguous") || hasAmbiguousLink
+      containing.some(event => event.status === "ambiguous") || hasAmbiguousLink ||
+      coLocated.length === 0
       ? "ambiguous" as const : "candidate" as const;
     eventContextCount += 1;
     if (status === "ambiguous") ambiguousCount += 1;
@@ -196,7 +197,8 @@ export function connectNarrativePronounsToEvents(input: {
       "La co-localización solo indica que el pronombre y una mención enlazada aparecen dentro de la evidencia de un mismo acontecimiento/oración.",
       "No demuestra correferencia, antecedente, identidad de personaje, agencia, paciente, experimentante ni ningún otro rol semántico.",
       "Los enlaces evento-entidad deben proceder de un informe validado y conservar semanticRole not-assessed.",
-      "Múltiples acontecimientos, eventos ambiguos o enlaces ambiguos producen un resultado ambiguo.",
+      "Múltiples acontecimientos, eventos ambiguos, enlaces ambiguos o ausencia de coincidencia entre candidatos y entidades enlazadas producen un resultado ambiguo.",
+      "La presencia del pronombre en un acontecimiento no respalda por sí sola a ninguno de sus candidatos: debe existir una mención de la misma identidad enlazada en ese contexto.",
       "Los candidatos no coincidentes se conservan; no se sustituye el candidato por una entidad co-localizada.",
       "La referencia y ambos informes deben corresponder exactamente al mismo proyecto, documento, revisión y texto.",
       "No se infieren relaciones a través de oraciones, discurso indirecto, anáforas de larga distancia ni continuidad discursiva."

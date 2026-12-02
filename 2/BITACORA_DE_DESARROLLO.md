@@ -3062,3 +3062,8 @@ Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 - **Pruebas:** el test comprueba 388 registros, IDs/fuentes/cuerpos únicos, cuatro géneros por cada tag y resultado del observador para cada documento.
 - **CI:** pendiente en el momento de esta entrada. La bitácora se actualizará con cifras medidas, sin anticipar éxito.
 - **Próximo trabajo:** verificar la extracción de 388 escritos y ampliar la longitud/cantidad de documentos por variante con contrastes más profundos.
+
+
+### DATA-57 — validación CI cerrada
+
+Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617) confirmó 30/30 idiomas base, 97/97 tags, 388/388 escritos únicos, 120 documentos base y 268 regionales; cuatro géneros por tag; 388 completos, 0 parciales, 63.046 unidades y 0 mismatches de escritura/dirección. Typecheck/build Área 2: success; suite Área 2: 1.021/1.021 pass; auditoría QA: success. El workflow general falla en la compilación independiente de Área 3, fuera de alcance.

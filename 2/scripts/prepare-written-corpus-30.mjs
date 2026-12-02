@@ -100,8 +100,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   for (const [tag, count] of variantCoverage) {
     const target = targetCatalog.targets.find(item => item.languageTag === tag);
-    const expected = target && target.baseLanguage === tag ? 5 : 4;
-    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaba " + expected + " documento(s), encontrados " + count);
+    const expected = 5;
+    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (cinco géneros), encontrados " + count);
   }
 
   const documents = [];
@@ -123,6 +123,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       variant: record.variantTag,
       family: record.family,
       genre: record.genre,
+      paragraphCount: record.text.split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.trim().length > 0).length,
       status: observation.status,
       processedTextUnits: observation.processedTextUnits,
       sha256: observation.sourceFingerprintSha256,
@@ -161,6 +162,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     };
   });
 
+  const longFormDocuments = documents.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
+  const longFormParagraphCounts = longFormDocuments.map(item => item.paragraphCount);
   const report = {
     schemaVersion: "1.0.0",
     reportId: "AREA2-DATA30-WRITTEN-CORPUS-ACQUISITION",
@@ -176,6 +179,12 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     literaryCount: documents.filter(item => item.family === "literary-corpus").length,
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,
     genreCounts: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
+    longFormStructure: {
+      documentCount: longFormDocuments.length,
+      minimumParagraphCount: Math.min(...longFormParagraphCounts),
+      maximumParagraphCount: Math.max(...longFormParagraphCounts),
+      averageParagraphCount: longFormParagraphCounts.reduce((sum, count) => sum + count, 0) / longFormParagraphCounts.length
+    },
     variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"sample-present-not-dialect-certified"})),
     completeDocuments: documents.filter(item => item.status === "complete").length,
     partialDocuments: documents.filter(item => item.status === "partial").length,

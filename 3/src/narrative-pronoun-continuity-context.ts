@@ -41,6 +41,10 @@ export function buildNarrativePronounContinuityContext(input: {
 }): NarrativePronounContinuityContextReport {
   if (!input || typeof input !== "object" || !input.continuity ||
       input.continuity.status !== "complete" ||
+      typeof input.continuity.projectId !== "string" ||
+      !input.continuity.projectId.trim() ||
+      input.continuity.projectId !== input.continuity.projectId.trim() ||
+      input.continuity.projectId.length > 256 ||
       !Number.isSafeInteger(input.continuity.documentCount) || input.continuity.documentCount < 1 ||
       !Array.isArray(input.continuity.recurringCharacters) ||
       !Array.isArray(input.references) || input.references.length > 50_000) {

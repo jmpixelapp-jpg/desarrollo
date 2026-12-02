@@ -483,3 +483,10 @@ Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-hypon
 ## Resultado CI — OWN-BASE-LEXICAL-HYPONYMY-COHYPONYMY-60 (2026-12-02)
 
 Workflow [#46832377741](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832377741): Carpeta 1 build/type-check PASS y suite **1326/1326 PASS**; verificador del lote 60 registros, 30/30 idiomas, 30 hiponimias y 30 cohiponimias; JSONL SHA-256 `9530a86312e07dc04bf329307639842a05cb76ae41f4c84b09c93ce73a4629a3`. Carpeta 2 suite **1023/1023 PASS**, auditorías de muestras e ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación cruzada, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.
+
+
+## Entrega — OWN-BASE-LEXICAL-POLYSEMY-OPEN-60 (2026-12-02)
+
+Se añadieron 60 oraciones originales candidatas en los 30 idiomas base: 30 usos de apertura física de una puerta y 30 usos de abrir/iniciar una reunión o sesión. Cada idioma aporta ambos contextos enlazados por un mismo grupo y lema. Archivo `data/own-language-packs/drafts/own-original-lexical-polysemy-open-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_POLYSEMY_OPEN_60.md`.
+
+Se incorporaron verificador, siete pruebas y comando `npm run verify:lexical-polysemy-open`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs/oraciones únicas y 60 spans UTF-16 exactos. La idiomaticidad del uso institucional y el análisis de polisemia siguen pendientes de revisión competente. Borradores IA; derechos/privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.

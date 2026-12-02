@@ -8,7 +8,7 @@ const report=analyzeNarrativeSignals({requestId:"event-links",snapshot});
 const mention=(entityId,start,end,status="supported")=>({entityId,entityKind:"character",status,evidence:{projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)}});
 
 test("links supplied entity mentions to event sentences without assigning semantic roles",()=>{
- const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4),mention("mara",29,33)]});
+ const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4),mention("mara",31,35)]});
  assert.equal(result.linkedEventCount,2);
  assert.equal(result.links.length,2);
  assert.ok(result.links.every(x=>x.relation==="co-occurs-in-sentence" && x.semanticRole==="not-assessed"));

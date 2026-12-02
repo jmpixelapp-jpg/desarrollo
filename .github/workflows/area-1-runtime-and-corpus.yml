@@ -125,6 +125,7 @@ jobs:
               matchKind: item.matchKind,
               datasetId: item.datasetId
             })),
+            searchMode: result.searchMode,
             searchScope: result.searchScope,
             unmatchedTargetLanguagesInSearchResults: result.unmatchedTargetLanguagesInSearchResults,
             archiveDownloaded: result.downloadPerformed

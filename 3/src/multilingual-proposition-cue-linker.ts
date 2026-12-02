@@ -54,7 +54,7 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  const modality=scanMultilingualModalityCandidates(s);
  const candidates=[
   ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
-  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,contextSignal:"not-applicable" as const,matchContext:"not-applicable" as const}))
+  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,contextSignal:"not-applicable" as const,matchContext:c.matchContext}))
  ];
  const links:PropositionCueLink[]=[];
  let unmatched=0;

@@ -154,3 +154,8 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Aspecto verbal y referencia temporal — 30 idiomas base
 
 `own-original-aspect-temporal-60-v0.1.0.jsonl` añade 60 registros (30 de aspecto en curso y 30 de secuencia temporal), una fila de cada clase por idioma. Incluye anotaciones y spans UTF-16 comprobables. Son borradores originales asistidos por IA, con revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, y fuera de manifiestos. Ficha: `docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md`. Comando: `npm run verify:aspect-temporal`.
+
+
+## Aspecto perfectivo/resultativo y referencia pasada/futura — 30 idiomas base
+
+`own-original-perfective-past-future-60-v0.1.0.jsonl` incorpora 60 borradores originales nuevos: 30 muestras de aspecto perfectivo/resultativo y 30 muestras que contrastan un evento pasado con una referencia futura, dos por idioma base. Se anotan construcción/predicado, marcadores, eventos y spans UTF-16. Los IDs pertenecen al espacio `own-base-ext9-{code}-...`. Incluye verificador y prueba automatizada en `scripts/verify-own-perfective-past-future-60.mjs` y `tests/own-perfective-past-future-60.test.mjs`; comando `npm run verify:perfective-past-future`. Borradores asistidos por IA, revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración a paquetes. Ficha: `docs/OWN_ORIGINAL_PERFECTIVE_PAST_FUTURE_60.md`.

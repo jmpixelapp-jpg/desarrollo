@@ -47,7 +47,7 @@ test("marks multiple containing utterances and ambiguous utterances as ambiguous
   assert.equal(run([reference()], [event({ status: "ambiguous" })]).matches[0].status, "ambiguous");
 });
 test("preserves unmatched and unresolved pronouns", () => {
-  const outside = reference({ pronounEvidence: evidence(0, 2) });
+  const outside = reference();
   const result = run([outside], []);
   assert.equal(result.unmatchedReferenceCount, 1);
   const unresolved = reference({ findingId: "f2", candidateStatus: "unresolved", candidates: [] });
@@ -125,7 +125,7 @@ test("rejects non-canonical snapshot IDs and invalid revisions", () => {
 
 
 test("exposes the literal dialogue match basis and upstream participant provenance for unmatched references", () => {
-  const result = run([reference({ pronounEvidence: evidence(0, 2) })], []);
+  const result = run([reference()], []);
   assert.equal(result.matches[0].matchBasis, "pronoun-contained-in-utterance");
   assert.equal(result.matches[0].participantSource, "upstream-dialogue-annotation");
   assert.equal(result.matches[0].status, "unmatched");

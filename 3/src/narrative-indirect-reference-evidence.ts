@@ -45,11 +45,6 @@ function canonicalId(value: unknown, label: string): asserts value is string {
     throw new TypeError(label + " debe ser un identificador canónico de hasta 256 unidades.");
   }
 }
-function sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
-  return a.projectId === b.projectId && a.documentId === b.documentId &&
-    a.revision === b.revision && a.start === b.start && a.end === b.end &&
-    a.excerpt === b.excerpt;
-}
 function validateEvidence(evidence: TextEvidence, snapshots: Map<string, DocumentSnapshot>, label: string): void {
   if (!evidence || typeof evidence !== "object") throw new TypeError(label + " no es evidencia válida.");
   canonicalId(evidence.projectId, label + ".projectId");

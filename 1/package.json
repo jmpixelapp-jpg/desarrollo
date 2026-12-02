@@ -46,7 +46,8 @@
     "verify:contextual-lexicon-180": "node scripts/verify-own-contextual-lexicon-180.mjs",
     "verify:aspect-temporal": "node scripts/verify-own-aspect-temporal-60.mjs",
     "verify:perfective-past-future": "node scripts/verify-own-perfective-past-future-60.mjs",
-    "verify:evidential-epistemic": "node scripts/verify-own-evidential-epistemic-60.mjs"
+    "verify:evidential-epistemic": "node scripts/verify-own-evidential-epistemic-60.mjs",
+    "verify:comparison-quantity": "node scripts/verify-own-comparison-quantity-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

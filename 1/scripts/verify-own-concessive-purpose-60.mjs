@@ -80,9 +80,6 @@ function verifyCommon(row) {
   assert.ok(row.connector.text.length > 0);
   assert.equal(row.sentence.indexOf(row.connector.text), row.sentence.lastIndexOf(row.connector.text),
     "marked connector must occur exactly once");
-  for (const code of profile[1]) {
-    if (SCRIPT_PATTERNS[code]) continue;
-  }
   assert.ok(profile[1].some(code => SCRIPT_PATTERNS[code].test(row.sentence)),
     row.languageCode + " sample does not use any declared script");
   if (row.sampleKind === "concessive-clause") {

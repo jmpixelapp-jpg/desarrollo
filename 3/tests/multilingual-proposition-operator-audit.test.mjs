@@ -32,3 +32,10 @@ test("preserves ambiguous cue membership across overlapping explicit proposition
  assert.ok(r.pairs.every(p=>p.semanticScope==="unresolved"));
  assert.ok(r.pairs.every(p=>p.pairingBasis==="cartesian-cooccurrence-not-operator-pairing"));
 });
+
+test("operator pair identifiers use collision-safe tuple serialization",()=>{
+ const s=snap("Ana no puede y debe salir.");
+ const r=auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"p:1",scopeEvidence:ev(s,0,s.text.length)}]});
+ assert.equal(new Set(r.pairs.map(p=>p.pairId)).size,r.pairs.length);
+ assert.ok(r.pairs.every(p=>{const tuple=JSON.parse(p.pairId);return Array.isArray(tuple)&&tuple.length===3&&tuple[0]==="p:1";}));
+});

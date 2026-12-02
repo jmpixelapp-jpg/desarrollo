@@ -1936,3 +1936,14 @@ El verificador del lote y las pruebas nuevas quedaron incluidos en la suite de �
 La conclusión global fue FAILURE exclusivamente por el test de Área 3 `3/tests/narrative-temporal-relation-candidates.test.mjs:59`: el detector de simultaneidad no recuperó el marcador esperado para ruso (`ru`, 0 en lugar de 1), con suite Área 3 **1412/1413**. El fallo no afecta la compilación, suite de Área 1 ni prueba de integración del lote. No se cambia ningún archivo fuera de `1/`.
 
 **Resultado de contenido:** 120 textos nuevos, 4 por cada lengua base; 210 sumados al lote anterior; no hay colisiones de ID ni texto literal repetido entre ambos lotes. Seis registros cortos se enriquecieron antes de la CI final, manteniendo el umbral de 70; la longitud mínima final es 73. Todos los registros siguen como borradores asistidos, con revisión nativa y derechos/privacidad pendientes.
+
+
+## 2026-12-02 — CONTEXTUAL-LEXICON-180: 180 entradas originales adicionales
+
+**Producción:** seis conceptos × 30 idiomas base = 180 registros JSONL. Cada entrada tiene lema, clase gramatical, definición contextual y ejemplo de uso redactados directamente en su idioma. Conceptos: brújula, farol portátil, huella de pie, bisagra, ondulación del agua y susurrar. La entrada japonesa de brújula se amplió para incluir la forma de uso コンパス y conservar evidencia de los tres scripts declarados (Hani/Hira/Kana).
+
+**Control de duplicación:** se inspeccionaron los recursos léxicos previos v0.1.0 y v0.2.0 activos y v0.3.0 en borrador. El verificador compara por idioma IDs, conceptId y lemas normalizados; los seis conceptId son nuevos. No se activa el lote en manifest.resources porque Área 2 aún fija el contrato 48 filas/2 recursos por idioma.
+
+**Procedencia:** textos y definiciones asistidos y compuestos para el proyecto; sin datasets externos. Revisión nativa, derechos y privacidad pendientes; no corpus humano ni gold.
+
+**Archivos:** `data/own-language-packs/drafts/own-contextual-lexicon-6x30-v0.1.0.jsonl`, `scripts/verify-own-contextual-lexicon-180.mjs`, `tests/own-contextual-lexicon-180.test.mjs`, `docs/OWN_ORIGINAL_CONTEXTUAL_LEXICON_180.md`; comando `verify:contextual-lexicon-180`. Validación CI pendiente.

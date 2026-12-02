@@ -259,4 +259,4 @@ El quinto shard DATA-67 se incorpora al lector de corpus; el preparador 0.32.0 e
 
 Textos asistidos por IA, no humanos/no gold y sin terceros. No elevan gates empíricos ni abren interpretación.
 
-**CI DATA-67:** pendiente.
+**CI DATA-67:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.

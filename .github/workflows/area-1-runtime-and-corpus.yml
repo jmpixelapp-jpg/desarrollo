@@ -48,5 +48,5 @@ jobs:
 
       - name: Preflight external corpus queries (no download)
         run: |
-          npm run acquire:tatoeba --prefix 1 -- --dry-run > "$RUNNER_TEMP/tatoeba-preflight.json"
+          node 1/scripts/acquire-tatoeba-corpus.mjs --dry-run > "$RUNNER_TEMP/tatoeba-preflight.json"
           node --input-type=module -e 'import {readFileSync} from "node:fs"; const r=JSON.parse(readFileSync(process.argv[1],"utf8")); if(r.status!=="dry-run" || r.selectedLanguageCount!==30 || r.queries.length!==30) process.exit(1); console.log(JSON.stringify({status:r.status,selectedLanguageCount:r.selectedLanguageCount,languageQueries:r.queries.length,licenses:r.requestedLicenses},null,2));' "$RUNNER_TEMP/tatoeba-preflight.json"

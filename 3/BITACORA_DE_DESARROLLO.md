@@ -1499,3 +1499,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits: fragmentos `b51e46dbe48e22755353bfbf62bcd5e624300f65`; test fragmentos `c3e7603ebe00d9cc4d1844eac5c3bb49e19531dd`; árbol verbo-marco `2503db168b50f718e326d1fdb6f94a83feb6912e`; limpieza `f28c7def2ad02742a9e3df4af8f6ba5507a5ab22`; test verbo-marco `a5e32904bbe971145a72e559bf1ae475452bc395`.
 - CI pendiente.
 - Alcance: alineación geométrica de evidencias; no prueba que una forma sea predicado ni que una hipótesis sea cláusula sintáctica.
+
+
+### CI de indexación de vínculos verbales
+
+- Área 3: **SUCCESS**, workflow [46872593478](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593478), typecheck/build y suite **2240/2240**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [46872593479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593479), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
+- Las nuevas pruebas de 400 fragmentos y 500 anotaciones predicativas pasaron. Se valida la integridad técnica de la indexación, no la corrección semántica de los marcos ni la comprensión humana.

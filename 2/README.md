@@ -35,6 +35,8 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-71 integrado:** segunda narración extensa original de tres párrafos para cada uno de los 97 tags; validar longitud, diversidad, adquisición y cobertura 97/97 en CI.
+**DATA-71 validado:** 97 segundas narraciones extensas, tres párrafos cada una; corpus de 1.358 escritos (420 base + 938 regionales), catorce por tag. CI Carpeta 2: build/typecheck success, 1.031/1.031 pruebas y auditoría QA 30/97 success; 1.358/1.358 escritos completos, 0 parciales, 334.550 unidades y 0 mismatches. La interpretación continúa bloqueada.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
+
+CI DATA-71 #46849705222 validó el build y la suite de Carpeta 2 (1.031/1.031 pass) y auditoría QA 30/97. La suite independiente de Carpeta 3 tuvo 40 fallos en 2.210 pruebas; las pruebas reales 2→3 pasaron 16/16. Ese resultado no invalida Área 2.

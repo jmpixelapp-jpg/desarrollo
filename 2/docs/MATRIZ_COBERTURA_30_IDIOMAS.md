@@ -1,3 +1,117 @@
+## DATA-57 — cuatro géneros originales por cada uno de los 97 tags
+
+El lote vigente tiene **388 escritos únicos**, cuatro por cada tag BCP 47 del catálogo:
+- 30 códigos base × 4 géneros = 120 escritos.
+- 67 variantes regionales adicionales × 4 géneros = 268 escritos.
+
+| Idioma base | Tag | Documentos | Géneros del tag |
+|---|---|---:|---|
+| en | en | 4 | Base: prosa, diálogo, descripción, carta |
+| zh | zh | 4 | Base: prosa, diálogo, descripción, carta |
+| es | es | 4 | Base: prosa, diálogo, descripción, carta |
+| fr | fr | 4 | Base: prosa, diálogo, descripción, carta |
+| de | de | 4 | Base: prosa, diálogo, descripción, carta |
+| ru | ru | 4 | Base: prosa, diálogo, descripción, carta |
+| ja | ja | 4 | Base: prosa, diálogo, descripción, carta |
+| pt | pt | 4 | Base: prosa, diálogo, descripción, carta |
+| it | it | 4 | Base: prosa, diálogo, descripción, carta |
+| ar | ar | 4 | Base: prosa, diálogo, descripción, carta |
+| ko | ko | 4 | Base: prosa, diálogo, descripción, carta |
+| nl | nl | 4 | Base: prosa, diálogo, descripción, carta |
+| hi | hi | 4 | Base: prosa, diálogo, descripción, carta |
+| bn | bn | 4 | Base: prosa, diálogo, descripción, carta |
+| ur | ur | 4 | Base: prosa, diálogo, descripción, carta |
+| tr | tr | 4 | Base: prosa, diálogo, descripción, carta |
+| pl | pl | 4 | Base: prosa, diálogo, descripción, carta |
+| sv | sv | 4 | Base: prosa, diálogo, descripción, carta |
+| fa | fa | 4 | Base: prosa, diálogo, descripción, carta |
+| id | id | 4 | Base: prosa, diálogo, descripción, carta |
+| vi | vi | 4 | Base: prosa, diálogo, descripción, carta |
+| el | el | 4 | Base: prosa, diálogo, descripción, carta |
+| he | he | 4 | Base: prosa, diálogo, descripción, carta |
+| uk | uk | 4 | Base: prosa, diálogo, descripción, carta |
+| ro | ro | 4 | Base: prosa, diálogo, descripción, carta |
+| cs | cs | 4 | Base: prosa, diálogo, descripción, carta |
+| th | th | 4 | Base: prosa, diálogo, descripción, carta |
+| da | da | 4 | Base: prosa, diálogo, descripción, carta |
+| no | no | 4 | Base: prosa, diálogo, descripción, carta |
+| ta | ta | 4 | Base: prosa, diálogo, descripción, carta |
+| en | en-US | 4 | Variante: escena, diálogo, descripción, carta |
+| en | en-GB | 4 | Variante: escena, diálogo, descripción, carta |
+| en | en-CA | 4 | Variante: escena, diálogo, descripción, carta |
+| en | en-AU | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-Hans | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-Hant | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-Hans-CN | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-Hant-TW | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-Hant-HK | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-CN | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-TW | 4 | Variante: escena, diálogo, descripción, carta |
+| zh | zh-HK | 4 | Variante: escena, diálogo, descripción, carta |
+| es | es-ES | 4 | Variante: escena, diálogo, descripción, carta |
+| es | es-MX | 4 | Variante: escena, diálogo, descripción, carta |
+| es | es-AR | 4 | Variante: escena, diálogo, descripción, carta |
+| es | es-419 | 4 | Variante: escena, diálogo, descripción, carta |
+| fr | fr-FR | 4 | Variante: escena, diálogo, descripción, carta |
+| fr | fr-CA | 4 | Variante: escena, diálogo, descripción, carta |
+| fr | fr-BE | 4 | Variante: escena, diálogo, descripción, carta |
+| de | de-DE | 4 | Variante: escena, diálogo, descripción, carta |
+| de | de-AT | 4 | Variante: escena, diálogo, descripción, carta |
+| de | de-CH | 4 | Variante: escena, diálogo, descripción, carta |
+| ru | ru-RU | 4 | Variante: escena, diálogo, descripción, carta |
+| ru | ru-UA | 4 | Variante: escena, diálogo, descripción, carta |
+| ja | ja-JP | 4 | Variante: escena, diálogo, descripción, carta |
+| pt | pt-BR | 4 | Variante: escena, diálogo, descripción, carta |
+| pt | pt-PT | 4 | Variante: escena, diálogo, descripción, carta |
+| it | it-IT | 4 | Variante: escena, diálogo, descripción, carta |
+| it | it-CH | 4 | Variante: escena, diálogo, descripción, carta |
+| ar | ar-EG | 4 | Variante: escena, diálogo, descripción, carta |
+| ar | ar-SA | 4 | Variante: escena, diálogo, descripción, carta |
+| ar | ar-MA | 4 | Variante: escena, diálogo, descripción, carta |
+| ar | ar-AE | 4 | Variante: escena, diálogo, descripción, carta |
+| ko | ko-KR | 4 | Variante: escena, diálogo, descripción, carta |
+| ko | ko-KP | 4 | Variante: escena, diálogo, descripción, carta |
+| nl | nl-NL | 4 | Variante: escena, diálogo, descripción, carta |
+| nl | nl-BE | 4 | Variante: escena, diálogo, descripción, carta |
+| hi | hi-IN | 4 | Variante: escena, diálogo, descripción, carta |
+| bn | bn-BD | 4 | Variante: escena, diálogo, descripción, carta |
+| bn | bn-IN | 4 | Variante: escena, diálogo, descripción, carta |
+| ur | ur-PK | 4 | Variante: escena, diálogo, descripción, carta |
+| ur | ur-IN | 4 | Variante: escena, diálogo, descripción, carta |
+| tr | tr-TR | 4 | Variante: escena, diálogo, descripción, carta |
+| pl | pl-PL | 4 | Variante: escena, diálogo, descripción, carta |
+| sv | sv-SE | 4 | Variante: escena, diálogo, descripción, carta |
+| sv | sv-FI | 4 | Variante: escena, diálogo, descripción, carta |
+| fa | fa-IR | 4 | Variante: escena, diálogo, descripción, carta |
+| fa | fa-AF | 4 | Variante: escena, diálogo, descripción, carta |
+| id | id-ID | 4 | Variante: escena, diálogo, descripción, carta |
+| vi | vi-VN | 4 | Variante: escena, diálogo, descripción, carta |
+| el | el-GR | 4 | Variante: escena, diálogo, descripción, carta |
+| el | el-CY | 4 | Variante: escena, diálogo, descripción, carta |
+| he | he-IL | 4 | Variante: escena, diálogo, descripción, carta |
+| uk | uk-UA | 4 | Variante: escena, diálogo, descripción, carta |
+| ro | ro-RO | 4 | Variante: escena, diálogo, descripción, carta |
+| ro | ro-MD | 4 | Variante: escena, diálogo, descripción, carta |
+| cs | cs-CZ | 4 | Variante: escena, diálogo, descripción, carta |
+| th | th-TH | 4 | Variante: escena, diálogo, descripción, carta |
+| da | da-DK | 4 | Variante: escena, diálogo, descripción, carta |
+| no | no-NO | 4 | Variante: escena, diálogo, descripción, carta |
+| no | nb | 4 | Variante: escena, diálogo, descripción, carta |
+| no | nb-NO | 4 | Variante: escena, diálogo, descripción, carta |
+| no | nn | 4 | Variante: escena, diálogo, descripción, carta |
+| no | nn-NO | 4 | Variante: escena, diálogo, descripción, carta |
+| ta | ta-IN | 4 | Variante: escena, diálogo, descripción, carta |
+| ta | ta-LK | 4 | Variante: escena, diálogo, descripción, carta |
+| ta | ta-SG | 4 | Variante: escena, diálogo, descripción, carta |
+
+El validador comprueba que cada tag tiene exactamente cuatro documentos y que los cuatro géneros corresponden a su categoría base o regional. El contenido está compuesto directamente para el tag declarado: no se ha retaggeado el texto base ni usado una semilla traducida entre idiomas.
+
+**Procedencia:** contenido original del proyecto creado con asistencia de IA; no se presenta como humano ni gold. Cuatro muestras por tag permiten ampliar la prueba de preparación, pero no certifican por sí solas toda la gramática, el vocabulario o los registros de una variante.
+
+CI DATA-57 se encuentra en ejecución al escribir esta matriz. Las cifras de extracción completa se actualizarán una vez concluya el test integrado de los 388 textos.
+
+---
+
 ## DATA-56 — cobertura de escritos por variante (estado actual)
 
 El corpus vigente contiene **254 escritos únicos**. Cada código base tiene cuatro géneros; cada una de las 67 variantes regionales adicionales tiene una escena y un diálogo propios. La matriz de 97 tags queda así:

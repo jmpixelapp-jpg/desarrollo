@@ -2911,3 +2911,13 @@ La matriz de adquisición técnica ahora procesa los 97 tags completos (tres doc
 ## 2026-12-02 — revalidación de Área 2 después de cambios concurrentes
 
 Workflow [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566), HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`: Área 2 volvió a pasar typecheck/build y **993/993 tests**; auditoría QA 30/97 correcta. La integración externa falló en typecheck de Área 3 con errores TS2345/TS7006/TS2322 en módulos document/pronoun continuity. Área 3 permaneció fuera del alcance y no fue modificada. G-DATA-30/G-EXTRACT-30 siguen 0/30; los fixtures 30/97 son sintéticos.
+
+## 2026-12-02 — DATA-48: adquisición consciente de variantes
+
+Se añadió `src/source-language-variant-acquisition.ts`, exportado desde `src/index.ts`. La resolución identifica subtag de idioma, escritura ISO 15924, región, alias y tipo de variante. La evaluación añade métricas de caracteres contrastivos simplificados/tradicionales para ocho tags de chino. El conjunto interno es limitado y no altera texto, no convierte, no pretende cubrir toda la norma ni introduce diccionarios o contenidos externos.
+
+Los otros 89 tags se marcan honestamente como `base-language-rules-only` / `not-profiled`; los tags base son `not-applicable`; `nb` y `nn` se registran como aliases de `no`. La entrada DATA-46 informa perfil y evaluación del texto individual; DATA-47 entrega una evaluación por documento en el informe JSONL sin incluir el manuscrito.
+
+Pruebas nuevas: matriz de 97 tags, ocho tags chinos especializados, concordancia, discordancia, mezcla, muestras no discriminantes, fallback de variantes regionales, alias noruegos, validación de tag e integración CLI/privacidad. Los fixtures son sintéticos y no son corpus humano/gold.
+
+**Estado CI:** pendiente para el HEAD final con todos los tests y documentación de DATA-48. Mantener las puertas empíricas G-DATA-30 y G-EXTRACT-30 en 0/30; no se recibió corpus humano nuevo.

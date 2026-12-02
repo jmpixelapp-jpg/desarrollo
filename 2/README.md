@@ -25,4 +25,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-Validar el paquete 0.26.0 en CI con los 582 textos, someter narraciones largas y diálogos a presupuestos menores y ampliar la cantidad de documentos por género y tag. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.
+CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. Próximo: pruebas adversariales de presupuesto reducido y offsets/colas por idioma y variante. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.

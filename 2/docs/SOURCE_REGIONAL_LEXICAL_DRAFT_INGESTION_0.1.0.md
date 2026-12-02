@@ -48,3 +48,8 @@ El resultado conserva `packageIntegration: false` y `gateEffect: "none"`. No se 
 Las pruebas unitarias cubren integridad, tags/idiomas, alias noruegos, script faltante, dirección, duplicados, payload repetido, esquema, JSONL malformado y prevención de promoción de revisión. La prueba de integración del intake real verifica 67 tags, 30 códigos base, 65 candidatos, dos bloqueados y ausencia de lemas/ejemplos en el informe de CLI.
 
 Los tests usan filas técnicas sintéticas para el contrato. La lectura del staging es el recurso propio real recibido desde Área 1; las pruebas no validan la naturalidad de sus formas ni sustituyen la revisión humana regional.
+
+
+## Validación posterior al merge
+
+**CI posterior al merge:** Área 1 1131/1131 y Área 2 951/951; builds y auditorías de Áreas 1/2 correctos. El build de Área 3 queda bloqueado por TS2345 en `3/src/narrative-document-continuity.ts:148` y TS7006 en `3/src/narrative-pronoun-continuity-context.ts:63` y `3/src/narrative-pronoun-dialogue-bridge.ts:90,100`. El intake regional produjo 65 candidatos y bloqueó `nb-NO`/`nn-NO` por `languageName` ausente y `scriptCodes:[null]`. `gateEffect:none`; no corpus empírico ni gold.

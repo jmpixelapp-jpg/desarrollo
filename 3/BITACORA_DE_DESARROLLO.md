@@ -1458,3 +1458,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión con 21 hallazgos de 5.000 posiciones de candidato para comprobar el rechazo agregado.
 - Commits: implementación `6a2e2f8395fad9ab775cb1988ed1befccf020eeb`; prueba `6e581d3c616271070bc62fb481599d5dd06bdfa7`.
 - Ejecución local y CI remota pendientes de confirmación.
+
+
+## 2026-12-02 — barrido eficiente de solapamientos entre menciones de entidades
+
+- Se sustituyó la comparación por pares de todas las menciones (O(n²)) en `narrative-event-entity-linking.ts` por un barrido de intervalos ordenados por inicio y fin.
+- El barrido conserva la regla anterior: dos menciones de entidades distintas que se solapan se marcan como conflicto; los intervalos adyacentes, bajo semántica de rangos semiabiertos, no se consideran solapados.
+- Los registros ya marcados se retiran del conjunto activo, evitando volver a recorrerlos en cada comparación. La salida continúa señalando como ambiguos todos los enlaces afectados y no asigna roles semánticos.
+- Se añadieron regresiones para solapamientos anidados/encadenados y para rangos adyacentes.
+- Commits: implementación `8ee9ad70b5afe023efa7b6b2fed0926b6bdf6686`; pruebas `d8835d863cdfe34e040b8723b8ffc89dcd22e40c`.
+- Ejecución local y CI remota pendientes de confirmación.

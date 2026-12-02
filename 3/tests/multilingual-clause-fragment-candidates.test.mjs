@@ -26,3 +26,23 @@ test("excludes the connective from both fragments and clamps them to their sente
  assert.ok(!c.leftFragment.excerpt.includes("porque"));
  assert.ok(!c.rightFragment.excerpt.includes("porque"));
 });
+
+test("excludes a multiword French connective as one complete trigger",()=>{
+ const s=snap("fr","Elle reste parce que la route est fermée.");
+ const r=proposeMultilingualClauseFragments(s);
+ const candidate=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="parce que");
+ assert.ok(candidate);
+ assert.equal(candidate.leftFragment.excerpt,"Elle reste");
+ assert.equal(candidate.rightFragment.excerpt,"la route est fermée");
+ assert.equal(s.text.slice(candidate.triggerEvidence.start,candidate.triggerEvidence.end),"parce que");
+});
+test("keeps punctuation fragment hypotheses within the exact sentence unit",()=>{
+ const s=snap("es","Antes. Llegó, saludó. Después.");
+ const r=proposeMultilingualClauseFragments(s);
+ const candidate=r.candidates.find(x=>x.triggerKind==="punctuation"&&x.triggerEvidence.excerpt===",");
+ assert.ok(candidate);
+ assert.equal(candidate.leftFragment.excerpt,"Llegó");
+ assert.equal(candidate.rightFragment.excerpt,"saludó");
+ assert.ok(candidate.leftFragment.start>=s.text.indexOf("Llegó"));
+ assert.ok(candidate.rightFragment.end<=s.text.indexOf("Después."));
+});

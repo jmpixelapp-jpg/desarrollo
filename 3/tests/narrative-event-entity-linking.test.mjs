@@ -95,3 +95,14 @@ test("rejects evidence identifiers with surrounding whitespace", () => {
   /mal formada/u
  );
 });
+
+test("preserves cross-mention entity-kind conflicts and downgrades every affected link to ambiguous", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("mara",0,4,"supported"),
+  {...mention("mara",31,35,"supported"),entityKind:"object"}
+ ]});
+ assert.deepEqual(result.identityKindConflictEntityIds,["mara"]);
+ assert.equal(result.links.length,2);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.ambiguousLinkCount,2);
+});

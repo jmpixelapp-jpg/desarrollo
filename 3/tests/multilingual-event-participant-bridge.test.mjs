@@ -51,6 +51,6 @@ test("indexes exact event-entity dependency joins across a large document",()=>{
  assert.equal(report.counts.unmatchedEventLinks,0);
  assert.equal(report.counts.unmatchedDependencyLinks,0);
  assert.equal(report.links.length,count);
- assert.equal(report.links[0].participantId,"part0");
- assert.equal(report.links[count-1].participantId,"part"+(count-1));
+ assert.equal(report.links.find(link=>link.eventId==="evt0").participantId,"part0");
+ assert.equal(report.links.find(link=>link.eventId==="evt"+(count-1)).participantId,"part"+(count-1));
 });

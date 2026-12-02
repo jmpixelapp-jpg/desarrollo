@@ -117,7 +117,7 @@ export function compareMultilingualEventFrameParticipants(input:{
    mentionEvidence:Object.freeze({...e.mentionEvidence}),eventEvidence:Object.freeze({...e.eventEvidence}),
    dependencyParticipantId:e.participantId,dependencyRelationId:e.dependencyRelationId,dependencyRole:e.participantRole,
    syntacticFunction:e.syntacticFunction,voice:e.voice,frameParticipantId:f.participantId,frameRole:f.role,
-   annotationOrigins:Object.freeze([...e.annotationOrigins]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
+   annotationOrigins:Object.freeze([...e.annotationOrigins,p.frame.annotationOrigin]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
  }
  for(const p of frames.propositions)for(const participant of p.frame.participants)
   if(participant.expressionStatus==="expressed"&&!used.has(participant.participantId))frameParticipantIds.push(participant.participantId);

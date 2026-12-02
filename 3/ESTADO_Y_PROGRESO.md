@@ -782,3 +782,9 @@
 - La prueba exige un solo vínculo, estado candidato y evidencia literal del marcador y de los dos acontecimientos. No infiere causalidad ni cronología absoluta.
 - Los ejemplos son sintéticos y no equivalen a revisión por hablantes. Commit de pruebas: 7203d9f9f9ca61ff003b314295120bb5e374f267.
 
+### Ajuste conservador de estado para secuencia no especificada
+
+- La matriz de 30 perfiles identificó un caso bengalí (তারপর) cuya relación se clasifica correctamente como sequence-unspecified, pero cuyo estado es ambiguous por la evidencia del acontecimiento.
+- Se mantiene la exigencia de clasificación temporal y evidencia literal, pero se permite que el estado sea candidate o ambiguous. No se fuerza confianza cuando el candidato de acontecimiento no alcanza ese nivel.
+- La primera ejecución falló únicamente por la expectativa excesiva de estado en bengalí; se registra como corrección del test, no como validación aprobada.
+- Commit correctivo: 3d5e85fe60ebe596a23b49f11cd00a9e3d8b960f.

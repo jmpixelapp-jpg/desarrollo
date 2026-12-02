@@ -163,3 +163,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## Continuidad DATA-70
 
 - [DATA-70 — notas de campo originales para los 97 tags](docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md)
+
+
+## Continuidad DATA-71
+
+- [DATA-71 — segunda narración extensa original en los 97 tags](docs/DATA_71_SECOND_LONG_FORM_ALL_97_TAGS.md)

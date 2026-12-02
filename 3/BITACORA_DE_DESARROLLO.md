@@ -490,3 +490,11 @@
 - Auditoría de offsets: `validEvidence` comprobaba límites enteros y coincidencia exacta con `String.slice`, pero no impedía que `start` o `end` cortaran un par sustituto UTF-16. Un rango de media unidad de un carácter suplementario no representa un límite de carácter válido.
 - Corrección: se detecta si cada límite cae entre un sustituto alto y uno bajo; en tal caso la evidencia se rechaza. Se incorporó una prueba sintética con emoji para cubrir el límite de cierre.
 - Commits: `0c8723cde37945d217aac20d981001b98420fab9`, `4f5edaefa9bbcb5cb9331b66c99d4a6b6b69df86`. Sin ejecución de pruebas ni CI confirmado.
+
+
+
+## 2026-12-02 — validación de identidad del snapshot en puente pronominal-diálogo
+
+- La auditoría detectó que el puente comprobaba que las evidencias coincidieran con los campos del snapshot, pero no validaba la forma canónica de `projectId`/`documentId` ni el dominio numérico de `revision`.
+- Corrección: IDs canónicos no vacíos, sin espacios exteriores y de hasta 256 unidades; revisión como entero seguro no negativo. Se agregaron casos sintéticos para espacios exteriores, valores negativos, fraccionarios y fuera del rango seguro.
+- Commits: `a16eb5feb408f3cabe8e4ea0f3dc559573d1e433`, `fc112e942354b6a33b5c9f6205389b94e1e82000`. Pruebas no ejecutadas; CI no confirmado.

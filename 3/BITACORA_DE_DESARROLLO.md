@@ -1097,3 +1097,10 @@ La auditoría de `narrative-event-epistemic-bridge.ts` encontró que un checkpoi
 La revisión de `narrative-epistemic-trajectories.ts` detectó que consumía informes sin comprobar sus versiones y aceptaba entradas cuyas identidades podían contradecir la pista contenedora (dominio, grupo, conocimiento o línea temporal). Tampoco impedía `entryId` repetidos entre pistas ni verificaba que el personaje acotado perteneciera al grupo de continuidad. El auditor ahora exige los contratos 0.1.0 de evolución y continuidad, valida IDs únicos, coherencia pista–entrada, pertenencia del personaje al grupo, formato de evidencia y órdenes no negativos antes de comparar. La salida se versiona como 0.2.0. Se añadieron pruebas para identidad de pista contradictoria, IDs repetidos y versiones no admitidas. La validación estructural no sustituye el cotejo con snapshots, que corresponde al productor de evolución.
 
 - No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.
+
+
+## Integridad de identidad en el productor de evolución
+
+La auditoría de `narrative-character-knowledge-evolution.ts` encontró que aceptaba registros de personaje cuyo `scopedCharacterId` no correspondía a `documentId`, `revision` y `sourceCharacterId`. También podía aceptar el mismo personaje como miembro de varios grupos de continuidad, haciendo posible duplicar o atribuir una trayectoria a grupos incompatibles. El productor ahora exige versiones 0.1.0 de contexto y continuidad, verifica la identidad documental compuesta de cada personaje, valida estados y miembros de grupos, exige que cada miembro exista en el contexto y pertenezca a un solo grupo, y comprueba que cada binding apunte a esa única membresía. Se añadieron pruebas sintéticas para metadatos discordantes, membresía duplicada, miembros inexistentes y versión incompatible.
+
+- Tests/build/typecheck no ejecutados en esta tanda; CI pendiente de confirmación.

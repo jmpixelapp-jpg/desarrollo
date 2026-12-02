@@ -1,3 +1,17 @@
+## BLOQUEO P0 — no abrir COMPRENSIÓN-30 antes de RUNTIME-30 y DATA-30
+
+- [x] Consultar arquitectura maestra y estados versionados de Áreas 1 y 2.
+- [x] Confirmar que Área 1 aún declara aceptación integral RUNTIME-30 pendiente.
+- [x] Confirmar que Área 2 declara G-EXTRACT-30 0/30 y la interpretación bloqueada.
+- [x] Documentar el bloqueo, las evidencias y los criterios de desbloqueo en `docs/BLOQUEO_COMPRENSION_30_PUERTAS_PREVIAS.md`.
+- [ ] Esperar evidencia de cierre RUNTIME-30 publicada por Área 1, desglosada por idioma.
+- [ ] Esperar evidencia de cierre DATA-30/G-EXTRACT-30 publicada por Área 2, desglosada por idioma/variante.
+- [ ] Recibir snapshots y DTOs narrativos versionados de productores reales.
+- [ ] Solo entonces ejecutar integración y evaluación de comprensión por idioma/fenómeno.
+
+No aumentar COMPRENSIÓN-30 por perfiles, catálogos, fixtures, métricas superficiales o demos sintéticas. No ampliar trabajo secundario mientras las puertas previas sigan bloqueadas.
+
+
 ## Demo — integrar hallazgos editoriales al auditor global
 
 - [x] Crear hallazgos editoriales con la fábrica pública y evidencia del snapshot.

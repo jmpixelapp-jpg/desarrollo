@@ -1,13 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
   parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
-  trainCharacterNgramProfiles, scoreTextAgainstNgramProfile
+  trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
+
+const sha256 = value => createHash("sha256").update(value).digest("hex");
 
 const targets = [
   { baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en-US" },
@@ -169,7 +172,7 @@ test("character n-gram trainer builds a provisional profile and scores text with
   for (let i = 0; i < 40; i += 1) {
     const text = ("The quiet library opens each morning and welcomes readers. ").repeat(5) + String(i);
     records.push({ schemaVersion: "1.0.0", documentId: "doc-" + i, baseLanguage: "en",
-      license: "cc0-1.0", textSha256: String(i).padStart(64, "0"), text });
+      license: "cc0-1.0", textSha256: sha256(text), text });
   }
   const model = trainCharacterNgramProfiles(records);
   assert.equal(model.modelType, "character-ngram-frequency-profile");
@@ -181,10 +184,81 @@ test("character n-gram trainer builds a provisional profile and scores text with
   assert.ok(Number.isFinite(score.score));
 });
 
-test("does not claim trained status for insufficient data", () => {
+test("evaluates only deterministic holdout samples and reports language-level metrics without text", () => {
+  const records = [];
+  for (const language of ["en", "es"]) {
+    for (let index = 0; index < 40; index += 1) {
+      const sentence = language === "en"
+        ? `The quiet library opens each morning and welcomes readers near shelf ${index}. `
+        : `La biblioteca tranquila abre cada mañana y recibe lectores junto al estante ${index}. `;
+      const text = sentence.repeat(5) + String(index);
+      records.push({
+        schemaVersion: "1.0.0",
+        documentId: language + "-sentence-" + index,
+        baseLanguage: language,
+        license: "cc0-1.0",
+        textSha256: sha256(text),
+        text
+      });
+    }
+  }
+  const model = trainCharacterNgramProfiles(records);
+  const evaluation = model.holdoutEvaluation;
+  assert.equal(evaluation.status, "evaluated-provisional");
+  assert.equal(model.trainingDocuments + model.holdoutDocuments, 80);
+  assert.equal(evaluation.eligibleHoldoutDocuments, 7);
+  assert.equal(evaluation.overall.evaluatedDocuments, 7);
+  assert.equal(evaluation.overall.top1Accuracy, 1);
+  assert.equal(evaluation.overall.macroAverageTop1Accuracy, 1);
+  assert.deepEqual(Object.keys(evaluation.byLanguage), ["en", "es"]);
+  assert.equal(evaluation.byLanguage.en.holdoutDocuments, 3);
+  assert.equal(evaluation.byLanguage.es.holdoutDocuments, 4);
+  assert.equal(evaluation.byLanguage.en.status, "evaluated-provisional");
+  assert.equal(evaluation.privacy.sourceTextIncluded, false);
+  assert.equal(evaluation.privacy.documentIdsIncluded, false);
+  assert.equal(evaluation.privacy.sourceHashesIncluded, false);
+  const serializedModel = JSON.stringify(model);
+  assert.equal(serializedModel.includes("The quiet library opens"), false);
+  assert.equal(serializedModel.includes("doc-en-"), false);
+  assert.equal(serializedModel.includes("en-sentence-0"), false);
+  assert.deepEqual(trainCharacterNgramProfiles(records).holdoutEvaluation, evaluation);
+});
+
+test("holdout evaluation excludes records assigned to the training partition", () => {
+  const records = [];
+  for (const language of ["en", "es"]) {
+    for (let index = 0; index < 40; index += 1) {
+      const text = (language === "en"
+        ? "A quiet library welcomes readers every morning. "
+        : "Una biblioteca tranquila recibe lectores cada mañana. ").repeat(5) + String(index);
+      records.push({
+        schemaVersion: "1.0.0",
+        documentId: language + "-split-" + index,
+        baseLanguage: language,
+        license: "cc0-1.0",
+        textSha256: sha256(text),
+        text
+      });
+    }
+  }
+  const model = trainCharacterNgramProfiles(records);
+  const trainingRecord = records.find(record =>
+    Number.parseInt(sha256(record.documentId + ":" + record.textSha256).slice(0, 2), 16) % 10 !== 0);
+  assert.ok(trainingRecord);
+  const result = evaluateCharacterNgramHoldout([trainingRecord], model);
+  assert.equal(result.eligibleHoldoutDocuments, 0);
+  assert.equal(result.excluded.nonHoldoutRecords, 1);
+  assert.equal(result.overall.top1Accuracy, null);
+  assert.equal(result.status, "no-evaluable-holdout-samples");
+});
+
+test("does not claim trained status or validation accuracy for insufficient data", () => {
+  const text = "A very short test example.";
   const model = trainCharacterNgramProfiles([{
     schemaVersion: "1.0.0", documentId: "one", baseLanguage: "en", license: "cc0-1.0",
-    textSha256: "one", text: "A very short test example."
+    textSha256: sha256(text), text
   }]);
   assert.equal(model.languages.en.status, "pilot-insufficient-volume");
+  assert.equal(model.holdoutEvaluation.status, "insufficient-trained-language-profiles");
+  assert.equal(model.holdoutEvaluation.overall.top1Accuracy, null);
 });

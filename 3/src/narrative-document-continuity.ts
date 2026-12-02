@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_DOCUMENT_CONTINUITY_VERSION = "0.1.0" as const;
+export const NARRATIVE_DOCUMENT_CONTINUITY_VERSION = "0.2.0" as const;
 export const MAX_CONTINUITY_DOCUMENTS = 1_000;
 export const MAX_CONTINUITY_MENTIONS = 50_000;
 

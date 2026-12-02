@@ -645,3 +645,11 @@
 - Las pruebas verifican que las señales de predicado y la evidencia UTF-16 coinciden con el texto exacto.
 - Alcance: regresión sintética propia; no valida comprensión humana ni precisión lingüística en los 30 idiomas. No se modifican runtime, DATA-30, manuscritos ni canon.
 - Estado de ejecución: pendiente de CI remota después del commit; no declarar suite aprobada hasta consultar el workflow.
+
+
+## 2026-12-02 — corrección de bloqueo TypeScript del enlazador de entidades
+
+- La CI del commit anterior detectó `TS1127` en `src/narrative-event-entity-linking.ts:40`: había una secuencia literal `\\n` antes de una declaración `function`, no un salto de línea real.
+- Se eliminó únicamente esa secuencia inválida; no se alteró la lógica del enlazador.
+- Corrección publicada en `668e54f3f5e0395fc7b3b44ff55892eca24ad6b1`.
+- Se dispararon nuevamente los workflows de calidad de Área 3 e integración. Resultado pendiente; no se declara compilación aprobada hasta finalizar CI.

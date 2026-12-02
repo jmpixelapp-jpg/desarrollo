@@ -6,11 +6,11 @@ const text="Ana descubre la clave. Ana recuerda la señal.";
 const snapshot={projectId:"p",documentId:"d1",revision:1,language:"es",sourceFormat:"txt",text};
 const snapshot2={...snapshot,documentId:"d2",revision:1,text:"Ana usa la clave."};
 const ev=(s,excerpt,eventId,characterId="ana",start=s.text.indexOf(excerpt))=>({projectId:"p",documentId:s.documentId,revision:s.revision,start,end:start+excerpt.length,excerpt});
-const work={projectId:"p",characters:[
- {scopedCharacterId:"d1@1::ana",documentId:"d1",revision:1},
- {scopedCharacterId:"d2@1::ana",documentId:"d2",revision:1}
+const work={version:"0.1.0",projectId:"p",characters:[
+ {scopedCharacterId:"d1@1::ana",sourceCharacterId:"ana",documentId:"d1",revision:1},
+ {scopedCharacterId:"d2@1::ana",sourceCharacterId:"ana",documentId:"d2",revision:1}
 ]};
-const continuity={projectId:"p",groups:[{groupId:"g-ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity"}]};
+const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"g-ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity"}]};
 function build(overrides={}){return buildNarrativeCharacterKnowledgeEvolution({
  work,continuity,snapshots:[snapshot,snapshot2],
  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
@@ -28,3 +28,8 @@ test("marca empates de orden sin desempatar por posición textual",()=>{const r=
 test("rechaza evidencia que no coincide con el snapshot",()=>{const x=build();assert.ok(x.counts.entries>0);assert.throws(()=>build({knowledgeEvents:[{eventId:"bad",characterId:"ana",knowledgeId:"k",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:{...ev(snapshot,"Ana descubre la clave."),excerpt:"texto falso"}}]}),/snapshot/u);});
 test("rechaza binding ausente o identidad no respaldada",()=>{assert.throws(()=>build({bindings:[]}),/binding explícito/u);});
 test("rechaza órdenes documentales duplicados y referencias a documentos ausentes",()=>{assert.throws(()=>build({documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:1}]}),/único/u);});
+
+test("rechaza metadatos documentales que contradicen el ID acotado del personaje",()=>{const bad={...work,characters:[{...work.characters[0],documentId:"d2"},work.characters[1]]};assert.throws(()=>build({work:bad}),/identidad acotada/u);});
+test("rechaza personajes duplicados en grupos de continuidad distintos",()=>{const bad={...continuity,groups:[{...continuity.groups[0],groupId:"g-one"},{...continuity.groups[0],groupId:"g-two"}]};assert.throws(()=>build({continuity:bad,bindings:[{scopedCharacterId:"d1@1::ana",continuityGroupId:"g-one"},{scopedCharacterId:"d2@1::ana",continuityGroupId:"g-one"}]}),/Miembro de continuidad duplicado/u);});
+test("rechaza miembros de continuidad que no existen en el contexto de obra",()=>{const bad={...continuity,groups:[{...continuity.groups[0],memberScopedCharacterIds:["d1@1::ana","missing"]}]};assert.throws(()=>build({continuity:bad}),/Miembro de continuidad duplicado o ausente/u);});
+test("rechaza versiones incompatibles de los informes de entrada",()=>{assert.throws(()=>build({work:{...work,version:"9.0.0"}}),/informes compatibles/u);});

@@ -160,3 +160,4 @@ export * from "./narrative-character-context-dossiers.js";
 export * from "./narrative-event-context-graph.js";
 export * from "./narrative-event-consequence-bridge.js";
 export * from "./narrative-storyline-context.js";
+export * from "./narrative-work-context.js";

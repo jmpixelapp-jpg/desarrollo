@@ -1,9 +1,9 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+import type { SourceRelation } from "./character-knowledge-audit.js";
 
 export const CHARACTER_MEMORY_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
 
-export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
 export type CharacterMemoryEventKind =
   | "formed" | "recalled" | "used" | "forgotten"
   | "corrected" | "disputed" | "unknown";
@@ -222,7 +222,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-before-formation",
-            eventId: event.eventId, sourceRelation: event.sourceRelation, ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}),
+            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}),
             ...(firstFormation ? { relatedEventId: firstFormation.eventId,
               relatedEvidence: Object.freeze({ ...firstFormation.evidence }) } : {}),
             eventKind: event.eventKind, originKind: event.originKind,
@@ -233,7 +233,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-after-forgetting",
-            eventId: event.eventId, sourceRelation: event.sourceRelation, ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: forgottenAt.eventId,
+            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: forgottenAt.eventId,
             eventKind: event.eventKind, originKind: event.originKind,
             evidence: Object.freeze({ ...event.evidence }),
             relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
@@ -243,7 +243,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-origin-unclassified",
-            eventId: event.eventId, sourceRelation: event.sourceRelation, ...(event.sourceId ? { sourceId: event.sourceId } : {}), eventKind: event.eventKind,
+            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), eventKind: event.eventKind,
             originKind: event.originKind, evidence: Object.freeze({ ...event.evidence })
           }));
         }
@@ -254,7 +254,7 @@ export function auditCharacterMemoryContinuity(
           characterId: event.characterId, memoryId: event.memoryId,
           timelineId: event.timelineId,
           reason: event.eventKind === "corrected" ? "memory-correction" : "memory-disputed",
-          eventId: event.eventId, sourceRelation: event.sourceRelation, ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: previous.eventId,
+          eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: previous.eventId,
           eventKind: event.eventKind, originKind: event.originKind,
           evidence: Object.freeze({ ...event.evidence }),
           relatedEvidence: Object.freeze({ ...previous.evidence })

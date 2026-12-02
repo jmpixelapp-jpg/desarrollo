@@ -1,4 +1,4 @@
-import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import type {DocumentSnapshot} from "./contracts.js";
 import {linkMultilingualCuesToPropositionScopes,type ExplicitPropositionScope,type PropositionCueLink} from "./multilingual-proposition-cue-linker.js";
 
 export const MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION="0.1.0" as const;

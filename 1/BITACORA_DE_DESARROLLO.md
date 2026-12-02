@@ -2326,3 +2326,15 @@ La integración general encontró un error independiente en el typecheck de Carp
 - Commits: datos `14c46eed42fbcd8f08865c528c76ea6852e56a4c`; ficha `5c7be9c09b8d9628197b7d49700b89857ecfa90e`; verificador `0a1c18ced2d6316c7a432822c9eb29b8fd81f5d8`; tests `ae026ed80fd3df358d31c410f287abaa5828b8f2`; package `32d0d7a428dd3222e742af7560b8fc97ea9b9c9a`.
 - CI/npm de esta revisión: pendiente.
 - Estado: borradores originales asistidos por IA, candidatos; revisión lingüística, derechos y privacidad pendientes; no corpus humano, no gold ni integración.
+
+
+
+## Validación CI — ejecución #46806604951
+
+[Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46806604951), correspondiente al commit que registra el verificador npm de esta tanda:
+
+- Typecheck/build independientes de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1.188/1.188 PASS**, 0 fallos.
+- Los cuatro tests nuevos aparecen aprobados: cobertura de disyunción/resultativas (821), coordinante desplazado (822), ID duplicado (823) y cláusula resultativa desplazada (824).
+
+El workflow global terminó en `failure` por errores independientes en Carpeta 2: `src/source-acquisition-batch.ts:172` y `src/source-acquisition-gold-evaluation.ts:180`, ambos TS1002 (`Unterminated string literal`). No se modificó Carpeta 2. La suite y compilación de Carpeta 1 sí finalizaron satisfactoriamente.

@@ -103,11 +103,7 @@ export function identifyNarrativeTemporalRelationCandidates(
   const sentences = new Map<number, NarrativeSignalReport["sentences"][number]>();
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
-        sentences.has(sentence.index) || !sentence.evidence ||
-        !Number.isSafeInteger(sentence.evidence.start) ||
-        !Number.isSafeInteger(sentence.evidence.end) ||
-        sentence.evidence.end <= sentence.evidence.start ||
-        typeof sentence.evidence.excerpt !== "string") {
+        sentences.has(sentence.index) || !validEvidence(sentence.evidence)) {
       throw new TypeError("El informe contiene oraciones mal formadas o índices duplicados.");
     }
     sentences.set(sentence.index, sentence);

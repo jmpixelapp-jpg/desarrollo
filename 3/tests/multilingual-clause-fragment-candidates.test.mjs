@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {proposeMultilingualClauseFragments} from "../dist/multilingual-clause-fragment-candidates.js";
 const snap=(language,text)=>({projectId:"p",documentId:"d",revision:2,language,text,sourceFormat:"txt"});
-test("creates a split hypothesis around an explicit Spanish connective",()=>{const s=snap("es","No vino porque llovía.");const r=proposeMultilingualClauseFragments(s);const c=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");assert.ok(c);assert.equal(c.leftFragment.excerpt,"No vino");assert.equal(c.rightFragment.excerpt,"porque llovía");});
+test("creates a split hypothesis around an explicit Spanish connective",()=>{const s=snap("es","No vino porque llovía.");const r=proposeMultilingualClauseFragments(s);const c=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");assert.ok(c);assert.equal(c.leftFragment.excerpt,"No vino");assert.equal(c.rightFragment.excerpt,"llovía");});
 test("keeps punctuation triggers distinct from connective triggers",()=>{const r=proposeMultilingualClauseFragments(snap("es","Llegó, saludó; después salió: volvió."));assert.equal(r.counts.punctuationTriggers,3);});
 test("retains ambiguous overlapping connective hypotheses",()=>{const r=proposeMultilingualClauseFragments(snap("es","Dijo que si podía vendría."));assert.ok(r.candidates.filter(x=>x.triggerKind==="connective").length>=2);});
 test("supports unspaced Chinese text with exact offsets",()=>{const s=snap("zh","因为下雨，所以延期。");const r=proposeMultilingualClauseFragments(s);const c=r.candidates.find(x=>x.triggerEvidence.excerpt==="所以");assert.ok(c);assert.equal(s.text.slice(c.triggerEvidence.start,c.triggerEvidence.end),"所以");});
@@ -13,3 +13,16 @@ test("evidence always matches the exact snapshot revision",()=>{const s=snap("pt
 test("marks every output as a hypothesis, never a clause parse",()=>{const r=proposeMultilingualClauseFragments(snap("de","Weil es regnet, bleiben wir."));assert.ok(r.candidates.every(c=>c.status==="fragment-boundary-hypothesis-not-clause"));});
 test("retains punctuation with only one side as an inspectable trigger",()=>{const r=proposeMultilingualClauseFragments(snap("en",",start"));assert.equal(r.counts.oneSidedTriggers,1);});
 test("reports unit and trigger counts consistently",()=>{const r=proposeMultilingualClauseFragments(snap("fr","Il vient parce que tu appelles, puis repart."));assert.equal(r.counts.connectiveTriggers,r.candidates.filter(c=>c.triggerKind==="connective").length);assert.equal(r.counts.punctuationTriggers,r.candidates.filter(c=>c.triggerKind==="punctuation").length);});
+
+test("excludes the connective from both fragments and clamps them to their sentence unit",()=>{
+ const s=snap("es","Primera. No vino porque llovía. Tercera.");
+ const r=proposeMultilingualClauseFragments(s);
+ const c=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");
+ assert.ok(c);
+ assert.equal(c.leftFragment.excerpt,"No vino");
+ assert.equal(c.rightFragment.excerpt,"llovía");
+ assert.ok(c.leftFragment.start>=s.text.indexOf("No vino"));
+ assert.ok(c.rightFragment.end<=s.text.indexOf("Tercera."));
+ assert.ok(!c.leftFragment.excerpt.includes("porque"));
+ assert.ok(!c.rightFragment.excerpt.includes("porque"));
+});

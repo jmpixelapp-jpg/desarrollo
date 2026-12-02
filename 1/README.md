@@ -224,3 +224,8 @@ Se incorporaron 60 borradores originales asistidos por IA en los 30 idiomas base
 ## DATA-112 — transiciones de fase del agua (2026-12-02)
 
 Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 ejemplos de congelación del agua y 30 de fusión del hielo. Archivo `data/own-language-packs/drafts/own-original-phase-transitions-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PHASE_TRANSITIONS_60.md`; verificador `npm run verify:phase-transitions`; ocho pruebas. Se anotan material de origen, predicado de transición, estado resultante, tiempo y ubicación con offsets UTF-16. Revisión competente/nativa, regional, cultural, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.
+
+
+## DATA-113 — evaporación y condensación (2026-12-02)
+
+Se incorporaron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 eventos de evaporación y 30 de condensación. Archivo `data/own-language-packs/drafts/own-original-evaporation-condensation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EVAPORATION_CONDENSATION_60.md`; verificador `npm run verify:evaporation-condensation`; ocho pruebas. Se anotan material de origen, transición, estado resultante, tiempo y ubicación con offsets UTF-16. Complementa DATA-112 (congelación/fusión) sin repetir sus procesos. Revisión lingüística competente/nativa, regional, cultural, derechos y privacidad pendiente; no corpus empírico, no gold ni integrado.

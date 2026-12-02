@@ -455,3 +455,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754: 
 ## DATA-79 — Reparación conversacional (2026-12-02)
 
 `own-original-clarification-repair-60-v0.1.0.jsonl` incorpora 60 ejemplos originales en los 30 idiomas base: una aclaración correctiva y una aceptación/reformulación por idioma. Se mantiene fuera de manifiestos y paquetes activos, con revisión nativa/regional, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_CLARIFICATION_REPAIR_60.md`; ejecutar `npm run verify:clarification-repair`.
+
+
+## DATA-80 — Litotes y circunloquio eufemístico (2026-12-02)
+
+`own-original-litotes-euphemism-60-v0.1.0.jsonl` añade 60 borradores originales en los 30 idiomas base: 30 litotes y 30 circunloquios eufemísticos sobre la muerte. Incluye spans UTF-16 de oración completa y metadatos de revisión cultural; permanece fuera de manifiestos y paquetes activos. Ver `docs/OWN_ORIGINAL_LITOTES_EUPHEMISM_60.md`; comando `npm run verify:litotes-euphemism`.

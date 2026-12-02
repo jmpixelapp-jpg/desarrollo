@@ -24,6 +24,16 @@ Para guardar el informe en un archivo nuevo (no sobrescribe uno existente):
 npm --prefix 2 run ingest:source-corpus-jsonl -- --manifest ./manifests/es-literary.json --input ./corpus/es-literary.jsonl --output ./reports/es-literary-ingestion.json
 ```
 
+Para recibir los bytes originales en el workspace privado y ejecutar el preflight de los 194 slots:
+
+```sh
+npm --prefix 2 run prepare:original-intake
+npm --prefix 2 run ingest:source-corpus-jsonl -- --manifest ./manifests/es-ES-literary.json --input ./corpus/es-ES-literary.jsonl --store-private-intake
+npm --prefix 2 run audit:original-intake -- --project-id motor-literario-local
+```
+
+La opción `--store-private-intake` exige un workspace ya preparado, un lote de una sola variante y un slot vacío. Puede indicarse `--workspace RUTA` para un staging privado alternativo. No sobrescribe un `documents.jsonl` recibido ni un `resource.json` existente.
+
 Se admite `--input -` para recibir JSONL desde `stdin`. El manifiesto debe ser un archivo local. Los bytes del JSONL se leen como UTF-8 estricto, sin BOM y sin sustitución de secuencias inválidas. Límite del recurso JSONL: 64 MiB; límite del manifiesto: 1 MiB. Las rutas de manifiesto y corpus deben ser archivos regulares, no enlaces simbólicos. La salida de informe se crea con modo privado y con creación exclusiva para impedir sobrescritura.
 
 ## Contrato del manifiesto
@@ -47,7 +57,7 @@ Ejemplo abreviado para un lote español:
   "resource": {
     "resourceId": "es-literary-001",
     "family": "literary-corpus",
-    "relativePath": "corpus/es-literary-001.jsonl",
+    "relativePath": "corpora/es-ES/literary-corpus.jsonl",
     "languageTag": "es-ES",
     "variantTags": ["es-ES"],
     "observedScripts": ["Latn"],
@@ -92,12 +102,15 @@ El mínimo estructural por variante que evalúa el motor es: 3 documentos, 3 fue
 
 - `review.status: "pending"` se conserva como pendiente. La extracción observada no lo convierte en aprobado.
 - Una revisión declarada `approved` exige referencias de al menos dos revisores, fecha UTC canónica y adjudicación; aun así, esta ruta informa `caller-attested-not-authenticated`. No autentica identidades ni firmas.
-- El informe tiene `sourceTextIncluded: false`, `sourceCorpusPersisted: false` y `gateEffect: "none"`. Los documentos JSONL se leen y procesan en memoria; no se copian a la carpeta, no se publican en el informe y no se alteran.
+- El informe siempre tiene `sourceTextIncluded: false` y `gateEffect: "none"`. En modo de análisis normal también declara `sourceCorpusPersisted: false` y solo procesa bytes en memoria.
+- Con `--store-private-intake`, los bytes originales se guardan en el slot vacío correspondiente dentro de `2/.private-source-intake/targets/<tag>/<family>/`. El CLI crea `resource.json` con byteLength/SHA-256 calculados y conserva el archivo `documents.jsonl` exacto; el informe indica `sourceCorpusPersisted: true` y resume el resultado del preflight sin incluir textos.
+- La persistencia privada requiere `resource.variantTags` exactamente igual a `[resource.languageTag]` y `resource.relativePath` canónico: `corpora/<tag>/<family>.jsonl`. Por tanto, se importa una variante por recurso/slot. El modo de análisis sin persistencia puede validar lotes con más de una variante.
+- El workspace privado no se sube a Git. La recepción solo copia los bytes a staging local; no modifica el texto ni lo convierte en gold. Un slot estructuralmente completo queda `pending-human-review` mientras su revisión siga pending.
 - Los identificadores/referencias del manifiesto deben apuntar a expedientes reales del proyecto al usarlo productivamente. Los valores `qa-*` de los tests son fixtures sintéticos y no son expedientes reales.
 
 ## Pruebas y puertas
 
-La suite DATA-47 cubre muestras técnicas propias de los 30 idiomas base, metadatos por variante, extracción de tres documentos por lote, privacidad de salida, validación estricta del catálogo, rechazo de variantes incompletas/cruzadas y de origen de terceros, revisión pendiente, UTF-8 estricto, ejecución por archivo y protección contra sobrescritura. Las muestras de prueba no son corpus humano ni gold.
+La suite DATA-47 recorre los 30 idiomas y los 97 tags, con tres documentos sintéticos por variante; verifica manifiestos, extracción y metadatos. También comprueba rechazo de variantes incompletas/cruzadas y de origen de terceros, revisión pendiente, UTF-8 estricto, privacidad de salida y el recorrido completo de recepción en un workspace temporal: 194 slots preparados, copia exacta a un slot vacío, generación de resource.json, preflight pendiente de revisión humana y rechazo de una segunda escritura. Las muestras de prueba no son corpus humano ni gold.
 
 DATA-47 no incrementa:
 - `G-DATA-30`: 0/30 hasta que existan corpus originales completos con procedencia, derechos, privacidad y revisión acreditados.
@@ -108,4 +121,4 @@ La próxima tarea es incorporar lotes originales auténticos del proyecto por id
 
 ## Evidencia CI de DATA-47
 
-GitHub Actions [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320), snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`: Carpeta 2 typecheck/build aprobado, **992/992 tests aprobados, 0 fallidos**, auditoría QA 30/97 aprobada. El workflow global falla solo por un error TypeScript en Carpeta 3 (`3/src/narrative-event-entity-linking.ts:38`, TS1127); no se modificó esa carpeta. La evidencia de 30 idiomas procede de fixtures técnicos sintéticos, no de corpus humano. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+GitHub Actions [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: Carpeta 2 typecheck/build aprobado, **993/993 tests aprobados, 0 fallidos**, auditoría QA 30/97 aprobada. La suite incluye las 97 variantes y la escritura privada de extremo a extremo en workspace temporal. El workflow global falla solo por un error TypeScript en Carpeta 3 (`3/src/narrative-event-entity-linking.ts:38`, TS1127); no se modificó esa carpeta. La evidencia de 30 idiomas procede de fixtures técnicos sintéticos, no de corpus humano. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.

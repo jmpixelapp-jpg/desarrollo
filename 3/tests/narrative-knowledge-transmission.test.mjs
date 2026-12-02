@@ -42,3 +42,13 @@ test("una adquisición supported posterior a una ambigua más antigua puede conf
  assert.equal(r.findings[0].status,"source-prior-acquisition-observed");
  assert.equal(r.findings[0].sourceAcquisitionEventId,"luis-learned");
 });
+
+test("no transmite conocimiento a través de un grupo de identidad en conflicto",()=>{
+ const conflicted={...continuity,groups:continuity.groups.map(g=>g.groupId==="luis"?{...g,status:"identity-conflict"}:g)};
+ const r=auditNarrativeKnowledgeTransmissions({work,continuity:conflicted,snapshots:[a,b],
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
+  characterBindings:bindings,sourceBindings,events:[sourceEvent,transfer]});
+ assert.equal(r.findings[0].status,"source-identity-unresolved");
+ assert.equal(r.findings[0].sourceAcquisitionEventId,undefined);
+ assert.equal(r.counts.unresolvedSources,1);
+});

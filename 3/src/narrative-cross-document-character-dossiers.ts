@@ -40,7 +40,7 @@ export function buildNarrativeCrossDocumentCharacterDossiers(input:{readonly wor
  }
  const groups=input.continuity.groups.map(group=>{
   const members=group.memberScopedCharacterIds.map((id:string)=>{const c=characters.get(id);if(!c)throw new RangeError("Grupo de continuidad referencia personaje inexistente.");return Object.freeze({scopedCharacterId:id,documentId:c.documentId,revision:c.revision,dossier:bindingByCharacter.get(id)??null});});
-  const roleSets=members.map(m=>new Set((m.dossier?.roleTimeline?.occurrences??[]).filter((o:NonNullable<typeof m.dossier>["roleTimeline"] extends infer T ? T extends {occurrences: readonly (infer O)[]} ? O : never : never)=>o.claim.status==="supported").map((o:NonNullable<typeof m.dossier>["roleTimeline"] extends infer T ? T extends {occurrences: readonly (infer O)[]} ? O : never : never)=>o.claim.roleLabel.normalize("NFC").trim())));
+  const roleSets=members.map(m=>new Set((m.dossier?.roleTimeline?.occurrences??[]).filter((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.status==="supported").map((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.roleLabel.normalize("NFC").trim())));
   const sharedRoleLabels=roleSets.length>1? [...roleSets[0]!].filter(label=>roleSets.slice(1).every(set=>set.has(label))).sort():[];
   return Object.freeze({groupId:group.groupId,status:group.status,members:Object.freeze(members),sharedRoleLabels:Object.freeze(sharedRoleLabels),
    relationSummaryAvailable:members.some(m=>(m.dossier?.relations.length??0)>0),eventEvidenceCount:members.reduce((n,m)=>n+(m.dossier?.events.length??0),0),

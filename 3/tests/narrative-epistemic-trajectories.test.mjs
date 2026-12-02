@@ -10,4 +10,4 @@ test("conserva diferencias persistentes sin inventar resolución",()=>{const r=r
 test("marca observaciones ambiguas como no comparables",()=>{const r=run([entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired","fact","ambiguous")]);assert.equal(r.findings[0].status,"ambiguous-or-tied-history");});
 test("no compara grupos con identidad conflictiva",()=>{const c={...continuity,groups:[{...continuity.groups[0],status:"identity-conflict"},continuity.groups[1]]};const r=run([entry("a1","ana","d1","acquired"),entry("l1","luis","d1","used")],c);assert.equal(r.findings[0].status,"identity-conflict");});
 test("no crea pares sin item y timeline compartidos",()=>{const r=run([entry("a1","ana","d1","acquired")]);assert.equal(r.findings.length,0);});
-test("marca historial insuficiente si falta anotación comparable",()=>{const r=run([entry("a1","ana","d1","acquired")]);assert.equal(r.findings.length,0);});
+test("marca empates de orden como historial ambiguo",()=>{const r=run([entry("a1","ana","d1","acquired","fact","supported","order-tie"),entry("l1","luis","d1","used")]);assert.equal(r.findings[0].status,"ambiguous-or-tied-history");});

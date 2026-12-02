@@ -96,3 +96,8 @@ El script `scripts/sentence-segmentation-review-intake.mjs` crea 194 expedientes
 Cada continuación debe aportar nuevos textos/datos sustantivos en los archivos de drafts/. El siguiente lote pendiente es de 120 textos originales: cuatro por cada uno de los 30 idiomas base, redactados directamente en cada lengua. Después se amplían las 67 variantes regionales con material específico y se producen datos de morfología, sintaxis, léxico y nombres/transliteración.
 
 Las plantillas vacías de revisión de palabras/oraciones son infraestructura y no se suman al inventario de contenido. No iniciar otra tanda de kits, documentación o verificadores como sustituto de datos. Todo borrador asistido se cuenta como contenido original creado, pero nunca como corpus empírico humano, gold o recurso aprobado sin las evidencias correspondientes.
+
+
+## Léxico contextual original v0.1.0 — 180 entradas / 30 idiomas
+
+`own-contextual-lexicon-6x30-v0.1.0.jsonl` incorpora seis conceptos nuevos por idioma base (brújula, farol portátil, huella de pie, bisagra, ondulación de agua y susurrar). Cada fila contiene lema, definición contextual y ejemplo de uso escrito en la lengua objetivo. IDs `{code}-{concept}-004`. Se contrasta contra el léxico activo v0.1/v0.2 y el borrador v0.3: cero solapamientos de IDs, conceptos y lemas. Mantener como borrador fuera de manifiestos; revisión nativa, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_CONTEXTUAL_LEXICON_180.md`; comando `npm run verify:contextual-lexicon-180`.

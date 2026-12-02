@@ -39,3 +39,12 @@ test("finds a causal connective candidate in a supplied text for each target lan
   for(const candidate of report.candidates)assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
  }
 });
+
+test("emits unique candidate identifiers for each occurrence and preserves cross-class ambiguity",()=>{
+ for(const language of langs){
+  const report=scanMultilingualConnectiveCandidates(snap(language,"because because"));
+  assert.equal(new Set(report.candidates.map(candidate=>candidate.candidateId)).size,report.candidates.length,language);
+ }
+ const ambiguous=scanMultilingualConnectiveCandidates(snap("en","I know that you came."));
+ assert.ok(ambiguous.candidates.some(candidate=>candidate.kind==="complement"));
+});

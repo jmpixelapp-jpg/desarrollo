@@ -1356,3 +1356,43 @@ Los 679 documentos son el total de los dos shards combinados: 210 documentos de 
 ### DATA-64 — validación de adquisición tras incorporar el segundo relato corto
 
 CI [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976) confirma 30/30 idiomas base y 97/97 tags con siete escritos cada uno. El programa procesó 679/679 escritos completos (210 base + 469 regionales), 0 parciales, 173.579 unidades, 0 discrepancias de escritura y 0 de dirección. La señal de relatos cortos queda en 194 documentos, dos por tag. Área 2 build/typecheck success, suite 1.024/1.024 y auditoría QA success. El workflow general permanece failure por el build independiente de Área 3; sus tests e integración fueron omitidos. No se elevan puertas empíricas ni se inicia interpretación.
+
+## DATA-65 — segunda descripción original por idioma y variante (2026-12-02)
+
+Cada tag recibió una segunda descripción nueva, independiente de la primera. La tabla presenta el tamaño de cada grupo de idioma base después de DATA-65. Cada tag del grupo aporta ocho escritos al corpus.
+
+| Código base | Tags | Descripciones nuevas | Documentos del grupo (8/tag) |
+|---|---:|---:|---:|
+| en | 5 | 5 | 40 |
+| zh | 9 | 9 | 72 |
+| es | 5 | 5 | 40 |
+| fr | 4 | 4 | 32 |
+| de | 4 | 4 | 32 |
+| ru | 3 | 3 | 24 |
+| ja | 2 | 2 | 16 |
+| pt | 3 | 3 | 24 |
+| it | 3 | 3 | 24 |
+| ar | 5 | 5 | 40 |
+| ko | 3 | 3 | 24 |
+| nl | 3 | 3 | 24 |
+| hi | 2 | 2 | 16 |
+| bn | 3 | 3 | 24 |
+| ur | 3 | 3 | 24 |
+| tr | 2 | 2 | 16 |
+| pl | 2 | 2 | 16 |
+| sv | 3 | 3 | 24 |
+| fa | 3 | 3 | 24 |
+| id | 2 | 2 | 16 |
+| vi | 2 | 2 | 16 |
+| el | 3 | 3 | 24 |
+| he | 2 | 2 | 16 |
+| uk | 2 | 2 | 16 |
+| ro | 3 | 3 | 24 |
+| cs | 2 | 2 | 16 |
+| th | 2 | 2 | 16 |
+| da | 2 | 2 | 16 |
+| no | 6 | 6 | 48 |
+| ta | 4 | 4 | 32 |
+| **Total** | **97** | **97** | **776** |
+
+El corpus combinado contiene 240 documentos base y 536 regionales. Los 582 documentos de la familia literaria y los 194 dialogales son todos escritos originales asistidos por IA, no gold ni corpus humano. CI DATA-65 pendiente de verificación; la tabla refleja los registros incorporados, no calidad dialectal ni aprobación de puertas empíricas.

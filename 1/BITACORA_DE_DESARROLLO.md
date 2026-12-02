@@ -1988,3 +1988,17 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Límites:** las diferencias regionales son candidatas. No se afirma exclusividad geográfica ni corrección normativa. Revisión por hablantes competentes, derechos y privacidad pendientes. No corpus empírico humano, no gold, no integración a manifiestos. No se ejecutó typecheck, build ni CI; solo se añadieron datos/documentación.
 
 **Próximo lote:** diálogos y micro-narrativas originales por cada tag regional, seguido de paradigmas y sintaxis regionales cuando proceda.
+
+## 2026-12-01 — OWN-REGIONAL-DIALOGUE-NARRATIVE-134
+
+**Objetivo:** ampliar cada una de las 67 variantes regionales con contenido contextual nuevo, directamente redactado en su idioma/escritura.
+
+**Entrega:** 67 registros JSONL, uno por tag, con diálogo original de dos turnos y micro-narrativa separada: 134 unidades textuales. IDs únicos por variante. Archivo `data/own-language-packs/drafts/own-regional-dialogue-micronarrative-67-v0.1.0.jsonl`.
+
+**Validación posterior a publicación:** JSONL parseable; 67 filas, 67 tags exactos, 67 IDs únicos, 134 unidades; 89.970 bytes UTF-8. Se comprobó que cada fila incluye dos turnos, micro-narrativa, autoría de borrador original directo, translatedFrom null, externalTextCopied false, revisión pendiente y packageIntegration false.
+
+**Documentación:** `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`, `data/own-language-packs/drafts/README.md`, `INSTRUCCIONES_IA.md`, `README.md`, `INDICE_OPERATIVO.md`, `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, estado y plan.
+
+**Límites:** revisión competente nativa/regional, derechos y privacidad pendientes. No se presenta como corpus humano ni gold; no se afirma representatividad o norma regional. No se ejecutaron typecheck/build/CI por tratarse de datos y documentación.
+
+**Próximo avance:** crear datos morfológicos/sintácticos candidatos específicos de variantes y ampliar contenido base en distintos registros.

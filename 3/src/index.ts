@@ -140,3 +140,5 @@ export * from "./narrative-event-entity-linking.js";
 export * from "./narrative-temporal-relation-candidates.js";
 
 export * from "./narrative-document-continuity.js";
+
+export * from "./narrative-pronoun-continuity-context.js";

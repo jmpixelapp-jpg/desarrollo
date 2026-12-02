@@ -71,6 +71,6 @@ La auditoría de homógrafos confirmó que habilitar coincidencias internas pued
 Para no ocultar esas coincidencias ni presentarlas como interpretación, cada candidato ahora declara `matchContext`:
 
 - `word-boundary-or-prefix`: la coincidencia está en un límite ortográfico o corresponde a un prefijo acotado.
-- `word-internal-context-required`: la coincidencia toca letras/marcas/números a ambos lados y exige análisis léxico contextual.
+- `word-internal-context-required`: la coincidencia queda adyacente a letras/marcas/números en al menos uno de sus lados y exige análisis léxico contextual, salvo prefijos declarados explícitamente.
 
 El linker de proposiciones conserva la misma marca. La etiqueta no resuelve el homógrafo ni cambia `interpretationStatus: not-interpreted`. Se añadieron fixtures sintéticos para `不但`, `危ない`, una forma tailandesa y un control español. No se eliminan coincidencias internas automáticamente porque eso también descartaría negaciones productivas legítimas.

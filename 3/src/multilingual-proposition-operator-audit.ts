@@ -7,6 +7,7 @@ export interface PropositionOperatorPair {
  readonly pairId:string;readonly propositionId:string;
  readonly negation:PropositionCueLink;readonly modality:PropositionCueLink;
  readonly textOrder:OperatorTextOrder;
+ readonly pairingBasis:"cartesian-cooccurrence-not-operator-pairing";
  readonly relationStatus:"co-occurrence-only-not-semantic-scope";
  readonly semanticScope:"unresolved";
  readonly warning:string;
@@ -16,7 +17,7 @@ export interface PropositionOperatorAuditReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly pairs:readonly PropositionOperatorPair[];
- readonly counts:Readonly<{propositions:number;negationModalityPairs:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number}>;
+ readonly counts:Readonly<{propositions:number;negationModalityPairs:number;cooccurrenceCombinations:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number}>;
  readonly limitations:readonly string[];
 }
 /**
@@ -47,16 +48,18 @@ export function auditMultilingualPropositionOperators(input:{
     negation.evidence.start>modality.evidence.start?"modality-before-negation":"same-start";
    pairs.push(Object.freeze({pairId:scope.propositionId+":"+negation.linkId+":"+modality.linkId,
     propositionId:scope.propositionId,negation,modality,textOrder,
-    relationStatus:"co-occurrence-only-not-semantic-scope",semanticScope:"unresolved",
+    pairingBasis:"cartesian-cooccurrence-not-operator-pairing",relationStatus:"co-occurrence-only-not-semantic-scope",semanticScope:"unresolved",
     warning:"El orden lineal y la coocurrencia no determinan qué operador tiene alcance sobre el otro; requiere análisis sintáctico y revisión."}));
   }
  }
  pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||a.propositionId.localeCompare(b.propositionId));
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION,projectId:linked.projectId,documentId:linked.documentId,revision:linked.revision,language:linked.language,
- pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
+ pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,cooccurrenceCombinations:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
  boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates}),
  limitations:Object.freeze(["Solo compara pistas léxicas emitidas por los detectores existentes; sus inventarios son iniciales.",
  "Una pareja significa únicamente que una pista de negación y otra modal están contenidas en el mismo tramo proposicional declarado explícitamente.",
+ "Cuando hay varias pistas de cada tipo, el informe enumera el producto cartesiano de coocurrencias dentro de la proposición; esos registros no son emparejamientos lingüísticos entre operadores. pairingBasis lo declara explícitamente.",
+ "negationModalityPairs y cooccurrenceCombinations cuentan combinaciones de pistas, no relaciones sintácticas ni semánticas.",
  "El orden textual no equivale a orden sintáctico ni determina alcance semántico; semanticScope permanece unresolved.",
  "No distingue ni interpreta lecturas como negación de modalidad frente a modalidad de una proposición negativa.",
  "No infiere polaridad, verdad, intención, atribución, causalidad ni estados mentales.",

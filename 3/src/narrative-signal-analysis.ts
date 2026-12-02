@@ -165,9 +165,9 @@ export const NARRATIVE_MODALITY_MARKERS: Readonly<Record<Language, readonly stri
 
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
-  en: lex("said|asked|went|ran|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
+  en: lex("said|asked|went|ran|open|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
   zh: lex("说|问|去|跑|打开|发现|离开", "说|问|回答|低声说|喊", "之前|以后|然后|昨天|明天|后来", "不|没|没有", "他|她|它|他们|她们"),
-  es: lex("dijo|preguntó|fue|corrió|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
+  es: lex("dijo|preguntó|fue|corrió|abre|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
   fr: lex("dit|demanda|alla|courut|ouvrit|trouva|partit", "dit|demanda|répondit|murmura|cria", "avant|après|puis|hier|demain|ensuite", "ne|pas|jamais|non", "il|elle|ils|elles|lui"),
   de: lex("sagte|fragte|ging|rannte|öffnete|fand|verließ", "sagte|fragte|antwortete|flüsterte|rief", "vorher|nachher|dann|gestern|morgen|später", "nicht|nie|kein", "er|sie|ihn|ihnen"),
   ru: lex("сказал|спросил|пошёл|побежал|открыл|нашёл|ушёл", "сказал|спросил|ответил|прошептал|крикнул", "до|после|затем|вчера|завтра|позже", "не|нет|никогда", "он|она|они|его|её|их"),
@@ -349,7 +349,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     );
     for(const hit of temporalHits) add("temporal",text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     collect("negation",l.negation); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("modality",NARRATIVE_MODALITY_MARKERS[language]); collect("pronoun",l.pronouns);
-    const questionEnd = text.search(/[?؟？]\\s*$/u);
+    const questionEnd = text.search(/[?؟？]\s*$/u);
     if (questionEnd >= 0) add("interrogative",text[questionEnd]!,range.start+questionEnd,range.start+questionEnd+1,i);
     for (const r of ranges) {
       const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);

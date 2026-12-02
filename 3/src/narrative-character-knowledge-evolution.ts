@@ -156,6 +156,18 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
       epistemicOrOriginKind:epistemic,useMode,sourceId,sourceEventId,evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
   };
+  const sourceEventsById=new Map<string,CharacterKnowledgeEventInput|CharacterMemoryEventInput>();
+  for(const event of [...input.knowledgeEvents,...input.memoryEvents]){
+    if(sourceEventsById.has(event.eventId)) throw new RangeError("eventId duplicado entre dominios de conocimiento y memoria.");
+    sourceEventsById.set(event.eventId,event);
+  }
+  for(const memory of input.memoryEvents){
+    if(memory.sourceEventId===undefined) continue;
+    const source=sourceEventsById.get(memory.sourceEventId);
+    if(source&&source.timelineId===memory.timelineId&&source.chronologyOrder>=memory.chronologyOrder){
+      throw new RangeError("El acontecimiento de origen debe preceder temporalmente al recuerdo cuando ambos están en la misma línea temporal.");
+    }
+  }
   for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId);
   for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,undefined,e.sourceEventId);
   const sequenceGroups=new Map<string,NarrativeKnowledgeEvolutionEntry[]>();
@@ -184,5 +196,6 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       "La ausencia de una anotación no demuestra desconocimiento, olvido o ausencia de memoria.",
       "Knowledge IDs y memory IDs deben ser reutilizados deliberadamente por quien anota; el módulo no equipara contenidos por similitud textual.",
       "La evidencia se valida contra el snapshot exacto; la autenticidad y calidad de anotaciones y decisiones humanas no se autentica aquí.",
+      "Si sourceEventId resuelve dentro del lote y comparte timelineId con el recuerdo, se exige que el evento de origen tenga chronologyOrder anterior; las referencias externas o de otras líneas temporales quedan sin cotejo cronológico.",
       "Este módulo no constituye validación humana ni comprensión lingüística completa en ninguno de los 30 idiomas."])});
 }

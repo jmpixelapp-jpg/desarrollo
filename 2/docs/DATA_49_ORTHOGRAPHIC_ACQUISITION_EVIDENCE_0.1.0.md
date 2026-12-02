@@ -78,3 +78,7 @@ Las muestras de prueba son fixtures sintéticos de QA. No se contabilizan como c
 DATA-49 mejora la medición de señales de adquisición, pero no acredita autoría, titularidad, derechos, privacidad, revisión humana ni calidad lingüística. No genera datos narrativos ni acepta recursos automáticamente. G-DATA-30 permanece 0/30; G-EXTRACT-30 permanece 0/30; interpretación BLOQUEADA.
 
 Siguiente P0: medir estos perfiles con documentos originales internos autorizados de todas las variantes, registrar falsos positivos/ausencias y ampliar los conjuntos solamente después de evidencia específica. Mantener sin cambios los estados de perfiles sin señales fiables.
+
+## Actualización de privacidad DATA-50
+
+Los recibos DATA-49 no exponen los glifos de los marcadores observados: informan puntos de código numéricos. La coincidencia reconoce representaciones canónicamente equivalentes con una vista NFC temporal, sin alterar ni almacenar texto normalizado. Ver `DATA_50_CANONICAL_UNICODE_ORTHOGRAPHIC_MATCHING_0.1.0.md`.

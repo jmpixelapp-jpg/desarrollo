@@ -595,3 +595,25 @@ test("rechaza una ruta de workspace que sea un enlace simbólico",async t=>{
     /directorio real, no simbólico/
   );
 });
+
+test("prepara y audita los 194 slots por defecto con el catálogo local de Área 2",async t=>{
+  const root=await mkdtemp(join(tmpdir(),"area2-local-intake-"));
+  const workspace=join(root,"workspace");
+  t.after(async()=>rm(root,{recursive:true,force:true}));
+  const prepared=await prepareOriginalSourceIntake({workspace});
+  assert.equal(prepared.catalogSource,"area2-local-target-registry");
+  assert.equal(prepared.baseLanguageCount,30);
+  assert.equal(prepared.targetVariantCount,97);
+  const plan=JSON.parse(await readFile(join(workspace,"intake-plan.json"),"utf8"));
+  assert.equal(plan.targets.length,97);
+  assert.equal(plan.targets.reduce((count,item)=>count+item.families.length,0),194);
+  const report=await auditOriginalSourceIntake({workspace,projectId:"project-area2-standalone"});
+  assert.equal(report.catalogSource,"area2-local-target-registry");
+  assert.equal(report.status,"empty");
+  assert.equal(report.documentCount,0);
+  assert.equal(report.expectedVariantCount,97);
+  assert.equal(report.expectedSlotCount,194);
+  assert.equal(report.notReceivedSlotCount,194);
+  assert.equal(report.gateEffect,"none");
+  assert.equal(report.interpretation,"BLOCKED");
+});

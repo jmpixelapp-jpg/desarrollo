@@ -53,3 +53,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-42 — Eojeol coreanos como unidad candidata 0.6.0](docs/SOURCE_TEXT_UNITS-0.6.0.md)
 
 - [DATA-44 — conteo eojeol separado en 291 documentos / 97 variantes](docs/DATA_44_EOJEOL_AUDIT_291_DOCUMENTS.md)
+
+- [DATA-45 — staging y preflight autónomos en Área 2, sin dependencia de Área 1](docs/DATA_45_AREA2_STANDALONE_ORIGINAL_CORPUS_INTAKE.md)

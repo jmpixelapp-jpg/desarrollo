@@ -1916,3 +1916,9 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 El auditor reporta `eojeolCandidateCount` separado de `textUnitCandidates` por idioma, variante y total. La CI del HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2` aprobó la suite Carpeta 2 (979/979) y la auditoría 30/97; registró 138 candidatos eojeol en los 291 documentos AI-assisted y seis en las 97 sondas (dos para cada variante coreana). Las demás 94 variantes registraron cero.
 
 **No equivale a adquisición humana:** el piloto sigue excluido del intake, no es gold ni empírico, y no incrementa ningún gate. La ingesta productiva sigue en 0 documentos narrativos. Interpretación BLOQUEADA.
+
+## DATA-45 — staging y preflight autónomos en Carpeta 2
+
+El generador del workspace y el auditor de originales usan por defecto `2/data/source-corpus-intake/target-registry.json`. El catálogo local contiene únicamente configuración de 30 idiomas y 97 tags, sin textos ni corpus. Así, `prepare:original-intake` y `audit:original-intake` preparan y miden los 194 slots privados sin leer ni necesitar Área 1.
+
+Se mantienen controles de seguridad, procedencia, duplicados, estructura y extracción. Se añadió una prueba de preparación autónoma y preflight vacío que informa 194 slots no recibidos. Esto no crea datos narrativos ni autoriza corpus: la ingesta real continúa en 0 documentos y las puertas siguen cerradas.

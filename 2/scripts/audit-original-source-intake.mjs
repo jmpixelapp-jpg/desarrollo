@@ -8,9 +8,11 @@ import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
+import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
+const DEFAULT_TARGET_CATALOG=DEFAULT_SOURCE_CORPUS_TARGET_CATALOG;
 const DEFAULT_WORKSPACE=resolve(SCRIPT_DIRECTORY,"../.private-source-intake");
 const LANGUAGE_CODES=Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -45,7 +47,7 @@ async function readRegularFile(root,relativePath,label,maxBytes){
 function parseJson(text,label){
   try{return JSON.parse(text);}catch{throw new Error(label+" no contiene JSON válido.");}
 }
-async function loadCatalog(area1Root){
+async function loadArea1Catalog(area1Root){
   const root=await realpath(resolve(area1Root));
   const registryFile=await readRegularFile(root,"data/own-language-packs/registry.json","registro maestro",2*1024*1024);
   const registry=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(registryFile.bytes),"registro maestro");
@@ -82,13 +84,15 @@ function assertPlan(plan,catalog){
      !Array.isArray(plan.targets)||plan.targets.length!==97)throw new Error("intake-plan.json no es una plantilla compatible.");
   const planTags=new Set();
   for(const item of plan.targets){
+    const primary=item.languageTag?.split("-")[0].toLowerCase();
+    const mappedBase=primary==="nb"||primary==="nn"?"no":primary;
     if(!catalog.packages.has(item.baseLanguage)||typeof item.languageTag!=="string"||
-       item.languageTag.split("-")[0].toLowerCase()!==item.baseLanguage||planTags.has(item.languageTag.toLowerCase())) {
+       mappedBase!==item.baseLanguage||planTags.has(item.languageTag.toLowerCase())) {
       throw new Error("intake-plan.json contiene un idioma/tag inválido.");
     }
     planTags.add(item.languageTag.toLowerCase());
     const live=catalog.targets.find(target=>target.languageTag.toLowerCase()===item.languageTag.toLowerCase());
-    if(!live||live.baseLanguage!==item.baseLanguage)throw new Error("intake-plan.json no coincide con el registro vigente de Área 1.");
+    if(!live||live.baseLanguage!==item.baseLanguage)throw new Error("intake-plan.json no coincide con el catálogo de objetivos vigente.");
     if(!Array.isArray(item.families)||item.families.length!==2||
        item.families.some(family=>!FAMILIES.includes(family.family)))throw new Error("Familias inválidas en intake-plan.json.");
   }
@@ -189,12 +193,13 @@ function makeLanguageSummary(targets,slots){
   });
 }
 export async function auditOriginalSourceIntake({
-  area1Root=DEFAULT_AREA1_ROOT,
+  area1Root=null,
+  catalogPath=DEFAULT_TARGET_CATALOG,
   workspace=DEFAULT_WORKSPACE,
   projectId
 }={}){
   if(typeof projectId!=="string"||!projectId.trim()||projectId.length>256)throw new TypeError("projectId debe proporcionarse explícitamente.");
-  const catalog=await loadCatalog(area1Root);
+  const catalog=area1Root?await loadArea1Catalog(area1Root):await loadArea2SourceCorpusTargetCatalog(catalogPath);
   const workspacePath=resolve(workspace);
   const workspaceInfo=await lstat(workspacePath,{bigint:true});
   if(workspaceInfo.isSymbolicLink()||!workspaceInfo.isDirectory())throw new Error("workspace debe ser un directorio real, no simbólico.");
@@ -394,6 +399,7 @@ export async function auditOriginalSourceIntake({
     version:"0.9.0",
     status,
     projectId,
+    catalogSource:catalog.catalogSource??"area1-compatibility",
     baseLanguageCount:30,
     targetVariantCount:97,
     familyCount:2,
@@ -443,27 +449,31 @@ export async function auditOriginalSourceIntake({
   return report;
 }
 function parseArguments(argv){
-  const result={area1Root:DEFAULT_AREA1_ROOT,workspace:DEFAULT_WORKSPACE,projectId:null,output:null,help:false};
+  const result={area1Root:null,catalogPath:DEFAULT_TARGET_CATALOG,catalogExplicit:false,workspace:DEFAULT_WORKSPACE,projectId:null,output:null,help:false};
   for(let index=0;index<argv.length;index++){
     const token=argv[index];
     if(token==="--help"||token==="-h"){result.help=true;continue;}
-    if(!["--area1-root","--workspace","--project-id","--output"].includes(token))throw new Error("Argumento no reconocido: "+token);
+    if(!["--area1-root","--catalog","--workspace","--project-id","--output"].includes(token))throw new Error("Argumento no reconocido: "+token);
     const value=argv[index+1];
     if(typeof value!=="string"||!value||value.startsWith("--"))throw new Error("Falta el valor de "+token+".");
     index++;
     if(token==="--area1-root")result.area1Root=resolve(value);
+    if(token==="--catalog"){result.catalogPath=resolve(value);result.catalogExplicit=true;}
     if(token==="--workspace")result.workspace=resolve(value);
     if(token==="--project-id")result.projectId=value;
     if(token==="--output")result.output=resolve(value);
   }
+  if(result.area1Root&&result.catalogExplicit)throw new Error("Usa --catalog o --area1-root, no ambos.");
   if(!result.help&&(!result.projectId||!result.projectId.trim()))throw new Error("--project-id es obligatorio.");
   return result;
 }
 function helpText(){
   return [
     "Audita originales locales propios antes de su registro y firma.",
-    "Uso: npm --prefix 2 run audit:original-intake -- --project-id ID [--area1-root RUTA] [--workspace RUTA] [--output RUTA]",
-    "Lee 97 tags × 2 familias, verifica bytes/hash/JSONL y ejecuta el extractor propio.",
+    "Uso: npm --prefix 2 run audit:original-intake -- --project-id ID [--catalog RUTA] [--workspace RUTA] [--output RUTA]",
+    "Usa por defecto el catálogo propio de Área 2 y lee 97 tags × 2 familias.",
+    "No requiere Área 1. --area1-root se conserva como compatibilidad con workspaces anteriores.",
+    "Verifica bytes/hash/JSONL y ejecuta el extractor propio.",
     "Detecta resourceId, sourceId y textos reutilizados entre variantes; bloquea todos los slots afectados.",
     "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
     "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
@@ -496,7 +506,7 @@ export async function main(argv=process.argv.slice(2)){
       crossVariantConflictSlotCount:report.crossVariantConflictSlotCount,
       pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
       pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,
-      output:args.output
+      catalogSource:report.catalogSource,output:args.output
     })+"\n");
   }else process.stdout.write(output);
   return exitCode;

@@ -568,3 +568,7 @@ Ver `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md` p
 La auditoría `assistant-generated-corpus-pilot` publica `eojeolCandidateCount` por idioma, variante y total sobre los 291 documentos y también sobre 97 sondas. CI en HEAD `7dfc58f08912044059f4e536f9be4a37691f8bd2`: Área 2 979/979 tests, auditoría aprobada, 138 spans eojeol en el conjunto y seis en las sondas coreanas. Las otras 94 sondas registran cero.
 
 Son datos QA originales AI-assisted, no corpus humano/gold; el intake productivo sigue en 0 documentos. Mantener esa separación y continuar P0 con la adquisición verificable de documentos narrativos propios para las 30 lenguas. No iniciar interpretación.
+
+## 46. Continuidad DATA-45 — intake local y autónomo en Área 2
+
+El catálogo `data/source-corpus-intake/target-registry.json` define solo los 30 idiomas y 97 tags; no contiene corpus. `prepare:original-intake` y `audit:original-intake` deben usarlo por defecto, sin leer Área 1. Mantener `--area1-root` solo como compatibilidad. La prueba verifica los 194 slots y el informe vacío sin Área 1. La adquisición real continúa en 0 hasta recibir documentos originales con procedencia, derechos y revisión auténticos.

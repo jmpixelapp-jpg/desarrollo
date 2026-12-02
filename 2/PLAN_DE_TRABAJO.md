@@ -1511,3 +1511,14 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [ ] Continuar el intake de documentos narrativos originales de las 30 lenguas, con procedencia y revisión verificables.
 
 **Límite:** DATA-44 mide un extractor sobre datos AI-assisted de QA. No es corpus humano/empírico ni gold. La ingesta productiva permanece en 0 documentos.
+
+## DATA-45 — autonomía operativa del intake de originales en Área 2
+
+- [x] Crear un catálogo local de alcance de 30 idiomas y 97 variantes, sin contenido narrativo ni terceros.
+- [x] Hacer que la preparación del staging use el catálogo local por defecto.
+- [x] Hacer que el preflight use el catálogo local y no dependa de Área 1.
+- [x] Mantener `--area1-root` solo como compatibilidad con workspaces anteriores.
+- [x] Añadir prueba de 194 slots en staging y del informe vacío sin Área 1.
+- [ ] Validar typecheck/build/suite completa en CI.
+
+**Límite:** este cambio independiza la recepción y extracción operativa; no inventa documentos ni certifica autoría/revisión.

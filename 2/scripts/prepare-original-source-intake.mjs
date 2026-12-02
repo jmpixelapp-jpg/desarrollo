@@ -6,9 +6,11 @@
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT = resolve(SCRIPT_DIRECTORY, "../../1");
+const DEFAULT_TARGET_CATALOG = DEFAULT_SOURCE_CORPUS_TARGET_CATALOG;
 const DEFAULT_WORKSPACE = resolve(SCRIPT_DIRECTORY, "../.private-source-intake");
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -51,7 +53,7 @@ function parseJson(text,label) {
   try { return JSON.parse(text); }
   catch { throw new Error(label+" no contiene JSON válido."); }
 }
-async function loadCatalog(area1Root) {
+async function loadArea1Catalog(area1Root) {
   const registryFile=await readFileStrict(area1Root,"data/own-language-packs/registry.json","registro maestro Área 1");
   const registry=parseJson(registryFile.text,"registro maestro Área 1");
   if(registry?.schemaVersion!=="1.0.0"||registry?.registryId!=="OWN-LANGUAGE-PACKS-30"||
@@ -130,7 +132,7 @@ function createReadme() {
     "",
     "## Cobertura preparada",
     "",
-    "- 30 idiomas base y 97 tags tomados de los manifiestos vigentes de Área 1.",
+    "- 30 idiomas base y 97 tags tomados del catálogo propio y versionado de Área 2.",
     "- Dos familias separadas por tag: literary-corpus y dialogue-corpus.",
     "- 194 espacios de recepción vacíos. Un archivo documents.jsonl de cero bytes significa NOT RECEIVED.",
     "",
@@ -159,10 +161,10 @@ function createReadme() {
     "",
     "## Auditoría previa",
     "",
-    "Desde la raíz del repositorio: npm --prefix 2 run audit:original-intake -- --project-id ID --workspace 2/.private-source-intake --area1-root ../1",
+    "Desde la raíz del repositorio: npm --prefix 2 run audit:original-intake -- --project-id ID --workspace 2/.private-source-intake",
     "",
     "El preflight comprueba UTF-8, bytes, SHA-256, esquema, cobertura y extracción mecánica, pero nunca autentica revisiones ni admite recursos al producto.",
-    "Después del preflight, el equipo propietario de Área 1 registra los recursos y copia los archivos al relativePath indicado. Área 2 ejecuta entonces npm --prefix 2 run ingest:own-data con trust store y sobres de firma.",
+    "Área 2 puede preparar y auditar originales sin leer ni modificar Área 1. La aprobación y las firmas siguen siendo controles separados; no se crean autores, revisores, permisos ni firmas automáticamente.",
     "",
     "## Prohibiciones y privacidad",
     "",
@@ -238,7 +240,7 @@ function assertExistingPlan(existing,expected) {
   }
   const old=existing.targets.map(item=>item.languageTag+"|"+item.baseLanguage).sort();
   const fresh=expected.targets.map(item=>item.languageTag+"|"+item.baseLanguage).sort();
-  if(JSON.stringify(old)!==JSON.stringify(fresh)) throw new Error("Los tags de Área 1 cambiaron; workspace preservado.");
+  if(JSON.stringify(old)!==JSON.stringify(fresh)) throw new Error("Los tags del catálogo vigente cambiaron; workspace preservado.");
   for(const target of existing.targets) {
     const expectedTarget=expected.targets.find(item=>item.languageTag===target.languageTag);
     if(!expectedTarget||!Array.isArray(target.families)||
@@ -247,8 +249,8 @@ function assertExistingPlan(existing,expected) {
     }
   }
 }
-export async function prepareOriginalSourceIntake({area1Root=DEFAULT_AREA1_ROOT,workspace=DEFAULT_WORKSPACE}={}) {
-  const catalog=await loadCatalog(await realpath(resolve(area1Root)));
+export async function prepareOriginalSourceIntake({area1Root=null,catalogPath=DEFAULT_TARGET_CATALOG,workspace=DEFAULT_WORKSPACE}={}) {
+  const catalog=area1Root?await loadArea1Catalog(await realpath(resolve(area1Root))):await loadArea2SourceCorpusTargetCatalog(catalogPath);
   const workspacePath=resolve(workspace);
   await mkdir(workspacePath,{recursive:true});
   const workspaceInfo=await lstat(workspacePath,{bigint:true});
@@ -289,6 +291,7 @@ export async function prepareOriginalSourceIntake({area1Root=DEFAULT_AREA1_ROOT,
     version:WORKSPACE_VERSION,
     status:"workspace-prepared-no-corpus-created",
     workspace:workspaceReal,
+    catalogSource:catalog.catalogSource??"area1-compatibility",
     baseLanguageCount:catalog.baseLanguageCount,
     targetVariantCount:catalog.targetVariantCount,
     familyCount:FAMILIES.length,
@@ -301,24 +304,28 @@ export async function prepareOriginalSourceIntake({area1Root=DEFAULT_AREA1_ROOT,
   });
 }
 function parseArguments(argv) {
-  const result={area1Root:DEFAULT_AREA1_ROOT,workspace:DEFAULT_WORKSPACE,help:false};
+  const result={area1Root:null,catalogPath:DEFAULT_TARGET_CATALOG,workspace:DEFAULT_WORKSPACE,help:false,catalogExplicit:false};
   for(let index=0;index<argv.length;index+=1) {
     const token=argv[index];
     if(token==="--help"||token==="-h"){result.help=true;continue;}
-    if(token!=="--area1-root"&&token!=="--output"&&token!=="--workspace") throw new Error("Argumento no reconocido: "+token);
+    if(token!=="--area1-root"&&token!=="--catalog"&&token!=="--output"&&token!=="--workspace") throw new Error("Argumento no reconocido: "+token);
     const value=argv[index+1];
     if(typeof value!=="string"||value.length===0||value.startsWith("--")) throw new Error("Falta el valor de "+token+".");
     index+=1;
     if(token==="--area1-root")result.area1Root=resolve(value);
+    else if(token==="--catalog"){result.catalogPath=resolve(value);result.catalogExplicit=true;}
     else result.workspace=resolve(value);
   }
+  if(result.area1Root&&result.catalogExplicit)throw new Error("Usa --catalog o --area1-root, no ambos.");
   return result;
 }
 function helpText() {
   return [
     "Prepara el staging privado para originales literarios/dialogales internos.",
-    "Uso: npm --prefix 2 run prepare:original-intake -- [--area1-root RUTA] [--workspace RUTA]",
-    "Crea 30 idiomas, 97 tags y 194 slots vacíos; nunca crea texto ni sobrescribe archivos.",
+    "Uso: npm --prefix 2 run prepare:original-intake -- [--catalog RUTA] [--workspace RUTA]",
+    "Usa por defecto el catálogo propio de Área 2; crea 30 idiomas, 97 tags y 194 slots vacíos.",
+    "No requiere Área 1. --area1-root se conserva como compatibilidad con workspaces anteriores.",
+    "Nunca crea texto ni sobrescribe archivos.",
     "Workspace por defecto: 2/.private-source-intake (ignorado por Git)."
   ].join("\n");
 }

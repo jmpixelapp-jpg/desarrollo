@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "AREA2-OWN-SOURCE-CORPUS-TARGETS-30-97",
+  "title": "Registro de alcance lingüístico del intake original de Área 2",
+  "purpose": "target-configuration-only-no-corpus",
+  "provenance": "project-owned-target-configuration",
+  "thirdPartyContentUsed": false,
+  "contentGenerated": false,
+  "requiredLanguageCount": 30,
+  "requiredVariantCount": 97,
+  "languages": [
+    {
+      "baseLanguage": "en",
+      "targetVariantTags": [
+        "en",
+        "en-US",
+        "en-GB",
+        "en-CA",
+        "en-AU"
+      ]
+    },
+    {
+      "baseLanguage": "zh",
+      "targetVariantTags": [
+        "zh",
+        "zh-Hans",
+        "zh-Hant",
+        "zh-Hans-CN",
+        "zh-Hant-TW",
+        "zh-Hant-HK",
+        "zh-CN",
+        "zh-TW",
+        "zh-HK"
+      ]
+    },
+    {
+      "baseLanguage": "es",
+      "targetVariantTags": [
+        "es",
+        "es-ES",
+        "es-MX",
+        "es-AR",
+        "es-419"
+      ]
+    },
+    {
+      "baseLanguage": "fr",
+      "targetVariantTags": [
+        "fr",
+        "fr-FR",
+        "fr-CA",
+        "fr-BE"
+      ]
+    },
+    {
+      "baseLanguage": "de",
+      "targetVariantTags": [
+        "de",
+        "de-DE",
+        "de-AT",
+        "de-CH"
+      ]
+    },
+    {
+      "baseLanguage": "ru",
+      "targetVariantTags": [
+        "ru",
+        "ru-RU",
+        "ru-UA"
+      ]
+    },
+    {
+      "baseLanguage": "ja",
+      "targetVariantTags": [
+        "ja",
+        "ja-JP"
+      ]
+    },
+    {
+      "baseLanguage": "pt",
+      "targetVariantTags": [
+        "pt",
+        "pt-BR",
+        "pt-PT"
+      ]
+    },
+    {
+      "baseLanguage": "it",
+      "targetVariantTags": [
+        "it",
+        "it-IT",
+        "it-CH"
+      ]
+    },
+    {
+      "baseLanguage": "ar",
+      "targetVariantTags": [
+        "ar",
+        "ar-EG",
+        "ar-SA",
+        "ar-MA",
+        "ar-AE"
+      ]
+    },
+    {
+      "baseLanguage": "ko",
+      "targetVariantTags": [
+        "ko",
+        "ko-KR",
+        "ko-KP"
+      ]
+    },
+    {
+      "baseLanguage": "nl",
+      "targetVariantTags": [
+        "nl",
+        "nl-NL",
+        "nl-BE"
+      ]
+    },
+    {
+      "baseLanguage": "hi",
+      "targetVariantTags": [
+        "hi",
+        "hi-IN"
+      ]
+    },
+    {
+      "baseLanguage": "bn",
+      "targetVariantTags": [
+        "bn",
+        "bn-BD",
+        "bn-IN"
+      ]
+    },
+    {
+      "baseLanguage": "ur",
+      "targetVariantTags": [
+        "ur",
+        "ur-PK",
+        "ur-IN"
+      ]
+    },
+    {
+      "baseLanguage": "tr",
+      "targetVariantTags": [
+        "tr",
+        "tr-TR"
+      ]
+    },
+    {
+      "baseLanguage": "pl",
+      "targetVariantTags": [
+        "pl",
+        "pl-PL"
+      ]
+    },
+    {
+      "baseLanguage": "sv",
+      "targetVariantTags": [
+        "sv",
+        "sv-SE",
+        "sv-FI"
+      ]
+    },
+    {
+      "baseLanguage": "fa",
+      "targetVariantTags": [
+        "fa",
+        "fa-IR",
+        "fa-AF"
+      ]
+    },
+    {
+      "baseLanguage": "id",
+      "targetVariantTags": [
+        "id",
+        "id-ID"
+      ]
+    },
+    {
+      "baseLanguage": "vi",
+      "targetVariantTags": [
+        "vi",
+        "vi-VN"
+      ]
+    },
+    {
+      "baseLanguage": "el",
+      "targetVariantTags": [
+        "el",
+        "el-GR",
+        "el-CY"
+      ]
+    },
+    {
+      "baseLanguage": "he",
+      "targetVariantTags": [
+        "he",
+        "he-IL"
+      ]
+    },
+    {
+      "baseLanguage": "uk",
+      "targetVariantTags": [
+        "uk",
+        "uk-UA"
+      ]
+    },
+    {
+      "baseLanguage": "ro",
+      "targetVariantTags": [
+        "ro",
+        "ro-RO",
+        "ro-MD"
+      ]
+    },
+    {
+      "baseLanguage": "cs",
+      "targetVariantTags": [
+        "cs",
+        "cs-CZ"
+      ]
+    },
+    {
+      "baseLanguage": "th",
+      "targetVariantTags": [
+        "th",
+        "th-TH"
+      ]
+    },
+    {
+      "baseLanguage": "da",
+      "targetVariantTags": [
+        "da",
+        "da-DK"
+      ]
+    },
+    {
+      "baseLanguage": "no",
+      "targetVariantTags": [
+        "no",
+        "no-NO",
+        "nb",
+        "nb-NO",
+        "nn",
+        "nn-NO"
+      ]
+    },
+    {
+      "baseLanguage": "ta",
+      "targetVariantTags": [
+        "ta",
+        "ta-IN",
+        "ta-LK",
+        "ta-SG"
+      ]
+    }
+  ]
+}

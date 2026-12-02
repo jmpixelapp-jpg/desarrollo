@@ -348,3 +348,8 @@ Se publicó `own-original-vocative-direct-quotation-60-v0.1.0.jsonl`: 30 llamada
 ## Continuidad de contenido — OWN-BASE-APOLOGY-GRATITUDE-60 (2026-12-02)
 
 Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la incidencia y compromiso de reparación y 30 agradecimientos por ayuda concreta, con dos por cada uno de los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_APOLOGY_GRATITUDE_60.md`; verificador, cuatro pruebas y comando `npm run verify:apology-gratitude`. Prevalidación local de generación: 60 IDs y oraciones únicas, cobertura 30/30 y 210 spans UTF-16 exactos. No son corpus humano, gold ni paquetes integrados; la revisión nativa/regional, derechos y privacidad siguen pendientes. Próxima continuación: revisar inventario y agregar dos fenómenos realmente no cubiertos, sin reutilizar disculpas ni agradecimientos como familias nuevas por simple cambio de nombre.
+
+
+
+
+**CI posterior — vocativo/cita directa:** workflow [#46816549994](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816549994) terminó en success: Área 1 type-check/build PASS y 1220/1220 pruebas PASS; Área 2 1013/1013, Área 3 1556/1556 e integración cruzada 23/23. El resultado es estructural y automatizado; no equivale a revisión lingüística humana.

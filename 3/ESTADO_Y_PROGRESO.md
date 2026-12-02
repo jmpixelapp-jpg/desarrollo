@@ -726,3 +726,10 @@
 - El primer test de referencias competidoras ya pasó en la ejecución posterior a la primera corrección; el fallo restante se limitó al fixture del acontecimiento futuro. Nueva CI pendiente.
 - Commit correctivo: 490fd0ba51751c580e048a34e12fc8621722200c.
 
+## 2026-12-02 — cobertura de relaciones «before» en los 30 perfiles
+
+- Se amplió la batería sintética para comprobar la clasificación de marcadores explícitos equivalentes a «antes» en los 30 perfiles lingüísticos, con dos oraciones que contienen candidatos afirmativos.
+- Cada caso exige una relación orientada como `before` y conserva el estado `candidate` únicamente cuando el marcador está en el inventario del idioma y ambos predicados son candidatos afirmativos.
+- Esta ampliación comprueba la ruta técnica de clasificación, no cobertura dialectal completa, gramática productiva ni comprensión humana validada.
+- Commit de prueba: 2df94c1481d37516e4f35638eee18198e926a578. CI pendiente.
+

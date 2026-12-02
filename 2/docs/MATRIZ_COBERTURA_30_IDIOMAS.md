@@ -1,3 +1,14 @@
+## DATA-72 — entrada de diario en los 97 tags
+
+DATA-72 incorpora 97 entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales, una por tag. Los géneros son `original-diary-entry` (30) y `original-variant-diary-entry` (67).
+
+El corpus contiene 1.455 escritos únicos: 450 base + 1.005 regionales, quince por tag. La composición incorpora tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y una entrada de diario.
+
+Los textos son originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. Su presencia y procesamiento no elevan G-DATA-30/G-EXTRACT-30 ni habilitan interpretación.
+
+**CI DATA-72:** pendiente de build, suite y auditoría QA 30/97 de Carpeta 2.
+
+---
 ## DATA-71 — segunda narración extensa en los 97 tags
 
 DATA-71 añade 97 narraciones extensas independientes: 30 códigos base y 67 variantes regionales. Cada tag tiene ahora dos narraciones extensas, ambas con tres párrafos. Los nuevos géneros son `original-long-form-2` (30) y `original-variant-long-form-2` (67).

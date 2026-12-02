@@ -260,3 +260,13 @@ El quinto shard DATA-67 se incorpora al lector de corpus; el preparador 0.32.0 e
 Textos asistidos por IA, no humanos/no gold y sin terceros. No elevan gates empíricos ni abren interpretación.
 
 **CI DATA-67:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.
+
+## DATA-68 — tercera narración corta en los 97 tags (2026-12-02)
+
+Se añadieron 97 narraciones cortas originales de un párrafo, una para cada tag: 30 base y 67 variantes regionales. El sexto shard es `written-corpus-30-data68.jsonl`, con IDs de documento/fuente nuevos y procedencia AI-assisted, no humana/no gold, sin terceros.
+
+El corpus objetivo queda en **1.067 escritos únicos**: 330 base, 737 regionales, once por tag; 776 literarios y 291 dialogales. La composición por tag es de tres narraciones cortas, dos descripciones, tres diálogos, dos cartas y una narración larga de tres párrafos.
+
+El preparador ahora debe leer seis shards, exigir 1.067 documentos y once por tag, y medir `shortProseStructure` con 291 muestras, tres por tag. Se amplió la suite para comprobar los 97 registros DATA-68 y el paso integral por `acquireSourceText`.
+
+**CI DATA-68:** pendiente de ejecución y confirmación sobre el HEAD final. No elevar G-DATA-30/G-EXTRACT-30 ni iniciar interpretación.

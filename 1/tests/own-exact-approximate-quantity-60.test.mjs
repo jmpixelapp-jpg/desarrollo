@@ -26,3 +26,11 @@ test("rejects duplicate record identifiers", () => {
   const lines = raw.trimEnd().split(/\r?\n/u); const x = JSON.parse(lines[1]); x.entryId = JSON.parse(lines[0]).entryId; lines[1] = JSON.stringify(x);
   assert.throws(() => validateBatch(lines.join("\n")), /duplicate entryId/u);
 });
+
+test("rejects unrelated inherited annotation spans", () => {
+  const lines = raw.trimEnd().split(/\r?\n/u);
+  const x = JSON.parse(lines[0]);
+  x.predicateSpan = { text: "unrelated", startUtf16: 0, endUtf16: 9 };
+  lines[0] = JSON.stringify(x);
+  assert.throws(() => validateBatch(lines.join("\n")), /unexpected legacy field predicateSpan/u);
+});

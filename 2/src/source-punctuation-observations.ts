@@ -88,7 +88,7 @@ const PUNCTUATION_RULES: readonly PunctuationRule[] = Object.freeze([
   { codePoint: 0x003b, role: "separator" },
   { codePoint: 0x003a, role: "separator" },
   { codePoint: 0x00b7, role: "separator" },
-  { codePoint: 0x037e, role: "separator" },
+  { codePoint: 0x037e, role: "interrogative" },
   { codePoint: 0x0387, role: "separator" },
   { codePoint: 0x055d, role: "separator" },
   { codePoint: 0x0589, role: "sentence-terminal" },

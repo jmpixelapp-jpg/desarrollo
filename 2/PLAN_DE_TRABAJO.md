@@ -1298,3 +1298,12 @@ El preflight no puede esperar a que el importador devuelva ingestion.documents p
 El escaneo usa sha256Utf8 del proyecto y guarda solo IDs/hashes en memoria; asigna los reclamos al slot recibido y no expone valores en los informes. Regresiones con primer payload hash incorrecto y con resource.json ausente, ambos con la misma sourceId/texto que un segundo tag. Los dos slots deben quedar blocked. Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
 
 No altera G-DATA/G-EXTRACT ni la puerta de interpretación. CI pendiente de verificación. Datos reales recibidos 0; siguiente paso productivo continúa siendo recibir originales propios y someterlos a revisión/firma.
+
+
+## DATA-33 — puntuación conectada al observador de superficie (2026-12-02)
+
+El paquete pasa a **0.12.84**; el agregado de superficie a **0.5.0**. Conectar `observeNarrativePunctuation` a `observeNarrativeSourceSurface` como salida `punctuation`. Añadir `maxPunctuationMarks` con propagación de estado parcial y primer offset UTF-16 pendiente. Corregir U+037E griego como interrogativo, sin alterar U+003B ASCII.
+
+Pruebas agregadas: fixture por cada código declarado, exactitud de spans, regresión griega y presupuesto de marcas. Ejecutar typecheck/build/tests y CI del mismo commit antes de declarar validado. Las fixtures son técnicas/sintéticas, no gold ni corpus humano.
+
+Continuación: conectar siguientes señales P0 al recorrido de adquisición, una por una; auditar su ejecución integrada y mantener RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30 integral hasta evidencia suficiente. Interpretación sigue BLOQUEADA.

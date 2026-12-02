@@ -63,6 +63,9 @@ test("acepta los 30 códigos declarados y observa la escritura correspondiente",
     assert.equal(result.textUnits.units.map(item => item.surface).join(""), text, language);
     assert.equal(result.textUnits.processedTextUnits, text.length, language);
     assert.ok(result.observations.every(item => item.end > item.start), language);
+    assert.equal(result.punctuation.declaredLanguage, language, language);
+    assert.equal(result.punctuation.status, "complete", language);
+    assert.ok(result.punctuation.markCount > 0, language);
   }
 });
 
@@ -155,7 +158,7 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
 test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
   const text = "«Dijo: “hola”.»";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
-  assert.equal(result.version, "0.4.0");
+  assert.equal(result.version, "0.5.0");
   assert.equal(result.quoteBoundaries.status, "complete");
   assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
   assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
@@ -181,7 +184,7 @@ test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
 test("integra candidatos numéricos literales en el observador principal", () => {
   const text = "En ٢٠٢٦/١٢/٠١ hubo una nota.";
   const result = observeNarrativeSourceSurface(snapshot("ar", text));
-  assert.equal(result.version, "0.4.0");
+  assert.equal(result.version, "0.5.0");
   assert.equal(result.numericSequences.status, "complete");
   assert.deepEqual(result.numericSequences.candidates.map(item => item.surface), ["٢٠٢٦/١٢/٠١"]);
   const candidate = result.numericSequences.candidates[0];
@@ -195,4 +198,62 @@ test("propaga el límite de candidatos numéricos al estado y rango globales", (
   assert.equal(result.status, "partial");
   assert.deepEqual(result.numericSequences.unprocessedRange, { start: 4, end: text.length });
   assert.deepEqual(result.unprocessedRange, { start: 4, end: text.length });
+});
+
+
+test("integra puntuación literal para cada uno de los 30 códigos declarados", () => {
+  const samples = [
+    ["en", "Wait!"], ["zh", "你好，世界。"], ["es", "¿Qué?"], ["fr", "Bonjour !"],
+    ["de", "Hallo?"], ["ru", "Что?"], ["ja", "「本当？」"], ["pt", "Olá!"],
+    ["it", "Ciao!"], ["ar", "مرحبا؟"], ["ko", "안녕。"], ["nl", "Hallo?"],
+    ["hi", "नमस्ते।"], ["bn", "বাংলা।"], ["ur", "اردو؟"], ["tr", "Merhaba!"],
+    ["pl", "Cześć!"], ["sv", "Hej!"], ["fa", "فارسی؟"], ["id", "Halo!"],
+    ["vi", "Xin chào!"], ["el", "Τι;"], ["he", "שלום؟"], ["uk", "Що?"],
+    ["ro", "Ce?"], ["cs", "Co?"], ["th", "อะไร؟"], ["da", "Hej!"],
+    ["no", "Hei!"], ["ta", "என்ன?"]
+  ];
+  assert.equal(samples.length, 30);
+  for (const [language, text] of samples) {
+    const result = observeNarrativeSourceSurface(snapshot(language, text));
+    assert.equal(result.status, "complete", language);
+    assert.equal(result.punctuation.declaredLanguage, language, language);
+    assert.ok(result.punctuation.markCount > 0, language);
+    for (const mark of result.punctuation.marks) {
+      assert.equal(text.slice(mark.start, mark.end), mark.surface, language);
+    }
+  }
+});
+
+test("clasifica U+037E como interrogación griega y mantiene U+003B como separador", () => {
+  const greek = observeNarrativeSourceSurface(snapshot("el", "Τι;"));
+  assert.deepEqual(greek.punctuation.marks.map(mark => [mark.surface, mark.role]), [
+    [";", "interrogative"]
+  ]);
+  const ascii = observeNarrativeSourceSurface(snapshot("el", "uno; dos"));
+  assert.deepEqual(ascii.punctuation.marks.map(mark => [mark.surface, mark.role]), [
+    [";", "separator"]
+  ]);
+});
+
+test("propaga el límite maxPunctuationMarks al resultado conjunto", () => {
+  const text = "uno, dos? tres.";
+  const result = observeNarrativeSourceSurface(snapshot("es", text), { maxPunctuationMarks: 1 });
+  assert.equal(result.punctuation.status, "partial");
+  assert.equal(result.punctuation.markCount, 1);
+  assert.equal(result.punctuation.marks[0].surface, ",");
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.punctuation.unprocessedRange, {
+    start: text.indexOf("?"),
+    end: text.length
+  });
+  assert.deepEqual(result.unprocessedRange, {
+    start: text.indexOf("?"),
+    end: text.length
+  });
+});
+
+test("rechaza un presupuesto inválido de signos", () => {
+  assert.throws(() => observeNarrativeSourceSurface(
+    snapshot("es", "Hola."), { maxPunctuationMarks: 0 }
+  ), /maxPunctuationMarks/);
 });

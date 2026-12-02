@@ -145,6 +145,16 @@ Informa TP/FP/FN, precisión, recobrado y F1 por idioma, variante y familia, sin
 
 **Límite real:** las diez pruebas añadidas son sintéticas y validan el evaluador, no la calidad de un idioma. En la auditoría simultánea, los 30 manifiestos de Área 1 siguen con `resources: []`; no hay corpus gold reales propios disponibles. G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30. El evaluador no abre puertas y la interpretación continúa bloqueada. Ficha: `SOURCE_ACQUISITION_GOLD_EVALUATION-0.1.0.md`.
 
+## DATA-33 — puntuación literal conectada al agregado de superficie
+
+**Implementación:** `src/source-punctuation-observations.ts` 0.1.0 y `src/source-surface-observations.ts` 0.5.0. **Estado:** CAPA TÉCNICA CONECTADA / SIN VALIDACIÓN EMPÍRICA.
+
+La propiedad `punctuation` del observador conjunto devuelve spans literales, código de punto, rol candidato y offsets UTF-16. El agregador ejecuta la capa sobre los 30 códigos declarados y propaga estado parcial/rango pendiente cuando se agota `maxPunctuationMarks`. Se añade una regresión para U+037E (interrogación griega) frente a U+003B ASCII.
+
+La suite recorre una fixture técnica propia de cada uno de los 30 códigos; verifica que cada span coincide con el texto fuente. No mide precisión/recobrado, no cubre exhaustivamente variantes, no acredita corpus gold ni integración DAG. Los ejemplos son sintéticos.
+
+No se promueve ningún idioma ni contador: **RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30**. Interpretación **BLOQUEADA**.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

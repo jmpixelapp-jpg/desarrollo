@@ -6,6 +6,8 @@ import { observeNarrativeTextUnits } from "./source-text-units.js";
 import { observeNarrativeQuoteBoundaries } from "./source-quote-observations.js";
 import { observeNarrativeNumericSequences, DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES,
   MAX_SOURCE_NUMERIC_CANDIDATES } from "./source-numeric-observations.js";
+import { observeNarrativePunctuation, DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
+  MAX_SOURCE_PUNCTUATION_MARKS } from "./source-punctuation-observations.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
@@ -58,7 +60,7 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.4.0";
+  readonly version: "0.5.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -74,6 +76,7 @@ export interface SourceSurfaceObservationResult {
   readonly textUnits: import("./source-text-units.js").SourceTextUnitResult;
   readonly quoteBoundaries: import("./source-quote-observations.js").SourceQuoteObservationResult;
   readonly numericSequences: import("./source-numeric-observations.js").SourceNumericObservationResult;
+  readonly punctuation: import("./source-punctuation-observations.js").SourcePunctuationObservationResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
@@ -85,9 +88,11 @@ export interface SourceSurfaceObservationOptions {
   readonly maxCodePoints?: number;
   /** Máximo de secuencias numéricas candidatas conservadas. */
   readonly maxNumericCandidates?: number;
+  /** Máximo de signos conservados antes de declarar un rango pendiente. */
+  readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.4.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.5.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -379,6 +384,14 @@ export function observeNarrativeSourceSurface(
      requestedNumericMax<1||requestedNumericMax>MAX_SOURCE_NUMERIC_CANDIDATES)
     throw new RangeError("maxNumericCandidates debe estar entre 1 y "+MAX_SOURCE_NUMERIC_CANDIDATES+".");
 
+  const requestedPunctuationMax = Object.hasOwn(options, "maxPunctuationMarks")
+    ? readDataProperty(options as Record<string, unknown>, "maxPunctuationMarks")
+    : DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS;
+  if (typeof requestedPunctuationMax !== "number" || !Number.isSafeInteger(requestedPunctuationMax) ||
+      requestedPunctuationMax < 1 || requestedPunctuationMax > MAX_SOURCE_PUNCTUATION_MARKS) {
+    throw new RangeError("maxPunctuationMarks debe estar entre 1 y " + MAX_SOURCE_PUNCTUATION_MARKS + ".");
+  }
+
   const snapshot = snapshotValue;
   const observations: SourceScalarObservation[] = [];
   const scriptRuns: SourceScriptRun[] = [];
@@ -452,20 +465,27 @@ export function observeNarrativeSourceSurface(
     maxCodePoints: requestedMax
   });
   const numericSequences=observeNarrativeNumericSequences(snapshot,{maxCandidates:requestedNumericMax});
+  const punctuation = observeNarrativePunctuation(snapshot, {
+    maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
+    maxCodePoints: requestedMax,
+    maxMarks: requestedPunctuationMax
+  });
   const graphemePartial = graphemeSegmentation.status === "partial";
   const structurePartial = sourceStructure.status === "partial";
   const textUnitsPartial = textUnits.status === "partial";
   const quoteBoundariesPartial = quoteBoundaries.status === "partial";
   const numericSequencesPartial=numericSequences.status==="partial";
+  const punctuationPartial = punctuation.status === "partial";
   const partial = offset < snapshot.text.length || graphemePartial || structurePartial ||
-    textUnitsPartial || quoteBoundariesPartial || numericSequencesPartial;
+    textUnitsPartial || quoteBoundariesPartial || numericSequencesPartial || punctuationPartial;
   const candidateUnprocessedStarts = [
     offset < snapshot.text.length ? offset : null,
     graphemeSegmentation.unprocessedRange?.start ?? null,
     sourceStructure.unprocessedRange?.start ?? null,
     textUnits.unprocessedRange?.start ?? null,
     quoteBoundaries.unprocessedRange?.start ?? null,
-    numericSequences.unprocessedRange?.start ?? null
+    numericSequences.unprocessedRange?.start ?? null,
+    punctuation.unprocessedRange?.start ?? null
   ].filter((value): value is number => value !== null);
   const unprocessedStart = candidateUnprocessedStarts.length > 0
     ? Math.min(...candidateUnprocessedStarts)
@@ -506,6 +526,7 @@ export function observeNarrativeSourceSurface(
     textUnits,
     quoteBoundaries,
     numericSequences,
+    punctuation,
     counts: Object.freeze({
       codePoints: observations.length,
       utf16Units: offset,
@@ -516,7 +537,8 @@ export function observeNarrativeSourceSurface(
     }),
     unprocessedRange,
     warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings,
-      ...textUnits.warnings, ...quoteBoundaries.warnings, ...numericSequences.warnings]),
+      ...textUnits.warnings, ...quoteBoundaries.warnings, ...numericSequences.warnings,
+      ...punctuation.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

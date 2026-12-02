@@ -1714,3 +1714,14 @@ Se conservan DATA-30/31 y la plantilla sin recursos continúa not-received.
 Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md. Commits: escaneo 0b560b6f385d4a87e6c0ca4733eb7a9f4faa12cf; pruebas 7b225e8d9f2267554217ed65a6db670e743628a7; informe 0.9.0 aeddedb76b4e7cd76f029b7fe79495ced843faf3; tests de versión 06d637ddcd3a4a7bb74adfe3e121e556a1a572e1; paquete 0.12.83 42eeb6b0b38474c5fc3df2a6f20204c2206067a9; ficha 201e20dcc00ed7375f6a09101f0eeed5430df41f.
 
 **Validación:** CI del HEAD DATA-32 pendiente de consulta; no declarar build/typecheck/tests aprobados sin ejecución. Sin cambio empírico: G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus literario/dialogal humano **0**, interpretación **BLOQUEADA**.
+
+
+## DATA-33 — puntuación conectada al observador de superficie (2026-12-02)
+
+El paquete pasa a **0.12.84** y `source-surface-observations` a **0.5.0**. El resultado combinado incorpora `punctuation`, invoca el extractor propio de signos y ofrece `maxPunctuationMarks`. El agotamiento del presupuesto se refleja como parcial en el resultado global y conserva el menor offset UTF-16 pendiente.
+
+Se corrige U+037E como interrogación griega, manteniendo U+003B ASCII como separador. La prueba agregada recorre muestras técnicas propias de los 30 códigos y verifica que cada marca coincide con `text.slice(start,end)`.
+
+Archivos de código/pruebas: `src/source-surface-observations.ts`, `src/source-punctuation-observations.ts`, `tests/source-surface-observations.test.mjs`, `package.json`. Documentación: `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`, instrucciones, estado, plan y bitácora.
+
+**Validación:** pruebas añadidas, pendiente de ejecutar por CI en el commit resultante. No se afirma build/typecheck/tests aprobados todavía. Fixtures sintéticas, no corpus humano/gold; no prueban variantes regionales exhaustivas ni aceptación en DAG. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano recibido 0; interpretación BLOQUEADA.

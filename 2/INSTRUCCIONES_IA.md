@@ -445,3 +445,10 @@ Paquete 0.12.83, informe 0.9.0. sourceId y SHA-256 de text se deben reclamar ant
 Ejecutar las dos regresiones DATA-32: hash inválido y resource.json ausente, ambos con sourceId/texto compartidos con otro tag. Ambos slots deben bloquearse; el reporte no expone valores. Ficha docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
 
 Consultar CI del HEAD exacto antes de declarar typecheck/build/tests aprobados. No hay corpus humano nuevo: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No rellenar los 30 idiomas con texto IA ni fuentes de terceros.
+
+
+## 34. Continuidad DATA-33 — puntuación conectada al observador (2026-12-02)
+
+Paquete 0.12.84; observador conjunto 0.5.0. El productor `observeNarrativePunctuation` se conecta a `observeNarrativeSourceSurface` como propiedad `punctuation`. La opción nueva `maxPunctuationMarks` propaga estado parcial y rango pendiente al resultado combinado. U+037E se clasifica como interrogación griega y U+003B ASCII continúa como separador.
+
+Consultar `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`. Ejecutar pruebas del agregado y de puntuación. No sumar ningún idioma por estas fixtures: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Consultar CI del HEAD exacto antes de declarar validación.

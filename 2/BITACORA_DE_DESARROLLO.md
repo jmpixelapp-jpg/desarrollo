@@ -2560,3 +2560,18 @@ Archivos:
 - El runtime multilingüe corresponde a Carpeta 1; la comprensión narrativa corresponde a Carpeta 3.
 - Los módulos de extracción narrativa existentes en 2/src se documentaron como código heredado pendiente de migración segura; no se movieron para evitar romper imports/exports/tests.
 - Estado inicial DATA-30: 0/30 aceptados; hay borradores sintéticos, no corpus empírico admitido.
+
+
+## DATA-33 — integrar puntuación literal en la adquisición de superficie (2026-12-02)
+
+**Objetivo:** conectar el productor propio de puntuación, previamente exportado pero no integrado, al resultado devuelto por `observeNarrativeSourceSurface`.
+
+**Implementación:** el agregador pasa a 0.5.0 y llama a `observeNarrativePunctuation`; expone la propiedad `punctuation` y la opción `maxPunctuationMarks`. El límite de marcas propaga `status: partial` y el menor rango UTF-16 pendiente. Se corrigió U+037E como interrogación griega; U+003B ASCII conserva el rol de separador.
+
+**Archivos de código:** `src/source-surface-observations.ts`, `src/source-punctuation-observations.ts`. **Pruebas:** ampliación de `tests/source-surface-observations.test.mjs`; mantiene la suite propia del extractor de puntuación. **Versión:** paquete 0.12.84. **Documentación:** matriz, instrucciones, estado, plan y fichas DATA-33 del observador de puntuación y superficie 0.5.0.
+
+**Pruebas añadidas:** recorrido sobre fixtures técnicas de los 30 códigos, comparación de spans con `text.slice(start,end)`, regresión griega U+037E/U+003B, parcialidad por `maxPunctuationMarks` y rechazo de presupuesto inválido.
+
+**Resultado de validación al registrar:** pendiente de CI del commit resultante. No se afirma ejecución aprobada de build/typecheck/tests. Las muestras son sintéticas; no corpus humano/gold ni revisión lingüística competente. No se acredita la totalidad de variantes regionales, integración DAG o idioma operativo.
+
+**Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Próximo paso: continuar conectando señales de adquisición y sus límites reales, sin iniciar interpretación.

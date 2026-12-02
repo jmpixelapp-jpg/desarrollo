@@ -279,11 +279,15 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     const actionSignals = local.filter(x=>x.kind==="action" || x.kind==="speech");
     const hasAction = actionSignals.length > 0;
     const hasTemporal = local.some(x=>x.kind==="temporal");
+    const hasNegation = local.some(x=>x.kind==="negation");
     // Una oración con varios predicados puede contener varios eventos o una
     // construcción compleja. Sin segmentación sintáctica, no se fusionan en
     // un único evento afirmado.
+    // La negación se detecta a nivel de oración, no de alcance: ante cualquier
+    // marcador explícito se evita presentar el predicado como afirmado.
     const hasMultiplePredicates = actionSignals.length > 1;
-    const interpretation = hasMultiplePredicates || (hasDialogue && local.some(x=>x.kind==="action"))
+    const interpretation = hasNegation || hasMultiplePredicates ||
+      (hasDialogue && local.some(x=>x.kind==="action"))
       ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
     sentences.push({index:i,evidence:evidence(s,range.start,range.end),signals:local,interpretation});
@@ -315,6 +319,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       "Las formas flexionadas no incluidas pueden pasar inadvertidas; no se infieren equivalencias ni traducciones.",
       "Los pronombres no se resuelven a personajes; los nombres propios y las entidades no se identifican en esta versión.",
       "Las comillas delimitan diálogo citado, pero no identifican hablante ni distinguen siempre cita de diálogo.",
+      "La negación se marca a nivel de oración: no se determina su alcance sintáctico y cualquier predicado co-presente queda ambiguo para evitar afirmarlo indebidamente.",
       "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
     ])
   };

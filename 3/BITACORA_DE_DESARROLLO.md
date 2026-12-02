@@ -1392,3 +1392,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 **Commits:** código `aa0eff942af5f5538161603d6abd7f01cbbce921`; tests `e1efb1ecfb5feefcf2fba74980807f2bf07eded2`; documentación `eead2aa6c00926a9f59390f76ab9f868b593cba1`.
 
 **Límites:** texto máximo de 2.000.000 unidades UTF-16; el escaneo sigue siendo léxico y multipasada por forma; no detecta alcance ni interpreta negación. Los fixtures son sintéticos.
+
+
+### Incidencia y corrección detectadas por CI
+
+La primera ejecución de Área 3 falló en typecheck/build porque la sustitución automatizada del archivo dejó las llamadas a `codePointBefore`/`codePointAt` pero no insertó sus definiciones (el ancla de sustitución no coincidió). Se inspeccionó el archivo publicado, se añadieron explícitamente las dos funciones y se publicó el commit `113e997b3907aa85f76d5930857c4348bb5b3e75`. No se declara validación exitosa hasta que finalice la CI posterior a esta corrección.

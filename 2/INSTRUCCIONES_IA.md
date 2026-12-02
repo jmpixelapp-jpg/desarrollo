@@ -4,7 +4,7 @@
 
 DATA-72 incorpora 97 entradas de diario originales de dos párrafos: 30 base y 67 regionales. Cada texto tiene IDs propios y se compuso directamente en su idioma/tag, sin traducción ni semilla común.
 
-El corpus tiene diez shards y 1.455 escritos: 450 base, 1.005 regionales y quince por tag. El preparador reconoce `original-diary-entry` y `original-variant-diary-entry`, exige una entrada de diario por cada uno de los 97 tags y reporta `diaryEntryStructure` con 97 documentos y dos párrafos por entrada. Ejecutar `npm --prefix 2 run prepare:written-corpus-30` y `npm --prefix 2 test`; validar la auditoría QA 30/97 en el SHA exacto.
+El corpus tiene diez shards y 1.455 escritos: 450 base, 1.005 regionales y quince por tag. El preparador reconoce `original-diary-entry` y `original-variant-diary-entry`, exige una entrada de diario por cada uno de los 97 tags y reporta `diaryEntryStructure` con 97 documentos y dos párrafos por entrada. CI DATA-72 confirmado: run [46851597292](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851597292), HEAD probado `92be5d8c7abc8a1792295064c3d1cc3f670c6a1b`; build/typecheck Carpeta 2 success, suite 1.032/1.032 pass y auditoría QA 30/97 success. 1.455/1.455 documentos completos, 0 parciales, 373.020 unidades de texto, 1.455 textos únicos, 97 diarios y cero mismatches de escritura/dirección. Integración real 2→3: 16/16 pass; suite Área 3: 14 fallos/2.210, ajenos a este ámbito.
 
 Procedencia: texto original del proyecto con asistencia de IA, no humano/no gold, sin terceros, sin traducción ni semilla reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no habilitar intake productivo y no iniciar interpretación. Solo trabajar dentro de `2/`; no modificar `1/` ni `3/`.
 

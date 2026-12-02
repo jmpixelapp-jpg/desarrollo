@@ -1,7 +1,7 @@
 import type { TextEvidence } from "./contracts.js";
 import type { NarrativeEventCandidate, NarrativeSignalReport } from "./narrative-signal-analysis.js";
 
-export const NARRATIVE_EVENT_ENTITY_LINKING_VERSION = "0.1.0" as const;
+export const NARRATIVE_EVENT_ENTITY_LINKING_VERSION = "0.2.0" as const;
 export const MAX_EVENT_ENTITY_MENTIONS = 10_000;
 
 export interface NarrativeEventEntityMention {
@@ -18,6 +18,7 @@ export interface NarrativeEventEntityLink {
   readonly mentionEvidence: TextEvidence;
   readonly status: "candidate" | "ambiguous";
   readonly relation: "co-occurs-in-sentence";
+  readonly linkBasis: "same-sentence-cooccurrence";
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventEntityLinkReport {
@@ -202,6 +203,7 @@ export function linkNarrativeEventEntities(input: {
             (entityKinds.get(mention.entityId)?.size ?? 0) === 1
             ? "candidate" : "ambiguous",
           relation: "co-occurs-in-sentence",
+          linkBasis: "same-sentence-cooccurrence",
           semanticRole: "not-assessed"
         }));
       }
@@ -218,6 +220,7 @@ export function linkNarrativeEventEntities(input: {
       .sort()),
     overlappingIdentityConflictCount: conflictingMentionKeys.size,
     limitations: Object.freeze([
+      "linkBasis identifica la única base del enlace: coocurrencia en la misma oración; no equivale a relación causal, correferencia ni participación semántica.",
       "La coocurrencia en una oración no demuestra que una entidad sea agente, paciente, hablante, destinatario ni participante causal.",
       "Cada mención debe quedar contenida en una oración del mismo snapshot y reconstruir su fragmento literal antes de intentar el enlace.",
       "Las menciones ambiguas o las identidades distintas que reclaman el mismo rango textual se conservan como enlaces ambiguos.",

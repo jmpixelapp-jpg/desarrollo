@@ -77,6 +77,22 @@ export function linkNarrativeEventEntities(input: {
     throw new TypeError("El informe no contiene segmentos de oración verificables.");
   }
   const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
+  const orderedSentences = [...report.sentences].sort((a, b) =>
+    a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end || a.index - b.index
+  );
+  const sentenceIndexForMention = (start: number, end: number): number | undefined => {
+    let low = 0, high = orderedSentences.length - 1, found: number | undefined;
+    while (low <= high) {
+      const middle = (low + high) >>> 1;
+      const sentence = orderedSentences[middle]!;
+      if (sentence.evidence.start <= start) { found = middle; low = middle + 1; }
+      else high = middle - 1;
+    }
+    if (found === undefined) return undefined;
+    const sentence = orderedSentences[found]!;
+    return end <= sentence.evidence.end ? sentence.index : undefined;
+  };
+  const mentionsBySentence = new Map<number, NarrativeEventEntityMention[]>();
   let reportSnapshot: Pick<TextEvidence, "projectId" | "documentId" | "revision"> | undefined;
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
@@ -125,12 +141,14 @@ export function linkNarrativeEventEntities(input: {
     requireCanonicalId(mention.entityId, "mention.entityId");
     requireCanonicalId(mention.entityKind, "mention.entityKind");
     const e = mention.evidence;
-    const containingSentence = report.sentences.find(sentence =>
-      e.start >= sentence.evidence.start && e.end <= sentence.evidence.end
-    );
-    if (!containingSentence) {
+    const containingSentenceIndex = sentenceIndexForMention(e.start, e.end);
+    if (containingSentenceIndex === undefined) {
       throw new RangeError("La mención no pertenece a una oración del snapshot analizado.");
     }
+    const containingSentence = sentenceByIndex.get(containingSentenceIndex)!;
+    const bucket = mentionsBySentence.get(containingSentenceIndex) ?? [];
+    bucket.push(mention);
+    mentionsBySentence.set(containingSentenceIndex, bucket);
     const sentenceEvidence = containingSentence.evidence;
     if (e.projectId !== sentenceEvidence.projectId ||
         e.documentId !== sentenceEvidence.documentId ||
@@ -185,20 +203,24 @@ export function linkNarrativeEventEntities(input: {
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
   for (const event of events) {
-    for (const mention of entityMentions) {
+    const sentenceIndex = events.length > 0
+      ? report.sentences.find(sentence => sentence.evidence.start === event.evidence.start &&
+          sentence.evidence.end === event.evidence.end)?.index
+      : undefined;
+    const sentenceMentions = sentenceIndex === undefined ? [] : (mentionsBySentence.get(sentenceIndex) ?? []);
+    for (const mention of sentenceMentions) {
       const e = mention.evidence;
-      if (e.start >= event.evidence.start && e.end <= event.evidence.end) {
-        const localStart = e.start - event.evidence.start;
-        const localEnd = e.end - event.evidence.start;
-        if (event.evidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
-          throw new RangeError("El fragmento de mención no coincide con la evidencia de la oración.");
-        }
-        if (e.projectId !== event.evidence.projectId || e.documentId !== event.evidence.documentId ||
-            e.revision !== event.evidence.revision) {
-          throw new RangeError("La mención pertenece a otro snapshot documental.");
-        }
-        linkedEvents.add(event.id);
-        links.push(Object.freeze({
+      const localStart = e.start - event.evidence.start;
+      const localEnd = e.end - event.evidence.start;
+      if (event.evidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+        throw new RangeError("El fragmento de mención no coincide con la evidencia de la oración.");
+      }
+      if (e.projectId !== event.evidence.projectId || e.documentId !== event.evidence.documentId ||
+          e.revision !== event.evidence.revision) {
+        throw new RangeError("La mención pertenece a otro snapshot documental.");
+      }
+      linkedEvents.add(event.id);
+      links.push(Object.freeze({
           eventId: event.id,
           eventEvidence: event.evidence,
           entityId: mention.entityId,
@@ -213,8 +235,7 @@ export function linkNarrativeEventEntities(input: {
           relation: "co-occurs-in-sentence",
           linkBasis: "same-sentence-cooccurrence",
           semanticRole: "not-assessed"
-        }));
-      }
+      }));
     }
   }
   if (!reportSnapshot) throw new TypeError("El informe narrativo no contiene identidad de snapshot verificable.");

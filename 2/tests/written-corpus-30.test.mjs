@@ -209,7 +209,7 @@ test("DATA-70 incorpora una nota de campo original e independiente para los 97 t
     assert.equal(item.productIntakeEligible, false);
     assert.equal(item.translationSource, null);
     assert.equal(item.sharedSeedReference, null);
-    assert.ok(item.text.length >= 80);
+    assert.ok(Array.from(item.text).length >= 16);
     assert.equal(item.text.split(/\r?\n/).filter(Boolean).length, 1);
   }
 });

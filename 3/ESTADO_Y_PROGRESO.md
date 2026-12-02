@@ -580,3 +580,11 @@
 - Se corrigió el nombre y la expectativa de esa prueba para que coincida con la semántica implementada. La prueba de extracción de marcadores de los 30 perfiles permanece separada y no se presenta como validación de comprensión.
 - Límite: el anclaje actual es a nivel de oración; no identifica de forma independiente el predicado exacto ni el sujeto al que modifica el marcador.
 - Commit de prueba: `1618d302c2d7f84c5e40cb428a8ce498a1724b50`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — coherencia del idioma en contexto pronominal
+
+- Auditoría de `narrative-pronoun-event-context`: el módulo validaba que eventos, menciones y pronombres pertenecieran al snapshot exacto, pero no comprobaba que `signalReport.language` coincidiera con `snapshot.language`.
+- Se añadió una validación global antes de cruzar candidatos pronominales con enlaces evento-entidad. Si los idiomas declarados difieren, el módulo rechaza el cruce con `RangeError`; no intenta reinterpretar las señales con un perfil distinto.
+- Prueba sintética: snapshot en español con informe narrativo etiquetado en inglés; debe rechazarse.
+- La igualdad de etiquetas evita mezclar perfiles declarados, pero no demuestra que el idioma real del texto haya sido identificado correctamente ni resuelve correferencia o roles semánticos.
+- Commits: motor `af7834d9139ea1e2a50e68e703692a300315c846`; prueba `cb326e86c41eac2929343e76d94d2b3e49fbd647`. Suite no ejecutada; CI no confirmado.

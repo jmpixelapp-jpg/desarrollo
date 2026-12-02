@@ -315,7 +315,8 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   ta:["அவள் கதவைத் திறந்தாள்.","அவள் சென்றாள்.","அதன் பிறகு"]
  };
  for(const [language,[first,last,cue]] of Object.entries(fixtures)){
-  const result=identifyNarrativeTemporalRelationCandidates(analyze(first+" "+cue+" "+last,language));
+  const report=analyze(first+" "+cue+" "+last,language);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
   assert.equal(result.relations.length,1,language+" should link the event-bearing temporal sentence");
   assert.equal(result.relations[0].relation,"after",language+" should classify "+cue);
   assert.equal(result.relations[0].status,"candidate",language);

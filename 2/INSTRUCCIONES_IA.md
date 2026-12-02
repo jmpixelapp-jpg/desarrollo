@@ -1,13 +1,14 @@
-> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-70):** producir escritos originales directamente en los 30 idiomas y 97 tags, incorporarlos al corpus y procesarlos mediante el observador integrado. DATA-70 agrega 97 notas de campo (una por tag); el corpus tiene **1.261 escritos únicos, trece por tag (390 base + 871 regionales)**. Composición por tag: tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una narración larga y una nota de campo. La integración inicial etiquetó erróneamente esas notas como terceras cartas; el código, las métricas, pruebas y documentación deben corresponder a los registros persistidos. Declarar asistencia de IA: no autoría humana, no gold ni certificación dialectal. No usar terceros ni modificar otras carpetas. El CI DATA-70 inicial detectó tres fallos de suite por esa discrepancia; la corrección debe validar build/typecheck, suite y auditoría QA 30/97.
-## CONTINUIDAD INMEDIATA — DATA-70 (2026-12-02)
+> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-71):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-71 agrega una segunda narración extensa (tres párrafos) para cada tag; el corpus alcanza **1.358 escritos únicos, catorce por tag (420 base + 938 regionales)**. Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas. Todo el contenido es asistido por IA, no autoría humana, no gold ni certificación dialectal. No usar terceros, no alterar gates humanos y no tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación.
 
-DATA-70 contiene una nota de campo original para cada uno de los 97 tags: 30 base y 67 regionales. El total es 1.261 escritos: 390 base y 871 regionales, trece por tag. La composición por tag es tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una narración larga y una nota de campo.
+## CONTINUIDAD INMEDIATA — DATA-71 (2026-12-02)
 
-El preparador consume ocho shards JSONL, reconoce `original-field-note` y `original-variant-field-note`, exige 13/13 documentos por tag y mide `fieldNoteStructure` (97 documentos, mínimo/máximo/promedio de una nota por tag). Ejecutar `npm --prefix 2 run prepare:written-corpus-30` y `npm --prefix 2 test`; validar la auditoría 30/97 en el SHA exacto.
+DATA-71 incorpora 97 segundas narraciones extensas originales: 30 base y 67 variantes regionales. Cada narración tiene tres párrafos, ID de documento y source ID únicos, y se compuso directamente para su idioma/tag sin traducir la primera narración ni una plantilla compartida.
 
-Todos los escritos son originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. No cambiar G-DATA-30/G-EXTRACT-30 ni iniciar interpretación. No modificar `1/` ni `3/`.
+El corpus pasa a nueve shards JSONL y 1.358 escritos: 420 base, 938 regionales y catorce por tag. El preparador valida los géneros `original-long-form-2` y `original-variant-long-form-2`, exige dos narraciones largas por cada uno de los 97 tags y reporta 194 documentos con tres párrafos por narración. Ejecutar `npm --prefix 2 run prepare:written-corpus-30` y `npm --prefix 2 test`; validar también auditoría QA 30/97 en el SHA exacto.
 
-**Siguiente lote:** DATA-71, segunda narración extensa original de tres párrafos para los 97 tags.
+Procedencia: texto original del proyecto con asistencia de IA, no humano/no gold, sin terceros, sin traducción ni semilla reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no habilitar intake productivo y no iniciar interpretación. Solo trabajar dentro de `2/`; no modificar `1/` ni `3/`.
+
+**Siguiente prioridad:** seguir aumentando la adquisición original por idioma/tag, validar longitud y diversidad por escritura, y mantener el recorrido integrado antes de cualquier interpretación.
 ---
 
 # MANDATO OPERATIVO VIGENTE — FASE 2 / DATA-30

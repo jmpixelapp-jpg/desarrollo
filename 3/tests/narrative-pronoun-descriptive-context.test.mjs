@@ -104,3 +104,31 @@ test("rejects descriptive profile evidence attributed to another project", () =>
     snapshot, references: [reference(snapshot)], descriptiveReferences: [foreignProfile]
   }), /procedencia estructural/u);
 });
+
+test("returns preceding descriptive mentions in textual order, independent of input order", () => {
+  const snapshot = makeSnapshot("es");
+  const first = descriptive(snapshot, "first");
+  const second = { ...descriptive(snapshot, "second"), evidence: {
+    ...ev(snapshot, "DESCRIPTIVE_MARKER"),
+    start: ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
+    end: ev(snapshot, "DESCRIPTIVE_MARKER").end + 1,
+    excerpt: snapshot.text.slice(ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
+      ev(snapshot, "DESCRIPTIVE_MARKER").end + 1)
+  }, surface: snapshot.text.slice(ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
+      ev(snapshot, "DESCRIPTIVE_MARKER").end + 1) };
+  const report = connectPronounsToDescriptiveContext({
+    snapshot, references: [reference(snapshot)], descriptiveReferences: [second, first]
+  });
+  assert.deepEqual(report.items[0].precedingDescriptiveMentions.map(item => item.descriptiveFindingId),
+    ["first", "second"]);
+});
+
+test("bounds the expanded reference-to-description context report", () => {
+  const snapshot = makeSnapshot("es");
+  const descriptions = Array.from({ length: 5_000 }, (_, i) =>
+    descriptive(snapshot, "desc-" + i));
+  const pronouns = Array.from({ length: 51 }, (_, i) => reference(snapshot, "pronoun-" + i));
+  assert.throws(() => connectPronounsToDescriptiveContext({
+    snapshot, references: pronouns, descriptiveReferences: descriptions
+  }), /límite de enlaces/u);
+});

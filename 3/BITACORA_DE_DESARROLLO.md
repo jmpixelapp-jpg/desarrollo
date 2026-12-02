@@ -522,3 +522,11 @@
 - Se cerró una inconsistencia en `narrative-pronoun-antecedent-adapter.ts`: `snapshot.projectId` y `snapshot.documentId` solo exigían texto no vacío, a diferencia de los demás identificadores canónicos. Se sustituyó esa comprobación por `requireCanonicalId`.
 - Se agregaron casos de regresión para `revision` negativa, fraccionaria y fuera del rango de enteros seguros. La revisión del adaptador mantiene el principio de no confirmar correferencia ni seleccionar candidatos ambiguos.
 - Commits: `3971f51eb79d26f906dd1919e429cb0a8b3dd827`, `eb279ce2ae8d15697d238ebebd35bbc6e353a3012`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — validación Unicode de menciones en enlaces evento-entidad
+
+- La auditoría del enlace por coocurrencia detectó que los offsets de menciones podían dividir un par sustituto UTF-16 dentro de la oración. También se exigió que los IDs de proyecto y documento de la evidencia no contengan espacios exteriores ni excedan 256 unidades.
+- El enlace continúa siendo solo `co-occurs-in-sentence`: no asigna agente/paciente ni confirma identidad o correferencia. Se añadieron regresiones sintéticas para offsets Unicode inválidos y metadatos no canónicos.
+- Commits: `8ca2b95aba60e1793781baafdda54fd4d56f8492`, `c30aee3c75169f8806be2b822ab2a69627a2467f`, `ea423c7098aa203a0e45dc591c5ab42618d22930`. Pruebas no ejecutadas; CI no confirmado.

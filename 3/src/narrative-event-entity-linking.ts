@@ -1,13 +1,14 @@
 import type { TextEvidence } from "./contracts.js";
 import type { NarrativeEventCandidate, NarrativeSignalReport } from "./narrative-signal-analysis.js";
 
-export const NARRATIVE_EVENT_ENTITY_LINKING_VERSION = "0.2.0" as const;
+export const NARRATIVE_EVENT_ENTITY_LINKING_VERSION = "0.3.0" as const;
 export const MAX_EVENT_ENTITY_MENTIONS = 10_000;
 
 export interface NarrativeEventEntityMention {
   readonly entityId: string;
   readonly entityKind: string;
   readonly status: "supported" | "ambiguous";
+  readonly annotationOrigin: "human-authored" | "synthetic-test";
   readonly evidence: TextEvidence;
 }
 export interface NarrativeEventEntityLink {
@@ -16,6 +17,7 @@ export interface NarrativeEventEntityLink {
   readonly entityId: string;
   readonly entityKind: string;
   readonly mentionEvidence: TextEvidence;
+  readonly annotationOrigin: "human-authored" | "synthetic-test";
   readonly status: "candidate" | "ambiguous";
   readonly relation: "co-occurs-in-sentence";
   readonly linkBasis: "same-sentence-cooccurrence";
@@ -113,6 +115,7 @@ export function linkNarrativeEventEntities(input: {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
         (mention.status !== "supported" && mention.status !== "ambiguous") ||
+        (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test") ||
         !mention.evidence || !validEvidence(mention.evidence)) {
       throw new TypeError("Una mención de entidad está mal formada.");
     }
@@ -198,6 +201,7 @@ export function linkNarrativeEventEntities(input: {
           entityId: mention.entityId,
           entityKind: mention.entityKind,
           mentionEvidence: e,
+          annotationOrigin: mention.annotationOrigin,
           status: mention.status === "supported" && event.status === "candidate" &&
             (mentionClaims.get(JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]))?.size ?? 0) === 1 &&
             !conflictingMentionKeys.has(JSON.stringify([JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]), mention.entityId])) &&

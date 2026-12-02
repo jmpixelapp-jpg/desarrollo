@@ -848,3 +848,15 @@
 - Commits: motor `58b8bcbc2f2e0c6b17438bf52b7d2a962d330fb2`; pruebas base `4062f936ae07e513ddf189cecc3bc8d592e41535`; validación estricta `89590a5f45db989d73416c98e5862014af038020`; pruebas adversariales `4fc50984c48427b8f12ee7a732b5c113fb38b180`; documentación `945ad1b22e4035beaa7f593f411b571c78728e61`.
 - No se ejecutó typecheck/build/suite y no hay confirmación CI. Las pruebas son fixtures sintéticos, no evaluación lingüística humana.
 - Siguiente tarea: auditar invocadores del contrato 0.2.0, actualizar cualquier fixture/consumidor y conseguir ejecución CI antes de integrar este puente en flujos activos.
+
+
+## 2026-12-02 — propagación de snapshot verificado a concordancia evento–marco (contrato 0.2.0)
+
+- La auditoría de consumidores detectó que `multilingual-event-frame-concordance.ts` seguía exigiendo el puente evento–participante 0.1.0. Se actualizó para consumir 0.2.0.
+- Se elevó el propio contrato de concordancia a 0.2.0 y ahora exige el `DocumentSnapshot` original.
+- La evidencia del evento, mención, proposición y participantes del marco se compara literalmente con `snapshot.text.slice(start, end)`; los informes deben compartir proyecto, documento y revisión con el snapshot.
+- Se añadieron pruebas sintéticas para excerpts falsificados de igual longitud, evidencia de participante falsificada, ausencia de snapshot y revisión discordante.
+- Documentación: `docs/CONCORDANCIA_MARCO_EVENTO_PARTICIPANTE.md`.
+- Commits: concordancia `93a9048b1c5f2066c64fc771908f360ed69c5782`; pruebas `e0ca879126d2f12bcca6d14c210c4d4a192d3ed6`; documentación `17edcb972a442453e3fb7f887fc11ab62398a03a`.
+- No se ejecutaron typecheck/build/tests; no hay confirmación CI. Los fixtures son sintéticos y no acreditan comprensión lingüística humana.
+- Siguiente tarea: seguir la cadena de consumidores, verificar invocadores y ejecutar la suite completa con el entorno CI disponible.

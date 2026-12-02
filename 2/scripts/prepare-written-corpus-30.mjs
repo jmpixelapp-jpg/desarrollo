@@ -178,7 +178,10 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       utf8Bytes: Buffer.byteLength(record.text, "utf8"),
       utf16Units: record.text.length,
       codePoints: observation.signals.source.codePoints,
+      malformedSurrogates: observation.signals.source.malformedSurrogates,
       scripts: observation.signals.source.scripts,
+      categories: observation.signals.source.categories,
+      strongDirections: observation.signals.source.strongDirections,
       languageFit: observation.languageFit.status,
       scriptFit: observation.languageFit.scriptStatus,
       directionFit: observation.languageFit.directionStatus,
@@ -193,6 +196,98 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     });
   }
 
+  const sumMetric = (items, select) => items.reduce((total, item) => {
+    const value = select(item);
+    return total + (typeof value === "number" && Number.isFinite(value) ? value : 0);
+  }, 0);
+  const sumMetricMap = (items, select) => {
+    const totals = new Map();
+    for (const item of items) {
+      const values = select(item);
+      if (!values || typeof values !== "object" || Array.isArray(values)) continue;
+      for (const [key, value] of Object.entries(values)) {
+        if (typeof value !== "number" || !Number.isFinite(value)) continue;
+        totals.set(key, (totals.get(key) ?? 0) + value);
+      }
+    }
+    return Object.fromEntries([...totals.entries()].sort(([left], [right]) => left.localeCompare(right)));
+  };
+  const countByStatus = (items, select) => ({
+    completeDocuments: items.filter(item => select(item) === "complete").length,
+    partialDocuments: items.filter(item => select(item) === "partial").length
+  });
+  const aggregateAcquisitionSignals = items => ({
+    documents: items.length,
+    completeDocuments: items.filter(item => item.status === "complete").length,
+    partialDocuments: items.filter(item => item.status === "partial").length,
+    warnings: sumMetric(items, item => item.warningCount),
+    omissions: sumMetric(items, item => item.omissionCount),
+    source: {
+      codePoints: sumMetric(items, item => item.codePoints),
+      utf16Units: sumMetric(items, item => item.utf16Units),
+      malformedSurrogates: sumMetric(items, item => item.malformedSurrogates),
+      scripts: sumMetricMap(items, item => item.scripts),
+      categories: sumMetricMap(items, item => item.categories),
+      strongDirections: sumMetricMap(items, item => item.strongDirections)
+    },
+    graphemes: {
+      ...countByStatus(items, item => item.graphemes?.status),
+      clusters: sumMetric(items, item => item.graphemes?.clusterCount),
+      processedCodePoints: sumMetric(items, item => item.graphemes?.processedCodePointCount)
+    },
+    structure: {
+      ...countByStatus(items, item => item.structure?.status),
+      lines: sumMetric(items, item => item.structure?.lines),
+      paragraphs: sumMetric(items, item => item.structure?.paragraphs),
+      sentenceCandidates: sumMetric(items, item => item.structure?.sentenceCandidates),
+      sectionBoundaries: sumMetric(items, item => item.structure?.sectionBoundaries),
+      terminalPunctuationCandidates: sumMetric(items, item => item.structure?.terminalPunctuationCandidates),
+      unterminatedTailCandidates: sumMetric(items, item => item.structure?.unterminatedTailCandidates),
+      lineBreaks: sumMetric(items, item => item.structure?.lineBreaks),
+      blankLines: sumMetric(items, item => item.structure?.blankLines),
+      whitespaceGaps: sumMetric(items, item => item.structure?.whitespaceGaps)
+    },
+    textUnits: {
+      ...countByStatus(items, item => item.textUnits?.status),
+      units: sumMetric(items, item => item.textUnits?.units),
+      wordCandidates: sumMetric(items, item => item.textUnits?.wordCandidates),
+      eojeolCandidates: sumMetric(items, item => item.textUnits?.eojeolCandidates),
+      unresolvedRuns: sumMetric(items, item => item.textUnits?.unresolvedRuns),
+      punctuation: sumMetric(items, item => item.textUnits?.punctuation),
+      whitespace: sumMetric(items, item => item.textUnits?.whitespace),
+      strategies: Object.fromEntries([...items.reduce((counts, item) => {
+        const strategy = item.textUnits?.strategy;
+        if (typeof strategy === "string") counts.set(strategy, (counts.get(strategy) ?? 0) + 1);
+        return counts;
+      }, new Map())].sort(([left], [right]) => left.localeCompare(right))),
+      algorithmCoverage: Object.fromEntries([...items.reduce((counts, item) => {
+        const coverage = item.textUnits?.algorithmCoverage;
+        if (typeof coverage === "string") counts.set(coverage, (counts.get(coverage) ?? 0) + 1);
+        return counts;
+      }, new Map())].sort(([left], [right]) => left.localeCompare(right)))
+    },
+    quotes: {
+      ...countByStatus(items, item => item.quotes?.status),
+      quotedSpans: sumMetric(items, item => item.quotes?.quotedSpanCount),
+      openCandidates: sumMetric(items, item => item.quotes?.openCandidateCount),
+      delimiters: sumMetric(items, item => item.quotes?.delimiterCount),
+      unmatchedClosings: sumMetric(items, item => item.quotes?.unmatchedClosingCount),
+      maximumNestingDepth: Math.max(0, ...items.map(item => item.quotes?.maximumNestingDepth ?? 0))
+    },
+    numbers: {
+      ...countByStatus(items, item => item.numbers?.status),
+      digits: sumMetric(items, item => item.numbers?.digitCount),
+      ideographicNumerals: sumMetric(items, item => item.numbers?.ideographicNumeralCount),
+      numericSymbols: sumMetric(items, item => item.numbers?.numericSymbolCount),
+      candidates: sumMetric(items, item => item.numbers?.candidateCount),
+      systems: sumMetricMap(items, item => item.numbers?.countsByNumericSystem)
+    },
+    punctuation: {
+      ...countByStatus(items, item => item.punctuation?.status),
+      marks: sumMetric(items, item => item.punctuation?.markCount)
+    }
+  });
+
   const languages = DATA30_LANGUAGES.map(language => {
     const items = documents.filter(item => item.language === language);
     return {
@@ -205,6 +300,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       processedTextUnits: items.reduce((sum, item) => sum + item.processedTextUnits, 0),
       complete: items.filter(item => item.status === "complete").length,
       partial: items.filter(item => item.status === "partial").length,
+      acquisitionSignals: aggregateAcquisitionSignals(items),
       languageFit: items.map(item => item.languageFit),
       scriptFit: items.map(item => item.scriptFit),
       directionFit: items.map(item => item.directionFit)
@@ -305,7 +401,17 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       averagePerTag: dialogueCountsByTag.reduce((sum, item) => sum + item.count, 0) / dialogueCountsByTag.length,
       tagsWithThreeDocuments: dialogueCountsByTag.filter(item => item.count === 3).length
     },
-    variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"sample-present-not-dialect-certified"})),
+    variantCoverage: targetCatalog.targets.map(target => {
+      const items = documents.filter(item => item.variant === target.languageTag);
+      return {
+        language: target.baseLanguage,
+        variant: target.languageTag,
+        documentCount: variantCoverage.get(target.languageTag),
+        status: "sample-present-not-dialect-certified",
+        acquisitionSignals: aggregateAcquisitionSignals(items)
+      };
+    }),
+    acquisitionSignals: aggregateAcquisitionSignals(documents),
     completeDocuments: documents.filter(item => item.status === "complete").length,
     partialDocuments: documents.filter(item => item.status === "partial").length,
     languages,

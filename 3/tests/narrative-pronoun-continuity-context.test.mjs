@@ -26,6 +26,7 @@ test("attaches exact cross-document recurrence without confirming a pronoun ante
   const result = buildNarrativePronounContinuityContext({ continuity: continuity(), references: [reference()] });
   assert.equal(result.contexts[0].candidates[0].recursAcrossDocuments, true);
   assert.equal(result.contexts[0].candidates[0].recurringDocumentCount, 2);
+  assert.equal(result.contexts[0].candidates[0].identityBasis, "upstream-entity-id");
   assert.equal(result.contexts[0].resolutionStatus, "not-confirmed");
 });
 test("does not attach recurrence if the candidate mention is not an exact continuity occurrence", () => {

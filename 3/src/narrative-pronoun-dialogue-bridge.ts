@@ -74,9 +74,25 @@ export function bridgeNarrativePronounsToDialogue(input: {
         findingIds.has(reference.findingId) ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
         reference.resolutionStatus !== "not-confirmed" ||
+        !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus) ||
         !Array.isArray(reference.candidates) ||
-        !validEvidence(reference.pronounEvidence, snapshot)) {
-      throw new TypeError("La referencia pronominal está duplicada o no coincide con el snapshot.");
+        !validEvidence(reference.pronounEvidence, snapshot) ||
+        typeof reference.pronoun !== "string" ||
+        reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
+      throw new TypeError("La referencia pronominal está duplicada, mal clasificada o no coincide con el snapshot.");
+    }
+    const candidateIds = reference.candidates.map(candidate => {
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
+          candidate.entityKind !== "character") {
+        throw new TypeError("Cada candidato debe identificar un personaje válido.");
+      }
+      return candidate.entityId;
+    });
+    if (new Set(candidateIds).size !== candidateIds.length ||
+        (reference.candidateStatus === "single-candidate" && candidateIds.length !== 1) ||
+        (reference.candidateStatus === "ambiguous" && candidateIds.length < 2) ||
+        (reference.candidateStatus === "unresolved" && candidateIds.length !== 0)) {
+      throw new RangeError("candidateStatus no coincide con la cantidad o unicidad de candidatos.");
     }
     findingIds.add(reference.findingId);
     const p = reference.pronounEvidence;
@@ -87,7 +103,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
       unmatchedReferenceCount += 1;
       return Object.freeze({
         findingId: reference.findingId, utteranceIds: Object.freeze([]),
-        role: reference.role, candidateEntityIds: Object.freeze(reference.candidates.map(c => c.entityId)),
+        role: reference.role, candidateEntityIds: Object.freeze(candidateIds),
         participantCandidateMatch: false, status: "unmatched" as const,
         resolutionStatus: "not-confirmed" as const
       });
@@ -97,10 +113,10 @@ export function bridgeNarrativePronounsToDialogue(input: {
     ));
     const uniqueParticipant = ids.size === 1;
     const participantId = uniqueParticipant ? [...ids][0] : undefined;
-    const candidateIds = reference.candidates.map(candidate => candidate.entityId);
     const participantCandidateMatch = Boolean(participantId && candidateIds.includes(participantId));
     const hasAmbiguousUtterance = containing.some(event => event.status === "ambiguous");
-    const status = containing.length !== 1 || !uniqueParticipant || hasAmbiguousUtterance
+    const status = containing.length !== 1 || !uniqueParticipant || hasAmbiguousUtterance ||
+      reference.candidateStatus !== "single-candidate"
       ? "ambiguous" as const : "candidate" as const;
     matchedReferenceCount += 1;
     if (status === "ambiguous") ambiguousUtteranceReferenceCount += 1;

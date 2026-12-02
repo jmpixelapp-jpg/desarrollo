@@ -164,3 +164,8 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Evidencialidad y modalidad epistémica — 30 idiomas base
 
 `own-original-evidential-epistemic-60-v0.1.0.jsonl` incorpora 60 borradores: 30 inferencias a partir de evidencia visual y 30 ejemplos de posibilidad/incertidumbre epistémica, dos por idioma base. Se anotan señal/proposición o marcador/alcance con spans UTF-16. IDs nuevos: `own-base-ext10-{code}-...`. Verificador y pruebas: `scripts/verify-own-evidential-epistemic-60.mjs`, `tests/own-evidential-epistemic-60.test.mjs`; comando `npm run verify:evidential-epistemic`. Borradores asistidos por IA, revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración. Ficha: `docs/OWN_ORIGINAL_EVIDENTIAL_EPISTEMIC_60.md`.
+
+
+## Comparativos y cuantificación escalar — 30 idiomas base
+
+`own-original-comparison-quantity-60-v0.1.0.jsonl` añade 60 borradores originales: 30 comparativos de grado y 30 ejemplos de cantidad pequeña/restringida, dos por idioma. Se anotan construcción comparativa, referentes/estándar y marcador/alcance cuantificado con spans UTF-16. IDs: `own-base-ext11-{code}-...`. Verificador/pruebas: `scripts/verify-own-comparison-quantity-60.mjs`, `tests/own-comparison-quantity-60.test.mjs`; comando `npm run verify:comparison-quantity`. Borradores IA, revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold ni integración. Ficha: `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`.

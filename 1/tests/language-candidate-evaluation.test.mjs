@@ -51,6 +51,72 @@ test("mide recall de candidatos por lengua, mezcla y corpus sin asignar idioma",
   assert.equal(result.perLanguage.find((x) => x.baseLanguage === "es")?.candidateRecall, 1);
 });
 
+
+test("evalúa recall y sobreinclusión en un fixture original por cada uno de los 30 idiomas", () => {
+  const samples = [
+    ["en", "although the story continued"],
+    ["zh", "因为我们知道这个问题，所以继续前进。"],
+    ["es", "aunque la noche parecía tranquila"],
+    ["fr", "toujours ensemble pendant la nuit"],
+    ["de", "während der langen Nacht"],
+    ["ru", "потому что история продолжается"],
+    ["ja", "しかし物語はまだ続いています。"],
+    ["pt", "sempre juntos durante a noite"],
+    ["it", "perché la storia continua"],
+    ["ar", "لأن الكتاب جديد"],
+    ["ko", "왜냐하면 이야기는 계속된다"],
+    ["nl", "terwijl het verhaal doorgaat"],
+    ["hi", "क्योंकि कहानी अभी जारी है"],
+    ["bn", "কারণ গল্পটি এখনও চলছে"],
+    ["ur", "کیونکہ کہانی ابھی جاری ہے"],
+    ["tr", "çünkü hikâye devam ediyor"],
+    ["pl", "ponieważ opowieść nadal trwa"],
+    ["sv", "eftersom berättelsen fortsätter"],
+    ["fa", "زیرا داستان ادامه دارد"],
+    ["id", "karena cerita masih berlanjut"],
+    ["vi", "vì câu chuyện vẫn tiếp tục"],
+    ["el", "επειδή η ιστορία συνεχίζεται"],
+    ["he", "מפני שהסיפור עדיין נמשך"],
+    ["uk", "тому що історія триває"],
+    ["ro", "deoarece povestea continuă"],
+    ["cs", "protože příběh pokračuje"],
+    ["th", "เพราะเรื่องราวยังคงดำเนินต่อไป"],
+    ["da", "fordi historien fortsætter"],
+    ["no", "fordi historien fortsetter"],
+    ["ta", "ஆனால் கதை இன்னும் தொடர்கிறது"]
+  ];
+  const fixtures = samples.map(([language, text]) => ({
+    id: "base-" + language,
+    kind: "single-language",
+    source: source(text, "base-" + language),
+    expectedBaseLanguages: [language]
+  }));
+  const result = evaluateLanguageCandidateDataset(dataset(fixtures));
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.metrics.fixtureCount, 30);
+  assert.equal(result.metrics.singleLanguageFixtureCount, 30);
+  assert.equal(result.metrics.labeledLanguageOccurrences, 30);
+  assert.equal(result.metrics.retrievedLabeledLanguageOccurrences, 30);
+  assert.equal(result.metrics.candidateRecall, 1);
+  assert.equal(result.metrics.languageAssignmentCount, 0);
+  assert.ok(result.metrics.candidatePrecision > 0);
+  assert.ok(result.metrics.candidatePrecision < 1,
+    "la evaluación debe revelar que la compatibilidad de escritura aún genera candidatos adicionales");
+  assert.equal(
+    result.metrics.nonExpectedCandidateOccurrences,
+    result.metrics.labeledCandidateOccurrences - result.metrics.retrievedLabeledLanguageOccurrences
+  );
+  assert.equal(result.perLanguage.length, 30);
+  for (const [language] of samples) {
+    const metric = result.perLanguage.find(item => item.baseLanguage === language);
+    assert.ok(metric, language + ": métrica individual");
+    assert.equal(metric.examples, 1, language);
+    assert.equal(metric.candidateRetrievedExamples, 1, language);
+    assert.equal(metric.candidateRecall, 1, language);
+  }
+});
+
 test("mantiene null y soporte cero para idiomas sin ejemplos", () => {
   const result = evaluateLanguageCandidateDataset(dataset([
     { id: "es-1", kind: "single-language", source: source("La casa está en el bosque.", "es-1"), expectedBaseLanguages: ["es"] }

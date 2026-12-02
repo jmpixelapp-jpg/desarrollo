@@ -315,3 +315,9 @@
 - Se endureció `narrative-pronoun-continuity-context.ts`: valida el total de documentos del informe, `occurrenceCount` frente al tamaño real de la lista, `documentCount` frente a los documentos únicos, identificadores canónicos y coherencia entre `occurrence.documentId` y `occurrence.evidence.documentId`.
 - Las referencias y candidatos también deben usar IDs canónicos; se exige que la mención nominal candidata preceda al pronombre. La comprobación de recurrencia ahora exige coincidencia del ID documental tanto en el registro como en su evidencia.
 - Se añadieron regresiones sintéticas para contadores manipulados, documento discordante, IDs no canónicos y candidato posterior al pronombre. Commits de motor: `cb86fc59cb1a44b8ce511783c50cc3db75f4fd27`, `321cd4e30f03dfb306c29c912220835278d61b2a`; prueba: `0130f5ec08154d77aba009293ef89ec8f01fcc13`. Pruebas no ejecutadas localmente; CI pendiente.
+
+## 2026-12-02 — conflictos de identidad en enlaces acontecimiento-entidad
+
+- `narrative-event-entity-linking.ts` ahora valida IDs canónicos de acontecimientos y menciones. Rechaza registros de mención exactamente duplicados.
+- Si identidades de entidad distintas reclaman el mismo rango textual dentro del snapshot, todos los enlaces afectados quedan `ambiguous`; no se elige una identidad por orden de entrada ni se conserva falsamente como `candidate`.
+- Se añadieron regresiones sintéticas para identidades en conflicto, duplicados y IDs no canónicos. Commits de motor: `0dfc23bc2c21a98457155159b4fe2baf6e9101a5`, `946652dbd55b9b86491841c00f429e3317c09ac9`; prueba: `1d413953d435b71bb9c9cffb5fa8e68c96792c64`. Pruebas no ejecutadas localmente; CI pendiente.

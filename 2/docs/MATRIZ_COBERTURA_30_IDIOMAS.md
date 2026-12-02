@@ -1,3 +1,14 @@
+## DATA-71 — segunda narración extensa en los 97 tags
+
+DATA-71 añade 97 narraciones extensas independientes: 30 códigos base y 67 variantes regionales. Cada tag tiene ahora dos narraciones extensas, ambas con tres párrafos. Los nuevos géneros son `original-long-form-2` (30) y `original-variant-long-form-2` (67).
+
+El corpus alcanza 1.358 escritos únicos: 420 base y 938 regionales, catorce por tag. La composición es de once escritos literarios y tres dialogales por tag; hay 194 narraciones extensas en total.
+
+Los textos son originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. La presencia y el procesamiento de las muestras no elevan G-DATA-30 ni G-EXTRACT-30 y no habilitan interpretación.
+
+**CI DATA-71:** pendiente sobre el commit integrado.
+
+---
 ## DATA-63 — seis presupuestos de capa para las 97 narraciones
 
 La prueba del paquete 0.28.0 aplica seis límites independientes a la narración larga real de cada tag: grafemas, unidades textuales, estructura, comillas, secuencias numéricas y puntuación. Total: 582 comprobaciones de presupuesto (97 × 6), todas con estado partial y cola UTF-16 exacta. CI 0.28.0 (#46832128230) confirmó 582/582 y suite Área 2 1.023/1.023 pass.

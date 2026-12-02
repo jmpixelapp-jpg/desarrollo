@@ -160,3 +160,8 @@ Se añadieron 60 borradores originales IA: 30 ubicaciones anteriores y 30 poster
 ## DATA-100 — movimiento hacia/desde un punto en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 movimientos hacia una meta y 30 que se alejan de un punto de referencia. Archivo `data/own-language-packs/drafts/own-original-motion-toward-away-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_MOTION_TOWARD_AWAY_60.md`; verificador `npm run verify:motion-toward-away`; seis pruebas. La expresión de meta, fuente y trayectoria varía tipológicamente y requiere revisión por variedad. Borradores no empíricos/no gold, sin integración.
+
+
+## DATA-101 — directiva afirmativa y prohibición en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 peticiones corteses para cerrar una ventana y 30 prohibiciones de cerrarla. Archivo `data/own-language-packs/drafts/own-original-imperative-prohibitive-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_IMPERATIVE_PROHIBITIVE_60.md`; verificador `npm run verify:imperative-prohibitive`; seis pruebas. La forma directiva y el registro varían tipológicamente; revisión por variedad pendiente. Borradores no empíricos/no gold, sin integración.

@@ -171,15 +171,23 @@ function findTerms(text: string, terms: readonly string[]): Array<{term:string;s
   }
   return found.sort((a,b)=>a.start-b.start || b.end-a.end);
 }
+function isWordApostrophe(text: string, index: number): boolean {
+  if (text[index] !== "'" && text[index] !== "\\u2019") return false;
+  const before = index > 0 ? Array.from(text.slice(0,index)).at(-1) ?? "" : "";
+  const after = text[index + 1] ?? "";
+  return /[\\p{L}\\p{M}\\p{N}]/u.test(before) && /[\\p{L}\\p{M}\\p{N}]/u.test(after);
+}
 function dialogueRanges(text: string): Array<{start:number;end:number}> {
   const ranges: Array<{start:number;end:number}> = [];
   for (const [open, close] of QUOTE_PAIRS) {
     let cursor = 0;
     while (cursor < text.length) {
-      const start = text.indexOf(open, cursor);
+      let start = text.indexOf(open, cursor);
+      while (start >= 0 && isWordApostrophe(text,start)) start = text.indexOf(open,start+open.length);
       if (start < 0) break;
       const contentStart = start + open.length;
-      const end = text.indexOf(close, contentStart);
+      let end = text.indexOf(close, contentStart);
+      while (end >= 0 && isWordApostrophe(text,end)) end = text.indexOf(close,end+close.length);
       if (end < 0) break;
       if (end > contentStart) ranges.push({start:contentStart,end});
       cursor = end + close.length;

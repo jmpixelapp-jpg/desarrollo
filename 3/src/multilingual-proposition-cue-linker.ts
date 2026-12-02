@@ -1,0 +1,78 @@
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {scanMultilingualNegationCandidates} from "./multilingual-negation-candidates.js";
+import {scanMultilingualModalityCandidates,type ModalityCandidateKind} from "./multilingual-modality-candidates.js";
+
+export const MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION="0.1.0" as const;
+export interface ExplicitPropositionScope {readonly propositionId:string;readonly scopeEvidence:TextEvidence;}
+export type LinkedCueKind="negation"|ModalityCandidateKind;
+export type ScopeMatchStatus="contained-in-scope"|"intersects-scope-boundary"|"outside-scope";
+export interface PropositionCueLink {
+ readonly linkId:string;readonly propositionId:string;readonly kind:LinkedCueKind;
+ readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;
+ readonly scopeEvidence:TextEvidence;readonly scopeMatch:ScopeMatchStatus;
+ readonly interpretationStatus:"not-interpreted";
+ readonly warning:string;
+}
+export interface MultilingualPropositionCueLinkReport {
+ readonly version:typeof MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;
+ readonly language:DocumentSnapshot["language"];
+ readonly links:readonly PropositionCueLink[];
+ readonly counts:Readonly<{scopes:number;negation:number;possibility:number;obligation:number;permission:number;contained:number;boundary:number;outside:number;unmatchedCandidates:number}>;
+ readonly limitations:readonly string[];
+}
+function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
+function validateEvidence(e:TextEvidence,s:DocumentSnapshot,label:string):void{
+ if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
+ !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>s.text.length||
+ typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)throw new RangeError(label+" no coincide exactamente con el snapshot.");
+}
+function match(candidate:TextEvidence,scope:TextEvidence):ScopeMatchStatus{
+ if(candidate.start>=scope.start&&candidate.end<=scope.end)return "contained-in-scope";
+ if(candidate.start<scope.end&&scope.start<candidate.end)return "intersects-scope-boundary";
+ return "outside-scope";
+}
+/**
+ * Vincula candidatos superficiales con alcances de proposición anotados explícitamente.
+ * No crea proposiciones, no decide polaridad ni interpreta fuerza modal.
+ */
+export function linkMultilingualCuesToPropositionScopes(input:{
+ readonly snapshot:DocumentSnapshot;readonly scopes:readonly ExplicitPropositionScope[];
+}):MultilingualPropositionCueLinkReport{
+ const s=input?.snapshot,scopes=input?.scopes;
+ if(!s||typeof s.text!=="string"||!validId(s.projectId)||!validId(s.documentId)||
+ !Number.isSafeInteger(s.revision)||s.revision<0||!Array.isArray(scopes))throw new TypeError("Snapshot o lista de alcances inválidos.");
+ const seen=new Set<string>();
+ for(const scope of scopes){
+  if(!scope||!validId(scope.propositionId)||seen.has(scope.propositionId))throw new TypeError("propositionId inválido o duplicado.");
+  seen.add(scope.propositionId);validateEvidence(scope.scopeEvidence,s,"scopeEvidence");
+ }
+ const negation=scanMultilingualNegationCandidates(s);
+ const modality=scanMultilingualModalityCandidates(s);
+ const candidates=[
+  ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence})),
+  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence}))
+ ];
+ const links:PropositionCueLink[]=[];
+ let unmatched=0;
+ for(const candidate of candidates){
+  const matching=scopes.map(scope=>({scope,status:match(candidate.evidence,scope.scopeEvidence)})).filter(x=>x.status!=="outside-scope");
+  if(matching.length===0){unmatched++;continue;}
+  for(const item of matching)links.push(Object.freeze({linkId:candidate.id+":"+item.scope.propositionId,propositionId:item.scope.propositionId,
+   kind:candidate.kind,lexeme:candidate.lexeme,evidence:Object.freeze({...candidate.evidence}),contextEvidence:Object.freeze({...candidate.contextEvidence}),
+   scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,interpretationStatus:"not-interpreted",
+   warning:"La coincidencia geométrica no determina el alcance sintáctico, la polaridad ni la interpretación de la proposición."}));
+ }
+ links.sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId)||a.kind.localeCompare(b.kind));
+ const count=(kind:LinkedCueKind)=>links.filter(x=>x.kind===kind).length;
+ return Object.freeze({version:MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
+ links:Object.freeze(links),counts:Object.freeze({scopes:scopes.length,negation:count("negation"),possibility:count("possibility"),obligation:count("obligation"),permission:count("permission"),
+ contained:links.filter(x=>x.scopeMatch==="contained-in-scope").length,boundary:links.filter(x=>x.scopeMatch==="intersects-scope-boundary").length,
+ outside:0,unmatchedCandidates:unmatched}),
+ limitations:Object.freeze(["Solo se enlazan candidatos de los dos detectores léxicos ya existentes; los inventarios no son exhaustivos.",
+ "Los alcances deben ser proporcionados explícitamente y su evidencia debe coincidir exactamente con el snapshot.",
+ "La relación geométrica entre offsets no demuestra alcance sintáctico o semántico; los enlaces requieren revisión.",
+ "Una pista puede enlazarse a más de un alcance explícito si los tramos se solapan; no se fuerza una proposición única.",
+ "No se infiere polaridad, modalidad proposicional, atribución, verdad, intención ni causalidad.",
+ "Los resultados de los detectores permanecen como candidatos y no se promueven a supported."])});
+}

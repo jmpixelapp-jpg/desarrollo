@@ -21,6 +21,12 @@ export interface NarrativePronounDialogueBridgeReport {
   readonly ambiguousUtteranceReferenceCount: number;
   readonly limitations: readonly string[];
 }
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
+
 function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
   projectId: string; documentId: string; revision: number; start: number; end: number; excerpt: string
 } {
@@ -62,6 +68,9 @@ export function bridgeNarrativePronounsToDialogue(input: {
         !validEvidence(event.evidence, snapshot)) {
       throw new RangeError("El turno " + index + " tiene identidad duplicada, participantes inválidos o evidencia ajena al snapshot.");
     }
+    requireCanonicalId(event.utteranceId, "event.utteranceId");
+    requireCanonicalId(event.speakerId, "event.speakerId");
+    requireCanonicalId(event.recipientId, "event.recipientId");
     utteranceIds.add(event.utteranceId);
     return event;
   });
@@ -81,11 +90,13 @@ export function bridgeNarrativePronounsToDialogue(input: {
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new TypeError("La referencia pronominal está duplicada, mal clasificada o no coincide con el snapshot.");
     }
+    requireCanonicalId(reference.findingId, "reference.findingId");
     const candidateIds = reference.candidates.map(candidate => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character") {
         throw new TypeError("Cada candidato debe identificar un personaje válido.");
       }
+      requireCanonicalId(candidate.entityId, "candidate.entityId");
       return candidate.entityId;
     });
     if (new Set(candidateIds).size !== candidateIds.length ||

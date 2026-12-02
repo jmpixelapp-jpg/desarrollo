@@ -90,7 +90,7 @@ test("los 388 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.variantCoverage.length, 97);
   assert.ok(report.variantCoverage.every(item => item.status === "sample-present-not-dialect-certified" && item.documentCount > 0));
   assert.equal(report.variantCoverage.filter(item => item.documentCount === 4).length, 97);
-  assert.equal(report.variantCoverage.filter(item => item.documentCount === 4).length, 67);
+  assert.equal(report.variantCoverage.filter(item => item.language !== item.variant && item.documentCount === 4).length, 67);
   assert.ok(report.languages.every(item => item.documents >= 4 && item.literary >= 3 && item.dialogue >= 1));
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.sourceSurfacesIncluded, false);

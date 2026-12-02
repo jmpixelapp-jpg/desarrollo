@@ -293,3 +293,31 @@ test("does not claim the syntactic scope of sentence-level negation",()=>{
  assert.equal(report.eventCandidates[0].status,"ambiguous");
  assert.ok(report.limitations.some(x=>x.includes("alcance sintáctico")));
 });
+
+
+test("applies conservative negation handling to synthetic predicates in all 30 language profiles",()=>{
+ const fixtures={
+  en:["never","opened"], zh:["不","打开"], es:["no","abrió"],
+  fr:["ne","ouvrit"], de:["nicht","öffnete"], ru:["не","открыл"],
+  ja:["ない","開けた"], pt:["não","abriu"], it:["non","aprì"],
+  ar:["لا","فتح"], ko:["안","열었다"], nl:["niet","opende"],
+  hi:["नहीं","खोला"], bn:["না","খুলল"], ur:["نہیں","کھولا"],
+  tr:["asla","açtı"], pl:["nie","otworzył"], sv:["inte","öppnade"],
+  fa:["نه","بازکرد"], id:["tidak","membuka"], vi:["không","mở"],
+  el:["δεν","άνοιξε"], he:["לא","פתח"], uk:["не","відкрив"],
+  ro:["nu","deschise"], cs:["ne","otevřel"], th:["ไม่","เปิด"],
+  da:["ikke","åbnede"], no:["ikke","åpnet"], ta:["இல்லை","திறந்தான்"]
+ };
+ assert.equal(Object.keys(fixtures).length,30);
+ for(const [language,[negation,action]] of Object.entries(fixtures)){
+  const report=analyzeNarrativeSignals({
+   requestId:"negation-30-"+language,
+   snapshot:{projectId:"synthetic",documentId:"negation-"+language,revision:1,language,sourceFormat:"txt",
+    text:negation+" "+action+"."}
+  });
+  assert.ok(report.signals.some(signal=>signal.kind==="negation"),language+" should detect negation");
+  assert.ok(report.signals.some(signal=>signal.kind==="action"),language+" should detect the action predicate");
+  assert.equal(report.sentences[0].interpretation,"ambiguous",language+" must not affirm a negated predicate");
+  assert.equal(report.eventCandidates[0].status,"ambiguous",language+" event candidate must remain ambiguous");
+ }
+});

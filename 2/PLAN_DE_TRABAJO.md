@@ -1580,3 +1580,16 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Confirmar typecheck/build de Área 2, suite y auditoría QA: run #46837540784, 1.026/1.026 pruebas pass; 873/873 completos, 0 parciales, 201.338 unidades y 0 mismatches de escritura/dirección.
 
 **Siguiente tarea:** crear un tercer diálogo original e independiente en cada uno de los 97 tags y procesarlo. La interpretación permanece bloqueada.
+
+## DATA-67 — tercer diálogo por cada tag (2026-12-02)
+
+- [x] Componer 97 escenas dialogales originales, una por tag (30 base + 67 regionales), con cuatro intervenciones por muestra.
+- [x] Añadir el quinto shard JSONL con IDs y source IDs únicos.
+- [x] Actualizar el contrato del corpus a diez documentos por tag: 970 total (300 base + 670 regionales).
+- [x] Conectar el shard DATA-67 al preparador y reconocer sus dos géneros dialogales.
+- [x] Añadir `dialogueStructure` para medir 291 diálogos, tres por tag.
+- [x] Ampliar la suite para cobertura, cuatro intervenciones, unicidad y procedencia.
+- [x] Actualizar manifiesto, versión, matriz y documentación operativa.
+- [ ] Confirmar typecheck/build, suite, auditoría QA y métricas de adquisición DATA-67 por GitHub Actions.
+
+**Siguiente tarea tras CI:** crear una tercera narración corta original para cada uno de los 97 tags y procesarla. No iniciar interpretación.

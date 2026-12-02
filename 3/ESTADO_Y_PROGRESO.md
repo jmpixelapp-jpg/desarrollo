@@ -496,3 +496,10 @@
 - Corrección en el contexto pronombre-acontecimiento: antes, cualquier enlace ambiguo de cualquier personaje co-localizado en la oración podía marcar como ambigua la referencia pronominal, incluso si pertenecía a una identidad distinta de los candidatos del pronombre. Ahora la ambigüedad se calcula sobre los enlaces de las identidades candidatas coincidentes y se expone `coLocatedAmbiguousCandidateEntityIds`.
 - Se conserva la cautela: un enlace ambiguo de la propia identidad candidata mantiene el resultado ambiguo; un personaje ajeno no contamina esa referencia. Ningún estado confirma correferencia ni rol semántico.
 - Commits: motor `27aceae9189e120ec935ad79f89b3dca10a61f03`; pruebas `b064c9c5811f2660494a329d4aecf0562ead27de`. Suite no ejecutada; CI pendiente.
+
+## 2026-12-02 — integridad del orden en continuidad pronominal
+
+- Se endureció `narrative-pronoun-continuity-context.ts`: el informe de continuidad ya no se acepta si reutiliza un mismo `documentOrder` para documentos distintos, asigna varios órdenes a un mismo documento o presenta las apariciones de un personaje en orden documental/textual inverso.
+- Esto protege la recurrencia adjunta a candidatos pronominales contra informes inconsistentes o manipulados. La coincidencia exacta de evidencia sigue siendo requisito; la recurrencia no resuelve el antecedente ni demuestra identidad discursiva.
+- Se añadieron dos regresiones sintéticas para órdenes documentales incompatibles y apariciones invertidas. Commits: motor `fde81c9f2b708574bb40128e9769de00a58d20c6`; pruebas `c5a1c4c0b53ddad466f17e993ec5b6f048b85171`.
+- Suite local no ejecutada en esta sesión. No se declara CI aprobada hasta consultar una ejecución real.

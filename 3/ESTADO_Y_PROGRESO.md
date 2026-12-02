@@ -378,3 +378,9 @@
 - Se endureció `narrative-signal-analysis.ts`: `requestId`, `snapshot.projectId` y `snapshot.documentId` ahora deben ser IDs no vacíos, sin espacios exteriores y con máximo de 256 unidades. Se mantiene la revisión como entero seguro no negativo.
 - Se optimizó la selección de marcadores temporales para calcular las coincidencias de la oración una sola vez, conservando la preferencia por el marcador más largo cuando hay solapamiento.
 - Se añadieron pruebas sintéticas de IDs con espacios exteriores y longitud excesiva. Commits: motor `26cdb05536933038495cd900f058a84c39042a33`; prueba `3f3fbeae8afcaa12cfc64ae7fbbb26f39eacdfa9`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — señales condicionales e hipótesis en 30 idiomas
+
+- Se incorporó `NARRATIVE_CONDITIONAL_MARKERS`, un catálogo inicial de marcadores explícitos de condición/hipótesis para los 30 idiomas objetivo. El motor emite señales `conditional` y clasifica la oración y sus candidatos de predicado como `hypothetical`, en vez de presentarlos como eventos afirmados.
+- Se añadieron pruebas sintéticas que recorren los 30 perfiles, comprueban la evidencia exacta y verifican que los predicados co-presentes queden marcados como hipotéticos. No se interpreta todavía el alcance de la subordinada ni el modo verbal; un marcador dentro de una oración puede volver hipotéticos otros predicados de esa misma oración. No equivale a comprensión condicional completa.
+- Commits: motor `7158ce492fa0328ee093ba653642dd913d005649`; pruebas `84df824acd8075190d6233ee9481cb158c9333f6`. Pruebas no ejecutadas; CI no confirmado.

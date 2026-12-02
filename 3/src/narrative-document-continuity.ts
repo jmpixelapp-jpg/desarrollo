@@ -98,7 +98,7 @@ export function analyzeNarrativeDocumentContinuity(
     if (totalMentions > MAX_CONTINUITY_MENTIONS) {
       throw new RangeError("La secuencia supera 50.000 menciones.");
     }
-    const rangesSeen = new Set<string>();
+    const rangesSeen: Array<{ start: number; end: number }> = [];
     for (let index = 0; index < entry.entityMentions.length; index += 1) {
       const mention = entry.entityMentions[index];
       if (!mention || typeof mention !== "object") {

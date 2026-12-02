@@ -1358,3 +1358,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Commits: implementación `3235c5310725fa987d6f0cbabc5b73795ecff212`; pruebas `c45bd22` y ajuste de fixtures `17131ae0f330f484eef3fbc384b5097cbc866323`. Validación CI pendiente.
 
 - Ajuste de fixture: el caso español de puntuación se limita ahora a una oración sin una segunda relación interna, para que la prueba mida exclusivamente la limpieza del borde junto al conector; commit `63cf3482ac36411c56a7cee68ad43d63a32371fe`. También se corrigieron las muestras china y árabe para que los tramos esperados coincidan exactamente con los conectores reales del inventario (`17131ae0f330f484eef3fbc384b5097cbc866323`).
+
+
+## 2026-12-02 — evitar falsos disparadores en números
+
+- El generador de hipótesis de fragmentos ahora ignora comas y dos puntos situados entre dígitos Unicode. Esto evita interpretar separadores decimales/de millares y horas como posibles límites de cláusula.
+- Se añadieron regresiones en español y árabe (incluidos dígitos arábigo-índicos) y un control que conserva la coma discursiva posterior a un número.
+- Commits: implementación `448c549e58c304f2e0e2898a4d73dde2de286dc1`, corrección de escape Unicode `701ad27331f4f55af0ac5f01644cfa641b3dcce7`, pruebas `27f23294e82920e104bbb0f94b24152e4453c58c`. CI pendiente.

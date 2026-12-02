@@ -764,3 +764,11 @@
 - Pruebas sintéticas añadidas para índice repetido y evidencia de oración con revisión ajena.
 - Esta validación protege la integridad estructural del informe; no mejora por sí sola la identificación de personajes, la correferencia ni la comprensión semántica.
 - Commits: motor `93a0d5938a7e67e6ddfd278eda47fcd9501df7a1`; prueba `15eb8586538981d1713595a93d559be49fd4c352`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — aislamiento de proyecto en continuidad pronominal
+
+- Auditoría conjunta de `narrative-document-continuity` y `narrative-pronoun-continuity-context` detectó que el informe de continuidad no exponía su `projectId`. El consumidor podía comprobar que las apariciones compartieran proyecto entre sí, pero no comparar inequívocamente referencias pronominales contra el proyecto del informe, especialmente cuando no había personajes recurrentes.
+- El informe de continuidad ahora declara `projectId`. El consumidor exige un identificador canónico, verifica que cada aparición pertenezca a ese proyecto y rechaza referencias pronominales de otro proyecto antes de adjuntar contexto. La comprobación también funciona cuando `recurringCharacters` está vacío.
+- Pruebas sintéticas añadidas para referencia ajena con informe vacío y para apariciones que contradicen el proyecto declarado.
+- Esto asegura aislamiento de proyecto y procedencia; no verifica la identidad real de los personajes ni resuelve correferencia.
+- Commits: productor `98ead0734d52465b3e1a85b8a72bd007968480b5`; consumidor `b67ba86ced1c7f4f092db9d23b33ac4ccb53af0f`, `cb5d7e5a9dd27ecb5f991e325808a1f445c0db9f`; pruebas `3ff3d7e02b9bdcc985e405b2691fc4792c10d480`, `fda943fd748f957595516af67719dadbdf48d58b`. Suite no ejecutada; CI no confirmado.

@@ -36,7 +36,11 @@ export function auditMultilingualDependencyRelations(input:{
  const s=input?.snapshot,frames=input?.frames,relations=input?.relations;
  if(!s||!Array.isArray(frames)||!Array.isArray(relations))throw new TypeError("Snapshot, marcos y relaciones son obligatorios.");
  auditMultilingualPredicateFrames({snapshots:[s],annotations:frames});
- const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
+ const frameMap=new Map<string,PredicateFrameAnnotation>();
+ for(const frame of frames){
+  if(frameMap.has(frame.propositionId))throw new RangeError("propositionId ambiguo: varias anotaciones de marco no pueden resolverse desde una relación que solo identifica propositionId.");
+  frameMap.set(frame.propositionId,frame);
+ }
  const seen=new Set<string>(),linked=new Set<string>();const findings:PredicateDependencyFinding[]=[];
  let active=0,passive=0,middle=0,voiceUnknown=0,syntheticRelations=0,humanAuthoredRelations=0;
  for(const r of relations){

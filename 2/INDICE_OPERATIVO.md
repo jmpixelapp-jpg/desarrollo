@@ -34,3 +34,5 @@ Datasets versionados, documentos/fragmentos, idioma/variante/script, hash, proce
 
 ## Criterio de cierre
 DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia y estado verificables. Los textos sintéticos no cuentan como corpus humano.
+
+- [DATA-37 — Unidades ortográficas ja/th 0.2.0](docs/SOURCE_TEXT_UNITS-0.2.0.md)

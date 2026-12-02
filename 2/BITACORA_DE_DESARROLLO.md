@@ -3345,3 +3345,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Procedencia:** originales del proyecto asistidos por IA; no humanos, no gold, sin terceros, sin traducciones ni semilla compartida.
 - **Preparador:** se amplía a 1.746 registros y 18 por tag, recorriendo cada texto con `acquireSourceText`.
 - **Validación:** CI [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377) en success para build/typecheck, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3. El test integrado DATA-30 verificó 1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección.
+
+
+## 2026-12-02 — DATA-76: actas de reunión originales para los 97 tags
+
+- **Datos:** 97 actas originales, 30 idiomas base y 67 variantes, dos párrafos por acta.
+- **Shard:** `data/original-written-corpus-30/written-corpus-30-data76.jsonl`, número 14.
+- **Familia/géneros:** `meeting-minutes-corpus`, `original-meeting-minutes` y `original-variant-meeting-minutes`.
+- **Preflight:** 97 tags, 97 textos y document/source IDs únicos, dos párrafos por acta.
+- **Preparador:** 1.843 registros, diecinueve por tag, adquisición de cada acta mediante `acquireSourceText`.
+- **CI:** runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success; typecheck/build, suites, auditoría QA 30/97 e integración 2→3 aprobados.
+- **Procedencia:** contenido original asistido por IA, no humano/no gold, sin contenido de terceros.

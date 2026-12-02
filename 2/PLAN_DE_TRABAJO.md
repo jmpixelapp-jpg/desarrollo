@@ -1,17 +1,17 @@
-# CONTINUIDAD VIGENTE DATA-53 — PRODUCCIÓN PROPIA DE ESCRITOS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-54 — CUATRO GÉNEROS EN LOS 30 IDIOMAS (2026-12-02)
 
-**Orden del propietario:** no esperar textos humanos certificados. Crear los escritos directamente en los 30 idiomas, incorporarlos a los datos propios y ejecutar el recorrido real de preparación/adquisición. Identificar correctamente la autoría asistida por IA; no atribuirlos a personas ni presentarlos como gold.
+**Orden del propietario:** crear los escritos originales directamente en los 30 idiomas y procesarlos sin esperar textos humanos certificados. Mantener su clasificación real como contenido original asistido por IA; no presentarlos como autoría humana ni gold.
 
-**Resultado ya implementado y medido:** 60 escritos únicos (30 narrativos + 30 diálogos), dos por idioma base. CI 46822239354: 60/60 extracciones completas, 12.252 unidades de texto, 0 parciales, 0 conflictos de escritura/dirección y suite de Área 2 1.021/1.021. Ver `docs/DATA_53_ORIGINAL_WRITTEN_CORPUS_30.md`.
+**Entrega actual en código/datos:** 120 escritos únicos, cuatro por idioma (prosa narrativa, diálogo, descripción y carta/correspondencia). DATA-54 añade 60 documentos al lote DATA-53. El validador exige exactamente un ejemplar de cada género por idioma y procesa cada uno mediante `acquireSourceText`. Comando: `npm --prefix 2 run prepare:written-corpus-30`. Ver `docs/DATA_54_FOUR_GENRE_WRITTEN_CORPUS_30.md`.
 
-**Siguiente prioridad ejecutable (no bloqueada por entradas externas):**
-1. Ampliar a un corpus de múltiples géneros y longitudes por cada uno de los 30 idiomas (escenas, descripción, narración, exposición, diálogo y correspondencia), componiendo cada texto directamente en su idioma.
-2. Ampliar la cobertura desde los códigos base hacia los 97 tags de variante con escritos originales independientes; no reutilizar ni traducir automáticamente un texto base para atribuir dialecto/región.
-3. Procesar todos los nuevos documentos con `prepare-written-corpus-30`, comparar las señales, estados parciales, offsets, unidades pendientes y advertencias por idioma/familia/tag.
-4. Corregir reglas y extractores donde la observación real de estos escritos lo requiera, con pruebas por idioma y regresiones.
-5. Mantener un contador propio `WRITTEN-DATA-30` para corpus de proyecto creado/procesado. Mantener separados G-DATA-30/G-EXTRACT-30 cuando representen categorías humanas/gold distintas; no convertir esos contadores en prerequisito para producir y procesar nuestros propios textos.
+**Siguiente prioridad ejecutable:**
+1. Validar en CI los 120 textos y obtener métricas por género/idioma: completos/parciales, unidades, script/dirección, estructura, citas, números, puntuación y omisiones.
+2. Ampliar escritos propios a las variantes del catálogo (97 tags): cada tag regional debe recibir textos independientes compuestos en esa variante; no reutilizar el texto base ni traducir una misma semilla.
+3. Aumentar la longitud y la diversidad de escenas, exposición, descripciones, correspondencia y diálogo para cada tag.
+4. Corregir el procesamiento y reglas de adquisición por escritura/idioma cuando las métricas muestren límites, con tests de regresión.
+5. Mantener separado WRITTEN-DATA-30 (escritos propios creados y procesados) de cualquier contador humano/gold. La ausencia de certificación humana no bloquea el desarrollo propio.
 
-No desviar sesiones enteras a intake, manifiestos o informes auxiliares mientras falten escritos o brechas de preparación en la cobertura propia de los 30 idiomas.
+No dedicar la continuidad a más intake o documentación auxiliar mientras falten escritos y brechas funcionales en los 30 idiomas.
 
 ---
 

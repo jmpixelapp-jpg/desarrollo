@@ -6,6 +6,14 @@ import { fileURLToPath } from "node:url";
 import { DATA30_LANGUAGES, DATA30_BASE_DOCUMENT_COUNT, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT, DATA30_DOCUMENT_COUNT, prepareWrittenCorpus30 } from "../scripts/prepare-written-corpus-30.mjs";
 import { acquireSourceText } from "../scripts/observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import {
+  segmentNarrativeGraphemes,
+  observeNarrativeTextUnits,
+  observeNarrativeSourceStructure,
+  observeNarrativeQuoteBoundaries,
+  observeNarrativeNumericSequences,
+  observeNarrativePunctuation
+} from "../dist/index.js";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30.jsonl");
@@ -162,4 +170,112 @@ test("DATA-62 conserva la cola UTF-16 al limitar la adquisición de las 97 narra
       record.variantTag
     );
   }
+});
+
+
+function assertBudgetTail(text, result, label) {
+  assert.equal(result.status, "partial", label);
+  assert.ok(result.unprocessedRange, label);
+  assert.equal(result.processedTextUnits, result.unprocessedRange.start, label);
+  assert.ok(result.unprocessedRange.start >= 0, label);
+  assert.ok(result.unprocessedRange.start < result.unprocessedRange.end, label);
+  assert.equal(result.unprocessedRange.end, text.length, label);
+  assert.equal(
+    text.slice(result.unprocessedRange.start, result.unprocessedRange.end),
+    text.slice(result.processedTextUnits),
+    label
+  );
+}
+
+test("DATA-63 aplica presupuestos independientes de seis capas a narraciones reales en los 97 tags", async () => {
+  const source = await readFile(CORPUS, "utf8");
+  const records = source.trimEnd().split("\n").map(line => JSON.parse(line));
+  const narratives = records.filter(item =>
+    item.genre === "original-long-form" || item.genre === "original-variant-long-form"
+  );
+  assert.equal(narratives.length, 97);
+  assert.equal(new Set(narratives.map(item => item.variantTag)).size, 97);
+
+  const layerCounts = {
+    graphemes: 0,
+    textUnits: 0,
+    structure: 0,
+    quotes: 0,
+    numbers: 0,
+    punctuation: 0
+  };
+
+  for (const record of narratives) {
+    const baseSnapshot = {
+      projectId: "AREA2-DATA63-INDEPENDENT-LAYER-BUDGETS",
+      documentId: record.documentId,
+      revision: record.revision,
+      language: record.baseLanguage,
+      text: record.text,
+      sourceFormat: "txt"
+    };
+    const fixture = (label, text) => ({
+      ...baseSnapshot,
+      documentId: record.documentId + "-" + label,
+      text
+    });
+    const label = record.variantTag;
+
+    const graphemes = segmentNarrativeGraphemes(baseSnapshot, { maxGraphemes: 3 });
+    assertBudgetTail(record.text, graphemes, label + "/graphemes");
+    assert.equal(graphemes.clusters.length, 3, label);
+    layerCounts.graphemes += 1;
+
+    const units = observeNarrativeTextUnits(baseSnapshot, { maxUnits: 2 });
+    assertBudgetTail(record.text, units, label + "/text-units");
+    assert.equal(units.units.length, 2, label);
+    layerCounts.textUnits += 1;
+
+    const structure = observeNarrativeSourceStructure(baseSnapshot, { maxItems: 2 });
+    assertBudgetTail(record.text, structure, label + "/structure-items");
+    assert.ok(structure.lines.length <= 2, label);
+    layerCounts.structure += 1;
+
+    const quoteText = "«exterior “interior” cierre» y “final”";
+    const quotes = observeNarrativeQuoteBoundaries(
+      fixture("quote-budget", quoteText),
+      { maxQuoteMarks: 2 }
+    );
+    assertBudgetTail(quoteText, quotes, label + "/quote-marks");
+    assert.equal(quotes.openCandidates.length, 2, label);
+    layerCounts.quotes += 1;
+
+    const numericText = "12/٣٤ ５６ 7/8/9";
+    const numbers = observeNarrativeNumericSequences(
+      fixture("numeric-budget", numericText),
+      { maxCandidates: 2 }
+    );
+    assertBudgetTail(numericText, numbers, label + "/numeric-candidates");
+    assert.deepEqual(numbers.candidates.map(item => item.surface), ["12/٣٤", "５６"], label);
+    layerCounts.numbers += 1;
+
+    const punctuationText = "uno, dos? tres!";
+    const punctuation = observeNarrativePunctuation(
+      fixture("punctuation-budget", punctuationText),
+      { maxMarks: 1 }
+    );
+    assertBudgetTail(punctuationText, punctuation, label + "/punctuation-marks");
+    assert.equal(punctuation.marks.length, 1, label);
+    assert.equal(punctuation.marks[0].surface, ",", label);
+    layerCounts.punctuation += 1;
+  }
+
+  console.log("DATA-63_LAYER_BUDGET_SUMMARY " + JSON.stringify({
+    tags: narratives.length,
+    layerCounts,
+    totalLayerChecks: Object.values(layerCounts).reduce((sum, count) => sum + count, 0)
+  }));
+  assert.deepEqual(layerCounts, {
+    graphemes: 97,
+    textUnits: 97,
+    structure: 97,
+    quotes: 97,
+    numbers: 97,
+    punctuation: 97
+  });
 });

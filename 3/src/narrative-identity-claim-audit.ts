@@ -54,7 +54,7 @@ function splitsSurrogatePair(text: string, offset: number): boolean {
   return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
 }
 function normalizedValue(value: string): string {
-  return value.normalize("NFC").trim().toLowerCase();
+  return value.normalize("NFC").trim();
 }
 function validateEvidence(
   evidence: TextEvidence,
@@ -194,7 +194,7 @@ export function auditNarrativeIdentityClaims(
       "El módulo no extrae afirmaciones: compara exclusivamente valores explícitos aportados por el productor upstream.",
       "entityId es una atribución upstream y no demuestra por sí mismo identidad real entre menciones.",
       "attributeId debe representar un atributo atómico y comparable; el módulo no valida la ontología ni la equivalencia semántica de atributos.",
-      "Los valores se comparan por igualdad literal normalizada en Unicode NFC, espacios exteriores y minúsculas; no se convierten unidades, fechas, números, sinónimos ni paráfrasis.",
+      "Los valores se comparan por igualdad literal sensible a mayúsculas, tras normalización Unicode NFC y eliminación de espacios exteriores. No se aplica plegado de caja porque el esquema no aporta locale fiable por afirmación; tampoco se convierten unidades, fechas, números, sinónimos ni paráfrasis. Diferencias de caja quedan como candidatos conservadores para revisión, no como contradicciones confirmadas.",
       "Dos valores diferentes generan conflict-candidate y requieren revisión humana; no son una contradicción confirmada.",
       "Las afirmaciones ambiguas no se comparan y no se usan para confirmar ni descartar conflictos.",
       "La ausencia de una afirmación no significa negación, cambio ni contradicción.",

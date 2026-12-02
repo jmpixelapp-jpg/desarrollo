@@ -11,12 +11,12 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data69.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data70.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data71.jsonl")]);
+const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data69.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data70.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data71.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data72.jsonl")]);
 const DEFAULT_REPORT = resolve(HERE, "../reports/data30-written-corpus-acquisition.json");
 export const DATA30_LANGUAGES = Object.freeze(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
-export const DATA30_BASE_DOCUMENT_COUNT = 420;
-export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 938;
-export const DATA30_DOCUMENT_COUNT = 1358;
+export const DATA30_BASE_DOCUMENT_COUNT = 450;
+export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 1005;
+export const DATA30_DOCUMENT_COUNT = 1455;
 const GENRE_FAMILY = Object.freeze({
   "original-short-prose": "literary-corpus",
   "original-short-prose-2": "literary-corpus",
@@ -30,6 +30,7 @@ const GENRE_FAMILY = Object.freeze({
   "original-letter": "literary-corpus",
   "original-letter-2": "literary-corpus",
   "original-field-note": "literary-corpus",
+  "original-diary-entry": "literary-corpus",
   "original-long-form": "literary-corpus",
   "original-long-form-2": "literary-corpus",
   "original-variant-long-form-2": "literary-corpus",
@@ -45,9 +46,10 @@ const GENRE_FAMILY = Object.freeze({
   "original-variant-letter": "literary-corpus",
   "original-variant-letter-2": "literary-corpus",
   "original-variant-field-note": "literary-corpus",
+  "original-variant-diary-entry": "literary-corpus",
   "original-variant-long-form": "literary-corpus"
 });
-const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-description-3","original-letter","original-letter-2","original-field-note","original-long-form","original-long-form-2"]);
+const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-description-3","original-letter","original-letter-2","original-field-note","original-long-form","original-long-form-2","original-diary-entry"]);
 const SUPPORTED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
 const digest = value => createHash("sha256").update(value).digest("hex");
 const fail = message => { throw new Error("DATA-30: " + message); };
@@ -106,8 +108,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (record.variantTag === record.baseLanguage) {
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
-    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-field-note","original-variant-long-form","original-variant-long-form-2"].includes(record.genre)) {
-      fail("el tag regional requiere catorce escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas: " + record.documentId);
+    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-field-note","original-variant-long-form","original-variant-long-form-2","original-variant-diary-entry"].includes(record.genre)) {
+      fail("el tag regional requiere quince escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, dos cartas, una nota de campo, una entrada de diario y dos narraciones extensas: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }
@@ -120,8 +122,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   for (const [tag, count] of variantCoverage) {
     const target = targetCatalog.targets.find(item => item.languageTag === tag);
-    const expected = 14;
-    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (catorce escritos), encontrados " + count);
+    const expected = 15;
+    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (quince escritos), encontrados " + count);
   }
 
   const documents = [];
@@ -193,6 +195,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
   const longFormDocuments = documents.filter(item => ["original-long-form","original-variant-long-form","original-long-form-2","original-variant-long-form-2"].includes(item.genre));
   const longFormParagraphCounts = longFormDocuments.map(item => item.paragraphCount);
   const longFormCountsByTag = targetCatalog.targets.map(target => ({ language: target.baseLanguage, variant: target.languageTag, count: longFormDocuments.filter(item => item.variant === target.languageTag).length }));
+  const diaryEntryDocuments = documents.filter(item => item.genre === "original-diary-entry" || item.genre === "original-variant-diary-entry");
+  const diaryEntryCountsByTag = targetCatalog.targets.map(target => ({ language: target.baseLanguage, variant: target.languageTag, count: diaryEntryDocuments.filter(item => item.variant === target.languageTag).length }));
   const dialogueDocuments = documents.filter(item => item.family === "dialogue-corpus");
   const dialogueCountsByTag = targetCatalog.targets.map(target => ({
     language: target.baseLanguage,
@@ -216,6 +220,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     genreCounts: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
     letterStructure: { documentCount: letterDocuments.length, minimumPerTag: Math.min(...letterCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...letterCountsByTag.map(item => item.count)), averagePerTag: letterCountsByTag.reduce((sum, item) => sum + item.count, 0) / letterCountsByTag.length, tagsWithTwoDocuments: letterCountsByTag.filter(item => item.count === 2).length },
     fieldNoteStructure: { documentCount: fieldNoteDocuments.length, minimumPerTag: Math.min(...fieldNoteCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...fieldNoteCountsByTag.map(item => item.count)), averagePerTag: fieldNoteCountsByTag.reduce((sum, item) => sum + item.count, 0) / fieldNoteCountsByTag.length, tagsWithOneDocument: fieldNoteCountsByTag.filter(item => item.count === 1).length },
+    diaryEntryStructure: { documentCount: diaryEntryDocuments.length, minimumPerTag: Math.min(...diaryEntryCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...diaryEntryCountsByTag.map(item => item.count)), averagePerTag: diaryEntryCountsByTag.reduce((sum, item) => sum + item.count, 0) / diaryEntryCountsByTag.length, tagsWithOneDocument: diaryEntryCountsByTag.filter(item => item.count === 1).length },
     descriptionStructure: { documentCount: descriptionDocuments.length, minimumPerTag: Math.min(...descriptionCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...descriptionCountsByTag.map(item => item.count)), averagePerTag: descriptionCountsByTag.reduce((sum, item) => sum + item.count, 0) / descriptionCountsByTag.length, tagsWithThreeDocuments: descriptionCountsByTag.filter(item => item.count === 3).length },
     shortProseStructure: { documentCount: shortProseDocuments.length, minimumPerTag: Math.min(...shortProseCountsByTag.map(item => item.count)), maximumPerTag: Math.max(...shortProseCountsByTag.map(item => item.count)), averagePerTag: shortProseCountsByTag.reduce((sum, item) => sum + item.count, 0) / shortProseCountsByTag.length, tagsWithThreeDocuments: shortProseCountsByTag.filter(item => item.count === 3).length },
     longFormStructure: {

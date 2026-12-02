@@ -2960,3 +2960,20 @@ La suite comprueba `niño` frente a `nin\u0303o`, verifica misma señal U+00F1 y
 **CI HEAD:** `3ce8c5321d646dc40b227c055b0eb69057c90fc5`. Run [46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229) terminó success, incluyendo build/typecheck y suite de Carpeta 2, auditoría QA 30/97, build/typecheck y suite de Carpeta 3, e integración 2–3.
 
 No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## 2026-12-02 — DATA-51: reporte operativo de brechas de adquisición original
+
+**Objetivo:** hacer que la auditoría del workspace privado sea una cola accionable para conseguir y completar datos originales en las 30 lenguas, sin crear corpus ni confundir los 97 tags con soporte regional empírico.
+
+**Archivos nuevos:** `scripts/report-original-source-coverage.mjs`, `tests/report-original-source-coverage.test.mjs`, `docs/DATA_51_ORIGINAL_SOURCE_ACQUISITION_COVERAGE_REPORT_0.1.0.md`.
+
+**Archivos actualizados:** `package.json` (0.16.0 y `report:original-coverage`), `INDICE_OPERATIVO.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `INSTRUCCIONES_IA.md` y esta bitácora.
+
+**Implementación:** nuevo CLI que consume `auditOriginalSourceIntake`, reconstruye los 30 idiomas, 97 variantes y 194 slots independientes de literatura/diálogo, y entrega por slot estado, documentos observados, mínimo estructural, requisitos pendientes y siguiente acción. Exporta Markdown, JSON y TSV; la salida a archivo es exclusiva, modo privado y no sobrescribe. La proyección excluye texto, IDs internos, hashes y metadatos de personas. No crea, modifica ni aprueba documentos del staging.
+
+**Pruebas añadidas:** workspace temporal con todos los 194 slots vacíos; presencia de las 30 lenguas y 97 variantes; dos familias por variante; 194 filas TSV; informe Markdown; diferenciación de una familia recibida/pending-human-review frente a la otra no recibida; rechazo de cobertura incompleta y slot duplicado; validación de argumentos, salida privada y rechazo de sobrescritura. Todos los datos de la prueba son fixtures temporales sintéticos.
+
+**Validación:** pruebas locales no ejecutadas desde esta sesión; la validación final depende de GitHub Actions del HEAD que contiene DATA-51. No afirmar que el reporte aprobó mientras CI no termine.
+
+**Límite:** DATA-51 no obtiene por sí mismo ningún documento original; solo identifica las brechas reales en el workspace que se audite. La cobertura humana no aumenta. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA. No se han incorporado contenidos de terceros, paquetes externos ni cambios fuera de `2/`.

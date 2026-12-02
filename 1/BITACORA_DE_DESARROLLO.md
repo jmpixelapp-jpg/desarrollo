@@ -1974,3 +1974,17 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Límites:** es contenido original asistido por IA, con revisión lingüística nativa, derechos y privacidad aún pendientes. No constituye corpus empírico humano, gold ni recurso aprobado; queda fuera de manifiestos. No eleva RUNTIME-30, G-DATA-30 ni la cobertura de variantes regionales.
 
 **Continuación:** crear contenido realmente diferenciado para las 67 variantes regionales (sin reutilizar textos base cambiando solo el tag) y continuar ampliando datos morfológicos/sintácticos por lengua.
+
+## 2026-12-01 — OWN-REGIONAL-LEXICAL-67
+
+**Objetivo:** aportar material lingüístico original específico para cada variante regional adicional del catálogo.
+
+**Entrega:** 67 filas (una por cada uno de los 67 tags regionales), con lema, forma observada en contexto, glosa, categoría gramatical candidata, oración original y nota de alcance. Los textos se redactaron directamente en las lenguas objetivo. Los tags se contrastaron contra el lote regional anterior y cubren exactamente el mismo conjunto.
+
+**Verificación:** 67 filas JSONL parseables; 67 tags únicos y coincidentes; 67 IDs únicos; 78.864 bytes UTF-8; trazabilidad de borrador asistido, revisión pendiente y no integración comprobada por fila.
+
+**Archivos:** `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0.1.0.jsonl`; `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`; `data/own-language-packs/drafts/README.md`; `INSTRUCCIONES_IA.md`; `README.md`; `INDICE_OPERATIVO.md`; `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`; este estado y plan.
+
+**Límites:** las diferencias regionales son candidatas. No se afirma exclusividad geográfica ni corrección normativa. Revisión por hablantes competentes, derechos y privacidad pendientes. No corpus empírico humano, no gold, no integración a manifiestos. No se ejecutó typecheck, build ni CI; solo se añadieron datos/documentación.
+
+**Próximo lote:** diálogos y micro-narrativas originales por cada tag regional, seguido de paradigmas y sintaxis regionales cuando proceda.

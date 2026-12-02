@@ -889,3 +889,12 @@
 - Commits: motor `fd545e746d65077f265cdc7afbef8079fae13b7e`; pruebas `a8036624078d0a8a37439d95cfb8ec887500d658`; documentación `0d8967adfb41eadaff02453c6727965d48d14b0a`.
 - No se ejecutaron tests, typecheck ni build; no se declara CI aprobada. Los casos añadidos son sintéticos.
 - Próxima prioridad: auditar el origen de los informes de marcos y la validación de alcance/operadores; no interpretar coocurrencia léxica como alcance semántico.
+
+
+### Identidad documental del informe evento–entidad
+
+- Se detectó que el puente evento–participante validaba spans contra el snapshot, pero no comparaba la identidad declarada del informe evento–entidad con el snapshot.
+- Ahora exige coincidencia de proyecto, documento y revisión entre ambos informes y el snapshot antes de procesar enlaces.
+- Se añadieron regresiones sintéticas para documento y revisión discordantes; se actualizó el fixture para incluir identidad documental.
+- Commits: motor `4eaec40397db7ebf8a19386354a208a22ea37d84`; pruebas `2652f6e740bec8d4208f3ee3b844b8c185d22711`; documentación `c74f5eb9ea0b585416cfc89484982e0f4c14d459`.
+- Ejecución de pruebas y CI no confirmadas.

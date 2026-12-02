@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -95,10 +96,12 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
   try {
     const { input, options } = await createOptions(directory, "train.tsv.gz");
     const tsv = header + "\n" + row("speaker-private", "clip.mp3", "Esta es una prueba.");
-    await writeFile(input, gzipSync(Buffer.from(tsv, "utf8")));
+    const compressed = gzipSync(Buffer.from(tsv, "utf8"));
+    await writeFile(input, compressed);
     const result = await importCommonVoice(options);
     assert.equal(result.acceptedRecords, 1);
     assert.equal(result.inputFileName, "train.tsv.gz");
+    assert.equal(result.inputFileSha256, createHash("sha256").update(compressed).digest("hex"));
 
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "dev.tsv"),

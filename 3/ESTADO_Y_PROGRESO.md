@@ -207,3 +207,11 @@
 - Ahora valida rol (`speaker`/`addressee`), estado y cardinalidad (uno para `single-candidate`, dos o más para `ambiguous`, cero para `unresolved`), clase personaje, evidencia exacta del snapshot, mención anterior al pronombre y coincidencia literal normalizada.
 - Se actualizó el fixture para aportar evidencia completa y se añadieron regresiones sintéticas para cardinalidad incoherente, revisión ajena y forma nominal discordante.
 - Commits: motor `ef729a8`; pruebas `abbdd3d`. Ejecución local y CI pendientes; no se declara validación aprobada ni correferencia resuelta.
+
+
+## 2026-12-01 — identificadores canónicos en continuidad documental
+
+- La auditoría detectó que `requireId` aceptaba identificadores con espacios exteriores. Eso permitía representar una misma identidad con formas textuales distintas (por ejemplo, `ana` y ` ana `) y dividir silenciosamente los grupos de continuidad.
+- Ahora el analizador rechaza IDs no canónicos en proyecto, documento y entidad: deben ser cadenas no vacías, de hasta 256 unidades y sin espacios al inicio o al final. No normaliza ni fusiona IDs automáticamente.
+- Se añadió una regresión sintética para los tres campos. Commits: motor `4456f30`, pruebas `6eb8816`.
+- Validación local y CI todavía pendientes; no se declara aprobada la suite. El cambio protege consistencia de claves, pero no resuelve identidades ni demuestra correferencia.

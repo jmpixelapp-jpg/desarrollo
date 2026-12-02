@@ -135,6 +135,35 @@ test("reintenta HTTP 429 usando Retry-After y no oculta el límite de errores", 
   assert.equal(result.exactMatchCount, 0);
 });
 
+test("bloquea páginas vacías antes del total comunicado para no declarar cobertura incompleta como final", async () => {
+  let page = 0;
+  await assert.rejects(
+    discoverCommonVoiceV27(
+      { pageSize: 2, capturedAt },
+      {
+        fetchImpl: async () => {
+          page++;
+          return {
+            ok: true,
+            json: async () => ({
+              items: page === 1 ? [dataset(), dataset({
+                id: "cmu62seconddataset0000000000",
+                locale: "pl",
+                datasetUrl: "https://mozilladatacollective.com/datasets/cmu62seconddataset0000000000",
+                name: "Common Voice Scripted Speech 27.0 - Polish"
+              })] : [],
+              total: 3
+            })
+          };
+        },
+        sleep: async () => {}
+      }
+    ),
+    /página vacía antes de alcanzar el total/u
+  );
+  assert.equal(page, 2);
+});
+
 test("bloquea respuestas de catálogo mal formadas y cambios de total durante la paginación", async () => {
   await assert.rejects(
     discoverCommonVoiceV27(

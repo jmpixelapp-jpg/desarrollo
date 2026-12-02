@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {linkMultilingualCuesToPropositionScopes} from "../src/multilingual-proposition-cue-linker.js";
+import {linkMultilingualCuesToPropositionScopes} from "../dist/multilingual-proposition-cue-linker.js";
 const fixtureOrigin="synthetic_test";
 function snapshot(text,language="es"){return {projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"};}
 function evidence(s,start,end){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)};}

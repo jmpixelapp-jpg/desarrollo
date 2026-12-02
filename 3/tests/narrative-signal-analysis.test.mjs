@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeNarrativeSignals, NARRATIVE_SIGNAL_LEXICONS } from "../dist/narrative-signal-analysis.js";
+import { analyzeNarrativeSignals, NARRATIVE_SIGNAL_LEXICONS, NARRATIVE_CONDITIONAL_MARKERS } from "../dist/narrative-signal-analysis.js";
 
 const make = (language,text) => ({requestId:"test-"+language,snapshot:{
   projectId:"original-fixture",documentId:"doc-"+language,revision:1,language,text,sourceFormat:"txt"
@@ -158,4 +158,29 @@ test("rejects non-canonical request, project and document identifiers",()=>{
  assert.throws(()=>analyzeNarrativeSignals({...valid,requestId:" request "}),/requestId/u);
  assert.throws(()=>analyzeNarrativeSignals({...valid,snapshot:{...valid.snapshot,projectId:" project "}}),/snapshot.projectId/u);
  assert.throws(()=>analyzeNarrativeSignals({...valid,snapshot:{...valid.snapshot,documentId:"doc-".padEnd(258,"x")}}),/snapshot.documentId/u);
+});
+
+test("recognizes explicit conditional markers in all 30 languages and marks co-present predicates hypothetical",()=>{
+ assert.equal(Object.keys(NARRATIVE_CONDITIONAL_MARKERS).length,30);
+ for(const language of Object.keys(NARRATIVE_CONDITIONAL_MARKERS)){
+  const marker=NARRATIVE_CONDITIONAL_MARKERS[language][0];
+  const predicate=NARRATIVE_SIGNAL_LEXICONS[language].action[0];
+  assert.ok(marker,language);
+  assert.ok(predicate,language);
+  const text=marker+" "+predicate;
+  const result=analyzeNarrativeSignals(make(language,text));
+  assert.ok(result.signals.some(signal=>signal.kind==="conditional"&&signal.value===marker),language);
+  assert.equal(result.sentences[0].interpretation,"hypothetical",language);
+  assert.equal(result.eventCandidates[0]?.status,"hypothetical",language);
+  for(const signal of result.signals){
+   assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.evidence.excerpt,language);
+  }
+ }
+});
+
+test("does not treat a conditional predicate as an asserted event",()=>{
+ const result=analyzeNarrativeSignals(make("es","Si Mara abrió la puerta."));
+ assert.equal(result.sentences[0].interpretation,"hypothetical");
+ assert.equal(result.eventCandidates[0].status,"hypothetical");
+ assert.ok(result.eventCandidates[0].predicateSignals.some(signal=>signal.value==="abrió"));
 });

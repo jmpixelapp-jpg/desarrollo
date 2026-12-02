@@ -45,7 +45,7 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
    throw new RangeError("Evidencia inválida o fuera del documento.");
   if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
   const key=JSON.stringify([group.continuityGroupId,facet.timelineId]);
-  const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,facets:[]};
+  const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,facets:[] as CrossDocumentCharacterFacet[]};
   bucket.facets.push(facet);buckets.set(key,bucket);
  }
  const tracks:CharacterStateSynthesisTrack[]=[];
@@ -53,7 +53,7 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
   const byDoc=new Map<string,CrossDocumentCharacterFacet[]>();
   for(const facet of bucket.facets){const k=JSON.stringify([facet.documentId,facet.revision,facet.documentOrder]);const a=byDoc.get(k)??[];a.push(facet);byDoc.set(k,a);}
   const checkpoints=[...byDoc.values()].map(fs=>{
-   const first=fs[0],facetsByKind={} as Record<CrossDocumentCharacterFacet["kind"],readonly CrossDocumentCharacterFacet[]>;
+   const first=fs[0]!,facetsByKind={} as Record<CrossDocumentCharacterFacet["kind"],readonly CrossDocumentCharacterFacet[]>;
    for(const kind of KINDS)facetsByKind[kind]=Object.freeze(fs.filter(f=>f.kind===kind));
    const byEvidence=new Map<string,CrossDocumentCharacterFacet[]>();
    for(const f of fs){const k=evidenceKey(f.evidence),a=byEvidence.get(k)??[];a.push(f);byEvidence.set(k,a);}
@@ -61,7 +61,7 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
    for(const [key,items] of byEvidence){
     const kinds=[...new Set(items.map(x=>x.kind))].sort();
     if(kinds.length<2)continue;
-    const e=items[0].evidence;
+    const e=items[0]!.evidence;
     evidenceLinks.push(Object.freeze({evidenceKey:key,documentId:e.documentId,revision:e.revision,start:e.start,end:e.end,excerpt:e.excerpt,
      facetKinds:Object.freeze(kinds),itemIds:Object.freeze([...new Set(items.flatMap(x=>x.itemIds))].sort()),
      relation:"same-exact-evidence-across-facet-kinds"}));

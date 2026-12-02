@@ -32,3 +32,9 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Último lote regional — 2026-12-01
 
 `own-regional-dialogue-micronarrative-67-v0.1.0.jsonl` amplía cada una de las 67 variantes regionales con un diálogo de dos turnos y una micro-narrativa. Son 134 unidades de contenido nuevo. Próxima prioridad: paradigmas morfológicos y ejemplos sintácticos candidatos por variante. Ver `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.
+
+
+
+## Continuidad de contenido — 2026-12-01
+
+Último lote base: `data/own-language-packs/drafts/own-original-information-structure-reported-speech-60-v0.1.0.jsonl` (60 registros; 30 tópico–comentario + 30 discurso indirecto). Ficha: `docs/OWN_ORIGINAL_INFORMATION_STRUCTURE_REPORTED_SPEECH_60.md`. Siguiente lote propuesto: foco contrastivo/realce y preguntas indirectas, una de cada clase por idioma. No confundir el lote de borradores con aprobación lingüística, corpus empírico o aceptación RUNTIME-30.

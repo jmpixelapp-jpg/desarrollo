@@ -52,7 +52,7 @@ test("DATA-30 contiene seis géneros, dos diálogos y una narración extendida e
   assert.ok(records.every(item => item.productIntakeEligible === false));
 });
 
-test("los 485 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
+test("los 582 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
   console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
     languages: report.languageCount,
@@ -77,6 +77,7 @@ test("los 485 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.regionalVariantDocumentCount, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.equal(report.documentCount, DATA30_DOCUMENT_COUNT);
   assert.deepEqual(report.longFormStructure, { documentCount: 97, minimumParagraphCount: 3, maximumParagraphCount: 3, averageParagraphCount: 3 });
+  assert.deepEqual(report.dialogueStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.ok(report.documents.every(item => item.paragraphCount >= 1));
   assert.equal(report.uniqueTextCount, 582);
   assert.equal(report.literaryCount, 388);

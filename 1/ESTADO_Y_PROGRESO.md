@@ -2580,3 +2580,11 @@ Workflow [#46843890130](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - Carpeta 2 typecheck/build y suite: **PASS**; auditoría QA 30/97: **PASS**.
 - Workflow global **FAILURE** por errores TypeScript del build independiente de Carpeta 3; su interpretación, suite e integración cruzada se omitieron.
 - La primera suite fallida de DATA-77 llevó a corregir un import dinámico dentro de callback síncrono y a exigir unicidad global de oraciones. El JSONL y sus 60 textos no cambiaron.
+
+
+## CONTENIDO-30 — DATA-78 invitaciones/ofrecimientos prácticos (2026-12-02)
+
+- Se añadieron 60 borradores originales asistidos por IA, 30/30 idiomas base: una invitación a una actividad conjunta y un ofrecimiento de ayuda práctica por idioma.
+- Archivos: `data/own-language-packs/drafts/own-original-invitation-practical-offer-60-v0.1.0.jsonl`, ficha `docs/OWN_ORIGINAL_INVITATION_PRACTICAL_OFFER_60.md`, verificador `scripts/verify-own-invitation-practical-offer-60.mjs`, suite `tests/own-invitation-practical-offer-60.test.mjs`; comando `verify:invitation-practical-offer`.
+- Prevalidación: 60 filas, 30/30 idiomas, IDs/oraciones únicos y spans UTF-16 comprobados; 109828 bytes UTF-8.
+- Estado: candidate, no corpus humano/empírico/gold ni integrado; revisión nativa/regional, cortesía, registro, derechos y privacidad pendientes. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.

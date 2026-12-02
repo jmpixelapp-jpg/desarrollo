@@ -2403,3 +2403,14 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Carpeta 2: typecheck/build y suite **PASS**; auditoría de QA 30 idiomas/97 variantes **PASS**.
 - Workflow global: **FAILURE** por errores TypeScript en el build independiente de Carpeta 3. Interpretación, suite de Carpeta 3 e integración cruzada omitidas.
 - Primer intento DATA-77: suite de Carpeta 1 falló debido a un `await import()` dentro de callback síncrono y a una comprobación de unicidad limitada por idioma. Se corrigieron ambos defectos en el commit validado; el JSONL de muestras no cambió.
+
+
+## 2026-12-02 — DATA-78: invitaciones y ofrecimientos prácticos en 30 idiomas
+
+- Revisión del inventario: peticiones, aceptación/rechazo, saludos/despedidas, disculpas/agradecimientos, advertencias/tranquilización, felicitaciones/condolencias y preguntas ya tenían lotes dedicados; se eligieron dos actos sociales diferenciados.
+- Se añadieron 60 borradores originales candidatos: 30 invitaciones a una actividad compartida y 30 ofrecimientos voluntarios de ayuda práctica, dos registros por cada uno de los 30 idiomas base.
+- Datos: `1/data/own-language-packs/drafts/own-original-invitation-practical-offer-60-v0.1.0.jsonl`; ficha: `1/docs/OWN_ORIGINAL_INVITATION_PRACTICAL_OFFER_60.md`.
+- Verificador: `1/scripts/verify-own-invitation-practical-offer-60.mjs`; pruebas: `1/tests/own-invitation-practical-offer-60.test.mjs`; comando npm `verify:invitation-practical-offer`.
+- Prevalidación: 60 filas, 30/30 idiomas, 30 por familia, 60 IDs y oraciones únicas; spans UTF-16 comprobados; 109828 bytes UTF-8.
+- Procedencia: redacción original asistida por IA directamente en lenguas objetivo, sin datasets ni traducciones de terceros. Estado candidate; no corpus humano/empírico/gold, no integración. Revisión nativa/regional, cortesía, registro, derechos y privacidad pendientes. No cambia DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+- CI de este commit pendiente; no declarar PASS anticipadamente.

@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { collectLanguageEvidenceCandidates } from "../dist/language-evidence-candidates.js";
 import {
-  collectLanguageEvidenceCandidates,
+  selectProvisionalLanguageCandidate,
   DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS,
   DEFAULT_MIN_LANGUAGE_EVIDENCE_TEXT_UNITS,
   DEFAULT_MIN_LANGUAGE_MARKER_LEAD
-} from "../dist/language-evidence-candidates.js";
-import { selectProvisionalLanguageCandidate } from "../dist/language-candidate-selection.js";
+} from "../dist/language-candidate-selection.js";
 
 const makeInput = (text, overrides = {}) => ({
   projectId: "candidate-selection-project",

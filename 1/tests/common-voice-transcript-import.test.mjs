@@ -178,6 +178,14 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   assert.equal(catalog.verifiedPackageMatchCount, 15);
   assert.equal(catalog.unverifiedTargetLanguageCount, 15);
   assert.equal(catalog.downloadedPackageCount, 0);
+  assert.equal(catalog.regionalVariantCandidateCount, 1);
+  assert.equal(catalog.regionalVariantCandidates.length, 1);
+  assert.deepEqual(
+    catalog.regionalVariantCandidates.map((item) => [item.languageBase, item.locale, item.datasetId]),
+    [["zh", "zh-TW", "cmu5wkw5i00c6o107jnm3t51u"]]
+  );
+  assert.equal(catalog.regionalVariantCandidates[0].license, "CC0-1.0");
+  assert.equal(catalog.regionalVariantCandidates[0].release, "27.0");
   assert.equal(catalog.packages.length, 15);
   const sourceRegistry = JSON.parse(await readFile(
     new URL("../data/external-corpus/sources.json", import.meta.url), "utf8"

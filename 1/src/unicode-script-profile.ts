@@ -23,6 +23,30 @@ export interface UnicodeScriptCount {
   readonly direction: ScriptDirection;
 }
 
+export type UnicodeBidiControlIssueCode =
+  | "unmatched-pdf"
+  | "unmatched-pdi"
+  | "unclosed-embedding"
+  | "unclosed-isolate";
+
+export interface UnicodeBidiControlIssue {
+  readonly code: UnicodeBidiControlIssueCode;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+export interface UnicodeBidiControlAudit {
+  readonly balanced: boolean;
+  readonly controlCount: number;
+  readonly directionalMarkCount: number;
+  readonly matchedPairCount: number;
+  readonly unmatchedPdfCount: number;
+  readonly unmatchedPdiCount: number;
+  readonly unclosedEmbeddingCount: number;
+  readonly unclosedIsolateCount: number;
+  readonly issues: readonly UnicodeBidiControlIssue[];
+}
+
 export interface ScriptProfileInput {
   readonly projectId: string;
   readonly documentId: string;
@@ -71,6 +95,7 @@ export interface ScriptProfileComplete {
     readonly ltrLetterCount: number;
     readonly rtlLetterCount: number;
     readonly bidiControlCount: number;
+    readonly controlAudit: UnicodeBidiControlAudit;
     readonly method: "first-strong-script-heuristic";
     readonly limitation: "not-full-unicode-bidi-resolution";
   };
@@ -156,6 +181,103 @@ function firstIllFormedUtf16(text: string): number | null {
   return null;
 }
 
+interface OpenBidiControl {
+  readonly kind: "embedding" | "isolate";
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+/**
+ * Checks explicit bidi-control nesting only. It is not the Unicode
+ * Bidirectional Algorithm and must never be used to reorder or render text.
+ */
+function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBidiControlAudit {
+  const stack: OpenBidiControl[] = [];
+  const issues: UnicodeBidiControlIssue[] = [];
+  let controlCount = 0;
+  let directionalMarkCount = 0;
+  let matchedPairCount = 0;
+  let unmatchedPdfCount = 0;
+  let unmatchedPdiCount = 0;
+  let unclosedEmbeddingCount = 0;
+  let unclosedIsolateCount = 0;
+  let offsetUtf16 = 0;
+
+  const addIssue = (code: UnicodeBidiControlIssueCode, startUtf16: number, endUtf16: number): void => {
+    issues.push(Object.freeze({ code, startUtf16, endUtf16 }));
+  };
+
+  for (const character of text) {
+    const codePoint = character.codePointAt(0);
+    const startUtf16 = absoluteStartUtf16 + offsetUtf16;
+    const endUtf16 = startUtf16 + character.length;
+
+    if (codePoint === 0x061c || codePoint === 0x200e || codePoint === 0x200f) {
+      controlCount++;
+      directionalMarkCount++;
+    } else if (codePoint === 0x202a || codePoint === 0x202b ||
+               codePoint === 0x202d || codePoint === 0x202e) {
+      controlCount++;
+      stack.push(Object.freeze({ kind: "embedding", startUtf16, endUtf16 }));
+    } else if (codePoint === 0x202c) {
+      controlCount++;
+      const last = stack.at(-1);
+      if (last?.kind === "embedding") {
+        stack.pop();
+        matchedPairCount++;
+      } else {
+        unmatchedPdfCount++;
+        addIssue("unmatched-pdf", startUtf16, endUtf16);
+      }
+    } else if (codePoint === 0x2066 || codePoint === 0x2067 || codePoint === 0x2068) {
+      controlCount++;
+      stack.push(Object.freeze({ kind: "isolate", startUtf16, endUtf16 }));
+    } else if (codePoint === 0x2069) {
+      controlCount++;
+      let isolateIndex = -1;
+      for (let index = stack.length - 1; index >= 0; index--) {
+        if (stack[index]?.kind === "isolate") {
+          isolateIndex = index;
+          break;
+        }
+      }
+
+      if (isolateIndex < 0) {
+        unmatchedPdiCount++;
+        addIssue("unmatched-pdi", startUtf16, endUtf16);
+      } else {
+        // PDI terminates the isolate and any nested embeddings above it.
+        stack.splice(isolateIndex);
+        matchedPairCount++;
+      }
+    }
+
+    offsetUtf16 += character.length;
+  }
+
+  for (const open of stack) {
+    if (open.kind === "embedding") {
+      unclosedEmbeddingCount++;
+      addIssue("unclosed-embedding", open.startUtf16, open.endUtf16);
+    } else {
+      unclosedIsolateCount++;
+      addIssue("unclosed-isolate", open.startUtf16, open.endUtf16);
+    }
+  }
+
+  return Object.freeze({
+    balanced: issues.length === 0,
+    controlCount,
+    directionalMarkCount,
+    matchedPairCount,
+    unmatchedPdfCount,
+    unmatchedPdiCount,
+    unclosedEmbeddingCount,
+    unclosedIsolateCount,
+    issues: Object.freeze(issues)
+  });
+}
+
 /**
  * Profiles one already-isolated canonical text block. It does not split the
  * document or infer a language from its script.
@@ -209,13 +331,13 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
   let unclassifiedLetterCount = 0;
   let ltrLetterCount = 0;
   let rtlLetterCount = 0;
-  let bidiControlCount = 0;
+  const controlAudit = auditBidiControls(text, startUtf16);
+  const bidiControlCount = controlAudit.controlCount;
   let firstStrong: FirstStrongDirection = "none";
 
   try {
     for (const character of text) {
       codePointCount++;
-      if (BIDI_CONTROL.test(character)) bidiControlCount++;
       if (!LETTER.test(character)) continue;
 
       letterCount++;
@@ -299,6 +421,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
       ltrLetterCount,
       rtlLetterCount,
       bidiControlCount,
+      controlAudit,
       method: "first-strong-script-heuristic",
       limitation: "not-full-unicode-bidi-resolution"
     })

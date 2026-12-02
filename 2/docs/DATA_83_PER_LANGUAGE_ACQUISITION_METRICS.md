@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición del corpus original DATA-30  
 **Implementación:** `scripts/prepare-written-corpus-30.mjs`  
-**Estado:** agregador y aserciones incorporados; CI del HEAD pendiente.
+**Estado:** implementación, pruebas y CI de Área 2→3 confirmados. Run [46881460117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46881460117), HEAD probado `9b02bf44b00ba5ed3af26462ed626fe4b2655f81`: build/typecheck de las áreas, suite de Área 2 **1.057/1.057**, auditoría QA 30/97, suite de Área 3 **2.243/2.243** e integración 2→3 **16/16**, todo en success. El informe de ese lote sumó 539.444 puntos de código, 516.411 clusters de grafema, 2.910 párrafos, 8.073 candidatos de oración, 183.815 unidades de texto, 3.996 tramos no resueltos, 323 spans citados, 1.426 candidatos numéricos y 14.600 marcas de puntuación.
 
 ## Brecha que se cierra
 

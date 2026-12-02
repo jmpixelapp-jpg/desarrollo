@@ -714,7 +714,7 @@ function pronounReferenceDiscovery(document) {
   const text = document.text;
   const evidence = excerpt => {
     const start = text.indexOf(excerpt);
-    return { documentId: document.documentId, revision: document.revision,
+    return { projectId: document.projectId, documentId: document.documentId, revision: document.revision,
       start, end: start + excerpt.length, excerpt };
   };
   const pronounEvidence = evidence("Ella");

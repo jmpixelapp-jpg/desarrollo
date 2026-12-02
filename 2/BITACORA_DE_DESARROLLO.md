@@ -2897,3 +2897,13 @@ Ejecución GitHub Actions [46810475320](https://github.com/jmpixelapp-jpg/desarr
 El workflow total terminó failure por un error de sintaxis independiente en Carpeta 3: `3/src/narrative-event-entity-linking.ts:38`, TS1127 Invalid character. No se tocó Carpeta 3. Esta fase de integración fallida no cambia que el build y suite de Carpeta 2 hayan aprobado de forma independiente.
 
 No hubo corpus humano nuevo ni se aprobaron recursos productivos: G-DATA-30 0/30, G-EXTRACT-30 0/30, interpretación BLOQUEADA.
+
+## 2026-12-02 — DATA-47.1: recepción persistente en los slots privados
+
+Se conectó el CLI de ingesta JSONL al workspace creado por `prepare:original-intake`. Nuevo flag `--store-private-intake` y opción `--workspace`. Se valida el plan local 30/97/194, el tag/base/familia, la plantilla canónica y las rutas; exige `resource.variantTags` con solo el tag de ese slot y `relativePath=corpora/<tag>/<family>.jsonl). Requiere `documents.jsonl` vacío y `resource.json` inexistente. Escribe el metadata JSON y los bytes exactos de la entrada con permiso privado, sincroniza, evita sobrescritura y lanza `auditOriginalSourceIntake` para entregar estado del slot. El modo por defecto sigue siendo report-only. Ningún manuscrito se guarda en Git ni aparece en el recibo.
+
+La prueba de extremo a extremo crea un workspace temporal de 194 slots, importa 3 documentos QA originales de una sola variante, verifica igualdad byte a byte, hash, resource.json, estado pending-human-review, 1 slot recibido y 0 autorización de producto; repite la escritura y comprueba que se rechaza sin alterar el contenido.
+
+La matriz de adquisición técnica ahora procesa los 97 tags completos (tres documentos sintéticos por variante), junto con los 30 códigos base. No es corpus humano ni gold.
+
+**CI:** ejecución [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: typecheck/build Área 2 success, 993/993 pass, audit 30/97 success. La integración global falla por TS1127 en Carpeta 3; no se modificó. Los gates productivos siguen 0/30.

@@ -68,7 +68,11 @@ test("abstains when two languages have insufficient marker separation", () => {
   const { evidenceResult } = collect(
     "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
   );
-  const candidates = evidenceResult.candidates.map((candidate) => ({ ...candidate }));
+  // Remove any naturally detected German candidate before injecting the
+  // controlled tie; otherwise the fixture itself creates a duplicate code.
+  const candidates = evidenceResult.candidates
+    .filter((candidate) => candidate.baseLanguage !== "de")
+    .map((candidate) => ({ ...candidate }));
   const english = candidates.find((candidate) => candidate.baseLanguage === "en");
   assert.ok(english);
   const clone = {

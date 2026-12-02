@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {compareMultilingualEventFrameParticipants} from "../src/multilingual-event-frame-concordance.js";
+import {compareMultilingualEventFrameParticipants} from "../dist/multilingual-event-frame-concordance.js";
 const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre puerta",sourceFormat:"txt"};
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});

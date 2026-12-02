@@ -123,3 +123,14 @@ El workflow [Cross-area contract integration #46801357232](https://github.com/jm
 El workflow completo no terminó en éxito: falló el typecheck de Carpeta 3 y, por su dependencia, se omitieron interpretación e integración posterior. No atribuir ese fallo a Carpeta 1 ni describir el workflow global como verde.
 
 En la misma revisión se corrigió el verificador anterior de relativas/completivas: sus plantillas JavaScript tenían escapes literales de backtick/interpolación que impedían cargar su suite. El arreglo está en el commit 5d4108dff73ede1f5cccbefaebb938f21e6dcc77; la suite de Carpeta 1 aprobada ya incluye esa corrección.
+
+## Integración al pipeline canónico — controles bidi (2026-12-02)
+
+Se amplió el test runtime-30-integration.test.mjs con un recorrido que construye el documento canónico a partir de una nota inglesa con una inserción hebrea:
+- isolate RTL cerrado correctamente: controlAudit.balanced=true, una pareja y cero incidencias;
+- isolate sin cierre: unclosedIsolateCount=1, con offset UTF-16 absoluto en la posición de apertura;
+- se conserva el texto fuente y el final de bloque coincide con la longitud UTF-16 original.
+
+**CI:** [Cross-area contract integration #46801614344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801614344), commit de prueba faeac7968ca93625ef4c60aa913bba55de807785. Typecheck/build de Carpeta 1: **success**. Suite de Carpeta 1: **success**, incluyendo esta prueba integrada y los cuatro casos unitarios de auditoría bidi.
+
+El workflow global volvió a fallar en el typecheck de Carpeta 3; pruebas posteriores de Área 3 e integración entre áreas quedaron omitidas. Esto no cambia el resultado observado de Área 1 ni cierra RUNTIME-30.

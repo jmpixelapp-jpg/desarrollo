@@ -1428,3 +1428,15 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Integración Área 2→3: **SUCCESS**, workflow [46870318917](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870318917), commit `738d265f3f514a1aec67cd5f9aac250c3eda511f`. Typecheck/build de ambas áreas, suite de Área 2, auditoría QA, suite de Área 3 e integración real **16/16** correctas.
 - La incidencia de la primera ampliación tipográfica (2228/2229) se corrigió; la nueva ejecución confirma el prefijo francés U+2019 y el clítico inglés U+2019.
 - La validación empírica humana sigue pendiente: estos tests son sintéticos y no demuestran comprensión de los 30 idiomas.
+
+
+
+## 2026-12-02 — tanda paralela de optimización de interpretación
+
+- **Formas verbales:** eliminados recorridos repetidos de prefijos para límites Unicode; lectores adyacentes de puntos de código, offsets UTF-16 preservados; límite 2.000.000; IDs y códigos de idioma validados. Pruebas nuevas para emoji, texto sobredimensionado e IDs/códigos inválidos.
+- **Modalidad:** misma optimización Unicode; límite de 2.000.000; IDs canónicos y validación segura de idioma. Pruebas nuevas para emoji, límites y claves heredadas.
+- **Fragmentos de cláusula:** se sustituyó el recorrido anidado unidades × conectores por asignación ordenada con cursor monótono, evitando volver a recorrer todo el inventario por cada unidad. Prueba de estrés con 300 oraciones y 300 conectores.
+- Archivos principales: `src/multilingual-verbal-form-candidates.ts`, `src/multilingual-modality-candidates.ts`, `src/multilingual-clause-fragment-candidates.ts` y sus suites de test.
+- Commits: verbal `5227589b2900b4b9ed75d90842e917923a7b9684`; tests verbal `76751508f6de65ee623fe86b040a0d84c852ff32`; modalidad `e5c763b5473d9f19c7e15e6443d98219b9de5a10`; tests modalidad `68ea7f971720028548510da916a519b65b4fc6b0`; cursor conectores `b81eb12c3e7d019ae09d8cb2f3667a0ac86c9328`; test de estrés `b8b5156af150b49c0cf4b91502e7a000df4cd6ff`.
+- CI remota de esta tanda: en curso al registrar; no declarar validación hasta leer los resultados.
+- Límites: mejoras de rendimiento/robustez; no convierten candidatos léxicos ni fragmentos en comprensión semántica confirmada. La evaluación humana con corpus real sigue pendiente.

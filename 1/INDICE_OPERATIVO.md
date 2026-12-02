@@ -13,6 +13,10 @@
 8. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
 9. Revisar tests y exports de src/ antes de modificar.
 
+## Corpus externo autorizado para entrenamiento
+
+La disponibilidad de Common Voice 27.0 se mantiene separada de la adquisición real; revisar [política](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md) y [auditoría del catálogo](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md). No contar paquetes listados como descargados/importados/entrenados.
+
 ## Organización de la carpeta
 - src/: runtime de idioma, escritura, segmentación, Unicode, offsets y lectores/estructuración documental.
 - data/: recursos propios y muestras sintéticas claramente etiquetadas.

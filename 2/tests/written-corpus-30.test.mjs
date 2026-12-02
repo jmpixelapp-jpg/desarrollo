@@ -140,6 +140,9 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       textUnits: item.acquisitionSignals.textUnits.units,
       unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
       unresolvedRunsPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedRunsPer1000Graphemes,
+      unresolvedGraphemes: item.acquisitionSignals.textUnits.unresolvedGraphemes,
+      unresolvedGraphemesPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedGraphemesPer1000Graphemes,
+      unresolvedCodePoints: item.acquisitionSignals.textUnits.unresolvedCodePoints,
       sentenceCandidates: item.acquisitionSignals.structure.sentenceCandidates,
       scriptMismatches: item.scriptFit.filter(value => value === "mismatch").length,
       directionMismatches: item.directionFit.filter(value => value === "mismatch").length

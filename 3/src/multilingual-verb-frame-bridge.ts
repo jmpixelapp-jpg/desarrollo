@@ -14,16 +14,56 @@ function classify(a:TextEvidence,b:TextEvidence):PredicateCandidateMatch{
  if(b.start>=a.start&&b.end<=a.end)return "annotation-contained-in-candidate";
  return "partial-overlap";
 }
+type IndexedVerbalCandidate=ReturnType<typeof scanMultilingualVerbalFormCandidates>["candidates"][number];
+interface VerbalIntervalNode {
+ readonly center:number;
+ readonly byStart:readonly IndexedVerbalCandidate[];
+ readonly byEnd:readonly IndexedVerbalCandidate[];
+ readonly left?:VerbalIntervalNode;
+ readonly right?:VerbalIntervalNode;
+}
+function buildVerbalIntervalTree(items:readonly IndexedVerbalCandidate[]):VerbalIntervalNode|undefined{
+ if(items.length===0)return undefined;
+ const centers=items.map(item=>(item.evidence.start+item.evidence.end)/2).sort((a,b)=>a-b);
+ const center=centers[Math.floor(centers.length/2)]!;
+ const left:IndexedVerbalCandidate[]=[],right:IndexedVerbalCandidate[]=[],crossing:IndexedVerbalCandidate[]=[];
+ for(const item of items){
+  if(item.evidence.end<=center)left.push(item);
+  else if(item.evidence.start>center)right.push(item);
+  else crossing.push(item);
+ }
+ if(crossing.length===0)throw new Error("Interval tree partition failed.");
+ return Object.freeze({center,
+  byStart:Object.freeze([...crossing].sort((a,b)=>a.evidence.start-b.evidence.start)),
+  byEnd:Object.freeze([...crossing].sort((a,b)=>b.evidence.end-a.evidence.end)),
+  ...(left.length?{left:buildVerbalIntervalTree(left)!}:{}),
+  ...(right.length?{right:buildVerbalIntervalTree(right)!}:{})
+ });
+}
+function queryVerbalOverlaps(node:VerbalIntervalNode|undefined,evidence:TextEvidence,out:IndexedVerbalCandidate[]=[]):IndexedVerbalCandidate[]{
+ if(!node)return out;
+ if(evidence.end<=node.center){
+  for(const candidate of node.byStart){if(candidate.evidence.start>=evidence.end)break;if(candidate.evidence.end>evidence.start)out.push(candidate);}
+  queryVerbalOverlaps(node.left,evidence,out);
+ }else if(evidence.start>node.center){
+  for(const candidate of node.byEnd){if(candidate.evidence.end<=evidence.start)break;if(candidate.evidence.start<evidence.end)out.push(candidate);}
+  queryVerbalOverlaps(node.right,evidence,out);
+ }else{
+  out.push(...node.byStart);
+ }
+ return out;
+}
 /** Aligns lexical surface candidates with explicitly annotated predicate spans; never predicts roles. */
 export function bridgeMultilingualVerbalCandidatesToFrames(input:{readonly snapshot:DocumentSnapshot;readonly annotations:readonly PredicateFrameAnnotation[]}):MultilingualVerbFrameBridgeReport{
  const snapshot=input?.snapshot,annotations=input?.annotations;
  if(!snapshot||!Array.isArray(annotations))throw new TypeError("Snapshot y anotaciones son obligatorios.");
  const audited=auditMultilingualPredicateFrames({snapshots:[snapshot],annotations});
  const candidates=scanMultilingualVerbalFormCandidates(snapshot).candidates;
+ const candidateIntervalTree=buildVerbalIntervalTree(candidates);
  const links:VerbalFrameBridgeLink[]=[],matchedCandidates=new Set<string>(),matchedAnnotations=new Set<string>();
  for(const annotation of annotations){
-  for(const candidate of candidates){
-   if(!overlap(candidate.evidence,annotation.predicateEvidence))continue;
+  const overlappingCandidates=queryVerbalOverlaps(candidateIntervalTree,annotation.predicateEvidence);
+  for(const candidate of overlappingCandidates){
    matchedCandidates.add(candidate.candidateId);matchedAnnotations.add(annotation.annotationId);
    links.push(Object.freeze({linkId:annotation.annotationId+":"+candidate.candidateId,candidateId:candidate.candidateId,candidateEvidence:Object.freeze({...candidate.evidence}),
     formClass:candidate.formClass,lexeme:candidate.lexeme,annotationId:annotation.annotationId,propositionId:annotation.propositionId,

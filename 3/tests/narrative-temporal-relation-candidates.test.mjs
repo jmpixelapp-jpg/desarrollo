@@ -652,7 +652,7 @@ test("classifies explicit before cues in event-bearing sentences across all 30 p
   nl:["Mara opende de deur.","Mara vertrok.","eerder"],
   hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","पहले"],
   bn:["সে দরজা খুলল।","সে চলে গেল।","আগে"],
-  ur:["اس نے دروازہ کھولا۔","وہ چلا۔","پہلے"],
+  ur:["اس نے دروازہ کھولا۔","وہ چلا۔","اس سے پہلے"],
   tr:["Mara kapıyı açtı.","Mara ayrıldı.","önce"],
   pl:["On otworzył drzwi.","On odszedł.","wcześniej"],
   sv:["Mara öppnade dörren.","Mara lämnade.","innan"],

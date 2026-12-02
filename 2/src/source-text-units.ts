@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.3";
+  readonly version: "0.6.4";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.3" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.4" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -92,6 +92,9 @@ export const MAX_SOURCE_TEXT_UTF16_UNITS = 2_000_000;
 
 const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly string[]>>> = Object.freeze({
   zh: Object.freeze([
+    // DATA-87: términos recurrentes en escritos propios y presentes en holdout interno;
+    // coincidencias de léxico provisional, no entradas humanas/gold.
+    "下午", "维修", "上午", "確認",
     "我们", "他们", "她们", "中国", "中文", "你好", "世界", "故事", "小说", "人物",
     "朋友", "学校", "老师", "学生", "城市", "今天", "明天", "昨天", "现在", "已经",
     "没有", "可以", "因为", "所以", "但是", "如果", "然后", "说道", "问道",

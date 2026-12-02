@@ -50,3 +50,11 @@
 
 - La primera prueba de simultaneidad no produjo candidato porque el verbo del segundo enunciado («preparó») no estaba en el léxico conservador de acciones; la prueba pretendía evaluar el marcador temporal, no ampliar el léxico de predicados. Se sustituyó por «abrió», forma ya reconocida, manteniendo el alcance de la prueba.
 - Commit correctivo de prueba: `24c3ba1b0fc7b3f1b7e122af76943167a14f3b7b`. La nueva CI queda pendiente de resultado remoto.
+
+
+## 2026-12-02 — orientación inequívoca de relaciones temporales
+
+- Se corrigió un problema de modelado: los campos anteriores podían sugerir que el evento actual siempre era posterior al de referencia, incluso cuando el marcador era «before/antes».
+- Se sustituyeron por `referenceEventId` y `currentEventId`; la relación se define explícitamente desde el evento actual respecto al evento previo de referencia. Así, `before` significa que el evento actual se propone como anterior al de referencia, y `after` como posterior.
+- Prueba sintética añadida para «Antes, ella salió», verificando relación `before`, evidencia de ambos eventos e identidades distintas. Commits: `7feeb8f2305eacd7ce00bab9ad43a7bd7f5c8d0e`, `1570deb7fa451853b418b7f79a26d0e7d2cc732f`, `1a1f534ab3389e9f8473e892670c731c067bcb27`.
+- CI del cambio pendiente de terminar. No se afirma validación final hasta comprobar sus workflows.

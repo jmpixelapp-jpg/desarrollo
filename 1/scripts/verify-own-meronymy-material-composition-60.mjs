@@ -21,7 +21,7 @@ function assertSpan(sentence, span, field) {
 
 export function validateBatch(raw) {
   assert.equal(typeof raw, "string", "La entrada debe ser texto UTF-8");
-  const lines = raw.split(/\\r?\\n/u).filter(Boolean);
+  const lines = raw.split(/\r?\n/u).filter(Boolean);
   const rows = lines.map((line, index) => {
     try { return JSON.parse(line); }
     catch (error) { throw new Error("JSONL inválido en línea " + (index + 1) + ": " + error.message); }

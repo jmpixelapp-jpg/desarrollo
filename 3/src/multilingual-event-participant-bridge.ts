@@ -51,7 +51,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    !["expressed","not-expressed","unknown"].includes(d.participantExpressionStatus)||
    d.evidenceMatch!=="exact-span"||!d.mentionEvidence||!validEvidence(d.mentionEvidence,snapshot)||
    !Array.isArray(d.annotationOrigins)||d.annotationOrigins.length===0||
-   !d.annotationOrigins.every(o=>o==="human-authored"||o==="synthetic-test"))
+   !d.annotationOrigins.every((o:"human-authored"|"synthetic-test")=>o==="human-authored"||o==="synthetic-test"))
    throw new TypeError("Una relación de dependencia contiene campos o evidencia inválidos.");
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();

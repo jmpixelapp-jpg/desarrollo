@@ -255,3 +255,13 @@ test("rejects duplicate finding identifiers and repeated pronoun ranges", () => 
   );
 });
 
+
+
+test("documents that UTF-16 gap is not sentence or discourse distance", () => {
+  const result = adapt(discovery([finding()]));
+  const candidateResult = result.references[0].candidates[0];
+  assert.equal(candidateResult.distanceInUtf16,
+    text.indexOf("Ella") - (text.indexOf("Ana") + "Ana".length));
+  assert.ok(result.limitations.some(item => item.includes("no equivale a distancia entre oraciones")));
+  assert.ok(result.limitations.some(item => item.includes("saliencia discursiva")));
+});

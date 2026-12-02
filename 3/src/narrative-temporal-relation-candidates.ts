@@ -231,7 +231,12 @@ export function identifyNarrativeTemporalRelationCandidates(
   let unresolvedCueCount = 0;
   for (const cue of temporalSignals) {
     const current = bySentence.get(cue.sentenceIndex);
-    if (!current) continue;
+    if (!current) {
+      // El marcador existe, pero la oración no aporta un acontecimiento al que
+      // anclarlo. Contarlo como no resuelto evita ocultar señales sin relación.
+      unresolvedCueCount += 1;
+      continue;
+    }
     eventIdsWithCue.add(current.id);
     const precedingEvents = events.filter(event => event.sentenceIndex < current.sentenceIndex);
     // Se conserva el antecedente más cercano como referencia provisional,

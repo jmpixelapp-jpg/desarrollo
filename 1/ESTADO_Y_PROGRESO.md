@@ -2263,3 +2263,12 @@ Verificación añadida: `scripts/verify-own-language-content-batch-120.mjs`, `te
 ## CONTENIDO-30.2 — corrección de longitud tras primera CI
 
 La primera suite que incluyó el verificador del lote detectó seis textos por debajo del mínimo estructural de 70 unidades UTF-16: cuatro chinos y dos japoneses. Se ampliaron directamente en sus idiomas, conservando los cuatro géneros y sin reducir el umbral del verificador. Revisión local del archivo publicado después de la corrección: 120 registros, 30 códigos, cuatro clases por idioma, perfiles de escritura/dirección coherentes y longitud mínima observada de 73. La CI de repetición corresponde al commit de corrección; no se considera aprobada hasta su conclusión.
+
+
+## CONTENIDO-30.2 — cierre de validación del lote (2026-12-02)
+
+CI #46781343951 sobre el commit `3de83f85ae96253b770e4d17ef1fbfa6a13d091d`: type-check/build de las tres áreas PASS; Área 1 **1127/1127**, Área 2 **936/936**, auditoría QA 30/97 PASS e integración real **23/23** PASS. El nuevo verificador y las cuatro pruebas de CONTENIDO-30.2 quedaron incluidos en Área 1.
+
+El workflow general terminó FAILURE por un único test de Área 3: `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, marcador de simultaneidad de ruso (`ru`, esperado 1, observado 0; suite 1412/1413). No pertenece a los archivos de Área 1 ni al lote de contenido. No se modifica Área 3.
+
+Inventario verificado: lote anterior 90 + lote nuevo 120 = **210 borradores únicos**, siete por idioma base. El lote nuevo tiene 120 IDs únicos, cuatro clases por idioma, longitud mínima 73 y revisión/derechos/privacidad pendientes. No es corpus humano ni gold; no promueve paquetes activos ni contadores RUNTIME/DATA.

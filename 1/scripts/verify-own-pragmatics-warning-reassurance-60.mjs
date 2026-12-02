@@ -93,7 +93,7 @@ export function validateBatch(raw) {
     assert.equal(pair.length, 2, "expected warning and reassurance for " + code);
     assert.equal(pair.filter(row => row.sampleKind === "warning").length, 1);
     assert.equal(pair.filter(row => row.sampleKind === "reassurance").length, 1);
-    assert.equal(pair[0].situationContext, pair[1].situationContext);
+    assert.equal(pair[0].situationContext, pair[1].situationContext, "situationContext mismatch for " + code);
   }
   assert.equal(perKind.get("warning"), 30);
   assert.equal(perKind.get("reassurance"), 30);

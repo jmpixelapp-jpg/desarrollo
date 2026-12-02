@@ -2549,5 +2549,16 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 
 - Se agregaron 60 borradores originales: 30 afirmativos y 30 negativos con marcador confirmatorio final, una pareja por idioma base.
 - Datos/ficha/verificación: `data/own-language-packs/drafts/own-original-confirmation-tags-60-v0.1.0.jsonl`, `docs/OWN_ORIGINAL_CONFIRMATION_TAGS_60.md`, `npm run verify:confirmation-tags` y `tests/own-confirmation-tags-60.test.mjs`.
-- Prevalidación de sesión: 60/60 filas, 30/30 idiomas y spans UTF-16 exactos. Verificador/CI de la revisión publicada pendiente.
+- Prevalidación de sesión: 60/60 filas, 30/30 idiomas y spans UTF-16 exactos. CI #46841259277 confirmó typecheck/build de Carpeta 1 PASS y suite 1.428/1.428 PASS, 0 fallos; verificador DATA-75 PASS (60 filas, 30/30 idiomas, 30 positivas/30 negativas; SHA-256 3949b12851e3f83f0ff0730e3ef58a91b14a3a6d92bf7d90522585c2fb3aad29). El workflow global falló por el build independiente de Carpeta 3; sus pruebas e integración quedaron omitidas.
 - No corpus humano/empírico, no gold, revisión nativa/derechos/privacidad pendientes, fuera de manifiestos; no altera DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CONTENIDO-30 — DATA-76 preguntas retóricas (2026-12-02)
+
+- Datos nuevos: 60 borradores originales candidatos en 30/30 idiomas base: 30 preguntas retóricas evaluativas negativas y 30 preguntas retóricas de afirmación evidente.
+- Datos: data/own-language-packs/drafts/own-original-rhetorical-questions-60-v0.1.0.jsonl; ficha: docs/OWN_ORIGINAL_RHETORICAL_QUESTIONS_60.md.
+- Soporte: scripts/verify-own-rhetorical-questions-60.mjs; tests/own-rhetorical-questions-60.test.mjs; comando npm verify:rhetorical-questions.
+- Prevalidación: 60 filas, 30/30 idiomas, estrategias equilibradas, IDs/textos únicos y spans UTF-16 correctos; 105.365 bytes UTF-8.
+- CI #46842562247 confirmó typecheck/build y suite completa de Carpeta 1: 1.436/1.436 PASS, 0 fallos; verificador PASS, SHA-256 40b6774004206acc7d988463ec8ff56f91977b91cc1776998c8966cfc5de486f.
+- El workflow global terminó en FAILURE por errores TypeScript en el build independiente de Carpeta 3; su suite e integración cruzada quedaron omitidas.
+- Procedencia y límites: borradores originales asistidos por IA, sin datasets de terceros; no corpus humano/empírico, no gold, revisión competente/derechos/privacidad pendientes, sin integración funcional. No cambia DATA-30/RUNTIME-30/COMPRENSIÓN-30.

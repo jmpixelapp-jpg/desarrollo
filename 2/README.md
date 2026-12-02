@@ -19,17 +19,20 @@
 - [DATA-66: segunda carta original en los 97 tags](docs/DATA_66_SECOND_LETTER_ALL_97_TAGS.md)
 - [DATA-67: tercer diálogo original en los 97 tags](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md)
 - [DATA-68: tercera narración corta original en los 97 tags](docs/DATA_68_THIRD_SHORT_PROSE_ALL_97_TAGS.md)
+- [DATA-69: tercera descripción original en los 97 tags](docs/DATA_69_THIRD_DESCRIPTION_ALL_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote DATA-68 contiene **1.067 escritos originales únicos**, once por cada uno de los 97 tags: 330 documentos base (30 idiomas) y 737 regionales (67 variantes). Cada tag tiene ocho escritos literarios (tres narraciones cortas, dos descripciones, dos cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
+El lote DATA-69 contiene **1.164 escritos originales únicos**, doce por cada uno de los 97 tags: 360 documentos base (30 idiomas) y 804 regionales (67 variantes). Cada tag tiene nueve escritos literarios (tres narraciones cortas, tres descripciones, dos cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
 Todo el contenido es original del proyecto creado con asistencia de IA; no se presenta como escritura humana ni gold. No se incorporó material de terceros. No se necesita certificación humana para crear y procesar estos datos propios.
 
 ## Siguiente prioridad
+
+**DATA-70:** tercera carta original para cada uno de los 97 tags; después integrar las 97 piezas al preparador, medir la adquisición y validar la cobertura antes de abrir otra familia.
 
 CI DATA-66 #46837540784 confirmó 873/873 escritos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura/dirección y 1.026/1.026 pruebas Área 2; typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3. CI DATA-67 #46839462706 (commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`) confirmó typecheck/build, suite y auditoría QA 30/97 correctos en Carpeta 2. Las pruebas verificaron 970/970 documentos completos, 30/30 idiomas, 97/97 tags y 291 diálogos (tres por tag), sin discrepancias de escritura/dirección. El workflow global finalizó en failure por el build independiente de Carpeta 3; su suite y la integración 2→3 quedaron omitidas. CI DATA-68 #46841690175, commit `e1f8b45707c40589e5571505892e3b9ab0a2eee0`: typecheck/build independiente de Carpeta 2, suite y auditoría QA 30/97 aprobados. La suite registró 1.028/1.028 pruebas correctas (0 fallos). El observador confirmó 30 idiomas, 97 tags, 330 documentos base, 737 regionales, 1.067/1.067 documentos completos, 0 parciales, 231.299 unidades procesadas, 1.067 textos únicos, 291 narraciones cortas (3/tag), 194 descripciones (2/tag), 194 cartas (2/tag), 291 diálogos (3/tag), 0 discrepancias de escritura y 0 de dirección. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. Ese resultado no corresponde al build, suite ni auditoría de Carpeta 2. La interpretación permanece bloqueada.

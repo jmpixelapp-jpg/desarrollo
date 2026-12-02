@@ -86,3 +86,50 @@ test("rejects a candidate mention from another document revision", () => {
     continuity: continuity(), references: [foreignRevision]
   }), /mismo documento y revisión/u);
 });
+
+test("rejects internally inconsistent continuity occurrence counts and document identities", () => {
+  const base = continuity();
+  const character = base.recurringCharacters[0];
+  const wrongCount = { ...base, recurringCharacters: [{ ...character, documentCount: 3 }] };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: wrongCount, references: [reference()]
+  }), /documentCount no coincide/u);
+
+  const wrongDocument = { ...base, recurringCharacters: [{
+    ...character,
+    occurrences: character.occurrences.map((occurrence, index) => index === 0
+      ? { ...occurrence, evidence: { ...occurrence.evidence, documentId: "foreign-document" } }
+      : occurrence)
+  }] };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: wrongDocument, references: [reference()]
+  }), /metadatos o evidencia incoherentes/u);
+
+  const wrongOccurrenceCount = { ...base, recurringCharacters: [{
+    ...character, occurrenceCount: character.occurrenceCount + 1
+  }] };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: wrongOccurrenceCount, references: [reference()]
+  }), /identidad recurrente/u);
+});
+
+test("rejects non-canonical IDs and candidates that occur after the pronoun", () => {
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [reference({ findingId: " f1 " })]
+  }), /identificador canónico/u);
+
+  const paddedEntity = reference({ candidates: [{
+    ...reference().candidates[0], entityId: " ana "
+  }] });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [paddedEntity]
+  }), /identificador canónico/u);
+
+  const afterPronoun = reference({ candidates: [{
+    entityId: "ana", entityKind: "character",
+    mentionEvidence: { ...evidence("d1", "Ana llegó.", 0), start: 12, end: 15, excerpt: "gó." }
+  }] });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [afterPronoun]
+  }), /debe preceder/u);
+});

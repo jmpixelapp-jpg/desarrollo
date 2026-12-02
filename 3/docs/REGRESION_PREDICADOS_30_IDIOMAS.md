@@ -76,3 +76,9 @@ Se corrigió la agregación del estado global de una anotación en `narrative-pr
 Ahora, si existen estados de lectura en competencia, el resultado global se conserva como `ambiguous`; un conjunto exclusivamente `supported` mantiene ese estado, y un conjunto compuesto solo por lecturas rechazadas queda como `rejected-only`. Los contadores individuales siguen mostrando cada estado de entrada.
 
 La etiqueta `supported` continúa siendo una clasificación aportada por la anotación, no una validación independiente del significado. Esta corrección evita que la agregación oculte alternativas, pero no resuelve cuál lectura es correcta.
+
+## Identidad explícita en atribución de proposiciones
+
+La auditoría de alcance proposicional ahora exige `attributionId` cuando una lectura se atribuye a un personaje o a una fuente externa. Sin ese identificador, la etiqueta podía indicar quién sostiene una proposición sin aportar ninguna referencia trazable a esa entidad o fuente.
+
+La atribución al narrador y la atribución no especificada no requieren un ID externo. Esta validación solo comprueba que la anotación incluya una identidad referencial; no determina automáticamente quién habla, si la fuente es fiable, ni si la proposición es verdadera. Se añadieron pruebas para ambos casos y para las atribuciones que no requieren ID.

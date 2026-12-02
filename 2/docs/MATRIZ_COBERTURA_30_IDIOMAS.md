@@ -1,6 +1,6 @@
 ## DATA-62 — presupuesto limitado sobre las 97 narraciones largas
 
-La prueba integrada del paquete 0.27.0 procesa una narración de cada uno de los 97 tags con `maxCodePoints: 32`. Comprueba `partial`, límite UTF-16 válido, cola literal hasta el final y reporte sin texto fuente. CI pendiente de confirmación.
+La prueba integrada del paquete 0.27.0 procesa una narración de cada uno de los 97 tags con `maxCodePoints: 32`. Comprueba `partial`, límite UTF-16 válido, cola literal hasta el final y reporte sin texto fuente. CI 0.27.0 (#46830680276) confirmó 97/97 casos, 1.022/1.022 pruebas Área 2 y auditoría QA success.
 
 ---
 

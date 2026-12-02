@@ -195,3 +195,8 @@ Se incorporaron 60 borradores originales IA: 30 lecturas distributivas y 30 cole
 ## DATA-107 — aspecto progresivo y habitual en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 eventos en curso y 30 eventos habituales, dos por idioma. Datos `data/own-language-packs/drafts/own-original-aspect-progressive-habitual-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_ASPECT_PROGRESSIVE_HABITUAL_60.md`; verificador `npm run verify:aspect-progressive-habitual`; seis pruebas. Las pistas temporales/aspectuales son candidatas y requieren revisión tipológica. No corpus empírico ni gold; sin integración y revisión humana pendiente.
+
+
+## DATA-108 — cantidad numérica exacta y aproximada (2026-12-02)
+
+Se incorporaron 60 borradores originales IA: 30 expresiones de cantidad exacta y 30 aproximadas, dos por cada idioma base. Datos `data/own-language-packs/drafts/own-original-exact-approximate-quantity-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EXACT_APPROXIMATE_QUANTITY_60.md`; verificador `npm run verify:exact-approximate-quantity`; seis pruebas automatizadas. El lote anota pista de cantidad, numeral y sustantivo contado con offsets UTF-16. No es corpus empírico ni gold; revisión humana pendiente y sin integración.

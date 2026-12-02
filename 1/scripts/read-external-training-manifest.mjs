@@ -140,7 +140,6 @@ function validateTrainingRecord(record, fileEntry, lineNumber) {
         !Number.isSafeInteger(record.sourceSentenceId) || record.sourceSentenceId < 1 ||
         record.recordId !== "tatoeba:" + record.sourceSentenceId ||
         record.sourceSentenceUrl !== "https://tatoeba.org/en/sentences/show/" + record.sourceSentenceId ||
-        record.license !== record.license ||
         !fileEntry.licenses.includes(record.license) ||
         record.licenseUrl !== TATOEBA_LICENSES.get(record.license) ||
         typeof record.contributor !== "string" || record.contributor.trim().length < 2 ||

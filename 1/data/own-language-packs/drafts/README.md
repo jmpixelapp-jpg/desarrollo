@@ -260,3 +260,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 - Prueba: `tests/own-alternative-coordination-resultative-clauses-60.test.mjs`.
 - Comando: `npm run verify:alternative-coordination-resultative-clauses`.
 - No es corpus empírico humano, gold, aprobado ni paquete integrado. CI pendiente.
+
+
+## Parte–todo y composición material — 60 ejemplos / 30 idiomas
+
+`own-original-meronymy-material-composition-60-v0.1.0.jsonl` añade dos clases semánticas no catalogadas como lotes específicos: 30 relaciones de componente estructural–todo y 30 relaciones de artefacto–material constitutivo. Dos filas por cada idioma base, frases redactadas directamente en cada lengua, IDs y oraciones únicas, spans UTF-16. Es borrador original asistido, sin revisión nativa, de derechos o privacidad aprobada, no gold, no corpus humano y sin integración a paquetes. Ver `docs/OWN_ORIGINAL_MERONYMY_MATERIAL_COMPOSITION_60.md`; comando `npm run verify:meronymy-material-composition`.

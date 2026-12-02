@@ -299,3 +299,10 @@ Se publicó `own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 construcc
 ## CI actualizada del lote instrumental/comitativo — 2026-12-02
 
 Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810182436): Área 1 build y suite 1204/1204 PASS (tests del lote 860–863); Área 2 build y suite 986/986 PASS. Auditoría de paquetes lingüísticos, muestras base e ingesta PASS. El único bloqueo global observado está en Área 3: TS1127 en `narrative-event-entity-linking.ts:38`. Mantener el límite de propiedad de carpetas y no modificar archivos ajenos.
+
+
+## Entrega — OWN-BASE-MERONYMY-MATERIAL-COMPOSITION-60 (2026-12-02)
+
+Se incorporaron 60 oraciones originales asistidas por IA en los 30 idiomas base: 30 relaciones parte–todo de componentes de artefactos y 30 relaciones de composición material. Archivo: `data/own-language-packs/drafts/own-original-meronymy-material-composition-60-v0.1.0.jsonl`. Cada idioma tiene dos filas; los textos se redactaron directamente en la lengua objetivo y contienen spans UTF-16 para la oración y las tres unidades anotadas de cada clase.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:meronymy-material-composition`; ficha `docs/OWN_ORIGINAL_MERONYMY_MATERIAL_COMPOSITION_60.md`. La prevalidación de construcción comprobó 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 240 spans exactos. CI queda pendiente hasta inspeccionar el workflow de este commit. Los datos siguen como borradores asistidos, con revisión lingüística, derechos y privacidad pendientes; no corpus humano, no gold, no integración y sin efecto en DATA-30/RUNTIME-30/COMPRENSIÓN-30.

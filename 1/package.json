@@ -59,7 +59,8 @@
     "verify:negation-reciprocity": "node scripts/verify-own-negation-reciprocity-60.mjs",
     "verify:reflexive-causative": "node scripts/verify-own-reflexive-causative-60.mjs",
     "verify:possession-existential": "node scripts/verify-own-possession-existential-60.mjs",
-    "verify:instrumental-comitative": "node scripts/verify-own-instrumental-comitative-60.mjs"
+    "verify:instrumental-comitative": "node scripts/verify-own-instrumental-comitative-60.mjs",
+    "verify:meronymy-material-composition": "node scripts/verify-own-meronymy-material-composition-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -311,3 +311,8 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:meronymy-mat
 ## Entrega — OWN-BASE-RECIPIENT-BENEFACTIVE-60 (2026-12-02)
 
 Se añadieron 60 oraciones originales asistidas por IA: 30 eventos de entrega con destinatario explícito y 30 acciones con participante beneficiario, dos por cada idioma base. Archivo `data/own-language-packs/drafts/own-original-recipient-benefactive-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_RECIPIENT_BENEFACTIVE_60.md`. La prevalidación confirmó 60 filas, 30/30 idiomas, 60 IDs, 60 oraciones y 330 spans UTF-16 correctos. Se añadieron verificador, cuatro pruebas y comando npm. Borradores pendientes de revisión lingüística, derechos y privacidad; no corpus humano ni gold; no paquete integrado. CI de esta entrega pendiente.
+
+
+## Entrega — OWN-BASE-EMOTIONAL-EXPERIENCER-STIMULUS-60 (2026-12-02)
+
+Se añadieron 60 oraciones originales asistidas por IA en los 30 idiomas base: 30 experimentantes emocionales y 30 estímulos que desencadenan una respuesta emocional. Archivo `data/own-language-packs/drafts/own-original-emotional-experiencer-stimulus-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EMOTIONAL_EXPERIENCER_STIMULUS_60.md`. Prevalidación: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 210 spans UTF-16 correctos. Verificador, cuatro pruebas y comando npm añadidos. CI pendiente; borradores sin revisión nativa/derechos/privacidad aprobados, no corpus humano ni gold, sin integración.

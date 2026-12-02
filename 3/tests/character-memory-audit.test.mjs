@@ -285,3 +285,5 @@ test("still flags explicit reliance after forgetting", () => {
   assert.ok(result.reviewItems.some(item =>
     item.reason === "memory-used-after-forgetting"));
 });
+
+test("preserves the declared external source on memory review items",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:mar"),},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.equal(item.sourceId,"speaker:mar");});

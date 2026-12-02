@@ -746,3 +746,10 @@
 - Esto evita convertir una detección de marcador en una afirmación de comprensión semántica plena. La suite y las integraciones deben volver a ejecutarse.
 - Commit de prueba: b2ac1d9eb3efae19496500989eb7b6c1117abc75.
 
+### Corrección del fixture urdu
+
+- CI mostró que el caso urdu usaba `پہلے`, mientras el inventario de marcadores antes registra `اس سے پہلے`. Se sustituyó por la forma inventariada.
+- No se amplía la cobertura declarada ni se cambia el comportamiento del analizador; se alinea el ejemplo con los datos que el módulo realmente declara.
+- La validación completa sigue pendiente.
+- Commit: 3db78d16d25501795f7170cefe0d1771ed60c744.
+

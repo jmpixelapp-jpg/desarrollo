@@ -2162,3 +2162,11 @@ El quinto shard es `written-corpus-30-data67.jsonl`. El preparador 0.32.0 debe l
 Procedencia: originales asistidos por IA, no humanos/no gold y sin terceros. Las escenas regionales son borradores de trabajo y no certifican naturalidad dialectal. G-DATA-30/G-EXTRACT-30 sin cambios; interpretación BLOQUEADA.
 
 **CI DATA-67:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.
+
+## DATA-68 — tercera narración corta en los 97 tags (2026-12-02)
+
+Se añadieron 97 narraciones cortas originales de un párrafo, una por cada tag (30 base y 67 regionales), guardadas en el sexto shard `written-corpus-30-data68.jsonl`. Los textos tienen IDs propios, son únicos y se declararon como contenido original asistido por IA, no humano/no gold y sin terceros.
+
+Total objetivo: **1.067 escritos**, 330 base + 737 regionales, once por tag. Distribución: tres narraciones cortas, dos descripciones, tres diálogos, dos cartas y una narración larga; 776 literarios y 291 dialogales. El preparador consume seis shards y la suite se amplió para verificar 97/97 nuevas muestras y su adquisición.
+
+**CI DATA-68:** pendiente. No declarar los 1.067 como adquisición completa hasta confirmar el run del commit final. No cambiar otras carpetas ni habilitar interpretación.

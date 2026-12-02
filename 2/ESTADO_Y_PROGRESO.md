@@ -2070,3 +2070,8 @@ Se corrigieron dos defectos de aceptación observados en CI DATA-59: el ejecutor
 La comprobación del JSONL actualizado registra 97/97 narraciones con exactamente tres párrafos, 134 párrafos nuevos y 485 textos únicos. La ejecución integrada de adquisición y la suite completa deben confirmar 485/485 completos antes de anotar éxito CI.
 
 Procedencia: contenido original asistido por IA, no humano/no gold y sin terceros. No incrementa gates humanos/gold ni certifica dialectos. `G-DATA-30` y `G-EXTRACT-30` no cambian; interpretación BLOQUEADA.
+
+
+### DATA-60 — cierre de CI de adquisición 485 escritos
+
+Run [46828799383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46828799383), HEAD de Área 2 `366240bd787b972ac66dced69619b249e328f063): **30 idiomas, 97 variantes, 485 documentos únicos (150 base + 335 regionales), 485/485 completos, 0 parciales, 142.271 unidades procesadas, 0 conflictos de script y 0 de dirección**. La suite de Área 2 aprobó **1.021/1.021 pruebas (0 fallos)**; typecheck/build Área 2 y auditoría QA 30/97: success. La ejecución completa del workflow quedó failure por el build independiente de Área 3; por esa causa sus pruebas y el test de integración fueron omitidos. No se modificó Área 3. La evidencia de este run confirma la adquisición técnica de los 485 textos; no certifica autoría humana, dialecto, naturalidad ni calidad gold. DATA-60 mantiene gates G-DATA-30/G-EXTRACT-30 sin cambio e interpretación BLOQUEADA.

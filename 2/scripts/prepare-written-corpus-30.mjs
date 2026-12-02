@@ -219,6 +219,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
   const aggregateAcquisitionSignals = items => {
     const graphemeClusters = sumMetric(items, item => item.graphemes?.clusterCount);
     const unresolvedRuns = sumMetric(items, item => item.textUnits?.unresolvedRuns);
+    const unresolvedGraphemes = sumMetric(items, item => item.textUnits?.unresolvedGraphemeCount);
+    const unresolvedCodePoints = sumMetric(items, item => item.textUnits?.unresolvedCodePointCount);
     return ({
     documents: items.length,
     completeDocuments: items.filter(item => item.status === "complete").length,
@@ -258,6 +260,11 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       unresolvedRuns,
       unresolvedRunsPer1000Graphemes: graphemeClusters
         ? Number((unresolvedRuns * 1000 / graphemeClusters).toFixed(2))
+        : 0,
+      unresolvedGraphemes,
+      unresolvedCodePoints,
+      unresolvedGraphemesPer1000Graphemes: graphemeClusters
+        ? Number((unresolvedGraphemes * 1000 / graphemeClusters).toFixed(2))
         : 0,
       punctuation: sumMetric(items, item => item.textUnits?.punctuation),
       whitespace: sumMetric(items, item => item.textUnits?.whitespace),

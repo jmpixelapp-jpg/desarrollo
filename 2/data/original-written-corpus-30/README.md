@@ -18,7 +18,7 @@ Desde la raíz del repositorio:
 
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
-- exige cinco géneros para cada código base y cada variante regional;
+- exige siete escritos para cada código base y cada variante regional (dos narraciones cortas, dos diálogos, descripción, carta y narración larga);
 - valida 679 IDs de documento/fuente y 679 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
@@ -31,13 +31,13 @@ Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las 
 
 Contenido original del proyecto creado con asistencia de IA. No es escritura humana ni gold y no se presenta como tal. No se incorporó contenido de terceros. No se requiere certificación humana para crear, almacenar, procesar y utilizar estos datos propios.
 
-## CI DATA-63
+## CI DATA-61
 
 Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224) confirmó 582/582 escritos completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura/dirección y 1.021/1.021 pruebas de Área 2 aprobadas. El build independiente de Área 3 falló fuera del alcance de esta carpeta.
 
 ## Siguiente trabajo
 
-Ampliar los escritos por género/tag y probar lotes grandes con presupuestos distintos, offsets UTF-16 y colas parciales por capa. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+Confirmar CI DATA-64 para 679 escritos. Después, ampliar la descripción con una segunda muestra original e independiente para cada uno de los 97 tags y procesar las 97 entradas con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
 
 
 ## Estructura larga DATA-60

@@ -44,7 +44,7 @@ test("rejects temporal or causal links that cross document boundaries",()=>{
 });
 test("rejects character index references to impacts outside its document report",()=>{
  const r1=report("c1","Texto uno","e1","ana");
- r1.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto uno")}];
+ r1.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto uno")}];r1.events[0].impactIds=["impact-one"];
  r1.characters[0]={...r1.characters[0],sourceImpactIds:["impact-one"]};r1.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:["impact-one"],identityStatus:"upstream-id-unverified"});
  const r2=report("c2","Texto dos","e2","bob");
  r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
@@ -64,7 +64,7 @@ test("rejects collisions in composed scoped character IDs across document and ch
 
 test("rejects impact indexes assigned to the wrong source or target character",()=>{
  const r=report("c1","Texto","e1","ana");
- r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];
+ r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];r.events[0].impactIds=["impact-one"];
  r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:["impact-one"],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/impacto fuente no pertenece/u);
  r.characters[1]={...r.characters[1],sourceImpactIds:[],targetImpactIds:["impact-one"]};
@@ -99,4 +99,36 @@ test("requires every impact to appear in both participant indexes",()=>{
  r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};
  r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/no figura en el índice destino/u);
+});
+
+test("requires temporal edge indexes to match both event endpoints",()=>{
+ const r=report("c1","Texto","e1","ana");
+ const second={...r.events[0],eventId:"e2",evidence:evidence("c1","Texto")};
+ r.events.push(second);r.characters[0]={...r.characters[0],cooccurringEventIds:["e1","e2"]};
+ r.events[0]={...r.events[0],outgoingTemporalRelationIds:["time-1"]};
+ r.temporalEdges=[{relationId:"time-1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",referenceEventCandidateIds:[],evidence:evidence("c1","Texto")}];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/índices de entrada y salida/u);
+});
+test("rejects event indexes that point to nonexistent temporal or causal edges",()=>{
+ const temporal=report("c1","Texto","e1","ana");
+ temporal.events[0].outgoingTemporalRelationIds=["missing-time"];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[temporal]}),/índice temporal saliente/u);
+ const causal=report("c1","Texto","e1","ana");
+ causal.events[0].incomingCausalLinkIds=["missing-cause"];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[causal]}),/índice causal entrante/u);
+});
+test("requires causal edge indexes to match both event endpoints",()=>{
+ const r=report("c1","Texto","e1","ana");
+ const second={...r.events[0],eventId:"e2",evidence:evidence("c1","Texto")};
+ r.events.push(second);r.characters[0]={...r.characters[0],cooccurringEventIds:["e1","e2"]};
+ r.events[0]={...r.events[0],outgoingCausalLinkIds:["cause-1"]};
+ r.causalEdges=[{linkId:"cause-1",causeEventId:"e1",effectEventId:"e2",relation:"causes",status:"supported",evidence:evidence("c1","Texto")}];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/índices de entrada y salida/u);
+});
+test("requires each event impact index to list the impact assigned to it",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];
+ r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};
+ r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:["impact-one"],identityStatus:"upstream-id-unverified"});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/no figura en el índice de impactos de su evento/u);
 });

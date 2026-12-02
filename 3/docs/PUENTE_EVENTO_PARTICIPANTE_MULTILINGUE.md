@@ -30,3 +30,8 @@ Los fixtures sintéticos cubren coincidencia exacta, ambigüedad, relaciones no 
 ## Límites
 
 La validación acredita que los spans coinciden literalmente con el snapshot suministrado; no demuestra que las etiquetas sintácticas o semánticas sean lingüísticamente correctas. Los fixtures sintéticos no constituyen corpus humano ni validación de cobertura para los 30 idiomas.
+
+
+## Identidad del informe de eventos
+
+El puente también exige que los metadatos de proyecto, documento y revisión del informe evento–entidad coincidan con el snapshot y con el informe de dependencias. Antes se validaban los spans de evidencia, pero no esa identidad declarada del informe completo. Se añadieron pruebas para documento y revisión discordantes.

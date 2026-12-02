@@ -152,3 +152,10 @@ test("uses line breaks as conservative paragraph boundaries in Thai text",()=>{
  assert.equal(result.sentenceCount,2);
  assert.deepEqual(result.sentences.map(x=>x.text),["เขาเปิดประตู","เธอเดินออกไป"]);
 });
+
+test("rejects non-canonical request, project and document identifiers",()=>{
+ const valid=make("es","Mara abrió la puerta.");
+ assert.throws(()=>analyzeNarrativeSignals({...valid,requestId:" request "}),/requestId/u);
+ assert.throws(()=>analyzeNarrativeSignals({...valid,snapshot:{...valid.snapshot,projectId:" project "}}),/snapshot.projectId/u);
+ assert.throws(()=>analyzeNarrativeSignals({...valid,snapshot:{...valid.snapshot,documentId:"doc-".padEnd(258,"x")}}),/snapshot.documentId/u);
+});

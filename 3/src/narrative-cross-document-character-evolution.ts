@@ -6,7 +6,7 @@ export const NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION = "0.1.0" as c
 export interface CharacterEvolutionDocumentOrder { readonly documentId:string; readonly revision:number; readonly documentOrder:number; }
 export interface CrossDocumentCharacterFacet {
  readonly eventId:string; readonly documentId:string; readonly revision:number; readonly documentOrder:number;
- readonly kind:CharacterStateFacet["kind"]; readonly itemIds:readonly string[]; readonly sourceCharacterIds:readonly string[];
+ readonly kind:CharacterStateFacet["kind"]; readonly itemIds:readonly string[]; readonly sourceCharacterIds:readonly string[]; readonly timelineId?:string;
  readonly classification:string; readonly status:"supported"|"ambiguous"|"review-required"; readonly evidence:CharacterStateFacet["evidence"];
 }
 export interface CrossDocumentCharacterEvolutionGroup {
@@ -82,7 +82,7 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
     const key=event.evidence.documentId;
     const list=perDocument.get(key)??[];
     list.push(Object.freeze({eventId:event.eventId,documentId:key,revision:event.evidence.revision,documentOrder:order.get(key)!,
-      kind:facet.kind,itemIds:Object.freeze([...facet.itemIds]),sourceCharacterIds:Object.freeze([...facet.characterIds]),
+      kind:facet.kind,itemIds:Object.freeze([...facet.itemIds]),sourceCharacterIds:Object.freeze([...facet.characterIds]),...(facet.timelineId?{timelineId:facet.timelineId}:{}),
       classification:facet.classification,status:facet.status,evidence:Object.freeze({...facet.evidence})}));
     perDocument.set(key,list);byGroup.set(groupId,perDocument);
    }

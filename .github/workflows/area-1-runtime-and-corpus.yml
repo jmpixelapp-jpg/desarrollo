@@ -79,8 +79,8 @@ jobs:
               sourceLanguageCode: error.sourceLanguageCode,
               license: error.license,
               message: String(error.message ?? "unknown acquisition error")
-                .replace(/Bearer\\s+\\S+/giu, "Bearer [redacted]")
-                .replace(/https?:\\/\\/[^\\s]+/gu, "[external URL redacted]")
+                .replace(/Bearer\s+\S+/giu, "Bearer [redacted]")
+                .replace(/https?:\/\/[^\s]+/gu, "[external URL redacted]")
                 .slice(0, 240)
             })),
             auditStatus: audit.status,

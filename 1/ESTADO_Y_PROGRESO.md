@@ -2272,3 +2272,12 @@ CI #46781343951 sobre el commit `3de83f85ae96253b770e4d17ef1fbfa6a13d091d`: type
 El workflow general terminó FAILURE por un único test de Área 3: `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, marcador de simultaneidad de ruso (`ru`, esperado 1, observado 0; suite 1412/1413). No pertenece a los archivos de Área 1 ni al lote de contenido. No se modifica Área 3.
 
 Inventario verificado: lote anterior 90 + lote nuevo 120 = **210 borradores únicos**, siete por idioma base. El lote nuevo tiene 120 IDs únicos, cuatro clases por idioma, longitud mínima 73 y revisión/derechos/privacidad pendientes. No es corpus humano ni gold; no promueve paquetes activos ni contadores RUNTIME/DATA.
+
+
+## 2026-12-02 — CONTEXTUAL-LEXICON-180: seis conceptos nuevos en 30 idiomas
+
+Se añadió `data/own-language-packs/drafts/own-contextual-lexicon-6x30-v0.1.0.jsonl` con **180 entradas**: seis conceptos léxicos nuevos por cada uno de los 30 idiomas base. Los conceptos son `COMPASS`, `HAND_LANTERN`, `FOOTPRINT_MARK`, `DOOR_HINGE`, `WATER_RIPPLE` y `WHISPER`. Cada fila incluye lema, POS, definición contextual y ejemplo original en la lengua objetivo, escritura/dirección y procedencia asistida explícita.
+
+IDs `{code}-{concept}-004`. El lote permanece en drafts y no cambia manifest.resources. La verificación compara entryId, conceptId y lemma con los 80 registros léxicos previos de cada idioma (core v0.1, activo v0.2 y borrador v0.3); cualquier solapamiento detiene la validación. Se añade script, cuatro tests y comando `npm run verify:contextual-lexicon-180`.
+
+Revisión por hablantes competentes, derechos y privacidad: pendientes; corpus empírico y gold: cero; integración a paquetes: false. Typecheck/build/CI del lote: pendiente de ejecución.

@@ -218,8 +218,15 @@ test("DATA-52 rechaza variantes incompatibles, revisiones ajenas y duplicados", 
   assert.equal(variantRun.status, "failed");
   assert.match(variantRun.stages[0].error, /no pertenece al idioma base/u);
 
-  const stale = { ...baseDocument, revision: 2 };
-  const staleRun = await runAcquisition([stale]);
+  const { plan: stalePlan, initialArtifacts: staleArtifacts } = buildInput([baseDocument]);
+  staleArtifacts[0].payload.documents = [{ ...baseDocument, revision: 2 }];
+  const staleRun = await executeNarrativeExecutionPlan({
+    executionId: "data52-stale-revision",
+    plan: stalePlan,
+    initialArtifacts: staleArtifacts,
+    handlers: getBuiltInNarrativeHandlers(stalePlan.includedModuleIds),
+    now: monotonicClock()
+  });
   assert.equal(staleRun.status, "failed");
   assert.match(staleRun.stages[0].error, /no coincide con los documentos\/revisiones/u);
 

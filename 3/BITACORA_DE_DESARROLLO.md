@@ -860,3 +860,14 @@
 - Commits: concordancia `93a9048b1c5f2066c64fc771908f360ed69c5782`; pruebas `e0ca879126d2f12bcca6d14c210c4d4a192d3ed6`; documentación `17edcb972a442453e3fb7f887fc11ab62398a03a`.
 - No se ejecutaron typecheck/build/tests; no hay confirmación CI. Los fixtures son sintéticos y no acreditan comprensión lingüística humana.
 - Siguiente tarea: seguir la cadena de consumidores, verificar invocadores y ejecutar la suite completa con el entorno CI disponible.
+
+
+## 2026-12-02 — endurecimiento de concordancia de participantes de marco
+
+- Auditoría de `multilingual-event-frame-concordance.ts`: se detectó que `ambiguousEventIds` omitía asociaciones ambiguas cuando sí existía una coincidencia de span. Ahora el estado ambiguo de origen se conserva siempre.
+- Antes del cruce se validan todos los participantes de todos los marcos, no solo los del marco que coincide con un evento. La evidencia se contrasta con el snapshot original incluso cuando el marco queda sin asociación.
+- Se rechazan participantes expresados sin evidencia y la reutilización de un `participantId` entre proposiciones.
+- Pruebas sintéticas añadidas: propagación de ambigüedad, evidencia falsificada en marco no asociado, span ausente en participante expresado e ID duplicado entre proposiciones.
+- Commits: motor `5fc07e90227fe844686c2649e1f0fcb30d56a4f5`; pruebas `55848c0174885ee67e4f5149e810a7842020a07f`; documentación `5568e6818c1e39545145371e307f7d8919a63b06`.
+- No se ejecutaron tests/typecheck/build ni hay confirmación CI. Los fixtures son sintéticos y no acreditan validación lingüística de 30 idiomas.
+- Próximo paso: auditar contrato y consumidores del informe de concordancia, y conseguir ejecución de suite antes de declararlo integrado.

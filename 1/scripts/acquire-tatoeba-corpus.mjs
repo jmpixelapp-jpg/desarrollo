@@ -14,6 +14,7 @@ const REGISTRY_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "s
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "tatoeba");
 const API_HOST = "api.tatoeba.org";
 const API_PATH = "/v1/sentences";
+const sourceLanguageCode = (language) => language.tatoebaCode ?? language.iso639_3;
 const ALLOWED_LICENSES = Object.freeze(["CC0 1.0", "CC BY 2.0 FR"]);
 export const LICENSE_URLS = Object.freeze({
   "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",

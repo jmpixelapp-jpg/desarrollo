@@ -52,6 +52,11 @@ function sameEvidenceProject(evidence: TextEvidence, projectId: string, label: s
     throw new RangeError(label + " no tiene evidencia válida del proyecto indicado.");
   }
 }
+function requireSameSnapshot(a: TextEvidence, b: TextEvidence, label: string): void {
+  if (a.projectId !== b.projectId || a.documentId !== b.documentId || a.revision !== b.revision) {
+    throw new RangeError(label + " debe pertenecer al mismo snapshot.");
+  }
+}
 
 /**
  * Integra historiales explícitos de roles y relaciones con enlaces de coaparición de eventos.
@@ -76,7 +81,10 @@ export function buildNarrativeCharacterContextDossiers(input: {
     canonicalId(timeline.entityId, "role.entityId");
     if (roleByEntity.has(timeline.entityId)) throw new RangeError("El informe de roles repite entityId.");
     roleByEntity.set(timeline.entityId, timeline);
-    for (const occurrence of timeline.occurrences) sameEvidenceProject(occurrence.claim.evidence, input.projectId, "role.evidence");
+    for (const occurrence of timeline.occurrences) {
+      if (occurrence.claim.entityId !== timeline.entityId) throw new RangeError("La ocurrencia de rol no corresponde a su entityId de trayectoria.");
+      sameEvidenceProject(occurrence.claim.evidence, input.projectId, "role.evidence");
+    }
     for (const transition of timeline.transitions) {
       sameEvidenceProject(transition.fromEvidence, input.projectId, "role.transition.fromEvidence");
       sameEvidenceProject(transition.toEvidence, input.projectId, "role.transition.toEvidence");
@@ -89,7 +97,15 @@ export function buildNarrativeCharacterContextDossiers(input: {
     if (timeline.sourceEntityId === timeline.targetEntityId) throw new RangeError("Relación reflexiva no admitida.");
     for (const occurrence of timeline.occurrences) {
       const c = occurrence.claim;
+      if (c.sourceEntityId !== timeline.sourceEntityId || c.targetEntityId !== timeline.targetEntityId) {
+        throw new RangeError("La ocurrencia de relación no corresponde al par de la trayectoria.");
+      }
       for (const e of [c.sourceEvidence, c.targetEvidence, c.relationEvidence]) sameEvidenceProject(e, input.projectId, "relation.evidence");
+      requireSameSnapshot(c.sourceEvidence, c.targetEvidence, "sourceEvidence/targetEvidence");
+      requireSameSnapshot(c.sourceEvidence, c.relationEvidence, "sourceEvidence/relationEvidence");
+    }
+    for (const transition of timeline.transitions) {
+      for (const e of [...transition.fromEvidence, ...transition.toEvidence]) sameEvidenceProject(e, input.projectId, "relation.transition.evidence");
     }
     for (const [entityId, otherEntityId, direction] of [
       [timeline.sourceEntityId, timeline.targetEntityId, "outgoing"],
@@ -120,6 +136,7 @@ export function buildNarrativeCharacterContextDossiers(input: {
     }
     sameEvidenceProject(link.eventEvidence, input.projectId, "event.eventEvidence");
     sameEvidenceProject(link.mentionEvidence, input.projectId, "event.mentionEvidence");
+    requireSameSnapshot(link.eventEvidence, link.mentionEvidence, "event/mention evidence");
     eventIds.add(link.eventId);
     if (link.status === "ambiguous") ambiguousEventLinkCount += 1;
     const list = eventsByEntity.get(link.entityId) ?? [];

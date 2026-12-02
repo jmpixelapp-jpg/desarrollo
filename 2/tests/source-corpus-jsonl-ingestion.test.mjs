@@ -366,7 +366,7 @@ test("la ruta normal conserva la garantía no autenticada aunque el manifiesto d
 
 
 test("incluye puntuación en los recibos JSONL y declara parcialidad por presupuesto",()=>{
-  const rows=validRows().map(item=>({...item,text:"Texto, con signo? y final."}));
+  const rows=validRows().map((item,index)=>({...item,text:"Texto, con signo? y final " + ["A","B","C"][index] + "."}));
   const text=jsonl(rows);
   const result=ingestSourceCorpusJsonlResource(makeResource(text));
   assert.ok(result.documents.every(item=>item.familyCounts["punctuation-mark"]===3));

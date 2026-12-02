@@ -626,3 +626,7 @@ El módulo `src/source-language-variant-acquisition.ts` clasifica los 97 tags y 
 **Siguiente P0:** obtener documentos originales propios autorizados para cada variante y usar recibos de DATA-47 para identificar brechas. Construir perfiles regionales adicionales solo a partir de señales verificables en muestras propias, con fixtures QA diferenciados de corpus humano y revisión competente. No inventar dialectos, revisiones o muestras humanas y no iniciar interpretación. G-DATA-30/G-EXTRACT-30 siguen 0/30.
 
 Documentación: `docs/DATA_48_VARIANT_AWARE_ACQUISITION_PROFILES_0.1.0.md`. Confirmar CI del HEAD exacto antes de declarar aceptación.
+
+### Resultado CI DATA-48
+
+Área 2 quedó validada en [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`: build/typecheck success, suite completa success, auditoría QA 30/97 success. El workflow conjunto falló en las pruebas/integración de Área 3; no editar esa carpeta como parte de esta continuidad. G-DATA-30/G-EXTRACT-30 se mantienen 0/30.

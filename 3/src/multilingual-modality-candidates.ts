@@ -73,6 +73,16 @@ function bounds(text:string,start:number,end:number):{start:number;end:number}{
  while(right>left&&/\s/u.test(text.charAt(right-1)))right--;
  return {start:left,end:right};
 }
+function codePointBefore(text:string,index:number):string|undefined{
+ if(index<=0)return undefined;
+ let start=index-1;const last=text.charCodeAt(start);
+ if(last>=0xdc00&&last<=0xdfff&&start>0){const previous=text.charCodeAt(start-1);if(previous>=0xd800&&previous<=0xdbff)start--;}
+ return text.slice(start,index);
+}
+function codePointAt(text:string,index:number):string|undefined{
+ if(index<0||index>=text.length)return undefined;
+ const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
+}
 function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"und">):number[]{
  const suffix=form.startsWith("-"),needle=suffix?form.slice(1):form;
  const escaped=needle.replace(/[|\\{}()[\]^$+*.?]/g,"\\$&");
@@ -81,9 +91,8 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
  const inside=["zh","ja","th","ko"].includes(language);
  while((match=re.exec(text))!==null){
   const start=match.index,end=start+match[0].length;
-  const before=start>0?Array.from(text.slice(0,start)).at(-1):undefined;
-  const after=Array.from(text.slice(end))[0];
-  const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
+  const before=codePointBefore(text,start),after=codePointAt(text,end);
+  const first=codePointAt(match[0],0),last=codePointBefore(match[0],match[0].length);
   const validSuffix=suffix&&language==="tr"&&wordLike(before)&&!wordLike(after);
   if(validSuffix||(!suffix&&(inside||((!wordLike(first)||!wordLike(before))&&(!wordLike(last)||!wordLike(after))))))out.push(start);
  }
@@ -91,9 +100,12 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
 }
 /** Detecta pistas léxicas modales; no determina fuerza, alcance ni lectura contextual. */
 export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):MultilingualModalityScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
+ if(!snapshot||typeof snapshot.text!=="string"||
+  typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||snapshot.projectId!==snapshot.projectId.trim()||snapshot.projectId.length>256||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||snapshot.documentId!==snapshot.documentId.trim()||snapshot.documentId.length>256||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ if(snapshot.text.length>2_000_000)throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
+ if(typeof snapshot.language!=="string"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:Omit<ModalityCandidate,"categoryAmbiguity"|"lexicalContextRisk">[]=[];
  for(const kind of ["possibility","obligation","permission"] as const){
   const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
@@ -101,8 +113,8 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
    const matchedForm=form.startsWith("-")?form.slice(1):form;
    const end=start+matchedForm.length,excerpt=snapshot.text.slice(start,end);
    if(normalize(excerpt)!==normalize(matchedForm))continue;
-   const before=start>0?Array.from(snapshot.text.slice(0,start)).at(-1):undefined;
-   const after=Array.from(snapshot.text.slice(end))[0];
+   const before=codePointBefore(snapshot.text,start);
+   const after=codePointAt(snapshot.text,end);
    const matchContext=(form.startsWith("-")&&language==="tr")||(!wordLike(before)&&!wordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
    const segment=bounds(snapshot.text,start,end);

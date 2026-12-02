@@ -372,3 +372,9 @@
 
 - Se reforzó `narrative-temporal-relation-candidates.ts`: las evidencias de oración, señal y acontecimiento deben tener IDs documentales canónicos, revisión entera segura no negativa, offsets enteros y longitud UTF-16 exacta. Todas las oraciones del informe deben pertenecer al mismo snapshot. Las señales que cortan un par sustituto Unicode quedan rechazadas.
 - Se añadieron regresiones sintéticas para fragmentos con longitud inconsistente, revisión inválida y evidencia temporal que comienza en un sustituto aislado. Commits: motor `343088c2ee9dc99b6e7d443182b8db9dcb7bfd0b`, refuerzo Unicode `2eeceb902380edf9c7fddd6e764c598a0a524fcf`; pruebas `5c27fce5973651220954ac81987d49a80d12d146`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — IDs canónicos en análisis de señales narrativas
+
+- Se endureció `narrative-signal-analysis.ts`: `requestId`, `snapshot.projectId` y `snapshot.documentId` ahora deben ser IDs no vacíos, sin espacios exteriores y con máximo de 256 unidades. Se mantiene la revisión como entero seguro no negativo.
+- Se optimizó la selección de marcadores temporales para calcular las coincidencias de la oración una sola vez, conservando la preferencia por el marcador más largo cuando hay solapamiento.
+- Se añadieron pruebas sintéticas de IDs con espacios exteriores y longitud excesiva. Commits: motor `26cdb05536933038495cd900f058a84c39042a33`; prueba `3f3fbeae8afcaa12cfc64ae7fbbb26f39eacdfa9`. Pruebas no ejecutadas; CI no confirmado.

@@ -88,9 +88,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
     e.start >= 0 && e.end > e.start && e.end <= sentencesTextLength &&
     typeof e.excerpt === "string";
-  const events = [...report.eventCandidates].sort((a,b) =>
-    a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end
-  );
+  const events = [...report.eventCandidates];
   const bySentence = new Map<number, NarrativeEventCandidate>();
   const eventIds = new Set<string>();
   for (const event of events) {
@@ -113,8 +111,8 @@ export function identifyNarrativeTemporalRelationCandidates(
     }
     bySentence.set(event.sentenceIndex, event);
   }
-  const temporalSignals = report.signals.filter(signal => signal?.kind === "temporal")
-    .sort((a,b) => a.evidence.start - b.evidence.start);
+  events.sort((a,b) => a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end);
+  const temporalSignals = report.signals.filter(signal => signal?.kind === "temporal");
   const signalIds = new Set<string>();
   for (const signal of temporalSignals) {
     if (!signal || typeof signal.id !== "string" || !signal.id.trim() ||
@@ -137,6 +135,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     }
     signalIds.add(signal.id);
   }
+  temporalSignals.sort((a,b) => a.evidence.start - b.evidence.start);
   const relations: NarrativeTemporalRelationCandidate[] = [];
   const eventIdsWithCue = new Set<string>();
   let unresolvedCueCount = 0;

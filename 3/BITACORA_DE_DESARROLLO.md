@@ -1,3 +1,17 @@
+## 2026-12-01 — Verificación de puertas previas y bloqueo honesto de COMPRENSIÓN-30
+
+**Objetivo:** decidir la siguiente tarea de Área 3 a partir de la arquitectura maestra y evidencia vigente de las áreas productoras, evitando ampliar trabajo secundario antes de las fases obligatorias.
+
+**Revisión:** Área 1 declara catálogo/recorrido smoke 30/30, pero aceptación integral RUNTIME-30 pendiente. Área 2 declara G-EXTRACT-30 0/30, corpus literario/dialogal humano recibido 0 e interpretación bloqueada. La arquitectura fija RUNTIME-30 → DATA-30 → COMPRENSIÓN-30. No se asume que un smoke test o CI técnica supere una puerta lingüística/de adquisición.
+
+**Decisión:** Área 3 no añade nuevos analizadores narrativos ni incrementa el contador COMPRENSIÓN-30. Se registra el bloqueo y sus criterios de desbloqueo en `docs/BLOQUEO_COMPRENSION_30_PUERTAS_PREVIAS.md`. Se conserva el código ya implementado como disponible/no validado en 30 idiomas.
+
+**Alcance de cambios:** solo documentación de `3/`; no se modificaron carpetas 1 ni 2, no se descargaron fuentes ni se añadieron dependencias.
+
+**Validación:** comprobación estática de archivos versionados. No se ejecutaron pruebas de código porque no se modificó código. Esta revisión no inspecciona datos privados ni sustituye CI de las áreas productoras.
+
+**Siguiente paso:** revisar los estados/contratos de Área 1 y Área 2 cuando se actualicen; iniciar integración de comprensión únicamente cuando ambas puertas estén demostradas y los DTOs versionados estén disponibles.
+
 ## 2026-12-01 — Puente de hallazgos editoriales hacia coherencia global
 
 **Objetivo:** elevar la demo de coherencia global desde un DTO de observaciones fabricadas en el script a un recorrido que pruebe la conversión del modelo editorial público.

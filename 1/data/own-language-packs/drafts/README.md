@@ -193,3 +193,16 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - Concesión/finalidad (`own-original-concessive-purpose-60-v0.1.0.jsonl`): CI [#46803023046](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803023046), Carpeta 1 typecheck/build PASS y suite **1168/1168 PASS**.
 
 Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presentar las tandas como aprobadas lingüísticamente: son borradores IA pendientes de revisión competente, derechos y privacidad.
+
+
+
+## OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
+
+- Archivo: `own-original-information-structure-reported-speech-60-v0.1.0.jsonl`.
+- 60 filas, 30 idiomas base, dos por idioma: tópico–comentario y discurso indirecto.
+- Procedencia: borradores originales asistidos por IA, escritos directamente en la lengua objetivo; revisión nativa/derechos/privacidad pendientes.
+- Prevalidación de generación: IDs únicos y spans UTF-16 exactos; 99.131 bytes UTF-8.
+- Verificador: `scripts/verify-own-information-structure-reported-speech-60.mjs`.
+- Prueba: `tests/own-information-structure-reported-speech-60.test.mjs`.
+- Comando: `npm run verify:information-structure-reported-speech`.
+- No es corpus empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI no se ejecutaron en la sesión de publicación.

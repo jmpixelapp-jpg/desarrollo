@@ -133,3 +133,35 @@ test("rejects non-canonical IDs and candidates that occur after the pronoun", ()
     continuity: continuity(), references: [afterPronoun]
   }), /debe preceder/u);
 });
+
+test("rejects evidence whose UTF-16 excerpt length disagrees with its offsets", () => {
+  const badPronoun = reference({
+    pronounEvidence: { ...reference().pronounEvidence, excerpt: "Ella!" }
+  });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [badPronoun]
+  }), /evidencia válida/u);
+
+  const badMention = reference({ candidates: [{
+    ...reference().candidates[0],
+    mentionEvidence: { ...evidence("d1", "Ana llegó.", 0), excerpt: "A" }
+  }] });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [badMention]
+  }), /evidencia válida/u);
+
+  const base = continuity();
+  const character = base.recurringCharacters[0];
+  const malformedOccurrence = {
+    ...base,
+    recurringCharacters: [{
+      ...character,
+      occurrences: character.occurrences.map((occurrence, index) => index === 0
+        ? { ...occurrence, evidence: { ...occurrence.evidence, excerpt: "A" } }
+        : occurrence)
+    }]
+  };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformedOccurrence, references: []
+  }), /metadatos o evidencia incoherentes/u);
+});

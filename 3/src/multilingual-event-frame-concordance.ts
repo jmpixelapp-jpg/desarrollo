@@ -40,10 +40,37 @@ export function compareMultilingualEventFrameParticipants(input:{
  if(!snapshot||typeof snapshot.text!=="string"||!events||!frames||events.version!=="0.2.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
   throw new TypeError("Se requieren informes compatibles de participantes de eventos y marcos proposicionales.");
  if(snapshot.projectId!==events.projectId||snapshot.documentId!==events.documentId||snapshot.revision!==events.revision||
-  snapshot.projectId!==frames.projectId||snapshot.documentId!==frames.documentId||snapshot.revision!==frames.revision)
+  snapshot.projectId!==frames.projectId||snapshot.documentId!==frames.documentId||snapshot.revision!==frames.revision||
+  snapshot.language!==frames.language)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión.");
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
- for(const p of frames.propositions){if(!p||!p.frame||!p.propositionEvidence||propositionMap.has(p.propositionId))throw new TypeError("Marco proposicional ausente o propositionId duplicado.");propositionMap.set(p.propositionId,p);}
+ let recomputedExpressed=0;
+ for(const p of frames.propositions){
+  if(!p||typeof p.propositionId!=="string"||!p.propositionId||p.propositionId.trim()!==p.propositionId||
+   !p.frame||p.frame.propositionId!==p.propositionId||p.frame.documentId!==snapshot.documentId||
+   p.frame.revision!==snapshot.revision||p.frame.language!==snapshot.language||
+   !["human-authored","synthetic-test"].includes(p.frame.annotationOrigin)||
+   !valid(p.propositionEvidence,snapshot)||!valid(p.frame.predicateEvidence,snapshot)||
+   p.frame.predicateEvidence.start<p.propositionEvidence.start||p.frame.predicateEvidence.end>p.propositionEvidence.end||
+   propositionMap.has(p.propositionId)||!Array.isArray(p.frame.participants))
+   throw new TypeError("Marco proposicional ausente, inconsistente o propositionId duplicado.");
+  for(const participant of p.frame.participants){
+   if(!participant||typeof participant.participantId!=="string"||!participant.participantId||
+    participant.participantId.trim()!==participant.participantId||
+    !["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(participant.role)||
+    !["expressed","not-expressed","unknown"].includes(participant.expressionStatus))
+    throw new TypeError("Participante del marco integrado inválido.");
+   if(participant.expressionStatus==="expressed"){
+    if(!participant.evidence||!valid(participant.evidence,snapshot)||
+     participant.evidence.start<p.propositionEvidence.start||participant.evidence.end>p.propositionEvidence.end)
+     throw new RangeError("Participante expresado sin evidencia válida dentro de su proposición.");
+    recomputedExpressed++;
+   }else if(participant.evidence!==undefined)throw new TypeError("Participante no expresado con evidencia textual inesperada.");
+  }
+  propositionMap.set(p.propositionId,p);
+ }
+ if(!frames.counts||frames.counts.expressedParticipants!==recomputedExpressed)
+  throw new RangeError("El contador de participantes expresados no coincide con los marcos recibidos.");
  const used=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
  const seenFrameParticipantIds=new Set<string>();
  for(const p of frames.propositions){

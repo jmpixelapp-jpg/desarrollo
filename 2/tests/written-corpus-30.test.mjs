@@ -124,6 +124,8 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       sentenceCandidates: report.acquisitionSignals.structure.sentenceCandidates,
       textUnits: report.acquisitionSignals.textUnits.units,
       unresolvedRuns: report.acquisitionSignals.textUnits.unresolvedRuns,
+      unresolvedGraphemes: report.acquisitionSignals.textUnits.unresolvedGraphemes,
+      unresolvedGraphemesPer1000Graphemes: report.acquisitionSignals.textUnits.unresolvedGraphemesPer1000Graphemes,
       quotedSpans: report.acquisitionSignals.quotes.quotedSpans,
       numericCandidates: report.acquisitionSignals.numbers.candidates,
       punctuationMarks: report.acquisitionSignals.punctuation.marks,
@@ -147,9 +149,11 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       variant: item.variant,
       graphemes: item.acquisitionSignals.graphemes.clusters,
       unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
-      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedRunsPer1000Graphemes
+      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedRunsPer1000Graphemes,
+      unresolvedGraphemes: item.acquisitionSignals.textUnits.unresolvedGraphemes,
+      unresolvedGraphemesPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedGraphemesPer1000Graphemes
     })).sort((left, right) =>
-      right.unresolvedRunsPer1000Graphemes - left.unresolvedRunsPer1000Graphemes ||
+      right.unresolvedGraphemesPer1000Graphemes - left.unresolvedGraphemesPer1000Graphemes ||
       left.variant.localeCompare(right.variant)).slice(0, 10),
     scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
     directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
@@ -184,8 +188,14 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
     report.documents.reduce((sum, item) => sum + item.structure.paragraphs, 0));
   assert.equal(acquisition.textUnits.unresolvedRuns,
     report.documents.reduce((sum, item) => sum + item.textUnits.unresolvedRuns, 0));
+  assert.equal(acquisition.textUnits.unresolvedGraphemes,
+    report.documents.reduce((sum, item) => sum + item.textUnits.unresolvedGraphemeCount, 0));
+  assert.equal(acquisition.textUnits.unresolvedCodePoints,
+    report.documents.reduce((sum, item) => sum + item.textUnits.unresolvedCodePointCount, 0));
   assert.equal(acquisition.textUnits.unresolvedRunsPer1000Graphemes,
     Number((acquisition.textUnits.unresolvedRuns * 1000 / acquisition.graphemes.clusters).toFixed(2)));
+  assert.equal(acquisition.textUnits.unresolvedGraphemesPer1000Graphemes,
+    Number((acquisition.textUnits.unresolvedGraphemes * 1000 / acquisition.graphemes.clusters).toFixed(2)));
   assert.equal(acquisition.quotes.delimiters,
     report.documents.reduce((sum, item) => sum + item.quotes.delimiterCount, 0));
   assert.equal(acquisition.numbers.candidates,
@@ -207,6 +217,9 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
     assert.equal(textUnits.unresolvedRunsPer1000Graphemes,
       graphemes ? Number((textUnits.unresolvedRuns * 1000 / graphemes).toFixed(2)) : 0,
       language.language);
+    assert.equal(textUnits.unresolvedGraphemesPer1000Graphemes,
+      graphemes ? Number((textUnits.unresolvedGraphemes * 1000 / graphemes).toFixed(2)) : 0,
+      language.language);
   }
   assert.equal(report.languages.reduce((sum, item) => sum + item.acquisitionSignals.source.codePoints, 0),
     acquisition.source.codePoints);
@@ -219,7 +232,9 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       signals.completeDocuments === 20 &&
       signals.partialDocuments === 0 &&
       textUnits.unresolvedRunsPer1000Graphemes ===
-        (graphemes ? Number((textUnits.unresolvedRuns * 1000 / graphemes).toFixed(2)) : 0);
+        (graphemes ? Number((textUnits.unresolvedRuns * 1000 / graphemes).toFixed(2)) : 0) &&
+      textUnits.unresolvedGraphemesPer1000Graphemes ===
+        (graphemes ? Number((textUnits.unresolvedGraphemes * 1000 / graphemes).toFixed(2)) : 0);
   }));
   assert.equal(report.variantCoverage.reduce((sum, item) =>
     sum + item.acquisitionSignals.graphemes.clusters, 0), acquisition.graphemes.clusters);

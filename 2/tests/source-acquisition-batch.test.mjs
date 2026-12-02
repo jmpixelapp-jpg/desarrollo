@@ -11,6 +11,7 @@ import {
 } from "../dist/index.js";
 
 const SHA_A = "a".repeat(64);
+const DEFAULT_SCRIPT_TAGS = Object.freeze({ en: "Latn", zh: "Hans", es: "Latn", fr: "Latn", de: "Latn", ru: "Cyrl", ja: "Jpan", pt: "Latn", it: "Latn", ar: "Arab", ko: "Kore", nl: "Latn", hi: "Deva", bn: "Beng", ur: "Arab", tr: "Latn", pl: "Latn", sv: "Latn", fa: "Arab", id: "Latn", vi: "Latn", el: "Grek", he: "Hebr", uk: "Cyrl", ro: "Latn", cs: "Latn", th: "Thai", da: "Latn", no: "Latn", ta: "Taml" });
 const TARGET_VARIANTS = [
   "en", "en-US", "zh", "zh-Hans", "es", "es-ES", "es-MX", "fr", "fr-FR",
   "de", "de-DE", "ru", "ja", "ja-JP", "pt", "pt-BR", "it", "it-IT",
@@ -55,7 +56,7 @@ function makeDocument(language, languageTag, documentId, text = "Texto original.
     linguisticReviewStatus: "approved",
     reviewerReferences: ["reviewer-a", "reviewer-b"],
     reviewedAt: "2026-12-01T12:00:00.000Z",
-    scriptTag: "Latn",
+    scriptTag: DEFAULT_SCRIPT_TAGS[language] ?? "Latn",
     direction: "ltr",
     ...evidenceOverrides
   };
@@ -530,4 +531,59 @@ test("el recibo conserva el perfil consistente cuando idioma y escritura declara
   assert.equal(result.documents[0].languageFit.status, "consistent");
   assert.equal(result.documents[0].languageFit.profileId, "es-latin");
   assert.equal(result.variantCoverage.find(item => item.languageTag === "es-ES").profileFitStatusCounts.consistent, 1);
+});
+
+
+test("contrasta scriptTag ISO 15924 con las letras realmente observadas", () => {
+  const cases = [
+    ["en", "Latn", "The cat."], ["ru", "Cyrl", "Кот дома."],
+    ["zh", "Hans", "中文。"], ["ja", "Jpan", "私は猫。"],
+    ["hi", "Deva", "नमस्ते।"], ["ar", "Arab", "مرحبا؟"],
+    ["ta", "Taml", "தமிழ்."]
+  ];
+  for (const [language, scriptTag, text] of cases) {
+    const result = observeSourceAcquisitionBatch(batch([
+      makeDocument(language, language, "doc-script-" + language, text, { evidence: { scriptTag } })
+    ]));
+    assert.equal(result.documents[0].scriptTagFit.status, "consistent", language);
+    assert.equal(result.documents[0].scriptTagFit.declaredScriptTag, scriptTag, language);
+  }
+});
+
+test("detecta scriptTag falso aunque el idioma base y el texto coincidan", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("hi", "hi", "doc-script-false", "नमस्ते।", { evidence: { scriptTag: "Arab" } })
+  ]));
+  const receipt = result.documents[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "hi");
+  assert.equal(receipt.languageFit.status, "consistent");
+  assert.equal(receipt.scriptTagFit.status, "mismatch");
+  assert.deepEqual(receipt.scriptTagFit.observedScripts, ["devanagari"]);
+  assert.equal(variant.scriptTagFitStatusCounts.mismatch, 1);
+  assert.equal(variant.readyForGoldAnnotation, false);
+  assert.ok(variant.missingRequirements.some(item => item.includes("scriptTag Arab")));
+});
+
+test("marca como mezcla un scriptTag cuando la fuente contiene dos escrituras", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("ar", "ar-EG", "doc-script-mixed", "مرحبا English", { evidence: { scriptTag: "Arab" } })
+  ]));
+  const receipt = result.documents[0];
+  assert.equal(receipt.scriptTagFit.status, "mixed");
+  assert.deepEqual(receipt.scriptTagFit.unexpectedScripts, ["latin"]);
+  assert.equal(result.variantCoverage.find(item => item.languageTag === "ar-EG").scriptTagFitStatusCounts.mixed, 1);
+});
+
+test("no declara scriptTag válido sin letras ni para tags sin regla implementada", () => {
+  const noLetters = observeSourceAcquisitionBatch(batch([
+    makeDocument("ja", "ja", "doc-script-empty", "1234！？", { evidence: { scriptTag: "Jpan" } })
+  ]));
+  assert.equal(noLetters.documents[0].scriptTagFit.status, "unverifiable");
+  assert.equal(noLetters.variantCoverage.find(item => item.languageTag === "ja").readyForGoldAnnotation, false);
+
+  const unsupported = observeSourceAcquisitionBatch(batch([
+    makeDocument("es", "es-ES", "doc-script-unknown", "El texto.", { evidence: { scriptTag: "Zyyy" } })
+  ]));
+  assert.equal(unsupported.documents[0].scriptTagFit.status, "unsupported-tag");
+  assert.equal(unsupported.variantCoverage.find(item => item.languageTag === "es-ES").readyForGoldAnnotation, false);
 });

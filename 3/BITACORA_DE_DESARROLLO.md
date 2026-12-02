@@ -701,3 +701,10 @@
 - Se añadió una prueba sintética con «Ana» y «Eva» bajo el mismo ID upstream para comprobar que ambas formas se muestran y quedan explícitamente sin verificar.
 - La prueba complementa el control existente que impide unir nombres iguales con IDs distintos. No se ha demostrado la identidad real de ningún personaje.
 - Commits: motor `499812a8c66b2922c9344c1bb4a23bfa32e98829`; prueba `d08cfeba49339b261d97680ffba48dd14cc39617`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — límites de detección de contradicciones de identidad
+
+- Auditoría del contrato de `narrative-document-continuity`: las menciones contienen `entityId`, `entityKind`, estado y evidencia literal (`TextEvidence`). No incluyen atributos semánticos del personaje como edad, parentesco, biografía o rasgos.
+- Por ello, el motor no puede afirmar contradicciones semánticas entre descripciones. Una diferencia de fragmentos («Ana» / «Eva») queda como `multiple-forms-unverified` y requiere revisión; no es prueba de alias ni de contradicción. La ausencia de variación literal tampoco prueba identidad.
+- Se hicieron explícitos estos límites en el informe y se añadieron aserciones a la prueba sintética. No se inventó un detector de contradicciones sin datos suficientes.
+- Commits: motor `387e877bfd7aa5f1b65480a83b5245d863546f2c`; prueba `cf666e83100c48aac242627b8d824a0c63f95448`. Suite no ejecutada; CI no confirmado.

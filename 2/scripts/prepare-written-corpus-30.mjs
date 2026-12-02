@@ -94,7 +94,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
   }
 
   for (const [tag, count] of variantCoverage) {
-    const expected = tag.split("-")[0] === tag ? 4 : 1;
+    const target = targetCatalog.targets.find(item => item.languageTag === tag);
+    const expected = target && target.baseLanguage === tag ? 4 : 1;
     if (count !== expected) fail("cobertura de variante " + tag + ": se esperaba " + expected + " documento(s), encontrados " + count);
   }
 

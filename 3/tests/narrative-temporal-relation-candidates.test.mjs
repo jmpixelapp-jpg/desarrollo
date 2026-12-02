@@ -224,7 +224,7 @@ test("keeps temporal links involving an explicitly negated event ambiguous",()=>
  assert.equal(prior.relations[0].status,"ambiguous");
 
  const current=identifyNarrativeTemporalRelationCandidates(
-  analyze("Mara abrió la puerta. Later, Mara did not leave.","en")
+  analyze("Mara opened the door. Later, Mara never left.","en")
  );
  assert.equal(current.relations.length,1);
  assert.equal(current.relations[0].relation,"after");

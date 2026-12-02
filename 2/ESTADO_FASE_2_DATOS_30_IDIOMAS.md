@@ -276,3 +276,13 @@ El preparador ahora debe leer seis shards, exigir 1.067 documentos y once por ta
 Run [46841690175](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841690175), commit `e1f8b45707c40589e5571505892e3b9ab0a2eee0`: typecheck/build independiente de Carpeta 2, suite y auditoría QA 30/97 aprobados. La suite registró 1.028/1.028 pruebas correctas (0 fallos). El observador confirmó 30 idiomas, 97 tags, 330 documentos base, 737 regionales, 1.067/1.067 documentos completos, 0 parciales, 231.299 unidades procesadas, 1.067 textos únicos, 291 narraciones cortas (3/tag), 194 descripciones (2/tag), 194 cartas (2/tag), 291 diálogos (3/tag), 0 discrepancias de escritura y 0 de dirección. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. Ese resultado no corresponde al build, suite ni auditoría de Carpeta 2.
 
 Resultado específico de Carpeta 2: el sexto shard, los 1.067 documentos, once escritos por tag, tres narraciones cortas y tres diálogos quedaron cubiertos por build/typecheck, suite y auditoría QA aprobados. El fallo global corresponde al build de Carpeta 3; no se atribuye a DATA-68. Los registros siguen siendo QA sintético asistido por IA, no corpus humano ni gold. G-DATA-30/G-EXTRACT-30 permanecen sin cambios; interpretación bloqueada.
+
+## DATA-69 — tercera descripción original en los 97 tags (2026-12-02)
+
+Se añadieron 97 descripciones originales de un párrafo: 30 idiomas base y 67 variantes regionales. Los registros tienen texto, document ID y source ID únicos, con metadatos del catálogo y procedencia AI-assisted, no humana/no gold, sin contenido de terceros.
+
+El corpus objetivo actual es de **1.164 escritos únicos** (360 base +804 regionales), doce por tag; 873 literarios y 291 dialogales. La composición por tag es de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas y una narración extendida de tres párrafos.
+
+El preparador consume siete shards, reconoce `original-description-3` y `original-variant-description-3`, exige doce documentos por tag y calcula 291 descripciones (tres por tag). Las pruebas incluyen unicidad, cobertura 97/97, procedencia y adquisición integrada.
+
+**CI DATA-69:** pendiente de ejecución/confirmación sobre el commit final. G-DATA-30/G-EXTRACT-30 permanecen sin cambios y la fase de interpretación continúa bloqueada.

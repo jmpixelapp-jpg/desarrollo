@@ -156,3 +156,4 @@ export * from "./narrative-descriptive-reference-trails.js";
 export * from "./narrative-character-denomination-audit.js";
 export * from "./narrative-character-role-timeline.js";
 export * from "./narrative-character-relation-timeline.js";
+export * from "./narrative-character-context-dossiers.js";

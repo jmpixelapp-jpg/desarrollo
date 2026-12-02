@@ -3226,5 +3226,5 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Código:** paquete 0.32.0; preparador lee cinco shards, exige diez escritos/tag y mide `dialogueStructure` (291, tres por tag).
 - **Pruebas:** lector común de cinco shards; cobertura 97/97; unicidad de IDs/source IDs/textos; cuatro intervenciones; género/familia y procedencia.
 - **Documentación:** ficha DATA-67, README, matriz, prioridad, instrucciones, plan y estado.
-- **Validación:** CI pendiente; no dar por aprobadas las 970 entradas hasta revisar el workflow.
+- **Validación:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.
 - **Procedencia:** contenido original asistido por IA, no humano/no gold, sin terceros; no iniciar interpretación.

@@ -64,6 +64,7 @@ export function buildNarrativeWorkContext(input: {
   }
   const reportDocuments=new Set<string>();
   const eventIds=new Set<string>(), temporalIds=new Set<string>(), causalIds=new Set<string>(), impactIds=new Set<string>();
+  const eventById=new Map<string, NarrativeStorylineContextReport["events"][number]>();
   const events: NarrativeStorylineContextReport["events"][number][]=[];
   const temporalEdges: NarrativeStorylineContextReport["temporalEdges"][number][]=[];
   const causalEdges: NarrativeStorylineContextReport["causalEdges"][number][]=[];
@@ -83,13 +84,13 @@ export function buildNarrativeWorkContext(input: {
     for(const event of report.events){
       validId(event.eventId,"eventId");
       if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
-      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); events.push(event);
+      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); events.push(event); eventById.set(event.eventId,event);
     }
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){
       if(temporalIds.has(edge.relationId)) throw new RangeError("relationId temporal duplicado entre documentos.");
       temporalIds.add(edge.relationId);
-      const from=events.find(e=>e.eventId===edge.fromEventId),to=events.find(e=>e.eventId===edge.toEventId);
+      const from=eventById.get(edge.fromEventId),to=eventById.get(edge.toEventId);
       if(!from||!to) throw new RangeError("Una relación temporal cruza documentos o apunta a un evento no inventariado; no se acepta como continuidad confirmada.");
       if(from.evidence.documentId!==documentId||to.evidence.documentId!==documentId) throw new RangeError("La relación temporal excede el ámbito documental de su reporte.");
       validateEvidence(edge.evidence,snapshot,"temporal evidence"); temporalEdges.push(edge);
@@ -97,18 +98,22 @@ export function buildNarrativeWorkContext(input: {
     for(const edge of report.causalEdges){
       if(causalIds.has(edge.linkId)) throw new RangeError("linkId causal duplicado entre documentos.");
       causalIds.add(edge.linkId);
-      const cause=events.find(e=>e.eventId===edge.causeEventId),effect=events.find(e=>e.eventId===edge.effectEventId);
+      const cause=eventById.get(edge.causeEventId),effect=eventById.get(edge.effectEventId);
       if(!cause||!effect||cause.evidence.documentId!==documentId||effect.evidence.documentId!==documentId) throw new RangeError("Vínculo causal fuera del documento auditado.");
       validateEvidence(edge.evidence,snapshot,"causal evidence"); causalEdges.push(edge);
     }
     for(const impact of report.characterImpacts){
       if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
       impactIds.add(impact.impactId);
-      const event=events.find(e=>e.eventId===impact.eventId);
+      const event=eventById.get(impact.eventId);
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
     }
     for(const character of report.characters){
+      validId(character.characterId,"characterId");
+      for(const id of character.cooccurringEventIds) if(!ids.includes(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
+      for(const id of character.sourceImpactIds) if(!impacts.some(x=>x.impactId===id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
+      for(const id of character.targetImpactIds) if(!impacts.some(x=>x.impactId===id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
         cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),

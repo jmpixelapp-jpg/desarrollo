@@ -67,7 +67,8 @@ function validateManifestShape(manifest, registeredLanguages) {
       manifest.dataPolicy.externalDataMergedIntoOwnCorpus !== false ||
       manifest.dataPolicy.validationOrTestRowsIncluded !== false ||
       manifest.dataPolicy.commonVoiceAudioIncluded !== false ||
-      manifest.dataPolicy.commonVoiceSpeakerIdentifiersIncluded !== false) {
+      manifest.dataPolicy.commonVoiceSpeakerIdentifiersIncluded !== false ||
+      manifest.dataPolicy.commonVoiceDatasetMayBeRehostedOrReshared !== false) {
     throw fail("manifest-contract", "El manifiesto no cumple el contrato de entrenamiento externo.");
   }
   for (const file of manifest.files) {
@@ -146,7 +147,9 @@ function validateTrainingRecord(record, fileEntry, lineNumber) {
         typeof record.attributionText !== "string" ||
         !record.attributionText.includes(String(record.sourceSentenceId)) ||
         !record.attributionText.includes(record.contributor) ||
-        record.reviewStatus !== "external-source-not-human-adjudicated") {
+        record.attributionRequired !== (record.license === "CC BY 2.0 FR") ||
+        record.reviewStatus !== "external-source-not-human-adjudicated" ||
+        /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+|www\.\S+)/iu.test(record.text)) {
       throw fail("tatoeba-record-contract", "Registro Tatoeba sin trazabilidad/licencia completa en línea " + lineNumber + ".");
     }
     return;

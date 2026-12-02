@@ -51,6 +51,7 @@ export function buildNarrativePronounContinuityContext(input: {
   }>();
   const documentByOrder = new Map<number, string>();
   const orderByDocument = new Map<string, number>();
+  let continuityProjectId: string | undefined;
   for (const item of input.continuity.recurringCharacters) {
     if (!item || item.entityKind !== "character" || typeof item.entityId !== "string" ||
         !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
@@ -79,6 +80,10 @@ export function buildNarrativePronounContinuityContext(input: {
       }
       requireCanonicalId(occurrence.documentId, "occurrence.documentId");
       requireCanonicalId(evidence.projectId, "occurrence.evidence.projectId");
+      if (continuityProjectId !== undefined && continuityProjectId !== evidence.projectId) {
+        throw new RangeError("Todas las apariciones de continuidad deben pertenecer al mismo proyecto.");
+      }
+      continuityProjectId = evidence.projectId;
       const knownDocument = documentByOrder.get(occurrence.documentOrder);
       const knownOrder = orderByDocument.get(occurrence.documentId);
       if ((knownDocument !== undefined && knownDocument !== occurrence.documentId) ||

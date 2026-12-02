@@ -1472,3 +1472,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración Área 2→3: **SUCCESS**, workflow [46871554445](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871554445), typecheck/build de ambas áreas, suite Área 2, auditoría QA original 30 idiomas/97 variantes, suite Área 3 e integración **16/16**, 0 fallos.
 - El test nuevo de estrés (1.200 turnos y 1.200 referencias) pasó en la suite de Área 3. La búsqueda indexada preserva el orden de turnos y la etiqueta `not-confirmed`.
 - La integración de esta tanda queda técnicamente aprobada; la validación semántica humana de referentes y diálogos sigue pendiente.
+
+
+### Índice de menciones por oración en enlaces evento-entidad
+
+- Se eliminó la búsqueda lineal de oración por mención y el cruce completo eventos × menciones.
+- Oraciones ordenadas una vez; asignación de mención mediante búsqueda binaria; menciones agrupadas por índice de oración; cada evento procesa solo su grupo.
+- Se conserva el orden de salida y la semántica de coaparición candidata; no se deducen roles, causalidad ni correferencia.
+- Prueba de estrés: 600 oraciones y 600 menciones; exige al menos 500 enlaces producidos por el analizador.
+- Commits: optimización `8ecfa6e606475b1914775e7eab29440cbfdfebd4`; uso del índice de oración validado `9ebb6f47ae906bdacbbe4707bd3bbc89ec469a95`; prueba `dbd95925a518e93547eca0d1d9bc7e8b1aabbf0c`.
+- CI pendiente.

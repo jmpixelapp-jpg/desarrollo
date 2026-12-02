@@ -1369,3 +1369,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - El generador de hipótesis de fragmentos ahora ignora comas y dos puntos situados entre dígitos Unicode. Esto evita interpretar separadores decimales/de millares y horas como posibles límites de cláusula.
 - Se añadieron regresiones en español y árabe (incluidos dígitos arábigo-índicos) y un control que conserva la coma discursiva posterior a un número.
 - Commits: implementación `448c549e58c304f2e0e2898a4d73dde2de286dc1`, corrección de escape Unicode `701ad27331f4f55af0ac5f01644cfa641b3dcce7`, pruebas `27f23294e82920e104bbb0f94b24152e4453c58c`. CI pendiente.
+
+
+## 2026-12-02 — acotar fragmentos al separador interno más cercano
+
+- El análisis de CI del lote de puntuación mostró dos expectativas fallidas: el fragmento derecho de un conector se extendía más allá de un punto y coma en español y de una coma china. La suite no se maquilló: se corrigió la lógica.
+- Ahora las hipótesis disparadas por conectores se recortan al separador interno más cercano a cada lado (coma, punto y coma, dos puntos y equivalentes CJK/árabes). Los separadores numéricos entre dígitos se excluyen de ese recorte.
+- Implementación: `21b6c90169ca86b55e1551b90a58883ba3d3e463`. La validación CI de este commit está pendiente.

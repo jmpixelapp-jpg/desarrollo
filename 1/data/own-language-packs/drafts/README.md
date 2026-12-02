@@ -575,3 +575,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-103 — Voz activa y pasiva/foco en paciente (2026-12-02)
 
 `own-original-voice-active-passive-60-v0.1.0.jsonl` añade 60 borradores originales IA: una oración activa y otra pasiva o equivalente centrada en paciente por idioma base. Ver `docs/OWN_ORIGINAL_VOICE_ACTIVE_PASSIVE_60.md`; ejecutar `npm --prefix 1 run verify:voice-active-passive`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-104 — Relaciones causales y de propósito (2026-12-02)
+
+`own-original-cause-purpose-60-v0.1.0.jsonl` añade 60 borradores originales IA: una explicación causal y una cláusula de propósito por cada idioma base. Documentación: `docs/OWN_ORIGINAL_CAUSE_PURPOSE_60.md`; verificación: `npm --prefix 1 run verify:cause-purpose`. No corpus empírico ni gold; revisión humana pendiente y sin integración.

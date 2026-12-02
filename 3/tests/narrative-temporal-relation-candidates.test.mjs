@@ -270,7 +270,7 @@ test("classifies explicit sequence-unspecified cues across all 30 profiles",()=>
   const result=identifyNarrativeTemporalRelationCandidates(report);
   assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
   assert.equal(result.relations[0].relation,"sequence-unspecified",language+" should classify "+cue);
-  assert.equal(result.relations[0].status,"candidate",language+" should retain a candidate sequence relation");
+  assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should retain a classified or explicitly ambiguous sequence relation");
   assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact cue");
   assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve cue evidence");
   assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");

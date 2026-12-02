@@ -461,3 +461,9 @@
 - Auditoría del flujo completo encontró que `classifyCue` ya recibía un parámetro de idioma y filtraba el catálogo por ese idioma, pero el punto de llamada todavía invocaba la función sin pasar `report.language`. Se corrigió la llamada para que la protección lingüística opere realmente durante el análisis.
 - Se añadió una regresión sintética: un informe con marcador inglés `Later` etiquetado deliberadamente como español debe conservar `unresolved` y estado `ambiguous`, no clasificarlo como posterioridad.
 - Commits: motor `162da51251a5f67e33fbfa641c190a5f76d2afa2`; prueba `fb8c56edcfe2d9505e0fa41fe1c54b2d98d173ec`. Las pruebas no se han ejecutado; CI no confirmado.
+
+## 2026-12-02 — habilitación efectiva de marcadores de simultaneidad
+
+- La auditoría de extracción y clasificación encontró que el analizador extraía los marcadores de `NARRATIVE_SIMULTANEOUS_MARKERS`, pero el clasificador exigía además su presencia en el catálogo direccional `NARRATIVE_RELATION_TEMPORAL_MARKERS`. Como los dos catálogos son independientes, los marcadores de simultaneidad quedaban bloqueados como `unresolved`.
+- Se corrigió la condición de admisión: un marcador puede proceder del inventario direccional del idioma o de su inventario de simultaneidad; la clasificación simultánea sigue limitada al catálogo simultáneo del mismo idioma y los conflictos siguen sin resolverse.
+- Se añadieron regresiones sintéticas en inglés (`Meanwhile`), español (`Mientras tanto`) y portugués (`Enquanto isso`), que esperan `simultaneous` cuando ambos acontecimientos son candidatos afirmativos. Commits: motor `530867576ee76457a74bf3a2832394d220cedf68`; pruebas `f68c297c4db3244a590092a2b25b15d2f41914c5`. Pruebas sin ejecutar; CI no confirmado.

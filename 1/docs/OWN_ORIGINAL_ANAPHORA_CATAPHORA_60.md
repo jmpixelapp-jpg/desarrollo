@@ -41,3 +41,10 @@ Las pruebas verifican cobertura, clasificación, orden de referencia, integridad
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). La revisión por hablantes competentes, los derechos y la privacidad siguen pendientes. No son corpus empírico humano, gold, recursos aprobados ni paquetes integrados. No modificar los manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la mera creación de este lote.
+
+
+## Validación CI — workflow #46821558864
+
+Ejecución [Cross-area contract integration #46821558864](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46821558864), sobre el commit `2203e5b39f1bdd9c7557e29f7af52351861a18ae`: **type-check/build de Carpeta 1 PASS y suite unitaria de Carpeta 1 PASS**. También pasaron el build independiente de Carpeta 2, la auditoría de los 30 paquetes, la verificación de muestras base y la ingestión local a Carpeta 2. El workflow global terminó `failure` por `Type-check and build Folder 3 independently`; la suite de Carpeta 3 y la integración cruzada quedaron omitidas. No se atribuye ese fallo al lote ni se modifica otra carpeta.
+
+La ejecución posterior sobre el commit de `main` `bdce352a4f774e95551e1e2d2e4812392ed05180` volvió a informar Carpeta 1 type-check/build PASS y suite PASS; en la consulta, el workflow seguía en curso y también registraba fallo de type-check en Carpeta 3. La prevalidación directa del JSONL confirma 60 filas, cobertura 30/30, 60 IDs y textos únicos, 180 spans UTF-16 válidos y orden discursivo correcto. La CI no sustituye la revisión por hablantes competentes.

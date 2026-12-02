@@ -1,3 +1,111 @@
+## DATA-61 — dos diálogos originales por tag (paquete 0.26.0)
+
+Se añadieron 97 diálogos propios, uno para cada tag, y se amplió el corpus a **582 escritos únicos**: 180 base y 402 regionales. Los 97 tags tienen dos documentos de la familia dialogal y cuatro de la familia literaria, incluida una narración de tres párrafos.
+
+| Idioma base | Tag | Total por tag | Diálogos propios | Otros géneros |
+|---|---|---:|---:|---:|
+| ar | ar | 6 | 2 | 4 |
+| ar | ar-AE | 6 | 2 | 4 |
+| ar | ar-EG | 6 | 2 | 4 |
+| ar | ar-MA | 6 | 2 | 4 |
+| ar | ar-SA | 6 | 2 | 4 |
+| bn | bn | 6 | 2 | 4 |
+| bn | bn-BD | 6 | 2 | 4 |
+| bn | bn-IN | 6 | 2 | 4 |
+| cs | cs | 6 | 2 | 4 |
+| cs | cs-CZ | 6 | 2 | 4 |
+| da | da | 6 | 2 | 4 |
+| da | da-DK | 6 | 2 | 4 |
+| de | de | 6 | 2 | 4 |
+| de | de-AT | 6 | 2 | 4 |
+| de | de-CH | 6 | 2 | 4 |
+| de | de-DE | 6 | 2 | 4 |
+| el | el | 6 | 2 | 4 |
+| el | el-CY | 6 | 2 | 4 |
+| el | el-GR | 6 | 2 | 4 |
+| en | en | 6 | 2 | 4 |
+| en | en-AU | 6 | 2 | 4 |
+| en | en-CA | 6 | 2 | 4 |
+| en | en-GB | 6 | 2 | 4 |
+| en | en-US | 6 | 2 | 4 |
+| es | es | 6 | 2 | 4 |
+| es | es-419 | 6 | 2 | 4 |
+| es | es-AR | 6 | 2 | 4 |
+| es | es-ES | 6 | 2 | 4 |
+| es | es-MX | 6 | 2 | 4 |
+| fa | fa | 6 | 2 | 4 |
+| fa | fa-AF | 6 | 2 | 4 |
+| fa | fa-IR | 6 | 2 | 4 |
+| fr | fr | 6 | 2 | 4 |
+| fr | fr-BE | 6 | 2 | 4 |
+| fr | fr-CA | 6 | 2 | 4 |
+| fr | fr-FR | 6 | 2 | 4 |
+| he | he | 6 | 2 | 4 |
+| he | he-IL | 6 | 2 | 4 |
+| hi | hi | 6 | 2 | 4 |
+| hi | hi-IN | 6 | 2 | 4 |
+| id | id | 6 | 2 | 4 |
+| id | id-ID | 6 | 2 | 4 |
+| it | it | 6 | 2 | 4 |
+| it | it-CH | 6 | 2 | 4 |
+| it | it-IT | 6 | 2 | 4 |
+| ja | ja | 6 | 2 | 4 |
+| ja | ja-JP | 6 | 2 | 4 |
+| ko | ko | 6 | 2 | 4 |
+| ko | ko-KP | 6 | 2 | 4 |
+| ko | ko-KR | 6 | 2 | 4 |
+| nl | nl | 6 | 2 | 4 |
+| nl | nl-BE | 6 | 2 | 4 |
+| nl | nl-NL | 6 | 2 | 4 |
+| no | nb | 6 | 2 | 4 |
+| no | nb-NO | 6 | 2 | 4 |
+| no | nn | 6 | 2 | 4 |
+| no | nn-NO | 6 | 2 | 4 |
+| no | no | 6 | 2 | 4 |
+| no | no-NO | 6 | 2 | 4 |
+| pl | pl | 6 | 2 | 4 |
+| pl | pl-PL | 6 | 2 | 4 |
+| pt | pt | 6 | 2 | 4 |
+| pt | pt-BR | 6 | 2 | 4 |
+| pt | pt-PT | 6 | 2 | 4 |
+| ro | ro | 6 | 2 | 4 |
+| ro | ro-MD | 6 | 2 | 4 |
+| ro | ro-RO | 6 | 2 | 4 |
+| ru | ru | 6 | 2 | 4 |
+| ru | ru-RU | 6 | 2 | 4 |
+| ru | ru-UA | 6 | 2 | 4 |
+| sv | sv | 6 | 2 | 4 |
+| sv | sv-FI | 6 | 2 | 4 |
+| sv | sv-SE | 6 | 2 | 4 |
+| ta | ta | 6 | 2 | 4 |
+| ta | ta-IN | 6 | 2 | 4 |
+| ta | ta-LK | 6 | 2 | 4 |
+| ta | ta-SG | 6 | 2 | 4 |
+| th | th | 6 | 2 | 4 |
+| th | th-TH | 6 | 2 | 4 |
+| tr | tr | 6 | 2 | 4 |
+| tr | tr-TR | 6 | 2 | 4 |
+| uk | uk | 6 | 2 | 4 |
+| uk | uk-UA | 6 | 2 | 4 |
+| ur | ur | 6 | 2 | 4 |
+| ur | ur-IN | 6 | 2 | 4 |
+| ur | ur-PK | 6 | 2 | 4 |
+| vi | vi | 6 | 2 | 4 |
+| vi | vi-VN | 6 | 2 | 4 |
+| zh | zh | 6 | 2 | 4 |
+| zh | zh-CN | 6 | 2 | 4 |
+| zh | zh-Hans | 6 | 2 | 4 |
+| zh | zh-Hans-CN | 6 | 2 | 4 |
+| zh | zh-Hant | 6 | 2 | 4 |
+| zh | zh-Hant-HK | 6 | 2 | 4 |
+| zh | zh-Hant-TW | 6 | 2 | 4 |
+| zh | zh-HK | 6 | 2 | 4 |
+| zh | zh-TW | 6 | 2 | 4 |
+
+Estado de clasificación: las muestras AI-assisted están presentes y se procesan; no equivalen a corpus humano, dialecto certificado ni gold. El ejecutor y la CI deben medir por separado adquisición completa, parciales y mismatches.
+
+---
+
 ## DATA-59 — narración extendida en los 97 tags
 
 Se incorpora una narración extendida de varios párrafos para cada tag. El corpus tiene **485 escritos únicos**: cinco por cada uno de los 97 tags (150 base + 335 regionales). Las narraciones se compusieron directamente en la variante declarada; no se reetiquetó ni tradujo el texto base.

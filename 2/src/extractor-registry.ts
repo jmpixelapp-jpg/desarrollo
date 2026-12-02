@@ -1,4 +1,4 @@
-import type { EngineLanguage } from "./contracts.js";
+import { DOCUMENT_LANGUAGE_CODES, type DocumentLanguageCode, type EngineLanguage } from "./contracts.js";
 import {
   SOURCE_SURFACE_ACQUISITION_HANDLER_VERSION,
   DEFAULT_SOURCE_SURFACE_ACQUISITION_DOCUMENTS,
@@ -194,6 +194,7 @@ export type NarrativeLanguageSupport =
   | { readonly mode: "catalog-driven" }
   | { readonly mode: "reviewed-profile-driven" }
   | { readonly mode: "caller-declared-document-language"; readonly codes: readonly EngineLanguage[] }
+  | { readonly mode: "caller-declared-source-language"; readonly codes: readonly DocumentLanguageCode[] }
   | { readonly mode: "closed-lexical-inventory"; readonly codes: readonly EngineLanguage[] };
 
 export interface NarrativeModuleDescriptor {
@@ -1239,7 +1240,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     inputContracts: [
       "narrative.source-document-snapshot-set.v" + SOURCE_SURFACE_ACQUISITION_CONTRACT_VERSION
     ],
-    languageSupport: { mode: "catalog-driven" },
+    languageSupport: {
+      mode: "caller-declared-source-language",
+      codes: DOCUMENT_LANGUAGE_CODES
+    },
     inputs: [
       "SourceDocumentSnapshotSet 1.0.0 with caller-declared base language and BCP 47 languageTag"
     ],

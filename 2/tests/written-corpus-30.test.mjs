@@ -44,7 +44,7 @@ test("DATA-30 contiene cuatro géneros base y un escrito independiente para cada
   assert.ok(records.every(item => item.productIntakeEligible === false));
 });
 
-test("los 120 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
+test("los 187 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
   console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
     languages: report.languageCount,
@@ -60,8 +60,7 @@ test("los 120 escritos atraviesan el observador integrado sin filtrar el texto f
     partialDocuments: report.partialDocuments,
     processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0),
     scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
-    directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length,
-    processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0)
+    directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
   }));
   assert.equal(report.languageCount, 30);
   assert.equal(report.variantCount, 97);
@@ -84,7 +83,7 @@ test("los 120 escritos atraviesan el observador integrado sin filtrar el texto f
     "original-variant-scene": 67
   });
   assert.equal(report.variantCoverage.length, 97);
-  assert.ok(report.variantCoverage.every(item => item.status === "observed" && item.documentCount > 0));
+  assert.ok(report.variantCoverage.every(item => item.status === "sample-present-not-dialect-certified" && item.documentCount > 0));
   assert.equal(report.variantCoverage.filter(item => item.documentCount === 4).length, 30);
   assert.equal(report.variantCoverage.filter(item => item.documentCount === 1).length, 67);
   assert.ok(report.languages.every(item => item.documents >= 4 && item.literary >= 3 && item.dialogue === 1));

@@ -1,18 +1,18 @@
-# CONTINUIDAD VIGENTE DATA-57 — CUATRO GÉNEROS EN LOS 97 TAGS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-58 — NARRACIÓN EXTENDIDA EN 30 IDIOMAS (2026-12-02)
 
-**Orden del propietario:** producir y preparar los escritos originales en los 30 idiomas y sus 97 tags. No esperar textos humanos certificados. Marcar la procedencia real como creación original asistida por IA; no atribuir autoría humana ni gold.
+**Orden del propietario:** producir escritos originales para los 30 idiomas y las 97 variantes, procesarlos en el programa y avanzar con datos propios sin esperar textos humanos certificados. Identificar la procedencia como creación original asistida por IA; no atribuir autoría humana ni gold.
 
-**Entrega vigente en datos y código:** 388 escritos únicos, cuatro por cada tag del catálogo: 120 textos base (30 idiomas × cuatro géneros) y 268 textos regionales (67 variantes × cuatro géneros). `prepare-written-corpus-30` valida familia/género, vínculo base↔tag y ejecuta cada documento mediante `acquireSourceText`. Ver `docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md`.
+**Entrega vigente en datos y código:** 418 escritos únicos: 150 documentos base (30 idiomas × cinco géneros) y 268 documentos regionales (67 variantes × cuatro géneros). DATA-58 añade una narración extendida de varios párrafos para cada código base. El procesador exige la distribución por tag y ejecuta cada documento mediante `acquireSourceText`. Ver `docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md`.
 
 **Siguiente prioridad ejecutable:**
-1. Ejecutar CI de la versión 0.22.0 y registrar métricas exactas de los 388 escritos: completos/parciales, unidades, escrituras, dirección, estructura, unidades textuales, citas, números, puntuación y omisiones.
-2. Ampliar cada tag a varios documentos por género y aumentar las longitudes para medir comportamiento sostenido.
-3. Crear pares/tríadas de ejemplos por rasgos escritos que distingan cada familia de variantes; usar casos positivos y negativos y conservar abstenciones si la señal no es concluyente.
-4. Ajustar reglas y extractores de adquisición regional solo a partir de evidencia propia etiquetada correctamente, con pruebas por tag y regresiones.
-5. Mantener el estado como `sample-present-not-dialect-certified` mientras las métricas solo demuestren presencia de muestras, sin afirmar cobertura dialectal exhaustiva.
-6. Mantener la procedencia AI-assisted original, no humana/no gold. La ausencia de certificación humana no bloquea crear, almacenar o procesar los escritos del proyecto.
+1. Ejecutar CI 0.23.0 y registrar métricas exactas de los 418 documentos, en especial estados parciales, rangos no procesados y presupuestos en los 30 textos extendidos.
+2. Ampliar escritos largos por variante regional, con escenas y correspondencia independientes para probar límites y segmentación en esos tags.
+3. Aumentar gradualmente varias piezas por género y tag, con variación de párrafos, diálogo, puntuación, citas y números.
+4. Ajustar reglas y extractores donde las métricas muestren brechas por escritura/idioma/variante, con regresiones específicas.
+5. Mantener el estado `sample-present-not-dialect-certified` hasta que la evidencia propia demuestre más amplitud; cuatro muestras no equivalen a dialecto exhaustivo.
+6. Mantener la procedencia AI-assisted original, no humana/no gold. La ausencia de certificación humana no bloquea producir, almacenar ni procesar los escritos del proyecto.
 
-No desviar sesiones a intake, documentación auxiliar o gates humanos mientras falten escritos, diversidad o capacidad funcional de adquisición.
+No desviar sesiones a intake, documentación auxiliar o gates humanos mientras falten escritos, diversidad de longitud o capacidades funcionales de adquisición.
 
 ---
 

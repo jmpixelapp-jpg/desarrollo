@@ -378,6 +378,16 @@ test("rejects sentence evidence with inconsistent offsets or invalid snapshot re
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badRevision),/oraciones mal formadas/u);
 });
 
+test("rejects sentence evidence with non-canonical snapshot IDs and mismatched excerpt length",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const badId={...report,sentences:report.sentences.map((sentence,index)=>index===0
+  ? {...sentence,evidence:{...sentence.evidence,projectId:" synthetic"}} : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badId),/oraciones mal formadas/u);
+ const badLength={...report,sentences:report.sentences.map((sentence,index)=>index===0
+  ? {...sentence,evidence:{...sentence.evidence,end:sentence.evidence.end+1}} : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badLength),/oraciones mal formadas/u);
+});
+
 test("rejects temporal evidence that begins or ends inside a Unicode surrogate pair",()=>{
  const report=analyze("😀 Later, she left.","en");
  const cue=report.signals.find(signal=>signal.kind==="temporal");

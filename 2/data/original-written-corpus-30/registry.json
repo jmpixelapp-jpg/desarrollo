@@ -3,9 +3,9 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 970,
+  "documentCount": 1067,
   "familyCounts": {
-    "literary-corpus": 679,
+    "literary-corpus": 776,
     "dialogue-corpus": 291
   },
   "languages": [
@@ -40,7 +40,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language and regional-variant tag has ten independently composed writings: two short narratives, two descriptions, three dialogue samples, two letters and one three-paragraph long-form narrative. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
+  "composition": "Each base-language and regional-variant tag has eleven independently composed writings: three short narratives, two descriptions, three dialogue samples, two letters and one three-paragraph long-form narrative. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -71,18 +71,20 @@
     "original-variant-description-2": 67,
     "original-variant-letter": 67,
     "original-variant-letter-2": 67,
-    "original-variant-long-form": 67
+    "original-variant-long-form": 67,
+    "original-short-prose-3": 30,
+    "original-variant-short-prose-3": 67
   },
-  "baseLanguageDocumentCount": 300,
-  "regionalVariantDocumentCount": 670,
+  "baseLanguageDocumentCount": 330,
+  "regionalVariantDocumentCount": 737,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "registryPath": "data/source-corpus-intake/target-registry.json",
-    "baseTagsWithTenWritings": 30,
-    "regionalTagsWithTenWritings": 67
+    "baseTagsWithElevenWritings": 30,
+    "regionalTagsWithElevenWritings": 67
   },
-  "documentsPerTag": 10,
+  "documentsPerTag": 11,
   "longFormNarratives": {
     "documentCount": 97,
     "paragraphsPerDocument": 3,
@@ -94,7 +96,8 @@
     "data/original-written-corpus-30/written-corpus-30-data64.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data65.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data66.jsonl",
-    "data/original-written-corpus-30/written-corpus-30-data67.jsonl"
+    "data/original-written-corpus-30/written-corpus-30-data67.jsonl",
+    "data/original-written-corpus-30/written-corpus-30-data68.jsonl"
   ],
-  "corpusShardCount": 5
+  "corpusShardCount": 6
 }

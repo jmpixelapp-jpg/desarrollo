@@ -1175,3 +1175,39 @@ Commits de corrección:
 Estado de validación de esta tanda: los cambios están publicados en `main`, pero todavía no se dispone de una nueva ejecución de build/typecheck/suite posterior a estos commits. No declarar corregida la compilación. El log de CI anterior conserva errores pendientes en `multilingual-clause-relation-audit.ts`, `multilingual-dependency-relation-audit.ts`, `multilingual-modality-candidates.ts`, `multilingual-negation-candidates.ts`, `multilingual-event-participant-bridge.ts`, `narrative-pronoun-context-fusion.ts` y varios módulos de evolución/continuidad. La siguiente tanda debe continuar desde los errores TS concretos del log, corregir por grupos pequeños y volver a validar antes de afirmar éxito.
 
 Alcance preservado: solo Carpeta 3 / COMPRENSIÓN-30. No se modificaron RUNTIME-30 ni DATA-30. Los fixtures sintéticos no son validación humana de los 30 idiomas.
+
+
+## 2026-12-02 — segunda tanda de correcciones y validación CI en curso
+
+Se continuó la recuperación del build de COMPRENSIÓN-30 a partir del log histórico del job 143337308391. Correcciones adicionales publicadas en `main`:
+- Tipado explícito del contador de relaciones entre cláusulas y del lookup de participantes de dependencias.
+- Corrección del tipo intermedio de candidatos modales y del indexado estricto de los límites de contexto en modalidad/negación.
+- Alineación de versiones consumidas: enlaces evento-entidad `0.3.0`, puente epistemológico `0.2.0`, puente de estado de personaje `0.2.0`.
+- Eliminación de validaciones contra campos de snapshot inexistentes en el informe evento-entidad; la identidad se comprueba con el snapshot y la evidencia de cada enlace.
+- Correcciones de indexado estricto en los recorridos de grafos de cláusulas y cadenas de referencia.
+- Tipado de callbacks de participantes predicativos, pistas/lecturas proposicionales y candidatos pronominales.
+- Manejo explícito de opcionales y de índices de secuencias en evolución de conocimiento; buckets de facetas tipados en síntesis y comparación de trayectorias.
+- Contexto de obra: títulos opcionales omitidos cuando no existen; tipos de fuente y selección de documento protegidos.
+
+Commits de esta tanda (referencias publicadas):
+`7c9d895bec7c1e425438ad3e52248e2ab7545531`,
+`427b2f6cbad2713ec6a90a584632de7fc36f3f3e`,
+`853128512d2ea7e1487e255c55f3e787766b7012`,
+`cbf5470044ca860c5b9b8bf524e46b873f13b412`,
+`5576400e2c27de8f546dbc628c1e97292459a251`,
+`2c32811d3cba095b061572c7369729ad5d01e172`,
+`7005a2c5eb3bbab6309eea1d66a156f80048ec25`,
+`4304e3ab471f5b5fb0090fa87767b9026f0f095b`,
+`8055cbe01e8531c9775effd742d6fb73282f078a`,
+`a933604b681f6eceb9e86fcd68ba7068857165c3`,
+`bb3a03587f45ede33b11b4b5fa7d93b3548f6af7`,
+`4c182e8205ff23f9e494c676ea183d433efa30d2`,
+`0321772df9bc681ddf89ca79b0fa68582c2bba3d`,
+`0346725ec3972c39df93e36024381362a4758f45`,
+`eccf51babf96d4c76c057a7e60a801c3b840c365`,
+`0106be2b44c74a31a7d09bcaf35e5f9034651551`,
+`7a968947bbc4e5c99e435def5b3b16f8e386cf33`.
+
+Validación: push a `main` inició automáticamente el workflow **Area 3 Literary Analysis Quality**, ejecución `46847046642`, job `143341879408` (**Area 3 TypeScript build and tests**). En la última consulta el job estaba `queued`; por tanto, no se declara PASS ni se afirma que el build esté reparado. Consultar el resultado y corregir los errores nuevos que arroje esta ejecución.
+
+Alcance preservado: solo carpeta `3/`, COMPRENSIÓN-30. Las correcciones de tipado y contratos no convierten candidatos léxicos ni anotaciones sintéticas en comprensión semántica validada. La siguiente fase depende del resultado de CI y de añadir evaluación humana/corpus real por idioma.

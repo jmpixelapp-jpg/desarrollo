@@ -46,11 +46,9 @@ Un texto redactado por IA es **contenido original efectivamente producido para e
 
 ## 4. Próximo lote concreto
 
-La siguiente entrega pendiente es un lote de **120 textos nuevos: cuatro por cada uno de los 30 idiomas base**, con cuatro clases distintas. Debe incluir filas nuevas para cada uno de estos códigos: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+**Últimos lotes completados y publicados:** el lote narrativo/procedimental de 120 textos (4 × 30) y los lotes sucesivos de morfología/sintaxis para los 30 idiomas. La entrega más reciente, `OWN-BASE-RELATIVE-COMPLEMENT-60`, añadió 60 filas: 30 cláusulas relativas y 30 complementos oracionales, dos por idioma base. Está publicada en `data/own-language-packs/drafts/own-original-relative-complement-60-v0.1.0.jsonl`, commit `f9ae19fa3e0c1c6065b1e01af676180014c48d90`; verificación publicada: 60 IDs únicos, 30/30 códigos, offsets UTF-16 exactos, 83336 bytes UTF-8 y SHA-256 `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d`. La ficha está en `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.
 
-El lote solo se da por publicado cuando existan los archivos en Git, tenga 120 IDs únicos, exactamente cuatro filas nuevas por código, cuatro clases distintas por idioma y verificación reproducible de UTF-8, byteLength y SHA-256. Antes de escribir, revisar los IDs y textos actuales para no duplicarlos. No afirmar que el lote existe hasta que el commit esté publicado y comprobado.
-
-Después de ese lote, continuar con las variantes regionales y con las familias de morfología/sintaxis. No volver a sustituir la producción por una herramienta.
+**Siguiente lote de contenido recomendado:** crear ejemplos nuevos de concordancia nominal/verbal y orden de constituyentes para los 30 idiomas, dos o más clases por idioma, sin duplicar ejemplos previos. Adaptar cada análisis al idioma; registrar concordancia cuando exista y no forzar categorías equivalentes en lenguas que usan estrategias diferentes. Mantener toda anotación como candidata hasta revisión competente.
 
 ## 5. Requisitos de trazabilidad por lote
 

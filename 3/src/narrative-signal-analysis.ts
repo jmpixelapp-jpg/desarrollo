@@ -92,7 +92,7 @@ export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Ob
   th: lex("พูด|ถาม|ไป|วิ่ง|เปิด|พบ|ออก", "พูด|ถาม|ตอบ|กระซิบ|ตะโกน", "ก่อน|หลัง|แล้ว|เมื่อวาน|พรุ่งนี้|ต่อมา", "ไม่|ไม่มี|มิได้", "เขา|เธอ|พวกเขา"),
   da: lex("sagde|spurgte|gik|løb|åbnede|fandt|forlod", "sagde|spurgte|svarede|hviskede|råbte", "før|efter|så|i går|i morgen|senere", "ikke|aldrig|ingen", "han|hun|de|dem"),
   no: lex("sa|spurte|gikk|løp|åpnet|fant|forlot", "sa|spurte|svarte|hvisket|ropte", "før|etter|så|i går|i morgen|senere", "ikke|aldri|ingen", "han|hun|de|dem"),
-  ta: lex("சொன்னான்|கேட்டான்|சென்றான்|ஓடினான்|திறந்தான்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
+  ta: lex("சொன்னான்|கேட்டான்|சென்றான்|சென்றாள்|ஓடினான்|திறந்தான்|திறந்தாள்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
 });
 
 export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "pronoun" | "dialogue";

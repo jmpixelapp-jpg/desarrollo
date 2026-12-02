@@ -1924,3 +1924,15 @@ En revisión se añadió otra salvaguarda: caracteres Han presentes en texto jap
 ## 2026-12-01 — CONTENIDO-30.2: corrección de longitud detectada en CI
 
 La primera ejecución de la suite informó fallo en Área 1. La inspección del archivo localizó seis textos por debajo del mínimo del validador (70 unidades UTF-16): `zh-004`, `zh-005`, `zh-006`, `zh-007`, `ja-004` y `ja-005`. Se enriquecieron esos textos en chino y japonés; no se redujo el límite ni se alteraron los IDs, clases, tag, script o estados de revisión. La comprobación estructural posterior confirma 120 filas, 30 idiomas, cuatro clases por idioma, y mínimo 73 unidades. La nueva CI del commit de corrección queda pendiente hasta su conclusión.
+
+
+## 2026-12-02 — cierre CONTENIDO-30.2 y resultado CI
+
+**Commit de contenido corregido:** `3de83f85ae96253b770e4d17ef1fbfa6a13d091d`.  
+**CI:** [Cross-area contract integration #46781343951](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46781343951).
+
+El verificador del lote y las pruebas nuevas quedaron incluidos en la suite de Área 1, que terminó **1127/1127 PASS**. Type-check/build de las tres áreas: PASS; Área 2: **936/936 PASS**; auditoría QA de 30 idiomas/97 variantes: PASS; integración real 1→2→3: **23/23 PASS**.
+
+La conclusión global fue FAILURE exclusivamente por el test de Área 3 `3/tests/narrative-temporal-relation-candidates.test.mjs:59`: el detector de simultaneidad no recuperó el marcador esperado para ruso (`ru`, 0 en lugar de 1), con suite Área 3 **1412/1413**. El fallo no afecta la compilación, suite de Área 1 ni prueba de integración del lote. No se cambia ningún archivo fuera de `1/`.
+
+**Resultado de contenido:** 120 textos nuevos, 4 por cada lengua base; 210 sumados al lote anterior; no hay colisiones de ID ni texto literal repetido entre ambos lotes. Seis registros cortos se enriquecieron antes de la CI final, manteniendo el umbral de 70; la longitud mínima final es 73. Todos los registros siguen como borradores asistidos, con revisión nativa y derechos/privacidad pendientes.

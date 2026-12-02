@@ -60,7 +60,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();
  for(const form of forms){
-  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",language==="cs"&&form==="ne")){
+  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",(language==="cs"&&form==="ne")||(language==="ko"&&form==="않"))){
    const start=normalizedAt,end=start+form.length;
    if([...Array(end-start)].some((_,i)=>occupied.has(start+i)))continue;
    const excerpt=snapshot.text.slice(start,end);

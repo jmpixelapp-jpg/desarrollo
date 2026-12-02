@@ -58,10 +58,26 @@ export function linkNarrativeEventEntities(input: {
       throw new TypeError("Una mención de entidad está mal formada.");
     }
     const e = mention.evidence;
-    const reference = report.sentences[0]?.evidence ?? events[0]?.evidence ?? report.signals[0]?.evidence;
-    if (reference && (e.projectId !== reference.projectId ||
-        e.documentId !== reference.documentId || e.revision !== reference.revision)) {
+    const sentences = report.sentences;
+    if (!Array.isArray(sentences)) {
+      throw new TypeError("El informe no contiene segmentos de oración verificables.");
+    }
+    const containingSentence = sentences.find(sentence =>
+      e.start >= sentence.evidence.start && e.end <= sentence.evidence.end
+    );
+    if (!containingSentence) {
+      throw new RangeError("La mención no pertenece a una oración del snapshot analizado.");
+    }
+    const sentenceEvidence = containingSentence.evidence;
+    if (e.projectId !== sentenceEvidence.projectId ||
+        e.documentId !== sentenceEvidence.documentId ||
+        e.revision !== sentenceEvidence.revision) {
       throw new RangeError("La mención pertenece a otro snapshot documental.");
+    }
+    const localStart = e.start - sentenceEvidence.start;
+    const localEnd = e.end - sentenceEvidence.start;
+    if (sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+      throw new RangeError("El fragmento de mención no coincide con la oración de evidencia.");
     }
   }
   const links: NarrativeEventEntityLink[] = [];
@@ -100,6 +116,7 @@ export function linkNarrativeEventEntities(input: {
     ambiguousLinkCount: links.filter(link => link.status === "ambiguous").length,
     limitations: Object.freeze([
       "La coocurrencia en una oración no demuestra que una entidad sea agente, paciente, hablante, destinatario ni participante causal.",
+      "Cada mención debe quedar contenida en una oración del mismo snapshot y reconstruir su fragmento literal antes de intentar el enlace.",
       "Las menciones ambiguas se conservan como ambiguas y nunca se convierten en identidades confirmadas.",
       "Las entidades y sus evidencias deben proceder de una extracción externa validada; este módulo no vuelve a descubrirlas.",
       "El enlace depende de la segmentación de oraciones del informe narrativo; menciones que cruzan límites no se enlazan.",

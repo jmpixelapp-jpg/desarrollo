@@ -11,12 +11,13 @@
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
 - [DATA-60: tres párrafos medidos en las 97 narraciones largas](docs/DATA_60_LONG_FORM_DEPTH_97_TAGS.md)
+- [DATA-61: segundo diálogo original para los 97 tags](docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote contiene **485 escritos originales únicos**, cinco por cada uno de los 97 tags: 150 documentos base (30 idiomas) y 335 regionales (67 variantes). Cada tag tiene prosa/escena, diálogo, descripción, carta y narración extendida de tres párrafos, compuestos directamente en su idioma o variante declarada.
+El lote contiene **582 escritos originales únicos**, seis por cada uno de los 97 tags: 180 documentos base (30 idiomas) y 402 regionales (67 variantes). Cada tag tiene cuatro géneros literarios (incluida una narración de tres párrafos) y dos diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
@@ -24,4 +25,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-Validar el paquete 0.25.0 en CI con los 485 textos, someter narraciones largas a presupuestos menores y ampliar la cantidad de documentos por género y tag. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.
+Validar el paquete 0.26.0 en CI con los 582 textos, someter narraciones largas y diálogos a presupuestos menores y ampliar la cantidad de documentos por género y tag. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.

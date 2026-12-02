@@ -172,19 +172,52 @@ export function linkNarrativeEventEntities(input: {
     ids.add(mention.entityId);
     mentionClaims.set(key, ids);
   }
-  for (let i = 0; i < mentionRecords.length; i += 1) {
-    const left = mentionRecords[i]!;
-    const a = left.mention.evidence;
-    for (let j = i + 1; j < mentionRecords.length; j += 1) {
-      const right = mentionRecords[j]!;
-      const b = right.mention.evidence;
-      if (a.projectId === b.projectId && a.documentId === b.documentId &&
-          a.revision === b.revision && a.start < b.end && b.start < a.end &&
-          left.mention.entityId !== right.mention.entityId) {
-        conflictingMentionKeys.add(left.key);
-        conflictingMentionKeys.add(right.key);
+  // Barrido de intervalos: solo se comparan menciones activas. Cuando aparece
+  // un solapamiento entre identidades distintas, se marcan y retiran del conjunto
+  // activo todas las menciones implicadas; cada registro se retira como máximo una vez.
+  // Así evitamos comparar todos los pares (O(n²)) en documentos densos.
+  const byStart = [...mentionRecords].sort((a, b) =>
+    a.mention.evidence.start - b.mention.evidence.start ||
+    a.mention.evidence.end - b.mention.evidence.end ||
+    (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  );
+  const byEnd = [...mentionRecords].sort((a, b) =>
+    a.mention.evidence.end - b.mention.evidence.end ||
+    a.mention.evidence.start - b.mention.evidence.start ||
+    (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  );
+  const activeByEntity = new Map<string, Set<(typeof mentionRecords)[number]>>();
+  let expiredIndex = 0;
+  for (const current of byStart) {
+    const currentStart = current.mention.evidence.start;
+    while (expiredIndex < byEnd.length &&
+        byEnd[expiredIndex]!.mention.evidence.end <= currentStart) {
+      const expired = byEnd[expiredIndex++]!;
+      const bucket = activeByEntity.get(expired.mention.entityId);
+      bucket?.delete(expired);
+      if (bucket?.size === 0) activeByEntity.delete(expired.mention.entityId);
+    }
+
+    let hasDifferentActiveEntity = false;
+    for (const entityId of activeByEntity.keys()) {
+      if (entityId !== current.mention.entityId) {
+        hasDifferentActiveEntity = true;
+        break;
       }
     }
+    if (hasDifferentActiveEntity) {
+      conflictingMentionKeys.add(current.key);
+      for (const [entityId, bucket] of activeByEntity) {
+        if (entityId === current.mention.entityId) continue;
+        for (const conflicting of bucket) conflictingMentionKeys.add(conflicting.key);
+        activeByEntity.delete(entityId);
+      }
+      continue;
+    }
+
+    const bucket = activeByEntity.get(current.mention.entityId) ?? new Set();
+    bucket.add(current);
+    activeByEntity.set(current.mention.entityId, bucket);
   }
   const mentionsBySentence = new Map<number, typeof mentionRecords>();
   for (const record of mentionRecords) {

@@ -197,7 +197,7 @@ export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Ob
   ta: lex("சொன்னான்|கேட்டான்|சென்றான்|சென்றாள்|ஓடினான்|திறந்தான்|திறந்தாள்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
 });
 
-export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "conditional" | "modality" | "pronoun" | "dialogue";
+export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "conditional" | "modality" | "interrogative" | "pronoun" | "dialogue";
 export interface NarrativeSignal {
   readonly id: string;
   readonly kind: NarrativeSignalKind;
@@ -209,14 +209,14 @@ export interface NarrativeSentence {
   readonly index: number;
   readonly evidence: TextEvidence;
   readonly signals: readonly NarrativeSignal[];
-  readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous" | "hypothetical" | "modal";
+  readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous" | "hypothetical" | "modal" | "question";
 }
 export interface NarrativeEventCandidate {
   readonly id: string;
   readonly sentenceIndex: number;
   readonly evidence: TextEvidence;
   readonly kind: "action" | "speech" | "mixed";
-  readonly status: "candidate" | "ambiguous" | "hypothetical" | "modal";
+  readonly status: "candidate" | "ambiguous" | "hypothetical" | "modal" | "question";
   readonly predicateSignals: readonly NarrativeSignal[];
   readonly temporalSignals: readonly NarrativeSignal[];
   readonly negationSignals: readonly NarrativeSignal[];
@@ -349,6 +349,8 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     );
     for(const hit of temporalHits) add("temporal",text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     collect("negation",l.negation); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("modality",NARRATIVE_MODALITY_MARKERS[language]); collect("pronoun",l.pronouns);
+    const questionEnd = text.search(/[?؟？]\\s*$/u);
+    if (questionEnd >= 0) add("interrogative",text[questionEnd]!,range.start+questionEnd,range.start+questionEnd+1,i);
     for (const r of ranges) {
       const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);
       if (b>a) add("dialogue",s.text.slice(a,b),a,b,i);
@@ -361,13 +363,14 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     const hasNegation = local.some(x=>x.kind==="negation");
     const hasConditional = local.some(x=>x.kind==="conditional");
     const hasModality = local.some(x=>x.kind==="modality");
+    const hasInterrogative = local.some(x=>x.kind==="interrogative");
     // Una oración con varios predicados puede contener varios eventos o una
     // construcción compleja. Sin segmentación sintáctica, no se fusionan en
     // un único evento afirmado.
     // La negación se detecta a nivel de oración, no de alcance: ante cualquier
     // marcador explícito se evita presentar el predicado como afirmado.
     const hasMultiplePredicates = actionSignals.length > 1;
-    const interpretation = hasConditional ? "hypothetical" : hasModality ? "modal" : hasNegation || hasMultiplePredicates ||
+    const interpretation = hasConditional ? "hypothetical" : hasModality ? "modal" : hasInterrogative ? "question" : hasNegation || hasMultiplePredicates ||
       (hasDialogue && local.some(x=>x.kind==="action"))
       ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
@@ -383,7 +386,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       sentenceIndex: sentence.index,
       evidence: sentence.evidence,
       kind: hasAction && hasSpeech ? "mixed" as const : hasSpeech ? "speech" as const : "action" as const,
-      status: sentence.interpretation === "hypothetical" ? "hypothetical" as const : sentence.interpretation === "modal" ? "modal" as const : sentence.interpretation === "ambiguous" ? "ambiguous" as const : "candidate" as const,
+      status: sentence.interpretation === "hypothetical" ? "hypothetical" as const : sentence.interpretation === "modal" ? "modal" as const : sentence.interpretation === "question" ? "question" as const : sentence.interpretation === "ambiguous" ? "ambiguous" as const : "candidate" as const,
       predicateSignals,
       temporalSignals: sentence.signals.filter(x => x.kind === "temporal"),
       negationSignals: sentence.signals.filter(x => x.kind === "negation"),
@@ -404,6 +407,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       "La negación se marca a nivel de oración: no se determina su alcance sintáctico y cualquier predicado co-presente queda ambiguo para evitar afirmarlo indebidamente.",
       "Los marcadores condicionales explícitos vuelven hipotéticos los predicados de la oración completa; todavía no se delimita el alcance de la subordinada ni se interpreta el modo verbal.",
       "Los marcadores léxicos de posibilidad clasifican los predicados de la oración como modales/no confirmados; no se determina el alcance del modal ni se distingue posibilidad epistémica, capacidad, permiso o cortesía.",
+      "El signo final de interrogación identifica una oración interrogativa, no su tipo, presuposiciones ni si contiene una pregunta retórica; el predicado no se trata como hecho afirmado.",
       "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
     ])
   };

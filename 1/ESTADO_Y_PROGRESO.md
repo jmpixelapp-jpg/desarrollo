@@ -2245,3 +2245,8 @@ Se amplió `src/language-variant-evidence.ts` de seis a ocho tags evaluados. La 
 ## 2026-12-02 — LNG-003F.1a: contrato de variantes y protección CJK mixta
 
 La primera CI del commit `235ec291e69304ffc2eba327e570e7d67660d5c6` detuvo el type-check de Área 1: `language-corpus-evaluation.ts` tipaba su mapa de idioma base para seis variantes, pero la unión pública ya contenía ocho. Se amplió el mapa para `zh-Hans -> zh` y `zh-Hant -> zh`, y se añadió una prueba gold de ambas formas (2/2) al evaluador. Se protegió además la evidencia Han: no se generan candidatos chinos si el bloque contiene Hiragana, Katakana o Hangul; se añadieron regresiones de japonés y coreano. Nueva validación CI pendiente.
+
+
+## 2026-12-02 — LNG-003G.1b: fixture gold chino con procedencia de archivo válida
+
+La suite CI detectó 1 fallo dentro de 1.123 pruebas de Área 1: el nuevo fixture `zh-Hans/zh-Hant` reutilizaba el digest de archivo fuente predeterminado para dos documentos distintos. El manifiesto exige un `contentSha256` distinto por documento/revisión cuando cambia la referencia fuente. Se asignaron dos hashes sintéticos diferentes en el test (sin cambiar los hashes del texto canónico) y se documentó el requisito de procedencia. El recolector y su typecheck/build ya habían pasado; nueva CI pendiente.

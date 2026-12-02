@@ -2338,3 +2338,15 @@ La integración general encontró un error independiente en el typecheck de Carp
 - Los cuatro tests nuevos aparecen aprobados: cobertura de disyunción/resultativas (821), coordinante desplazado (822), ID duplicado (823) y cláusula resultativa desplazada (824).
 
 El workflow global terminó en `failure` por errores independientes en Carpeta 2: `src/source-acquisition-batch.ts:172` y `src/source-acquisition-gold-evaluation.ts:180`, ambos TS1002 (`Unterminated string literal`). No se modificó Carpeta 2. La suite y compilación de Carpeta 1 sí finalizaron satisfactoriamente.
+
+
+## 2026-12-02 — DATA-75: preguntas confirmatorias en 30 idiomas
+
+- Se revisó el historial DATA-67 a DATA-74 y se seleccionó una función pragmática no registrada como lote dedicado: marcadores finales de confirmación.
+- Se publicaron 60 borradores originales: una aserción afirmativa y una negativa por cada uno de los 30 idiomas base.
+- Datos: `1/data/own-language-packs/drafts/own-original-confirmation-tags-60-v0.1.0.jsonl`; ficha: `1/docs/OWN_ORIGINAL_CONFIRMATION_TAGS_60.md`.
+- Verificador: `1/scripts/verify-own-confirmation-tags-60.mjs`; pruebas: `1/tests/own-confirmation-tags-60.test.mjs`; comando npm: `verify:confirmation-tags`.
+- Prevalidación: 60 filas, 30/30 idiomas, 30 positivas y 30 negativas, 60 IDs y oraciones únicas, spans de aserción/marcador/oración revisados en UTF-16; 95374 bytes UTF-8.
+- Procedencia: redacción original asistida por IA, sin datos externos copiados/importados. No se integró en paquetes funcionales ni manifiestos.
+- Estado: candidate; revisión nativa/regional, registro/prosodia, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+- CI y ejecución Node/npm de este commit: pendientes de confirmación; no declarar PASS anticipadamente.

@@ -410,3 +410,8 @@ Se incorporó `own-original-pragmatics-acceptance-refusal-60-v0.1.0.jsonl`: 60 r
 ## Actos pragmáticos: advertencia y tranquilización (2026-12-02)
 
 Se incorporó `own-original-pragmatics-warning-reassurance-60-v0.1.0.jsonl`: 60 intervenciones en 30 idiomas base (30 advertencias y 30 tranquilizaciones con evidencia narrativa), organizadas en 30 pares de situación. Incluye spans UTF-16 para marcador, objeto/causa/consecuencia o afirmación/evidencia de seguridad. Ficha `docs/OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md`; comando `npm --prefix 1 run verify:pragmatics-warning-reassurance`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.
+
+
+## DATA-75 — Marcadores de confirmación / 60 ejemplos en 30 idiomas
+
+Se incorporó `own-original-confirmation-tags-60-v0.1.0.jsonl`: una pregunta confirmatoria con aserción afirmativa y otra negativa por idioma base. Incluye polaridad, expresión final y offsets UTF-16. Ficha `docs/OWN_ORIGINAL_CONFIRMATION_TAGS_60.md`; verificar con `npm --prefix 1 run verify:confirmation-tags`. Borradores originales asistidos por IA; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

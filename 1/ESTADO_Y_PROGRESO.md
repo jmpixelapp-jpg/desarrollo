@@ -2543,3 +2543,11 @@ La integración general encontró un error independiente en el typecheck de Carp
 - Los cuatro tests nuevos aparecen aprobados: cobertura de disyunción/resultativas (821), coordinante desplazado (822), ID duplicado (823) y cláusula resultativa desplazada (824).
 
 El workflow global terminó en `failure` por errores independientes en Carpeta 2: `src/source-acquisition-batch.ts:172` y `src/source-acquisition-gold-evaluation.ts:180`, ambos TS1002 (`Unterminated string literal`). No se modificó Carpeta 2. La suite y compilación de Carpeta 1 sí finalizaron satisfactoriamente.
+
+
+## CONTENIDO-30 — DATA-75 marcadores de confirmación (2026-12-02)
+
+- Se agregaron 60 borradores originales: 30 afirmativos y 30 negativos con marcador confirmatorio final, una pareja por idioma base.
+- Datos/ficha/verificación: `data/own-language-packs/drafts/own-original-confirmation-tags-60-v0.1.0.jsonl`, `docs/OWN_ORIGINAL_CONFIRMATION_TAGS_60.md`, `npm run verify:confirmation-tags` y `tests/own-confirmation-tags-60.test.mjs`.
+- Prevalidación de sesión: 60/60 filas, 30/30 idiomas y spans UTF-16 exactos. Verificador/CI de la revisión publicada pendiente.
+- No corpus humano/empírico, no gold, revisión nativa/derechos/privacidad pendientes, fuera de manifiestos; no altera DATA-30/RUNTIME-30/COMPRENSIÓN-30.

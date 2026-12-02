@@ -135,3 +135,12 @@ Se corrigió scripts/verify-own-relative-complement-60.mjs porque contenía esca
 Se agregó un caso a tests/runtime-30-integration.test.mjs que procesa texto mixto inglés/hebreo mediante segmentTextDocument y buildCanonicalTextDocumentModel, y después invoca profileUnicodeScriptAndDirection. Verifica isolate equilibrado, isolate abierto, balance estructural y offsets absolutos UTF-16 sin alterar el texto.
 
 **Evidencia CI:** [workflow #46801614344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801614344), commit faeac7968ca93625ef4c60aa913bba55de807785: typecheck/build de Carpeta 1 **success** y suite de Carpeta 1 **success**. El workflow completo no fue verde porque el typecheck de Carpeta 3 falló; no se ejecutaron las pruebas posteriores de Área 3 ni la integración cruzada. RUNTIME-30 permanece abierto.
+
+
+## Extensión RUNTIME a los 97 tags catalogados — 2026-12-02
+
+Se añadió una prueba al pipeline canónico que recorre 30 tags base y sus 67 variantes registradas (97 tags únicos). Por cada uno ejecuta segmentación de palabra y oración, verifica locale resuelto exacto sin fallback, reconstrucción literal, cobertura completa y spans UTF-16.
+
+**CI:** [#46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793), commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`. Typecheck/build de Carpeta 1 **success**; suite completa de Carpeta 1 **success**. El workflow global presenta fallo en typecheck de Carpeta 3; no se declara integración global aprobada.
+
+**Interpretación correcta:** los 97 recorridos prueban resolución técnica exacta de locales en el runtime de CI, no diferencias dialectales ni aceptación lingüística regional. Se emplea una muestra sintética del idioma base para cada tag. RUNTIME-30 sigue abierto; no aumentar aceptación por idioma/variante solo por locale exacto.

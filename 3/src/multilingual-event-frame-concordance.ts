@@ -72,7 +72,7 @@ export function compareMultilingualEventFrameParticipants(input:{
  }
  if(!frames.counts||frames.counts.expressedParticipants!==recomputedExpressed)
   throw new RangeError("El contador de participantes expresados no coincide con los marcos recibidos.");
- const used=new Set<string>(),matchedFrameParticipantIds=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
+ const usedEventParticipants=new Set<string>(),matchedFrameParticipantIds=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
  const seenFrameParticipantIds=new Set<string>();
  for(const p of frames.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||!p.frame||!Array.isArray(p.frame.participants)||
@@ -112,9 +112,10 @@ export function compareMultilingualEventFrameParticipants(input:{
   const f=candidates[0]!;
   const id=f.participantId;
   const participantKey=JSON.stringify([e.propositionId,id]);
-  if(used.has(participantKey)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
-  used.add(participantKey);
-  matchedFrameParticipantIds.add(participantKey);
+  const eventParticipantKey=JSON.stringify([e.eventId,e.propositionId,id]);
+  if(usedEventParticipants.has(eventParticipantKey)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
+  usedEventParticipants.add(eventParticipantKey);
+  if(e.eventAssociationStatus==="candidate")matchedFrameParticipantIds.add(participantKey);
   const comparison=e.participantRole===f.role?"same-label":
    ["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(e.participantRole)?"different-label":"not-comparable";
   concordances.push(Object.freeze({eventId:e.eventId,entityId:e.entityId,propositionId:e.propositionId,

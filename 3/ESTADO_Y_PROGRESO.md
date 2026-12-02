@@ -564,3 +564,11 @@
 - Prueba sintética: se altera la revisión de la segunda oración y de su evento correspondiente; el módulo debe rechazar el informe completo.
 - Esto evita mezclar versiones documentales, pero no compara el contenido de revisiones sucesivas ni determina cuál es semánticamente correcta.
 - Commits: motor `62e6b982c4eaee87ccb7dba8dbaecd4eee39ac41`; prueba `8156287601a9d7dbb63d1bf1eb8f96e61c33418f`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — validación explícita del perfil lingüístico temporal
+
+- Auditoría: el clasificador temporal indexa los catálogos por `report.language`. Un informe alterado con un código desconocido podía llegar a una lectura indefinida del catálogo y fallar de forma incidental.
+- Se valida ahora, al inicio de `identifyNarrativeTemporalRelationCandidates`, que el idioma exista tanto en el inventario direccional como en el de simultaneidad. Un perfil desconocido se rechaza con un `TypeError` descriptivo antes de clasificar marcadores.
+- Prueba sintética: un informe inglés válido, modificado deliberadamente al perfil inexistente `xx`, debe rechazarse con el mensaje de perfiles admitidos.
+- Esta comprobación valida el código de perfil, no la detección automática del idioma ni la calidad lingüística de sus catálogos.
+- Commits: motor `f908294bf61df897407906520983ab3516e07ed7`; prueba `5a64344e765a9875543ea73249d2fd5a74136850`. Suite no ejecutada; CI no confirmado.

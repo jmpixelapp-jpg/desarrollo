@@ -982,3 +982,11 @@
 
 
 - Corrección de auditoría posterior: la marca `word-internal-context-required` también se aplica cuando la secuencia está pegada a una palabra por un solo lado (caso típico en chino/japonés), no únicamente cuando hay caracteres a ambos lados. Se conserva `word-boundary-or-prefix` para formas independientes y prefijos checo/coreano expresamente autorizados. Commit correctivo: `c87812c7ed7a948b2b2e1171b82220780c0ba7e2`.
+
+
+## 2026-12-02 — advertencia contextual para coincidencias internas de modalidad
+
+- Se extendió al detector modal la trazabilidad de límites introducida en negación. Cada `ModalityCandidate` declara `matchContext` (`word-boundary-or-prefix` o `word-internal-context-required`).
+- La marca identifica coincidencias adyacentes a letras/marcas/números, particularmente relevantes para chino, japonés y tailandés. No elimina automáticamente coincidencias porque algunas construcciones modales válidas son gráficamente continuas.
+- El linker de proposiciones propaga la marca del detector modal. Se agregaron cuatro pruebas del detector (chino `可以`, japonés `可能`, tailandés `ได้` y control inglés `must`) y una prueba de propagación.
+- Documentación, estado y bitácora actualizados. Las pruebas son sintéticas; no se ejecutaron tests, build ni typecheck y no se confirma CI.

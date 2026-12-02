@@ -83,7 +83,8 @@
     "verify:sensory-thermal-kinesthetic": "node scripts/verify-own-sensory-imagery-thermal-kinesthetic-60.mjs",
     "verify:onomatopoeia-parallelism": "node scripts/verify-own-onomatopoeia-syntactic-parallelism-60.mjs",
     "verify:pragmatics-acceptance-refusal": "node scripts/verify-own-pragmatics-acceptance-refusal-60.mjs",
-    "verify:pragmatics-warning-reassurance": "node scripts/verify-own-pragmatics-warning-reassurance-60.mjs"
+    "verify:pragmatics-warning-reassurance": "node scripts/verify-own-pragmatics-warning-reassurance-60.mjs",
+    "verify:spatial-temporal-deixis": "node scripts/verify-own-spatial-temporal-deixis-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

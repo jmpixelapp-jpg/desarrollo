@@ -63,3 +63,8 @@ Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 ## DATA-63 — presupuestos por capa
 
 La suite aplica seis límites separados a las narraciones largas de los 97 tags: tres grafemas, dos unidades, dos elementos estructurales, dos marcas de cita, dos candidatos numéricos y un signo de puntuación. Se esperan 582 comprobaciones (97 × 6) que deben preservar processedTextUnits, rango pendiente y cola UTF-16 literal. Los textos auxiliares de puntuación/números/comillas son fixtures de software, no corpus lingüístico.
+
+
+### CI DATA-63
+
+Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230) confirmó 582/582 comprobaciones de capa, 1.023/1.023 pruebas de Área 2 y auditoría QA success. En el mismo run se procesaron los 582 escritos: 582 completos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección. El build independiente de Área 3 falló fuera del alcance de Área 2.

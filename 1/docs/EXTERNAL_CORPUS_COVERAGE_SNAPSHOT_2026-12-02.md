@@ -4,63 +4,58 @@
 
 | Evidencia | Resultado | Qué significa |
 |---|---:|---|
-| Tatoeba, consulta real CC0, límite 1 registro por idioma | 20 de 30 idiomas con una muestra | Se descargó una oración de muestra por idioma respondido; no es corpus completo ni entrenamiento |
-| Common Voice Scripted Speech 27.0 | 14 de 30 locales base exactos | API pública: 170 elementos leídos; archivos todavía no descargados |
-| Common Voice, variantes regionales adicionales | 3 (zh-CN, zh-HK, zh-TW) | Variantes del idioma chino; pendientes de revisión regional |
-| Señales de fuente combinadas | 23 de 30 | Unión de 20 idiomas con muestra Tatoeba y 14 idiomas con ficha Common Voice exacta; no equivale a datos persistidos ni corpus completo |
-| Archivos Common Voice descargados/importados | 0 / 0 | El descubrimiento consultó metadatos, no los archivos |
-| Entrenamientos de modelo ejecutados | 0 | El trabajo implementó preparación y lectura de datos, no el entrenamiento de parámetros |
+| Tatoeba, adquisición temporal real, límite de 1 registro por idioma | 29 de 30 idiomas con una muestra | 29 frases recibidas en el runner temporal; no es corpus completo ni entrenamiento |
+| Common Voice Scripted Speech 27.0 | 27 de 30 locales base exactos | 410 entradas públicas examinadas; son fichas de metadatos, no descargas |
+| Common Voice, variantes regionales | 4 (`sv-SE`, `zh-CN`, `zh-HK`, `zh-TW`) | Candidatos separados; no se suman a las coincidencias base exactas |
+| Señal positiva combinada | 30 de 30 idiomas objetivo | Unión de 29 muestras Tatoeba y 27 fichas Common Voice exactas; cada idioma tiene al menos una señal de fuente en esta revisión |
+| Common Voice descargado / importado | 0 / 0 | El catálogo se consultó sin descargar archivos |
+| Entrenamiento de modelo ejecutado | 0 | Se preparan y verifican datos; todavía no se han entrenado parámetros |
+
+**Importante:** 30/30 significa señal de disponibilidad entre dos fuentes, no 30 corpus completos, ni cobertura equilibrada, ni datos persistidos listos para entrenar. En particular, Tatoeba aportó una muestra de una frase por idioma respondido y el resultado de Common Voice es solo metadatos.
 
 ## Resultado real de Tatoeba
 
-El smoke test de CI se ejecutó con --languages=all --max-per-language=1 --cc0-only. Obtuvo 20 registros temporales en 20 idiomas:
+El workflow de GitHub Actions consultó los 30 idiomas con `--max-per-language=1` y las licencias admitidas CC0 1.0 y CC BY 2.0 FR. Obtuvo **29 registros temporales en 29 idiomas**. El único idioma sin registro fue `fa` (persa).
 
-en, zh, es, fr, de, ru, ja, pt, it, ar, nl, hi, bn, pl, sv, he, uk, cs, da, no.
+Distribución de licencias:
 
-Diez códigos no devolvieron registro en esa pasada: ko, ur, tr, fa, id, vi, el, ro, th, ta. Se registró un error de adquisición HTTP 400 para el código de fuente persa fas; debe investigarse el mapeo de ese idioma por separado. No convertir automáticamente fas a pes o prs sin fijar el perfil lingüístico que se quiere representar.
+- CC0 1.0: 20 muestras.
+- CC BY 2.0 FR: 9 muestras. La adquisición conserva los campos de colaborador y atribución exigidos por esta licencia.
 
-La auditoría de las 20 muestras temporales devolvió pass-with-coverage-gaps y cero problemas de integridad. Esto demuestra que los registros recibidos pasaron las comprobaciones de procedencia, licencia, idioma y hash; no demuestra calidad humana, representatividad ni suficiencia de corpus.
+En ambos casos, Tatoeba devolvió HTTP 400 al consultar `fa` con el código `fas`: un error por cada licencia. No convertir automáticamente `fas` a `pes` ni `prs`; primero debe decidirse qué variedad persa representa el objetivo del proyecto.
 
-**Retención:** los 20 registros y sus manifiestos se escribieron solo en almacenamiento temporal del runner de GitHub Actions. El workflow registró storedInRepository: false, uploadedAsArtifact: false y runnerTempOnly: true. No se subió texto de Tatoeba a Git ni se retuvo al terminar el runner.
+La auditoría de las 29 muestras temporales devolvió `pass-with-coverage-gaps` y **0 problemas de integridad**. Esto confirma que los registros recibidos superaron comprobaciones estructurales, de licencia, procedencia e integridad; no confirma revisión humana, calidad nativa, representatividad ni suficiencia estadística.
 
-## Resultado de Common Voice Scripted Speech 27.0
+**Retención:** los 29 registros y manifiestos existieron solo en almacenamiento temporal del runner. El workflow registró `storedInRepository: false`, `uploadedAsArtifact: false` y `runnerTempOnly: true`. No se subió texto de Tatoeba a Git y no quedó persistido tras terminar el runner.
 
-La consulta pública en vivo reportó y leyó 170 elementos, identificó 14 locales base exactos y dejó 3 variantes regionales separadas.
+## Resultado real de Common Voice Scripted Speech 27.0
 
-Locales exactos:
+La consulta pública sin filtro de texto reportó y leyó **410 entradas**. Después de filtrar por tarea ASR, licencia CC0-1.0, release Scripted Speech 27.0 y organización oficial, encontró **27 locales base exactos**:
 
-ar, bn, cs, da, de, el, en, es, hi, ko, nl, ro, ru, uk.
+`ar, bn, cs, da, de, el, en, es, fa, fr, he, hi, id, it, ja, ko, nl, pl, pt, ro, ru, ta, th, tr, uk, ur, vi`.
 
-Variantes regionales pendientes:
+También encontró cuatro variantes regionales que se conservan por separado: `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`. No se cuentan como coincidencias base de `sv` o `zh`. Los tres códigos sin coincidencia exacta base en la consulta son `no`, `sv` y `zh`; `sv` y `zh` tienen los candidatos regionales señalados.
 
-- zh-CN: chino mandarín de China continental.
-- zh-HK: locale de Hong Kong; requiere confirmar variedad lingüística y no asumir que es mandarín.
-- zh-TW: mandarín taiwanés/chino tradicional.
+**Descargas e importación:** `downloadedPackageCount: 0`. La consulta del catálogo no descargó paquetes Common Voice. La descarga requiere acceso autenticado y aceptación de términos en el portal. El importador local solo admite `train.tsv` o `train.tsv.gz`, requiere confirmar release/licencia/locale y descarta IDs de hablantes, rutas, audio y datos demográficos.
 
-Las tres variantes se mantienen en un registro separado y no suman como coincidencias exactas del locale base zh. Los identificadores y enlaces están en data/external-corpus/common-voice-v27-availability.json.
+## Cobertura combinada de los 30 objetivos
 
-**Descargas:** downloadedPackageCount: 0. La consulta del catálogo no descargó paquetes Common Voice. El importador local solo admite train.tsv o train.tsv.gz, requiere confirmación explícita de release, licencia CC0-1.0 y locale y descarta identificadores de hablantes, rutas, audio y metadatos demográficos.
-
-## Siete objetivos sin señal positiva en este corte
-
-La unión de las 20 muestras Tatoeba y los 14 paquetes Common Voice exactos deja siete códigos sin señal positiva de estas dos fuentes:
-
-fa, id, ta, th, tr, ur, vi.
-
-No significa que no existan corpus adecuados en otros releases o fuentes. El descubrimiento Common Voice también mostró tres variantes chinas que requieren una decisión lingüística aparte.
+La muestra Tatoeba cubre 29 idiomas y le falta `fa`. La lista de 27 paquetes Common Voice exactos sí incluye `fa`. Por tanto, la unión entre ambas fuentes ofrece al menos una señal positiva para los **30/30 idiomas objetivo** en este corte. Esta unión no eleva los contadores de descargas, importación o entrenamiento y no valida las variantes regionales.
 
 ## Siguiente trabajo prioritario
 
-1. Resolver el HTTP 400 de fas sin adivinar una variante persa; revisar el código de idioma que admite Tatoeba y la definición del objetivo fa.
-2. Buscar fuentes autorizadas para fa, id, ta, th, tr, ur, vi.
-3. Descargar Common Voice solo desde la cuenta autorizada y en almacenamiento privado; verificar paquete, locale, release y CC0-1.0.
-4. Ejecutar importación y auditoría real de los TSV; el catálogo no se debe contar como transcripciones adquiridas.
-5. Conectar los manifiestos de entrenamiento al futuro entrenador. Aún faltan tokenizer, arquitectura, objetivo de aprendizaje, optimizador, checkpoints y evaluación del modelo.
+1. Resolver la correspondencia de `fa` y los HTTP 400 de `fas` sin asumir que `pes` o `prs` son equivalentes.
+2. Diseñar una ingesta Tatoeba más amplia en lotes privados, registrar hashes, atribución y conteos reales por idioma, y evitar que las muestras de una frase se confundan con un corpus suficiente.
+3. Descargar Common Voice únicamente desde una cuenta autorizada y en almacenamiento privado; verificar cada TSV, hash, release, tarea, locale y licencia antes de importar.
+4. Decidir explícitamente si se admiten las variantes `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`, conservando su etiqueta regional.
+5. Ejecutar `prepare-external-training-manifest.mjs` y `read-external-training-manifest.mjs` sobre datos privados reales para verificar la unión adquisición → auditoría → manifiesto → lectura en streaming. Esto todavía no entrena un modelo.
+6. Mantener HPLT v2 y MaCoCu-Genre bloqueados hasta revisar derechos del texto subyacente por documento; una licencia CC0 del empaquetado no autoriza automáticamente cada texto web.
 
 ## Reglas de conteo
 
 - Catálogo/listado no equivale a descarga.
-- Una muestra real no equivale a corpus suficiente.
-- Corpus importado no equivale a entrenamiento ejecutado.
-- Corpus externo CC0 no equivale a datos originales propios ni a revisión lingüística humana.
-- No publicar en Git el corpus, audio, TSV, JSONL de entrenamiento, manifiestos privados, claves ni pesos resultantes.
+- Una muestra temporal de una frase no equivale a corpus suficiente ni persistido.
+- Corpus descargado no equivale a importación auditada.
+- Manifiesto verificado/lector en streaming no equivale a entrenamiento ejecutado.
+- Corpus externo CC0 o CC BY no equivale a datos originales propios ni a validación lingüística humana.
+- No publicar en Git corpus, audio, TSV, JSONL de entrenamiento, manifiestos privados, claves API ni pesos resultantes.

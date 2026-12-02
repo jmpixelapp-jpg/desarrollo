@@ -120,7 +120,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.4.0";
+  readonly version: "0.5.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -169,10 +169,10 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
+  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.4.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.5.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -339,6 +339,7 @@ function createEmptyFamilyCounts(): Record<SourceAcquisitionFamily, number> {
     "blank-line": 0,
     "whitespace-gap": 0,
     "text-unit": 0,
+    "eojeol-candidate": 0,
     "quote-span": 0,
     "quote-open": 0,
     "quote-delimiter": 0,
@@ -361,6 +362,7 @@ function countFamilies(
     "blank-line": result.sourceStructure.blankLines.length,
     "whitespace-gap": result.sourceStructure.whitespaceGaps.length,
     "text-unit": result.textUnits.units.length,
+    "eojeol-candidate": result.textUnits.eojeolCandidates.length,
     "quote-span": result.quoteBoundaries.quotedSpans.length,
     "quote-open": result.quoteBoundaries.openCandidates.length,
     "quote-delimiter": result.quoteBoundaries.delimiters.length,
@@ -387,7 +389,10 @@ function findPartialFamilies(
     partial.add("blank-line");
     partial.add("whitespace-gap");
   }
-  if (result.textUnits.status === "partial") partial.add("text-unit");
+  if (result.textUnits.status === "partial") {
+    partial.add("text-unit");
+    partial.add("eojeol-candidate");
+  }
   if (result.quoteBoundaries.status === "partial") {
     partial.add("quote-span");
     partial.add("quote-open");

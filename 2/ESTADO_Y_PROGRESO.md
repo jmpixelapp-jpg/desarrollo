@@ -1874,3 +1874,13 @@ El extractor `source-text-units.ts` pasa a 0.4.0. En idioma declarado `ja`, marc
 En el snapshot `5ff3df57eaed50e66e69e1bc83ddce322503f912`, CI confirmó typecheck/build de Carpeta 2 **success**, suite **964/964 aprobadas, 0 fallidas**, las dos regresiones japonesas aprobadas y auditoría técnica sintética de **30 idiomas / 97 variantes: success**. Evidencia: [workflow 46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731).
 
 El workflow global falla en typecheck de Carpeta 3 (`3/src/`), por lo que se omitió su suite e integración. No se modificó Carpeta 3. La auditoría es sintética; no es corpus humano ni gold. **RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.**
+
+## DATA-42 — adquisición explícita de eojeol coreanos
+
+Se corrigió una discrepancia funcional del perfil `ko`: la estrategia declaraba `space-delimited-orthographic-unit`, pero el extractor emitía el tipo genérico `orthographic-token-candidate`. Ahora la estrategia de perfil dirige el tipo y los tramos coreanos se publican como `eojeol-candidate`, también en `eojeolCandidates` y `counts.eojeolCandidates`.
+
+La señal queda conectada de extremo a extremo: observador de unidades 0.6.0 y observador conjunto 0.7.0; familia separada `eojeol-candidate` en recibos batch 0.5.0; contador por documento/variante en ingesta JSONL 0.3.0; predicción y evaluación de spans exactos en gold 0.4.0.
+
+Se añadieron pruebas directas, integradas, de lote, JSONL y comparación gold, incluidos offsets UTF-16 y propagación de parcialidad por presupuesto. No se han ejecutado localmente en esta sesión; la validación técnica depende de CI del commit final.
+
+**Límites y puertas:** los eojeol son agrupaciones ortográficas candidatas por espacios, no palabras o morfemas confirmados. Las frases de las pruebas son fixtures de código propios, no corpus humano ni gold. No se reciben textos humanos nuevos. RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA.

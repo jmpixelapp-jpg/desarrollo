@@ -189,11 +189,28 @@ test("etiqueta vietnamita como sílabas ortográficas y no como palabras confirm
   assert.ok(result.warnings.some(warning => warning.includes("sílabas")));
 });
 
-test("etiqueta unidades coreanas separadas por espacios sin resolver morfología", () => {
-  const result = observeNarrativeTextUnits(snapshot("ko", "고양이 집."));
-  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), ["고양이", "집"]);
+test("clasifica los grupos coreanos delimitados por espacios como candidatos eojeol", () => {
+  const text = "나는 학교에 간다.";
+  const result = observeNarrativeTextUnits(snapshot("ko", text));
+  assert.deepEqual(result.eojeolCandidates.map(unit => unit.surface), ["나는", "학교에", "간다"]);
+  assert.deepEqual(result.units.filter(unit => unit.kind === "eojeol-candidate").map(unit => unit.surface),
+    ["나는", "학교에", "간다"]);
+  assert.deepEqual(result.eojeolCandidates.map(unit => [unit.start, unit.end]), [[0, 2], [3, 6], [7, 9]]);
+  assert.equal(result.counts.eojeolCandidates, 3);
+  assert.equal(result.algorithmCoverage, "eojeol-candidates-only");
   assert.equal(result.strategy, "space-delimited-orthographic-unit");
+  assert.ok(result.eojeolCandidates.every(unit => unit.candidate));
   assert.ok(result.warnings.some(warning => warning.includes("eojeol")));
+});
+
+test("el observador integrado conserva candidatos eojeol y sus offsets originales", () => {
+  const text = "나는 학교에 간다.";
+  const result = observeNarrativeSourceSurface(snapshot("ko", text));
+  assert.deepEqual(result.textUnits.eojeolCandidates.map(unit => [unit.surface, unit.start, unit.end]), [
+    ["나는", 0, 2], ["학교에", 3, 6], ["간다", 7, 9]
+  ]);
+  assert.equal(result.textUnits.counts.eojeolCandidates, 3);
+  assert.equal(result.textUnits.status, "complete");
 });
 
 test("separa los signos de cierre de frase propios de la escritura tamil", () => {
@@ -332,5 +349,6 @@ test("las estrategias de segmentación proceden de perfiles ejecutables para los
     assert.equal(result.languageProfileVersion, "0.1.0", language);
     assert.match(result.languageProfileId, new RegExp("^" + language + "-"), language);
     assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+    if (language !== "ko") assert.equal(result.eojeolCandidates.length, 0, language);
   }
 });

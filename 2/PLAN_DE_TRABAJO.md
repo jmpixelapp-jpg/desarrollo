@@ -1474,3 +1474,14 @@ Los signos repetidos no se expanden ni interpretan; el código solo preserva spa
 - Auditoría técnica sintética: 30 idiomas / 97 variantes, success; no constituye corpus humano/gold.
 - Carpeta 3 falla en su propio typecheck y bloquea su suite/integración; no se modificó.
 - [Workflow 46801494731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801494731).
+
+## DATA-42 — eojeol coreanos como señal propia de adquisición (paquete 0.12.94)
+
+- [x] Hacer que la estrategia de perfil `space-delimited-orthographic-unit` produzca el tipo explícito `eojeol-candidate`.
+- [x] Publicar `eojeolCandidates` y `counts.eojeolCandidates` sin romper la lista general de candidatos.
+- [x] Conectar la familia a batch, ingesta JSONL, recibos por variante y evaluación gold de spans exactos.
+- [x] Propagar agotamiento de presupuesto como parcialidad para `eojeol-candidate`.
+- [x] Añadir pruebas directas, integradas, de lote, JSONL y gold; todas con fixtures técnicos propios.
+- [ ] Obtener CI del commit final y corregir cualquier fallo real antes de declarar validación técnica.
+
+**Alcance:** mejora un productor de señal de uno de los 30 idiomas; no equivale a soporte integral de coreano ni 30/30. No se agregan datos humanos nuevos, ni cambia RUNTIME-30 0/30, G-DATA-30 0/30 o G-EXTRACT-30 integral 0/30. La interpretación permanece BLOQUEADA.

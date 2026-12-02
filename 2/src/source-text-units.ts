@@ -9,6 +9,7 @@ export type SourceTextUnitKind =
   | "whitespace"
   | "punctuation"
   | "orthographic-token-candidate"
+  | "eojeol-candidate"
   | "syllable-candidate"
   | "lexicon-word-candidate"
   | "unresolved-script-run";
@@ -37,12 +38,13 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.5.0";
-  readonly algorithm: "project-language-profiled-orthographic-and-provisional-lexicon-2026-12";
+  readonly version: "0.6.0";
+  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
-    | "syllable-candidates-only";
+    | "syllable-candidates-only"
+    | "eojeol-candidates-only";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -53,10 +55,12 @@ export interface SourceTextUnitResult {
   readonly status: "complete" | "partial";
   readonly units: readonly SourceTextUnit[];
   readonly wordCandidates: readonly SourceTextUnit[];
+  readonly eojeolCandidates: readonly SourceTextUnit[];
   readonly unresolvedRuns: readonly SourceTextUnit[];
   readonly counts: {
     readonly units: number;
     readonly wordCandidates: number;
+    readonly eojeolCandidates: number;
     readonly unresolvedRuns: number;
     readonly punctuation: number;
     readonly whitespace: number;
@@ -79,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.5.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -333,7 +337,8 @@ function makeUnit(
     surface: text.slice(start, end),
     ordinal,
     candidate: kind === "orthographic-token-candidate" ||
-      kind === "syllable-candidate" || kind === "lexicon-word-candidate"
+      kind === "syllable-candidate" || kind === "lexicon-word-candidate" ||
+      kind === "eojeol-candidate"
   });
 }
 
@@ -341,6 +346,7 @@ function buildUnits(
   text: string,
   clusters: readonly NarrativeGrapheme[],
   language: NarrativeLanguageCode,
+  strategy: SourceLanguageTextUnitStrategy,
   maxUnits: number
 ): { readonly units: readonly SourceTextUnit[]; readonly overflowStart: number | null } {
   const units: SourceTextUnit[] = [];
@@ -412,9 +418,11 @@ function buildUnits(
         !isBoundaryPunctuation(clusters, index, language)) {
       index += 1;
     }
-    const kind: SourceTextUnitKind = language === "vi"
+    const kind: SourceTextUnitKind = strategy === "space-delimited-syllabic"
       ? "syllable-candidate"
-      : "orthographic-token-candidate";
+      : strategy === "space-delimited-orthographic-unit"
+        ? "eojeol-candidate"
+        : "orthographic-token-candidate";
     if (!append(kind, "source-whitespace", start, index)) break;
   }
 
@@ -429,7 +437,7 @@ function buildUnits(
  *
  * En idiomas con espacios obtiene grupos ortográficos, no siempre palabras
  * lingüísticas. En vietnamita etiqueta sílabas candidatas; en coreano, unidades
- * ortográficas. En zh/ja/th aplica solo un léxico interno provisional por
+ * eojeol candidatas delimitadas por espacios. En zh/ja/th aplica solo un léxico interno provisional por
  * coincidencia más larga y conserva cualquier resto como tramo no resuelto.
  * No usa segmentadores ni diccionarios del runtime o de terceros.
  */
@@ -470,7 +478,9 @@ export function observeNarrativeTextUnits(
   const clusters = graphemeResult.clusters.filter(cluster => cluster.end <= eligibleEnd);
   const crossedCluster = graphemeResult.clusters.find(cluster =>
     cluster.start < eligibleEnd && cluster.end > eligibleEnd);
-  const built = buildUnits(snapshot.text, clusters, snapshot.language, maxUnitsValue);
+  const languageProfile = getSourceLanguageAcquisitionProfile(snapshot.language);
+  const languageStrategy = languageProfile.textUnitStrategy;
+  const built = buildUnits(snapshot.text, clusters, snapshot.language, languageStrategy, maxUnitsValue);
   const candidateStarts = [
     built.overflowStart,
     crossedCluster?.start ?? null,
@@ -489,18 +499,20 @@ export function observeNarrativeTextUnits(
   const wordCandidates = Object.freeze(units.filter(unit =>
     unit.kind === "orthographic-token-candidate" ||
     unit.kind === "syllable-candidate" ||
-    unit.kind === "lexicon-word-candidate"));
+    unit.kind === "lexicon-word-candidate" ||
+    unit.kind === "eojeol-candidate"));
+  const eojeolCandidates = Object.freeze(units.filter(unit => unit.kind === "eojeol-candidate"));
   const unresolvedRuns = Object.freeze(units.filter(unit => unit.kind === "unresolved-script-run"));
   const punctuation = units.filter(unit => unit.kind === "punctuation").length;
   const whitespace = units.filter(unit => unit.kind === "whitespace").length;
-  const languageProfile = getSourceLanguageAcquisitionProfile(snapshot.language);
-  const languageStrategy = languageProfile.textUnitStrategy;
   const algorithmCoverage: SourceTextUnitResult["algorithmCoverage"] =
     languageStrategy === "provisional-longest-match-with-unresolved-runs"
       ? "provisional-internal-lexicon"
       : languageStrategy === "space-delimited-syllabic"
         ? "syllable-candidates-only"
-        : "orthographic-boundaries-only";
+        : languageStrategy === "space-delimited-orthographic-unit"
+          ? "eojeol-candidates-only"
+          : "orthographic-boundaries-only";
   const warnings = [
     "Los segmentos ortográficos no equivalen siempre a palabras lingüísticas; no hay lematización, morfología ni análisis sintáctico.",
     "Las coincidencias del léxico interno son candidatos provisionales, no una validación lexical ni una cobertura suficiente del idioma.",
@@ -511,7 +523,7 @@ export function observeNarrativeTextUnits(
     warnings.push("En vietnamita, los espacios suelen separar sílabas ortográficas, no necesariamente palabras léxicas.");
   }
   if (snapshot.language === "ko") {
-    warnings.push("En coreano, los segmentos delimitados por espacios son unidades ortográficas candidatas (eojeol), no palabras morfológicas resueltas.");
+    warnings.push("En coreano, cada span delimitado por espacios se publica como eojeol-candidate; no se resuelven morfemas, partículas ni palabras morfológicas.");
   }
   if (snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th") {
     warnings.push("El léxico interno es una semilla pequeña creada para esta implementación; no sustituye recursos completos ni revisión lingüística.");
@@ -544,7 +556,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-language-profiled-orthographic-and-provisional-lexicon-2026-12",
+    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,
@@ -556,10 +568,12 @@ export function observeNarrativeTextUnits(
     status: partial ? "partial" : "complete",
     units,
     wordCandidates,
+    eojeolCandidates,
     unresolvedRuns,
     counts: Object.freeze({
       units: units.length,
       wordCandidates: wordCandidates.length,
+      eojeolCandidates: eojeolCandidates.length,
       unresolvedRuns: unresolvedRuns.length,
       punctuation,
       whitespace

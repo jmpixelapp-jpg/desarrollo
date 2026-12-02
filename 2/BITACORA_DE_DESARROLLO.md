@@ -2810,3 +2810,19 @@ Se ejecutó [Area 2-3 narrative integration #46801494731](https://github.com/jmp
 - **CI observada:** typecheck/build independiente de Carpeta 2 pasó en el commit 3141b0c1ac74fcb4762007bba5ae53c397015657. La primera suite de ese snapshot resultó 967/968 por una aserción obsoleta de sourceSurfaceVersion (esperaba 0.5.0, real 0.6.0). La aserción se corrigió en 05ff60ad3dafa1b7565d5b9fa75edc6f6bd6f5c2; la repetición está en curso, por lo que no se declara aún la suite aprobada.
 - **Límites:** PROFILE-30 30/30 significa perfiles en código y consumidos por extractores; los fixtures son sintéticos y no acreditan corpus humano, dialecto ni gold. G-EXTRACT-30 empírico continúa 0/30 hasta tener fuentes autorizadas, anotación, revisión y métricas reales.
 - **Dependencias:** ninguna dependencia de Carpetas 1 o 3 para desarrollar y probar 2/; no se modificó ninguna ruta fuera de 2/.
+
+## 2026-12-02 — DATA-42: eojeol coreanos como familia de adquisición independiente
+
+**Brecha reproducida desde el contrato:** el perfil de `ko` declaraba `space-delimited-orthographic-unit`, pero `buildUnits` solo especializaba explícitamente vietnamita y trataba el resto de unidades con espacios como token ortográfico genérico.
+
+**Código:** `source-text-units.ts` 0.6.0 recibe la estrategia del perfil para producir `eojeol-candidate` en coreano; añade `eojeolCandidates` y `counts.eojeolCandidates`. La lista general de candidatos conserva el comportamiento compatible. El observador conjunto sube a 0.7.0.
+
+**Pipeline de adquisición:** se añade `eojeol-candidate` a `SourceAcquisitionFamily`, al batch 0.5.0, ingesta JSONL 0.3.0 y evaluación gold 0.4.0. Los recibos cuentan spans por documento/variante; los límites de unidades marcan la nueva familia como parcial; gold compara tipo `eojeol` y spans UTF-16 exactos.
+
+**Pruebas añadidas/actualizadas:** coreano directo e integrado; aislamiento para los otros 29 idiomas; métricas de lote; conteos de ingesta JSONL; evaluación gold exacta. Los ejemplos son fixtures técnicos propios y no corpus humano.
+
+**Versiones:** paquete 0.12.94; unidades 0.6.0; observador conjunto 0.7.0; batch 0.5.0; JSONL 0.3.0; gold 0.4.0.
+
+**Validación:** typecheck/build y suite completa pendientes de la CI del commit que integra código, tests y documentación. No declarar aprobado hasta observar el resultado del HEAD exacto.
+
+**Puertas:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. No se incorporan dependencias ni recursos ajenos; todos los cambios permanecen en `2/`.

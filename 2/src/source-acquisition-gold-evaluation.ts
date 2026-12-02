@@ -21,6 +21,7 @@ export type SourceAcquisitionFamily =
   | "blank-line"
   | "whitespace-gap"
   | "text-unit"
+  | "eojeol-candidate"
   | "quote-span"
   | "quote-open"
   | "quote-delimiter"
@@ -130,7 +131,7 @@ export interface SourceAcquisitionLanguageCoverage {
 
 export interface SourceAcquisitionGoldEvaluationResult {
   readonly evaluator: "narrative-intelligence/source-acquisition-gold-evaluation";
-  readonly version: "0.3.0";
+  readonly version: "0.4.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly corpusId: string;
@@ -176,10 +177,10 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 const FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
+  "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark
 ]);
 
-export const SOURCE_ACQUISITION_GOLD_EVALUATION_VERSION = "0.3.0" as const;
+export const SOURCE_ACQUISITION_GOLD_EVALUATION_VERSION = "0.4.0" as const;
 export const DEFAULT_MAX_SOURCE_ACQUISITION_CODE_POINTS = 100_000;
 export const MAX_SOURCE_ACQUISITION_CODE_POINTS = 250_000;
 export const MAX_SOURCE_ACQUISITION_DOCUMENTS = 1_000;
@@ -297,7 +298,7 @@ function createEmptyFamilyStatus(): Record<SourceAcquisitionFamily, boolean> {
     "unicode-scalar": true, "script-run": true, "grapheme": true, line: true,
     paragraph: true, "sentence-candidate": true, "line-break": true,
     "blank-line": true, "whitespace-gap": true, "text-unit": true,
-    "quote-span": true, "quote-open": true, "quote-delimiter": true,
+    "eojeol-candidate": true, "quote-span": true, "quote-open": true, "quote-delimiter": true,
     "numeric-sequence": true, "punctuation-mark": true
   };
 }
@@ -373,6 +374,12 @@ function collectPredictions(
       case "text-unit":
         for (const item of result.textUnits.units) {
           appendSpan(predictions, snapshot.documentId, family, item.kind + ":" + item.basis, item.start, item.end);
+        }
+        complete[family] = result.textUnits.status === "complete";
+        break;
+      case "eojeol-candidate":
+        for (const item of result.textUnits.eojeolCandidates) {
+          appendSpan(predictions, snapshot.documentId, family, "eojeol", item.start, item.end);
         }
         complete[family] = result.textUnits.status === "complete";
         break;

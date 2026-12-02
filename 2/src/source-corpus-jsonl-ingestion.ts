@@ -100,7 +100,7 @@ export interface SourceCorpusVariantResult {
 
 export interface SourceCorpusJsonlIngestionResult {
   readonly ingestion: "narrative-intelligence/source-corpus-jsonl";
-  readonly version: "0.2.0";
+  readonly version: "0.3.0";
   readonly projectId: string;
   readonly baseLanguage: NarrativeLanguageCode;
   readonly resourceId: string;
@@ -377,7 +377,7 @@ function emptyFamilyCounts(): Record<SourceAcquisitionFamily, number> {
   return {
     "unicode-scalar":0,"script-run":0,grapheme:0,line:0,paragraph:0,
     "sentence-candidate":0,"line-break":0,"blank-line":0,"whitespace-gap":0,
-    "text-unit":0,"quote-span":0,"quote-open":0,"quote-delimiter":0,"numeric-sequence":0,
+    "text-unit":0,"eojeol-candidate":0,"quote-span":0,"quote-open":0,"quote-delimiter":0,"numeric-sequence":0,
     "punctuation-mark":0
   };
 }
@@ -393,6 +393,7 @@ function countFamilies(result: ReturnType<typeof observeNarrativeSourceSurface>)
     "blank-line":result.sourceStructure.blankLines.length,
     "whitespace-gap":result.sourceStructure.whitespaceGaps.length,
     "text-unit":result.textUnits.units.length,
+    "eojeol-candidate":result.textUnits.eojeolCandidates.length,
     "quote-span":result.quoteBoundaries.quotedSpans.length,
     "quote-open":result.quoteBoundaries.openCandidates.length,
     "quote-delimiter":result.quoteBoundaries.delimiters.length,
@@ -407,7 +408,7 @@ function partialFamilies(result: ReturnType<typeof observeNarrativeSourceSurface
   if (result.sourceStructure.status === "partial") {
     for (const family of ["line","paragraph","sentence-candidate","line-break","blank-line","whitespace-gap"] as const) partial.add(family);
   }
-  if (result.textUnits.status === "partial") partial.add("text-unit");
+  if (result.textUnits.status === "partial") { partial.add("text-unit"); partial.add("eojeol-candidate"); }
   if (result.quoteBoundaries.status === "partial") {
     partial.add("quote-span"); partial.add("quote-open"); partial.add("quote-delimiter");
   }
@@ -616,7 +617,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     variants.some(item => !item.meetsStructuralMinimum);
   return Object.freeze({
     ingestion: "narrative-intelligence/source-corpus-jsonl",
-    version: "0.2.0",
+    version: "0.3.0",
     projectId,
     baseLanguage,
     resourceId: resource.resourceId,

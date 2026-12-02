@@ -546,3 +546,11 @@ Pruebas incorporadas: 8 pruebas del contrato regional y una integración del CLI
 Todos los registros siguen siendo borradores propios asistidos por IA, con revisión nativa/regional, derechos y privacidad pendientes; no son gold ni corpus empírico y no se integran en `manifest.resources`. `packageIntegration: false`; `gateEffect: none`.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El siguiente trabajo continúa en adquisición/recepción y validación original por idioma/variante. No iniciar interpretación por haber recibido estos candidatos.
+
+## 43. Continuidad DATA-42 — adquisición explícita de eojeol coreanos (2026-12-02)
+
+El perfil `ko` declara `space-delimited-orthographic-unit`. El extractor debe publicar los grupos separados por espacios como `eojeol-candidate`, conservar `eojeolCandidates` y su contador, y mantener los spans UTF-16 exactos. La familia se debe medir también en batch/variante, ingesta JSONL y evaluación gold; al agotarse el presupuesto, todas las capas dependientes deben reflejar parcialidad.
+
+Revisar `docs/SOURCE_TEXT_UNITS-0.6.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.7.0.md`, `docs/SOURCE_ACQUISITION_BATCH_0.5.0.md`, `docs/SOURCE_CORPUS_JSONL_INGESTION_0.3.0.md` y `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.4.0.md`. Validar en CI del HEAD exacto; no declarar éxito por haber escrito tests.
+
+Los eojeol son candidatos ortográficos, no análisis morfológico ni segmentación de palabras. Las fixtures propias no son corpus humano/gold. Mantener sin cambio RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30 y la interpretación BLOQUEADA. Continuar adquisición P0, nunca interpretación antes de demostrar datos reales validados.

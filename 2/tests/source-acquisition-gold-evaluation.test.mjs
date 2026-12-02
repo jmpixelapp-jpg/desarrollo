@@ -337,8 +337,8 @@ test("mide spans de secuencias numéricas sin interpretar su significado", () =>
     projectId: "project-own-data", snapshots: [snapshot],
     goldCorpus: makeCorpus([snapshot], ["numeric-sequence"], gold)
   });
-  assert.equal(result.version, "0.3.0");
-  assert.equal(result.sourceSurfaceVersion, "0.6.0");
+  assert.equal(result.version, "0.4.0");
+  assert.equal(result.sourceSurfaceVersion, "0.7.0");
   assert.equal(result.metrics[0].family, "numeric-sequence");
   assert.equal(result.metrics[0].truePositive, 1);
   assert.equal(result.metrics[0].falsePositive, 0);
@@ -382,6 +382,31 @@ test("evalúa marcas de puntuación como familia gold con spans y roles literale
   assert.equal(metric.falseNegative, 0);
   assert.equal(metric.f1, 1);
   assert.equal(metric.status, "complete");
+});
+
+test("evalúa candidatos eojeol coreanos como familia gold independiente", () => {
+  const text = "나는 학교에 간다.";
+  const snapshot = makeSnapshot("ko", "chapter-ko-eojeol", text);
+  const gold = [
+    annotation(snapshot.documentId, "ko", "ko", "eojeol-candidate", "eojeol", 0, 2, "나는"),
+    annotation(snapshot.documentId, "ko", "ko", "eojeol-candidate", "eojeol", 3, 6, "학교에", "b"),
+    annotation(snapshot.documentId, "ko", "ko", "eojeol-candidate", "eojeol", 7, 9, "간다", "c")
+  ];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["eojeol-candidate"], gold)
+  });
+  const metric = result.metrics[0];
+  assert.equal(metric.family, "eojeol-candidate");
+  assert.equal(metric.goldCount, 3);
+  assert.equal(metric.predictedCount, 3);
+  assert.equal(metric.truePositive, 3);
+  assert.equal(metric.falsePositive, 0);
+  assert.equal(metric.falseNegative, 0);
+  assert.equal(metric.f1, 1);
+  assert.equal(metric.status, "complete");
+  assert.equal(result.gateEffect, "none");
 });
 
 test("propaga el presupuesto de marcas al estado parcial de la métrica gold", () => {

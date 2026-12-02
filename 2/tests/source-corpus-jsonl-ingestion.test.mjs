@@ -70,7 +70,7 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.ok(variant.familyCounts["unicode-scalar"]>0);
   assert.ok(variant.familyCounts["text-unit"]>0);
   assert.ok(variant.familyCounts["punctuation-mark"]>0);
-  assert.equal(result.version,"0.2.0");
+  assert.equal(result.version,"0.3.0");
   assert.equal(result.documents[0].textSha256,sha256Utf8(rows[0].text));
   assert.equal(result.gateEffect,"none");
   const output=JSON.stringify(result);
@@ -381,6 +381,33 @@ test("incluye puntuación en los recibos JSONL y declara parcialidad por presupu
   assert.ok(partial.documents.every(item=>item.familyCounts["punctuation-mark"]===1));
   assert.ok(partial.documents.every(item=>item.partialFamilies.includes("punctuation-mark")));
   assert.ok(partial.documents.every(item=>item.extractionStatus==="partial"));
+});
+
+test("ingiere y cuenta eojeol coreanos como familia independiente por variante",()=>{
+  const rows=[
+    row({documentId:"ko-1",variantTag:"ko",script:"Hang",direction:"ltr",text:"나는 학교에 간다.",sourceId:"ko-source-1",sourceOwnerId:"ko-owner-1",partition:"development",genre:"fiction",overrides:{goldBaseLanguages:["ko"]}}),
+    row({documentId:"ko-2",variantTag:"ko",script:"Hang",direction:"ltr",text:"오늘 이야기를 쓴다.",sourceId:"ko-source-2",sourceOwnerId:"ko-owner-2",partition:"validation",genre:"memoir",overrides:{goldBaseLanguages:["ko"]}}),
+    row({documentId:"ko-3",variantTag:"ko",script:"Hang",direction:"ltr",text:"작가가 장면을 기록한다.",sourceId:"ko-source-3",sourceOwnerId:"ko-owner-1",partition:"test",genre:"fiction",overrides:{goldBaseLanguages:["ko"]}})
+  ];
+  const text=jsonl(rows);
+  const base=makeResource(text,{
+    resourceId:"ko-literary-001",
+    relativePath:"resources/ko-literary-001.jsonl",
+    languageTag:"ko",
+    variantTags:["ko"],
+    observedScripts:["Hang"],
+    direction:"ltr"
+  });
+  const result=ingestSourceCorpusJsonlResource({
+    ...base,
+    baseLanguage:"ko",
+    targetVariantTags:["ko"]
+  });
+  assert.equal(result.version,"0.3.0");
+  assert.ok(result.documents.every(item=>item.familyCounts["eojeol-candidate"]===3));
+  assert.equal(result.variantResults[0].familyCounts["eojeol-candidate"],9);
+  assert.ok(result.documents.every(item=>!item.partialFamilies.includes("eojeol-candidate")));
+  assert.equal(result.gateEffect,"none");
 });
 
 test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{

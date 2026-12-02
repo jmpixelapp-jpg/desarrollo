@@ -14,10 +14,15 @@
 ## Perfiles propios por idioma
 
 - [DATA-40 — perfiles ejecutables de adquisición para 30 idiomas](docs/SOURCE_LANGUAGE_ACQUISITION_PROFILES_0.1.0.md)
+- [DATA-42 — unidades eojeol coreanas como familia independiente de adquisición](docs/SOURCE_TEXT_UNITS-0.6.0.md)
 
 ## Nuevas versiones de adquisición
 
 - [Lote con perfiles de escritura por documento 0.3.0 (DATA-41)](docs/SOURCE_ACQUISITION_BATCH_0.3.0.md)
+- [Lote con familia eojeol 0.5.0 (DATA-42)](docs/SOURCE_ACQUISITION_BATCH_0.5.0.md)
+- [Ingesta JSONL con familia eojeol 0.3.0 (DATA-42)](docs/SOURCE_CORPUS_JSONL_INGESTION_0.3.0.md)
+- [Evaluación gold con familia eojeol 0.4.0 (DATA-42)](docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.4.0.md)
+- [Observador de superficie 0.7.0 (DATA-42)](docs/SOURCE_SURFACE_OBSERVATIONS-0.7.0.md)
 - [Lote con familia punctuation-mark 0.2.0](docs/SOURCE_ACQUISITION_BATCH_0.2.0.md)
 - [Ingesta JSONL con familia punctuation-mark 0.2.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.2.0.md)
 - [Evaluación gold con familia punctuation-mark 0.3.0](docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.3.0.md)
@@ -45,3 +50,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-38 — Controles Unicode invisibles en unidades textuales 0.3.0](docs/SOURCE_TEXT_UNITS-0.3.0.md)
 
 - [DATA-39 — Marcas japonesas de repetición 0.4.0](docs/SOURCE_TEXT_UNITS-0.4.0.md)
+- [DATA-42 — Eojeol coreanos como unidad candidata 0.6.0](docs/SOURCE_TEXT_UNITS-0.6.0.md)

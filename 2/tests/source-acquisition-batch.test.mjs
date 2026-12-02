@@ -483,6 +483,30 @@ test("incluye marcas de puntuación en el recibo del lote y propaga su presupues
   assert.equal(partialMetric.status, "partial");
 });
 
+test("cuenta eojeol coreanos como familia de adquisición por documento y variante", () => {
+  const text = "나는 학교에 간다.";
+  const complete = observeSourceAcquisitionBatch(batch([
+    makeDocument("ko", "ko", "doc-ko-eojeol", text, {
+      evidence: { scriptTag: "Kore", direction: "ltr" }
+    })
+  ]));
+  const receipt = complete.documents[0];
+  assert.equal(receipt.familyCounts["eojeol-candidate"], 3);
+  assert.equal(receipt.partialFamilies.includes("eojeol-candidate"), false);
+  const metric = complete.variantCoverage.find(item => item.languageTag === "ko")
+    .familyMetrics.find(item => item.family === "eojeol-candidate");
+  assert.equal(metric.observedCount, 3);
+  assert.equal(metric.status, "complete");
+
+  const partial = observeSourceAcquisitionBatch(batch([
+    makeDocument("ko", "ko", "doc-ko-eojeol-partial", text, {
+      evidence: { scriptTag: "Kore", direction: "ltr" }
+    })
+  ]), { maxCodePoints: 2 });
+  assert.ok(partial.documents[0].partialFamilies.includes("eojeol-candidate"));
+  assert.equal(partial.documents[0].extractionStatus, "partial");
+});
+
 test("rechaza un presupuesto inválido de marcas de puntuación en el lote", () => {
   assert.throws(
     () => observeSourceAcquisitionBatch(batch([

@@ -868,3 +868,10 @@
 - Commits: motor `5fc07e90227fe844686c2649e1f0fcb30d56a4f5`; pruebas `55848c0174885ee67e4f5149e810a7842020a07f`; documentación `5568e6818c1e39545145371e307f7d8919a63b06`.
 - No se ejecutaron tests/typecheck/build ni hay confirmación CI. Los fixtures son sintéticos y no acreditan validación lingüística de 30 idiomas.
 - Próximo paso: auditar contrato y consumidores del informe de concordancia, y conseguir ejecución de suite antes de declararlo integrado.
+
+
+### Unicidad global de identificadores de participantes
+
+- Se amplió el control de IDs: un `participantId` debe ser único en todo el documento, incluso si la duplicación aparece dentro de una misma proposición. Se añadió regresión para duplicado intra-proposición.
+- Commits complementarios: motor `c82aae0a539b4d3a3230727808ed57958c0f4c89` y limpieza `96bee760c24f0936e2b94c47d90e4ba28ae84504`; prueba `86fe614484e6aa37a4d03dc2a2fda65c7f83bcf8`; documentación `67c9c55e9d26a3177e521521c3bdb279df3b795a`.
+- Se conserva la advertencia: los tests no se ejecutaron aquí; no se declara CI aprobada.

@@ -54,3 +54,8 @@ La ejecución de type-check/build, suite y el workflow global debe documentarse 
 Se volvió a recuperar el JSONL publicado y se verificó su contenido: **60 filas JSONL parseables, 30/30 idiomas, 30 condicionales abiertos, 30 relativas restrictivas, 60 IDs únicos, 60 oraciones únicas y cero errores de metadatos, procedencia, estados o spans UTF-16**. Se confirmó también la presencia del script, el archivo de ocho pruebas y el comando `verify:conditional-relative` en `package.json`.
 
 Esta prevalidación de lectura/estructura no equivale a ejecutar Node.js, type-check, build, suite completa ni GitHub Actions. **CI de DATA-67 permanece pendiente de resultado observable**; no marcar como aprobado hasta disponer del workflow del commit final.
+
+
+## Corrección posterior del verificador — 2026-12-02
+
+La revisión CI del 2026-12-02 detectó que el verificador exigía la subcadena literal `no como contrafactual`, mientras que las 30 notas de los datos dicen `no se etiqueta como contrafactual`. Los ejemplos, sus spans UTF-16 y el resto de controles no eran el problema; el criterio del verificador no coincidía con los datos que se habían generado. Se corrigió la expresión de comprobación para exigir la formulación efectivamente registrada. Commit de corrección: `787b7842209ca89932e470d4592a2f2ebde537e9`. El resultado de la nueva suite/CI de ese commit debe confirmarse por separado antes de marcar la reparación como aprobada.

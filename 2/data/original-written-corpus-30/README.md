@@ -37,8 +37,12 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 
 ## Siguiente trabajo
 
-DATA-77 ya está validado: el lote completo de 1.940 escritos atravesó el observador integrado, con 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas y 0 discrepancias de escritura/dirección. La siguiente prioridad es usar el informe por idioma/tag/familia para escoger brechas concretas de extracción y añadir regresiones específicas, no duplicar muestras sin una necesidad observada. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal ni comprensión narrativa completa.
+DATA-83 añadió `acquisitionSignals` agregados por los 30 idiomas y 97 tags: código y unidades UTF-16, escrituras/categorías/dirección, grafemas, líneas/párrafos/candidatos de oración, unidades candidatas/no resueltas, citas, números y puntuación. El informe no copia textos ni spans. En el snapshot validado se procesaron 1.940/1.940 documentos sin parciales; los totales globales incluyen 516.411 grafemas y 3.996 tramos no resueltos. Siguiente prioridad: abrir los agregados por idioma/tag, localizar concentraciones de tramos no resueltos y escoger regresiones concretas por escritura. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal ni comprensión narrativa completa.
 
+
+## DATA-83 — agregados por idioma y tag
+
+El preparador genera `acquisitionSignals` para el corpus completo, cada idioma base y cada tag. Comprueba que los totales por idioma y variante reconstruyen los agregados globales. Las señales incluyen puntos de código, UTF-16, escrituras, dirección, grafemas, estructura, unidades de texto, citas, numerales y puntuación. Solo se agregan métricas; no se exponen superficies, textos, IDs ni hashes dentro de estos agregados. Los contadores son técnicos y no son puntuaciones de calidad humana ni certificación dialectal.
 
 ## Estructura larga DATA-60
 

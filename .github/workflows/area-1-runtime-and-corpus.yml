@@ -100,6 +100,119 @@ jobs:
           }
           NODE
 
+      - name: End-to-end external training input smoke test (private temporary runner; no model training)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-tatoeba-e2e]')
+        run: |
+          node --input-type=module <<'NODE'
+          import path from "node:path";
+          import { mkdir } from "node:fs/promises";
+          import { parseOptions, runAcquisition } from "./1/scripts/acquire-tatoeba-corpus.mjs";
+          import { auditTatoebaCorpus } from "./1/scripts/audit-tatoeba-corpus.mjs";
+          import { prepareExternalTrainingManifest } from "./1/scripts/prepare-external-training-manifest.mjs";
+          import { consumeExternalTrainingRecords } from "./1/scripts/read-external-training-manifest.mjs";
+
+          const root = path.join(process.env.RUNNER_TEMP, "external-training-e2e");
+          const tatoebaDirectory = path.join(root, "tatoeba");
+          const commonVoiceDirectory = path.join(root, "common-voice");
+          const manifestDirectory = path.join(root, "training-manifests");
+          await mkdir(commonVoiceDirectory, { recursive: true });
+
+          const acquisitionOptions = parseOptions([
+            "--languages=all",
+            "--max-per-language=100",
+            "--page-size=500",
+            "--output-dir=" + tatoebaDirectory
+          ]);
+          const acquisition = await runAcquisition(acquisitionOptions);
+          const audit = await auditTatoebaCorpus({ inputDirectory: tatoebaDirectory });
+          const manifest = await prepareExternalTrainingManifest({
+            tatoebaDirectory,
+            commonVoiceDirectory,
+            outputDirectory: manifestDirectory
+          });
+
+          if (!manifest.manifestPath ||
+              !["ready", "ready-with-coverage-gaps"].includes(manifest.status)) {
+            throw new Error("No se pudo preparar un manifiesto verificable para el lote real.");
+          }
+
+          const recordsByLanguage = {};
+          const recordsByLicense = {};
+          let textCharacters = 0;
+          const reader = await consumeExternalTrainingRecords(
+            { manifestPath: manifest.manifestPath },
+            async (record) => {
+              if (typeof record.text !== "string" || record.text.trim().length === 0) {
+                throw new Error("El lector entregó un registro sin texto válido.");
+              }
+              recordsByLanguage[record.languageBase] = (recordsByLanguage[record.languageBase] ?? 0) + 1;
+              recordsByLicense[record.license] = (recordsByLicense[record.license] ?? 0) + 1;
+              textCharacters += record.text.length;
+            }
+          );
+
+          const report = {
+            source: "tatoeba",
+            status: "end-to-end-reader-verified",
+            acquisition: {
+              status: acquisition.status,
+              targetLanguages: acquisition.languageCountRequested,
+              languagesWithData: acquisition.languagesWithDataCount,
+              languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
+              maxPerLanguage: acquisition.maxPerLanguage,
+              recordsAcquiredTemporarily: acquisition.totalRecords,
+              acquisitionErrorCount: acquisition.errors.length,
+              acquisitionErrors: acquisition.errors.map((error) => ({
+                languageBase: error.languageBase,
+                sourceLanguageCode: error.sourceLanguageCode,
+                license: error.license,
+                message: String(error.message ?? "unknown acquisition error")
+                  .replace(/Bearer\s+\S+/giu, "[redacted]")
+                  .replace(/https?:\/\/[^\s]+/gu, "[external URL redacted]")
+                  .slice(0, 240)
+              }))
+            },
+            audit: {
+              status: audit.status,
+              issueCount: audit.issueCount,
+              auditedRecords: audit.totalRecords
+            },
+            manifest: {
+              status: manifest.status,
+              totalRecords: manifest.totalRecords,
+              fileCount: manifest.fileCount,
+              languagesWithDataCount: manifest.languagesWithDataCount,
+              languagesWithoutData: manifest.languagesWithoutData,
+              sha256: manifest.manifestSha256
+            },
+            verifiedStreamingReader: {
+              status: reader.status,
+              recordsRead: reader.recordCount,
+              fileCount: reader.fileCount,
+              verifiedBytes: reader.totalVerifiedBytes,
+              sha256: reader.manifestSha256,
+              recordsByLanguage,
+              recordsByLicense,
+              textCharactersCount: textCharacters
+            },
+            retention: {
+              storedInRepository: false,
+              uploadedAsArtifact: false,
+              runnerTemporaryStorageOnly: true
+            },
+            trainingExecuted: false
+          };
+          console.log(JSON.stringify(report, null, 2));
+
+          if (audit.issueCount !== 0 ||
+              !["pass", "pass-with-coverage-gaps"].includes(audit.status) ||
+              reader.recordCount !== manifest.totalRecords ||
+              reader.manifestSha256 !== manifest.manifestSha256 ||
+              reader.recordCount !== acquisition.totalRecords) {
+            process.exitCode = 1;
+          }
+          NODE
+
       - name: One-time live Common Voice catalog metadata discovery (no archive download)
         if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[live-cv-catalog]') || contains(github.event.head_commit.message, '[live-corpus-smoke]'))
         run: |

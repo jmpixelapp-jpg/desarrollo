@@ -59,3 +59,21 @@ test("rejects malformed identifiers and prototype property names as language cod
  assert.throws(()=>scanMultilingualNegationCandidates({projectId:" p ",documentId:"d",revision:1,language:"es",text:"no",sourceFormat:"txt"}),/Snapshot documental inválido/u);
  assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"toString",text:"no",sourceFormat:"txt"}),/30 idiomas objetivo/u);
 });
+
+test("recognizes typographic apostrophe in English negative clitics",()=>{
+ const text="She isn’t ready.";
+ const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
+ const hit=r.candidates.find(x=>x.lexeme==="n’t");
+ assert.ok(hit);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n’t");
+ assert.equal(hit.matchContext,"word-internal-context-required");
+});
+
+test("recognizes French typographic elision as a declared negative prefix",()=>{
+ const text="Il n’est pas venu.";
+ const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+ const hit=r.candidates.find(x=>x.lexeme==="n’");
+ assert.ok(hit);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n’");
+ assert.equal(hit.matchContext,"word-boundary-or-prefix");
+});

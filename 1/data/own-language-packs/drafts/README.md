@@ -305,3 +305,8 @@ Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI del lote de saludos y despedidas — 2026-12-02
 
 Workflow [#46818641557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46818641557): type-check/build Área 1 PASS y suite **1232/1232 PASS**, incluidas las cuatro pruebas nuevas (864–867); integración cruzada **23/23 PASS** y Área 3 **1558/1558 PASS**. El workflow global falló por once pruebas de Área 2 (1008/1019), ajenas a este lote. Los borradores permanecen candidate, con revisión competente/derechos/privacidad pendientes.
+
+
+## Modificadores de manera y frecuencia de eventos — 60 ejemplos / 30 idiomas
+
+`own-original-manner-frequency-60-v0.1.0.jsonl` añade 30 modificadores adverbiales de manera y 30 expresiones de frecuencia de eventos, dos filas por idioma base. Cada fila anota la oración, el predicado y el span del fenómeno con offsets UTF-16. Verificador: `npm run verify:manner-frequency`; ficha: `docs/OWN_ORIGINAL_MANNER_FREQUENCY_60.md`. Borradores IA candidate, revisión nativa/derechos/privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

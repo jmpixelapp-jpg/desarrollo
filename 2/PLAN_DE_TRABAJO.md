@@ -1485,3 +1485,7 @@ Los signos repetidos no se expanden ni interpretan; el código solo preserva spa
 - [ ] Obtener CI del commit final y corregir cualquier fallo real antes de declarar validación técnica.
 
 **Alcance:** mejora un productor de señal de uno de los 30 idiomas; no equivale a soporte integral de coreano ni 30/30. No se agregan datos humanos nuevos, ni cambia RUNTIME-30 0/30, G-DATA-30 0/30 o G-EXTRACT-30 integral 0/30. La interpretación permanece BLOQUEADA.
+
+## DATA-42 — actualización del auditor de probes coreanos
+
+La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutilizan `audit-assistant-generated-corpus.mjs`: el probe coreano aún exigía `orthographic-token-candidate`. Se actualiza el control para exigir simultáneamente los dos spans esperados y su clase específica `eojeol-candidate`, incluida la lista dedicada `eojeolCandidates`. No se rebaja la comprobación ni se convierte el paquete AI-assisted en corpus humano o gold.

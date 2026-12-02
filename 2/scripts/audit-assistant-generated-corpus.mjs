@@ -335,9 +335,12 @@ function runVariantTextUnitProbe(language,variantTag,sourceText) {
     }
   } else if(language.baseLanguage==="ko") {
     expectedStrategy="space-delimited-orthographic-unit";
+    const eojeolSurfaces=result.eojeolCandidates.map(unit=>unit.surface);
     if(JSON.stringify(surfaces)!==JSON.stringify(["고양이","집"])||
-       result.wordCandidates.some(unit=>unit.kind!=="orthographic-token-candidate")) {
-      fail("el probe coreano no conserva las dos unidades ortográficas para "+variantTag+".");
+       JSON.stringify(eojeolSurfaces)!==JSON.stringify(["고양이","집"])||
+       result.wordCandidates.some(unit=>unit.kind!=="eojeol-candidate")||
+       result.eojeolCandidates.some(unit=>unit.kind!=="eojeol-candidate")) {
+      fail("el probe coreano no conserva y clasifica las dos unidades eojeol para "+variantTag+".");
     }
   } else if(result.wordCandidates.some(unit=>unit.kind!=="orthographic-token-candidate")) {
     fail("el probe delimitado por espacios emitió una clase de candidato incorrecta para "+variantTag+".");

@@ -2830,3 +2830,7 @@ Se ejecutó [Area 2-3 narrative integration #46801494731](https://github.com/jmp
 ## DATA-42 — corrección tras primera CI
 
 La primera ejecución del commit `0b2588a9d697a4eeba2c1a1184c576397493751e` detuvo typecheck de Carpeta 2 por dos literales de lista de familias sin comilla de cierre en los módulos batch y gold. Se conserva el fallo como resultado real: el typecheck no pasó y la suite no llegó a ejecutarse. Esta corrección cierra ambos literales; el nuevo HEAD debe repetir typecheck/build y suite antes de dar DATA-42 por validado.
+
+## DATA-42 — actualización del auditor de probes coreanos
+
+La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutilizan `audit-assistant-generated-corpus.mjs`: el probe coreano aún exigía `orthographic-token-candidate`. Se actualiza el control para exigir simultáneamente los dos spans esperados y su clase específica `eojeol-candidate`, incluida la lista dedicada `eojeolCandidates`. No se rebaja la comprobación ni se convierte el paquete AI-assisted en corpus humano o gold.

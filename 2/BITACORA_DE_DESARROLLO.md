@@ -2950,3 +2950,13 @@ El resultado se enlazó dentro de `baseLanguageOrthographicEvidence` de DATA-48,
 Se amplió DATA-49 para comparar temporalmente candidatos mediante NFC, reduciendo falsos negativos entre formas precompuestas y descompuestas. El motor no modifica ni guarda el contenido normalizado, conserva los bytes/hash/JSONL originales y devuelve solo puntos de código numéricos de coincidencias. Se añadió prueba de `niño` precompuesto frente a `nin\u0303o` descompuesto; la segunda entrada sigue intacta y ambas producen U+00F1.
 
 CI HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, run [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): build/typecheck de Carpeta 2 success, suite completa de Carpeta 2 success y auditoría QA 30/97 success. No modifica corpus humano ni gates; DATA-G-DATA y G-EXTRACT permanecen 0/30.
+
+## 2026-12-02 — DATA-50 validado: NFC temporal y preservación de originales
+
+DATA-50 compara los grafemas candidatos con una vista NFC efímera para reconocer tanto la letra precompuesta como su secuencia canónicamente equivalente. La fuente no se normaliza ni modifica: bytes, SHA-256, JSONL, offsets y staging permanecen iguales. Se devuelven puntos de código numéricos, no glifos ni fragmentos.
+
+La suite comprueba `niño` frente a `nin\u0303o`, verifica misma señal U+00F1 y preservación de la cadena descompuesta; las pruebas de DATA-49 cubren 30 perfiles, 16 sets candidatos y 14 script-only.
+
+**CI HEAD:** `3ce8c5321d646dc40b227c055b0eb69057c90fc5`. Run [46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229) terminó success, incluyendo build/typecheck y suite de Carpeta 2, auditoría QA 30/97, build/typecheck y suite de Carpeta 3, e integración 2–3.
+
+No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRACT-30 siguen 0/30.

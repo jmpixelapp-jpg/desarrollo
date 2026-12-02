@@ -103,7 +103,8 @@
     "verify:invitation-practical-offer": "node scripts/verify-own-invitation-practical-offer-60.mjs",
     "verify:clarification-repair": "node scripts/verify-own-clarification-repair-60.mjs",
     "verify:litotes-euphemism": "node scripts/verify-own-litotes-euphemism-60.mjs",
-    "verify:register-contrast": "node scripts/verify-own-register-contrast-60.mjs"
+    "verify:register-contrast": "node scripts/verify-own-register-contrast-60.mjs",
+    "verify:qualified-agreement-disagreement": "node scripts/verify-own-qualified-agreement-disagreement-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

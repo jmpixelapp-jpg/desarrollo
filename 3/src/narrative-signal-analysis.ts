@@ -165,7 +165,7 @@ export const NARRATIVE_MODALITY_MARKERS: Readonly<Record<Language, readonly stri
 
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
-  en: lex("said|asked|went|ran|open|opened|closed|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
+  en: lex("said|asked|went|ran|open|opened|closed|leave|left|found", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
   zh: lex("说|问|去|跑|打开|发现|离开", "说|问|回答|低声说|喊", "之前|以后|然后|昨天|明天|后来", "不|没|没有", "他|她|它|他们|她们"),
   es: lex("dijo|preguntó|fue|corrió|abre|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
   fr: lex("dit|demanda|alla|courut|ouvrit|trouva|partit", "dit|demanda|répondit|murmura|cria", "avant|après|puis|hier|demain|ensuite", "ne|pas|jamais|non", "il|elle|ils|elles|lui"),

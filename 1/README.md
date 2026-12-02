@@ -145,3 +145,8 @@ Se añadieron 60 borradores originales IA: 30 comparativos y 30 superlativos, em
 ## DATA-97 — localización espacial interior/exterior en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 ubicaciones interiores y 30 exteriores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-containment-in-out-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_CONTAINMENT_IN_OUT_60.md`; verificador `npm run verify:spatial-containment`; seis pruebas. No se presupone una preposición universal; revisar casos, partículas y construcciones locativas por lengua. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.
+
+
+## DATA-98 — localización espacial arriba/abajo en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 ubicaciones superiores y 30 inferiores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-above-below-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_ABOVE_BELOW_60.md`; verificador `npm run verify:spatial-above-below`; seis pruebas. No se presupone equivalencia universal de preposiciones; revisar casos, partículas y marcos de referencia por lengua. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.

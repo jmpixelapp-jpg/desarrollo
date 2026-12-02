@@ -157,3 +157,24 @@ test("indexes mentions by their source sentence before joining event candidates"
  assert.equal(result.unlinkedEventCount,250);
  assert.ok(firstSentence.index!==report.sentences[1].index);
 });
+
+test("marks every identity participating in nested and chained overlapping spans", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("same-character",0,4),
+  mention("same-character",1,3),
+  mention("competing-character",2,5)
+ ]});
+ assert.equal(result.links.length,3);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.overlappingIdentityConflictCount,3);
+});
+
+test("treats adjacent half-open mention spans as non-overlapping", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("first-entity",0,4),
+  mention("second-entity",4,10)
+ ]});
+ assert.equal(result.links.length,2);
+ assert.ok(result.links.every(link=>link.status==="candidate"));
+ assert.equal(result.overlappingIdentityConflictCount,0);
+});

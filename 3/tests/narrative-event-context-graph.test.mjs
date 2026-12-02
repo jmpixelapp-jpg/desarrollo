@@ -7,7 +7,7 @@ function evidence(documentId, excerpt, start) {
 }
 function fixture() {
   const first = evidence("d1", "ALICE ARRIVES", 0);
-  const second = evidence("d1", "BOB LEAVES", 20);
+  const second = evidence("d1", "later BOB LEAVES", 20);
   const relation = { id: "tr1", referenceEventId: "ne-1", referenceEventCandidateIds: ["ne-1"],
     referenceSelectionStatus: "unique", currentEventId: "ne-2", relation: "after", status: "candidate",
     cue: { id: "cue1", kind: "temporal", value: "later", sentenceIndex: 1, evidence: evidence("d1", "later", 20) },
@@ -19,7 +19,7 @@ function fixture() {
         mentionEvidence: evidence("d1", "ALICE", 0), status: "candidate", relation: "co-occurs-in-sentence",
         linkBasis: "same-sentence-cooccurrence", semanticRole: "not-assessed" },
       { eventId: "ne-2", eventEvidence: second, entityId: "bob", entityKind: "character",
-        mentionEvidence: evidence("d1", "BOB", 20), status: "ambiguous", relation: "co-occurs-in-sentence",
+        mentionEvidence: evidence("d1", "BOB", 26), status: "ambiguous", relation: "co-occurs-in-sentence",
         linkBasis: "same-sentence-cooccurrence", semanticRole: "not-assessed" }
     ], linkedEventCount: 2, unlinkedEventCount: 0, ambiguousLinkCount: 1, identityKindConflictEntityIds: [],
       overlappingIdentityConflictCount: 0, limitations: [] }

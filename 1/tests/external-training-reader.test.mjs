@@ -52,6 +52,7 @@ function createCommonVoiceRecord() {
     source: "mozilla-common-voice",
     sourceDataset: "Common Voice Scripted Speech",
     sourceRelease: "27.0",
+    languageBase: "pt",
     sourceLocale: "pt",
     sourceLanguageCode: "por",
     sourceDocumentationUrl: "https://common-voice.github.io/common-voice-docs/en/datasets/",

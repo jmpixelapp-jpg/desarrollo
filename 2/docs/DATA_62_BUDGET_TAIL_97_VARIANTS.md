@@ -24,7 +24,7 @@ La prueba usa contenido original del proyecto y no añade nuevos textos ni alter
 
 ## Validación pendiente
 
-La CI del paquete 0.27.0 debe confirmar 97/97 casos con parcialidad explícita y offsets correctos, además de la suite completa de Área 2. No se declara éxito antes de esa ejecución medida.
+**CI DATA-62 confirmada:** run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276), HEAD `77d6c5f2dba46f8d7e09f6cacffe0fabd33d43f8`. Typecheck/build de Área 2: success; suite Área 2: **1.022/1.022 pass, 0 fail**; auditoría QA 30 idiomas / 97 variantes: success. El nuevo test ejecutó las 97 narraciones largas con `maxCodePoints: 32` y pasó todas las aserciones de parcialidad, rango UTF-16, cola literal, presupuesto y privacidad. El workflow global terminó failure por el build independiente de Área 3; por esa dependencia se omitieron la suite de Área 3 y la integración. No se modificó Área 3.
 
 ## Límite
 

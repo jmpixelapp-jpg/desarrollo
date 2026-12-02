@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import test from "node:test";
+import {BASE_LANGUAGES,validateOwnComparisonQuantity60} from "../scripts/verify-own-comparison-quantity-60.mjs";
+const DATA=resolve(dirname(fileURLToPath(import.meta.url)),"../data/own-language-packs/drafts/own-original-comparison-quantity-60-v0.1.0.jsonl");
+const source=await readFile(DATA,"utf8");
+test("60 comparative and scalar-quantity drafts cover all 30 languages",()=>{const rows=validateOwnComparisonQuantity60(source);assert.equal(rows.length,60);assert.equal(BASE_LANGUAGES.length,30);assert.equal(rows.filter(r=>r.sampleKind==="comparative-degree").length,30);assert.equal(rows.filter(r=>r.sampleKind==="scalar-quantification-small-quantity").length,30);});
+test("validator rejects a corrupted comparison-standard span",()=>{const a=source.trimEnd().split("\n");const r=JSON.parse(a[0]);r.comparisonStandard.startUtf16+=1;a[0]=JSON.stringify(r);assert.throws(()=>validateOwnComparisonQuantity60(a.join("\n")+"\n"),/wrong UTF-16 substring/);});
+test("validator rejects a missing language record",()=>{const a=source.trimEnd().split("\n");a.pop();assert.throws(()=>validateOwnComparisonQuantity60(a.join("\n")+"\n"),/expected exactly 60/);});
+test("validator rejects a quantifier outside its scope",()=>{const a=source.trimEnd().split("\n");const i=a.findIndex(x=>JSON.parse(x).sampleKind==="scalar-quantification-small-quantity");const r=JSON.parse(a[i]);r.quantifiedScope={text:"",startUtf16:0,endUtf16:0};a[i]=JSON.stringify(r);assert.throws(()=>validateOwnComparisonQuantity60(a.join("\n")+"\n"),/out-of-range quantified scope/);});

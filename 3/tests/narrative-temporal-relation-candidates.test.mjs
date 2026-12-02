@@ -594,3 +594,11 @@ test("counts temporal cues without an event anchor as unresolved without inventi
  assert.equal(result.eventsWithTemporalCue,0);
  assert.equal(result.unresolvedCueCount,1);
 });
+
+test("rejects an unknown language profile before temporal cue classification",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ assert.throws(
+  ()=>identifyNarrativeTemporalRelationCandidates({...report,language:"xx"}),
+  /30 perfiles lingüísticos admitidos/u
+ );
+});

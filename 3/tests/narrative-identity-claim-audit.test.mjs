@@ -32,7 +32,7 @@ test("flags different explicit values as review candidates and preserves both ev
 
 test("treats NFC and outer-space equivalent values as equal without case folding", () => {
   const result = run([
-    claim("c1", "d1", "30 años", "  Á\u0301RBOL "),
+    claim("c1", "d1", "30 años", "  A\u0301RBOL "),
     claim("c2", "d2", "31 años", "ÁRBOL")
   ]);
   assert.equal(result.conflictCandidates.length, 0);

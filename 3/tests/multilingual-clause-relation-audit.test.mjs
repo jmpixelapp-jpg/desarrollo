@@ -24,3 +24,34 @@ test("requires relation evidence to span both predicate anchors",()=>{
  const s=snap("Ana dice que Luis canta."),fs=frames(s);
  assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,4,23)})]}),/abarcar las dos proposiciones relacionadas completas/u);
 });
+
+test("keeps multiple relation hypotheses for the same proposition pair",()=>{
+ const s=snap("Ana dice que Luis canta."),fs=frames(s);
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+  relation(s,{relationId:"r-sub",relationType:"subordination"}),
+  relation(s,{relationId:"r-causal",relationType:"causal"})
+ ]});
+ assert.equal(r.relations.length,2);
+ assert.deepEqual(new Set(r.relations.map(x=>x.relationType)),new Set(["subordination","causal"]));
+ assert.equal(r.counts.syntheticRelations,2);
+ assert.equal(r.counts.humanAuthoredRelations,0);
+});
+test("does not treat an exact connective span as proof of its relation label",()=>{
+ const s=snap("Ana dice que Luis canta."),fs=frames(s);
+ const connective=ev(s,9,12);
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+  relation(s,{connectiveEvidence:connective,relationType:"causal"})
+ ]});
+ assert.equal(r.relations[0].connectiveEvidenceStatus,"verified");
+ assert.equal(r.relations[0].relationType,"causal");
+ assert.equal(r.relations[0].connectiveEvidence.excerpt,"que");
+ assert.ok(r.limitations.some(x=>x.includes("no se deducen causalidad")));
+});
+test("counts human-authored relation provenance separately from synthetic fixtures",()=>{
+ const s=snap("Ana dice que Luis canta.");
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{annotationOrigin:"human-authored"})
+ ]});
+ assert.equal(r.counts.humanAuthoredRelations,1);
+ assert.equal(r.counts.syntheticRelations,0);
+});

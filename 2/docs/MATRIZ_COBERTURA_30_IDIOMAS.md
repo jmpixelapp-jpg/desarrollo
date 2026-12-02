@@ -1400,3 +1400,43 @@ El corpus combinado contiene 240 documentos base y 536 regionales. Los 582 docum
 ### DATA-65 — adquisición y descripción validadas
 
 CI [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 30 idiomas y 97 tags con ocho documentos por tag: 776/776 completos (240 base + 536 regionales), 0 parciales, 188.640 unidades procesadas y 0 discrepancias de escritura/dirección. El informe contiene 194 narraciones cortas, 194 descripciones y 194 diálogos, dos por tag. Área 2: typecheck/build success, suite **1.025/1.025 pass** y auditoría QA success. El workflow global falla por el build independiente de Área 3; no se elevan los gates empíricos ni se inicia interpretación.
+
+## DATA-66 — segunda carta original por idioma y variante (2026-12-02)
+
+Cada uno de los 97 tags recibió una segunda carta original, independiente de su primera muestra epistolar. La columna de documentos muestra el tamaño final de cada grupo de idioma base; todos sus tags tienen nueve documentos cada uno.
+
+| Código base | Tags | Cartas nuevas | Documentos del grupo (9/tag) |
+|---|---:|---:|---:|
+| en | 5 | 5 | 45 |
+| zh | 9 | 9 | 81 |
+| es | 5 | 5 | 45 |
+| fr | 4 | 4 | 36 |
+| de | 4 | 4 | 36 |
+| ru | 3 | 3 | 27 |
+| ja | 2 | 2 | 18 |
+| pt | 3 | 3 | 27 |
+| it | 3 | 3 | 27 |
+| ar | 5 | 5 | 45 |
+| ko | 3 | 3 | 27 |
+| nl | 3 | 3 | 27 |
+| hi | 2 | 2 | 18 |
+| bn | 3 | 3 | 27 |
+| ur | 3 | 3 | 27 |
+| tr | 2 | 2 | 18 |
+| pl | 2 | 2 | 18 |
+| sv | 3 | 3 | 27 |
+| fa | 3 | 3 | 27 |
+| id | 2 | 2 | 18 |
+| vi | 2 | 2 | 18 |
+| el | 3 | 3 | 27 |
+| he | 2 | 2 | 18 |
+| uk | 2 | 2 | 18 |
+| ro | 3 | 3 | 27 |
+| cs | 2 | 2 | 18 |
+| th | 2 | 2 | 18 |
+| da | 2 | 2 | 18 |
+| no | 6 | 6 | 54 |
+| ta | 4 | 4 | 36 |
+| **Total** | **97** | **97** | **873** |
+
+El corpus combinado contiene 270 documentos base y 603 regionales. Se registran 679 documentos literarios y 194 dialogales. DATA-66 incrementa el género carta a 194 documentos, dos por tag. Todos los textos nuevos son originales asistidos por IA, no humanos/no gold y sin contenido de terceros. CI DATA-66 pendiente; esta matriz representa presencia de muestras, no certificación dialectal ni aprobación de gates empíricos.

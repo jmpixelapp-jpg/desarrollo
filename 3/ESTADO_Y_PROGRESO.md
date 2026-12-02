@@ -367,3 +367,8 @@
 
 - Se endureció `narrative-event-entity-linking.ts`: los identificadores de proyecto/documento de cada evidencia deben ser canónicos, y los límites de una mención dentro de una oración no pueden dividir pares sustitutos UTF-16. La validación de fragmento literal se mantiene separada de la validación de límites Unicode para producir errores precisos.
 - Se añadieron pruebas sintéticas para un límite que divide un emoji y para metadatos de proyecto con espacios exteriores. Commits: motor `8ca2b95aba60e1793781baafdda54fd4d56f8492`, ajuste de diagnóstico `c30aee3c75169f8806be2b822ab2a69627a2467f`; pruebas `ea423c7098aa203a0e45dc591c5ab42618d22930`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — integridad del snapshot y límites Unicode en relaciones temporales
+
+- Se reforzó `narrative-temporal-relation-candidates.ts`: las evidencias de oración, señal y acontecimiento deben tener IDs documentales canónicos, revisión entera segura no negativa, offsets enteros y longitud UTF-16 exacta. Todas las oraciones del informe deben pertenecer al mismo snapshot. Las señales que cortan un par sustituto Unicode quedan rechazadas.
+- Se añadieron regresiones sintéticas para fragmentos con longitud inconsistente, revisión inválida y evidencia temporal que comienza en un sustituto aislado. Commits: motor `343088c2ee9dc99b6e7d443182b8db9dcb7bfd0b`, refuerzo Unicode `2eeceb902380edf9c7fddd6e764c598a0a524fcf`; pruebas `5c27fce5973651220954ac81987d49a80d12d146`. Pruebas no ejecutadas; CI no confirmado.

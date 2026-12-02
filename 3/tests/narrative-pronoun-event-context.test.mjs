@@ -104,3 +104,33 @@ test("does not present an event context as a candidate when no antecedent identi
   assert.equal(result.items[0].resolutionStatus, "not-confirmed");
   assert.equal(result.ambiguousCount, 1);
 });
+
+test("rejects negative, fractional and unsafe snapshot revisions", () => {
+  for (const revision of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => connectNarrativePronounsToEvents({
+      snapshot: { ...snapshot, revision }, references: [],
+      signalReport: report, entityLinkReport: links
+    }), /snapshot\.revision/u);
+  }
+});
+
+test("rejects event evidence boundaries that split a Unicode surrogate pair", () => {
+  const unicodeText = "Ana 😊 salió.";
+  const unicodeSnapshot = { ...snapshot, text: unicodeText };
+  const emojiStart = unicodeText.indexOf("😊");
+  const end = emojiStart + 1;
+  const splitEvidence = {
+    projectId: "p", documentId: "d", revision: 1,
+    start: 0, end, excerpt: unicodeText.slice(0, end)
+  };
+  const invalidEvent = { ...event, evidence: splitEvidence };
+  const unicodeReport = {
+    ...report,
+    sentences: [{ index: 0, evidence: splitEvidence }],
+    eventCandidates: [invalidEvent]
+  };
+  assert.throws(() => connectNarrativePronounsToEvents({
+    snapshot: unicodeSnapshot, references: [],
+    signalReport: unicodeReport, entityLinkReport: { ...links, links: [] }
+  }), /snapshot/u);
+});

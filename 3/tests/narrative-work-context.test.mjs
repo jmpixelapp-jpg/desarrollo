@@ -60,3 +60,18 @@ test("rejects collisions in composed scoped character IDs across document and ch
  const second=report("x","Texto dos","e2","y@1::z");
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("x@1::y","Texto uno"),snap("x","Texto dos")],reports:[first,second]}),/scopedCharacterId compuesto duplicado/u);
 });
+
+test("rejects impact indexes assigned to the wrong source or target character",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];
+ r.characters.push({characterId:"bob",cooccurringEventIds:["e1"],sourceImpactIds:["impact-one"],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/impacto fuente no pertenece/u);
+ r.characters[1]={...r.characters[1],sourceImpactIds:[],targetImpactIds:["impact-one"]};
+ const valid=buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]});
+ assert.equal(valid.characters.find(x=>x.sourceCharacterId==="bob").targetImpactIds[0],"impact-one");
+});
+test("rejects duplicate references in character indexes",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.characters[0]={...r.characters[0],cooccurringEventIds:["e1","e1"]};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/referencias duplicadas/u);
+});

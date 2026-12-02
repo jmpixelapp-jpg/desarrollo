@@ -155,3 +155,13 @@ Se actualizó `prepare-written-corpus-30.mjs` para exigir los cuatro géneros en
 ### DATA-54 — resultado de CI confirmado
 
 CI [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743): 30/30 idiomas, 120/120 escritos únicos, distribución 30 por cada uno de cuatro géneros, 120 completas, 0 parciales, **22.530 unidades** procesadas, 0 mismatch de escritura y 0 de dirección. Typecheck/build de Área 2 success; suite de Área 2 **1.021/1.021 pass**; auditoría QA 30/97 success. El workflow general falló en el build independiente de Área 3; esta entrega no modificó esa carpeta. La ficha DATA-54 contiene el resumen detallado.
+
+
+
+## DATA-55 — escritos independientes para las 97 variantes (2026-12-02)
+
+Se añadieron 67 escenas originales específicas para los 67 tags regionales que exceden los 30 códigos base. El corpus total contiene **187 escritos únicos**: 120 documentos base (cuatro géneros por idioma) y 67 escenas regionales. El preparador valida cada tag contra el catálogo local, incluida la vinculación de alias noruegos nb/nn, y envía cada texto a acquireSourceText.
+
+CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 97/97 tags con muestra presente; 187/187 extracciones completas; 0 parciales; 32.670 unidades procesadas; 0 mismatches de escritura/dirección; typecheck/build Área 2 success; suite Área 2 **1.021/1.021 pass**; auditoría QA 30/97 success. El workflow general falló en el build independiente de Área 3, fuera de esta carpeta.
+
+El estado regional significa muestra presente y procesada, no dialecto certificado ni cobertura lingüística exhaustiva. Próximo paso: ampliar cada variante a más géneros, longitudes y registros con pruebas específicas.

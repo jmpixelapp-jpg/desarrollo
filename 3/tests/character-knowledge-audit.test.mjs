@@ -318,3 +318,5 @@ test("does not cross knowledge identities or timelines when checking a source", 
   assert.ok(!result.reviewItems.some(entry =>
     entry.reason === "acquired-before-source-knew"));
 });
+
+test("validates and preserves an indirect source chain from immediate relay to original source",()=>{const result=audit([event("recipient","Mara oye un rumor.",{eventKind:"acquired",sourceId:"person:bea",sourceChain:["person:bea","person:carlos","document:archive"],chronologyOrder:2})]);assert.ok(!result.reviewItems.some(item=>item.reason==="acquired-before-source-knew"));assert.throws(()=>audit([event("bad-chain","Mara oye un rumor.",{eventKind:"acquired",sourceId:"person:bea",sourceChain:["person:carlos","document:archive"]})]),/sourceId debe coincidir/u);assert.throws(()=>audit([event("cycle","Mara oye un rumor.",{eventKind:"acquired",sourceId:"person:bea",sourceChain:["person:bea","person:carlos","person:bea"]})]),/ciclos/u);});

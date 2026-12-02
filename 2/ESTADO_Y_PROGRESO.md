@@ -2017,3 +2017,8 @@ Los documentos son contenido original de proyecto, no escritura humana ni gold. 
 ### DATA-53 — evidencia de ejecución y cobertura
 
 CI [run 46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354) procesó 30/30 idiomas y 60/60 textos originales únicos (30 narrativos, 30 dialogales). Resultado del observador: **60 completos, 0 parciales, 12.252 unidades de texto, 0 conflictos de escritura, 0 conflictos de dirección**. La suite de Área 2 quedó en **1.021/1.021 pass**, typecheck/build de Área 2 success y auditoría QA 30/97 success. El workflow global falló en el build independiente de Área 3; el resultado de Área 2 fue exitoso y la carpeta 3 no fue modificada.
+
+
+## DATA-54 — lote de 120 escritos, cuatro géneros y 30 idiomas (2026-12-02)
+
+Se añadieron 60 escritos originales independientes al lote DATA-53. El corpus tiene 120 documentos únicos: 30 prosa narrativa, 30 diálogos, 30 descripciones y 30 cartas, uno de cada género por idioma base. El ejecutor exige esa distribución por idioma y procesa cada documento con `acquireSourceText`, registrando métricas sin exponer el texto fuente. Versión del paquete: 0.19.0. Validación CI de esta ampliación pendiente; no se declaran 120 extracciones completas hasta comprobar el workflow.

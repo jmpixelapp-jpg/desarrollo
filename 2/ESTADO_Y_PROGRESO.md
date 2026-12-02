@@ -1865,3 +1865,10 @@ La auditoría técnica usa borradores y fixtures sintéticos. No es corpus human
 El extractor `source-text-units.ts` se actualiza a 0.3.0. La clasificación genérica de puntuación ya no toma controles de formato como separadores: ZWNJ/ZWJ, LRM/RLM, controles bidi, WORD JOINER, isolates y BOM. U+200B ZERO WIDTH SPACE se emite como separador literal. Se agregan tres regresiones para persa/urdu, marcas de dirección/unión en fa/ar/he y separación de ancho cero en tailandés. Paquete 0.12.89. Typecheck/build, suite y auditoría CI quedan pendientes del HEAD de cierre de esta tanda.
 
 Los cambios no eliminan ni normalizan controles y mantienen los offsets UTF-16 del texto fuente. No suponen una palabra validada ni una evaluación lingüística. RUNTIME-30, G-DATA-30 y G-EXTRACT-30 no cambian por fixtures técnicos; la interpretación continúa bloqueada.
+
+
+## DATA-38 — validación CI de Carpeta 2
+
+En el HEAD `03d58ca1b59205966641515b9800e12b64e79ff2`, GitHub Actions confirmó typecheck/build independiente de Carpeta 2 **success**, suite **962/962 pruebas aprobadas, 0 fallidas**, y auditoría técnica sintética de **30 idiomas / 97 variantes: success**. Las tres nuevas regresiones de DATA-38 pasaron como tests 922–924. Evidencia: [workflow 46800881786](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46800881786).
+
+El workflow total terminó en failure por errores de typecheck de Carpeta 3 en `3/src/`; no se modificó esa carpeta y la integración 2→3 no se ejecutó. La auditoría mantiene `humanAuthored: false`, `goldStatus: not-gold`, `empiricalStatus: non-human-empirical`, `gateEffect: none`. Por tanto, RUNTIME-30, G-DATA-30 y G-EXTRACT-30 no aumentan; la interpretación continúa BLOQUEADA.

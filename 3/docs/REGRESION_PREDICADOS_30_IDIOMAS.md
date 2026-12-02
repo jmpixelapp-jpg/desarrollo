@@ -68,3 +68,11 @@ La auditoría de relaciones entre cláusulas valida que cada extremo apunte a un
 La etiqueta de relación sigue siendo una anotación explícita. Un conector verificado no demuestra por sí mismo causalidad, subordinación, temporalidad ni otra relación semántica. La nueva regresión conserva dos hipótesis distintas para el mismo par de proposiciones, sin seleccionar una como verdadera, y verifica que la procedencia humana se contabilice separada de la sintética.
 
 Esto mejora la trazabilidad y la representación de desacuerdo/anotación alternativa; no incorpora un analizador automático de cláusulas ni acredita comprensión en los 30 idiomas. Los tests nuevos son estructurales y usan ejemplos sintéticos.
+
+## Conservación de lecturas proposicionales en competencia
+
+Se corrigió la agregación del estado global de una anotación en `narrative-proposition-scope-audit`. Antes, la presencia de una sola lectura marcada `supported` podía hacer que toda la proposición apareciera como `supported`, aunque también hubiera lecturas alternativas `candidate` o `ambiguous`.
+
+Ahora, si existen estados de lectura en competencia, el resultado global se conserva como `ambiguous`; un conjunto exclusivamente `supported` mantiene ese estado, y un conjunto compuesto solo por lecturas rechazadas queda como `rejected-only`. Los contadores individuales siguen mostrando cada estado de entrada.
+
+La etiqueta `supported` continúa siendo una clasificación aportada por la anotación, no una validación independiente del significado. Esta corrección evita que la agregación oculte alternativas, pero no resuelve cuál lectura es correcta.

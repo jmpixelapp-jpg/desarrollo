@@ -70,3 +70,7 @@ El verificador exige UTF-8 válido, 120 filas JSONL, 30 códigos exactos, cuatro
 ## Siguiente tanda
 
 Continuar con datos base nuevos por idioma: léxico contextual, formas y ejemplos morfológicos, ejemplos sintácticos anotados y registros de uso, sin repetir IDs. Después producir contenido específico para variantes adicionales. Mantener revisión lingüística, derechos, privacidad, corpus humano y gold como contadores independientes.
+
+## Ajuste de longitud verificado
+
+La primera CI que ejecutó la suite detectó seis registros chinos/japoneses por debajo del mínimo estructural de 70 unidades UTF-16. Esos seis textos se ampliaron directamente en sus idiomas sin rebajar el umbral. Comprobación estructural posterior al ajuste: **120 registros, 30 idiomas, 4 textos y 4 clases por idioma; longitud mínima 73**. La validación automática completa queda pendiente de la CI de repetición.

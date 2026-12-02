@@ -254,7 +254,7 @@ export function auditCharacterMemoryContinuity(
           characterId: event.characterId, memoryId: event.memoryId,
           timelineId: event.timelineId,
           reason: event.eventKind === "corrected" ? "memory-correction" : "memory-disputed",
-          eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: previous.eventId,
+          eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}), relatedEventId: previous.eventId,
           eventKind: event.eventKind, originKind: event.originKind,
           evidence: Object.freeze({ ...event.evidence }),
           relatedEvidence: Object.freeze({ ...previous.evidence })

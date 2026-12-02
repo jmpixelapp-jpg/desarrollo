@@ -27,7 +27,7 @@ Fuentes normativas:
 
 ## Regresiones
 
-- Un fragmento tailandés que contiene `๚ะ` y `๚ะ๛` produce un único candidato de cola no terminada, dos límites de sección separados y offsets literales verificables.
+- Un fragmento tailandés que contiene `๚ะ` y `๚ะ๛` produce un único candidato de cola no terminada y tres registros: dos límites `long-section-end` (uno independiente y otro dentro de la secuencia de capítulo) y un límite `chapter-or-document-end`, todos con offsets literales verificables.
 - Los dos caracteres se cuentan como `section-boundary` en el observador tipográfico y no aumentan los contadores de oración ni de marcas genéricas.
 - Un presupuesto de un solo límite conserva el segundo signo y el resto del texto en `unprocessedRange`.
 - Las pruebas mantienen el comportamiento de los terminadores del griego y la corrección previa de los puntos tamil reservados.

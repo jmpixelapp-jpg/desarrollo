@@ -131,3 +131,12 @@
 - Se añadieron las dos formas femeninas al inventario de acciones tamil. Se agregó una prueba unitaria independiente que exige detectar ambas señales y verificar que los offsets UTF-16 recuperan exactamente la evidencia original.
 - Commits: `168c6e96` (léxico), `a602f721` (prueba). Esto amplía el reconocimiento explícito de dos formas; no equivale a análisis morfológico tamil general.
 - CI para `a602f721`: iniciada y pendiente al registrar esta entrada.
+
+
+
+## 2026-12-02 — delimitación de diálogo y apóstrofos en contracciones
+
+- La revisión del detector de citas encontró un falso positivo estructural: el apóstrofo ASCII se procesa como delimitador de cita sin distinguir su uso interno en palabras inglesas como `didn't` y `wouldn't`. Si después aparece otra comilla simple, el motor podía atribuirle a la contracción el inicio de un fragmento de diálogo.
+- Se incorporó una comprobación contextual conservadora: un apóstrofo ASCII o tipográfico entre caracteres de letra, marca o número se trata como parte de palabra y no como delimitador. Las comillas simples que delimitan una cita siguen siendo reconocidas.
+- Se añadieron dos regresiones con contracciones inglesas y citas posteriores; ambas exigen que solo se extraiga el contenido realmente entrecomillado y que la evidencia conserve offsets exactos.
+- Este cambio mejora la delimitación de citas; no amplía el inventario léxico ni demuestra comprensión de diálogo/hablantes. Validación automatizada pendiente de CI.

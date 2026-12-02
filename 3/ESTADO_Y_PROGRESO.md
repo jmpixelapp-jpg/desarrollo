@@ -401,3 +401,9 @@
 - Se endureció `narrative-temporal-relation-candidates`: una relación entre dos eventos solo puede quedar con estado `candidate` si ambos eventos tienen estado afirmativo `candidate`. Si cualquiera es `ambiguous`, `hypothetical`, `modal` o `question`, la relación se conserva como `ambiguous`, aunque el marcador temporal sugiera after/before/simultaneous.
 - Se añadieron pruebas sintéticas para los tres estados no afirmativos tanto en el evento de referencia como en el actual, y una regresión que conserva la relación `after` cuando ambos son afirmativos. Así se evita que la capa temporal convierta preguntas, posibilidades o hipótesis en hechos por accidente.
 - Commits: motor `71c0331bdfc1c9d4011f800c1c7bfbb89fdb3c74`; pruebas `144ee09e260029110234cc10802281a0d9ec46a9`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — control de antecedentes temporales competidores
+
+- Se conserva el acontecimiento previo más cercano como referencia provisional, pero cuando hay más de un acontecimiento anterior posible, la relación queda `ambiguous`. El motor ya no presenta una elección heurística de antecedente como inequívoca.
+- Se añadió una prueba sintética con dos acontecimientos anteriores y un marcador `Later`; verifica que se conserva la evidencia del antecedente más cercano, pero sin elevar la relación a candidata confirmada.
+- Commits: motor `7fdf80047da2172181d0c35e5b3355bf7ac92e76`; prueba `9382839f7aacb76f90f79622a3084bb03d1f9993`. Pruebas no ejecutadas; CI no confirmado.

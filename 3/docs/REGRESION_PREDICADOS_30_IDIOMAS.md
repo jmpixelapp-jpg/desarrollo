@@ -151,3 +151,6 @@ La auditoría de relaciones de dependencia ahora rechaza un conjunto de marcos q
 ## Métricas de participantes dentro del alcance de proposición
 
 Las métricas `participantsLinked`, `unexpressedParticipantsLinked` y `unknownParticipantsLinked` identifican participantes mediante el par `(propositionId, participantId)`. Los IDs de participante son locales al marco: no se fusionan por coincidir entre proposiciones. Si el mismo participante de una proposición tiene varias relaciones sintácticas anotadas, se cuenta una vez en las métricas de participantes, aunque cada relación siga apareciendo en el informe.
+## Alcance local de `participantId`
+
+`participantId` identifica un participante dentro de su anotación de marco, no en todo el documento. Por ello, dos proposiciones pueden reutilizar legítimamente el mismo identificador local (por ejemplo, `agent`). La unicidad se valida dentro de cada `annotationId`; los informes y métricas de relaciones usan `(propositionId, participantId)` para distinguirlos. Esto evita rechazar marcos independientes por una colisión de nombres locales.

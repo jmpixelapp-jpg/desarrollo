@@ -290,3 +290,11 @@
 
 - Se añadieron dos regresiones sintéticas: una verifica que una negación no contamine el acontecimiento positivo de la oración siguiente; la otra comprueba que un marcador de negación sin predicado detectado no genera un acontecimiento.
 - El comportamiento sigue siendo conservador dentro de cada oración: no se afirma que el alcance sintáctico esté resuelto. Las pruebas están publicadas, pero no ejecutadas en esta sesión.
+
+
+## 2026-12-01 — cautela ante marcadores temporales citados o en conflicto
+
+- `narrative-temporal-relation-candidates.ts` ahora evita interpretar como cronología narrativa un marcador temporal cuyo fragmento está dentro de diálogo citado: la relación queda `unresolved` y `ambiguous`.
+- Si una misma oración contiene varios marcadores temporales, cada vínculo se conserva como `unresolved` y `ambiguous`, en vez de escoger arbitrariamente una lectura.
+- Se añadieron dos regresiones sintéticas para diálogo citado y marcadores competidores. Publicadas en GitHub; no se ejecutaron localmente en esta sesión.
+- Estos controles no resuelven la semántica del discurso indirecto ni el alcance pragmático; solo evitan afirmaciones cronológicas injustificadas.

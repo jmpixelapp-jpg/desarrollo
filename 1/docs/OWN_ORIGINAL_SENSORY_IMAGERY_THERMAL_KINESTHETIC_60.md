@@ -44,3 +44,8 @@ La validación estructural no certifica naturalidad ni interpretación corporal 
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46826586907
+
+Workflow [#46826586907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826586907), commit `5de09fbb61d49cb11660772f18adb3774c0fbf60`: Carpeta 1 type-check/build **PASS** y suite unitaria **1288/1288 PASS**, incluidos los cuatro tests térmicos/cinestésicos. Carpeta 2 type-check/build **PASS** y suite **1021/1021 PASS**. Auditoría de paquetes 30 idiomas, verificación de muestras base, ingesta local y QA 30 idiomas/97 variantes **PASS**. El workflow global terminó FAILURE por type-check/build de Carpeta 3; su suite e integración cruzada quedaron omitidas. No se modificaron otras áreas. CI estructural no sustituye revisión lingüística competente, derechos ni privacidad.

@@ -1448,3 +1448,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - No se añade compatibilidad gramatical inferida: género, número, persona y función sintáctica siguen sin evaluarse hasta disponer de anotaciones morfológicas explícitas y reglas revisadas por idioma.
 - Commits: implementación `b631af9d1a7ba33c8098b4f14be08e18e30ac57b`; prueba `476bf113d1faf1c81cc9b0345aa7023d866fe219`.
 - Ejecución local y CI remota pendientes de confirmación.
+
+
+## 2026-12-02 — límite agregado de candidatos de antecedentes pronominales
+
+- El adaptador ya limitaba a 5.000 los candidatos por referencia y a 5.000 las referencias por respuesta, pero esos dos límites permitían una carga teórica de hasta 25 millones de candidatos.
+- Se añadió un preconteo de candidatos antes de adaptar hallazgos y un máximo agregado de 100.000 candidatos por respuesta. Se rechaza la expansión antes de construir parcialmente el informe.
+- La comprobación no reordena ni filtra candidatos y no modifica su interpretación lingüística; es un límite de seguridad de recursos del contrato.
+- Se añadió una regresión con 21 hallazgos de 5.000 posiciones de candidato para comprobar el rechazo agregado.
+- Commits: implementación `6a2e2f8395fad9ab775cb1988ed1befccf020eeb`; prueba `6e581d3c616271070bc62fb481599d5dd06bdfa7`.
+- Ejecución local y CI remota pendientes de confirmación.

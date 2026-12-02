@@ -397,3 +397,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:character-ro
 Se añadieron 60 ejemplos candidatos originales en los 30 idiomas base: 30 símiles con marcador comparativo explícito y 30 metáforas que presentan el archivo como puerto para cartas sin destino. Cada idioma contiene una muestra de cada figura. El archivo es `data/own-language-packs/drafts/own-original-simile-metaphor-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SIMILE_METAPHOR_60.md`.
 
 El lote incluye spans UTF-16 para la oración, segmento figurativo, tema e imagen; los símiles anotan también el marcador. Verificador, cuatro pruebas y comando `npm run verify:simile-metaphor`. Prevalidación directa: 60 filas, 30/30 idiomas, IDs/textos únicos y 270 spans exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-SENSORY-IMAGERY-TACTILE-OLFACTORY-60 (2026-12-02)
+
+Se publicaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes táctiles (cuerda mojada que roza o presiona la mano) y 30 olfativas (olor de cedro mojado procedente de tablas rotas). Cada idioma contiene una muestra de cada modalidad. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-tactile-olfactory-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_TACTILE_OLFACTORY_60.md`.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-imagery`. Cada fila contiene spans de persona perceptora, expresión, pista léxica y estímulo; los casos táctiles incluyen localización corporal. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 330 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

@@ -30,4 +30,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. CI 0.28.0 confirmó 582/582 comprobaciones de presupuesto, 1.023/1.023 pruebas de Área 2 y auditoría QA success. Próximo: crear una segunda muestra narrativa corta original para cada uno de los 97 tags y procesar las 97.
+CI DATA-66 #46837540784 confirmó 873/873 escritos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura/dirección y 1.026/1.026 pruebas Área 2; typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3. Próxima prioridad: crear un tercer diálogo original e independiente para cada uno de los 97 tags y procesarlo. La interpretación permanece bloqueada.

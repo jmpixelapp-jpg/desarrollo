@@ -2132,3 +2132,16 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - **Pruebas ejecutadas:** no se ejecutó Node.js/npm ni CI desde esta sesión. La prevalidación propia de generación sí se ejecutó; el verificador de Node y sus pruebas quedan pendientes de ejecución real.
 - **Estado del contenido:** borrador asistido por IA; revisión por hablantes, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado ni integrado a manifiestos/paquetes.
 - **Continuidad:** siguiente lote requerido: 60 ejemplos originales de evidencialidad y modalidad epistémica, uno de cada clase para cada idioma base.
+
+
+## 2026-12-01 — OWN-BASE-EVIDENTIAL-EPISTEMIC-60
+
+- **Objetivo:** incorporar datos originales de evidencialidad y modalidad epistémica en los 30 idiomas base.
+- **Datos:** `1/data/own-language-packs/drafts/own-original-evidential-epistemic-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_EVIDENTIAL_EPISTEMIC_60.md`.
+- **Contenido:** 30 enunciados de inferencia basada en rastros visibles y 30 de posibilidad/incertidumbre, dos registros por idioma; IDs `own-base-ext10-{code}-...`.
+- **Soporte:** verificador, cuatro pruebas automatizadas y comando npm dedicado.
+- **Prevalidación:** JSONL generado desde cero; se comprobó cobertura 30/30, unicidad de IDs y spans UTF-16 exactos.
+- **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, typecheck/build, suite ni CI para este lote. No atribuirles resultados no observados.
+- **Estado:** borrador asistido por IA; revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado ni integrado.
+- **Continuidad:** siguiente lote, 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar.

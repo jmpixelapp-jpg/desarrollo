@@ -45,7 +45,7 @@ test("validates thresholds and input budgets",()=>{
  assert.throws(()=>analyze(new Array(10001)),/10.000 menciones/u);
 });
 test("returns deterministic ordering and immutable report structures",()=>{
- const entries=[mention("z",29,32),mention("z",0,3),mention("a",24,27),mention("a",0,3)];
+ const entries=[mention("z",11,16),mention("z",29,32),mention("a",24,27),mention("a",0,3)];
  const first=analyze(entries); assert.deepEqual(first,analyze(entries));
  assert.deepEqual(first.recurringEntities.map(x=>x.entityId),["a","z"]);
  assert.ok(Object.isFrozen(first)); assert.ok(Object.isFrozen(first.recurringEntities));

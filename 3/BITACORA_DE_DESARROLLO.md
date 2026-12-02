@@ -583,3 +583,8 @@
 
 - La selección del acontecimiento anterior más cercano sigue siendo una heurística local. Si el texto contiene más de un acontecimiento previo, el módulo registra la relación con el antecedente más cercano como referencia provisional y la marca ambigua. No afirma que el marcador se refiera necesariamente a ese antecedente.
 - Prueba sintética añadida para dos antecedentes previos y un evento posterior. No resuelve referencias entre capítulos, recuerdos, líneas temporales múltiples ni relaciones discursivas de largo alcance. Commits `7fdf80047da2172181d0c35e5b3355bf7ac92e76` y `9382839f7aacb76f90f79622a3084bb03d1f9993`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — señales temporales sin anclaje de acontecimiento
+
+- Se corrigió una omisión de observabilidad: las señales temporales de oraciones sin evento candidato se descartaban del recuento de no resueltas. Ahora incrementan `unresolvedCueCount`, sin crear relaciones ni asociarlas artificialmente al evento previo.
+- Se agregó una regresión sintética para una frase temporal contextual («Later, in the evening.») sin predicado de acción detectado. Esto separa la detección de un marcador de la existencia de una relación temporal interpretable. Commits `7f3ae02d7ed438794b062fc38d4ad3c09d847524` y `080e5974307dc8a2d2a0ca07cca1a21066181e6d`. Ejecución de pruebas pendiente; CI no confirmado.

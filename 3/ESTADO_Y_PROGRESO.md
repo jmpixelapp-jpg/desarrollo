@@ -1036,3 +1036,11 @@
 - Se declaró explícitamente el mapa inglés para `can`, `may` y `must`, y se añadió el campo al objeto de enlace emitido.
 - Se recuperaron y revisaron las pruebas existentes: hay regresiones para los tres homógrafos en el detector y una prueba de propagación del caso `can` en el linker. La prueba del linker habría detectado el campo omitido al ejecutarse.
 - Archivos corregidos y documentación actualizada; las pruebas no se ejecutaron localmente y no hay confirmación de CI/build/typecheck.
+
+
+## Conservación de morfología modal en el enlace proposicional
+
+La auditoría de consumidores encontró que `ModalityCandidate` ya distinguía `suffix-form` y `lexical-form`, pero `PropositionCueLink` no exponía esa propiedad. El linker ahora conserva `cueMorphology` en cada enlace; para candidatos de negación se usa `not-applicable`. Se añadieron regresiones sintéticas para el sufijo turco `-meli` y la forma léxica `gerekir`. La propagación solo conserva la clasificación superficial del detector: no valida segmentación ni interpreta modalidad.
+
+- Commit del linker, pruebas y documentación: pendiente de publicación en esta tanda.
+- No se ejecutaron tests, typecheck ni build en este entorno; no hay CI confirmada.

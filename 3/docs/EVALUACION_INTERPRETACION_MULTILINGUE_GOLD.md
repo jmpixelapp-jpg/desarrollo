@@ -84,3 +84,8 @@ Una anotación gold adjudicada no puede pertenecer a una unidad cuyo estado de r
 ## Claves compuestas y unicidad de anotaciones fuente — v0.3.2
 
 Las claves internas de unidades y predicciones se serializan como tuplas JSON, no mediante concatenación con separadores que puedan aparecer en identificadores o etiquetas. Así se evita que valores con caracteres separadores colisionen y se mezclen métricas de documentos/fenómenos distintos. En la adjudicación gold, los IDs de anotaciones fuente duplicados se rechazan explícitamente; no se permite que un mapa sobrescriba silenciosamente una de las filas y cambie qué juicio independiente se utiliza.
+
+
+## Referencias de revisores estrictas — v0.3.3
+
+Las listas de revisores en unidades y anotaciones gold deben contener únicamente referencias no vacías y sin duplicados, con al menos dos revisores distintos. El evaluador ya no descarta entradas inválidas con un filtro y acepta el resto: una lista contaminada o repetida invalida la unidad/anotación completa.

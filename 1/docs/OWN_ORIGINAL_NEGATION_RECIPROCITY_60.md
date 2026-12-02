@@ -44,3 +44,15 @@ Este lote no es corpus humano o empírico, no es gold, no es un recurso aprobado
 ## Resultado de esta sesión
 
 La prevalidación estructural del lote y de sus spans UTF-16 pasó durante la generación. Las pruebas Node.js, typecheck, build y CI aún deben ejecutarse en GitHub Actions; no se afirma que hayan pasado hasta observar resultados.
+
+## Evidencia CI posterior a la publicación — 2026-12-02
+
+Workflow [Cross-area contract integration #46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46807624819), ejecutado sobre el commit de esta tanda `1162295434f2817030398f31fd6b938f4733213c`:
+
+- Type-check y build independiente de Carpeta 1: **PASS**.
+- Suite unitaria de Carpeta 1: **1192/1192 PASS**, cero fallos.
+- Las cuatro pruebas nuevas de este lote fueron ejecutadas y aprobadas como tests 870–873: cobertura 30 idiomas, rechazo de span de negación incorrecto, rechazo de span recíproco incorrecto y rechazo de ID duplicado.
+- Benchmark de Carpeta 1 completado en el paso de suite.
+- Workflow global: **FAILURE** por error sintáctico TypeScript ajeno a esta carpeta: `3/src/narrative-event-entity-linking.ts`, línea 36 (TS1005 / TS1434). Los pasos posteriores de Carpeta 3 e integración 1→2→3 quedaron omitidos.
+
+Conclusión: el lote y la suite propia de Carpeta 1 están validados por CI. No se declara verde el workflow global ni se atribuye su fallo a este lote.

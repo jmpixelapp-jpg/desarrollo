@@ -62,7 +62,12 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
     event.evidence.end<=event.evidence.start||event.evidence.excerpt.length!==event.evidence.end-event.evidence.start)
    throw new RangeError("La evidencia del evento no coincide con el inventario documental.");
   for(const facet of event.facets){
-   if(!facet||!Array.isArray(facet.characterIds)||!Array.isArray(facet.itemIds)) throw new TypeError("Faceta de estado inválida.");
+   if(!facet||!Array.isArray(facet.characterIds)||!Array.isArray(facet.itemIds)||!facet.evidence||
+    facet.evidence.projectId!==work.projectId||facet.evidence.documentId!==event.evidence.documentId||
+    facet.evidence.revision!==event.evidence.revision||!Number.isSafeInteger(facet.evidence.start)||
+    !Number.isSafeInteger(facet.evidence.end)||facet.evidence.start<0||facet.evidence.end<=facet.evidence.start||
+    typeof facet.evidence.excerpt!=="string"||facet.evidence.excerpt.length!==facet.evidence.end-facet.evidence.start)
+    throw new TypeError("Faceta de estado inválida o con evidencia fuera del documento del evento.");
    const matched=new Set<string>();
    for(const characterId of facet.characterIds){
     if(groups.has(characterId)){matched.add(characterId);continue;}

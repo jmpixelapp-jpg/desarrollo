@@ -37,7 +37,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-73 creado:** segunda entrada de diario original en 97/97 tags, dos párrafos por entrada. Corpus de 1.552 escritos (480 base + 1.072 regionales), dieciséis por tag. Preflight de unicidad, IDs y estructura aprobado; CI de integración pendiente.
+**DATA-73 creado:** segunda entrada de diario original en 97/97 tags, dos párrafos por entrada. Corpus de 1.552 escritos (480 base + 1.072 regionales), dieciséis por tag. Preflight de unicidad, IDs y estructura aprobado; CI de integración pendiente. El paso `audit:assistant-corpus` es un piloto separado de 291 muestras, no el auditor del corpus DATA-30; la prueba `written-corpus-30` procesa los 1.552 escritos.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

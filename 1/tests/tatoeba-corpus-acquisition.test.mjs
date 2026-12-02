@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  LICENSE_URLS,
+  buildTatoebaSearchUrl,
+  loadSourceRegistry,
+  normalizeTatoebaSentence,
+  parseOptions,
+  validateNextPageUrl
+} from "../scripts/acquire-tatoeba-corpus.mjs";
+
+const language = { base: "en", name: "English", iso639_3: "eng" };
+const sentence = (overrides = {}) => ({
+  id: 12345,
+  text: "The room is quiet.",
+  lang: "eng",
+  license: "CC BY 2.0 FR",
+  owner: "contributor_name",
+  is_unapproved: false,
+  ...overrides
+});
+
+test("el registro de adquisición enumera los 30 idiomas sin códigos duplicados", async () => {
+  const { registry, tatoeba } = await loadSourceRegistry();
+  assert.equal(registry.purpose, "training-only");
+  assert.equal(tatoeba.languageCodes.length, 30);
+  assert.equal(new Set(tatoeba.languageCodes.map((item) => item.base)).size, 30);
+  assert.equal(new Set(tatoeba.languageCodes.map((item) => item.iso639_3)).size, 30);
+  assert.equal(tatoeba.audioIncluded, false);
+});
+
+test("la consulta fija idioma, licencia y filtros de calidad de Tatoeba", () => {
+  const url = buildTatoebaSearchUrl({ languageCode: "eng", license: "CC0 1.0", limit: 250 });
+  assert.equal(url.origin, "https://api.tatoeba.org");
+  assert.equal(url.pathname, "/v1/sentences");
+  assert.equal(url.searchParams.get("lang"), "eng");
+  assert.equal(url.searchParams.get("license"), "CC0 1.0");
+  assert.equal(url.searchParams.get("is_unapproved"), "no");
+  assert.equal(url.searchParams.get("is_orphan"), "no");
+  assert.equal(url.searchParams.get("showtrans"), "none");
+  assert.equal(url.searchParams.get("sort"), "-created");
+  assert.equal(url.searchParams.get("limit"), "250");
+});
+
+test("el normalizador conserva texto, autoría, licencia, procedencia y hash", () => {
+  const queryUrl = buildTatoebaSearchUrl({ languageCode: "eng", license: "CC BY 2.0 FR" });
+  const result = normalizeTatoebaSentence(
+    sentence(), language, "2026-12-02T12:00:00.000Z", queryUrl
+  );
+  assert.equal(result.reason, null);
+  assert.equal(result.record.text, "The room is quiet.");
+  assert.equal(result.record.contributor, "contributor_name");
+  assert.equal(result.record.license, "CC BY 2.0 FR");
+  assert.equal(result.record.licenseUrl, LICENSE_URLS["CC BY 2.0 FR"]);
+  assert.equal(result.record.attributionRequired, true);
+  assert.match(result.record.attributionText, /contributor_name/u);
+  assert.equal(result.record.trainingPurpose, "model-training-only");
+  assert.equal(result.record.split, "train");
+  assert.match(result.record.textSha256, /^[a-f0-9]{64}$/u);
+  assert.equal(result.record.sourceSentenceUrl, "https://tatoeba.org/en/sentences/show/12345");
+});
+
+test("CC0 se registra sin eliminar la atribución de procedencia", () => {
+  const result = normalizeTatoebaSentence(
+    sentence({ license: "CC0 1.0" }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  );
+  assert.equal(result.record.attributionRequired, false);
+  assert.equal(result.record.contributor, "contributor_name");
+  assert.equal(result.record.licenseUrl, LICENSE_URLS["CC0 1.0"]);
+});
+
+test("se excluyen licencias con problemas o no autorizadas", () => {
+  assert.equal(normalizeTatoebaSentence(
+    sentence({ license: "PROBLEM" }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  ).reason, "license-not-allowed");
+});
+
+test("se excluyen oraciones no aprobadas y huérfanas", () => {
+  assert.equal(normalizeTatoebaSentence(
+    sentence({ is_unapproved: true }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  ).reason, "unapproved-or-unverified-status");
+  assert.equal(normalizeTatoebaSentence(
+    sentence({ owner: null }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  ).reason, "orphan-or-missing-owner");
+});
+
+test("se excluyen códigos incompatibles y datos de contacto evidentes", () => {
+  assert.equal(normalizeTatoebaSentence(
+    sentence({ lang: "spa" }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  ).reason, "language-mismatch");
+  assert.equal(normalizeTatoebaSentence(
+    sentence({ text: "Contact me at author@example.org" }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  ).reason, "potential-contact-information");
+});
+
+test("la paginación solo acepta el endpoint HTTPS estable y oficial", () => {
+  assert.equal(
+    validateNextPageUrl("https://api.tatoeba.org/v1/sentences?after=123").searchParams.get("after"),
+    "123"
+  );
+  assert.throws(() => validateNextPageUrl("https://example.com/steal"));
+  assert.throws(() => validateNextPageUrl("http://api.tatoeba.org/v1/sentences"));
+  assert.throws(() => validateNextPageUrl("https://api.tatoeba.org/unstable/sentences"));
+});
+
+test("las opciones limitan volumen, paginación y licencias", () => {
+  const defaults = parseOptions([]);
+  assert.equal(defaults.maxPerLanguage, 2000);
+  assert.equal(defaults.pageSize, 500);
+  assert.deepEqual(defaults.licenses, ["CC0 1.0", "CC BY 2.0 FR"]);
+  assert.deepEqual(parseOptions(["--languages=en,es", "--cc0-only"]).licenses, ["CC0 1.0"]);
+  assert.deepEqual(parseOptions(["--languages=fr,pt"]).languages, ["fr", "pt"]);
+  assert.throws(() => parseOptions(["--max-per-language=0"]));
+  assert.throws(() => parseOptions(["--page-size=1001"]));
+  assert.throws(() => parseOptions(["--languages=unknown"]));
+});

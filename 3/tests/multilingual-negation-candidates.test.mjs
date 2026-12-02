@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scanMultilingualNegationCandidates } from "../src/multilingual-negation-candidates.js";
+import { scanMultilingualNegationCandidates } from "../dist/multilingual-negation-candidates.js";
 const fixtureOrigin="synthetic_test";
 const samples=[
 ["en","Mira no llegó." ,"no"],["zh","他没有来。","没有"],["es","Ana no vino.","no"],["fr","Il ne vient pas.","ne"],["de","Sie kommt nicht.","nicht"],

@@ -280,3 +280,12 @@
 - Commits: motor `c323e42`, pruebas `2b8a1b3`. No se incorporó material de terceros. Build, `npm test` y CI siguen pendientes de ejecución/verificación.
 
 - Endurecimiento adicional: los registros de eventos y señales se validan antes de ordenarse, de modo que entradas nulas o mal formadas no provocan accesos prematuros durante la ordenación. Se añadió una regresión para un evento nulo. Commits adicionales: motor `ae07ad4` y `f5178f3`, pruebas `015e3ab`.
+
+
+## 2026-12-01 — consistencia de señales globales y evidencia por oración
+
+- La revisión del consumidor de relaciones temporales encontró que el informe exponía cada señal en dos vistas (report.signals y sentence.signals), pero el consumidor solo comprobaba la vista global. Un informe manipulado podía presentar fragmentos distintos entre ambas vistas.
+- Ahora se validan IDs globales únicos, pertenencia de cada señal a su oración, evidencia literal dentro de esa oración y correspondencia estructural completa entre las listas global y local. También se rechazan señales omitidas de la vista local o repetidas entre oraciones.
+- Se añadieron regresiones sintéticas para divergencia de evidencia local/global, omisión local y valor global alterado.
+- Commits: motor 67a5adc1; pruebas 974358fc.
+- El cambio protege la integridad del informe consumido; no amplía el léxico ni acredita comprensión lingüística. Ejecución de pruebas y CI pendiente de confirmación.

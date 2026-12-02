@@ -144,3 +144,11 @@ test("ignores apostrophes inside contractions even when a quoted phrase follows"
  const dialogue=result.signals.filter(x=>x.kind==="dialogue");
  assert.deepEqual(dialogue.map(x=>x.value),["Not today."]);
 });
+
+
+test("uses line breaks as conservative paragraph boundaries in Thai text",()=>{
+ const text="เขาเปิดประตู\\nเธอเดินออกไป";
+ const result=analyzeNarrativeSignals(make("th",text));
+ assert.equal(result.sentenceCount,2);
+ assert.deepEqual(result.sentences.map(x=>x.text),["เขาเปิดประตู","เธอเดินออกไป"]);
+});

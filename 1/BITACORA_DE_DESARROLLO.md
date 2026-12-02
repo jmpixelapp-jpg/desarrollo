@@ -1896,3 +1896,12 @@ La validación integral verde del commit de código [`f090ab1db59556424e55fa9f65
 La primera CI del avance chino no llegó a la suite: TypeScript detectó que el mapa `VARIANT_BASE_LANGUAGE` en `language-corpus-evaluation.ts` seguía enumerando seis tags y no incluía los nuevos `zh-Hans` y `zh-Hant`. La tabla quedó sincronizada con la unión pública y se incorporó una regresión que mide recuperación gold 2/2 para ambas formas.
 
 En revisión se añadió otra salvaguarda: caracteres Han presentes en texto japonés o coreano no deben producir evidencia de variante china cuando el bloque también contiene Hira, Kana o Hang. El recolector inhibe esos marcadores en dichos bloques mixtos y las pruebas cubren ambos casos. La CI inicial queda registrada como FAILURE por type-check; la corrección requiere nueva CI y no se declara validada hasta su resultado.
+
+
+## 2026-12-02 — LNG-003G.1b: corrección del SHA-256 de origen en prueba multirregistro
+
+**Incidencia CI #46779596105:** Área 1 ejecutó 1.123 pruebas; 1.122 pasaron. El único fallo estuvo en el escenario nuevo gold chino: el fixture construía dos documentos fuente diferentes con el mismo `contentSha256` heredado del helper, por lo que el validador devolvía rechazo del manifiesto antes de evaluar las variantes.
+
+**Corrección:** el registro `zh-hans-01` usa un digest sintético `b…b` y `zh-hant-01` usa `c…c`; se mantienen dos referencias fuente y los SHA-256 canónicos calculados sobre sus textos. No se cambia ni debilita la regla de integridad del manifiesto.
+
+**Estado:** código fuente y typecheck/build de Área 1 aprobados; la regresión no pasó en la primera ejecución por el fixture. Se publica la corrección y se requiere nueva CI para confirmar suite e integración.

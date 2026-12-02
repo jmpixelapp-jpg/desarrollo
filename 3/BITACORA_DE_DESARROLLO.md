@@ -530,3 +530,11 @@
 - La auditoría del enlace por coocurrencia detectó que los offsets de menciones podían dividir un par sustituto UTF-16 dentro de la oración. También se exigió que los IDs de proyecto y documento de la evidencia no contengan espacios exteriores ni excedan 256 unidades.
 - El enlace continúa siendo solo `co-occurs-in-sentence`: no asigna agente/paciente ni confirma identidad o correferencia. Se añadieron regresiones sintéticas para offsets Unicode inválidos y metadatos no canónicos.
 - Commits: `8ca2b95aba60e1793781baafdda54fd4d56f8492`, `c30aee3c75169f8806be2b822ab2a69627a2467f`, `ea423c7098aa203a0e45dc591c5ab42618d22930`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — validación estricta de evidencia temporal
+
+- La auditoría de `narrative-temporal-relation-candidates.ts` encontró que la vista de oraciones aceptaba evidencias sin validar la longitud exacta de fragmento, revisión documental y coherencia de snapshot. Se añadió validación común para IDs canónicos, revisión segura, offsets, fragmentos y rechazo de límites Unicode que dividen pares sustitutos.
+- Se exige que las oraciones del informe pertenezcan al mismo proyecto/documento/revisión. Se añadieron pruebas sintéticas de evidencia truncada, revisión negativa y límite Unicode inválido. No se cambia la política conservadora: marcadores múltiples, diálogo citado y negación no se elevan a hechos confirmados.
+- Commits: `343088c2ee9dc99b6e7d443182b8db9dcb7bfd0b`, `2eeceb902380edf9c7fddd6e764c598a0a524fcf`, `5c27fce5973651220954ac81987d49a80d12d146`. Pruebas no ejecutadas; CI no confirmado.

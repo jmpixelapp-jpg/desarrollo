@@ -3020,3 +3020,15 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 - El workflow general aparece failure debido al typecheck/build de Área 3; no se atribuye ese fallo al paquete 2 ni se modificó la carpeta 3.
 - La clasificación de origen asistido por IA se mantiene; no se afirma autoría humana ni estado gold. La salida agregada no exporta contenido fuente ni spans literales.
 - Siguiente tarea: aumentar el corpus por cada idioma a más longitudes y géneros, y usar los resultados por idioma para encontrar y corregir límites específicos de adquisición.
+
+
+## 2026-12-02 — DATA-54: expansión del corpus original a cuatro géneros
+
+- **Objetivo:** ampliar los escritos reales de desarrollo propios en los 30 idiomas, sin depender de textos humanos certificados.
+- **Contenido añadido:** 60 nuevos textos, uno de descripción y uno de correspondencia por idioma; corpus total 120 documentos únicos, cuatro géneros por cada uno de los 30 códigos base.
+- **Composición:** cada texto se elaboró directamente en su idioma declarado. No hay semilla común traducida ni duplicación de textos. No se incorporó material de terceros.
+- **Código:** el procesador valida cuatro géneros obligatorios por idioma y su familia correspondiente, luego ejecuta los 120 por `acquireSourceText`; el informe expone contadores por género y señales por documento.
+- **Pruebas:** la suite comprueba 120 IDs/textos únicos, distribución 30 por género, cuatro documentos por idioma, procedencia declarada y procesamiento completo sin mismatch.
+- **Archivos principales:** `data/original-written-corpus-30/written-corpus-30.jsonl`, `registry.json`, `README.md`, `scripts/prepare-written-corpus-30.mjs`, `tests/written-corpus-30.test.mjs`, `docs/DATA_54_FOUR_GENRE_WRITTEN_CORPUS_30.md`, matriz, plan y package 0.19.0.
+- **CI:** pendiente de comprobación a la hora de escribir esta entrada. Se actualizará esta bitácora con el resultado exacto, sin anticipar éxito.
+- **Próximo trabajo:** verificar el lote ampliado y después empezar corpus con variantes originales independientes (97 tags), manteniendo la separación de idiomas y sin reusar traducciones.

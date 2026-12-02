@@ -619,3 +619,9 @@
 - Se identificaron formas temporales presentes en los catálogos lingüísticos que no tenían categoría en `CUES`. Se incorporaron marcadores de secuencia no direccional para los perfiles correspondientes, evitando atribuirles `before` o `after` cuando la forma solo expresa continuación u orden narrativo.
 - Se incorporó una prueba sintética parametrizada con un caso por cada uno de los 30 idiomas. Se exige una relación `sequence-unspecified` con estado candidato. Los ejemplos son originales y sintéticos. La ejecución de pruebas queda pendiente; no se declara validación humana.
 - Commits: `e76b6d9c0e240e6e45f2b04c7c6629992479a53a`, `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`, `599846865c3b825a9ca7206121c4e48cbb20b86d`.
+
+## 2026-12-02 — asignación direccional de marcadores temporales por idioma
+
+- Auditoría de `NARRATIVE_RELATION_TEMPORAL_MARKERS` frente a `CUES` detectó marcadores que el analizador sí extraía, pero que la capa relacional no podía clasificar como anterioridad o posterioridad. Se amplió el inventario de `after` y `before` con formas localizadas que ya figuran en los perfiles lingüísticos.
+- Se mantuvo la política conservadora: el marcador debe estar en el catálogo del idioma del informe; si aparece en varias categorías o su dirección no es inequívoca, el resultado sigue siendo `unresolved`. Se agregaron casos sintéticos para portugués, griego, danés, noruego, inglés y español.
+- Commits: `237f7328ea29f66799d245a9de25db25a64a0363`, `fef829055882224f1b8715124c5c85466f255dde`, `f91c4da25258fe2bc7b5546d3c41d4983ab6ca1c`, `d8cff15d623a605c58d0e3133271da5bde26dd6d`. Ejecución de pruebas pendiente; no se declara validación humana.

@@ -40,17 +40,18 @@ Después de descargar y extraer el paquete desde Mozilla Data Collective:
 
 ```bash
 npm install --prefix 1 --no-audit --no-fund
-npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv" --language=es --locale=es
-npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv.gz" --language=no --locale=nb
+npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv" --language=es --locale=es --release=27.0 --license=CC0-1.0
+npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv.gz" --language=no --locale=nb --release=27.0 --license=CC0-1.0
 npm run verify:common-voice-import --prefix 1
 ```
 
-Parámetros:
+Parámetros (release, licencia y locale se confirman de forma obligatoria):
 - `--input`: ruta a `train.tsv` o `train.tsv.gz`.
 - `--language`: código base del idioma del catálogo del proyecto.
 - `--locale`: locale exacto del paquete descargado, por ejemplo `es`, `pt-BR` o `nb` cuando se haya verificado en la ficha.
-- `--release=27.0` y `--license=CC0-1.0`: valores admitidos y predeterminados; no se aceptan otros releases/licencias.
+- `--release=27.0` y `--license=CC0-1.0`: son obligatorios y deben confirmarse en la ficha del paquete descargado; no se aceptan otros releases/licencias.
 - `--max-records=50000`: límite de seguridad configurable hasta 250.000 filas.
+- `--overwrite`: reemplaza de forma expresa un JSONL/manifiesto previo del mismo locale y fecha.
 
 La descarga desde Mozilla Data Collective requiere el flujo de acceso de esa plataforma; no se automatiza ni se sortea la autenticación. El importador trabaja sobre el archivo local elegido por el operador.
 

@@ -615,3 +615,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-111 — eventos meteorológicos (2026-12-02)
 
 `own-original-meteorological-events-60-v0.1.0.jsonl` contiene 60 borradores candidate: lluvia y viento fuerte, uno de cada clase por idioma base. Los spans marcan fenómeno, predicado, tiempo y lugar en UTF-16. Borradores propios asistidos por IA, sin corpus externo, no empíricos, no gold y no integrados. Revisión nativa, regional, cultural, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_METEOROLOGICAL_EVENTS_60.md`.
+
+
+## DATA-112 — transiciones de fase (2026-12-02)
+
+`own-original-phase-transitions-60-v0.1.0.jsonl` incorpora 60 borradores candidate: congelación del agua y fusión del hielo, uno de cada clase en cada idioma base. Los spans marcan material/estado inicial, transición, resultado, tiempo y ubicación en UTF-16. Autoría asistida por IA, sin textos ni datasets externos; no son corpus empírico, gold ni registros integrados. Revisión nativa, regional, cultural, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_PHASE_TRANSITIONS_60.md`.

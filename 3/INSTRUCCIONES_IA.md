@@ -19,7 +19,7 @@ La ingesta de fuentes originales ahora valida contra `TARGET_CORPUS_VARIANT_TAGS
 - Los motivos de bloqueo son `language-not-in-30-language-target` y `variant-not-in-declared-target-scope`.
 - Un registro estructuralmente completo sigue en `awaiting-independent-verification`; no se admite al corpus automáticamente.
 
-Leer `docs/INGESTA_IDIOMA_VARIANTE.md`. Las pruebas son fixtures sintéticos propios, no muestras humanas. Mantener corpus empírico recibido/admitido en cero mientras no existan documentos originales, derechos, privacidad, custodia y dos revisiones independientes verificables. No descargar ni incorporar fuentes de terceros.
+Leer `docs/INGESTA_IDIOMA_VARIANTE.md`. Las pruebas son fixtures sintéticos propios, no muestras humanas. Mantener corpus empírico recibido/admitido en cero mientras no existan documentos originales, derechos, privacidad, custodia y dos revisiones independientes verificables. No descargar ni incorporar fuentes de terceros, salvo corpus textuales usados como datos bajo la autorización expresa del propietario registrada en docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md y la enmienda de docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md. Esta excepción no permite código, modelos, pesos, paquetes, APIs o servicios externos, ni cambia la responsabilidad de adquisición de Área 2.
 
 ## Evaluación gold de interpretación
 

@@ -30,7 +30,8 @@ test("orients before relative to the current event, not the earlier event",()=>{
  assert.equal(relation.relation,"before");
  assert.equal(relation.referenceEventEvidence.excerpt,"Mara abrió la puerta.");
  assert.equal(relation.currentEventEvidence.excerpt,"Antes, ella salió.");
- assert.equal(relation.referenceEventId,relation.referenceEventId);
+ assert.ok(relation.referenceEventId.length>0);
+ assert.ok(relation.currentEventId.length>0);
  assert.notEqual(relation.referenceEventId,relation.currentEventId);
  assert.equal("earlierOrReferenceEventId" in relation,false);
 });

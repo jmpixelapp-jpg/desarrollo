@@ -1501,3 +1501,110 @@ Cada uno de los 97 tags recibió una segunda carta original, independiente de su
 | **Total** | **97** | **97** | **873** |
 
 El corpus combinado contiene 270 documentos base y 603 regionales. Se registran 679 documentos literarios y 194 dialogales. DATA-66 incrementa el género carta a 194 documentos, dos por tag. Todos los textos nuevos son originales asistidos por IA, no humanos/no gold y sin contenido de terceros. CI [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784) confirmó 873/873 documentos completos, 0 parciales, 201.338 unidades, 0 discrepancias de escritura/dirección, 194 cartas (dos por tag), suite Área 2 1.026/1.026 pass, typecheck/build y auditoría QA success. El workflow global falló por el build independiente de Área 3. Esta matriz representa presencia de muestras, no certificación dialectal ni aprobación de gates empíricos.
+
+
+## DATA-75 — parte de incidencia original (2026-12-02)
+
+Cada tag incorpora un parte de incidencia propio y pasa de 17 a **18 escritos**. Esta entrega acredita presencia de una muestra sintética y cobertura estructural, no certificación dialectal ni evidencia humana.
+
+| N.º | Idioma base | Tag | Documentos previstos |
+|---:|:---:|:---|---:|
+| 1 | en | `en` | 18 |
+| 2 | en | `en-US` | 18 |
+| 3 | en | `en-GB` | 18 |
+| 4 | en | `en-CA` | 18 |
+| 5 | en | `en-AU` | 18 |
+| 6 | zh | `zh` | 18 |
+| 7 | zh | `zh-Hans` | 18 |
+| 8 | zh | `zh-Hant` | 18 |
+| 9 | zh | `zh-Hans-CN` | 18 |
+| 10 | zh | `zh-Hant-TW` | 18 |
+| 11 | zh | `zh-Hant-HK` | 18 |
+| 12 | zh | `zh-CN` | 18 |
+| 13 | zh | `zh-TW` | 18 |
+| 14 | zh | `zh-HK` | 18 |
+| 15 | es | `es` | 18 |
+| 16 | es | `es-ES` | 18 |
+| 17 | es | `es-MX` | 18 |
+| 18 | es | `es-AR` | 18 |
+| 19 | es | `es-419` | 18 |
+| 20 | fr | `fr` | 18 |
+| 21 | fr | `fr-FR` | 18 |
+| 22 | fr | `fr-CA` | 18 |
+| 23 | fr | `fr-BE` | 18 |
+| 24 | de | `de` | 18 |
+| 25 | de | `de-DE` | 18 |
+| 26 | de | `de-AT` | 18 |
+| 27 | de | `de-CH` | 18 |
+| 28 | ru | `ru` | 18 |
+| 29 | ru | `ru-RU` | 18 |
+| 30 | ru | `ru-UA` | 18 |
+| 31 | ja | `ja` | 18 |
+| 32 | ja | `ja-JP` | 18 |
+| 33 | pt | `pt` | 18 |
+| 34 | pt | `pt-BR` | 18 |
+| 35 | pt | `pt-PT` | 18 |
+| 36 | it | `it` | 18 |
+| 37 | it | `it-IT` | 18 |
+| 38 | it | `it-CH` | 18 |
+| 39 | ar | `ar` | 18 |
+| 40 | ar | `ar-EG` | 18 |
+| 41 | ar | `ar-SA` | 18 |
+| 42 | ar | `ar-MA` | 18 |
+| 43 | ar | `ar-AE` | 18 |
+| 44 | ko | `ko` | 18 |
+| 45 | ko | `ko-KR` | 18 |
+| 46 | ko | `ko-KP` | 18 |
+| 47 | nl | `nl` | 18 |
+| 48 | nl | `nl-NL` | 18 |
+| 49 | nl | `nl-BE` | 18 |
+| 50 | hi | `hi` | 18 |
+| 51 | hi | `hi-IN` | 18 |
+| 52 | bn | `bn` | 18 |
+| 53 | bn | `bn-BD` | 18 |
+| 54 | bn | `bn-IN` | 18 |
+| 55 | ur | `ur` | 18 |
+| 56 | ur | `ur-PK` | 18 |
+| 57 | ur | `ur-IN` | 18 |
+| 58 | tr | `tr` | 18 |
+| 59 | tr | `tr-TR` | 18 |
+| 60 | pl | `pl` | 18 |
+| 61 | pl | `pl-PL` | 18 |
+| 62 | sv | `sv` | 18 |
+| 63 | sv | `sv-SE` | 18 |
+| 64 | sv | `sv-FI` | 18 |
+| 65 | fa | `fa` | 18 |
+| 66 | fa | `fa-IR` | 18 |
+| 67 | fa | `fa-AF` | 18 |
+| 68 | id | `id` | 18 |
+| 69 | id | `id-ID` | 18 |
+| 70 | vi | `vi` | 18 |
+| 71 | vi | `vi-VN` | 18 |
+| 72 | el | `el` | 18 |
+| 73 | el | `el-GR` | 18 |
+| 74 | el | `el-CY` | 18 |
+| 75 | he | `he` | 18 |
+| 76 | he | `he-IL` | 18 |
+| 77 | uk | `uk` | 18 |
+| 78 | uk | `uk-UA` | 18 |
+| 79 | ro | `ro` | 18 |
+| 80 | ro | `ro-RO` | 18 |
+| 81 | ro | `ro-MD` | 18 |
+| 82 | cs | `cs` | 18 |
+| 83 | cs | `cs-CZ` | 18 |
+| 84 | th | `th` | 18 |
+| 85 | th | `th-TH` | 18 |
+| 86 | da | `da` | 18 |
+| 87 | da | `da-DK` | 18 |
+| 88 | no | `no` | 18 |
+| 89 | no | `no-NO` | 18 |
+| 90 | no | `nb` | 18 |
+| 91 | no | `nb-NO` | 18 |
+| 92 | no | `nn` | 18 |
+| 93 | no | `nn-NO` | 18 |
+| 94 | ta | `ta` | 18 |
+| 95 | ta | `ta-IN` | 18 |
+| 96 | ta | `ta-LK` | 18 |
+| 97 | ta | `ta-SG` | 18 |
+
+Resumen: 30/30 idiomas base, 97/97 tags, 30 partes base y 67 partes regionales. Corpus objetivo: 1.746 documentos únicos (540 base + 1.206 regionales). Nueva familia: 97 documentos `structured-report-corpus`. Procedencia: borradores originales asistidos por IA, no humanos/no gold, sin contenido de terceros. CI DATA-75 pendiente de ejecución tras los commits.

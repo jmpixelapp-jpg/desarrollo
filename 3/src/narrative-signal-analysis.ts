@@ -165,19 +165,19 @@ export const NARRATIVE_MODALITY_MARKERS: Readonly<Record<Language, readonly stri
 
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
-  en: lex("said|asked|went|ran|open|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
+  en: lex("said|asked|went|ran|open|opened|closed|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
   zh: lex("说|问|去|跑|打开|发现|离开", "说|问|回答|低声说|喊", "之前|以后|然后|昨天|明天|后来", "不|没|没有", "他|她|它|他们|她们"),
   es: lex("dijo|preguntó|fue|corrió|abre|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
   fr: lex("dit|demanda|alla|courut|ouvrit|trouva|partit", "dit|demanda|répondit|murmura|cria", "avant|après|puis|hier|demain|ensuite", "ne|pas|jamais|non", "il|elle|ils|elles|lui"),
   de: lex("sagte|fragte|ging|rannte|öffnete|fand|verließ", "sagte|fragte|antwortete|flüsterte|rief", "vorher|nachher|dann|gestern|morgen|später", "nicht|nie|kein", "er|sie|ihn|ihnen"),
   ru: lex("сказал|спросил|пошёл|побежал|открыл|нашёл|ушёл", "сказал|спросил|ответил|прошептал|крикнул", "до|после|затем|вчера|завтра|позже", "не|нет|никогда", "он|она|они|его|её|их"),
   ja: lex("言った|尋ねた|行った|走った|開けた|見つけた|去った", "言った|尋ねた|答えた|ささやいた|叫んだ", "前に|後で|そして|昨日|明日|その後", "ない|ません|なかった", "彼|彼女|彼ら"),
-  pt: lex("disse|perguntou|foi|correu|abriu|encontrou|partiu", "disse|perguntou|respondeu|sussurrou|gritou", "antes|depois|então|ontem|amanhã|mais tarde", "não|nunca|jamais", "ele|ela|eles|elas|o|a"),
+  pt: lex("disse|perguntou|foi|correu|abriu|saiu|encontrou|partiu", "disse|perguntou|respondeu|sussurrou|gritou", "antes|depois|então|ontem|amanhã|mais tarde", "não|nunca|jamais", "ele|ela|eles|elas|o|a"),
   it: lex("disse|chiese|andò|corse|aprì|trovò|partì", "disse|chiese|rispose|sussurrò|gridò", "prima|dopo|poi|ieri|domani|successivamente", "non|mai|nessuno", "lui|lei|loro"),
   ar: lex("قال|سأل|ذهب|ركض|فتح|وجد|غادر", "قال|سأل|أجاب|همس|صرخ", "قبل|بعد|ثم|أمس|غدا|لاحقا", "لا|لم|لن|ليس", "هو|هي|هم|هن"),
   ko: lex("말했다|물었다|갔다|달렸다|열었다|찾았다|떠났다", "말했다|물었다|대답했다|속삭였다|외쳤다", "전에|후에|그때|어제|내일|나중에", "안|못|없다", "그|그녀|그들"),
   nl: lex("zei|vroeg|ging|rende|opende|vond|vertrok", "zei|vroeg|antwoordde|fluisterde|riep", "voor|na|daarna|gisteren|morgen|later", "niet|nooit|geen", "hij|zij|ze|hen"),
-  hi: lex("कहा|पूछा|गया|दौड़ा|खोला|पाया|चला", "कहा|पूछा|जवाब दिया|फुसफुसाया|चिल्लाया", "पहले|बाद|फिर|कल|बाद में", "नहीं|मत|कभी नहीं", "वह|वे|उसने|उन्होंने"),
+  hi: lex("कहा|पूछा|गया|दौड़ा|खोला|बंद किया|पाया|चला", "कहा|पूछा|जवाब दिया|फुसफुसाया|चिल्लाया", "पहले|बाद|फिर|कल|बाद में", "नहीं|मत|कभी नहीं", "वह|वे|उसने|उन्होंने"),
   bn: lex("বলল|জিজ্ঞাসা|গেল|দৌড়াল|খুলল|পেল|চলে", "বলল|জিজ্ঞাসা|উত্তর|ফিসফিস|চিৎকার", "আগে|পরে|তারপর|গতকাল|আগামীকাল", "না|নয়|কখনও", "সে|তারা|তাকে"),
   ur: lex("کہا|پوچھا|گیا|دوڑا|کھولا|پایا|چلا", "کہا|پوچھا|جواب|سرگوشی|چیخا", "پہلے|بعد|پھر|کل|بعد میں", "نہیں|نہ|کبھی", "وہ|اس|ان"),
   tr: lex("dedi|sordu|gitti|koştu|açtı|buldu|ayrıldı", "dedi|sordu|yanıtladı|fısıldadı|bağırdı", "önce|sonra|dün|yarın|daha sonra", "değil|hayır|asla", "o|onlar"),
@@ -370,8 +370,8 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     // La negación se detecta a nivel de oración, no de alcance: ante cualquier
     // marcador explícito se evita presentar el predicado como afirmado.
     const hasMultiplePredicates = actionSignals.length > 1;
-    const interpretation = hasConditional ? "hypothetical" : hasModality ? "modal" : hasInterrogative ? "question" : hasNegation || hasMultiplePredicates ||
-      (hasDialogue && local.some(x=>x.kind==="action"))
+    const interpretation = hasAction && hasConditional ? "hypothetical" : hasAction && hasModality ? "modal" : hasAction && hasInterrogative ? "question" : hasAction && (hasNegation || hasMultiplePredicates ||
+      (hasDialogue && local.some(x=>x.kind==="action")))
       ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
     sentences.push({index:i,evidence:evidence(s,range.start,range.end),signals:local,interpretation});

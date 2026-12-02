@@ -64,26 +64,79 @@ function classifyCue(value: string): NarrativeTemporalRelation {
 export function identifyNarrativeTemporalRelationCandidates(
   report: NarrativeSignalReport
 ): NarrativeTemporalRelationCandidateReport {
-  if (!report || !Array.isArray(report.eventCandidates) || !Array.isArray(report.signals)) {
-    throw new TypeError("Se requiere un informe de señales narrativas válido.");
+  if (!report || !Array.isArray(report.eventCandidates) ||
+      !Array.isArray(report.signals) || !Array.isArray(report.sentences)) {
+    throw new TypeError("Se requiere un informe de señales narrativas válido con oraciones.");
   }
+  const sentences = new Map<number, NarrativeSignalReport["sentences"][number]>();
+  for (const sentence of report.sentences) {
+    if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
+        sentences.has(sentence.index) || !sentence.evidence ||
+        !Number.isSafeInteger(sentence.evidence.start) ||
+        !Number.isSafeInteger(sentence.evidence.end) ||
+        sentence.evidence.end <= sentence.evidence.start ||
+        typeof sentence.evidence.excerpt !== "string") {
+      throw new TypeError("El informe contiene oraciones mal formadas o índices duplicados.");
+    }
+    sentences.set(sentence.index, sentence);
+  }
+  const sameSnapshot = (a: NarrativeEventCandidate["evidence"], b: NarrativeEventCandidate["evidence"]) =>
+    a.projectId === b.projectId && a.documentId === b.documentId &&
+    a.revision === b.revision;
+  const matchesText = (e: NarrativeEventCandidate["evidence"]) =>
+    Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
+    e.start >= 0 && e.end > e.start && e.end <= sentencesTextLength &&
+    typeof e.excerpt === "string";
+  const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));
   const events = [...report.eventCandidates].sort((a,b) =>
     a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end
   );
   const bySentence = new Map<number, NarrativeEventCandidate>();
+  const eventIds = new Set<string>();
   for (const event of events) {
-    if (!Number.isSafeInteger(event.sentenceIndex) || event.sentenceIndex < 0 ||
-        !event.evidence || !Number.isSafeInteger(event.evidence.start) ||
-        !Number.isSafeInteger(event.evidence.end) || event.evidence.end <= event.evidence.start) {
-      throw new TypeError("Un acontecimiento candidato tiene evidencia o índice inválido.");
+    if (!event || typeof event.id !== "string" || !event.id.trim() ||
+        eventIds.has(event.id) || !Number.isSafeInteger(event.sentenceIndex) ||
+        event.sentenceIndex < 0 || !event.evidence ||
+        !matchesText(event.evidence)) {
+      throw new TypeError("Un acontecimiento candidato tiene ID, evidencia o índice inválido.");
     }
+    const sentence = sentences.get(event.sentenceIndex);
+    if (!sentence || !sameSnapshot(event.evidence, sentence.evidence) ||
+        event.evidence.start !== sentence.evidence.start ||
+        event.evidence.end !== sentence.evidence.end ||
+        event.evidence.excerpt !== sentence.evidence.excerpt) {
+      throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
+    }
+    eventIds.add(event.id);
     if (bySentence.has(event.sentenceIndex)) {
       throw new RangeError("El informe contiene más de un candidato de acontecimiento por oración.");
     }
     bySentence.set(event.sentenceIndex, event);
   }
-  const temporalSignals = report.signals.filter(signal => signal.kind === "temporal")
+  const temporalSignals = report.signals.filter(signal => signal?.kind === "temporal")
     .sort((a,b) => a.evidence.start - b.evidence.start);
+  const signalIds = new Set<string>();
+  for (const signal of temporalSignals) {
+    if (!signal || typeof signal.id !== "string" || !signal.id.trim() ||
+        signalIds.has(signal.id) || typeof signal.value !== "string" ||
+        !Number.isSafeInteger(signal.sentenceIndex) || !signal.evidence ||
+        !matchesText(signal.evidence)) {
+      throw new TypeError("Una señal temporal tiene ID, valor o evidencia inválidos.");
+    }
+    const sentence = sentences.get(signal.sentenceIndex);
+    if (!sentence || !sameSnapshot(signal.evidence, sentence.evidence) ||
+        signal.evidence.start < sentence.evidence.start ||
+        signal.evidence.end > sentence.evidence.end ||
+        sentence.evidence.excerpt.slice(
+          signal.evidence.start - sentence.evidence.start,
+          signal.evidence.end - sentence.evidence.start
+        ) !== signal.evidence.excerpt ||
+        signal.value.normalize("NFC").toLocaleLowerCase() !==
+          signal.evidence.excerpt.normalize("NFC").toLocaleLowerCase()) {
+      throw new RangeError("La señal temporal no coincide literalmente con su oración fuente.");
+    }
+    signalIds.add(signal.id);
+  }
   const relations: NarrativeTemporalRelationCandidate[] = [];
   const eventIdsWithCue = new Set<string>();
   let unresolvedCueCount = 0;

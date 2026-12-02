@@ -91,3 +91,8 @@ El linker propaga la marca. No se suprimen estas coincidencias, pues algunas con
 ## Prioridad de expresiones modales completas
 
 La revisión detectó que una expresión compuesta podía producir además candidatos espurios por sus subcadenas. En francés, `peut-être` se encontraba como posibilidad, pero la secuencia `peut` contenida en ella también podía activar la categoría de permiso. El detector ahora conserva la coincidencia léxica más larga cuando varias formas empiezan exactamente en el mismo offset. Esta regla no resuelve ambigüedad de la expresión completa: `peut` independiente continúa marcado como posibilidad/permiso cuando corresponde al inventario. Se añadieron pruebas sintéticas para ambos escenarios.
+
+
+## Colisiones de expresiones compuestas en otros inventarios
+
+La regla de coincidencia más larga también se documenta con dos casos adicionales: tailandés `ได้รับอนุญาต` frente a su secuencia inicial `ได้`, y vietnamita `được phép` frente a `được`. En ambos se conserva la expresión completa como permiso, sin emitir el fragmento inicial como candidato separado. Un control chino confirma que `可以` mantiene las dos categorías en el mismo tramo: esa es una colisión real de categorías y no una subcadena de una expresión más larga. Son pruebas sintéticas, no validación humana.

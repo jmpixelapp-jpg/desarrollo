@@ -44,3 +44,9 @@
 - Se amplió el clasificador de relaciones temporales con esas variantes y se añadió una prueba de simultaneidad que verifica que no se genera causalidad.
 - Pruebas sintéticas nuevas: separación habla/acción y detección de marcadores en 30 idiomas. Commits: `223d27d44f93b02fad55924c0ef7e9df4a68f59b`, `63ab3859af27896d164bc31e4865c596f9e5eba5`, `0caa83dd8948c084a5e4017122893d698e7cbe82`, `05b74a90e0b3e4b504f6646fd55eb4f651fb4b9d`.
 - La CI anterior del Área 3 falló por la clasificación habla/acción indicada; se corrigió. La nueva ejecución debe confirmar el arreglo. No se declaran aprobadas pruebas hasta consultar el resultado remoto.
+
+
+### Ajuste de fixture de simultaneidad
+
+- La primera prueba de simultaneidad no produjo candidato porque el verbo del segundo enunciado («preparó») no estaba en el léxico conservador de acciones; la prueba pretendía evaluar el marcador temporal, no ampliar el léxico de predicados. Se sustituyó por «abrió», forma ya reconocida, manteniendo el alcance de la prueba.
+- Commit correctivo de prueba: `24c3ba1b0fc7b3f1b7e122af76943167a14f3b7b`. La nueva CI queda pendiente de resultado remoto.

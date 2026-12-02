@@ -39,7 +39,7 @@ export function integrateNarrativeEventCharacterState(input:{
  readonly actionReports:readonly CharacterActionAuditReport[];
  readonly consequenceImpacts:readonly CharacterConsequenceImpactInput[];
 }):NarrativeEventCharacterStateBridgeReport{
- if(!input?.eventChains||!input.epistemicBridge||input.eventChains.version!=="0.1.0"||input.epistemicBridge.version!=="0.2.0"||!Array.isArray(input.goalDecisionReports)||!Array.isArray(input.actionReports)||!Array.isArray(input.consequenceImpacts))throw new TypeError("Entradas de integración inválidas.");
+ if(!input?.eventChains||!input.epistemicBridge||input.eventChains.version!=="0.1.0"||!["0.1.0","0.2.0"].includes(input.epistemicBridge.version as string)||!Array.isArray(input.goalDecisionReports)||!Array.isArray(input.actionReports)||!Array.isArray(input.consequenceImpacts))throw new TypeError("Entradas de integración inválidas.");
  const projectId=input.eventChains.projectId;if(!projectId||input.epistemicBridge.projectId!==projectId)throw new RangeError("Los informes epistemológico y de eventos deben pertenecer al mismo proyecto.");
  const nodes=new Map(input.eventChains.nodes.map(n=>[n.eventId,n]));if(nodes.size!==input.eventChains.nodes.length)throw new RangeError("eventId duplicado.");
  const byEvidence=new Map<string,string>();for(const n of input.eventChains.nodes){if(!validEvidence(n.evidence,projectId))throw new RangeError("Evidencia de evento inválida.");const k=key(n.evidence);if(byEvidence.has(k))throw new RangeError("Evidencia idéntica en eventos distintos: enlace ambiguo.");byEvidence.set(k,n.eventId);}

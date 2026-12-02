@@ -1413,3 +1413,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - El clítico inglés conserva la etiqueta de contexto interno; la elisión francesa se reconoce como prefijo declarado. Ninguna de las dos formas se eleva a negación semántica confirmada.
 - Pruebas añadidas para ambas formas y sus offsets exactos. Commits: código `090e8f2942401cf335d2cb44730751c444594f8c`; pruebas `f1298287880f0ddb26cfc8f294444f282a4b8b17`; documentación `ee76dde81f0ed78f5b2abcf1a0f99ae69347111a`.
 - CI de esta ampliación: pendiente de ejecución/resultado al momento de registrar esta entrada.
+
+
+### Corrección tras CI — elisión francesa con apóstrofo tipográfico
+
+- La primera CI de la ampliación U+2019 detectó que `n’` se encontraba, pero su contexto seguía marcado como interno en vez de prefijo. El resto de la suite pasó: 2228/2229.
+- Se amplió `isDeclaredPrefix` para incluir `n’` y `n'` en francés, preservando el clítico inglés como sufijo interno. Corrección publicada en `0345974c53c5d6ca1cdbdd205944fb4a87e93bd6`.
+- CI posterior pendiente; no se declara validada la ampliación hasta comprobarla.

@@ -21,6 +21,10 @@ Comando: `npm run verify:turn-management`.
 
 La verificación automatizada exige 60 registros, cobertura 30/30, reparto 30/30, IDs y enunciados únicos, metadatos de procedencia y coincidencia exacta de los spans.
 
+## Corrección de unicidad — 2026-12-02
+
+La primera ejecución de CI detectó que la frase candidata de escucha activa para danés y noruego era idéntica. Se sustituyó la formulación noruega por `Ja, jeg henger med.`, se recalcularon ambos spans de ese registro y se volvió a comprobar el conjunto: 60 registros y 60 enunciados únicos. La prueba de unicidad global se conserva.
+
 ## Procedencia y límites
 
 Los enunciados son borradores asistidos por IA redactados específicamente para Motor Literario en cada lengua objetivo, sin copiar textos ni datasets de terceros y sin usar una lengua de origen como texto fuente. Permanecen en estado `candidate`, fuera de paquetes funcionales, sin condición de corpus empírico ni gold.

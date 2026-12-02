@@ -87,3 +87,10 @@
 - La CI posterior al cambio de marcadores solapados dejó de fallar en el caso chino y señaló el fixture ruso: el texto usaba formas femeninas `открыла/ушла`, mientras el léxico de acciones inicial contiene formas masculinas `открыл/ушёл`. El test estaba midiendo una forma que el analizador no declara reconocer.
 - Se corrigió el fixture a `Он открыл дверь. Тем временем Он ушёл.` para probar el marcador temporal con predicados presentes en el léxico, sin ampliar artificialmente la cobertura lingüística. Esto no equivale a resolver flexión rusa; esa limitación permanece.
 - Commit de prueba: `51004b0aa56f62119dd2c2734fb1b0ef4b82d619`. CI pendiente.
+
+
+## 2026-12-02 — sincronización de marcadores de simultaneidad portugués e italiano
+
+- La CI detectó que el analizador de señales emitía correctamente `Enquanto isso` (pt), pero el clasificador temporal no incluía esa expresión y devolvía `unresolved`. El mismo desfase existía para los marcadores italianos usados por la matriz (`Nel frattempo`).
+- Se sincronizó `CUES.simultaneous` con las formas propias ya declaradas por el catálogo de señales: `enquanto isso`, `ao mesmo tempo`, `simultaneamente`, `nel frattempo`, `allo stesso tempo` y `contemporaneamente`.
+- No se amplía la afirmación de cobertura: son reglas explícitas iniciales y fixtures sintéticos, no comprensión validada por hablantes. La corrección se envió a CI en el commit `583954c475949d904b4da95e8a0f2966850a6f65`; workflows pendientes al documentar.

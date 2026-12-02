@@ -1,0 +1,105 @@
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import type { NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
+
+export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.1.0" as const;
+
+export interface NarrativePronounContinuityCandidate {
+  readonly entityId: string;
+  readonly candidateStatus: "single-candidate" | "ambiguous";
+  readonly recursAcrossDocuments: boolean;
+  readonly recurringDocumentCount: number;
+  readonly continuityOccurrenceVerified: boolean;
+}
+export interface NarrativePronounContinuityContext {
+  readonly findingId: string;
+  readonly pronoun: string;
+  readonly role: "speaker" | "addressee";
+  readonly candidateStatus: "single-candidate" | "ambiguous" | "unresolved";
+  readonly resolutionStatus: "not-confirmed";
+  readonly candidates: readonly NarrativePronounContinuityCandidate[];
+}
+export interface NarrativePronounContinuityContextReport {
+  readonly version: typeof NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION;
+  readonly contexts: readonly NarrativePronounContinuityContext[];
+  readonly limitations: readonly string[];
+}
+
+/**
+ * Añade contexto de recurrencia documental a candidatos pronominales ya adaptados.
+ * No elige antecedentes, no resuelve correferencia y no convierte recurrencia en identidad.
+ */
+export function buildNarrativePronounContinuityContext(input: {
+  readonly continuity: NarrativeDocumentContinuityReport;
+  readonly references: readonly NarrativePronounReference[];
+}): NarrativePronounContinuityContextReport {
+  if (!input || typeof input !== "object" || !input.continuity ||
+      input.continuity.status !== "complete" ||
+      !Array.isArray(input.continuity.recurringCharacters) ||
+      !Array.isArray(input.references) || input.references.length > 50_000) {
+    throw new TypeError("Se requiere un informe de continuidad completo y una lista acotada de referencias.");
+  }
+  const recurring = new Map<string, {
+    documentCount: number;
+    occurrences: NarrativeDocumentContinuityReport["recurringCharacters"][number]["occurrences"];
+  }>();
+  for (const item of input.continuity.recurringCharacters) {
+    if (!item || item.entityKind !== "character" || typeof item.entityId !== "string" ||
+        !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
+        item.documentCount < 2 || !Array.isArray(item.occurrences)) {
+      throw new TypeError("El informe contiene una identidad recurrente de personaje inválida.");
+    }
+    if (recurring.has(item.entityId)) throw new RangeError("El informe repite una identidad de personaje.");
+    recurring.set(item.entityId, { documentCount: item.documentCount, occurrences: item.occurrences });
+  }
+  const seenFindings = new Set<string>();
+  const contexts = input.references.map(reference => {
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
+        !reference.pronounEvidence || !Array.isArray(reference.candidates) ||
+        reference.resolutionStatus !== "not-confirmed") {
+      throw new TypeError("La referencia pronominal no cumple el contrato del adaptador.");
+    }
+    if (seenFindings.has(reference.findingId)) throw new RangeError("La lista repite un hallazgo pronominal.");
+    seenFindings.add(reference.findingId);
+    const candidates = reference.candidates.map(candidate => {
+      if (candidate.entityKind !== "character" || !candidate.mentionEvidence ||
+          candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId) {
+        throw new RangeError("El candidato y el pronombre deben pertenecer al mismo proyecto y ser personajes.");
+      }
+      const group = recurring.get(candidate.entityId);
+      const exactOccurrence = group?.occurrences.some(occurrence =>
+        occurrence.documentId === candidate.mentionEvidence.documentId &&
+        occurrence.evidence.projectId === candidate.mentionEvidence.projectId &&
+        occurrence.evidence.revision === candidate.mentionEvidence.revision &&
+        occurrence.evidence.start === candidate.mentionEvidence.start &&
+        occurrence.evidence.end === candidate.mentionEvidence.end &&
+        occurrence.evidence.excerpt === candidate.mentionEvidence.excerpt
+      ) ?? false;
+      return Object.freeze({
+        entityId: candidate.entityId,
+        candidateStatus: reference.candidateStatus === "ambiguous" ? "ambiguous" as const : "single-candidate" as const,
+        recursAcrossDocuments: Boolean(group && exactOccurrence),
+        recurringDocumentCount: group && exactOccurrence ? group.documentCount : 0,
+        continuityOccurrenceVerified: exactOccurrence
+      });
+    });
+    return Object.freeze({
+      findingId: reference.findingId,
+      pronoun: reference.pronoun,
+      role: reference.role,
+      candidateStatus: reference.candidateStatus,
+      resolutionStatus: "not-confirmed" as const,
+      candidates: Object.freeze(candidates)
+    });
+  });
+  return Object.freeze({
+    version: NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION,
+    contexts: Object.freeze(contexts),
+    limitations: Object.freeze([
+      "La recurrencia solo se adjunta cuando la mención nominal candidata coincide exactamente con una aparición del informe de continuidad.",
+      "La recurrencia documental no demuestra que el personaje sea el antecedente del pronombre.",
+      "Los candidatos ambiguos permanecen ambiguos; no se ordenan ni se seleccionan.",
+      "Las referencias sin candidato permanecen sin resolver.",
+      "El contexto no evalúa concordancia gramatical, saliencia, sintaxis, punto de vista ni continuidad semántica."
+    ])
+  });
+}

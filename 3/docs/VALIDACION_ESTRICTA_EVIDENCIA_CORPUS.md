@@ -58,3 +58,8 @@ Estas suites validan el software y sus fixtures, no los originales, su custodia,
 La preparación por idioma ya no debe ocultar la falta de variantes regionales o de escritura. El productor puede declarar `targetVariantTagsByLanguage` a partir del `targetVariantTags` real del manifiesto de paquete de Área 1. El consumidor valida BCP 47, rechaza registros fuera del alcance y enumera variantes objetivo, cubiertas y ausentes.
 
 Un idioma solo supera la comprobación de variantes si cada tag declarado aparece en al menos un documento independiente aceptado. Si no se entrega el mapa, la cobertura queda `not-scoped`, nunca se presume completa. Este control mide presencia documental por variante; no sustituye la revisión humana de representatividad, calidad gold ni diversidad dialectal.
+
+
+## Referencias de revisores gold — endurecimiento de validación
+
+Cada registro de corpus debe declarar una lista íntegra de referencias de revisores gold: no vacías, sin entradas repetidas y con al menos dos identificadores distintos. El auditor ya no filtra valores inválidos y acepta el resto; cualquier referencia vacía o duplicada rechaza el registro para evitar que la evidencia declarada sea ambigua.

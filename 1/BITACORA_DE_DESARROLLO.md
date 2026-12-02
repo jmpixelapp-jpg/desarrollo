@@ -2145,3 +2145,16 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, typecheck/build, suite ni CI para este lote. No atribuirles resultados no observados.
 - **Estado:** borrador asistido por IA; revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado ni integrado.
 - **Continuidad:** siguiente lote, 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar.
+
+
+## 2026-12-01 — OWN-BASE-COMPARISON-QUANTITY-60
+
+- **Objetivo:** ampliar las muestras originales de los 30 idiomas con gradación comparativa y cuantificación escalar.
+- **Datos:** `1/data/own-language-packs/drafts/own-original-comparison-quantity-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`.
+- **Contenido:** 30 enunciados comparativos de altura y 30 enunciados de cantidad pequeña/restringida, dos registros por idioma; IDs `own-base-ext11-{code}-...`.
+- **Soporte:** verificador, cuatro pruebas y comando npm de verificación agregados.
+- **Prevalidación:** cobertura 30/30, IDs únicos y offsets UTF-16 reconstruidos contra sus subcadenas.
+- **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, suite, build ni CI para este lote. El workflow nuevo debe confirmar ejecución.
+- **Estado:** borrador asistido por IA, revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y sin integración.
+- **Continuidad:** siguiente lote, 60 muestras de relaciones espaciales, trayectorias y localización.

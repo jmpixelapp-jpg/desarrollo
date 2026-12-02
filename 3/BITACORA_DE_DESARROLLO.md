@@ -1414,3 +1414,8 @@ La primera ejecución de Área 3 falló en typecheck/build porque la sustitució
 - Pruebas nuevas para ambas formas, verificando fragmento y offsets UTF-16 exactos.
 - Commits: implementación `090e8f2942401cf335d2cb44730751c444594f8c`; pruebas `f1298287880f0ddb26cfc8f294444f282a4b8b17`; documentación `ee76dde81f0ed78f5b2abcf1a0f99ae69347111a`.
 - CI pendiente; no declarar la ampliación validada hasta observar los checks.
+
+
+### Incidencia CI — clasificación del prefijo francés U+2019
+
+La CI encontró que el lexema francés `n’` era detectado pero recibía `word-internal-context-required`; la prueba exige `word-boundary-or-prefix`. Resultado del primer intento: 2228/2229. Se corrigió la clasificación de prefijos declarados para incluir las dos variantes francesas `n'` y `n’`, commit `0345974c53c5d6ca1cdbdd205944fb4a87e93bd6`. CI de la corrección pendiente.

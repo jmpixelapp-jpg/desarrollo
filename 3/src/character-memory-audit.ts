@@ -20,6 +20,8 @@ export interface CharacterMemoryEventInput {
   readonly sourceEventId?: string;
   /** Identificador explícito de quien comunica o del documento fuente, si se conoce. */
   readonly sourceId?: string;
+  /** Fuentes declaradas desde quien transmite hasta la fuente original conocida. */
+  readonly sourceChain?: readonly string[];
   readonly timelineId: string;
   /** Orden temporal narrativo aportado por la fuente. */
   readonly chronologyOrder: number;
@@ -42,6 +44,7 @@ export interface CharacterMemoryReviewItem {
     | "memory-disputed";
   readonly eventId: string;
   readonly sourceId?: string;
+  readonly sourceChain?: readonly string[];
   readonly relatedEventId?: string;
   readonly eventKind: CharacterMemoryEventKind;
   readonly originKind: MemoryOriginKind;
@@ -126,6 +129,12 @@ export function auditCharacterMemoryContinuity(
     requireIdentifier(event.timelineId, "timelineId");
     if (event.sourceEventId !== undefined) requireIdentifier(event.sourceEventId, "sourceEventId");
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
+    if (event.sourceChain !== undefined) {
+      if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
+      const chainIds = new Set<string>();
+      for (const source of event.sourceChain) { requireIdentifier(source, "sourceChain[]"); if (chainIds.has(source)) throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas."); chainIds.add(source); }
+      if (event.sourceId !== event.sourceChain[0]) throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");
+    }
     if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
       throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
@@ -205,7 +214,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-before-formation",
-            eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}),
+            eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}),
             ...(firstFormation ? { relatedEventId: firstFormation.eventId,
               relatedEvidence: Object.freeze({ ...firstFormation.evidence }) } : {}),
             eventKind: event.eventKind, originKind: event.originKind,
@@ -264,6 +273,7 @@ export function auditCharacterMemoryContinuity(
       "Usar o recordar algo antes de la primera formación registrada es una señal de revisión, no prueba de error: puede existir memoria previa fuera del fragmento analizado.",
       "Un evento de olvido solo afecta a la secuencia explícita del mismo personaje, recuerdo y línea temporal; una formación posterior restablece la disponibilidad registrada.",
       "Las etiquetas personal-experience, told-by-other, document e inference describen el origen declarado; no prueban la exactitud del recuerdo. sourceId, si se proporciona, identifica una fuente externa declarada y no autentica su identidad ni fiabilidad.",
+      "sourceChain, cuando existe, se ordena desde la fuente inmediata (sourceId) hasta la fuente original conocida. Cada eslabón posterior es una atribución declarada, no una verificación independiente.",
       "Los eventos empatados en chronologyOrder se excluyen de la secuencia de formación, olvido, uso, corrección y disputa; su cantidad se informa en excludedUnorderedEvents.",
       "Corregir o disputar un recuerdo no determina quién tiene razón, quién miente ni por qué.",
       "No se infieren recuerdos por ausencia, no se diagnostican estados psicológicos, no se comparan recuerdos entre personajes sin una identidad de acontecimiento compartida explícita y no se modifica el manuscrito."

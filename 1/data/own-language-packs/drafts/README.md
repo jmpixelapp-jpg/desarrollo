@@ -485,3 +485,8 @@ Se añadió `own-original-permission-consent-conditions-60-v0.1.0.jsonl`: 60 bor
 ## DATA-85 — Incertidumbre calibrada y compromiso de verificación (2026-12-02)
 
 Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borradores originales en 30 idiomas, con una expresión de posibilidad aún no verificada y un compromiso de contrastar aviso reciente y calendario antes de confirmar, por idioma. Incluye spans UTF-16 y metadatos de procedencia/revisión. Ver `docs/OWN_ORIGINAL_UNCERTAINTY_VERIFICATION_60.md`; ejecutar `npm --prefix 1 run verify:uncertainty-verification`. Borradores IA candidatos, no corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-86 — Delimitación de alcance y entrega acotada (2026-12-02)
+
+`own-original-scope-boundary-delivery-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: una delimitación explícita del alcance de revisión y un compromiso de entrega priorizada por idioma. Incluye spans UTF-16 y escenario emparejado. Ver `docs/OWN_ORIGINAL_SCOPE_BOUNDARY_DELIVERY_60.md`; ejecutar `npm --prefix 1 run verify:scope-boundary-delivery`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

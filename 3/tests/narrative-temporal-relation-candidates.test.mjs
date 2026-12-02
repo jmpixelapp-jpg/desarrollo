@@ -110,6 +110,32 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
 });
 
 
+test("classifies explicit sequence markers in all 30 language profiles",()=>{
+ const fixtures={
+  en:["Mara opened the door.","Subsequently","Mara left."],zh:["她打开门。","随后","她离开。"],
+  es:["Mara abrió la puerta.","Entonces","Mara salió."],fr:["Mara ouvrit la porte.","Ensuite","Mara partit."],
+  de:["Mara öffnete die Tür.","Dann","Mara ging."],ru:["Он открыл дверь.","Затем","Он ушёл."],
+  ja:["彼女はドアを開けた。","それから","彼女は去った。"],pt:["Mara abriu a porta.","Então","Mara partiu."],
+  it:["Mara aprì la porta.","Poi","Mara partì."],ar:["فتحت ليلى الباب.","ثم","غادرت ليلى."],
+  ko:["그녀는 문을 열었다.","그다음","그녀는 떠났다."],nl:["Mara opende de deur.","Vervolgens","Mara vertrok."],
+  hi:["उसने दरवाज़ा खोला।","फिर","उसने दरवाज़ा बंद किया।"],bn:["সে দরজা খুলল।","তারপর","সে চলে গেল।"],
+  ur:["اس نے دروازہ کھولا۔","پھر","وہ چلا۔"],tr:["Mara kapıyı açtı.","Ardından","Mara ayrıldı."],
+  pl:["On otworzył drzwi.","Następnie","On odszedł."],sv:["Mara öppnade dörren.","Därefter","Mara lämnade."],
+  fa:["او در را بازکرد.","سپس","او رفت."],id:["Mara membuka pintu.","Kemudian","Mara pergi."],
+  vi:["Mara mở cửa.","Tiếp theo","Mara rời."],el:["Η Μάρα άνοιξε την πόρτα.","Έπειτα","Η Μάρα έφυγε."],
+  he:["הוא פתח את הדלת.","ואז","הוא עזב."],uk:["Він відкрив двері.","Потім","Він пішов."],
+  ro:["Mara deschise ușa.","Apoi","Mara plecă."],cs:["On otevřel dveře.","Následně","On odešel."],
+  th:["เธอเปิดประตู.","จากนั้น","เธอออก."],da:["Mara åbnede døren.","Derefter","Mara forlod."],
+  no:["Han åpnet døren.","Deretter","Han gikk."],ta:["அவள் கதவைத் திறந்தாள்.","பின்னர்","அவள் சென்றாள்."]
+ };
+ for(const [language,[first,marker,last]] of Object.entries(fixtures)){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(first+" "+marker+" "+last,language));
+  assert.equal(result.relations.length,1,language);
+  assert.equal(result.relations[0].relation,"sequence-unspecified",language);
+  assert.equal(result.relations[0].status,"candidate",language);
+ }
+});
+
 test("rejects temporal cue evidence that is altered or detached from its sentence",()=>{
  const report=analyze("Mara opened the door. Later, she left.","en");
  const cue=report.signals.find(signal=>signal.kind==="temporal");

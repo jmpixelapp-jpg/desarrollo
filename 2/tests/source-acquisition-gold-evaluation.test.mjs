@@ -338,7 +338,7 @@ test("mide spans de secuencias numéricas sin interpretar su significado", () =>
     goldCorpus: makeCorpus([snapshot], ["numeric-sequence"], gold)
   });
   assert.equal(result.version, "0.4.0");
-  assert.equal(result.sourceSurfaceVersion, "0.7.0");
+  assert.equal(result.sourceSurfaceVersion, "0.7.1");
   assert.equal(result.metrics[0].family, "numeric-sequence");
   assert.equal(result.metrics[0].truePositive, 1);
   assert.equal(result.metrics[0].falsePositive, 0);

@@ -70,6 +70,18 @@ export interface NarrativeSentence {
   readonly signals: readonly NarrativeSignal[];
   readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous";
 }
+export interface NarrativeEventCandidate {
+  readonly id: string;
+  readonly sentenceIndex: number;
+  readonly evidence: TextEvidence;
+  readonly kind: "action" | "speech" | "mixed";
+  readonly status: "candidate" | "ambiguous";
+  readonly predicateSignals: readonly NarrativeSignal[];
+  readonly temporalSignals: readonly NarrativeSignal[];
+  readonly negationSignals: readonly NarrativeSignal[];
+  readonly participantReferenceSignals: readonly NarrativeSignal[];
+  readonly dialogueSignals: readonly NarrativeSignal[];
+}
 export interface NarrativeSignalReport {
   readonly language: Language;
   readonly sentenceCount: number;
@@ -77,6 +89,7 @@ export interface NarrativeSignalReport {
   readonly eventCandidateCount: number;
   readonly signals: readonly NarrativeSignal[];
   readonly sentences: readonly NarrativeSentence[];
+  readonly eventCandidates: readonly NarrativeEventCandidate[];
   readonly limitations: readonly string[];
 }
 
@@ -178,10 +191,28 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
     sentences.push({index:i,evidence:evidence(s,range.start,range.end),signals:local,interpretation});
   }
+  const eventCandidates: NarrativeEventCandidate[] = sentences.flatMap(sentence => {
+    const predicateSignals = sentence.signals.filter(x => x.kind === "action" || x.kind === "speech");
+    if (predicateSignals.length === 0) return [];
+    const hasAction = predicateSignals.some(x => x.kind === "action");
+    const hasSpeech = predicateSignals.some(x => x.kind === "speech");
+    return [{
+      id: "ne-" + (sentence.index + 1),
+      sentenceIndex: sentence.index,
+      evidence: sentence.evidence,
+      kind: hasAction && hasSpeech ? "mixed" as const : hasSpeech ? "speech" as const : "action" as const,
+      status: sentence.interpretation === "ambiguous" ? "ambiguous" as const : "candidate" as const,
+      predicateSignals,
+      temporalSignals: sentence.signals.filter(x => x.kind === "temporal"),
+      negationSignals: sentence.signals.filter(x => x.kind === "negation"),
+      participantReferenceSignals: sentence.signals.filter(x => x.kind === "pronoun"),
+      dialogueSignals: sentence.signals.filter(x => x.kind === "dialogue")
+    }];
+  });
   return {
     language:s.language, sentenceCount:sentences.length, dialogueSpanCount:ranges.length,
     eventCandidateCount:sentences.filter(x=>x.interpretation==="event-candidate").length,
-    signals, sentences,
+    signals, sentences, eventCandidates,
     limitations:Object.freeze([
       "Léxico inicial de formas explícitas: no es un analizador morfológico, sintáctico ni semántico completo.",
       "Las formas flexionadas no incluidas pueden pasar inadvertidas; no se infieren equivalencias ni traducciones.",

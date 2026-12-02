@@ -28,7 +28,7 @@ export function buildNarrativeIdentityContinuity(input: {
  if(!Array.isArray(input.review.links)) throw new TypeError("El informe de revisión no contiene una lista de enlaces.");
  const characterById=new Map(input.work.characters.map(c=>[c.scopedCharacterId,c]));
  const parent=new Map(ids.map(id=>[id,id]));
- const find=(id:string):string=>{const p=parent.get(id);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===id)return id;const root=find(p);parent.set(id,root);return root;};
+ const find=(id:string):string=>{let current=id;const path:string[]=[];while(true){const p=parent.get(current);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===current)break;path.push(current);current=p;}for(const member of path)parent.set(member,current);return current;};
  const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
  const decisionIds=new Set<string>(); const pairs=new Set<string>();
  for(const link of input.review.links){

@@ -536,7 +536,7 @@ export function observeNarrativeTextUnits(
   if (snapshot.language === "th") {
     warnings.push("Los marcadores tailandeses ๆ y ฯ se adjuntan al tramo ortográfico precedente; su función no se interpreta.");
   }
-  if (snapshot.text.includes("\\u0be4") || snapshot.text.includes("\\u0be5")) {
+  if (snapshot.text.includes("\u0be4") || snapshot.text.includes("\u0be5")) {
     warnings.push("U+0BE4 y U+0BE5 son puntos reservados en Unicode; se conservan como texto fuente y no se clasifican como puntuación. Para danda y doble danda en tamil se reconocen U+0964 y U+0965.");
   }
   if (["fa", "ur"].includes(snapshot.language)) {

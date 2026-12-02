@@ -1,3 +1,50 @@
+## DATA-54 — cuatro géneros originales por idioma base
+
+El lote vigente contiene **120 escritos independientes**: cada uno de los 30 idiomas tiene una pieza narrativa, un diálogo, una descripción de entorno y una carta. Los nuevos textos se compusieron directamente en el idioma declarado, sin traducción de una semilla compartida.
+
+| Idioma | Prosa narrativa | Diálogo | Descripción | Carta | Total |
+|---|---:|---:|---:|---:|---:|
+| en | 1 | 1 | 1 | 1 | 4 |
+| zh | 1 | 1 | 1 | 1 | 4 |
+| es | 1 | 1 | 1 | 1 | 4 |
+| fr | 1 | 1 | 1 | 1 | 4 |
+| de | 1 | 1 | 1 | 1 | 4 |
+| ru | 1 | 1 | 1 | 1 | 4 |
+| ja | 1 | 1 | 1 | 1 | 4 |
+| pt | 1 | 1 | 1 | 1 | 4 |
+| it | 1 | 1 | 1 | 1 | 4 |
+| ar | 1 | 1 | 1 | 1 | 4 |
+| ko | 1 | 1 | 1 | 1 | 4 |
+| nl | 1 | 1 | 1 | 1 | 4 |
+| hi | 1 | 1 | 1 | 1 | 4 |
+| bn | 1 | 1 | 1 | 1 | 4 |
+| ur | 1 | 1 | 1 | 1 | 4 |
+| tr | 1 | 1 | 1 | 1 | 4 |
+| pl | 1 | 1 | 1 | 1 | 4 |
+| sv | 1 | 1 | 1 | 1 | 4 |
+| fa | 1 | 1 | 1 | 1 | 4 |
+| id | 1 | 1 | 1 | 1 | 4 |
+| vi | 1 | 1 | 1 | 1 | 4 |
+| el | 1 | 1 | 1 | 1 | 4 |
+| he | 1 | 1 | 1 | 1 | 4 |
+| uk | 1 | 1 | 1 | 1 | 4 |
+| ro | 1 | 1 | 1 | 1 | 4 |
+| cs | 1 | 1 | 1 | 1 | 4 |
+| th | 1 | 1 | 1 | 1 | 4 |
+| da | 1 | 1 | 1 | 1 | 4 |
+| no | 1 | 1 | 1 | 1 | 4 |
+| ta | 1 | 1 | 1 | 1 | 4 |
+
+- 30/30 idiomas representados.
+- 120/120 IDs de documento y fuente esperados; 120 textos únicos en la comprobación de integridad del lote.
+- Las cuatro clases se procesan por `prepare-written-corpus-30` mediante `acquireSourceText`.
+- Clasificación: contenido propio asistido por IA; no se declara autoría humana ni gold.
+- La CI específica de esta ampliación está pendiente de resultado en el momento de registrar este bloque. No contar las extracciones como completas hasta confirmar su ejecución.
+
+**Siguiente brecha:** 97 tags de variante. Todavía no se consideran cubiertos; se necesitan escritos independientes por tag, no texto base reetiquetado ni traducción.
+
+---
+
 ## DATA-53 — cobertura de escritos originales preparados
 
 **WRITTEN-DATA-30: 30/30 idiomas base con escritos originales propios**. El lote contiene 60 documentos únicos: un texto narrativo (`literary-corpus`) y un diálogo (`dialogue-corpus`) por idioma. Todos se compusieron directamente en la lengua declarada; no se tradujo una semilla común ni se reutilizó el mismo escrito entre idiomas.

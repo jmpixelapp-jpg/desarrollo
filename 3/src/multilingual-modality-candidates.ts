@@ -67,10 +67,10 @@ function normalize(value:string):string{return value.normalize("NFC").toLocaleLo
 function bounds(text:string,start:number,end:number):{start:number;end:number}{
  const stops=new Set([".","!","?","。","！","？","؟","؛","\n","\r"]);
  let left=start,right=end;
- for(let i=start-1;i>=0;i--){if(stops.has(text[i])){left=i+1;break;}}
+ for(let i=start-1;i>=0;i--){if(stops.has(text.charAt(i))){left=i+1;break;}}
  for(let i=end;i<text.length;i++){if(stops.has(text[i])){right=i;break;}}
- while(left<right&&/\s/u.test(text[left]))left++;
- while(right>left&&/\s/u.test(text[right-1]))right--;
+ while(left<right&&/\s/u.test(text.charAt(left)))left++;
+ while(right>left&&/\s/u.test(text.charAt(right-1)))right--;
  return {start:left,end:right};
 }
 function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"und">):number[]{
@@ -94,7 +94,7 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
  if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
- const language=snapshot.language as Exclude<EngineLanguage,"und">,found:ModalityCandidate[]=[];
+ const language=snapshot.language as Exclude<EngineLanguage,"und">,found:Omit<ModalityCandidate,"categoryAmbiguity"|"lexicalContextRisk">[]=[];
  for(const kind of ["possibility","obligation","permission"] as const){
   const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
   for(const form of forms)for(const start of occurrences(snapshot.text,form,language)){

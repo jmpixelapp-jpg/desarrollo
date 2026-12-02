@@ -118,21 +118,24 @@ async function resolvePrivateFile(manifestDirectory, acquiredRoot, relativePath)
 }
 
 function validateTrainingRecord(record, fileEntry, lineNumber) {
-  if (!record || typeof record !== "object" || Array.isArray(record) ||
-      record.schemaVersion !== "external-training-record/1.0.0" ||
-      record.source !== fileEntry.source ||
-      record.trainingPurpose !== "model-training-only" ||
-      record.split !== "train" ||
-      record.languageBase !== fileEntry.languageBase ||
-      record.sourceLanguageCode !== fileEntry.sourceLanguageCode ||
-      typeof record.text !== "string" || record.text.trim() !== record.text ||
-      record.text.length < 1 || record.text.length > MAX_RECORD_TEXT_UNITS ||
-      typeof record.textSha256 !== "string" || !SHA256.test(record.textSha256) ||
-      sha256(record.text) !== record.textSha256) {
+  const invalidFields = [];
+  if (!record || typeof record !== "object" || Array.isArray(record)) invalidFields.push("record-shape");
+  if (record?.schemaVersion !== "external-training-record/1.0.0") invalidFields.push("schema-version");
+  if (record?.source !== fileEntry.source) invalidFields.push("source");
+  if (record?.trainingPurpose !== "model-training-only") invalidFields.push("training-purpose");
+  if (record?.split !== "train") invalidFields.push("split");
+  if (record?.languageBase !== fileEntry.languageBase) invalidFields.push("language-base");
+  if (record?.sourceLanguageCode !== fileEntry.sourceLanguageCode) invalidFields.push("source-language-code");
+  if (typeof record?.text !== "string" || record.text.trim() !== record.text ||
+      record.text.length < 1 || record.text.length > MAX_RECORD_TEXT_UNITS) invalidFields.push("text");
+  if (typeof record?.textSha256 !== "string" || !SHA256.test(record.textSha256) ||
+      (typeof record?.text === "string" && sha256(record.text) !== record.textSha256)) invalidFields.push("text-sha256");
+  if (invalidFields.length > 0) {
     throw fail("record-contract", "Registro externo inválido en línea " + lineNumber + ".", {
       source: fileEntry.source,
       languageBase: fileEntry.languageBase,
-      lineNumber
+      lineNumber,
+      invalidFields
     });
   }
 

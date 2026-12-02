@@ -582,3 +582,15 @@ La versión 0.12.97 añade `scripts/observe-source-text.mjs` y el comando `npm r
 **Siguiente trabajo P0:** obtener textos originales propios autorizados para cada lengua/variante y utilizar el CLI para medir brechas concretas. A partir de esas muestras, cerrar primero las fallas observables de adquisición (offsets, escrituras mixtas, grafemas, estructura, unidades, puntuación, citas y números), con pruebas por idioma y variante. Para QA, los fixtures deben quedar etiquetados como sintéticos; no crear autores, permisos, validaciones o gold ficticios. Cuando existan documentos humanos reales, ingresarlos al staging privado y completar verificación de autoría/derechos/privacidad y revisión competente. No abrir interpretación ni aumentar gates por la mera ejecución del CLI.
 
 **Evidencia y documentación:** consultar `docs/DATA_46_DIRECT_SOURCE_TEXT_ACQUISITION_CLI_0.1.0.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`. Antes de declarar validación, revisar el resultado de GitHub Actions del HEAD que contiene código, pruebas y documentación; no atribuir el resultado de un commit anterior al HEAD actual.
+
+## 17. Continuidad DATA-47 — importación de lotes originales JSONL
+
+La herramienta `scripts/ingest-source-corpus-jsonl.mjs` y el comando `npm run ingest:source-corpus-jsonl` reciben manifiesto JSON + JSONL local. Usa el catálogo de Área 2 y exige que `targetVariantTags` sea la lista completa exacta del idioma, mientras que `resource.variantTags` representa las variantes realmente presentes en el lote. Calcula SHA-256 y byteLength desde los bytes de entrada, valida JSONL y llama a `ingestSourceCorpusJsonlResource`.
+
+**No relajar el contrato:** solo corpus literario/dialogal original monolingüe, propio del proyecto. Cada documento necesita referencias de autor/titular y derechos, privacidad aprobada, idioma base y variante coherentes, script, género, fuente, partición, texto Unicode bien formado y demás campos del esquema. Rechazar traducciones, licencias de terceros, origen desconocido, duplicados y cruces de partición. No fabricar permisos, revisiones, fuentes, autores, titulares, adjudicaciones o firmas.
+
+**Estado de revisión:** pending sigue pending y la extracción solo genera recibos. Una declaración approved sin autenticación criptográfica sigue `caller-attested-not-authenticated`; no elevar G-DATA-30 por esa declaración. El CLI actual no importa `gold-evaluation`; el gold conserva su proceso específico. El informe no incluye texto y el CLI no persiste el JSONL.
+
+**Siguiente P0:** procesar originales internos autorizados con DATA-47. Resolver las omisiones por documento/variante que informe el recibo. Completar 30 idiomas × variantes reales, distintos géneros/fuentes y particiones; obtener revisión real, y después evaluación empírica. No traducir un corpus monolingüe común para llenar tags. G-DATA-30 y G-EXTRACT-30 siguen 0/30; no comenzar interpretación antes de superar los gates.
+
+Documentación: `docs/DATA_47_LOCAL_ORIGINAL_JSONL_INGESTION_CLI_0.1.0.md`. Consultar CI del HEAD exacto con las pruebas DATA-47 antes de declarar el cambio validado.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditNarrativePropositionScopes } from "../src/narrative-proposition-scope-audit.js";
+import { auditNarrativePropositionScopes } from "../dist/narrative-proposition-scope-audit.js";
 const fixtureOrigin="synthetic_test";
 const snapshot={projectId:"p",documentId:"d",revision:1,language:"es",text:"Quizá Ana no llegue mañana.",sourceFormat:"txt"};
 const ev=(start,end)=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt:snapshot.text.slice(start,end)});

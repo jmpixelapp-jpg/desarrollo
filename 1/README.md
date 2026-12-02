@@ -140,3 +140,8 @@ Se añadieron 60 borradores originales IA: 30 pares afirmativo/negativo sobre el
 ## DATA-96 — grado comparativo y superlativo en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 comparativos y 30 superlativos, emparejados por escenario. Archivo `data/own-language-packs/drafts/own-original-degree-comparative-superlative-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_DEGREE_COMPARATIVE_SUPERLATIVE_60.md`; verificador `npm run verify:degree`; seis pruebas. No se presupone una morfología universal del grado. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.
+
+
+## DATA-97 — localización espacial interior/exterior en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 ubicaciones interiores y 30 exteriores, emparejadas por escenario. Archivo `data/own-language-packs/drafts/own-original-spatial-containment-in-out-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_CONTAINMENT_IN_OUT_60.md`; verificador `npm run verify:spatial-containment`; seis pruebas. No se presupone una preposición universal; revisar casos, partículas y construcciones locativas por lengua. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.

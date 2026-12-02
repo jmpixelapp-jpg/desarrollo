@@ -26,6 +26,7 @@ export interface NarrativeEventEntityLinkReport {
   readonly unlinkedEventCount: number;
   readonly ambiguousLinkCount: number;
   readonly identityKindConflictEntityIds: readonly string[];
+  readonly overlappingIdentityConflictCount: number;
   readonly limitations: readonly string[];
 }
 
@@ -132,6 +133,8 @@ export function linkNarrativeEventEntities(input: {
   const mentionClaims = new Map<string, Set<string>>();
   const mentionKeys = new Set<string>();
   const entityKinds = new Map<string, Set<string>>();
+  const mentionRecords: Array<{ key: string; mention: NarrativeEventEntityMention }> = [];
+  const conflictingMentionKeys = new Set<string>();
   for (const mention of entityMentions) {
     const e = mention.evidence;
     const key = JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]);
@@ -140,12 +143,27 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("El informe repite una mención de entidad idéntica.");
     }
     mentionKeys.add(exactKey);
+    mentionRecords.push({ key: exactKey, mention });
     const kinds = entityKinds.get(mention.entityId) ?? new Set<string>();
     kinds.add(mention.entityKind);
     entityKinds.set(mention.entityId, kinds);
     const ids = mentionClaims.get(key) ?? new Set<string>();
     ids.add(mention.entityId);
     mentionClaims.set(key, ids);
+  }
+  for (let i = 0; i < mentionRecords.length; i += 1) {
+    const left = mentionRecords[i]!;
+    const a = left.mention.evidence;
+    for (let j = i + 1; j < mentionRecords.length; j += 1) {
+      const right = mentionRecords[j]!;
+      const b = right.mention.evidence;
+      if (a.projectId === b.projectId && a.documentId === b.documentId &&
+          a.revision === b.revision && a.start < b.end && b.start < a.end &&
+          left.mention.entityId !== right.mention.entityId) {
+        conflictingMentionKeys.add(left.key);
+        conflictingMentionKeys.add(right.key);
+      }
+    }
   }
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
@@ -171,6 +189,7 @@ export function linkNarrativeEventEntities(input: {
           mentionEvidence: e,
           status: mention.status === "supported" && event.status === "candidate" &&
             (mentionClaims.get(JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]))?.size ?? 0) === 1 &&
+            !conflictingMentionKeys.has(JSON.stringify([JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]), mention.entityId])) &&
             (entityKinds.get(mention.entityId)?.size ?? 0) === 1
             ? "candidate" : "ambiguous",
           relation: "co-occurs-in-sentence",
@@ -188,12 +207,14 @@ export function linkNarrativeEventEntities(input: {
       .filter(([, kinds]) => kinds.size > 1)
       .map(([entityId]) => entityId)
       .sort()),
+    overlappingIdentityConflictCount: conflictingMentionKeys.size,
     limitations: Object.freeze([
       "La coocurrencia en una oración no demuestra que una entidad sea agente, paciente, hablante, destinatario ni participante causal.",
       "Cada mención debe quedar contenida en una oración del mismo snapshot y reconstruir su fragmento literal antes de intentar el enlace.",
       "Las menciones ambiguas o las identidades distintas que reclaman el mismo rango textual se conservan como enlaces ambiguos.",
       "Las menciones ambiguas se conservan como ambiguas y nunca se convierten en identidades confirmadas.",
       "Si un mismo entityId aparece con más de un entityKind, se registra el ID en identityKindConflictEntityIds y todos sus enlaces quedan ambiguos; el módulo no decide cuál clase es correcta.",
+      "Cuando dos entityId distintos reclaman rangos textuales que se solapan en el mismo snapshot, los enlaces de ambas menciones quedan ambiguos; el módulo no decide si se trata de entidades anidadas o de atribuciones incompatibles.",
       "Las entidades y sus evidencias deben proceder de una extracción externa validada; este módulo no vuelve a descubrirlas.",
       "El enlace depende de la segmentación de oraciones del informe narrativo; menciones que cruzan límites no se enlazan.",
       "La identidad, la correferencia y el rol semántico permanecen sin resolver."

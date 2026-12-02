@@ -54,6 +54,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  for(const o of input.documentOrders){id(o.documentId,"documentId");const s=snapshots.get(o.documentId);if(!s||s.revision!==o.revision||!Number.isSafeInteger(o.documentOrder)||o.documentOrder<0||orders.has(o.documentId))throw new RangeError("Orden documental inválido.");orders.set(o.documentId,o.documentOrder);}
  if(orders.size!==snapshots.size||new Set(orders.values()).size!==orders.size)throw new RangeError("Se requiere orden editorial único para cada snapshot.");
  const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ const conflictedGroupIds=new Set(input.continuity.groups.filter(g=>g.status==="identity-conflict").map(g=>g.groupId));
  const charGroup=new Map<string,string>();
  for(const b of input.characterBindings){id(b.scopedCharacterId,"scopedCharacterId");id(b.continuityGroupId,"continuityGroupId");const g=groups.get(b.continuityGroupId);if(!characters.has(b.scopedCharacterId)||!g||!g.memberScopedCharacterIds.includes(b.scopedCharacterId)||charGroup.has(b.scopedCharacterId))throw new RangeError("Binding de personaje inválido o duplicado.");charGroup.set(b.scopedCharacterId,b.continuityGroupId);}
  const sourceMap=new Map<string,string>();
@@ -66,7 +67,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   const base={knowledgeId:e.knowledgeId,timelineId:e.timelineId,recipientScopedCharacterId:transfer.scoped,...(sourceScoped!==undefined?{sourceScopedCharacterId:sourceScoped}:{}),transferEventId:e.eventId,transferEvidence:Object.freeze({...e.evidence}),documentOrder:transfer.documentOrder,chronologyOrder:e.chronologyOrder};
   let status:KnowledgeTransmissionStatus,prior:typeof normalized[number]|undefined;
   if(e.status==="ambiguous")status="ambiguous-transfer";
-  else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
+  else if(!sourceScoped||!charGroup.has(sourceScoped)||conflictedGroupIds.has(charGroup.get(sourceScoped)!))status="source-identity-unresolved";
   else {
    const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
    const before=candidates.filter(x=>cmp(x,transfer)<0).sort((a,b)=>cmp(a,b));

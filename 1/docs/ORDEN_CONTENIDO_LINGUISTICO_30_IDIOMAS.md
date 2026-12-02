@@ -321,3 +321,10 @@ Se añadieron 60 oraciones originales asistidas por IA en los 30 idiomas base: 3
 ## CI — lote emocional del 2026-12-02
 
 El workflow #46812705379 confirmó Área 1 type-check/build y suite 1216/1216 PASS, incluidos los cuatro tests propios del lote (848–851). Auditoría de paquetes, muestras base e ingesta PASS. El workflow global quedó FAILURE por suites ajenas: Área 2 1001/1002, Área 3 1535/1554 e integración entre áreas 16/23; las compilaciones de las tres áreas habían pasado. No se modificaron archivos fuera de Carpeta 1.
+
+
+## Entrega nueva — OWN-BASE-VOCATIVE-DIRECT-QUOTATION-60 (2026-12-02)
+
+Se añadieron 60 registros originales candidatos para los 30 idiomas base: 30 de vocativo/tratamiento directo y 30 de cita directa. Archivo `data/own-language-packs/drafts/own-original-vocative-direct-quotation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_VOCATIVE_DIRECT_QUOTATION_60.md`. Cada muestra contiene oración completa y spans UTF-16 de las unidades anotadas. Verificador: `scripts/verify-own-vocative-direct-quotation-60.mjs`; cuatro pruebas; comando `npm run verify:vocative-direct-quotation`. Prevalidación de generación: 60 filas, 30/30 idiomas, IDs y oraciones únicos y 0 offsets incorrectos en 270 spans. El material es borrador asistido por IA, pendiente de revisión lingüística nativa/regional, derechos y privacidad; no es gold, corpus humano ni paquete integrado. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni estados de aprobación.
+
+**Siguiente prioridad:** continuar la producción sustantiva tras verificar inventario; no repetir vocativos ni cita directa ni las familias ya anotadas en lotes anteriores.

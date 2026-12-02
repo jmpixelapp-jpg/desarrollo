@@ -229,3 +229,29 @@ test("conditional and modal readings take precedence over question punctuation",
  assert.equal(conditional.sentences[0].interpretation,"hypothetical");
  assert.equal(modal.sentences[0].interpretation,"modal");
 });
+
+
+test("does not promote negated, conditional, modal or interrogative predicates to affirmed events",()=>{
+ const cases=[
+  ["es","Mara no abrió la puerta.","ambiguous"],
+  ["es","Si Mara abre la puerta, saldrá.","hypothetical"],
+  ["en","Mara might open the door.","modal"],
+  ["en","Did Mara open the door?","question"]
+ ];
+ for(const [language,text,status] of cases){
+  const result=analyzeNarrativeSignals(make(language,text));
+  assert.equal(result.eventCandidates.length,1,text);
+  assert.equal(result.eventCandidates[0].status,status,text);
+  assert.ok(result.eventCandidates[0].predicateSignals.length>0,text);
+ }
+});
+
+test("keeps negation inside reported dialogue from becoming a confirmed action",()=>{
+ const text="Mara dijo: “No abriré la puerta”.";
+ const result=analyzeNarrativeSignals(make("es",text));
+ assert.equal(result.eventCandidates.length,1);
+ assert.equal(result.eventCandidates[0].kind,"speech");
+ assert.equal(result.eventCandidates[0].status,"ambiguous");
+ assert.ok(result.eventCandidates[0].negationSignals.some(x=>x.value==="No"));
+ assert.equal(text.slice(result.eventCandidates[0].evidence.start,result.eventCandidates[0].evidence.end),result.eventCandidates[0].evidence.excerpt);
+});

@@ -1376,3 +1376,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - El análisis de CI del lote de puntuación mostró dos expectativas fallidas: el fragmento derecho de un conector se extendía más allá de un punto y coma en español y de una coma china. La suite no se maquilló: se corrigió la lógica.
 - Ahora las hipótesis disparadas por conectores se recortan al separador interno más cercano a cada lado (coma, punto y coma, dos puntos y equivalentes CJK/árabes). Los separadores numéricos entre dígitos se excluyen de ese recorte.
 - Implementación: `21b6c90169ca86b55e1551b90a58883ba3d3e463`. La validación CI de este commit está pendiente.
+
+- Corrección posterior a la primera ejecución del recorte: cuando el separador aparece inmediatamente antes del conector (p. ej. `Llegó, porque...`), no existe contenido entre la coma y el conector. En ese caso se conserva la frase anterior a la coma como fragmento izquierdo; si sí hay contenido tras el separador, se prefiere ese tramo. Commit `9a538cf2201ccf3cb8de0b4fc18d77653cc873b6`. La regresión detectó y guió este ajuste; CI pendiente.

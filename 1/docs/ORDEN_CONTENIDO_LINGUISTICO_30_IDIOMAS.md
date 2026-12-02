@@ -502,3 +502,8 @@ Workflow [#46833051162](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 Se incorporaron 60 pares de sinonimia aproximada contextual en los 30 idiomas base: 30 para el marco de inicio de un viaje y 30 para finalización de un informe. Cada registro contiene dos alternativas de oración completas, expresión superficial y span UTF-16; se anotan posibles matices y no se afirma identidad absoluta. Archivo `data/own-language-packs/drafts/own-original-lexical-near-synonymy-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_NEAR_SYNONYMY_60.md`.
 
 Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-near-synonymy`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs, 120 oraciones alternativas y 120 spans exactos. Borradores IA; naturalidad/proximidad semántica, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.
+
+
+## Resultado CI — OWN-BASE-LEXICAL-NEAR-SYNONYMY-60 (2026-12-02)
+
+Workflow [#46834006264](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46834006264): Carpeta 1 build/type-check PASS y suite **1342/1342 PASS**; DATA-66 verificó 60 pares, 30/30 idiomas, 120 oraciones alternativas, SHA-256 `6d90a863ea30f81c4ee2b01fb973559bfb253bf6b2c3eeb3c6f8321058c20725`. Carpeta 2 suite **1023/1023 PASS**, auditorías de muestras/ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación cruzada, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.

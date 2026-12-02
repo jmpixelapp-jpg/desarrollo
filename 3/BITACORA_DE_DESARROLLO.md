@@ -1284,3 +1284,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Commits: implementación `734db3bebfe456970253e55ed9ebdc1dfce7af34`; prueba `dfa7c36622a64e876cebcf987684810dc1e2b331`.
 - CI de la implementación y regresión aún en cola al registrar esta nota. No se declara validada hasta que finalice el workflow del HEAD correspondiente.
 - Alcance: corrige duplicados del inventario; no agrega análisis morfológico, desambiguación contextual ni comprensión semántica. Los ejemplos siguen siendo sintéticos.
+
+
+### Resultado CI adicional — inventario verbal de 30 códigos
+
+- Workflow Área 3 `46852509886`: **SUCCESS**, commit `d37a1023e2daf58e746391a885380c2257c2ca02`.
+- Type-check y build aprobados; logs confirman **2.212/2.212 pruebas, 0 fallos**. Esta ejecución valida ese HEAD, que incluye la matriz de formas superficiales; no incluye todavía la corrección posterior de duplicados `734db3b`/`dfa7c36`, cuya CI sigue pendiente.

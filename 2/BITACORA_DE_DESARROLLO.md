@@ -3256,6 +3256,6 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Código:** séptimo shard conectado al preparador; nuevos géneros de tercera descripción; objetivo de 1.164 documentos y doce por tag; métricas de 291 descripciones.
 - **Pruebas:** se amplió el lector de shards, las expectativas del observador y se añadió una prueba de cobertura/procedencia DATA-69.
 - **Versión:** paquete Área 2 0.34.0.
-- **Validación:** CI DATA-69 pendiente; no declarar los 1.164 documentos completos hasta confirmar typecheck/build, suite y auditoría QA del HEAD exacto.
+- **Validación:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron.
 - **Límites:** datos originales asistidos por IA, no humanos/no gold, sin terceros; no se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación. Solo carpeta 2/.
 - **Siguiente lote:** DATA-70, tercera carta original para los 97 tags.

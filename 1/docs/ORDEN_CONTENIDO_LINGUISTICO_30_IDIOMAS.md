@@ -200,3 +200,15 @@ La prevalidación de generación comprobó 60 filas, 30/30 idiomas, dos registro
 Esta sesión no ejecutó Node.js/npm, typecheck, build, suite ni CI; la validación anterior corresponde a los controles ejecutados durante generación. Los datos continúan como borradores asistidos por IA, con revisión lingüística nativa/regional, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a paquetes.
 
 **Siguiente lote propuesto:** 30 ejemplos de evidencialidad reportativa (fuente humana/rumor/registro explícito) y 30 de reformulación/eco correctivo del discurso, uno de cada tipo por idioma base. Evitar repetir la inferencia visual y la modalidad epistémica ya incorporadas; comprobar el inventario antes de redactar.
+
+
+
+## Entrega posterior — OWN-BASE-REPORTATIVE-EVIDENCE-DISCOURSE-SELF-REPAIR-60 — 2026-12-01
+
+Se publicaron 60 oraciones originales candidatas: 30 ejemplos de evidencialidad reportativa atribuida a registro documental y 30 de reformulación/eco correctivo mediante autocorrección, dos filas por idioma base. Archivo: `data/own-language-packs/drafts/own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_REPORTATIVE_EVIDENCE_DISCOURSE_SELF_REPAIR_60.md`.
+
+Prevalidación de generación: 60 filas, 30/30 idiomas, 60 IDs únicos, dos registros por idioma y cero spans UTF-16 inconsistentes; tamaño 104.191 bytes UTF-8. Se añadieron verificador `scripts/verify-own-reportative-evidence-discourse-self-repair-60.mjs`, prueba `tests/own-reportative-evidence-discourse-self-repair-60.test.mjs` y comando `npm run verify:reportative-evidence-discourse-self-repair`.
+
+No se ejecutaron Node.js/npm, typecheck, build, suite ni CI durante la generación. Los datos permanecen como borrador asistido por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado y sin integración a manifiestos/paquetes. La mención a un registro documental en la oración inventada no acredita que exista una fuente real.
+
+**Siguiente lote propuesto:** 30 ejemplos de evidencialidad testimonial/observacional con testigo identificado y 30 de reformulación metalingüística, una de cada clase por idioma base. Evitar repetir la inferencia visual, modalidad epistémica, registro documental y autocorrección temporal.

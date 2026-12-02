@@ -565,3 +565,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-101 — Directiva afirmativa y prohibición (2026-12-02)
 
 `own-original-imperative-prohibitive-60-v0.1.0.jsonl` añade 60 borradores originales IA: una petición afirmativa y una prohibición cortés por idioma base. Ver `docs/OWN_ORIGINAL_IMPERATIVE_PROHIBITIVE_60.md`; ejecutar `npm --prefix 1 run verify:imperative-prohibitive`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-102 — Modalidad: capacidad y obligación (2026-12-02)
+
+`own-original-modality-ability-obligation-60-v0.1.0.jsonl` añade 60 borradores originales IA: una expresión de capacidad y otra de obligación por idioma base. Ver `docs/OWN_ORIGINAL_MODALITY_ABILITY_OBLIGATION_60.md`; ejecutar `npm --prefix 1 run verify:modality-ability-obligation`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

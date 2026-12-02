@@ -175,7 +175,7 @@ test("el CLI procesa un archivo UTF-8 local y escribe solo el informe", async t 
   assert.equal(report.variantAssessment.status, "not-profiled");
   assert.equal(report.variantAssessment.profile.languageTag, "es-MX");
   assert.equal(report.variantAssessment.baseLanguageOrthographicEvidence.status, "markers-observed");
-  assert.ok(report.variantAssessment.baseLanguageOrthographicEvidence.observedMarkers.includes("ñ"));
+  assert.ok(report.variantAssessment.baseLanguageOrthographicEvidence.observedMarkerCodePoints.includes(0x00f1));
   assert.equal(stdout.includes("El niño llegó al puerto."), false);
 });
 

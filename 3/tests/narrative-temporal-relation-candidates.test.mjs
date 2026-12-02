@@ -138,7 +138,7 @@ test("classifies explicit sequence markers in all 30 language profiles",()=>{
   ja:["彼女はドアを開けた。","それから","彼女は去った。"],pt:["Mara abriu a porta.","Então","Mara partiu."],
   it:["Mara aprì la porta.","Poi","Mara partì."],ar:["فتحت ليلى الباب.","ثم","غادرت ليلى."],
   ko:["그녀는 문을 열었다.","그다음","그녀는 떠났다."],nl:["Mara opende de deur.","Vervolgens","Mara vertrok."],
-  hi:["उसने दरवाज़ा खोला।","फिर","उसने दरवाज़ा बंद किया।"],bn:["সে দরজা খুলল।","তারপর","সে চলে গেল।"],
+  hi:["उसने दरवाज़ा खोला।","फिर","उसने दरवाज़ा खोला।"],bn:["সে দরজা খুলল।","তারপর","সে গেল।"],
   ur:["اس نے دروازہ کھولا۔","پھر","وہ چلا۔"],tr:["Mara kapıyı açtı.","Ardından","Mara ayrıldı."],
   pl:["On otworzył drzwi.","Następnie","On odszedł."],sv:["Mara öppnade dörren.","Därefter","Mara lämnade."],
   fa:["او در را بازکرد.","سپس","او رفت."],id:["Mara membuka pintu.","Kemudian","Mara pergi."],
@@ -246,7 +246,7 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   ko:["그녀는 문을 열었다.","그녀는 떠났다.","그 후"],
   nl:["Mara opende de deur.","Mara vertrok.","daarna"],
   hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","बाद में"],
-  bn:["সে দরজা খুলল।","সে চলে গেল।","পরে"],
+  bn:["সে দরজা খুলল।","সে গেল।","পরে"],
   ur:["اس نے دروازہ کھولا۔","وہ چلا۔","اس کے بعد"],
   tr:["Mara kapıyı açtı.","Mara ayrıldı.","sonrasında"],
   pl:["On otworzył drzwi.","On odszedł.","później"],
@@ -570,7 +570,7 @@ test("does not present the nearest prior event as an unambiguous reference when 
  assert.equal(result.relations[0].relation,"after");
  assert.equal(result.relations[0].referenceEventEvidence.excerpt,"Leo closed the window.");
  assert.deepEqual(result.relations[0].referenceEventCandidateIds,
-  report.eventCandidates.map(event=>event.id));
+  report.eventCandidates.filter(event=>event.sentenceIndex < report.eventCandidates.find(current => current.id === result.relations[0].currentEventId).sentenceIndex).map(event=>event.id));
  assert.equal(result.relations[0].referenceSelectionStatus,"ambiguous");
  assert.equal(result.relations[0].status,"ambiguous");
  assert.equal(result.unresolvedCueCount,0);

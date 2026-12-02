@@ -265,3 +265,7 @@
 - Se añadieron pruebas sintéticas originales para contexto coincidente, ausencia de acontecimiento, múltiples acontecimientos, enlaces ambiguos, referencias no resueltas y evidencia/snapshot inválidos. El módulo se exporta desde `3/src/index.ts`.
 - Commits: módulo inicial `0826a7f`, pruebas `72411a9`, validación literal `366346a`, fixtures `f56782b`, exportación `07f48ba`.
 - No se incorporaron datos ni código de terceros. Build, ejecución local de pruebas y CI quedan pendientes de verificación; no se declara comprensión de correferencia validada.
+
+
+- Revisión de robustez posterior: el puente ahora valida la estructura de la lista de oraciones, rechaza acontecimientos nulos/mal formados o con IDs repetidos y exige que cada enlace aporte una entidad de clase `character` con identificador válido. Se añadieron regresiones para acontecimientos nulos y enlaces de entidades de otra clase.
+- Commits correctivos: motor `d7d7494`, endurecimiento `f4374be`, pruebas `ae0b254` y `5c998c9`. Los archivos fueron recuperados de GitHub tras los commits; la ejecución de `npm test` y CI sigue sin confirmarse (la consulta de workflows para el commit de pruebas devolvió una lista vacía).

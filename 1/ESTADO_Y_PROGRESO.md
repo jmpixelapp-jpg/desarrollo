@@ -2259,3 +2259,7 @@ Se creó y publicó `data/own-language-packs/drafts/own-original-language-conten
 El contenido se redactó directamente en cada idioma y no procede de traducción matriz ni de fuentes externas. Los estados de revisión nativa, derechos y privacidad continúan pendientes; `goldStatus=not-gold` y `empiricalCorpusStatus=not-empirical-corpus`. No se cambia el contador de runtime, no se promueve ningún paquete activo y no se declara DATA-30 aprobado.
 
 Verificación añadida: `scripts/verify-own-language-content-batch-120.mjs`, `tests/own-language-content-batch-120.test.mjs` y comando `npm --prefix 1 run verify:content-batch-120`. Pendiente de resultado CI en el commit que incorpora el comando y la documentación.
+
+## CONTENIDO-30.2 — corrección de longitud tras primera CI
+
+La primera suite que incluyó el verificador del lote detectó seis textos por debajo del mínimo estructural de 70 unidades UTF-16: cuatro chinos y dos japoneses. Se ampliaron directamente en sus idiomas, conservando los cuatro géneros y sin reducir el umbral del verificador. Revisión local del archivo publicado después de la corrección: 120 registros, 30 códigos, cuatro clases por idioma, perfiles de escritura/dirección coherentes y longitud mínima observada de 73. La CI de repetición corresponde al commit de corrección; no se considera aprobada hasta su conclusión.

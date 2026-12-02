@@ -2036,3 +2036,9 @@ Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 El lote contiene 187 escritos únicos (120 de códigos base con cuatro géneros, 67 escenas específicas de variantes regionales). CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 97/97 tags con muestra presente; 187/187 extracciones completas; 0 parciales; 32.670 unidades; 0 mismatches de escritura/dirección; suite Área 2 1.021/1.021 pass; build/typecheck de Área 2 success y auditoría QA 30/97 success. No se modificó Área 3; el workflow global falla en su build independiente.
 
 La presencia de muestra no se declara validación dialectal exhaustiva. Próxima prioridad: ampliar los 67 tags adicionales a varios géneros y longitudes, con más contraste por variante.
+
+
+
+## DATA-57 — ampliación a 388 escritos (2026-12-02)
+
+Cada uno de los 97 tags tiene cuatro escritos originales: prosa/escena, diálogo, descripción y carta. Se añadieron 134 documentos regionales (descripción + carta para 67 tags), con lo que el lote queda en 388 (120 base + 268 regionales). El validador y el test exigen esa distribución por tag y ejecutan todos los documentos por el observador integrado. Paquete 0.22.0; CI de DATA-57 pendiente de resultado.

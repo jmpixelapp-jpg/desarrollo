@@ -1420,3 +1420,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La primera CI de la ampliación U+2019 detectó que `n’` se encontraba, pero su contexto seguía marcado como interno en vez de prefijo. El resto de la suite pasó: 2228/2229.
 - Se amplió `isDeclaredPrefix` para incluir `n’` y `n'` en francés, preservando el clítico inglés como sufijo interno. Corrección publicada en `0345974c53c5d6ca1cdbdd205944fb4a87e93bd6`.
 - CI posterior pendiente; no se declara validada la ampliación hasta comprobarla.
+
+
+### CI final — optimización del escáner y apóstrofos tipográficos
+
+- Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46870318365](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870318365), commit probado `738d265f3f514a1aec67cd5f9aac250c3eda511f`. Type-check correcto; suite **2229/2229**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [46870318917](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870318917), commit `738d265f3f514a1aec67cd5f9aac250c3eda511f`. Typecheck/build de ambas áreas, suite de Área 2, auditoría QA, suite de Área 3 e integración real **16/16** correctas.
+- La incidencia de la primera ampliación tipográfica (2228/2229) se corrigió; la nueva ejecución confirma el prefijo francés U+2019 y el clítico inglés U+2019.
+- La validación empírica humana sigue pendiente: estos tests son sintéticos y no demuestran comprensión de los 30 idiomas.

@@ -228,7 +228,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "﴿": "﴾"
   });
   const closingToOpening = new Map(
-    Object.entries(delimiterPairs).map(([opening, closing]) => [closing, opening])
+    Object.entries(delimiterPairs).map(([opening, closing]) => [closing, opening] as const)
   );
   const delimiterStack: { readonly character: string; readonly offset: number }[] = [];
   for (let offset = 0; offset < text.length; ) {

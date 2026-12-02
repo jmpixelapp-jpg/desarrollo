@@ -139,8 +139,9 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   const seenEvents=new Set<string>();
   const add=(domain:"knowledge"|"memory",event:CharacterKnowledgeEventInput|CharacterMemoryEventInput,itemId:string,kind:string,epistemic:string,useMode?:string,sourceId?:string,sourceEventId?:string)=>{
     requireId(event.eventId,"eventId");requireId(event.characterId,"characterId");requireId(itemId,"itemId");requireId(event.timelineId,"timelineId");
-    if(seenEvents.has(domain+":"+event.eventId)) throw new RangeError("eventId duplicado dentro del dominio.");
-    seenEvents.add(domain+":"+event.eventId);
+    if(seenEvents.has(event.eventId)) throw new RangeError("eventId duplicado entre dominios de conocimiento y memoria.");
+    seenEvents.add(event.eventId);
+    if(sourceEventId!==undefined&&sourceEventId===event.eventId) throw new RangeError("Un evento de memoria no puede referenciarse a sí mismo como origen.");
     if(!Number.isSafeInteger(event.chronologyOrder)||event.chronologyOrder<0||!["supported","ambiguous"].includes(event.status)) throw new TypeError("Orden o estado del evento inválido.");
     const e=event.evidence,s=snapshots.get(e?.documentId);
     if(!s) throw new RangeError("Evento de documento no inventariado.");

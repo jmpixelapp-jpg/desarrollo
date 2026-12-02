@@ -27,12 +27,18 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
   after: Object.freeze([
     "after","afterwards","afterward","later","después","luego de","más tarde","más adelante",
     "après","plus tard","nach","danach","später","после","позже","後で","その後","以后","之后",
-    "بعد","لاحقا","بعدا","بعد ذلك","بعداً","بعد ذلك"
+    "بعد","لاحقا","بعدا","بعد ذلك","بعداً","بعد ذلك",
+    "depois","più tardi","danach","daarna","позже","その後","그 후","बाद में","পরে","اس کے بعد",
+    "sonrasında","później","efteråt","پس از آن","setelah itu","sau đó","αργότερα","לאחר מכן",
+    "після цього","după aceea","poté","หลังจากนั้น","bagefter","etterpå","அதன் பிறகு"
   ]),
   before: Object.freeze([
     "before","earlier","previously","antes","anteriormente","avant","auparavant","vorher",
     "zuvor","до","ранее","前に","之前","قبل","پیش از","पहले","আগে","önce","przed",
-    "före","innan","înainte","před","ก่อน","முன்"
+    "före","innan","înainte","před","ก่อน","முன்",
+    "prima di","vor","vooraf","раніше","その前に","그 전에","इससे पहले","তার আগে","اس سے پہلے",
+    "öncesinde","wcześniej","tidigare","پیش از آن","sebelumnya","trước đó","νωρίτερα","לפני כן",
+    "до цього","înainte de","předtím","ก่อนหน้านั้น","før","før det","அதற்கு முன்"
   ]),
   "sequence-unspecified": Object.freeze([
     "then","next","subsequently","entonces","después","luego","ensuite","puis","dann",

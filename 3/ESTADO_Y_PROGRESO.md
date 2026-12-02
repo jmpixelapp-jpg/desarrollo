@@ -604,3 +604,4 @@
 - Pruebas sintéticas añadidas para referencia ajena con informe vacío y para apariciones que contradicen el proyecto declarado.
 - Esto asegura aislamiento de proyecto y procedencia; no verifica la identidad real de los personajes ni resuelve correferencia.
 - Commits: productor `98ead0734d52465b3e1a85b8a72bd007968480b5`; consumidor `b67ba86ced1c7f4f092db9d23b33ac4ccb53af0f`, `cb5d7e5a9dd27ecb5f991e325808a1f445c0db9f`; pruebas `3ff3d7e02b9bdcc985e405b2691fc4792c10d480`, `fda943fd748f957595516af67719dadbdf48d58b`. Suite no ejecutada; CI no confirmado.
+- Prueba adicional del productor: confirma que `projectId` se conserva incluso cuando el informe no tiene personajes recurrentes. Commit de prueba `8128589feef30babf991d3a8026693b59af4215f`.

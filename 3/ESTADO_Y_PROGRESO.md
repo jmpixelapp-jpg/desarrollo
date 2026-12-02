@@ -1121,3 +1121,9 @@ El productor de evolución ahora coteja referencias `sourceEventId` que resuelve
 
 Se corrigió el cotejo temporal de `sourceEventId`: la regla de precedencia estricta solo se aplica si tanto el acontecimiento de origen como el recuerdo están marcados `supported` y comparten `timelineId`. Si cualquiera de los dos está `ambiguous`, se conserva la referencia y su estado, sin rechazar el conjunto por una cronología no confirmada. Se añadieron dos pruebas sintéticas para ambos sentidos de ambigüedad. Las reglas anteriores para referencias resueltas y respaldadas se mantienen.
 - Tests, typecheck y build no ejecutados; CI no confirmada.
+
+
+## Aislamiento de recuerdos en conflictos de identidad
+
+Se corrigió la clave de consolidación de `narrative-character-knowledge-evolution.ts`: cuando un grupo tiene estado `identity-conflict`, los recuerdos (`domain: memory`) se particionan por `scopedCharacterId`, incluso si coinciden `memoryId` y `timelineId`. Así no se fusionan recuerdos de personajes cuya identidad está expresamente en conflicto. Los grupos `reviewed-continuity` conservan la consolidación interdocumental. Se añadieron dos pruebas sintéticas: aislamiento de dos personajes en conflicto y conservación de continuidad revisada. El ajuste no afirma que los recuerdos sean distintos en significado; solo evita atribuirlos a una misma pista sin identidad resuelta.
+- Tests, typecheck y build no ejecutados; CI no confirmada.

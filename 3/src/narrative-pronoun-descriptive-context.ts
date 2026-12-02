@@ -85,24 +85,19 @@ export function connectPronounsToDescriptiveContext(input: {
     const reviewIds: string[] = [];
     const profileEvidence: TextEvidence[] = [];
     for (const candidate of reference.candidates) {
+      const profile = candidate?.profileEvidence as TextEvidence | undefined;
       if (!candidate || candidate.entityKind !== "character" ||
           typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           typeof candidate.reviewId !== "string" || !candidate.reviewId.trim() ||
-          !validEvidence(candidate.profileEvidence, {
-            ...snapshot, documentId: candidate.profileEvidence.documentId,
-            revision: candidate.profileEvidence.revision,
-            text: candidate.profileEvidence.documentId === snapshot.documentId &&
-              candidate.profileEvidence.revision === snapshot.revision
-              ? snapshot.text : ""
-          })) {
-        // Historical profile evidence was validated by the descriptive-reference adapter.
-        // Here only the current mention is used; preserve the upstream provenance as data.
-        if (!candidate || candidate.entityKind !== "character" ||
-            typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
-            typeof candidate.reviewId !== "string" || !candidate.reviewId.trim() ||
-            !candidate.profileEvidence || typeof candidate.profileEvidence.excerpt !== "string") {
-          throw new TypeError("Candidato descriptivo sin identidad, revisión o procedencia.");
-        }
+          !profile || typeof profile !== "object" ||
+          typeof profile.projectId !== "string" || !profile.projectId.trim() ||
+          typeof profile.documentId !== "string" || !profile.documentId.trim() ||
+          !Number.isSafeInteger(profile.revision) || profile.revision < 0 ||
+          !Number.isSafeInteger(profile.start) || !Number.isSafeInteger(profile.end) ||
+          profile.start < 0 || profile.end <= profile.start ||
+          typeof profile.excerpt !== "string" ||
+          profile.excerpt.length !== profile.end - profile.start) {
+        throw new TypeError("Candidato descriptivo sin identidad, revisión o procedencia estructural.");
       }
       canonicalId(candidate.entityId, "candidate.entityId");
       canonicalId(candidate.reviewId, "candidate.reviewId");

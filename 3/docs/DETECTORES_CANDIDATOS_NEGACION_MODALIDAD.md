@@ -22,3 +22,12 @@ Las pruebas comprueban los dos casos anteriores y un ejemplo de obligación sin 
 - Los inventarios son pequeños y no exhaustivos; las formas morfológicas productivas y variantes regionales requieren trabajo específico.
 - La segmentación de contexto por puntuación es aproximada.
 - Los ejemplos de pruebas son sintéticos y no demuestran comprensión efectiva en los 30 idiomas.
+
+## Negación discursiva frente a proposicional (señal heurística)
+
+El detector de negación añade `contextSignal`:
+
+- `sentence-initial-discourse-marker-possible`: la coincidencia está al inicio del segmento y va seguida de puntuación compatible con una respuesta o marcador discursivo (por ejemplo, `No, gracias.`).
+- `propositional-context-unresolved`: no se activa esa señal superficial. Este valor no confirma que la negación sea proposicional.
+
+La señal se propaga por el linker. El auditor de operadores excluye provisionalmente las pistas marcadas como posible marcador discursivo de sus combinaciones negación-modalidad y las cuenta en `discourseMarkedNegationCues`. El enlace aún puede mostrarlas para revisión. La regla es deliberadamente conservadora y no es un clasificador discursivo: puede excluir casos legítimos de negación proposicional con puntuación enfática, y puede no detectar respuestas discursivas sin puntuación.

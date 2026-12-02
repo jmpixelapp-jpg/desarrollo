@@ -93,4 +93,6 @@ Cuando el propietario diga «continúa», avanzar los idiomas **escribiendo y am
 - Inventario textual acumulado: 210 textos originales asistidos (7 × 30).
 - Léxico contextual adicional en borrador: 180 registros, sin solapamiento de ID, concepto o lema con los 80 anteriores por lengua.
 
-**Siguiente trabajo prioritario:** crear datos originales de morfología y sintaxis en los 30 idiomas (paradigmas cortos y oraciones anotadas candidatas), en archivos de datos; no repetir estos conceptos ni convertir las pruebas/verificadores en el entregable.
+- OWN-BASE-VOICE-MODALITY-60: 60 registros publicados y verificados (30 ejemplos de voz/diátesis y 30 de modalidad), dos por idioma base; ficha `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
+
+**Siguiente trabajo prioritario:** crear 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia/relación temporal. No repetir lotes anteriores ni sustituir los datos por herramientas o documentación.

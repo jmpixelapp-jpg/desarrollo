@@ -1,0 +1,396 @@
+#!/usr/bin/env node
+/**
+ * Owner-authorized, training-only Tatoeba intake.
+ * Uses Node built-ins only. It does not run inside the product runtime.
+ */
+import { createHash } from "node:crypto";
+import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REGISTRY_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "sources.json");
+const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "tatoeba");
+const API_HOST = "api.tatoeba.org";
+const API_PATH = "/v1/sentences";
+const ALLOWED_LICENSES = Object.freeze(["CC0 1.0", "CC BY 2.0 FR"]);
+export const LICENSE_URLS = Object.freeze({
+  "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "CC BY 2.0 FR": "https://creativecommons.org/licenses/by/2.0/fr/"
+});
+const CONTACT_PATTERN = /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+|www\.\S+)/iu;
+
+export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
+  const registry = JSON.parse(await readFile(filePath, "utf8"));
+  if (registry?.schemaVersion !== "1.0.0" || registry?.registryId !== "EXTERNAL-CORPUS-SOURCES-30") {
+    throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
+  }
+  const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
+  if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
+    throw new Error("El registro Tatoeba debe contener exactamente los 30 idiomas del proyecto.");
+  }
+  const bases = new Set(tatoeba.languageCodes.map((item) => item.base));
+  const codes = new Set(tatoeba.languageCodes.map((item) => item.iso639_3));
+  if (bases.size !== 30 || codes.size !== 30) {
+    throw new Error("El registro Tatoeba contiene códigos base o ISO 639-3 duplicados.");
+  }
+  return { registry, tatoeba };
+}
+
+export function buildTatoebaSearchUrl({ languageCode, license, limit = 500, after }) {
+  if (!/^[a-z]{3,4}$/u.test(languageCode ?? "")) {
+    throw new TypeError("Código ISO 639-3 de Tatoeba no válido.");
+  }
+  if (!ALLOWED_LICENSES.includes(license)) {
+    throw new TypeError("Licencia Tatoeba no admitida.");
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+    throw new RangeError("limit debe estar entre 1 y 1000.");
+  }
+  const url = new URL("https://" + API_HOST + API_PATH);
+  url.searchParams.set("lang", languageCode);
+  url.searchParams.set("license", license);
+  url.searchParams.set("is_unapproved", "no");
+  url.searchParams.set("is_orphan", "no");
+  url.searchParams.set("sort", "-created");
+  url.searchParams.set("limit", String(limit));
+  url.searchParams.set("showtrans", "none");
+  if (after !== undefined && after !== null && String(after).length > 0) {
+    url.searchParams.set("after", String(after));
+  }
+  return url;
+}
+
+export function validateNextPageUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Tatoeba devolvió una URL de paginación inválida.");
+  }
+  if (url.protocol !== "https:" || url.hostname !== API_HOST || url.pathname !== API_PATH) {
+    throw new Error("La paginación se rechazó porque no apunta al endpoint oficial estable de Tatoeba.");
+  }
+  return url;
+}
+
+export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
+  const skip = (reason) => ({ record: null, reason });
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return skip("invalid-record");
+  if (!Number.isSafeInteger(raw.id) || raw.id < 1) return skip("invalid-id");
+  if (raw.lang !== language.iso639_3) return skip("language-mismatch");
+  if (typeof raw.text !== "string" || raw.text.trim().length === 0 || raw.text.length > 20000) {
+    return skip("invalid-text");
+  }
+  if (!ALLOWED_LICENSES.includes(raw.license)) return skip("license-not-allowed");
+  if (raw.is_unapproved !== false) return skip("unapproved-or-unverified-status");
+  if (typeof raw.owner !== "string" || raw.owner.length < 2) return skip("orphan-or-missing-owner");
+  if (CONTACT_PATTERN.test(raw.text)) return skip("potential-contact-information");
+
+  const sentenceUrl = "https://tatoeba.org/en/sentences/show/" + raw.id;
+  const attributionRequired = raw.license === "CC BY 2.0 FR";
+  const record = {
+    schemaVersion: "external-training-record/1.0.0",
+    recordId: "tatoeba:" + raw.id,
+    source: "tatoeba",
+    sourceSentenceId: raw.id,
+    sourceSentenceUrl: sentenceUrl,
+    sourceApiQueryUrl: String(queryUrl),
+    languageBase: language.base,
+    languageName: language.name,
+    sourceLanguageCode: raw.lang,
+    text: raw.text,
+    license: raw.license,
+    licenseUrl: LICENSE_URLS[raw.license],
+    contributor: raw.owner,
+    attributionRequired,
+    attributionText: attributionRequired
+      ? raw.owner + ", Tatoeba sentence " + raw.id + ", " + sentenceUrl + ", " + LICENSE_URLS[raw.license]
+      : raw.owner + ", Tatoeba sentence " + raw.id + ", " + sentenceUrl + " (CC0 1.0)",
+    capturedAt,
+    textSha256: createHash("sha256").update(raw.text, "utf8").digest("hex"),
+    trainingPurpose: "model-training-only",
+    split: "train",
+    reviewStatus: "external-source-not-human-adjudicated",
+    privacyScreen: "contact-pattern-filter-passed; full privacy review pending"
+  };
+  return { record: Object.freeze(record), reason: null };
+}
+
+function positiveInteger(value, name, maximum) {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new TypeError(name + " debe ser un entero entre 1 y " + maximum + ".");
+  }
+  return parsed;
+}
+
+export function parseOptions(args) {
+  const values = new Map();
+  const flags = new Set();
+  for (const arg of args) {
+    if (arg === "--dry-run" || arg === "--overwrite" || arg === "--cc0-only" || arg === "--help") {
+      flags.add(arg);
+      continue;
+    }
+    const match = /^--([a-z-]+)=(.*)$/u.exec(arg);
+    if (!match) throw new TypeError("Argumento no reconocido: " + arg);
+    values.set(match[1], match[2]);
+  }
+  const allowed = new Set(["languages", "max-per-language", "page-size", "delay-ms", "output-dir"]);
+  for (const key of values.keys()) if (!allowed.has(key)) throw new TypeError("Opción no reconocida: --" + key);
+  const languageSelection = values.get("languages") ?? "all";
+  const languages = languageSelection === "all"
+    ? "all"
+    : languageSelection.split(",").map((item) => item.trim()).filter(Boolean);
+  if (Array.isArray(languages) && (languages.length === 0 || languages.some((item) => !/^[a-z]{2,3}$/u.test(item)))) {
+    throw new TypeError("--languages debe ser all o una lista de códigos base separados por coma.");
+  }
+  const maxPerLanguage = positiveInteger(values.get("max-per-language") ?? "2000", "max-per-language", 100000);
+  const pageSize = positiveInteger(values.get("page-size") ?? "500", "page-size", 1000);
+  const delayMs = Number(values.get("delay-ms") ?? "120");
+  if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60000) {
+    throw new TypeError("delay-ms debe estar entre 0 y 60000.");
+  }
+  return Object.freeze({
+    languages,
+    maxPerLanguage,
+    pageSize,
+    delayMs,
+    outputDirectory: path.resolve(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY),
+    licenses: flags.has("--cc0-only") ? ["CC0 1.0"] : [...ALLOWED_LICENSES],
+    dryRun: flags.has("--dry-run"),
+    overwrite: flags.has("--overwrite"),
+    help: flags.has("--help")
+  });
+}
+
+async function wait(milliseconds) {
+  if (milliseconds > 0) await new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function fetchJson(url, fetchImpl, delayMs) {
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetchImpl(url, {
+        headers: {
+          accept: "application/json",
+          "user-agent": "MotorLiterario-CorpusIntake/1.0 (owner-authorized training-data acquisition)"
+        }
+      });
+      if (response.ok) return await response.json();
+      const retryable = response.status === 429 || response.status >= 500;
+      const error = new Error("Tatoeba API respondió HTTP " + response.status + ".");
+      if (!retryable || attempt === 3) throw error;
+      const retryAfter = Number(response.headers?.get?.("retry-after"));
+      await wait(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : Math.max(delayMs, 500 * (attempt + 1)));
+      lastError = error;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 3 || String(error?.message ?? "").startsWith("Tatoeba API respondió HTTP 4")) throw error;
+      await wait(Math.max(delayMs, 500 * (attempt + 1)));
+    }
+  }
+  throw lastError ?? new Error("No fue posible consultar Tatoeba.");
+}
+
+async function atomicWrite(filePath, content, overwrite) {
+  if (!overwrite) {
+    try {
+      await access(filePath);
+      throw new Error("El archivo ya existe; usa --overwrite para sustituirlo: " + filePath);
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    }
+  }
+  const temporaryPath = filePath + ".tmp-" + process.pid;
+  await writeFile(temporaryPath, content, { encoding: "utf8", flag: "w" });
+  if (overwrite) await rm(filePath, { force: true });
+  try {
+    await rename(temporaryPath, filePath);
+  } catch (error) {
+    await rm(temporaryPath, { force: true });
+    throw error;
+  }
+}
+
+async function collectLanguage(language, options, dependencies) {
+  const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
+  const capturedAt = dependencies.capturedAt;
+  const accepted = [];
+  const seenIds = new Set();
+  const skipped = {};
+  const errors = [];
+  let pageCount = 0;
+
+  for (const license of options.licenses) {
+    if (accepted.length >= options.maxPerLanguage) break;
+    let pageUrl = buildTatoebaSearchUrl({
+      languageCode: language.iso639_3,
+      license,
+      limit: options.pageSize
+    });
+    const firstPageUrl = String(pageUrl);
+    let hasMore = true;
+    let pagesForLicense = 0;
+    while (hasMore && accepted.length < options.maxPerLanguage) {
+      try {
+        const payload = await fetchJson(pageUrl, fetchImpl, options.delayMs);
+        pageCount++;
+        pagesForLicense++;
+        if (!Array.isArray(payload?.data) || !payload?.paging || typeof payload.paging.has_next !== "boolean") {
+          throw new Error("Respuesta Tatoeba incompleta: faltan data o paging.has_next.");
+        }
+        for (const raw of payload.data) {
+          const normalized = normalizeTatoebaSentence(raw, language, capturedAt, firstPageUrl);
+          if (!normalized.record) {
+            skipped[normalized.reason] = (skipped[normalized.reason] ?? 0) + 1;
+            continue;
+          }
+          if (seenIds.has(normalized.record.sourceSentenceId)) {
+            skipped.duplicateId = (skipped.duplicateId ?? 0) + 1;
+            continue;
+          }
+          seenIds.add(normalized.record.sourceSentenceId);
+          accepted.push(normalized.record);
+          if (accepted.length >= options.maxPerLanguage) break;
+        }
+        hasMore = payload.paging.has_next;
+        if (hasMore) {
+          if (!payload.paging.next) throw new Error("Tatoeba indicó otra página sin proporcionar paging.next.");
+          pageUrl = validateNextPageUrl(payload.paging.next);
+          if (pagesForLicense > 10000) throw new Error("Se alcanzó el límite de seguridad de paginación.");
+          await wait(options.delayMs);
+        }
+      } catch (error) {
+        errors.push({
+          languageBase: language.base,
+          sourceLanguageCode: language.iso639_3,
+          license,
+          message: String(error?.message ?? error)
+        });
+        hasMore = false;
+      }
+    }
+  }
+  return { records: accepted, skipped, errors, pageCount };
+}
+
+export async function runAcquisition(options, dependencies = {}) {
+  const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath ?? REGISTRY_PATH);
+  const languageLookup = new Map(tatoeba.languageCodes.map((language) => [language.base, language]));
+  const selectedLanguages = options.languages === "all"
+    ? tatoeba.languageCodes
+    : options.languages.map((code) => {
+      const found = languageLookup.get(code);
+      if (!found) throw new Error("Idioma no registrado para Tatoeba: " + code);
+      return found;
+    });
+  const capturedAt = dependencies.capturedAt ?? new Date().toISOString();
+  if (options.dryRun) {
+    return {
+      status: "dry-run",
+      purpose: "training-only",
+      source: tatoeba.id,
+      selectedLanguageCount: selectedLanguages.length,
+      requestedLicenses: options.licenses,
+      maxPerLanguage: options.maxPerLanguage,
+      queries: selectedLanguages.map((language) => ({
+        languageBase: language.base,
+        sourceLanguageCode: language.iso639_3,
+        urls: options.licenses.map((license) => String(buildTatoebaSearchUrl({
+          languageCode: language.iso639_3,
+          license,
+          limit: options.pageSize
+        })))
+      }))
+    };
+  }
+
+  await mkdir(options.outputDirectory, { recursive: true });
+  const dateStamp = capturedAt.slice(0, 10);
+  const fileSummaries = [];
+  const languageSummaries = [];
+  const errors = [];
+
+  for (const language of selectedLanguages) {
+    const result = await collectLanguage(language, options, { ...dependencies, capturedAt });
+    errors.push(...result.errors);
+    const filename = "tatoeba-" + language.base + "-" + dateStamp + ".training.jsonl";
+    const filePath = path.join(options.outputDirectory, filename);
+    const jsonl = result.records.map((record) => JSON.stringify(record)).join("\n");
+    if (result.records.length > 0) {
+      await atomicWrite(filePath, jsonl + "\n", options.overwrite);
+      fileSummaries.push({
+        languageBase: language.base,
+        sourceLanguageCode: language.iso639_3,
+        recordCount: result.records.length,
+        file: filename,
+        fileSha256: createHash("sha256").update(jsonl + "\n", "utf8").digest("hex")
+      });
+    }
+    languageSummaries.push({
+      languageBase: language.base,
+      sourceLanguageCode: language.iso639_3,
+      accepted: result.records.length,
+      skipped: result.skipped,
+      pages: result.pageCount,
+      errors: result.errors.length
+    });
+  }
+
+  const summary = {
+    schemaVersion: "external-corpus-acquisition-summary/1.0.0",
+    status: errors.length === 0 ? "acquired" : "partial-with-errors",
+    source: "tatoeba",
+    sourceApi: tatoeba.apiEndpoint,
+    sourceApiStability: tatoeba.apiStability,
+    sourceRegistry: registry.registryId,
+    purpose: "model-training-only",
+    split: "train-only",
+    acquiredAt: capturedAt,
+    licensesRequested: options.licenses,
+    qualityFilters: tatoeba.qualityFilters,
+    maxPerLanguage: options.maxPerLanguage,
+    pageSize: options.pageSize,
+    languageCountRequested: selectedLanguages.length,
+    totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
+    files: fileSummaries,
+    languages: languageSummaries,
+    errors
+  };
+  const summaryPath = path.join(options.outputDirectory, "tatoeba-" + dateStamp + ".summary.json");
+  await atomicWrite(summaryPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite);
+  return summary;
+}
+
+export function usageText() {
+  return [
+    "Adquisición Tatoeba, solo para entrenamiento:",
+    "  npm run acquire:tatoeba -- --languages=all --max-per-language=2000",
+    "  npm run acquire:tatoeba -- --languages=en,es,pt --cc0-only",
+    "Opciones: --languages=all|códigos, --max-per-language=N, --page-size=N,",
+    "          --delay-ms=N, --cc0-only, --output-dir=RUTA, --dry-run, --overwrite"
+  ].join("\n");
+}
+
+async function main() {
+  const options = parseOptions(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write(usageText() + "\n");
+    return;
+  }
+  const result = await runAcquisition(options);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (result.status === "partial-with-errors") process.exitCode = 1;
+}
+
+const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  main().catch((error) => {
+    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.exitCode = 1;
+  });
+}

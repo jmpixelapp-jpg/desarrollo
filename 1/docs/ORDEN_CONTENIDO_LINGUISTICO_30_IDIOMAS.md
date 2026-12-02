@@ -343,3 +343,10 @@ Se incorporaron 60 ejemplos candidatos originales asistidos por IA en los 30 idi
 
 
 **CI de OWN-BASE-APOLOGY-GRATITUDE-60:** workflow [#46816780039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816780039) success: Área 1 type-check/build PASS y 1224/1224 pruebas; Área 2 1013/1013; Área 3 1556/1556; integración cruzada 23/23. La CI estructural no reemplaza revisión lingüística, derechos ni privacidad.
+
+
+## Entrega posterior — OWN-BASE-ANAPHORA-CATAPHORA-60 (2026-12-02)
+
+Se publicaron 60 ejemplos originales de cohesión referencial para los 30 idiomas base: 30 anafóricos (la expresión retoma un referente ya introducido) y 30 catafóricos (la expresión anticipa un referente posterior). Archivo `data/own-language-packs/drafts/own-original-anaphora-cataphora-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_ANAPHORA_CATAPHORA_60.md`. Cada fila incorpora el texto, el span de la expresión referencial, el span del referente, el tipo de orden discursivo, procedencia original asistida y estados de revisión separados.
+
+La prevalidación estructural comprobó 60 filas, cobertura 30/30, dos clases con 30 filas cada una, 60 IDs y textos únicos y 180 spans UTF-16 alineados. Se añadieron verificador, test y comando `npm run verify:anaphora-cataphora`. El lote permanece como candidato asistido por IA, sin revisión nativa, derechos o privacidad aprobados, sin gold, sin corpus humano y sin integración a manifiestos activos. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.

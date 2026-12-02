@@ -56,7 +56,7 @@ test("cuenta señales ortográficas candidatas originales en las lenguas con mar
     assert.equal(result.status, "markers-observed", language);
     assert.ok(result.observedMarkerCount > 0, language);
     assert.ok(result.distinctObservedMarkerCount > 0, language);
-    assert.ok(result.observedMarkers.every(marker => text.includes(marker)), language);
+    assert.ok(result.observedMarkerCodePoints.every(codePoint => text.includes(String.fromCodePoint(codePoint))), language);
     assert.equal(JSON.stringify(result).includes(text), false, language);
     assert.ok(result.caution.length > 0, language);
   }
@@ -92,10 +92,10 @@ test("distingue presencia de marcadores de ausencia en perfiles con candidatos",
   const negative = assessDeclaredSourceLanguageOrthographicEvidence("es", "El libro está aquí.");
   assert.equal(positive.status, "markers-observed");
   assert.equal(positive.observedMarkerCount, 1);
-  assert.deepEqual(positive.observedMarkers, ["ñ"]);
+  assert.deepEqual(positive.observedMarkerCodePoints, [0x00f1]);
   assert.equal(negative.status, "no-marker-observed");
   assert.equal(negative.observedMarkerCount, 0);
-  assert.deepEqual(negative.observedMarkers, []);
+  assert.deepEqual(negative.observedMarkerCodePoints, []);
 });
 
 test("registra marcadores candidatos repetidos y limita la salida a señales", () => {
@@ -104,7 +104,7 @@ test("registra marcadores candidatos repetidos y limita la salida a señales", (
   assert.equal(result.status, "markers-observed");
   assert.equal(result.observedMarkerCount, 3);
   assert.equal(result.distinctObservedMarkerCount, 2);
-  assert.deepEqual(result.observedMarkers, ["ñ", "Ñ"]);
+  assert.deepEqual(result.observedMarkerCodePoints, [0x00f1, 0x00d1]);
   assert.equal(JSON.stringify(result).includes(text), false);
 });
 
@@ -114,7 +114,7 @@ test("la evaluación por variante incorpora evidencia ortográfica de idioma bas
   assert.equal(result.baseLanguageOrthographicEvidence.language, "es");
   assert.equal(result.baseLanguageOrthographicEvidence.profileId, "es-latin-candidates-v1");
   assert.equal(result.baseLanguageOrthographicEvidence.status, "markers-observed");
-  assert.deepEqual(result.baseLanguageOrthographicEvidence.observedMarkers, ["ñ"]);
+  assert.deepEqual(result.baseLanguageOrthographicEvidence.observedMarkerCodePoints, [0x00f1]);
 });
 
 test("rechaza idiomas y entradas no válidos sin alterar ni normalizar texto", () => {

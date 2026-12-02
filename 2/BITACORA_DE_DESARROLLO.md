@@ -3334,3 +3334,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Validación:** workflow [46856163626](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46856163626), HEAD probado `19c1f6af82fe26438e5e5f0a11bec5e68c5ab901`: build/typecheck de Carpeta 2 y 3 success; suite Carpeta 2 **1.034/1.034 pass, 0 fail**; suite Carpeta 3 **2.224/2.224 pass, 0 fail**; integración 2→3 **16/16 pass**. El observador de DATA-30 procesó **1.649/1.649 documentos completos**, 0 parciales, 433.935 unidades, 1.649 textos únicos y cero discrepancias de escritura/dirección. `letterStructure` informó 291 cartas, tres por tag; `diaryEntryStructure` 194, dos por tag.
 - **Alcance del piloto QA:** `audit:assistant-corpus` terminó success para un piloto separado de 291 muestras (tres por tag); no es una auditoría de los 1.649 escritos DATA-30. La prueba integrada `written-corpus-30` y `DATA-30_ACQUISITION_SUMMARY` son la evidencia del procesamiento de los 1.649 registros.
 - **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.
+
+
+## 2026-12-02 — DATA-75: partes de incidencia originales para los 97 tags
+
+- **Datos añadidos:** 97 partes de incidencia originales, 30 idiomas base y 67 variantes, dos párrafos cada uno.
+- **Archivo:** `data/original-written-corpus-30/written-corpus-30-data75.jsonl`, shard 13.
+- **Géneros/familia:** `original-incident-report`, `original-variant-incident-report`, `structured-report-corpus`.
+- **Preflight:** 97 tags, 97 textos únicos, 97 IDs de documento y fuente, dos párrafos por registro.
+- **Procedencia:** originales del proyecto asistidos por IA; no humanos, no gold, sin terceros, sin traducciones ni semilla compartida.
+- **Preparador:** se amplía a 1.746 registros y 18 por tag, recorriendo cada texto con `acquireSourceText`.
+- **Validación:** CI posterior a estos cambios pendiente; no declarar éxito de build, suite ni adquisición integrada hasta verificarlo.

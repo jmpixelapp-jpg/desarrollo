@@ -2110,3 +2110,10 @@ El workflow global terminó failure por el build independiente de Área 3; las p
 Se añadió una regresión que toma la narración larga del JSONL para cada uno de los 97 tags y aplica seis límites independientes: grafemas (maxGraphemes: 3), unidades (maxUnits: 2), estructura (maxItems: 2), comillas (maxQuoteMarks: 2), candidatos numéricos (maxCandidates: 2) y signos (maxMarks: 1). La prueba espera 582 casos de capa (97 × 6), todos con estado partial, rango UTF-16 válido, inicio igual a processedTextUnits y cola literal exacta al final de la entrada.
 
 Los fixtures técnicos de comillas/números/puntuación se usan solo para activar presupuestos de software y no se incorporan al corpus. Paquete 0.28.0. CI pendiente de medición; no declarar aprobados los 582 casos antes del resultado real. Sin cambios a corpus, gates ni fase de interpretación.
+
+
+### DATA-63 — cierre CI de seis presupuestos independientes por tag
+
+Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230), snapshot `6f86cdb4d75f97c8593b6c190dd9f1e86fa7e062): **582/582 comprobaciones de capa pass**; cada una de las 97 narraciones probó presupuestos para grafemas, unidades, estructura, comillas, números y puntuación. Typecheck/build de Área 2 success; suite Área 2 **1.023/1.023 pass, 0 fail**; auditoría QA 30/97 success. La adquisición general procesó 582/582 escritos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección.
+
+El workflow general acabó failure por el build independiente de Área 3; sus pruebas y la integración se omitieron por esa dependencia. No se modificó Área 3. Este resultado prueba límites técnicos y colas, no calidad lingüística, gold, RUNTIME-30 ni puertas G-DATA/G-EXTRACT; interpretación BLOQUEADA.

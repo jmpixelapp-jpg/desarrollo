@@ -143,7 +143,7 @@ function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextE
 }
 function splitSentences(text: string): Array<{start:number; end:number}> {
   const result: Array<{start:number;end:number}> = [];
-  const re = /[^.!?。！？؟۔॥]+(?:[.!?。！？؟۔॥]+|$)/gu;
+  const re = /[^.!?。！？؟۔॥।]+(?:[.!?。！？؟۔॥।]+|$)/gu;
   for (const match of text.matchAll(re)) {
     const raw = match[0];
     const leading = raw.search(/\S/u);

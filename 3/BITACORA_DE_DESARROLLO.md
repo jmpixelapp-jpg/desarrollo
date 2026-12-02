@@ -1014,3 +1014,11 @@
 - Se generalizó la prioridad de expresión completa: un candidato se suprime si su tramo está completamente contenido en el tramo de una expresión léxica más larga. Se mantienen las colisiones de categorías sobre el mismo tramo y las pistas distintas y adyacentes.
 - Se añadieron dos pruebas sintéticas: supresión de ambas subcadenas tailandesas y conservación de `may` + `must` como pistas adyacentes independientes.
 - Motor y pruebas publicados; documentación, estado y bitácora actualizados. No se ejecutaron tests/build/typecheck. CI pendiente de consulta.
+
+
+## 2026-12-02 — auditoría de subexpresiones danesas y tailandesas
+
+- Se compararon las formas de los 30 inventarios para localizar candidatos literales contenidos en expresiones más largas. La búsqueda sirve para generar casos de regresión, no para afirmar equivalencia semántica.
+- Se añadieron pruebas para danés `må gerne` (permiso) frente a `må` y tailandés `เป็นไปได้` (posibilidad) frente a `ได้`; en ambos casos prevalece la expresión completa.
+- Se añadió un control danés `måske` para asegurar que el prefijo `må` no se detecta como candidato independiente dentro de una palabra con límites ortográficos convencionales.
+- Los tests son sintéticos y no se ejecutaron localmente. CI, build y typecheck no están confirmados.

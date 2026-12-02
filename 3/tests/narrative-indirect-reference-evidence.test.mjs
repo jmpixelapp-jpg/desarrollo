@@ -56,6 +56,10 @@ test("rejects altered evidence, mixed projects, duplicate claims and self-relati
     snapshots: [a, b], claims: [{ ...valid,
       sourceEvidence: { ...valid.sourceEvidence, excerpt: "otra" } }]
   }), /snapshot|offsets|fragmento/u);
+  const foreign = { ...snapshot("es", "doc-c", "Other text."), projectId: "foreign-project" };
+  assert.throws(() => validateNarrativeIndirectReferenceEvidence({
+    snapshots: [a, foreign], claims: []
+  }), /mezclar proyectos/u);
   assert.throws(() => validateNarrativeIndirectReferenceEvidence({
     snapshots: [a, b], claims: [valid, valid]
   }), /claimId duplicado/u);

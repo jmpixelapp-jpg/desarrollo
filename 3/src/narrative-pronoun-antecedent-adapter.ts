@@ -9,6 +9,7 @@ export interface NarrativePronounCandidate {
   readonly entityKind: string;
   readonly matchedForm: string;
   readonly matchType: "canonical-name" | "alias";
+  readonly matchTypeVerification: "upstream-unverified";
   readonly mentionEvidence: TextEvidence;
   readonly distanceInUtf16: number;
   readonly grammaticalCompatibility: "not-assessed";
@@ -192,6 +193,7 @@ function adaptFinding(
       entityKind: candidate.entityKind,
       matchedForm: candidate.mention.matchedForm,
       matchType: candidate.mention.matchType,
+      matchTypeVerification: "upstream-unverified" as const,
       mentionEvidence,
       distanceInUtf16: candidate.distanceInUtf16 as number,
       grammaticalCompatibility: "not-assessed" as const
@@ -324,6 +326,7 @@ export function adaptNarrativePronounAntecedents(
     }),
     limitations: Object.freeze([
       "Los candidatos proceden de antecedentes nominales explícitos de Carpeta 2 y no demuestran correferencia.",
+      "matchType (canonical-name o alias) se conserva como etiqueta declarada por el extractor upstream; matchTypeVerification es upstream-unverified porque este adaptador no valida la relación entre alias y personaje.",
       "La compatibilidad gramatical permanece not-assessed; no se infieren género, número, persona ni función sintáctica.",
       "Los resultados ambiguous y unresolved se conservan; no se selecciona ni inventa una identidad.",
       "La evidencia se valida contra el proyecto, documento, revisión y texto exactos; los offsets UTF-16 originales se conservan.",

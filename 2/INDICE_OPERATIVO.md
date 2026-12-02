@@ -73,3 +73,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Ficha de desarrollo y resultados](docs/DATA_53_ORIGINAL_WRITTEN_CORPUS_30.md): métricas CI confirmadas (60/60 completos, 12.252 unidades, 0 conflictos de escritura/dirección).
 - Ejecutar: `npm --prefix 2 run prepare:written-corpus-30`.
 - Prioridad continua: ampliar géneros, longitudes y escritos independientes para variantes; no esperar corpus humano certificado para continuar.
+
+
+## DATA-54 — ampliación a 120 escritos y cuatro géneros
+- [Corpus original](data/original-written-corpus-30/README.md): cuatro géneros por cada uno de los 30 idiomas base (120 escritos).
+- [Ficha DATA-54](docs/DATA_54_FOUR_GENRE_WRITTEN_CORPUS_30.md): ampliación de prosa narrativa, diálogo, descripción y correspondencia.
+- [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): distribución por los 30 códigos base.
+- Ejecutar: `npm --prefix 2 run prepare:written-corpus-30`.
+- Siguiente prioridad: escritos originales independientes para los 97 tags regionales y mayor variedad de longitudes y géneros. No reetiquetar ni traducir escritos base para simular variantes.

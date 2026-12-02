@@ -24,7 +24,7 @@ test("recognizes unambiguous English before/after cues conservatively",()=>{
  assert.equal(report.sentences[result.relations[0].cue.sentenceIndex].evidence.excerpt,"Later, she left.");
 });
 test("recognizes simultaneous markers only as candidates, never as causal links",()=>{
- const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la ventana. Mientras tanto, Leo preparó café."));
+ const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la ventana. Mientras tanto, Leo abrió la puerta."));
  assert.equal(result.relations.length,1);
  assert.equal(result.relations[0].relation,"simultaneous");
  assert.equal(result.relations[0].status,"candidate");

@@ -28,7 +28,8 @@ function requireCanonicalId(value: unknown, label: string): asserts value is str
     throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
   }
 }
-\nfunction sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
+
+function sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
   return a.projectId === b.projectId && a.documentId === b.documentId &&
     a.revision === b.revision && a.start === b.start && a.end === b.end &&
     a.excerpt === b.excerpt;
@@ -68,7 +69,9 @@ export function connectNarrativePronounsToEvents(input: {
       !input.entityLinkReport || !Array.isArray(input.entityLinkReport.links)) {
     throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
   }
-  const { snapshot, signalReport, entityLinkReport } = input;\n  requireCanonicalId(snapshot.projectId, "snapshot.projectId");\n  requireCanonicalId(snapshot.documentId, "snapshot.documentId");
+  const { snapshot, signalReport, entityLinkReport } = input;
+  requireCanonicalId(snapshot.projectId, "snapshot.projectId");
+  requireCanonicalId(snapshot.documentId, "snapshot.documentId");
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }
@@ -86,11 +89,22 @@ export function connectNarrativePronounsToEvents(input: {
     eventById.set(event.id, event);
   }
   const linksByEvent = new Map<string, typeof entityLinkReport.links[number][]>();
+  const linkKeys = new Set<string>();
   for (const link of entityLinkReport.links) {
     if (!link || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
         !link.entityId.trim() || link.entityKind !== "character") {
       throw new TypeError("Enlace evento-entidad mal formado; se requiere una entidad personaje.");
     }
+    requireCanonicalId(link.eventId, "link.eventId");
+    requireCanonicalId(link.entityId, "link.entityId");
+    const linkKey = JSON.stringify([link.eventId, link.entityId,
+      link.mentionEvidence?.projectId, link.mentionEvidence?.documentId,
+      link.mentionEvidence?.revision, link.mentionEvidence?.start,
+      link.mentionEvidence?.end]);
+    if (linkKeys.has(linkKey)) {
+      throw new RangeError("El informe repite un enlace evento-entidad idéntico.");
+    }
+    linkKeys.add(linkKey);
     const event = eventById.get(link.eventId);
     if (!event || !sameEvidence(link.eventEvidence, event.evidence) ||
         !validEvidence(link.mentionEvidence, snapshot) ||
@@ -119,7 +133,8 @@ export function connectNarrativePronounsToEvents(input: {
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
     }
-    requireCanonicalId(reference.findingId, "reference.findingId");\n    findingIds.add(reference.findingId);
+    requireCanonicalId(reference.findingId, "reference.findingId");
+    findingIds.add(reference.findingId);
     const candidateEntityIds = reference.candidates.map(candidate => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character" || !validEvidence(candidate.mentionEvidence, snapshot) ||
@@ -128,7 +143,8 @@ export function connectNarrativePronounsToEvents(input: {
           candidate.mentionEvidence.excerpt.normalize("NFC").toLowerCase() !== candidate.matchedForm.normalize("NFC").toLowerCase()) {
         throw new TypeError("Candidato pronominal de personaje mal formado o con evidencia ajena al snapshot.");
       }
-      requireCanonicalId(candidate.entityId, "candidate.entityId");\n      return candidate.entityId;
+      requireCanonicalId(candidate.entityId, "candidate.entityId");
+      return candidate.entityId;
     });
     if (new Set(candidateEntityIds).size !== candidateEntityIds.length ||
         (reference.candidateStatus === "single-candidate" && candidateEntityIds.length !== 1) ||

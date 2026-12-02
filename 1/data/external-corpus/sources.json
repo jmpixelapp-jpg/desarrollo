@@ -126,7 +126,10 @@
         {
           "base": "fa",
           "name": "Persian",
-          "iso639_3": "fas"
+          "iso639_3": "fas",
+          "tatoebaCode": "pes",
+          "tatoebaLanguageName": "Persian (Western/Farsi)",
+          "mappingNote": "Tatoeba indexes Western Persian/Farsi as the individual language code pes; fas is the ISO 639-3 macrolanguage code and is not accepted as an individual Tatoeba language. This mapping is narrower than all Persian varieties."
         },
         {
           "base": "id",
@@ -201,7 +204,8 @@
       "notes": [
         "Language-code mappings must be confirmed by live API responses; unsupported codes are reported, never silently remapped.",
         "The initial importer retrieves sentence text only, not translations or audio.",
-        "Every acquired record remains attributable to its source sentence and license."
+        "Every acquired record remains attributable to its source sentence and license.",
+        "Source-specific Tatoeba language codes may differ from the project's ISO 639-3 macrolanguage code; use tatoebaCode when present and retain the project base separately."
       ]
     },
     {

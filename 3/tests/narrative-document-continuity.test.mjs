@@ -112,3 +112,12 @@ test("rejects identifiers with surrounding whitespace instead of creating split 
   assert.throws(() => run([paddedDocument]), /identificador canónico/u);
   assert.throws(() => run([doc("chapter-1", "Ana llegó.", [{ entityId: "ana", start: 0 }])], " p "), /identificador canónico/u);
 });
+
+
+test("rejects partially overlapping mention ranges, not only exact duplicates", () => {
+  const entry = doc("chapter-1", "Ana llegó.", [
+    { entityId: "ana", start: 0 },
+    { entityId: "other", start: 1 }
+  ]);
+  assert.throws(() => run([entry]), /no pueden solaparse/u);
+});

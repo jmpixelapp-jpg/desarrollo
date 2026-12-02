@@ -370,3 +370,8 @@ Se incorporó `own-original-character-relationship-trust-evolution-60-v0.1.0.jso
 ## Cambio temporal de roles narrativos (2026-12-02)
 
 Se añadió `own-original-character-role-change-60-v0.1.0.jsonl`: 60 registros para los 30 idiomas base, un rol inicial y una sustitución explícita por idioma. Cada pareja conserva `entityId` y `timelineId`, pero cambia `roleId` y enlaza el rol previo. Ficha `docs/OWN_ORIGINAL_CHARACTER_ROLE_CHANGE_60.md`; comando `npm --prefix 1 run verify:character-role-change`. Borradores candidatos IA, pendientes de revisión competente, derechos y privacidad, fuera de los manifiestos activos.
+
+
+## Símiles y metáforas (2026-12-02)
+
+Se añadió `own-original-simile-metaphor-60-v0.1.0.jsonl`: 60 ejemplos en 30 idiomas base (30 símiles y 30 metáforas). Cada registro incluye oración, segmentos figurativos y spans UTF-16; el símil además conserva el marcador comparativo. Ficha `docs/OWN_ORIGINAL_SIMILE_METAPHOR_60.md`; comando `npm --prefix 1 run verify:simile-metaphor`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.

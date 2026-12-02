@@ -75,14 +75,20 @@ function validEvidence(e: NarrativeEventCandidate["evidence"]): boolean {
     !(e.excerpt.length > 0 && e.excerpt.charCodeAt(e.excerpt.length - 1) >= 0xd800 &&
       e.excerpt.charCodeAt(e.excerpt.length - 1) <= 0xdbff);
 }
-function classifyCue(value: string): NarrativeTemporalRelation {
+function classifyCue(value: string, language: NarrativeSignalReport["language"]): NarrativeTemporalRelation {
   const normalized = value.normalize("NFC").toLocaleLowerCase();
+  const languageMarkers = new Set(NARRATIVE_RELATION_TEMPORAL_MARKERS[language]
+    .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
+  const simultaneousMarkers = new Set(NARRATIVE_SIMULTANEOUS_MARKERS[language]
+    .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
+  if (!languageMarkers.has(normalized)) return "unresolved";
   const matches = (Object.keys(CUES) as NarrativeTemporalRelation[])
     .filter(relation => relation !== "unresolved" &&
-      CUES[relation].some(cue => cue.normalize("NFC").toLocaleLowerCase() === normalized));
+      CUES[relation].some(cue => cue.normalize("NFC").toLocaleLowerCase() === normalized) &&
+      (relation !== "simultaneous" || simultaneousMarkers.has(normalized)));
   if (matches.length === 0) return "unresolved";
   // "después" is context-sensitive in Spanish; retain uncertainty instead of guessing.
-  if (normalized === "después") return "unresolved";
+  if (language === "es" && normalized === "después") return "unresolved";
   if (matches.length > 1) return "unresolved";
   return matches[0]!;
 }

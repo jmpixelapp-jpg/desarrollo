@@ -170,3 +170,15 @@ Borradores originales asistidos por IA, no corpus humano/empírico ni gold. Revi
 - `OWN-BASE-CONCESSIVE-PURPOSE-60`: workflow [#46803023046](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803023046), commit `3c1838e67b9359f536506c8e2f335f6af617be59`. Typecheck/build Carpeta 1 **PASS**; suite Carpeta 1 **1168/1168 PASS**; cuatro tests específicos del lote aprobados.
 
 Los dos workflows globales concluyeron FAILURE en el typecheck de Carpeta 3; no se ejecutaron los pasos posteriores de esa área. Las pruebas de Carpeta 1 permanecieron verdes. Los 120 registros añadidos se contabilizan como contenido original borrador, no como corpus empírico, gold ni recursos aprobados.
+
+
+
+## Entrega posterior — OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60 — 2026-12-01
+
+Se publicaron 60 oraciones originales candidatas en `data/own-language-packs/drafts/own-original-information-structure-reported-speech-60-v0.1.0.jsonl`: 30 estructuras tópico–comentario y 30 ejemplos de discurso referido indirecto, exactamente dos registros por idioma base. La ficha está en `docs/OWN_ORIGINAL_INFORMATION_STRUCTURE_REPORTED_SPEECH_60.md`.
+
+La prevalidación previa a la publicación comprobó 60 filas, 30/30 idiomas, 60 IDs únicos y correspondencia de todos los spans con sus subcadenas mediante offsets UTF-16. Se registró un tamaño de 99.131 bytes UTF-8. Se incorporaron verificador y pruebas en `scripts/verify-own-information-structure-reported-speech-60.mjs` y `tests/own-information-structure-reported-speech-60.test.mjs`, con el comando `npm run verify:information-structure-reported-speech`.
+
+No se ejecutaron Node.js/npm, typecheck, build, pruebas ni CI desde esta sesión; el resultado anterior es únicamente la comprobación estructural ejecutada durante la generación. Todo el contenido sigue en estado `assistant-authored-original-draft`, con revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a paquetes.
+
+**Siguiente lote propuesto:** 30 construcciones de foco contrastivo/realce informativo y 30 preguntas indirectas o interrogativas subordinadas, una de cada clase por idioma base. Comprobar inventario e IDs antes de redactar; no duplicar este lote.

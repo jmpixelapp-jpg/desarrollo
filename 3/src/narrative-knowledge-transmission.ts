@@ -67,7 +67,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   if(e.status==="ambiguous")status="ambiguous-transfer";
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
   else {
-   const candidates=normalized.filter(x=>x.scoped===sourceScoped&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
+   const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
    const before=candidates.filter(x=>cmp(x,transfer)<0);
    const ambiguousBefore=before.filter(x=>x.event.status==="ambiguous");
    prior=before.filter(x=>x.event.status==="supported").sort((a,b)=>cmp(b,a))[0];

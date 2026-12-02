@@ -1,0 +1,32 @@
+# Puente multilingüe de acontecimiento a participante
+
+**Versión:** 0.2.0  
+**Módulo:** `src/multilingual-event-participant-bridge.ts`  
+**Área:** 3 / COMPRENSIÓN-30.
+
+## Propósito
+
+Cruzar enlaces previos de coocurrencia acontecimiento–entidad con relaciones explícitas entidad–dependencia. El enlace se limita a la misma entidad y al mismo span literal de mención. La coocurrencia sigue siendo candidata y no prueba que la entidad desempeñe un papel semántico en el acontecimiento.
+
+## Cambio de contrato
+
+La función `bridgeMultilingualEventsToParticipants` ahora exige `snapshot: DocumentSnapshot`. El snapshot debe coincidir en proyecto, documento y revisión con el informe de dependencias. Se elevó el contrato de 0.1.0 a 0.2.0.
+
+## Validación
+
+- Valida identidad canónica del snapshot y su correspondencia con el informe de dependencias.
+- Contrasta `eventEvidence`, `mentionEvidence` y `participant mentionEvidence` contra `snapshot.text.slice(start, end)`.
+- Rechaza evidencia fuera de límites, de otra revisión o con excerpt falsificado aunque tenga la longitud correcta.
+- Valida IDs, campos de rol, estado de expresión, `evidenceMatch` y procedencia de cada enlace de dependencia antes del emparejamiento.
+- Solo enlaza una coincidencia única por entidad y evidencia exacta; coincidencias múltiples permanecen sin asignar.
+- Conserva por separado función sintáctica, voz y rol semántico anotado. No infiere agencia, causalidad ni correferencia.
+
+## Pruebas añadidas
+
+Los fixtures sintéticos cubren coincidencia exacta, ambigüedad, relaciones no emparejadas, snapshots discordantes, evidencia de otro documento, menciones fuera del evento, excerpts falsificados, procedencia ausente, IDs no canónicos y DTOs de dependencia mal formados.
+
+**Ejecución:** pruebas añadidas, todavía no ejecutadas en este entorno. No se declara build, typecheck ni CI aprobados.
+
+## Límites
+
+La validación acredita que los spans coinciden literalmente con el snapshot suministrado; no demuestra que las etiquetas sintácticas o semánticas sean lingüísticamente correctas. Los fixtures sintéticos no constituyen corpus humano ni validación de cobertura para los 30 idiomas.

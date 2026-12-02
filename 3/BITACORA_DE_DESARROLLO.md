@@ -66,3 +66,10 @@
 - Se añadió una prueba de integración sintética para los 30 idiomas objetivo: dos candidatos de acontecimiento separados por un marcador propio de simultaneidad; se exige relación `simultaneous` y estado `candidate`, sin inferir causalidad.
 - Los textos de la prueba son originales/sintéticos. Esta comprobación verifica coherencia interna entre los dos catálogos y la tubería, no calidad idiomática validada por hablantes ni comprensión completa.
 - Commits: `50f84f6e8746f26147b9b70b9f028875dd8379df`, `fd238e72bf31cb22573a49806f41a03bbde3fd90`. CI pendiente.
+
+
+## 2026-12-02 — corrección de duplicación de marcadores temporales
+
+- La CI de la matriz sintética de simultaneidad detectó un caso concreto en chino: el marcador `与此同时` estaba presente tanto en el léxico temporal base como en el catálogo ampliado, y el recolector lo emitía dos veces. El motor de relaciones generaba por ello dos relaciones para una sola evidencia.
+- Se corrigió el recolector para deduplicar términos antes de buscar coincidencias y se añadió una regresión que exige una sola señal temporal para ese marcador. La prueba multilingüe de relaciones conserva la expectativa de una sola relación por marcador.
+- Commits: `4b8a1c3c6d037d361c40a8c395c4f274b5a6ecf3`, `bce3de64d6c1625afd9f0cc823581be1ecafa5e8`. CI nueva pendiente; el fallo anterior no se oculta y queda documentado.

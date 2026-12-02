@@ -114,3 +114,12 @@ El resultado es un perfil de escritura reproducible por runtime, no una etiqueta
 Se añadieron cuatro casos a `tests/unicode-script-profile.test.mjs` para pares embedding/isolate anidados, PDF/PDI sin apertura, aperturas no cerradas, cierre implícito por PDI y marcas LRM/RLM. La suite focalizada pasa de 17 a 21 casos declarados. El commit de la implementación es `1c3f558e761dcb70d6cdee29f4ae2bd7afff572c`; el commit de pruebas es `ebcb42bc9da0e935220959d68705e9b3be871f2b`.
 
 **CI del cambio:** [Cross-area contract integration #46801123633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801123633) — en ejecución al documentar esta actualización. No marcar las cuatro pruebas como aprobadas hasta que el workflow termine y se inspeccione el paso de suite de Carpeta 1.
+
+
+## Resultado CI de la auditoría bidi — 2026-12-02
+
+El workflow [Cross-area contract integration #46801357232](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801357232), ejecutado sobre la revisión 2bd2f93b042d7a2640296337af37582f49469ea6, completó con éxito los pasos **Type-check and build Folder 1 independently** y **Run Folder 1 unit suite**. Por tanto, la compilación del módulo y los cuatro casos añadidos de auditoría quedaron incluidos en una suite de Área 1 aprobada.
+
+El workflow completo no terminó en éxito: falló el typecheck de Carpeta 3 y, por su dependencia, se omitieron interpretación e integración posterior. No atribuir ese fallo a Carpeta 1 ni describir el workflow global como verde.
+
+En la misma revisión se corrigió el verificador anterior de relativas/completivas: sus plantillas JavaScript tenían escapes literales de backtick/interpolación que impedían cargar su suite. El arreglo está en el commit 5d4108dff73ede1f5cccbefaebb938f21e6dcc77; la suite de Carpeta 1 aprobada ya incluye esa corrección.

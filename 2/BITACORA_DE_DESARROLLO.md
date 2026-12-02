@@ -3217,3 +3217,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Documentación:** ficha DATA-66, README de carpeta y corpus, matriz, instrucciones, prioridad P0, plan y estado.
 - **Validación:** CI [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784): adquisición 873/873 completa, 0 parciales, 201.338 unidades, 0 mismatches de escritura/dirección; Área 2 build/typecheck success, suite 1.026/1.026 pass y QA 30/97 success. El workflow global falló por el build independiente de Área 3; sus tests e integración quedaron omitidos.
 - **Procedencia:** originales asistidos por IA, no humanos/no gold, sin terceros. No se incrementan gates humanos/gold ni se inicia interpretación.
+
+## 2026-12-02 — DATA-67: tercer diálogo original en los 97 tags
+
+- **Producción:** 97 escenas dialogales únicas, una por tag; 30 base y 67 regionales; cuatro intervenciones por texto. Sin traducción desde una escena común ni contenido de terceros.
+- **Corpus objetivo:** 970 escritos únicos, 300 base + 670 regionales, diez por tag; familia literaria 679, familia dialogal 291.
+- **Datos:** quinto shard `written-corpus-30-data67.jsonl`; géneros `original-dialogue-3` y `original-variant-dialogue-3`.
+- **Código:** paquete 0.32.0; preparador lee cinco shards, exige diez escritos/tag y mide `dialogueStructure` (291, tres por tag).
+- **Pruebas:** lector común de cinco shards; cobertura 97/97; unicidad de IDs/source IDs/textos; cuatro intervenciones; género/familia y procedencia.
+- **Documentación:** ficha DATA-67, README, matriz, prioridad, instrucciones, plan y estado.
+- **Validación:** CI pendiente; no dar por aprobadas las 970 entradas hasta revisar el workflow.
+- **Procedencia:** contenido original asistido por IA, no humano/no gold, sin terceros; no iniciar interpretación.

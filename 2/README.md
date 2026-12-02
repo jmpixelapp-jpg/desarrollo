@@ -51,3 +51,6 @@ DATA-72 está conectado a diez shards: 1.455 registros, 97 entradas de diario y 
 
 
 El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97 textos únicos, 97 IDs de documento y 97 IDs de fuente nuevos, dos párrafos por entrada y cero colisiones con los 1.455 textos previos. No declarar procesamiento hasta CI.
+
+
+- [DATA-77 — avisos públicos originales en 97 tags](docs/DATA_77_ORIGINAL_PUBLIC_NOTICES_97_TAGS.md)

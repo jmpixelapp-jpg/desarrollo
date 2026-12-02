@@ -1715,3 +1715,47 @@ Cada tag incorpora un acta de reunión original y pasa de 18 a **19 escritos**. 
 | 97 | ta | `ta-SG` | 19 |
 
 Resumen: 30/30 idiomas base, 97/97 tags, 30 actas base y 67 regionales. Corpus: 1.843 escritos (570 base + 1.273 regionales). Familia nueva: 97 registros `meeting-minutes-corpus`. Procedencia sintética asistida por IA, no humana/no gold y sin terceros. CI DATA-76 confirmado: runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success.
+
+
+---
+
+## DATA-77 — aviso público original por cada tag (2026-12-02)
+
+Se incorporan 97 avisos públicos originales en el shard DATA-77. La distribución comprobada directamente desde el JSONL es:
+
+| Idioma base | Tags | Tags incluidos |
+|---|---:|---|
+| en | 5 | `en`, `en-US`, `en-GB`, `en-CA`, `en-AU` |
+| zh | 9 | `zh`, `zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK` |
+| es | 5 | `es`, `es-ES`, `es-MX`, `es-AR`, `es-419` |
+| fr | 4 | `fr`, `fr-FR`, `fr-CA`, `fr-BE` |
+| de | 4 | `de`, `de-DE`, `de-AT`, `de-CH` |
+| ru | 3 | `ru`, `ru-RU`, `ru-UA` |
+| ja | 2 | `ja`, `ja-JP` |
+| pt | 3 | `pt`, `pt-BR`, `pt-PT` |
+| it | 3 | `it`, `it-IT`, `it-CH` |
+| ar | 5 | `ar`, `ar-EG`, `ar-SA`, `ar-MA`, `ar-AE` |
+| ko | 3 | `ko`, `ko-KR`, `ko-KP` |
+| nl | 3 | `nl`, `nl-NL`, `nl-BE` |
+| hi | 2 | `hi`, `hi-IN` |
+| bn | 3 | `bn`, `bn-BD`, `bn-IN` |
+| ur | 3 | `ur`, `ur-PK`, `ur-IN` |
+| tr | 2 | `tr`, `tr-TR` |
+| pl | 2 | `pl`, `pl-PL` |
+| sv | 3 | `sv`, `sv-SE`, `sv-FI` |
+| fa | 3 | `fa`, `fa-IR`, `fa-AF` |
+| id | 2 | `id`, `id-ID` |
+| vi | 2 | `vi`, `vi-VN` |
+| el | 3 | `el`, `el-GR`, `el-CY` |
+| he | 2 | `he`, `he-IL` |
+| uk | 2 | `uk`, `uk-UA` |
+| ro | 3 | `ro`, `ro-RO`, `ro-MD` |
+| cs | 2 | `cs`, `cs-CZ` |
+| th | 2 | `th`, `th-TH` |
+| da | 2 | `da`, `da-DK` |
+| no | 6 | `no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO` |
+| ta | 4 | `ta`, `ta-IN`, `ta-LK`, `ta-SG` |
+
+**Inventario esperado tras integrar DATA-77:** 1.940 escritos únicos, 600 base y 1.340 regionales; 20 por tag. La familia `public-notice-corpus` contiene 97 avisos: 30 base y 67 regionales; cada aviso consta de dos párrafos y al menos 100 puntos de código. El preparador comprueba también catálogo, IDs, source IDs, hashes de texto y metadatos de procedencia antes de adquirir los 1.940 textos.
+
+Procedencia: originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción de un texto semilla. No son muestras certificadas por hablantes nativos y no habilitan gates de calidad ni la fase de interpretación. CI DATA-77 pendiente de resultado sobre el SHA corregido.

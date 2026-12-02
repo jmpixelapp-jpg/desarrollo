@@ -3356,3 +3356,13 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Preparador:** 1.843 registros, diecinueve por tag, adquisición de cada acta mediante `acquireSourceText`.
 - **CI:** runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success; typecheck/build, suites, auditoría QA 30/97 e integración 2→3 aprobados.
 - **Procedencia:** contenido original asistido por IA, no humano/no gold, sin contenido de terceros.
+
+
+## 2026-12-02 — DATA-77: avisos públicos originales en los 97 tags
+
+- Shard incorporado: `data/original-written-corpus-30/written-corpus-30-data77.jsonl`, 97 documentos; 30 códigos base + 67 variantes, 97 tags únicos.
+- Se integró el shard en el preparador de corpus; familia `public-notice-corpus`, géneros `original-public-notice` / `original-variant-public-notice`; comprobación de dos párrafos y longitud mínima de 100 puntos de código.
+- El total objetivo pasa de 1.843 a 1.940: 600 base, 1.340 regionales, 20 por tag. Se actualizaron las pruebas de inventario, la prueba integrada y el registro maestro.
+- Metadatos: creación original asistida por IA; no humano, no gold, sin terceros, sin traducción reutilizada. No certifica dialectos ni altera gates empíricos.
+- Commit de integración: `074a3245cc6feedccfe9c15b216820a4781c43c3`; corrección de fixture de narraciones largas: `f6e3630b80179178ad62669673e98af2f7772977`.
+- Estado CI al documentar: en ejecución para el commit corregido; el resultado del lote permanece PENDIENTE hasta leer la ejecución completa.

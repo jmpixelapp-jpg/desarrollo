@@ -1,3 +1,15 @@
+# ACTUALIZACIÓN PRIORITARIA — DATA-77 (2026-12-02)
+
+- El shard `data/original-written-corpus-30/written-corpus-30-data77.jsonl` añade **97 avisos públicos originales**, uno para cada tag de los **30 idiomas base / 97 tags**.
+- El inventario actualizado es **1.940 escritos**: 600 base y 1.340 regionales; 20 escritos por tag.
+- La familia nueva es `public-notice-corpus`; géneros `original-public-notice` y `original-variant-public-notice`.
+- El preparador de `scripts/prepare-written-corpus-30.mjs` debe ser el camino de adquisición integral; pruebas en `tests/written-corpus-30.test.mjs`. Verificar 97/97 tags, unicidad de IDs/textos, dos párrafos, mínimo 100 puntos de código, procedencia e integración mediante `acquireSourceText`.
+- Procedencia honesta: asistidos por IA, `humanAuthored:false`, `goldStatus:not-gold`, sin terceros, no elegibles para intake como corpus humano/gold. Las variantes no son certificación dialectal.
+- CI de DATA-77: pendiente hasta inspeccionar las ejecuciones ligadas al commit integrado. No declarar el lote validado antes de confirmar 1.940/1.940 completos y 0 parciales.
+- Mantener el trabajo exclusivamente en `2/`; no iniciar interpretación ni elevar G-DATA-30/G-EXTRACT-30 por añadir muestras sintéticas propias.
+
+---
+
 ## CONTINUIDAD INMEDIATA — DATA-76 (2026-12-02)
 
 DATA-76 incorpora 97 actas de reunión originales: 30 base y 67 regionales. Cada texto tiene dos párrafos, IDs propios y se redactó directamente para su idioma/tag, sin traducciones reutilizadas ni semilla compartida. Preflight del lote: 97/97 tags, textos e IDs únicos.

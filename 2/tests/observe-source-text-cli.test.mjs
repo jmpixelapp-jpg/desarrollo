@@ -43,7 +43,7 @@ const LANGUAGE_SAMPLES = [
   ["uk", "Україна живе.", "cyrillic"],
   ["ro", "Știință nouă.", "latin"],
   ["cs", "Příliš žluťoučký.", "latin"],
-  ["th", "ภาษาไทยวันนี้", "thai"],
+  ["th", "ภาษาไทยวันนี้.", "thai"],
   ["da", "Rødgrød smager.", "latin"],
   ["no", "Bokmål tekst.", "latin"],
   ["ta", "தமிழ் மொழி.", "tamil"]

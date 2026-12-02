@@ -298,3 +298,9 @@
 - Si una misma oración contiene varios marcadores temporales, cada vínculo se conserva como `unresolved` y `ambiguous`, en vez de escoger arbitrariamente una lectura.
 - Se añadieron dos regresiones sintéticas para diálogo citado y marcadores competidores. Publicadas en GitHub; no se ejecutaron localmente en esta sesión.
 - Estos controles no resuelven la semántica del discurso indirecto ni el alcance pragmático; solo evitan afirmaciones cronológicas injustificadas.
+
+## 2026-12-02 — integridad del contexto pronominal de acontecimientos
+
+- Se corrigieron cinco secuencias `\\n` literales incrustadas en `narrative-pronoun-event-context.ts`, que impedían interpretar el archivo como TypeScript válido.
+- Se añadió una clave compuesta por acontecimiento, entidad y rango documental de mención para rechazar enlaces evento-entidad idénticos antes de agregarlos al contexto pronominal. También se validan como identificadores canónicos `link.eventId` y `link.entityId`.
+- Cambio publicado en el commit `d8630e375ee9d6eb3c62ac76dfd275481cec7207`. La prueba de regresión de enlaces duplicados ya existe en `narrative-pronoun-event-context.test.mjs`; no se afirma que haya sido ejecutada localmente. CI pendiente de comprobación.

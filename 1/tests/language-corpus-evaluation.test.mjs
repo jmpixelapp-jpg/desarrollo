@@ -362,6 +362,7 @@ test("evalúa recuperación gold de zh-Hans y zh-Hant sin inferir etiquetas terr
       record(simplified, {
         recordId: "zh-hans-01",
         sourceDocumentReference: "source:zh-hans",
+        contentSha256: "b".repeat(64),
         goldBaseLanguages: ["zh"],
         goldVariantTags: ["zh-Hans"],
         observedScripts: ["Hani"],
@@ -370,6 +371,7 @@ test("evalúa recuperación gold de zh-Hans y zh-Hant sin inferir etiquetas terr
       record(traditional, {
         recordId: "zh-hant-01",
         sourceDocumentReference: "source:zh-hant",
+        contentSha256: "c".repeat(64),
         goldBaseLanguages: ["zh"],
         goldVariantTags: ["zh-Hant"],
         observedScripts: ["Hani"],

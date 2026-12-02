@@ -261,12 +261,19 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-dialogue-participant-resolution.host-invocation" &&
     item !== "narrative-graph.transactional-host-storage-port" &&
     item !== "narrative-graph.versioned-cross-family-envelope.programmatic"
+    && item !== "source-surface.scalar-script-and-direction-signals"
+    && item !== "source-surface.grapheme-spans-utf16"
+    && item !== "source-surface.document-structure"
+    && item !== "source-surface.orthographic-unit-candidates"
+    && item !== "source-surface.quote-boundaries"
+    && item !== "source-surface.numeric-sequences"
+    && item !== "source-surface.punctuation-spans"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.27");
+  assert.equal(adapter.version, "0.12.28");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
@@ -293,6 +300,12 @@ test("matches the adapter's extraction capabilities and canonical input contract
     projectId: "novel-a",
     documentIds: ["chapter-1"],
     operation: "narrative-execution-run"
+  }));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "source-surface-acquisition-operation-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "source-surface-acquisition"
   }));
 });
 

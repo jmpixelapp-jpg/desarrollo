@@ -35,3 +35,12 @@
 - Exportado desde `3/src/index.ts`. Pruebas sintéticas nuevas en `3/tests/narrative-temporal-relation-candidates.test.mjs`.
 - Commits de implementación y pruebas: `dcae514b5363650cd8f508ff79fbb69e921e8936`, `1e3996cdd4a7811ed049549ccda5f80a1bf6855b`; export: `2956bb57f64eee9bf26c869dbfb497947789afab`.
 - Los casos son textos sintéticos propios; el catálogo de marcadores es inicial y no acredita comprensión humana ni cobertura validada de 30 idiomas. CI pendiente.
+
+
+## 2026-12-02 — corrección de clasificación habla/acción y simultaneidad en los 30 idiomas
+
+- La CI detectó un fallo real en la prueba de candidatos: formas como «dijo» estaban duplicadas en los conjuntos de acción y habla, por lo que un verbo de habla podía producir falsamente un candidato `mixed`. Se corrigió el constructor de léxicos para que las formas compartidas con habla no se dupliquen como acción genérica.
+- Se incorporó un catálogo inicial de marcadores explícitos de simultaneidad para los 30 códigos lingüísticos del motor. La señal temporal queda asociada a evidencia literal; no equivale a comprensión completa ni a validación por hablantes.
+- Se amplió el clasificador de relaciones temporales con esas variantes y se añadió una prueba de simultaneidad que verifica que no se genera causalidad.
+- Pruebas sintéticas nuevas: separación habla/acción y detección de marcadores en 30 idiomas. Commits: `223d27d44f93b02fad55924c0ef7e9df4a68f59b`, `63ab3859af27896d164bc31e4865c596f9e5eba5`, `0caa83dd8948c084a5e4017122893d698e7cbe82`, `05b74a90e0b3e4b504f6646fd55eb4f651fb4b9d`.
+- La CI anterior del Área 3 falló por la clasificación habla/acción indicada; se corrigió. La nueva ejecución debe confirmar el arreglo. No se declaran aprobadas pruebas hasta consultar el resultado remoto.

@@ -205,3 +205,8 @@ El preparador ahora exige `original-variant-long-form` para las 67 variantes y p
 ## DATA-61 — doble muestra dialogal por cada uno de los 97 tags (2026-12-02)
 
 Área 2 añadió 97 diálogos nuevos compuestos de forma independiente para cada tag. El corpus queda en 582 documentos únicos: 180 base, 402 regionales, 388 literarios y 194 dialogales. El ejecutor 0.26.0 exige seis registros por tag y reporta mínimo/máximo/promedio dialogal por variante; las pruebas piden dos diálogos en 97/97 tags. CI pendiente al añadir esta entrada. Contenido AI-assisted, no humano/no gold, sin terceros; no altera G-DATA-30/G-EXTRACT-30.
+
+
+### DATA-61 — adquisición dialogal validada por CI
+
+Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224): 582/582 documentos completos, 159.899 unidades procesadas, cero parciales y cero mismatches de escritura/dirección; Área 2 1.021/1.021 tests pass, typecheck/build success y auditoría QA success. El workflow global falla en el build independiente de Área 3, fuera de alcance. Se mantiene G-DATA-30/G-EXTRACT-30 0/30 empírico y la interpretación bloqueada.

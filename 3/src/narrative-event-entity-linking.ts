@@ -33,9 +33,17 @@ function requireCanonicalId(value: unknown, label: string): asserts value is str
     throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
   }
 }
-\nfunction validEvidence(e: TextEvidence): boolean {
+\nfunction splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+function validEvidence(e: TextEvidence): boolean {
   return typeof e.projectId === "string" && e.projectId.length > 0 &&
+    e.projectId === e.projectId.trim() && e.projectId.length <= 256 &&
     typeof e.documentId === "string" && e.documentId.length > 0 &&
+    e.documentId === e.documentId.trim() && e.documentId.length <= 256 &&
     Number.isSafeInteger(e.revision) && e.revision >= 0 &&
     Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
     e.start >= 0 && e.end > e.start &&
@@ -112,7 +120,9 @@ export function linkNarrativeEventEntities(input: {
     }
     const localStart = e.start - sentenceEvidence.start;
     const localEnd = e.end - sentenceEvidence.start;
-    if (sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+    if (splitsSurrogatePair(sentenceEvidence.excerpt, localStart) ||
+        splitsSurrogatePair(sentenceEvidence.excerpt, localEnd) ||
+        sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
       throw new RangeError("El fragmento de mención no coincide con la oración de evidencia.");
     }
   }

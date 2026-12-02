@@ -80,3 +80,28 @@ test("rejects non-canonical dialogue participant, utterance, finding, and candid
   assert.throws(() => run([reference({ findingId: " f1" })]), /identificador canónico/u);
   assert.throws(() => run([reference({ candidates: [{ entityId: "ana ", entityKind: "character" }] })]), /identificador canónico/u);
 });
+
+test("rejects dialogue evidence whose boundary splits a Unicode surrogate pair", () => {
+  const unicodeText = "Ana dijo: «Yo 😊»";
+  const unicodeSnapshot = { ...snapshot, text: unicodeText };
+  const emojiStart = unicodeText.indexOf("😊");
+  const splitEnd = emojiStart + 1;
+  const splitEvidence = {
+    projectId: "p", documentId: "d", revision: 2,
+    start: 0, end: splitEnd, excerpt: unicodeText.slice(0, splitEnd)
+  };
+  const unicodePronounStart = unicodeText.indexOf("Yo");
+  const unicodeReference = {
+    ...reference(),
+    pronounEvidence: {
+      projectId: "p", documentId: "d", revision: 2,
+      start: unicodePronounStart, end: unicodePronounStart + 2,
+      excerpt: "Yo"
+    }
+  };
+  assert.throws(() => bridgeNarrativePronounsToDialogue({
+    snapshot: unicodeSnapshot,
+    references: [unicodeReference],
+    dialogueEvents: [event({ evidence: splitEvidence })]
+  }), /snapshot/u);
+});

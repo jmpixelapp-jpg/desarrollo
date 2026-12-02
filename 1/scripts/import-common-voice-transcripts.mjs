@@ -147,7 +147,6 @@ export function parseOptions(args) {
 
 async function streamTsv(inputPath) {
   const source = createReadStream(inputPath);
-  const decompressed = inputPath.endsWith(".gz") ? source.pipe(createGunzip()) : source;
   const inputHash = createHash("sha256");
   const hashingStream = new Transform({
     transform(chunk, encoding, callback) {
@@ -155,8 +154,10 @@ async function streamTsv(inputPath) {
       callback(null, chunk);
     }
   });
-  const readable = decompressed.pipe(hashingStream);
-  return { source, decompressed, readable, inputHash };
+  // Hash the exact downloaded artifact before optional gzip decompression.
+  const hashedInput = source.pipe(hashingStream);
+  const decompressed = inputPath.endsWith(".gz") ? hashedInput.pipe(createGunzip()) : hashedInput;
+  return { source, decompressed, readable: decompressed, inputHash };
 }
 
 function safeText(text) {

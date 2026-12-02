@@ -417,3 +417,5 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 > **CI GUSTATIVO #46826166956:** Carpeta 1 build/typecheck y suite **1284/1284 PASS**; Carpeta 2 build y suite **1021/1021 PASS**; auditorías de paquetes, muestras base, ingesta y QA 30/97 **PASS**. Workflow global FAILURE por type-check/build de Carpeta 3; su suite e integración quedaron omitidas. Evidencia en `docs/OWN_ORIGINAL_SENSORY_IMAGERY_GUSTATORY_BITTER_SWEET_60.md`; no modificar otras áreas.
 
+> **CI TÉRMICO/CINESTÉSICA #46826586907:** Carpeta 1 build/typecheck y suite **1288/1288 PASS**; Carpeta 2 build y suite **1021/1021 PASS**; auditorías de paquetes, muestras, ingesta y QA 30/97 **PASS**. Workflow global FAILURE por type-check/build de Carpeta 3; suite e integración de esa carpeta omitidas. Evidencia en `docs/OWN_ORIGINAL_SENSORY_IMAGERY_THERMAL_KINESTHETIC_60.md`; no modificar otras áreas.
+

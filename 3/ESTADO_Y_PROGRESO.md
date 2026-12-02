@@ -6,7 +6,7 @@ El bloqueo de RUNTIME-30 y DATA-30 afecta la **validación integrada con entrada
 
 **Límites explícitos:** este primer incremento no resuelve identidades de personajes, correferencia, morfología, sintaxis, causalidad ni contradicciones semánticas. No acredita comprensión completa ni corpus real. Las pruebas aún deben ejecutarse en CI.
 
-## BLOQUEO VIGENTE — COMPRENSIÓN-30 espera RUNTIME-30 y DATA-30 (2026-12-01)
+## REGISTRO HISTÓRICO — decisión de bloqueo corregida (2026-12-01; no vigente)
 
 Se revisaron los estados versionados de Áreas 1 y 2 y la arquitectura maestra. Área 1 declara catálogo y recorrido smoke 30/30, pero aceptación integral RUNTIME-30 pendiente; Área 2 declara G-EXTRACT-30 0/30, corpus literario/dialogal humano recibido 0 e interpretación bloqueada. Los contadores de ambas áreas no se armonizan por inferencia. Por tanto, **Área 3 no puede declarar COMPRENSIÓN-30 iniciada/validada ni sumar idiomas**.
 

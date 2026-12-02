@@ -168,3 +168,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## Continuidad DATA-71
 
 - [DATA-71 — segunda narración extensa original en los 97 tags](docs/DATA_71_SECOND_LONG_FORM_ALL_97_TAGS.md)
+
+
+## Continuidad DATA-72
+
+- [DATA-72 — entrada de diario original para los 97 tags](docs/DATA_72_ORIGINAL_DIARY_ENTRIES_97_TAGS.md)

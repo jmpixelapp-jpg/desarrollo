@@ -28,7 +28,7 @@ const lex = (action: string, speech: string, temporal: string, negation: string,
 };
 
 /** Marcadores explícitos de simultaneidad; catálogo inicial, no exhaustivo. */
-const SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+export const NARRATIVE_SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
   en: Object.freeze(["meanwhile","at the same time"]),
   zh: Object.freeze(["与此同时","同时"]),
   es: Object.freeze(["mientras tanto","al mismo tiempo","simultáneamente"]),

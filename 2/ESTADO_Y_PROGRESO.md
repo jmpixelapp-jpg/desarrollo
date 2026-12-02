@@ -1940,3 +1940,11 @@ El contrato valida textos originales monolingües del proyecto, titularidad prop
 Se añadió suite que construye lotes sintéticos de QA para los 30 idiomas (3 documentos cada uno, con fuente, titular, género, variante y partición) y verifica la extracción, además de controles negativos, UTF-8, privacidad, CLI y no sobrescritura. Esos fixtures no son corpus humano ni elevan gates.
 
 **Puertas sin cambio:** G-DATA-30 0/30; G-EXTRACT-30 0/30; los documentos originales humanos revisados y gold siguen pendientes. La interpretación permanece BLOQUEADA. DATA-47 mejora la ruta real de ingesta; no inventa ni genera los documentos humanos ausentes.
+
+### Validación CI DATA-47 — ejecución confirmada
+
+El workflow [Area 2-3 narrative integration, ejecución 46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320), sobre el snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`, confirmó typecheck y build de Carpeta 2 correctos, suite completa **992/992 aprobada, 0 fallidas**, y auditoría QA asistida 30/97 correcta. La suite incluyó la nueva prueba de importación por lotes de los 30 idiomas.
+
+El workflow global terminó `failure` porque el typecheck separado de Carpeta 3 falló en `3/src/narrative-event-entity-linking.ts:38` (`TS1127 Invalid character`, seguido de errores de parseo). Carpeta 3 permanece fuera del alcance y no se modificó. Este fallo no invalida el resultado independiente de Carpeta 2.
+
+Los 992 tests incluyen fixtures sintéticos y validan el comportamiento del extractor; no demuestran existencia de documentos humanos originales ni revisión. G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA.

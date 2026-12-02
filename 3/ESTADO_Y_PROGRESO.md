@@ -1028,3 +1028,11 @@
 - El linker de alcances proposicionales propaga la marca sin elevar `interpretationStatus`.
 - Se añadieron regresiones sintéticas para las tres formas, un control español y propagación del caso `can` en el linker.
 - No se ejecutaron tests localmente; CI/build/typecheck no confirmados. La regla cubre solo tres homógrafos ingleses conocidos y no debe extrapolarse a los otros 29 idiomas.
+
+
+## 2026-12-02 — corrección de integración de riesgo léxico
+
+- La revisión de los cambios anteriores encontró dos defectos: faltaba declarar el inventario `NON_MODAL_HOMOGRAPH_RISK` usado por el detector, y el linker declaraba `lexicalContextRisk` pero no lo incluía al construir cada enlace.
+- Se declaró explícitamente el mapa inglés para `can`, `may` y `must`, y se añadió el campo al objeto de enlace emitido.
+- Se recuperaron y revisaron las pruebas existentes: hay regresiones para los tres homógrafos en el detector y una prueba de propagación del caso `can` en el linker. La prueba del linker habría detectado el campo omitido al ejecutarse.
+- Archivos corregidos y documentación actualizada; las pruebas no se ejecutaron localmente y no hay confirmación de CI/build/typecheck.

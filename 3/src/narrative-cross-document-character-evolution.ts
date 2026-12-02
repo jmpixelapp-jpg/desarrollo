@@ -29,7 +29,8 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
  readonly work:NarrativeWorkContextReport; readonly continuity:NarrativeIdentityContinuityReport;
  readonly eventState:NarrativeEventCharacterStateBridgeReport; readonly documentOrders:readonly CharacterEvolutionDocumentOrder[];
 }):NarrativeCrossDocumentCharacterEvolutionReport {
- const {work,continuity,eventState,documentOrders}=input??{} as never;
+ if(!input) throw new TypeError("input es obligatorio.");
+ const {work,continuity,eventState,documentOrders}=input;
  if(!work||!continuity||!eventState||work.version!=="0.1.0"||continuity.version!=="0.1.0"||eventState.version!=="0.1.0"||
    work.projectId!==continuity.projectId||work.projectId!==eventState.projectId||!Array.isArray(documentOrders)||!Array.isArray(eventState.events))
    throw new TypeError("Se requieren informes compatibles del mismo proyecto y órdenes documentales explícitos.");

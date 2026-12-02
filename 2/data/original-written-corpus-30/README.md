@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido vigente: 418 escritos únicos
+## Contenido vigente: 485 escritos únicos
 
-El lote cubre los **97 tags del catálogo**:
+El lote cubre los **97 tags del catálogo**, con cinco escritos por tag:
 
 - 30 idiomas base × 5 géneros = 150 documentos.
-- 67 variantes regionales × 4 géneros = 268 documentos.
-- Total: **418 escritos únicos**.
+- 67 variantes regionales × 5 géneros = 335 documentos.
+- Total: **485 escritos únicos**.
 
-Cada código base tiene prosa narrativa, diálogo, descripción, carta y una narración extendida de varios párrafos. Cada variante regional adicional tiene escena, diálogo, descripción y carta originales compuestos directamente para el tag declarado. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base tiene prosa narrativa, diálogo, descripción, carta y narración extendida. Cada variante regional adicional tiene escena, diálogo, descripción, carta y una narración extendida compuestas directamente para el tag declarado. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -18,15 +18,19 @@ Desde la raíz del repositorio:
 
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
-- exige cinco géneros para cada código base y cuatro géneros para cada variante regional;
-- valida 418 IDs de documento/fuente y 418 textos únicos;
+- exige cinco géneros para cada código base y cada variante regional;
+- valida 485 IDs de documento/fuente y 485 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
-## Procedencia
-
-Contenido original del proyecto creado con asistencia de IA. No es escritura humana ni gold y no se presenta como tal. No se incorporó contenido de terceros. No se necesita certificación humana para crear, almacenar, procesar y utilizar estos datos propios.
-
 ## Enfoque de longitud
 
-Los 30 idiomas base ahora incluyen narraciones de varios párrafos para probar entradas más largas que las muestras de escena y diálogo. Las escrituras CJK y otras escrituras densas se miden por puntos de código y offsets UTF-16, sin imponer un mínimo idéntico al de textos latinos. El siguiente incremento es ampliar longitud por variante y comparar comportamiento con presupuestos y spans exactos.
+Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las muestras se compusieron directamente en el idioma o variante; no se creó cobertura regional reutilizando o traduciendo el texto base. Los offsets son UTF-16 y los límites de longitud se controlan sin usar un umbral único que penalice escrituras densas.
+
+## Procedencia
+
+Contenido original del proyecto creado con asistencia de IA. No es escritura humana ni gold y no se presenta como tal. No se incorporó contenido de terceros. No se requiere certificación humana para crear, almacenar, procesar y utilizar estos datos propios.
+
+## Siguiente trabajo
+
+Ampliar la cantidad de narraciones largas por tag, introducir variación de estructuras y probar lotes grandes con presupuestos distintos. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.

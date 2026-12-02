@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de superficie Unicode  
 **Módulo:** `src/source-surface-observations.ts`  
 **Versión del observador de superficie:** 0.7.1  
-**Estado:** código y prueba de regresión incorporados; CI del commit de prueba pendiente.
+**Estado:** código, regresión y CI confirmados. Área 2→3 run [46878201560](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46878201560) y cross-area run [46878201685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46878201685), commit probado `19a56a65204c1d7fb6495dad24a4f4504e2f7021`: typecheck/build, 1.054/1.054 pruebas de Área 2, auditoría QA 30/97, 2.243/2.243 pruebas de Área 3 e integración 2→3 16/16, todo en success.
 
 ## Defecto
 

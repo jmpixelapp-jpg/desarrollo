@@ -57,14 +57,14 @@ export function classifyExternalLicense(value, { allowAttribution = false } = {}
   if (/public domain|public-domain|u\.s\. federal.*public domain|us federal.*public domain/.test(text)) {
     return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
-  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero/.test(text)) {
+  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/.test(text)) {
     return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
   }
-  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0/.test(text)) {
+  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0|creativecommons\.org\/licenses\/by\/4\.0/.test(text)) {
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "cc-by-4.0", attributionRequired: true,
       reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
   }
-  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0/.test(text)) {
+  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
       reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
   }

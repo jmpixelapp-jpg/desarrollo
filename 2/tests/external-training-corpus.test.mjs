@@ -33,6 +33,9 @@ test("license screening defaults to Public Domain and CC0 only", () => {
   assert.equal(classifyExternalLicense("CC-BY-4.0").status, "blocked");
   assert.equal(classifyExternalLicense("CC-BY-NC-4.0", { allowAttribution: true }).status, "blocked");
   assert.equal(classifyExternalLicense("unknown").status, "blocked");
+  assert.equal(classifyExternalLicense("https://creativecommons.org/publicdomain/zero/1.0/").licenseId, "cc0-1.0");
+  assert.equal(classifyExternalLicense("https://creativecommons.org/licenses/by/4.0/").status, "blocked");
+  assert.equal(classifyExternalLicense("https://opendatacommons.org/licenses/by/1-0/", { allowAttribution: true }).licenseId, "odc-by-1.0");
 });
 
 test("explicit attribution switch accepts CC-BY/ODC-By only with attribution", () => {

@@ -115,8 +115,7 @@ export function fuseNarrativePronounContexts(input: {
     const eventIds = new Set(event.coLocatedCandidateEntityIds);
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
-    const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous" ||
-      continuity.candidates.some(candidate => candidate.candidateStatus === "ambiguous");
+    const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous";
     const candidates = candidateIds.map(entityId => {
       const continuityRecurrence = continuityIds.has(entityId);
       const eventCoLocation = eventIds.has(entityId);

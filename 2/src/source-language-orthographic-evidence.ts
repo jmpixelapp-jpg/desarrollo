@@ -34,7 +34,7 @@ export interface SourceLanguageOrthographicEvidenceResult {
   readonly status: SourceOrthographicEvidenceStatus;
   readonly observedMarkerCount: number;
   readonly distinctObservedMarkerCount: number;
-  readonly observedMarkers: readonly string[];
+  readonly observedMarkerCodePoints: readonly number[];
   readonly caution: string;
 }
 
@@ -139,13 +139,13 @@ export function assessDeclaredSourceLanguageOrthographicEvidence(
       status: "script-profile-only",
       observedMarkerCount: 0,
       distinctObservedMarkerCount: 0,
-      observedMarkers: Object.freeze([]),
+      observedMarkerCodePoints: Object.freeze([]),
       caution: profile.caution
     });
   }
 
   let observedMarkerCount = 0;
-  const observedMarkers: string[] = [];
+  const observedMarkerCodePoints: number[] = [];
   for (const marker of profile.candidateMarkers) {
     let cursor = 0;
     let count = 0;
@@ -156,7 +156,7 @@ export function assessDeclaredSourceLanguageOrthographicEvidence(
       count += 1;
       cursor = next + marker.length;
     }
-    if (count > 0) observedMarkers.push(marker);
+    if (count > 0) observedMarkerCodePoints.push(marker.codePointAt(0)!);
   }
 
   return Object.freeze({
@@ -167,8 +167,8 @@ export function assessDeclaredSourceLanguageOrthographicEvidence(
     evidenceStrength: profile.evidenceStrength,
     status: observedMarkerCount > 0 ? "markers-observed" : "no-marker-observed",
     observedMarkerCount,
-    distinctObservedMarkerCount: observedMarkers.length,
-    observedMarkers: Object.freeze(observedMarkers),
+    distinctObservedMarkerCount: observedMarkerCodePoints.length,
+    observedMarkerCodePoints: Object.freeze(observedMarkerCodePoints),
     caution: profile.caution
   });
 }

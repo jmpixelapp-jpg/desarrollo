@@ -148,3 +148,12 @@
 - Se corrigió la expresión regular Unicode y la comparación del apóstrofo tipográfico, manteniendo la distinción entre apóstrofos internos de palabra y comillas simples delimitadoras.
 - El fallo no se ocultó ni se modificaron las expectativas: se corrigió la implementación. Commit correctivo: `e29dd703`.
 - Las dos pruebas de regresión permanecen activas. Nueva ejecución de CI pendiente; no se declara validado hasta obtener resultado exitoso.
+
+
+## 2026-12-02 — límites de párrafo por salto de línea
+
+- La segmentación ahora reconoce saltos de línea LF y CRLF como límites duros entre unidades de texto, además de conservar los terminadores de oración ya admitidos.
+- Se añadió una regresión con texto tailandés en dos líneas, sin puntuación occidental ni espacios entre palabras. La prueba comprueba dos unidades y el texto exacto de cada una.
+- Esto permite separar párrafos/unidades explícitamente delimitados por el documento; no es un segmentador lingüístico tailandés ni resuelve límites de oración dentro de una misma línea.
+- El campo histórico `sentenceCount` sigue contando segmentos heurísticos, incluidos los separados por salto de línea; la limitación queda documentada para evitar interpretarlo como segmentación lingüística completa.
+- Validación automatizada pendiente de CI.

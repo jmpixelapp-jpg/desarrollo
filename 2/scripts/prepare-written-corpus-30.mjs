@@ -68,7 +68,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1261 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1358 escritos.");
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
@@ -107,7 +107,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
     } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-field-note","original-variant-long-form","original-variant-long-form-2"].includes(record.genre)) {
-      fail("el tag regional requiere trece escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos y dos cartas y una nota de campo: " + record.documentId);
+      fail("el tag regional requiere catorce escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }

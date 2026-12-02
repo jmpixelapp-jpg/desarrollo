@@ -2339,3 +2339,15 @@ Borrador original asistido, no corpus humano ni gold; revisión nativa, derechos
 - **Commit:** `f9ae19fa3e0c1c6065b1e01af676180014c48d90`. Ficha: `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.
 - **Estado:** borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y fuera de manifiestos.
 - **Pruebas:** no se ejecutaron typecheck/build/CI porque no hubo cambios de runtime. La verificación de JSONL, cobertura, unicidad y offsets se ejecutó sobre el contenido publicado.
+
+
+## 2026-12-01 — OWN-BASE-AGREEMENT-ORDER-60
+
+- **Objetivo:** crear para los 30 idiomas base patrones originales de concordancia/invariancia y orden de constituyentes.
+- **Archivo:** `data/own-language-packs/drafts/own-original-agreement-order-60-v0.1.0.jsonl`.
+- **Contenido:** 30 registros de concordancia/invariancia y 30 de orden (dos por idioma); la anotación distingue concordancia visible, parcial e invariancia sin imponer categorías inexistentes.
+- **Verificación publicada:** 60 filas JSONL, 60 IDs únicos, cobertura 30/30, dos por idioma, cero spans UTF-16 inválidos y cero discordancias entre orden lineal anotado y posiciones reales de los constituyentes. Tamaño: 80936 bytes UTF-8. SHA-256: `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`.
+- **Estados:** 19 concordancia visible, 4 parcial y 7 invariancia en las muestras.
+- **Commit de datos:** `464d2a8de6e38941ea40bdceaba9389db27d3efb`. Ficha: `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.
+- **Límites:** borradores IA; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y fuera de manifiestos.
+- **Pruebas:** se verificaron JSONL, unicidad, cobertura, procedencia, spans y secuencia superficial contra el archivo recuperado de `main`. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.

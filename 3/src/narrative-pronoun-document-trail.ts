@@ -127,7 +127,7 @@ export function buildNarrativePronounDocumentTrails(input: {
     if (findings.has(reference.findingId)) throw new RangeError("findingId duplicado.");
     findings.add(reference.findingId);
     const candidateIds = new Set<string>();
-    const candidates = reference.candidates.map(candidate => {
+    const candidates = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || candidate.entityKind !== "character" ||
           !candidate.mentionEvidence ||
           candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId ||

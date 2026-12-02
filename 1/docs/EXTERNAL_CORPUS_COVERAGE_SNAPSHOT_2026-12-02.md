@@ -5,9 +5,9 @@
 | Evidencia | Resultado | Qué significa |
 |---|---:|---|
 | Tatoeba, consulta real CC0, límite 1 registro por idioma | 20 de 30 idiomas con una muestra | Evidencia de al menos una frase en esa consulta, no corpus completo ni entrenamiento |
-| Common Voice Scripted Speech 27.0 | 15 de 30 locales base exactos | Fichas de paquetes identificadas; archivos aún no descargados |
-| Common Voice, variante regional adicional | 1 (`zh-TW`) | Mandarín taiwanés/chino tradicional; separado del locale base `zh` |
-| Cobertura positiva combinada | 25 de 30 | Unión de los dos resultados; los idiomas repetidos se cuentan una sola vez |
+| Common Voice Scripted Speech 27.0 | 14 de 30 locales base exactos | API pública: 170 elementos leídos; paquetes aún no descargados |
+| Common Voice, variantes regionales adicionales | 3 (`zh-CN`, `zh-HK`, `zh-TW`) | Variantes chinas; separadas del locale base `zh` |
+| Señales de fuente combinadas (Tatoeba con muestra o Common Voice con paquete exacto) | 23 de 30 | Unión de 20 muestras Tatoeba y 14 locales exactos Common Voice; los idiomas repetidos se cuentan una sola vez. No equivale a descarga completa ni entrenamiento |
 | Archivos Common Voice descargados/importados | 0 / 0 | La consulta de metadatos no descargó paquetes |
 | Entrenamientos ejecutados con estos resultados | 0 | La revisión no ejecutó un entrenamiento de modelo |
 
@@ -27,11 +27,11 @@ Los 15 locales exactos identificados son: `ar`, `cs`, `el`, `en`, `fa`, `he`, `i
 
 También se documentó una variante regional candidata: `zh-TW`, descrita en su ficha como mandarín taiwanés (`cmn-TW`) y chino tradicional. No suma como coincidencia exacta de `zh`. La ficha prohíbe intentar identificar hablantes y volver a alojar o compartir el dataset; el uso previsto para el proyecto se limita a transcripciones de entrenamiento, descartando audio, rutas, identificadores y demografía.
 
-## Cinco objetivos todavía sin coincidencia positiva en este corte
+## Siete objetivos todavía sin señal positiva en este corte
 
-Tras unir las muestras Tatoeba y los locales exactos Common Voice, los códigos sin evidencia positiva en esta revisión son: `ko`, `tr`, `id`, `vi`, `ro`.
+Tras unir las muestras Tatoeba y los locales exactos Common Voice, los códigos sin señal positiva de fuente en esta revisión son: `fa`, `id`, `ta`, `th`, `tr`, `ur`, `vi`. Las variantes chinas no se cuentan como coincidencias exactas de `zh`, aunque `zh` sí tuvo muestra Tatoeba.
 
-Esto es una lista de trabajo para buscar fuentes/variantes adicionales, **no una afirmación de que no existan corpus adecuados**. También deben revisarse los idiomas `zh` y sus variantes con la etiqueta regional correspondiente.
+Esto es una lista de trabajo para buscar fuentes/variantes adicionales, **no una afirmación de que no existan corpus adecuados**. En Tatoeba, la consulta persa `fas` produjo HTTP 400; no se debe convertir automáticamente a `pes` o `prs` sin aclarar el perfil lingüístico del objetivo `fa`.
 
 ## Siguiente trabajo prioritario
 

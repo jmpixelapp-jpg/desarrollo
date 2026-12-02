@@ -149,3 +149,9 @@ El JSONL de escritos propios aumenta de 60 a **120 documentos únicos**. Cada un
 Se actualizó `prepare-written-corpus-30.mjs` para exigir los cuatro géneros en cada idioma, validar el vínculo familia↔género, procesar los 120 textos por `acquireSourceText` y exponer contadores de género por documento e idioma. La suite prueba unicidad, cobertura 30/30, cuatro géneros y extracción completa sin mismatches de escritura/dirección. Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
 **CI pendiente** al registrar esta entrada. Próximo paso: confirmar los resultados reales del lote 120 y continuar con escritos independientes para los tags de variante, sin reetiquetar o traducir el texto base.
+
+
+
+### DATA-54 — resultado de CI confirmado
+
+CI [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743): 30/30 idiomas, 120/120 escritos únicos, distribución 30 por cada uno de cuatro géneros, 120 completas, 0 parciales, **22.530 unidades** procesadas, 0 mismatch de escritura y 0 de dirección. Typecheck/build de Área 2 success; suite de Área 2 **1.021/1.021 pass**; auditoría QA 30/97 success. El workflow general falló en el build independiente de Área 3; esta entrega no modificó esa carpeta. La ficha DATA-54 contiene el resumen detallado.

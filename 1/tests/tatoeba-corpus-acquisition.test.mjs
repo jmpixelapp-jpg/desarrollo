@@ -1,11 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import {
   LICENSE_URLS,
   buildTatoebaSearchUrl,
   loadSourceRegistry,
   normalizeTatoebaSentence,
   parseOptions,
+  runAcquisition,
   validateNextPageUrl
 } from "../scripts/acquire-tatoeba-corpus.mjs";
 
@@ -131,4 +135,66 @@ test("las opciones limitan volumen, paginación y licencias", () => {
   assert.throws(() => parseOptions(["--max-per-language=0"]));
   assert.throws(() => parseOptions(["--page-size=1001"]));
   assert.throws(() => parseOptions(["--languages=unknown"]));
+});
+
+
+test("el modo dry-run valida los 30 idiomas y genera consultas sin descargar contenido", async () => {
+  const result = await runAcquisition(parseOptions(["--dry-run"]), {
+    capturedAt: "2026-12-02T12:00:00.000Z"
+  });
+  assert.equal(result.status, "dry-run");
+  assert.equal(result.selectedLanguageCount, 30);
+  assert.equal(result.queries.length, 30);
+  assert.equal(result.queries[0].urls.length, 2);
+  assert.match(result.queries[0].urls[0], /is_unapproved=no/u);
+});
+
+test("la adquisición simulada crea JSONL train-only y resumen con hashes sin llamadas externas", async () => {
+  const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-intake-test-"));
+  const first = sentence({ id: 23451, license: "CC0 1.0", text: "The first sample is ready." });
+  const second = sentence({ id: 23452, license: "CC0 1.0", text: "The second sample is ready." });
+  let requests = 0;
+  const fetchImpl = async () => {
+    requests += 1;
+    return {
+      ok: true,
+      json: async () => ({
+        data: [first, second],
+        paging: { has_next: false }
+      })
+    };
+  };
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=2",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--output-dir=" + temporaryDirectory
+    ]);
+    const summary = await runAcquisition(options, {
+      fetchImpl,
+      capturedAt: "2026-12-02T12:00:00.000Z"
+    });
+    assert.equal(requests, 1);
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.totalRecords, 2);
+    const jsonl = await readFile(
+      path.join(temporaryDirectory, "tatoeba-en-2026-12-02.training.jsonl"),
+      "utf8"
+    );
+    const records = jsonl.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(records.length, 2);
+    assert.ok(records.every((record) => record.trainingPurpose === "model-training-only"));
+    assert.ok(records.every((record) => record.split === "train"));
+    const report = JSON.parse(await readFile(
+      path.join(temporaryDirectory, "tatoeba-2026-12-02.summary.json"),
+      "utf8"
+    ));
+    assert.equal(report.totalRecords, 2);
+    assert.equal(report.files[0].recordCount, 2);
+    assert.match(report.files[0].fileSha256, /^[a-f0-9]{64}$/u);
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
 });

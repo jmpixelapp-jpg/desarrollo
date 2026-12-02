@@ -135,4 +135,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-63 — seis presupuestos independientes en los 97 tags
 - Ficha DATA-63: docs/DATA_63_INDEPENDENT_LAYER_BUDGETS_97_TAGS.md. Prueba seis capas (grafemas, unidades, estructura, comillas, números, puntuación) sobre 97 narraciones largas.
 - Cobertura esperada: 582 comprobaciones de presupuesto, cada una con partial y cola UTF-16 exacta.
-- Paquete Área 2: 0.28.0; CI pendiente.
+- Paquete Área 2: 0.28.0; CI 46832128230 confirmó 582/582 presupuestos de capa y 1.023/1.023 tests pass.

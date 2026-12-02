@@ -40,6 +40,7 @@ export function buildNarrativePronounContinuityContext(input: {
 }): NarrativePronounContinuityContextReport {
   if (!input || typeof input !== "object" || !input.continuity ||
       input.continuity.status !== "complete" ||
+      !Number.isSafeInteger(input.continuity.documentCount) || input.continuity.documentCount < 1 ||
       !Array.isArray(input.continuity.recurringCharacters) ||
       !Array.isArray(input.references) || input.references.length > 50_000) {
     throw new TypeError("Se requiere un informe de continuidad completo y una lista acotada de referencias.");

@@ -570,3 +570,11 @@
 - El motor ahora registra una señal `interrogative` respaldada por el signo final `?`, `؟` o `？`, y asigna `question` a los candidatos de predicado de esa oración. Se amplió el segmentador para reconocer el signo de ancho completo utilizado, entre otros, en chino y japonés.
 - La regla evita tratar automáticamente una pregunta como un acontecimiento afirmado. Orden de precedencia: condicional > modalidad > interrogación > controles de negación/ambigüedad. Pruebas sintéticas recorren los 30 idiomas y cubren la precedencia.
 - Alcance deliberadamente limitado: puntuación explícita, no comprensión de interrogativas indirectas, retóricas, presuposiciones o preguntas sin signo. Commits: `8e8e3e3afa463b8ea2c36af8d35113e441c195d0`, `7402106058d653aa8b29b7171229af09b2f34b70`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — las relaciones temporales respetan el estatus del evento
+
+- La capa temporal ya no puede elevar a relación candidata una pareja donde el evento anterior o el actual no sea afirmativo. Los estados hipotético, modal, interrogativo y ambiguo fuerzan `status: ambiguous`; se conserva el marcador temporal y su etiqueta tentativa, pero no se afirma que los eventos ocurrieron.
+- Se añadieron seis escenarios sintéticos para probar hipótesis/modalidad/pregunta en ambos extremos de la relación, más un caso afirmativo de control. Esta mejora conecta las capas COMPRENSIÓN-30: interpretación de oración y razonamiento temporal.
+- La regla no resuelve alcance sintáctico, cronología absoluta ni causalidad. Commits `71c0331bdfc1c9d4011f800c1c7bfbb89fdb3c74` y `144ee09e260029110234cc10802281a0d9ec46a9`. Ejecución de pruebas pendiente; CI no confirmado.

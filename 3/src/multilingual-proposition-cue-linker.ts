@@ -11,6 +11,7 @@ export interface PropositionCueLink {
  readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;
  readonly scopeEvidence:TextEvidence;readonly scopeMatch:ScopeMatchStatus;
  readonly categoryAmbiguity:"not-applicable"|"single-category-lexical-cue"|"cross-category-ambiguous";
+ readonly lexicalContextRisk:"not-applicable"|"known-nonmodal-homograph-possible"|"no-specific-homograph-flag";
  readonly contextSignal:"not-applicable"|"sentence-initial-discourse-marker-possible"|"propositional-context-unresolved";
  readonly matchContext:"not-applicable"|"word-boundary-or-prefix"|"word-internal-context-required";
  readonly interpretationStatus:"not-interpreted";
@@ -53,8 +54,8 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  const negation=scanMultilingualNegationCandidates(s);
  const modality=scanMultilingualModalityCandidates(s);
  const candidates=[
-  ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
-  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,contextSignal:"not-applicable" as const,matchContext:c.matchContext}))
+  ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,lexicalContextRisk:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
+  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,lexicalContextRisk:c.lexicalContextRisk,contextSignal:"not-applicable" as const,matchContext:c.matchContext}))
  ];
  const links:PropositionCueLink[]=[];
  let unmatched=0;
@@ -79,5 +80,6 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  "Las coincidencias internas de palabra heredadas del detector de negación se etiquetan word-internal-context-required; el enlace geométrico no resuelve homografía ni función léxica.",
  "Una pista puede enlazarse a más de un alcance explícito si los tramos se solapan; no se fuerza una proposición única.",
  "No se infiere polaridad, modalidad proposicional, atribución, verdad, intención ni causalidad.",
- "Los resultados de los detectores permanecen como candidatos y no se promueven a supported."])});
+ "Los resultados de los detectores permanecen como candidatos y no se promueven a supported.",
+ "La marca lexicalContextRisk solo señala homógrafos no modales conocidos en el inventario inglés (can, may, must); no decide si el uso concreto es modal."])});
 }

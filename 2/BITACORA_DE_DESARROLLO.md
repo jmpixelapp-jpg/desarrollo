@@ -3173,3 +3173,14 @@ La prueba confirma comportamiento de presupuesto/cola, no calidad lingüística,
 - **Publicación:** el shard nuevo fue publicado en `main` antes de la conexión del ejecutor; la implementación y la documentación se publicaron en commits secuenciales dentro de `2/`.
 - **Validación:** CI pendiente; typecheck/build y suite completa aún no declarados para DATA-64.
 - **Procedencia:** creación original asistida por IA, no humana/no gold y sin terceros. No incrementa gates humanos/gold ni certifica dialectos. No se modificó nada fuera de `2/`.
+
+### DATA-64 — resultado CI medido
+
+Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976):
+- **Adquisición integrada:** 679/679 documentos completos; 0 parciales; 173.579 unidades procesadas.
+- **Cobertura:** 30 idiomas, 97 tags; 210 documentos base y 469 regionales; 97/97 tags con dos relatos cortos (194 en total).
+- **Señales:** 0 discrepancias de escritura y 0 de dirección.
+- **Área 2:** typecheck/build success; suite **1.024/1.024 pass**; auditoría original QA 30/97 success.
+- **Workflow global:** failure por el build independiente de Área 3. Suite de Área 3 e integración 2→3 omitidas. No se modificó ninguna ruta fuera de la carpeta 2.
+
+La prueba valida la ejecución técnica de los datos originales asistidos por IA; no certifica autoría humana, naturalidad dialectal, corpus gold ni interpretación narrativa. G-DATA-30/G-EXTRACT-30 se mantienen separados y la interpretación sigue bloqueada.

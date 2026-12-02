@@ -92,7 +92,8 @@
     "verify:lexical-near-synonymy": "node scripts/verify-own-lexical-near-synonymy-60.mjs",
     "verify:conditional-relative": "node scripts/verify-own-conditional-relative-clauses-60.mjs",
     "verify:collocations": "node scripts/verify-own-collocations-60.mjs",
-    "verify:definiteness-reference": "node scripts/verify-own-definiteness-reference-60.mjs"
+    "verify:definiteness-reference": "node scripts/verify-own-definiteness-reference-60.mjs",
+    "verify:direct-wh-questions": "node scripts/verify-own-direct-wh-questions-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

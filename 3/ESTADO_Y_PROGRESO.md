@@ -1115,3 +1115,9 @@ La revisión detectó que el productor de evolución hacía únicos los `eventId
 
 El productor de evolución ahora coteja referencias `sourceEventId` que resuelven dentro del mismo lote: cuando el evento de origen y el recuerdo comparten `timelineId`, el `chronologyOrder` del origen debe ser estrictamente anterior al del recuerdo. Las referencias externas o pertenecientes a otra línea temporal se conservan sin inferir su orden. Se añadieron pruebas para inversión temporal, referencia previa válida y referencia externa no resuelta. Esta regla no confunde el orden editorial entre documentos con la cronología narrativa: solo compara `chronologyOrder` dentro de una misma línea temporal.
 - Tests, typecheck y build no ejecutados; CI no confirmada.
+
+
+## Referencias cronológicas y registros ambiguos
+
+Se corrigió el cotejo temporal de `sourceEventId`: la regla de precedencia estricta solo se aplica si tanto el acontecimiento de origen como el recuerdo están marcados `supported` y comparten `timelineId`. Si cualquiera de los dos está `ambiguous`, se conserva la referencia y su estado, sin rechazar el conjunto por una cronología no confirmada. Se añadieron dos pruebas sintéticas para ambos sentidos de ambigüedad. Las reglas anteriores para referencias resueltas y respaldadas se mantienen.
+- Tests, typecheck y build no ejecutados; CI no confirmada.

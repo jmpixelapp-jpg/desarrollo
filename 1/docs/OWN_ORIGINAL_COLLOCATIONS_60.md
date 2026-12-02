@@ -47,3 +47,10 @@ El lote suma únicamente CONTENIDO-30. No cambia DATA-30, G-DATA-30, RUNTIME-30 
 ## Prevalidación de construcción
 
 La generación comprueba 60 registros, cobertura 30/30, 60 IDs y oraciones únicas y todos los spans UTF-16 calculados sobre la oración literal. La verificación de recuperación desde `main`, así como la ejecución Node.js, type-check, build, suite completa y CI, se documentarán después de comprobar sus resultados reales.
+
+
+## Resultado de lectura de vuelta desde main — 2026-12-02
+
+Se recuperó nuevamente el archivo publicado y se comprobó su estructura: **60 filas JSONL, 30/30 idiomas, 30 colocaciones verbo–objeto, 30 colocaciones adjetivo–sustantivo, 60 IDs únicos, 60 oraciones únicas y cero errores detectados en los spans, orden superficial, metadatos, procedencia o estados**. Se confirmó que el verificador, los diez casos de prueba y el comando `verify:collocations` están publicados; el README, índice, mandato y orden maestra incluyen la ruta del lote.
+
+Esta lectura de vuelta y la auditoría estructural realizada sobre el contenido recuperado no equivalen a ejecutar Node.js, type-check, build, la suite completa ni GitHub Actions. **CI de DATA-68 queda pendiente de resultado observable**. La calidad lingüística y la preferencia de cada colocación también requieren revisión competente; la anotación no es evidencia de frecuencia.

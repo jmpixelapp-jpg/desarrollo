@@ -1,0 +1,67 @@
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
+import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate} from "./multilingual-connective-candidates.js";
+
+export const MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION="0.1.0" as const;
+export interface ClauseFragmentCandidate {
+ readonly candidateId:string;readonly unitId:string;readonly triggerId:string;
+ readonly triggerKind:"connective"|"punctuation";
+ readonly triggerEvidence:TextEvidence;
+ readonly leftFragment?:TextEvidence;readonly rightFragment?:TextEvidence;
+ readonly status:"fragment-boundary-hypothesis-not-clause";
+}
+export interface MultilingualClauseFragmentCandidateReport {
+ readonly version:typeof MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:DocumentSnapshot["language"];
+ readonly candidates:readonly ClauseFragmentCandidate[];
+ readonly counts:Readonly<{units:number;connectiveTriggers:number;punctuationTriggers:number;withTwoFragments:number;oneSidedTriggers:number}>;
+ readonly limitations:readonly string[];
+}
+function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
+function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undefined{
+ while(start<end&&/\s/u.test(s.text[start]!))start++;
+ while(end>start&&/\s/u.test(s.text[end-1]!))end--;
+ return end>start?ev(s,start,end):undefined;
+}
+function fromConnective(s:DocumentSnapshot,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{
+ const left=trimSpan(s,Math.max(0,c.leftContext.start),c.evidence.start);
+ const right=trimSpan(s,c.evidence.start,c.rightContext.end);
+ return Object.freeze({candidateId:"cue:"+c.candidateId,unitId,triggerId:c.candidateId,triggerKind:"connective",triggerEvidence:c.evidence,
+  ...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),status:"fragment-boundary-hypothesis-not-clause"});
+}
+/**
+ * Produces inspectable fragment-boundary hypotheses around explicit cues.
+ * These spans are not clause parses and must not be consumed as propositions.
+ */
+export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):MultilingualClauseFragmentCandidateReport{
+ const units=segmentMultilingualSentenceUnits(snapshot),connectives=scanMultilingualConnectiveCandidates(snapshot);
+ const candidates:ClauseFragmentCandidate[]=[];
+ for(const unit of units.units){
+  for(const c of connectives.candidates){
+   if(c.evidence.start<unit.evidence.start||c.evidence.end>unit.evidence.end)continue;
+   candidates.push(fromConnective(snapshot,unit.unitId,c));
+  }
+  for(let i=unit.evidence.start;i<unit.evidence.end;i++){
+   const ch=snapshot.text[i]!;
+   if(ch!==","&&ch!==";"&&ch!==":")continue;
+   const trigger=ev(snapshot,i,i+1),left=trimSpan(snapshot,unit.evidence.start,i),right=trimSpan(snapshot,i+1,unit.evidence.end);
+   candidates.push(Object.freeze({candidateId:"punct:"+snapshot.language+":"+i,unitId:unit.unitId,triggerId:"punct:"+i,
+    triggerKind:"punctuation",triggerEvidence:trigger,...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),
+    status:"fragment-boundary-hypothesis-not-clause"}));
+  }
+ }
+ candidates.sort((a,b)=>a.triggerEvidence.start-b.triggerEvidence.start||a.triggerKind.localeCompare(b.triggerKind));
+ const connectiveTriggers=candidates.filter(c=>c.triggerKind==="connective").length,punctuationTriggers=candidates.length-connectiveTriggers;
+ return Object.freeze({version:MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,
+  revision:snapshot.revision,language:snapshot.language,candidates:Object.freeze(candidates),
+  counts:Object.freeze({units:units.units.length,connectiveTriggers,punctuationTriggers,
+   withTwoFragments:candidates.filter(c=>c.leftFragment&&c.rightFragment).length,
+   oneSidedTriggers:candidates.filter(c=>!c.leftFragment||!c.rightFragment).length}),
+  limitations:Object.freeze(["Los fragmentos son hipótesis geométricas basadas en conectores superficiales o puntuación; no son cláusulas ni proposiciones identificadas.",
+   "La presencia de un conector no garantiza que funcione como nexo; puede ser homógrafo, marcador discursivo, parte de una expresión o uso no conectivo.",
+   "Comas, punto y coma y dos puntos pueden separar elementos, incisos, citas, listas o segmentos tipográficos sin separar cláusulas.",
+   "Los límites se restringen a cada unidad ortográfica previa; la segmentación de unidades puede ser aproximada.",
+   "No se detectan predicados, sujetos, argumentos, dependencias, alcance, relaciones semánticas ni correferencia.",
+   "No se fuerza una única partición: disparadores solapados generan hipótesis separadas.",
+   "La cobertura depende de inventarios léxicos iniciales y no representa comprensión validada en 30 idiomas."])});
+}

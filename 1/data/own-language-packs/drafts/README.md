@@ -350,3 +350,8 @@ Se añadió `own-original-personification-hyperbole-60-v0.1.0.jsonl`: 60 ejemplo
 ## Caracterización narrativa original — directa e indirecta (2026-12-02)
 
 Se añadió `own-original-characterization-direct-indirect-60-v0.1.0.jsonl`: 60 oraciones candidatas para los 30 idiomas base, una atribución explícita de rasgo y una muestra conductual de inferencia narrativa por idioma. Ficha `docs/OWN_ORIGINAL_CHARACTERIZATION_DIRECT_INDIRECT_60.md`; verificación con `npm --prefix 1 run verify:characterization-direct-indirect`. Borradores originales asistidos por IA, pendientes de revisión lingüística competente, derechos y privacidad; permanecen fuera de los manifiestos activos.
+
+
+## Objetivos narrativos y decisiones que los desafían — 2026-12-02
+
+Se añadió `own-original-character-goal-decision-60-v0.1.0.jsonl`: 60 registros en 30 idiomas base, uno de objetivo explícito y otro de decisión posterior por idioma. Los pares comparten personaje, objetivo y línea temporal; la decisión utiliza para una reparación urgente el recurso reservado al objetivo, pero la anotación conserva lecturas alternativas y no confirma incoherencia. Ficha `docs/OWN_ORIGINAL_CHARACTER_GOAL_DECISION_60.md`; comando `npm --prefix 1 run verify:character-goal-decision`. Borradores IA, pendientes de revisión competente, derechos y privacidad; fuera de manifiestos activos.

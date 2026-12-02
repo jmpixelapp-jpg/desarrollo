@@ -75,3 +75,19 @@ No se afirma que las formas sean variantes regionales ni que estén validadas po
 - Comando: `npm --prefix 1 run verify:contextual-lexicon-180`
 
 El archivo permanece en `drafts/`; no se alteran `manifest.json` ni los recursos activos de Área 2. La integración requerirá ampliar primero el contrato compartido de ingestión y completar revisión lingüística y de derechos.
+
+
+## CI CONTEXTUAL-LEXICON-180 #46782440924 — resultado (2026-12-02)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46782440924  
+Commit de contenido y verificación probado: `e804563974d6b01ef17fd0f39165595ef867bbab`.
+
+- Type-check/build de Áreas 1, 2 y 3: PASS.
+- Área 1: **1131/1131 pruebas PASS**; incluye las cuatro pruebas nuevas del lote contextual.
+- Área 2: **936/936 PASS**.
+- Auditoría de corpus QA 30 idiomas / 97 variantes: PASS.
+- Integración real 1→2→3: **23/23 PASS**.
+- Área 3: **1412/1413**; un fallo en `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, test de simultaneidad para hindi (`hi`, esperado 1, observado 0).
+- Workflow general: **FAILURE** únicamente por esa prueba de Área 3. No atribuirlo al lote léxico y no modificar archivos de `3/`.
+
+**Cierre de esta entrega:** 180 entradas contextuales nuevas verificadas por Área 1, seis por cada idioma base; el comprobador contrasta IDs, conceptos y lemas frente a los 80 elementos léxicos anteriores de cada idioma. Los datos continúan fuera de manifiestos y con revisión/derechos/privacidad pendientes.

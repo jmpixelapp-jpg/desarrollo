@@ -580,3 +580,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-104 — Relaciones causales y de propósito (2026-12-02)
 
 `own-original-cause-purpose-60-v0.1.0.jsonl` añade 60 borradores originales IA: una explicación causal y una cláusula de propósito por cada idioma base. Documentación: `docs/OWN_ORIGINAL_CAUSE_PURPOSE_60.md`; verificación: `npm --prefix 1 run verify:cause-purpose`. No corpus empírico ni gold; revisión humana pendiente y sin integración.
+
+
+## DATA-105 — Preguntas de lugar y tiempo (2026-12-02)
+
+`own-original-interrogative-place-time-60-v0.1.0.jsonl` añade 60 borradores originales IA: una pregunta de lugar y otra de tiempo por cada idioma base. Documentación: `docs/OWN_ORIGINAL_INTERROGATIVE_PLACE_TIME_60.md`; verificación: `npm --prefix 1 run verify:interrogative-place-time`. No corpus empírico ni gold; revisión humana pendiente y sin integración.

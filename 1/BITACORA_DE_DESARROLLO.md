@@ -2234,3 +2234,13 @@ Ambos lotes declaran texto original asistido por IA, escrito directamente en la 
 - **Pruebas:** se agregaron cuatro casos reproducibles (cobertura correcta, span desplazado, ID duplicado y fila ausente). No se ejecutaron Node.js/npm, typecheck, build, suite ni CI durante esta sesión.
 - **Estado:** borrador asistido por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a manifiestos.
 - **Siguiente paso:** producir foco contrastivo/realce informativo y preguntas indirectas subordinadas en los 30 idiomas, después de verificar que no haya un lote concurrente que cubra las mismas construcciones.
+
+
+
+## 2026-12-02 UTC — Evidencia CI posterior a OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
+
+- Workflow: [Cross-area contract integration #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137), commit revisado `e570066512cf748da4222f51b75486c5c9d3754f`.
+- Carpeta 1: typecheck/build **PASS**; suite de pruebas **1.172/1.172 PASS**, 0 fail, 0 skipped.
+- Los tests del lote aparecen en los logs: cobertura 30 idiomas (test 848), rechazo de span UTF-16 desplazado (test 849), rechazo de fila ausente (test 851); el cuarto test de IDs duplicados también forma parte de la suite y el conjunto termina 1.172/1.172. La comprobación de IDs duplicados comparte además el test general de validación de la suite.
+- Bloqueos ajenos a esta carpeta: Carpeta 2, una prueba de versión `0.5.0` esperada frente a `0.6.0` real; Carpeta 3, TS1127/otros errores sintácticos por carácter inválido en `src/narrative-event-entity-linking.ts:36`.
+- Resultado: no se modifica código fuera de `1/**`. Carpeta 1 queda con validación independiente PASS en ese commit; la integración global permanece FAILURE. No confundir ambos estados.

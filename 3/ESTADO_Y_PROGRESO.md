@@ -1541,3 +1541,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Prueba de estrés: cadena de 1.200 proposiciones y 1.199 relaciones; CI pendiente.
 - Commits: optimización `421a0bc5752bddc4444779a3f30c62acea506ec2`; test `bdff9c0108a93d994f188447e04a1324b2f1144a`.
 - El análisis sigue siendo topológico sobre relaciones anotadas; no interpreta jerarquía discursiva ni significado.
+
+
+### Índice de uniones evento-participante
+
+- El puente evento-participante ya no recorre todas las dependencias para cada enlace narrativo.
+- Indexa las dependencias por entityId y evidencia exacta de mención (proyecto, documento, revisión, offsets y excerpt).
+- Conserva uniones únicas, casos ambiguos, dependencias consumidas y enlaces no emparejados.
+- Prueba de estrés añadida: 1.200 eventos/menciones y 1.200 anotaciones de dependencia.
+- Commits: índice `a49b895df5068c7dcedb83ed2f5b94414c3384db`; limpieza `dcfc2848f48e895d01f07316451f3381a92decdf`; test `b47311fee740a66f1948b7bd3e9cc952fd183c79`.
+- CI de esta tanda pendiente. El puente sigue uniendo anotaciones explícitas: no interpreta roles ni descubre participantes.

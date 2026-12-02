@@ -58,3 +58,9 @@ El catálogo puede consultarse sin credenciales mediante el endpoint público GE
 La descarga es un paso distinto: el endpoint POST `/api/datasets/{datasetId}/download` requiere una clave API Bearer y que el usuario ya haya completado su perfil, aceptado los términos y satisfecho cualquier requisito de acceso desde la interfaz web. No se incluye ni se solicita una clave en el repositorio o en el chat. La clave debe configurarse únicamente en el entorno privado local cuando el propietario decida efectuar la descarga.
 
 Documentación oficial de la API: https://mozilladatacollective.com/api-reference/docs (secciones List and search datasets, Create dataset download y Authentication).
+
+## Variante regional candidata separada
+
+Se verificó también el paquete **Chinese (Taiwan)** (`zh-TW`), dataset `cmu5wkw5i00c6o107jnm3t51u`, 2.96 GB, CC0-1.0, Scripted Speech 27.0. La ficha lo describe expresamente como *Taiwan Mandarin* (`cmn-TW`) y chino tradicional (`zh-TW`): https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u
+
+Se registra en `regionalVariantCandidates`, asociado al objetivo base `zh`, pero **no suma** a los 15 locales base exactos. Su incorporación requiere mantener una etiqueta regional/ortográfica explícita y decidir si el proyecto acepta mandarín taiwanés y texto tradicional como variante del perfil de mandarín. No se debe colapsar con cantonés (`zh-HK`) ni con mandarín genérico sin esa política.

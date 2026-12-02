@@ -143,7 +143,9 @@ function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextE
 }
 function splitSentences(text: string): Array<{start:number; end:number}> {
   const result: Array<{start:number;end:number}> = [];
-  const re = /[^.!?。！？؟۔॥।]+(?:[.!?。！？؟۔॥।]+|$)/gu;
+  // Newlines are hard paragraph boundaries across scripts, including scripts
+  // whose sentence punctuation or word spacing may be absent or inconsistent.
+  const re = /[^.!?。！？؟۔॥।\\r\\n]+(?:[.!?。！？؟۔॥।]+|(?=\\r?\\n)|$)/gu;
   for (const match of text.matchAll(re)) {
     const raw = match[0];
     const leading = raw.search(/\S/u);

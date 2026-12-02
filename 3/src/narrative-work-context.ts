@@ -73,7 +73,7 @@ export function buildNarrativeWorkContext(input: {
   const documentEventIds=new Map<string,string[]>();
   for(const report of input.reports){
     if(!report||report.projectId!==projectId||!Array.isArray(report.events)||!Array.isArray(report.temporalEdges)||!Array.isArray(report.causalEdges)||!Array.isArray(report.characterImpacts)||!Array.isArray(report.characters)) throw new RangeError("Reporte narrativo inválido o de otro proyecto.");
-    const reportDocs=new Set(report.events.map((e:NarrativeStorylineContextReport["events"][number])=>e.evidence.documentId));
+    const reportDocs=new Set<string>(report.events.map((e:NarrativeStorylineContextReport["events"][number])=>e.evidence.documentId));
     if(reportDocs.size!==1) throw new RangeError("Cada reporte debe corresponder a exactamente un documento; reportes vacíos requieren una entrada explícita sin reporte.");
     const documentId=[...reportDocs][0]!;
     if(reportDocuments.has(documentId)) throw new RangeError("Hay más de un reporte para el mismo documento.");

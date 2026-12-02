@@ -118,4 +118,5 @@ test("rejects duplicated event IDs and event evidence detached from source sente
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(duplicate),/ID|oración/u);
  const detached={...report,eventCandidates:[{...first,evidence:{...first.evidence,excerpt:"different"}}]};
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(detached),/oración/u);
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates({...report,eventCandidates:[null]}),/acontecimiento|ID|evidencia/u);
 });

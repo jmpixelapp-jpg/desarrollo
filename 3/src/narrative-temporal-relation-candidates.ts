@@ -110,8 +110,8 @@ export function identifyNarrativeTemporalRelationCandidates(
   }
   const orderedSentences = [...sentences.values()].sort((a,b) => a.index - b.index);
   for (let i = 1; i < orderedSentences.length; i += 1) {
-    if (orderedSentences[i]!.evidence.start <= orderedSentences[i - 1]!.evidence.start) {
-      throw new RangeError("Los índices de oración no respetan el orden de sus offsets en el documento.");
+    if (orderedSentences[i]!.evidence.start < orderedSentences[i - 1]!.evidence.end) {
+      throw new RangeError("Las evidencias de oración se solapan o no respetan el orden de sus offsets en el documento.");
     }
   }
   const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));

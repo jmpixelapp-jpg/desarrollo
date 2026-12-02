@@ -143,7 +143,9 @@
     "verify:common-voice-import": "node --test tests/common-voice-transcript-import.test.mjs",
     "audit:common-voice": "node scripts/audit-common-voice-corpus.mjs",
     "prepare:external-training-manifest": "node scripts/prepare-external-training-manifest.mjs",
-    "verify:external-training-manifest": "node --test tests/external-training-manifest.test.mjs"
+    "verify:external-training-manifest": "node --test tests/external-training-manifest.test.mjs",
+    "read:external-training-manifest": "node scripts/read-external-training-manifest.mjs",
+    "verify:external-training-reader": "node --test tests/external-training-reader.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1405,3 +1405,12 @@ La primera ejecución de Área 3 falló en typecheck/build porque la sustitució
 - Área 2→3 workflow 46869724255: SUCCESS; typecheck/build de Áreas 2 y 3, suite de Área 2, auditoría QA y suite de Área 3; 16 pruebas de integración aprobadas, 0 fallidas.
 - Workflow global 1→2→3 46869724249: FAILURE por una prueba de Área 1 que importa el export inexistente `DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS` desde `1/dist/language-evidence-candidates.js`. En ese mismo workflow, Área 3 pasó 2227/2227 y las pruebas de integración cruzada pasaron 23/23. No se modificó la carpeta 1.
 - Resultado de esta tarea: cambio del escáner de negación validado en Área 3 y en integración Área 2→3. La puerta global sigue afectada por la incidencia ajena de Área 1.
+
+
+## 2026-12-02 — variantes tipográficas de negación
+
+- Se amplió el inventario inglés con `n’t` y el francés con `n’` para reconocer el apóstrofo tipográfico U+2019, frecuente en prosa editorial.
+- El clítico inglés sigue marcado como forma interna de palabra; la elisión francesa se declara prefijo reconocido. No se interpreta el alcance semántico.
+- Pruebas nuevas para ambas formas, verificando fragmento y offsets UTF-16 exactos.
+- Commits: implementación `090e8f2942401cf335d2cb44730751c444594f8c`; pruebas `f1298287880f0ddb26cfc8f294444f282a4b8b17`; documentación `ee76dde81f0ed78f5b2abcf1a0f99ae69347111a`.
+- CI pendiente; no declarar la ampliación validada hasta observar los checks.

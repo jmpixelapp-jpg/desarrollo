@@ -1851,3 +1851,10 @@ El extractor `source-text-units.ts` pasa a 0.2.0. Para `ja`, U+30FB `・` ya no 
 
 
 **Corrección de CI DATA-37:** el primer typecheck remoto encontró una literal de algoritmo aún etiquetada como 2026-11 mientras el contrato ya declaraba 2026-12. Se corrigió en `src/source-text-units.ts`, commit `97bb0f705443e9c17f3cfed9b576dc8ea3d64b46`. El workflow nuevo de este HEAD debe confirmar el typecheck y la suite; hasta entonces permanece sin validar.
+
+
+## DATA-37 — validación remota cerrada para Carpeta 2
+
+En el snapshot `d4a99aa400d8609d8577915706bbdb499ed23db3`, GitHub Actions confirmó typecheck/build independiente de Carpeta 2 en success, suite **959/959, 0 fallidas** y auditoría QA sintética **30 idiomas / 97 variantes: success**. Las cuatro regresiones de japón/tailandés se ejecutaron dentro de esa suite y pasaron. El workflow completo queda en failure por typecheck de Carpeta 3 en `3/src/`; la integración 2→3 no se ejecutó. No se modificó Carpeta 3. Evidencia: [run 46798960228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46798960228).
+
+La auditoría técnica usa borradores y fixtures sintéticos. No es corpus humano, no es gold ni validación empírica de precisión lingüística. **RUNTIME-30 = 0/30; G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.**

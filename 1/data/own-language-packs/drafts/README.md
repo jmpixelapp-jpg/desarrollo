@@ -600,3 +600,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-108 — Cantidad numérica exacta y aproximada (2026-12-02)
 
 `own-original-exact-approximate-quantity-60-v0.1.0.jsonl` añade 60 borradores originales IA: una cantidad exacta y una aproximada por idioma base. Ficha `docs/OWN_ORIGINAL_EXACT_APPROXIMATE_QUANTITY_60.md`; verificación `npm --prefix 1 run verify:exact-approximate-quantity`. Revisión humana pendiente; no corpus empírico ni gold, sin integración.
+
+
+## DATA-109 — transferencia y recepción (2026-12-02)
+
+`own-original-transfer-receipt-60-v0.1.0.jsonl` contiene 60 registros candidate: una perspectiva de entrega y otra de recepción por cada uno de los 30 idiomas base. Los roles se marcan en spans superficiales UTF-16. Son borradores propios asistidos por IA, sin corpus externo, no empíricos, no gold y no integrados. Revisión nativa, regional, cultural, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_TRANSFER_RECEIPT_60.md`.

@@ -572,3 +572,11 @@
 - Prueba sintética: un informe inglés válido, modificado deliberadamente al perfil inexistente `xx`, debe rechazarse con el mensaje de perfiles admitidos.
 - Esta comprobación valida el código de perfil, no la detección automática del idioma ni la calidad lingüística de sus catálogos.
 - Commits: motor `f908294bf61df897407906520983ab3516e07ed7`; prueba `5a64344e765a9875543ea73249d2fd5a74136850`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — coherencia de pruebas para simultaneidad temporal
+
+- Revisión del enlace entre marcador y acontecimiento: el módulo ancla cada marcador al candidato de la misma oración y valida que la señal temporal conserve su evidencia literal, snapshot y pertenencia a las vistas global/local. Cuando no existe evento en esa oración, cuenta el marcador como no resuelto y no inventa un enlace.
+- La auditoría encontró una regresión de prueba antigua para inglés, español y portugués que aún esperaba `status: candidate` para simultaneidad, aunque la regla conservadora vigente exige `status: ambiguous` porque un marcador no demuestra solapamiento de intervalos.
+- Se corrigió el nombre y la expectativa de esa prueba para que coincida con la semántica implementada. La prueba de extracción de marcadores de los 30 perfiles permanece separada y no se presenta como validación de comprensión.
+- Límite: el anclaje actual es a nivel de oración; no identifica de forma independiente el predicado exacto ni el sujeto al que modifica el marcador.
+- Commit de prueba: `1618d302c2d7f84c5e40cb428a8ce498a1724b50`. Suite no ejecutada; CI no confirmado.

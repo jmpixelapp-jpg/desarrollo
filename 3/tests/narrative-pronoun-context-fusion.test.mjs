@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { fuseNarrativePronounContexts } from "../dist/index.js";
+
+const reference = {
+  findingId: "f-1", pronoun: "she", role: "speaker",
+  candidateStatus: "ambiguous", resolutionStatus: "not-confirmed",
+  candidates: [
+    { entityId: "ana", entityKind: "character" },
+    { entityId: "bea", entityKind: "character" }
+  ]
+};
+const continuity = {
+  version: "0.3.0",
+  contexts: [{
+    findingId: "f-1", pronoun: "she", role: "speaker",
+    candidateStatus: "ambiguous", resolutionStatus: "not-confirmed",
+    candidates: [
+      { entityId: "ana", identityBasis: "upstream-entity-id",
+        identityStatus: "upstream-id-unverified", candidateStatus: "ambiguous",
+        recursAcrossDocuments: true, recurringDocumentCount: 2,
+        continuityOccurrenceVerified: true, observedForms: ["Ana"],
+        surfaceVariationStatus: "single-form" },
+      { entityId: "bea", identityBasis: "upstream-entity-id",
+        identityStatus: "upstream-id-unverified", candidateStatus: "ambiguous",
+        recursAcrossDocuments: false, recurringDocumentCount: 0,
+        continuityOccurrenceVerified: false, observedForms: [],
+        surfaceVariationStatus: "not-recurring" }
+    ]
+  }]
+};
+const events = {
+  version: "0.2.0",
+  items: [{
+    findingId: "f-1", contextBasis: "same-sentence-cooccurrence",
+    eventIds: ["e-1"], candidateEntityIds: ["ana", "bea"],
+    coLocatedCandidateEntityIds: ["ana"], coLocatedAmbiguousCandidateEntityIds: [],
+    status: "candidate", resolutionStatus: "not-confirmed", semanticRole: "not-assessed"
+  }]
+};
+const dialogue = {
+  version: "0.2.0",
+  matches: [{
+    findingId: "f-1", matchBasis: "pronoun-contained-in-utterance",
+    participantSource: "upstream-dialogue-annotation", utteranceIds: ["u-1"],
+    role: "speaker", participantId: "ana", candidateEntityIds: ["ana", "bea"],
+    participantCandidateMatch: true, status: "candidate", resolutionStatus: "not-confirmed"
+  }]
+};
+
+test("converges three contextual signals on one candidate without resolving identity", () => {
+  const result = fuseNarrativePronounContexts({ references: [reference], continuity, events, dialogue });
+  assert.equal(result.convergentContextCount, 1);
+  assert.equal(result.items[0].contextAgreement, "convergent");
+  assert.deepEqual(result.items[0].candidates.map(item => item.independentContextCount), [3, 0]);
+  assert.equal(result.items[0].resolutionStatus, "not-confirmed");
+});
+
+test("does not label a context ambiguous as resolved when signals converge", () => {
+  const ambiguousEvents = {
+    ...events, items: [{ ...events.items[0], status: "ambiguous" }]
+  };
+  const result = fuseNarrativePronounContexts({
+    references: [reference], continuity, events: ambiguousEvents, dialogue
+  });
+  assert.equal(result.items[0].contextAgreement, "ambiguous-source");
+  assert.equal(result.items[0].resolutionStatus, "not-confirmed");
+});
+
+test("keeps candidates when no context signal agrees", () => {
+  const noContinuity = {
+    ...continuity,
+    contexts: [{ ...continuity.contexts[0], candidates: continuity.contexts[0].candidates.map(item => ({
+      ...item, continuityOccurrenceVerified: false
+    })) }]
+  };
+  const noEvents = { ...events, items: [{ ...events.items[0], coLocatedCandidateEntityIds: [] }] };
+  const noDialogue = { ...dialogue, matches: [{ ...dialogue.matches[0],
+    participantCandidateMatch: false, participantId: "other" }] };
+  const result = fuseNarrativePronounContexts({
+    references: [reference], continuity: noContinuity, events: noEvents, dialogue: noDialogue
+  });
+  assert.equal(result.items[0].contextAgreement, "no-agreement");
+  assert.deepEqual(result.items[0].candidateEntityIds, ["ana", "bea"]);
+});
+
+test("rejects missing or extraneous context finding IDs", () => {
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events: { ...events, items: [] }, dialogue
+  }), /exactamente un resultado/u);
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity: {
+      ...continuity, contexts: [...continuity.contexts, { ...continuity.contexts[0], findingId: "orphan" }]
+    }, events, dialogue
+  }), /sin referencia/u);
+});

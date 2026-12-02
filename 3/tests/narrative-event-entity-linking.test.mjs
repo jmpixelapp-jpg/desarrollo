@@ -25,3 +25,19 @@ test("does not link mentions outside an event sentence",()=>{
  assert.equal(result.links.length,1);
  assert.equal(result.unlinkedEventCount,1);
 });
+
+test("rejects mentions outside every sentence boundary even when document metadata matches",()=>{
+ const whitespaceOffset=snapshot.text.indexOf(".")+1;
+ assert.equal(snapshot.text[whitespaceOffset]," ");
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report,entityMentions:[mention("forged-gap",whitespaceOffset,whitespaceOffset+1)]}),
+  /no pertenece a una oración/u
+ );
+});
+test("rejects altered mention excerpts before event linking",()=>{
+ const altered={...mention("altered",0,4),evidence:{...mention("altered",0,4).evidence,excerpt:"MaraX"}};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report,entityMentions:[altered]}),
+  /no coincide con la oración/u
+ );
+});

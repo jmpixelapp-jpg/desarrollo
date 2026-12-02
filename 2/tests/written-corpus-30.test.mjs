@@ -137,10 +137,7 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       graphemes: item.acquisitionSignals.graphemes.clusters,
       textUnits: item.acquisitionSignals.textUnits.units,
       unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
-      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.graphemes.clusters
-        ? Number((item.acquisitionSignals.textUnits.unresolvedRuns * 1000 /
-          item.acquisitionSignals.graphemes.clusters).toFixed(2))
-        : 0,
+      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedRunsPer1000Graphemes,
       sentenceCandidates: item.acquisitionSignals.structure.sentenceCandidates,
       scriptMismatches: item.scriptFit.filter(value => value === "mismatch").length,
       directionMismatches: item.directionFit.filter(value => value === "mismatch").length
@@ -150,10 +147,7 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       variant: item.variant,
       graphemes: item.acquisitionSignals.graphemes.clusters,
       unresolvedRuns: item.acquisitionSignals.textUnits.unresolvedRuns,
-      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.graphemes.clusters
-        ? Number((item.acquisitionSignals.textUnits.unresolvedRuns * 1000 /
-          item.acquisitionSignals.graphemes.clusters).toFixed(2))
-        : 0
+      unresolvedRunsPer1000Graphemes: item.acquisitionSignals.textUnits.unresolvedRunsPer1000Graphemes
     })).sort((left, right) =>
       right.unresolvedRunsPer1000Graphemes - left.unresolvedRunsPer1000Graphemes ||
       left.variant.localeCompare(right.variant)).slice(0, 10),
@@ -190,6 +184,8 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
     report.documents.reduce((sum, item) => sum + item.structure.paragraphs, 0));
   assert.equal(acquisition.textUnits.unresolvedRuns,
     report.documents.reduce((sum, item) => sum + item.textUnits.unresolvedRuns, 0));
+  assert.equal(acquisition.textUnits.unresolvedRunsPer1000Graphemes,
+    Number((acquisition.textUnits.unresolvedRuns * 1000 / acquisition.graphemes.clusters).toFixed(2)));
   assert.equal(acquisition.quotes.delimiters,
     report.documents.reduce((sum, item) => sum + item.quotes.delimiterCount, 0));
   assert.equal(acquisition.numbers.candidates,

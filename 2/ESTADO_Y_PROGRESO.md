@@ -2047,3 +2047,9 @@ Cada uno de los 97 tags tiene cuatro escritos originales: prosa/escena, diálogo
 ### DATA-57 — resultados de adquisición
 
 Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825550617) procesó 388/388 textos únicos: 30 idiomas, 97 tags, 120 base y 268 regionales; cuatro géneros por tag; 63.046 unidades; 0 parciales; 0 conflictos de escritura/dirección. Área 2 build/typecheck success; suite 1.021/1.021 pass; auditoría QA success. El workflow global falla por el build independiente de Área 3, que no se modificó.
+
+
+
+### DATA-58 — adquisición de 418 textos y 30 narraciones extendidas
+
+Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782): 30 idiomas, 97 tags, 418 documentos únicos (150 base + 268 regionales), 418 completos, 0 parciales, 87.128 unidades, 0 conflictos de escritura/dirección y suite Área 2 1.021/1.021 pass. Build/typecheck y auditoría QA Área 2 success. El workflow global falló en la compilación independiente de Área 3; no se modificó esa carpeta.

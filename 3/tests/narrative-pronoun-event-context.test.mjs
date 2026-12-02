@@ -17,7 +17,7 @@ const links = { links: [{ eventId: "e1", eventEvidence: sentence, entityId: "ana
   mentionEvidence: mention, status: "candidate", relation: "co-occurs-in-sentence", semanticRole: "not-assessed" }],
   linkedEventCount: 1, unlinkedEventCount: 0, ambiguousLinkCount: 0, limitations: [] };
 const reference = (overrides = {}) => ({ findingId: "f1", role: "speaker", pronoun: "Ella",
-  pronounEvidence, candidates: [{ entityId: "ana", entityKind: "character" }],
+  pronounEvidence, candidates: [{ entityId: "ana", entityKind: "character", matchedForm: "Ana", mentionEvidence: mention }],
   candidateStatus: "single-candidate", resolutionStatus: "not-confirmed", reviewStatus: "candidate", ...overrides });
 const run = (references = [reference()], signalReport = report, entityLinkReport = links) =>
   connectNarrativePronounsToEvents({ snapshot, references, signalReport, entityLinkReport });
@@ -49,6 +49,19 @@ test("preserves unresolved references without attempting event matching", () => 
   assert.equal(result.items[0].status, "unresolved");
   assert.equal(result.unresolvedCount, 1);
 });
+test("rejects candidate cardinality and mention evidence inconsistencies", () => {
+  assert.throws(() => run([reference({ candidateStatus: "ambiguous" })]), /cardinalidad/u);
+  assert.throws(() => run([reference({ candidates: [] })]), /cardinalidad/u);
+  assert.throws(() => run([reference({ candidates: [{
+    entityId: "ana", entityKind: "character", matchedForm: "Ana",
+    mentionEvidence: { ...mention, revision: 2 }
+  }] })]), /evidencia ajena/u);
+  assert.throws(() => run([reference({ candidates: [{
+    entityId: "ana", entityKind: "character", matchedForm: "Eva",
+    mentionEvidence: mention
+  }] })]), /evidencia ajena/u);
+});
+
 test("rejects mismatched snapshots, event evidence and duplicate finding IDs", () => {
   const wrongLinks = { ...links, links: [{ ...links.links[0], mentionEvidence: { ...mention, revision: 2 } }] };
   assert.throws(() => run([reference({ pronounEvidence })], report, wrongLinks), /snapshot/u);

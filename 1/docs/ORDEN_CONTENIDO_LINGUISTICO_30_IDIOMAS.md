@@ -162,3 +162,11 @@ Prevalidación sobre el contenido recuperado de `main`: 60 filas, 60 IDs únicos
 Borradores originales asistidos por IA, no corpus humano/empírico ni gold. Revisión lingüística competente, derechos y privacidad pendientes; sin integración en manifiestos.
 
 **Siguiente lote propuesto:** 30 ejemplos de estructura informativa (tópico/foco) y 30 de discurso referido/indirecto, uno de cada tipo por idioma, después de comprobar que no se duplican recursos existentes.
+
+
+## Validación CI de las dos últimas tandas
+
+- `OWN-BASE-DIRECTIVES-REQUESTS-60`: workflow [#46802614579](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802614579), commit `301f8b17fbc7465acaef59f766cde124a9520bd0`. Typecheck/build Carpeta 1 **PASS**; suite Carpeta 1 **1164/1164 PASS**; cuatro tests específicos del lote aprobados.
+- `OWN-BASE-CONCESSIVE-PURPOSE-60`: workflow [#46803023046](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803023046), commit `3c1838e67b9359f536506c8e2f335f6af617be59`. Typecheck/build Carpeta 1 **PASS**; suite Carpeta 1 **1168/1168 PASS**; cuatro tests específicos del lote aprobados.
+
+Los dos workflows globales concluyeron FAILURE en el typecheck de Carpeta 3; no se ejecutaron los pasos posteriores de esa área. Las pruebas de Carpeta 1 permanecieron verdes. Los 120 registros añadidos se contabilizan como contenido original borrador, no como corpus empírico, gold ni recursos aprobados.

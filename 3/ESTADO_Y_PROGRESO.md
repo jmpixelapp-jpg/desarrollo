@@ -1233,3 +1233,14 @@ Correcciones publicadas en `main` para los fallos identificados:
 Commits: `4ca63b5c4bde3bd2faa144ee2a2b4f27b54c136a`, `b6754e7029eca4ad236a9533aabc7d741e5e41cc`, `b74c8cffc811a4f9e711cc5ab8616df5aefdefd0`, `6f0183eb642808050d58b7d99ecf48fdf5f028fd`, `1e11642db71af410833eacab7527ad9e640815d3`.
 
 Validación posterior: workflows de Área 3 disparados por estos commits aún en cola/en ejecución al documentar esta tanda. Debe consultarse la CI del HEAD más reciente. No atribuir PASS a las pruebas corregidas hasta obtener logs completos. Los fixtures sintéticos siguen sin equivaler a validación lingüística humana de 30 idiomas.
+
+
+## 2026-12-02 — CI de COMPRENSIÓN-30 recuperada
+
+- **Workflow Área 3:** [46851874572](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851874572), commit probado `1d19dff9d5ac506ccfa55ab5ee036d7cbf8a00dc`.
+- **Type-check:** success.
+- **Build + suite:** success; **2.210/2.210 pruebas aprobadas, 0 fallidas**.
+- La corrección conserva compatibilidad del puente epistemológico con trayectorias `0.1.0` heredadas y `0.2.0` actuales; los fixtures nuevos usan el contrato actual.
+- Quedaron corregidos los fallos de identidad de snapshot entre informes, trazabilidad de participantes expresados y versión de fixtures epistemológicos.
+- La CI confirma salud técnica del paquete de Carpeta 3 en ese SHA. No equivale a validación humana de comprensión semántica para 30 idiomas ni certifica calidad dialectal; los datos de prueba siguen requiriendo evaluación lingüística independiente.
+- El commit de documentación de esta entrada no altera código. La siguiente prioridad es avanzar desde validación sintética/estructural a evaluación real por idioma y registrar cobertura, abstenciones y errores semánticos por separado.

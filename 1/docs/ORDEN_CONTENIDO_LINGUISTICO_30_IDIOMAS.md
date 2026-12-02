@@ -471,3 +471,10 @@ Se añadieron verificador, siete pruebas y comando `npm run verify:narrative-ana
 ## Resultado CI — OWN-BASE-NARRATIVE-ANALEPSIS-PROLEPSIS-60 (2026-12-02)
 
 Workflow [#46831673900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46831673900): Carpeta 1 build/type-check PASS y suite **1319/1319 PASS**, incluido el verificador de 60 registros de analepsis/prolepsis (30/30 idiomas); SHA-256 JSONL `be42ba5c635e3290e8955b64025d261ead32b5aa243fb955351214e12f6d404b`. Carpeta 2 suite **1022/1022 PASS** y auditorías QA/muestras/ingesta PASS. El workflow global terminó FAILURE por TypeScript build de Carpeta 3; sus pruebas e integración quedaron omitidas. No modificar áreas externas a Carpeta 1.
+
+
+## Entrega — OWN-BASE-LEXICAL-HYPONYMY-COHYPONYMY-60 (2026-12-02)
+
+Se incorporaron 60 oraciones candidatas originales en los 30 idiomas base: 30 casos de hiponimia (hiperónimo/hipónimo) y 30 pares de cohipónimos que comparten una categoría superordinada. Cada idioma tiene una muestra de cada relación. Archivo `data/own-language-packs/drafts/own-original-lexical-hyponymy-cohyponymy-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_HYPONYMY_COHYPONYMY_60.md`.
+
+Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-hyponymy-cohyponymy`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs/oraciones únicas y 120 spans de expresiones UTF-16 correctos. Los términos y la equivalencia de categorías requieren revisión lingüística competente. Borradores IA; derechos/privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.

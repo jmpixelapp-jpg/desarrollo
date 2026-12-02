@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-69: 1.164 escritos únicos
+## Contenido DATA-70: 1.261 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con doce escritos por tag:
+El lote cubre los **97 tags del catálogo**, con trece escritos por tag:
 
-- 30 idiomas base × 12 documentos = 360 documentos.
-- 67 variantes regionales × 12 documentos = 804 documentos.
-- Total: **1.164 escritos únicos**.
+- 30 idiomas base × 13 documentos = 390 documentos.
+- 67 variantes regionales × 13 documentos = 871 documentos.
+- Total: **1.261 escritos únicos**.
 
-Cada código base y cada variante regional dispone de doce escritos: tres narraciones cortas, tres descripciones, tres diálogos, dos cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base y cada variante regional dispone de trece escritos: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -17,10 +17,10 @@ Desde la raíz del repositorio:
 `npm --prefix 2 run prepare:written-corpus-30`
 
 El comando:
-- lee el catálogo oficial local de 30 idiomas y 97 tags desde siete shards JSONL;
-- exige doce escritos para cada código base y cada variante regional (tres narraciones cortas, tres descripciones, tres diálogos, dos cartas y narración larga);
-- valida 1.164 IDs de documento/fuente y 1.164 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas tres muestras narrativas cortas, tres descriptivas, dos epistolares y tres dialogales por tag;
+- lee el catálogo oficial local de 30 idiomas y 97 tags desde ocho shards JSONL;
+- exige trece escritos para cada código base y cada variante regional (tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y narración larga);
+- valida 1.261 IDs de documento/fuente y 1.261 textos únicos;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas tres muestras narrativas cortas, tres descriptivas, tres epistolares y tres dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
 ## Enfoque de longitud
@@ -140,3 +140,16 @@ El preparador carga siete shards y exige doce registros por tag. La métrica `de
 Los textos DATA-69 son originales asistidos por IA, no escritura humana ni gold; no se usó material de terceros ni una cadena de traducción. Las variantes son muestras de proyecto, no certificaciones dialectales. G-DATA-30 y G-EXTRACT-30 permanecen sin cambios.
 
 **CI DATA-69:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
+
+
+## DATA-70 — tercera carta original en los 97 tags
+
+El octavo shard `written-corpus-30-data70.jsonl` incorpora 97 cartas originales: 30 para códigos base y 67 para tags regionales. Cada cuerpo tiene un ID de documento y un ID de fuente propios, con saludo, contenido y cierre, y fue escrito directamente para el tag declarado.
+
+El corpus suma **1.261 escritos únicos**: 390 base, 871 regionales, 970 literarios y 291 dialogales. Cada tag dispone de trece escritos: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida de tres párrafos.
+
+El preparador carga ocho shards, exige trece documentos por tag y calcula `letterStructure` con 291 cartas (tres por cada uno de los 97 tags). Las pruebas verifican la tercera carta, los IDs, la unicidad, la procedencia y la adquisición completa por el observador.
+
+Procedencia DATA-70: textos originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. Las variantes son muestras de proyecto, no certificaciones dialectales. G-DATA-30/G-EXTRACT-30 no cambian.
+
+**CI DATA-70:** pendiente de ejecución y confirmación sobre el HEAD final.

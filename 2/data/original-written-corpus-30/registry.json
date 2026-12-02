@@ -3,11 +3,11 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 187,
+  "documentCount": 254,
   "documentsPerLanguage": 4,
   "familyCounts": {
     "literary-corpus": 157,
-    "dialogue-corpus": 30
+    "dialogue-corpus": 97
   },
   "languages": [
     "en",
@@ -41,7 +41,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language text and each regional-variant scene was composed independently in its declared language/variant. No common source text or translation chain was used.",
+  "composition": "Each base-language text and each regional-variant scene/dialogue was composed independently in its declared language/variant. No common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -57,15 +57,16 @@
     "original-dialogue": 30,
     "original-description": 30,
     "original-letter": 30,
-    "original-variant-scene": 67
+    "original-variant-scene": 67,
+    "original-variant-dialogue": 67
   },
   "baseLanguageDocumentCount": 120,
-  "regionalVariantDocumentCount": 67,
+  "regionalVariantDocumentCount": 134,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "baseTagsWithFourGenres": 30,
-    "regionalTagsWithIndependentScene": 67,
+    "regionalTagsWithIndependentSceneAndDialogue": 67,
     "registryPath": "data/source-corpus-intake/target-registry.json"
   }
 }

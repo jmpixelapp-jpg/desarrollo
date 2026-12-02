@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-72: 1.455 escritos únicos
+## Contenido DATA-73: 1.552 escritos únicos
 
-El corpus cubre los **97 tags del catálogo**, con quince escritos por tag:
+El corpus cubre los **97 tags del catálogo**, con dieciséis escritos por tag:
 
-- 30 idiomas base × 15 documentos = 450 documentos.
-- 67 variantes regionales × 15 documentos = 1.005 documentos.
-- Total: **1.455 escritos únicos**.
+- 30 idiomas base × 16 documentos = 480 documentos.
+- 67 variantes regionales × 16 documentos = 1.072 documentos.
+- Total: **1.552 escritos únicos**.
 
-Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y una entrada de diario de dos párrafos. DATA-72 añade una entrada personal original por tag, redactada directamente en el idioma/variante, sin traducir ni reciclar textos anteriores.
+Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y dos entradas de diario de dos párrafos. DATA-73 añade el segundo diario independiente para cada tag, redactado directamente en su idioma/variante sin traducir ni reciclar DATA-72.
 
 ## Preparación
 
@@ -17,11 +17,11 @@ Desde la raíz del repositorio:
 `npm --prefix 2 run prepare:written-corpus-30`
 
 El comando:
-- lee el catálogo oficial local de 30 idiomas y 97 tags desde diez shards JSONL;
-- exige quince escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
-- valida 1.455 IDs de documento/fuente y 1.455 textos únicos;
+- lee el catálogo oficial local de 30 idiomas y 97 tags desde once shards JSONL;
+- exige dieciséis escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
+- valida 1.552 IDs de documento/fuente y 1.552 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
-- exige dos narraciones extensas de tres párrafos y una entrada de diario de dos párrafos por tag;
+- exige dos narraciones extensas de tres párrafos y dos entradas de diario de dos párrafos por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 ## Enfoque de longitud
 
@@ -184,3 +184,12 @@ El registro maestro y el preparador declaran 1.455 escritos únicos: 450 base y 
 - Integración real 2→3: **16/16 pass**.
 
 La suite independiente de Carpeta 3 tuvo 14 fallos en 2.210 pruebas (2.196 pass). El build de Carpeta 3 sí pasó; el fallo restante pertenece a su propia suite, no al build, suite ni auditoría de Carpeta 2. No se modificó `3/`.
+
+
+## DATA-73 — segundo diario original para los 97 tags
+
+El undécimo shard `written-corpus-30-data73.jsonl` contiene 97 segundas entradas de diario originales: 30 códigos base y 67 variantes regionales. Cada entrada tiene dos párrafos y se compuso directamente para su idioma/tag. Los géneros son `original-diary-entry-2` y `original-variant-diary-entry-2`.
+
+El registro maestro y el preparador declaran 1.552 escritos: 480 base y 1.072 regionales, dieciséis por tag. `diaryEntryStructure` exige 194 entradas, dos por cada tag. Los textos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducciones reutilizadas. G-DATA-30/G-EXTRACT-30 no cambian.
+
+**CI DATA-73:** pendiente de build/typecheck, suite y auditoría QA 30/97 de Carpeta 2.

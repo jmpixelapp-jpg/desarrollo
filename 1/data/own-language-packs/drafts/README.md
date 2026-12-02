@@ -130,3 +130,8 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Cláusulas relativas y complementos oracionales — 30 idiomas (2026-12-01)
 
 `own-original-relative-complement-60-v0.1.0.jsonl` añade 60 registros sintácticos originales: una cláusula relativa y un complemento oracional por cada idioma base. Las filas anotan cabeza/cláusula/relativizador o predicado matriz/complemento/complementizador, con offsets UTF-16. El archivo publicado en `main` se verificó: 60 filas, 60 IDs, 30 códigos, dos por código, offsets exactos. Tamaño: 83336 bytes UTF-8; SHA-256: `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d`. Borradores asistidos por IA, sin integración, no corpus humano ni gold; revisión lingüística, derechos y privacidad pendientes. Ficha: `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.
+
+
+## Concordancia e invariancia y orden de constituyentes — 30 idiomas (2026-12-01)
+
+`own-original-agreement-order-60-v0.1.0.jsonl` añade 60 borradores: 30 patrones de concordancia/invariancia y 30 de orden de constituyentes, dos por idioma base. Se anotan controladores, formas concordantes, sujeto, predicado, objeto, adjunto y orden lineal con offsets UTF-16. Verificación desde `main`: 60 filas/IDs, 30 códigos, dos por idioma, cero errores de offsets/orden. Tamaño: 80936 bytes UTF-8; SHA-256: `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`. Borrador IA, no corpus humano ni gold, fuera de manifiestos y pendiente de revisión nativa, derechos y privacidad. Ficha: `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.

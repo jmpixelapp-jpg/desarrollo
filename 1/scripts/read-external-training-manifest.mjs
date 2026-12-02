@@ -176,6 +176,9 @@ export function parseOptions(args) {
     if (!match || options.manifestPath !== null) throw new TypeError("Use una única opción --manifest=RUTA.");
     options.manifestPath = path.resolve(match[1]);
   }
+  if (!options.help && !options.manifestPath) {
+    throw new TypeError("Debe indicar --manifest=RUTA.");
+  }
   return Object.freeze(options);
 }
 

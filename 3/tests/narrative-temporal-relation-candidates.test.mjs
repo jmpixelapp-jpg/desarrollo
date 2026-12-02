@@ -636,3 +636,46 @@ test("does not include future events among candidate temporal references",()=>{
  assert.ok(!relation.referenceEventCandidateIds.includes(report.eventCandidates[2].id));
 });
 
+test("classifies explicit before cues in event-bearing sentences across all 30 profiles",()=>{
+ const fixtures={
+  en:["Mara opened the door.","Mara left.","Earlier"],
+  zh:["她打开门。","她离开。","之前"],
+  es:["Mara abrió la puerta.","Mara salió.","antes"],
+  fr:["Mara ouvrit la porte.","Mara partit.","avant"],
+  de:["Mara öffnete die Tür.","Mara ging.","vorher"],
+  ru:["Он открыл дверь.","Он ушёл.","до"],
+  ja:["彼女はドアを開けた。","彼女は去った。","前に"],
+  pt:["Mara abriu a porta.","Mara partiu.","antes"],
+  it:["Mara aprì la porta.","Mara partì.","prima"],
+  ar:["فتحت ليلى الباب.","غادرت ليلى.","قبل"],
+  ko:["그녀는 문을 열었다.","그녀는 떠났다.","전에"],
+  nl:["Mara opende de deur.","Mara vertrok.","eerder"],
+  hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","पहले"],
+  bn:["সে দরজা খুলল।","সে চলে গেল।","আগে"],
+  ur:["اس نے دروازہ کھولا۔","وہ چلا۔","پہلے"],
+  tr:["Mara kapıyı açtı.","Mara ayrıldı.","önce"],
+  pl:["On otworzył drzwi.","On odszedł.","wcześniej"],
+  sv:["Mara öppnade dörren.","Mara lämnade.","innan"],
+  fa:["او در را بازکرد.","او رفت.","پیش از آن"],
+  id:["Mara membuka pintu.","Mara pergi.","sebelumnya"],
+  vi:["Mara mở cửa.","Mara rời.","trước đó"],
+  el:["Η Μάρα άνοιξε την πόρτα.","Η Μάρα έφυγε.","πριν"],
+  he:["הוא פתח את הדלת.","הוא עזב.","לפני כן"],
+  uk:["Він відкрив двері.","Він пішов.","раніше"],
+  ro:["Mara deschise ușa.","Mara plecă.","înainte de"],
+  cs:["On otevřel dveře.","On odešel.","předtím"],
+  th:["เธอเปิดประตู.","เธอออก.","ก่อน"],
+  da:["Mara åbnede døren.","Mara forlod.","før det"],
+  no:["Han åpnet døren.","Han gikk.","før det"],
+  ta:["அவள் கதவைத் திறந்தாள்.","அவள் சென்றாள்.","அதற்கு முன்"]
+ };
+ assert.equal(Object.keys(fixtures).length,30);
+ for(const [language,[first,current,cue]] of Object.entries(fixtures)){
+  const report=analyze(first+" "+cue+" "+current,language);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
+  assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
+  assert.equal(result.relations[0].relation,"before",language+" should classify "+cue);
+  assert.equal(result.relations[0].status,"candidate",language+" should keep two affirmative event candidates");
+ }
+});
+

@@ -1,0 +1,87 @@
+# Mozilla Common Voice — importación de transcripciones de entrenamiento
+
+**Área:** 1 — corpus externos, separado del contenido propio  
+**Release objetivo:** Scripted Speech 27.0  
+**Licencia admitida:** CC0-1.0, previa verificación del paquete exacto  
+**Estado:** importador implementado y probado con fixtures; no se ha adquirido todavía un paquete real.
+
+## 1. Qué se incorpora
+
+Se utiliza únicamente el texto transcrito de la partición de entrenamiento `train.tsv` o `train.tsv.gz`. Los registros quedan marcados como datos externos de entrenamiento de lenguaje hablado, no como prosa literaria ni como ejemplos originales del proyecto.
+
+El importador no incluye:
+- archivos MP3 ni rutas/nombres de clips;
+- identificadores `client_id` o cualquier ID de hablante;
+- edad, género, acento, variante personal ni otros metadatos demográficos;
+- particiones `dev`, `test`, `validated`, `invalidated` u `other`.
+
+El lector comprueba que existe el campo `client_id` para reconocer el esquema esperado, pero lo descarta en memoria y nunca lo serializa. No se intenta identificar, vincular o perfilar a ninguna persona.
+
+## 2. Procedencia, release y licencia
+
+La documentación de Common Voice indica que los datasets de idioma tienen licencia CC0, que los paquetes actuales se descargan exclusivamente desde Mozilla Data Collective y que debe comprobarse una posible licencia distinta de los paquetes de dominio específico. Antes de importar, verificar en la ficha de descarga:
+
+1. Nombre exacto: **Common Voice Scripted Speech**.
+2. Release: **27.0**.
+3. Locale exacto que se asignará al idioma del proyecto.
+4. Licencia: **CC0-1.0**.
+5. Que el archivo entregado sea la partición `train.tsv` o `train.tsv.gz`.
+
+Fuentes oficiales:
+- Documentación de datasets: https://common-voice.github.io/common-voice-docs/en/datasets/
+- Derechos y licencia: https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/
+- Plataforma de descarga: https://mozilladatacollective.com/
+
+La documentación de Mozilla prohíbe intentar determinar la identidad de los hablantes. Este importador reduce aún más los datos retenidos: no conserva IDs de hablantes, metadatos demográficos, identificadores de clip ni audio.
+
+## 3. Comandos
+
+Después de descargar y extraer el paquete desde Mozilla Data Collective:
+
+```bash
+npm install --prefix 1 --no-audit --no-fund
+npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv" --language=es --locale=es
+npm run import:common-voice --prefix 1 -- --input="RUTA/train.tsv.gz" --language=no --locale=nb
+npm run verify:common-voice-import --prefix 1
+```
+
+Parámetros:
+- `--input`: ruta a `train.tsv` o `train.tsv.gz`.
+- `--language`: código base del idioma del catálogo del proyecto.
+- `--locale`: locale exacto del paquete descargado, por ejemplo `es`, `pt-BR` o `nb` cuando se haya verificado en la ficha.
+- `--release=27.0` y `--license=CC0-1.0`: valores admitidos y predeterminados; no se aceptan otros releases/licencias.
+- `--max-records=50000`: límite de seguridad configurable hasta 250.000 filas.
+
+La descarga desde Mozilla Data Collective requiere el flujo de acceso de esa plataforma; no se automatiza ni se sortea la autenticación. El importador trabaja sobre el archivo local elegido por el operador.
+
+## 4. Validación y privacidad
+
+El importador comprueba:
+- cabeceras requeridas, columnas consistentes y sintaxis TSV;
+- locale declarado compatible con el idioma base solicitado;
+- texto no vacío, límites de longitud, controles, correo y URL;
+- duplicados exactos mediante SHA-256;
+- partición train explícita por el nombre obligatorio del archivo;
+- integridad de la entrada mediante SHA-256 del archivo completo.
+
+Cada registro incluye idioma/locale, release, procedencia, línea fuente, licencia CC0, SHA-256 del texto, finalidad `model-training-only` y `split=train`. El manifiesto resume filas aceptadas/omitidas, bytes y digest del archivo fuente. La salida no contiene el texto de otras filas ni metadatos de hablantes.
+
+Los duplicados se descartan dentro del archivo importado; la deduplicación global entre releases y entre Tatoeba/Common Voice se mantiene como paso separado para no colapsar registros sin trazabilidad.
+
+## 5. Destino y contadores
+
+Los datos se guardan en:
+
+`1/data/external-corpus/acquired/common-voice/`
+
+El directorio padre `acquired/` está excluido de Git. No subir los TSV ni sus transcripciones completas al repositorio.
+
+No declarar cobertura de un idioma por tener un mapeo en el registro. Solo un manifiesto de adquisición local auditado puede aumentar el contador de datos adquiridos. El estado de este commit es: importador y pruebas implementados; **0 paquetes Common Voice reales adquiridos por este cambio**.
+
+Los registros pertenecen a un corpus externo train-only. No se mezclan con los paquetes propios, development, validation, test ni gold. La licencia CC0 permite reutilizar el contenido, pero no transforma las transcripciones comunitarias en texto original del proyecto.
+
+## 6. Límite funcional
+
+Este paquete es transcripción de habla leída. Aporta vocabulario y formas de lenguaje oral/leído en voz alta, pero no equivale a una colección representativa de novelas, narrativa espontánea, dialectos completos ni corpus equilibrado de géneros. No prueba calidad lingüística humana del motor ni certifica que los 30 idiomas tengan cobertura.
+
+No se afirma que el modelo haya sido entrenado: se entrega una vía de preparación local de datos. El circuito de entrenamiento, tokenizer, arquitectura, checkpoints y evaluación sigue siendo un entregable separado.

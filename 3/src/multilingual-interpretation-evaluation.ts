@@ -349,10 +349,12 @@ export function evaluateMultilingualInterpretation(
     });
   });
   const languagesWithGoldCount = languageCoverage.filter((entry) => entry.goldReviewedUnitCount > 0).length;
-  const status = metrics.length === 0 || languagesWithGoldCount === 0
+  // A 30-language evaluation is complete only when every target language
+  // has adjudicated review coverage; unevaluated languages must never be
+  // silently treated as satisfying the global completion condition.
+  const status = languagesWithGoldCount === 0
     ? "not-evaluated" as const
-    : languageCoverage.every((entry) => entry.status === "measured" || entry.status === "not-evaluated") &&
-      languageCoverage.filter((entry) => entry.goldReviewedUnitCount > 0).every((entry) => entry.status === "measured")
+    : languageCoverage.every((entry) => entry.status === "measured")
       ? "complete" as const
       : "partial" as const;
   return Object.freeze({

@@ -29,9 +29,9 @@ Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraest
 
 Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
 
-## TAREA VIGENTE DE CARPETA 1 — RUNTIME-30
+## TAREA VIGENTE DE CARPETA 1 — CONTENIDO-30
 
-La producción y adquisición de escritos ya no es la tarea principal de esta carpeta: corresponde a Carpeta 2 después de cerrar RUNTIME-30. Aquí se implementa y prueba el runtime multilingüe real. Los recursos y textos sintéticos existentes se conservan como insumos de QA, sin contarlos como idiomas funcionales. Seguir la matriz de aceptación en RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md.
+Por solicitud expresa y actual del propietario, la tarea inmediata es ampliar los datos lingüísticos propios en los 30 idiomas base. Crear texto original y datos estructurados directamente en cada idioma dentro de `data/own-language-packs/drafts/`; continuar por lotes sustantivos, con IDs nuevos, cuatro o más clases/familias y verificación reproducible. No desviar las sesiones a kits, auditorías o ampliaciones instrumentales cuando se pueda producir contenido lingüístico. Los borradores asistidos cuentan como contenido producido, pero siguen pendientes de revisión por hablantes competentes, derechos y privacidad; no se llaman corpus humanos, gold ni recursos aprobados. El lote actual es de 120 textos (cuatro por idioma), acumulado 210; el siguiente trabajo debe añadir el siguiente lote de contenido. Mantener separados CONTENIDO-30, DATA-30, RUNTIME-30 y COMPRENSIÓN-30.
 
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
@@ -191,7 +191,7 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 
 ## 11. Prioridad vigente de Carpeta 1 — RUNTIME-30
 
-La fase activa y única de ejecución de Carpeta 1 es **RUNTIME-30**. No producir en esta carpeta grandes lotes de corpus, muestras regionales, léxicos, paradigmas o datos de adquisición como sustituto del runtime. La adquisición de escritos corresponde a Carpeta 2 después de cerrar RUNTIME-30. Los documentos AUT-DATA-30 y CONTENIDO-30-97 que permanezcan más abajo o en documentos enlazados son especificaciones históricas/diferidas; no son la siguiente tarea de esta área.
+**Estado de esta sección:** el texto siguiente conserva la referencia técnica e histórica de RUNTIME-30. La prioridad operativa actual fue cambiada por solicitud expresa del propietario: CONTENIDO-30 está activa y requiere producir nuevos datos originales en las 30 lenguas base antes de retomar el siguiente bloque de runtime. No usar la especificación histórica RUNTIME-30 para posponer la producción de contenido solicitada. Los contadores de contenido producido, datos aprobados y runtime aceptado continúan separados.
 
 Cada continuación debe elegir una capacidad de runtime pendiente y avanzar código ejecutable, integración y pruebas por idioma. El último avance amplió `tests/runtime-30-integration.test.mjs` a **dos muestras sintéticas originales por idioma base** (30 ordinarias + 30 casos Unicode complejos). Cada muestra atraviesa el documento canónico y se segmenta en grafema, palabra y oración: **60 muestras y 180 recorridos de segmentación**. Comprueba script/dirección, continuidad y fidelidad de offsets UTF-16, reconstrucción literal y ausencia de huecos. CI [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) sobre el commit [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce) aprobó: Área 1 **1112/1112**, Área 2 932/932, Área 3 1372/1372 e integración 22/22, además de typecheck/build y pasos previos. En japonés mixto Han/Hiragana/Katakana el perfil conserva `partially-determined`; no se fuerza LTR.
 

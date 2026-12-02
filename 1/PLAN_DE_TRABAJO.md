@@ -1627,3 +1627,16 @@ La prioridad de trabajo de contenido vuelve a estar activa: producir material su
 **Lote publicado:** 120 textos nuevos (4 × 30), IDs `{code}-004`–`{code}-007`, cuatro clases por idioma; acumulado de los lotes textuales v0.1.0 + v0.2.0: 210 textos, siete por idioma. Ver `docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md`.
 
 **Siguiente producción:** nuevo lote de contenido directamente en los 30 idiomas, ampliando léxico contextual, ejemplos morfológicos y ejemplos sintácticos anotados como datos candidatos. Mantener por separado los contadores de contenido producido, revisión nativa, derechos/privacidad, corpus empírico, gold, paquetes aprobados y runtime. No declarar como aprobado lo que siga pendiente.
+
+## Hito completado — OWN-MORPH-SYNTAX-120 (2026-12-01)
+
+- [x] Publicar 120 registros originales asistidos: cuatro por cada uno de los 30 idiomas base.
+- [x] Cubrir dos clases morfológicas y dos clases sintácticas por idioma.
+- [x] Verificar tras publicación JSONL, 30 códigos, 120 IDs únicos, cuatro registros por idioma y offsets UTF-16 de los spans.
+- [x] Registrar longitud UTF-8 (149.031 bytes) y SHA-256 (`67e95ca682514d5edd7c9d1507f7642c01a650073693c0d3d6e9fe7f5fbde7ba`).
+- [x] Mantener el lote en borradores, sin integración a manifiestos y sin declararlo corpus humano o gold.
+- [ ] Obtener revisión competente de hablantes nativos y resolver las correcciones.
+- [ ] Crear material original específico para las 67 variantes regionales; no cambiar solo la etiqueta de un texto base.
+- [ ] Ampliar paradigmas y construcciones sintácticas en nuevos lotes por idioma.
+
+No se ejecutaron typecheck/build/CI: el hito modificó datos y documentación, no el runtime.

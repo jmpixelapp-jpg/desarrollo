@@ -3159,3 +3159,17 @@ Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - Workflow general: failure por el build independiente de Área 3; sus tests y la integración 2→3 quedaron skipped. No se modificó Área 3.
 
 La prueba confirma comportamiento de presupuesto/cola, no calidad lingüística, cobertura dialectal exhaustiva ni estado gold.
+
+## 2026-12-02 — DATA-64: segunda narración corta original en los 97 tags
+
+- **Objetivo:** aumentar la muestra narrativa breve por idioma y variante, incorporando datos propios que atraviesen la adquisición integrada.
+- **Producción:** 97 relatos únicos, uno por cada tag del catálogo (30 base y 67 regionales), compuestos directamente para su idioma/variante declarada, sin semilla común ni traducción cruzada. Extensión: 47–207 puntos de código.
+- **Corpus:** 679 escritos únicos: 210 base + 469 regionales; siete documentos por tag. Familia literaria: 485; familia dialogal: 194.
+- **Archivos de datos:** se añadió `data/original-written-corpus-30/written-corpus-30-data64.jsonl` como segundo shard; no se reescribió el corpus original de 582 entradas.
+- **Código:** `prepare-written-corpus-30.mjs` carga los dos shards, reconoce géneros de segunda narración corta y exige siete documentos por tag; el reporte añade `shortProseStructure`.
+- **Pruebas:** cobertura de 97/97 tags, unicidad de IDs/source IDs/textos, familia/género y procedencia; la prueba integrada y las regresiones de presupuestos se actualizan para leer ambos shards.
+- **Documentación:** ficha DATA-64, README, registro, prioridad P0, instrucciones de IA, plan y estado de fase.
+- **Versión:** paquete 0.29.0.
+- **Publicación:** el shard nuevo fue publicado en `main` antes de la conexión del ejecutor; la implementación y la documentación se publicaron en commits secuenciales dentro de `2/`.
+- **Validación:** CI pendiente; typecheck/build y suite completa aún no declarados para DATA-64.
+- **Procedencia:** creación original asistida por IA, no humana/no gold y sin terceros. No incrementa gates humanos/gold ni certifica dialectos. No se modificó nada fuera de `2/`.

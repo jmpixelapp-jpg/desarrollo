@@ -46,3 +46,15 @@ El lote suma únicamente CONTENIDO-30. No incrementa DATA-30, RUNTIME-30 ni COMP
 ## Estado de validación
 
 La generación previa confirmó 60 filas, 30/30 idiomas, 30 preguntas de objeto, 30 temporales, IDs/oraciones únicas y spans UTF-16 calculados sobre los textos literales. Verificación remota, Node.js, type-check, build, suite y GitHub Actions se registrarán solo tras recuperar los archivos y observar las ejecuciones correspondientes.
+
+
+## Resultado CI conjunto DATA-71/DATA-72 — 2026-12-02
+
+Workflow [#46838388685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46838388685), commit probado `191c4be208fc8731a037858e5eb8e423bc18c6e9`:
+
+- Type-check y build independientes de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1400/1400 PASS**, cero fallos.
+- Verificador DATA-71: **PASS**, 60 filas, 30/30 idiomas, agente=30, ubicación=30; SHA-256 `0e8733bf2686b39242a2fddb1f853e5b91d1cc7b1aa9cc9f633b47f13f3887a6`.
+- Verificador DATA-72: **PASS**, 60 filas, 30/30 idiomas, objeto=30, tiempo=30; SHA-256 `dbbcd9250f1f3ff31e39129efbad4a2731908a56b35460b1f93297f4bcce8378`.
+
+El workflow global terminó en `failure` por el build independiente de Carpeta 3. Esto no cambia los resultados aprobados de Carpeta 1; no se modificaron Carpetas 2 o 3. Los ejemplos siguen siendo borradores pendientes de revisión competente, no datos gold ni paquetes integrados.

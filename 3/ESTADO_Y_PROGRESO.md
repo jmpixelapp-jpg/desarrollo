@@ -1551,3 +1551,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Prueba de estrés añadida: 1.200 eventos/menciones y 1.200 anotaciones de dependencia.
 - Commits: índice `a49b895df5068c7dcedb83ed2f5b94414c3384db`; limpieza `dcfc2848f48e895d01f07316451f3381a92decdf`; test `b47311fee740a66f1948b7bd3e9cc952fd183c79`.
 - CI de esta tanda pendiente. El puente sigue uniendo anotaciones explícitas: no interpreta roles ni descubre participantes.
+
+
+### CI de la unión evento-participante
+
+- Área 3 aislada: **SUCCESS**, workflow [46874171254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874171254), type-check/build y suite **2243/2243**, 0 fallos.
+- La nueva prueba de 1.200 uniones exactas pasó. Se corrigió el fixture para que el snapshot contuviera el texto sintético completo y se comprobó la correspondencia por eventId, respetando el orden lexicográfico del informe.
+- Integración Área 2→3 y transversal 1→2→3 del mismo commit siguen en ejecución; no se declaran aprobadas aún.

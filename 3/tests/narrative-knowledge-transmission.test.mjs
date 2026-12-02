@@ -14,6 +14,8 @@ function run(events=[sourceEvent,transfer],more={}){return auditNarrativeKnowled
 test("reconoce adquisición previa explícita del emisor",()=>{const r=run();assert.equal(r.findings[0].status,"source-prior-acquisition-observed");assert.equal(r.counts.priorAcquisitions,1);});
 test("no inventa conocimiento previo si no hay anotación",()=>{assert.equal(run([transfer]).findings[0].status,"source-prior-acquisition-not-observed");});
 test("conserva transferencia ambigua",()=>{assert.equal(run([{...sourceEvent},{...transfer,status:"ambiguous"}]).findings[0].status,"ambiguous-transfer");});
-test("detecta adquisición del emisor posterior a la transferencia",()=>{const later={...sourceEvent,eventId:"later",chronologyOrder:3};assert.equal(run([transfer,later]).findings[0].status,"source-acquisition-after-transfer");});
+test("detecta adquisición del emisor posterior a la transferencia",()=>{const later={...sourceEvent,eventId:"later",characterId:"luis",chronologyOrder:3,evidence:evidence(b,"Ana recibe la clave.")};assert.equal(run([transfer,later]).findings[0].status,"source-acquisition-after-transfer");});
 test("exige binding explícito del emisor",()=>{assert.equal(run([transfer],{sourceBindings:[]}).findings[0].status,"source-identity-unresolved");});
 test("rechaza evidencia alterada",()=>{assert.throws(()=>run([{...sourceEvent,evidence:{...sourceEvent.evidence,excerpt:"inventado"}},transfer]),/snapshot/u);});
+
+test("no establece precedencia cuando emisor y transferencia tienen el mismo orden",()=>{const tied={...sourceEvent,eventId:"tied",characterId:"luis",chronologyOrder:2,evidence:evidence(b,"Ana recibe la clave.")};assert.equal(run([tied,transfer]).findings[0].status,"source-and-transfer-order-tied");});

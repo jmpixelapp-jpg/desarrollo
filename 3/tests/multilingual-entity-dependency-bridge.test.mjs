@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {bridgeMultilingualEntityDependencies} from "../src/multilingual-entity-dependency-bridge.js";
 const base={projectId:"p",documentId:"d",revision:1};
-function mention(id,entity="e1",start=0,end=3,origin="synthetic-test"){return {mentionId:id,entityId:entity,propositionId:"p1",evidence:{...base,start,end,excerpt:"Ana".slice(0,end-start)},annotationOrigin:origin,entityLinkStatus:"explicit-id-only"};}
+function mention(id,entity="e1",start=0,end=3,origin="synthetic-test"){return {mentionId:id,entityId:entity,propositionId:"p1",evidence:{...base,start,end,excerpt:"Ana".slice(start,end)},annotationOrigin:origin,entityLinkStatus:"explicit-id-only"};}
 function relation(id,start=0,end=3,origin="synthetic-test"){return {relationId:id,propositionId:"p1",participantId:"part1",syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",participantEvidence:{...base,start,end,excerpt:"Ana".slice(0,end-start)},annotationOrigin:origin};}
 function reports(ms=[mention("m1")],rs=[relation("r1")],overrides={}){return {
+ snapshot:{...base,language:"en",text:"Ana",sourceFormat:"txt"},
  entities:{version:"0.1.0",...base,propositionEntityLinks:ms,...overrides.entities},
  dependencies:{version:"0.1.0",...base,relations:rs,...overrides.dependencies}
 };}
@@ -25,3 +26,7 @@ test("duplicate dependency relation IDs are rejected",()=>{assert.throws(()=>bri
 test("evidence from another document is rejected",()=>{const m=mention("m1");m.evidence.documentId="other";assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
 test("mention without explicit entity-link provenance is rejected",()=>{const m=mention("m1");delete m.entityLinkStatus;assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
 test("report identity fields must be valid",()=>{const x=reports();x.entities.projectId=" ";assert.throws(()=>bridgeMultilingualEntityDependencies(x));});
+
+test("same-length forged excerpt is rejected against original snapshot",()=>{const m=mention("m1");m.evidence.excerpt="Xna";assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
+test("snapshot revision mismatch is rejected",()=>{const x=reports();x.snapshot.revision=2;assert.throws(()=>bridgeMultilingualEntityDependencies(x));});
+test("evidence end beyond snapshot text is rejected",()=>{const m=mention("m1","e1",0,4);assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});

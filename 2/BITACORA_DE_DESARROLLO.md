@@ -3032,3 +3032,9 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 - **Archivos principales:** `data/original-written-corpus-30/written-corpus-30.jsonl`, `registry.json`, `README.md`, `scripts/prepare-written-corpus-30.mjs`, `tests/written-corpus-30.test.mjs`, `docs/DATA_54_FOUR_GENRE_WRITTEN_CORPUS_30.md`, matriz, plan y package 0.19.0.
 - **CI:** pendiente de comprobación a la hora de escribir esta entrada. Se actualizará esta bitácora con el resultado exacto, sin anticipar éxito.
 - **Próximo trabajo:** verificar el lote ampliado y después empezar corpus con variantes originales independientes (97 tags), manteniendo la separación de idiomas y sin reusar traducciones.
+
+
+
+### DATA-54 — cierre de la validación automatizada
+
+Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743) confirmó 30/30 idiomas; 120/120 documentos y textos únicos; 30 por género (prosa, diálogo, descripción, carta); 120 completas y 0 parciales; 22.530 unidades de texto procesadas; 0 mismatches de escritura y 0 de dirección. Typecheck/build de Área 2: success. Suite Área 2: 1.021/1.021 pass. Auditoría QA 30/97: success. El workflow global falló por el build de Área 3; no se modificó esa carpeta. El siguiente trabajo es iniciar los escritos independientes para los 97 tags regionales.

@@ -192,6 +192,19 @@ test("rejects non-character candidates and repeated entity candidates", () => {
   assert.throws(() => adapt(discovery([duplicate])), /repite/u);
 });
 
+test("rejects distinct candidate identities claiming the same textual mention", () => {
+  const duplicateRange = finding("ambiguous", {
+    candidates: [
+      candidate("ana", "Ana", text.indexOf("Ana")),
+      candidate("eva", "Ana", text.indexOf("Ana"))
+    ]
+  });
+  assert.throws(
+    () => adapt(discovery([duplicateRange])),
+    /misma aparición textual/u
+  );
+});
+
 test("validates the complete evidence set and stable extractor provenance", () => {
   const missingEvidence = finding();
   missingEvidence.evidence = [];

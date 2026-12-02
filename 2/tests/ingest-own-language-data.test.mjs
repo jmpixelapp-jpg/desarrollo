@@ -178,6 +178,8 @@ async function createFixture(t) {
 test("la CLI recorre 30 paquetes y mantiene las aprobaciones declaradas como no autenticadas por defecto",async t=>{
   const fixture=await createFixture(t);
   const report=await scanArea1Packages({area1Root:fixture.root,projectId:PROJECT_ID});
+  assert.equal(report.regionalLexicalDraftAudit.status,"not-present");
+  assert.equal(report.regionalLexicalDraftAudit.packageIntegration,false);
   assert.equal(report.expectedLanguageCount,30);
   assert.equal(report.area1ManifestCount,30);
   assert.equal(report.declaredApprovedCorpusResourceCount,1);
@@ -246,6 +248,25 @@ test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes dec
   assert.equal(report.unregisteredLexiconDraftAudit.manifestReferenceCheckedLanguageCount,30);
   assert.equal(report.unregisteredLexiconDraftAudit.activeManifestDraftReferenceCount,0);
   assert.equal(report.unregisteredLexiconDraftEntryCount,960);
+  const regional=report.regionalLexicalDraftAudit;
+  assert.equal(regional.status,"partial-unregistered-draft",JSON.stringify(regional));
+  assert.equal(regional.batchId,"OWN-REGIONAL-LEXICAL-67-2026-12-01");
+  assert.equal(regional.expectedLanguageCount,30);
+  assert.equal(regional.representedLanguageCount,30);
+  assert.equal(regional.expectedVariantCount,67);
+  assert.equal(regional.receivedVariantCount,67);
+  assert.equal(regional.candidateEntryCount,65);
+  assert.equal(regional.blockedEntryCount,2);
+  assert.deepEqual(regional.blockedEntries.map(item=>item.languageTag).sort(),["nb-NO","nn-NO"]);
+  assert.ok(regional.blockedEntries.every(item=>item.reasonCodes.includes("missing-or-invalid-language-name")));
+  assert.ok(regional.blockedEntries.every(item=>item.reasonCodes.includes("invalid-script-codes")));
+  assert.ok(regional.blockedEntries.every(item=>item.reasonCodes.includes("missing-or-invalid-language-name")));
+  assert.ok(regional.blockedEntries.every(item=>item.reasonCodes.includes("invalid-script-codes")));
+  assert.equal(regional.packageIntegration,false);
+  assert.equal(regional.gateEffect,"none");
+  assert.equal(JSON.stringify(report).includes("sidewalk"),false);
+  assert.equal(JSON.stringify(report).includes("The café has two benches"),false);
+
   assert.equal(report.languages.reduce((sum,item)=>sum+(item.unregisteredLexiconDraftEntryCount??0),0),960);
   assert.equal(report.lexiconEntryCount,1440);
   assert.equal(report.baseLanguageResourceCoverageCount,30);

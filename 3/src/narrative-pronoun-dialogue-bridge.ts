@@ -32,14 +32,20 @@ function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
 } {
   if (!e || typeof e !== "object") return false;
   const value = e as Record<string, unknown>;
-  return value.projectId === snapshot.projectId &&
-    value.documentId === snapshot.documentId &&
-    value.revision === snapshot.revision &&
-    Number.isSafeInteger(value.start) && Number.isSafeInteger(value.end) &&
-    (value.start as number) >= 0 && (value.end as number) > (value.start as number) &&
-    (value.end as number) <= snapshot.text.length &&
-    typeof value.excerpt === "string" &&
-    snapshot.text.slice(value.start as number, value.end as number) === value.excerpt;
+  if (value.projectId !== snapshot.projectId ||
+      value.documentId !== snapshot.documentId ||
+      value.revision !== snapshot.revision ||
+      !Number.isSafeInteger(value.start) || !Number.isSafeInteger(value.end) ||
+      (value.start as number) < 0 || (value.end as number) <= (value.start as number) ||
+      (value.end as number) > snapshot.text.length || typeof value.excerpt !== "string") return false;
+  const start = value.start as number, end = value.end as number;
+  const splitsPair = (offset: number) => offset > 0 && offset < snapshot.text.length &&
+    snapshot.text.charCodeAt(offset - 1) >= 0xd800 &&
+    snapshot.text.charCodeAt(offset - 1) <= 0xdbff &&
+    snapshot.text.charCodeAt(offset) >= 0xdc00 &&
+    snapshot.text.charCodeAt(offset) <= 0xdfff;
+  return !splitsPair(start) && !splitsPair(end) &&
+    snapshot.text.slice(start, end) === value.excerpt;
 }
 
 /**

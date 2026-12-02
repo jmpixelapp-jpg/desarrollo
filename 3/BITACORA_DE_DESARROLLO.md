@@ -1455,3 +1455,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 2→3: **SUCCESS**, workflow [46871189027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189027). Typecheck/build de Áreas 2 y 3, suite Área 2, auditoría del corpus QA original (30 idiomas / 97 variantes), suite Área 3 e integración real **16/16**, 0 fallos.
 - Área 3 aislada: **SUCCESS**, workflow [46871189044](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189044), **2236/2236** tests, 0 fallos.
 - El resultado valida técnicamente la tanda en Área 3 y su integración con Área 2. No es una validación lingüística humana del contenido de los 30 idiomas.
+
+
+### Índice de intervalos para referencias pronominales en diálogo
+
+- El puente pronombre-diálogo reemplaza el filtro completo de turnos por referencia por un árbol de intervalos centrado, reduciendo la búsqueda de turnos que contienen cada pronombre y manteniendo el orden de salida.
+- Se conserva la semántica conservadora: contención textual no confirma identidad del hablante ni autoría del pronombre.
+- Prueba de estrés añadida: 1.200 turnos y 1.200 referencias, con verificación de emparejamiento individual.
+- Commits: índice `df1a0912e2d41795d1604b0ac7628e92c6eab55a`; prueba `d3ce06373a73cd5b6b10cf089924ff4bfe148b90`.
+- CI de esta ampliación pendiente.

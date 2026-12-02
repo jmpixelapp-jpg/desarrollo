@@ -146,3 +146,28 @@ test("rejects a global signal detached from its sentence evidence",()=>{
    ? {...signal,value:"Earlier"} : signal)};
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(altered),/señal global|literal/u);
 });
+
+
+test("extracts explicit relation cues across all 30 language profiles",()=>{
+ const fixtures={
+  en:["after","before"], zh:["以后","之前"], es:["más tarde","antes"],
+  fr:["après","avant"], de:["danach","vorher"], ru:["после","до"],
+  ja:["後で","前に"], pt:["depois","antes"], it:["dopo","prima"],
+  ar:["بعد","قبل"], ko:["후에","전에"], nl:["daarna","eerder"],
+  hi:["बाद में","पहले"], bn:["পরে","আগে"], ur:["اس کے بعد","پہلے"],
+  tr:["sonrasında","önce"], pl:["później","wcześniej"], sv:["efteråt","innan"],
+  fa:["پس از آن","پیش از آن"], id:["setelah itu","sebelumnya"],
+  vi:["sau đó","trước đó"], el:["μετά","πριν"], he:["לאחר מכן","לפני כן"],
+  uk:["після цього","раніше"], ro:["după aceea","înainte de"],
+  cs:["poté","předtím"], th:["หลังจากนั้น","ก่อน"],
+  da:["bagefter","før det"], no:["etterpå","før det"],
+  ta:["அதன் பிறகு","அதற்கு முன்"]
+ };
+ for(const [language,cues] of Object.entries(fixtures)){
+  for(const cue of cues){
+   const report=analyze("Mara "+cue+" Mara.",language);
+   assert.ok(report.signals.some(signal=>signal.kind==="temporal" && signal.value===cue),
+    language+" must extract "+cue);
+  }
+ }
+});

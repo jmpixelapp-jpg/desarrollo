@@ -170,3 +170,12 @@
 - Diseño y límites: `docs/MATRIZ_EJECUTABLE_SENALES_NARRATIVAS_30_IDIOMAS.md`.
 - Commits de los dos archivos: `51081369dbedf0807b25c714c44d91642fdbe4bb` (prueba) y `747ce974df2fe4618f27cbd2f4bff994ccc29030` (documentación).
 - La prueba aún no se ha ejecutado en un entorno Node.js de este trabajo; por tanto, su resultado queda **pendiente de CI**. Aunque pase, solo acredita la ejecución de términos declarados, no comprensión morfológica, semántica, pragmática ni validación humana de los 30 idiomas.
+
+
+## 2026-12-01 — endurecimiento de evidencia en enlaces evento-entidad
+
+- La revisión detectó que el enlace verificaba el fragmento contra la oración solo cuando la mención ya coincidía con un evento. Una mención mal ubicada entre oraciones podía quedar sin enlace sin que su pertenencia al snapshot narrativo se validara de forma suficiente.
+- Ahora cada mención debe estar contenida en una oración reportada y su fragmento debe reconstruirse exactamente desde la evidencia de esa oración antes de intentar cualquier enlace.
+- Se añadieron regresiones para rechazar una mención situada en el espacio entre oraciones y otra cuyo texto no coincide con el rango declarado. Se conserva la regla de no asignar roles semánticos por coocurrencia.
+- Commits: `4ab57ae7236c56ae0ace38ec8f6bbce770fe5bdd` (validación), `9edfd6c24426bb64e52498abde9ada0a5d21286e` (pruebas) y `5e1f17d494885534b48a965aba2ea232737a9b0b` (ajuste del fixture para aislar el caso de evidencia alterada).
+- La suite no se ha ejecutado localmente ni se ha observado aún un resultado CI asociado; estado de validación: **pendiente**.

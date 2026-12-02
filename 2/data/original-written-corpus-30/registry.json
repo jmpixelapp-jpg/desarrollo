@@ -3,9 +3,9 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 1261,
+  "documentCount": 1358,
   "familyCounts": {
-    "literary-corpus": 970,
+    "literary-corpus": 1067,
     "dialogue-corpus": 291
   },
   "languages": [
@@ -40,7 +40,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language and regional-variant tag has thirteen independently composed writings: three short narratives, three descriptions, three dialogue samples, two letters, one three-paragraph long-form narrative and one field note. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
+  "composition": "Each base-language and regional-variant tag has fourteen independently composed writings: three short narratives, three descriptions, three dialogue samples, two letters, one field note and two three-paragraph long-form narratives. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -77,23 +77,26 @@
     "original-description-3": 30,
     "original-variant-description-3": 67,
     "original-field-note": 30,
-    "original-variant-field-note": 67
+    "original-variant-field-note": 67,
+    "original-long-form-2": 30,
+    "original-variant-long-form-2": 67
   },
-  "baseLanguageDocumentCount": 390,
-  "regionalVariantDocumentCount": 871,
+  "baseLanguageDocumentCount": 420,
+  "regionalVariantDocumentCount": 938,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "registryPath": "data/source-corpus-intake/target-registry.json",
-    "baseTagsWithThirteenWritings": 30,
-    "regionalTagsWithThirteenWritings": 67
+    "baseTagsWithFourteenWritings": 30,
+    "regionalTagsWithFourteenWritings": 67
   },
-  "documentsPerTag": 13,
+  "documentsPerTag": 14,
   "longFormNarratives": {
-    "documentCount": 97,
+    "documentCount": 194,
     "paragraphsPerDocument": 3,
-    "baseLanguageDocuments": 30,
-    "regionalVariantDocuments": 67
+    "baseLanguageDocuments": 60,
+    "regionalVariantDocuments": 134,
+    "narrativesPerTag": 2
   },
   "corpusFiles": [
     "data/original-written-corpus-30/written-corpus-30.jsonl",
@@ -103,7 +106,8 @@
     "data/original-written-corpus-30/written-corpus-30-data67.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data68.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data69.jsonl",
-    "data/original-written-corpus-30/written-corpus-30-data70.jsonl"
+    "data/original-written-corpus-30/written-corpus-30-data70.jsonl",
+    "data/original-written-corpus-30/written-corpus-30-data71.jsonl"
   ],
-  "corpusShardCount": 8
+  "corpusShardCount": 9
 }

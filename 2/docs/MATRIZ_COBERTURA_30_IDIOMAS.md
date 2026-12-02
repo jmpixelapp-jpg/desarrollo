@@ -1607,4 +1607,4 @@ Cada tag incorpora un parte de incidencia propio y pasa de 17 a **18 escritos**.
 | 96 | ta | `ta-LK` | 18 |
 | 97 | ta | `ta-SG` | 18 |
 
-Resumen: 30/30 idiomas base, 97/97 tags, 30 partes base y 67 partes regionales. Corpus objetivo: 1.746 documentos únicos (540 base + 1.206 regionales). Nueva familia: 97 documentos `structured-report-corpus`. Procedencia: borradores originales asistidos por IA, no humanos/no gold, sin contenido de terceros. CI DATA-75 pendiente de ejecución tras los commits.
+Resumen: 30/30 idiomas base, 97/97 tags, 30 partes base y 67 partes regionales. Corpus objetivo: 1.746 documentos únicos (540 base + 1.206 regionales). Nueva familia: 97 documentos `structured-report-corpus`. Procedencia: borradores originales asistidos por IA, no humanos/no gold, sin contenido de terceros. CI DATA-75 confirmado por run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`: 1.746/1.746 documentos completos, 0 parciales, 0 discrepancias de escritura/dirección; compilación, suite Área 2, auditoría QA 30/97, suite Área 3 e integración 2→3: success.

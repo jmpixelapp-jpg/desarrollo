@@ -304,3 +304,8 @@
 - Se corrigieron cinco secuencias `\\n` literales incrustadas en `narrative-pronoun-event-context.ts`, que impedían interpretar el archivo como TypeScript válido.
 - Se añadió una clave compuesta por acontecimiento, entidad y rango documental de mención para rechazar enlaces evento-entidad idénticos antes de agregarlos al contexto pronominal. También se validan como identificadores canónicos `link.eventId` y `link.entityId`.
 - Cambio publicado en el commit `d8630e375ee9d6eb3c62ac76dfd275481cec7207`. La prueba de regresión de enlaces duplicados ya existe en `narrative-pronoun-event-context.test.mjs`; no se afirma que haya sido ejecutada localmente. CI pendiente de comprobación.
+
+## 2026-12-02 — identificadores canónicos de acontecimientos en contexto pronominal
+
+- La auditoría de la regresión existente mostró que un ID de acontecimiento con espacios exteriores (`" e1 "`) pasaba la validación inicial porque solo se comprobaba que `trim()` no estuviera vacío. Se añadió `requireCanonicalId` para `event.id`, alineando esta capa con las validaciones de snapshot, referencias, enlaces y candidatos.
+- Se ajustó la aserción sintética existente para exigir específicamente el error de identificador no canónico. Código: `79112e08fc01e76fe7a99592ead4a743176aab9f`; prueba: `a296b3973cd52f6c46b06479709009b9feb3bd00`. No se afirma ejecución local ni CI aprobada.

@@ -141,6 +141,7 @@ export async function auditCommonVoiceCorpus(options = {}) {
         record.source !== "mozilla-common-voice" ||
         record.sourceDataset !== "Common Voice Scripted Speech" ||
         record.sourceRelease !== "27.0" ||
+        record.languageBase !== base ||
         record.sourceLocale !== summary.sourceLocale ||
         record.sourceLanguageCode !== summary.sourceLanguageCode ||
         record.license !== "CC0-1.0" ||

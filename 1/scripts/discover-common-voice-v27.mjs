@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const API_URL = "https://mozilladatacollective.com/api/datasets";
-const QUERY = "Common Voice Scripted Speech 27.0";
+const QUERY = "Common Voice";
 const DEFAULT_PAGE_SIZE = 100;
 const MAX_PAGE_SIZE = 100;
 const MAX_PAGES = 30;
@@ -223,10 +223,15 @@ export async function discoverCommonVoiceV27(options = {}, dependencies = {}) {
     exactMatches: Object.freeze(exactMatches),
     variantCandidateCount: variantCandidates.length,
     variantCandidates: Object.freeze(variantCandidates),
+    // A missing locale means only that the locale was absent from this
+    // filtered search result; it is not proof that no official page exists.
+    searchScope: "public-catalog-search-results-filtered-by-task-ASR-and-license-CC0-1.0",
+    unmatchedTargetLanguagesInSearchResults: Object.freeze(unmatchedTargetLanguages),
     unmatchedTargetLanguages: Object.freeze(unmatchedTargetLanguages),
     notes: Object.freeze([
       "Discovery reads public metadata only; it does not accept terms, request download URLs or download archives.",
-      "Only exact base-locale matches count toward verified exact matches; regional variants require explicit linguistic review.",
+      "Only exact base-locale matches count toward exact matches returned by this query; regional variants require explicit linguistic review.",
+      "A locale absent from this filtered search result may still have an official dataset page; absence is not a global availability claim.",
       "A catalog match is not a downloaded, imported, audited or trained corpus."
     ])
   });

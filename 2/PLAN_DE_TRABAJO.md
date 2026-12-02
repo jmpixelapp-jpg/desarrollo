@@ -1,17 +1,17 @@
-# CONTINUIDAD VIGENTE DATA-54 — CUATRO GÉNEROS EN LOS 30 IDIOMAS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-55 — COBERTURA ESCRITA DE 97 TAGS (2026-12-02)
 
-**Orden del propietario:** crear los escritos originales directamente en los 30 idiomas y procesarlos sin esperar textos humanos certificados. Mantener su clasificación real como contenido original asistido por IA; no presentarlos como autoría humana ni gold.
+**Orden del propietario:** producir, almacenar y procesar los escritos originales en todos los idiomas y variantes del proyecto. No esperar textos humanos certificados. Identificar autoría asistida por IA sin falsear escritura humana ni gold.
 
-**Entrega actual en código/datos:** 120 escritos únicos, cuatro por idioma (prosa narrativa, diálogo, descripción y carta/correspondencia). DATA-54 añade 60 documentos al lote DATA-53. El validador exige exactamente un ejemplar de cada género por idioma y procesa cada uno mediante `acquireSourceText`. Comando: `npm --prefix 2 run prepare:written-corpus-30`. Ver `docs/DATA_54_FOUR_GENRE_WRITTEN_CORPUS_30.md`.
+**Resultado implementado y medido:** 187 escritos únicos distribuidos entre los 97 tags del catálogo local: 30 códigos base con cuatro géneros cada uno (120 documentos), más 67 escenas originales para las variantes adicionales. CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 187/187 extracciones completas, 0 parciales, 32.670 unidades, 0 mismatches de escritura/dirección, suite 2/ 1.021/1.021 pass.
 
 **Siguiente prioridad ejecutable:**
-1. Validar en CI los 120 textos y obtener métricas por género/idioma: completos/parciales, unidades, script/dirección, estructura, citas, números, puntuación y omisiones.
-2. Ampliar escritos propios a las variantes del catálogo (97 tags): cada tag regional debe recibir textos independientes compuestos en esa variante; no reutilizar el texto base ni traducir una misma semilla.
-3. Aumentar la longitud y la diversidad de escenas, exposición, descripciones, correspondencia y diálogo para cada tag.
-4. Corregir el procesamiento y reglas de adquisición por escritura/idioma cuando las métricas muestren límites, con tests de regresión.
-5. Mantener separado WRITTEN-DATA-30 (escritos propios creados y procesados) de cualquier contador humano/gold. La ausencia de certificación humana no bloquea el desarrollo propio.
+1. Ampliar las 67 variantes con varios textos propios y géneros distintos, no una sola escena.
+2. Construir pruebas de contraste específicas para las características escritas que se usen en cada variante, y mantener el estado como muestra preliminar hasta acumular más ejemplos.
+3. Incrementar las longitudes, registros, diálogos y correspondencia por variante.
+4. Medir la cobertura de cada perfil regional, y corregir los fallos de preparación por tag; nunca extrapolar reglas entre idiomas sin evidencia.
+5. Mantener la separación entre escrito original asistido por IA, autoría humana y gold. La ausencia de textos humanos certificados no bloquea crear y procesar el corpus propio.
 
-No dedicar la continuidad a más intake o documentación auxiliar mientras falten escritos y brechas funcionales en los 30 idiomas.
+`sample-present-not-dialect-certified` indica que hay un texto independiente para el tag validado por el catálogo y procesado técnicamente; no declara validación dialectal exhaustiva.
 
 ---
 

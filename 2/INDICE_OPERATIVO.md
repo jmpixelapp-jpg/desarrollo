@@ -90,3 +90,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Corpus total: 187 escritos únicos (120 base + 67 variantes).
 - CI: 187/187 completos, 32.670 unidades, 0 parciales, 0 mismatch de escritura/dirección, Área 2 1.021/1.021 tests pass.
 - Límite: muestra presente y procesada, no dialecto certificado. Siguiente paso: más géneros, longitudes y registros por variante.
+
+
+
+## DATA-58 — narración extendida para 30 idiomas base
+- [Ficha DATA-58](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md): 30 narraciones de varios párrafos, una por idioma base.
+- Corpus actual: 418 escritos únicos; 150 base y 268 regionales en 97 tags.
+- [Matriz por tag](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): distribución de cinco documentos en base y cuatro en variantes regionales.
+- Ejecutar `npm --prefix 2 run prepare:written-corpus-30`.
+- Próximo trabajo: ampliar textos largos a las variantes regionales y medir cortes/presupuestos de la adquisición.

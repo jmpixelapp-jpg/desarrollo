@@ -457,3 +457,13 @@ Consultar `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md` y `docs/SOURCE_SURFACE
 ## 35. Continuidad DATA-33 — corregir expectativa de versión detectada por CI (2026-12-02)
 
 CI del commit anterior confirmó typecheck/build exitosos y encontró una única expectativa vieja en `tests/source-acquisition-gold-evaluation.test.mjs:341`: esperaba `sourceSurfaceVersion = 0.4.0`, mientras que el observador ya es 0.5.0. Se actualizó la expectativa a 0.5.0. Repetir suite y CI del commit correctivo antes de declarar validado el avance; no modificar otros contratos ni cambiar contadores de cobertura.
+
+
+## 37. DATA-33 — validación CI final aprobada (2026-12-02)
+
+
+## DATA-33 — CI final aprobada (2026-12-02)
+
+El commit correctivo `2cceda1cda30b6702038cf02e08ebbf322677063` sincronizó la expectativa heredada `sourceSurfaceVersion = 0.5.0` en `tests/source-acquisition-gold-evaluation.test.mjs`. Workflow Área 2→3 #46780713665: **success**. Typecheck/build Área 2 y Área 3: success; suite Área 2: **936/936**, suite Área 3: **1411/1411**, auditoría QA sintético (30 códigos/97 variantes): success, integración real 2→3: **16/16**. Todas las suites indicadas finalizaron con 0 fallos. Evidencia: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46780713665
+
+Los fixtures son sintéticos y no acreditan corpus humano, revisión nativa ni cobertura empírica. Las puertas no cambian: RUNTIME-30 0/30 aceptados, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Próximo trabajo: nuevas señales de adquisición conectadas y medibles, sin empezar interpretación.

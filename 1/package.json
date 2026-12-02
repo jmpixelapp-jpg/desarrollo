@@ -101,7 +101,8 @@
     "verify:rhetorical-questions": "node scripts/verify-own-rhetorical-questions-60.mjs",
     "verify:congratulation-condolence": "node scripts/verify-own-congratulation-condolence-60.mjs",
     "verify:invitation-practical-offer": "node scripts/verify-own-invitation-practical-offer-60.mjs",
-    "verify:clarification-repair": "node scripts/verify-own-clarification-repair-60.mjs"
+    "verify:clarification-repair": "node scripts/verify-own-clarification-repair-60.mjs",
+    "verify:litotes-euphemism": "node scripts/verify-own-litotes-euphemism-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -42,3 +42,15 @@ Borradores originales asistidos por IA. Revisión nativa/regional, derechos y pr
 ## Continuidad
 
 Inspeccionar el inventario vigente y continuar con otra familia original no duplicada. Este lote no cambia DATA-30, RUNTIME-30, COMPRENSIÓN-30 ni READY_OFFLINE.
+
+
+
+## Anexo de validación CI — 2026-12-02 UTC
+
+El workflow [Cross-area contract integration #46805262186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46805262186), ejecutado sobre el commit `7edda6ad8ae70691c8aa5e392bfcbb8223fab00c`, confirmó para Carpeta 1:
+
+- Typecheck/build independientes: **PASS**.
+- Suite completa de Carpeta 1: **1.180/1.180 PASS**, 0 fallos y 0 omitidas.
+- Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
+
+El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.

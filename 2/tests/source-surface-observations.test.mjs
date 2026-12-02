@@ -72,6 +72,17 @@ test("acepta los 30 códigos declarados y observa la escritura correspondiente",
   }
 });
 
+test("clasifica los signos calendáricos y contables tamiles como símbolos, no como puntuación", () => {
+  const text = "௳௴௵௶௷௸௹௺";
+  const result = observeNarrativeSourceSurface(snapshot("ta", text));
+  const tamilMarks = result.observations.filter(item => item.script === "tamil");
+  assert.equal(result.status, "complete");
+  assert.equal(tamilMarks.length, Array.from(text).length);
+  assert.ok(tamilMarks.every(item => item.category === "symbol"));
+  assert.equal(result.counts.categories.symbol, Array.from(text).length);
+  assert.equal(result.counts.categories.punctuation, 0);
+});
+
 test("preserva offsets UTF-16 y fragmentos literales con pares sustitutos y marcas combinantes", () => {
   const text = "a😀e\u0301猫";
   const result = observeNarrativeSourceSurface(snapshot("en", text));

@@ -74,3 +74,24 @@ test("rejects duplicate entity mention records and non-canonical identifiers",()
  const padded=mention(" mara ",0,4);
  assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[padded]}),/identificador canónico/u);
 });
+
+test("rejects mention offsets that split a Unicode surrogate pair", () => {
+ const unicodeSnapshot={...snapshot,documentId:"unicode",text:"😀 Mara abrió la puerta."};
+ const unicodeReport=analyzeNarrativeSignals({requestId:"unicode-links",snapshot:unicodeSnapshot});
+ const broken={entityId:"emoji",entityKind:"character",status:"supported",evidence:{
+  projectId:unicodeSnapshot.projectId,documentId:unicodeSnapshot.documentId,
+  revision:unicodeSnapshot.revision,start:0,end:1,excerpt:"\\ud83d"
+ }};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:unicodeReport,entityMentions:[broken]}),
+  /límites Unicode/u
+ );
+});
+
+test("rejects evidence identifiers with surrounding whitespace", () => {
+ const padded={...mention("mara",0,4),evidence:{...mention("mara",0,4).evidence,projectId:" synthetic "}};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report,entityMentions:[padded]}),
+  /mal formada/u
+ );
+});

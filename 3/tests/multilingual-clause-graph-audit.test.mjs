@@ -6,8 +6,8 @@ function snap(text){return {projectId:"p",documentId:"d",revision:1,language:"es
 function ev(s,a,b){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start:a,end:b,excerpt:s.text.slice(a,b)};}
 function setup(text="Ana dice que Luis canta."){
  const s=snap(text),frames=[
- {annotationId:"a",propositionId:"p1",language:s.language,propositionEvidence:ev(s,0,9),predicateEvidence:ev(s,4,8),participants:[],annotationOrigin:"synthetic-test"},
- {annotationId:"b",propositionId:"p2",language:s.language,propositionEvidence:ev(s,10,s.text.length-1),predicateEvidence:ev(s,14,19),participants:[],annotationOrigin:"synthetic-test"}];
+ {annotationId:"a",propositionId:"p1",language:s.language,propositionEvidence:ev(s,0,8),predicateEvidence:ev(s,4,8),participants:[],annotationOrigin:"synthetic-test"},
+ {annotationId:"b",propositionId:"p2",language:s.language,propositionEvidence:ev(s,13,s.text.length-1),predicateEvidence:ev(s,18,23),participants:[],annotationOrigin:"synthetic-test"}];
  const relation=(id,head,dep)=>({relationId:id,headPropositionId:head,dependentPropositionId:dep,relationType:"subordination",relationEvidence:ev(s,0,s.text.length),annotationOrigin:"synthetic-test"});
  return {s,frames,relation};
 }

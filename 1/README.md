@@ -135,3 +135,8 @@ Se incorporaron 120 textos originales breves, cuatro por idioma base: observaci�
 ## DATA-95 — polaridad afirmativa y negativa en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 pares afirmativo/negativo sobre el mismo estado. Archivo `data/own-language-packs/drafts/own-original-polarity-affirmative-negative-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_POLARITY_AFFIRMATIVE_NEGATIVE_60.md`; verificador `npm run verify:polarity`; seis pruebas específicas. La negación se trata como contraste funcional, no como morfología universal. No corpus empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; sin integración.
+
+
+## DATA-96 — grado comparativo y superlativo en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 comparativos y 30 superlativos, emparejados por escenario. Archivo `data/own-language-packs/drafts/own-original-degree-comparative-superlative-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_DEGREE_COMPARATIVE_SUPERLATIVE_60.md`; verificador `npm run verify:degree`; seis pruebas. No se presupone una morfología universal del grado. Borradores no empíricos/no gold, revisión humana pendiente y sin integración.

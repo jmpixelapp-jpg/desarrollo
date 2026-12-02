@@ -3147,3 +3147,15 @@ Conclusión: el manejo conjunto de presupuesto reducido y cola se verifica sobre
 - Total: 582 comprobaciones de presupuesto. Cada una exige partial, unprocessedRange no vacío, processedTextUnits igual a unprocessedRange.start, final UTF-16 igual al largo original y cola literal recuperable.
 - Se reutiliza el corpus propio para las narraciones; los pequeños textos técnicos de comillas/números/puntuación solo activan los presupuestos de esas capas y no son muestras añadidas al corpus.
 - Paquete 0.28.0. CI pendiente de resultado medido.
+
+
+### DATA-63 — cierre CI de seis presupuestos independientes por tag
+
+Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230), snapshot `6f86cdb4d75f97c8593b6c190dd9f1e86fa7e062`:
+- Seis capas × 97 tags = **582/582 comprobaciones pass**: grafemas, unidades, estructura, comillas, números y puntuación.
+- Typecheck/build Área 2: success; suite Área 2: **1.023/1.023 pass, 0 fail**.
+- Auditoría QA: 30 idiomas / 97 variantes success.
+- Adquisición del lote en el mismo run: 582/582 documentos completos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección.
+- Workflow general: failure por el build independiente de Área 3; sus tests y la integración 2→3 quedaron skipped. No se modificó Área 3.
+
+La prueba confirma comportamiento de presupuesto/cola, no calidad lingüística, cobertura dialectal exhaustiva ni estado gold.

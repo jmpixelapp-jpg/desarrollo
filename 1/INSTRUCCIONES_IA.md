@@ -230,3 +230,9 @@ Los paquetes existentes se conservan sin promoverlos ni modificarlos por aparien
 La autorización del propietario para crear por cuenta propia los materiales necesarios sigue registrada. **No altera el reparto vigente de fases:** la adquisición de escritos y la producción de grandes lotes de contenido pertenecen a DATA-30 / Carpeta 2, después de cerrar RUNTIME-30.
 
 En Carpeta 1 se permite crear exclusivamente las muestras sintéticas originales necesarias para probar el runtime, etiquetándolas como fixtures de QA y sin presentarlas como corpus humano, gold ni recursos aprobados. No copiar ni incorporar contenido de terceros. La prioridad operativa sigue siendo código de runtime, integración, tests y validación por idioma conforme a `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`.
+
+## Registro operativo — OWN-MORPH-SYNTAX-120 (2026-12-01)
+
+Se publicó `data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl`: 120 registros nuevos, cuatro por idioma base, distribuidos en dos clases morfológicas y dos sintácticas. Ver `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`. Son borradores asistidos, fuera de manifiestos y pendientes de revisión nativa, derechos y privacidad; no son corpus humano ni gold.
+
+**Siguiente sesión:** producir contenido original diferenciado para las variantes regionales y seguir ampliando morfología/sintaxis. No sustituir el contenido por kits, auditorías ni documentación instrumental.

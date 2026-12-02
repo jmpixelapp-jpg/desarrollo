@@ -116,3 +116,15 @@ Comprobación documental del manifiesto de Área 1 en la revisión actual:
 - Por tanto, el cumplimiento íntegro de Área 1 **NO está certificado todavía**. La política queda adoptada; la comprobación técnica debe completarse mediante `OWN-01-01`.
 
 **Esta política es una decisión de dirección del proyecto y una regla obligatoria de trabajo. No es una afirmación de que todas las auditorías del repositorio estén terminadas.**
+
+## 11. Adenda autorizada — corpus externos únicamente para entrenamiento (2026-12-02)
+
+El propietario ha concedido autorización expresa para utilizar corpus lingüísticos externos como datos de entrenamiento del modelo multilingüe de 30 idiomas. Esta adenda prevalece únicamente sobre las frases de esta política que prohibían la incorporación de corpus externos para ese fin.
+
+El alcance se limita a datos textuales o de voz cuya licencia concreta permita el uso y entrenamiento previsto, con registro de procedencia, licencia, atribución, versión, fecha de adquisición y hash. Para el primer importador de Área 1 se admiten exclusivamente Tatoeba CC0 1.0 y CC BY 2.0 FR, con exclusión de registros PROBLEM, no aprobados, huérfanos o sin titular identificado. El audio no queda autorizado por esta adenda: necesita revisión de licencia por grabación.
+
+Esta excepción **no** autoriza código ajeno, bibliotecas, frameworks, dependencias funcionales, modelos o pesos preentrenados, APIs de inferencia ni servicios externos como componentes del producto. La API oficial de la fuente solo se usa durante el proceso de adquisición de datos, no en el runtime del Motor Literario. El importador se implementa con código propio y herramientas nativas de Node.
+
+Los datos externos se almacenan separados de los recursos propios y fuera de los commits públicos. No se cuentan como producción original, corpus propio, datos humanos revisados ni gold; tampoco cierran por sí solos DATA-30, RUNTIME-30 o COMPRENSIÓN-30. No se mezclan los datos de entrenamiento con validation/test.
+
+La adenda aplica al flujo de adquisición y entrenamiento autorizado de Área 1. No modifica por sí sola los contratos ni las políticas propietarias de las áreas 2 y 3. Cualquier transferencia de estos datos a otras áreas deberá conservar exactamente su procedencia y licencia, respetar sus contratos y mantener la distinción entre datos externos y desarrollo propio.

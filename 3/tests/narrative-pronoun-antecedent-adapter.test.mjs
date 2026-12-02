@@ -137,6 +137,15 @@ test("rejects another project, document, or revision", () => {
   wrongProject.value.projectId = "other";
   assert.throws(() => adapt(discovery([wrongProject])), /proyecto/u);
 
+  const legacyEvidence = finding();
+  delete legacyEvidence.value.pronounEvidence.projectId;
+  const legacyResult = adapt(discovery([legacyEvidence]));
+  assert.equal(legacyResult.references[0].pronounEvidence.projectId, snapshot.projectId);
+
+  const wrongEvidenceProject = finding();
+  wrongEvidenceProject.value.pronounEvidence.projectId = "other";
+  assert.throws(() => adapt(discovery([wrongEvidenceProject])), /snapshot exacto/u);
+
   const wrongDocument = finding();
   wrongDocument.value.pronounEvidence.documentId = "other";
   assert.throws(() => adapt(discovery([wrongDocument])), /snapshot exacto/u);

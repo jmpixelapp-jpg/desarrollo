@@ -113,6 +113,7 @@ test("la adquisición directa informa el contraste ortográfico simplificado/tra
   assert.equal(report.variantAssessment.profile.expectedChineseOrthography, "simplified");
   assert.equal(report.variantAssessment.status, "consistent");
   assert.ok(report.variantAssessment.matchingMarkerCount > 0);
+  assert.equal(report.variantAssessment.baseLanguageOrthographicEvidence.status, "script-profile-only");
   assert.equal(JSON.stringify(report).includes(simplified), false);
 });
 
@@ -173,6 +174,8 @@ test("el CLI procesa un archivo UTF-8 local y escribe solo el informe", async t 
   assert.equal(report.variantProfileStatus, "base-language-rules-only");
   assert.equal(report.variantAssessment.status, "not-profiled");
   assert.equal(report.variantAssessment.profile.languageTag, "es-MX");
+  assert.equal(report.variantAssessment.baseLanguageOrthographicEvidence.status, "markers-observed");
+  assert.ok(report.variantAssessment.baseLanguageOrthographicEvidence.observedMarkers.includes("ñ"));
   assert.equal(stdout.includes("El niño llegó al puerto."), false);
 });
 

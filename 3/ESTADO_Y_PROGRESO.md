@@ -605,3 +605,11 @@
 - Esto asegura aislamiento de proyecto y procedencia; no verifica la identidad real de los personajes ni resuelve correferencia.
 - Commits: productor `98ead0734d52465b3e1a85b8a72bd007968480b5`; consumidor `b67ba86ced1c7f4f092db9d23b33ac4ccb53af0f`, `cb5d7e5a9dd27ecb5f991e325808a1f445c0db9f`; pruebas `3ff3d7e02b9bdcc985e405b2691fc4792c10d480`, `fda943fd748f957595516af67719dadbdf48d58b`. Suite no ejecutada; CI no confirmado.
 - Prueba adicional del productor: confirma que `projectId` se conserva incluso cuando el informe no tiene personajes recurrentes. Commit de prueba `8128589feef30babf991d3a8026693b59af4215f`.
+
+## 2026-12-02 — propagación de variación nominal al contexto pronominal
+
+- Auditoría de la conexión `narrative-document-continuity` → `narrative-pronoun-continuity-context`: el productor ya exponía `observedForms` y `surfaceVariationStatus`, pero el consumidor descartaba ambos campos. Así, una recurrencia basada en el mismo `entityId` podía llegar al contexto pronominal sin su advertencia de formas distintas.
+- El contexto pronominal ahora conserva `observedForms` y `surfaceVariationStatus` por candidato cuando la mención coincide exactamente con una aparición recurrente. Si no existe coincidencia verificable, expone `not-recurring` y una lista vacía. Nunca convierte variación de forma en alias confirmado ni en resolución del pronombre.
+- El consumidor valida que `observedForms` sea una lista no vacía, sin duplicados y con etiquetas compatibles: una forma → `single-form`; varias → `multiple-forms-unverified`.
+- Pruebas sintéticas: variación Ana/Eva propagada sin confirmar identidad; rechazo de etiqueta incompatible; candidato sin aparición recurrente marcado `not-recurring`.
+- Commits: consumidor `744efbc1896aa1026f9087ae9a2c0050de9ea39c`; pruebas `2ea975de9ddc1ca0c737d343582a89ebb0f3f2a8`. Suite no ejecutada; CI no confirmado.

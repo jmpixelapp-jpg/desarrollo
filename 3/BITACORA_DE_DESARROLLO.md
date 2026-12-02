@@ -1464,3 +1464,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Prueba de estrés añadida: 1.200 turnos y 1.200 referencias, con verificación de emparejamiento individual.
 - Commits: índice `df1a0912e2d41795d1604b0ac7628e92c6eab55a`; prueba `d3ce06373a73cd5b6b10cf089924ff4bfe148b90`.
 - CI de esta ampliación pendiente.
+
+
+### CI del índice de contención pronombre-diálogo
+
+- Área 3: **SUCCESS**, workflow [46871554519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871554519), typecheck/build y suite **2237/2237**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [46871554445](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871554445), typecheck/build de ambas áreas, suite Área 2, auditoría QA original 30 idiomas/97 variantes, suite Área 3 e integración **16/16**, 0 fallos.
+- El test nuevo de estrés (1.200 turnos y 1.200 referencias) pasó en la suite de Área 3. La búsqueda indexada preserva el orden de turnos y la etiqueta `not-confirmed`.
+- La integración de esta tanda queda técnicamente aprobada; la validación semántica humana de referentes y diálogos sigue pendiente.

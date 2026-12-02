@@ -220,3 +220,16 @@ test("rejects references from another project even when continuity has no recurr
     continuity: emptyContinuity, references: [foreignReference]
   }), /otro proyecto/u);
 });
+
+test("rejects continuity occurrences that disagree with the report project identity", () => {
+  const base = continuity();
+  const malformed = { ...base, recurringCharacters: base.recurringCharacters.map(character => ({
+    ...character,
+    occurrences: character.occurrences.map(occurrence => ({
+      ...occurrence, evidence: { ...occurrence.evidence, projectId: "other-project" }
+    }))
+  })) };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformed, references: []
+  }), /metadatos o evidencia incoherentes/u);
+});

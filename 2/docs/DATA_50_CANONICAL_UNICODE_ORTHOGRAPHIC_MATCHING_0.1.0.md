@@ -36,3 +36,9 @@ Ambas muestras deben activar la misma señal U+00F1, mientras la cadena descompu
 NFC permite comparar equivalentes canónicos, pero no convierte caracteres de compatibilidad, no resuelve confusables visuales, no detecta idioma y no determina dialecto. Los marcadores siguen siendo señales candidatas no exclusivas. La normalización temporal no sustituye la preservación exacta del original.
 
 La adquisición empírica de obras internas autorizadas y su revisión continúan pendientes. No se modifican G-DATA-30 ni G-EXTRACT-30: ambos permanecen 0/30; interpretación BLOQUEADA.
+
+### Validación DATA-50 — paquete 0.15.0
+
+GitHub Actions [46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229), HEAD `3ce8c5321d646dc40b227c055b0eb69057c90fc5`, finalizó **success**. Pasaron typecheck/build de Área 2, suite completa de Área 2, auditoría del piloto QA 30/97, build/typecheck y suite de Área 3, y la integración real 2–3.
+
+La suite incluye los perfiles ortográficos de 30 idiomas, los 97 tags, señales simplificado/tradicional, marcadores candidatos y comparación NFC temporal con preservación de la fuente. Los fixtures y el piloto 30/97 siguen siendo sintéticos de QA, no corpus humano. G-DATA-30 continúa 0/30; G-EXTRACT-30 continúa 0/30; interpretación BLOQUEADA.

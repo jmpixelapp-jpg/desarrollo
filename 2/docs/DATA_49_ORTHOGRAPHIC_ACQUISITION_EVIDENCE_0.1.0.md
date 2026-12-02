@@ -56,7 +56,7 @@ La evaluación de variante incorpora este resultado en `baseLanguageOrthographic
 - Un marcador no identifica por sí solo una lengua; puede aparecer en préstamos, nombres, citas, transliteraciones o texto multilingüe.
 - La ausencia de marcadores no implica incompatibilidad con una lengua.
 - El perfil no detecta automáticamente el idioma ni la variante.
-- No se normalizan formas Unicode. Una letra precompuesta y la secuencia descompuesta pueden producir resultados distintos; se conserva el texto y se evita normalización silenciosa.
+- Las señales se comparan mediante una vista temporal NFC para que grafemas canónicamente equivalentes puedan coincidir; el texto fuente, los bytes, hashes, offsets y JSONL almacenado no se modifican. El informe devuelve solo puntos de código numéricos.
 - Los marcadores no son un corpus, diccionario, modelo ni gold.
 - Los perfiles son señales iniciales del proyecto, pendientes de ampliación con muestras originales y revisión competente por idioma/variante.
 

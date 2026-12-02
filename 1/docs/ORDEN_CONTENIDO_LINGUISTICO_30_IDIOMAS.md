@@ -459,3 +459,10 @@ Se añadieron verificador, seis pruebas y comando `npm run verify:spatial-tempor
 Se incorporaron 60 oraciones candidatas originales en los 30 idiomas base: 30 pares de antonimia gradual para temperatura y 30 pares de construcciones conversas que expresan las perspectivas de prestamista/prestatario. Cada idioma tiene una muestra de cada familia. Archivo `data/own-language-packs/drafts/own-original-lexical-antonymy-converse-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_ANTONYMY_CONVERSE_60.md`.
 
 Se añadieron verificador, seis pruebas y comando `npm run verify:lexical-antonymy-converse`. Prevalidación: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 180 spans UTF-16 exactos. Las construcciones conversas pueden codificar dirección mediante marcos, casos o partículas; revisión nativa necesaria. Borradores IA, derechos/privacidad/revisión pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.
+
+
+## Entrega — OWN-BASE-NARRATIVE-ANALEPSIS-PROLEPSIS-60 (2026-12-02)
+
+Se incorporaron 60 microescenas candidatas originales en los 30 idiomas base: 30 retrospecciones/analepsis con retorno explícito a la escena marco y 30 anticipaciones narrativas/prolepsis. Cada idioma tiene una muestra de cada clase. Archivo `data/own-language-packs/drafts/own-original-narrative-analepsis-prolepsis-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_NARRATIVE_ANALEPSIS_PROLEPSIS_60.md`.
+
+Se añadieron verificador, siete pruebas y comando `npm run verify:narrative-analepsis-prolepsis`. Prevalidación: 60 registros, cobertura 30/30, 60 IDs únicos y 150 spans UTF-16 exactos. Los ejemplos siguen como borradores IA con revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.

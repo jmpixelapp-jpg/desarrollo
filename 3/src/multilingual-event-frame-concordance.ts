@@ -105,7 +105,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   if(!valid(p.propositionEvidence,snapshot)||
    e.mentionEvidence.start<p.propositionEvidence.start||e.mentionEvidence.end>p.propositionEvidence.end)
    throw new RangeError("La mención no está contenida en la proposición anotada.");
-  const candidates=p.frame.participants.filter(x=>x.expressionStatus==="expressed"&&x.evidence&&valid(x.evidence,snapshot)&&exact(x.evidence,e.mentionEvidence));
+  const candidates=p.frame.participants.filter((x: { readonly expressionStatus: string; readonly evidence?: TextEvidence })=>x.expressionStatus==="expressed"&&x.evidence&&valid(x.evidence,snapshot)&&exact(x.evidence,e.mentionEvidence));
   if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
   const f=candidates[0]!;
   const id=f.participantId;

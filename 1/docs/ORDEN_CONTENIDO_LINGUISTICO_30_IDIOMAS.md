@@ -294,3 +294,8 @@ Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Continuidad — 2026-12-02: instrumental y comitativo
 
 Se publicó `own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 construcciones instrumentales de medio/herramienta y 30 de acompañamiento comitativo, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`; verificador y cuatro pruebas agregados. No contar los agentes en pasivas como cobertura de instrumental inanimado en cláusulas activas, ni confundir el acompañante comitativo con un instrumento. Ambas clases quedan cubiertas por borradores candidatos y no deben repetirse como fenómenos nuevos. En la próxima sesión, inspeccionar nuevamente todos los JSONL y elegir dos fenómenos sin cobertura; mantener DATA-30, RUNTIME-30, COMPRENSIÓN-30 y aprobación humana separados.
+
+
+## CI actualizada del lote instrumental/comitativo — 2026-12-02
+
+Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810182436): Área 1 build y suite 1204/1204 PASS (tests del lote 860–863); Área 2 build y suite 986/986 PASS. Auditoría de paquetes lingüísticos, muestras base e ingesta PASS. El único bloqueo global observado está en Área 3: TS1127 en `narrative-event-entity-linking.ts:38`. Mantener el límite de propiedad de carpetas y no modificar archivos ajenos.

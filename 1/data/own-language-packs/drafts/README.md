@@ -185,3 +185,11 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Concesión y finalidad — 30 idiomas base
 
 `own-original-concessive-purpose-60-v0.1.0.jsonl` contiene 60 oraciones originales asistidas por IA: una cláusula concesiva/contrastiva y una cláusula final/de propósito por cada idioma base (30/30). Cada fila incluye conector marcado, oración completa y offsets UTF-16. Ficha `docs/OWN_ORIGINAL_CONCESSIVE_PURPOSE_60.md`; verificador `scripts/verify-own-concessive-purpose-60.mjs`; prueba `tests/own-concessive-purpose-60.test.mjs`; comando `npm run verify:concessive-purpose`. Prevalidación de publicación: 60 IDs únicos, 60 oraciones únicas, 30/30 idiomas, 0 errores de spans. CI pendiente. Borradores IA; revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y fuera de manifiestos.
+
+
+## Estado CI de las dos últimas tandas de contenido
+
+- Directivas/peticiones (`own-original-directives-requests-60-v0.1.0.jsonl`): CI [#46802614579](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802614579), Carpeta 1 typecheck/build PASS y suite **1164/1164 PASS**.
+- Concesión/finalidad (`own-original-concessive-purpose-60-v0.1.0.jsonl`): CI [#46803023046](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803023046), Carpeta 1 typecheck/build PASS y suite **1168/1168 PASS**.
+
+Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presentar las tandas como aprobadas lingüísticamente: son borradores IA pendientes de revisión competente, derechos y privacidad.

@@ -85,7 +85,7 @@ export function auditNarrativePropositionScopes(input:{
     (r.attributionId!==undefined&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
    readingIds.add(r.readingId);return Object.freeze({...r});
   });
-  const status=readings.some((r:PropositionReadingAnnotation)=>r.status==="supported")?"supported":readings.some(r=>r.status==="ambiguous")?"ambiguous":readings.every((r:PropositionReadingAnnotation)=>r.status==="rejected")?"rejected-only":"candidate-only";
+  const status=readings.some((r:PropositionReadingAnnotation)=>r.status==="supported")?"supported":readings.some((r:PropositionReadingAnnotation)=>r.status==="ambiguous")?"ambiguous":readings.every((r:PropositionReadingAnnotation)=>r.status==="rejected")?"rejected-only":"candidate-only";
   findings.push(Object.freeze({annotationId:a.annotationId,propositionId:a.propositionId,language:a.language,documentId:s.documentId,revision:s.revision,
    propositionEvidence:Object.freeze({...e}),scopeEvidence:Object.freeze({...a.scopeEvidence}),scopeContainsProposition:a.scopeEvidence.start<=e.start&&a.scopeEvidence.end>=e.end,
    cues:Object.freeze(cues),readings:Object.freeze(readings),status,annotationOrigin:a.annotationOrigin}));

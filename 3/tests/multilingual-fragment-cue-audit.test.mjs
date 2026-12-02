@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {auditMultilingualFragmentCues} from "../dist/multilingual-fragment-cue-audit.js";
+const snap=(language,text)=>({projectId:"p",documentId:"d",revision:4,language,text,sourceFormat:"txt"});
+test("co-locates verb, negation and modality candidates in a connective fragment",()=>{const r=auditMultilingualFragmentCues(snap("en","She cannot go because he must stay."));assert.ok(r.relations.some(x=>x.kinds.includes("verbal-form")&&x.kinds.includes("negation")&&x.kinds.includes("obligation")));assert.ok(r.relations.every(x=>x.status==="co-location-only-no-structure-or-scope"));});
+test("keeps co-location distinct from semantic scope",()=>{const r=auditMultilingualFragmentCues(snap("es","Ella no puede ir, porque debe quedarse."));assert.ok(r.relations.length>0);assert.ok(r.limitations.some(x=>x.includes("alcance")));});
+test("reports cues outside fragment hypotheses separately",()=>{const r=auditMultilingualFragmentCues(snap("en","She never went home."));assert.equal(r.relations.length,0);assert.ok(r.unassigned.length>0);});
+test("preserves exact spans and source revision",()=>{const s=snap("pt","Ela não pode ir, porque ele vem.");const r=auditMultilingualFragmentCues(s);for(const c of [...r.unassigned,...r.relations.flatMap(x=>x.cues)]){assert.equal(c.evidence.revision,4);assert.equal(s.text.slice(c.evidence.start,c.evidence.end),c.evidence.excerpt);}});
+test("does not collapse overlapping fragment hypotheses",()=>{const r=auditMultilingualFragmentCues(snap("en","She went, and he came, but they left."));assert.ok(r.counts.fragmentHypotheses>=2);});
+test("supports unspaced Chinese cue scanning without asserting syntax",()=>{const r=auditMultilingualFragmentCues(snap("zh","他不去，因为可能下雨。"));assert.ok(r.counts.negationCues>0);assert.ok(r.counts.modalityCues>0);});
+test("keeps snapshot unchanged and immutable report arrays",()=>{const s=snap("fr","Elle ne peut pas venir, mais il vient.");const before=s.text;const r=auditMultilingualFragmentCues(s);assert.equal(s.text,before);assert.ok(Object.isFrozen(r.relations));assert.ok(Object.isFrozen(r.unassigned));});
+test("accounts for candidates without calling them interpretations",()=>{const r=auditMultilingualFragmentCues(snap("de","Sie muss nicht gehen, weil er kommt."));assert.equal(r.counts.coLocatedCues+r.counts.unassignedCues,r.counts.verbalForms+r.counts.negationCues+r.counts.modalityCues);});

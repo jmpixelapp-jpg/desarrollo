@@ -16,12 +16,13 @@
 - [DATA-63: seis presupuestos independientes por capa en los 97 tags](docs/DATA_63_INDEPENDENT_LAYER_BUDGETS_97_TAGS.md)
 - [DATA-64: segunda narración corta original en los 97 tags](docs/DATA_64_SECOND_SHORT_PROSE_ALL_97_TAGS.md)
 - [DATA-65: segunda descripción original en los 97 tags](docs/DATA_65_SECOND_DESCRIPTION_ALL_97_TAGS.md)
+- [DATA-66: segunda carta original en los 97 tags](docs/DATA_66_SECOND_LETTER_ALL_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote DATA-65 contiene **776 escritos originales únicos**, ocho por cada uno de los 97 tags: 240 documentos base (30 idiomas) y 536 regionales (67 variantes). Cada tag tiene seis escritos literarios (dos narraciones cortas, dos descripciones, carta y narración de tres párrafos) y dos diálogos originales, compuestos directamente en su idioma o variante declarada.
+El lote DATA-66 contiene **873 escritos originales únicos**, nueve por cada uno de los 97 tags: 270 documentos base (30 idiomas) y 603 regionales (67 variantes). Cada tag tiene siete escritos literarios (dos narraciones cortas, dos descripciones, dos cartas y una narración de tres párrafos) y dos diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 

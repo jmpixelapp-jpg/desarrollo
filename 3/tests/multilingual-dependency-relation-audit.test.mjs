@@ -19,4 +19,11 @@ test("rejects duplicate relation identifiers",()=>{const s=snap("Ana come pan.")
 test("supports multiple syntactic functions without forcing voice inference",()=>{const s=snap("Ana come pan.");const r=auditMultilingualDependencyRelations({snapshot:s,frames:[frame(s)],relations:[rel("r1","agent","subject"),rel("r2","patient","direct-object","unknown")]});assert.equal(r.counts.relations,2);assert.equal(r.counts.voiceUnknown,1);});
 test("rejects duplicate participant IDs through frame audit",()=>{const s=snap("Ana come pan.");const f=frame(s);f.participants.push({...f.participants[0]});assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[]}));});
 
-test("rejects relation marker outside proposition evidence",()=>{const s=snap("Ana come pan.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[{...rel("r1","agent","subject"),relationEvidence:ev(s,4,8)}]}));});\ntest("rejects duplicate proposition IDs instead of silently selecting the last predicate frame",()=>{\n const s=snap("Ana come pan.");\n const first=frame(s);\n const second={...frame(s),annotationId:"f2",participants:frame(s).participants.map((p,i)=>({...p,participantId:"second-"+i}))};\n assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations:[rel("r1","agent","subject")]}),/propositionId ambiguo/u);\n});\n
+test("rejects relation marker outside proposition evidence",()=>{const s=snap("Ana come pan.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[{...rel("r1","agent","subject"),relationEvidence:ev(s,4,8)}]}));});
+});
+test("rejects duplicate proposition IDs instead of silently selecting the last predicate frame",()=>{
+ const s=snap("Ana come pan.");
+ const first=frame(s);
+ const second={...frame(s),annotationId:"f2",participants:frame(s).participants.map((p,i)=>({...p,participantId:"second-"+i}))};
+ assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations:[rel("r1","agent","subject")]}),/propositionId ambiguo/u);
+});

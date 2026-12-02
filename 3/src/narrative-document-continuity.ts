@@ -106,6 +106,9 @@ export function analyzeNarrativeDocumentContinuity(
       }
       requireId(mention.entityId, "entityId");
       requireId(mention.entityKind, "entityKind");
+      if (mention.entityKind !== "character") {
+        throw new TypeError("La continuidad de personajes solo admite menciones de entityKind character.");
+      }
       if (mention.status !== "supported" && mention.status !== "ambiguous") {
         throw new TypeError("El estado de la mención no está admitido.");
       }

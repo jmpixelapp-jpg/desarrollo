@@ -495,3 +495,10 @@ Se incorporaron verificador, siete pruebas y comando `npm run verify:lexical-pol
 ## Resultado CI — OWN-BASE-LEXICAL-POLYSEMY-OPEN-60 (2026-12-02)
 
 Workflow [#46833051162](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46833051162): Carpeta 1 build/type-check PASS y suite **1334/1334 PASS**; verificador DATA-65: 60 registros, 30/30 idiomas, 30 contextos físicos y 30 institucionales; JSONL SHA-256 `202cdfe5cb629208bfa34d7538a3541227185a143a804887db46ad2795d132cd`. Carpeta 2 suite **1023/1023 PASS**, auditorías de paquetes, muestras, ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.
+
+
+## Entrega — OWN-BASE-LEXICAL-NEAR-SYNONYMY-60 (2026-12-02)
+
+Se incorporaron 60 pares de sinonimia aproximada contextual en los 30 idiomas base: 30 para el marco de inicio de un viaje y 30 para finalización de un informe. Cada registro contiene dos alternativas de oración completas, expresión superficial y span UTF-16; se anotan posibles matices y no se afirma identidad absoluta. Archivo `data/own-language-packs/drafts/own-original-lexical-near-synonymy-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_NEAR_SYNONYMY_60.md`.
+
+Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-near-synonymy`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs, 120 oraciones alternativas y 120 spans exactos. Borradores IA; naturalidad/proximidad semántica, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.

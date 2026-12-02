@@ -74,12 +74,21 @@ function requireMessageList(value: unknown, label: string): readonly string[] {
   });
 }
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff &&
+    after >= 0xdc00 && after <= 0xdfff;
+}
+
 function adaptEvidence(
   raw: unknown,
   snapshot: DocumentSnapshot,
   label: string
 ): TextEvidence {
   if (!isRecord(raw) ||
+      raw.projectId !== snapshot.projectId ||
       raw.documentId !== snapshot.documentId ||
       raw.revision !== snapshot.revision ||
       !Number.isSafeInteger(raw.start) ||
@@ -87,6 +96,8 @@ function adaptEvidence(
       (raw.start as number) < 0 ||
       (raw.end as number) <= (raw.start as number) ||
       (raw.end as number) > snapshot.text.length ||
+      splitsSurrogatePair(snapshot.text, raw.start as number) ||
+      splitsSurrogatePair(snapshot.text, raw.end as number) ||
       typeof raw.excerpt !== "string" ||
       snapshot.text.slice(raw.start as number, raw.end as number) !== raw.excerpt) {
     throw new RangeError(label + " no coincide con el snapshot exacto.");

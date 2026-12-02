@@ -82,6 +82,14 @@ export function connectNarrativePronounsToEvents(input: {
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }
+  const sentenceIndexes = new Set<number>();
+  for (const sentence of signalReport.sentences) {
+    if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
+        sentenceIndexes.has(sentence.index) || !validEvidence(sentence.evidence, snapshot)) {
+      throw new RangeError("El informe contiene una oración duplicada o ajena al snapshot exacto.");
+    }
+    sentenceIndexes.add(sentence.index);
+  }
   const eventById = new Map<string, typeof signalReport.eventCandidates[number]>();
   for (const event of signalReport.eventCandidates) {
     if (!event || typeof event.id !== "string" || !event.id.trim() ||

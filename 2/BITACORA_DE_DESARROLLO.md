@@ -3302,3 +3302,17 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Validación:** workflow [46851597292](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851597292), código probado en HEAD `92be5d8c7abc8a1792295064c3d1cc3f670c6a1b`: build/typecheck independiente de Carpeta 2 success; suite de Carpeta 2 **1.032/1.032 pass, 0 fail**; auditoría QA 30/97 success. El observador procesó 1.455/1.455 documentos completos, 0 parciales, 373.020 unidades de texto, 1.455 textos únicos, 97 diarios y 0 discrepancias de escritura/dirección.
 - **Integración cruzada:** build independiente de Carpeta 3 success y pruebas reales 2→3 **16/16 pass**. La suite independiente de Carpeta 3 tuvo 14 fallos en 2.210 pruebas (2.196 pass); es un fallo ajeno a Carpeta 2 y no se modificó `3/`.
 - **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.
+
+## 2026-12-02 — DATA-73: segunda entrada de diario original para los 97 tags
+
+- **Datos añadidos:** 97 segundas entradas de diario originales, una segunda por cada tag; 30 códigos base y 67 variantes regionales. Cada texto tiene dos párrafos y fue redactado directamente para su idioma/tag, sin traducir DATA-72 ni reutilizar una semilla común.
+- **Archivo:** `data/original-written-corpus-30/written-corpus-30-data73.jsonl`, undécimo shard del corpus. Nuevos géneros `original-diary-entry-2` y `original-variant-diary-entry-2`.
+- **Preflight:** 97 registros, 97 tags, 97 textos únicos, 97 IDs de documento y 97 source IDs únicos; dos párrafos en 97/97 entradas; longitud mínima de 103 puntos de código; cero colisiones de texto, document ID o source ID con los 1.455 registros anteriores.
+- **Distribución:** 30 entradas base + 67 regionales; se conservan `baseLanguage`, `variantTag`, `scriptTag`, `direction` y partición del catálogo.
+- **Nuevo alcance:** 1.552 escritos únicos; 480 base + 1.072 regionales; dieciséis documentos por tag; 1.261 literarios y 291 dialogales. Cada tag suma dos diarios, además de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas.
+- **Código y pruebas:** el preparador consume once shards, admite los dos géneros nuevos, exige dieciséis documentos por tag y calcula `diaryEntryStructure` para 194 entradas, dos por tag. La suite lee DATA-73, valida 1.552 documentos/textos/IDs únicos, cobertura 30/67 y dos párrafos por segundo diario.
+- **Registro maestro:** `registry.json` actualizado a 1.552 escritos, 480 base, 1.072 regionales, 16 por tag, once shards y 194 diarios.
+- **Documentación:** ficha DATA-73, README del corpus y de Área 2, instrucciones P0, estado de Fase 2, matriz de cobertura, índice y esta bitácora.
+- **Versión:** paquete Área 2 0.38.0.
+- **Validación:** CI DATA-73 pendiente de build/typecheck independiente de Carpeta 2, suite completa y auditoría QA de 30 idiomas / 97 tags. No declarar los 1.552 documentos procesados hasta obtener esos resultados en el SHA exacto.
+- **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.

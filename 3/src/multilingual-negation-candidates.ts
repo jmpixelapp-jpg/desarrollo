@@ -90,7 +90,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
    const contextSignal=sentenceInitial&&discoursePunctuation?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
    const before=codePointBefore(snapshot.text,start),after=codePointAt(snapshot.text,end);
-   const isDeclaredPrefix=(language==="cs"&&form==="ne")||(language==="ko"&&form==="않");
+   const isDeclaredPrefix=(language==="cs"&&form==="ne")||(language==="ko"&&form==="않")||(language==="fr"&&(form==="n'"||form==="n’"));
    const matchContext=(isDeclaredPrefix&&!isWordLike(before)&&isWordLike(after))||(!isWordLike(before)&&!isWordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,matchContext,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
   }

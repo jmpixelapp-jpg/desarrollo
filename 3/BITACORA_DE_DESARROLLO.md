@@ -245,3 +245,13 @@
 - Conserva candidatos ambiguos y referencias sin resolver. La salida mantiene `resolutionStatus: not-confirmed`; recurrencia no equivale a correferencia ni selecciona antecedente.
 - Añade cinco pruebas sintéticas para coincidencia exacta, evidencia no coincidente, ambigüedad, referencias no resueltas, proyectos ajenos e identidades duplicadas. Exportado desde `3/src/index.ts`.
 - Commits: módulo `f5622f8`, pruebas `61144e7`, export `c77aac0`. Validación de build/tests y CI pendiente de confirmación.
+
+
+## 2026-12-02 — puente de candidatos pronominales y turnos de diálogo
+
+- Nuevo `3/src/narrative-pronoun-dialogue-bridge.ts`: contrasta referencias pronominales ya adaptadas con turnos conversacionales previamente anotados.
+- Solo considera turnos cuya evidencia literal contiene el rango exacto del pronombre y cuyos datos pertenecen al mismo proyecto, documento y revisión.
+- Para referencias de rol `speaker` compara el ID candidato con `speakerId`; para `addressee`, con `recipientId`. El resultado informa coincidencia o discrepancia, nunca confirma correferencia ni reescribe la atribución del diálogo.
+- Si más de un turno contiene el pronombre o el turno es ambiguo, el resultado queda ambiguo. Las referencias sin turno y los pronombres no resueltos se conservan.
+- Se añadieron seis pruebas sintéticas originales y se exportó el módulo desde `3/src/index.ts`.
+- Commits: motor `e978012`, pruebas `c1ea93e`, exportación `9581f56`. Build, tests y CI pendientes de confirmación.

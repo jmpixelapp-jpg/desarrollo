@@ -139,3 +139,6 @@ La compilación exige que los índices de cada nodo coincidan con las aristas co
 ## Alcance y continuidad de `parentImpactIds`
 
 La compilación del contexto de obra valida las referencias de impactos progenitores después de reunir los informes de todos los documentos, de modo que el orden de entrada de los informes no altera la resolución de referencias dentro del mismo documento. Cada progenitor debe existir, no puede ser el propio impacto ni repetirse, debe pertenecer al mismo documento y su personaje destino debe coincidir con el personaje fuente del impacto derivado. Las referencias inexistentes y las referencias entre documentos se rechazan: este contrato no dispone de decisiones verificadas de identidad entre capítulos y, por tanto, no convierte IDs locales iguales en continuidad narrativa. Estas comprobaciones aseguran la integridad del grafo anotado, no demuestran causalidad ni precedencia temporal.
+## Unicidad de IDs en impactos ambiguos
+
+La auditoría de propagación comprueba la unicidad de `impactId` antes de excluir impactos con estado `ambiguous`. Por tanto, un ID no puede identificar simultáneamente un impacto ambiguo y otro `supported`, ni repetirse entre dos registros ambiguos. La exclusión de registros ambiguos de las métricas y cadenas no elimina su participación en la integridad del espacio de identificadores.

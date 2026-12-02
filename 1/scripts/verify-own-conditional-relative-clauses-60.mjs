@@ -26,7 +26,7 @@ export function auditConditionalRelative(rows){
    for(const key of ["conditionClause","conditionalMarker","consequenceClause"])if(!validSpan(r.sentence,s[key]))errors.push(r.entryId+": invalid "+key+" UTF-16 span");
    if(s.conditionClause&&s.conditionalMarker&&(s.conditionalMarker.startUtf16<s.conditionClause.startUtf16||s.conditionalMarker.endUtf16>s.conditionClause.endUtf16))errors.push(r.entryId+": marker is outside condition clause");
    if(s.conditionClause&&s.consequenceClause&&s.consequenceClause.startUtf16<s.conditionClause.endUtf16)errors.push(r.entryId+": consequence precedes condition end");
-   if(!/no como contrafactual/.test(r.interpretationNoteEs||""))errors.push(r.entryId+": missing open-condition limitation");
+   if(!/no se etiqueta como contrafactual/.test(r.interpretationNoteEs||""))errors.push(r.entryId+": missing open-condition limitation");
   }else if(r.conceptId==="RESTRICTIVE_RELATIVE_CLAUSE"){
    if(r.sampleKind!=="restrictive-relative-clause"||r.relationType!=="restrictive-relative-clause")errors.push(r.entryId+": relative classification");
    const s=r.spans||{};

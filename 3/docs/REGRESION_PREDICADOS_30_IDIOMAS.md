@@ -104,3 +104,7 @@ La búsqueda del representante de cada componente de identidad ahora es iterativ
 ## Transmisión de conocimiento e identidades en conflicto
 
 La auditoría de transmisión ya no considera válida la identidad del emisor cuando su grupo de continuidad está marcado como `identity-conflict`. En ese caso devuelve `source-identity-unresolved` y no busca adquisiciones previas dentro de ese grupo. Se añadió una regresión que verifica que una identidad contradictoria no se utilice como puente para atribuir conocimiento. Las decisiones `same-entity` y los conflictos siguen dependiendo de revisión explícita; el módulo no resuelve por sí mismo cuál identidad es correcta.
+
+## Comparación de atributos: normalización sin locale supuesto
+
+La auditoría de afirmaciones de identidad ya no convierte automáticamente los valores a minúsculas. El esquema de afirmación no contiene un locale fiable asociado a cada valor, por lo que un plegado de caja global puede producir equivalencias incorrectas en idiomas con reglas de mayúsculas/minúsculas particulares. La comparación conserva NFC y elimina espacios exteriores, pero es sensible a mayúsculas. Por ello, diferencias como `I` y `ı` permanecen como candidatos que requieren revisión humana, en vez de ser declaradas iguales por una regla lingüística no justificada. La normalización canónica Unicode sigue permitiendo comparar una secuencia descompuesta con su forma NFC equivalente. Esto es una política conservadora de igualdad literal; no resuelve sinónimos, transliteraciones, variantes ortográficas, números ni unidades.

@@ -2997,3 +2997,15 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 **Alcance y límites:** RUNTIME-30 queda 30/30 para la ruta técnica de adquisición superficial en códigos base. No equivale a 97 variantes regionales especializadas ni a extracción semántica integral. Ocho tags chinos tienen contraste limitado simplificado/tradicional; el resto de variantes regionales mantiene fallback explícito. Los tests usan fixtures sintéticas. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano/gold acreditado 0; interpretación BLOQUEADA.
 
 **Próximo paso P0:** utilizar DATA-47/intake privado para recibir originales escritos por el proyecto, diferenciados por variante y familia; procesarlos por DATA-52; resolver las brechas que aparezcan en muestras auténticas; preparar revisión competente y gold antes de mover G-EXTRACT-30. No generar corpus ficticio ni sumar datos QA.
+
+
+## 2026-12-02 — DATA-53: creación y preparación de escritos en los 30 idiomas
+
+- **Objetivo:** entregar datos escritos originales tangibles para DATA-30 y procesarlos en el programa, sin esperar corpus humano certificado.
+- **Contenido:** 60 escritos en `data/original-written-corpus-30/written-corpus-30.jsonl`: 30 piezas narrativas y 30 diálogos, dos por idioma base. Composición directa en cada idioma; ninguna semilla traducida, ningún cuerpo duplicado entre los 60 registros.
+- **Procedencia:** contenido original del proyecto creado con asistencia de IA. Se conserva `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`. No se presenta como texto humano ni gold; esto no bloquea su uso como datos propios de desarrollo.
+- **Código:** `scripts/prepare-written-corpus-30.mjs` valida esquema, IDs, fuentes, cobertura 30/30, balance de familias, UTF-8 y unicidad; después llama a `acquireSourceText` para cada texto. El reporte excluye manuscritos y spans literales.
+- **Pruebas añadidas:** `tests/written-corpus-30.test.mjs` verifica cobertura, dos familias por idioma, IDs/textos únicos y ejecución integrada de los 60 escritos. El build/suite deben confirmarse en CI tras esta entrega; no se declara éxito antes del resultado.
+- **Comando:** `npm --prefix 2 run prepare:written-corpus-30`.
+- **Documentación:** ficha DATA-53, README, estado de Fase 2, estado general y prioridad P0.
+- **Siguiente avance:** ampliar lotes con distintos géneros y longitudes en todos los idiomas, revisar resultados por idioma y mejorar los extractores donde aparezcan parciales. No esperar certificación humana ni convertir la sesión en documentación únicamente.

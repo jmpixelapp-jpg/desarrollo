@@ -73,7 +73,8 @@
     "verify:anaphora-cataphora": "node scripts/verify-own-anaphora-cataphora-60.mjs",
     "verify:personification-hyperbole": "node scripts/verify-own-personification-hyperbole-60.mjs",
     "verify:characterization-direct-indirect": "node scripts/verify-own-characterization-direct-indirect-60.mjs",
-    "verify:character-goal-decision": "node scripts/verify-own-character-goal-decision-60.mjs"
+    "verify:character-goal-decision": "node scripts/verify-own-character-goal-decision-60.mjs",
+    "verify:character-relationship-trust": "node scripts/verify-own-character-relationship-trust-evolution-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

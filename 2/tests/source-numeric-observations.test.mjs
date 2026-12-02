@@ -63,3 +63,44 @@ test("rechaza idiomas, formatos, getters y presupuestos inválidos",()=>{
   const hostile=snapshot("en","123");Object.defineProperty(hostile,"text",{enumerable:true,get(){throw new Error("no ejecutar");}});
   assert.throws(()=>observeNarrativeNumericSequences(hostile),/propiedad ausente o ejecutable/);
 });
+
+
+test("reconoce numerales ideográficos chinos sin convertir ni afirmar su valor",()=>{
+  const text="二〇二六年，第一百二十三章。";
+  const result=observeNarrativeNumericSequences(snapshot("zh",text));
+  assert.deepEqual(result.candidates.map(x=>x.surface),["二〇二六","一百二十三"]);
+  assert.deepEqual(result.candidates.map(x=>x.numericSystems),[["cjk-ideographic"],["cjk-ideographic"]]);
+  assert.equal(result.digitCount,0);
+  assert.equal(result.ideographicNumeralCount,9);
+  assert.equal(result.numericSymbolCount,9);
+  assert.equal(result.countsByNumericSystem["cjk-ideographic"],9);
+  for(const item of result.candidates)assert.equal(text.slice(item.start,item.end),item.surface);
+});
+test("reconoce formas japonesas tradicionales y conserva sus offsets",()=>{
+  const text="😀二千二十六年、第三章。";
+  const result=observeNarrativeNumericSequences(snapshot("ja",text));
+  assert.deepEqual(result.candidates.map(x=>x.surface),["二千二十六","三"]);
+  assert.equal(result.candidates[0].start,2);
+  assert.equal(result.candidates[0].ideographicNumeralCount,5);
+  assert.equal(result.candidates[1].surface,"三");
+});
+test("mantiene separados los numerales ideográficos de idiomas no habilitados",()=>{
+  const text="二〇二六";
+  const result=observeNarrativeNumericSequences(snapshot("ko",text));
+  assert.deepEqual(result.candidates,[]);
+  assert.equal(result.ideographicNumeralCount,0);
+});
+test("los numerales ideográficos participan en los límites y omisiones",()=>{
+  const text="二〇二六 三 四";
+  const result=observeNarrativeNumericSequences(snapshot("zh",text),{maxCandidates:2});
+  assert.deepEqual(result.candidates.map(x=>x.surface),["二〇二六","三"]);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.unprocessedRange,{start:7,end:text.length});
+});
+test("no normaliza escrituras financieras CJK ni convierte los símbolos",()=>{
+  const text="壹佰貳拾參";
+  const result=observeNarrativeNumericSequences(snapshot("zh",text));
+  assert.equal(result.candidates[0].surface,text);
+  assert.equal(result.candidates[0].ideographicNumeralCount,5);
+  assert.deepEqual(result.candidates[0].numericSystems,["cjk-ideographic"]);
+});

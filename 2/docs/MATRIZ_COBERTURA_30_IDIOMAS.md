@@ -1395,4 +1395,8 @@ Cada tag recibió una segunda descripción nueva, independiente de la primera. L
 | ta | 4 | 4 | 32 |
 | **Total** | **97** | **97** | **776** |
 
-El corpus combinado contiene 240 documentos base y 536 regionales. Los 582 documentos de la familia literaria y los 194 dialogales son todos escritos originales asistidos por IA, no gold ni corpus humano. CI DATA-65 pendiente de verificación; la tabla refleja los registros incorporados, no calidad dialectal ni aprobación de puertas empíricas.
+El corpus combinado contiene 240 documentos base y 536 regionales. Los 582 documentos de la familia literaria y los 194 dialogales son escritos originales asistidos por IA, no gold ni corpus humano. La matriz refleja presencia de datos, no calidad dialectal ni aprobación de puertas empíricas.
+
+### DATA-65 — adquisición y descripción validadas
+
+CI [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 30 idiomas y 97 tags con ocho documentos por tag: 776/776 completos (240 base + 536 regionales), 0 parciales, 188.640 unidades procesadas y 0 discrepancias de escritura/dirección. El informe contiene 194 narraciones cortas, 194 descripciones y 194 diálogos, dos por tag. Área 2: typecheck/build success, suite **1.025/1.025 pass** y auditoría QA success. El workflow global falla por el build independiente de Área 3; no se elevan los gates empíricos ni se inicia interpretación.

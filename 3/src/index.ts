@@ -229,3 +229,5 @@ export * from "./multilingual-document-interpretation-ledger.js";
 export * from "./multilingual-sentence-units.js";
 
 export * from "./multilingual-connective-candidates.js";
+
+export * from "./multilingual-clause-fragment-candidates.js";

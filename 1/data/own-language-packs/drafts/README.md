@@ -345,3 +345,8 @@ Se añadió `own-original-anaphora-cataphora-60-v0.1.0.jsonl`: 60 ejemplos, una 
 ## Figuras retóricas originales — personificación e hipérbole (2026-12-02)
 
 Se añadió `own-original-personification-hyperbole-60-v0.1.0.jsonl`: 60 ejemplos en los 30 idiomas base, uno de personificación y otro de hipérbole por idioma. Los spans permiten comprobar el sujeto no humano y la acción humana atribuida, o la expresión de magnitud exagerada y su predicado. Ficha `docs/OWN_ORIGINAL_PERSONIFICATION_HYPERBOLE_60.md`; verificar con `npm --prefix 1 run verify:personification-hyperbole`. Son borradores candidatos asistidos por IA, pendientes de revisión lingüística competente, derechos y privacidad; permanecen fuera de los manifiestos activos.
+
+
+## Caracterización narrativa original — directa e indirecta (2026-12-02)
+
+Se añadió `own-original-characterization-direct-indirect-60-v0.1.0.jsonl`: 60 oraciones candidatas para los 30 idiomas base, una atribución explícita de rasgo y una muestra conductual de inferencia narrativa por idioma. Ficha `docs/OWN_ORIGINAL_CHARACTERIZATION_DIRECT_INDIRECT_60.md`; verificación con `npm --prefix 1 run verify:characterization-direct-indirect`. Borradores originales asistidos por IA, pendientes de revisión lingüística competente, derechos y privacidad; permanecen fuera de los manifiestos activos.

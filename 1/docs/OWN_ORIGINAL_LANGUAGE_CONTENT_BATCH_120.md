@@ -74,3 +74,17 @@ Continuar con datos base nuevos por idioma: léxico contextual, formas y ejemplo
 ## Ajuste de longitud verificado
 
 La primera CI que ejecutó la suite detectó seis registros chinos/japoneses por debajo del mínimo estructural de 70 unidades UTF-16. Esos seis textos se ampliaron directamente en sus idiomas sin rebajar el umbral. Comprobación estructural posterior al ajuste: **120 registros, 30 idiomas, 4 textos y 4 clases por idioma; longitud mínima 73**. La validación automática completa queda pendiente de la CI de repetición.
+
+## Validación CI del lote — 2026-12-02
+
+CI [Cross-area contract integration #46781343951](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46781343951), commit de contenido corregido `3de83f85ae96253b770e4d17ef1fbfa6a13d091d`:
+
+- Type-check/build Áreas 1, 2 y 3: PASS.
+- Suite Área 1: **1127/1127 PASS** (incluye los cuatro tests nuevos del lote).
+- Suite Área 2: **936/936 PASS**.
+- Auditoría QA de 30 idiomas / 97 variantes: PASS.
+- Integración real 1→2→3: **23/23 PASS**.
+- Suite Área 3: **1412/1413**; único fallo en `3/tests/narrative-temporal-relation-candidates.test.mjs:59`, test de marcadores de simultaneidad para ruso (`ru`, esperado 1, observado 0). Es un archivo y una capacidad de Área 3, ajenos a los archivos del lote.
+- Conclusión del workflow global: **FAILURE** por ese fallo de Área 3; no presentar la CI completa como verde.
+
+**Conclusión para esta entrega:** los datos, verificador y pruebas de Área 1 están aprobados por CI. La integración real también pasó. El estado de Área 3 queda documentado sin tocar su carpeta.

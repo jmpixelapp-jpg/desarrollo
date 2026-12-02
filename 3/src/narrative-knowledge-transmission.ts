@@ -53,7 +53,22 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  for(const s of input.snapshots){id(s.documentId,"documentId");if(s.projectId!==projectId||snapshots.has(s.documentId)||!Number.isSafeInteger(s.revision)||s.revision<0||typeof s.text!=="string")throw new RangeError("Snapshot inválido o duplicado.");snapshots.set(s.documentId,s);}
  for(const o of input.documentOrders){id(o.documentId,"documentId");const s=snapshots.get(o.documentId);if(!s||s.revision!==o.revision||!Number.isSafeInteger(o.documentOrder)||o.documentOrder<0||orders.has(o.documentId))throw new RangeError("Orden documental inválido.");orders.set(o.documentId,o.documentOrder);}
  if(orders.size!==snapshots.size||new Set(orders.values()).size!==orders.size)throw new RangeError("Se requiere orden editorial único para cada snapshot.");
- const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ if(!Array.isArray(input.continuity.groups))throw new TypeError("La continuidad debe contener una lista de grupos.");
+ const groups=new Map<string,typeof input.continuity.groups[number]>(),membership=new Map<string,string>();
+ for(const [index,g] of input.continuity.groups.entries()){
+  if(!g||typeof g!=="object")throw new TypeError("Grupo de continuidad inválido en índice "+index+".");
+  id(g.groupId,"continuity groupId");
+  if(groups.has(g.groupId))throw new RangeError("groupId duplicado en el informe de continuidad.");
+  if(!["reviewed-continuity","identity-conflict","unlinked"].includes(g.status))throw new TypeError("Estado de grupo de continuidad no admitido.");
+  if(!Array.isArray(g.memberScopedCharacterIds)||g.memberScopedCharacterIds.length===0)throw new RangeError("Cada grupo debe contener al menos un personaje.");
+  if(!Array.isArray(g.acceptedDecisionIds)||!Array.isArray(g.conflictingDecisionIds))throw new TypeError("El grupo debe conservar sus listas de decisiones.");
+  if(g.status==="identity-conflict"&&g.conflictingDecisionIds.length===0)throw new RangeError("Un grupo identity-conflict requiere decisiones contradictorias declaradas.");
+  if(g.status==="reviewed-continuity"&&g.memberScopedCharacterIds.length<2)throw new RangeError("La continuidad revisada requiere al menos dos personajes.");
+  if(g.status==="unlinked"&&g.memberScopedCharacterIds.length!==1)throw new RangeError("Un grupo unlinked debe contener exactamente un personaje.");
+  for(const member of g.memberScopedCharacterIds){id(member,"continuity memberScopedCharacterId");if(!characters.has(member)||membership.has(member))throw new RangeError("Miembro de continuidad desconocido o repetido entre grupos.");membership.set(member,g.groupId);}
+  groups.set(g.groupId,g);
+ }
+ if(membership.size!==characters.size)throw new RangeError("El informe de continuidad debe particionar todos los personajes del contexto de obra.");
  const conflictedGroupIds=new Set(input.continuity.groups.filter(g=>g.status==="identity-conflict").map(g=>g.groupId));
  const charGroup=new Map<string,string>();
  for(const b of input.characterBindings){id(b.scopedCharacterId,"scopedCharacterId");id(b.continuityGroupId,"continuityGroupId");const g=groups.get(b.continuityGroupId);if(!characters.has(b.scopedCharacterId)||!g||!g.memberScopedCharacterIds.includes(b.scopedCharacterId)||charGroup.has(b.scopedCharacterId))throw new RangeError("Binding de personaje inválido o duplicado.");charGroup.set(b.scopedCharacterId,b.continuityGroupId);}

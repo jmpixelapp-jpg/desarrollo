@@ -277,3 +277,10 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 **Corrección de control de repetición:** el lote anterior `own-original-negation-reciprocity-60-v0.1.0.jsonl` incorporó 30 registros de negación cuya familia ya se encontraba en `own-original-negation-interrogative-60-v0.1.0.jsonl`. Las oraciones nuevas cuentan como registros de contenido propio, pero la negación no cuenta como cobertura de familia nueva. La familia recíproca sí era nueva. La ficha de ese lote registra esta corrección; no crear más muestras de negación para aparentar cobertura adicional.
 
 **Instrucción para la próxima continuación:** volver a inspeccionar todos los JSONL y documentos del inventario, seleccionar dos familias que no hayan sido cubiertas y producir contenido directamente en los 30 idiomas base. No aceptar como “familia nueva” un nombre distinto para un fenómeno ya registrado. No modificar los contadores DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni el estado candidate/revisión/derechos/privacidad.
+
+
+## Continuidad — 2026-12-02: predicación posesiva y existencial
+
+Se publicó el lote `own-original-possession-existential-60-v0.1.0.jsonl`: 30 posesivas + 30 existenciales, 30/30 idiomas. Ficha `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`; verificador y cuatro pruebas agregados. Las dos familias se consideran cubiertas por borradores candidatos y no deben repetirse como nuevas. La predicación existencial introduce una entidad en una escena temporal/locativa y se diferencia de la relación locativa estática del lote espacial.
+
+La siguiente continuación debe hacer una nueva auditoría de todos los JSONL y fichas y elegir fenómenos genuinamente no cubiertos. No inferir novedad solo por un nombre de archivo distinto. Mantener los registros asistidos como candidatos; no elevar DATA-30, RUNTIME-30, COMPRENSIÓN-30, corpus empírico ni gold.

@@ -1,11 +1,11 @@
-import type { NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
+import type { NarrativeEventContextGraphReport, NarrativeEventContextParticipant } from "./narrative-event-context-graph.js";
 import type { NarrativeCausalityAuditInput, CausalRelationKind } from "./narrative-causality-audit.js";
 import type { CharacterConsequencePropagationAuditInput, CharacterConsequenceImpactInput } from "./character-consequence-propagation-audit.js";
 import { auditNarrativeCausality } from "./narrative-causality-audit.js";
 import { auditCharacterConsequencePropagation } from "./character-consequence-propagation-audit.js";
 import type { TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_EVENT_CONSEQUENCE_BRIDGE_VERSION = "0.1.0" as const;
+export const NARRATIVE_EVENT_CONSEQUENCE_BRIDGE_VERSION = "0.2.0" as const;
 export interface NarrativeEventCausalEdge {
   readonly linkId: string;
   readonly causeEventId: string;
@@ -29,6 +29,7 @@ export interface NarrativeEventCharacterImpact {
 export interface NarrativeEventConsequenceNode {
   readonly eventId: string;
   readonly evidence: TextEvidence;
+  readonly participants: readonly NarrativeEventContextParticipant[];
   readonly causalEdgesAsCause: readonly NarrativeEventCausalEdge[];
   readonly causalEdgesAsEffect: readonly NarrativeEventCausalEdge[];
   readonly characterImpacts: readonly NarrativeEventCharacterImpact[];
@@ -38,6 +39,7 @@ export interface NarrativeEventConsequenceNode {
 export interface NarrativeEventConsequenceBridgeReport {
   readonly version: typeof NARRATIVE_EVENT_CONSEQUENCE_BRIDGE_VERSION;
   readonly projectId: string;
+  readonly eventGraphVersion: NarrativeEventContextGraphReport["version"];
   readonly events: readonly NarrativeEventConsequenceNode[];
   readonly supportedCausalEdgeCount: number;
   readonly correlationEdgeCount: number;
@@ -69,7 +71,7 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   readonly causality: NarrativeCausalityAuditInput;
   readonly consequences: CharacterConsequencePropagationAuditInput;
 }): NarrativeEventConsequenceBridgeReport {
-  if (!input || typeof input !== "object" || !input.eventGraph || !Array.isArray(input.eventGraph.events) || !input.causality || !input.consequences) {
+  if (!input || typeof input !== "object" || !input.eventGraph || input.eventGraph.version !== "0.2.0" || !Array.isArray(input.eventGraph.events) || !input.causality || !input.consequences) {
     throw new TypeError("Se requieren grafo, auditoría causal y auditoría de impactos.");
   }
   const projectId = input.eventGraph.projectId;
@@ -135,6 +137,7 @@ export function bridgeNarrativeEventsAndConsequences(input: {
     const characterImpacts = (impactsByEvent.get(event.eventId) ?? []).sort((a, b) => a.chronologyOrder - b.chronologyOrder || a.impactId.localeCompare(b.impactId));
     const impactChainIds = [...new Set(characterImpacts.flatMap(impact => chainByImpact.get(impact.impactId) ?? []))].sort();
     return Object.freeze({ eventId: event.eventId, evidence: event.evidence,
+      participants: Object.freeze([...event.participants]),
       causalEdgesAsCause: Object.freeze(causalEdgesAsCause), causalEdgesAsEffect: Object.freeze(causalEdgesAsEffect),
       characterImpacts: Object.freeze(characterImpacts), impactChainIds: Object.freeze(impactChainIds),
       reviewStatus: "requires-human-review" as const });
@@ -142,7 +145,8 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   const supportedCausalEdgeCount = causalEdges.filter(edge => edge.status === "supported" &&
     ["causes", "contributes-to", "enables", "prevents"].includes(edge.relation)).length;
   const correlationEdgeCount = causalEdges.filter(edge => edge.status === "supported" && edge.relation === "correlates-with").length;
-  return Object.freeze({ version: NARRATIVE_EVENT_CONSEQUENCE_BRIDGE_VERSION, projectId, events: Object.freeze(events),
+  return Object.freeze({ version: NARRATIVE_EVENT_CONSEQUENCE_BRIDGE_VERSION, projectId,
+    eventGraphVersion: input.eventGraph.version, events: Object.freeze(events),
     supportedCausalEdgeCount, correlationEdgeCount, ambiguousCausalEdgeCount: causalEdges.filter(edge => edge.status === "ambiguous").length,
     characterImpactCount: input.consequences.impacts.filter(impact => impact.status === "supported").length,
     ambiguousCharacterImpactCount: input.consequences.impacts.filter(impact => impact.status === "ambiguous").length,

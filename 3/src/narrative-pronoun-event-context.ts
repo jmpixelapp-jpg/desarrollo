@@ -1,0 +1,166 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
+import type { NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+
+export const NARRATIVE_PRONOUN_EVENT_CONTEXT_VERSION = "0.1.0" as const;
+
+export interface NarrativePronounEventContextItem {
+  readonly findingId: string;
+  readonly eventIds: readonly string[];
+  readonly candidateEntityIds: readonly string[];
+  readonly coLocatedCandidateEntityIds: readonly string[];
+  readonly status: "candidate" | "ambiguous" | "unmatched" | "unresolved";
+  readonly resolutionStatus: "not-confirmed";
+  readonly semanticRole: "not-assessed";
+}
+export interface NarrativePronounEventContextReport {
+  readonly items: readonly NarrativePronounEventContextItem[];
+  readonly eventContextCount: number;
+  readonly unmatchedCount: number;
+  readonly ambiguousCount: number;
+  readonly unresolvedCount: number;
+  readonly limitations: readonly string[];
+}
+
+function sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
+  return a.projectId === b.projectId && a.documentId === b.documentId &&
+    a.revision === b.revision && a.start === b.start && a.end === b.end &&
+    a.excerpt === b.excerpt;
+}
+function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is TextEvidence {
+  if (!e || typeof e !== "object") return false;
+  const v = e as Record<string, unknown>;
+  if (v.projectId !== snapshot.projectId || v.documentId !== snapshot.documentId ||
+      v.revision !== snapshot.revision || !Number.isSafeInteger(v.start) ||
+      !Number.isSafeInteger(v.end) || (v.start as number) < 0 ||
+      (v.end as number) <= (v.start as number) ||
+      (v.end as number) > snapshot.text.length || typeof v.excerpt !== "string") return false;
+  const start = v.start as number, end = v.end as number;
+  const splitsPair = (offset: number) => offset > 0 && offset < snapshot.text.length &&
+    snapshot.text.charCodeAt(offset - 1) >= 0xd800 &&
+    snapshot.text.charCodeAt(offset - 1) <= 0xdbff &&
+    snapshot.text.charCodeAt(offset) >= 0xdc00 &&
+    snapshot.text.charCodeAt(offset) <= 0xdfff;
+  return !splitsPair(start) && !splitsPair(end) &&
+    snapshot.text.slice(start, end) === v.excerpt;
+}
+
+/**
+ * Añade contexto de co-localización entre candidatos pronominales y menciones
+ * enlazadas a acontecimientos. Nunca asigna antecedente ni rol semántico.
+ */
+export function connectNarrativePronounsToEvents(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly references: readonly NarrativePronounReference[];
+  readonly signalReport: NarrativeSignalReport;
+  readonly entityLinkReport: NarrativeEventEntityLinkReport;
+}): NarrativePronounEventContextReport {
+  if (!input || typeof input !== "object" || !input.snapshot ||
+      typeof input.snapshot.text !== "string" || !Array.isArray(input.references) ||
+      input.references.length > 50_000 || !input.signalReport ||
+      !Array.isArray(input.signalReport.eventCandidates) ||
+      !input.entityLinkReport || !Array.isArray(input.entityLinkReport.links)) {
+    throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
+  }
+  const { snapshot, signalReport, entityLinkReport } = input;
+  const eventById = new Map(signalReport.eventCandidates.map(event => [event.id, event]));
+  if (eventById.size !== signalReport.eventCandidates.length) {
+    throw new RangeError("El informe repite identificadores de acontecimientos.");
+  }
+  for (const event of signalReport.eventCandidates) {
+    if (!event || typeof event.id !== "string" || !event.id.trim() ||
+        !validEvidence(event.evidence, snapshot)) {
+      throw new RangeError("Un acontecimiento no coincide con el snapshot exacto.");
+    }
+    const sentence = signalReport.sentences.find(s => s.index === event.sentenceIndex);
+    if (!sentence || !sameEvidence(sentence.evidence, event.evidence)) {
+      throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
+    }
+  }
+  const linksByEvent = new Map<string, typeof entityLinkReport.links[number][]>();
+  for (const link of entityLinkReport.links) {
+    const event = eventById.get(link.eventId);
+    if (!event || !sameEvidence(link.eventEvidence, event.evidence) ||
+        !validEvidence(link.mentionEvidence, snapshot) ||
+        !["candidate", "ambiguous"].includes(link.status) ||
+        link.semanticRole !== "not-assessed" ||
+        link.relation !== "co-occurs-in-sentence" ||
+        link.mentionEvidence.start < event.evidence.start ||
+        link.mentionEvidence.end > event.evidence.end ||
+        snapshot.text.slice(link.mentionEvidence.start, link.mentionEvidence.end) !== link.mentionEvidence.excerpt) {
+      throw new RangeError("Un enlace evento-entidad no coincide con su acontecimiento o snapshot.");
+    }
+    const bucket = linksByEvent.get(link.eventId) ?? [];
+    bucket.push(link);
+    linksByEvent.set(link.eventId, bucket);
+  }
+  const findingIds = new Set<string>();
+  let eventContextCount = 0, unmatchedCount = 0, ambiguousCount = 0, unresolvedCount = 0;
+  const items = input.references.map(reference => {
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
+        findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
+        !Array.isArray(reference.candidates) ||
+        !validEvidence(reference.pronounEvidence, snapshot)) {
+      throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
+    }
+    findingIds.add(reference.findingId);
+    const candidateEntityIds = reference.candidates.map(candidate => {
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
+          candidate.entityKind !== "character") {
+        throw new TypeError("Candidato pronominal de personaje mal formado.");
+      }
+      return candidate.entityId;
+    });
+    if (new Set(candidateEntityIds).size !== candidateEntityIds.length) {
+      throw new RangeError("La referencia repite candidatos de entidad.");
+    }
+    if (reference.candidateStatus === "unresolved") {
+      unresolvedCount += 1;
+      return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
+        candidateEntityIds: Object.freeze([]), coLocatedCandidateEntityIds: Object.freeze([]),
+        status: "unresolved" as const, resolutionStatus: "not-confirmed" as const,
+        semanticRole: "not-assessed" as const });
+    }
+    const p = reference.pronounEvidence;
+    const containing = signalReport.eventCandidates.filter(event =>
+      p.start >= event.evidence.start && p.end <= event.evidence.end
+    );
+    if (containing.length === 0) {
+      unmatchedCount += 1;
+      return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
+        candidateEntityIds: Object.freeze(candidateEntityIds), coLocatedCandidateEntityIds: Object.freeze([]),
+        status: "unmatched" as const, resolutionStatus: "not-confirmed" as const,
+        semanticRole: "not-assessed" as const });
+    }
+    const linkedIds = new Set(containing.flatMap(event =>
+      (linksByEvent.get(event.id) ?? []).map(link => link.entityId)
+    ));
+    const coLocated = candidateEntityIds.filter(id => linkedIds.has(id));
+    const hasAmbiguousLink = containing.some(event =>
+      (linksByEvent.get(event.id) ?? []).some(link => link.status === "ambiguous")
+    );
+    const status = containing.length !== 1 || reference.candidateStatus === "ambiguous" ||
+      containing.some(event => event.status === "ambiguous") || hasAmbiguousLink
+      ? "ambiguous" as const : "candidate" as const;
+    eventContextCount += 1;
+    if (status === "ambiguous") ambiguousCount += 1;
+    return Object.freeze({ findingId: reference.findingId,
+      eventIds: Object.freeze(containing.map(event => event.id)),
+      candidateEntityIds: Object.freeze(candidateEntityIds),
+      coLocatedCandidateEntityIds: Object.freeze(coLocated),
+      status, resolutionStatus: "not-confirmed" as const,
+      semanticRole: "not-assessed" as const });
+  });
+  return Object.freeze({ items: Object.freeze(items), eventContextCount, unmatchedCount,
+    ambiguousCount, unresolvedCount,
+    limitations: Object.freeze([
+      "La co-localización solo indica que el pronombre y una mención enlazada aparecen dentro de la evidencia de un mismo acontecimiento/oración.",
+      "No demuestra correferencia, antecedente, identidad de personaje, agencia, paciente, experimentante ni ningún otro rol semántico.",
+      "Los enlaces evento-entidad deben proceder de un informe validado y conservar semanticRole not-assessed.",
+      "Múltiples acontecimientos, eventos ambiguos o enlaces ambiguos producen un resultado ambiguo.",
+      "Los candidatos no coincidentes se conservan; no se sustituye el candidato por una entidad co-localizada.",
+      "La referencia y ambos informes deben corresponder exactamente al mismo proyecto, documento, revisión y texto.",
+      "No se infieren relaciones a través de oraciones, discurso indirecto, anáforas de larga distancia ni continuidad discursiva."
+    ]) });
+}

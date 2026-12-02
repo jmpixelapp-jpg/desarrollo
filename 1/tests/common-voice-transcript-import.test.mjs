@@ -64,6 +64,7 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     assert.equal(record.text, "Hola, mundo.");
     assert.equal(record.source, "mozilla-common-voice");
     assert.equal(record.sourceRelease, "27.0");
+    assert.equal(record.languageBase, "es");
     assert.equal(record.sourceLocale, "es");
     assert.equal(record.sourceFileSha256, result.inputFileSha256);
     assert.equal(record.license, "CC0-1.0");

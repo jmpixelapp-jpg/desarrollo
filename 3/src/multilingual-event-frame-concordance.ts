@@ -71,7 +71,7 @@ export function compareMultilingualEventFrameParticipants(input:{
  }
  if(!frames.counts||frames.counts.expressedParticipants!==recomputedExpressed)
   throw new RangeError("El contador de participantes expresados no coincide con los marcos recibidos.");
- const used=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
+ const used=new Set<string>(),matchedFrameParticipantIds=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
  const seenFrameParticipantIds=new Set<string>();
  for(const p of frames.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||!p.frame||!Array.isArray(p.frame.participants)||
@@ -111,6 +111,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   const id=f.participantId;
   if(used.has(id)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
   used.add(id);
+  matchedFrameParticipantIds.add(id);
   const comparison=e.participantRole===f.role?"same-label":
    ["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(e.participantRole)?"different-label":"not-comparable";
   concordances.push(Object.freeze({eventId:e.eventId,entityId:e.entityId,propositionId:e.propositionId,
@@ -120,7 +121,7 @@ export function compareMultilingualEventFrameParticipants(input:{
    annotationOrigins:Object.freeze([...e.annotationOrigins,p.frame.annotationOrigin]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
  }
  for(const p of frames.propositions)for(const participant of p.frame.participants)
-  if(participant.expressionStatus==="expressed"&&!used.has(participant.participantId))unmatchedFrameParticipantIds.push(participant.participantId);
+  if(participant.expressionStatus==="expressed"&&!matchedFrameParticipantIds.has(participant.participantId))unmatchedFrameParticipantIds.push(participant.participantId);
  const unmatchedFrameParticipantIdsSorted=[...new Set(unmatchedFrameParticipantIds)].sort();
  concordances.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.propositionId.localeCompare(b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
  const sameRoleLabels=concordances.filter(x=>x.roleLabelComparison==="same-label").length;

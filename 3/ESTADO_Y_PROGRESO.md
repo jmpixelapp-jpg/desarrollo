@@ -1278,3 +1278,13 @@ Se amplió `tests/multilingual-verbal-form-candidates.test.mjs` con un caso posi
 CI **Area 3 Literary Analysis Quality** #46852345379, commit probado `6c033bb6a830e4585cd09e2b22c33035aa9bb58b`: TypeScript PASS, build PASS, **2.211 pruebas aprobadas, 0 fallidas**. URL: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46852345379
 
 No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente ampliación debe cubrir fenómenos y variantes adicionales por idioma, con evaluación gold adjudicada y datos originales autorizados cuando Área 2 los suministre.
+
+
+## 2026-12-02 — deduplicación de entradas en inventarios verbales
+
+- Auditoría del nuevo escáner superficial de formas verbales encontró entradas repetidas dentro de inventarios (por ejemplo, `haben` en alemán y `sunt` en rumano). La iteración original podía emitir dos candidatos idénticos para una única aparición del texto y sesgar los conteos.
+- El escáner ahora recorre las formas únicas dentro de cada clase verbal; las coincidencias homógrafas entre clases distintas se conservan para no borrar ambigüedad potencial.
+- Añadida regresión para ambos idiomas y unicidad de `candidateId`.
+- Commits: implementación `734db3bebfe456970253e55ed9ebdc1dfce7af34`; prueba `dfa7c36622a64e876cebcf987684810dc1e2b331`.
+- CI de la implementación y regresión aún en cola al registrar esta nota. No se declara validada hasta que finalice el workflow del HEAD correspondiente.
+- Alcance: corrige duplicados del inventario; no agrega análisis morfológico, desambiguación contextual ni comprensión semántica. Los ejemplos siguen siendo sintéticos.

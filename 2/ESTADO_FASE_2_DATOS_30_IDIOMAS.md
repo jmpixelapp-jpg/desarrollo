@@ -307,3 +307,12 @@ DATA-72 añade 97 entradas de diario originales de dos párrafos: 30 códigos ba
 El corpus alcanza 1.455 escritos únicos: 450 base y 1.005 regionales, quince por tag; 1.164 literarios y 291 dialogales. El preparador consume diez shards, valida quince escritos por tag y calcula `diaryEntryStructure` con una entrada de dos párrafos por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
 
 **CI DATA-72 confirmado:** run [46851597292](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851597292), HEAD probado `92be5d8c7abc8a1792295064c3d1cc3f670c6a1b`: build/typecheck de Carpeta 2 success, suite **1.032/1.032 pass** y auditoría QA 30/97 success. El observador confirmó 1.455/1.455 completos, 0 parciales, 373.020 unidades, 1.455 textos únicos, 97 diarios y 0 discrepancias de escritura/dirección. Integración real 2→3: 16/16 pass. La suite independiente de Carpeta 3 tuvo 14/2.210 fallos, ajenos a esta carpeta. G-DATA-30/G-EXTRACT-30 siguen sin cambios e interpretación bloqueada.
+
+
+## DATA-73 — segunda entrada de diario original para los 97 tags (2026-12-02)
+
+DATA-73 añade 97 segundas entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales. Los géneros nuevos son `original-diary-entry-2` y `original-variant-diary-entry-2`. Cada registro tiene document ID y source ID propios, conserva escritura/dirección/tag del catálogo y no utiliza traducciones ni semillas compartidas.
+
+El corpus alcanza 1.552 escritos únicos: 480 base y 1.072 regionales, dieciséis por tag; 1.261 literarios y 291 dialogales. El preparador consume once shards, valida dieciséis escritos por tag y calcula `diaryEntryStructure` con 194 entradas, dos por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
+
+**CI DATA-73:** pendiente de build/typecheck, suite y auditoría QA 30/97 de Carpeta 2. No se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación.

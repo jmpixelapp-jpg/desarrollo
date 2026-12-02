@@ -23,3 +23,10 @@ Se añadieron casos sintéticos para excerpts falsificados de igual longitud, ev
 ## Límites
 
 La verificación confirma correspondencia textual de offsets, no que los roles, dependencias o marcos sean lingüísticamente correctos. Las diferencias entre etiquetas se informan sin elegir una interpretación. Los fixtures sintéticos no son corpus humano ni validación de cobertura de los 30 idiomas.
+
+
+## Corrección adicional de auditoría
+
+La versión 0.2.0 también valida todos los participantes de todos los marcos, incluidos los que no encuentran un evento asociado. Rechaza evidencia falsificada, participantes marcados como expresados sin span y reutilización de un mismo `participantId` entre proposiciones. Además, cualquier evento cuyo estado de asociación sea `ambiguous` queda reflejado en `ambiguousEventIds`, incluso si existe una concordancia de spans; la concordancia no elimina la ambigüedad de origen.
+
+Se añadieron pruebas sintéticas para estas tres condiciones y se corrigió la expectativa del caso ambiguo. La ejecución sigue pendiente.

@@ -39,13 +39,15 @@ La futura resolución de personajes entre capítulos deberá requerir relaciones
 
 ## Pruebas
 
-Se añaden seis grupos de pruebas sintéticas:
+Se añaden ocho grupos de pruebas sintéticas:
 1. Compilación de varios capítulos y conservación de documentos sin eventos.
 2. Aislamiento de IDs de personaje entre capítulos.
 3. Rechazo de revisiones duplicadas y proyectos incompatibles.
 4. Rechazo de evidencia que no coincide con el snapshot exacto.
 5. Rechazo de colisiones de eventId entre documentos.
 6. Orden determinista del inventario independiente del orden de entrada.
+7. Rechazo de enlaces causales entre documentos.
+8. Rechazo de referencias de personaje a impactos pertenecientes a otro documento.
 
 Los fixtures son datos artificiales de estructura, no corpus ni anotaciones lingüísticas humanas.
 

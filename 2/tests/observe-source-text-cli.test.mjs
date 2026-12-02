@@ -72,6 +72,35 @@ test("el recorrido directo integrado produce señales específicas para los 30 i
   }
 });
 
+test("cuenta grafemas y puntos de código no reconocidos sin exponer sus superficies", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const text = "汉语书车门学习体国爱爱情时空";
+  const input = {
+    language: "zh",
+    variantTag: "zh-CN",
+    projectId: "qa-unresolved-graphemes",
+    documentId: "qa-zh-unresolved",
+    text,
+    catalog
+  };
+  const aggregate = await acquireSourceText(input);
+  const detailed = await acquireSourceText({ ...input, includeSpans: true });
+  const clusters = detailed.observation.graphemeSegmentation.clusters;
+  const unresolved = detailed.observation.textUnits.unresolvedRuns;
+  const expectedGraphemes = clusters.filter(cluster =>
+    unresolved.some(run => cluster.start >= run.start && cluster.end <= run.end)
+  ).length;
+  const expectedCodePoints = unresolved.reduce(
+    (sum, run) => sum + Array.from(run.surface).length, 0
+  );
+  assert.equal(aggregate.signals.textUnits.unresolvedGraphemeCount, expectedGraphemes);
+  assert.equal(aggregate.signals.textUnits.unresolvedCodePointCount, expectedCodePoints);
+  assert.ok(expectedGraphemes > 0);
+  assert.ok(expectedGraphemes >= aggregate.signals.textUnits.unresolvedRuns);
+  assert.equal(aggregate.sourceSurfacesIncluded, false);
+  assert.equal(JSON.stringify(aggregate).includes("汉语书车门学习体国爱爱情时空"), false);
+});
+
 test("el catálogo local valida individualmente los 97 tags sin asignar reglas regionales inexistentes", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   assert.equal(catalog.baseLanguageCount, 30);

@@ -93,8 +93,13 @@ function validateLocale(languageBase, locale) {
 
 export function parseOptions(args) {
   const values = new Map();
+  const flags = new Set();
   for (const arg of args) {
     if (arg === "--help") return Object.freeze({ help: true });
+    if (arg === "--overwrite") {
+      flags.add(arg);
+      continue;
+    }
     const match = /^--([a-z-]+)=(.*)$/u.exec(arg);
     if (!match) throw new TypeError("Argumento no reconocido: " + arg);
     if (values.has(match[1])) throw new TypeError("Opción duplicada: --" + match[1]);
@@ -107,11 +112,14 @@ export function parseOptions(args) {
   const languageBase = values.get("language");
   if (!inputPath || !languageBase) throw new TypeError("Se requieren --input=RUTA y --language=CODIGO.");
   if (!/^[a-z]{2,3}$/u.test(languageBase)) throw new TypeError("language debe ser un código base de dos o tres letras.");
-  const release = values.get("release") ?? RELEASE;
-  const license = values.get("license") ?? LICENSE;
+  if (!values.has("release") || !values.has("license") || !values.has("locale")) {
+    throw new TypeError("Debe confirmar explícitamente --release=27.0, --license=CC0-1.0 y --locale=BCP47 desde la ficha descargada.");
+  }
+  const release = values.get("release");
+  const license = values.get("license");
   if (release !== RELEASE) throw new TypeError("Este importador solo admite Common Voice Scripted Speech 27.0.");
   if (license !== LICENSE) throw new TypeError("Solo se admite CC0-1.0 para este flujo de Common Voice.");
-  const locale = validateLocale(languageBase, values.get("locale") ?? languageBase);
+  const locale = validateLocale(languageBase, values.get("locale"));
   const maxRecords = Number(values.get("max-records") ?? "50000");
   if (!Number.isSafeInteger(maxRecords) || maxRecords < 1 || maxRecords > MAX_RECORDS) {
     throw new TypeError("max-records debe estar entre 1 y " + MAX_RECORDS + ".");
@@ -132,6 +140,7 @@ export function parseOptions(args) {
     license,
     maxRecords,
     capturedAt,
+    overwrite: flags.has("--overwrite"),
     outputDirectory: path.resolve(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY)
   });
 }
@@ -213,7 +222,7 @@ export async function importCommonVoice(options, dependencies = {}) {
       if (headerMap === undefined) {
         const headers = parseTsvRow(line.replace(/^\\uFEFF/u, ""));
         headerMap = new Map(headers.map((header, index) => [header, index]));
-        for (const required of ["client_id", "path", "sentence"]) {
+        for (const required of ["client_id", "path", "sentence", "locale"]) {
           if (!headerMap.has(required)) throw new Error("El TSV no contiene la columna obligatoria " + required + ".");
         }
         if (new Set(headers).size !== headers.length) throw new Error("El TSV contiene encabezados duplicados.");
@@ -228,12 +237,14 @@ export async function importCommonVoice(options, dependencies = {}) {
       const clipPath = get("path");
       const sentence = get("sentence");
       if (!speakerId || !clipPath || !sentence) { skip("required-field-empty"); continue; }
-      if (headerMap.has("locale")) {
-        const rowLocale = get("locale");
-        if (rowLocale && rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
-          skip("locale-mismatch");
-          continue;
-        }
+      const rowLocale = get("locale");
+      if (!rowLocale) {
+        skip("locale-missing");
+        continue;
+      }
+      if (rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
+        skip("locale-mismatch");
+        continue;
       }
       if (!safeText(sentence)) { skip("text-rejected"); continue; }
       const digest = sha256(sentence);
@@ -317,8 +328,8 @@ export async function importCommonVoice(options, dependencies = {}) {
     outputBytes: Buffer.byteLength(outputContent, "utf8"),
     capturedAt: startedAt
   };
-  await atomicWrite(outputPath, outputContent, dependencies.overwrite === true);
-  await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", dependencies.overwrite === true);
+  await atomicWrite(outputPath, outputContent, options.overwrite === true || dependencies.overwrite === true);
+  await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite === true || dependencies.overwrite === true);
   return Object.freeze({ ...summary, outputPath, manifestPath });
 }
 
@@ -328,7 +339,7 @@ export function usageText() {
     "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv --language=es --locale=es",
     "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv.gz --language=no --locale=nb",
     "Opciones: --input=RUTA, --language=CODIGO, --locale=BCP47, --release=27.0, --license=CC0-1.0,",
-    "          --max-records=50000, --output-dir=RUTA, --captured-at=ISO, --help",
+    "          --max-records=50000, --output-dir=RUTA, --captured-at=ISO, --overwrite, --help",
     "No ingiere audio, identificadores de hablantes ni metadatos demográficos."
   ].join("\n");
 }

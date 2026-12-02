@@ -708,3 +708,11 @@
 - Commits de esta corrección: 1a11f1daa67d5cb228238de646cae33939efddcb; 5c2a9b479b7e5ff3765ab06216d12e201464fa64; dd905f871d6982b407cb7248814e2833bae47d7b; c49ff5df339603775a558198af058f010d1f9f34; 41deb829ca191f93d58854d452e403b4066b492a; 4ed226a722fd5a6c2d53de9fe001d2af398ea828.
 - La ejecución transversal también completó los controles sintéticos de interpretación de borradores originales en 30 perfiles. Esto valida la ruta de software y las pruebas, no comprensión lingüística humana ni calidad dialectal revisada.
 - Límite del estado general del repositorio observado en esa auditoría: los 30 perfiles tienen recursos base declarados y muestras ortográficas, pero permanecen `pending-review`; el informe de ingesta reportó 0 corpus aprobados. No contabilizar perfiles o borradores sintéticos como corpus humanos validados.
+
+## 2026-12-02 — regresiones para referencias temporales en contextos con varios acontecimientos
+
+- Se añadieron dos pruebas originales al módulo de relaciones temporales: cuando hay varios acontecimientos previos, todos se conservan como referencias competidoras y la selección más cercana sigue marcada como ambigua; los acontecimientos posteriores al evento actual nunca se incorporan como referencias.
+- Estas pruebas fijan un límite importante de COMPRENSIÓN-30: el marcador temporal por sí solo no identifica a qué acontecimiento previo alude. El sistema conserva alternativas y evita convertir una heurística de proximidad en una relación confirmada.
+- No se cambió el algoritmo porque ya aplicaba esa política; se cubrió una zona crítica que carecía de regresión explícita. Los fixtures son sintéticos y no constituyen validación lingüística humana.
+- Commit de pruebas: 67ea3c34700cfe5880c59fc1ababa1ecd6764b7b. CI pendiente de resultado remoto.
+

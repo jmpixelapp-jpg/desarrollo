@@ -655,3 +655,13 @@ La evidencia ortográfica realiza una comparación NFC temporal para equiparar r
 No convertir esto en normalización de documentos ni en validación lingüística. NFC no resuelve confusables, no detecta idioma, no determina dialecto y no acredita autoría. Mantener fixtures sintéticos separados del corpus humano.
 
 CI sobre HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, run [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): typecheck/build Área 2, suite Área 2 y auditoría QA 30/97 success. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación BLOQUEADA.
+
+## 22. Continuidad DATA-50 — Unicode equivalente, original inmutable
+
+El paquete actual es `0.15.0`. La comparación de grafemas candidatos usa temporalmente NFC dentro de la función de evidencia ortográfica. **No normalizar ni reescribir el texto original**: se conservan bytes, hash, JSONL, offsets y almacenamiento exactos. El recibo contiene `matchedMarkerCodePoints` numéricos y `comparisonNormalization: "NFC-temporary-comparison-only"`; no incluye glifos ni spans del manuscrito.
+
+No confundir esta comparación con corrección ortográfica, detección automática de idioma, identificación de dialecto ni revisión de calidad. Los perfiles candidatos son señales débiles/no exclusivas; los 14 perfiles script-only siguen así hasta que haya evidencia para ampliarlos. Los perfiles regionales no desarrollados siguen usando el perfil base.
+
+CI completo de HEAD `3ce8c5321d646dc40b227c055b0eb69057c90fc5`: [run 46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229) success; typecheck/build, suites y auditoría QA 30/97 aprobadas, integración 2–3 success. El piloto y las pruebas son sintéticos: G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+**Siguiente P0:** obtener material original interno autorizado, real y diferenciado por idioma y variante; procesarlo por DATA-47 y comparar con las señales de DATA-48/49/50. Registrar falsos positivos, ausencia de marcadores, mezcla de escritura y límites de extracción. Especializar reglas regionales solo con evidencia original suficiente y revisión competente. No inventar autores, derechos, revisores ni gold; no abrir interpretación antes de cumplir gates.

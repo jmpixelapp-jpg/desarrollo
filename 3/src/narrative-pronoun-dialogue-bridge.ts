@@ -1,0 +1,132 @@
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import type { DocumentSnapshot } from "./contracts.js";
+import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
+
+export const NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION = "0.1.0" as const;
+
+export interface NarrativePronounDialogueMatch {
+  readonly findingId: string;
+  readonly utteranceIds: readonly string[];
+  readonly role: "speaker" | "addressee";
+  readonly participantId?: string;
+  readonly candidateEntityIds: readonly string[];
+  readonly participantCandidateMatch: boolean;
+  readonly status: "candidate" | "ambiguous" | "unmatched";
+  readonly resolutionStatus: "not-confirmed";
+}
+export interface NarrativePronounDialogueBridgeReport {
+  readonly matches: readonly NarrativePronounDialogueMatch[];
+  readonly matchedReferenceCount: number;
+  readonly unmatchedReferenceCount: number;
+  readonly ambiguousUtteranceReferenceCount: number;
+  readonly limitations: readonly string[];
+}
+function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
+  projectId: string; documentId: string; revision: number; start: number; end: number; excerpt: string
+} {
+  if (!e || typeof e !== "object") return false;
+  const value = e as Record<string, unknown>;
+  return value.projectId === snapshot.projectId &&
+    value.documentId === snapshot.documentId &&
+    value.revision === snapshot.revision &&
+    Number.isSafeInteger(value.start) && Number.isSafeInteger(value.end) &&
+    (value.start as number) >= 0 && (value.end as number) > (value.start as number) &&
+    (value.end as number) <= snapshot.text.length &&
+    typeof value.excerpt === "string" &&
+    snapshot.text.slice(value.start as number, value.end as number) === value.excerpt;
+}
+
+/**
+ * Compara candidatos pronominales con IDs de participantes ya anotados en turnos.
+ * La contención literal solo establece coincidencia de ubicación, nunca autoría del pronombre.
+ */
+export function bridgeNarrativePronounsToDialogue(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly references: readonly NarrativePronounReference[];
+  readonly dialogueEvents: readonly CharacterDialogueEventInput[];
+}): NarrativePronounDialogueBridgeReport {
+  if (!input || typeof input !== "object" || !input.snapshot ||
+      typeof input.snapshot.text !== "string" || !Array.isArray(input.references) ||
+      input.references.length > 50_000 || !Array.isArray(input.dialogueEvents) ||
+      input.dialogueEvents.length > 10_000) {
+    throw new TypeError("Se requiere snapshot, referencias y turnos dentro de los límites.");
+  }
+  const snapshot = input.snapshot;
+  const utteranceIds = new Set<string>();
+  const events = input.dialogueEvents.map((event, index) => {
+    if (!event || typeof event.utteranceId !== "string" || !event.utteranceId.trim() ||
+        utteranceIds.has(event.utteranceId) ||
+        typeof event.speakerId !== "string" || !event.speakerId.trim() ||
+        typeof event.recipientId !== "string" || !event.recipientId.trim() ||
+        (event.status !== "supported" && event.status !== "ambiguous") ||
+        !validEvidence(event.evidence, snapshot)) {
+      throw new RangeError("El turno " + index + " tiene identidad duplicada, participantes inválidos o evidencia ajena al snapshot.");
+    }
+    utteranceIds.add(event.utteranceId);
+    return event;
+  });
+  const findingIds = new Set<string>();
+  let matchedReferenceCount = 0;
+  let unmatchedReferenceCount = 0;
+  let ambiguousUtteranceReferenceCount = 0;
+  const matches = input.references.map(reference => {
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
+        findingIds.has(reference.findingId) ||
+        (reference.role !== "speaker" && reference.role !== "addressee") ||
+        reference.resolutionStatus !== "not-confirmed" ||
+        !Array.isArray(reference.candidates) ||
+        !validEvidence(reference.pronounEvidence, snapshot)) {
+      throw new TypeError("La referencia pronominal está duplicada o no coincide con el snapshot.");
+    }
+    findingIds.add(reference.findingId);
+    const p = reference.pronounEvidence;
+    const containing = events.filter(event =>
+      p.start >= event.evidence.start && p.end <= event.evidence.end
+    );
+    if (containing.length === 0) {
+      unmatchedReferenceCount += 1;
+      return Object.freeze({
+        findingId: reference.findingId, utteranceIds: Object.freeze([]),
+        role: reference.role, candidateEntityIds: Object.freeze(reference.candidates.map(c => c.entityId)),
+        participantCandidateMatch: false, status: "unmatched" as const,
+        resolutionStatus: "not-confirmed" as const
+      });
+    }
+    const ids = new Set(containing.map(event =>
+      reference.role === "speaker" ? event.speakerId : event.recipientId
+    ));
+    const uniqueParticipant = ids.size === 1;
+    const participantId = uniqueParticipant ? [...ids][0] : undefined;
+    const candidateIds = reference.candidates.map(candidate => candidate.entityId);
+    const participantCandidateMatch = Boolean(participantId && candidateIds.includes(participantId));
+    const hasAmbiguousUtterance = containing.some(event => event.status === "ambiguous");
+    const status = containing.length !== 1 || !uniqueParticipant || hasAmbiguousUtterance
+      ? "ambiguous" as const : "candidate" as const;
+    matchedReferenceCount += 1;
+    if (status === "ambiguous") ambiguousUtteranceReferenceCount += 1;
+    return Object.freeze({
+      findingId: reference.findingId,
+      utteranceIds: Object.freeze(containing.map(event => event.utteranceId)),
+      role: reference.role,
+      ...(participantId ? { participantId } : {}),
+      candidateEntityIds: Object.freeze(candidateIds),
+      participantCandidateMatch,
+      status,
+      resolutionStatus: "not-confirmed" as const
+    });
+  });
+  return Object.freeze({
+    matches: Object.freeze(matches),
+    matchedReferenceCount,
+    unmatchedReferenceCount,
+    ambiguousUtteranceReferenceCount,
+    limitations: Object.freeze([
+      "La coincidencia se basa únicamente en que el rango del pronombre está contenido en la evidencia literal de un turno.",
+      "Los IDs de hablante y destinatario proceden de la fuente conversacional; este puente no vuelve a atribuir diálogos.",
+      "Una coincidencia entre ID de participante y candidato pronominal no demuestra correferencia ni función sintáctica.",
+      "Si varios turnos contienen el mismo pronombre o hay turnos ambiguos, el resultado permanece ambiguo.",
+      "Los turnos y referencias deben pertenecer exactamente al mismo proyecto, documento, revisión y texto.",
+      "No se infieren turnos omitidos, discurso indirecto, vocativos, narración libre indirecta ni hablantes implícitos."
+    ])
+  });
+}

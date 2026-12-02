@@ -273,6 +273,9 @@ test("classifies explicit sequence-unspecified cues across all 30 profiles",()=>
   assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should retain a classified or explicitly ambiguous sequence relation");
   assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact cue");
   assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve cue evidence");
+  assert.equal(result.relations[0].referenceEventId,report.eventCandidates[0].id,language+" should orient the reference event to the first candidate");
+  assert.equal(result.relations[0].currentEventId,report.eventCandidates[1].id,language+" should orient the current event to the second candidate");
+  assert.deepEqual(result.relations[0].referenceEventCandidateIds,[report.eventCandidates[0].id],language+" should retain the exact reference candidate");
   assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
   assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(current),language+" should preserve the current event");
  }
@@ -318,6 +321,9 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   assert.equal(result.relations[0].status,"candidate",language);
   assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact marker value");
   assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve the exact marker evidence");
+  assert.equal(result.relations[0].referenceEventId,report.eventCandidates[0].id,language+" should orient the reference event to the first candidate");
+  assert.equal(result.relations[0].currentEventId,report.eventCandidates[1].id,language+" should orient the current event to the second candidate");
+  assert.deepEqual(result.relations[0].referenceEventCandidateIds,[report.eventCandidates[0].id],language+" should retain the exact reference candidate");
   assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
   assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(last),language+" should preserve the current event");
  }
@@ -729,6 +735,9 @@ test("classifies explicit after cues in event-bearing sentences across all 30 pr
   assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should preserve a classified or explicitly ambiguous relation");
   assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact marker value");
   assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve the exact marker evidence");
+  assert.equal(result.relations[0].referenceEventId,report.eventCandidates[0].id,language+" should orient the reference event to the first candidate");
+  assert.equal(result.relations[0].currentEventId,report.eventCandidates[1].id,language+" should orient the current event to the second candidate");
+  assert.deepEqual(result.relations[0].referenceEventCandidateIds,[report.eventCandidates[0].id],language+" should retain the exact reference candidate");
   assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
   assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(current),language+" should preserve the current event");
  }

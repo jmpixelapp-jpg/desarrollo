@@ -2285,3 +2285,17 @@ El workflow [Cross-area contract integration #46805262186](https://github.com/jm
 - Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
 
 El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.
+
+
+## 2026-12-01 — OWN-BASE-TESTIMONIAL-OBSERVATION-METALINGUISTIC-60
+
+- Se inspeccionaron el mandato operativo y el inventario de lotes antes de producir contenido nuevo.
+- Se añadieron 60 muestras originales: 30 observaciones auditivas directas con persona testigo identificada y 30 reformulaciones metalingüísticas que corrigen una denominación imprecisa; dos muestras por idioma base.
+- Datos: `1/data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`.
+- Ficha: `1/docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`.
+- Verificador y prueba: `1/scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs`; `1/tests/own-testimonial-observation-metalinguistic-reformulation-60.test.mjs`.
+- Comando npm: `verify:testimonial-observation-metalinguistic-reformulation`.
+- Prevalidación: 60 filas, 30/30 idiomas, IDs únicos, 0 spans inconsistentes, 109.418 bytes UTF-8.
+- Commit de datos: `c58d8091cde5606420c7b2e88cc41c91c8a8ae42`; ficha `a8f8ba4476ed9f40aa7efc6e641e699db45cae48`; prueba `1f39de01128dc9aff704c0ce14395510aeef34f1`; package `3de8086abfdc05aa43ce57f7eedbaacaf53e8166`. El verificador fue publicado en main y se confirmó su presencia con lectura posterior.
+- CI y Node/npm para esta tanda: pendiente al momento de la documentación.
+- Procedencia y aceptación: contenido original asistido por IA, candidato; revisión lingüística, derechos y privacidad pendientes; no corpus humano, no gold y sin integración.

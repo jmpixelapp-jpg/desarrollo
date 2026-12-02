@@ -27,6 +27,6 @@ La verificación confirma correspondencia textual de offsets, no que los roles, 
 
 ## Corrección adicional de auditoría
 
-La versión 0.2.0 también valida todos los participantes de todos los marcos, incluidos los que no encuentran un evento asociado. Rechaza evidencia falsificada, participantes marcados como expresados sin span y reutilización de un mismo `participantId` entre proposiciones. Además, cualquier evento cuyo estado de asociación sea `ambiguous` queda reflejado en `ambiguousEventIds`, incluso si existe una concordancia de spans; la concordancia no elimina la ambigüedad de origen.
+La versión 0.2.0 también valida todos los participantes de todos los marcos, incluidos los que no encuentran un evento asociado. Rechaza evidencia falsificada, participantes marcados como expresados sin span y duplicación de un `participantId` en cualquier marco del documento. Además, cualquier evento cuyo estado de asociación sea `ambiguous` queda reflejado en `ambiguousEventIds`, incluso si existe una concordancia de spans; la concordancia no elimina la ambigüedad de origen.
 
 Se añadieron pruebas sintéticas para estas tres condiciones y se corrigió la expectativa del caso ambiguo. La ejecución sigue pendiente.

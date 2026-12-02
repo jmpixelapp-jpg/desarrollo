@@ -118,7 +118,8 @@
     "verify:number-singular-plural": "node scripts/verify-own-number-singular-plural-60.mjs",
     "verify:four-text-forms": "node scripts/verify-own-four-text-forms-120.mjs",
     "verify:polarity": "node scripts/verify-own-polarity-affirmative-negative-60.mjs",
-    "verify:degree": "node scripts/verify-own-degree-comparative-superlative-60.mjs"
+    "verify:degree": "node scripts/verify-own-degree-comparative-superlative-60.mjs",
+    "verify:spatial-containment": "node scripts/verify-own-spatial-containment-in-out-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

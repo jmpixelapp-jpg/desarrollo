@@ -39,3 +39,8 @@ El puente pronombre-diálogo antes comparaba cada referencia con todos los turno
 ## Índice de menciones por oración para enlaces evento-entidad
 
 El enlazador de entidades repetía una búsqueda lineal de oración por cada mención y luego comparaba cada evento con la lista completa de menciones. Ahora ordena las oraciones una vez, localiza la oración de cada mención mediante búsqueda binaria y agrupa las menciones por índice de oración. Cada evento consulta únicamente su grupo, conservando el orden original de las menciones y los criterios conservadores de coaparición. Se añadió una prueba de estrés con 600 oraciones y menciones. No se asignan roles semánticos ni se confirma causalidad o correferencia.
+
+
+## Indexación de enlaces verbo-fragmento y verbo-marco
+
+Se eliminaron dos cruces completos adicionales. El enlazador verbo-fragmento ordena los candidatos verbales y localiza por búsqueda binaria los que comienzan dentro de cada fragmento, verificando después la contención exacta. El puente verbo-marco usa un árbol de intervalos para recuperar únicamente candidatos que se solapan con cada predicado anotado. Se preservan todas las coincidencias solapadas, sin forzar asignación única ni convertir co-localización en función gramatical. Pruebas de estrés: 400 oraciones con hipótesis fragmentarias y 500 anotaciones predicativas.

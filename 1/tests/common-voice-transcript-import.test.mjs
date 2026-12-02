@@ -220,7 +220,7 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
     assert.equal(item.locale, item.languageBase);
     assert.match(item.datasetId, /^[a-z0-9]{25}$/u);
     assert.equal(item.datasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
-    assert.ok(item.archiveSize.length > 0);
+    if (item.archiveSize !== undefined) assert.match(item.archiveSize, /^\d+(?:\.\d+)? (?:MB|GB)$/u);
   }
 });
 

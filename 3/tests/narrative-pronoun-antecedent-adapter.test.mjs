@@ -238,3 +238,20 @@ test("rejects an oversized evidence list before processing its contents", () => 
   item.evidence.push(...new Array(1_000).fill(item.evidence[0]));
   assert.throws(() => adapt(discovery([item])), /exactamente una evidencia/u);
 });
+test("rejects duplicate finding identifiers and repeated pronoun ranges", () => {
+  const first = finding();
+  const second = finding();
+  second.id = first.id;
+  assert.throws(
+    () => adapt(discovery([first, second])),
+    /identificador de hallazgo pronominal/u
+  );
+
+  const distinctIds = [finding(), finding()];
+  distinctIds[1].id = distinctIds[0].id + ":duplicate";
+  assert.throws(
+    () => adapt(discovery(distinctIds)),
+    /misma referencia pronominal/u
+  );
+});
+

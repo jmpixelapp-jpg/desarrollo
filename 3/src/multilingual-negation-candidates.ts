@@ -7,9 +7,9 @@ export interface NegationCandidate { readonly candidateId:string; readonly langu
 export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
 
 const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,readonly string[]>> = Object.freeze({
-en:["not","no","never","neither","nor","n't"], zh:["不","没","沒有","没有","未","无","無","别","別"],
+en:["not","no","never","neither","nor","n't","n’t"], zh:["不","没","沒有","没有","未","无","無","别","別"],
 es:["no","nunca","jamás","jamas","tampoco","nadie","ningún","ningun","ninguna","ninguno"],
-fr:["ne","n'","pas","jamais","aucun","aucune","personne","rien"], de:["nicht","kein","keine","keiner","keines","nie","niemals","nichts"],
+fr:["ne","n'","n’","pas","jamais","aucun","aucune","personne","rien"], de:["nicht","kein","keine","keiner","keines","nie","niemals","nichts"],
 ru:["не","ни","нет","никогда","ничего","никто"], ja:["ない","ません","ぬ","ず","ないで","なく","ではない","じゃない"],
 pt:["não","nao","nunca","jamais","tampouco","ninguém","ninguem","nenhum","nenhuma"],
 it:["non","mai","nessuno","nessuna","niente","neanche"], ar:["لا","لم","لن","ليس","ليست","ما"],
@@ -74,7 +74,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();
  for(const form of forms){
-  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",(language==="cs"&&form==="ne")||(language==="ko"&&form==="않"))){
+  for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||(language==="en"&&(form==="n't"||form==="n’t")),(language==="cs"&&form==="ne")||(language==="ko"&&form==="않")||(language==="fr"&&(form==="n'"||form==="n’")))){
    const start=normalizedAt,end=start+form.length;
    let overlaps=false;
    for(let i=start;i<end;i++){if(occupied.has(i)){overlaps=true;break;}}

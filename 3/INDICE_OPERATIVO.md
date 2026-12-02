@@ -21,6 +21,8 @@
 ## Optimizaciones recientes
 - [Escáner multilingüe de negación: rendimiento, límites y variantes tipográficas](docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md)
 
+- [Optimización de analizadores de formas verbales y modalidad](docs/OPTIMIZACION_ANALIZADORES_VERBAL_MODALIDAD.md)
+
 ## Organización de la carpeta
 - src/multilingual-* : interpretación/validación multilingüe y evaluación.
 - src/*-audit.ts: comprensión y auditoría literaria/narrativa.

@@ -466,3 +466,8 @@ Se añadieron verificador, seis pruebas y comando `npm run verify:lexical-antony
 Se incorporaron 60 microescenas candidatas originales en los 30 idiomas base: 30 retrospecciones/analepsis con retorno explícito a la escena marco y 30 anticipaciones narrativas/prolepsis. Cada idioma tiene una muestra de cada clase. Archivo `data/own-language-packs/drafts/own-original-narrative-analepsis-prolepsis-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_NARRATIVE_ANALEPSIS_PROLEPSIS_60.md`.
 
 Se añadieron verificador, siete pruebas y comando `npm run verify:narrative-analepsis-prolepsis`. Prevalidación: 60 registros, cobertura 30/30, 60 IDs únicos y 150 spans UTF-16 exactos. Los ejemplos siguen como borradores IA con revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.
+
+
+## Resultado CI — OWN-BASE-NARRATIVE-ANALEPSIS-PROLEPSIS-60 (2026-12-02)
+
+Workflow [#46831673900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46831673900): Carpeta 1 build/type-check PASS y suite **1319/1319 PASS**, incluido el verificador de 60 registros de analepsis/prolepsis (30/30 idiomas); SHA-256 JSONL `be42ba5c635e3290e8955b64025d261ead32b5aa243fb955351214e12f6d404b`. Carpeta 2 suite **1022/1022 PASS** y auditorías QA/muestras/ingesta PASS. El workflow global terminó FAILURE por TypeScript build de Carpeta 3; sus pruebas e integración quedaron omitidas. No modificar áreas externas a Carpeta 1.

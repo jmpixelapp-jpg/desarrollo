@@ -27,4 +27,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. DATA-63 agrega 582 comprobaciones de presupuesto (seis capas × 97 tags) en el paquete 0.28.0; CI pendiente. Mantener los rangos parciales y offsets UTF-16 verificables en cada capa.
+CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. CI 0.28.0 confirmó 582/582 comprobaciones de presupuesto, 1.023/1.023 pruebas de Área 2 y auditoría QA success. Próximo: crear una segunda muestra narrativa corta original para cada uno de los 97 tags y procesar las 97.

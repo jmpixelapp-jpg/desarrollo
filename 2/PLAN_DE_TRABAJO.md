@@ -133,16 +133,17 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 **Límite:** este productor encuentra delimitadores candidatos, no determina que el texto sea diálogo o pensamiento ni atribuye hablantes. Los tests son sintéticos; DATA-08 no está validado 30/30. El resultado forma parte de `quoteBoundaries` en el observador integrado 0.3.0. Fichas: `docs/SOURCE_QUOTE_BOUNDARIES-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.3.0.md`.
 
-### Bloqueo P0 — entrada canónica de 30 idiomas y handler DAG (DATA-INT-30)
+### DATA-INT-30 / DATA-52 — entrada fuente de 30 idiomas al DAG (2026-12-02)
 
-- [x] Verificar el límite del contrato actual (`EngineLanguage = es | pt | en | und`) y que el agregador acepta 30 códigos solo mediante su tipo local.
-- [x] Registrar que el observador combinado no tiene todavía descriptor/handler en el DAG, sin anunciar ejecución 30/30.
-- [ ] Coordinar una versión mayor del contrato con las áreas 1 y 3 para los 30 códigos base, `und` y variante BCP 47 explícita.
-- [ ] Migrar las tres copias idénticas, adaptadores y consumidores; no modificar una copia unilateralmente.
-- [ ] Añadir el observador integrado al registry, handler y artefacto versionado después de la migración.
-- [ ] Probar runtime y CI cruzada en los 30 códigos y variantes, y solo después continuar con corpus gold/precisión/recobrado.
+- [x] Verificar el límite del contrato legacy `EngineLanguage = es | pt | en | und`; no ampliarlo unilateralmente ni editar copias compartidas de las otras áreas.
+- [x] Mantener el contrato legacy intacto y crear dentro de Área 2 el contrato específico `narrative.source-document-snapshot-set.v1.0.0`, que declara idioma base y tag BCP 47.
+- [x] Registrar `source-surface-acquisition` y su descriptor con soporte explícito de los 30 códigos base.
+- [x] Conectar el handler, los presupuestos, artefacto de salida, dispatch nativo y adaptador público.
+- [x] Validar el recorrido DAG para los 30 perfiles base, variantes regionales limitadas, escritura/dirección, estrategia de unidades, spans UTF-16, parcialidad, tags incompatibles, revisiones y duplicados.
+- [ ] Ampliar perfiles y reglas propias para las variantes regionales pendientes; no asumir que los 97 tags tienen reglas específicas por estar catalogados.
+- [ ] Ejecutar el recorrido sobre documentos originales del proyecto diferenciados por idioma/variante/familia, y después medir extracción con corpus/gold revisado.
 
-Ficha de propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Este bloqueo es anterior a G-EXTRACT-30; DATA-INT-30 no cambia G-DATA-30 ni la aceptación de corpus real.
+**CI de DATA-52:** [Área 2–3 run 46819483897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819483897) success: Área 2 1.019/1.019, auditoría QA 30/97 success, Área 3 1.559/1.559 e integración real 2→3 16/16. RUNTIME-30 se registra 30/30 solo para la ruta técnica de adquisición de superficie en los 30 códigos base. G-DATA-30 y G-EXTRACT-30 integral permanecen 0/30; no hay corpus humano acreditado. La propuesta histórica `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md` queda como referencia del límite legacy, no como bloqueo para este contrato fuente dedicado.
 
 ### Avance P0 — evaluador gold de extracción por idioma/variante (DATA-EVAL-30)
 

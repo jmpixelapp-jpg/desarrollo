@@ -3739,3 +3739,13 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Integración real:** añadida prueba Área 2–3 que ejecuta la auditoría, cruza límites JSON, crea hallazgos y los agrega al lote editorial verificando procedencia y texto inmutable.
 - **Documentación:** ampliada `3/docs/AUDITORIA_ALINEACION_MOTIVACIONES_OBJETIVOS.md`.
 - **Validación CI:** pendiente para esta tanda; no se declara aprobada hasta completar Área 3, Área 2–3 e integración global.
+
+
+### 2026-12-02 — Cierre de integración editorial y correcciones verificadas
+
+- **Adaptador editorial:** añadido `character-motivation-goal-finding-adapter.ts`, exportado desde `3/src/index.ts`. Convierte las cuatro señales de alineación en hallazgos candidatos con evidencias exactas.
+- **Contrato de lote:** el adaptador expone `warnings` y `omissions` además de `status`, `findings` y `limitations`, para poder conectarse directamente a `aggregateEditorialFindingBatches`.
+- **Pruebas:** seis pruebas unitarias del adaptador y una prueba E2E Área 2–3 con JSON roundtrip y agregación al lote editorial.
+- **Incidencias CI:** la primera ejecución detectó un nombre de tipo incorrecto; la siguiente reveló que el adaptador no exponía `warnings/omissions`, obligatorios para el agregador. Ambas incidencias se corrigieron; no se marcaron como aprobadas las ejecuciones fallidas.
+- **Validación tras correcciones:** Área 3 #46775189594 terminó SUCCESS y Área 2–3 #46775189960 terminó SUCCESS para el commit `3c5dc8979f1398600de1055ffd0ca92f3a77e9a5`. La integración global #46775189723 seguía en ejecución al registrar esta entrada.
+- **Límites:** esto mejora la conexión entre anotaciones narrativas y el flujo editorial; no constituye comprensión lingüística autónoma ni modifica las métricas oficiales de idiomas.

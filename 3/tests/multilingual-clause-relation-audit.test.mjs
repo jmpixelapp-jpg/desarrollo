@@ -22,5 +22,5 @@ test("does not infer causal relation from lexical evidence",()=>{const s=snap("A
 
 test("requires relation evidence to span both predicate anchors",()=>{
  const s=snap("Ana dice que Luis canta."),fs=frames(s);
- assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,0,9)})]}),/abarcar los dos anclajes predicativos/u);
+ assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,4,23)})]}),/abarcar las dos proposiciones relacionadas completas/u);
 });

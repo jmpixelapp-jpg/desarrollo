@@ -665,3 +665,12 @@ No confundir esta comparación con corrección ortográfica, detección automát
 CI completo de HEAD `3ce8c5321d646dc40b227c055b0eb69057c90fc5`: [run 46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229) success; typecheck/build, suites y auditoría QA 30/97 aprobadas, integración 2–3 success. El piloto y las pruebas son sintéticos: G-DATA-30 y G-EXTRACT-30 siguen 0/30.
 
 **Siguiente P0:** obtener material original interno autorizado, real y diferenciado por idioma y variante; procesarlo por DATA-47 y comparar con las señales de DATA-48/49/50. Registrar falsos positivos, ausencia de marcadores, mezcla de escritura y límites de extracción. Especializar reglas regionales solo con evidencia original suficiente y revisión competente. No inventar autores, derechos, revisores ni gold; no abrir interpretación antes de cumplir gates.
+
+
+## 23. Continuidad DATA-51 — convertir la auditoría en adquisición accionable (2026-12-02)
+
+Paquete 0.16.0. Existe `npm --prefix 2 run report:original-coverage -- --project-id ID`. Lee el workspace privado y genera una cola de los 30 idiomas, 97 variantes y 194 slots (literary-corpus y dialogue-corpus) con estados, requisitos faltantes y acción siguiente. Formatos: `--format markdown|json|tsv`; informe a archivo con `--output RUTA` (no sobrescribe). No imprime contenido fuente, IDs internos ni hashes y no modifica el staging.
+
+**Al continuar:** primero comprobar el HEAD y el resultado CI exacto de DATA-51. Ejecutar el reporte solo contra el workspace real que se indique/disponible; no rellenar ni fabricar documentos para mejorar las cifras. Usar cada brecha para orientar la recepción de originales creados por el proyecto, diferenciados por variante y familia. Exigir el mínimo estructural ya definido por el intake, revisión competente verdadera y evidencia verificable; mantener separadas autoría humana, revisión y firma.
+
+El reporte no es corpus y no acredita ningún avance empírico: no cuenta fixtures, contenido AI-assisted ni traducciones como textos humanos. No subir el workspace privado al repositorio. Mantener G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 hasta nueva evidencia real admitida; interpretación BLOQUEADA. No tocar carpetas 1 ni 3. Próximo desarrollo: cerrar la recepción de originales reales por variante/familia y fortalecer las verificaciones que las muestras auténticas muestren necesarias; no añadir otra capa de métricas vacías en lugar de datos.

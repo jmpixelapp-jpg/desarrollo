@@ -43,3 +43,11 @@ Se han añadido fixtures de QA de los 30 idiomas y pruebas del CLI. Su resultado
 ### Validación técnica DATA-47 (GitHub Actions)
 
 En el snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e`, la ejecución [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320) confirmó typecheck/build de Área 2, **992/992 pruebas aprobadas** y auditoría del paquete QA 30/97 correcta. La integración completa se detuvo únicamente en el typecheck de Carpeta 3 por `TS1127 Invalid character` en `3/src/narrative-event-entity-linking.ts:38`; no se modificó esa carpeta. Los fixtures DATA-47 siguen siendo QA sintético, no corpus humano aprobado; no se alteran los gates.
+
+### DATA-47.1 — persistencia privada y cobertura completa de tags
+
+DATA-47 ahora ofrece modo explícito `--store-private-intake` para copiar los bytes originales validados al workspace privado 30/97 que prepara DATA-45. Cada recurso persistido corresponde a una sola variante y familia, utiliza un slot aún vacío, crea su `resource.json` a partir de hash y byteLength reales, y lanza el preflight que revisa los 194 slots. La ruta es local/privada; no se suben manuscritos a Git ni se sobrescriben slots poblados. La importación report-only continúa disponible sin persistencia.
+
+La suite extendida procesa todos los **97 tags** con tres documentos sintéticos por tag y prueba la recepción persistente de extremo a extremo en un workspace temporal. En CI [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`, Área 2 pasó typecheck/build y **993/993 tests**; auditoría QA 30/97 success. El fallo global es el typecheck externo de Carpeta 3, no Área 2.
+
+**No confundir:** los slots temporales de prueba no son corpus productivo. G-DATA-30 y G-EXTRACT-30 siguen 0/30; la interpretación continúa bloqueada hasta recibir, verificar y revisar originales reales.

@@ -458,7 +458,7 @@ test("DATA-66 añade una segunda carta original independiente para los 97 tags",
     assert.equal(item.baseLanguage, target.baseLanguage);
     assert.equal(item.family, "literary-corpus");
     assert.equal(item.genre, item.variantTag === item.baseLanguage ? "original-letter-2" : "original-variant-letter-2");
-    assert.equal(item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length, 1);
+    assert.equal(item.text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length, 1);
     assert.equal(item.humanAuthored, false);
     assert.equal(item.thirdPartyContentUsed, false);
     assert.equal(item.goldStatus, "not-gold");

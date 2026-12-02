@@ -2454,3 +2454,17 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 En el workflow `46803876137` (commit `e570066512cf748da4222f51b75486c5c9d3754f`) se observó: typecheck/build de Carpeta 1 **PASS** y suite de Carpeta 1 **1.172/1.172 PASS**. Los cuatro tests añadidos para el lote nuevo aparecen como `ok` en los logs: cobertura, span desplazado, ID duplicado y fila ausente.
 
 El workflow de integración global terminó en FAILURE por dos incidencias ajenas a Carpeta 1: una prueba de Carpeta 2 espera `0.5.0` pero recibe `0.6.0`; el typecheck de Carpeta 3 falla por carácter inválido en `src/narrative-event-entity-linking.ts:36`. No se modificaron esas carpetas. La validación propia de Carpeta 1 queda aprobada para ese commit; no se declara aprobada la integración cruzada. [Actions #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137).
+
+
+
+## 2026-12-01 — OWN-BASE-CONTRASTIVE-FOCUS-INDIRECT-QUESTIONS-60
+
+- **Contenido publicado:** 60 oraciones originales candidatas en los 30 idiomas base: 30 construcciones de foco contrastivo y 30 interrogativas indirectas/subordinadas (23 preguntas de contenido y 7 polares).
+- **Archivo:** `1/data/own-language-packs/drafts/own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_CONTRASTIVE_FOCUS_INDIRECT_QUESTIONS_60.md`.
+- **Procedencia:** borradores originales asistidos por IA, redactados directamente en la lengua objetivo, `translatedFrom: null`, `externalTextCopied: false`; no se usaron fuentes de terceros.
+- **Prevalidación durante generación:** 60 filas, 30/30 idiomas, 60 IDs únicos, dos filas por idioma, 0 errores de spans UTF-16. Tamaño: 97.139 bytes UTF-8.
+- **Soporte:** verificador `scripts/verify-own-contrastive-focus-indirect-questions-60.mjs`; test `tests/own-contrastive-focus-indirect-questions-60.test.mjs`; comando `npm run verify:contrastive-focus-indirect-questions`.
+- **Pruebas no ejecutadas en la sesión de publicación:** Node.js/npm, typecheck, build, suite y CI. No marcar los tests como PASS hasta observar ejecución real.
+- **Estado:** aumenta CONTENIDO-30 en 60 borradores; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado, sin integración. No aumenta DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+- **Continuidad:** siguiente tanda propuesta: 30 ejemplos de evidencialidad reportativa y 30 de reformulación/eco correctivo del discurso, uno de cada clase por idioma base.

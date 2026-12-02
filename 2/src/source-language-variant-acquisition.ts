@@ -230,9 +230,9 @@ export function assessSourceLanguageVariant(
   if (expected === null) {
     return Object.freeze({
       profile,
-      status: profile.ruleCoverage === "base-language-rules-only"
-        ? "not-profiled"
-        : "not-applicable",
+      status: profile.variantKind === "base"
+        ? "not-applicable"
+        : "not-profiled",
       observedChineseOrthography: "none",
       observedMarkerCount: 0,
       matchingMarkerCount: 0,

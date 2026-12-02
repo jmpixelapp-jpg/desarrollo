@@ -351,3 +351,11 @@
 - Se añadió validación canónica (rechazo, no normalización) para proyecto, documento, hallazgo y entidad candidata. Se mantienen intactos los textos de evidencia y los mensajes explicativos.
 - Regresión sintética añadida para los cuatro campos. Commits: motor `a55bcdb`, pruebas `549cf21`.
 - Ejecución local y CI pendientes; no se afirma que la prueba pase ni que la correferencia esté resuelta. El cambio solo endurece la integridad de identificadores.
+
+
+## 2026-12-01 — rechazo de atribuciones de menciones solapadas
+
+- En la auditoría de continuidad documental se detectó que solo se rechazaban rangos de evidencia exactamente iguales. Dos rangos parcialmente solapados podían atribuir una misma porción de texto a personajes distintos.
+- La validación ahora rechaza cualquier solapamiento de intervalos UTF-16 dentro del mismo documento, no solo duplicados exactos. Se añadió una regresión sintética con rangos parcialmente superpuestos.
+- Commits: motor `4170b35`, prueba `2bd2f93`. Esta protección evita doble atribución textual; no resuelve identidades ni correferencia.
+- Pruebas locales y CI pendientes; no se declara la suite aprobada.

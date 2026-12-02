@@ -822,3 +822,16 @@
 - La revisión de consumidores encontró que `multilingual-event-participant-bridge.ts` exigía aún la versión 0.1.0 del puente de dependencias. Se actualizó la comprobación estricta a 0.2.0 y su fixture de integración al mismo contrato.
 - Commits: consumidor `df4fce4b60d8aede70e9db678218702e0c27cbca`; prueba `9a97410ffefa9dd8e1196b8425f3d64abb8cb97f`; documentación `eeab406aacc9bd08d88a6f20b73709e746a289ec`.
 - La CI no ha devuelto ejecuciones ni estados para el commit de pruebas consultado; por tanto, no se declara typecheck, build ni suite aprobados. Revisar workflows tras el HEAD actual.
+
+
+## 2026-12-02 — verificación de evidencia contra snapshot original (contrato 0.3.0)
+
+- Se cerró la limitación pendiente del puente entidad–dependencia: ahora recibe el `DocumentSnapshot` original y valida cada evidencia comparando `snapshot.text.slice(start, end)` con el excerpt exacto, además de comprobar proyecto, documento, revisión y límites del span.
+- Se elevó `MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION` de 0.2.0 a 0.3.0 por el nuevo parámetro obligatorio.
+- Se actualizó `multilingual-event-participant-bridge.ts` para exigir 0.3.0 y su fixture de integración.
+- Se añadieron pruebas para excerpts falsificados de igual longitud, revisión discordante, fin de span fuera del documento y offsets UTF-16 con un carácter suplementario (emoji). Se corrigió también el fixture de relación para construir el excerpt desde el offset real.
+- Documentación actualizada en `docs/PUENTE_DEPENDENCIAS_ENTIDAD_MULTILINGUE.md`.
+- Commits: motor `1a249f3b6efc4580dcbf1a81c10830700521be22`; fixtures base `dc6e15a216c2b0b78d7a82dc7d95056e324274da`; pruebas UTF-16 `3b38671e26501a67da2efe0b9688f33ace568bd0`; consumidor `7f1dae54120af47a087cf6d0208016e340b072de`; fixture consumidor `87d37524cc016e4ec31801fd1f21b048423370ea`; documentación `6830ff55980377da5e8d8c58c4a9aaee0745b2a6`.
+- La consulta de workflows y estados de commit para la prueba no devolvió ejecuciones ni checks. No se afirma que typecheck, build o tests hayan pasado.
+- Los fixtures siguen siendo sintéticos. Esta mejora acredita correspondencia literal de spans con el snapshot suministrado, no correferencia, análisis sintáctico automático ni comprensión validada de ningún idioma.
+- Pendiente inmediato: auditar invocadores del contrato 0.3.0, ejecutar suite completa y conectar snapshots reales versionados de DATA-30 cuando estén disponibles.

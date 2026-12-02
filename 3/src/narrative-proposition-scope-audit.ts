@@ -69,14 +69,14 @@ export function auditNarrativePropositionScopes(input:{
   if(a.language!==s.language)throw new RangeError("El idioma de la anotación no coincide con el snapshot.");
   validateEvidence(e,s,"propositionEvidence");validateEvidence(a.scopeEvidence,s,"scopeEvidence");
   if(!sameDocument(e,a.scopeEvidence))throw new RangeError("La proposición y su alcance deben pertenecer al mismo snapshot.");
-  const cues=a.cues.map(c=>{
+  const cues=a.cues.map((c:PropositionCueAnnotation)=>{
    if(!c||!validId(c.cueId)||cueIds.has(c.cueId)||!["negation","possibility","necessity","desire","obligation","condition","reporting","evidential"].includes(c.kind))
     throw new TypeError("Operador o pista lingüística inválida o duplicada.");
    cueIds.add(c.cueId);validateEvidence(c.evidence,s,"cue evidence");
    if(!overlap(c.evidence,a.scopeEvidence))throw new RangeError("La pista lingüística debe solaparse con el alcance anotado.");
    return Object.freeze({...c,evidence:Object.freeze({...c.evidence})});
   });
-  const readings=a.readings.map(r=>{
+  const readings=a.readings.map((r:PropositionReadingAnnotation)=>{
    if(!r||!validId(r.readingId)||readingIds.has(r.readingId)||!["candidate","supported","ambiguous","rejected"].includes(r.status)||
     !["affirmed","negated","mixed","undetermined"].includes(r.polarity)||
     !["actual","possible","necessary","desired","obligatory","conditional","reported","undetermined"].includes(r.modality)||
@@ -85,7 +85,7 @@ export function auditNarrativePropositionScopes(input:{
     (r.attributionId!==undefined&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
    readingIds.add(r.readingId);return Object.freeze({...r});
   });
-  const status=readings.some(r=>r.status==="supported")?"supported":readings.some(r=>r.status==="ambiguous")?"ambiguous":readings.every(r=>r.status==="rejected")?"rejected-only":"candidate-only";
+  const status=readings.some((r:PropositionReadingAnnotation)=>r.status==="supported")?"supported":readings.some(r=>r.status==="ambiguous")?"ambiguous":readings.every((r:PropositionReadingAnnotation)=>r.status==="rejected")?"rejected-only":"candidate-only";
   findings.push(Object.freeze({annotationId:a.annotationId,propositionId:a.propositionId,language:a.language,documentId:s.documentId,revision:s.revision,
    propositionEvidence:Object.freeze({...e}),scopeEvidence:Object.freeze({...a.scopeEvidence}),scopeContainsProposition:a.scopeEvidence.start<=e.start&&a.scopeEvidence.end>=e.end,
    cues:Object.freeze(cues),readings:Object.freeze(readings),status,annotationOrigin:a.annotationOrigin}));

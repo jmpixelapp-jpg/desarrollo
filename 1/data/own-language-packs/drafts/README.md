@@ -590,3 +590,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-106 — Lecturas distributivas y colectivas (2026-12-02)
 
 `own-original-distributive-collective-60-v0.1.0.jsonl` incorpora 60 borradores originales IA: una lectura distributiva y otra colectiva por idioma base. Ficha: `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`; ejecutar `npm --prefix 1 run verify:distributive-collective`. La CI #46820129234 confirmó build y 1240/1240 pruebas PASS. La revisión lingüística humana sigue pendiente; no corpus empírico ni gold, sin integración.
+
+
+## DATA-107 — Aspecto progresivo y habitual (2026-12-02)
+
+`own-original-aspect-progressive-habitual-60-v0.1.0.jsonl` incorpora 60 borradores originales IA: una lectura en curso y una habitual por idioma base. Ficha `docs/OWN_ORIGINAL_ASPECT_PROGRESSIVE_HABITUAL_60.md`; verificación `npm --prefix 1 run verify:aspect-progressive-habitual`. No corpus empírico ni gold; revisión humana pendiente, sin integración.

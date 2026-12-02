@@ -2026,3 +2026,15 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Verificación:** recuperado desde `main`; 60 filas JSONL, 30 idiomas, dos filas por código, IDs únicos y spans UTF-16 coincidentes. UTF-8: 82698 bytes. SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Commit: `34347200c776b27b75b7c34efeb2c54eedde9d1d`.
 
 **Límites:** borrador asistido por IA; no corpus humano ni gold; revisión lingüística, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI por ser un cambio de datos, no runtime.
+
+## 2026-12-01 — OWN-BASE-DERIV-COND-60
+
+**Objetivo:** crear ejemplos de derivación/formación de palabras y subordinación condicional para los 30 idiomas base.
+
+**Archivo:** `data/own-language-packs/drafts/own-original-derivation-conditional-60-v0.1.0.jsonl`.
+
+**Contenido:** 30 registros morfológicos de derivación, composición o formación gramatical y 30 registros sintácticos condicionales.
+
+**Verificación:** recuperación desde `main`; 60 filas JSONL, 30 códigos, 60 IDs únicos, dos filas por idioma y spans UTF-16 correctos. Bytes UTF-8: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. Commit del archivo: `451cf65d4be2030d58e0e4e3093245f1078d620c`.
+
+**Límites:** borrador asistido, sin revisión nativa, derechos o privacidad aprobados; no corpus humano ni gold. No se ejecutaron typecheck/build/CI porque no hubo cambios de runtime.

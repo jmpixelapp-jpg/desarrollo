@@ -630,3 +630,12 @@ Documentación: `docs/DATA_48_VARIANT_AWARE_ACQUISITION_PROFILES_0.1.0.md`. Conf
 ### Resultado CI DATA-48
 
 Área 2 quedó validada en [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`: build/typecheck success, suite completa success, auditoría QA 30/97 success. El workflow conjunto falló en las pruebas/integración de Área 3; no editar esa carpeta como parte de esta continuidad. G-DATA-30/G-EXTRACT-30 se mantienen 0/30.
+
+### Revalidación final DATA-48 — paquete 0.13.0
+
+Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46813032989), snapshot `c5ac80f8b9a4bead15b5d44a1ed453ec7c66927c`:
+- Carpeta 2 typecheck/build: success.
+- Carpeta 2 suite completa: success.
+- Auditoría QA 30 idiomas / 97 variantes: success.
+
+La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.

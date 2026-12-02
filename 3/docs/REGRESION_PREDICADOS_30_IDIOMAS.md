@@ -90,3 +90,9 @@ Se corrigió `narrative-knowledge-transmission`: ya no basta con encontrar cualq
 Se añadieron pruebas para ambos escenarios y para el caso inverso: una adquisición supported posterior sí puede prevalecer sobre una observación ambigua más antigua. Esto sigue siendo comparación de anotaciones y orden declarados; no demuestra que el personaje conozca realmente el contenido ni interpreta el diálogo.
 
 La métrica `orderTies` incluye ahora tanto los empates entre adquisición del emisor y transferencia como los empates entre las últimas adquisiciones previas del emisor. La categoría `ambiguous` también conserva estos últimos como resultados no resolubles; los contadores describen dimensiones distintas y pueden solaparse.
+
+## Trayectorias epistemológicas: alternancia de estados
+
+Se corrigió la clasificación de trayectorias en `narrative-epistemic-trajectories`. Antes, si las anotaciones pasaban de diferentes a iguales y luego volvían a diferir, la primera coincidencia podía hacer que toda la trayectoria se etiquetara como convergente. Ahora la etiqueta converge/diverge refleja el último checkpoint comparable, siempre que exista historia comparable suficiente; los campos de primera diferencia y primer acuerdo se conservan como hitos históricos.
+
+Se añadieron regresiones para secuencias diferencia → acuerdo → diferencia y diferencia → acuerdo → acuerdo. Los estados siguen describiendo exclusivamente etiquetas anotadas (`eventKind` y `epistemicOrOriginKind`), no cambios psicológicos ni comprensión inferida.

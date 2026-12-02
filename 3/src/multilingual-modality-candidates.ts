@@ -27,7 +27,7 @@ type Lexicon = Readonly<Record<ModalityCandidateKind,readonly string[]>>;
 const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,Lexicon>>=Object.freeze({
  en:{possibility:["can","could","may","might","possibly"],obligation:["must","should","ought to","have to","need to"],permission:["may","can","allowed to"]},
  zh:{possibility:["可能","也许","或许","可以"],obligation:["必须","应该","应当","需要"],permission:["可以","准许","允许"]},
- es:{possibility:["puede","podría","quizá","quizás","tal vez","es posible"],obligation:["debe","debería","hay que","tener que","es necesario"],permission:["puede","se permite","tener permiso"]},
+ es:{possibility:["puede","podría","quizá","quizás","tal vez","es posible"],obligation:["debe","debes","deben","debemos","debería","hay que","tener que","es necesario"],permission:["puede","se permite","tener permiso"]},
  fr:{possibility:["peut","pourrait","peut-être","il est possible"],obligation:["doit","devrait","il faut","devoir"],permission:["peut","avoir le droit","est autorisé"]},
  de:{possibility:["kann","könnte","vielleicht","möglicherweise"],obligation:["muss","soll","sollte","nötig"],permission:["darf","dürfen","erlaubt"]},
  ru:{possibility:["может","возможно","вероятно"],obligation:["должен","должна","должно","надо","нужно","обязан"],permission:["можно","разрешено","вправе"]},
@@ -35,7 +35,7 @@ const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,Lexicon>>=Object.fre
  pt:{possibility:["pode","poderia","talvez","possivelmente"],obligation:["deve","deveria","tem que","precisa","é necessário"],permission:["pode","é permitido","tem permissão"]},
  it:{possibility:["può","potrebbe","forse","possibilmente"],obligation:["deve","dovrebbe","bisogna","è necessario"],permission:["può","è permesso","avere il permesso"]},
  ar:{possibility:["يمكن","قد","ربما","ممكن"],obligation:["يجب","ينبغي","لا بد","ضروري"],permission:["مسموح","يجوز","يسمح"]},
- ko:{possibility:["수도 있다","가능하다","아마","할 수 있다"],obligation:["해야 한다","필요하다","必须"],permission:["해도 된다","허락","허용"]},
+ ko:{possibility:["수도 있다","가능하다","아마","할 수 있다"],obligation:["해야 한다","필요하다","필요합니다"],permission:["해도 된다","허락","허용"]},
  nl:{possibility:["kan","kunnen","misschien","mogelijk"],obligation:["moet","moeten","zou moeten","nodig"],permission:["mag","mogen","toegestaan"]},
  hi:{possibility:["सकता","सकती","संभव","शायद"],obligation:["चाहिए","ज़रूरी","जरूरी","अनिवार्य"],permission:["अनुमति","इजाज़त","इजाजत"]},
  bn:{possibility:["পারে","সম্ভব","হয়তো","হয়তো"],obligation:["উচিত","হবে","অবশ্যই","প্রয়োজন"],permission:["অনুমতি","অনুমোদিত"]},

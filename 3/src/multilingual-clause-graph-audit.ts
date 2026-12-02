@@ -36,9 +36,9 @@ export function auditMultilingualClauseGraph(input:{
  // Iterative Kosaraju avoids recursion limits on long documents.
  const visited=new Set<string>(),finish:string[]=[];
  for(const root of nodes){if(visited.has(root))continue;const stack:{node:string;next:number;neighbors:string[]}[]=[{node:root,next:0,neighbors:adjacency.get(root)??[]}];visited.add(root);
-  while(stack.length){const top=stack[stack.length-1];if(top.next<top.neighbors.length){const next=top.neighbors[top.next++];if(!visited.has(next)){visited.add(next);stack.push({node:next,next:0,neighbors:adjacency.get(next)??[]});}}else{finish.push(top.node);stack.pop();}}}
+  while(stack.length){const top=stack[stack.length-1]!;if(top.next<top.neighbors.length){const next=top.neighbors[top.next++];if(!visited.has(next)){visited.add(next);stack.push({node:next,next:0,neighbors:adjacency.get(next)??[]});}}else{finish.push(top.node);stack.pop();}}}
  const assigned=new Set<string>(),cycles:ClauseGraphCycle[]=[];
- for(let i=finish.length-1;i>=0;i--){const root=finish[i];if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);
+ for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);
   while(stack.length){const n=stack.pop()!;component.push(n);for(const next of reverse.get(n)??[])if(!assigned.has(next)){assigned.add(next);stack.push(next);}}
   component.sort();const members=new Set(component);
   const internal=validated.relations.filter(e=>members.has(e.headPropositionId)&&members.has(e.dependentPropositionId));

@@ -168,3 +168,10 @@
 - Commits: catálogo d526f3c; conexión de extracción effe0a1; clasificación 56b215d; pruebas 85b093d.
 - No declarar validación aún: falta ejecutar typecheck/build/suite y revisar CI remoto. La detección de un marcador no resuelve su significado contextual: formas polisémicas y categorías no clasificadas permanecen unresolved; no se infieren fechas absolutas ni causalidad.
 - Los ejemplos son originales y sintéticos. COMPRENSIÓN-30 sigue sin validación humana/corpus gold en estos 30 idiomas.
+## 2026-12-02 — pruebas de clasificación temporal posterior en los 30 idiomas
+
+- Se añadió un conjunto de 30 escenarios sintéticos originales: cada perfil incluye dos oraciones con candidatos de acontecimiento y un marcador explícito de posterioridad en la segunda oración.
+- La prueba exige una relación local `after`, estado `candidate` y una única relación por escenario; no equivale a evaluación lingüística humana.
+- Commit: 36ea9b7.
+- La CI no publica estados asociados a este commit en la consulta realizada; ejecución local de npm test/typecheck/build no disponible en esta sesión. Resultado de ejecución: pendiente, no asumir aprobado.
+- Próximo control: revisar si las 30 plantillas generan candidatos de acontecimiento en todos los perfiles; si un perfil falla, corregir la cobertura léxica o abstenerse, nunca relajar la aserción para ocultar el fallo.

@@ -11,6 +11,7 @@ function requireCanonicalId(value: unknown, label: string): asserts value is str
 
 export interface NarrativePronounContinuityCandidate {
   readonly entityId: string;
+  readonly identityBasis: "upstream-entity-id";
   readonly candidateStatus: "single-candidate" | "ambiguous";
   readonly recursAcrossDocuments: boolean;
   readonly recurringDocumentCount: number;
@@ -180,6 +181,7 @@ export function buildNarrativePronounContinuityContext(input: {
       ) ?? false;
       return Object.freeze({
         entityId: candidate.entityId,
+        identityBasis: "upstream-entity-id" as const,
         candidateStatus: reference.candidateStatus === "ambiguous" ? "ambiguous" as const : "single-candidate" as const,
         recursAcrossDocuments: Boolean(group && exactOccurrence),
         recurringDocumentCount: group && exactOccurrence ? group.documentCount : 0,
@@ -200,6 +202,7 @@ export function buildNarrativePronounContinuityContext(input: {
     contexts: Object.freeze(contexts),
     limitations: Object.freeze([
       "La recurrencia solo se adjunta cuando la mención nominal candidata coincide exactamente con una aparición del informe de continuidad.",
+      "La identidad entre documentos se basa únicamente en el entityId upstream compartido; no demuestra que dos menciones nominales sean la misma persona ni reconcilia alias.",
       "La recurrencia documental no demuestra que el personaje sea el antecedente del pronombre.",
       "Los candidatos ambiguos permanecen ambiguos; no se ordenan ni se seleccionan.",
       "Las referencias sin candidato permanecen sin resolver.",

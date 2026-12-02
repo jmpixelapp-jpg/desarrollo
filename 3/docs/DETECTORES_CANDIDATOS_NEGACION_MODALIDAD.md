@@ -74,3 +74,15 @@ Para no ocultar esas coincidencias ni presentarlas como interpretación, cada ca
 - `word-internal-context-required`: la coincidencia queda adyacente a letras/marcas/números en al menos uno de sus lados y exige análisis léxico contextual, salvo prefijos declarados explícitamente.
 
 El linker de proposiciones conserva la misma marca. La etiqueta no resuelve el homógrafo ni cambia `interpretationStatus: not-interpreted`. Se añadieron fixtures sintéticos para `不但`, `危ない`, una forma tailandesa y un control español. No se eliminan coincidencias internas automáticamente porque eso también descartaría negaciones productivas legítimas.
+
+
+## Coincidencias internas en detectores de modalidad
+
+La misma cautela aplicada a negación se extiende ahora a modalidad. En chino, japonés y tailandés la búsqueda dentro de secuencias continuas puede localizar formas modales sin que el detector haya establecido su segmentación o función. Ejemplos de fixtures: `可以` dentro de `他可以来`, `可能` dentro del compuesto `可能性`, y `ได้` unido a `ทำ` en `เขาทำได้`.
+
+Cada candidato modal incorpora `matchContext`:
+
+- `word-boundary-or-prefix`: forma separada según los límites observables o sufijo turco explícitamente acotado.
+- `word-internal-context-required`: forma adyacente a letras/marcas/números; requiere análisis contextual y no se considera lectura modal confirmada.
+
+El linker propaga la marca. No se suprimen estas coincidencias, pues algunas construcciones válidas unen gráficamente los elementos modales; tampoco se interpretan como modalidad confirmada. Las pruebas añadidas son sintéticas.

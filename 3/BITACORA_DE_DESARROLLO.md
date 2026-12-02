@@ -1152,3 +1152,26 @@ Se incorpora `sourceChain` opcional a eventos de conocimiento y memoria. La list
 ## Distinción explícita entre transmisión, corroboración y contradicción de fuentes
 
 Se añade `sourceRelation` (`transmitted`, `corroborated`, `contradicted`, `unknown`) a eventos de conocimiento y memoria y se propaga a las observaciones de revisión y a la evolución narrativa. `sourceId` sigue identificando la fuente; la relación indica el papel que la anotación le atribuye respecto al mismo `knowledgeId` o `memoryId`. Una relación explícita exige `sourceId`; una `sourceChain` declarada solo es compatible con `transmitted`. `epistemicKind` y `originKind` permanecen independientes: rumor/fact/deception y experiencia/relato/documento no describen el papel de la fuente. Corroborar no demuestra independencia ni verdad; contradecir no demuestra falsedad ni implica que el personaje haya rechazado la afirmación. Son etiquetas de anotación, no juicios automáticos. Se añadieron regresiones sintéticas de validación, distinción y propagación. No se ejecutaron tests, build ni typecheck; CI no confirmada.
+
+
+## 2026-12-02 — recuperación inicial de tipado estricto tras CI global #46845704754
+
+La revisión del log remoto identificó que el build de Carpeta 3 no falló por un único módulo: el job reportó errores TypeScript distribuidos en auditorías de conocimiento/memoria, exportaciones públicas, análisis de cláusulas, puentes multilingües, fusión de contexto pronominal, evolución de conocimiento y trazas interdocumentales. La suite de Carpeta 3 y la interpretación del lote DATA-78 fueron omitidas por el fallo del build; no se atribuye PASS a ninguna de ellas.
+
+Correcciones acotadas aplicadas en esta tanda:
+- `character-knowledge-audit.ts`: se omite `sourceRelation` cuando su valor es `undefined`, compatible con `exactOptionalPropertyTypes`.
+- `character-memory-audit.ts`: reutiliza el tipo `SourceRelation` del módulo de conocimiento, evitando exportar dos símbolos homónimos desde `index.ts`; también omite la propiedad opcional cuando no está definida.
+- `multilingual-event-participant-bridge.ts`: importa `DocumentSnapshot` desde `contracts.ts`, su módulo propietario.
+- `multilingual-document-interpretation-ledger.ts`: alinea las versiones admitidas del puente de participantes y de concordancia con sus versiones actuales `0.3.0`.
+- `multilingual-clause-graph-audit.ts`: protege los accesos indexados de la pila y del recorrido inverso ante `noUncheckedIndexedAccess`.
+
+Commits de corrección:
+- `8a46624696f957d0a536a682edbcd34cf562622c`
+- `cbcbe24076c32b77b133f521569744d08e9a7229`
+- `8c64137522c0270d52b5573d8d5a039769e2f023`
+- `9841b9a9b20cee7a1c8822d6da572ab6bdc0cc9e`
+- `72690294db684f579868c979a45e046967920ade`
+
+Estado de validación de esta tanda: los cambios están publicados en `main`, pero todavía no se dispone de una nueva ejecución de build/typecheck/suite posterior a estos commits. No declarar corregida la compilación. El log de CI anterior conserva errores pendientes en `multilingual-clause-relation-audit.ts`, `multilingual-dependency-relation-audit.ts`, `multilingual-modality-candidates.ts`, `multilingual-negation-candidates.ts`, `multilingual-event-participant-bridge.ts`, `narrative-pronoun-context-fusion.ts` y varios módulos de evolución/continuidad. La siguiente tanda debe continuar desde los errores TS concretos del log, corregir por grupos pequeños y volver a validar antes de afirmar éxito.
+
+Alcance preservado: solo Carpeta 3 / COMPRENSIÓN-30. No se modificaron RUNTIME-30 ni DATA-30. Los fixtures sintéticos no son validación humana de los 30 idiomas.

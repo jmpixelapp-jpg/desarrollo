@@ -44,11 +44,12 @@ Un texto redactado por IA es **contenido original efectivamente producido para e
 6. **Nombres/transliteración, escritura, ortografía y puntuación.** Añadir ejemplos por idioma, escritura, dirección y variante; mantener separadas lenguas que comparten script.
 7. **Narrativa y diálogo.** Ampliar los materiales originales por tag y género. El corpus humano auténtico y el gold requieren además su vía separada de derechos, fuentes, particiones y revisión.
 
-## 4. Próximo lote concreto
+## 4. Último lote y siguiente tarea concreta
 
-**Último lote publicado:** `OWN-BASE-NEGATION-INTERROGATIVE-60`, 60 registros para los 30 idiomas base: 30 ejemplos de negación y 30 preguntas polares. Archivo `data/own-language-packs/drafts/own-original-negation-interrogative-60-v0.1.0.jsonl`; commit final de datos `9aaf6f34352bd52a8a0353c3087df7352c6d4d09`. Verificación sobre `main`: 60 filas, 60 IDs únicos, dos por idioma, 30 por clase, cero errores en spans UTF-16/procedencia/notas en español, 82738 bytes UTF-8 y SHA-256 `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`. Ficha: `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.
+**Último lote publicado:** `OWN-BASE-VOICE-MODALITY-60`, archivo `data/own-language-packs/drafts/own-original-voice-modality-60-v0.1.0.jsonl`, ficha `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`. Se verificaron 60 filas JSONL, 60 IDs únicos, cobertura 30/30, dos por idioma, 30 ejemplos de voz/diátesis y 30 de modalidad de obligación, offsets UTF-16 consistentes, procedencia válida y notas en español. Tamaño: 78.839 bytes UTF-8; SHA-256: `0b4ebbbe0608ca5d3642520230228fccbb25b9a25fd3284747065b41b818027b`. Commit final del archivo: `782699b9bd1e5b1b8775b39f31cd5b66d5436f1f`.
 
-**Siguiente lote recomendado:** crear 60 ejemplos originales para los 30 idiomas sobre voz/diátesis (activa, pasiva, media, antipasiva o estrategias impersonales/perifrásticas según corresponda) y modalidad (posibilidad, obligación o prohibición), uno de cada clase por idioma. No imponer voz pasiva morfológica a lenguas que expresan el mismo contraste por otros medios; marcar estrategias candidatas y conservar spans UTF-16.
+Siguiente lote recomendado: 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia temporal/relación temporal, con construcciones propias de cada idioma, spans UTF-16 y notas de análisis en español.
+
 
 ## 5. Requisitos de trazabilidad por lote
 

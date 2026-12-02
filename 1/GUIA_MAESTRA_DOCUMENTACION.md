@@ -436,3 +436,12 @@ La sesión debe dejar datos nuevos y sustantivos en data/own-language-packs/draf
 Los conteos se mantienen separados: contenido propio creado, recursos registrados/integrados, recursos con derechos/privacidad revisados, recursos lingüísticamente aprobados, corpus humano empírico y gold adjudicado. Un borrador original asistido sí es producción del proyecto, pero no corpus humano ni aprobado. Las plantillas, kits, documentación, scripts y CI son soporte: nunca sustituyen el lote de contenido.
 
 Fuente operativa única: docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md. Esta sección prevalece sobre tareas históricas de auditoría de treebanks, kits o planificación.
+
+
+## OWN-BASE-VOICE-MODALITY-60 — 60 ejemplos originales de voz/diátesis y modalidad (2026-12-01)
+
+`own-original-voice-modality-60-v0.1.0.jsonl` añade 60 registros nuevos: un ejemplo de voz/diátesis pasiva y uno de modalidad de obligación/necesidad por cada idioma base. Las anotaciones preservan el paciente, agente, partes del predicado y marcadores de voz, o expresión modal y alcance, usando offsets UTF-16. Se adaptan estrategias perifrásticas, morfológicas y analíticas; las lecturas sensibles al contexto quedan marcadas como candidatas. Verificación sobre el archivo recuperado de `main`: 60 filas, 60 IDs, 30 idiomas, 30 por clase, cero errores de offsets/procedencia. Bytes UTF-8: 78.839; SHA-256: `0b4ebbbe0608ca5d3642520230228fccbb25b9a25fd3284747065b41b818027b`. Ficha: `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
+
+Borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración al runtime. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
+
+**Siguiente tanda:** 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia temporal/relación temporal, con construcciones propias de cada idioma, spans UTF-16 y notas de análisis en español.

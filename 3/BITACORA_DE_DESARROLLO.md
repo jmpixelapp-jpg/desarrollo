@@ -998,3 +998,11 @@
 - El detector ahora prioriza la forma léxica más larga cuando varias coincidencias comparten el mismo offset inicial; las coincidencias independientes como `peut` conservan su ambigüedad entre categorías.
 - Se agregaron dos pruebas sintéticas: expresión completa y forma independiente ambigua.
 - Documentación, estado y bitácora actualizados. No se ejecutaron tests, build ni typecheck; CI pendiente de verificación.
+
+
+## 2026-12-02 — colisiones en expresiones modales compuestas de otros idiomas
+
+- Se añadieron pruebas adversariales para dos inventarios con expresiones compuestas que contienen una pista más corta al inicio: tailandés `ได้รับอนุญาต` frente a `ได้`, y vietnamita `được phép` frente a `được`.
+- Ambas deben conservar la expresión completa de permiso y no emitir por separado el fragmento inicial como otro candidato.
+- Se añadió un control chino: `可以` conserva las dos categorías en el mismo tramo porque se trata de una colisión real del inventario, no de una subcadena de una expresión más larga.
+- Las pruebas son fixtures sintéticos; no se ejecutaron localmente. Estado de CI pendiente de consulta.

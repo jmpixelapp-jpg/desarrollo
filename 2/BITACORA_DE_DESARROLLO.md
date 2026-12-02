@@ -3095,3 +3095,14 @@ Run [46828799383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 - **Área 2:** typecheck/build success; suite **1.021/1.021 pass, 0 fail**; auditoría QA 30/97 success.
 - **Workflow general:** failure por el typecheck/build independiente de Área 3. Por la dependencia del workflow, tests de Área 3 e integración 2→3 quedaron skipped. Ningún archivo de Área 3 fue editado en DATA-60.
 - **Conclusión de alcance:** adquisición técnica de los 485 documentos confirmada en Área 2. La clasificación de autoría sigue AI-assisted original/no humano/no gold; no se afirma certificación dialectal ni comprensión narrativa integral. Gates sin cambios.
+
+
+## 2026-12-02 — DATA-61: segundo diálogo original en los 97 tags
+
+- **Objetivo:** aumentar la muestra dialogal por idioma y variante con contenido propio y procesarla mediante el observador de Área 2.
+- **Contenido:** 97 diálogos nuevos, uno para cada tag (30 base y 67 regionales), escritos de forma independiente para cada idioma/variante. Se añadieron 30 registros `original-dialogue-2` y 67 `original-variant-dialogue-2`.
+- **Corpus:** 582 escritos únicos (180 base + 402 regionales); 388 de familia literaria y 194 dialogales; seis documentos por cada uno de los 97 tags.
+- **Código:** DATA-30 pasa a exigir 582 documentos y seis por tag; el reporte incluye `dialogueStructure` con mínimo/máximo/promedio y 97 tags con dos diálogos.
+- **Pruebas:** se amplía la prueba de cobertura a dos diálogos por tag, seis géneros/documentos por tag, 582 IDs/fuentes/textos únicos y 582 recorridos del observador. Se conservan las comprobaciones de 97 narraciones largas de tres párrafos.
+- **Paquete:** 0.26.0. **CI:** pendiente de medición; no anticipar éxito.
+- **Procedencia:** assistant-generated original project writing, no humana/no gold, sin contenido de terceros. Los nuevos textos no certifican dialecto, naturalidad ni atribución dialogal semántica. Gates e interpretación no cambian.

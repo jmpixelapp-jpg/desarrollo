@@ -91,3 +91,16 @@ test("trims full-width and Arabic separator punctuation at fragment edges",()=>{
  assert.equal(a.leftFragment.excerpt,"جاء");
  assert.equal(a.rightFragment.excerpt,"السماء تمطر");
 });
+
+test("does not treat decimal commas or clock colons as clause boundaries",()=>{
+ const es=proposeMultilingualClauseFragments(snap("es","El valor es 3,14 y son las 12:30."));
+ assert.equal(es.counts.punctuationTriggers,0);
+ const ar=proposeMultilingualClauseFragments(snap("ar","القيمة ٣,١٤ عند ١٢:٣٠."));
+ assert.equal(ar.counts.punctuationTriggers,0);
+});
+test("still recognizes a genuine comma after excluding adjacent numeric separators",()=>{
+ const r=proposeMultilingualClauseFragments(snap("es","Mide 3,14 metros, según el informe."));
+ const commas=r.candidates.filter(x=>x.triggerKind==="punctuation"&&x.triggerEvidence.excerpt===",");
+ assert.equal(commas.length,1);
+ assert.equal(commas[0].triggerEvidence.start,"Mide 3,14 metros".length);
+});

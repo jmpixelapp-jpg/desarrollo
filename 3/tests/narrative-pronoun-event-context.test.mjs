@@ -107,7 +107,7 @@ test("rejects non-canonical IDs in snapshots, events, links, references and cand
   assert.throws(() => run([reference()], report, badLink), /identificador canónico/u);
   assert.throws(() => run([reference({ candidates: [{
     entityId: " ana ", entityKind: "character", matchedForm: "Ana", mentionEvidence: mention
-  }] })]), /mal formado/u);
+  }] })]), /identificador canónico/u);
 });
 
 test("rejects duplicate event-entity links rather than inflating co-location evidence", () => {

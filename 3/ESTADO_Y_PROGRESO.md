@@ -1269,3 +1269,12 @@ Siguiente fase: ampliar evaluación contrastiva y corpus de textos reales por id
 - Commits: lógica `d489d163896da861c7e313baed263aafecfd0ac6`; regresiones `8a753368247095128d16b003f18486fca60f2112`, `d19de9b9ab5d4249262cc8b96f847d53421a845c`.
 - CI posterior: workflows de Área 3 disparados por los commits de cambio aún en cola al documentar; no se declara PASS hasta inspeccionar ejecución del HEAD más reciente.
 - Próximo paso: usar corpus original con derechos/privacidad verificados y adjudicación humana independiente por idioma/variante/fenómeno; no rellenar la cobertura con traducciones de semillas compartidas ni fixtures.
+
+
+## 2026-12-02 — smoke test positivo de formas verbales en los 30 idiomas
+
+Se amplió `tests/multilingual-verbal-form-candidates.test.mjs` con un caso positivo independiente para cada uno de los 30 códigos objetivo. Cada caso verifica que el inventario devuelve una forma verbal superficial esperada y que los offsets UTF-16 reproducen exactamente el fragmento fuente. Esto es una comprobación de ruta/candidato léxico, no un análisis morfológico completo ni una evaluación humana.
+
+CI **Area 3 Literary Analysis Quality** #46852345379, commit probado `6c033bb6a830e4585cd09e2b22c33035aa9bb58b`: TypeScript PASS, build PASS, **2.211 pruebas aprobadas, 0 fallidas**. URL: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46852345379
+
+No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente ampliación debe cubrir fenómenos y variantes adicionales por idioma, con evaluación gold adjudicada y datos originales autorizados cuando Área 2 los suministre.

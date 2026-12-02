@@ -698,3 +698,13 @@
 - Causas corregidas respecto a la ejecución anterior: ambas aserciones de rangos solapados usan la terminología real del error; el marcador tamil பின்னர் se mantiene como secuencia no especificada (y no se confunde con after); el marcador checo poté se reserva para after y se elimina de sequence-unspecified.
 - La integración Folder 2 → Folder 3 y la verificación transversal 1-2-3 siguen ejecutándose; la suite local de Área 3 aprobada no sustituye esos controles.
 - Este resultado acredita consistencia de compilación y pruebas automatizadas sintéticas, no comprensión lingüística humana validada ni cobertura dialectal real de los 30 idiomas.
+## 2026-12-02 — integración Folder 2 → Folder 3 y validación transversal aprobadas
+
+- La ejecución `46813789835` (Área 3) terminó correctamente: Type-check/build aprobados y 1.554/1.554 pruebas, 0 fallidas.
+- La ejecución `46813789852` (integración Área 2 → Área 3) terminó correctamente: compilación de ambas áreas, suite de Área 2 (1.216/1.216), suite de Área 3 (1.554/1.554) y pruebas de integración reales (16/16).
+- La ejecución `46813789904` (contratos transversales 1-2-3) terminó correctamente: compilación independiente de las tres áreas, pruebas de las tres áreas y 23/23 pruebas de integración transversal.
+- Causa de los cinco fallos de integración previos: el productor de Carpeta 2 conserva evidencia pronominal legacy sin projectId dentro del fragmento, aunque el hallazgo declara el proyecto. El adaptador de Carpeta 3 ahora admite la ausencia de ese campo y lo vincula al snapshot proporcionado solo después de comprobar el projectId del hallazgo, documentId, revision y coincidencia literal exacta. Un projectId explícito de otro proyecto sigue rechazándose.
+- Se mantuvieron los fixtures de integración con el formato legacy real, y se añadió regresión unitaria para asegurar que el adaptador normaliza la evidencia sin perder el aislamiento de proyecto.
+- Commits de esta corrección: 1a11f1daa67d5cb228238de646cae33939efddcb; 5c2a9b479b7e5ff3765ab06216d12e201464fa64; dd905f871d6982b407cb7248814e2833bae47d7b; c49ff5df339603775a558198af058f010d1f9f34; 41deb829ca191f93d58854d452e403b4066b492a; 4ed226a722fd5a6c2d53de9fe001d2af398ea828.
+- La ejecución transversal también completó los controles sintéticos de interpretación de borradores originales en 30 perfiles. Esto valida la ruta de software y las pruebas, no comprensión lingüística humana ni calidad dialectal revisada.
+- Límite del estado general del repositorio observado en esa auditoría: los 30 perfiles tienen recursos base declarados y muestras ortográficas, pero permanecen `pending-review`; el informe de ingesta reportó 0 corpus aprobados. No contabilizar perfiles o borradores sintéticos como corpus humanos validados.

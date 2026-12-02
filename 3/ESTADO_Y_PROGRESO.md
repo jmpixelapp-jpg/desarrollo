@@ -1,3 +1,10 @@
+## BLOQUEO VIGENTE — COMPRENSIÓN-30 espera RUNTIME-30 y DATA-30 (2026-12-01)
+
+Se revisaron los estados versionados de Áreas 1 y 2 y la arquitectura maestra. Área 1 declara catálogo y recorrido smoke 30/30, pero aceptación integral RUNTIME-30 pendiente; Área 2 declara G-EXTRACT-30 0/30, corpus literario/dialogal humano recibido 0 e interpretación bloqueada. Los contadores de ambas áreas no se armonizan por inferencia. Por tanto, **Área 3 no puede declarar COMPRENSIÓN-30 iniciada/validada ni sumar idiomas**.
+
+Se creó `docs/BLOQUEO_COMPRENSION_30_PUERTAS_PREVIAS.md` con evidencias, límites y criterios verificables de desbloqueo. Hasta que Área 1 y Área 2 publiquen las puertas previas superadas y entreguen snapshots/DTOs versionados, no se ampliarán auditorías secundarias ni se fabricarán entradas narrativas. Las demos y fixtures sintéticos existentes siguen siendo QA de integración exclusivamente.
+
+
 ## Integración editorial → coherencia global — 2026-12-01
 
 Se amplió la demo ejecutable para probar el puente público entre hallazgos editoriales y auditoría global, en vez de construir observaciones narrativas directamente en el script.

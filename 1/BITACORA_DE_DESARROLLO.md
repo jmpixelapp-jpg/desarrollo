@@ -1905,3 +1905,18 @@ En revisión se añadió otra salvaguarda: caracteres Han presentes en texto jap
 **Corrección:** el registro `zh-hans-01` usa un digest sintético `b…b` y `zh-hant-01` usa `c…c`; se mantienen dos referencias fuente y los SHA-256 canónicos calculados sobre sus textos. No se cambia ni debilita la regla de integridad del manifiesto.
 
 **Estado:** código fuente y typecheck/build de Área 1 aprobados; la regresión no pasó en la primera ejecución por el fixture. Se publica la corrección y se requiere nueva CI para confirmar suite e integración.
+
+
+## 2026-12-01 — CONTENIDO-30.2: lote de 120 textos en los 30 idiomas
+
+**Objetivo:** ampliar material lingüístico propio, no crear fixtures para un algoritmo ni ampliar la lista cerrada de códigos base.
+
+**Contenido:** 120 filas JSONL nuevas, cuatro por idioma (en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no, ta). Cada grupo aporta descripción, micro-narración, instrucciones procedimentales y diálogo de varios turnos. IDs `{code}-004`–`{code}-007`; no se modifican los 90 IDs anteriores. Total acumulado: 210 borradores.
+
+**Originalidad y estado:** textos compuestos directamente en cada lengua, sin traducción desde una lengua pivote y sin copiar fuentes externas. Autoría asistida declarada. Revisión por hablantes competentes pendiente; derechos y privacidad pendientes; cero gold y cero documentos de corpus empírico. Los manifiestos activos no se modifican.
+
+**Archivos:** nuevo JSONL, verificador, pruebas y ficha `docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md`; se añade `verify:content-batch-120` a `package.json` y se actualiza el inventario `data/own-language-packs/README.md`.
+
+**Validación:** verificador preparado para comprobar UTF-8 fatal, 120 filas, 30 idiomas, cuatro muestras/clases por idioma, IDs nuevos, escritura Unicode, dirección, estado de revisión, byteLength y SHA-256. Resultado de ejecución/CI pendiente de la ejecución automatizada; no se afirma aún PASS.
+
+**Límite:** contenido original de borrador no equivale a aprobación lingüística, corpus humano, gold, paquete READY_OFFLINE ni aceptación RUNTIME-30.

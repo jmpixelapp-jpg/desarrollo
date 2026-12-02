@@ -104,6 +104,7 @@ test("passes explicit ambiguous pronoun candidates through both areas into edito
       pronoun: "Ella",
       resolutionStatus: "unresolved",
       evidence: {
+        projectId: document.projectId,
         documentId: document.documentId,
         revision: document.revision,
         start: pronounStart,

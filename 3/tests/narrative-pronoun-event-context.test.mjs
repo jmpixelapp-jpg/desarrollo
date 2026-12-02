@@ -55,4 +55,6 @@ test("rejects mismatched snapshots, event evidence and duplicate finding IDs", (
   const wrongReport = { ...report, eventCandidates: [{ ...event, evidence: { ...sentence, excerpt: "other" } }] };
   assert.throws(() => run([], wrongReport, links), /snapshot|oración/u);
   assert.throws(() => run([reference(), reference()]), /duplicada/u);
+  assert.throws(() => run([], { ...report, eventCandidates: [null] }, { ...links, links: [] }), /Acontecimiento/u);
+  assert.throws(() => run([], report, { ...links, links: [{ ...links.links[0], entityKind: "object" }] }), /personaje/u);
 });

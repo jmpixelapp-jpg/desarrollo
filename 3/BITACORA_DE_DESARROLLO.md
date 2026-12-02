@@ -1055,3 +1055,10 @@ La auditoría de consumidores encontró que `ModalityCandidate` ya distinguía `
 La auditoría encontró que `EventFrameParticipantConcordance.annotationOrigins` copiaba únicamente las procedencias del puente evento-participante y omitía `frame.annotationOrigin`. Eso podía hacer que una concordancia pareciera íntegramente humana aunque el marco fuera sintético. Ahora cada resultado reúne las procedencias del puente y del marco; los contadores sintético/humano se calculan sobre ambas fuentes. Se añadieron tres regresiones sintéticas para ambas direcciones de mezcla y para el caso íntegramente humano. Esta corrección mejora la trazabilidad de procedencia, no valida el contenido lingüístico de las anotaciones.
 
 - No se ejecutaron tests, typecheck ni build; CI no confirmada.
+
+
+## Procedencia de la mención evento–entidad
+
+Se detectó que el enlace narrativo evento–entidad no transportaba la procedencia de la anotación de mención, y el puente evento–participante solo conservaba la procedencia de dependencias. Ahora `NarrativeEventEntityMention` exige `annotationOrigin` (`human-authored` o `synthetic-test`), el enlace lo conserva y el puente combina esa fuente con las procedencias de dependencia. Se versionaron los contratos afectados: enlace narrativo 0.3.0, puente evento–participante 0.3.0 y concordancia evento–marco 0.3.0. Se añadieron regresiones para propagación, rechazo de procedencia ausente y mezcla humano/sintético. Esto documenta la procedencia declarada; no verifica de forma independiente quién creó las anotaciones.
+
+- No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.

@@ -2494,3 +2494,15 @@ El workflow [Cross-area contract integration #46805262186](https://github.com/jm
 - Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
 
 El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.
+
+
+## CONTENIDO-30 — OWN-BASE-TESTIMONIAL-OBSERVATION-METALINGUISTIC-60
+
+- **Datos nuevos:** 60 oraciones originales candidatas en los 30 idiomas base: 30 de observación testimonial auditiva directa con testigo identificado y 30 de reformulación metalingüística por precisión de palabra/etiqueta.
+- **Archivo:** `1/data/own-language-packs/drafts/own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_TESTIMONIAL_OBSERVATION_METALINGUISTIC_REFORMULATION_60.md`.
+- **Procedencia:** borradores IA compuestos directamente en la lengua objetivo, `translatedFrom: null`, `externalTextCopied: false`; sin dataset de terceros.
+- **Prevalidación:** 60 registros, 30/30 idiomas, 60 IDs únicos, dos por idioma y 0 errores de spans UTF-16. Tamaño 109.418 bytes.
+- **Soporte:** `scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs`; `tests/own-testimonial-observation-metalinguistic-reformulation-60.test.mjs`; comando `npm run verify:testimonial-observation-metalinguistic-reformulation`.
+- **Ejecución Node/npm y CI:** pendiente de confirmación para este commit; no marcar PASS anticipadamente.
+- **Límites:** revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. Aumenta CONTENIDO-30; no cambia DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.

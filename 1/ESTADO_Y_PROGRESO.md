@@ -2382,3 +2382,17 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - Estados: revisión nativa pendiente; derechos pendientes; privacidad pendiente; no corpus empírico; no gold; no integración en paquetes.
 - No aumenta DATA-30 aprobado, G-DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. CI remota debe confirmar el resultado del commit.
 - Próxima familia: aspecto perfectivo/resultativo y referencia de pasado/futuro en los 30 idiomas.
+
+
+## OWN-BASE-PERFECTIVE-PAST-FUTURE-60 — entrega de contenido original (2026-12-01)
+
+- **Datos publicados:** `data/own-language-packs/drafts/own-original-perfective-past-future-60-v0.1.0.jsonl`.
+- **Cobertura:** 60 registros; 30 idiomas base; exactamente dos por idioma: 30 ejemplos de aspecto perfectivo/resultativo y 30 contrastes de evento pasado con referencia futura.
+- **IDs:** 60 identificadores nuevos y únicos en el espacio `own-base-ext9-{code}-...`.
+- **Anotación:** predicados/estrategias de aspecto, marcadores y eventos temporales con offsets UTF-16; notas de análisis en español; escritura y dirección por idioma.
+- **Correcciones pre-cierre:** los offsets de los auxiliares de una letra en francés/rumano se ajustaron para apuntar al auxiliar y no al nombre propio; el perfil hebreo se corrigió a RTL.
+- **Soporte de validación añadido:** `scripts/verify-own-perfective-past-future-60.mjs`, `tests/own-perfective-past-future-60.test.mjs`, comando `npm run verify:perfective-past-future`.
+- **Prevalidación realizada:** 60 filas parseables; 30/30 idiomas; 60 IDs únicos; offsets comprobados contra subcadenas exactas UTF-16 en la generación. La lógica de prueba incluye negativos para offset corrupto, fila ausente y orden temporal invertido.
+- **Pruebas no ejecutadas:** no se ejecutaron Node.js/npm, typecheck, build, suite completa ni CI en esta sesión. No afirmar que el verificador automatizado haya pasado hasta ejecutar el comando en el entorno Node del repo y revisar CI.
+- **Estado:** borrador original asistido por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no recurso aprobado, no integración en manifiestos ni paquetes READY_OFFLINE.
+- **Próximo lote:** 60 ejemplos de evidencialidad y modalidad epistémica, dos por idioma base. No repetir aspecto o contraste pasado/futuro.

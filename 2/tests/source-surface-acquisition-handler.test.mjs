@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DOCUMENT_LANGUAGE_CODES,
+  getSourceLanguageAcquisitionProfile,
   createNarrativeExecutionPlan,
   executeNarrativeExecutionPlan,
   getBuiltInNarrativeHandlers,
@@ -150,8 +151,27 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
     assert.equal(document.observation.observations.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.textUnits.units.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.processedTextUnits, source.text.length);
+    const languageProfile = getSourceLanguageAcquisitionProfile(source.language);
+    assert.equal(document.observation.languageFit.profileId, languageProfile.profileId);
+    assert.equal(document.observation.languageFit.status, "consistent", source.language);
+    assert.deepEqual(
+      document.observation.languageFit.expectedScripts,
+      languageProfile.expectedScripts,
+      source.language
+    );
+    for (const expectedScript of languageProfile.expectedScripts) {
+      assert.ok(
+        document.observation.languageFit.observedScripts.includes(expectedScript),
+        source.language + ":" + expectedScript
+      );
+    }
+    assert.equal(document.observation.declaredDirection, languageProfile.expectedDirection);
+    assert.equal(document.observation.textUnits.languageProfileId, languageProfile.profileId);
+    assert.equal(document.observation.textUnits.strategy, languageProfile.textUnitStrategy);
     assert.equal(document.variantAssessment.profile.baseLanguage, source.language);
     assert.equal(document.variantAssessment.profile.languageTag, source.languageTag);
+    assert.equal(document.variantAssessment.status, "not-applicable", source.language);
+    assert.ok(document.observation.scriptRuns.length > 0);
     assert.ok(document.observation.graphemeSegmentation.clusters.length > 0);
     assert.ok(document.observation.sourceStructure.lines.length >= 1);
     assert.ok(Array.isArray(document.observation.quoteBoundaries.quotedSpans));

@@ -126,4 +126,4 @@ El preparador carga seis shards, exige once documentos por tag y calcula `shortP
 
 Procedencia: textos originales asistidos por IA, no humanos/no gold, sin material de terceros ni traducciones reutilizadas. Los datos regionales no certifican dialecto nativo. G-DATA-30/G-EXTRACT-30 no cambian y la interpretación continúa bloqueada.
 
-**CI DATA-68:** pendiente de ejecución y confirmación sobre el commit con los seis shards, preparador y suite.
+**CI DATA-68:** Run [46841376213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841376213), commit `349db526b31e2eb1e83e0693806742dc88d01345`: typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. El workflow general finalizó en failure por el build independiente de Carpeta 3; sus pruebas y la integración real 2→3 quedaron omitidas.

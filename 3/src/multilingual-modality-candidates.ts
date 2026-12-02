@@ -39,7 +39,7 @@ const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,Lexicon>>=Object.fre
  pt:{possibility:["pode","poderia","talvez","possivelmente"],obligation:["deve","deveria","tem que","precisa","é necessário"],permission:["pode","é permitido","tem permissão"]},
  it:{possibility:["può","potrebbe","forse","possibilmente"],obligation:["deve","dovrebbe","bisogna","è necessario"],permission:["può","è permesso","avere il permesso"]},
  ar:{possibility:["يمكن","قد","ربما","ممكن"],obligation:["يجب","ينبغي","لا بد","ضروري"],permission:["مسموح","يجوز","يسمح"]},
- ko:{possibility:["수도 있다","가능하다","아마","할 수 있다"],obligation:["해야 한다","필요하다","필요합니다"],permission:["해도 된다","허락","허용"]},
+ ko:{possibility:["수도 있다","가능하다","아마","할 수 있다"],obligation:["해야 한다","어야 한다","아야 한다","여야 한다","려야 한다","필요하다","필요합니다"],permission:["해도 된다","허락","허용"]},
  nl:{possibility:["kan","kunnen","misschien","mogelijk"],obligation:["moet","moeten","zou moeten","nodig"],permission:["mag","mogen","toegestaan"]},
  hi:{possibility:["सकता","सकती","संभव","शायद"],obligation:["चाहिए","ज़रूरी","जरूरी","अनिवार्य"],permission:["अनुमति","इजाज़त","इजाजत"]},
  bn:{possibility:["পারে","সম্ভব","হয়তো","হয়তো"],obligation:["উচিত","হবে","অবশ্যই","প্রয়োজন"],permission:["অনুমতি","অনুমোদিত"]},
@@ -78,7 +78,7 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
  const escaped=needle.replace(/[|\\{}()[\]^$+*.?]/g,"\\$&");
  const re=new RegExp(escaped,"giu"),out:number[]=[];
  let match:RegExpExecArray|null;
- const inside=["zh","ja","th"].includes(language);
+ const inside=["zh","ja","th","ko"].includes(language);
  while((match=re.exec(text))!==null){
   const start=match.index,end=start+match[0].length;
   const before=start>0?Array.from(text.slice(0,start)).at(-1):undefined;

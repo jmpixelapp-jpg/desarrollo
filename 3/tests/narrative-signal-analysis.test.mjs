@@ -71,3 +71,32 @@ test("rejects unknown language, malformed snapshot and oversized text", () => {
   assert.throws(()=>analyzeNarrativeSignals({requestId:"x",snapshot:null}),/snapshot/u);
   assert.throws(()=>analyzeNarrativeSignals(make("es","x".repeat(1_000_001))),/límite/u);
 });
+
+test("keeps speech predicates out of generic action candidates",()=>{
+ const result=analyzeNarrativeSignals(make("es","Mara dijo: “No volveré”."));
+ const event=result.eventCandidates[0];
+ assert.equal(event.kind,"speech");
+ assert.deepEqual(event.predicateSignals.map(x=>x.kind),["speech"]);
+});
+test("detects an explicit simultaneity marker in every target-language lexicon",()=>{
+ const markers={
+ en:"Meanwhile",zh:"与此同时",es:"Mientras tanto",fr:"Pendant ce temps",de:"Währenddessen",
+ ru:"Тем временем",ja:"同時に",pt:"Enquanto isso",it:"Nel frattempo",ar:"في الوقت نفسه",
+ ko:"그동안",nl:"Ondertussen",hi:"इस बीच",bn:"এদিকে",ur:"اسی دوران",tr:"Bu sırada",
+ pl:"W międzyczasie",sv:"Under tiden",fa:"در همین حال",id:"Sementara itu",vi:"Trong khi đó",
+ el:"Εν τω μεταξύ",he:"בינתיים",uk:"Тим часом",ro:"Între timp",cs:"Mezitím",
+ th:"ในขณะเดียวกัน",da:"Samtidig",no:"I mellomtiden",ta:"இதற்கிடையில்"
+ };
+ for(const [language,marker] of Object.entries(markers)){
+  const result=analyzeNarrativeSignals(make(language,marker+" "+({
+   en:"Mara left.",zh:"她离开。",es:"Mara salió.",fr:"Mara partit.",de:"Mara ging.",
+   ru:"Мара ушла.",ja:"彼女は去った。",pt:"Mara saiu.",it:"Mara partì.",ar:"غادرت ليلى.",
+   ko:"그녀는 떠났다.",nl:"Mara vertrok.",hi:"वह चली गई।",bn:"সে চলে গেল।",
+   ur:"وہ چلی گئی۔",tr:"Mara ayrıldı.",pl:"Mara odeszła.",sv:"Mara lämnade.",
+   fa:"او رفت.",id:"Mara pergi.",vi:"Mara rời đi.",el:"Η Μάρα έφυγε.",
+   he:"מארה עזבה.",uk:"Мара пішла.",ro:"Mara plecă.",cs:"Mara odešla.",
+   th:"มาราออกไป",da:"Mara forlod.",no:"Mara dro.",ta:"மாரா சென்றாள்."
+  })[language]));
+  assert.ok(result.signals.some(x=>x.kind==="temporal" && x.value.toLocaleLowerCase()===marker.toLocaleLowerCase()),language);
+ }
+});

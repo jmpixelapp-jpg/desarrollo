@@ -49,3 +49,21 @@ test("does not treat a Latin-script prefix inside a word as a nested cue",()=>{c
 
 test("flags known English non-modal homographs without deciding their use",()=>{for(const lexeme of ["can","may","must"]){const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"The "+lexeme+" is on the shelf.",sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme.toLowerCase()===lexeme);assert.ok(hit);assert.equal(hit.lexicalContextRisk,"known-nonmodal-homograph-possible");assert.equal(hit.status,"lexical-candidate");}});
 test("does not add the English homograph warning to unrelated language cues",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"});assert.ok(r.candidates.every(x=>x.lexicalContextRisk==="no-specific-homograph-flag"));});
+
+test("preserves UTF-16 offsets after astral Unicode characters",()=>{
+ const text="😀You must wait.";
+ const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="must");
+ assert.ok(hit);
+ assert.equal(hit.evidence.start,6);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"must");
+});
+
+test("rejects oversized modality scans and inherited language keys",()=>{
+ assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"x".repeat(2_000_001),sourceFormat:"txt"}),/2\.000\.000/u);
+ assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"toString",text:"may",sourceFormat:"txt"}),/30 idiomas/u);
+});
+
+test("rejects noncanonical document identifiers",()=>{
+ assert.throws(()=>scanMultilingualModalityCandidates({projectId:" p ",documentId:"d",revision:1,language:"en",text:"must",sourceFormat:"txt"}),/Snapshot documental inválido/u);
+});

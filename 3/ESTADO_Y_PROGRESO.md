@@ -284,3 +284,9 @@
 - Se documenta expresamente que esta es una abstención a nivel de oración: no determina el alcance sintáctico de la negación. Es una salvaguarda conservadora, no un analizador de negación completo.
 - Se añadieron pruebas sintéticas originales para contraste negativo/positivo y para comprobar que no se declara resuelto el alcance. No son datos humanos ni validación lingüística externa.
 - Pruebas no ejecutadas en esta sesión; quedan pendientes `npm run typecheck`, `npm run build` y `npm test` en Node >=22.13.
+
+
+## 2026-12-01 — aislamiento de negación entre oraciones
+
+- Se añadieron dos regresiones sintéticas: una verifica que una negación no contamine el acontecimiento positivo de la oración siguiente; la otra comprueba que un marcador de negación sin predicado detectado no genera un acontecimiento.
+- El comportamiento sigue siendo conservador dentro de cada oración: no se afirma que el alcance sintáctico esté resuelto. Las pruebas están publicadas, pero no ejecutadas en esta sesión.

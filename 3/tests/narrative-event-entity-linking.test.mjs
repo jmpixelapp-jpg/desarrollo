@@ -59,3 +59,18 @@ test("rejects duplicate event identifiers before creating ambiguous links",()=>{
  );
 });
 
+test("keeps competing identities for the same textual mention ambiguous",()=>{
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("mara",0,4),mention("other-character",0,4)
+ ]});
+ assert.equal(result.links.length,2);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.ambiguousLinkCount,2);
+});
+
+test("rejects duplicate entity mention records and non-canonical identifiers",()=>{
+ const repeated=mention("mara",0,4);
+ assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[repeated,repeated]}),/mención de entidad idéntica/u);
+ const padded=mention(" mara ",0,4);
+ assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[padded]}),/identificador canónico/u);
+});

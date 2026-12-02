@@ -403,3 +403,5 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 > **CI SÍMIL/METÁFORA #46824464418:** Carpeta 1 build/type-check y suite PASS; Carpeta 2 build/suite PASS; auditoría QA 30/97 PASS. Workflow global FAILURE por build/type-check de Carpeta 3; tests de Carpeta 3 e integración omitidos. Evidencia en `docs/OWN_ORIGINAL_SIMILE_METAPHOR_60.md`.
 
+> **CI IMÁGENES TÁCTILES/OLFATIVAS #46824964667:** snapshot posterior a la corrección hebrea; Carpeta 1 build/type-check y suite PASS. Carpeta 2 build y verificación de muestras/ingesta PASS al consultar; suite de Carpeta 2 en curso. Workflow aún sin conclusión por build/type-check fallido de Carpeta 3; suite de Carpeta 3 e integración omitidas. Evidencia y límites en `docs/OWN_ORIGINAL_SENSORY_IMAGERY_TACTILE_OLFACTORY_60.md`.
+

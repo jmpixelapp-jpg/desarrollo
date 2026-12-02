@@ -111,7 +111,7 @@ Se añadieron 60 registros nuevos en `data/own-language-packs/drafts/own-origina
 
 Se añadieron verificador, pruebas automatizadas y comando `npm run verify:perfective-past-future`. La prevalidación durante la generación comprobó las 60 filas, unicidad de IDs, cobertura 30/30 y subcadenas UTF-16 exactas. Se corrigieron los spans de auxiliares franceses y rumanos y la dirección RTL del hebreo antes de actualizar el inventario. No se ejecutaron Node.js/npm ni CI desde esta sesión. Los datos permanecen en borrador IA, sin revisión nativa, derechos o privacidad aprobados, sin gold, sin corpus humano y sin integración a paquetes.
 
-**Siguiente trabajo obligatorio:** producir directamente 60 registros de gradación comparativa/superlativa y cuantificación escalar en los 30 idiomas base. La producción de contenido sigue siendo la prioridad; herramientas y documentación son soporte.
+**Siguiente trabajo obligatorio:** producir 60 registros de relaciones espaciales, trayectorias y localización en los 30 idiomas base. La producción de contenido sigue siendo la prioridad; herramientas y documentación son soporte.
 
 
 ## Entrega posterior — OWN-BASE-EVIDENTIAL-EPISTEMIC-60 (2026-12-01)
@@ -121,3 +121,12 @@ Se añadieron 60 registros en `data/own-language-packs/drafts/own-original-evide
 Se añadieron verificador, pruebas y comando `npm run verify:evidential-epistemic`. La prevalidación de generación comprobó unicidad, cobertura y offsets. Node.js/npm y CI para este lote quedan pendientes de ejecución. Los datos permanecen como borradores IA, no corpus empírico ni gold, con revisión nativa, derechos y privacidad pendientes y sin integración.
 
 **Siguiente trabajo:** 60 ejemplos originales de gradación comparativa/superlativa y cuantificación escalar, dos por cada idioma base.
+
+
+## Entrega posterior — OWN-BASE-COMPARISON-QUANTITY-60 (2026-12-01)
+
+Se añadieron 60 registros en `data/own-language-packs/drafts/own-original-comparison-quantity-60-v0.1.0.jsonl`: 30 comparativos de grado de altura y 30 ejemplos de cuantificación de cantidad pequeña/restringida. Cobertura 30/30, dos registros por idioma, IDs nuevos, referentes y marcadores anotados con spans UTF-16. Ficha: `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`.
+
+Se añadieron verificador, pruebas y comando `npm run verify:comparison-quantity`. La prevalidación de generación comprobó IDs, cobertura y offsets; la prueba automatizada y CI para este lote quedan pendientes de ejecución. El contenido sigue como borrador IA, sin revisión nativa, derechos ni privacidad aprobados; no corpus humano, no gold y sin integración a paquetes.
+
+**Siguiente trabajo:** 60 ejemplos originales de relaciones espaciales, trayectorias y localización, dos por idioma base.

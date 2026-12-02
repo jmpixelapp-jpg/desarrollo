@@ -38,7 +38,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 60 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 120 escritos.");
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
   const documentIds = new Set();
@@ -50,7 +50,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (!record || typeof record !== "object" || Array.isArray(record)) fail("registro JSONL no plano.");
     if (record.schemaVersion !== "1.0.0" || record.datasetId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS") fail("esquema/dataset incorrecto.");
     if (!allowedLanguages.has(record.baseLanguage) || record.variantTag !== record.baseLanguage) fail("idioma o variante base incorrecta.");
-    if (!!Object.hasOwn(GENRE_FAMILY, record.genre) || GENRE_FAMILY[record.genre] !== record.family ||
+    if (!Object.hasOwn(GENRE_FAMILY, record.genre) || GENRE_FAMILY[record.genre] !== record.family ||
         typeof record.text !== "string" || record.text.trim() !== record.text || Array.from(record.text).length < 16) {
       fail("familia, género o texto no válido en " + String(record.documentId));
     }

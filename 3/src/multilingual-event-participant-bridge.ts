@@ -25,7 +25,6 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly counts:Readonly<{links:number;eventEntityLinks:number;entityDependencyLinks:number;unmatchedEventLinks:number;unmatchedDependencyLinks:number;ambiguousLinks:number;syntheticLinks:number;humanAuthoredLinks:number}>;
  readonly limitations:readonly string[];
 }
-function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
@@ -58,6 +57,15 @@ export function bridgeMultilingualEventsToParticipants(input:{
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
  const matchedDependencies=new Set<number>();
+ // Index dependency links by the full exact mention identity once, avoiding a
+ // nested scan of every dependency for every event-entity link.
+ const dependencyIndexes=new Map<string,number[]>();
+ for(let j=0;j<deps.links.length;j++){
+  const d=deps.links[j]!;
+  const k=JSON.stringify([d.entityId,d.mentionEvidence.projectId,d.mentionEvidence.documentId,d.mentionEvidence.revision,d.mentionEvidence.start,d.mentionEvidence.end,d.mentionEvidence.excerpt]);
+  const group=dependencyIndexes.get(k)??[];
+  group.push(j);dependencyIndexes.set(k,group);
+ }
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(!e||(e.annotationOrigin!=="human-authored"&&e.annotationOrigin!=="synthetic-test")||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
@@ -67,13 +75,9 @@ export function bridgeMultilingualEventsToParticipants(input:{
    e.mentionEvidence.documentId!==documentId||e.mentionEvidence.revision!==revision||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
    throw new RangeError("El enlace narrativo de entidad no corresponde al snapshot o a su evidencia.");
-  const matches:number[]=[];
-  for(let j=0;j<deps.links.length;j++){
-   const d=deps.links[j]!;
-   if(d.entityId===e.entityId&&sameEvidence(d.mentionEvidence,e.mentionEvidence)) matches.push(j);
-  }
+  const matchKey=JSON.stringify([e.entityId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
-  const candidates=matches;
+  const candidates=dependencyIndexes.get(matchKey)??[];
   if(candidates.length!==1){unmatchedEvent.push(i);if(candidates.length>1||e.status==="ambiguous")ambiguousEvents.add(e.eventId);continue;}
   const j=candidates[0]!,d=deps.links[j]!;
   // The event report supplies the mention evidence; dependency bridge guarantees exact-span linking.

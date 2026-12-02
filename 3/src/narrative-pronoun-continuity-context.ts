@@ -16,6 +16,8 @@ export interface NarrativePronounContinuityCandidate {
   readonly recursAcrossDocuments: boolean;
   readonly recurringDocumentCount: number;
   readonly continuityOccurrenceVerified: boolean;
+  readonly observedForms: readonly string[];
+  readonly surfaceVariationStatus: "not-recurring" | "single-form" | "multiple-forms-unverified";
 }
 export interface NarrativePronounContinuityContext {
   readonly findingId: string;
@@ -53,6 +55,8 @@ export function buildNarrativePronounContinuityContext(input: {
   const recurring = new Map<string, {
     documentCount: number;
     occurrences: NarrativeDocumentContinuityReport["recurringCharacters"][number]["occurrences"];
+    observedForms: readonly string[];
+    surfaceVariationStatus: "single-form" | "multiple-forms-unverified";
   }>();
   const documentByOrder = new Map<number, string>();
   const orderByDocument = new Map<string, number>();
@@ -62,6 +66,11 @@ export function buildNarrativePronounContinuityContext(input: {
         !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
         item.documentCount < 2 || !Number.isSafeInteger(item.occurrenceCount) ||
         item.occurrenceCount < 2 || !Array.isArray(item.occurrences) ||
+        !Array.isArray(item.observedForms) || item.observedForms.length < 1 ||
+        item.observedForms.some(form => typeof form !== "string" || !form.trim()) ||
+        new Set(item.observedForms).size !== item.observedForms.length ||
+        (item.surfaceVariationStatus !== "single-form" && item.surfaceVariationStatus !== "multiple-forms-unverified") ||
+        item.surfaceVariationStatus !== (item.observedForms.length > 1 ? "multiple-forms-unverified" : "single-form") ||
         item.occurrenceCount !== item.occurrences.length) {
       throw new TypeError("El informe contiene una identidad recurrente de personaje inválida.");
     }
@@ -119,7 +128,8 @@ export function buildNarrativePronounContinuityContext(input: {
     if (occurrenceDocuments.size !== item.documentCount) {
       throw new RangeError("documentCount no coincide con los documentos únicos de las apariciones.");
     }
-    recurring.set(item.entityId, { documentCount: item.documentCount, occurrences: item.occurrences });
+    recurring.set(item.entityId, { documentCount: item.documentCount, occurrences: item.occurrences,
+      observedForms: item.observedForms, surfaceVariationStatus: item.surfaceVariationStatus });
   }
   const seenFindings = new Set<string>();
   const contexts = input.references.map(reference => {
@@ -189,7 +199,11 @@ export function buildNarrativePronounContinuityContext(input: {
         candidateStatus: reference.candidateStatus === "ambiguous" ? "ambiguous" as const : "single-candidate" as const,
         recursAcrossDocuments: Boolean(group && exactOccurrence),
         recurringDocumentCount: group && exactOccurrence ? group.documentCount : 0,
-        continuityOccurrenceVerified: exactOccurrence
+        continuityOccurrenceVerified: exactOccurrence,
+        observedForms: Object.freeze(group && exactOccurrence ? [...group.observedForms] : []),
+        surfaceVariationStatus: group && exactOccurrence
+          ? group.surfaceVariationStatus
+          : "not-recurring" as const
       });
     });
     return Object.freeze({
@@ -207,6 +221,7 @@ export function buildNarrativePronounContinuityContext(input: {
     limitations: Object.freeze([
       "La recurrencia solo se adjunta cuando la mención nominal candidata coincide exactamente con una aparición del informe de continuidad.",
       "La identidad entre documentos se basa únicamente en el entityId upstream compartido; no demuestra que dos menciones nominales sean la misma persona ni reconcilia alias.",
+      "La variación de formas observadas se propaga al contexto pronominal como multiple-forms-unverified; no se trata como alias confirmado ni se usa para resolver el pronombre.",
       "La recurrencia documental no demuestra que el personaje sea el antecedente del pronombre.",
       "Los candidatos ambiguos permanecen ambiguos; no se ordenan ni se seleccionan.",
       "Las referencias sin candidato permanecen sin resolver.",

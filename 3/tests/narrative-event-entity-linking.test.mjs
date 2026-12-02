@@ -106,3 +106,14 @@ test("preserves cross-mention entity-kind conflicts and downgrades every affecte
  assert.ok(result.links.every(link=>link.status==="ambiguous"));
  assert.equal(result.ambiguousLinkCount,2);
 });
+
+test("keeps partially overlapping competing entity spans ambiguous", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("mara",0,4,"supported"),
+  mention("other-entity",1,4,"supported")
+ ]});
+ assert.equal(result.links.length,2);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.overlappingIdentityConflictCount,2);
+ assert.equal(result.ambiguousLinkCount,2);
+});

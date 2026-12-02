@@ -111,3 +111,8 @@ Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote CONTENIDO-30 — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-nominalization-apposition-60-v0.1.0.jsonl`: 30 nominalizaciones eventivas + 30 aposiciones explicativas, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_NOMINALIZATION_APPOSITION_60.md`. Verificador: `npm run verify:nominalization-apposition`. Estado: borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold, no integración. Próxima continuación: auditar de nuevo los JSONL y fichas y seleccionar fenómenos realmente ausentes.
+
+
+## CI confirmada — OWN-BASE-NOMINALIZATION-APPOSITION-60
+
+Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46817805097): Carpeta 1 type-check/build PASS; suite **1228/1228 PASS**, incluidos los tests 890–893 del lote. Integración cruzada **23/23 PASS**. Fallo global ajeno a Carpeta 1: Carpeta 3, test 1407 de `narrative-temporal-relation-candidates.test.mjs` (caso `bn`, esperaba `candidate`, recibió `ambiguous`). No editar Carpeta 3.

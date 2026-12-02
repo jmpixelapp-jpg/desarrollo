@@ -67,7 +67,7 @@ test("supports RTL, CJK and non-space-delimited script signals without translati
 test("does not claim resolved character identity, causality or confirmed facts", () => {
   const result=analyzeNarrativeSignals(make("en","Mira said, “I never left.” Then she went."));
   assert.ok(result.limitations.some(x=>x.includes("no se resuelven")));
-  assert.ok(result.sentences.every(x=>["event-candidate","dialogue-candidate","context-only","ambiguous","hypothetical","modal"].includes(x.interpretation)));
+  assert.ok(result.sentences.every(x=>["event-candidate","dialogue-candidate","context-only","ambiguous","hypothetical","modal","question"].includes(x.interpretation)));
 });
 
 
@@ -206,4 +206,26 @@ test("conditional markers take precedence over modality markers",()=>{
  const result=analyzeNarrativeSignals(make("es","Quizá si Mara abrió la puerta."));
  assert.equal(result.sentences[0].interpretation,"hypothetical");
  assert.equal(result.eventCandidates[0].status,"hypothetical");
+});
+
+test("classifies explicit question punctuation across all 30 language profiles",()=>{
+ const cases=[["en","?"],["zh","？"],["es","?"],["fr","?"],["de","?"],["ru","?"],["ja","？"],["pt","?"],["it","?"],["ar","؟"],["ko","?"],["nl","?"],["hi","?"],["bn","?"],["ur","؟"],["tr","?"],["pl","?"],["sv","?"],["fa","؟"],["id","?"],["vi","?"],["el","?"],["he","?"],["uk","?"],["ro","?"],["cs","?"],["th","?"],["da","?"],["no","?"],["ta","?"]];
+ assert.equal(cases.length,30);
+ for(const [language,punctuation] of cases){
+  const predicate=NARRATIVE_SIGNAL_LEXICONS[language].action[0];
+  const text=predicate+punctuation;
+  const result=analyzeNarrativeSignals(make(language,text));
+  assert.equal(result.sentences[0].interpretation,"question",language);
+  assert.equal(result.eventCandidates[0]?.status,"question",language);
+  assert.ok(result.signals.some(signal=>signal.kind==="interrogative"&&signal.value===punctuation),language);
+  const question=result.signals.find(signal=>signal.kind==="interrogative");
+  assert.equal(text.slice(question.evidence.start,question.evidence.end),punctuation,language);
+ }
+});
+
+test("conditional and modal readings take precedence over question punctuation",()=>{
+ const conditional=analyzeNarrativeSignals(make("es","Si Mara abrió la puerta?"));
+ const modal=analyzeNarrativeSignals(make("es","Quizá Mara abrió la puerta?"));
+ assert.equal(conditional.sentences[0].interpretation,"hypothetical");
+ assert.equal(modal.sentences[0].interpretation,"modal");
 });

@@ -514,3 +514,11 @@
 - La revisión detectó que el contexto de continuidad comprobaba que las evidencias tuvieran offsets enteros y fragmentos no vacíos, pero no que la longitud UTF-16 del fragmento coincidiera con el intervalo declarado. Tampoco validaba de forma completa el rango y el texto de `pronounEvidence`.
 - Corrección: validación de revisión/rango/fragmento pronominal, coincidencia NFC y minúsculas con el pronombre, y `excerpt.length === end - start` para pronombre, mención candidata y aparición recurrente. Se agregaron pruebas sintéticas para los tres puntos de entrada.
 - Commits: `e99c442a4f69fc64846c87ef4fdcdb24ec252b29`, `e120714b21d7c30bfe9281d17b70e501ca506404`. No se ejecutaron pruebas ni se confirmó CI.
+
+
+
+## 2026-12-02 — endurecimiento de identidad y revisión del snapshot pronominal
+
+- Se cerró una inconsistencia en `narrative-pronoun-antecedent-adapter.ts`: `snapshot.projectId` y `snapshot.documentId` solo exigían texto no vacío, a diferencia de los demás identificadores canónicos. Se sustituyó esa comprobación por `requireCanonicalId`.
+- Se agregaron casos de regresión para `revision` negativa, fraccionaria y fuera del rango de enteros seguros. La revisión del adaptador mantiene el principio de no confirmar correferencia ni seleccionar candidatos ambiguos.
+- Commits: `3971f51eb79d26f906dd1919e429cb0a8b3dd827`, `eb279ce2ae8d15697d238ebebd35bbc6e353a3012`. Pruebas no ejecutadas; CI no confirmado.

@@ -169,3 +169,4 @@ export * from "./narrative-cross-document-reference-context.js";
 export * from "./narrative-denomination-transition-review.js";
 export * from "./narrative-descriptive-evolution.js";
 export * from "./narrative-character-knowledge-evolution.js";
+export * from "./narrative-knowledge-transmission.js";

@@ -185,3 +185,8 @@ Se incorporaron 60 borradores originales IA: 30 relaciones causales y 30 cláusu
 ## DATA-105 — preguntas de lugar y tiempo en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 preguntas de lugar y 30 de tiempo. Datos: `data/own-language-packs/drafts/own-original-interrogative-place-time-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_INTERROGATIVE_PLACE_TIME_60.md`; verificador: `npm run verify:interrogative-place-time`; seis pruebas. Revisar partículas, orden y estrategias interrogativas por variedad. Borradores no empíricos/no gold, sin integración; revisión humana pendiente.
+
+
+## DATA-106 — lecturas distributivas y colectivas en 30 idiomas (2026-12-02)
+
+Se incorporaron 60 borradores originales IA: 30 lecturas distributivas y 30 colectivas, con anotaciones de grupo participante, predicado y marcador candidato. Datos: `data/own-language-packs/drafts/own-original-distributive-collective-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`; verificador: `npm run verify:distributive-collective`; cuatro pruebas. CI confirmada en [workflow #46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820129234): build y 1240/1240 tests PASS. Validación automatizada estructural; revisión lingüística humana pendiente. Borradores no empíricos/no gold, sin integración.

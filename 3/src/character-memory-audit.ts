@@ -233,7 +233,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-after-forgetting",
-            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: forgottenAt.eventId,
+            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}), relatedEventId: forgottenAt.eventId,
             eventKind: event.eventKind, originKind: event.originKind,
             evidence: Object.freeze({ ...event.evidence }),
             relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
@@ -243,7 +243,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-origin-unclassified",
-            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), eventKind: event.eventKind,
+            eventId: event.eventId, ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}), ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}), eventKind: event.eventKind,
             originKind: event.originKind, evidence: Object.freeze({ ...event.evidence })
           }));
         }

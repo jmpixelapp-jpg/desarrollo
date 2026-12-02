@@ -1349,3 +1349,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La prueba valida offsets y segmentación geométrica, no la naturalidad de las frases, la función gramatical real del conector ni la comprensión semántica del idioma.
 - Commit de pruebas `5d6ff0790e78fdcaebd4311ff3f4933021a4c6a1`; workflow Area 3 `46854605120` completado con éxito: Type-check y 2.220 pruebas aprobadas, cero fallos.
 - Los workflows de integración completa asociados a esta modificación continúan pendientes de cierre.
+
+
+## 2026-12-02 — limpieza de puntuación en los bordes de fragmento
+
+- Se amplió `trimSpan` para retirar puntuación separadora al inicio y al final de los fragmentos, incluyendo coma, punto y coma, dos puntos y variantes de puntuación CJK y árabe. La evidencia del disparador sigue conservándose por separado.
+- Se añadieron regresiones para español, chino y árabe con conectores precedidos por coma. Se verifica que los fragmentos no retengan esa puntuación de borde.
+- Commits: implementación `3235c5310725fa987d6f0cbabc5b73795ecff212`; pruebas `c45bd22` y ajuste de fixtures `17131ae0f330f484eef3fbc384b5097cbc866323`. Validación CI pendiente.

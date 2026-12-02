@@ -6,7 +6,7 @@
 
 **Siguiente prioridad ejecutable:**
 1. CI DATA-61 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas pass en Área 2 (159.899 unidades; 0 mismatches de script/dirección). El build independiente de Área 3 permanece como fallo externo.
-2. DATA-62 añade una regresión integrada con 97 narraciones y `maxCodePoints: 32`; validar CI 0.27.0. Después ampliar la misma matriz a límites separados por capa (unidades, estructura, citas, números y puntuación) y verificar rangos/colas exactos.
+2. DATA-62 CI 0.27.0 confirmó 97/97 narraciones con presupuesto `maxCodePoints: 32`, offsets/colas válidos y suite Área 2 1.022/1.022 pass. Próximo: pruebas con presupuestos independientes por capa (unidades, estructura, citas, números y puntuación), verificando rangos/colas por idioma y tag.
 3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.

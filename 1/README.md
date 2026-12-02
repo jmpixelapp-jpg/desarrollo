@@ -180,3 +180,8 @@ Se añadieron 60 borradores originales IA: 30 construcciones con agente como suj
 ## DATA-104 — relaciones causales y de propósito en 30 idiomas (2026-12-02)
 
 Se incorporaron 60 borradores originales IA: 30 relaciones causales y 30 cláusulas de propósito. Datos: `data/own-language-packs/drafts/own-original-cause-purpose-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_CAUSE_PURPOSE_60.md`; verificador: `npm run verify:cause-purpose`; seis pruebas. Revisar conectores, modo y ambigüedad causal-final por variedad. Borradores no empíricos/no gold, sin integración; revisión humana pendiente.
+
+
+## DATA-105 — preguntas de lugar y tiempo en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 preguntas de lugar y 30 de tiempo. Datos: `data/own-language-packs/drafts/own-original-interrogative-place-time-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_INTERROGATIVE_PLACE_TIME_60.md`; verificador: `npm run verify:interrogative-place-time`; seis pruebas. Revisar partículas, orden y estrategias interrogativas por variedad. Borradores no empíricos/no gold, sin integración; revisión humana pendiente.

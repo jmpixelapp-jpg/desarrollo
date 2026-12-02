@@ -44,7 +44,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
   try { decodedChunks = chunks.map(chunk => new TextDecoder("utf-8", { fatal: true }).decode(chunk)); }
   catch { fail("uno de los shards no es UTF-8 válido."); }
   if (decodedChunks.some(chunk => chunk.startsWith("\uFEFF"))) fail("los shards no admiten BOM UTF-8.");
-  const source = decodedChunks.map(chunk => chunk.replace(/\\n+$/, "")).join("\\n") + "\\n";
+  const source = decodedChunks.map(chunk => chunk.replace(/\n+$/, "")).join("\n") + "\n";
   const bytes = Buffer.from(source, "utf8");
   if (bytes.byteLength === 0 || bytes.byteLength > 2 * 1024 * 1024) fail("JSONL vacío o superior a 2 MiB.");
   const lines = source.split("\n");

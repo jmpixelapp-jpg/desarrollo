@@ -99,6 +99,7 @@ test("procesa una fuente declarada y mantiene separado lo observado de la cobert
   assert.equal(variant.readyForGoldAnnotation, false);
   assert.ok(variant.missingRequirements.length > 0);
   assert.ok(result.documents[0].familyCounts["numeric-sequence"] >= 1);
+  assert.ok(result.documents[0].familyCounts["punctuation-mark"] >= 2);
 });
 
 test("mantiene variantes del mismo idioma como grupos independientes", () => {
@@ -454,4 +455,38 @@ test("el intake ordinario conserva la advertencia de que las declaraciones no es
     makeDocument("de", "de-DE", "doc-unsigned")
   ]));
   assert.equal(result.evidenceAssurance, "caller-attested-not-authenticated");
+});
+
+
+test("incluye marcas de puntuación en el recibo del lote y propaga su presupuesto", () => {
+  const text = "Hola, mundo! ¿Todo bien?";
+  const complete = observeSourceAcquisitionBatch(batch([
+    makeDocument("es", "es-ES", "doc-punctuation-family", text)
+  ]));
+  const receipt = complete.documents[0];
+  assert.equal(receipt.familyCounts["punctuation-mark"], 4);
+  assert.equal(receipt.partialFamilies.includes("punctuation-mark"), false);
+  const metric = complete.variantCoverage.find(item => item.languageTag === "es-ES")
+    .familyMetrics.find(item => item.family === "punctuation-mark");
+  assert.equal(metric.observedCount, 4);
+  assert.equal(metric.status, "complete");
+
+  const partial = observeSourceAcquisitionBatch(batch([
+    makeDocument("es", "es-ES", "doc-punctuation-budget", text)
+  ]), { maxPunctuationMarks: 1 });
+  assert.equal(partial.documents[0].familyCounts["punctuation-mark"], 1);
+  assert.ok(partial.documents[0].partialFamilies.includes("punctuation-mark"));
+  assert.equal(partial.documents[0].extractionStatus, "partial");
+  const partialMetric = partial.variantCoverage.find(item => item.languageTag === "es-ES")
+    .familyMetrics.find(item => item.family === "punctuation-mark");
+  assert.equal(partialMetric.status, "partial");
+});
+
+test("rechaza un presupuesto inválido de marcas de puntuación en el lote", () => {
+  assert.throws(
+    () => observeSourceAcquisitionBatch(batch([
+      makeDocument("es", "es-ES", "doc-invalid-punctuation-budget", "Hola!")
+    ]), { maxPunctuationMarks: 0 }),
+    /maxPunctuationMarks/
+  );
 });

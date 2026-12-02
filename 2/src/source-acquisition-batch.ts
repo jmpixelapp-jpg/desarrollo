@@ -6,6 +6,8 @@ import {
   type NarrativeSourceSnapshot
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
+import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
+  from "./source-punctuation-observations.js";
 import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
 
 export type SourceAcquisitionOrigin = "project-created";
@@ -50,6 +52,7 @@ export interface SourceAcquisitionBatchOptions {
   readonly maxTotalTextUnits?: number;
   readonly maxCodePoints?: number;
   readonly maxNumericCandidates?: number;
+  readonly maxPunctuationMarks?: number;
 }
 
 export interface SourceAcquisitionBatchFamilyMetrics {
@@ -112,7 +115,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -159,10 +162,10 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
 export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily[] = Object.freeze([
   "unicode-scalar", "script-run", "grapheme", "line", "paragraph",
   "sentence-candidate", "line-break", "blank-line", "whitespace-gap",
-  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence"
+  "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.1.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.2.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -332,7 +335,8 @@ function createEmptyFamilyCounts(): Record<SourceAcquisitionFamily, number> {
     "quote-span": 0,
     "quote-open": 0,
     "quote-delimiter": 0,
-    "numeric-sequence": 0
+    "numeric-sequence": 0,
+    "punctuation-mark": 0
   };
 }
 
@@ -353,7 +357,8 @@ function countFamilies(
     "quote-span": result.quoteBoundaries.quotedSpans.length,
     "quote-open": result.quoteBoundaries.openCandidates.length,
     "quote-delimiter": result.quoteBoundaries.delimiters.length,
-    "numeric-sequence": result.numericSequences.candidates.length
+    "numeric-sequence": result.numericSequences.candidates.length,
+    "punctuation-mark": result.punctuation.marks.length
   };
 }
 
@@ -382,6 +387,7 @@ function findPartialFamilies(
     partial.add("quote-delimiter");
   }
   if (result.numericSequences.status === "partial") partial.add("numeric-sequence");
+  if (result.punctuation.status === "partial") partial.add("punctuation-mark");
   return Object.freeze(SOURCE_ACQUISITION_BATCH_FAMILIES.filter(family => partial.has(family)));
 }
 
@@ -544,9 +550,10 @@ function validateOptions(value: unknown): {
   readonly maxTotalTextUnits: number;
   readonly maxCodePoints: number;
   readonly maxNumericCandidates: number;
+  readonly maxPunctuationMarks: number;
 } {
   const record = readRecord(value, "options");
-  assertExactKeys(record, [], ["maxDocuments", "maxTotalTextUnits", "maxCodePoints", "maxNumericCandidates"], "options");
+  assertExactKeys(record, [], ["maxDocuments", "maxTotalTextUnits", "maxCodePoints", "maxNumericCandidates", "maxPunctuationMarks"], "options");
   return Object.freeze({
     maxDocuments: Object.hasOwn(record, "maxDocuments")
       ? requireInteger(record.maxDocuments, "options.maxDocuments", 1, MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS)
@@ -559,7 +566,10 @@ function validateOptions(value: unknown): {
       : DEFAULT_MAX_CODE_POINTS,
     maxNumericCandidates: Object.hasOwn(record, "maxNumericCandidates")
       ? requireInteger(record.maxNumericCandidates, "options.maxNumericCandidates", 1, MAX_NUMERIC_CANDIDATES)
-      : DEFAULT_MAX_NUMERIC_CANDIDATES
+      : DEFAULT_MAX_NUMERIC_CANDIDATES,
+    maxPunctuationMarks: Object.hasOwn(record, "maxPunctuationMarks")
+      ? requireInteger(record.maxPunctuationMarks, "options.maxPunctuationMarks", 1, MAX_SOURCE_PUNCTUATION_MARKS)
+      : DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS
   });
 }
 
@@ -696,7 +706,8 @@ export function observeSourceAcquisitionBatch(
   const observed: ObservedBatchDocument[] = validated.map(document => {
     const extraction = observeNarrativeSourceSurface(document.snapshot, {
       maxCodePoints: options.maxCodePoints,
-      maxNumericCandidates: options.maxNumericCandidates
+      maxNumericCandidates: options.maxNumericCandidates,
+      maxPunctuationMarks: options.maxPunctuationMarks
     });
     const familyCounts = Object.freeze(countFamilies(extraction));
     const partialFamilies = findPartialFamilies(extraction, document.snapshot.text.length);

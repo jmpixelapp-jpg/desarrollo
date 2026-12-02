@@ -92,3 +92,15 @@ test("rejects duplicate event-entity links rather than inflating co-location evi
   const duplicateLinks = { ...links, links: [...links.links, { ...links.links[0] }] };
   assert.throws(() => run([reference()], report, duplicateLinks), /repite un enlace/u);
 });
+
+test("does not present an event context as a candidate when no antecedent identity is co-located", () => {
+  const conflictingEntity = { ...links, links: [{
+    ...links.links[0], entityId: "different-character"
+  }] };
+  const result = run([reference()], report, conflictingEntity);
+  assert.deepEqual(result.items[0].candidateEntityIds, ["ana"]);
+  assert.deepEqual(result.items[0].coLocatedCandidateEntityIds, []);
+  assert.equal(result.items[0].status, "ambiguous");
+  assert.equal(result.items[0].resolutionStatus, "not-confirmed");
+  assert.equal(result.ambiguousCount, 1);
+});

@@ -94,3 +94,28 @@ test("rejects missing or extraneous context finding IDs", () => {
     }, events, dialogue
   }), /sin referencia/u);
 });
+
+test("rejects context signals that inject candidates absent from the pronoun reference", () => {
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity,
+    events: { ...events, items: [{ ...events.items[0], candidateEntityIds: ["ana", "bea", "intruder"] }] },
+    dialogue
+  }), /ajeno a la referencia/u);
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity,
+    events: { ...events, items: [{ ...events.items[0], coLocatedCandidateEntityIds: ["intruder"] }] },
+    dialogue
+  }), /ajeno a la referencia/u);
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events,
+    dialogue: { ...dialogue, matches: [{ ...dialogue.matches[0], participantId: "intruder" }] }
+  }), /ajeno a la referencia/u);
+});
+
+test("rejects context reports that silently omit a pronoun candidate", () => {
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference],
+    continuity: { ...continuity, contexts: [{ ...continuity.contexts[0], candidates: [continuity.contexts[0].candidates[0]] }] },
+    events, dialogue
+  }), /deben conservar todos los candidatos/u);
+});

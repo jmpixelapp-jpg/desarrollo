@@ -1,4 +1,4 @@
-# CONTINUIDAD VIGENTE DATA-62 — PRESUPUESTO REDUCIDO EN 97 VARIANTES (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-63 — PRESUPUESTOS INDEPENDIENTES POR CAPA (2026-12-02)
 
 **Orden del propietario:** producir escritos originales en los 30 idiomas y sus 97 tags, procesarlos en el programa y avanzar sin esperar textos humanos certificados. Mantener procedencia AI-assisted original, sin falsear autoría humana/gold.
 

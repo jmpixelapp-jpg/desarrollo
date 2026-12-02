@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30/DATA-64/DATA-65/DATA-66/DATA-67/DATA-68/DATA-69/DATA-70/DATA-71/DATA-72/DATA-73/DATA-74/DATA-75: validates 1746 original writings across 97 tags and runs every one through Area 2 acquisition.
+ * DATA-30/DATA-64/DATA-65/DATA-66/DATA-67/DATA-68/DATA-69/DATA-70/DATA-71/DATA-72/DATA-73/DATA-74/DATA-75/DATA-76: validates 1843 original writings across 97 tags and runs every one through Area 2 acquisition.
  * The report stores metrics and hashes only; it never copies manuscript text or spans.
  */
 import { createHash } from "node:crypto";
@@ -11,12 +11,12 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data69.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data70.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data71.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data72.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data73.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data74.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data75.jsonl")]);
+const DATA_FILES = Object.freeze([resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data67.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data68.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data69.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data70.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data71.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data72.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data73.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data74.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data75.jsonl"), resolve(HERE, "../data/original-written-corpus-30/written-corpus-30-data76.jsonl")]);
 const DEFAULT_REPORT = resolve(HERE, "../reports/data30-written-corpus-acquisition.json");
 export const DATA30_LANGUAGES = Object.freeze(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
-export const DATA30_BASE_DOCUMENT_COUNT = 540;
-export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 1206;
-export const DATA30_DOCUMENT_COUNT = 1746;
+export const DATA30_BASE_DOCUMENT_COUNT = 570;
+export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 1273;
+export const DATA30_DOCUMENT_COUNT = 1843;
 const GENRE_FAMILY = Object.freeze({
   "original-short-prose": "literary-corpus",
   "original-short-prose-2": "literary-corpus",
@@ -31,6 +31,7 @@ const GENRE_FAMILY = Object.freeze({
   "original-letter-2": "literary-corpus",
   "original-letter-3": "literary-corpus",
   "original-incident-report": "structured-report-corpus",
+  "original-meeting-minutes": "meeting-minutes-corpus",
   "original-field-note": "literary-corpus",
   "original-diary-entry": "literary-corpus",
   "original-diary-entry-2": "literary-corpus",
@@ -50,12 +51,13 @@ const GENRE_FAMILY = Object.freeze({
   "original-variant-letter-2": "literary-corpus",
   "original-variant-letter-3": "literary-corpus",
   "original-variant-incident-report": "structured-report-corpus",
+  "original-variant-meeting-minutes": "meeting-minutes-corpus",
   "original-variant-field-note": "literary-corpus",
   "original-variant-diary-entry": "literary-corpus",
   "original-variant-diary-entry-2": "literary-corpus",
   "original-variant-long-form": "literary-corpus"
 });
-const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-description-3","original-letter","original-letter-2","original-letter-3","original-field-note","original-long-form","original-long-form-2","original-diary-entry","original-diary-entry-2","original-incident-report"]);
+const BASE_GENRES = Object.freeze(["original-short-prose","original-short-prose-2","original-short-prose-3","original-dialogue","original-dialogue-2","original-dialogue-3","original-description","original-description-2","original-description-3","original-letter","original-letter-2","original-letter-3","original-field-note","original-long-form","original-long-form-2","original-diary-entry","original-diary-entry-2","original-incident-report","original-meeting-minutes"]);
 const SUPPORTED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
 const digest = value => createHash("sha256").update(value).digest("hex");
 const fail = message => { throw new Error("DATA-30: " + message); };
@@ -76,7 +78,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1746 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 1843 escritos.");
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
@@ -105,6 +107,11 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       if (reportParagraphs.length !== 2) fail("un parte de incidencia debe contener exactamente dos párrafos: " + record.documentId);
     }
 
+    if (record.genre === "original-meeting-minutes" || record.genre === "original-variant-meeting-minutes") {
+      const minutesParagraphs = record.text.split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.trim().length > 0);
+      if (minutesParagraphs.length !== 2) fail("un acta debe contener exactamente dos párrafos: " + record.documentId);
+    }
+
     if (record.authorshipClass !== "assistant-generated-original-project-writing" ||
         record.creatorReference !== "assistant:openai-gpt-6" ||
         record.origin !== "project-created" || record.humanAuthored !== false ||
@@ -119,8 +126,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (record.variantTag === record.baseLanguage) {
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
-    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-letter-3","original-variant-field-note","original-variant-long-form","original-variant-long-form-2","original-variant-diary-entry","original-variant-diary-entry-2","original-variant-incident-report"].includes(record.genre)) {
-      fail("el tag regional requiere dieciocho escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos entradas de diario, dos narraciones extensas y un parte de incidencia: " + record.documentId);
+    } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-letter-3","original-variant-field-note","original-variant-long-form","original-variant-long-form-2","original-variant-diary-entry","original-variant-diary-entry-2","original-variant-incident-report","original-variant-meeting-minutes"].includes(record.genre)) {
+      fail("el tag regional requiere diecinueve escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos entradas de diario, dos narraciones extensas y un parte de incidencia: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }
@@ -133,8 +140,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   for (const [tag, count] of variantCoverage) {
     const target = targetCatalog.targets.find(item => item.languageTag === tag);
-    const expected = 18;
-    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (dieciocho escritos), encontrados " + count);
+    const expected = 19;
+    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaban " + expected + " documentos (diecinueve escritos), encontrados " + count);
   }
 
   const documents = [];
@@ -214,6 +221,12 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     variant: target.languageTag,
     count: structuredReportDocuments.filter(item => item.variant === target.languageTag).length
   }));
+  const meetingMinutesDocuments = documents.filter(item => item.family === "meeting-minutes-corpus");
+  const meetingMinutesCountsByTag = targetCatalog.targets.map(target => ({
+    language: target.baseLanguage,
+    variant: target.languageTag,
+    count: meetingMinutesDocuments.filter(item => item.variant === target.languageTag).length
+  }));
   const dialogueDocuments = documents.filter(item => item.family === "dialogue-corpus");
   const dialogueCountsByTag = targetCatalog.targets.map(target => ({
     language: target.baseLanguage,
@@ -235,6 +248,14 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     literaryCount: documents.filter(item => item.family === "literary-corpus").length,
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,
     structuredReportCount: structuredReportDocuments.length,
+    meetingMinutesCount: meetingMinutesDocuments.length,
+    meetingMinutesStructure: {
+      documentCount: meetingMinutesDocuments.length,
+      minimumPerTag: Math.min(...meetingMinutesCountsByTag.map(item => item.count)),
+      maximumPerTag: Math.max(...meetingMinutesCountsByTag.map(item => item.count)),
+      averagePerTag: meetingMinutesCountsByTag.reduce((sum, item) => sum + item.count, 0) / meetingMinutesCountsByTag.length,
+      tagsWithOneDocument: meetingMinutesCountsByTag.filter(item => item.count === 1).length
+    },
     structuredReportStructure: {
       documentCount: structuredReportDocuments.length,
       minimumPerTag: Math.min(...structuredReportCountsByTag.map(item => item.count)),

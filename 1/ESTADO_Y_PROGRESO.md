@@ -2250,3 +2250,12 @@ La primera CI del commit `235ec291e69304ffc2eba327e570e7d67660d5c6` detuvo el ty
 ## 2026-12-02 — LNG-003G.1b: fixture gold chino con procedencia de archivo válida
 
 La suite CI detectó 1 fallo dentro de 1.123 pruebas de Área 1: el nuevo fixture `zh-Hans/zh-Hant` reutilizaba el digest de archivo fuente predeterminado para dos documentos distintos. El manifiesto exige un `contentSha256` distinto por documento/revisión cuando cambia la referencia fuente. Se asignaron dos hashes sintéticos diferentes en el test (sin cambiar los hashes del texto canónico) y se documentó el requisito de procedencia. El recolector y su typecheck/build ya habían pasado; nueva CI pendiente.
+
+
+## 2026-12-01 — CONTENIDO-30.2: 120 textos originales nuevos
+
+Se creó y publicó `data/own-language-packs/drafts/own-original-language-content-120-v0.2.0.jsonl` con **120 registros nuevos**: cuatro por cada uno de los 30 idiomas base, en cuatro clases distintas (descripción, micro-narración, instrucciones y diálogo de varios turnos). IDs `{code}-004` a `{code}-007`; junto con los 90 borradores previos, el inventario de prosa breve queda en **210 textos, 7 por idioma**.
+
+El contenido se redactó directamente en cada idioma y no procede de traducción matriz ni de fuentes externas. Los estados de revisión nativa, derechos y privacidad continúan pendientes; `goldStatus=not-gold` y `empiricalCorpusStatus=not-empirical-corpus`. No se cambia el contador de runtime, no se promueve ningún paquete activo y no se declara DATA-30 aprobado.
+
+Verificación añadida: `scripts/verify-own-language-content-batch-120.mjs`, `tests/own-language-content-batch-120.test.mjs` y comando `npm --prefix 1 run verify:content-batch-120`. Pendiente de resultado CI en el commit que incorpora el comando y la documentación.

@@ -1,6 +1,6 @@
 {
   "name": "motor-literario-narrative-intelligence",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "Paquete autónomo de inteligencia narrativa para Motor Literario",
@@ -18,7 +18,8 @@
     "audit:original-intake": "npm run build && node scripts/audit-original-source-intake.mjs",
     "report:original-coverage": "npm run build && node scripts/report-original-source-coverage.mjs",
     "observe:source-text": "npm run build && node scripts/observe-source-text.mjs",
-    "ingest:source-corpus-jsonl": "npm run build && node scripts/ingest-source-corpus-jsonl.mjs"
+    "ingest:source-corpus-jsonl": "npm run build && node scripts/ingest-source-corpus-jsonl.mjs",
+    "prepare:written-corpus-30": "npm run build && node scripts/prepare-written-corpus-30.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

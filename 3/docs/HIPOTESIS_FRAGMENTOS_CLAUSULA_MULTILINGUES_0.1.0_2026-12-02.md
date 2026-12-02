@@ -1,0 +1,19 @@
+# Hipótesis de fragmentos de cláusula multilingües 0.1.0
+
+Fecha: 2026-12-02  
+Ámbito: `3/` — COMPRENSIÓN-30
+
+## Objetivo
+Producir hipótesis auditables de división de fragmentos alrededor de conectores léxicos ya detectados y de comas, punto y coma o dos puntos dentro de unidades ortográficas.
+
+## API
+`proposeMultilingualClauseFragments(snapshot)` combina `segmentMultilingualSentenceUnits` y `scanMultilingualConnectiveCandidates`. Cada salida conserva el disparador, los fragmentos laterales disponibles y evidencia UTF-16 exacta vinculada a la revisión.
+
+## Interpretación permitida
+Solo se afirma que existe un disparador superficial y una partición geométrica candidata. La salida se etiqueta `fragment-boundary-hypothesis-not-clause`. No se debe convertir directamente en cláusula, proposición, relación causal, temporal o condicional.
+
+## Limitaciones
+La puntuación no equivale a límites sintácticos. Los conectores pueden ser ambiguos, homógrafos o no conectivos. Los inventarios léxicos son iniciales y desiguales. Las hipótesis pueden solaparse y no se elige una partición ganadora.
+
+## Pruebas
+11 pruebas sintéticas originales escritas en `tests/multilingual-clause-fragment-candidates.test.mjs`; no ejecutadas.

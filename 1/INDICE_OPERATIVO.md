@@ -28,3 +28,7 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Continuidad de contenido regional — 2026-12-01
 
 Último lote publicado: `own-regional-lexical-variation-67-v0.1.0.jsonl` (67 entradas, 67 tags regionales, una por etiqueta). Próximo contenido: diálogos y micro-narrativas originales por tag, más paradigmas regionales candidatos. Consultar `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md` y no confundir contenido creado con validación humana ni DATA-30 aprobado.
+
+## Último lote regional — 2026-12-01
+
+`own-regional-dialogue-micronarrative-67-v0.1.0.jsonl` amplía cada una de las 67 variantes regionales con un diálogo de dos turnos y una micro-narrativa. Son 134 unidades de contenido nuevo. Próxima prioridad: paradigmas morfológicos y ejemplos sintácticos candidatos por variante. Ver `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.

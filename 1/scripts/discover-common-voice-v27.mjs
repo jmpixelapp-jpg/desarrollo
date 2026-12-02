@@ -190,7 +190,13 @@ export async function discoverCommonVoiceV27(options = {}, dependencies = {}) {
       }
     }
 
-    if (payload.items.length === 0 || page * pageSize >= total) break;
+    if (payload.items.length === 0) {
+      if ((page - 1) * pageSize < total) {
+        throw new Error("El catálogo devolvió una página vacía antes de alcanzar el total comunicado.");
+      }
+      break;
+    }
+    if (page * pageSize >= total) break;
     if (page === maxPages) throw new Error("El catálogo excedió el límite seguro de paginación.");
   }
 

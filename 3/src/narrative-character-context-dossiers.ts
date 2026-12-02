@@ -82,7 +82,7 @@ export function buildNarrativeCharacterContextDossiers(input: {
       sameEvidenceProject(transition.toEvidence, input.projectId, "role.transition.toEvidence");
     }
   }
-  const relationsByEntity = new Map<string, Map<string, { ids: Set<string>; count: number; ambiguous: number; transitions: number }>>();
+  const relationsByEntity = new Map<string, Map<string, { otherEntityId: string; direction: "outgoing" | "incoming"; ids: Set<string>; count: number; ambiguous: number; transitions: number }>>();
   for (const timeline of input.relations.timelines) {
     canonicalId(timeline.sourceEntityId, "relation.sourceEntityId");
     canonicalId(timeline.targetEntityId, "relation.targetEntityId");
@@ -96,14 +96,15 @@ export function buildNarrativeCharacterContextDossiers(input: {
       [timeline.targetEntityId, timeline.sourceEntityId, "incoming"]
     ] as const) {
       const peers = relationsByEntity.get(entityId) ?? new Map();
-      const previous = peers.get(otherEntityId) ?? { ids: new Set<string>(), count: 0, ambiguous: 0, transitions: 0 };
+      const key = JSON.stringify([otherEntityId, direction]);
+      const previous = peers.get(key) ?? { otherEntityId, direction, ids: new Set<string>(), count: 0, ambiguous: 0, transitions: 0 };
       for (const occurrence of timeline.occurrences) {
         previous.ids.add(occurrence.claim.relationId);
         previous.count += 1;
         if (occurrence.claim.status === "ambiguous") previous.ambiguous += 1;
       }
       previous.transitions += timeline.transitions.length;
-      peers.set(otherEntityId, previous);
+      peers.set(key, previous);
       relationsByEntity.set(entityId, peers);
     }
   }
@@ -131,8 +132,8 @@ export function buildNarrativeCharacterContextDossiers(input: {
   for (const entityId of eventsByEntity.keys()) entityIds.add(entityId);
   const dossiers = [...entityIds].sort().map(entityId => {
     const peers = relationsByEntity.get(entityId) ?? new Map();
-    const relationRows = [...peers.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([otherEntityId, data]) =>
-      Object.freeze({ otherEntityId, direction: "outgoing" as const, relationIds: Object.freeze([...data.ids].sort()),
+    const relationRows = [...peers.values()].sort((a, b) => a.otherEntityId.localeCompare(b.otherEntityId) || a.direction.localeCompare(b.direction)).map(data =>
+      Object.freeze({ otherEntityId: data.otherEntityId, direction: data.direction, relationIds: Object.freeze([...data.ids].sort()),
         occurrenceCount: data.count, ambiguousOccurrenceCount: data.ambiguous, transitionCount: data.transitions,
         status: data.ambiguous > 0 ? "ambiguous" as const : "candidate" as const }));
     const incoming = [...relationsByEntity.entries()].flatMap(([owner, map]) => {

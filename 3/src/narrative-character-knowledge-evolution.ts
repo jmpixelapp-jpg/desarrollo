@@ -32,6 +32,7 @@ export interface NarrativeKnowledgeEvolutionEntry {
   readonly epistemicOrOriginKind: string;
   readonly useMode?: string;
   readonly sourceId?: string;
+  readonly sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
   readonly sourceChain?: readonly string[];
   readonly sourceEventId?: string;
   readonly evidence: TextEvidence;
@@ -138,7 +139,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   }
   const entries:NarrativeKnowledgeEvolutionEntry[]=[];
   const seenEvents=new Set<string>();
-  const add=(domain:"knowledge"|"memory",event:CharacterKnowledgeEventInput|CharacterMemoryEventInput,itemId:string,kind:string,epistemic:string,useMode?:string,sourceId?:string,sourceEventId?:string,sourceChain?:readonly string[])=>{
+  const add=(domain:"knowledge"|"memory",event:CharacterKnowledgeEventInput|CharacterMemoryEventInput,itemId:string,kind:string,epistemic:string,useMode?:string,sourceId?:string,sourceEventId?:string,sourceChain?:readonly string[],sourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown")=>{
     requireId(event.eventId,"eventId");requireId(event.characterId,"characterId");requireId(itemId,"itemId");requireId(event.timelineId,"timelineId");
     if(seenEvents.has(event.eventId)) throw new RangeError("eventId duplicado entre dominios de conocimiento y memoria.");
     seenEvents.add(event.eventId);
@@ -151,11 +152,14 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     const groupId=bindingByCharacter.get(scopedCharacterId);
     if(!groupId) throw new RangeError("Evento sin binding explícito a continuidad revisada.");
     if(sourceId!==undefined) requireId(sourceId,"sourceId");
+    if(sourceRelation!==undefined&&!["transmitted","corroborated","contradicted","unknown"].includes(sourceRelation)) throw new TypeError("sourceRelation no admitida.");
+    if(sourceRelation!==undefined&&sourceId===undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
+    if(sourceChain!==undefined&&sourceRelation!==undefined&&sourceRelation!=="transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
     if(sourceEventId!==undefined) requireId(sourceEventId,"sourceEventId");
     entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
-      epistemicOrOriginKind:epistemic,useMode,sourceId,sourceChain:sourceChain?Object.freeze([...sourceChain]):undefined,sourceEventId,evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
+      epistemicOrOriginKind:epistemic,useMode,sourceId,sourceRelation,sourceChain:sourceChain?Object.freeze([...sourceChain]):undefined,sourceEventId,evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
   };
   const sourceEventsById=new Map<string,CharacterKnowledgeEventInput|CharacterMemoryEventInput>();
   for(const event of [...input.knowledgeEvents,...input.memoryEvents]){
@@ -169,8 +173,8 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       throw new RangeError("El acontecimiento de origen debe preceder temporalmente al recuerdo cuando ambos están en la misma línea temporal.");
     }
   }
-  for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId,undefined,e.sourceChain);
-  for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,e.sourceId,e.sourceEventId,e.sourceChain);
+  for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId,undefined,e.sourceChain,e.sourceRelation);
+  for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,e.sourceId,e.sourceEventId,e.sourceChain,e.sourceRelation);
   const sequenceGroups=new Map<string,NarrativeKnowledgeEvolutionEntry[]>();
   for(const e of entries){const identityGroup=groupById.get(e.continuityGroupId)!;const identityPartition=identityGroup.status==="identity-conflict"&&e.domain==="memory"?e.scopedCharacterId:e.continuityGroupId;const key=JSON.stringify([e.continuityGroupId,identityPartition,e.domain,e.itemId,e.timelineId]);const list=sequenceGroups.get(key)??[];list.push(e);sequenceGroups.set(key,list);}
   const tracks:NarrativeKnowledgeEvolutionTrack[]=[];
@@ -194,6 +198,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       "El orden entre documentos procede de documentOrders y el orden interno de chronologyOrder; ambos son datos editoriales, no inferencias del módulo.",
       "Un empate de orden se marca y no se desempata por offsets, IDs ni orden de entrada.",
       "Las etiquetas acquired/forgotten/formed/recalled y epistemic/origin describen anotaciones de origen, no hechos psicológicos verificados. En memoria, sourceId conserva la identidad declarada de la persona o documento que comunica la información; no demuestra que la fuente exista, sea fiable o haya sido consultada.",
+      "sourceRelation se conserva por evento y distingue transmisión, corroboración y contradicción declaradas respecto al mismo itemId; no prueba verdad ni falsedad, y no se mezcla con epistemicKind u originKind.",
       "sourceChain se conserva en cada entrada como una ruta declarada desde la fuente inmediata hasta la fuente original conocida; la evolución no autentica ningún eslabón ni infiere que una fuente intermedia haya consultado la original.",
       "La ausencia de una anotación no demuestra desconocimiento, olvido o ausencia de memoria.",
       "Knowledge IDs y memory IDs deben ser reutilizados deliberadamente por quien anota; el módulo no equipara contenidos por similitud textual.",

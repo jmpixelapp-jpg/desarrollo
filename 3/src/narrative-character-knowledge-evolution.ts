@@ -171,7 +171,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId);
   for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,undefined,e.sourceEventId);
   const sequenceGroups=new Map<string,NarrativeKnowledgeEvolutionEntry[]>();
-  for(const e of entries){const key=JSON.stringify([e.continuityGroupId,e.domain,e.itemId,e.timelineId]);const list=sequenceGroups.get(key)??[];list.push(e);sequenceGroups.set(key,list);}
+  for(const e of entries){const identityGroup=groupById.get(e.continuityGroupId)!;const identityPartition=identityGroup.status==="identity-conflict"&&e.domain==="memory"?e.scopedCharacterId:e.continuityGroupId;const key=JSON.stringify([e.continuityGroupId,identityPartition,e.domain,e.itemId,e.timelineId]);const list=sequenceGroups.get(key)??[];list.push(e);sequenceGroups.set(key,list);}
   const tracks:NarrativeKnowledgeEvolutionTrack[]=[];
   for(const [key,list] of sequenceGroups){
     list.sort(compare);

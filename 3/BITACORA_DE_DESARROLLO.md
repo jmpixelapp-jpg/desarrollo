@@ -1,3 +1,21 @@
+## 2026-12-01 — Reglas de integridad de delimitadores en 30 idiomas
+
+**Objetivo:** añadir una capacidad editorial determinista y conservadora que pueda ejecutarse con cualquiera de los 30 códigos de idioma, sin dependencias funcionales externas.
+
+**Implementación:** `src/text-quality.ts` incorpora `unmatched-closing-delimiter` y `unclosed-opening-delimiter`. El algoritmo recorre puntos de código, mantiene una pila de aperturas y exige que el cierre corresponda al elemento superior. La evidencia se expresa en offsets UTF-16 absolutos, incluidos offsets base. La versión del analizador sube a 0.3.0.
+
+**Cobertura de pares:** ASCII (), [], {}; full-width （）, ［］, ｛｝; CJK 【】, 〔〕, 〖〗, 〘〙, 〚〛, 「」, 『』, 《》, 〈〉; árabe ﴿﴾.
+
+**Abstenciones:** no inspecciona comillas ASCII/curvas ni < y > ASCII por ambigüedad con apóstrofos, citas, contracciones y expresiones. No genera reemplazos, inserciones ni edita el manuscrito. Los hallazgos son candidatos informativos.
+
+**Pruebas añadidas:** `tests/text-quality.test.mjs` cubre delimitador abierto/cerrado, evidencia exacta tras emoji (offset UTF-16), anidamiento, pares CJK/árabes, desajuste `([)]` y humo sobre los 30 códigos. Las pruebas están escritas, pero no se ejecutaron en esta sesión.
+
+**Dependencias:** ninguna nueva; solo código propio y primitivas ya existentes.
+
+**Commits de implementación:** `8f44263f33bec20f57e0e8bcb5dc5cc89bda7628`, `4ec63e28007e9fa4fa201c3a729aff3c6ca59a79`, `bcec15af15683c68582589646913d34733348186`.
+
+**Pendiente:** comprobar CI/typecheck/build/test; corregir errores observados antes de declarar validada la capacidad.
+
 ## 2026-12-01 — Demo ejecutable de coherencia global
 
 **Objetivo:** cerrar una brecha de demostración ejecutable de Área 3, usando un handler ya integrado sin duplicar analizadores ni consumir dependencias externas.

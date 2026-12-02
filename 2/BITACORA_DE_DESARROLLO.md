@@ -2873,3 +2873,15 @@ El resultado es mecánico y solo QA. No es corpus humano/gold y no abre G-DATA-3
 **Procedencia y puertas:** no se añadieron datos de terceros, paquetes funcionales, modelos, servicios ni APIs. No se generó contenido de corpus; el número de documentos humanos recibidos continúa en 0. PROFILE-30 no aumenta; G-DATA-30 y G-EXTRACT-30 permanecen 0/30 y la interpretación sigue BLOQUEADA.
 
 **Secuencia de commits del cambio:** CLI inicial `456e5b70f9bb781810253cd7995ca32ba243de79`; suite nueva `52fd11f40e183162538a5486048e6f5bfeba783a`; ajuste de privacidad/imports `56a2219d0763a385f6270626e01dd639f7bdd901`; comando y versión `b34f04b7dd1bdacc0cd6f6793aefddff28520a38`; documentación técnica `8f32e5ed93bcb0f8a14f0e393b360b0c232dcf2c`.
+
+## 2026-12-02 — DATA-47: importador local de corpus original JSONL
+
+Se creó `scripts/ingest-source-corpus-jsonl.mjs` y su comando `ingest:source-corpus-jsonl`. La entrada consiste en un manifiesto JSON local y un archivo JSONL original o stdin. El CLI valida el catálogo de Área 2 (30 códigos/97 tags), exige la lista completa de variantes objetivo para el idioma, valida que el recurso y documentos pertenecen a ese alcance, calcula SHA-256/byteLength desde los bytes reales y decodifica UTF-8 estricto. El importador procesa cada documento con la API propia `ingestSourceCorpusJsonlResource`.
+
+Controles incluidos: formato, archivos regulares, límites de tamaño, campos exactos, family literary/dialogue, referencias de origen original del proyecto, derechos y privacidad aprobados, source/owner/genre, script/direction, variantes, particiones, unicidad y recibos sin contenido. El modo de revisión pending se mantiene como pending. Una revisión declarada approved se reporta como caller-attested-not-authenticated; el CLI no verifica identidades o firmas. La ruta no permite gold-evaluation ni inventa anotaciones.
+
+Se añadieron pruebas de fixtures sintéticos de 30 idiomas (3 documentos con 3 fuentes, 2 titulares, 2 géneros y particiones development/validation/test), validación negativa de variantes y origen de terceros, UTF-8/BOM, privacidad del recibo, ejecución de archivo y no sobrescritura. Los fixtures solo son QA, nunca corpus humano/gold.
+
+Actualizaciones: `package.json` pasa a 0.12.98; `INDICE_OPERATIVO.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `INSTRUCCIONES_IA.md` y esta bitácora registran DATA-47. No se escribieron datos de corpus en Git ni en staging. El informe no persiste documentos; el archivo original sigue bajo control local del responsable.
+
+**Pendiente de CI:** typecheck/build y suite completa de Carpeta 2 deben aprobarse para el HEAD con DATA-47. Mantener gates G-DATA-30 0/30 y G-EXTRACT-30 0/30; no declarar cobertura empírica ni desbloquear interpretación.

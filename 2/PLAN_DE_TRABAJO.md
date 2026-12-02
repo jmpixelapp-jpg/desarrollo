@@ -1,20 +1,21 @@
-# CONTINUIDAD VIGENTE DATA-63 — PRESUPUESTOS INDEPENDIENTES POR CAPA (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-77 — 1.940 ESCRITOS EN 97 TAGS (2026-12-02)
 
 **Orden del propietario:** producir escritos originales en los 30 idiomas y sus 97 tags, procesarlos en el programa y avanzar sin esperar textos humanos certificados. Mantener procedencia AI-assisted original, sin falsear autoría humana/gold.
 
-**Entrega vigente en datos/código:** 582 escritos únicos; seis por cada tag del catálogo. Los 30 códigos base tienen 180 documentos y las 67 variantes regionales tienen 402. Cada tag tiene cuatro piezas literarias y dos diálogos propios; las 97 narraciones largas tienen tres párrafos. Ver `docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md`.
+**Entrega vigente en datos:** 1.940 escritos originales únicos, veinte por cada uno de los 97 tags: 600 documentos en los 30 códigos base y 1.340 en las 67 variantes regionales. Cada tag tiene tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones largas de tres párrafos, dos entradas de diario, un parte de incidencia, un acta de reunión y un aviso público de dos párrafos. Ver `data/original-written-corpus-30/registry.json` y `docs/DATA_77_ORIGINAL_PUBLIC_NOTICES_97_TAGS.md`.
+
+**Validación DATA-77 en CI:** run [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), snapshot `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 documentos completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección; Área 2 1.037/1.037 pruebas, Área 3 2.224/2.224 y puente 2→3 16/16, todo en success.
+
+**Procedencia y límites:** escritos creados para el proyecto con asistencia de IA; no son autoría humana, corpus humano, gold ni evaluación dialectal certificada. El lote demuestra que los textos originales están almacenados y que el recorrido integrado de Área 2 los procesó sin truncamiento ni discrepancias básicas de escritura/dirección. No acredita G-DATA-30, G-EXTRACT-30, RUNTIME-30 ni comprensión narrativa integral.
 
 **Siguiente prioridad ejecutable:**
-1. DATA-63 CI 0.28.0 confirmó 582/582 comprobaciones de presupuesto (seis capas × 97 tags), build Área 2 success, 1.023/1.023 pruebas pass y auditoría QA 30/97 success. La adquisición del lote quedó en 582/582 completos, 0 parciales y 159.899 unidades. El build independiente de Área 3 continúa fallando fuera del alcance.
-2. Añadir una segunda muestra narrativa corta propia para cada uno de los 97 tags (30 códigos base + 67 variantes), sin traducir semillas ni reutilizar el mismo relato; exigir IDs/textos únicos y ejecutar cada pieza por acquireSourceText.
-3. Ampliar después la matriz a varias muestras por género y longitudes contrastantes, y usar los recibos para identificar límites reales por escritura.
-4. Mejorar perfiles regionales solo donde el texto propio y las señales observadas den evidencia concreta; mantener la distinción entre muestra presente y variante certificada.
-4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
-5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.
-6. Mantener procedencia IA original, no humana/no gold en DATA-30. No incluir texto externo en el corpus principal; la excepción DATA-78 permite texto con licencia verificada únicamente como entrenamiento auxiliar privado en `2/.private-training-corpus/`, sin mezcla ni promoción a QA/gold/producto. La falta de revisión humana no bloquea producir ni procesar escritos propios.
+1. Mantener conectada la preparación `prepare:written-corpus-30` al CI de Área 2 para que cada nuevo shard se procese mediante `acquireSourceText` y se informe por idioma/tag; no aceptar lotes solo por conteo de archivos.
+2. Ampliar la matriz de adquisición por idioma con métricas reales de grafemas, unidades, estructura, puntuación, citas, números, offsets y omisiones; encontrar brechas concretas por escritura en el flujo integrado.
+3. Añadir pruebas de regresión por idioma cuando los escritos originales expongan un defecto observable; priorizar escrituras CJK, RTL e índicas sin transferir reglas automáticamente.
+4. Mantener separados los contadores RUNTIME-30, G-DATA-30 y G-EXTRACT-30. Un corpus original propio y su procesamiento técnico no se presentan como corpus humano o gold.
+5. Usar texto externo solo bajo la excepción DATA-78, con licencia comprobada, para entrenamiento auxiliar privado; nunca mezclarlo con DATA-30, QA o gold.
 
-No iniciar interpretación narrativa mientras la prioridad de adquisición y los gates correspondientes sigan pendientes.
-
+No iniciar interpretación narrativa mientras las puertas P0 sigan pendientes.
 ---
 
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)

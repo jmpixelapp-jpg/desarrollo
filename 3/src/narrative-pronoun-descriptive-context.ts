@@ -129,7 +129,7 @@ export function connectPronounsToDescriptiveContext(input: {
   // Ordenar una sola vez permite localizar el prefijo textual con búsqueda binaria.
   // Se impone además un límite al tamaño del informe expandido (referencias × menciones).
   descriptive.sort((a, b) => a.evidence.end - b.evidence.end ||
-    a.evidence.start - b.evidence.start || a.findingId.localeCompare(b.findingId));
+    a.evidence.start - b.evidence.start || (a.findingId < b.findingId ? -1 : a.findingId > b.findingId ? 1 : 0));
   const precedingCount = (offset: number): number => {
     let low = 0, high = descriptive.length;
     while (low < high) {

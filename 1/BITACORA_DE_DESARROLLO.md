@@ -2096,3 +2096,24 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - **Pruebas:** validación estructural de datos, cobertura, unicidad, offsets, procedencia y SHA-256 ejecutada sobre el archivo publicado. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
 
 **Continuidad prioritaria:** producir el siguiente lote de 60 registros: aspecto verbal y referencia temporal, con un ejemplo de cada clase por idioma base.
+
+
+## 2026-12-01 — OWN-BASE-ASPECT-TEMPORAL-60
+
+**Objetivo:** continuar la producción directa de datos originales en los 30 idiomas, sin repetir lotes anteriores.
+
+**Archivos añadidos:**
+- `1/data/own-language-packs/drafts/own-original-aspect-temporal-60-v0.1.0.jsonl` — 60 registros (30 aspecto en curso + 30 secuencia temporal).
+- `1/scripts/verify-own-aspect-temporal-60.mjs` — verificación de cobertura, procedencia y spans UTF-16; cálculo de byteLength y SHA-256.
+- `1/tests/own-aspect-temporal-60.test.mjs` — pruebas de lote, offset alterado y fila ausente.
+- `1/docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md` — ficha, límites y próximo lote.
+
+**Archivos actualizados:** README, INSTRUCCIONES_IA, orden de contenido, estado, bitácora, README de drafts y package.json. Todos dentro de `1/`.
+
+**Prevalidación de generación:** 60 registros; 30 idiomas; una fila por clase e idioma; 60 IDs y oraciones únicos; todos los spans apuntan exactamente a su subcadena UTF-16. Longitud calculada del JSONL: 77.129 bytes UTF-8.
+
+**Pruebas:** no se afirma ejecución de Node/npm local en esta sesión. Se añadieron tres pruebas Node test y el comando `npm run verify:aspect-temporal`; CI remoto pendiente de comprobar. El preflight de generación verificó offsets y cobertura.
+
+**Límites:** material redactado por IA; hablantes competentes, derechos y privacidad pendientes; no corpus humano, gold ni recurso integrado. Sin cambios en manifiestos o contadores RUNTIME/DATA aprobados.
+
+**Próximo paso:** producir contraste de perfectivo/resultativo y tiempo pasado/futuro en los 30 idiomas.

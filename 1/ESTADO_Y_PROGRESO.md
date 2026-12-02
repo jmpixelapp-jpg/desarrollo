@@ -2371,3 +2371,14 @@ Borrador original asistido, no corpus humano ni gold; revisión nativa, derechos
 Borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración al runtime. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
 
 **Siguiente tanda:** 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia temporal/relación temporal, con construcciones propias de cada idioma, spans UTF-16 y notas de análisis en español.
+
+
+## CONTENIDO-30 — lote OWN-BASE-ASPECT-TEMPORAL-60 (2026-12-01)
+
+- Añadido `data/own-language-packs/drafts/own-original-aspect-temporal-60-v0.1.0.jsonl`.
+- 60 registros originales asistidos por IA: 30 de aspecto en curso y 30 de relación temporal; dos filas por cada uno de los 30 idiomas base.
+- Se anotaron predicados, marcadores, eventos y offsets UTF-16. La generación comprobó que cada subcadena coincide con el texto y que hay 60 IDs/oraciones únicos.
+- Se añadieron verificador reproducible, tres pruebas automatizadas y ficha técnica del lote.
+- Estados: revisión nativa pendiente; derechos pendientes; privacidad pendiente; no corpus empírico; no gold; no integración en paquetes.
+- No aumenta DATA-30 aprobado, G-DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. CI remota debe confirmar el resultado del commit.
+- Próxima familia: aspecto perfectivo/resultativo y referencia de pasado/futuro en los 30 idiomas.

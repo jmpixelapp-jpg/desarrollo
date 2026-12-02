@@ -40,3 +40,8 @@ Se publicó un lote de 67 entradas léxicas contextuales originales, una para ca
 ## Contenido regional nuevo — 2026-12-01
 
 Se sumaron 67 diálogos y 67 micro-narrativas originales, uno de cada clase para cada una de las 67 variantes regionales adicionales. Total: 134 unidades. Continúan como borradores asistidos, pendientes de revisión nativa, derechos y privacidad; no son corpus empírico ni gold. Detalle: `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.
+
+
+## Nuevo lote de aspecto y referencia temporal — 2026-12-01
+
+Se incorporaron 60 registros originales de borrador (dos por idioma base): 30 ejemplos de aspecto en curso y 30 de secuencia temporal, con predicados, marcadores y eventos anotados mediante offsets UTF-16. Ver [ficha del lote](docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md). Verificación: `npm run verify:aspect-temporal`. Revisión nativa, derechos y privacidad pendientes; no es corpus humano, gold ni recurso integrado.

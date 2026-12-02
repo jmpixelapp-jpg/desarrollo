@@ -96,3 +96,10 @@ Cuando el propietario diga «continúa», avanzar los idiomas **escribiendo y am
 - OWN-BASE-VOICE-MODALITY-60: 60 registros publicados y verificados (30 ejemplos de voz/diátesis y 30 de modalidad), dos por idioma base; ficha `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
 
 **Siguiente trabajo prioritario:** crear 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia/relación temporal. No repetir lotes anteriores ni sustituir los datos por herramientas o documentación.
+
+
+## Entrega posterior al lote de voz/modalidad — 2026-12-01
+
+Se publicó `OWN-BASE-ASPECT-TEMPORAL-60`: 60 filas nuevas, 30 idiomas × 2 clases (aspecto en curso y secuencia temporal), con anotaciones y offsets UTF-16 comprobados durante la generación. Archivo: `data/own-language-packs/drafts/own-original-aspect-temporal-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md`; comando: `npm run verify:aspect-temporal`. Borradores IA, no corpus humano ni gold, sin integración a paquetes; revisión lingüística nativa, derechos y privacidad pendientes.
+
+**Siguiente tanda de contenido:** ampliar contrastes de aspecto perfectivo/resultativo y referencia de tiempo pasado/futuro en los 30 idiomas. No repetir aspecto progresivo ni la relación de anterioridad-secuencia ya incorporados.

@@ -149,3 +149,8 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 Borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración al runtime. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
 
 **Siguiente tanda:** 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia temporal/relación temporal, con construcciones propias de cada idioma, spans UTF-16 y notas de análisis en español.
+
+
+## Aspecto verbal y referencia temporal — 30 idiomas base
+
+`own-original-aspect-temporal-60-v0.1.0.jsonl` añade 60 registros (30 de aspecto en curso y 30 de secuencia temporal), una fila de cada clase por idioma. Incluye anotaciones y spans UTF-16 comprobables. Son borradores originales asistidos por IA, con revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, y fuera de manifiestos. Ficha: `docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md`. Comando: `npm run verify:aspect-temporal`.

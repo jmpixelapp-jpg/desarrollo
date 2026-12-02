@@ -75,3 +75,8 @@ Se incorporaron 60 borradores originales en los 30 idiomas base: 30 predicacione
 ## CI del lote de posesión/existencia — 2026-12-02
 
 Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): type-check/build Carpeta 1 PASS; suite de Carpeta 1 **1200/1200 PASS**, incluidos los cuatro tests del lote (881–884). El workflow global falló por incidencias independientes: Carpeta 3, error TS1127 en `narrative-event-entity-linking.ts:38`; Carpeta 2, 979/980, una aserción de 194 slots esperaba 97 y recibió undefined. Ver [ficha de lote y CI](docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md).
+
+
+## Nuevo lote base — instrumental y comitativo (2026-12-02)
+
+Se añadieron 60 borradores originales en los 30 idiomas base: 30 construcciones instrumentales de medio/herramienta + 30 construcciones comitativas de acompañamiento humano. Datos: `data/own-language-packs/drafts/own-original-instrumental-comitative-60-v0.1.0.jsonl`. Ficha: [instrumental y comitativo](docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md). Verificador: `npm run verify:instrumental-comitative`. La revisión remota confirmó 60 filas, 30/30 idiomas, 60 IDs y oraciones únicas, cero spans incorrectos y perfiles alineados. Los borradores requieren revisión nativa, derechos y privacidad; no son corpus humano, gold ni paquete integrado.

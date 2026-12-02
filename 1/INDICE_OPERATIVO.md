@@ -131,3 +131,8 @@ Workflow [#46818641557](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote CONTENIDO-30 — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-manner-frequency-60-v0.1.0.jsonl`: 30 modificadores adverbiales de manera + 30 adverbiales de frecuencia de eventos, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_MANNER_FREQUENCY_60.md`. Verificador: `npm run verify:manner-frequency`. Borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — OWN-BASE-MANNER-EVENT-FREQUENCY-60
+
+Workflow [#46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819351555): carpeta 1 type-check/build y suite PASS; auditoría QA 30 idiomas/97 variantes PASS; integración cruzada 23/23 PASS. Workflow global FAILURE por suites de áreas 2 y 3. No atribuir esos fallos a esta entrega ni modificar las otras carpetas.

@@ -6,6 +6,7 @@ import {
   type NarrativeSourceSnapshot
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
+import { assessDeclaredSourceScriptTagFit, type SourceLanguageFitResult, type SourceScriptTagFitResult, type SourceScriptTagFitStatus } from "./source-language-acquisition-profiles.js";
 import type { SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
   from "./source-punctuation-observations.js";
@@ -82,6 +83,7 @@ export interface SourceAcquisitionBatchVariantCoverage {
   readonly missingRequirements: readonly string[];
   readonly familyMetrics: readonly SourceAcquisitionBatchFamilyMetrics[];
   readonly profileFitStatusCounts: Readonly<Record<SourceLanguageFitResult["status"], number>>;
+  readonly scriptTagFitStatusCounts: Readonly<Record<SourceScriptTagFitStatus, number>>;
 }
 
 export interface SourceAcquisitionBatchLanguageCoverage {
@@ -108,6 +110,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
   readonly scriptTag: string;
   readonly direction: "ltr" | "rtl";
   readonly languageFit: SourceLanguageFitResult;
+  readonly scriptTagFit: SourceScriptTagFitResult;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
@@ -118,7 +121,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.3.0";
+  readonly version: "0.4.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -169,7 +172,7 @@ export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily
   "text-unit", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.3.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.4.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -533,7 +536,8 @@ function buildNotReceivedVariantCoverage(
     readyForGoldAnnotation: false,
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics([]),
-    profileFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 })
+    profileFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 }),
+    scriptTagFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0 })
   });
 }
 
@@ -618,8 +622,15 @@ function buildVariantCoverage(
   const profileFitStatusCounts: Record<SourceLanguageFitResult["status"], number> = {
     consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0
   };
+  const scriptTagFitStatusCounts: Record<SourceScriptTagFitStatus, number> = {
+    consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0
+  };
   for (const document of documents) {
     profileFitStatusCounts[document.languageFit.status] += 1;
+    scriptTagFitStatusCounts[document.scriptTagFit.status] += 1;
+    if (document.scriptTagFit.status !== "consistent") {
+      missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": scriptTag " + document.scriptTagFit.declaredScriptTag + " no coincide (" + document.scriptTagFit.status + ").");
+    }
     if (document.languageFit.status !== "consistent") {
       missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": ajuste de perfil " + document.languageFit.status + ".");
     }
@@ -658,7 +669,8 @@ function buildVariantCoverage(
     readyForGoldAnnotation: meetsMinimumCorpusStructure,
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics(documents),
-    profileFitStatusCounts: Object.freeze({ ...profileFitStatusCounts })
+    profileFitStatusCounts: Object.freeze({ ...profileFitStatusCounts }),
+    scriptTagFitStatusCounts: Object.freeze({ ...scriptTagFitStatusCounts })
   });
 }
 
@@ -731,6 +743,7 @@ export function observeSourceAcquisitionBatch(
       familyCounts,
       partialFamilies,
       languageFit: extraction.languageFit,
+      scriptTagFit: assessDeclaredSourceScriptTagFit(document.evidence.scriptTag, extraction.observations, extraction.status === "complete"),
       extractionStatus: extraction.status,
       processedTextUnits: extraction.processedTextUnits,
       warningCount: extraction.warnings.length,
@@ -797,6 +810,7 @@ export function observeSourceAcquisitionBatch(
       scriptTag: document.input.evidence.scriptTag,
       direction: document.input.evidence.direction,
       languageFit: document.languageFit,
+      scriptTagFit: document.scriptTagFit,
       extractionStatus: document.extractionStatus,
       processedTextUnits: document.processedTextUnits,
       familyCounts: document.familyCounts,
@@ -807,7 +821,7 @@ export function observeSourceAcquisitionBatch(
   );
 
   const anyPartial = observed.some(item => item.extractionStatus === "partial");
-  const anyProfileFitNeedsReview = observed.some(item => item.languageFit.status !== "consistent");
+  const anyProfileFitNeedsReview = observed.some(item => item.languageFit.status !== "consistent" || item.scriptTagFit.status !== "consistent");
   return Object.freeze({
     intake: "narrative-intelligence/source-acquisition-batch",
     version: SOURCE_ACQUISITION_BATCH_VERSION,
@@ -828,7 +842,8 @@ export function observeSourceAcquisitionBatch(
       "sourceSha256 y canonicalTextSha256 se validan por formato; el ingreso del recurso debe verificar sus bytes y hash antes de esta observación. canonicalTextByteLength sí se contrasta con UTF-8 del snapshot recibido.",
       "observed significa que el extractor produjo observaciones para los documentos recibidos; no significa precisión lingüística, corpus representativo ni validación gold.",
       "readyForGoldAnnotation solo indica que una variante alcanza mínimos estructurales, extracción completa y perfil de escritura consistente; no equivale a anotación gold ni abre G-EXTRACT-30.",
-      "languageFit compara la escritura y dirección observadas con el perfil base declarado. mixed, mismatch, unverifiable o partial exigen revisión y bloquean readyForGoldAnnotation; no se corrige ni descarta el texto automáticamente.",
+      "languageFit compara la escritura y dirección observadas con el perfil del idioma base. scriptTagFit compara el tag ISO 15924 declarado con las letras observadas. mixed, mismatch, unverifiable, unsupported-tag o partial exigen revisión y bloquean readyForGoldAnnotation; no se corrige ni descarta el texto automáticamente.",
+      ...observed.filter(item => item.scriptTagFit.status !== "consistent").map(item => item.input.snapshot.documentId + ": scriptTag " + item.scriptTagFit.declaredScriptTag + " " + item.scriptTagFit.status + "."),
       ...observed.filter(item => item.languageFit.status !== "consistent")
         .map(item => item.input.snapshot.documentId + ": ajuste de perfil " + item.languageFit.status + " (" + item.languageFit.profileId + ").")
     ]),

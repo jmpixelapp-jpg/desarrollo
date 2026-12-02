@@ -37,7 +37,7 @@ function validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTe
 
   const language = languageByBase.get(record.languageBase);
   if (!language) add("language-not-registered", "Idioma base ausente del registro maestro.");
-  if (language && record.sourceLanguageCode !== language.iso639_3) {
+  if (language && record.sourceLanguageCode !== (language.tatoebaCode ?? language.iso639_3)) {
     add("language-code-mismatch", "Código ISO 639-3 no coincide con el registro maestro.");
   }
   if (typeof record.text !== "string" || record.text.trim().length === 0 || record.text.length > 20000) {

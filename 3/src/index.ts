@@ -132,3 +132,5 @@ export * from "./multilingual-human-response-receipt.js";
 export * from "./multilingual-linguistic-review.js";
 
 export * from "./multilingual-corpus-admission.js";
+
+export * from "./narrative-signal-analysis.js";

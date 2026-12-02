@@ -265,3 +265,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Parte–todo y composición material — 60 ejemplos / 30 idiomas
 
 `own-original-meronymy-material-composition-60-v0.1.0.jsonl` añade dos clases semánticas no catalogadas como lotes específicos: 30 relaciones de componente estructural–todo y 30 relaciones de artefacto–material constitutivo. Dos filas por cada idioma base, frases redactadas directamente en cada lengua, IDs y oraciones únicas, spans UTF-16. Es borrador original asistido, sin revisión nativa, de derechos o privacidad aprobada, no gold, no corpus humano y sin integración a paquetes. Ver `docs/OWN_ORIGINAL_MERONYMY_MATERIAL_COMPOSITION_60.md`; comando `npm run verify:meronymy-material-composition`.
+
+
+## Destinatario y benefactivo — 60 ejemplos / 30 idiomas
+
+`own-original-recipient-benefactive-60-v0.1.0.jsonl` incorpora 30 eventos de transferencia con destinatario explícito y 30 ejemplos de participante beneficiario de una acción. Dos oraciones nuevas por cada idioma base, redacción directa en la lengua objetivo y anotaciones UTF-16. Borradores IA, con revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración. Ver `docs/OWN_ORIGINAL_RECIPIENT_BENEFACTIVE_60.md`; comando `npm run verify:recipient-benefactive`.

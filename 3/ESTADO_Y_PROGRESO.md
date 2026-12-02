@@ -384,3 +384,9 @@
 - Se incorporó `NARRATIVE_CONDITIONAL_MARKERS`, un catálogo inicial de marcadores explícitos de condición/hipótesis para los 30 idiomas objetivo. El motor emite señales `conditional` y clasifica la oración y sus candidatos de predicado como `hypothetical`, en vez de presentarlos como eventos afirmados.
 - Se añadieron pruebas sintéticas que recorren los 30 perfiles, comprueban la evidencia exacta y verifican que los predicados co-presentes queden marcados como hipotéticos. No se interpreta todavía el alcance de la subordinada ni el modo verbal; un marcador dentro de una oración puede volver hipotéticos otros predicados de esa misma oración. No equivale a comprensión condicional completa.
 - Commits: motor `7158ce492fa0328ee093ba653642dd913d005649`; pruebas `84df824acd8075190d6233ee9481cb158c9333f6`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — modalidad y posibilidad en 30 idiomas
+
+- Se añadió `NARRATIVE_MODALITY_MARKERS` con marcadores explícitos iniciales de posibilidad/incertidumbre para los 30 perfiles. El motor emite señales `modality`, expone `modalitySignals` en cada candidato y marca el estado como `modal`, evitando tratar el predicado como hecho confirmado.
+- Se añadieron pruebas sintéticas para los 30 perfiles, evidencia UTF-16 y precedencia de la clasificación condicional sobre la modal. Se amplió también la lista de interpretaciones admitidas en la prueba de limitaciones.
+- Límite: el marcador modal se aplica conservadoramente a toda la oración; no se resuelve su alcance ni se distingue posibilidad epistémica, capacidad, permiso o cortesía. No es comprensión completa ni validación por hablantes. Commit motor `a0bbcdc71d4753c0003e6dad5544ae1fa5825d40`; pruebas `97b5917b29585ebbd8f004570c794f6abacc5504`. Pruebas no ejecutadas; CI no confirmado.

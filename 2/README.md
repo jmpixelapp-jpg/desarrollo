@@ -59,6 +59,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 - [DATA-79 — corrección de puntuación reservada en tamil](docs/DATA_79_TAMIL_RESERVED_PUNCTUATION_FIX.md)
 - [DATA-80 — clasificación de signos tamiles como símbolos](docs/DATA_80_TAMIL_SYMBOL_CATEGORY_FIX.md)
 - [DATA-81 — separación de límites de sección tailandeses y oraciones](docs/DATA_81_THAI_SECTION_BOUNDARIES.md)
+- [DATA-82 — puntos tamil reservados en la segmentación de unidades](docs/DATA_82_TAMIL_RESERVED_CODEPOINTS_IN_TEXT_UNITS.md)
 
 
 ## Entrenamiento auxiliar con corpus externo (autorización 2026-12-02)

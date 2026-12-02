@@ -107,7 +107,8 @@
     "verify:qualified-agreement-disagreement": "node scripts/verify-own-qualified-agreement-disagreement-60.mjs",
     "verify:apology-accountable-repair": "node scripts/verify-own-apology-accountable-repair-60.mjs",
     "verify:permission-consent-conditions": "node scripts/verify-own-permission-consent-conditions-60.mjs",
-    "verify:uncertainty-verification": "node scripts/verify-own-uncertainty-verification-60.mjs"
+    "verify:uncertainty-verification": "node scripts/verify-own-uncertainty-verification-60.mjs",
+    "verify:scope-boundary-delivery": "node scripts/verify-own-scope-boundary-delivery-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

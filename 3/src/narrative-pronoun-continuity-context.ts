@@ -71,7 +71,8 @@ export function buildNarrativePronounContinuityContext(input: {
           !Number.isSafeInteger(evidence.revision) || evidence.revision < 0 ||
           !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
           evidence.start < 0 || evidence.end <= evidence.start ||
-          typeof evidence.excerpt !== "string" || !evidence.excerpt.trim()) {
+          typeof evidence.excerpt !== "string" || !evidence.excerpt.trim() ||
+          evidence.excerpt.length !== evidence.end - evidence.start) {
         throw new RangeError("Una aparición de continuidad tiene metadatos o evidencia incoherentes.");
       }
       requireCanonicalId(occurrence.documentId, "occurrence.documentId");
@@ -95,6 +96,13 @@ export function buildNarrativePronounContinuityContext(input: {
         typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
         !reference.pronounEvidence || !Array.isArray(reference.candidates) ||
+        !Number.isSafeInteger(reference.pronounEvidence.revision) || reference.pronounEvidence.revision < 0 ||
+        !Number.isSafeInteger(reference.pronounEvidence.start) || reference.pronounEvidence.start < 0 ||
+        !Number.isSafeInteger(reference.pronounEvidence.end) ||
+        reference.pronounEvidence.end <= reference.pronounEvidence.start ||
+        typeof reference.pronounEvidence.excerpt !== "string" || !reference.pronounEvidence.excerpt.trim() ||
+        reference.pronounEvidence.excerpt.length !== reference.pronounEvidence.end - reference.pronounEvidence.start ||
+        reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase() ||
         reference.resolutionStatus !== "not-confirmed" ||
         !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
       throw new TypeError("La referencia pronominal no cumple el contrato del adaptador.");
@@ -114,7 +122,8 @@ export function buildNarrativePronounContinuityContext(input: {
           candidate.mentionEvidence.start < 0 ||
           candidate.mentionEvidence.end <= candidate.mentionEvidence.start ||
           typeof candidate.mentionEvidence.excerpt !== "string" ||
-          !candidate.mentionEvidence.excerpt.trim()) {
+          !candidate.mentionEvidence.excerpt.trim() ||
+          candidate.mentionEvidence.excerpt.length !== candidate.mentionEvidence.end - candidate.mentionEvidence.start) {
         throw new RangeError("El candidato y el pronombre deben pertenecer al mismo documento y revisión y ser personajes con evidencia válida.");
       }
       requireCanonicalId(candidate.entityId, "candidate.entityId");

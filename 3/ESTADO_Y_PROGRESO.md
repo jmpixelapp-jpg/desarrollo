@@ -733,3 +733,9 @@
 - Esta ampliación comprueba la ruta técnica de clasificación, no cobertura dialectal completa, gramática productiva ni comprensión humana validada.
 - Commit de prueba: 2df94c1481d37516e4f35638eee18198e926a578. CI pendiente.
 
+### Corrección de marcador coreano en fixture temporal
+
+- CI detectó que el caso coreano usaba `전에`, mientras que el inventario declarado contiene la forma espaciada `그 전에`. Se ajustó el fixture para probar el marcador que realmente está registrado, sin ampliar ni falsear la cobertura.
+- La ejecución anterior llegó a ese caso tras pasar los perfiles precedentes; queda pendiente verificar el resto de perfiles y la integración con la nueva ejecución.
+- Commit correctivo: 020a592a30f95dedea57e34e37ce650332d5627c.
+

@@ -96,3 +96,7 @@ La métrica `orderTies` incluye ahora tanto los empates entre adquisición del e
 Se corrigió la clasificación de trayectorias en `narrative-epistemic-trajectories`. Antes, si las anotaciones pasaban de diferentes a iguales y luego volvían a diferir, la primera coincidencia podía hacer que toda la trayectoria se etiquetara como convergente. Ahora la etiqueta converge/diverge refleja el último checkpoint comparable, siempre que exista historia comparable suficiente; los campos de primera diferencia y primer acuerdo se conservan como hitos históricos.
 
 Se añadieron regresiones para secuencias diferencia → acuerdo → diferencia y diferencia → acuerdo → acuerdo. Los estados siguen describiendo exclusivamente etiquetas anotadas (`eventKind` y `epistemicOrOriginKind`), no cambios psicológicos ni comprensión inferida.
+
+## Continuidad de identidad: cadenas largas
+
+La búsqueda del representante de cada componente de identidad ahora es iterativa y aplica compresión de caminos sin recursión. Esto evita que una secuencia larga de decisiones `same-entity` dependa de la profundidad de la pila de llamadas. Se añadió una regresión estructural con 12.000 personajes enlazados en cadena; comprueba que se consolide un único grupo sin alterar la naturaleza explícita y revisada de los enlaces. Esta prueba no valida que las decisiones de identidad sean lingüística o narrativamente correctas.

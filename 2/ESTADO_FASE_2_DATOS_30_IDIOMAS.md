@@ -298,3 +298,12 @@ DATA-71 incorporó 97 narraciones extensas originales: 30 códigos base y 67 var
 El corpus actual contiene **1.358 escritos únicos**: 420 base y 938 regionales, catorce por tag; 1.067 literarios y 291 dialogales. Cada tag tiene dos narraciones extensas y 194 en total. El preparador consume nueve shards, exige catorce registros por tag y calcula `longFormStructure` con mínimo/máximo/promedio de dos narraciones por tag y tres párrafos por documento.
 
 **CI DATA-71 confirmado:** run [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), HEAD probado `eef8847560d7e80a9da408b152c2b06443de9255`: build/typecheck de Carpeta 2 success; suite 1.031/1.031 pass, 0 fail; auditoría QA 30/97 success. Adquisición: 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades de texto, 1.358 textos únicos, 97 segundas narraciones largas y 0 discrepancias de escritura/dirección. Integración real 2→3: 16/16 pass. Suite propia de Carpeta 3: 40/2.210 fallos (2170 pass), ajenos a esta área. G-DATA-30/G-EXTRACT-30 no cambian; la interpretación sigue bloqueada.
+
+
+## DATA-72 — una entrada de diario original para los 97 tags (2026-12-02)
+
+DATA-72 añade 97 entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales. Los géneros nuevos son `original-diary-entry` y `original-variant-diary-entry`. Cada registro tiene ID de documento y source ID propios, conserva escritura/dirección/tag del catálogo y no utiliza traducciones ni semillas compartidas.
+
+El corpus alcanza 1.455 escritos únicos: 450 base y 1.005 regionales, quince por tag; 1.164 literarios y 291 dialogales. El preparador consume diez shards, valida quince escritos por tag y calcula `diaryEntryStructure` con una entrada de dos párrafos por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
+
+**CI DATA-72:** pendiente de build/typecheck, suite y auditoría QA 30/97 de Carpeta 2. No se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación.

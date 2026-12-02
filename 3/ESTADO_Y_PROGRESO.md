@@ -109,3 +109,11 @@
 - La matriz sintética de simultaneidad detectó que el ejemplo hebreo usaba formas femeninas `פתחה` y `עזבה`, ausentes del léxico explícito inicial. Se cambió a `הוא פתח את הדלת` / `הוא עזב`, que utiliza formas incluidas (`פתח`, `עזב`). Esto corrige el fixture; no añade flexión hebrea al motor.
 - La misma revisión ya había exigido alinear ejemplos hindi, urdu y polaco con las formas que el prototipo declara reconocer. La cobertura sigue siendo de coincidencias explícitas, no de comprensión morfológica.
 - Commit de fixture hebreo: `0cc7c707`. CI de Área 3, integración 2→3 e integración transversal iniciadas para este commit; pendientes al registrar esta nota.
+
+
+## 2026-12-02 — fixtures hebreo, ucraniano y checo; regresión de danda
+
+- La matriz temporal reveló fixtures con formas verbales de género que no están en los catálogos explícitos iniciales. Se alinearon los ejemplos hebreo (`פתח`, `עזב`), ucraniano (`відкрив`, `пішов`) y checo (`otevřel`, `odešel`) con las formas que el motor declara reconocer. Estos cambios no agregan soporte morfológico para formas femeninas.
+- Se añadió una prueba independiente para hindi que exige dos oraciones separadas por `।`, dos señales de acción y offsets de evidencia que reconstruyen exactamente el texto original.
+- Commits relevantes: `0cc7c707` (hebreo), `2a3539b9` (ucraniano), `573fe95f` (checo), `a114c63f` (regresión danda).
+- CI de Área 3 e integraciones para `573fe95f` estaba en ejecución al documentar; no se declara aprobada la matriz hasta que termine.

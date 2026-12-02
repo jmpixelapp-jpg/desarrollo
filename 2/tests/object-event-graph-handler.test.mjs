@@ -244,7 +244,7 @@ test("keeps the graph atomic when event or node budgets are exceeded", async () 
 });
 
 test("publishes versioned module and handler descriptors for the new graph family", () => {
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.11.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.12.0");
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.ok(ids.includes("object-event-graph-projection"));
   assert.ok(ids.includes("object-event-graph-aggregation"));

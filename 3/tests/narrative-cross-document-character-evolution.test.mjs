@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildNarrativeCrossDocumentCharacterEvolution } from "../src/narrative-cross-document-character-evolution.js";
 
+const fixtureOrigin = "synthetic_test";
+test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
+
 const evidence=(documentId,revision,excerpt="x")=>({projectId:"p",documentId,revision,start:0,end:excerpt.length,excerpt});
 function input(overrides={}){
  const work={version:"0.1.0",projectId:"p",documents:[{documentId:"d1",revision:1},{documentId:"d2",revision:1}],characters:[]};

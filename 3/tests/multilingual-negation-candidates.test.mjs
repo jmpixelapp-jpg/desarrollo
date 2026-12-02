@@ -39,3 +39,23 @@ test("marks Chinese internal 不 in 不但 as requiring lexical context",()=>{co
 test("marks Japanese ない inside 危ない as requiring lexical context",()=>{const text="この道は危ない。";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"ja",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="ない");assert.ok(hit);assert.equal(hit.matchContext,"word-internal-context-required");});
 test("marks Thai internal negation-form matches as requiring lexical context",()=>{const text="เขาไม่มา";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"th",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="ไม่");assert.ok(hit);assert.equal(hit.matchContext,"word-internal-context-required");});
 test("ordinary Spanish token boundary does not require internal-word context",()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Ana no vino.",sourceFormat:"txt"});assert.equal(r.candidates[0].matchContext,"word-boundary-or-prefix");});
+
+test("uses code-point boundary checks without losing UTF-16 source offsets",()=>{
+ const text="😀no vino.";
+ const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
+ assert.equal(r.candidates.length,1);
+ const hit=r.candidates[0];
+ assert.equal(hit.evidence.start,2);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"no");
+ assert.equal(hit.matchContext,"word-boundary-or-prefix");
+});
+
+test("rejects oversized scans before iterating the language lexicon",()=>{
+ const text="x".repeat(2_000_001);
+ assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"}),/límite de escaneo/u);
+});
+
+test("rejects malformed identifiers and prototype property names as language codes",()=>{
+ assert.throws(()=>scanMultilingualNegationCandidates({projectId:" p ",documentId:"d",revision:1,language:"es",text:"no",sourceFormat:"txt"}),/Snapshot documental inválido/u);
+ assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"toString",text:"no",sourceFormat:"txt"}),/30 idiomas objetivo/u);
+});

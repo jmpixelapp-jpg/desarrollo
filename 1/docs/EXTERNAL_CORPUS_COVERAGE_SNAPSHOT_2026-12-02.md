@@ -45,7 +45,7 @@ La muestra Tatoeba cubre 29 idiomas y le falta `fa`. La lista de 27 paquetes Com
 ## Siguiente trabajo prioritario
 
 1. Resolver la correspondencia de `fa` y los HTTP 400 de `fas` sin asumir que `pes` o `prs` son equivalentes.
-2. Diseñar una ingesta Tatoeba más amplia en lotes privados, registrar hashes, atribución y conteos reales por idioma, y evitar que las muestras de una frase se confundan con un corpus suficiente.
+2. Ejecutar la prueba end-to-end acotada en CI (`[live-tatoeba-e2e]`): hasta 100 registros por idioma en almacenamiento temporal, auditoría, manifiesto privado y lectura streaming verificada; no publicar corpus ni entrenar el modelo.
 3. Descargar Common Voice únicamente desde una cuenta autorizada y en almacenamiento privado; verificar cada TSV, hash, release, tarea, locale y licencia antes de importar.
 4. Decidir explícitamente si se admiten las variantes `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`, conservando su etiqueta regional.
 5. Ejecutar `prepare-external-training-manifest.mjs` y `read-external-training-manifest.mjs` sobre datos privados reales para verificar la unión adquisición → auditoría → manifiesto → lectura en streaming. Esto todavía no entrena un modelo.

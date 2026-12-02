@@ -65,7 +65,9 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "ในขณะเดียวกัน","พร้อมกัน","ระหว่างนั้น","ในเวลาเดียวกัน",
     "imens","samtidig","på samme tid",
     "i mellomtiden","samtidig","på samme tid",
-    "இதற்கிடையில்","அதே நேரத்தில்","ஒரே நேரத்தில்"
+    "இதற்கிடையில்","அதே நேரத்தில்","ஒரே நேரத்தில்",
+    "enquanto isso","ao mesmo tempo","simultaneamente",
+    "nel frattempo","allo stesso tempo","contemporaneamente"
   ]),
   unresolved: Object.freeze([])
 });

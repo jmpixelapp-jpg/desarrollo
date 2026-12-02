@@ -18,7 +18,7 @@ test("DATA-30 contiene cuatro géneros base y dos géneros independientes para c
   assert.equal(records.filter(item => item.variantTag !== item.baseLanguage).length, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.deepEqual([...new Set(records.map(item => item.baseLanguage))], DATA30_LANGUAGES);
   assert.equal(new Set(records.map(item => item.documentId)).size, 254);
-  assert.equal(new Set(records.map(item => item.sourceId)).size, 187);
+  assert.equal(new Set(records.map(item => item.sourceId)).size, 254);
   assert.equal(new Set(records.map(item => item.text)).size, 254);
   for (const code of DATA30_LANGUAGES) {
     const group = records.filter(item => item.baseLanguage === code);

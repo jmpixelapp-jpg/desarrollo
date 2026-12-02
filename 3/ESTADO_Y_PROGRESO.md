@@ -1244,3 +1244,18 @@ Validación posterior: workflows de Área 3 disparados por estos commits aún en
 - Quedaron corregidos los fallos de identidad de snapshot entre informes, trazabilidad de participantes expresados y versión de fixtures epistemológicos.
 - La CI confirma salud técnica del paquete de Carpeta 3 en ese SHA. No equivale a validación humana de comprensión semántica para 30 idiomas ni certifica calidad dialectal; los datos de prueba siguen requiriendo evaluación lingüística independiente.
 - El commit de documentación de esta entrada no altera código. La siguiente prioridad es avanzar desde validación sintética/estructural a evaluación real por idioma y registrar cobertura, abstenciones y errores semánticos por separado.
+
+
+## 2026-12-02 — recuperación de CI de COMPRENSIÓN-30: PASS
+
+La ejecución **Area 3 Literary Analysis Quality** #46851874572 terminó correctamente en el commit probado `1d19dff9d5ac506ccfa55ab5ee036d7cbf8a00dc`.
+- TypeScript type-check: PASS.
+- Build: PASS.
+- Suite automatizada: **2.210 pruebas aprobadas, 0 fallidas**.
+- Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46851874572
+
+Las últimas correcciones eliminaron los tres fallos residuales de la iteración anterior: el cálculo de participantes de marco no emparejados, la validación opcional de metadatos de snapshot del informe de entidades-eventos y la compatibilidad con versiones 0.1/0.2 de trayectorias epistemológicas. La validación de metadatos se aplica cuando el informe de origen los proporciona; la evidencia de cada enlace sigue validándose contra el snapshot.
+
+Este PASS acredita compilación e integridad de las pruebas automatizadas de Carpeta 3 en el commit indicado. **No** acredita comprensión lingüística humana, precisión semántica ni cobertura de corpus real para los 30 idiomas. La cobertura de idioma en inventarios/fixtures sigue siendo distinta de comprensión validada.
+
+Siguiente fase: ampliar evaluación contrastiva y corpus de textos reales por idioma, con anotaciones humanas, métricas de precisión/recall y análisis de falsos positivos; mantener separados los resultados sintéticos y los resultados humanos.

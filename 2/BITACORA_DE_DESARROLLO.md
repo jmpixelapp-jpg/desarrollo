@@ -3116,3 +3116,12 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - **Área 2:** typecheck/build success; suite **1.021/1.021 pass, 0 fail**; auditoría QA 30/97 success.
 - **Workflow general:** failure por el typecheck/build independiente de Área 3; por esa dependencia, tests de Área 3 e integración 2→3 quedan skipped. Área 3 no fue modificada.
 - **Conclusión:** procesamiento técnico del corpus DATA-61 confirmado en Área 2. No constituye certificación humana, dialectal, gold ni validación semántica de atribución de hablantes.
+
+
+## 2026-12-02 — DATA-62: regresión de presupuesto por tag
+
+- Se añadió un caso integrado en `tests/written-corpus-30.test.mjs` para las 97 narraciones largas.
+- Ejecuta `acquireSourceText` con `maxCodePoints: 32` y requiere parcialidad explícita, offset UTF-16 coherente, cola literal hasta el final y reporte aggregate-only.
+- Comprueba que el límite no corte un par sustituto UTF-16, que `processedTextUnits` sea el inicio exacto de la cola y que no se exponga el cuerpo fuente.
+- El test usa los escritos y variantes locales existentes; no incorpora textos nuevos ni terceros.
+- Paquete 0.27.0. CI pendiente de resultado medido.

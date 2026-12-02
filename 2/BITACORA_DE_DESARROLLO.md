@@ -2977,3 +2977,23 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 **Validación:** no se ejecutó la suite local desde esta sesión. GitHub Actions sí confirmó el HEAD `b23e53a6f09327ed1151cd305cca671f197667a3` en la ejecución [46816674139](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816674139): workflow Área 2–3 success; typecheck/build de `2/` success; suite `2/` **1.013/1.013 pass, 0 fail**; auditoría QA 30/97 success; suite `3/` 1.556/1.556 pass; integración real 2→3 16/16 pass. Los cuatro tests nuevos de DATA-51 aparecen aprobados dentro de la suite de `2/`.
 
 **Límite:** DATA-51 no obtiene por sí mismo ningún documento original; solo identifica las brechas reales en el workspace que se audite. La cobertura humana no aumenta. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA. No se han incorporado contenidos de terceros, paquetes externos ni cambios fuera de `2/`.
+
+## 2026-12-02 — DATA-52: adquisición de superficie integrada en DAG
+
+**Objetivo:** cerrar el recorrido runtime que faltaba para que los observadores de superficie no fueran solo APIs directas, sino una operación invocable por el planificador/ejecutor de Área 2 para los 30 idiomas base.
+
+**Implementación nueva:** `src/source-surface-acquisition-handler.ts` y `tests/source-surface-acquisition-handler.test.mjs`; ficha técnica `docs/DATA_52_DAG_SOURCE_SURFACE_ACQUISITION_30_LANGUAGES_0.1.0.md`.
+
+**Integración:** `extractor-registry.ts` registra `source-surface-acquisition`, `built-in-handlers.ts` publica el handler nativo, `execution-planner.ts` declara scopes de entrada/salida, `index.ts` exporta la capacidad y `adapter.ts` anuncia las siete capacidades, el contrato fuente y la operación pública. `package.json` pasa a 0.17.0. Se conservó sin cambios `EngineLanguage = es | pt | en | und`; DATA-52 usa un snapshot específico de adquisición con idioma base y tag BCP 47 declarados. Ningún archivo fuera de `2/` se editó en esta entrega.
+
+**Comportamiento:** exige snapshots caller-supplied que coincidan exactamente con proyecto, documento, revisión y orden del plan; valida 30 códigos, tag BCP 47, campos, IDs únicos y límites. Ejecuta las capas de escritura/dirección, rangos, grafemas, estructura, unidades, citas, números y puntuación. Publica por documento spans UTF-16, perfil base, evaluación de variante, completo/parcial, warnings, omissions y rango pendiente. La cancelación que deja documentos sin procesar no produce un artefacto completo.
+
+**Pruebas específicas:** 30 muestras de idioma base en una ejecución DAG con comprobación individual por perfil, escrituras observadas compatibles, dirección, estrategia de unidades, reconstrucción literal, grafemas/estructura/citas/números/puntuación; variante `zh-Hant-TW` y fallback regional `es-MX`; rechazo de idioma/tag cruzado, revisión ajena, duplicados; presupuesto parcial con rango UTF-16; descriptor/artefactos registrados. El perfil japonés fue afinado correctamente: la muestra no necesita contener todos los scripts permitidos, sino que la escritura observada debe ser compatible con el perfil.
+
+**CI exacta:** HEAD de código `40ec48c16b009675a95efe5e849bf936deb0fabb`; [workflow Área 2–3 46819483897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819483897) `success`. Typecheck/build de `2/` y `3/` success; suite `2/` **1.019/1.019 pass, 0 fail**; auditoría QA 30 idiomas/97 tags success; suite `3/` **1.559/1.559 pass, 0 fail**; integración real 2→3 **16/16 pass**. Los subtests DATA-52 son 937–941 y todos pasaron. La suite general confirma que los tests heredados de versiones/capacidades del registro también quedaron sincronizados.
+
+**Documentación sincronizada:** `INDICE_OPERATIVO.md`, `ESTADO_Y_PROGRESO.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `PLAN_DE_TRABAJO.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `INSTRUCCIONES_IA.md` y ficha técnica DATA-52.
+
+**Alcance y límites:** RUNTIME-30 queda 30/30 para la ruta técnica de adquisición superficial en códigos base. No equivale a 97 variantes regionales especializadas ni a extracción semántica integral. Ocho tags chinos tienen contraste limitado simplificado/tradicional; el resto de variantes regionales mantiene fallback explícito. Los tests usan fixtures sintéticas. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano/gold acreditado 0; interpretación BLOQUEADA.
+
+**Próximo paso P0:** utilizar DATA-47/intake privado para recibir originales escritos por el proyecto, diferenciados por variante y familia; procesarlos por DATA-52; resolver las brechas que aparezcan en muestras auténticas; preparar revisión competente y gold antes de mover G-EXTRACT-30. No generar corpus ficticio ni sumar datos QA.

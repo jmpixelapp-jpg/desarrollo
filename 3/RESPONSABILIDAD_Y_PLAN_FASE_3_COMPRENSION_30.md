@@ -1,6 +1,6 @@
 # Carpeta 3 — Comprensión de escritos en los 30 idiomas
 
-**Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Especificación vinculante: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+**Fase 3 · Desarrollo en paralelo; integración/aceptación con entradas reales tras RUNTIME-30 y DATA-30.** Especificación vinculante: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## Responsabilidad
 

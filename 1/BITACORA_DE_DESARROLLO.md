@@ -2066,3 +2066,18 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Validación:** archivo recuperado desde `main`; 60 filas JSONL, 60 IDs únicos, 30 códigos, exactamente dos filas por idioma, 30 de cada tipo; cero spans inconsistentes y cero diferencias entre orden anotado y el orden lineal de los spans. Bytes UTF-8 80936; SHA-256 `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`. Commit de datos `464d2a8de6e38941ea40bdceaba9389db27d3efb`.
 
 **Límites:** borrador original asistido por IA, sin validación nativa ni aprobación de derechos/privacidad; no corpus humano/empírico ni gold; no se modificaron manifiestos o runtime. No se ejecutaron typecheck/build/CI por no haber cambios de código.
+
+
+## 2026-12-01 — OWN-BASE-NEGATION-INTERROGATIVE-60
+
+**Objetivo:** crear ejemplos originales de negación e interrogación polar para cada uno de los 30 idiomas base.
+
+**Archivo:** `data/own-language-packs/drafts/own-original-negation-interrogative-60-v0.1.0.jsonl`. **Ficha:** `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.
+
+**Contenido:** 30 oraciones negativas con alcance y marcadores (incluidas estrategias discontinuas, afijales, auxiliares y partículas) y 30 preguntas sí/no con partículas, inversión, morfología verbal, entonación o puntuación según la construcción. Los registros distinguen estrategias sin forzar un marcador universal; el tamil conserva la forma verbal interrogativa completa sin inventar una segmentación interna.
+
+**Verificación:** versión final recuperada desde `main`; 60 filas JSONL, 60 IDs únicos, cobertura 30/30 y dos registros por idioma; 30 por clase; cero errores en spans UTF-16, procedencia y notas en español. Tamaño UTF-8 82738; SHA-256 `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`. Commit final de datos `9aaf6f34352bd52a8a0353c3087df7352c6d4d09`.
+
+**Corrección de calidad:** se sustituyeron notas explicativas en inglés por notas `analysisNoteEs` en español y se volvió a verificar la versión actualizada. No se alteraron las oraciones ni los offsets.
+
+**Límites:** borradores IA, no corpus humano/empírico ni gold; revisión nativa, derechos y privacidad pendientes; no se modificaron manifiestos o runtime. No se ejecutaron typecheck/build/CI al no haber cambios de código.

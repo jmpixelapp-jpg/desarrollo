@@ -65,7 +65,8 @@
     "verify:emotional-experiencer-stimulus": "node scripts/verify-own-emotional-experiencer-stimulus-60.mjs",
     "verify:vocative-direct-quotation": "node scripts/verify-own-vocative-direct-quotation-60.mjs",
     "verify:apology-gratitude": "node scripts/verify-own-apology-gratitude-60.mjs",
-    "verify:nominalization-apposition": "node scripts/verify-own-nominalization-apposition-60.mjs"
+    "verify:nominalization-apposition": "node scripts/verify-own-nominalization-apposition-60.mjs",
+    "verify:greeting-farewell": "node scripts/verify-own-greeting-farewell-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

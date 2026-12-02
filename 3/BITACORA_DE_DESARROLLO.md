@@ -598,3 +598,8 @@
 
 - Se eliminó la validación parcial de la evidencia de oración y se reutilizó `validEvidence`, que verifica IDs canónicos, revisión, offsets, correspondencia exacta entre longitud y fragmento, y límites Unicode. La validación ocurre antes de relacionar eventos, evitando aceptar snapshots cuyas oraciones tengan offsets incompatibles con su texto.
 - Pruebas sintéticas nuevas: rechazo de `projectId` con espacios exteriores y de un `end` que no corresponde a la longitud del fragmento. Commits `d7150e456d4a24f059cbf08478c0e53d4ac2a619` y `2b17f76aaf183cda2f248c6cb05d8ef6661fdb17`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — orden documental verificable en relaciones temporales
+
+- Se detectó que la lógica de antecedentes temporales compara `sentenceIndex`, mientras que los acontecimientos también llevan offsets de origen. Para impedir que un informe inconsistente haga que ambas referencias discrepen, se añadió una validación de orden creciente de `evidence.start` al recorrer oraciones por índice.
+- La comprobación permite huecos entre oraciones y no presupone que sus offsets sean contiguos. Se agregó una prueba sintética de offsets retrocedidos. Commits `e35bea482373f636d3fd256040b548f8236d87bf` y `d76358d0ed146bd1dd2329ecee7874cc190f6546`. Ejecución de pruebas pendiente; CI no confirmado.

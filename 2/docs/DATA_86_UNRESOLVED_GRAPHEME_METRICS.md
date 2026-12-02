@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición de unidades de texto  
 **Módulos:** `scripts/observe-source-text.mjs`, `scripts/prepare-written-corpus-30.mjs`  
-**Estado:** implementación y regresiones incorporadas; CI del HEAD pendiente.
+**Estado:** implementación, regresiones y CI de Área 2→3 confirmados. Run [46886251472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46886251472), HEAD probado `578fe7a002d042ccfec48f6d84a9192579e86a0a`: build/typecheck de áreas, suite de Área 2 **1.060/1.060**, QA 30/97, suite de Área 3 **2.243/2.243** e integración **16/16**, todo en success. El lote de 1.940 escritos completos (0 parciales) registra 24.830 grafemas no reconocidos: chino 15.460/18.657 (828,64 por 1.000), japonés 3.193/4.936 (646,88) y tailandés 6.177/7.533 (819,99).
 
 ## Motivo
 

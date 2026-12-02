@@ -98,6 +98,8 @@ const KNOWN_EXTERNAL_DEPENDENCIES: ReadonlySet<string> = new Set(
 
 export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "documents">> = Object.freeze({
   "narrative.document-snapshot-set": "documents",
+  "narrative.source-document-snapshot-set": "documents",
+  "narrative.source-surface-observations": "documents",
   "narrative.entity-catalog": "project",
   "review.reviewed-descriptive-profiles": "project",
   "narrative.source-snapshots": "project",

@@ -3184,3 +3184,14 @@ Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - **Workflow global:** failure por el build independiente de Área 3. Suite de Área 3 e integración 2→3 omitidas. No se modificó ninguna ruta fuera de la carpeta 2.
 
 La prueba valida la ejecución técnica de los datos originales asistidos por IA; no certifica autoría humana, naturalidad dialectal, corpus gold ni interpretación narrativa. G-DATA-30/G-EXTRACT-30 se mantienen separados y la interpretación sigue bloqueada.
+
+## 2026-12-02 — DATA-65: segunda descripción original en los 97 tags
+
+- **Producción:** 97 descripciones únicas, una por tag, compuestas directamente para los 30 códigos base y las 67 variantes regionales; sin texto fuente común ni traducciones. Longitud: 50–225 puntos de código en el lote generado.
+- **Corpus:** 776 escritos únicos; 240 base + 536 regionales; ocho por tag. Familia literaria 582; familia dialogal 194.
+- **Datos:** tercer shard written-corpus-30-data65.jsonl, con géneros original-description-2 y original-variant-description-2.
+- **Código:** paquete 0.30.0; preparador actualizado para leer tres shards, exigir ocho escritos por tag y calcular descriptionStructure (194, dos por tag).
+- **Pruebas:** lector común de tres shards; 97/97 nuevas descripciones; unicidad de documentos, source IDs y textos; procedencia; validación de los 776 documentos en adquisición.
+- **Documentación:** ficha DATA-65, README raíz/corpus, matriz, instrucciones, prioridad P0, plan y estado.
+- **Validación:** CI pendiente; aún no declarar typecheck/build ni suite aprobados para DATA-65.
+- **Procedencia:** escritos propios asistidos por IA, no humanos/no gold y sin terceros. No se incrementan gates empíricos ni se inicia interpretación.

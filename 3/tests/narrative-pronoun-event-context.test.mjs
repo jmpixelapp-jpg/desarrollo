@@ -44,6 +44,26 @@ test("marks multiple containing events and ambiguous upstream evidence as ambigu
   const ambiguousLinks = { ...links, links: [{ ...links.links[0], status: "ambiguous" }] };
   assert.equal(run([reference({ pronounEvidence })], report, ambiguousLinks).items[0].status, "ambiguous");
 });
+test("does not let an unrelated ambiguous character link contaminate a matched candidate", () => {
+  const unrelatedAmbiguous = { ...links, links: [
+    ...links.links,
+    { ...links.links[0], entityId: "other-character", status: "ambiguous" }
+  ] };
+  const result = run([reference()], report, unrelatedAmbiguous);
+  assert.equal(result.items[0].status, "candidate");
+  assert.deepEqual(result.items[0].coLocatedCandidateEntityIds, ["ana"]);
+  assert.deepEqual(result.items[0].coLocatedAmbiguousCandidateEntityIds, []);
+});
+
+test("reports ambiguity when the matching candidate's own event link is ambiguous", () => {
+  const ambiguousCandidate = { ...links, links: [
+    { ...links.links[0], status: "ambiguous" }
+  ] };
+  const result = run([reference()], report, ambiguousCandidate);
+  assert.equal(result.items[0].status, "ambiguous");
+  assert.deepEqual(result.items[0].coLocatedAmbiguousCandidateEntityIds, ["ana"]);
+});
+
 test("preserves unresolved references without attempting event matching", () => {
   const result = run([reference({ candidateStatus: "unresolved", candidates: [] })]);
   assert.equal(result.items[0].status, "unresolved");

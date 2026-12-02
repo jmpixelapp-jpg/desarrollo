@@ -38,7 +38,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-74 creado:** tercera carta original en 97/97 tags, dos párrafos por carta. Corpus de 1.649 escritos (510 base + 1.139 regionales), diecisiete por tag. Preflight de unicidad, IDs y estructura aprobado; CI DATA-74 pendiente.
+**DATA-74 validado:** tercera carta original en 97/97 tags, dos párrafos por carta. Corpus de 1.649 escritos (510 base + 1.139 regionales), diecisiete por tag. CI: build/typecheck de 2 y 3 success; suite 2 1.034/1.034 pass; adquisición 1.649/1.649 completos, 0 parciales, 433.935 unidades, 1.649 textos únicos y 0 mismatches; suite 3 2.224/2.224 pass; integración 2→3 16/16 pass.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

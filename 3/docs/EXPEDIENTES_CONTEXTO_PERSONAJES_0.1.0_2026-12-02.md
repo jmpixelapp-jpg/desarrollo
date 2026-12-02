@@ -25,6 +25,9 @@ El resultado es un expediente por entityId. Presenta roles, relaciones entrantes
 - La ausencia de una señal no se interpreta como ausencia del personaje, rol, relación o acontecimiento.
 - La cantidad de familias disponibles es descriptiva; no es una puntuación de confianza ni prueba de convergencia semántica.
 
+
+La integración también comprueba que cada ocurrencia pertenece al entityId o par dirigido de su trayectoria, que las tres evidencias de una relación pertenecen al mismo snapshot y que la evidencia del evento y de la mención comparte documento y revisión.
+
 ## Pruebas
 
 Se añadió `tests/narrative-character-context-dossiers.test.mjs` con cuatro grupos de comprobación: integración de roles/relaciones/eventos, conservación de ambigüedad, aislamiento de proyecto y rechazo de etiquetas semánticas no admitidas.

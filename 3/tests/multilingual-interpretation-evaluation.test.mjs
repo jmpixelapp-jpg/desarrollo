@@ -61,7 +61,7 @@ test("computes exact-span precision, recall and F1 for a reviewed test record", 
     systemFindings: [finding("finding-1", "es-test-1")],
     units: [{ recordId: "es-test-1", language: "es", phenomenon: "pronoun-reference", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }]
   });
-  assert.equal(report.status, "complete");
+  assert.equal(report.status, "partial");
   assert.equal(report.metrics.length, 1);
   assert.equal(report.metrics[0].truePositiveCount, 1);
   assert.equal(report.metrics[0].falsePositiveCount, 0);
@@ -226,6 +226,7 @@ test("always reports explicit coverage for all 30 target languages when review i
   assert.equal(report.languageCoverage.length, 30);
   assert.equal(report.languagesWithGoldCount, 0);
   assert.equal(report.languagesNotEvaluatedCount, 30);
+  assert.equal(report.status, "not-evaluated");
   assert.equal(report.languageCoverage.find(item => item.language === "es").status, "not-evaluated");
   assert.equal(report.languageCoverage.find(item => item.language === "zh").status, "not-evaluated");
 });
@@ -251,6 +252,7 @@ test("marks only the language and phenomenon backed by adjudicated gold as measu
   assert.equal(chinese.status, "not-evaluated");
   assert.equal(report.languagesWithGoldCount, 1);
   assert.equal(report.languagesNotEvaluatedCount, 29);
+  assert.equal(report.status, "partial");
 });
 
 

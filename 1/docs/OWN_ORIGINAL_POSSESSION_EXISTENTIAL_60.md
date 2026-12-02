@@ -58,3 +58,18 @@ Este lote no es corpus humano/empírico, gold ni un recurso aprobado/integrado. 
 ## Estado de CI
 
 La creación del archivo, verificador, pruebas y registro npm se publicaron en `main`. El workflow de CI debe observarse antes de declarar typecheck/build/suite aprobados. No se presenta una prevalidación estructural de generación como ejecución de Node.js o CI.
+
+## Evidencia CI — 2026-12-02
+
+Workflow [Cross-area contract integration #46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509), sobre el commit de continuidad `3812bd0de55bdcb5c54c662d19b85c79447cab74`:
+
+- Type-check y build independiente de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1200/1200 PASS**, cero fallos y cero omitidas.
+- Los cuatro tests nuevos de este lote aparecen aprobados como tests 881–884: cobertura posesiva/existencial 30/30, rechazo de span posesivo alterado, rechazo de ubicación existencial alterada y rechazo de ID duplicado.
+- El benchmark de Carpeta 1 se ejecutó como parte del comando de suite.
+- El workflow global terminó en **FAILURE** por dos incidencias fuera de `1/`:
+  1. Type-check de Carpeta 3: `3/src/narrative-event-entity-linking.ts:38`, TS1127 (carácter inválido) y errores sintácticos derivados.
+  2. Suite de Carpeta 2: 979/980 PASS; falla el test `prepara y audita los 194 slots por defecto con el catálogo local de Área 2` en `2/tests/original-source-intake-workspace.test.mjs:599`, por `undefined !== 97` (aserción en la línea 614).
+- Los pasos posteriores de interpretación/integración cruzada quedaron omitidos por las incidencias anteriores.
+
+Conclusión: el lote y el paquete de Carpeta 1 están validados por CI. El workflow global no está verde; sus fallos identificados pertenecen a Carpeta 2 y Carpeta 3 y no se modificaron desde esta área.

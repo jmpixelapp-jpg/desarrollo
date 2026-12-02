@@ -145,3 +145,6 @@ La auditoría de propagación comprueba la unicidad de `impactId` antes de exclu
 ## Conteo de anotaciones con participantes en el puente verbal
 
 La métrica `annotationsWithParticipants` cuenta ahora IDs de anotación distintos, no enlaces candidato-anotación. Una anotación de predicado puede solaparse con más de un candidato verbal superficial; esos enlaces se conservan todos, pero no deben inflar el número de anotaciones. La regresión usa una anotación que abarca dos candidatos en «Ana puede ir.» y verifica que la métrica cuente una sola anotación.
+## Resolución inequívoca de marcos por propositionId
+
+La auditoría de relaciones de dependencia ahora rechaza un conjunto de marcos que repite `propositionId`. Las relaciones identifican el marco mediante `propositionId`, no mediante `annotationId`; por ello, si existen varias anotaciones para una misma proposición, seleccionar la última según el orden de entrada sería arbitrario. Se requiere una resolución explícita antes de validar esas relaciones.

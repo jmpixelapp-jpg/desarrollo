@@ -2,7 +2,7 @@ import type {DocumentSnapshot,EntityDependencyBridgeReport} from "./multilingual
 import type {NarrativeEventEntityLinkReport} from "./narrative-event-entity-linking.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.2.0" as const;
+export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.3.0" as const;
 export interface MultilingualEventParticipantLink {
  readonly eventId:string;readonly eventEvidence:TextEvidence;
  readonly entityId:string;readonly entityKind:string;readonly mentionEvidence:TextEvidence;
@@ -38,7 +38,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
  const snapshot=input?.snapshot,events=input?.eventEntities,deps=input?.entityDependencies;
- if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.2.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
  if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||!validId(projectId)||!validId(documentId)||!Number.isSafeInteger(revision)||revision<0||
@@ -58,7 +58,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
  const usedDependencies=new Set<number>();
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
-  if(!e||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
+  if(!e||(e.annotationOrigin!=="human-authored"&&e.annotationOrigin!=="synthetic-test")||!validId(e.eventId)||!validId(e.entityId)||!validId(e.entityKind)||
    (e.status!=="candidate"&&e.status!=="ambiguous")||!e.eventEvidence||!e.mentionEvidence||
    !validEvidence(e.eventEvidence,snapshot)||!validEvidence(e.mentionEvidence,snapshot)||
    e.eventEvidence.documentId!==documentId||e.eventEvidence.revision!==revision||
@@ -81,7 +81,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    participantId:d.participantId,dependencyRelationId:d.dependencyRelationId,syntacticFunction:d.syntacticFunction,
    voice:d.voice,participantRole:d.participantRole,participantExpressionStatus:d.participantExpressionStatus,
    eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:e.status,evidenceJoin:"exact-mention-and-entity",
-   annotationOrigins:Object.freeze([...d.annotationOrigins])}));
+   annotationOrigins:Object.freeze([e.annotationOrigin,...d.annotationOrigins])}));
  }
  for(let j=0;j<deps.links.length;j++)if(!usedDependencies.has(j))unmatchedDependency.push(j);
  links.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));

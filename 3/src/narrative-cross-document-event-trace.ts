@@ -76,10 +76,10 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
   const hasContext=leftContext.eventIds.length+rightContext.eventIds.length>0;
   return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
  });
- const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle,index)=>{
+ const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
   if(!cycle||!Array.isArray(cycle.entityIds)||!Array.isArray(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
-  const contexts=cycle.entityIds.map(id=>contextFor(id,story.events,story.characterImpacts));
-  const eventIdsForCycle=[...new Set(contexts.flatMap(c=>c.eventIds))].sort();
+  const contexts=cycle.entityIds.map((id:string)=>contextFor(id,story.events,story.characterImpacts));
+  const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
   const evidence=story.events.filter(e=>eventIdsForCycle.includes(e.eventId)).map(e=>Object.freeze({...e.evidence}));
   return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
  });

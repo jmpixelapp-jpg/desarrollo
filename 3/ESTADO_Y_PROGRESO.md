@@ -1053,3 +1053,10 @@ La auditoría encontró que `EventFrameParticipantConcordance.annotationOrigins`
 
 - Commits de esta corrección: módulo, pruebas y documentación pendientes de publicación.
 - No se ejecutaron tests, typecheck ni build; CI no confirmada.
+
+
+## Procedencia de la mención evento–entidad
+
+Se detectó que el enlace narrativo evento–entidad no transportaba la procedencia de la anotación de mención, y el puente evento–participante solo conservaba la procedencia de dependencias. Ahora `NarrativeEventEntityMention` exige `annotationOrigin` (`human-authored` o `synthetic-test`), el enlace lo conserva y el puente combina esa fuente con las procedencias de dependencia. Se versionaron los contratos afectados: enlace narrativo 0.3.0, puente evento–participante 0.3.0 y concordancia evento–marco 0.3.0. Se añadieron regresiones para propagación, rechazo de procedencia ausente y mezcla humano/sintético. Esto documenta la procedencia declarada; no verifica de forma independiente quién creó las anotaciones.
+
+- No se ejecutaron tests, typecheck ni build en esta tanda; CI no confirmada.

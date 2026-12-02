@@ -35,3 +35,8 @@ La validación acredita que los spans coinciden literalmente con el snapshot sum
 ## Identidad del informe de eventos
 
 El puente también exige que los metadatos de proyecto, documento y revisión del informe evento–entidad coincidan con el snapshot y con el informe de dependencias. Antes se validaban los spans de evidencia, pero no esa identidad declarada del informe completo. Se añadieron pruebas para documento y revisión discordantes.
+
+
+## Procedencia de la mención evento–entidad
+
+Se detectó que el enlace narrativo evento–entidad no transportaba la procedencia de la anotación de mención, y el puente evento–participante solo conservaba la procedencia de dependencias. Ahora `NarrativeEventEntityMention` exige `annotationOrigin` (`human-authored` o `synthetic-test`), el enlace lo conserva y el puente combina esa fuente con las procedencias de dependencia. Se versionaron los contratos afectados: enlace narrativo 0.3.0, puente evento–participante 0.3.0 y concordancia evento–marco 0.3.0. Se añadieron regresiones para propagación, rechazo de procedencia ausente y mezcla humano/sintético. Esto documenta la procedencia declarada; no verifica de forma independiente quién creó las anotaciones.

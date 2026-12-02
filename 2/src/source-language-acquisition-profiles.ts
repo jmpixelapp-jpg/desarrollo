@@ -119,15 +119,15 @@ export interface SourceScriptTagFitResult {
   readonly completeScan: boolean;
 }
 
-const ISO_15924_SCRIPT_EXPECTATIONS: Readonly<Record<string, readonly SourceSurfaceScript[]>> = Object.freeze({
-  Latn: Object.freeze(["latin"]), Grek: Object.freeze(["greek"]), Cyrl: Object.freeze(["cyrillic"]),
-  Hani: Object.freeze(["han"]), Hans: Object.freeze(["han"]), Hant: Object.freeze(["han"]),
-  Jpan: Object.freeze(["han", "hiragana", "katakana"]), Hira: Object.freeze(["hiragana"]),
-  Kana: Object.freeze(["katakana"]), Kore: Object.freeze(["hangul", "han"]),
-  Arab: Object.freeze(["arabic"]), Hebr: Object.freeze(["hebrew"]),
-  Deva: Object.freeze(["devanagari"]), Beng: Object.freeze(["bengali"]),
-  Thai: Object.freeze(["thai"]), Taml: Object.freeze(["tamil"])
-});
+const ISO_15924_SCRIPT_EXPECTATIONS = {
+  Latn: ["latin"], Grek: ["greek"], Cyrl: ["cyrillic"],
+  Hani: ["han"], Hans: ["han"], Hant: ["han"],
+  Jpan: ["han", "hiragana", "katakana"], Hira: ["hiragana"],
+  Kana: ["katakana"], Kore: ["hangul", "han"],
+  Arab: ["arabic"], Hebr: ["hebrew"],
+  Deva: ["devanagari"], Beng: ["bengali"],
+  Thai: ["thai"], Taml: ["tamil"]
+} as const satisfies Readonly<Record<string, readonly SourceSurfaceScript[]>>;
 
 /** Compara el tag ISO 15924 declarado con letras realmente observadas. */
 export function assessDeclaredSourceScriptTagFit(

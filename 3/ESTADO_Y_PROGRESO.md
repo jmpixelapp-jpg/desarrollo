@@ -309,3 +309,9 @@
 
 - La auditoría de la regresión existente mostró que un ID de acontecimiento con espacios exteriores (`" e1 "`) pasaba la validación inicial porque solo se comprobaba que `trim()` no estuviera vacío. Se añadió `requireCanonicalId` para `event.id`, alineando esta capa con las validaciones de snapshot, referencias, enlaces y candidatos.
 - Se ajustó la aserción sintética existente para exigir específicamente el error de identificador no canónico. Código: `79112e08fc01e76fe7a99592ead4a743176aab9f`; prueba: `a296b3973cd52f6c46b06479709009b9feb3bd00`. No se afirma ejecución local ni CI aprobada.
+
+## 2026-12-02 — integridad del contexto de continuidad pronominal
+
+- Se endureció `narrative-pronoun-continuity-context.ts`: valida el total de documentos del informe, `occurrenceCount` frente al tamaño real de la lista, `documentCount` frente a los documentos únicos, identificadores canónicos y coherencia entre `occurrence.documentId` y `occurrence.evidence.documentId`.
+- Las referencias y candidatos también deben usar IDs canónicos; se exige que la mención nominal candidata preceda al pronombre. La comprobación de recurrencia ahora exige coincidencia del ID documental tanto en el registro como en su evidencia.
+- Se añadieron regresiones sintéticas para contadores manipulados, documento discordante, IDs no canónicos y candidato posterior al pronombre. Commits de motor: `cb86fc59cb1a44b8ce511783c50cc3db75f4fd27`, `321cd4e30f03dfb306c29c912220835278d61b2a`; prueba: `0130f5ec08154d77aba009293ef89ec8f01fcc13`. Pruebas no ejecutadas localmente; CI pendiente.

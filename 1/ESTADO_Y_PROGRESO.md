@@ -2322,3 +2322,9 @@ Publicado `data/own-language-packs/drafts/own-regional-morphology-syntax-134-v0.
 Se publicó `data/own-language-packs/drafts/own-original-verb-syntax-60-v0.1.0.jsonl`: 60 registros, dos por cada idioma base. Incluye 30 paradigmas verbales (o construcciones analíticas) y 30 oraciones con subordinación causal. Tras recuperar el archivo de `main` se verificaron 60 filas JSONL, 30 idiomas, dos filas por idioma, 60 IDs únicos y offsets UTF-16 correctos para subordinada, principal y nexo. Tamaño UTF-8: 82698 bytes; SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Commit del archivo: `34347200c776b27b75b7c34efeb2c54eedde9d1d`. Detalle en `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`.
 
 Los datos son borradores originales asistidos, no corpus humano ni gold; revisión nativa, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI: no hubo cambios de runtime.
+
+## 2026-12-01 — OWN-BASE-DERIV-COND-60
+
+Se publicó `data/own-language-packs/drafts/own-original-derivation-conditional-60-v0.1.0.jsonl`: 60 registros, dos por cada idioma base (30 derivación/formación de palabras y 30 subordinadas condicionales). Se recuperó desde `main` y se verificaron 60 filas JSONL, 30 idiomas, 60 IDs únicos, dos filas por idioma y offsets UTF-16 correctos. Bytes: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. Commit: `451cf65d4be2030d58e0e4e3093245f1078d620c`. Ficha: `docs/OWN_ORIGINAL_DERIVATION_CONDITIONAL_60.md`.
+
+Borrador original asistido, no corpus humano ni gold; revisión nativa, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI por no cambiar el runtime.

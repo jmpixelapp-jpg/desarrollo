@@ -144,3 +144,5 @@ export * from "./narrative-document-continuity.js";
 export * from "./narrative-pronoun-continuity-context.js";
 
 export * from "./narrative-pronoun-dialogue-bridge.js";
+
+export * from "./narrative-pronoun-event-context.js";

@@ -61,7 +61,7 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.7.0";
+  readonly version: "0.7.1";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -95,7 +95,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.7.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.7.1" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -213,7 +213,7 @@ const PUNCTUATION_RANGES: readonly CodePointRange[] = Object.freeze([
   { start: 0x06d4, end: 0x06d4 }, { start: 0x05be, end: 0x05be },
   { start: 0x05c0, end: 0x05c0 }, { start: 0x05c3, end: 0x05c3 },
   { start: 0x05c6, end: 0x05c6 }, { start: 0x0964, end: 0x0965 },
-  { start: 0x0e4f, end: 0x0e4f }, { start: 0x0bf3, end: 0x0bfa },
+  { start: 0x0e4f, end: 0x0e4f },
   { start: 0x2000, end: 0x206f }, { start: 0x2e00, end: 0x2e7f },
   { start: 0x3001, end: 0x303f }, { start: 0xfe10, end: 0xfe1f },
   { start: 0xfe30, end: 0xfe4f }, { start: 0xff01, end: 0xff0f },
@@ -229,6 +229,7 @@ const CONTROL_RANGES: readonly CodePointRange[] = Object.freeze([
 
 const SYMBOL_RANGES: readonly CodePointRange[] = Object.freeze([
   { start: 0x00d7, end: 0x00d7 }, { start: 0x00f7, end: 0x00f7 },
+  { start: 0x0bf3, end: 0x0bfa }, // Signos tamil de día/mes/año, contabilidad y número.
   { start: 0x20a0, end: 0x20cf }, { start: 0x2100, end: 0x27ff },
   { start: 0x1f000, end: 0x1faff }
 ]);

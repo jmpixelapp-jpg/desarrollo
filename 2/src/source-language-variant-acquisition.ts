@@ -1,4 +1,5 @@
 import type { NarrativeLanguageCode } from "./source-surface-observations.js";
+import { assessDeclaredSourceLanguageOrthographicEvidence } from "./source-language-orthographic-evidence.js";
 
 export const SOURCE_LANGUAGE_VARIANT_ACQUISITION_VERSION = "0.1.0" as const;
 
@@ -42,6 +43,7 @@ export interface SourceLanguageVariantProfile {
 
 export interface SourceLanguageVariantAssessment {
   readonly profile: SourceLanguageVariantProfile;
+  readonly baseLanguageOrthographicEvidence: ReturnType<typeof assessDeclaredSourceLanguageOrthographicEvidence>;
   readonly status: SourceLanguageVariantAssessmentStatus;
   readonly observedChineseOrthography: ChineseOrthographyObserved;
   readonly observedMarkerCount: number;
@@ -223,10 +225,12 @@ export function assessSourceLanguageVariant(
 ): SourceLanguageVariantAssessment {
   if (typeof text !== "string") throw new TypeError("text debe ser una cadena.");
   const profile = resolveSourceLanguageVariantProfile(baseLanguage, languageTag);
+  const baseLanguageOrthographicEvidence = assessDeclaredSourceLanguageOrthographicEvidence(baseLanguage, text);
   const expected = profile.expectedChineseOrthography;
   if (expected === null) {
     return Object.freeze({
       profile,
+      baseLanguageOrthographicEvidence,
       status: profile.variantKind === "base"
         ? "not-applicable"
         : "not-profiled",
@@ -260,6 +264,7 @@ export function assessSourceLanguageVariant(
 
   return Object.freeze({
     profile,
+    baseLanguageOrthographicEvidence,
     status,
     observedChineseOrthography,
     observedMarkerCount,

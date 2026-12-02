@@ -204,3 +204,19 @@ test("rejects evidence whose UTF-16 excerpt length disagrees with its offsets", 
     continuity: malformedOccurrence, references: []
   }), /metadatos o evidencia incoherentes/u);
 });
+
+test("rejects references from another project even when continuity has no recurring characters", () => {
+  const emptyContinuity = analyzeNarrativeDocumentContinuity({ projectId: "p", documents: [
+    { snapshot: { projectId: "p", documentId: "d1", revision: 1, language: "es", sourceFormat: "txt", text: "Ella llegó." },
+      entityMentions: [] }
+  ] });
+  assert.equal(emptyContinuity.projectId, "p");
+  assert.deepEqual(emptyContinuity.recurringCharacters, []);
+  const foreignReference = reference({
+    pronounEvidence: { ...reference().pronounEvidence, projectId: "other" },
+    candidates: [{ ...reference().candidates[0], mentionEvidence: { ...reference().candidates[0].mentionEvidence, projectId: "other" } }]
+  });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: emptyContinuity, references: [foreignReference]
+  }), /otro proyecto/u);
+});

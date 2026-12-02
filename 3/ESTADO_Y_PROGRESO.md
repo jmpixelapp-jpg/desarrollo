@@ -1019,3 +1019,12 @@
 - Se añadieron pruebas para danés `må gerne` (permiso) frente a `må` y tailandés `เป็นไปได้` (posibilidad) frente a `ได้`; en ambos casos prevalece la expresión completa.
 - Se añadió un control danés `måske` para asegurar que el prefijo `må` no se detecta como candidato independiente dentro de una palabra con límites ortográficos convencionales.
 - Los tests son sintéticos y no se ejecutaron localmente. CI, build y typecheck no están confirmados.
+
+
+## 2026-12-02 — riesgo de homografía no modal en inglés
+
+- Se añadió `lexicalContextRisk` al detector modal: `known-nonmodal-homograph-possible` para las pistas inglesas `can`, `may` y `must`, y `no-specific-homograph-flag` para las demás pistas sin regla explícita.
+- La marca no decide si la aparición es auxiliar modal, sustantivo u otro uso; todos los resultados siguen siendo `lexical-candidate`.
+- El linker de alcances proposicionales propaga la marca sin elevar `interpretationStatus`.
+- Se añadieron regresiones sintéticas para las tres formas, un control español y propagación del caso `can` en el linker.
+- No se ejecutaron tests localmente; CI/build/typecheck no confirmados. La regla cubre solo tres homógrafos ingleses conocidos y no debe extrapolarse a los otros 29 idiomas.

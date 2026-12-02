@@ -148,3 +148,6 @@ La métrica `annotationsWithParticipants` cuenta ahora IDs de anotación distint
 ## Resolución inequívoca de marcos por propositionId
 
 La auditoría de relaciones de dependencia ahora rechaza un conjunto de marcos que repite `propositionId`. Las relaciones identifican el marco mediante `propositionId`, no mediante `annotationId`; por ello, si existen varias anotaciones para una misma proposición, seleccionar la última según el orden de entrada sería arbitrario. Se requiere una resolución explícita antes de validar esas relaciones.
+## Métricas de participantes dentro del alcance de proposición
+
+Las métricas `participantsLinked`, `unexpressedParticipantsLinked` y `unknownParticipantsLinked` identifican participantes mediante el par `(propositionId, participantId)`. Los IDs de participante son locales al marco: no se fusionan por coincidir entre proposiciones. Si el mismo participante de una proposición tiene varias relaciones sintácticas anotadas, se cuenta una vez en las métricas de participantes, aunque cada relación siga apareciendo en el informe.

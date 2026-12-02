@@ -17,7 +17,7 @@ export interface PropositionOperatorAuditReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly pairs:readonly PropositionOperatorPair[];
- readonly counts:Readonly<{propositions:number;negationModalityPairs:number;cooccurrenceCombinations:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number}>;
+ readonly counts:Readonly<{propositions:number;negationModalityPairs:number;cooccurrenceCombinations:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number;discourseMarkedNegationCues:number}>;
  readonly limitations:readonly string[];
 }
 /**
@@ -38,7 +38,7 @@ export function auditMultilingualPropositionOperators(input:{
  for(const scope of input.scopes){
   const links=byScope.get(scope.propositionId)??[];
   const contained=links.filter(x=>x.scopeMatch==="contained-in-scope");
-  const negations=contained.filter(x=>x.kind==="negation");
+  const negations=contained.filter(x=>x.kind==="negation"&&x.contextSignal==="propositional-context-unresolved");
   const modalities=contained.filter(x=>x.kind!=="negation");
   if(negations.length&&modalities.length)propositionsWithBoth++;
   else if(negations.length)negationOnly++;
@@ -55,13 +55,15 @@ export function auditMultilingualPropositionOperators(input:{
  pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||a.propositionId.localeCompare(b.propositionId));
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION,projectId:linked.projectId,documentId:linked.documentId,revision:linked.revision,language:linked.language,
  pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,cooccurrenceCombinations:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
- boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates}),
+ boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates,
+ discourseMarkedNegationCues:linked.links.filter(x=>x.kind==="negation"&&x.contextSignal==="sentence-initial-discourse-marker-possible").length}),
  limitations:Object.freeze(["Solo compara pistas léxicas emitidas por los detectores existentes; sus inventarios son iniciales.",
  "Una pareja significa únicamente que una pista de negación y otra modal están contenidas en el mismo tramo proposicional declarado explícitamente.",
  "Cuando hay varias pistas de cada tipo, el informe enumera el producto cartesiano de coocurrencias dentro de la proposición; esos registros no son emparejamientos lingüísticos entre operadores. pairingBasis lo declara explícitamente.",
  "negationModalityPairs y cooccurrenceCombinations cuentan combinaciones de pistas, no relaciones sintácticas ni semánticas.",
  "El orden textual no equivale a orden sintáctico ni determina alcance semántico; semanticScope permanece unresolved.",
  "No distingue ni interpreta lecturas como negación de modalidad frente a modalidad de una proposición negativa.",
+ "Las pistas marcadas como posible marcador discursivo inicial se excluyen de las combinaciones negación-modalidad; es una exclusión heurística conservadora, no un análisis discursivo.",
  "No infiere polaridad, verdad, intención, atribución, causalidad ni estados mentales.",
  "Los segmentos y ejemplos de prueba son proporcionados o sintéticos; no constituyen corpus humano ni validación lingüística."])});
 }

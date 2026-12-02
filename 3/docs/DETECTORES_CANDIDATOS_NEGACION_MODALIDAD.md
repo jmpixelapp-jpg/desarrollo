@@ -63,3 +63,14 @@ Se restringió el comportamiento:
 - Chino, japonés y tailandés conservan búsqueda interna por sus convenciones de segmentación escrita, pero eso sigue siendo una fuente potencial de falsos positivos y requiere revisión por idioma.
 
 Se añadieron pruebas adversariales para `konečně`, `nepřišel`, `동안` y `않았다`. Estas reglas reducen dos falsos positivos concretos; no constituyen segmentación morfológica ni validación lingüística humana.
+
+## Coincidencias internas de palabra: chino, japonés y tailandés
+
+La auditoría de homógrafos confirmó que habilitar coincidencias internas puede devolver secuencias que no funcionan como negación: `不` en `不但` (construcción correlativa «no solo… sino también») y `ない` dentro de `危ない` («peligroso»). En tailandés, la ausencia habitual de espacios entre palabras también hace necesaria una búsqueda interna, pero la coincidencia por sí sola no prueba la función de la secuencia.
+
+Para no ocultar esas coincidencias ni presentarlas como interpretación, cada candidato ahora declara `matchContext`:
+
+- `word-boundary-or-prefix`: la coincidencia está en un límite ortográfico o corresponde a un prefijo acotado.
+- `word-internal-context-required`: la coincidencia toca letras/marcas/números a ambos lados y exige análisis léxico contextual.
+
+El linker de proposiciones conserva la misma marca. La etiqueta no resuelve el homógrafo ni cambia `interpretationStatus: not-interpreted`. Se añadieron fixtures sintéticos para `不但`, `危ない`, una forma tailandesa y un control español. No se eliminan coincidencias internas automáticamente porque eso también descartaría negaciones productivas legítimas.

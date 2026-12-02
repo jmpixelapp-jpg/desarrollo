@@ -1618,3 +1618,12 @@ La producción y adquisición masiva de escritos se difiere a Carpeta 2 hasta qu
 ## Subavance LNG-003F.1 — escritura china simplificada/tradicional
 
 Se amplió el recolector de evidencia regional de seis a ocho tags evaluados, incorporando `zh-Hans` y `zh-Hant`. Se detectan quince caracteres contrastivos por forma ortográfica dentro de secuencias Han continuas; la señal conserva offsets UTF-16 y no permite inferir país o región. Pruebas nuevas cubren ambas escrituras, texto mixto, ausencia de marcadores y prefijo astral. CI pendiente de confirmación. Siguiente tarea RUNTIME-30: ampliar casos adversariales/negativos por los grupos de escrituras compartidas sin relajar la abstención `und`.
+
+
+## Prioridad vigente por solicitud del propietario — CONTENIDO-30
+
+La prioridad de trabajo de contenido vuelve a estar activa: producir material sustantivo, original y redactado directamente en los 30 idiomas base, en archivos de datos dentro de `data/own-language-packs/drafts/`. Esta orden explícita del propietario prevalece sobre las entradas históricas que relegaban AUT-DATA-30 a una fase posterior. No sustituirla por sesiones de kits, índices, auditorías o documentación vacía.
+
+**Lote publicado:** 120 textos nuevos (4 × 30), IDs `{code}-004`–`{code}-007`, cuatro clases por idioma; acumulado de los lotes textuales v0.1.0 + v0.2.0: 210 textos, siete por idioma. Ver `docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md`.
+
+**Siguiente producción:** nuevo lote de contenido directamente en los 30 idiomas, ampliando léxico contextual, ejemplos morfológicos y ejemplos sintácticos anotados como datos candidatos. Mantener por separado los contadores de contenido producido, revisión nativa, derechos/privacidad, corpus empírico, gold, paquetes aprobados y runtime. No declarar como aprobado lo que siga pendiente.

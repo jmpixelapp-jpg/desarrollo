@@ -55,7 +55,8 @@
     "verify:contrastive-focus-indirect-questions": "node scripts/verify-own-contrastive-focus-indirect-questions-60.mjs",
     "verify:reportative-evidence-discourse-self-repair": "node scripts/verify-own-reportative-evidence-discourse-self-repair-60.mjs",
     "verify:testimonial-observation-metalinguistic-reformulation": "node scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs",
-    "verify:alternative-coordination-resultative-clauses": "node scripts/verify-own-alternative-coordination-resultative-clauses-60.mjs"
+    "verify:alternative-coordination-resultative-clauses": "node scripts/verify-own-alternative-coordination-resultative-clauses-60.mjs",
+    "verify:negation-reciprocity": "node scripts/verify-own-negation-reciprocity-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

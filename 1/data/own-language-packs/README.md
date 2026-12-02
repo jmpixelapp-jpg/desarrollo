@@ -110,3 +110,8 @@ Corte vigente: 30 idiomas, 97 variantes; 60/1.358 pares declarados e íntegros, 
 Se publicó `drafts/own-original-language-content-120-v0.2.0.jsonl`: **120 textos nuevos, cuatro por cada uno de los 30 idiomas base**. Cada idioma incorpora descripción, micro-narración, instrucciones procedimentales y diálogo de varios turnos. Los IDs nuevos van de `{code}-004` a `{code}-007`; el lote anterior conserva `001`–`003`. Total acumulado: **210 borradores originales (7 por idioma)**.
 
 El lote está redactado directamente en cada lengua; no se tradujo desde una matriz ni se importó contenido de terceros. Los registros siguen con revisión por hablantes, derechos y privacidad pendientes; no son corpus humanos ni gold. No se modifican manifiestos activos ni se incrementa DATA-30/READY_OFFLINE. Ver `docs/OWN_ORIGINAL_LANGUAGE_CONTENT_BATCH_120.md`; comprobar con `npm --prefix 1 run verify:content-batch-120`.
+
+
+## Léxico contextual original — CONTEXTUAL-LEXICON-180
+
+El lote `drafts/own-contextual-lexicon-6x30-v0.1.0.jsonl` incorpora 180 entradas nuevas (seis conceptos × 30 idiomas base) con lema, definición contextual y oración de ejemplo en la lengua objetivo. Se añaden brújula, farol portátil, huella de pie, bisagra, ondulación y susurrar; no se repiten los 80 conceptos anteriores por idioma. Los datos permanecen fuera de manifiestos activos y en revisión pendiente. Ver `docs/OWN_ORIGINAL_CONTEXTUAL_LEXICON_180.md`; validar con `npm --prefix 1 run verify:contextual-lexicon-180`.

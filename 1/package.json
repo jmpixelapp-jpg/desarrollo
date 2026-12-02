@@ -71,7 +71,8 @@
     "verify:distributive-collective": "node scripts/verify-own-distributive-collective-60.mjs",
     "verify:duration-deadline": "node scripts/verify-own-duration-deadline-60.mjs",
     "verify:anaphora-cataphora": "node scripts/verify-own-anaphora-cataphora-60.mjs",
-    "verify:personification-hyperbole": "node scripts/verify-own-personification-hyperbole-60.mjs"
+    "verify:personification-hyperbole": "node scripts/verify-own-personification-hyperbole-60.mjs",
+    "verify:characterization-direct-indirect": "node scripts/verify-own-characterization-direct-indirect-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -8,19 +8,24 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { acquireSourceText } from "./observe-source-text.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = resolve(HERE, "../data/original-written-corpus-30/written-corpus-30.jsonl");
 const DEFAULT_REPORT = resolve(HERE, "../reports/data30-written-corpus-acquisition.json");
 export const DATA30_LANGUAGES = Object.freeze(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
-export const DATA30_DOCUMENT_COUNT = 120;
+export const DATA30_BASE_DOCUMENT_COUNT = 120;
+export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 67;
+export const DATA30_DOCUMENT_COUNT = 187;
 const GENRE_FAMILY = Object.freeze({
   "original-short-prose": "literary-corpus",
   "original-dialogue": "dialogue-corpus",
   "original-description": "literary-corpus",
-  "original-letter": "literary-corpus"
+  "original-letter": "literary-corpus",
+  "original-variant-scene": "literary-corpus"
 });
-const REQUIRED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
+const BASE_GENRES = Object.freeze(["original-short-prose","original-dialogue","original-description","original-letter"]);
+const SUPPORTED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
 const digest = value => createHash("sha256").update(value).digest("hex");
 const fail = message => { throw new Error("DATA-30: " + message); };
 
@@ -38,18 +43,21 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 120 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 187 escritos.");
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
   const documentIds = new Set();
   const sourceIds = new Set();
   const textHashes = new Set();
-  const coverage = new Map(DATA30_LANGUAGES.map(language => [language, Object.fromEntries(REQUIRED_GENRES.map(genre => [genre, 0]))]));
+  const coverage = new Map(DATA30_LANGUAGES.map(language => [language, Object.fromEntries(BASE_GENRES.map(genre => [genre, 0]))]));
+  const variantCoverage = new Map(targetCatalog.targets.map(target => [target.languageTag, 0]));
 
   for (const record of records) {
     if (!record || typeof record !== "object" || Array.isArray(record)) fail("registro JSONL no plano.");
     if (record.schemaVersion !== "1.0.0" || record.datasetId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS") fail("esquema/dataset incorrecto.");
-    if (!allowedLanguages.has(record.baseLanguage) || record.variantTag !== record.baseLanguage) fail("idioma o variante base incorrecta.");
+    const languagePackage = allowedLanguages.has(record.baseLanguage) ? targetCatalog.packages.get(record.baseLanguage) : null;
+    if (!languagePackage || !languagePackage.targetVariantTags.includes(record.variantTag)) fail("idioma/tag de variante incorrecto: " + String(record.variantTag));
     if (!Object.hasOwn(GENRE_FAMILY, record.genre) || GENRE_FAMILY[record.genre] !== record.family ||
         typeof record.text !== "string" || record.text.trim() !== record.text || Array.from(record.text).length < 16) {
       fail("familia, género o texto no válido en " + String(record.documentId));
@@ -70,13 +78,24 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (textHashes.has(textHash)) fail("se detectó un texto duplicado entre documentos.");
     textHashes.add(textHash);
     const counts = coverage.get(record.baseLanguage);
-    counts[record.genre] += 1;
+    if (record.variantTag === record.baseLanguage) {
+      if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
+      counts[record.genre] += 1;
+    } else if (record.genre !== "original-variant-scene") {
+      fail("el tag regional requiere original-variant-scene: " + record.documentId);
+    }
+    variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }
 
   for (const [language, counts] of coverage) {
-    for (const genre of REQUIRED_GENRES) {
+    for (const genre of BASE_GENRES) {
       if (counts[genre] !== 1) fail("se requiere exactamente un escrito de género " + genre + " en " + language);
     }
+  }
+
+  for (const [tag, count] of variantCoverage) {
+    const expected = tag.split("-")[0] === tag ? 4 : 1;
+    if (count !== expected) fail("cobertura de variante " + tag + ": se esperaba " + expected + " documento(s), encontrados " + count);
   }
 
   const documents = [];
@@ -124,7 +143,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     return {
       language,
       documents: items.length,
-      genres: Object.fromEntries(REQUIRED_GENRES.map(genre => [genre, items.filter(item => item.genre === genre).length])),
+      genres: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, items.filter(item => item.genre === genre).length])),
       literary: items.filter(item => item.family === "literary-corpus").length,
       dialogue: items.filter(item => item.family === "dialogue-corpus").length,
       processedTextUnits: items.reduce((sum, item) => sum + item.processedTextUnits, 0),
@@ -143,11 +162,15 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     datasetSha256: digest(bytes),
     datasetBytes: bytes.byteLength,
     languageCount: 30,
+    variantCount: targetCatalog.targetVariantCount,
+    baseDocumentCount: documents.filter(item => item.variant === item.language).length,
+    regionalVariantDocumentCount: documents.filter(item => item.variant !== item.language).length,
     documentCount: documents.length,
     uniqueTextCount: textHashes.size,
     literaryCount: documents.filter(item => item.family === "literary-corpus").length,
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,
-    genreCounts: Object.fromEntries(REQUIRED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
+    genreCounts: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
+    variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"observed"})),
     completeDocuments: documents.filter(item => item.status === "complete").length,
     partialDocuments: documents.filter(item => item.status === "partial").length,
     languages,
@@ -178,6 +201,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       languages: report.languageCount,
       documents: report.documentCount,
       uniqueTexts: report.uniqueTextCount,
+      variants: report.variantCount,
+      baseDocuments: report.baseDocumentCount,
+      regionalVariantDocuments: report.regionalVariantDocumentCount,
       genres: report.genreCounts,
       complete: report.completeDocuments,
       partial: report.partialDocuments,

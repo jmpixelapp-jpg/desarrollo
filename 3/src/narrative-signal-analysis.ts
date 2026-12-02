@@ -61,6 +61,40 @@ export const NARRATIVE_SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly 
   ta: Object.freeze(["இதற்கிடையில்","அதே நேரத்தில்","ஒரே நேரத்தில்"])
 });
 
+/** Marcadores temporales explícitos adicionales para relaciones locales; catálogo inicial revisable. */
+export const NARRATIVE_RELATION_TEMPORAL_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
+  en: Object.freeze(["after","afterwards","afterward","later","before","earlier","previously","then","next","subsequently"]),
+  zh: Object.freeze(["以后","之后","之前","然后","随后"]),
+  es: Object.freeze(["después","luego de","más tarde","más adelante","antes","anteriormente","entonces","luego"]),
+  fr: Object.freeze(["après","plus tard","avant","auparavant","ensuite","puis"]),
+  de: Object.freeze(["danach","später","vorher","zuvor","dann","anschließend"]),
+  ru: Object.freeze(["после","позже","до","ранее","затем","потом"]),
+  ja: Object.freeze(["後で","その後","前に","その前に","それから"]),
+  pt: Object.freeze(["depois","mais tarde","antes","anteriormente","então","em seguida"]),
+  it: Object.freeze(["dopo","più tardi","prima","precedentemente","poi","successivamente"]),
+  ar: Object.freeze(["بعد","لاحقا","بعدا","بعد ذلك","قبل","سابقا","ثم"]),
+  ko: Object.freeze(["후에","그 후","그 전에","전에","그다음"]),
+  nl: Object.freeze(["daarna","later","vooraf","eerder","vervolgens","daarop"]),
+  hi: Object.freeze(["बाद में","इसके बाद","इससे पहले","पहले","फिर"]),
+  bn: Object.freeze(["পরে","তারপর","তার আগে","আগে","এরপর"]),
+  ur: Object.freeze(["اس کے بعد","بعد میں","اس سے پہلے","پہلے","پھر"]),
+  tr: Object.freeze(["sonrasında","daha sonra","öncesinde","önce","ardından"]),
+  pl: Object.freeze(["później","potem","wcześniej","przedtem","następnie"]),
+  sv: Object.freeze(["efteråt","senare","tidigare","innan","därefter"]),
+  fa: Object.freeze(["پس از آن","بعداً","پیش از آن","قبلاً","سپس"]),
+  id: Object.freeze(["setelah itu","kemudian","sebelumnya","sebelum itu","lalu"]),
+  vi: Object.freeze(["sau đó","trước đó","trước đây","tiếp theo","rồi"]),
+  el: Object.freeze(["αργότερα","μετά","νωρίτερα","πριν","έπειτα"]),
+  he: Object.freeze(["לאחר מכן","אחר כך","לפני כן","קודם לכן","ואז"]),
+  uk: Object.freeze(["після цього","пізніше","раніше","перед тим","потім"]),
+  ro: Object.freeze(["după aceea","mai târziu","înainte de","anterior","apoi"]),
+  cs: Object.freeze(["poté","později","předtím","dříve","následně"]),
+  th: Object.freeze(["หลังจากนั้น","ต่อมา","ก่อนหน้านั้น","ก่อน","จากนั้น"]),
+  da: Object.freeze(["bagefter","senere","tidligere","før det","derefter"]),
+  no: Object.freeze(["etterpå","senere","tidligere","før det","deretter"]),
+  ta: Object.freeze(["அதன் பிறகு","பின்னர்","அதற்கு முன்","முன்னர்","பிறகு"])
+});
+
 /** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
   en: lex("said|asked|went|ran|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),

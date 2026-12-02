@@ -753,3 +753,11 @@
 - La validación completa sigue pendiente.
 - Commit: 3db78d16d25501795f7170cefe0d1771ed60c744.
 
+### Cobertura multilingüe de marcadores «after»
+
+- Se añadió una segunda matriz de 30 fixtures sintéticos para comprobar marcadores explícitos equivalentes a «después» en oraciones con dos candidatos de acontecimiento.
+- Cada caso exige una relación clasificada como `after`; el estado puede ser `candidate` o `ambiguous` para no convertir evidencia incompleta en certeza.
+- La matriz es una prueba de ruta técnica con frases sintéticas, no una validación humana de gramática, dialectos o comprensión plena.
+- La compilación y las pruebas propias de Área 3 habían pasado en la ejecución anterior; la integración Área 2→3 quedó bloqueada por un error de tipos en `2/src/extractor-registry.ts`, fuera del alcance de esta carpeta. Se mantiene documentado como dependencia externa.
+- Commit de prueba: 2e3c6801085c5e21eeaefae8b867f88202e1b533.
+

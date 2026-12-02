@@ -28,7 +28,7 @@ El puente ejecuta `auditNarrativeCausality` y `auditCharacterConsequencePropagat
 
 - Proyecto común entre los tres insumos.
 - Snapshot causal y snapshot de impactos idénticos en proyecto, documento, revisión y texto.
-- Unicidad de eventId en el grafo y en la entrada causal.
+- Unicidad de eventId en el grafo y en la entrada causal, y de linkId incluso para vínculos ambiguos.
 - Coincidencia exacta de evidencia entre cada evento causal y su nodo.
 - Existencia de ambos extremos de cada vínculo causal.
 - Existencia de cada sourceEventId de impacto en el grafo y la entrada causal.

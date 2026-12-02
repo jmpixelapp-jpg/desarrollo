@@ -96,3 +96,8 @@ Workflow [#46808251300](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Validación CI — OWN-BASE-POSSESSION-EXISTENTIAL-60
 
 Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): type-check/build Carpeta 1 PASS; suite Carpeta 1 **1200/1200 PASS**, tests del lote 881–884. Workflow global con fallos ajenos en Carpetas 2 y 3; se detallan en `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`.
+
+
+## Nuevo lote base — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 instrumentales inanimados + 30 comitativos humanos, dos registros por cada idioma base. Ficha: `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`. Verificador: `npm run verify:instrumental-comitative`. Borradores propios asistidos; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold ni integración.

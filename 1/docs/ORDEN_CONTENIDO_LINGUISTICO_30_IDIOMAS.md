@@ -268,3 +268,12 @@ Los registros son borradores originales asistidos por IA; revisión nativa/regio
 - Los cuatro tests nuevos aparecen aprobados: cobertura de disyunción/resultativas (821), coordinante desplazado (822), ID duplicado (823) y cláusula resultativa desplazada (824).
 
 El workflow global terminó en `failure` por errores independientes en Carpeta 2: `src/source-acquisition-batch.ts:172` y `src/source-acquisition-gold-evaluation.ts:180`, ambos TS1002 (`Unterminated string literal`). No se modificó Carpeta 2. La suite y compilación de Carpeta 1 sí finalizaron satisfactoriamente.
+
+
+## Actualización de continuidad — 2026-12-02
+
+Último lote de dos familias distintas incorporado: `data/own-language-packs/drafts/own-original-reflexive-causative-60-v0.1.0.jsonl` (30 reflexivas + 30 causativas, 30/30 idiomas). Ficha `docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md`; verificador `npm run verify:reflexive-causative`; CI de Área 1: build/typecheck PASS y suite 1196/1196 PASS, tests 881–884. Ambas familias quedan cubiertas por borradores candidatos y no deben repetirse en lotes futuros.
+
+**Corrección de control de repetición:** el lote anterior `own-original-negation-reciprocity-60-v0.1.0.jsonl` incorporó 30 registros de negación cuya familia ya se encontraba en `own-original-negation-interrogative-60-v0.1.0.jsonl`. Las oraciones nuevas cuentan como registros de contenido propio, pero la negación no cuenta como cobertura de familia nueva. La familia recíproca sí era nueva. La ficha de ese lote registra esta corrección; no crear más muestras de negación para aparentar cobertura adicional.
+
+**Instrucción para la próxima continuación:** volver a inspeccionar todos los JSONL y documentos del inventario, seleccionar dos familias que no hayan sido cubiertas y producir contenido directamente en los 30 idiomas base. No aceptar como “familia nueva” un nombre distinto para un fenómeno ya registrado. No modificar los contadores DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni el estado candidate/revisión/derechos/privacidad.

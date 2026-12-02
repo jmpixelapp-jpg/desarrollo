@@ -46,3 +46,8 @@ La validación estructural no certifica por sí sola naturalidad, cortesía, ade
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46828327905
+
+Workflow [#46828327905](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46828327905), commit `bafd089a0124707bce6fddad5ce30e5fc4212cef`: Carpeta 1 type-check/build **PASS** y suite unitaria **1300/1300 PASS**, incluidos los cuatro tests de aceptación/rechazo y los cuatro tests de advertencia/tranquilización. Carpeta 2 type-check/build **PASS**; auditoría de paquetes base, verificación de muestras de 30 idiomas, ingesta local y auditoría QA de 30 idiomas/97 variantes **PASS**. La suite de Carpeta 2 terminó **1019/1021**, con dos fallos en `2/tests/written-corpus-30.test.mjs`: el recuento esperado de documentos por tag no coincide (para `en`, 20 frente a 16) y el preparador esperaba 4 documentos de `en-US` pero encontró 5. Carpeta 3 type-check/build **FAILURE** por errores de tipos en archivos `narrative-*.ts` de esa carpeta; su suite e integración cruzada quedaron omitidas. No se modificó código fuera de `1/`. La CI confirma regresión estructural, no naturalidad lingüística, derechos o privacidad.

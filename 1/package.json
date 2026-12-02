@@ -94,7 +94,8 @@
     "verify:collocations": "node scripts/verify-own-collocations-60.mjs",
     "verify:definiteness-reference": "node scripts/verify-own-definiteness-reference-60.mjs",
     "verify:direct-wh-questions": "node scripts/verify-own-direct-wh-questions-60.mjs",
-    "verify:direct-wh-object-time": "node scripts/verify-own-direct-wh-object-time-60.mjs"
+    "verify:direct-wh-object-time": "node scripts/verify-own-direct-wh-object-time-60.mjs",
+    "verify:counterfactual-hypothetical": "node scripts/verify-own-counterfactual-hypothetical-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

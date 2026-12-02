@@ -578,3 +578,8 @@
 - La capa temporal ya no puede elevar a relación candidata una pareja donde el evento anterior o el actual no sea afirmativo. Los estados hipotético, modal, interrogativo y ambiguo fuerzan `status: ambiguous`; se conserva el marcador temporal y su etiqueta tentativa, pero no se afirma que los eventos ocurrieron.
 - Se añadieron seis escenarios sintéticos para probar hipótesis/modalidad/pregunta en ambos extremos de la relación, más un caso afirmativo de control. Esta mejora conecta las capas COMPRENSIÓN-30: interpretación de oración y razonamiento temporal.
 - La regla no resuelve alcance sintáctico, cronología absoluta ni causalidad. Commits `71c0331bdfc1c9d4011f800c1c7bfbb89fdb3c74` y `144ee09e260029110234cc10802281a0d9ec46a9`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — ambigüedad del acontecimiento de referencia
+
+- La selección del acontecimiento anterior más cercano sigue siendo una heurística local. Si el texto contiene más de un acontecimiento previo, el módulo registra la relación con el antecedente más cercano como referencia provisional y la marca ambigua. No afirma que el marcador se refiera necesariamente a ese antecedente.
+- Prueba sintética añadida para dos antecedentes previos y un evento posterior. No resuelve referencias entre capítulos, recuerdos, líneas temporales múltiples ni relaciones discursivas de largo alcance. Commits `7fdf80047da2172181d0c35e5b3355bf7ac92e76` y `9382839f7aacb76f90f79622a3084bb03d1f9993`. Ejecución de pruebas pendiente; CI no confirmado.

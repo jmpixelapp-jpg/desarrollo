@@ -47,4 +47,4 @@ Comandos de validación:
 
 DATA-68 es contenido original asistido por IA. No es escritura humana ni gold y no se reclama revisión dialectal nativa. No eleva G-DATA-30/G-EXTRACT-30 y no habilita interpretación narrativa. El trabajo permanece dentro de `2/`.
 
-**CI DATA-68:** pendiente.
+**CI DATA-68:** Run [46841376213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841376213), commit `349db526b31e2eb1e83e0693806742dc88d01345`: typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. El workflow general finalizó en failure por el build independiente de Carpeta 3; sus pruebas y la integración real 2→3 quedaron omitidas.

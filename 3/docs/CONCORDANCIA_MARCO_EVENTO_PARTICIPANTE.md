@@ -44,3 +44,8 @@ El consumidor de concordancia no confía únicamente en el tipo ni en los contad
 - recuento de participantes expresados, recalculado desde los marcos recibidos.
 
 Se añadieron regresiones sintéticas para contadores manipulados, identidad/idioma discordantes y evidencia fuera del tramo proposicional. El contrato de integración de marcos sigue en 0.1.0; esta defensa adicional se aplica al consumidor de concordancia 0.2.0.
+
+
+## Procedencia completa de la concordancia
+
+La auditoría encontró que `EventFrameParticipantConcordance.annotationOrigins` copiaba únicamente las procedencias del puente evento-participante y omitía `frame.annotationOrigin`. Eso podía hacer que una concordancia pareciera íntegramente humana aunque el marco fuera sintético. Ahora cada resultado reúne las procedencias del puente y del marco; los contadores sintético/humano se calculan sobre ambas fuentes. Se añadieron tres regresiones sintéticas para ambas direcciones de mezcla y para el caso íntegramente humano. Esta corrección mejora la trazabilidad de procedencia, no valida el contenido lingüístico de las anotaciones.

@@ -34,3 +34,22 @@ test("rejects event entity report from another document",()=>{const r=input();r.
 
 test("combines narrative mention and dependency provenance",()=>{const r=input([eventLink({annotationOrigin:"human-authored"})],[depLink({annotationOrigins:["synthetic-test"]})]);const out=bridgeMultilingualEventsToParticipants(r);assert.deepEqual(out.links[0].annotationOrigins,["human-authored","synthetic-test"]);assert.equal(out.counts.syntheticLinks,1);assert.equal(out.counts.humanAuthoredLinks,0);});
 test("rejects narrative event link without explicit mention provenance",()=>{const e=eventLink();delete e.annotationOrigin;assert.throws(()=>bridgeMultilingualEventsToParticipants(input([e])));});
+
+test("indexes exact event-entity dependency joins across a large document",()=>{
+ const count=1200,text=Array.from({length:count},()=>"Ana").join(" ");
+ const whole=ev(0,text.length,text);
+ const events=[],dependencies=[];
+ for(let i=0;i<count;i++){
+  const start=i*4,mention=ev(start,start+3,"Ana");
+  events.push(eventLink({eventId:"evt"+i,entityId:"entity"+i,eventEvidence:whole,mentionEvidence:mention}));
+  dependencies.push(depLink({mentionId:"m"+i,entityId:"entity"+i,propositionId:"prop"+i,
+   participantId:"part"+i,dependencyRelationId:"rel"+i,mentionEvidence:mention}));
+ }
+ const report=bridgeMultilingualEventsToParticipants(input(events,dependencies));
+ assert.equal(report.counts.links,count);
+ assert.equal(report.counts.unmatchedEventLinks,0);
+ assert.equal(report.counts.unmatchedDependencyLinks,0);
+ assert.equal(report.links.length,count);
+ assert.equal(report.links[0].participantId,"part0");
+ assert.equal(report.links[count-1].participantId,"part"+(count-1));
+});

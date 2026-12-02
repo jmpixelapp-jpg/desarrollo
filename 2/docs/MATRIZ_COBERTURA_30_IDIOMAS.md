@@ -7,18 +7,22 @@
 **Secuencia de Carpeta 2:** perfil ejecutable por idioma → extracción de señales desde texto fuente → adquisición integral evaluada con textos autorizados, variantes, anotación, revisión y métricas. No hay puerta previa de otra carpeta para el desarrollo de 2/. Ver [PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md](PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
 
 **Estado de corte documentado al 2026-12-02:**
-- PROFILE-30: **30/30 perfiles propios implementados y consumidos por los extractores** (DATA-40).
-- PROFILE-CHECK-30: prueba técnica de escritura esperada en 30/30 códigos base; no es corpus empírico.
-- G-EXTRACT-30: **0/30** con adquisición integral acreditada con corpus humano/gold, anotación y métricas.
+- PROFILE-30: **30/30 perfiles propios** implementados y consumidos por los extractores (DATA-40).
+- PROFILE-CHECK-30: pruebas técnicas de escritura, dirección y estrategia de unidades en 30/30 códigos base; fixtures sintéticos, no corpus empírico.
+- RUNTIME-30 (adquisición superficial por DAG, códigos base): **30/30 OPERATIVO** con DATA-52 y CI del mismo snapshot.
 - G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
-- G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.
-- Interpretación: **BLOQUEADA** hasta que ambas puertas estén aprobadas en 30/30.
+- G-EXTRACT-30 integral: **0/30** con corpus humano/gold, anotación, revisión competente y métricas por idioma/variante/familia.
+- Interpretación: **BLOQUEADA** hasta que G-DATA-30 y G-EXTRACT-30 estén aprobadas individualmente en 30/30.
 
 ## 0.1. Nuevo seguimiento de funcionamiento real — RUNTIME-30
 
 **Orden del propietario:** hacer que el programa trabaje efectivamente con los 30 idiomas, no solo que admita sus códigos. El criterio de inclusión, el orden de implementación y las reglas permanentes están definidos en [PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md](PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
 
-**Corte 2026-12-01: RUNTIME-30 = 0/30 aceptados.** Inglés, español y portugués tienen prototipos parciales, pero no cumplen todavía el recorrido integrado y específico necesario para sumar. Los otros 27 están pendientes de demostración funcional integrada. Esta cifra no contradice que los módulos compartidos acepten los 30 códigos: aceptación de tipo no es soporte operativo.
+**Corte 2026-12-02: RUNTIME-30 = 30/30 para el recorrido técnico de adquisición de superficie en los códigos base.** DATA-52 conecta el observador a la ejecución DAG, consume los 30 perfiles base de DATA-40 y produce señales por documento. Esta cifra tiene alcance explícito: no acredita reglas completas para los 97 tags BCP 47, corpus humano ni extracción narrativa integral.
+
+El test de ejecución procesa una muestra por cada código base y comprueba perfil de script/dirección, escritura observada compatible, estrategia de unidades por idioma, capas concretas de observación y spans/reconstrucción UTF-16. La CI correspondiente pasó build/typecheck, 1.019/1.019 pruebas de Área 2, auditoría técnica QA 30/97, 1.559/1.559 pruebas de Área 3 y 16/16 integraciones 2→3 en el mismo snapshot.
+
+Los tags regionales no especializados continúan con fallback explícito de reglas base/not-profiled; ocho tags chinos cuentan con una señal interna limitada de simplificado/tradicional. No declarar que las 97 variantes tienen perfil regional propio por aceptar el tag.
 
 Un idioma suma RUNTIME-30 cuando el programa procesa entrada de ese idioma por el recorrido integrado, ejecuta reglas específicas de escritura/variante, extrae señales concretas, preserva spans/offsets UTF-16, declara omisiones y límites, tiene pruebas individuales y de integración, y pasa build/typecheck/tests en el mismo commit. Una prueba que solo reconstruye el texto o confirma que el código es aceptado no basta.
 
@@ -27,38 +31,48 @@ RUNTIME-30 mide implementación operativa de ingeniería. No sustituye G-DATA-30
 
 | N.º | Idioma | Código base | RUNTIME-30: funcionamiento integrado | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
 |---:|---|---|---|---|---|---|
-| 1 | Inglés | `en` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 2 | Chino mandarín | `zh` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 3 | Español | `es` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 4 | Francés | `fr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 5 | Alemán | `de` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 6 | Ruso | `ru` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 7 | Japonés | `ja` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 8 | Portugués | `pt` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 9 | Italiano | `it` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 10 | Árabe | `ar` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 11 | Coreano | `ko` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 12 | Neerlandés (holandés) | `nl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 13 | Hindi | `hi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 14 | Bengalí | `bn` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 15 | Urdu | `ur` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 16 | Turco | `tr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 17 | Polaco | `pl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 18 | Sueco | `sv` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 19 | Persa (farsi) | `fa` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 20 | Indonesio | `id` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 21 | Vietnamita | `vi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 22 | Griego | `el` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 23 | Hebreo | `he` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 24 | Ucraniano | `uk` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 25 | Rumano | `ro` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 26 | Checo | `cs` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 27 | Tailandés | `th` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 28 | Danés | `da` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 29 | Noruego | `no` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 30 | Tamil | `ta` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 1 | Inglés | `en` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 2 | Chino mandarín | `zh` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 3 | Español | `es` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 4 | Francés | `fr` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 5 | Alemán | `de` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 6 | Ruso | `ru` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 7 | Japonés | `ja` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 8 | Portugués | `pt` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 9 | Italiano | `it` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 10 | Árabe | `ar` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 11 | Coreano | `ko` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 12 | Neerlandés (holandés) | `nl` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 13 | Hindi | `hi` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 14 | Bengalí | `bn` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 15 | Urdu | `ur` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 16 | Turco | `tr` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 17 | Polaco | `pl` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 18 | Sueco | `sv` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 19 | Persa (farsi) | `fa` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 20 | Indonesio | `id` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 21 | Vietnamita | `vi` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 22 | Griego | `el` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 23 | Hebreo | `he` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 24 | Ucraniano | `uk` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 25 | Rumano | `ro` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 26 | Checo | `cs` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 27 | Tailandés | `th` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 28 | Danés | `da` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 29 | Noruego | `no` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 30 | Tamil | `ta` | OPERATIVO (DATA-52: superficie base) | PENDIENTE | PENDIENTE | BLOQUEADA |
 
 **Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
+
+## DATA-52 — ejecución DAG de adquisición superficial en los 30 códigos base (2026-12-02)
+
+**Estado técnico:** OPERATIVO 30/30 para la adquisición superficial. El handler nativo `source-surface-acquisition` recibe snapshots explícitos por proyecto/documento/revisión/idioma/tag, invoca los siete observadores de superficie y produce `narrative.source-surface-observations` versionado con resultados por documento. El contrato nuevo es local a Área 2 y no ensancha el `EngineLanguage` legacy ni cambia contratos de otras áreas.
+
+Las siete capas son: escritura/dirección y rangos; grafemas; estructura; unidades textuales; límites de cita; secuencias numéricas y puntuación. Los resultados incluyen offsets UTF-16, advertencias, omisiones y parcialidad por documento. Los perfiles base difieren por escritura y estrategia (por ejemplo, sílabas vietnamitas, eojeol coreano y candidatos provisionales CJK/Thai). La comparación de idioma es contrastiva con una etiqueta declarada, no detección automática.
+
+**CI del mismo HEAD:** `40ec48c16b009675a95efe5e849bf936deb0fabb`, [run 46819483897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819483897): typecheck/build 2 y 3 success; 1.019/1.019 pruebas de 2; auditoría QA 30/97 success; 1.559/1.559 pruebas de 3; integración real 2→3 16/16 success.
+
+**No sumar a esta cifra:** la prueba utiliza fixtures técnicos sintéticos, no corpus humano. El soporte regional especializado no abarca todos los 97 tags; los tags no desarrollados quedan en fallback explícito. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30 y la interpretación sigue BLOQUEADA. La ruta 30/30 demuestra funcionamiento de la capa de adquisición superficial, no calidad lingüística integral, recursos reales ni validación gold.
 
 ## 0.0 Subcapacidad DATA-01 — estructura superficial del documento
 

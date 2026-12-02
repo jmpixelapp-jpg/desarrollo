@@ -14,6 +14,7 @@ const snapshot = {
 
 function evidence(surface, start, overrides = {}) {
   return {
+    projectId: snapshot.projectId,
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     start,
@@ -264,4 +265,36 @@ test("documents that UTF-16 gap is not sentence or discourse distance", () => {
     text.indexOf("Ella") - (text.indexOf("Ana") + "Ana".length));
   assert.ok(result.limitations.some(item => item.includes("no equivale a distancia entre oraciones")));
   assert.ok(result.limitations.some(item => item.includes("saliencia discursiva")));
+});
+
+
+test("rejects evidence from another project or without project identity", () => {
+  const wrongProject = finding();
+  wrongProject.value.pronounEvidence.projectId = "other-project";
+  assert.throws(() => adapt(discovery([wrongProject])), /snapshot exacto/u);
+
+  const missingProject = finding();
+  delete missingProject.value.candidates[0].mentionEvidence.projectId;
+  assert.throws(() => adapt(discovery([missingProject])), /snapshot exacto/u);
+});
+
+test("rejects evidence offsets that split a Unicode surrogate pair", () => {
+  const unicodeText = "😀Ella respondió.";
+  const unicodeSnapshot = { ...snapshot, text: unicodeText };
+  const pronounStart = unicodeText.indexOf("Ella");
+  const mention = {
+    entityId: "emoji-name", entityKind: "character",
+    mention: { entityId: "emoji-name", entityKind: "character", matchedForm: unicodeText.slice(0, 1), matchType: "canonical-name" },
+    mentionEvidence: { projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision, start: 0, end: 1, excerpt: unicodeText.slice(0, 1) },
+    pronounEvidence: { projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision, start: pronounStart, end: pronounStart + 4, excerpt: "Ella" },
+    distanceInUtf16: pronounStart - 1,
+    grammaticalCompatibility: "not-assessed"
+  };
+  const item = finding("candidate", { candidates: [mention] });
+  item.value.pronounEvidence = mention.pronounEvidence;
+  item.value.pronoun = "Ella";
+  item.evidence = [mention.mentionEvidence, mention.pronounEvidence];
+  assert.throws(() => adaptNarrativePronounAntecedents({
+    snapshot: unicodeSnapshot, discovery: discovery([item])
+  }), /snapshot exacto/u);
 });

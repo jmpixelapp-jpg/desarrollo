@@ -1,0 +1,49 @@
+# OWN-BASE-CONDITIONAL-RELATIVE-CLAUSES-60 — contenido original para 30 idiomas
+
+**Fecha:** 2026-12-02  
+**Rama:** `main`  
+**Archivo:** `data/own-language-packs/drafts/own-original-conditional-relative-clauses-60-v0.1.0.jsonl`  
+**Estado:** borradores originales asistidos por IA (`candidate`), fuera de paquetes activos.
+
+## Contenido incorporado
+
+Se añadieron **60 registros**, exactamente dos por cada uno de los 30 idiomas base:
+
+| Fenómeno | Registros | Cobertura |
+|---|---:|---:|
+| Condicional abierto (no contrafactual) | 30 | 30/30 |
+| Cláusula relativa restrictiva | 30 | 30/30 |
+| **Total** | **60** | **30/30 idiomas** |
+
+Cada oración fue compuesta para su lengua objetivo. No se usó una frase pivote traducida en serie ni se incorporó material de corpus o de terceros.
+
+## Anotación y contrato
+
+Cada fila incluye idioma/tag, nombre, escritura ISO 15924, dirección, ID, familia, clase, relación, concepto, oración, spans y procedencia.
+
+- **Condicional abierto:** se anotan la cláusula condicionante, el marcador explícito o morfológico y la consecuencia. No representa una condición contrafactual ni una regla universal de la lengua.
+- **Relativa restrictiva:** se anota la cláusula que restringe la referencia y su antecedente nominal. Se conserva el orden prenominal o posnominal de la lengua.
+
+Todos los offsets se calculan y verifican en unidades UTF-16 de JavaScript sobre la oración literal. Los metadatos RTL se preservan para árabe, persa, hebreo y urdu; también se conservan las escrituras múltiples declaradas para japonés y coreano.
+
+## Verificación reproducible
+
+- Verificador: `scripts/verify-own-conditional-relative-clauses-60.mjs`
+- Pruebas: `tests/own-conditional-relative-clauses-60.test.mjs`
+- Comando: `npm run verify:conditional-relative`
+- Filas JSONL: 60
+- IDs únicos: 60
+- Oraciones únicas: 60
+- Cobertura: 30/30 idiomas
+- Spans comprobados: cláusula, marcador, consecuencia, relativa y antecedente
+- Pruebas de regresión: cobertura, metadatos de escritura/dirección, offsets UTF-16, orden relativo, procedencia y corrupción deliberada
+
+## Límites
+
+Son borradores originales asistidos por IA, no corpus humano/empírico, no datos gold, no material revisado por hablantes nativos, no traducciones certificadas y no recursos integrados. La verificación estructural demuestra consistencia del archivo, unicidad y offsets; **no** demuestra naturalidad, gramaticalidad preferida, aceptabilidad dialectal ni análisis correcto en cada lengua. Es necesaria revisión competente por idioma y variante, además de revisión de derechos y privacidad.
+
+El lote suma únicamente CONTENIDO-30. No cambia DATA-30, G-DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. No modificar Carpetas 2 o 3.
+
+## CI
+
+La ejecución de type-check/build, suite y el workflow global debe documentarse únicamente después de observar el resultado del commit exacto. Hasta entonces, el estado de CI queda pendiente.

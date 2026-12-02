@@ -2,7 +2,7 @@ import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import type {PropositionEntityBridgeReport} from "./multilingual-proposition-entity-bridge.js";
 import type {MultilingualDependencyRelationReport} from "./multilingual-dependency-relation-audit.js";
 
-export const MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION="0.2.0" as const;
+export const MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION="0.3.0" as const;
 export interface EntityDependencyLink {
  readonly mentionId:string;readonly entityId:string;readonly propositionId:string;
  readonly participantId:string;readonly dependencyRelationId:string;readonly mentionEvidence:TextEvidence;

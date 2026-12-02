@@ -1956,3 +1956,12 @@ Se amplió DATA-47 con `--store-private-intake`. Tras validar el manifiesto y ex
 La suite verifica ahora las **30 lenguas y los 97 tags** (tres documentos estructurales por variante) y una recepción persistente real en un workspace temporal: 194 slots preparados, un slot recibido, preflight pending-human-review y rechazo de segunda escritura. Todas las muestras son sintéticas de QA.
 
 GitHub Actions [46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466), snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: typecheck/build de Área 2 success, **993/993 pruebas pass**, auditoría QA 30/97 success. La integración completa falla solo en Carpeta 3 (`TS1127` en `3/src/narrative-event-entity-linking.ts:38`), fuera del alcance. Los datos de prueba fueron temporales: el intake productivo sigue sin documentos humanos acreditados; G-DATA-30 0/30 y G-EXTRACT-30 0/30.
+
+### Revalidación de Área 2 en HEAD posterior — 2026-12-02
+
+La ejecución [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811853566), sobre el HEAD `c89e4de91f329f5c1624a43b6fd80adfb8e6ba39`, volvió a confirmar:
+- Typecheck/build independiente de `2/`: success.
+- Suite de `2/`: **993 tests, 993 pass, 0 fail, 0 skipped**.
+- Auditoría del piloto QA 30 idiomas/97 variantes: success.
+
+La integración de `2/` con `3/` no terminó porque el typecheck de `3/` falló en módulos ajenos a esta entrega (`narrative-document-continuity.ts`, `narrative-pronoun-continuity-context.ts`, `narrative-pronoun-dialogue-bridge.ts` y `narrative-pronoun-event-context.ts`). No se modificó `3/`. Esta evidencia confirma el estado de Área 2 en un HEAD posterior; no acredita corpus humano productivo. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.

@@ -7,7 +7,6 @@ import {
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
 import { assessDeclaredSourceScriptTagFit, type SourceLanguageFitResult, type SourceScriptTagFitResult, type SourceScriptTagFitStatus } from "./source-language-acquisition-profiles.js";
-import type { SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
   from "./source-punctuation-observations.js";
 import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
@@ -148,6 +147,7 @@ interface ObservedBatchDocument {
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
   readonly partialFamilies: readonly SourceAcquisitionFamily[];
   readonly languageFit: SourceLanguageFitResult;
+  readonly scriptTagFit: SourceScriptTagFitResult;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly warningCount: number;

@@ -605,3 +605,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-109 — transferencia y recepción (2026-12-02)
 
 `own-original-transfer-receipt-60-v0.1.0.jsonl` contiene 60 registros candidate: una perspectiva de entrega y otra de recepción por cada uno de los 30 idiomas base. Los roles se marcan en spans superficiales UTF-16. Son borradores propios asistidos por IA, sin corpus externo, no empíricos, no gold y no integrados. Revisión nativa, regional, cultural, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_TRANSFER_RECEIPT_60.md`.
+
+
+## DATA-110 — gestión de turnos conversacionales (2026-12-02)
+
+`own-original-turn-management-60-v0.1.0.jsonl` contiene dos actos candidatos en cada uno de los 30 idiomas base: una respuesta de escucha activa sin reclamar explícitamente el turno y una fórmula para pedir espacio y completar la intervención actual. Los spans se calculan en UTF-16. Borradores propios asistidos por IA, no corpus empírico ni gold, fuera de paquetes funcionales; revisión nativa, pragmática regional, cultura, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_TURN_MANAGEMENT_60.md`.

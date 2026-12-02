@@ -3273,3 +3273,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **CI global:** el workflow completo figura en failure por el build independiente de Carpeta 3; esto es ajeno a la carpeta 2. La suite y auditoría de Carpeta 2 sí concluyeron correctamente. No modificar Carpeta 3 para corregirlo.
 - **Límites:** no se elevan G-DATA-30/G-EXTRACT-30; no se habilita intake productivo ni se inicia interpretación. Solo carpeta `2/`.
 - **Siguiente lote:** DATA-71, segunda narración extensa original de tres párrafos para cada tag.
+
+## 2026-12-02 — DATA-71: segunda narración extensa original para los 97 tags
+
+- **Datos añadidos:** 97 narraciones extensas originales, una segunda por cada tag; 30 códigos base y 67 variantes regionales. Cada texto tiene tres párrafos y fue compuesto directamente en el idioma/tag, sin traducir la narración anterior ni una semilla compartida.
+- **Archivo:** `data/original-written-corpus-30/written-corpus-30-data71.jsonl`, noveno shard JSONL. Cada registro tiene document ID y source ID propios, script, dirección, partición y variante del catálogo.
+- **Preflight de datos:** 97 registros; 30 base + 67 regionales; 97 tags distintos; 97 textos únicos; 97 IDs de documento y 97 IDs de fuente únicos; tres párrafos en 97/97 narraciones; cero colisiones de texto con los 1.261 registros existentes.
+- **Nuevo alcance:** 1.358 escritos únicos; 420 base + 938 regionales; catorce documentos por tag; 1.067 literarios y 291 dialogales. Cada tag tiene dos narraciones extensas y ambas cuentan con tres párrafos.
+- **Código:** el preparador lee nueve shards, registra `original-long-form-2` y `original-variant-long-form-2`, exige 14 documentos por tag y calcula `longFormStructure` para 194 narraciones, dos por tag, con tres párrafos cada una.
+- **Pruebas:** el lector agrega DATA-71; la prueba de inventario exige 1.358 registros, 14 por tag y dos narraciones extensas; una prueba específica comprueba las 97 segundas narraciones, sus IDs, unicidad, tres párrafos y procedencia.
+- **Documentación:** registro maestro, README del corpus, README de Carpeta 2, instrucciones operativas, estado de Fase 2, matriz de cobertura, índice, ficha DATA-71 y bitácora.
+- **Versión:** paquete Área 2 0.36.0.
+- **Validación:** CI DATA-71 pendiente en el commit que integra todos los cambios. No afirmar procesamiento completo hasta verificar build/typecheck, suite y auditoría QA 30/97 de Carpeta 2.
+- **Procedencia y límites:** contenido original asistido por IA, no autoría humana/no gold, sin terceros ni traducción reutilizada; no se elevan G-DATA-30/G-EXTRACT-30, no se habilita intake productivo y no se inicia interpretación. No modificar carpetas 1/ ni 3/.

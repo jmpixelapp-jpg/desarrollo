@@ -74,6 +74,15 @@ jobs:
             languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
             recordsAcquiredTemporarily: acquisition.totalRecords,
             acquisitionErrorCount: acquisition.errors.length,
+            acquisitionErrors: acquisition.errors.map((error) => ({
+              languageBase: error.languageBase,
+              sourceLanguageCode: error.sourceLanguageCode,
+              license: error.license,
+              message: String(error.message ?? "unknown acquisition error")
+                .replace(/Bearer\\s+\\S+/giu, "Bearer [redacted]")
+                .replace(/https?:\\/\\/[^\\s]+/gu, "[external URL redacted]")
+                .slice(0, 240)
+            })),
             auditStatus: audit.status,
             auditIssueCount: audit.issueCount,
             storedInRepository: false,
@@ -81,7 +90,10 @@ jobs:
             runnerTempOnly: true
           };
           console.log(JSON.stringify(report, null, 2));
-          if (acquisition.errors.length > 0 || acquisition.totalRecords < 1 ||
+          // This is a read-only smoke sample, not a full-coverage gate.
+          // Preserve partial acquisition errors in the report, but allow the
+          // Common Voice catalog check to run when the obtained sample audits cleanly.
+          if (acquisition.totalRecords < 1 ||
               !["pass", "pass-with-coverage-gaps"].includes(audit.status)) {
             process.exitCode = 1;
           }

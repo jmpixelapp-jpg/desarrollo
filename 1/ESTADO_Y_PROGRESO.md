@@ -2420,3 +2420,15 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - **Prevalidación:** 60 filas, 30/30 idiomas, 60 IDs únicos, 30 por clase y subcadenas que coinciden con sus offsets UTF-16. Node/npm, pruebas y CI para este lote no se han ejecutado desde el entorno de edición.
 - **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y no integrado.
 - **Siguiente lote:** 60 ejemplos de relaciones espaciales, trayectorias y localización.
+
+
+## OWN-BASE-SPATIAL-PATH-60 — contenido original en 30 idiomas (2026-12-01)
+
+- **Datos:** `data/own-language-packs/drafts/own-original-spatial-path-60-v0.1.0.jsonl`.
+- **Cobertura:** 60 registros; 30 idiomas base; 30 relaciones locativas estáticas y 30 trayectorias de movimiento.
+- **Anotación:** entidad localizada/marcador/referencia espacial; actor/origen/recorrido/meta; spans UTF-16, tags, escritura y dirección.
+- **IDs:** 60 nuevos y únicos, espacio `own-base-ext12-{code}-...`.
+- **Soporte:** verificador `scripts/verify-own-spatial-path-60.mjs`, cuatro pruebas `tests/own-spatial-path-60.test.mjs`, comando `npm run verify:spatial-path`, ficha `docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`.
+- **Prevalidación:** 60 filas, 30/30 idiomas, IDs únicos y subcadenas que coinciden con spans UTF-16. Node/npm, pruebas y CI para este lote todavía deben ejecutarse.
+- **Estado:** borradores asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración.
+- **Siguiente lote:** 60 ejemplos de cláusulas relativas y completivas.

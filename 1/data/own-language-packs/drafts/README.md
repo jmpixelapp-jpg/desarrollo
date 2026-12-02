@@ -595,3 +595,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-107 — Aspecto progresivo y habitual (2026-12-02)
 
 `own-original-aspect-progressive-habitual-60-v0.1.0.jsonl` incorpora 60 borradores originales IA: una lectura en curso y una habitual por idioma base. Ficha `docs/OWN_ORIGINAL_ASPECT_PROGRESSIVE_HABITUAL_60.md`; verificación `npm --prefix 1 run verify:aspect-progressive-habitual`. No corpus empírico ni gold; revisión humana pendiente, sin integración.
+
+
+## DATA-108 — Cantidad numérica exacta y aproximada (2026-12-02)
+
+`own-original-exact-approximate-quantity-60-v0.1.0.jsonl` añade 60 borradores originales IA: una cantidad exacta y una aproximada por idioma base. Ficha `docs/OWN_ORIGINAL_EXACT_APPROXIMATE_QUANTITY_60.md`; verificación `npm --prefix 1 run verify:exact-approximate-quantity`. Revisión humana pendiente; no corpus empírico ni gold, sin integración.

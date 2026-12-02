@@ -125,3 +125,8 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Derivación y subordinación condicional — 30 idiomas (2026-12-01)
 
 `own-original-derivation-conditional-60-v0.1.0.jsonl` contiene 60 registros: 30 de derivación/formación de palabras y 30 de subordinación condicional. Incluye ejemplos redactados en los 30 idiomas base, spans sintácticos UTF-16 y estados de revisión pendientes. Recuperado de `main`; filas, códigos, IDs y offsets verificados. Bytes: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. No es corpus humano, gold ni recurso integrado. Ficha: `docs/OWN_ORIGINAL_DERIVATION_CONDITIONAL_60.md`.
+
+
+## Cláusulas relativas y complementos oracionales — 30 idiomas (2026-12-01)
+
+`own-original-relative-complement-60-v0.1.0.jsonl` añade 60 registros sintácticos originales: una cláusula relativa y un complemento oracional por cada idioma base. Las filas anotan cabeza/cláusula/relativizador o predicado matriz/complemento/complementizador, con offsets UTF-16. El archivo publicado en `main` se verificó: 60 filas, 60 IDs, 30 códigos, dos por código, offsets exactos. Tamaño: 83336 bytes UTF-8; SHA-256: `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d`. Borradores asistidos por IA, sin integración, no corpus humano ni gold; revisión lingüística, derechos y privacidad pendientes. Ficha: `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.

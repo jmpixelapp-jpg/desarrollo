@@ -83,7 +83,7 @@ test("mantiene el modo escritura-base en idiomas sin marcadores candidatos", () 
     const result = assessDeclaredSourceLanguageOrthographicEvidence(language, text);
     assert.equal(result.status, "script-profile-only", language);
     assert.equal(result.observedMarkerCount, 0, language);
-    assert.deepEqual(result.observedMarkerCodePoints, [], language);
+    assert.deepEqual(result.matchedMarkerCodePoints, [], language);
   }
 });
 
@@ -92,10 +92,10 @@ test("distingue presencia de marcadores de ausencia en perfiles con candidatos",
   const negative = assessDeclaredSourceLanguageOrthographicEvidence("es", "El libro está aquí.");
   assert.equal(positive.status, "markers-observed");
   assert.equal(positive.observedMarkerCount, 1);
-  assert.deepEqual(positive.observedMarkerCodePoints, [0x00f1]);
+  assert.deepEqual(positive.matchedMarkerCodePoints, [0x00f1]);
   assert.equal(negative.status, "no-marker-observed");
   assert.equal(negative.observedMarkerCount, 0);
-  assert.deepEqual(negative.observedMarkerCodePoints, []);
+  assert.deepEqual(negative.matchedMarkerCodePoints, []);
 });
 
 test("registra marcadores candidatos repetidos y limita la salida a señales", () => {
@@ -104,7 +104,7 @@ test("registra marcadores candidatos repetidos y limita la salida a señales", (
   assert.equal(result.status, "markers-observed");
   assert.equal(result.observedMarkerCount, 3);
   assert.equal(result.distinctObservedMarkerCount, 2);
-  assert.deepEqual(result.observedMarkerCodePoints, [0x00f1, 0x00d1]);
+  assert.deepEqual(result.matchedMarkerCodePoints, [0x00f1, 0x00d1]);
   assert.equal(JSON.stringify(result).includes(text), false);
 });
 
@@ -114,7 +114,7 @@ test("la evaluación por variante incorpora evidencia ortográfica de idioma bas
   assert.equal(result.baseLanguageOrthographicEvidence.language, "es");
   assert.equal(result.baseLanguageOrthographicEvidence.profileId, "es-latin-candidates-v1");
   assert.equal(result.baseLanguageOrthographicEvidence.status, "markers-observed");
-  assert.deepEqual(result.baseLanguageOrthographicEvidence.observedMarkerCodePoints, [0x00f1]);
+  assert.deepEqual(result.baseLanguageOrthographicEvidence.matchedMarkerCodePoints, [0x00f1]);
 });
 
 test("rechaza idiomas y entradas no válidos sin alterar ni normalizar texto", () => {

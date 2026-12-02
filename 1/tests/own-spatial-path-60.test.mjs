@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import test from "node:test";
+import {BASE_LANGUAGES,validateOwnSpatialPath60} from "../scripts/verify-own-spatial-path-60.mjs";
+const DATA=resolve(dirname(fileURLToPath(import.meta.url)),"../data/own-language-packs/drafts/own-original-spatial-path-60-v0.1.0.jsonl");
+const source=await readFile(DATA,"utf8");
+test("60 spatial and path records cover all 30 base languages",()=>{const rows=validateOwnSpatialPath60(source);assert.equal(rows.length,60);assert.equal(BASE_LANGUAGES.length,30);assert.equal(rows.filter(r=>r.sampleKind==="static-spatial-relation").length,30);assert.equal(rows.filter(r=>r.sampleKind==="motion-path-source-route-goal").length,30);});
+test("validator rejects a corrupted spatial-landmark span",()=>{const a=source.trimEnd().split("\n");const r=JSON.parse(a[0]);r.spatialLandmark.startUtf16+=1;a[0]=JSON.stringify(r);assert.throws(()=>validateOwnSpatialPath60(a.join("\n")+"\n"),/wrong UTF-16 substring/);});
+test("validator rejects a missing language record",()=>{const a=source.trimEnd().split("\n");a.pop();assert.throws(()=>validateOwnSpatialPath60(a.join("\n")+"\n"),/expected exactly 60/);});
+test("validator rejects a path with route and goal reversed",()=>{const a=source.trimEnd().split("\n");const i=a.findIndex(x=>JSON.parse(x).sampleKind==="motion-path-source-route-goal");const r=JSON.parse(a[i]);[r.pathPhrase,r.goalPhrase]=[r.goalPhrase,r.pathPhrase];a[i]=JSON.stringify(r);assert.throws(()=>validateOwnSpatialPath60(a.join("\n")+"\n"),/path components must follow/);});

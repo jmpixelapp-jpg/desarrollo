@@ -335,3 +335,8 @@ Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI del lote duración/deadline — 2026-12-02
 
 Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820813689) SUCCESS: Área 1 1244/1244; Área 2 1019/1019; Área 3 1570/1570; integración 23/23. Los cuatro tests del lote pasaron. El material sigue candidate, con revisión lingüística competente, derechos y privacidad pendientes.
+
+
+## Borrador original de cohesión referencial — 2026-12-02
+
+Se añadió `own-original-anaphora-cataphora-60-v0.1.0.jsonl`: 60 ejemplos, una referencia anafórica y una catafórica por cada idioma base (30/30). Incluye spans UTF-16 para la expresión referencial y el referente, y distingue si el referente aparece antes o después. Ver `docs/OWN_ORIGINAL_ANAPHORA_CATAPHORA_60.md`; validar con `npm --prefix 1 run verify:anaphora-cataphora`. Borradores asistidos por IA, sin revisión lingüística competente, derechos o privacidad aprobados; fuera de los manifiestos activos y sin integración al runtime.

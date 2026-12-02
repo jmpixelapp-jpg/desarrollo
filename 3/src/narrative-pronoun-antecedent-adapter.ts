@@ -141,6 +141,7 @@ function adaptFinding(
   }
   const candidates: NarrativePronounCandidate[] = [];
   const seen = new Set<string>();
+  const seenMentionRanges = new Set<string>();
   for (let candidateIndex = 0; candidateIndex < value.candidates.length; candidateIndex += 1) {
     const candidate = value.candidates[candidateIndex];
     if (!isRecord(candidate) || !isRecord(candidate.mention)) {
@@ -161,6 +162,11 @@ function adaptFinding(
     if (seen.has(candidate.entityId)) throw new RangeError("El hallazgo repite un candidato de personaje.");
     seen.add(candidate.entityId);
     const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
+    const mentionRangeKey = JSON.stringify([mentionEvidence.start, mentionEvidence.end]);
+    if (seenMentionRanges.has(mentionRangeKey)) {
+      throw new RangeError("Dos identidades candidatas distintas reclaman la misma aparición textual.");
+    }
+    seenMentionRanges.add(mentionRangeKey);
     const candidatePronounEvidence = adaptEvidence(
       candidate.pronounEvidence, snapshot, "candidate.pronounEvidence"
     );

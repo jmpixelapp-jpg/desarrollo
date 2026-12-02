@@ -362,3 +362,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:personificat
 ## CI del lote — ejecución #46822080010
 
 [Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822080010), commit `b85cd35e14c8822bc2b0f5f4c405f6907f7e2754`: Carpeta 1 type-check/build PASS y suite unitaria PASS; Carpeta 2 type-check/build y suite PASS; auditoría de paquetes, muestras base, ingesta local y auditoría QA 30 idiomas/97 variantes PASS. El workflow global terminó FAILURE por type-check/build de Carpeta 3. La suite de Carpeta 3 y la integración cruzada quedaron omitidas por ese bloqueo. El fallo es externo a Carpeta 1; no se modificaron otras áreas. CI no reemplaza revisión lingüística competente, derechos ni privacidad.
+
+
+## Entrega — OWN-BASE-CHARACTERIZATION-DIRECT-INDIRECT-60 (2026-12-02)
+
+Se añadieron 60 ejemplos candidatos originales en los 30 idiomas base: 30 de caracterización directa (atribución explícita de paciencia) y 30 de caracterización indirecta (conducta de un personaje ficticio de la que se infiere tentativamente el mismo rasgo). Archivo `data/own-language-packs/drafts/own-original-characterization-direct-indirect-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_CHARACTERIZATION_DIRECT_INDIRECT_60.md`. Cada registro incluye personaje, concepto de rasgo, evidencia y tres spans UTF-16.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:characterization-direct-indirect`. Prevalidación estructural: 60 filas, 30/30 idiomas, dos muestras por idioma, 60 IDs y oraciones únicas y 180 spans alineados. La inferencia indirecta se mantiene candidata y no exclusiva. Build/suite/CI pendientes al registrar esta nota. Revisión lingüística competente, derechos y privacidad pendientes; no corpus humano, gold ni integración a manifiestos. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

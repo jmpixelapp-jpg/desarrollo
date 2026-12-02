@@ -18,6 +18,8 @@ export interface CharacterMemoryEventInput {
   readonly memoryId: string;
   /** Acontecimiento original al que se refiere el recuerdo, si está identificado. */
   readonly sourceEventId?: string;
+  /** Identificador explícito de quien comunica o del documento fuente, si se conoce. */
+  readonly sourceId?: string;
   readonly timelineId: string;
   /** Orden temporal narrativo aportado por la fuente. */
   readonly chronologyOrder: number;
@@ -39,6 +41,7 @@ export interface CharacterMemoryReviewItem {
     | "memory-correction"
     | "memory-disputed";
   readonly eventId: string;
+  readonly sourceId?: string;
   readonly relatedEventId?: string;
   readonly eventKind: CharacterMemoryEventKind;
   readonly originKind: MemoryOriginKind;
@@ -122,6 +125,7 @@ export function auditCharacterMemoryContinuity(
     requireIdentifier(event.memoryId, "memoryId");
     requireIdentifier(event.timelineId, "timelineId");
     if (event.sourceEventId !== undefined) requireIdentifier(event.sourceEventId, "sourceEventId");
+    if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
     if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
       throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
@@ -201,7 +205,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-before-formation",
-            eventId: event.eventId,
+            eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}),
             ...(firstFormation ? { relatedEventId: firstFormation.eventId,
               relatedEvidence: Object.freeze({ ...firstFormation.evidence }) } : {}),
             eventKind: event.eventKind, originKind: event.originKind,
@@ -212,7 +216,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-after-forgetting",
-            eventId: event.eventId, relatedEventId: forgottenAt.eventId,
+            eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: forgottenAt.eventId,
             eventKind: event.eventKind, originKind: event.originKind,
             evidence: Object.freeze({ ...event.evidence }),
             relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
@@ -222,7 +226,7 @@ export function auditCharacterMemoryContinuity(
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-origin-unclassified",
-            eventId: event.eventId, eventKind: event.eventKind,
+            eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}), eventKind: event.eventKind,
             originKind: event.originKind, evidence: Object.freeze({ ...event.evidence })
           }));
         }
@@ -233,7 +237,7 @@ export function auditCharacterMemoryContinuity(
           characterId: event.characterId, memoryId: event.memoryId,
           timelineId: event.timelineId,
           reason: event.eventKind === "corrected" ? "memory-correction" : "memory-disputed",
-          eventId: event.eventId, relatedEventId: previous.eventId,
+          eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}), relatedEventId: previous.eventId,
           eventKind: event.eventKind, originKind: event.originKind,
           evidence: Object.freeze({ ...event.evidence }),
           relatedEvidence: Object.freeze({ ...previous.evidence })
@@ -259,7 +263,7 @@ export function auditCharacterMemoryContinuity(
       "La identidad del recuerdo, su origen, cronología y eventos de formación/olvido proceden de la fuente narrativa.",
       "Usar o recordar algo antes de la primera formación registrada es una señal de revisión, no prueba de error: puede existir memoria previa fuera del fragmento analizado.",
       "Un evento de olvido solo afecta a la secuencia explícita del mismo personaje, recuerdo y línea temporal; una formación posterior restablece la disponibilidad registrada.",
-      "Las etiquetas personal-experience, told-by-other, document e inference describen el origen declarado; no prueban la exactitud del recuerdo.",
+      "Las etiquetas personal-experience, told-by-other, document e inference describen el origen declarado; no prueban la exactitud del recuerdo. sourceId, si se proporciona, identifica una fuente externa declarada y no autentica su identidad ni fiabilidad.",
       "Los eventos empatados en chronologyOrder se excluyen de la secuencia de formación, olvido, uso, corrección y disputa; su cantidad se informa en excludedUnorderedEvents.",
       "Corregir o disputar un recuerdo no determina quién tiene razón, quién miente ni por qué.",
       "No se infieren recuerdos por ausencia, no se diagnostican estados psicológicos, no se comparan recuerdos entre personajes sin una identidad de acontecimiento compartida explícita y no se modifica el manuscrito."

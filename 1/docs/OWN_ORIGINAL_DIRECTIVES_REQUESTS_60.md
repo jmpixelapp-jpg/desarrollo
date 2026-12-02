@@ -81,3 +81,13 @@ Comandos:
 Cada fila declara `assistant-authored-original-draft`, redacción directa en la lengua objetivo, `translatedFrom: null`, `externalTextCopied: false` y `no-third-party-dataset-used`. La revisión por hablantes competentes, los derechos y la privacidad permanecen pendientes. Los registros son candidatos sintéticos: **no son corpus humano/empírico, gold, traducción profesional, validación nativa ni recursos aprobados**. `packageIntegration: false`; no se modificaron manifiestos.
 
 La validación estructural y de offsets no certifica naturalidad, adecuación sociolingüística, registro, dialecto ni exhaustividad. Las formas imperativas pueden variar por género, número, formalidad y relación social; estas muestras son un primer punto candidato, no una regla general de cada lengua.
+
+
+## Validación CI reproducida
+
+CI [#46802614579](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802614579), commit probado `301f8b17fbc7465acaef59f766cde124a9520bd0`:
+- Typecheck/build de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1164/1164 PASS**, 0 fallos.
+- Pasaron los cuatro tests nuevos del lote: cobertura 30/30, span UTF-16 alterado rechazado, ID duplicado rechazado y registro ausente rechazado.
+
+El workflow global terminó **FAILURE** porque el typecheck de Carpeta 3 falló; las pruebas e integración posteriores de esa área se omitieron. Este fallo no se atribuye a Carpeta 1. El lote permanece como borrador asistido por IA, sin revisión lingüística, derechos o privacidad aprobados.

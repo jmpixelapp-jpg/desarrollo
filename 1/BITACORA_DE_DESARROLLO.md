@@ -1,3 +1,11 @@
+# Bitácora de desarrollo — Carpeta 1
+
+## 2026-12-02 — DATA-110: gestión de turnos conversacionales
+
+Se incorporó `own-original-turn-management-60-v0.1.0.jsonl` con 60 borradores originales asistidos por IA: 30 backchannels candidatos y 30 fórmulas de mantenimiento del turno, cubriendo los 30 idiomas base. Se añadieron verificador, ocho pruebas, ficha de datos, comando npm y referencias en README e instrucciones. El verificador valida la cobertura, unicidad, procedencia, clasificación funcional y offsets UTF-16 del enunciado y la señal.
+
+La prevalidación de creación comprobó 60 registros, 30 idiomas y cero offsets inconsistentes. La validación Node/CI de este lote todavía debe ejecutarse; no se declara PASS anticipadamente. El lote no es corpus humano/empírico, gold ni integrado. Revisión nativa, pragmática regional, cultural, derechos y privacidad pendientes.
+
 ## 2026-11-30 — Segunda CI exitosa del adaptador DOCX 1.1.0
 
 - **Workflow:** [Cross-area contract integration #46469633686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469633686), resultado `success` sobre el snapshot `5ad3a6a874555890370c23866441323ac7b70029`.

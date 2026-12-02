@@ -292,7 +292,7 @@ test("rejects observed name forms that are not present in the exact continuity o
 
 test("publishes the revised pronoun continuity context contract version", () => {
   const result = buildNarrativePronounContinuityContext({ continuity: continuity(), references: [] });
-  assert.equal(result.version, "0.2.0");
+  assert.equal(result.version, "0.3.0");
 });
 
 

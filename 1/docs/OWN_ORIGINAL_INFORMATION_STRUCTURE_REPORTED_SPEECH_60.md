@@ -46,3 +46,20 @@ Este lote es contenido original asistido por IA y cuenta como producción CONTEN
 ## Continuidad
 
 Siguiente prioridad: continuar creando contenido nuevo no repetido directamente en los 30 idiomas base, revisando primero el inventario vigente. No declarar terminado DATA-30, RUNTIME-30 ni COMPRENSIÓN-30 por la incorporación de este lote.
+
+
+
+## Anexo de validación CI — 2026-12-02 UTC
+
+El workflow de GitHub Actions **Cross-area contract integration #46803876137** ejecutó la revisión del commit `e570066512cf748da4222f51b75486c5c9d3754f`, que ya contenía el lote, el verificador, la prueba y el comando npm.
+
+Resultados observados para Área/Carpeta 1:
+- Typecheck y build independientes: **PASS**.
+- Suite de pruebas: **1.172/1.172 PASS**, 0 fallos, 0 omitidas.
+- Los cuatro casos nuevos del lote aparecen individualmente como `ok`: cobertura 30 idiomas, rechazo de span UTF-16 desplazado, rechazo de ID duplicado y rechazo de fila ausente.
+
+El workflow global terminó en `failure` por errores externos a Carpeta 1:
+- Carpeta 2: una prueba falló porque esperaba versión `0.5.0` y recibió `0.6.0` (`2/tests/source-acquisition-gold-evaluation.test.mjs:333`).
+- Carpeta 3: TypeScript reportó carácter inválido en `src/narrative-event-entity-linking.ts:36`.
+
+La suite y el build de Carpeta 1 sí pasaron; la integración global no se declara aprobada. Referencia: [workflow #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137).

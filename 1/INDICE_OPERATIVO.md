@@ -44,3 +44,9 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Continuidad de contenido — 2026-12-01
 
 Último lote base: `data/own-language-packs/drafts/own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl` (30 ejemplos de foco contrastivo + 30 interrogativas indirectas, cobertura 30/30). Ficha: `docs/OWN_ORIGINAL_CONTRASTIVE_FOCUS_INDIRECT_QUESTIONS_60.md`. Próxima tanda propuesta: evidencialidad reportativa y reformulación/eco correctivo, 30 por familia. Los borradores no son corpus empírico, gold ni aceptación de RUNTIME-30.
+
+
+
+## Continuidad de contenido — 2026-12-01
+
+Último lote base: `data/own-language-packs/drafts/own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl` (30 evidenciales reportativos + 30 autocorrecciones, cobertura 30/30). Ficha: `docs/OWN_ORIGINAL_REPORTATIVE_EVIDENCE_DISCOURSE_SELF_REPAIR_60.md`. Próxima tanda propuesta: evidencialidad testimonial/observacional y reformulación metalingüística, 30 por familia. Los borradores no son corpus empírico, gold ni aceptación de RUNTIME-30.

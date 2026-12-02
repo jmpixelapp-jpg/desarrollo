@@ -36,3 +36,7 @@ La prioridad operativa actual es CONTENIDO-30: crear datos lingüísticos origin
 ## Nuevo lote regional — 2026-12-01
 
 Se publicó un lote de 67 entradas léxicas contextuales originales, una para cada tag regional adicional del catálogo. Se mantiene separado del contenido base y de los paquetes aprobados. Revisión nativa, derechos y privacidad pendientes; no es corpus empírico ni gold. Detalle: `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.
+
+## Contenido regional nuevo — 2026-12-01
+
+Se sumaron 67 diálogos y 67 micro-narrativas originales, uno de cada clase para cada una de las 67 variantes regionales adicionales. Total: 134 unidades. Continúan como borradores asistidos, pendientes de revisión nativa, derechos y privacidad; no son corpus empírico ni gold. Detalle: `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.

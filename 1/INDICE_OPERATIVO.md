@@ -146,3 +146,8 @@ Workflow [#46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI confirmada — OWN-BASE-DISTRIBUTIVE-COLLECTIVE-60
 
 Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820129234) SUCCESS: Área 1 1240/1240 PASS; Área 2 1019/1019; Área 3 1569/1569; integración cruzada 23/23. Los cuatro tests del lote están incluidos en Área 1. Revisión humana y estados de derechos/privacidad siguen pendientes.
+
+
+## Nuevo lote CONTENIDO-30 — duración y plazo límite
+
+`data/own-language-packs/drafts/own-original-duration-deadline-60-v0.1.0.jsonl`: 30 duraciones de evento + 30 plazos límite, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_DURATION_DEADLINE_60.md`. Verificador: `npm run verify:duration-deadline`. Borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes. No corpus humano, gold ni integración; no sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

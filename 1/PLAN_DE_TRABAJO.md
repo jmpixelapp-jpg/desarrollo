@@ -1689,3 +1689,15 @@ No se ejecutaron typecheck/build/CI: se añadieron datos y documentación, no c�
 - [ ] Ampliar después cláusulas relativas y completivas y revisar con hablantes competentes.
 
 No se ejecutaron typecheck/build/CI: no se modificó código de runtime.
+
+## Hito — OWN-BASE-DERIV-COND-60
+
+- [x] Crear un recurso candidato de derivación/formación de palabras por idioma base.
+- [x] Crear una oración condicional anotada por idioma base.
+- [x] Verificar 60 filas, 30 idiomas, IDs y offsets UTF-16 después de publicar.
+- [x] Registrar bytes y SHA-256 en la ficha del lote.
+- [ ] Añadir cláusulas relativas y completivas para los 30 idiomas.
+- [ ] Crear ejemplos de concordancia, referencia y orden de constituyentes.
+- [ ] Revisar formas y anotaciones con hablantes competentes antes de aprobarlas.
+
+No se ejecutaron typecheck/build/CI: el cambio añade datos, no código de runtime.

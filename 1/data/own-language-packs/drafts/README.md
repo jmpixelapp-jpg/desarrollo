@@ -285,3 +285,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Disculpa y agradecimiento — 60 ejemplos / 30 idiomas
 
 `own-original-apology-gratitude-60-v0.1.0.jsonl` añade 30 disculpas con reconocimiento y compromiso de reparación y 30 agradecimientos por una ayuda concreta. Dos oraciones originales por cada idioma base; spans UTF-16. Ficha `docs/OWN_ORIGINAL_APOLOGY_GRATITUDE_60.md`; verificador y pruebas en `scripts/verify-own-apology-gratitude-60.mjs` y `tests/own-apology-gratitude-60.test.mjs`; comando `npm run verify:apology-gratitude`. Borradores candidatos asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus humano ni gold, sin integración.
+
+
+## Lote base — nominalización eventiva y aposición explicativa (2026-12-02)
+
+Archivo: `own-original-nominalization-apposition-60-v0.1.0.jsonl`. Incorpora 30 nominalizaciones eventivas + 30 aposiciones explicativas, dos registros por cada idioma base (30/30), con spans UTF-16. Verificador: `npm run verify:nominalization-apposition`; ficha: `docs/OWN_ORIGINAL_NOMINALIZATION_APPOSITION_60.md`. Son borradores IA candidate; requieren revisión competente/derechos/privacidad y no se integran en paquetes. No sumar a DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.

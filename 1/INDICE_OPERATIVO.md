@@ -106,3 +106,8 @@ Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Validación CI — OWN-BASE-INSTRUMENTAL-COMITATIVE-60
 
 Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810182436): Carpeta 1 type-check/build PASS, suite **1204/1204 PASS**, tests del lote 860–863. Carpeta 2 suite 986/986 PASS. Workflow global bloqueado únicamente por TS1127 en Carpeta 3; detalle en `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`.
+
+
+## Nuevo lote CONTENIDO-30 — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-nominalization-apposition-60-v0.1.0.jsonl`: 30 nominalizaciones eventivas + 30 aposiciones explicativas, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_NOMINALIZATION_APPOSITION_60.md`. Verificador: `npm run verify:nominalization-apposition`. Estado: borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes; no corpus empírico, no gold, no integración. Próxima continuación: auditar de nuevo los JSONL y fichas y seleccionar fenómenos realmente ausentes.

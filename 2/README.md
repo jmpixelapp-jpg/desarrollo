@@ -20,12 +20,13 @@
 - [DATA-67: tercer diálogo original en los 97 tags](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md)
 - [DATA-68: tercera narración corta original en los 97 tags](docs/DATA_68_THIRD_SHORT_PROSE_ALL_97_TAGS.md)
 - [DATA-69: tercera descripción original en los 97 tags](docs/DATA_69_THIRD_DESCRIPTION_ALL_97_TAGS.md)
+- [DATA-70: tercera carta original en los 97 tags](docs/DATA_70_THIRD_LETTER_ALL_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote DATA-69 contiene **1.164 escritos originales únicos**, doce por cada uno de los 97 tags: 360 documentos base (30 idiomas) y 804 regionales (67 variantes). Cada tag tiene nueve escritos literarios (tres narraciones cortas, tres descripciones, dos cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
+El lote DATA-70 contiene **1.261 escritos originales únicos**, trece por cada uno de los 97 tags: 390 documentos base (30 idiomas) y 871 regionales (67 variantes). Cada tag tiene diez escritos literarios (tres narraciones cortas, tres descripciones, tres cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
@@ -33,6 +34,6 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-70:** tercera carta original para cada uno de los 97 tags; después integrar las 97 piezas al preparador, medir la adquisición y validar la cobertura antes de abrir otra familia.
+**DATA-71:** segunda narración extensa original de tres párrafos para cada uno de los 97 tags; después comprobar longitud, diversidad, adquisición y cobertura 97/97.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.

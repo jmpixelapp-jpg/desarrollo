@@ -71,7 +71,6 @@ export function auditNarrativeKnowledgeTransmissions(input:{
    const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
    const before=candidates.filter(x=>cmp(x,transfer)<0).sort((a,b)=>cmp(a,b));
    const latestBefore=before.at(-1);
-   const latestBeforeOrder=latestBefore?cmp(latestBefore,transfer):undefined;
    const tiedLatest=latestBefore?before.filter(x=>cmp(x,latestBefore)===0):[];
    if(latestBefore&&tiedLatest.length>1){status="source-acquisition-order-tied";prior=latestBefore;}
    else if(latestBefore?.event.status==="ambiguous"){status="ambiguous-source-acquisition";prior=latestBefore;}

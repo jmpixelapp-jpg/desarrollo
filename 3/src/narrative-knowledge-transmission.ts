@@ -62,7 +62,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  const findings:KnowledgeTransmissionFinding[]=[];
  for(const transfer of normalized.filter(x=>x.event.eventKind==="acquired"&&x.event.sourceId!==undefined)){
   const e=transfer.event,sourceScoped=sourceMap.get(JSON.stringify([transfer.documentId,transfer.revision,e.sourceId]));
-  const base={knowledgeId:e.knowledgeId,timelineId:e.timelineId,recipientScopedCharacterId:transfer.scoped,sourceScopedCharacterId:sourceScoped,transferEventId:e.eventId,transferEvidence:Object.freeze({...e.evidence}),documentOrder:transfer.documentOrder,chronologyOrder:e.chronologyOrder};
+  const base={knowledgeId:e.knowledgeId,timelineId:e.timelineId,recipientScopedCharacterId:transfer.scoped,...(sourceScoped!==undefined?{sourceScopedCharacterId:sourceScoped}:{}),transferEventId:e.eventId,transferEvidence:Object.freeze({...e.evidence}),documentOrder:transfer.documentOrder,chronologyOrder:e.chronologyOrder};
   let status:KnowledgeTransmissionStatus,prior:typeof normalized[number]|undefined;
   if(e.status==="ambiguous")status="ambiguous-transfer";
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";

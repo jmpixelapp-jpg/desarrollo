@@ -157,3 +157,4 @@ export * from "./narrative-character-denomination-audit.js";
 export * from "./narrative-character-role-timeline.js";
 export * from "./narrative-character-relation-timeline.js";
 export * from "./narrative-character-context-dossiers.js";
+export * from "./narrative-event-context-graph.js";

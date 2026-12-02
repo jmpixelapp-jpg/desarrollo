@@ -1489,3 +1489,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46872163237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163237), typecheck/build y suite **2238/2238**, 0 fallos.
 - Integración Área 2→3: **SUCCESS**, workflow [46872163440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163440), typecheck/build de ambas áreas, suite Área 2, auditoría del corpus QA (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
 - La prueba de 600 oraciones/menciones quedó incluida en la suite aprobada. La optimización mejora el indexado de evidencias; no equivale a comprensión semántica ni valida por sí misma la calidad de anotaciones.
+
+
+### Indexación de vínculos verbo-fragmento y verbo-marco
+
+- `multilingual-verb-fragment-linker.ts`: los candidatos verbales se ordenan una vez; cada fragmento usa búsqueda binaria para localizar candidatos que empiezan en su rango y confirma la contención exacta.
+- `multilingual-verb-frame-bridge.ts`: árbol de intervalos para consultar candidatos verbales solapados con spans predicativos anotados; conserva todos los solapamientos y su clasificación original.
+- Pruebas de estrés: 400 oraciones / hipótesis de fragmento y 500 anotaciones predicativas.
+- Commits: fragmentos `b51e46dbe48e22755353bfbf62bcd5e624300f65`; test fragmentos `c3e7603ebe00d9cc4d1844eac5c3bb49e19531dd`; árbol verbo-marco `2503db168b50f718e326d1fdb6f94a83feb6912e`; limpieza `f28c7def2ad02742a9e3df4af8f6ba5507a5ab22`; test verbo-marco `a5e32904bbe971145a72e559bf1ae475452bc395`.
+- CI pendiente.
+- Alcance: alineación geométrica de evidencias; no prueba que una forma sea predicado ni que una hipótesis sea cláusula sintáctica.

@@ -114,6 +114,7 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración de origen.");
     }
   }
+  const mentionSentenceIndexes = new Map<NarrativeEventEntityMention, number>();
   for (const mention of entityMentions) {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
@@ -131,6 +132,7 @@ export function linkNarrativeEventEntities(input: {
     if (!containingSentence) {
       throw new RangeError("La mención no pertenece a una oración del snapshot analizado.");
     }
+    mentionSentenceIndexes.set(mention, containingSentence.index);
     const sentenceEvidence = containingSentence.evidence;
     if (e.projectId !== sentenceEvidence.projectId ||
         e.documentId !== sentenceEvidence.documentId ||
@@ -150,7 +152,7 @@ export function linkNarrativeEventEntities(input: {
   const mentionClaims = new Map<string, Set<string>>();
   const mentionKeys = new Set<string>();
   const entityKinds = new Map<string, Set<string>>();
-  const mentionRecords: Array<{ key: string; mention: NarrativeEventEntityMention }> = [];
+  const mentionRecords: Array<{ key: string; mention: NarrativeEventEntityMention; sentenceIndex: number }> = [];
   const conflictingMentionKeys = new Set<string>();
   for (const mention of entityMentions) {
     const e = mention.evidence;
@@ -160,7 +162,9 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("El informe repite una mención de entidad idéntica.");
     }
     mentionKeys.add(exactKey);
-    mentionRecords.push({ key: exactKey, mention });
+    const sentenceIndex = mentionSentenceIndexes.get(mention);
+    if (sentenceIndex === undefined) throw new RangeError("La mención no tiene una oración de origen indexada.");
+    mentionRecords.push({ key: exactKey, mention, sentenceIndex });
     const kinds = entityKinds.get(mention.entityId) ?? new Set<string>();
     kinds.add(mention.entityKind);
     entityKinds.set(mention.entityId, kinds);
@@ -182,10 +186,17 @@ export function linkNarrativeEventEntities(input: {
       }
     }
   }
+  const mentionsBySentence = new Map<number, typeof mentionRecords>();
+  for (const record of mentionRecords) {
+    const group = mentionsBySentence.get(record.sentenceIndex) ?? [];
+    group.push(record);
+    mentionsBySentence.set(record.sentenceIndex, group);
+  }
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
   for (const event of events) {
-    for (const mention of entityMentions) {
+    for (const record of mentionsBySentence.get(event.sentenceIndex) ?? []) {
+      const mention = record.mention;
       const e = mention.evidence;
       if (e.start >= event.evidence.start && e.end <= event.evidence.end) {
         const localStart = e.start - event.evidence.start;

@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de unidades de texto  
 **Módulo:** `src/source-text-units.ts`  
 **Versión:** 0.6.3  
-**Estado:** código y regresión añadidos; CI de la tanda pendiente de confirmación.
+**Estado:** código, regresión, adquisición completa y CI Área 2→3 confirmados. Runs [46884393707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46884393707) y [46884393666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46884393666), HEAD probado `3e0b631f32d6a5164907ed5888f19fba2c7e1e6e`: Área 2 **1.059/1.059**, Área 3 **2.243/2.243** e integración **23/23**, en success.
 
 ## Fuente y partición
 
@@ -33,7 +33,7 @@ Cada entrada se añade a `PROVISIONAL_WORDS.ja` como coincidencia interna provis
 
 ## Efecto previo estimado
 
-Una simulación del mismo segmentador sobre los 40 documentos estimó 29 tramos no resueltos menos en japonés: 547 → 531 en el tag `ja` (−16) y 538 → 525 en `ja-JP` (−13). El total japonés estimado pasaría de 1.085 a 1.056. Esta cifra es una simulación previa; no reemplaza el recuento de la preparación integrada ni la CI del commit.
+La simulación previa estimó 29 tramos no resueltos menos. La preparación integrada de CI confirmó exactamente ese efecto: **1.085 → 1.056** tramos no resueltos en japonés (−29), con densidad **219,81 → 213,94 por 1.000 grafemas**. Por variante, `ja` pasó de 547 a **531** (213,77/1.000) y `ja-JP` de 538 a **525** (214,11/1.000). El conjunto global bajó de 3.959 a **3.930** tramos no resueltos; las unidades de texto subieron de 183.857 a **183.867**. El lote siguió procesando 1.940/1.940 documentos completos, cero parciales y cero discrepancias de escritura/dirección.
 
 ## Límites
 

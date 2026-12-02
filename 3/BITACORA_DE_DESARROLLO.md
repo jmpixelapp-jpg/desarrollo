@@ -1274,3 +1274,13 @@ Se añadió un fixture positivo por cada idioma en `tests/multilingual-verbal-fo
 CI **Area 3 Literary Analysis Quality** #46852345379, SHA `6c033bb6a830e4585cd09e2b22c33035aa9bb58b`: TypeScript PASS, build PASS, **2.211/2.211 tests PASS, 0 FAIL**. https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46852345379
 
 Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados. La evaluación real sigue pendiente de corpus autorizado, gold doblemente revisado y métricas por idioma/fenómeno.
+
+
+## 2026-12-02 — deduplicación de entradas en inventarios verbales
+
+- Auditoría del nuevo escáner superficial de formas verbales encontró entradas repetidas dentro de inventarios (por ejemplo, `haben` en alemán y `sunt` en rumano). La iteración original podía emitir dos candidatos idénticos para una única aparición del texto y sesgar los conteos.
+- El escáner ahora recorre las formas únicas dentro de cada clase verbal; las coincidencias homógrafas entre clases distintas se conservan para no borrar ambigüedad potencial.
+- Añadida regresión para ambos idiomas y unicidad de `candidateId`.
+- Commits: implementación `734db3bebfe456970253e55ed9ebdc1dfce7af34`; prueba `dfa7c36622a64e876cebcf987684810dc1e2b331`.
+- CI de la implementación y regresión aún en cola al registrar esta nota. No se declara validada hasta que finalice el workflow del HEAD correspondiente.
+- Alcance: corrige duplicados del inventario; no agrega análisis morfológico, desambiguación contextual ni comprensión semántica. Los ejemplos siguen siendo sintéticos.

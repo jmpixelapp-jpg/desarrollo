@@ -560,3 +560,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-100 — Movimiento hacia/desde un punto (2026-12-02)
 
 `own-original-motion-toward-away-60-v0.1.0.jsonl` añade 60 borradores originales IA: una trayectoria hacia la estación y otra que se aleja de ella por idioma base. Ver `docs/OWN_ORIGINAL_MOTION_TOWARD_AWAY_60.md`; ejecutar `npm --prefix 1 run verify:motion-toward-away`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-101 — Directiva afirmativa y prohibición (2026-12-02)
+
+`own-original-imperative-prohibitive-60-v0.1.0.jsonl` añade 60 borradores originales IA: una petición afirmativa y una prohibición cortés por idioma base. Ver `docs/OWN_ORIGINAL_IMPERATIVE_PROHIBITIVE_60.md`; ejecutar `npm --prefix 1 run verify:imperative-prohibitive`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

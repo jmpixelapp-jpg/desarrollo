@@ -68,3 +68,26 @@ test("keeps connective-free fragment boundaries for one causal cue in each of th
   assert.ok(!found.rightFragment?.excerpt.includes(cue),language+" right excludes cue");
  }
 });
+
+test("removes separator punctuation adjacent to a connective without deleting internal punctuation",()=>{
+ const s=snap("es","Llegó, porque llovía; volvió después.");
+ const r=proposeMultilingualClauseFragments(s);
+ const candidate=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");
+ assert.ok(candidate);
+ assert.equal(candidate.leftFragment.excerpt,"Llegó");
+ assert.equal(candidate.rightFragment.excerpt,"llovía");
+});
+test("trims full-width and Arabic separator punctuation at fragment edges",()=>{
+ const zh=snap("zh","他来了，因为下雨，所以离开。");
+ const zr=proposeMultilingualClauseFragments(zh);
+ const z=zr.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="因为");
+ assert.ok(z);
+ assert.equal(z.leftFragment.excerpt,"他来了");
+ assert.equal(z.rightFragment.excerpt,"下雨");
+ const ar=snap("ar","جاء، لأنه كان يمطر، ثم غادر.");
+ const arReport=proposeMultilingualClauseFragments(ar);
+ const a=arReport.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="لأنه");
+ assert.ok(a);
+ assert.equal(a.leftFragment.excerpt,"جاء");
+ assert.equal(a.rightFragment.excerpt,"كان يمطر");
+});

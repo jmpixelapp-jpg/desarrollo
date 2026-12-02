@@ -153,7 +153,7 @@ export function connectNarrativePronounsToEvents(input: {
     }
     requireCanonicalId(reference.findingId, "reference.findingId");
     findingIds.add(reference.findingId);
-    const candidateEntityIds = reference.candidates.map(candidate => {
+    const candidateEntityIds = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character" || !validEvidence(candidate.mentionEvidence, snapshot) ||
           candidate.mentionEvidence.end > reference.pronounEvidence.start ||
@@ -191,7 +191,7 @@ export function connectNarrativePronounsToEvents(input: {
     const linkedIds = new Set(containing.flatMap(event =>
       (linksByEvent.get(event.id) ?? []).map(link => link.entityId)
     ));
-    const coLocated = candidateEntityIds.filter(id => linkedIds.has(id));
+    const coLocated = candidateEntityIds.filter((id: string) => linkedIds.has(id));
     const ambiguousLinkedIds = new Set(containing.flatMap(event =>
       (linksByEvent.get(event.id) ?? [])
         .filter(link => link.status === "ambiguous")

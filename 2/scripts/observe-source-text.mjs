@@ -290,7 +290,7 @@ export function decodeSourceTextUtf8(bytes) {
   }
   let text;
   try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
     throw new TypeError("El texto fuente no contiene UTF-8 válido; no se sustituirán bytes silenciosamente.");
   }

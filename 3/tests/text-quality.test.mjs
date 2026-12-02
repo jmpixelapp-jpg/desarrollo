@@ -708,3 +708,68 @@ test("abstains on common noun-verb homographs camino and caminho", () => {
   assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);
   assert.equal(portuguese.data.ruleCounts["pt-article-number-agreement"], 0);
 });
+
+
+test("detects unclosed and unmatched structural delimiters with exact UTF-16 evidence", () => {
+  const unclosedText = "A😀（capítulo incompleto";
+  const unclosed = analyzeTextQuality(input(unclosedText, { baseOffset: 100 }));
+  const opening = unclosed.data.findings.find(
+    item => item.value.ruleId === "unclosed-opening-delimiter"
+  );
+  assert.ok(opening);
+  assert.equal(opening.evidence[0].excerpt, "（");
+  assert.equal(opening.evidence[0].start, 103);
+  assert.equal(unclosedText.slice(
+    opening.evidence[0].start - 100, opening.evidence[0].end - 100
+  ), "（");
+  assert.equal(opening.value.suggestedReplacement, undefined);
+
+  const unmatchedText = "La frase termina ) sin apertura.";
+  const unmatched = analyzeTextQuality(input(unmatchedText));
+  const closing = unmatched.data.findings.find(
+    item => item.value.ruleId === "unmatched-closing-delimiter"
+  );
+  assert.ok(closing);
+  assert.equal(closing.evidence[0].excerpt, ")");
+  assert.equal(unmatchedText.slice(
+    closing.evidence[0].start, closing.evidence[0].end
+  ), ")");
+});
+
+test("balances nested delimiters and full-width CJK and Arabic pairs", () => {
+  const examples = [
+    input("Texto (nivel [dos {tres}])."),
+    input("物語（第一章【秘密】）終わり。", { language: "ja" }),
+    input("النص ﴿داخل القوس﴾ انتهى.", { language: "ar" }),
+    input("文書「引用『内側』」完了。", { language: "zh" })
+  ];
+  for (const sample of examples) {
+    const result = analyzeTextQuality(sample);
+    assert.equal(result.data.ruleCounts["unmatched-closing-delimiter"], 0);
+    assert.equal(result.data.ruleCounts["unclosed-opening-delimiter"], 0);
+  }
+});
+
+test("reports mismatched nesting without silently repairing the manuscript", () => {
+  const text = "([)]";
+  const result = analyzeTextQuality(input(text));
+  assert.equal(result.data.ruleCounts["unmatched-closing-delimiter"], 1);
+  assert.equal(result.data.ruleCounts["unclosed-opening-delimiter"], 1);
+  assert.equal(result.data.findings.some(
+    item => item.value.suggestedReplacement !== undefined ||
+      item.value.suggestedInsertion !== undefined
+  ), false);
+});
+
+test("keeps delimiter checks available for all 30 declared language profiles", () => {
+  const languages = [
+    "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+    "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+    "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+  ];
+  for (const language of languages) {
+    const result = analyzeTextQuality(input("A sentence (with a balanced [aside]).", { language }));
+    assert.equal(result.data.ruleCounts["unmatched-closing-delimiter"], 0, language);
+    assert.equal(result.data.ruleCounts["unclosed-opening-delimiter"], 0, language);
+  }
+});

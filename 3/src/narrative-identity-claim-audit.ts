@@ -3,6 +3,8 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 export const NARRATIVE_IDENTITY_CLAIM_AUDIT_VERSION = "0.1.0" as const;
 export const MAX_IDENTITY_CLAIMS = 50_000;
 export const MAX_IDENTITY_SNAPSHOTS = 1_000;
+/** Límite de pares interdocumentales para mantener acotado el coste cuadrático. */
+export const MAX_IDENTITY_CLAIM_PAIRS = 250_000;
 
 export interface NarrativeIdentityClaim {
   readonly claimId: string;
@@ -129,6 +131,23 @@ export function auditNarrativeIdentityClaims(
     const group = groups.get(key) ?? [];
     group.push(claim);
     groups.set(key, group);
+  }
+
+  // Preflight antes del bucle cuadrático: cuenta solo pares entre documentos distintos.
+  // El límite incluye pares ambiguos, ya que también consumen trabajo al clasificarse.
+  let potentialCrossDocumentPairs = 0;
+  for (const claims of groups.values()) {
+    const documentCounts = new Map<string, number>();
+    for (const claim of claims) {
+      documentCounts.set(claim.evidence.documentId, (documentCounts.get(claim.evidence.documentId) ?? 0) + 1);
+    }
+    const total = claims.length;
+    let sameDocumentPairs = 0;
+    for (const count of documentCounts.values()) sameDocumentPairs += count * (count - 1) / 2;
+    potentialCrossDocumentPairs += total * (total - 1) / 2 - sameDocumentPairs;
+    if (potentialCrossDocumentPairs > MAX_IDENTITY_CLAIM_PAIRS) {
+      throw new RangeError("La auditoría supera el límite de " + MAX_IDENTITY_CLAIM_PAIRS + " pares interdocumentales; divide la entrada en lotes más pequeños.");
+    }
   }
 
   const conflicts: NarrativeIdentityConflictCandidate[] = [];

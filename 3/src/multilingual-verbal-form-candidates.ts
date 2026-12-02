@@ -43,21 +43,35 @@ const INSIDE=new Set<Language>(["zh","ja","th"]);
 const LETTER=/[\p{L}\p{M}\p{N}_]/u;
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function codePointBefore(text:string,index:number):string|undefined{
+ if(index<=0)return undefined;
+ let start=index-1;const last=text.charCodeAt(start);
+ if(last>=0xdc00&&last<=0xdfff&&start>0){const previous=text.charCodeAt(start-1);if(previous>=0xd800&&previous<=0xdbff)start--;}
+ return text.slice(start,index);
+}
+function codePointAt(text:string,index:number):string|undefined{
+ if(index<0||index>=text.length)return undefined;
+ const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
+}
 function scanOccurrences(text:string,form:string,language:Language):number[]{
  const re=new RegExp(escaped(form),"giu"),out:number[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){
   const start=m.index,end=start+m[0].length;
   if(INSIDE.has(language)){out.push(start);continue;}
-  const before=start?Array.from(text.slice(0,start)).at(-1):undefined,after=Array.from(text.slice(end))[0];
+  const before=codePointBefore(text,start),after=codePointAt(text,end);
   if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push(start);
  }
  return out;
 }
 /** Finds listed surface forms only; a match is not a grammatical predicate. */
 export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):VerbalFormScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot inválido.");
+ if(!snapshot||typeof snapshot.text!=="string"||
+  typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||snapshot.projectId!==snapshot.projectId.trim()||snapshot.projectId.length>256||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||snapshot.documentId!==snapshot.documentId.trim()||snapshot.documentId.length>256||
+  !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot inválido.");
  if(snapshot.text.length>MAX_VERBAL_FORM_SCAN_UNITS)throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
- const language=snapshot.language as Language,inventory=LEXICON[language];if(!inventory)throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
+ if(typeof snapshot.language!=="string"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
+ const language=snapshot.language as Language,inventory=LEXICON[language];
  const candidates:VerbalFormCandidate[]=[];let lexiconForms=0;
  for(const formClass of ["copula","auxiliary","lexical-verb"] as const)for(const form of new Set(inventory[formClass])){lexiconForms++;
   for(const start of scanOccurrences(snapshot.text,form,language)){const end=start+form.length;

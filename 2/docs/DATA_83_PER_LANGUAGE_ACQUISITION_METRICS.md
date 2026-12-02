@@ -36,6 +36,8 @@ El test de los 1.940 escritos verifica que los totales de puntos de código, uni
 - Los 97 tags tienen 20 registros cada uno y sus agregados coinciden con la suma global.
 - Los agregados no serializan IDs, superficies ni texto fuente.
 
+La salida de CI imprime además un resumen compacto de los 30 idiomas y los diez tags con mayor tasa de tramos no resueltos por cada 1.000 grafemas. Esta tasa es un indicador de localización de trabajo, no una puntuación de error: en escrituras sin espacios o con léxicos provisionales pequeños, una proporción alta puede ser esperable. Cada hotspot debe inspeccionarse en el idioma/escritura y validarse con regresiones antes de añadir reglas.
+
 Las métricas expresan volumen y comportamiento de los extractores actuales. No miden exactitud semántica, naturalidad, competencia de hablante nativo, cobertura dialectal, comprensión o calidad literaria; tampoco transforman escritos asistidos por IA en corpus humano o gold.
 
 ## Puerta y prioridad

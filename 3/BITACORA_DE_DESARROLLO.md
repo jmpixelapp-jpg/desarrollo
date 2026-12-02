@@ -1,3 +1,17 @@
+## 2026-12-01 — Puente de hallazgos editoriales hacia coherencia global
+
+**Objetivo:** elevar la demo de coherencia global desde un DTO de observaciones fabricadas en el script a un recorrido que pruebe la conversión del modelo editorial público.
+
+**Cambios:** el script crea dos `EngineFinding<EditorialFindingValue>` mediante `createEditorialFinding`, con estado `supported`, categoría `character-continuity`, evidencia textual exacta, IDs de sujeto y orden cronológico. Después llama a `adaptEditorialFindingsForGlobalCoherence` y verifica que se obtengan dos observaciones y cero omisiones. El anfitrión añade una relación `contradicts` explícita y ejecuta la operación mediante el executor y el registro real de handlers. La prueba verifica el productor `demo-editorial-findings-adapter-v1` y las métricas/señal resultantes.
+
+**Archivos:** `scripts/run-global-coherence-demo.mjs`, `tests/literary-global-coherence-demo.test.mjs`, `docs/DEMO_EJECUTABLE_COHERENCIA_GLOBAL.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`.
+
+**Commits:** `2eaf73f2af790bd3af9cd59ea9fda8bccc0f05ef`, `b7548c4f2bbc6444ed7175977ad2acd352f9f456`, `6dcd862d8bf0f308d3618f27667ac21c88fa9891`.
+
+**Validación:** no ejecutada en esta sesión. No hay evidencia de npm test/CI para esta tanda. El texto y los hallazgos son fixtures sintéticos originales; no son corpus ni extracción automática. La relación contradictoria sigue siendo anotación explícita, no inferencia del auditor.
+
+**Siguiente paso:** ejecutar la prueba en Actions o checkout; después incorporar DTOs reales de productores de Área 2 cuando existan, sin inventar identidades/eventos ni importar código de otra carpeta.
+
 ## 2026-12-01 — Revisión estática y corrección de offsets
 
 Antes de cerrar la tanda se revisó el contrato interno del helper `add()`. Se detectó que suma `baseOffset` al almacenar evidencia, por lo que el escáner de delimitadores debía enviar offsets relativos. Se corrigió para no duplicar el desplazamiento y se tipó el mapeo inverso como tuplas readonly. Commits: `2ee65f73e9aab85f36955c35d7e025bcb0225e58` y `ef44c36c56e2da00447fe447a92ab8df7c6dad01`. Esta fue una revisión estática; no sustituye la ejecución de typecheck/tests.

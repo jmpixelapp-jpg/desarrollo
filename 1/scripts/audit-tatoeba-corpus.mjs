@@ -18,7 +18,7 @@ const RECORD_SCHEMA = "external-training-record/1.0.0";
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const issue = (code, file, line, detail) => ({ code, file, ...(line ? { line } : {}), detail });
 
-function validateRecord(record, languageByBase, seenIds, seenHashes, file, line) {
+function validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTextHashes, file, line) {
   const issues = [];
   const add = (code, detail) => issues.push(issue(code, file, line, detail));
   if (!record || typeof record !== "object" || Array.isArray(record)) {
@@ -45,7 +45,10 @@ function validateRecord(record, languageByBase, seenIds, seenHashes, file, line)
   } else {
     const actualHash = sha256(record.text);
     if (record.textSha256 !== actualHash) add("text-hash-mismatch", "SHA-256 del texto no coincide.");
-    if (seenHashes.has(actualHash)) add("duplicate-text-hash", "Texto idéntico repetido en el lote.");
+    if (seenHashes.has(actualHash)) {
+      duplicateTextHashes.add(actualHash);
+      add("duplicate-text-hash", "Texto idéntico repetido en el lote.");
+    }
     seenHashes.add(actualHash);
   }
 
@@ -146,6 +149,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
 
   const seenIds = new Set();
   const seenHashes = new Set();
+  const duplicateTextHashes = new Set();
   const fileResults = [];
   const countsByLanguage = new Map();
   let totalRecords = 0;
@@ -194,7 +198,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
         fileIssues++;
         continue;
       }
-      const recordIssues = validateRecord(record, languageByBase, seenIds, seenHashes, filename, index + 1);
+      const recordIssues = validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTextHashes, filename, index + 1);
       issues.push(...recordIssues);
       fileIssues += recordIssues.length;
       const base = typeof record?.languageBase === "string" ? record.languageBase : "unknown";
@@ -229,7 +233,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
     languagesWithoutData: languagesWithoutData.map((item) => item.base),
     languageCoveragePercent,
     recordsByLanguage: Object.fromEntries(tatoeba.languageCodes.map((item) => [item.base, countsByLanguage.get(item.base) ?? 0])),
-    duplicateTextHashCount: [...seenHashes].length === 0 ? 0 : 0,
+    duplicateTextHashCount: duplicateTextHashes.size,
     files: fileResults,
     issueCount: issues.length,
     issues

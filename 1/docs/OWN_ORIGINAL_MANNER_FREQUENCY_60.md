@@ -30,3 +30,10 @@ Cuatro pruebas: cobertura/conteos; offset de manera; offset de frecuencia; recha
 Borradores originales asistidos por IA, estado `candidate`, revisión por hablantes competentes pendiente, derechos pendientes de revisión humana y privacidad pendiente. No son corpus empírico humano, datos `gold`, recursos aprobados ni paquetes integrados (`packageIntegration=false`). Las pruebas validan estructura, cobertura y offsets; no certifican naturalidad, adecuación dialectal, morfología adverbial ni alcance semántico.
 
 Este lote amplía únicamente CONTENIDO-30. No incrementa DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## CI confirmada — workflow #46819351555
+
+La ejecución [Cross-area contract integration #46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819351555), sobre el commit `5902e60de74fd039e54fd0f626828ed9306d92df`, terminó en **failure global**. La carpeta 1 quedó verde: type-check/build PASS y suite unitaria PASS, incluida la suite que descubre los cuatro casos de `own-manner-frequency-60.test.mjs`. También pasaron type-check/build de las tres áreas, auditoría de los 30 paquetes lingüísticos, verificación de muestras base, ingesta local, interpretación de borradores sintéticos de 30 idiomas, auditoría del corpus QA de 30 idiomas/97 variantes e integración cruzada **23/23 PASS**. Las suites de las carpetas 2 y 3 terminaron en failure; los detalles individuales no se consignan aquí porque el log de job recuperable no contiene el tramo completo de salida. No modificar ni atribuir esos fallos a la carpeta 1.
+
+La CI demuestra integridad estructural y regresión automatizada de Área 1, no naturalidad lingüística humana. Los 60 registros permanecen como borradores IA `candidate`, con revisión competente, derechos y privacidad pendientes; no son corpus empírico humano, datos `gold`, recursos aprobados ni paquetes integrados. Este lote solo amplía CONTENIDO-30 y no incrementa DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.

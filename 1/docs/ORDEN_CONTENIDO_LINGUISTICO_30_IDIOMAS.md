@@ -411,3 +411,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-imag
 Se añadieron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes visuales de una franja de luz ámbar que cruza el archivo y 30 imágenes auditivas de una contraventana suelta que golpea el marco con el viento. Cada idioma contiene una muestra de cada modalidad. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-visual-auditory-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_VISUAL_AUDITORY_60.md`.
 
 Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-visual-auditory`. Cada fila anota persona perceptora, expresión sensorial, pista léxica y estímulo. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 300 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-SENSORY-IMAGERY-GUSTATORY-BITTER-SWEET-60 (2026-12-02)
+
+Se incorporaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes gustativas amargas (té y sensación amarga en la lengua) y 30 dulces (conserva de pera y sensación dulce en la lengua). Cada idioma contiene una muestra de cada tipo. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-gustatory-bitter-sweet-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_GUSTATORY_BITTER_SWEET_60.md`.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-gustatory`. Cada fila distingue persona perceptora, expresión y pista gustativa, estímulo y localización corporal. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 360 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

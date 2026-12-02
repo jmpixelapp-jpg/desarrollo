@@ -66,3 +66,8 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Última tanda CONTENIDO-30
 
 `data/own-language-packs/drafts/own-original-alternative-coordination-resultative-clauses-60-v0.1.0.jsonl`: 30 disyunciones coordinadas + 30 cláusulas consecutivas/resultativas, cobertura 30/30. Ficha: `docs/OWN_ORIGINAL_ALTERNATIVE_COORDINATION_RESULTATIVE_CLAUSES_60.md`. Prevalidación sin errores de spans, 60 IDs únicos; borradores IA pendientes de revisión, sin integración.
+
+
+## Nuevo lote base — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-negation-reciprocity-60-v0.1.0.jsonl`: 30 construcciones de negación oracional + 30 construcciones recíprocas, dos registros en cada uno de los 30 idiomas base. Ficha: `docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md`. Verificador: `npm run verify:negation-reciprocity`. Estado: borradores originales asistidos; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no integración.

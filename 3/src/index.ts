@@ -163,3 +163,4 @@ export * from "./narrative-storyline-context.js";
 export * from "./narrative-work-context.js";
 export * from "./narrative-cross-document-identity-review.js";
 export * from "./narrative-identity-continuity.js";
+export * from "./narrative-cross-document-character-dossiers.js";

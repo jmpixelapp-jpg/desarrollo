@@ -44,6 +44,18 @@ export function integrateNarrativeEpistemicTrajectoriesIntoGlobalCoherence(input
  if(!input?.globalCoherence||!input.trajectories)throw new TypeError("Se requieren ambos informes.");
  if(typeof input.globalCoherenceProjectId!=="string"||!input.globalCoherenceProjectId.trim())throw new TypeError("globalCoherenceProjectId debe declararse.");
  if(input.globalCoherenceProjectId!==input.trajectories.projectId)throw new RangeError("El proyecto del informe global no coincide con las trayectorias.");
+ for(const finding of input.trajectories.findings){
+  if(!finding||!Array.isArray(finding.checkpoints))throw new TypeError("Hallazgo de trayectoria epistemológica inválido.");
+  for(const checkpoint of finding.checkpoints){
+   for(const evidence of [checkpoint.leftEvidence,checkpoint.rightEvidence]){
+    if(!evidence||evidence.projectId!==input.globalCoherenceProjectId||typeof evidence.documentId!=="string"||
+      !Number.isSafeInteger(evidence.revision)||evidence.revision<0||!Number.isSafeInteger(evidence.start)||
+      !Number.isSafeInteger(evidence.end)||evidence.start<0||evidence.end<=evidence.start||
+      typeof evidence.excerpt!=="string"||evidence.excerpt.length!==evidence.end-evidence.start)
+     throw new RangeError("La evidencia de trayectoria no coincide con el proyecto declarado.");
+   }
+  }
+ }
  const signals:GlobalEpistemicTrajectorySignal[]=input.trajectories.findings.map(f=>{
   const kind=mapKind(f),usable=f.checkpoints.filter(c=>c.comparable||f.status==="ambiguous-or-tied-history"||f.status==="identity-conflict");
   const checkpoints=usable.map(c=>Object.freeze({documentOrder:c.documentOrder,comparable:c.comparable,sameAnnotationState:c.sameAnnotationState,

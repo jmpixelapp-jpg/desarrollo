@@ -1,3 +1,7 @@
+## 2026-12-01 — Revisión estática y corrección de offsets
+
+Antes de cerrar la tanda se revisó el contrato interno del helper `add()`. Se detectó que suma `baseOffset` al almacenar evidencia, por lo que el escáner de delimitadores debía enviar offsets relativos. Se corrigió para no duplicar el desplazamiento y se tipó el mapeo inverso como tuplas readonly. Commits: `2ee65f73e9aab85f36955c35d7e025bcb0225e58` y `ef44c36c56e2da00447fe447a92ab8df7c6dad01`. Esta fue una revisión estática; no sustituye la ejecución de typecheck/tests.
+
 ## 2026-12-01 — Reglas de integridad de delimitadores en 30 idiomas
 
 **Objetivo:** añadir una capacidad editorial determinista y conservadora que pueda ejecutarse con cualquiera de los 30 códigos de idioma, sin dependencias funcionales externas.

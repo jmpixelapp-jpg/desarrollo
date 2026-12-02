@@ -1,4 +1,5 @@
-import type {DocumentSnapshot,EntityDependencyBridgeReport} from "./multilingual-entity-dependency-bridge.js";
+import type {DocumentSnapshot} from "./contracts.js";
+import type {EntityDependencyBridgeReport} from "./multilingual-entity-dependency-bridge.js";
 import type {NarrativeEventEntityLinkReport} from "./narrative-event-entity-linking.js";
 import type {TextEvidence} from "./contracts.js";
 

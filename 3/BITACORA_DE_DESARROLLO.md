@@ -506,3 +506,11 @@
 - Auditoría de `narrative-pronoun-event-context.ts`: la validación de evidencias ya protegía los límites UTF-16 frente a cortes de pares sustitutos, pero el snapshot no rechazaba revisiones negativas, fraccionarias o fuera del rango entero seguro.
 - Se añadió la validación de `snapshot.revision` y se documentaron regresiones sintéticas para los tres casos inválidos y para límites Unicode partidos. La prueba Unicode protege una garantía ya existente.
 - Commits: `d871ee3a07ae3ce9f7c1103f38afae5c6865259a`, `8e5d4ba3b93749cfbeaa34920c56935d37cb6013`. Sin ejecución local ni CI confirmado.
+
+
+
+## 2026-12-02 — integridad de offsets y fragmentos en contexto de continuidad pronominal
+
+- La revisión detectó que el contexto de continuidad comprobaba que las evidencias tuvieran offsets enteros y fragmentos no vacíos, pero no que la longitud UTF-16 del fragmento coincidiera con el intervalo declarado. Tampoco validaba de forma completa el rango y el texto de `pronounEvidence`.
+- Corrección: validación de revisión/rango/fragmento pronominal, coincidencia NFC y minúsculas con el pronombre, y `excerpt.length === end - start` para pronombre, mención candidata y aparición recurrente. Se agregaron pruebas sintéticas para los tres puntos de entrada.
+- Commits: `e99c442a4f69fc64846c87ef4fdcdb24ec252b29`, `e120714b21d7c30bfe9281d17b70e501ca506404`. No se ejecutaron pruebas ni se confirmó CI.

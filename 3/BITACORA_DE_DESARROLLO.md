@@ -1341,3 +1341,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una prueba de puntuación española que comprueba que los fragmentos a ambos lados de la coma no invaden las oraciones contiguas.
 - La suite específica del commit `ff7db622cfcd8fd483ef91ce4bb4a965d6558e88` terminó correctamente; el primer workflow integral `46853944858` había fallado por ejecutar el código corregido con la expectativa antigua del test previo. La ejecución posterior `46853970916` pasó, y el workflow integral de documentación `46853992890` también pasó, incluyendo ambas suites e integración 2→3.
 - Nuevas regresiones: commit `2353a5d723814c8a1133da3006a9445871f86255`. Validación de este último commit pendiente.
+
+
+## 2026-12-02 — smoke test geométrico de conectores en 30 idiomas
+
+- Se incorporó un lote de 30 fixtures, uno por idioma objetivo, para verificar que un disparador causal superficial se detecta y que ni el fragmento izquierdo ni el derecho absorben el conector.
+- La prueba valida offsets y segmentación geométrica, no la naturalidad de las frases, la función gramatical real del conector ni la comprensión semántica del idioma.
+- Commit de pruebas `5d6ff0790e78fdcaebd4311ff3f4933021a4c6a1`; workflow Area 3 `46854605120` completado con éxito: Type-check y 2.220 pruebas aprobadas, cero fallos.
+- Los workflows de integración completa asociados a esta modificación continúan pendientes de cierre.

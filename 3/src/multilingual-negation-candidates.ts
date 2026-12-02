@@ -1,0 +1,73 @@
+import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
+
+export const MULTILINGUAL_NEGATION_CANDIDATES_VERSION = "0.1.0" as const;
+export interface NegationLexeme { readonly form: string; readonly normalized: string; readonly language: Exclude<EngineLanguage,"und">; }
+export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly status:"lexical-candidate"; readonly warning:string; }
+export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
+
+const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,readonly string[]>> = Object.freeze({
+en:["not","no","never","neither","nor"], zh:["不","没","沒有","没有","未","无","無","别","別"],
+es:["no","nunca","jamás","jamas","tampoco","nadie","ningún","ningun","ninguna","ninguno"],
+fr:["ne","n'","pas","jamais","aucun","aucune","personne","rien"], de:["nicht","kein","keine","keiner","keines","nie","niemals","nichts"],
+ru:["не","ни","нет","никогда","ничего","никто"], ja:["ない","ません","ぬ","ず","ないで","なく","ではない","じゃない"],
+pt:["não","nao","nunca","jamais","tampouco","ninguém","ninguem","nenhum","nenhuma"],
+it:["non","mai","nessuno","nessuna","niente","neanche"], ar:["لا","لم","لن","ليس","ليست","ما","لماذا"],
+ko:["안","못","없","아니","않","않다"], nl:["niet","geen","nooit","niemand","niets"],
+hi:["नहीं","नही","मत","न","कभी नहीं"], bn:["না","নয়","নয়","নেই","কখনোই না"],
+ur:["نہیں","نہ","مت","ہرگز"], tr:["değil","degil","yok","hiç","hic","asla"],
+pl:["nie","nigdy","żaden","zaden","żadna","żadne","nikt","nic"], sv:["inte","ingen","inget","aldrig","nej"],
+fa:["نه","نمی","نیست","نیستم","نیستی","هرگز"], id:["tidak","bukan","belum","jangan","tak"],
+vi:["không","chẳng","chưa","đừng","không có"], el:["δεν","μη","μην","όχι","κανείς","τίποτα"],
+he:["לא","אין","אל","בלי","לעולם לא"], uk:["не","ні","нема","ніколи","ніхто","нічого"],
+ro:["nu","nici","nimeni","nimic","niciodată","niciodata"], cs:["ne","nikdo","nic","žádný","žádná","nikdy"],
+th:["ไม่","ไม่มี","มิ","อย่า","หาไม่"], da:["ikke","ingen","intet","aldrig","nej"],
+no:["ikke","ingen","ingenting","aldri","nei"], ta:["இல்லை","இல்","மாட்டா","வேண்டாம்","அல்ல"]
+});
+const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
+function isWordLike(c:string|undefined):boolean{return !!c&&LETTER_OR_MARK.test(c);}
+function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
+function findMatches(text:string,form:string):number[]{
+ const needle=normalize(form),haystack=normalize(text),out:number[]=[];
+ if(!needle)return out;
+ let from=0;
+ while(from<=haystack.length-needle.length){
+  const at=haystack.indexOf(needle,from);if(at<0)break;
+  const before=at>0?Array.from(haystack.slice(0,at)).at(-1):undefined;
+  const after=Array.from(haystack.slice(at+needle.length))[0];
+  const first=Array.from(needle)[0],last=Array.from(needle).at(-1);
+  const leftBoundary=!isWordLike(first)||!isWordLike(before);
+  const rightBoundary=!isWordLike(last)||!isWordLike(after);
+  if(leftBoundary&&rightBoundary)out.push(at);
+  from=at+Math.max(1,needle.length);
+ }
+ return out;
+}
+/** Encuentra formas de negación escritas; cada resultado es candidato léxico, no interpretación. */
+export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):MultilingualNegationScanReport{
+ if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
+  !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
+ if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ const language=snapshot.language as Exclude<EngineLanguage,"und">,found:NegationCandidate[]=[];
+ const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+ const occupied=new Set<number>();
+ for(const form of forms){
+  for(const normalizedAt of findMatches(snapshot.text,form)){
+   const start=normalizedAt,end=start+form.length;
+   if([...Array(end-start)].some((_,i)=>occupied.has(start+i)))continue;
+   const excerpt=snapshot.text.slice(start,end);
+   if(normalize(excerpt)!==normalize(form))continue;
+   for(let i=start;i<end;i++)occupied.add(i);
+   const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
+   found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,status:"lexical-candidate",warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
+  }
+ }
+ found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end);
+ return Object.freeze({version:MULTILINGUAL_NEGATION_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(found),
+  counts:Object.freeze({candidates:found.length,distinctForms:new Set(found.map(x=>x.normalizedLexeme)).size}),
+  limitations:Object.freeze(["Léxico inicial original y explícito; no es un inventario exhaustivo ni una gramática completa de ningún idioma.",
+   "La coincidencia superficial puede producir falsos positivos, especialmente con formas ambiguas, clíticos y homógrafos.",
+   "No detecta automáticamente negación morfológica productiva, alcance, doble negación, litotes, ironía ni negación implícita.",
+   "No segmenta ni traduce; conserva offsets UTF-16 del snapshot.",
+   "Solo informa lexical-candidate: no eleva candidatos a supported ni determina el valor de verdad de una proposición.",
+   "Cobertura de códigos significa que existe un pequeño inventario inicial, no que el idioma esté comprendido o validado."])});
+}

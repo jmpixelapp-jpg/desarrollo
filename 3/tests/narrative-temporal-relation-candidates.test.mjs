@@ -23,6 +23,17 @@ test("recognizes unambiguous English before/after cues conservatively",()=>{
  assert.equal(result.relations[0].status,"candidate");
  assert.equal(report.sentences[result.relations[0].cue.sentenceIndex].evidence.excerpt,"Later, she left.");
 });
+test("orients before relative to the current event, not the earlier event",()=>{
+ const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la puerta. Antes, ella salió."));
+ assert.equal(result.relations.length,1);
+ const relation=result.relations[0];
+ assert.equal(relation.relation,"before");
+ assert.equal(relation.referenceEventEvidence.excerpt,"Mara abrió la puerta.");
+ assert.equal(relation.currentEventEvidence.excerpt,"Antes, ella salió.");
+ assert.equal(relation.referenceEventId,relation.referenceEventId);
+ assert.notEqual(relation.referenceEventId,relation.currentEventId);
+ assert.equal("earlierOrReferenceEventId" in relation,false);
+});
 test("recognizes simultaneous markers only as candidates, never as causal links",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la ventana. Mientras tanto, Leo abrió la puerta."));
  assert.equal(result.relations.length,1);

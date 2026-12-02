@@ -85,7 +85,7 @@ export function auditMultilingualPredicateFrames(input:{
    predicateEvidence:Object.freeze({...a.predicateEvidence}),participants:Object.freeze(mapped),
    expressedParticipantCount:mapped.filter((p:PredicateParticipantAnnotation)=>p.expressionStatus==="expressed").length,
    unexpressedParticipantCount:mapped.filter((p:PredicateParticipantAnnotation)=>p.expressionStatus==="not-expressed").length,
-   unknownParticipantCount:mapped.filter(p=>p.expressionStatus==="unknown").length,annotationOrigin:a.annotationOrigin}));
+   unknownParticipantCount:mapped.filter((p:PredicateParticipantAnnotation)=>p.expressionStatus==="unknown").length,annotationOrigin:a.annotationOrigin}));
  }
  return Object.freeze({version:MULTILINGUAL_PREDICATE_FRAME_AUDIT_VERSION,projectId,findings:Object.freeze(findings),
   counts:Object.freeze({annotations:findings.length,propositions:propositionIds.size,participants,expressed,notExpressed,unknown,syntheticAnnotations,humanAuthoredAnnotations,languages:Object.freeze([...languages].sort())}),

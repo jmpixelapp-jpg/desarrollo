@@ -11,6 +11,7 @@ export interface ModalityCandidate {
  readonly evidence:TextEvidence;
  readonly contextEvidence:TextEvidence;
  readonly categoryAmbiguity:"single-category-lexical-cue"|"cross-category-ambiguous";
+ readonly cueMorphology:"lexical-form"|"suffix-form";
  readonly status:"lexical-candidate";
  readonly warning:string;
 }
@@ -41,7 +42,7 @@ const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,Lexicon>>=Object.fre
  hi:{possibility:["सकता","सकती","संभव","शायद"],obligation:["चाहिए","ज़रूरी","जरूरी","अनिवार्य"],permission:["अनुमति","इजाज़त","इजाजत"]},
  bn:{possibility:["পারে","সম্ভব","হয়তো","হয়তো"],obligation:["উচিত","হবে","অবশ্যই","প্রয়োজন"],permission:["অনুমতি","অনুমোদিত"]},
  ur:{possibility:["سکتا","سکتی","ممکن","شاید"],obligation:["چاہیے","ضروری","لازم"],permission:["اجازت","مجاز"]},
- tr:{possibility:["-ebilir","belki","mümkün"],obligation:["gerekir","zorunda","-meli","-malı"],permission:["izinli","izin verilir","serbest"]},
+ tr:{possibility:["-ebilir","-abilir","belki","mümkün"],obligation:["gerekir","zorunda","-meli","-malı"],permission:["izinli","izin verilir","serbest"]},
  pl:{possibility:["może","mogłaby","możliwe","być może"],obligation:["musi","powinien","powinna","trzeba"],permission:["wolno","dozwolone","może"]},
  sv:{possibility:["kan","kanske","möjligen"],obligation:["måste","bör","behöver"],permission:["får","tillåtet","har lov"]},
  fa:{possibility:["می‌تواند","ممکن","شاید","بتواند"],obligation:["باید","لازم","ضروری"],permission:["اجازه","مجاز","می‌تواند"]},
@@ -70,7 +71,8 @@ function bounds(text:string,start:number,end:number):{start:number;end:number}{
  return {start:left,end:right};
 }
 function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"und">):number[]{
- const escaped=form.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
+ const suffix=form.startsWith("-"),needle=suffix?form.slice(1):form;
+ const escaped=needle.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
  const re=new RegExp(escaped,"giu"),out:number[]=[];
  let match:RegExpExecArray|null;
  const inside=["zh","ja","th"].includes(language);
@@ -79,7 +81,8 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
   const before=start>0?Array.from(text.slice(0,start)).at(-1):undefined;
   const after=Array.from(text.slice(end))[0];
   const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
-  if(inside||((!wordLike(first)||!wordLike(before))&&(!wordLike(last)||!wordLike(after))))out.push(start);
+  const validSuffix=suffix&&language==="tr"&&wordLike(before)&&!wordLike(after);
+  if(validSuffix||(!suffix&&(inside||((!wordLike(first)||!wordLike(before))&&(!wordLike(last)||!wordLike(after))))))out.push(start);
  }
  return out;
 }
@@ -92,12 +95,13 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  for(const kind of ["possibility","obligation","permission"] as const){
   const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
   for(const form of forms)for(const start of occurrences(snapshot.text,form,language)){
-   const end=start+form.length,excerpt=snapshot.text.slice(start,end);
-   if(normalize(excerpt)!==normalize(form))continue;
+   const matchedForm=form.startsWith("-")?form.slice(1):form;
+   const end=start+matchedForm.length,excerpt=snapshot.text.slice(start,end);
+   if(normalize(excerpt)!==normalize(matchedForm))continue;
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
    const segment=bounds(snapshot.text,start,end);
    const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:segment.start,end:segment.end,excerpt:snapshot.text.slice(segment.start,segment.end)});
-   found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
+   found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
   }
  }
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
@@ -107,7 +111,7 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  limitations:Object.freeze(["Inventario léxico inicial y explícito; no constituye gramática exhaustiva ni cubre dialectos.",
  "Las categorías son etiquetas de búsqueda, no interpretaciones: una misma forma puede aparecer en más de una categoría o tener otros usos.",
  "No resuelve alcance, fuerza modal, negación modal, tiempo, aspecto, evidencialidad, ironía ni dependencia sintáctica.",
- "No detecta de forma general morfología productiva; los sufijos turcos se incluyen solo como pistas literales y pueden producir falsos positivos.",
+ "La búsqueda de sufijos turcos es una regla superficial de final de palabra para -abilir/-ebilir y -malı/-meli; no segmenta la morfología ni valida la raíz, armonía vocálica o función contextual.",
  "Conserva offsets UTF-16 y segmento ortográfico local; abreviaturas y puntuación no estándar pueden afectar la segmentación.",
  "Cobertura de códigos significa inventario inicial, no comprensión lingüística validada."])});
 }

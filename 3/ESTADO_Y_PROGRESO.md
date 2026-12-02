@@ -1,3 +1,7 @@
+## Corrección estática del escáner de delimitadores — 2026-12-01
+
+En revisión del propio cambio se detectó que el helper `add()` aplica `baseOffset` internamente. El escáner ahora le pasa offsets relativos para evitar doble suma; además, el mapa inverso de delimitadores usa tuplas readonly explícitas para TypeScript estricto. Corrección publicada en `2ee65f73` y `ef44c36c`. La prueba de offset con emoji está diseñada para detectar la regresión. CI sigue sin resultado observable; no declarar validado.
+
 ## Calidad textual — delimitadores multilingües 2026-12-01
 
 Se añadieron dos reglas estructurales genéricas a `analyzeTextQuality`: `unmatched-closing-delimiter` y `unclosed-opening-delimiter`. Reconocen pares ASCII, full-width, CJK y árabes, anidamiento y desajustes. Conservan evidencia UTF-16 exacta, aceptan los 30 códigos declarados y no proponen ni aplican correcciones. Se excluyen comillas ambiguas y signos angulares ASCII para evitar falsos positivos.

@@ -209,3 +209,8 @@ Se incorporaron 60 borradores originales en los 30 idiomas base: 30 eventos de e
 ## Corrección de integridad DATA-108 (2026-12-02)
 
 Se retiraron de las 60 filas tres campos residuales de una plantilla ajena al lote de cantidad (`participantGroupSpan`, `predicateSpan`, `aspectCueSpan`). Se reforzó el verificador y se añadió una prueba para rechazar su reaparición. Los cuatro spans propios de cantidad permanecen validados.
+
+
+## DATA-110 — gestión de turnos conversacionales (2026-12-02)
+
+Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 señales de escucha activa (*backchannel*) y 30 fórmulas para conservar el turno mientras se completa una idea. Archivo `data/own-language-packs/drafts/own-original-turn-management-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_TURN_MANAGEMENT_60.md`; verificador `npm run verify:turn-management`; ocho pruebas específicas. Cada registro marca en UTF-16 el enunciado y la señal conversacional candidata. Revisión nativa, pragmática regional, cultura, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.

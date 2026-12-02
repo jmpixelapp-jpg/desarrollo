@@ -11,7 +11,7 @@ test("links supplied entity mentions to event sentences without assigning semant
  const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4),mention("mara",31,35)]});
  assert.equal(result.linkedEventCount,2);
  assert.equal(result.links.length,2);
- assert.ok(result.links.every(x=>x.relation==="co-occurs-in-sentence" && x.semanticRole==="not-assessed"));
+ assert.ok(result.links.every(x=>x.relation==="co-occurs-in-sentence" && x.linkBasis==="same-sentence-cooccurrence" && x.semanticRole==="not-assessed"));
  assert.equal(result.links[0].status,"candidate");
 });
 test("preserves ambiguous upstream identity and rejects cross-document evidence",()=>{
@@ -132,4 +132,11 @@ test("rejects a report that mixes revisions even when each event matches its own
   ()=>linkNarrativeEventEntities({report:mixed,entityMentions:[]}),
   /mezcla oraciones de snapshots/u
  );
+});
+
+
+test("exposes the exact basis and version of every event-entity link", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4)]});
+ assert.equal(result.links[0].linkBasis,"same-sentence-cooccurrence");
+ assert.ok(result.limitations.some(item=>item.includes("linkBasis identifica la única base")));
 });

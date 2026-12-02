@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de estructura textual  
 **Módulos:** `src/source-structure-observations.ts`, `src/source-punctuation-observations.ts`  
 **Versiones:** estructura 0.2.2; puntuación 0.1.1  
-**Estado:** implementación y regresiones incorporadas; CI del HEAD pendiente.
+**Estado:** implementación, regresiones y CI de Área 2→3 confirmados. Run [46880035383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46880035383), HEAD probado `a14f787677125d632176f8dd6c2c12a950a5bab5`: typecheck/build de Áreas 2 y 3, suite de Área 2 **1.056/1.056**, auditoría QA 30/97, suite de Área 3 **2.243/2.243** e integración real 2→3 **16/16**, todo en success.
 
 ## Defecto
 

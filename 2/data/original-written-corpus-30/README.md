@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido vigente: 254 escritos únicos
+## Contenido vigente: 388 escritos únicos
 
-El lote cubre los **97 tags del catálogo**:
+El lote cubre los **97 tags del catálogo** con cuatro géneros por tag:
 
 - 30 idiomas base × 4 géneros = 120 documentos.
-- 67 variantes regionales adicionales × 2 géneros (escena y diálogo) = 134 documentos.
-- Total: **254 escritos únicos**.
+- 67 variantes regionales × 4 géneros = 268 documentos.
+- Total: **388 escritos únicos**.
 
-Cada código base tiene prosa narrativa, diálogo, descripción y carta. Cada variante adicional tiene una escena y un diálogo originales compuestos directamente para el tag declarado. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base tiene prosa narrativa, diálogo, descripción y carta. Cada variante regional adicional tiene una escena, un diálogo, una descripción y una carta originales compuestos directamente para el tag declarado. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Procedencia
 
@@ -23,13 +23,12 @@ Desde la raíz del repositorio:
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
 - verifica que cada documento declara una variante asignada al idioma base correcto;
-- exige cuatro géneros para cada código base;
-- exige una escena y un diálogo independientes para cada tag regional adicional, incluidos los alias nb y nn;
-- valida 254 IDs de documento/fuente y 254 textos únicos;
+- exige cuatro géneros para cada código base y para cada variante regional adicional;
+- valida 388 IDs de documento/fuente y 388 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante.
 
-El informe no incluye texto fuente ni spans literales. La suite de Área 2 incluye la validación e ingestión de los 254 documentos.
+El informe no incluye texto fuente ni spans literales. La suite de Área 2 incluye la validación e ingestión de los 388 documentos.
 
 ## Alcance
 
-Todas las variantes tienen dos tipos de muestra propios, pero esto no certifica la calidad dialectal exhaustiva. El siguiente incremento es ampliar la longitud, otros géneros y registros por tag, y mejorar la adquisición específica por variante a partir de resultados medidos.
+Los 97 tags tienen ahora cuatro tipos de muestra, pero esto no certifica exhaustivamente su gramática, vocabulario o registros. El siguiente incremento es aumentar la cantidad y longitud por género y diseñar pruebas más profundas de rasgos propios de cada variante.

@@ -775,3 +775,10 @@
 - Son fixtures sintéticos y verificaciones de integridad de evidencia; no certifican por sí solos la naturalidad idiomática ni comprensión validada por hablantes.
 - Commit de pruebas: 6a76f939f42d6d75f28d5018061540d303e8d15f.
 
+### Cobertura de secuencia temporal no especificada en 30 perfiles
+
+- Se añadió una tercera matriz sintética con marcadores equivalentes a «entonces / a continuación» en los 30 perfiles.
+- A diferencia de «antes» y «después», estos marcadores no determinan por sí solos una dirección temporal precisa; el resultado debe conservar `sequence-unspecified`.
+- La prueba exige un solo vínculo, estado candidato y evidencia literal del marcador y de los dos acontecimientos. No infiere causalidad ni cronología absoluta.
+- Los ejemplos son sintéticos y no equivalen a revisión por hablantes. Commit de pruebas: 7203d9f9f9ca61ff003b314295120bb5e374f267.
+

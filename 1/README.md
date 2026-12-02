@@ -55,3 +55,8 @@ Se incorporaron 60 borradores originales en los 30 idiomas base: 30 ejemplos de 
 ## CI del lote de negación/reciprocidad — 2026-12-02
 
 Workflow [#46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46807624819): Type-check/build de Carpeta 1 PASS y suite de Carpeta 1 **1192/1192 PASS**, incluidas las cuatro pruebas del lote (tests 870–873). El workflow global terminó en FAILURE por un error TypeScript en Carpeta 3, `3/src/narrative-event-entity-linking.ts:36`; no pertenece a este lote. Ver [ficha completa](docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md).
+
+
+## Nuevo lote base — reflexividad y causación (2026-12-02)
+
+Se añadieron 60 borradores originales en los 30 idiomas base: 30 ejemplos de eventos reflexivos y 30 construcciones causativas. Archivo: `data/own-language-packs/drafts/own-original-reflexive-causative-60-v0.1.0.jsonl`. Hay dos registros por idioma, con anotaciones UTF-16 y estados explícitos de borrador. Ver [ficha y límites](docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md). Verificador: `npm run verify:reflexive-causative`. La prevalidación de las filas y spans pasó durante la generación; CI y suite deben confirmarse por workflow.

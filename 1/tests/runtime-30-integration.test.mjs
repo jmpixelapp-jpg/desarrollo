@@ -293,3 +293,52 @@ test("RUNTIME-30 edge cases: contiene 30 idiomas únicos en el orden oficial", (
   assert.equal(new Set(edgeSamples.map((sample) => sample.tag)).size, 30);
   assert.deepEqual(edgeSamples.map((sample) => sample.tag), samples.map((sample) => sample.tag));
 });
+
+
+test("RUNTIME-30 integrado: conserva y audita controles bidi en texto mixto RTL/LTR", () => {
+  const balancedText = "The margin note contains \u2067שלום\u2069 beside the map.";
+  const balancedDocument = buildCanonicalDocument({
+    tag: "en",
+    name: "inglés con inserción hebrea",
+    text: balancedText
+  });
+  const balancedProfile = profileUnicodeScriptAndDirection({
+    projectId: balancedDocument.identity.projectId,
+    documentId: balancedDocument.identity.documentId,
+    revision: balancedDocument.identity.revision,
+    blockId: "language-body",
+    startUtf16: 0,
+    documentTextLengthUtf16: balancedText.length,
+    text: balancedText
+  });
+
+  assert.equal(balancedProfile.status, "complete");
+  assert.equal(balancedProfile.direction.flow, "mixed");
+  assert.equal(balancedProfile.direction.controlAudit.balanced, true);
+  assert.equal(balancedProfile.direction.controlAudit.controlCount, 2);
+  assert.equal(balancedProfile.direction.controlAudit.matchedPairCount, 1);
+  assert.deepEqual(balancedProfile.direction.controlAudit.issues, []);
+  assert.equal(balancedProfile.source.endUtf16, balancedText.length);
+
+  const unbalancedText = "The margin note contains \u2067שלום without an isolate close.";
+  const unbalancedDocument = buildCanonicalDocument({
+    tag: "en",
+    name: "inglés con isolate abierto",
+    text: unbalancedText
+  });
+  const unbalancedProfile = profileUnicodeScriptAndDirection({
+    projectId: unbalancedDocument.identity.projectId,
+    documentId: unbalancedDocument.identity.documentId,
+    revision: unbalancedDocument.identity.revision,
+    blockId: "language-body",
+    startUtf16: 0,
+    documentTextLengthUtf16: unbalancedText.length,
+    text: unbalancedText
+  });
+
+  assert.equal(unbalancedProfile.status, "complete");
+  assert.equal(unbalancedProfile.direction.controlAudit.balanced, false);
+  assert.equal(unbalancedProfile.direction.controlAudit.unclosedIsolateCount, 1);
+  assert.equal(unbalancedProfile.direction.controlAudit.issues[0].startUtf16, unbalancedText.indexOf("\u2067"));
+  assert.equal(unbalancedProfile.source.endUtf16, unbalancedText.length);
+});

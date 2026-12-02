@@ -75,7 +75,7 @@ function bounds(text:string,start:number,end:number):{start:number;end:number}{
 }
 function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"und">):number[]{
  const suffix=form.startsWith("-"),needle=suffix?form.slice(1):form;
- const escaped=needle.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
+ const escaped=needle.replace(/[|\\{}()[\]^$+*.?]/g,"\\$&");
  const re=new RegExp(escaped,"giu"),out:number[]=[];
  let match:RegExpExecArray|null;
  const inside=["zh","ja","th"].includes(language);

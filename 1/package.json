@@ -134,7 +134,9 @@
     "verify:turn-management": "node scripts/verify-own-turn-management-60.mjs",
     "verify:meteorological-events": "node scripts/verify-own-meteorological-events-60.mjs",
     "verify:phase-transitions": "node scripts/verify-own-phase-transitions-60.mjs",
-    "verify:evaporation-condensation": "node scripts/verify-own-evaporation-condensation-60.mjs"
+    "verify:evaporation-condensation": "node scripts/verify-own-evaporation-condensation-60.mjs",
+    "acquire:tatoeba": "node scripts/acquire-tatoeba-corpus.mjs",
+    "verify:tatoeba-intake": "node --test tests/tatoeba-corpus-acquisition.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

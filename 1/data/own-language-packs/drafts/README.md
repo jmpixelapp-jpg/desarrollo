@@ -465,3 +465,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754: 
 ## DATA-81 — Contraste de registro formal/informal (2026-12-02)
 
 `own-original-register-contrast-60-v0.1.0.jsonl` añade 60 borradores originales en los 30 idiomas base: una petición formal/deferente y otra informal/familiar para la misma situación por idioma. Incluye spans UTF-16 y revisión sociolingüística pendiente; no presupone una oposición binaria universal ni se integra en paquetes activos. Ver `docs/OWN_ORIGINAL_REGISTER_CONTRAST_60.md`; comando `npm run verify:register-contrast`.
+
+
+## DATA-82 — Acuerdo matizado y desacuerdo respetuoso (2026-12-02)
+
+Se añadió `own-original-qualified-agreement-disagreement-60-v0.1.0.jsonl`: 60 borradores en los 30 idiomas base, con un acuerdo matizado y un desacuerdo respetuoso por idioma, dentro de un escenario editorial común. Incluye spans UTF-16 para la pista de postura y metadatos de procedencia/revisión. Ver `docs/OWN_ORIGINAL_QUALIFIED_AGREEMENT_DISAGREEMENT_60.md`; ejecutar `npm --prefix 1 run verify:qualified-agreement-disagreement`. Borradores IA candidatos, no corpus humano/empírico ni gold; revisión nativa, regional, cultural, derechos y privacidad pendientes; fuera de paquetes activos.

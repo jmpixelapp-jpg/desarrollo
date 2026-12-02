@@ -878,3 +878,14 @@
 - Se amplió el control de IDs: un `participantId` debe ser único en todo el documento, incluso si la duplicación aparece dentro de una misma proposición. Se añadió regresión para duplicado intra-proposición.
 - Commits complementarios: motor `c82aae0a539b4d3a3230727808ed57958c0f4c89` y limpieza `96bee760c24f0936e2b94c47d90e4ba28ae84504`; prueba `86fe614484e6aa37a4d03dc2a2fda65c7f83bcf8`; documentación `67c9c55e9d26a3177e521521c3bdb279df3b795a`.
 - Se conserva la advertencia: los tests no se ejecutaron aquí; no se declara CI aprobada.
+
+
+## 2026-12-02 — revalidación independiente de marcos proposicionales en concordancia
+
+- Se detectó que el consumidor de concordancia confiaba en `counts.expressedParticipants` del informe integrado y no verificaba todos los metadatos internos de cada marco.
+- Ahora revalida idioma, propositionId, documento, revisión, procedencia, evidencia literal del predicado, contención del predicado y participantes expresados dentro de la proposición, roles y estados permitidos.
+- El contador de participantes expresados se recalcula desde los participantes recibidos y se compara con el contador declarado; se rechazan informes inconsistentes.
+- Se añadieron cuatro pruebas sintéticas: contador manipulado, identidad de marco discordante, idioma discordante y evidencia de participante fuera del tramo proposicional.
+- Commits: motor `fd545e746d65077f265cdc7afbef8079fae13b7e`; pruebas `a8036624078d0a8a37439d95cfb8ec887500d658`; documentación `0d8967adfb41eadaff02453c6727965d48d14b0a`.
+- No se ejecutaron tests, typecheck ni build; no se declara CI aprobada. Los casos añadidos son sintéticos.
+- Próxima prioridad: auditar el origen de los informes de marcos y la validación de alcance/operadores; no interpretar coocurrencia léxica como alcance semántico.

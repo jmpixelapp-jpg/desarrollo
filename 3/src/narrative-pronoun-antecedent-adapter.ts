@@ -95,6 +95,9 @@ function adaptEvidence(
   snapshot: DocumentSnapshot,
   label: string
 ): TextEvidence {
+  // La evidencia legacy de Carpeta 2 puede omitir projectId. En ese caso se vincula
+  // al snapshot solo después de validar el projectId del hallazgo y el par documento/revisión,
+  // además de comprobar que el excerpt coincide exactamente con el texto fuente.
   if (!isRecord(raw) ||
       (raw.projectId !== undefined && raw.projectId !== snapshot.projectId) ||
       raw.documentId !== snapshot.documentId ||
@@ -329,6 +332,7 @@ export function adaptNarrativePronounAntecedents(
       "La compatibilidad gramatical permanece not-assessed; no se infieren género, número, persona ni función sintáctica.",
       "Los resultados ambiguous y unresolved se conservan; no se selecciona ni inventa una identidad.",
       "La evidencia se valida contra el proyecto, documento, revisión y texto exactos; los offsets UTF-16 originales se conservan.",
+      "Si la evidencia legacy omite projectId, se vincula al snapshot proporcionado únicamente cuando el hallazgo declara ese mismo proyecto y coinciden documento, revisión y fragmento literal; un projectId explícito de otro proyecto se rechaza.",
       "distanceInUtf16 representa solo el espacio literal entre rangos en unidades UTF-16; no equivale a distancia entre oraciones, párrafos ni distancia discursiva.",
       "No se evalúan límites de oración, concordancia, función sintáctica, saliencia discursiva ni continuidad de personaje; esas dimensiones requieren evidencia estructurada que el contrato upstream actual no aporta.",
       "Este adaptador no detecta pronombres ni vuelve a buscar menciones nominales."

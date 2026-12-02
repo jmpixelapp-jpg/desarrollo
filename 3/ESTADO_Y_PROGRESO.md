@@ -987,3 +987,11 @@
 - La marca identifica coincidencias adyacentes a letras/marcas/números, particularmente relevantes para chino, japonés y tailandés. No elimina automáticamente coincidencias porque algunas construcciones modales válidas son gráficamente continuas.
 - El linker de proposiciones propaga la marca del detector modal. Se agregaron cuatro pruebas del detector (chino `可以`, japonés `可能`, tailandés `ได้` y control inglés `must`) y una prueba de propagación.
 - Documentación, estado y bitácora actualizados. Las pruebas son sintéticas; no se ejecutaron tests, build ni typecheck y no se confirma CI.
+
+
+## 2026-12-02 — prioridad de expresiones modales completas
+
+- Auditoría de colisiones por subcadena: la expresión francesa `peut-être` podía generar simultáneamente una coincidencia de permiso por el fragmento `peut` y una coincidencia de posibilidad por la expresión completa.
+- El detector ahora prioriza la forma léxica más larga cuando varias coincidencias comparten el mismo offset inicial; las coincidencias independientes como `peut` conservan su ambigüedad entre categorías.
+- Se agregaron dos pruebas sintéticas: expresión completa y forma independiente ambigua.
+- Documentación, estado y bitácora actualizados. No se ejecutaron tests, build ni typecheck; CI pendiente de verificación.

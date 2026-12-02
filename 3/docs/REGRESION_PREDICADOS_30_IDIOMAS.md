@@ -100,3 +100,7 @@ Se añadieron regresiones para secuencias diferencia → acuerdo → diferencia 
 ## Continuidad de identidad: cadenas largas
 
 La búsqueda del representante de cada componente de identidad ahora es iterativa y aplica compresión de caminos sin recursión. Esto evita que una secuencia larga de decisiones `same-entity` dependa de la profundidad de la pila de llamadas. Se añadió una regresión estructural con 12.000 personajes enlazados en cadena; comprueba que se consolide un único grupo sin alterar la naturaleza explícita y revisada de los enlaces. Esta prueba no valida que las decisiones de identidad sean lingüística o narrativamente correctas.
+
+## Transmisión de conocimiento e identidades en conflicto
+
+La auditoría de transmisión ya no considera válida la identidad del emisor cuando su grupo de continuidad está marcado como `identity-conflict`. En ese caso devuelve `source-identity-unresolved` y no busca adquisiciones previas dentro de ese grupo. Se añadió una regresión que verifica que una identidad contradictoria no se utilice como puente para atribuir conocimiento. Las decisiones `same-entity` y los conflictos siguen dependiendo de revisión explícita; el módulo no resuelve por sí mismo cuál identidad es correcta.

@@ -2132,3 +2132,13 @@ Procedencia: escritos originales asistidos por IA, no humanos/no gold, sin conte
 ### DATA-64 — métricas verificadas por CI
 
 Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976): 30 idiomas, 97 tags, 679 documentos (210 base + 469 regionales), 679 completos, 0 parciales, 173.579 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Las dos narraciones cortas están presentes en 97/97 tags (194 documentos). Área 2: **1.024/1.024 pruebas pass**, typecheck/build success y auditoría original QA success. El workflow global falla por el build independiente de Área 3; no se modificó Área 3 y su integración quedó omitida. Interpretación sigue BLOQUEADA.
+
+## DATA-65 — segunda descripción original en cada uno de los 97 tags (2026-12-02)
+
+Se incorporaron 97 descripciones originales independientes, una por tag. El corpus asciende a **776 escritos únicos**: 240 para los 30 tags base y 536 para los 67 regionales; ocho documentos por tag. Cada tag dispone ahora de dos narraciones cortas, dos descripciones, dos diálogos, una carta y una narración extendida de tres párrafos.
+
+El tercer shard es written-corpus-30-data65.jsonl. El preparador 0.30.0 carga los tres shards, exige ocho documentos por tag y agrega descriptionStructure con 194 descripciones, mínimo/máximo/promedio dos por tag y 97/97 tags cubiertos. La suite se amplió para verificar la unicidad de los 776 IDs, source IDs y cuerpos, además de la procedencia y la adquisición integrada.
+
+Procedencia: creación original asistida por IA, no humana/no gold, sin terceros. Las nuevas descripciones regionales son borradores propios, no certificación dialectal ni gold. G-DATA-30/G-EXTRACT-30 no cambian; interpretación BLOQUEADA.
+
+**CI DATA-65:** pendiente de verificación sobre el HEAD con el shard, el preparador y las pruebas actualizadas.

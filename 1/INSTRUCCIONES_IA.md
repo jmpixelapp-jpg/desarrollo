@@ -236,3 +236,11 @@ En Carpeta 1 se permite crear exclusivamente las muestras sintéticas originales
 Se publicó `data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl`: 120 registros nuevos, cuatro por idioma base, distribuidos en dos clases morfológicas y dos sintácticas. Ver `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`. Son borradores asistidos, fuera de manifiestos y pendientes de revisión nativa, derechos y privacidad; no son corpus humano ni gold.
 
 **Siguiente sesión:** producir contenido original diferenciado para las variantes regionales y seguir ampliando morfología/sintaxis. No sustituir el contenido por kits, auditorías ni documentación instrumental.
+
+## Registro operativo — OWN-REGIONAL-LEXICAL-67 (2026-12-01)
+
+Se publicó `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0.1.0.jsonl` con 67 registros originales, uno para cada etiqueta regional adicional del inventario. Cada registro incluye lema, forma observada, glosa, categoría candidata y ejemplo contextual en la lengua objetivo. Ver `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.
+
+El lote se verificó tras publicarse: 67 filas JSONL, 67 tags exactos, 67 IDs únicos, 78.864 bytes UTF-8. Los datos siguen siendo borradores asistidos con revisión regional/nativa, derechos y privacidad pendientes; no son corpus empírico, gold ni paquetes integrados.
+
+**Siguiente continuación:** crear diálogos y micro-narrativas originales para las 67 variantes, y ampliar las familias morfológicas/sintácticas cuando existan diferencias candidatas justificables. No sustituir datos por kits o auditorías.

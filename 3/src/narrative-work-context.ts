@@ -53,7 +53,7 @@ export function buildNarrativeWorkContext(input: {
   if(!input||!Array.isArray(input.snapshots)||!Array.isArray(input.reports)) throw new TypeError("Se requieren snapshots y reportes por documento.");
   if(input.snapshots.length===0||input.snapshots.length>10000) throw new RangeError("snapshots debe contener entre 1 y 10.000 documentos.");
   if(input.reports.length>10000) throw new RangeError("reports supera 10.000 elementos.");
-  const projectId=input.snapshots[0].projectId; validId(projectId,"projectId");
+  const projectId=input.snapshots[0]!.projectId; validId(projectId,"projectId");
   const snapshots=new Map<string,DocumentSnapshot>();
   for(const snapshot of input.snapshots){
     if(!snapshot||snapshot.projectId!==projectId) throw new RangeError("Todos los snapshots deben pertenecer al mismo proyecto.");
@@ -73,9 +73,9 @@ export function buildNarrativeWorkContext(input: {
   const documentEventIds=new Map<string,string[]>();
   for(const report of input.reports){
     if(!report||report.projectId!==projectId||!Array.isArray(report.events)||!Array.isArray(report.temporalEdges)||!Array.isArray(report.causalEdges)||!Array.isArray(report.characterImpacts)||!Array.isArray(report.characters)) throw new RangeError("Reporte narrativo inválido o de otro proyecto.");
-    const reportDocs=new Set(report.events.map(e=>e.evidence.documentId));
+    const reportDocs=new Set(report.events.map((e:NarrativeStorylineContextReport["events"][number])=>e.evidence.documentId));
     if(reportDocs.size!==1) throw new RangeError("Cada reporte debe corresponder a exactamente un documento; reportes vacíos requieren una entrada explícita sin reporte.");
-    const documentId=[...reportDocs][0];
+    const documentId=[...reportDocs][0]!;
     if(reportDocuments.has(documentId)) throw new RangeError("Hay más de un reporte para el mismo documento.");
     reportDocuments.add(documentId);
     const snapshot=snapshots.get(documentId);
@@ -122,7 +122,7 @@ export function buildNarrativeWorkContext(input: {
   }
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
-    language:snapshot.language,title:snapshot.title,eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
+    language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
     .sort((a,b)=>a.documentId.localeCompare(b.documentId));
   events.sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
   temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));

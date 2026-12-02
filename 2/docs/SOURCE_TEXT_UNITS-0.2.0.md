@@ -33,9 +33,16 @@ Esta capa sigue siendo adquisición superficial. No hace lematización, POS, mor
 
 Las regresiones nuevas son fixtures técnicas creadas para el proyecto; no son corpus humano, gold ni una evaluación lingüística revisada.
 
-## Estado
+## Estado y validación CI
 
-La cobertura nominal continúa en 30 códigos, pero esta versión solo corrige reglas de superficie específicas de ja/th. No se incrementan RUNTIME-30, G-DATA-30 ni G-EXTRACT-30. La revisión por hablantes competentes y la evaluación por variante siguen pendientes. Las pruebas se añadieron; no se afirma ejecución local o CI hasta disponer de resultados del commit exacto.
+La cobertura nominal continúa en 30 códigos, pero esta versión solo corrige reglas de superficie específicas de ja/th. No se incrementan RUNTIME-30, G-DATA-30 ni G-EXTRACT-30. La revisión por hablantes competentes y la evaluación por variante siguen pendientes.
+
+En el commit `d4a99aa400d8609d8577915706bbdb499ed23db3`, GitHub Actions verificó:
+- typecheck y build independientes de Carpeta 2: success;
+- suite de Carpeta 2: **959/959 aprobadas, 0 fallidas**;
+- auditoría técnica original sintética de 30 idiomas / 97 variantes: success.
+
+El workflow terminó globalmente en failure porque el typecheck/build de Carpeta 3 falló en archivos dentro de `3/src/`; no se modificó Carpeta 3. La integración real 2→3 no se ejecutó en ese workflow por ese bloqueo. Registro: [workflow 46798960228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46798960228). Los resultados de QA siguen siendo sintéticos: no son corpus humano, gold ni validación lingüística empírica.
 
 ## Siguiente prioridad
 

@@ -966,7 +966,7 @@
 - Auditoría de falsos positivos: la búsqueda interna general para checo podía detectar `ne` dentro de `konečně`; para coreano podía detectar `안` dentro de `동안`.
 - Se restringió checo: `ne` se admite solo como prefijo al inicio de palabra; las otras formas checas requieren límites ordinarios.
 - Se restringió coreano: se eliminó la búsqueda interna general y se conserva solo `않` como prefijo acotado para formas flexionadas como `않았다`. Las formas `안`, `못`, `없` y `아니` ya no se buscan arbitrariamente dentro de palabras.
-- Pruebas adversariales nuevas: rechazo de `konečně`, detección de `nepřišel`, rechazo de `동안` y detección de `않았다`. El archivo de pruebas de negación contiene ahora 34 pruebas declaradas.
+- Pruebas adversariales nuevas: rechazo de `konečně`, detección de `nepřišel`, rechazo de `동안` y detección de `않았다`. El archivo contiene 19 llamadas explícitas a test y un bucle que genera 30 casos por idioma: 49 casos de prueba al ejecutarse (sin afirmar que hayan sido ejecutados).
 - Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
 - Commits: motor `9c993b3da0784b77c39fa657adaba2296dee587c` y `c1278dd13ce75a31823ab72b24b9b25f863489fe`; pruebas `2b805f3408487ace3eb2fbae16a04411dec57f80`; documentación `4f962fa30377a1292ef31947e3782ec53a5216b6`.
 - No se ejecutaron tests, typecheck ni build. Los ejemplos son sintéticos; no hay validación de hablantes ni segmentación morfológica completa.

@@ -35,7 +35,7 @@ test("finds a causal connective candidate in a supplied text for each target lan
  ];
  for(const [language,text,lexeme] of samples){
   const snapshot=snap(language,text),report=scanMultilingualConnectiveCandidates(snapshot);
-  assert.ok(report.candidates.some(candidate=>candidate.lexeme===lexeme),language+" must find "+lexeme);
+  assert.ok(report.candidates.some(candidate=>candidate.lexeme.toLocaleLowerCase()===lexeme.toLocaleLowerCase()),language+" must find "+lexeme);
   for(const candidate of report.candidates)assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
  }
 });

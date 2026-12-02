@@ -86,13 +86,14 @@ export function compareMultilingualEventFrameParticipants(input:{
     throw new RangeError("La evidencia del participante del marco no coincide con el snapshot original.");
    if(participant.expressionStatus==="expressed"&&!participant.evidence)
     throw new TypeError("Un participante expresado requiere evidencia.");
-   if(seenFrameParticipantIds.has(participant.participantId))
-    throw new TypeError("participantId duplicado en los marcos del documento.");
-   seenFrameParticipantIds.add(participant.participantId);
+   const participantKey=JSON.stringify([p.propositionId,participant.participantId]);
+   if(seenFrameParticipantIds.has(participantKey))
+    throw new TypeError("participantId duplicado dentro de la misma proposición.");
+   seenFrameParticipantIds.add(participantKey);
   }
  }
  const concordances:EventFrameParticipantConcordance[]=[];
- const unmatchedFrameParticipantIds:string[]=[];
+ const unmatchedFrameParticipantIds:string[]=[],unmatchedFrameParticipantKeys:string[]=[];
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(e?.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);
@@ -109,9 +110,10 @@ export function compareMultilingualEventFrameParticipants(input:{
   if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
   const f=candidates[0]!;
   const id=f.participantId;
-  if(used.has(id)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
-  used.add(id);
-  matchedFrameParticipantIds.add(id);
+  const participantKey=JSON.stringify([e.propositionId,id]);
+  if(used.has(participantKey)){unmatchedEvents.push(i);ambiguous.add(e.eventId);continue;}
+  used.add(participantKey);
+  matchedFrameParticipantIds.add(participantKey);
   const comparison=e.participantRole===f.role?"same-label":
    ["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(e.participantRole)?"different-label":"not-comparable";
   concordances.push(Object.freeze({eventId:e.eventId,entityId:e.entityId,propositionId:e.propositionId,
@@ -120,9 +122,13 @@ export function compareMultilingualEventFrameParticipants(input:{
    syntacticFunction:e.syntacticFunction,voice:e.voice,frameParticipantId:f.participantId,frameRole:f.role,
    annotationOrigins:Object.freeze([...e.annotationOrigins,p.frame.annotationOrigin]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
  }
- for(const p of frames.propositions)for(const participant of p.frame.participants)
-  if(participant.expressionStatus==="expressed"&&!matchedFrameParticipantIds.has(participant.participantId))unmatchedFrameParticipantIds.push(participant.participantId);
- const unmatchedFrameParticipantIdsSorted=[...new Set(unmatchedFrameParticipantIds)].sort();
+ for(const p of frames.propositions)for(const participant of p.frame.participants){
+  const participantKey=JSON.stringify([p.propositionId,participant.participantId]);
+  if(participant.expressionStatus==="expressed"&&!matchedFrameParticipantIds.has(participantKey)){
+   unmatchedFrameParticipantIds.push(participant.participantId);unmatchedFrameParticipantKeys.push(participantKey);
+  }
+ }
+ unmatchedFrameParticipantIds.sort();unmatchedFrameParticipantKeys.sort();
  concordances.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.propositionId.localeCompare(b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
  const sameRoleLabels=concordances.filter(x=>x.roleLabelComparison==="same-label").length;
  const differentRoleLabels=concordances.filter(x=>x.roleLabelComparison==="different-label").length;
@@ -130,10 +136,10 @@ export function compareMultilingualEventFrameParticipants(input:{
  const humanAuthoredConcordances=concordances.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
  return Object.freeze({version:MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION,projectId:events.projectId,documentId:events.documentId,revision:events.revision,language:frames.language,
   concordances:Object.freeze(concordances),unmatchedEventParticipantIndexes:Object.freeze(unmatchedEvents),
-  unmatchedFrameParticipantIds:Object.freeze(unmatchedFrameParticipantIdsSorted),ambiguousEventIds:Object.freeze([...ambiguous].sort()),
+  unmatchedFrameParticipantIds:Object.freeze(unmatchedFrameParticipantIds),unmatchedFrameParticipantKeys:Object.freeze(unmatchedFrameParticipantKeys),ambiguousEventIds:Object.freeze([...ambiguous].sort()),
   counts:Object.freeze({concordances:concordances.length,eventParticipants:events.links.length,
    expressedFrameParticipants:frames.counts.expressedParticipants,unmatchedEventParticipants:unmatchedEvents.length,
-   unmatchedFrameParticipants:unmatchedFrameParticipantIdsSorted.length,ambiguousConcordances:concordances.filter(x=>x.associationStatus==="ambiguous").length,
+   unmatchedFrameParticipants:unmatchedFrameParticipantKeys.length,ambiguousConcordances:concordances.filter(x=>x.associationStatus==="ambiguous").length,
    sameRoleLabels,differentRoleLabels,syntheticConcordances,humanAuthoredConcordances}),
   limitations:Object.freeze(["La unión exige el mismo propositionId y coincidencia exacta de proyecto, documento, revisión, offsets y fragmento de la mención con el participante expresado del marco.",
    "Los participantes no expresados o desconocidos no tienen span y no se emparejan.",

@@ -1352,3 +1352,7 @@ Se incorporó una segunda narración corta, compuesta de forma independiente, pa
 Los 679 documentos son el total de los dos shards combinados: 210 documentos de tags base y 469 de tags regionales. La familia literaria cuenta 485 documentos y la dialogal 194. Cada tag tiene siete escritos: dos relatos breves, dos diálogos, descripción, carta y narración larga de tres párrafos.
 
 **Procedencia:** contenido original con asistencia de IA, `humanAuthored:false`, `goldStatus:not-gold`, sin material de terceros. Esta tabla no eleva RUNTIME-30, G-DATA-30 ni G-EXTRACT-30; no autoriza a iniciar interpretación.
+
+### DATA-64 — validación de adquisición tras incorporar el segundo relato corto
+
+CI [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976) confirma 30/30 idiomas base y 97/97 tags con siete escritos cada uno. El programa procesó 679/679 escritos completos (210 base + 469 regionales), 0 parciales, 173.579 unidades, 0 discrepancias de escritura y 0 de dirección. La señal de relatos cortos queda en 194 documentos, dos por tag. Área 2 build/typecheck success, suite 1.024/1.024 y auditoría QA success. El workflow general permanece failure por el build independiente de Área 3; sus tests e integración fueron omitidos. No se elevan puertas empíricas ni se inicia interpretación.

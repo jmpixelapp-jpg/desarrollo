@@ -38,3 +38,9 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Continuidad de contenido — 2026-12-01
 
 Último lote base: `data/own-language-packs/drafts/own-original-information-structure-reported-speech-60-v0.1.0.jsonl` (60 registros; 30 tópico–comentario + 30 discurso indirecto). Ficha: `docs/OWN_ORIGINAL_INFORMATION_STRUCTURE_REPORTED_SPEECH_60.md`. Siguiente lote propuesto: foco contrastivo/realce y preguntas indirectas, una de cada clase por idioma. No confundir el lote de borradores con aprobación lingüística, corpus empírico o aceptación RUNTIME-30.
+
+
+
+## Continuidad de contenido — 2026-12-01
+
+Último lote base: `data/own-language-packs/drafts/own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl` (30 ejemplos de foco contrastivo + 30 interrogativas indirectas, cobertura 30/30). Ficha: `docs/OWN_ORIGINAL_CONTRASTIVE_FOCUS_INDIRECT_QUESTIONS_60.md`. Próxima tanda propuesta: evidencialidad reportativa y reformulación/eco correctivo, 30 por familia. Los borradores no son corpus empírico, gold ni aceptación de RUNTIME-30.

@@ -39,7 +39,7 @@ export function bridgeMultilingualVerbalCandidatesToFrames(input:{readonly snaps
   links:Object.freeze(links),unmatchedCandidateIds:Object.freeze(candidates.filter(c=>!matchedCandidates.has(c.candidateId)).map(c=>c.candidateId)),
   unmatchedAnnotationIds:Object.freeze(annotations.filter(a=>!matchedAnnotations.has(a.annotationId)).map(a=>a.annotationId)),
   counts:Object.freeze({verbalCandidates:candidates.length,annotations:audited.counts.annotations,links:links.length,exactSpanMatches:exact,overlapMatches:links.length-exact,
-   annotationsWithParticipants:links.filter(x=>x.participants.length>0).length,syntheticLinks:links.filter(x=>x.annotationOrigin==="synthetic-test").length,
+   annotationsWithParticipants:new Set(links.filter(x=>x.participants.length>0).map(x=>x.annotationId)).size,syntheticLinks:links.filter(x=>x.annotationOrigin==="synthetic-test").length,
    humanAuthoredLinks:links.filter(x=>x.annotationOrigin==="human-authored").length}),
   limitations:Object.freeze(["El enlace compara spans de candidatos léxicos con spans de predicado anotados explícitamente; no valida que el candidato sea un predicado en contexto.",
    "Los participantes, roles y estados de expresión se copian de la anotación validada estructuralmente; no se predicen ni se reasignan.",

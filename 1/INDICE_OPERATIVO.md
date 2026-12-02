@@ -13,6 +13,10 @@
 8. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
 9. Revisar tests y exports de src/ antes de modificar.
 
+## Revisión de nuevos candidatos externos
+
+[HPLT v2, MaCoCu-Genre y Mihai: revisión de licencia, dominio y límites](docs/EXTERNAL_CORPUS_SOURCE_CANDIDATES_REVIEW_2026-12-02.md). Ningún paquete de esa lista se considera incorporado o autorizado hasta resolver los derechos del texto subyacente.
+
 ## Cobertura integrada de corpus externos
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.

@@ -1,3 +1,15 @@
+## 2026-12-01 — Inicio efectivo del motor COMPRENSIÓN-30
+
+**Corrección de decisión:** el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 regula la aceptación integrada; no impide el desarrollo paralelo de analizadores de Área 3. Se deja sin efecto la instrucción anterior de esperar sin ampliar el motor. Área 3 trabaja únicamente en interpretación; no modifica las áreas 1/2 ni asume ingesta/runtime.
+
+**Implementación publicada:**
+- Nuevo `src/narrative-signal-analysis.ts`: léxicos propios explícitos para los 30 idiomas; detección de candidatos de acción, habla, temporalidad, negación, pronombres y spans de diálogo entre comillas.
+- Evidencia exacta por señal con offsets UTF-16, documentId/revision y abstenciones/limitaciones declaradas.
+- Export público desde `src/index.ts`.
+- Pruebas en `tests/narrative-signal-analysis.test.mjs`: catálogo de 30 idiomas, evidencia exacta, español, árabe, chino, japonés y tailandés, límites y entradas inválidas.
+
+**Límite:** es el primer analizador léxico conservador, no un intérprete semántico completo. No resuelve personajes, correferencia, causalidad ni contradicciones. Fixtures sintéticos propios no son corpus real ni validación lingüística. No se ejecutó typecheck/build/test local ni se dispone aún de resultado CI; queda pendiente verificarlo.
+
 ## 2026-12-01 — Verificación de puertas previas y bloqueo honesto de COMPRENSIÓN-30
 
 **Objetivo:** decidir la siguiente tarea de Área 3 a partir de la arquitectura maestra y evidencia vigente de las áreas productoras, evitando ampliar trabajo secundario antes de las fases obligatorias.

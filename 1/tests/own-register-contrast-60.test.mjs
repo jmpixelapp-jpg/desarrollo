@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import test from "node:test";
+import {DATA_URL,validateBatch} from "../scripts/verify-own-register-contrast-60.mjs";
+const raw=await readFile(DATA_URL,"utf8");
+test("covers formal and informal request registers in all 30 base languages",()=>assert.deepEqual(validateBatch(raw),{records:60,languages:30,formal:30,informal:30,uniqueIds:60,uniqueSentences:60}));
+test("rejects missing language/register coverage",()=>assert.throws(()=>validateBatch(raw.trimEnd().split(/\r?\n/u).slice(1).join("\n")),/expected 60 records/u));
+test("rejects incorrect UTF-16 sentence span",()=>{const a=raw.trimEnd().split(/\r?\n/u),r=JSON.parse(a[0]);r.sentenceSpan.endUtf16--;a[0]=JSON.stringify(r);assert.throws(()=>validateBatch(a.join("\n")),/sentenceSpan: incorrect UTF-16 length/u)});
+test("rejects incorrect register cue span",()=>{const a=raw.trimEnd().split(/\r?\n/u),r=JSON.parse(a[0]);r.registerCueSpan.startUtf16++;a[0]=JSON.stringify(r);assert.throws(()=>validateBatch(a.join("\n")),/registerCueSpan: (?:incorrect UTF-16 length|UTF-16 substring mismatch)/u)});
+test("rejects duplicate identifiers and sentences",()=>{const a=raw.trimEnd().split(/\r?\n/u),x=JSON.parse(a[0]),y=JSON.parse(a[1]);y.entryId=x.entryId;a[1]=JSON.stringify(y);assert.throws(()=>validateBatch(a.join("\n")),/duplicate IDs/u);const b=raw.trimEnd().split(/\r?\n/u),z=JSON.parse(b[2]);z.sentence=JSON.parse(b[0]).sentence;b[2]=JSON.stringify(z);assert.throws(()=>validateBatch(b.join("\n")),/duplicate sentences/u)});
+test("rejects third-party provenance and package integration",()=>{const a=raw.trimEnd().split(/\r?\n/u),x=JSON.parse(a[0]);x.authorship.externalTextCopied=true;a[0]=JSON.stringify(x);assert.throws(()=>validateBatch(a.join("\n")),/true !== false/u);const b=raw.trimEnd().split(/\r?\n/u),y=JSON.parse(b[0]);y.packageIntegration=true;b[0]=JSON.stringify(y);assert.throws(()=>validateBatch(b.join("\n")),/true !== false/u)});
+test("standalone verifier accepts the complete JSONL file",()=>{const f=fileURLToPath(new URL("../scripts/verify-own-register-contrast-60.mjs",import.meta.url)),r=spawnSync(process.execPath,[f],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/60 records; 30\/30 languages; formal=30; informal=30; PASS/u)});

@@ -284,3 +284,8 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 Se publicó el lote `own-original-possession-existential-60-v0.1.0.jsonl`: 30 posesivas + 30 existenciales, 30/30 idiomas. Ficha `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`; verificador y cuatro pruebas agregados. Las dos familias se consideran cubiertas por borradores candidatos y no deben repetirse como nuevas. La predicación existencial introduce una entidad en una escena temporal/locativa y se diferencia de la relación locativa estática del lote espacial.
 
 La siguiente continuación debe hacer una nueva auditoría de todos los JSONL y fichas y elegir fenómenos genuinamente no cubiertos. No inferir novedad solo por un nombre de archivo distinto. Mantener los registros asistidos como candidatos; no elevar DATA-30, RUNTIME-30, COMPRENSIÓN-30, corpus empírico ni gold.
+
+
+## Validación CI del lote posesión/existencia — 2026-12-02
+
+Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): Carpeta 1 type-check/build PASS, suite 1200/1200 PASS, tests del lote 881–884 PASS. El workflow global registra fallos externos a esta carpeta: Área 3 TS1127 en `narrative-event-entity-linking.ts:38`; Área 2 979/980 por aserción de 194 slots (`undefined !== 97`). Mantener los cambios de Área 1 aislados y no corregir archivos ajenos.

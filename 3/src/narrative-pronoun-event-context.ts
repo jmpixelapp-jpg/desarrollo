@@ -109,7 +109,7 @@ export function connectNarrativePronounsToEvents(input: {
   const findingIds = new Set<string>();
   let eventContextCount = 0, unmatchedCount = 0, ambiguousCount = 0, unresolvedCount = 0;
   const items = input.references.map(reference => {
-    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() || reference.findingId !== reference.findingId.trim() || reference.findingId.length > 256 ||
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
         !validEvidence(reference.pronounEvidence, snapshot) ||
@@ -119,16 +119,16 @@ export function connectNarrativePronounsToEvents(input: {
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
     }
-    findingIds.add(reference.findingId);
+    requireCanonicalId(reference.findingId, "reference.findingId");\n    findingIds.add(reference.findingId);
     const candidateEntityIds = reference.candidates.map(candidate => {
-      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() || candidate.entityId !== candidate.entityId.trim() || candidate.entityId.length > 256 ||
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
           candidate.entityKind !== "character" || !validEvidence(candidate.mentionEvidence, snapshot) ||
           candidate.mentionEvidence.end > reference.pronounEvidence.start ||
           typeof candidate.matchedForm !== "string" ||
           candidate.mentionEvidence.excerpt.normalize("NFC").toLowerCase() !== candidate.matchedForm.normalize("NFC").toLowerCase()) {
         throw new TypeError("Candidato pronominal de personaje mal formado o con evidencia ajena al snapshot.");
       }
-      return candidate.entityId;
+      requireCanonicalId(candidate.entityId, "candidate.entityId");\n      return candidate.entityId;
     });
     if (new Set(candidateEntityIds).size !== candidateEntityIds.length ||
         (reference.candidateStatus === "single-candidate" && candidateEntityIds.length !== 1) ||

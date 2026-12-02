@@ -24,3 +24,8 @@ Prevalidación de generación: **60 registros**, **30/30 idiomas**, **60 IDs ún
 - Comando: `npm run verify:vocative-direct-quotation`.
 
 La validación estructural no demuestra naturalidad, adecuación regional, equivalencia pragmática ni calidad lingüística humana. Son borradores originales asistidos por IA; revisión nativa/regional, derechos y privacidad siguen pendientes. No son corpus empírico, datos gold ni recursos aprobados y no se integran a paquetes.
+
+
+## CI confirmada — workflow #46816549994
+
+El workflow [Cross-area contract integration #46816549994](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816549994), sobre el commit que contiene la versión corregida del lote, terminó en **success**. Área 1: type-check/build PASS y **1220/1220** pruebas PASS (incluye los cuatro tests del lote). Área 2: **1013/1013**; Área 3: **1556/1556**; pruebas de integración cruzada: **23/23**. Sin fallos reportados en ese workflow. Esto confirma la integridad automatizada del repositorio para ese commit, no la naturalidad lingüística ni aprobación humana de los textos candidatos.

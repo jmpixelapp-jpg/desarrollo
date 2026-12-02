@@ -36,4 +36,4 @@ npm run verify:congratulation-condolence
 node --test tests/own-congratulation-condolence-60.test.mjs
 ```
 
-La validación mecánica comprueba 60 registros, cobertura 30/30, un acto de cada clase por idioma, unicidad de IDs y oraciones, procedencia, estado candidate y offsets UTF-16. CI del commit pendiente de confirmación.
+La validación mecánica comprueba 60 registros, cobertura 30/30, un acto de cada clase por idioma, unicidad global de IDs y oraciones, procedencia, estado candidate y offsets UTF-16. El test del verificador CLI importa sus utilidades de forma estática, sin top-level await dentro de callbacks síncronos. CI del commit pendiente de confirmación.

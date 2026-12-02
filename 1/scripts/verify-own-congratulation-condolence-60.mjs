@@ -9,8 +9,8 @@ export function validateBatch(raw){
  assert.equal(typeof raw,"string");
  const rows=raw.split(/\r?\n/u).filter(Boolean).map((line,i)=>{try{return JSON.parse(line)}catch(e){throw new Error("Invalid JSONL line "+(i+1)+": "+e.message)}});
  assert.equal(rows.length,60);
- const ids=rows.map(r=>r.entryId),sentences=rows.map(r=>r.languageCode+":"+r.sentence);
- assert.equal(new Set(ids).size,60,"duplicate IDs");assert.equal(new Set(sentences).size,60,"duplicate language/sentence");
+ const ids=rows.map(r=>r.entryId),sentences=rows.map(r=>r.sentence);
+ assert.equal(new Set(ids).size,60,"duplicate IDs");assert.equal(new Set(sentences).size,60,"duplicate sentence");
  assert.deepEqual([...new Set(rows.map(r=>r.languageCode))].sort(),[...EXPECTED_CODES].sort());
  const perLanguage=new Map(),perKind=new Map();
  for(const r of rows){

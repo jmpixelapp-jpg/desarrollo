@@ -2389,3 +2389,8 @@ Carpeta 2 también pasó typecheck/build y suite 1.028/1.028. El workflow global
 - Prevalidación de generación: 60 filas, 30/30 idiomas, 30 por familia, 60 IDs y oraciones únicas, spans UTF-16 de texto/marcador/contexto revisados; 110081 bytes UTF-8.
 - Procedencia: redacción original asistida por IA directamente en lengua objetivo, sin datasets de terceros; estado candidate, no humano/empírico/gold, sin integración. Revisión competente/cultural, derechos y privacidad pendientes. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.
 - CI de este commit pendiente; no declarar PASS antes de consultar Actions.
+
+
+## DATA-77 — corrección tras CI inicial (2026-12-02)
+
+La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843481382) confirmó build/typecheck de Carpeta 1 PASS, pero la suite de Carpeta 1 FAIL. La revisión de los archivos propios identificó dos defectos introducidos en DATA-77: un `await import()` dentro de un callback síncrono del test CLI y una comprobación de unicidad de oraciones limitada por idioma, mientras la regresión esperaba unicidad global. Se sustituyó por imports estáticos de Node y una comprobación global de la oración. No se modifica el JSONL ni los textos. La CI de esta corrección debe confirmar el resultado; la primera ejecución también falló en el build independiente de Carpeta 3 por errores TypeScript ajenos.

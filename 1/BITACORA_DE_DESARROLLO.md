@@ -1,3 +1,7 @@
+## 2026-12-02 — Corrección DATA-110 por duplicado interlingüístico
+
+La primera ejecución de la suite de Carpeta 1 detectó una oración de escucha activa duplicada entre danés y noruego. Se corrigió la fila noruega a `Ja, jeg henger med.`, se recalcularon `utteranceSpan` y `turnCueSpan`, y la comprobación remota volvió a confirmar 60 registros, 30 idiomas, 60 enunciados únicos y cero discrepancias de offsets. La suite CI del commit correctivo aún debe finalizar; no se anticipa su resultado.
+
 # Bitácora de desarrollo — Carpeta 1
 
 ## 2026-12-02 — DATA-110: gestión de turnos conversacionales

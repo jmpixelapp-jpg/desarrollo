@@ -50,7 +50,7 @@ export function buildNarrativeCrossDocumentCharacterDossiers(input:{readonly wor
     "La evidencia de roles y acontecimientos se verifica contra documento y revisión del miembro; los resúmenes de relaciones no exponen aquí sus spans originales.",
     "Los grupos identity-conflict no deben interpretarse como continuidad aceptada aunque incluyan enlaces same-entity revisados."])});
  }).sort((a,b)=>a.groupId.localeCompare(b.groupId));
- const members=groups.reduce((n:number,g:typeof groups[number])=>n+g.members.length,0),membersWithDossiers=groups.reduce((n,g)=>n+g.members.filter(m=>m.dossier!==null).length,0);
+ const members=groups.reduce((n:number,g:typeof groups[number])=>n+g.members.length,0),membersWithDossiers=groups.reduce((n:number,g:typeof groups[number])=>n+g.members.filter((m:typeof g.members[number])=>m.dossier!==null).length,0);
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_CHARACTER_DOSSIER_VERSION,projectId:input.work.projectId,groups:Object.freeze(groups),
   counts:Object.freeze({groups:groups.length,members,membersWithDossiers,membersWithoutDossiers:members-membersWithDossiers,identityConflicts:groups.filter(g=>g.status==="identity-conflict").length}),
   limitations:Object.freeze(["La continuidad procede exclusivamente del informe de decisiones explícitas revisadas.",

@@ -5,7 +5,7 @@ import { linkNarrativeEventEntities } from "../dist/narrative-event-entity-linki
 
 const snapshot={projectId:"synthetic",documentId:"chapter-1",revision:1,language:"es",sourceFormat:"txt",text:"Mara abrió la puerta. Después, ella salió."};
 const report=analyzeNarrativeSignals({requestId:"event-links",snapshot});
-const mention=(entityId,start,end,status="supported")=>({entityId,entityKind:"character",status,evidence:{projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)}});
+const mention=(entityId,start,end,status="supported")=>({entityId,entityKind:"character",status,annotationOrigin:"synthetic-test",evidence:{projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)}});
 
 test("links supplied entity mentions to event sentences without assigning semantic roles",()=>{
  const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4),mention("mara",31,35)]});
@@ -138,6 +138,9 @@ test("rejects a report that mixes revisions even when each event matches its own
 test("exposes the exact basis and version of every event-entity link", () => {
  const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4)]});
  assert.equal(result.links[0].linkBasis,"same-sentence-cooccurrence");
- assert.equal(result.version,"0.2.0");
+ assert.equal(result.version,"0.3.0");
  assert.ok(result.limitations.some(item=>item.includes("linkBasis identifica la única base")));
 });
+
+test("preserves mention provenance on each event-entity link",()=>{const human=mention("mara",0,4);human.annotationOrigin="human-authored";const result=linkNarrativeEventEntities({report,entityMentions:[human]});assert.equal(result.links[0].annotationOrigin,"human-authored");const synthetic=linkNarrativeEventEntities({report,entityMentions:[mention("synthetic",0,4)]});assert.equal(synthetic.links[0].annotationOrigin,"synthetic-test");});
+test("rejects a mention without explicit provenance",()=>{const m=mention("missing-origin",0,4);delete m.annotationOrigin;assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[m]}),/mal formada/u);});

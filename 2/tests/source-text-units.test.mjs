@@ -125,6 +125,29 @@ test("el observador integrado conserva el punto medio japonés en su salida de u
   ]);
 });
 
+test("mantiene las marcas japonesas de repetición adheridas al tramo precedente", () => {
+  for (const text of ["人々", "人〻", "人〱"]) {
+    const result = observeNarrativeTextUnits(snapshot("ja", text));
+    assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+      ["lexicon-word-candidate", text]
+    ]);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  }
+
+  for (const text of ["時々", "時ゞ"]) {
+    const result = observeNarrativeTextUnits(snapshot("ja", text));
+    assert.deepEqual(result.unresolvedRuns.map(unit => unit.surface), [text]);
+    assert.equal(result.units.some(unit => unit.kind === "punctuation"), false);
+  }
+});
+
+test("el observador integrado preserva el sufijo de repetición japonés", () => {
+  const text = "人々";
+  const result = observeNarrativeSourceSurface(snapshot("ja", text));
+  assert.deepEqual(result.textUnits.wordCandidates.map(unit => unit.surface), [text]);
+  assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+});
+
 test("procesa coincidencias tailandesas a través de grafemas con marcas combinantes", () => {
   const text = "ฉันรักแมว";
   const result = observeNarrativeTextUnits(snapshot("th", text));

@@ -36,8 +36,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.3.0";
-  readonly algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-2026-12";
+  readonly version: "0.4.0";
+  readonly algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-and-japanese-iteration-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -80,7 +80,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.3.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.4.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -245,10 +245,21 @@ function isLanguageSuffixMarker(
   index: number,
   language: NarrativeLanguageCode
 ): boolean {
-  if (language !== "th") return false;
   const codePoint = firstCodePoint(clusters[index]!);
-  // U+0E46 (mai yamok) y U+0E2F (paiyannoi) se adhieren al tramo previo.
-  if (codePoint !== 0x0e46 && codePoint !== 0x0e2f) return false;
+  if (language === "th") {
+    // U+0E46 (mai yamok) y U+0E2F (paiyannoi) se adhieren al tramo previo.
+    if (codePoint !== 0x0e46 && codePoint !== 0x0e2f) return false;
+  } else if (language === "ja") {
+    // Marcas japonesas de repetición: 々, 〻, 〱–〵, ゝ/ゞ y ヽ/ヾ.
+    // Se adhieren al elemento precedente sin expandirse ni interpretarse.
+    const japaneseIterationMark = codePoint === 0x3005 || codePoint === 0x303b ||
+      (codePoint >= 0x3031 && codePoint <= 0x3035) ||
+      (codePoint >= 0x309d && codePoint <= 0x309e) ||
+      (codePoint >= 0x30fd && codePoint <= 0x30fe);
+    if (!japaneseIterationMark) return false;
+  } else {
+    return false;
+  }
   const left = clusters[index - 1];
   return Boolean(left && !isWhitespaceCluster(left));
 }
@@ -517,6 +528,9 @@ export function observeNarrativeTextUnits(
   if (snapshot.language === "ja") {
     warnings.push("El punto medio japonés ・ entre elementos contiguos se conserva dentro del tramo ortográfico; no confirma que el tramo sea un nombre ni una palabra.");
   }
+  if (snapshot.language === "ja") {
+    warnings.push("Las marcas japonesas de repetición (々, 〻, 〱–〵, ゝ/ゞ y ヽ/ヾ) se adhieren al tramo precedente; no se expanden ni se interpretan.");
+  }
   if (snapshot.language === "th") {
     warnings.push("Los marcadores tailandeses ๆ y ฯ se adjuntan al tramo ortográfico precedente; su función no se interpreta.");
   }
@@ -539,7 +553,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-2026-12",
+    algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-and-japanese-iteration-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,

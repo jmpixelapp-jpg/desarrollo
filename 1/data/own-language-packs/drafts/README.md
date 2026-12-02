@@ -295,3 +295,8 @@ Archivo: `own-original-nominalization-apposition-60-v0.1.0.jsonl`. Incorpora 30 
 ## CI del lote de nominalización/aposición — 2026-12-02
 
 Workflow [#46817805097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46817805097): type-check/build Área 1 PASS y suite Área 1 **1228/1228 PASS**, incluidas las cuatro pruebas del lote (890–893); integración cruzada 23/23 PASS. El workflow global falló por una prueba de Área 3 ajena al lote (caso bengalí `bn`, estado temporal ambiguo). Los borradores siguen en estado candidate, revisión competente/derechos/privacidad pendientes.
+
+
+## Saludos y despedidas — 60 ejemplos / 30 idiomas
+
+`own-original-greeting-farewell-60-v0.1.0.jsonl` incorpora 30 fórmulas de saludo/apertura fática y 30 despedidas con referencia a contacto posterior, dos registros por idioma base. Cada fila incluye fórmula/contexto y spans UTF-16. Verificador: `npm run verify:greeting-farewell`; ficha: `docs/OWN_ORIGINAL_GREETING_FAREWELL_60.md`. Borradores IA candidate, revisión nativa/derechos/privacidad pendientes, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

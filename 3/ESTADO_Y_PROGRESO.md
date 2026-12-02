@@ -1,3 +1,14 @@
+## Demo ejecutable de coherencia narrativa global — 2026-12-01
+
+Se incorporó un recorrido ejecutable de Área 3 para una operación narrativa integrada:
+- `scripts/run-global-coherence-demo.mjs` construye un snapshot sintético original, dos observaciones anotadas por auditorías distintas y un vínculo explícito `contradicts`.
+- El escenario ejecuta el proveedor documental, `LiteraryOperationExecutor` y el registro real `createSnapshotLiteraryHandlerRegistry()`; no llama directamente al auditor para simular el pipeline.
+- `tests/literary-global-coherence-demo.test.mjs` verifica el estado de ejecución, 2 observaciones, 2 auditorías, 1 vínculo y la señal `explicit-observation-contradiction`.
+- `docs/DEMO_EJECUTABLE_COHERENCIA_GLOBAL.md` documenta alcance, ejecución, evidencia y límites.
+- `package.json` expone `npm run demo:coherence`.
+
+**Límite de validación:** el cambio se publicó en GitHub, pero no se ejecutó Node/npm en un checkout local de esta sesión ni se recibió aún resultado CI del commit de la demo. No declarar la prueba aprobada hasta que Actions confirme. El texto y las anotaciones son sintéticos; no cuentan como corpus humano, gold ni cobertura lingüística. La demo no prueba extracción automática ni comprensión de los 30 idiomas.
+
 ## Prioridad P0 permanente — inclusión efectiva de los 30 idiomas (2026-12-01)
 
 La prioridad operativa vigente está definida en `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`. Debe leerse al inicio de cada sesión. Primero producir contenido original en los 30 idiomas en cada lote; después desarrollar contenido específico para las 97 variantes regionales; mantener separados los datos sintéticos de la adquisición humana auténtica. No dedicar sesiones a infraestructura secundaria mientras falte contenido multilingüe que pueda producirse.

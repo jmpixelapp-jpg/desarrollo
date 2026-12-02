@@ -3247,3 +3247,15 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Workflow global:** failure por build independiente de Carpeta 3; suite de Carpeta 3 e integración 2→3 omitidas.
 - **Resultado:** la adquisición DATA-68 queda validada técnicamente dentro de Carpeta 2; no se atribuye el fallo de otra carpeta a este lote.
 - **Límite:** contenido original asistido por IA, no humano/no gold; sin efecto sobre G-DATA-30/G-EXTRACT-30; interpretación bloqueada.
+
+## 2026-12-02 — DATA-69: tercera descripción original en los 97 tags
+
+- **Datos añadidos:** 97 descripciones nuevas, un párrafo cada una; 30 tags base y 67 regionales.
+- **Integridad del corpus:** 1.164 textos, document IDs y source IDs únicos; los 97 tags tienen doce documentos cada uno.
+- **Composición:** tres narraciones cortas, tres descripciones, tres diálogos, dos cartas y una narración larga de tres párrafos.
+- **Código:** séptimo shard conectado al preparador; nuevos géneros de tercera descripción; objetivo de 1.164 documentos y doce por tag; métricas de 291 descripciones.
+- **Pruebas:** se amplió el lector de shards, las expectativas del observador y se añadió una prueba de cobertura/procedencia DATA-69.
+- **Versión:** paquete Área 2 0.34.0.
+- **Validación:** CI DATA-69 pendiente; no declarar los 1.164 documentos completos hasta confirmar typecheck/build, suite y auditoría QA del HEAD exacto.
+- **Límites:** datos originales asistidos por IA, no humanos/no gold, sin terceros; no se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación. Solo carpeta 2/.
+- **Siguiente lote:** DATA-70, tercera carta original para los 97 tags.

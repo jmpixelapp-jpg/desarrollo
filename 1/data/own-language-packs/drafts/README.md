@@ -179,3 +179,9 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Directivas y peticiones corteses — 30 idiomas base
 
 `own-original-directives-requests-60-v0.1.0.jsonl` incorpora 60 borradores originales asistidos: una directiva/imperativo y una petición cortés por cada idioma base (30/30). Las expresiones directivas o fórmulas de petición y las oraciones completas tienen spans UTF-16. Ver `docs/OWN_ORIGINAL_DIRECTIVES_REQUESTS_60.md`; verificador `scripts/verify-own-directives-requests-60.mjs`, test `tests/own-directives-requests-60.test.mjs` y comando `npm run verify:directives-requests`. Borradores IA, revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold y fuera de manifiestos.
+
+
+
+## Concesión y finalidad — 30 idiomas base
+
+`own-original-concessive-purpose-60-v0.1.0.jsonl` contiene 60 oraciones originales asistidas por IA: una cláusula concesiva/contrastiva y una cláusula final/de propósito por cada idioma base (30/30). Cada fila incluye conector marcado, oración completa y offsets UTF-16. Ficha `docs/OWN_ORIGINAL_CONCESSIVE_PURPOSE_60.md`; verificador `scripts/verify-own-concessive-purpose-60.mjs`; prueba `tests/own-concessive-purpose-60.test.mjs`; comando `npm run verify:concessive-purpose`. Prevalidación de publicación: 60 IDs únicos, 60 oraciones únicas, 30/30 idiomas, 0 errores de spans. CI pendiente. Borradores IA; revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y fuera de manifiestos.

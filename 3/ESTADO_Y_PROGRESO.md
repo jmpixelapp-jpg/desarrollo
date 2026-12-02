@@ -794,3 +794,9 @@
 - Se reforzaron las tres matrices multilingües (before, after y sequence-unspecified) para verificar también los identificadores: el acontecimiento de referencia debe ser el primero y el acontecimiento actual el segundo.
 - Se comprueba la lista completa de candidatos de referencia, evitando que una relación conserve la evidencia textual correcta pero intercambie silenciosamente los roles de los eventos.
 - Pruebas sintéticas; no equivalen a evaluación lingüística humana. Commit: 12253db14709606f1e4d9235d761eff147b27c5d.
+
+### Corrección de alcance en prueba de orientación «after»
+
+- CI detectó que la nueva aserción de orientación consultaba el informe local sin haberlo guardado en una variable en la matriz «after». El caso temporal se analizaba correctamente, pero la prueba fallaba con ReferenceError.
+- Se conserva el informe de análisis en una variable y se valida sobre ese mismo objeto la identidad de los eventos. No se modifica el motor ni se debilita la expectativa.
+- Commit correctivo: c760ed61615cf2d892d2e9f8a97709af09922638.

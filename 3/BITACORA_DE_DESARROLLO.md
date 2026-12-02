@@ -25,3 +25,13 @@
 - Exportado desde `3/src/index.ts`. Pruebas sintéticas en `3/tests/narrative-event-entity-linking.test.mjs` cubren enlace por oración, ambigüedad, evidencia de otro documento y eventos sin mención asociada.
 - Commits: módulo `cf314984202eff8f1851950c280cd0f8d942af7c`; validación y export `bf46f807857764a2b77448e7c9266bf122fb404b`, `adf830f3c6858ca6b20a81666372769116930fac`; pruebas `859b754bbc0b9a7af1d950bd8814b916a1bc32a4`, `5bb358ccbe89db4283dcf64a4e6177c27b22dbaa`.
 - CI remoto pendiente tras estos cambios. Fixtures originales sintéticos: no constituyen datos humanos reales ni certifican cobertura lingüística de 30 idiomas.
+
+
+## 2026-12-02 — candidatos de relaciones temporales explícitas
+
+- Nuevo `3/src/narrative-temporal-relation-candidates.ts`: enlaza provisionalmente un marcador temporal de una oración con el candidato de acontecimiento anterior más próximo, solo como hipótesis local.
+- Distingue `after`, `before`, `sequence-unspecified`, `simultaneous` y `unresolved`. Los marcadores ambiguos (por ejemplo, «después» sin contexto suficiente) permanecen ambiguos.
+- Conserva la evidencia del marcador y de ambas oraciones. No infiere cronología absoluta, duración ni causalidad y no reemplaza `narrative-timeline.ts` ni `narrative-causality-audit.ts`.
+- Exportado desde `3/src/index.ts`. Pruebas sintéticas nuevas en `3/tests/narrative-temporal-relation-candidates.test.mjs`.
+- Commits de implementación y pruebas: `dcae514b5363650cd8f508ff79fbb69e921e8936`, `1e3996cdd4a7811ed049549ccda5f80a1bf6855b`; export: `2956bb57f64eee9bf26c869dbfb497947789afab`.
+- Los casos son textos sintéticos propios; el catálogo de marcadores es inicial y no acredita comprensión humana ni cobertura validada de 30 idiomas. CI pendiente.

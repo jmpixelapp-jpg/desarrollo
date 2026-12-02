@@ -99,3 +99,9 @@ Se corrigió la clave de consolidación de `narrative-character-knowledge-evolut
 
 Se añadió una regresión que enlaza mediante `sourceEventId` un recuerdo atribuido a Bea con un acontecimiento atribuido a Ana. El productor conserva `sourceCharacterId` del recuerdo como Bea y el `sourceEventId` como referencia explícita, pero mantiene separadas las pistas de conocimiento y memoria y sus grupos de continuidad. La referencia identifica el acontecimiento mencionado como origen; no prueba que ambos personajes compartieran la experiencia, que fueran testigos, ni que sus identidades sean la misma. La prueba usa datos sintéticos y no añade inferencias de co-presencia o perspectiva.
 - Tests, typecheck y build no ejecutados; CI no confirmada.
+
+
+## Procedencia declarada de recuerdos comunicados y documentales
+
+Se añadió `sourceId` opcional a los eventos de memoria para conservar la referencia explícita a quien comunica un recuerdo (`told-by-other`) o al documento de origen (`document`). El campo se valida como identificador no vacío, se propaga desde `CharacterMemoryEventInput` a las entradas de evolución y se conserva en los elementos de revisión del auditor. `sourceId` es distinto de `sourceEventId`: el primero identifica la fuente comunicadora/documental declarada; el segundo identifica el acontecimiento al que el recuerdo se refiere. No se exige `sourceId` cuando la fuente no está identificada y su presencia no autentica existencia, consulta ni fiabilidad. Se añadieron pruebas sintéticas de propagación para una persona y un documento, además de una revisión de memoria.
+- Tests, typecheck y build no ejecutados; CI no confirmada.

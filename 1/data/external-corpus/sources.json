@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "EXTERNAL-CORPUS-SOURCES-30",
+  "purpose": "training-only",
+  "authorization": {
+    "authorizedAt": "2026-12-02",
+    "authorizedBy": "project-owner",
+    "scope": "external linguistic corpora for model training; no third-party source code, runtime libraries, pretrained model weights, or external runtime services"
+  },
+  "sources": [
+    {
+      "id": "tatoeba",
+      "name": "Tatoeba",
+      "kind": "written-sentence-corpus",
+      "officialWebsite": "https://tatoeba.org",
+      "apiEndpoint": "https://api.tatoeba.org/v1/sentences",
+      "apiStability": "stable-v1",
+      "acquisitionMode": "official-read-only-api",
+      "purpose": "training-only",
+      "licensesAllowed": ["CC0 1.0", "CC BY 2.0 FR"],
+      "licensesExcluded": ["PROBLEM", "unknown", "unverified"],
+      "audioIncluded": false,
+      "qualityFilters": {
+        "is_unapproved": "no",
+        "is_orphan": "no",
+        "showtrans": "none"
+      },
+      "languageCodes": [
+        { "base": "en", "name": "English", "iso639_3": "eng" },
+        { "base": "zh", "name": "Mandarin Chinese", "iso639_3": "cmn" },
+        { "base": "es", "name": "Spanish", "iso639_3": "spa" },
+        { "base": "fr", "name": "French", "iso639_3": "fra" },
+        { "base": "de", "name": "German", "iso639_3": "deu" },
+        { "base": "ru", "name": "Russian", "iso639_3": "rus" },
+        { "base": "ja", "name": "Japanese", "iso639_3": "jpn" },
+        { "base": "pt", "name": "Portuguese", "iso639_3": "por" },
+        { "base": "it", "name": "Italian", "iso639_3": "ita" },
+        { "base": "ar", "name": "Arabic", "iso639_3": "ara" },
+        { "base": "ko", "name": "Korean", "iso639_3": "kor" },
+        { "base": "nl", "name": "Dutch", "iso639_3": "nld" },
+        { "base": "hi", "name": "Hindi", "iso639_3": "hin" },
+        { "base": "bn", "name": "Bengali", "iso639_3": "ben" },
+        { "base": "ur", "name": "Urdu", "iso639_3": "urd" },
+        { "base": "tr", "name": "Turkish", "iso639_3": "tur" },
+        { "base": "pl", "name": "Polish", "iso639_3": "pol" },
+        { "base": "sv", "name": "Swedish", "iso639_3": "swe" },
+        { "base": "fa", "name": "Persian", "iso639_3": "fas" },
+        { "base": "id", "name": "Indonesian", "iso639_3": "ind" },
+        { "base": "vi", "name": "Vietnamese", "iso639_3": "vie" },
+        { "base": "el", "name": "Greek", "iso639_3": "ell" },
+        { "base": "he", "name": "Hebrew", "iso639_3": "heb" },
+        { "base": "uk", "name": "Ukrainian", "iso639_3": "ukr" },
+        { "base": "ro", "name": "Romanian", "iso639_3": "ron" },
+        { "base": "cs", "name": "Czech", "iso639_3": "ces" },
+        { "base": "th", "name": "Thai", "iso639_3": "tha" },
+        { "base": "da", "name": "Danish", "iso639_3": "dan" },
+        { "base": "no", "name": "Norwegian Bokmål", "iso639_3": "nob" },
+        { "base": "ta", "name": "Tamil", "iso639_3": "tam" }
+      ],
+      "recordFields": [
+        "sourceSentenceId", "sourceSentenceUrl", "languageBase", "sourceLanguageCode",
+        "text", "license", "licenseUrl", "contributor", "attributionRequired",
+        "capturedAt", "textSha256", "trainingPurpose"
+      ],
+      "notes": [
+        "Language-code mappings must be confirmed by live API responses; unsupported codes are reported, never silently remapped.",
+        "The initial importer retrieves sentence text only, not translations or audio.",
+        "Every acquired record remains attributable to its source sentence and license."
+      ]
+    },
+    {
+      "id": "mozilla-common-voice",
+      "name": "Mozilla Common Voice",
+      "kind": "speech-and-transcript-corpus",
+      "officialWebsite": "https://commonvoice.mozilla.org",
+      "purpose": "speech-recognition-and-acoustic-training-only",
+      "license": "CC0 1.0",
+      "acquisitionMode": "release-specific-manual-verification",
+      "status": "candidate-not-yet-acquired",
+      "audioIncluded": false,
+      "notes": [
+        "Verify the exact release, language package, terms, and file manifest before acquisition.",
+        "Use recordings only where the dataset release and file-level terms permit reuse.",
+        "Transcripts are speech-domain data and must not be represented as broad literary prose."
+      ]
+    }
+  ]
+}

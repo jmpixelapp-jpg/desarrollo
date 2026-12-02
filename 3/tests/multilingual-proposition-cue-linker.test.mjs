@@ -26,3 +26,22 @@ test("propagates known non-modal homograph risk through proposition linking",()=
 
 test("preserves Turkish suffix morphology through proposition linking",()=>{const s=snapshot("Eve gitmeli.","tr");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hit=r.links.find(x=>x.lexeme==="meli");assert.ok(hit);assert.equal(hit.cueMorphology,"suffix-form");assert.equal(hit.interpretationStatus,"not-interpreted");});
 test("marks ordinary modality forms as lexical through proposition linking",()=>{const s=snapshot("Beklemek gerekir.","tr");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hit=r.links.find(x=>x.lexeme==="gerekir");assert.ok(hit);assert.equal(hit.cueMorphology,"lexical-form");});
+
+test("indexes proposition scope overlaps across large documents without losing matches",()=>{
+ const count=800;
+ const sentence="No vino.";
+ const text=Array.from({length:count},()=>sentence).join(" ");
+ const s=snapshot(text);
+ const scopes=Array.from({length:count},(_,index)=>{
+  const start=index*(sentence.length+1);
+  return {propositionId:"prop-"+index,scopeEvidence:evidence(s,start,start+sentence.length)};
+ });
+ const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes});
+ assert.equal(r.counts.scopes,count);
+ assert.equal(r.counts.negation,count);
+ assert.equal(r.counts.contained,count);
+ assert.equal(r.counts.boundary,0);
+ assert.equal(r.counts.unmatchedCandidates,0);
+ assert.equal(r.links.length,count);
+ assert.ok(r.links.every((link,index)=>link.propositionId==="prop-"+index&&link.scopeMatch==="contained-in-scope"));
+});

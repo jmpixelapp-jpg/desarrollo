@@ -359,3 +359,12 @@
 - La validación ahora rechaza cualquier solapamiento de intervalos UTF-16 dentro del mismo documento, no solo duplicados exactos. Se añadió una regresión sintética con rangos parcialmente superpuestos.
 - Commits: motor `4170b35`, prueba `2bd2f93`. Esta protección evita doble atribución textual; no resuelve identidades ni correferencia.
 - Pruebas locales y CI pendientes; no se declara la suite aprobada.
+
+
+## 2026-12-01 — integridad de candidatos pronominales y snapshot
+
+- Auditoría del adaptador de antecedentes: se detectó que projectId y documentId del snapshot todavía pasaban por la validación genérica de texto, aunque deben ser IDs canónicos. Ahora se rechazan espacios exteriores.
+- La validación de menciones candidatas ahora rechaza rangos parcialmente solapados entre identidades distintas, no solo rangos exactamente iguales.
+- Se corrigió además el bloque del validador canónico que había quedado serializado con secuencias literales `\\n`; el código fuente quedó normalizado con saltos de línea reales. Se verificó mediante una nueva lectura del archivo.
+- Pruebas sintéticas añadidas para IDs de snapshot no canónicos y rangos parcialmente solapados. Commits principales: `d69ea26`, `105c57d`, `f03f3fa`, `a94db63`.
+- No se ha ejecutado `npm test` ni se dispone de confirmación CI en esta sesión; el cambio está publicado, pero su validación de ejecución sigue pendiente.

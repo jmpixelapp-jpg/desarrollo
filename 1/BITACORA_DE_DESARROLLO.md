@@ -2299,3 +2299,15 @@ El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/nar
 - Commit de datos: `c58d8091cde5606420c7b2e88cc41c91c8a8ae42`; ficha `a8f8ba4476ed9f40aa7efc6e641e699db45cae48`; prueba `1f39de01128dc9aff704c0ce14395510aeef34f1`; package `3de8086abfdc05aa43ce57f7eedbaacaf53e8166`. El verificador fue publicado en main y se confirmó su presencia con lectura posterior.
 - CI y Node/npm para esta tanda: pendiente al momento de la documentación.
 - Procedencia y aceptación: contenido original asistido por IA, candidato; revisión lingüística, derechos y privacidad pendientes; no corpus humano, no gold y sin integración.
+
+
+
+## Validación CI — ejecución #46806089532
+
+[Workflow de GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46806089532), sobre la revisión que incluye estos datos, confirmó:
+
+- Typecheck/build de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1.184/1.184 PASS**, 0 fallos y 0 omitidas.
+- Los cuatro tests añadidos por este lote aparecen aprobados: cobertura 30 idiomas (test 900), identidad del testigo con span desplazado (901), ID duplicado (902) y término corregido con span desplazado (903).
+
+La integración general encontró un error independiente en el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36`, TS1127 (carácter inválido), junto con errores sintácticos derivados. En el momento de registrar esta nota, el workflow seguía en curso en otros pasos. No se modificó Carpeta 3.

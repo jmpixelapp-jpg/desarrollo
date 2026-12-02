@@ -285,9 +285,9 @@ export function identifyNarrativeTemporalRelationCandidates(
     // Una relación temporal no convierte en hechos los predicados hipotéticos,
     // modales o interrogativos. Solo dos candidatos afirmativos pueden producir
     // una relación con estado candidate.
-    const isAmbiguous = relation === "unresolved" || competingReferenceEvents ||
-      prior.status !== "candidate" || current.status !== "candidate" ||
-      hasNegatedPredicate;
+    const isAmbiguous = relation === "unresolved" || relation === "simultaneous" ||
+      competingReferenceEvents || prior.status !== "candidate" ||
+      current.status !== "candidate" || hasNegatedPredicate;
     if (isAmbiguous) ambiguousRelationCount += 1;
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),

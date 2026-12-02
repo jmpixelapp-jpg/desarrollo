@@ -1,6 +1,6 @@
-# MANDATO OPERATIVO VIGENTE — FASE 1 / RUNTIME-30
+# MANDATO OPERATIVO VIGENTE — CONTENIDO-30 / CARPETA 1
 
-**Este mandato operativo fue actualizado por solicitud expresa del propietario el 2026-12-01 y prevalece sobre las instrucciones históricas incompatibles más abajo.** La prioridad inmediata de Carpeta 1 es PRODUCIR Y AMPLIAR CONTENIDO LINGÜÍSTICO ORIGINAL EN LOS 30 IDIOMAS BASE. Crear datos sustantivos redactados directamente en cada lengua y guardarlos bajo `data/own-language-packs/drafts/`: prosa, narraciones, diálogos, instrucciones, léxico contextual, ejemplos morfológicos y ejemplos sintácticos. Continuar por lotes verificables, revisar IDs y no traducir desde una lengua pivote ni copiar contenido de terceros. Un texto asistido por IA cuenta como contenido original producido, pero debe permanecer etiquetado como borrador y no se presenta como corpus humano, gold ni recurso aprobado sin revisión y derechos demostrados. La última entrega añadió 60 ejemplos originales de relaciones espaciales estáticas y trayectorias de movimiento, documentados en `docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`; no se deben repetir esos ejemplos. La siguiente sesión debe crear 60 ejemplos originales de cláusulas relativas y completivas en los 30 idiomas base (30 + 30). No volver a kits o auditorías como trabajo principal. Mantener separados CONTENIDO-30, DATA-30, RUNTIME-30 y COMPRENSIÓN-30; no incrementar un contador distinto por haber escrito textos. Mantener la política de desarrollo propio y privacidad.
+**Este mandato operativo fue actualizado por solicitud expresa del propietario el 2026-12-01 y prevalece sobre las instrucciones históricas incompatibles más abajo.** La tarea principal de cada continuación es PRODUCIR Y AMPLIAR CONTENIDO LINGÜÍSTICO ORIGINAL EN LOS 30 IDIOMAS BASE. Crear prosa, narraciones, diálogos, instrucciones, léxico contextual y ejemplos morfológicos/sintácticos directamente en cada lengua, guardándolos en `data/own-language-packs/drafts/`. No traducir desde una lengua pivote ni copiar contenido de terceros. Un texto asistido por IA cuenta como contenido original producido, pero debe permanecer etiquetado como borrador y no presentarse como corpus humano, gold ni recurso aprobado sin revisión competente y derechos demostrados. La última entrega es `own-original-directives-requests-60-v0.1.0.jsonl`: 30 directivas/imperativos y 30 peticiones corteses, dos registros por idioma; ficha `docs/OWN_ORIGINAL_DIRECTIVES_REQUESTS_60.md`. No repetir esta familia ni los lotes existentes. El siguiente lote propuesto es 30 construcciones concesivas/contrastivas y 30 construcciones finales/de propósito en los 30 idiomas base. No volver a kits o auditorías como trabajo principal. Mantener separados CONTENIDO-30, DATA-30, RUNTIME-30 y COMPRENSIÓN-30. Un lote de textos no aumenta por sí solo la aceptación del runtime ni de corpus/gold. Mantener la política de desarrollo propio y privacidad.
 
 ---
 
@@ -29,17 +29,17 @@ Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraest
 
 Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
 
-## PRIORIDAD VIGENTE DE CARPETA 1 — RUNTIME-30
+## PRIORIDAD VIGENTE DE CARPETA 1 — PRODUCCIÓN CONTENIDO-30
 
-La fase activa es hacer que el runtime principal procese realmente los 30 idiomas base, según `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md` y `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`. Cada idioma requiere entrada real, procesamiento por el pipeline principal, salida estructurada trazable, spans UTF-16, pruebas específicas y límites/abstenciones observables. No cuentan catálogo, perfiles aislados, fixtures o datos en borrador como aceptación RUNTIME-30.
+Cuando el propietario diga «continúa», «sigue» o equivalente, el trabajo principal de esta carpeta es crear y ampliar contenido lingüístico original en los 30 idiomas base. Cada tanda debe añadir textos o datos sustantivos directamente redactados en las lenguas objetivo y guardados en `data/own-language-packs/drafts/`. Antes de elegir una familia, revisar el inventario y los lotes existentes para evitar repeticiones; crear IDs nuevos, metadatos honestos y spans UTF-16 cuando haya anotaciones.
 
-Carpeta 1 no adquiere corpus ni realiza comprensión narrativa profunda. La adquisición/preparación de escritos pertenece a Carpeta 2 después de superar RUNTIME-30; la comprensión pertenece a Carpeta 3 después de DATA-30. Mantener los contadores RUNTIME-30, DATA-30 y COMPRENSIÓN-30 separados. No aumentar ningún contador sin código integrado, pruebas y evidencia del criterio correspondiente.
+Los borradores asistidos por IA sí cuentan como contenido original producido, pero se mantienen como `candidate`, con revisión nativa, derechos y privacidad pendientes. No son corpus humano/empírico, gold ni recursos aprobados; no integrarlos en manifiestos sin superar sus revisiones.
 
-## CONTENIDO-30 — MANDATO HISTÓRICO EN PAUSA DURANTE RUNTIME-30
+## SEPARACIÓN OBLIGATORIA DE FASES Y CONTADORES
 
-El desarrollo anterior produjo borradores de textos y datos lingüísticos en los 30 idiomas base, incluidos lotes de ejemplos morfológicos/sintácticos, léxico contextual y muestras originales. Se conservan como material sintético asistido por IA, pendiente de revisión competente, derechos y privacidad. No son corpus humanos, gold ni recursos aprobados. No deben repetirse lotes existentes ni confundirse con aceptación del runtime.
+CONTENIDO-30 es la producción de borradores originales propios. DATA-30 es la adquisición/preparación/ingesta de escritos con procedencia y derechos. RUNTIME-30 es la aceptación del procesamiento real de cada idioma en el pipeline. COMPRENSIÓN-30 es la interpretación lingüística/narrativa posterior. Crear 60 textos puede aumentar únicamente CONTENIDO-30; nunca suma automáticamente aceptación RUNTIME-30, corpus DATA-30 ni comprensión COMPRENSIÓN-30.
 
-La orden histórica `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md` conserva trazabilidad e inventario de contenido, pero no reemplaza la arquitectura maestra vigente. Solo reactivar la producción masiva de CONTENIDO-30 si el propietario cambia expresamente el orden de fases.
+El runtime debe seguir avanzando y conservar sus criterios en `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md` y `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`, pero esos contadores técnicos no reemplazan la instrucción explícita de producir contenido cuando el propietario pide continuar. Mantener separados ambos frentes y documentar el estado real de cada uno.
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Carpeta asignada:** `1/`  
@@ -55,7 +55,7 @@ Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1�
 1. `INSTRUCCIONES_IA.md` (mandato de ejecución).
 2. `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md` y `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md` (fase activa, responsabilidades y puertas RUNTIME-30 → DATA-30 → COMPRENSIÓN-30).
 3. `ESTADO_FASE_1_30_IDIOMAS.md` y `docs/RUNTIME30_INTEGRATION_TESTS.md` (evidencia técnica y brechas pendientes).
-4. `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md` (inventario/mandato histórico de CONTENIDO-30; no prevalece sobre la fase activa).
+4. `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md` (mandato activo de producción, inventario y control de lotes para no repetir contenido).
 5. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (lista fija de idiomas/variantes y referencias de datos, no criterio de aceptación RUNTIME-30).
 4. `GUIA_MAESTRA_DOCUMENTACION.md` (estado y mapa de documentos).
 5. `data/own-language-packs/README.md` y `data/own-language-packs/drafts/README.md` (contenido existente y brechas).

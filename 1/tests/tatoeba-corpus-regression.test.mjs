@@ -1,0 +1,156 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  auditTatoebaCorpus
+} from "../scripts/audit-tatoeba-corpus.mjs";
+import {
+  loadSourceRegistry,
+  parseOptions,
+  runAcquisition
+} from "../scripts/acquire-tatoeba-corpus.mjs";
+
+const capturedAt = "2026-12-02T12:00:00.000Z";
+const sample = {
+  id: 910001,
+  text: "A small lantern glows beside the window.",
+  lang: "eng",
+  license: "CC0 1.0",
+  owner: "sample_contributor",
+  is_unapproved: false
+};
+
+test("429 se reintenta, la paginación conserva la URL real y la cobertura se mide por los 30 idiomas", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-regression-"));
+  let calls = 0;
+  try {
+    const options = parseOptions([
+      "--languages=all",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const fetchImpl = async (input) => {
+      calls += 1;
+      const url = new URL(input);
+      if (calls === 1) {
+        return { ok: false, status: 429, headers: { get: () => "0" } };
+      }
+      if (url.searchParams.get("lang") === "eng") {
+        if (!url.searchParams.has("after")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [],
+              paging: {
+                has_next: true,
+                next: "https://api.tatoeba.org/v1/sentences?after=page-two"
+              }
+            })
+          };
+        }
+        return { ok: true, json: async () => ({ data: [sample], paging: { has_next: false } }) };
+      }
+      return { ok: true, json: async () => ({ data: [], paging: { has_next: false } }) };
+    };
+
+    const summary = await runAcquisition(options, { fetchImpl, capturedAt });
+    assert.equal(calls, 32);
+    assert.equal(summary.status, "acquired-with-gaps");
+    assert.equal(summary.languageCountRequested, 30);
+    assert.equal(summary.languagesWithDataCount, 1);
+    assert.equal(summary.languagesWithoutData.length, 29);
+    assert.equal(summary.languageCoveragePercent, 3.33);
+    assert.equal(summary.totalRecords, 1);
+
+    const jsonlPath = path.join(directory, "tatoeba-en-2026-12-02.training.jsonl");
+    const record = JSON.parse((await readFile(jsonlPath, "utf8")).trim());
+    assert.match(record.sourceApiQueryUrl, /after=page-two/u);
+
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "pass");
+    assert.equal(audit.totalRecords, 1);
+    assert.equal(audit.languagesWithDataCount, 1);
+    assert.equal(audit.languagesWithoutData.length, 29);
+    assert.equal(audit.languageCoveragePercent, 3.33);
+    assert.equal(JSON.stringify(audit).includes(sample.text), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("una adquisición sin registros queda como empty y nunca como corpus adquirido", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-empty-"));
+  try {
+    const options = parseOptions([
+      "--languages=all",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const summary = await runAcquisition(options, {
+      capturedAt,
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({ data: [], paging: { has_next: false } })
+      })
+    });
+    assert.equal(summary.status, "empty");
+    assert.equal(summary.totalRecords, 0);
+    assert.equal(summary.languagesWithDataCount, 0);
+    assert.equal(summary.languageCoveragePercent, 0);
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "blocked");
+    assert.equal(audit.totalRecords, 0);
+    assert.equal(audit.languageCoveragePercent, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("la auditoría bloquea cambios de texto aunque se actualice el hash del archivo JSONL", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-tamper-"));
+  try {
+    const { registry, tatoeba } = await loadSourceRegistry();
+    const { normalizeTatoebaSentence } = await import("../scripts/acquire-tatoeba-corpus.mjs");
+    const language = tatoeba.languageCodes.find((item) => item.base === "en");
+    const original = normalizeTatoebaSentence(
+      sample, language, capturedAt, "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC0%201.0"
+    ).record;
+    const tampered = { ...original, text: "This text was modified after collection." };
+    const filename = "tatoeba-en-2026-12-02.training.jsonl";
+    const fileContent = JSON.stringify(tampered) + "\n";
+    const { createHash } = await import("node:crypto");
+    await import("node:fs/promises").then(({ writeFile }) => writeFile(path.join(directory, filename), fileContent));
+    const summary = {
+      schemaVersion: "external-corpus-acquisition-summary/1.0.0",
+      source: "tatoeba",
+      sourceRegistry: registry.registryId,
+      purpose: "model-training-only",
+      split: "train-only",
+      totalRecords: 1,
+      files: [{
+        languageBase: "en",
+        sourceLanguageCode: "eng",
+        recordCount: 1,
+        file: filename,
+        fileSha256: createHash("sha256").update(fileContent, "utf8").digest("hex")
+      }]
+    };
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(path.join(directory, "tatoeba-2026-12-02.summary.json"), JSON.stringify(summary, null, 2))
+    );
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "blocked");
+    assert.ok(audit.issues.some((item) => item.code === "text-hash-mismatch"));
+    assert.equal(JSON.stringify(audit).includes(tampered.text), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

@@ -1558,3 +1558,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada: **SUCCESS**, workflow [46874171254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874171254), type-check/build y suite **2243/2243**, 0 fallos.
 - La nueva prueba de 1.200 uniones exactas pasó. Se corrigió el fixture para que el snapshot contuviera el texto sintético completo y se comprobó la correspondencia por eventId, respetando el orden lexicográfico del informe.
 - Integración Área 2→3 y transversal 1→2→3 del mismo commit siguen en ejecución; no se declaran aprobadas aún.
+
+
+### Confirmación de CI posterior a la corrección de la prueba de estrés
+
+- Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
+- Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
+- La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.

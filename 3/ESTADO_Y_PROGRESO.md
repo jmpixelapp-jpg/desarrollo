@@ -716,3 +716,9 @@
 - No se cambió el algoritmo porque ya aplicaba esa política; se cubrió una zona crítica que carecía de regresión explícita. Los fixtures son sintéticos y no constituyen validación lingüística humana.
 - Commit de pruebas: 67ea3c34700cfe5880c59fc1ababa1ecd6764b7b. CI pendiente de resultado remoto.
 
+### Ajuste del fixture de referencias competidoras
+
+- En la revisión del nuevo caso se comprobó que «encendió» no forma parte del léxico español declarado por el prototipo. Se sustituyó por «abrió», forma ya reconocida, para que la prueba mida la selección entre referencias temporales y no una ampliación accidental del inventario verbal.
+- El ajuste afecta solo al texto sintético de prueba; no añade cobertura morfológica.
+- Commit: b1206d5144f150e2b742b6e556598d1a4cafe95c. CI del nuevo commit pendiente.
+

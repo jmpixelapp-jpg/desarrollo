@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de estructura textual  
 **Módulo:** `src/source-structure-observations.ts`  
 **Versión del extractor:** 0.2.1  
-**Estado:** corrección y prueba de regresión incorporadas; CI de este HEAD pendiente.
+**Estado:** corrección, prueba de regresión y CI confirmados. Área 2→3 run [46877400279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46877400279) y cross-area run [46877400346](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46877400346), commit probado `03138ed71ede2c003ecaf03db6aa3288aa32cc61`: typecheck/build, suite de Área 2, auditoría QA 30/97, suite de Área 3 e integraciones en success.
 
 ## Defecto
 

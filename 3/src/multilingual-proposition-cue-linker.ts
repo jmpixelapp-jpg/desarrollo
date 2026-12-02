@@ -12,6 +12,7 @@ export interface PropositionCueLink {
  readonly scopeEvidence:TextEvidence;readonly scopeMatch:ScopeMatchStatus;
  readonly categoryAmbiguity:"not-applicable"|"single-category-lexical-cue"|"cross-category-ambiguous";
  readonly contextSignal:"not-applicable"|"sentence-initial-discourse-marker-possible"|"propositional-context-unresolved";
+ readonly matchContext:"not-applicable"|"word-boundary-or-prefix"|"word-internal-context-required";
  readonly interpretationStatus:"not-interpreted";
  readonly warning:string;
 }
@@ -52,8 +53,8 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  const negation=scanMultilingualNegationCandidates(s);
  const modality=scanMultilingualModalityCandidates(s);
  const candidates=[
-  ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,contextSignal:c.contextSignal})),
-  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,contextSignal:"not-applicable" as const}))
+  ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
+  ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,contextSignal:"not-applicable" as const,matchContext:"not-applicable" as const}))
  ];
  const links:PropositionCueLink[]=[];
  let unmatched=0;
@@ -62,7 +63,7 @@ export function linkMultilingualCuesToPropositionScopes(input:{
   if(matching.length===0){unmatched++;continue;}
   for(const item of matching)links.push(Object.freeze({linkId:candidate.id+":"+item.scope.propositionId,propositionId:item.scope.propositionId,
    kind:candidate.kind,lexeme:candidate.lexeme,evidence:Object.freeze({...candidate.evidence}),contextEvidence:Object.freeze({...candidate.contextEvidence}),
-   scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,categoryAmbiguity:candidate.categoryAmbiguity,contextSignal:candidate.contextSignal,interpretationStatus:"not-interpreted",
+   scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,categoryAmbiguity:candidate.categoryAmbiguity,contextSignal:candidate.contextSignal,matchContext:candidate.matchContext,interpretationStatus:"not-interpreted",
    warning:"La coincidencia geométrica no determina el alcance sintáctico, la polaridad ni la interpretación de la proposición."}));
  }
  links.sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId)||a.kind.localeCompare(b.kind));
@@ -75,6 +76,7 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  "Los alcances deben ser proporcionados explícitamente y su evidencia debe coincidir exactamente con el snapshot.",
  "La relación geométrica entre offsets no demuestra alcance sintáctico o semántico; los enlaces requieren revisión.",
  "Una señal de posible marcador discursivo inicial se conserva como advertencia contextual y no excluye ni confirma una lectura proposicional.",
+ "Las coincidencias internas de palabra heredadas del detector de negación se etiquetan word-internal-context-required; el enlace geométrico no resuelve homografía ni función léxica.",
  "Una pista puede enlazarse a más de un alcance explícito si los tramos se solapan; no se fuerza una proposición única.",
  "No se infiere polaridad, modalidad proposicional, atribución, verdad, intención ni causalidad.",
  "Los resultados de los detectores permanecen como candidatos y no se promueven a supported."])});

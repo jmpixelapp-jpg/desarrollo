@@ -2127,3 +2127,8 @@ La nueva muestra se guarda como shard `data/original-written-corpus-30/written-c
 Procedencia: escritos originales asistidos por IA, no humanos/no gold, sin contenido de terceros. Las muestras específicas de tag no certifican dialectos ni calidad nativa. G-DATA-30/G-EXTRACT-30 permanecen sin cambios; interpretación BLOQUEADA.
 
 **CI DATA-64:** pendiente; no declarar completitud de extracción ni número de pruebas aprobadas hasta ejecutar y revisar el workflow del HEAD que incluye todos los cambios.
+
+
+### DATA-64 — métricas verificadas por CI
+
+Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976): 30 idiomas, 97 tags, 679 documentos (210 base + 469 regionales), 679 completos, 0 parciales, 173.579 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Las dos narraciones cortas están presentes en 97/97 tags (194 documentos). Área 2: **1.024/1.024 pruebas pass**, typecheck/build success y auditoría original QA success. El workflow global falla por el build independiente de Área 3; no se modificó Área 3 y su integración quedó omitida. Interpretación sigue BLOQUEADA.

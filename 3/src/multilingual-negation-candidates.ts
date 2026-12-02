@@ -25,6 +25,16 @@ th:["ไม่","ไม่มี","มิ","อย่า","หาไม่"], da
 no:["ikke","ingen","ingenting","aldri","nei"], ta:["இல்லை","இல்","மாட்டா","வேண்டாம்","அல்ல"]
 });
 const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
+function codePointBefore(text:string,index:number):string|undefined{
+ if(index<=0)return undefined;
+ let start=index-1;const last=text.charCodeAt(start);
+ if(last>=0xdc00&&last<=0xdfff&&start>0){const previous=text.charCodeAt(start-1);if(previous>=0xd800&&previous<=0xdbff)start--;}
+ return text.slice(start,index);
+}
+function codePointAt(text:string,index:number):string|undefined{
+ if(index<0||index>=text.length)return undefined;
+ const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
+}
 function isWordLike(c:string|undefined):boolean{return !!c&&LETTER_OR_MARK.test(c);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
 function sentenceBounds(text:string,start:number,end:number):{start:number;end:number}{

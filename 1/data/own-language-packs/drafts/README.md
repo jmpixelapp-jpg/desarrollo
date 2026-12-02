@@ -495,3 +495,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-87 — Elipsis verbal y sustitución mediante proforma (2026-12-02)
 
 `own-original-ellipsis-proform-substitution-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 ejemplos candidatos de elipsis o predicado compartido en coordinación y 30 de sustitución nominal mediante proforma/estrategia equivalente. Incluye spans UTF-16 y dos estructuras por escenario. Ver `docs/OWN_ORIGINAL_ELLIPSIS_PROFORM_SUBSTITUTION_60.md`; ejecutar `npm --prefix 1 run verify:ellipsis-proform-substitution`. No es corpus humano/empírico ni gold; revisión competente y regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-88 — Evidencialidad y atribución de la fuente (2026-12-02)
+
+`own-original-evidential-source-attribution-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 enunciados de observación directa y 30 reportes atribuidos a una fuente, con falta de verificación personal explícita. Cada idioma contiene la pareja en un escenario compartido. Ver `docs/OWN_ORIGINAL_EVIDENTIAL_SOURCE_ATTRIBUTION_60.md`; ejecutar `npm --prefix 1 run verify:evidential-source-attribution`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

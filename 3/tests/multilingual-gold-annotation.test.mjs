@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudication } from "../dist/multilingual-gold-annotation.js";
+import { MULTILINGUAL_GOLD_ANNOTATION_VERSION, validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudication } from "../dist/multilingual-gold-annotation.js";
+
+assert.equal(MULTILINGUAL_GOLD_ANNOTATION_VERSION, "0.1.1");
 
 const corpusRecord = {
   recordId: "es-record-001",

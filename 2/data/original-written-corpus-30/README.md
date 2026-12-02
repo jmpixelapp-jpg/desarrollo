@@ -161,3 +161,9 @@ Los textos DATA-70 son originales con asistencia de IA; no son autoría humana n
 El noveno shard `written-corpus-30-data71.jsonl` añade 97 narraciones extensas originales: 30 códigos base y 67 variantes regionales. Cada texto posee tres párrafos, ID de documento y source ID únicos, y metadatos del catálogo. Los nuevos géneros son `original-long-form-2` y `original-variant-long-form-2`.
 
 El registro maestro y el preparador pasan a 1.358 escritos: 420 base y 938 regionales, catorce por tag. La métrica `longFormStructure` mide 194 narraciones, dos por cada uno de los 97 tags y tres párrafos por documento. Procedencia AI-assisted, no humana/no gold, sin contenido de terceros ni traducción reutilizada. G-DATA-30 y G-EXTRACT-30 no cambian.
+
+**CI DATA-71 confirmado:** workflow [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), código probado en HEAD `eef8847560d7e80a9da408b152c2b06443de9255`. Type-check/build independiente de Carpeta 2: success; suite de Carpeta 2: **1.031/1.031 pass, 0 fail**; auditoría de corpus QA 30 idiomas / 97 tags: success.
+
+El resumen de adquisición registró 30 idiomas, 97 tags, 420 documentos base, 938 regionales, **1.358/1.358 documentos completos**, 0 parciales, 334.550 unidades de texto procesadas, 1.358 textos únicos, 97 segundas narraciones extensas y 0 discrepancias de escritura/dirección. La suite comprobó 194 narraciones extensas: dos por tag, tres párrafos por documento.
+
+El mismo workflow completó correctamente las pruebas reales de integración Carpeta 2→3. La suite independiente de Carpeta 3 quedó en failure (40/2.210 pruebas; 2.170 pass); no corresponde a los resultados de Carpeta 2 y no se modificó esa carpeta. El workflow global concluyó failure por ese resultado ajeno a DATA-71.

@@ -1378,3 +1378,15 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Implementación: `21b6c90169ca86b55e1551b90a58883ba3d3e463`. La validación CI de este commit está pendiente.
 
 - Corrección posterior a la primera ejecución del recorte: cuando el separador aparece inmediatamente antes del conector (p. ej. `Llegó, porque...`), no existe contenido entre la coma y el conector. En ese caso se conserva la frase anterior a la coma como fragmento izquierdo; si sí hay contenido tras el separador, se prefiere ese tramo. Commit `9a538cf2201ccf3cb8de0b4fc18d77653cc873b6`. La regresión detectó y guió este ajuste; CI pendiente.
+
+
+## 2026-12-02 — optimización y límites del escáner multilingüe de negación
+
+- Se eliminó el recorrido y materialización del prefijo completo del documento por cada coincidencia: los límites de palabra ahora inspeccionan únicamente los puntos de código adyacentes, preservando offsets UTF-16.
+- Se eliminó la asignación de arreglos temporales para detectar solapamientos entre lexemas.
+- Se añadió límite de 2.000.000 unidades UTF-16, validación canónica de IDs y comprobación de códigos de idioma con propiedad propia.
+- Pruebas nuevas: emoji y límites UTF-16, rechazo de texto sobredimensionado, IDs no canónicos y código de idioma heredado inválido.
+- Archivos: `src/multilingual-negation-candidates.ts`, `tests/multilingual-negation-candidates.test.mjs`, `docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md`.
+- Commits: implementación `aa0eff942af5f5538161603d6abd7f01cbbce921`; pruebas `e1efb1ecfb5feefcf2fba74980807f2bf07eded2`; documentación `eead2aa6c00926a9f59390f76ab9f868b593cba1`.
+- Typecheck/build/tests locales: no ejecutados en esta sesión. CI del commit de pruebas: pendiente de comprobación; no declarar validado hasta observar resultado.
+- Límite: el léxico sigue siendo inicial y los resultados son candidatos superficiales, no comprensión semántica ni validación de 30 idiomas.

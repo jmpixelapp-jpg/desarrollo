@@ -94,6 +94,7 @@ export function buildNarrativeWorkContext(input: {
     }
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){
+      validId(edge.relationId,"relationId");
       if(temporalIds.has(edge.relationId)) throw new RangeError("relationId temporal duplicado entre documentos.");
       temporalIds.add(edge.relationId); reportTemporalById.set(edge.relationId,edge);
       const from=eventById.get(edge.fromEventId),to=eventById.get(edge.toEventId);
@@ -102,6 +103,7 @@ export function buildNarrativeWorkContext(input: {
       validateEvidence(edge.evidence,snapshot,"temporal evidence"); temporalEdges.push(edge);
     }
     for(const edge of report.causalEdges){
+      validId(edge.linkId,"linkId");
       if(causalIds.has(edge.linkId)) throw new RangeError("linkId causal duplicado entre documentos.");
       causalIds.add(edge.linkId); reportCausalById.set(edge.linkId,edge);
       const cause=eventById.get(edge.causeEventId),effect=eventById.get(edge.effectEventId);
@@ -109,6 +111,7 @@ export function buildNarrativeWorkContext(input: {
       validateEvidence(edge.evidence,snapshot,"causal evidence"); causalEdges.push(edge);
     }
     for(const impact of report.characterImpacts){
+      validId(impact.impactId,"impactId");validId(impact.sourceCharacterId,"sourceCharacterId");validId(impact.targetCharacterId,"targetCharacterId");
       if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
       impactIds.add(impact.impactId); reportImpactIds.add(impact.impactId); reportImpactById.set(impact.impactId,impact);
       const event=eventById.get(impact.eventId);

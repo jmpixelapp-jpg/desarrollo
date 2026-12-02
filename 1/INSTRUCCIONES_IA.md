@@ -1,6 +1,6 @@
 # MANDATO OPERATIVO VIGENTE — FASE 1 / RUNTIME-30
 
-**Este mandato operativo fue actualizado por solicitud expresa del propietario el 2026-12-01 y prevalece sobre las instrucciones históricas incompatibles más abajo.** La prioridad inmediata de Carpeta 1 es PRODUCIR Y AMPLIAR CONTENIDO LINGÜÍSTICO ORIGINAL EN LOS 30 IDIOMAS BASE. Crear datos sustantivos redactados directamente en cada lengua y guardarlos bajo `data/own-language-packs/drafts/`: prosa, narraciones, diálogos, instrucciones, léxico contextual, ejemplos morfológicos y ejemplos sintácticos. Continuar por lotes verificables, revisar IDs y no traducir desde una lengua pivote ni copiar contenido de terceros. Un texto asistido por IA cuenta como contenido original producido, pero debe permanecer etiquetado como borrador y no se presenta como corpus humano, gold ni recurso aprobado sin revisión y derechos demostrados. La última entrega añadió 60 ejemplos originales de evidencialidad y modalidad epistémica (30 de inferencia por evidencia visual y 30 de posibilidad/incertidumbre), documentados en `docs/OWN_ORIGINAL_EVIDENTIAL_EPISTEMIC_60.md`; no se deben repetir esos ejemplos. La siguiente sesión debe crear 60 ejemplos nuevos de gradación comparativa/superlativa y cuantificación escalar (30 + 30) en los 30 idiomas base. No volver a kits o auditorías como trabajo principal. Mantener separados CONTENIDO-30, DATA-30, RUNTIME-30 y COMPRENSIÓN-30; no incrementar un contador distinto por haber escrito textos. Mantener la política de desarrollo propio y privacidad.
+**Este mandato operativo fue actualizado por solicitud expresa del propietario el 2026-12-01 y prevalece sobre las instrucciones históricas incompatibles más abajo.** La prioridad inmediata de Carpeta 1 es PRODUCIR Y AMPLIAR CONTENIDO LINGÜÍSTICO ORIGINAL EN LOS 30 IDIOMAS BASE. Crear datos sustantivos redactados directamente en cada lengua y guardarlos bajo `data/own-language-packs/drafts/`: prosa, narraciones, diálogos, instrucciones, léxico contextual, ejemplos morfológicos y ejemplos sintácticos. Continuar por lotes verificables, revisar IDs y no traducir desde una lengua pivote ni copiar contenido de terceros. Un texto asistido por IA cuenta como contenido original producido, pero debe permanecer etiquetado como borrador y no se presenta como corpus humano, gold ni recurso aprobado sin revisión y derechos demostrados. La última entrega añadió 60 ejemplos originales de gradación comparativa y cuantificación escalar (30 comparativos y 30 cuantificadores de cantidad pequeña/restringida), documentados en `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`; no se deben repetir esos ejemplos. La siguiente sesión debe crear 60 ejemplos originales de relaciones espaciales, trayectorias y localización en los 30 idiomas base. No volver a kits o auditorías como trabajo principal. Mantener separados CONTENIDO-30, DATA-30, RUNTIME-30 y COMPRENSIÓN-30; no incrementar un contador distinto por haber escrito textos. Mantener la política de desarrollo propio y privacidad.
 
 ---
 
@@ -272,7 +272,7 @@ Se publicó `data/own-language-packs/drafts/own-original-perfective-past-future-
 
 La generación comprobó 60 filas, 60 IDs únicos, 30/30 idiomas y spans UTF-16 exactos. Durante la revisión se corrigió la ubicación de las marcas auxiliares de una letra en francés y rumano y se fijó hebreo RTL. El estado sigue siendo borrador asistido por IA, revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y sin integración en paquetes. No se ejecutaron Node.js/npm ni CI remota desde esta sesión.
 
-**Siguiente sesión obligatoria:** crear directamente 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar en los 30 idiomas base; no repetir los lotes anteriores ni sustituir la producción por auditorías o kits.
+**Siguiente sesión obligatoria:** crear directamente 60 ejemplos de relaciones espaciales, trayectorias y localización en los 30 idiomas base; no repetir los lotes anteriores ni sustituir la producción por auditorías o kits.
 
 
 ## Registro operativo — OWN-BASE-EVIDENTIAL-EPISTEMIC-60 (2026-12-01)
@@ -282,3 +282,12 @@ Se publicó `data/own-language-packs/drafts/own-original-evidential-epistemic-60
 Prevalidación de generación: 60 registros, 60 IDs únicos, 30/30 idiomas, spans UTF-16 exactos y relación señal→proposición/marcador→alcance. Borradores IA con revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, sin integración. No se ejecutaron Node.js/npm ni CI para este lote desde el entorno de edición.
 
 **Siguiente sesión:** producir directamente 60 ejemplos de gradación comparativa/superlativa y cuantificación escalar, dos por idioma base.
+
+
+## Registro operativo — OWN-BASE-COMPARISON-QUANTITY-60 (2026-12-01)
+
+Se publicó `data/own-language-packs/drafts/own-original-comparison-quantity-60-v0.1.0.jsonl`: 60 registros, 30 comparativos de grado y 30 de cuantificación de cantidad pequeña/restringida, dos por cada idioma base. Ficha: `docs/OWN_ORIGINAL_COMPARISON_QUANTITY_60.md`; verificador `scripts/verify-own-comparison-quantity-60.mjs`; pruebas `tests/own-comparison-quantity-60.test.mjs`; comando `npm run verify:comparison-quantity`.
+
+La generación comprobó IDs únicos, cobertura 30/30 y spans UTF-16 exactos. Los registros se mantienen como borradores IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold ni integración. Node.js/npm y CI para este lote todavía deben ejecutarse.
+
+**Siguiente sesión:** producir 60 ejemplos originales de relaciones espaciales, trayectorias y localización en los 30 idiomas base.

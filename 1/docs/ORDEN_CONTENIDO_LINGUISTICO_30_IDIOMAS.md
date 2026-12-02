@@ -507,3 +507,8 @@ Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-near-
 ## Resultado CI — OWN-BASE-LEXICAL-NEAR-SYNONYMY-60 (2026-12-02)
 
 Workflow [#46834006264](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46834006264): Carpeta 1 build/type-check PASS y suite **1342/1342 PASS**; DATA-66 verificó 60 pares, 30/30 idiomas, 120 oraciones alternativas, SHA-256 `6d90a863ea30f81c4ee2b01fb973559bfb253bf6b2c3eeb3c6f8321058c20725`. Carpeta 2 suite **1023/1023 PASS**, auditorías de muestras/ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación cruzada, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.
+
+
+## DATA-68 — colocaciones originales en los 30 idiomas (2026-12-02)
+
+Se añadieron 60 oraciones candidatas: 30 colocaciones verbo–objeto sobre plegar un mapa y 30 colocaciones adjetivo–sustantivo sobre niebla densa, una de cada tipo en cada idioma base. Archivo: `data/own-language-packs/drafts/own-original-collocations-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_COLLOCATIONS_60.md`. Verificador: `npm run verify:collocations`; pruebas: `tests/own-collocations-60.test.mjs`. Se anotan componentes separados y orden superficial por offsets UTF-16. Los textos son borradores propios asistidos por IA; la frecuencia y preferencia local no se presuponen. Revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni paquete aprobado/integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.

@@ -120,3 +120,12 @@ El recolector de variantes pasa de 6/67 a **8/67 etiquetas regionales evaluadas*
 - **Commits:** implementación `1c3f558e761dcb70d6cdee29f4ae2bd7afff572c`; pruebas `ebcb42bc9da0e935220959d68705e9b3be871f2b`.
 - **CI:** workflow #46801123633 en ejecución al registrar esta nota. Typecheck/build y suite deben observarse antes de declarar PASS.
 - **Límite de aceptación:** esta mejora es una subcapacidad del perfil Unicode; no cierra RUNTIME-30 ni sustituye UBA, pruebas de bidi visual o validación por idioma/variante.
+
+
+## Validación CI — controles bidi y corrección de suite (2026-12-02)
+
+La revisión 2bd2f93b042d7a2640296337af37582f49469ea6 del workflow [Cross-area contract integration #46801357232](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801357232) aprobó **Type-check and build Folder 1 independently** y **Run Folder 1 unit suite**. Incluye la auditoría estructural de controles bidi, los cuatro tests nuevos y el arreglo del verificador relativo/completivo.
+
+Se corrigió scripts/verify-own-relative-complement-60.mjs porque contenía escapes literales de backtick e interpolación que causaban un SyntaxError al importar su suite. Commit del arreglo: 5d4108dff73ede1f5cccbefaebb938f21e6dcc77.
+
+**Resultado global:** workflow #46801357232 concluyó con fallo en **Type-check and build Folder 3 independently**; las pruebas posteriores de Área 3 y la integración se omitieron. El estado de Carpeta 1 sí fue verde en typecheck/build y suite. RUNTIME-30 continúa abierto; esta mejora no equivale a aceptación integral de los 30 idiomas.

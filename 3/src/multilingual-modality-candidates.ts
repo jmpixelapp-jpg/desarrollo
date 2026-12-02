@@ -10,6 +10,7 @@ export interface ModalityCandidate {
  readonly normalizedLexeme:string;
  readonly evidence:TextEvidence;
  readonly contextEvidence:TextEvidence;
+ readonly categoryAmbiguity:"single-category-lexical-cue"|"cross-category-ambiguous";
  readonly status:"lexical-candidate";
  readonly warning:string;
 }
@@ -100,8 +101,9 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
   }
  }
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
- const counts=Object.freeze({candidates:found.length,possibility:found.filter(x=>x.kind==="possibility").length,obligation:found.filter(x=>x.kind==="obligation").length,permission:found.filter(x=>x.kind==="permission").length});
- return Object.freeze({version:MULTILINGUAL_MODALITY_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(found),counts,
+ const classified=found.map(candidate=>{const sameSpan=found.filter(other=>other.evidence.start===candidate.evidence.start&&other.evidence.end===candidate.evidence.end);const kinds=new Set(sameSpan.map(x=>x.kind));return Object.freeze({...candidate,categoryAmbiguity:kinds.size>1?"cross-category-ambiguous" as const:"single-category-lexical-cue" as const});});
+ const counts=Object.freeze({candidates:classified.length,possibility:classified.filter(x=>x.kind==="possibility").length,obligation:classified.filter(x=>x.kind==="obligation").length,permission:classified.filter(x=>x.kind==="permission").length});
+ return Object.freeze({version:MULTILINGUAL_MODALITY_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(classified),counts,
  limitations:Object.freeze(["Inventario léxico inicial y explícito; no constituye gramática exhaustiva ni cubre dialectos.",
  "Las categorías son etiquetas de búsqueda, no interpretaciones: una misma forma puede aparecer en más de una categoría o tener otros usos.",
  "No resuelve alcance, fuerza modal, negación modal, tiempo, aspecto, evidencialidad, ironía ni dependencia sintáctica.",

@@ -1,0 +1,92 @@
+import type {NarrativeCharacterKnowledgeEvolutionReport,NarrativeKnowledgeEvolutionEntry} from "./narrative-character-knowledge-evolution.js";
+import type {NarrativeIdentityContinuityReport} from "./narrative-identity-continuity.js";
+
+export const NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION="0.1.0" as const;
+export type EpistemicTrajectoryStatus="annotation-states-remain-different"|"annotation-states-converge"|"annotation-states-diverge"|"insufficient-comparable-history"|"ambiguous-or-tied-history"|"identity-conflict";
+export interface EpistemicTrajectoryCheckpoint {
+ readonly documentOrder:number;readonly leftEntryId:string;readonly rightEntryId:string;
+ readonly leftEventKind:string;readonly rightEventKind:string;
+ readonly leftEpistemicKind:string;readonly rightEpistemicKind:string;
+ readonly leftSourceStatus:"supported"|"ambiguous";readonly rightSourceStatus:"supported"|"ambiguous";
+ readonly comparable:boolean;readonly sameAnnotationState:boolean;
+}
+export interface EpistemicTrajectoryFinding {
+ readonly findingId:string;readonly knowledgeId:string;readonly timelineId:string;
+ readonly leftContinuityGroupId:string;readonly rightContinuityGroupId:string;
+ readonly status:EpistemicTrajectoryStatus;readonly checkpoints:readonly EpistemicTrajectoryCheckpoint[];
+ readonly firstComparableDifference?:number;readonly firstComparableAgreement?:number;
+}
+export interface NarrativeEpistemicTrajectoryReport {
+ readonly version:typeof NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION;readonly projectId:string;
+ readonly findings:readonly EpistemicTrajectoryFinding[];
+ readonly counts:Readonly<{pairs:number;converged:number;diverged:number;persistentlyDifferent:number;ambiguous:number;insufficient:number;identityConflicts:number}>;
+ readonly limitations:readonly string[];
+}
+function sameState(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):boolean{return a.eventKind===b.eventKind&&a.epistemicOrOriginKind===b.epistemicOrOriginKind;}
+function cmp(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):number{return a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder;}
+/**
+ * Convierte secuencias de anotaciones ya consolidadas en trayectorias comparables.
+ * "Convergencia" y "divergencia" describen etiquetas, nunca cambios psicológicos inferidos.
+ */
+export function auditNarrativeEpistemicTrajectories(input:{
+ readonly evolution:NarrativeCharacterKnowledgeEvolutionReport;
+ readonly continuity:NarrativeIdentityContinuityReport;
+}):NarrativeEpistemicTrajectoryReport{
+ if(!input?.evolution||!input.continuity||input.evolution.projectId!==input.continuity.projectId)throw new RangeError("Evolución y continuidad deben pertenecer al mismo proyecto.");
+ const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ const buckets=new Map<string,Map<string,NarrativeKnowledgeEvolutionEntry[]>>();
+ for(const track of input.evolution.tracks){
+  if(track.domain!=="knowledge")continue;
+  const g=groups.get(track.continuityGroupId);if(!g)throw new RangeError("La trayectoria referencia un grupo de continuidad ausente.");
+  const key=JSON.stringify([track.itemId,track.timelineId]);
+  const chars=buckets.get(key)??new Map<string,NarrativeKnowledgeEvolutionEntry[]>();
+  if(chars.has(track.continuityGroupId))throw new RangeError("Hay más de una pista para el mismo personaje, conocimiento y línea temporal.");
+  chars.set(track.continuityGroupId,[...track.entries]);buckets.set(key,chars);
+ }
+ const findings:EpistemicTrajectoryFinding[]=[];
+ for(const [key,byCharacter] of buckets){
+  const ids=[...byCharacter.keys()].sort();
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+   const leftId=ids[i]!,rightId=ids[j]!,lg=groups.get(leftId)!,rg=groups.get(rightId)!;
+   const left=byCharacter.get(leftId)!.slice().sort(cmp),right=byCharacter.get(rightId)!.slice().sort(cmp);
+   const checkpoints:EpistemicTrajectoryCheckpoint[]=[];
+   const orders=[...new Set([...left,...right].map(e=>JSON.stringify([e.documentOrder,e.chronologyOrder])))].map(s=>JSON.parse(s) as [number,number]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   let previousLeft:NarrativeKnowledgeEvolutionEntry|undefined,previousRight:NarrativeKnowledgeEvolutionEntry|undefined;
+   for(const [documentOrder,chronologyOrder] of orders){
+    const l=left.filter(e=>e.documentOrder<documentOrder||(e.documentOrder===documentOrder&&e.chronologyOrder<=chronologyOrder)).at(-1);
+    const r=right.filter(e=>e.documentOrder<documentOrder||(e.documentOrder===documentOrder&&e.chronologyOrder<=chronologyOrder)).at(-1);
+    if(l)previousLeft=l;if(r)previousRight=r;
+    if(!previousLeft||!previousRight)continue;
+    const tied=previousLeft.sequenceStatus==="order-tie"||previousRight.sequenceStatus==="order-tie";
+    const ambiguous=previousLeft.sourceStatus==="ambiguous"||previousRight.sourceStatus==="ambiguous";
+    const comparable=!tied&&!ambiguous&&lg.status!=="identity-conflict"&&rg.status!=="identity-conflict";
+    checkpoints.push(Object.freeze({documentOrder,leftEntryId:previousLeft.entryId,rightEntryId:previousRight.entryId,
+     leftEventKind:previousLeft.eventKind,rightEventKind:previousRight.eventKind,leftEpistemicKind:previousLeft.epistemicOrOriginKind,
+     rightEpistemicKind:previousRight.epistemicOrOriginKind,leftSourceStatus:previousLeft.sourceStatus,rightSourceStatus:previousRight.sourceStatus,
+     comparable,sameAnnotationState:sameState(previousLeft,previousRight)}));
+   }
+   const valid=checkpoints.filter(c=>c.comparable),firstDifference=valid.find(c=>!c.sameAnnotationState),firstAgreement=valid.find(c=>c.sameAnnotationState);
+   const hasAmbiguous=checkpoints.some(c=>!c.comparable);
+   const conflict=lg.status==="identity-conflict"||rg.status==="identity-conflict";
+   const status:EpistemicTrajectoryStatus=conflict?"identity-conflict":valid.length===0?(hasAmbiguous?"ambiguous-or-tied-history":"insufficient-comparable-history"):
+    !firstDifference?"annotation-states-converge":!firstAgreement?"annotation-states-remain-different":
+    valid.indexOf(firstAgreement)>valid.indexOf(firstDifference)?"annotation-states-converge":"annotation-states-diverge";
+   findings.push(Object.freeze({findingId:"epistemic-trajectory:"+key+":"+leftId+":"+rightId,
+    knowledgeId:left[0]!.itemId,timelineId:left[0]!.timelineId,leftContinuityGroupId:leftId,rightContinuityGroupId:rightId,status,
+    checkpoints:Object.freeze(checkpoints),...(firstDifference?{firstComparableDifference:firstDifference.documentOrder}:{}),
+    ...(firstAgreement?{firstComparableAgreement:firstAgreement.documentOrder}:{})}));
+  }
+ }
+ findings.sort((a,b)=>a.findingId.localeCompare(b.findingId));
+ return Object.freeze({version:NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION,projectId:input.evolution.projectId,findings:Object.freeze(findings),
+  counts:Object.freeze({pairs:findings.length,converged:findings.filter(f=>f.status==="annotation-states-converge").length,
+   diverged:findings.filter(f=>f.status==="annotation-states-diverge").length,persistentlyDifferent:findings.filter(f=>f.status==="annotation-states-remain-different").length,
+   ambiguous:findings.filter(f=>f.status==="ambiguous-or-tied-history").length,insufficient:findings.filter(f=>f.status==="insufficient-comparable-history").length,
+   identityConflicts:findings.filter(f=>f.status==="identity-conflict").length}),
+  limitations:Object.freeze(["Solo compara pistas del dominio knowledge con itemId y timelineId compartidos explícitamente.",
+   "La convergencia o divergencia se refiere exclusivamente a igualdad de eventKind y epistemicOrOriginKind anotados, no al significado de frases ni a estados mentales.",
+   "El orden editorial y cronológico proviene de las anotaciones de evolución; empates y observaciones ambiguas no se consideran comparables.",
+   "La ausencia de una entrada no significa desconocimiento, olvido ni desacuerdo.",
+   "Los grupos con conflicto de identidad quedan clasificados como identity-conflict.",
+   "Este análisis no decide verdad, engaño, fiabilidad ni causalidad, y no reemplaza revisión humana."])});
+}

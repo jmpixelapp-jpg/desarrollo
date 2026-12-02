@@ -608,3 +608,8 @@
 
 - Se detectó un segundo caso de inconsistencia documental: dos oraciones podían tener offsets iniciales ordenados y aun así compartir parte de su evidencia. La validación ahora requiere que `next.start >= previous.end`, además de mantener el orden por índice. No exige contigüidad, por lo que los espacios y separadores permanecen permitidos.
 - Se añadió prueba sintética de rechazo de spans solapados. Commits `324e2dd143d6abca2ab59c9fd6a4417b87655e60` y `26bc991af83825db0dc66e234cd68544f9bb5302`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — aislamiento por idioma del clasificador temporal
+
+- Se corrigió una debilidad de `classifyCue`: consultaba un conjunto combinado de marcadores de los idiomas y podía asignar una relación por coincidencia léxica ajena al idioma del documento. Ahora recibe `report.language`, filtra por `NARRATIVE_RELATION_TEMPORAL_MARKERS[language]` y limita la simultaneidad a `NARRATIVE_SIMULTANEOUS_MARKERS[language]`.
+- La clasificación sigue siendo conservadora: coincidencias ausentes o con varias orientaciones se mantienen como `unresolved`; la forma española `después` conserva su tratamiento ambiguo. Se añadió regresión sintética con informe inglés etiquetado como español. Commits: `11c6838e7d028b29f9fa1416fc73aef271b9be20`, `8b59309e771615332213c5256fb948ed6fdc3448`. No se afirma ejecución de pruebas.

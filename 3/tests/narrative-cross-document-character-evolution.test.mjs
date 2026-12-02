@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildNarrativeCrossDocumentCharacterEvolution } from "../src/narrative-cross-document-character-evolution.js";
+import { buildNarrativeCrossDocumentCharacterEvolution } from "../dist/narrative-cross-document-character-evolution.js";
 
 const fixtureOrigin = "synthetic_test";
 test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));

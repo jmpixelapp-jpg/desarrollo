@@ -183,3 +183,11 @@
 - Pruebas sintéticas añadidas para propagación de ambigüedad, cardinalidad incoherente, clase de entidad inválida y discrepancia entre pronombre y evidencia.
 - Commits: implementación `f1e812a316afb58bf2b648537c079d9ad58e20c4`; pruebas `7c7c4597797a9330b9753d44ad4bf14e31ce9596`.
 - Los escenarios son originales y sintéticos. No constituyen validación humana ni demuestran comprensión completa en los 30 idiomas. La ejecución local/CI de esta modificación está pendiente; la consulta de ejecuciones asociadas al commit de pruebas no devolvió workflows.
+
+## 2026-12-01 — validación de cardinalidad en continuidad pronominal
+
+- Auditoría de `narrative-pronoun-continuity-context.ts`: el contexto documental aceptaba referencias cuya etiqueta `candidateStatus` no coincidía con el número de candidatos. Eso podía contaminar el seguimiento de personajes entre documentos.
+- Corrección: se exige exactamente un candidato para `single-candidate`, al menos dos para `ambiguous` y cero para `unresolved`; se rechazan IDs duplicados, candidatos que no sean personajes y evidencias de candidato de otro documento/revisión. También se validan rol y pronombre.
+- Pruebas sintéticas añadidas para los tres desajustes de cardinalidad y para evidencia de revisión ajena.
+- Commits: implementación `778f4755cac8f93ab45ae72b4430a54caab748f9`; pruebas `9d0d7a1948684d2a37e381435e7dbeffc2a39f5b`.
+- No se afirma resolución de correferencia: la recurrencia documental sigue siendo contexto, no prueba de identidad antecedente. Pruebas/CI pendientes de ejecución.

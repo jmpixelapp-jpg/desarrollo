@@ -81,11 +81,14 @@ export function buildNarrativeWorkContext(input: {
     reportDocuments.add(documentId);
     const snapshot=snapshots.get(documentId);
     if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
-    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportImpactIds=new Set<string>();\n    const reportImpactById=new Map<string, NarrativeStorylineContextReport["characterImpacts"][number]>();
+    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportEventById=new Map<string, NarrativeStorylineContextReport["events"][number]>(); const reportImpactIds=new Set<string>();
+    const reportImpactById=new Map<string, NarrativeStorylineContextReport["characterImpacts"][number]>();
     for(const event of report.events){
       validId(event.eventId,"eventId");
       if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
-      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); reportEventIds.add(event.eventId); events.push(event); eventById.set(event.eventId,event);
+      if(!Array.isArray(event.cooccurringEntityIds))throw new TypeError("cooccurringEntityIds debe ser una lista.");
+      const cooccurringIds=new Set<string>();for(const characterId of event.cooccurringEntityIds){validId(characterId,"cooccurringEntityId");if(cooccurringIds.has(characterId))throw new RangeError("Un evento contiene personajes coocurrentes duplicados.");cooccurringIds.add(characterId);}
+      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); reportEventIds.add(event.eventId); reportEventById.set(event.eventId,event); events.push(event); eventById.set(event.eventId,event);
     }
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){
@@ -111,17 +114,18 @@ export function buildNarrativeWorkContext(input: {
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
     }
     const reportCharacterIds=new Set<string>();
+    const reportCharacterById=new Map<string,NarrativeStorylineContextReport["characters"][number]>();
     for(const character of report.characters){
       if(!character||typeof character!=="object")throw new TypeError("Registro de personaje inválido.");
       validId(character.characterId,"characterId");
       if(reportCharacterIds.has(character.characterId))throw new RangeError("characterId duplicado dentro del reporte documental.");
-      reportCharacterIds.add(character.characterId);
+      reportCharacterIds.add(character.characterId);reportCharacterById.set(character.characterId,character);
       if(!Array.isArray(character.cooccurringEventIds)||!Array.isArray(character.sourceImpactIds)||!Array.isArray(character.targetImpactIds))throw new TypeError("Los índices de personaje deben ser listas.");
       for(const [field,values] of [["cooccurringEventIds",character.cooccurringEventIds],["sourceImpactIds",character.sourceImpactIds],["targetImpactIds",character.targetImpactIds]] as const){
         const unique=new Set<string>();
         for(const value of values){validId(value,field);if(unique.has(value))throw new RangeError(field+" contiene referencias duplicadas.");unique.add(value);}
       }
-      for(const id of character.cooccurringEventIds) if(!reportEventIds.has(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
+      for(const id of character.cooccurringEventIds){const event=reportEventById.get(id);if(!event)throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");if(!event.cooccurringEntityIds.includes(character.characterId))throw new RangeError("El evento no incluye al personaje declarado como coocurrente.");}
       for(const id of character.sourceImpactIds){const impact=reportImpactById.get(id);if(!impact)throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");if(impact.sourceCharacterId!==character.characterId)throw new RangeError("El impacto fuente no pertenece al personaje indexado.");}
       for(const id of character.targetImpactIds){const impact=reportImpactById.get(id);if(!impact)throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");if(impact.targetCharacterId!==character.characterId)throw new RangeError("El impacto destino no pertenece al personaje indexado.");}
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
@@ -130,6 +134,19 @@ export function buildNarrativeWorkContext(input: {
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
         cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),
         targetImpactIds:Object.freeze([...character.targetImpactIds]),identityStatus:"not-cross-document-verified" as const}));
+    }
+    for(const event of report.events){
+      for(const characterId of event.cooccurringEntityIds){
+        const character=reportCharacterById.get(characterId);
+        if(!character)throw new RangeError("El evento referencia un personaje ausente del índice de personajes.");
+        if(!character.cooccurringEventIds.includes(event.eventId))throw new RangeError("El índice del personaje no devuelve el evento que lo declara coocurrente.");
+      }
+    }
+    for(const impact of report.characterImpacts){
+      const source=reportCharacterById.get(impact.sourceCharacterId),target=reportCharacterById.get(impact.targetCharacterId);
+      if(!source||!target)throw new RangeError("Un impacto referencia un personaje ausente del índice documental.");
+      if(!source.sourceImpactIds.includes(impact.impactId))throw new RangeError("El impacto no figura en el índice fuente de su personaje.");
+      if(!target.targetImpactIds.includes(impact.impactId))throw new RangeError("El impacto no figura en el índice destino de su personaje.");
     }
   }
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");

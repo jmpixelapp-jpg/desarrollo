@@ -979,3 +979,6 @@
 - El linker propaga la marca sin alterar `interpretationStatus: not-interpreted`. Se agregaron cuatro pruebas al detector y una prueba de propagación al linker, todas con fixtures sintéticos.
 - Documentación actualizada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
 - No se ejecutaron tests, typecheck ni build. No hay CI confirmada para estos cambios. Esto reduce el riesgo de interpretar coincidencias internas como negación, pero no resuelve homógrafos ni valida comprensión de chino, japonés o tailandés.
+
+
+- Corrección de auditoría posterior: la marca `word-internal-context-required` también se aplica cuando la secuencia está pegada a una palabra por un solo lado (caso típico en chino/japonés), no únicamente cuando hay caracteres a ambos lados. Se conserva `word-boundary-or-prefix` para formas independientes y prefijos checo/coreano expresamente autorizados. Commit correctivo: `c87812c7ed7a948b2b2e1171b82220780c0ba7e2`.

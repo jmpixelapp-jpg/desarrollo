@@ -92,6 +92,48 @@ test('cuenta controles bidi sin afirmar resolver el algoritmo bidi completo', ()
   assert.equal(result.direction.limitation, 'not-full-unicode-bidi-resolution');
 });
 
+test('audita pares de embedding e isolate sin ejecutar reordenación visual', () => {
+  const result = run('A\u2068\u202bאב\u202c\u2069B');
+  assert.equal(result.direction.controlAudit.balanced, true);
+  assert.equal(result.direction.controlAudit.controlCount, 4);
+  assert.equal(result.direction.controlAudit.matchedPairCount, 2);
+  assert.equal(result.direction.controlAudit.unclosedEmbeddingCount, 0);
+  assert.equal(result.direction.controlAudit.unclosedIsolateCount, 0);
+  assert.deepEqual(result.direction.controlAudit.issues, []);
+});
+
+test('marca PDF y PDI sin apertura correspondiente con offsets UTF-16 absolutos', () => {
+  const result = run('A\u202cB\u2069');
+  const audit = result.direction.controlAudit;
+  assert.equal(audit.balanced, false);
+  assert.equal(audit.unmatchedPdfCount, 1);
+  assert.equal(audit.unmatchedPdiCount, 1);
+  assert.deepEqual(audit.issues.map(issue => issue.code), ['unmatched-pdf', 'unmatched-pdi']);
+  assert.deepEqual(audit.issues.map(issue => issue.startUtf16), [121, 123]);
+});
+
+test('informa embeddings e isolates que permanecen abiertos al final del bloque', () => {
+  const result = run('\u202aאב\u2067x');
+  const audit = result.direction.controlAudit;
+  assert.equal(audit.balanced, false);
+  assert.equal(audit.unclosedEmbeddingCount, 1);
+  assert.equal(audit.unclosedIsolateCount, 1);
+  assert.deepEqual(audit.issues.map(issue => issue.code), ['unclosed-embedding', 'unclosed-isolate']);
+  assert.deepEqual(audit.issues.map(issue => issue.startUtf16), [120, 123]);
+});
+
+test('PDI termina el isolate y los embeddings anidados; LRM/RLM se cuentan sin emparejar', () => {
+  const nested = run('\u2066\u202aabc\u2069');
+  assert.equal(nested.direction.controlAudit.balanced, true);
+  assert.equal(nested.direction.controlAudit.matchedPairCount, 1);
+  assert.equal(nested.direction.controlAudit.unclosedEmbeddingCount, 0);
+
+  const marks = run('a\u200eא\u200f');
+  assert.equal(marks.direction.controlAudit.balanced, true);
+  assert.equal(marks.direction.controlAudit.directionalMarkCount, 2);
+  assert.equal(marks.direction.controlAudit.matchedPairCount, 0);
+});
+
 test('distingue texto neutral, solo dígitos y emoji de un bloque con letras', () => {
   for (const sample of ['', '12345 — …', '😀👩‍🚀🇧🇷']) {
     const result = run(sample);

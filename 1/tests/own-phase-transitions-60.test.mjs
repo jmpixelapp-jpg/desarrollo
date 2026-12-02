@@ -23,9 +23,9 @@ test("rejects duplicate sentences across languages",()=>{
   const lines=raw.trimEnd().split(/\r?\n/u);const a=JSON.parse(lines[0]);const b=JSON.parse(lines[2]);b.sentence=a.sentence;b.sentenceSpan=a.sentenceSpan;lines[2]=JSON.stringify(b);
   assert.throws(()=>validateBatch(lines.join("\n")),/duplicate sentence/u);
 });
-test("rejects an unbalanced freezing and melting distribution",()=>{
-  const lines=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(lines[0]);x.sampleKind="melting-phase-transition";x.semanticRole="depicts-solid-ice-changing-to-liquid-water";lines[0]=JSON.stringify(x);
-  assert.throws(()=>validateBatch(lines.join("\n")),/expected one melting event for en/u);
+test("rejects a per-language imbalance even when global sample totals remain balanced",()=>{
+  const lines=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(lines[0]);x.languageCode="zh";x.languageTag="zh";x.variantTag="zh";lines[0]=JSON.stringify(x);
+  assert.throws(()=>validateBatch(lines.join("\n")),/expected one freezing event for en/u);
 });
 test("rejects a change-of-phase record with the wrong semantic direction",()=>{
   const lines=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(lines[0]);x.semanticRole="depicts-solid-ice-changing-to-liquid-water";lines[0]=JSON.stringify(x);

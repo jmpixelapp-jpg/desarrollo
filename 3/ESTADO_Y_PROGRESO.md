@@ -761,3 +761,10 @@
 - La compilación y las pruebas propias de Área 3 habían pasado en la ejecución anterior; la integración Área 2→3 quedó bloqueada por un error de tipos en `2/src/extractor-registry.ts`, fuera del alcance de esta carpeta. Se mantiene documentado como dependencia externa.
 - Commit de prueba: 2e3c6801085c5e21eeaefae8b867f88202e1b533.
 
+### Corrección del predicado hindi en cobertura «after»
+
+- La primera ejecución de la matriz «after» detectó que el predicado hindi `वह चली गई` no está en el inventario verbal cerrado del analizador y, por tanto, no generaba el segundo candidato de acontecimiento.
+- Se sustituyó por `उसने दरवाज़ा खोला`, forma ya cubierta por la matriz «before». No se atribuye al sistema una capacidad morfológica que todavía no implementa.
+- El resto de la matriz «before» volvió a pasar en esa ejecución; la matriz «after» requiere nueva validación completa.
+- Commit correctivo: 4394bb4af7da04166ef47f127b57e6d972b3a28c.
+

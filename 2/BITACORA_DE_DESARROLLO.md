@@ -3260,14 +3260,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Límites:** datos originales asistidos por IA, no humanos/no gold, sin terceros; no se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación. Solo carpeta 2/.
 - **Siguiente lote:** DATA-70, tercera carta original para los 97 tags.
 
-## 2026-12-02 — DATA-70: tercera carta original para los 97 tags
+## 2026-12-02 — DATA-70: notas de campo originales para los 97 tags
 
-- **Datos:** 97 cartas nuevas, 30 tags base y 67 regionales; destinatario, cuerpo y cierre; IDs de documento/fuente únicos.
-- **Total:** 1.261 escritos (390 base +871 regionales), trece por tag; 970 literarios y 291 dialogales.
-- **Distribución:** tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida de tres párrafos.
-- **Código:** octavo shard integrado al preparador; nuevos géneros de tercera carta; objetivo de trece documentos por tag y métricas de 291 cartas.
-- **Pruebas:** lector de DATA-70, unicidad de IDs/textos, procedencia, cobertura 97/97 y adquisición integrada.
-- **Versión:** paquete Área 2 0.35.0.
-- **CI:** pendiente; no declarar el total como procesado hasta confirmar typecheck/build, suite y auditoría QA del HEAD exacto.
-- **Límites:** contenido original asistido por IA, no humano/no gold, sin terceros; gates empíricos sin cambios; interpretación bloqueada. No modificar 1/ ni 3/.
+- **Datos verificados:** el octavo shard `written-corpus-30-data70.jsonl` contiene 97 notas de campo originales y únicas, una por cada tag: 30 base y 67 regionales. El lote está creado directamente para su idioma/tag y no reutiliza una cadena de traducción.
+- **Procedencia:** `assistant-generated-original-project-writing`, `humanAuthored=false`, `thirdPartyContentUsed=false`, `goldStatus=not-gold`, `translationSource=null`, `sharedSeedReference=null`, `productIntakeEligible=false`. Contenido asistido por IA; no autoría humana, no gold ni certificación dialectal nativa.
+- **Total integrado:** 1.261 escritos únicos (390 base + 871 regionales), trece por tag; 970 literarios y 291 dialogales. Por tag: tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una narración larga y una nota de campo.
+- **Corrección de contrato:** la primera integración clasificó incorrectamente DATA-70 como una tercera carta, pese a que los 97 registros reales eran notas de campo. Se corrigieron `prepare-written-corpus-30.mjs`, `written-corpus-30.test.mjs`, `registry.json`, README del corpus, README principal, instrucciones operativas e índice. La métrica `letterStructure` ahora exige dos cartas por tag y `fieldNoteStructure` exige 97 notas, una por tag.
+- **Documentación:** ficha vigente `docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md`. La antigua ficha `DATA_70_THIRD_LETTER_ALL_97_TAGS.md` queda explícitamente marcada como reemplazada y enlaza a la fuente de verdad.
+- **Suite:** CI del commit `2820745904318747accacac86d74338408f1a38a` confirmó `npm test` de Área 2 con 1.030/1.030 pruebas aprobadas, cero fallos.
+- **Adquisición integrada:** el mismo job emitió `DATA-30_ACQUISITION_SUMMARY` con 30 idiomas, 97 tags, 1.261/1.261 documentos completos, 0 parciales, 261.190 unidades de texto procesadas, 1.261 textos únicos, 97 notas de campo, 194 cartas (dos por tag), 291 diálogos y 0 discrepancias de escritura/dirección.
+- **Auditoría:** auditoría independiente del corpus QA 30/97 completada en success. Type-check/build independiente de Carpeta 2 también success.
+- **CI global:** el workflow completo figura en failure por el build independiente de Carpeta 3; esto es ajeno a la carpeta 2. La suite y auditoría de Carpeta 2 sí concluyeron correctamente. No modificar Carpeta 3 para corregirlo.
+- **Límites:** no se elevan G-DATA-30/G-EXTRACT-30; no se habilita intake productivo ni se inicia interpretación. Solo carpeta `2/`.
 - **Siguiente lote:** DATA-71, segunda narración extensa original de tres párrafos para cada tag.

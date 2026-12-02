@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30: validates 60 original writings and runs every one through Area 2 acquisition.
+ * DATA-30: validates 187 original writings across 97 tags and runs every one through Area 2 acquisition.
  * The report stores metrics and hashes only; it never copies manuscript text or spans.
  */
 import { createHash } from "node:crypto";
@@ -171,7 +171,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     literaryCount: documents.filter(item => item.family === "literary-corpus").length,
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,
     genreCounts: Object.fromEntries(SUPPORTED_GENRES.map(genre => [genre, documents.filter(item => item.genre === genre).length])),
-    variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"observed"})),
+    variantCoverage: targetCatalog.targets.map(target => ({language:target.baseLanguage,variant:target.languageTag,documentCount:variantCoverage.get(target.languageTag),status:"sample-present-not-dialect-certified"})),
     completeDocuments: documents.filter(item => item.status === "complete").length,
     partialDocuments: documents.filter(item => item.status === "partial").length,
     languages,

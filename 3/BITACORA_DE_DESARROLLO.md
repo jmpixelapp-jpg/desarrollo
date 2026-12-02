@@ -1515,3 +1515,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Prueba de estrés añadida: 800 proposiciones y 800 pistas de negación, con comprobación de cero pérdidas y cero falsos enlaces entre tramos adyacentes.
 - Commits: índice `52f42520e15a935c727bd8dc7cc38f9d7f39e653`; test `c84dca0f2f40c862f3cb58f4af98f9b137356585`.
 - CI pendiente. Alcance técnico: indexación de evidencias, no interpretación semántica de operadores.
+
+
+### CI de indexación de alcances proposicionales
+
+- Área 3: **SUCCESS**, workflow [46873037468](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037468), typecheck/build y suite **2241/2241**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
+- Prueba nueva de 800 proposiciones/800 pistas aprobada. El índice conserva asociaciones geométricas y no interpreta alcance semántico.
+- La integración transversal 1→2→3 del mismo commit está ejecutándose; no se declara aprobada todavía.

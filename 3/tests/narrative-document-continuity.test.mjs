@@ -103,3 +103,12 @@ test("rejects non-character entities instead of mislabeling them as recurring ch
     doc("chapter-1", "Ana llegó.", [{ entityId: "ana", start: 0, entityKind: "object" }])
   ]), /solo admite menciones de entityKind character/u);
 });
+
+
+test("rejects identifiers with surrounding whitespace instead of creating split identities", () => {
+  const paddedEntity = doc("chapter-1", "Ana llegó.", [{ entityId: " ana ", start: 0 }]);
+  assert.throws(() => run([paddedEntity]), /identificador canónico/u);
+  const paddedDocument = doc(" chapter-1 ", "Ana llegó.", [{ entityId: "ana", start: 0 }]);
+  assert.throws(() => run([paddedDocument]), /identificador canónico/u);
+  assert.throws(() => run([doc("chapter-1", "Ana llegó.", [{ entityId: "ana", start: 0 }])], " p "), /identificador canónico/u);
+});

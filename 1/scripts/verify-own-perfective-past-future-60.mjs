@@ -16,7 +16,7 @@ export const LANGUAGE_PROFILE = Object.freeze({
   pl:{name:"Polaco",scripts:["Latn"],direction:"ltr"}, sv:{name:"Sueco",scripts:["Latn"],direction:"ltr"},
   fa:{name:"Persa (farsi)",scripts:["Arab"],direction:"rtl"}, id:{name:"Indonesio",scripts:["Latn"],direction:"ltr"},
   vi:{name:"Vietnamita",scripts:["Latn"],direction:"ltr"}, el:{name:"Griego",scripts:["Grek"],direction:"ltr"},
-  he:{name:"Hebreo",scripts:["Hebr"],direction:"ltr"}, uk:{name:"Ucraniano",scripts:["Cyrl"],direction:"ltr"},
+  he:{name:"Hebreo",scripts:["Hebr"],direction:"rtl"}, uk:{name:"Ucraniano",scripts:["Cyrl"],direction:"ltr"},
   ro:{name:"Rumano",scripts:["Latn"],direction:"ltr"}, cs:{name:"Checo",scripts:["Latn"],direction:"ltr"},
   th:{name:"Tailandés",scripts:["Thai"],direction:"ltr"}, da:{name:"Danés",scripts:["Latn"],direction:"ltr"},
   no:{name:"Noruego",scripts:["Latn"],direction:"ltr"}, ta:{name:"Tamil",scripts:["Taml"],direction:"ltr"}

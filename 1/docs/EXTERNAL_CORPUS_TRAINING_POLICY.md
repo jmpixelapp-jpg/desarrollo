@@ -13,3 +13,7 @@ Reglas obligatorias:
 - Informar por separado: paquetes identificados, descargados, importados, registros aceptados, cobertura por idioma, calidad/privacidad pendiente y entrenamiento efectivamente ejecutado.
 
 La autorización actualiza únicamente la prohibición general anterior en el alcance delimitado aquí. Si una fuente o paquete no supera la verificación, se conserva como no verificado y no se importa.
+
+## Acceso al portal de datasets
+
+La consulta de metadatos del catálogo Mozilla Data Collective es pública; la descarga exige autenticación Bearer y que el titular de la cuenta haya aceptado los términos y completado los requisitos del dataset en la interfaz web. No guardar tokens/API keys en Git, manifiestos, registros ni conversaciones. El comando `discover:common-voice-v27` solo consulta metadatos y no descarga.

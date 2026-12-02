@@ -1,5 +1,7 @@
 # Corte integrado de cobertura de corpus externos — 2026-12-02
 
+> Matriz detallada por idioma y fuente: [`language-source-signals-2026-12-02.json`](../data/external-corpus/language-source-signals-2026-12-02.json). Pruebas: `tests/external-corpus-language-source-signals.test.mjs`.
+
 ## Resumen verificable
 
 | Evidencia | Resultado | Qué significa |

@@ -1,8 +1,9 @@
+import type {DocumentSnapshot} from "./contracts.js";
 import type {MultilingualEventParticipantBridgeReport} from "./multilingual-event-participant-bridge.js";
 import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual-proposition-frame-integration.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.1.0" as const;
+export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.2.0" as const;
 export interface EventFrameParticipantConcordance {
  readonly eventId:string;readonly entityId:string;readonly propositionId:string;
  readonly mentionEvidence:TextEvidence;readonly eventEvidence:TextEvidence;
@@ -24,20 +25,22 @@ export interface MultilingualEventFrameConcordanceReport {
  readonly limitations:readonly string[];
 }
 function exact(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
-function valid(e:TextEvidence,p:string,d:string,r:number):boolean{return !!e&&e.projectId===p&&e.documentId===d&&e.revision===r&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;}
+function valid(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Compares independently annotated dependency participants and predicate-frame
  * participants only when proposition IDs and their expressed text spans match exactly.
  * Role labels remain separate annotations; agreement is not linguistic validation.
  */
 export function compareMultilingualEventFrameParticipants(input:{
+ readonly snapshot:DocumentSnapshot;
  readonly eventParticipants:MultilingualEventParticipantBridgeReport;
  readonly propositionFrames:MultilingualPropositionFrameIntegrationReport;
 }):MultilingualEventFrameConcordanceReport{
- const events=input?.eventParticipants,frames=input?.propositionFrames;
- if(!events||!frames||events.version!=="0.1.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
+ const snapshot=input?.snapshot,events=input?.eventParticipants,frames=input?.propositionFrames;
+ if(!snapshot||typeof snapshot.text!=="string"||!events||!frames||events.version!=="0.2.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
   throw new TypeError("Se requieren informes compatibles de participantes de eventos y marcos proposicionales.");
- if(events.projectId!==frames.projectId||events.documentId!==frames.documentId||events.revision!==frames.revision)
+ if(snapshot.projectId!==events.projectId||snapshot.documentId!==events.documentId||snapshot.revision!==events.revision||
+  snapshot.projectId!==frames.projectId||snapshot.documentId!==frames.documentId||snapshot.revision!==frames.revision)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión.");
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
  for(const p of frames.propositions){if(!p||!p.frame||!p.propositionEvidence||propositionMap.has(p.propositionId))throw new TypeError("Marco proposicional ausente o propositionId duplicado.");propositionMap.set(p.propositionId,p);}
@@ -47,15 +50,17 @@ export function compareMultilingualEventFrameParticipants(input:{
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
   if(!e||typeof e.eventId!=="string"||!e.eventId||typeof e.propositionId!=="string"||!e.propositionId||
-   !valid(e.eventEvidence,events.projectId,events.documentId,events.revision)||!valid(e.mentionEvidence,events.projectId,events.documentId,events.revision)||
+   !valid(e.eventEvidence,snapshot)||!valid(e.mentionEvidence,snapshot)||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
    throw new RangeError("Participante de evento con evidencia inválida.");
   const p=propositionMap.get(e.propositionId);
   if(!p){unmatchedEvents.push(i);continue;}
-  if(!valid(p.propositionEvidence,events.projectId,events.documentId,events.revision)||
+  if(!valid(p.propositionEvidence,snapshot)||
    e.mentionEvidence.start<p.propositionEvidence.start||e.mentionEvidence.end>p.propositionEvidence.end)
    throw new RangeError("La mención no está contenida en la proposición anotada.");
-  const candidates=p.frame.participants.filter(x=>x.expressionStatus==="expressed"&&x.evidence&&exact(x.evidence,e.mentionEvidence));
+  for(const participant of p.frame.participants)if(participant.evidence&&!valid(participant.evidence,snapshot))
+   throw new RangeError("La evidencia del participante del marco no coincide con el snapshot original.");
+  const candidates=p.frame.participants.filter(x=>x.expressionStatus==="expressed"&&x.evidence&&valid(x.evidence,snapshot)&&exact(x.evidence,e.mentionEvidence));
   if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
   const f=candidates[0]!;
   const id=f.participantId;

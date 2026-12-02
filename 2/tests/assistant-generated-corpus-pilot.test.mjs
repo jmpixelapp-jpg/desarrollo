@@ -102,7 +102,9 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.variants.every(item=>item.expectedDigitSystemPresent));
   assert.ok(report.variants.some(item=>item.quoteSpans>0));
   assert.equal(report.expectedDigitCandidateCount,291);
-  assert.equal(report.numericCandidates,291);
+  // numericCandidates also counts the 49 literal CJK ideographic numeral spans
+  // introduced by DATA-36; expectedDigitCandidateCount remains decimal-only.
+  assert.equal(report.numericCandidates,340);
   assert.equal(report.digitSystemCoverage.length,8);
   assert.equal(report.humanAuthored,false);
   assert.equal(report.goldStatus,"not-gold");
@@ -213,8 +215,11 @@ test("conserva una secuencia con dígitos mezclados y offsets UTF-16 tras un emo
     surface:"12/٣٤",
     ordinal:1,
     digitCount:4,
+    ideographicNumeralCount:0,
+    numericSymbolCount:4,
     separatorCount:1,
     digitSystems:["ascii","arabic-indic"],
+    numericSystems:["ascii","arabic-indic"],
     mixedDigitSystems:true
   });
   assert.deepEqual(result.candidates[1],{
@@ -223,8 +228,11 @@ test("conserva una secuencia con dígitos mezclados y offsets UTF-16 tras un emo
     surface:"５６",
     ordinal:2,
     digitCount:2,
+    ideographicNumeralCount:0,
+    numericSymbolCount:2,
     separatorCount:0,
     digitSystems:["fullwidth"],
+    numericSystems:["fullwidth"],
     mixedDigitSystems:false
   });
   assert.equal(text.slice(result.candidates[0].start,result.candidates[0].end),"12/٣٤");

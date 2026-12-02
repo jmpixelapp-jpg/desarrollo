@@ -185,7 +185,8 @@ export function evaluateMultilingualInterpretation(
         (unit.status !== "analyzed" && unit.status !== "abstained") ||
         (unit.goldReviewStatus !== "adjudicated" && unit.goldReviewStatus !== "pending") ||
         !Array.isArray(unit.goldReviewerReferences) ||
-        new Set(unit.goldReviewerReferences.filter(validText)).size < 2 ||
+        unit.goldReviewerReferences.some(reference => !validText(reference)) ||
+        new Set(unit.goldReviewerReferences).size < 2 ||
         unit.goldAdjudicated !== (unit.goldReviewStatus === "adjudicated") ||
         (unit.status === "abstained" && !validText(unit.abstentionReason))) {
       throw new TypeError("Unidad de evaluación inválida o sin razón explícita de abstención.");
@@ -204,7 +205,8 @@ export function evaluateMultilingualInterpretation(
         record.language !== gold.language || !validText(gold.phenomenon) ||
         !validText(gold.label) || !validOffset(gold.start, gold.end, record.textLengthUtf16) ||
         gold.adjudicated !== true || !Array.isArray(gold.reviewerReferences) ||
-        new Set(gold.reviewerReferences.filter(validText)).size < 2 ||
+        gold.reviewerReferences.some(reference => !validText(reference)) ||
+        new Set(gold.reviewerReferences).size < 2 ||
         !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon)) ||
         unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated") {
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");

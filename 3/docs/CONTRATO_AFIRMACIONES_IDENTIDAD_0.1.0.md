@@ -55,3 +55,10 @@ Exportación: `auditNarrativeIdentityClaims` desde `src/index.ts`.
 Pruebas sintéticas: `tests/narrative-identity-claim-audit.test.mjs`.
 
 Las pruebas verifican contratos, validación de evidencia, exclusión de ambigüedad y generación de candidatos. No constituyen evaluación lingüística humana ni validación de comprensión en ninguno de los 30 idiomas.
+
+
+## Límite de carga computacional — actualización 2026-12-02
+
+El comparador realiza una evaluación por pares dentro de cada grupo `(entityId, attributeId)`. Para evitar entradas que provoquen un coste cuadrático excesivo, calcula previamente los pares posibles entre documentos distintos y rechaza la solicitud si supera `MAX_IDENTITY_CLAIM_PAIRS = 250_000`. El cálculo excluye pares del mismo documento, pero incluye pares con afirmaciones ambiguas porque también requieren clasificación. La respuesta al exceso es `RangeError`; el llamador debe dividir el trabajo en lotes que conserven el contexto de comparación necesario. Este límite es una protección de ejecución, no un límite de cobertura lingüística ni una medida de comprensión.
+
+La prueba correspondiente usa 708 afirmaciones sintéticas distribuidas en 708 documentos para superar el presupuesto sin depender de datos externos.

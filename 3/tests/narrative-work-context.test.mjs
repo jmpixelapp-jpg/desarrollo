@@ -45,6 +45,7 @@ test("rejects temporal or causal links that cross document boundaries",()=>{
 test("rejects character index references to impacts outside its document report",()=>{
  const r1=report("c1","Texto uno","e1","ana");
  r1.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto uno")}];
+ r1.characters[0]={...r1.characters[0],sourceImpactIds:["impact-one"]};r1.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:["impact-one"],identityStatus:"upstream-id-unverified"});
  const r2=report("c2","Texto dos","e2","bob");
  r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/impacto fuente inexistente/u);
@@ -64,7 +65,7 @@ test("rejects collisions in composed scoped character IDs across document and ch
 test("rejects impact indexes assigned to the wrong source or target character",()=>{
  const r=report("c1","Texto","e1","ana");
  r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];
- r.characters.push({characterId:"bob",cooccurringEventIds:["e1"],sourceImpactIds:["impact-one"],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
+ r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:["impact-one"],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/impacto fuente no pertenece/u);
  r.characters[1]={...r.characters[1],sourceImpactIds:[],targetImpactIds:["impact-one"]};
  const valid=buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]});
@@ -74,4 +75,28 @@ test("rejects duplicate references in character indexes",()=>{
  const r=report("c1","Texto","e1","ana");
  r.characters[0]={...r.characters[0],cooccurringEventIds:["e1","e1"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/referencias duplicadas/u);
+});
+
+test("requires cooccurrence indexes to agree in both directions",()=>{
+ const missingFromEvent=report("c1","Texto","e1","ana");
+ missingFromEvent.events[0].cooccurringEntityIds=[];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[missingFromEvent]}),/evento no incluye al personaje/u);
+ const missingFromCharacter=report("c1","Texto","e1","ana");
+ missingFromCharacter.characters[0].cooccurringEventIds=[];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[missingFromCharacter]}),/no devuelve el evento/u);
+ const unindexedCharacter=report("c1","Texto","e1","ana");
+ unindexedCharacter.events[0].cooccurringEntityIds.push("bob");
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[unindexedCharacter]}),/personaje ausente del índice/u);
+});
+test("rejects duplicate cooccurring character IDs on one event",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.events[0].cooccurringEntityIds=["ana","ana"];
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/coocurrentes duplicados/u);
+});
+test("requires every impact to appear in both participant indexes",()=>{
+ const r=report("c1","Texto","e1","ana");
+ r.characterImpacts=[{impactId:"impact-one",eventId:"e1",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("c1","Texto")}];
+ r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};
+ r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/no figura en el índice destino/u);
 });

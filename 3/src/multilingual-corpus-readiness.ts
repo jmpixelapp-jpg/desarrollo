@@ -1,6 +1,6 @@
 import type { EngineLanguage } from "./contracts.js";
 
-export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.5.0";
+export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.5.1";
 export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS = 3;
 export const MULTILINGUAL_CORPUS_MIN_SOURCES = 2;
 export const MULTILINGUAL_CORPUS_MIN_GENRES = 2;

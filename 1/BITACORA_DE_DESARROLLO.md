@@ -2359,3 +2359,15 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 - Carpeta 2: typecheck/build PASS y suite 1.028/1.028 PASS; auditoría QA 30 idiomas/97 tags completada.
 - La integración global terminó en FAILURE por errores TypeScript del build independiente de Carpeta 3 (módulos src/narrative-*, con errores de tipado e inferencia any/valores posiblemente undefined). La interpretación de borradores, suite de Carpeta 3 e integración cruzada quedaron omitidas.
 - Alcance: DATA-75 y la validación independiente de Carpeta 1 están correctas en el commit probado. No se tocaron Carpetas 2 o 3.
+
+
+## 2026-12-02 — DATA-76: preguntas retóricas en 30 idiomas
+
+- Se revisó el índice DATA-67 a DATA-75 y no se encontró una familia dedicada de preguntas retóricas. DATA-76 separa preguntas evaluativas negativas de preguntas de afirmación evidente.
+- Se publicaron 60 borradores originales, dos por cada uno de los 30 idiomas base.
+- Datos: 1/data/own-language-packs/drafts/own-original-rhetorical-questions-60-v0.1.0.jsonl; ficha: 1/docs/OWN_ORIGINAL_RHETORICAL_QUESTIONS_60.md.
+- Verificador: 1/scripts/verify-own-rhetorical-questions-60.mjs; pruebas: 1/tests/own-rhetorical-questions-60.test.mjs; comando npm: verify:rhetorical-questions.
+- Prevalidación: 60 registros, 30/30 idiomas, 30 por estrategia, 60 IDs/textos únicos y cuatro tipos de spans UTF-16 por fila comprobados; tamaño UTF-8 105365 bytes.
+- Procedencia: redacción original asistida por IA, sin datos de terceros copiados/importados. No integrado en manifiestos ni recursos funcionales.
+- Límites: lectura retórica, naturalidad, registro, revisión competente, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado ni integrado. No cambia DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+- CI del commit: pendiente; no declarar PASS hasta inspeccionar GitHub Actions.

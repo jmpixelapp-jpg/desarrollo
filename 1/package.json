@@ -97,7 +97,8 @@
     "verify:direct-wh-object-time": "node scripts/verify-own-direct-wh-object-time-60.mjs",
     "verify:counterfactual-hypothetical": "node scripts/verify-own-counterfactual-hypothetical-60.mjs",
     "verify:direct-wh-reason-manner": "node scripts/verify-own-direct-wh-reason-manner-60.mjs",
-    "verify:confirmation-tags": "node scripts/verify-own-confirmation-tags-60.mjs"
+    "verify:confirmation-tags": "node scripts/verify-own-confirmation-tags-60.mjs",
+    "verify:rhetorical-questions": "node scripts/verify-own-rhetorical-questions-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

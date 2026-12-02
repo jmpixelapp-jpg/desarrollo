@@ -588,3 +588,8 @@
 
 - Se corrigió una omisión de observabilidad: las señales temporales de oraciones sin evento candidato se descartaban del recuento de no resueltas. Ahora incrementan `unresolvedCueCount`, sin crear relaciones ni asociarlas artificialmente al evento previo.
 - Se agregó una regresión sintética para una frase temporal contextual («Later, in the evening.») sin predicado de acción detectado. Esto separa la detección de un marcador de la existencia de una relación temporal interpretable. Commits `7f3ae02d7ed438794b062fc38d4ad3c09d847524` y `080e5974307dc8a2d2a0ca07cca1a21066181e6d`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — observabilidad diferenciada de relaciones temporales ambiguas
+
+- El informe ahora expone `ambiguousRelationCount` aparte de `unresolvedCueCount`. El primer contador informa cuántas relaciones tentativas fueron emitidas pero permanecen ambiguas por diálogo citado, varios marcadores, negación, eventos no afirmativos o antecedentes competidores. El segundo conserva el recuento de señales temporales sin una relación interpretable.
+- Se añadieron aserciones sintéticas para comprobar que un marcador no resuelto con antecedente puede producir una relación ambigua, mientras que un marcador sin evento ancla no produce relación ambigua. Commits `fc1502eec636d806578afa9d0439060dfab4f944` y `fe762ce1983a029dd53af4ee46e4145901e83533`. Ejecución de pruebas pendiente; CI no confirmado.

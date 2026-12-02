@@ -34,3 +34,12 @@ test("finds a language-specific verb form in each of the 30 target languages",()
   for(const candidate of report.candidates)assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
  }
 });
+
+test("deduplicates repeated lexicon entries instead of emitting duplicate evidence",()=>{
+ const german=scanMultilingualVerbalFormCandidates(snap("de","Sie haben Zeit."));
+ const matches=german.candidates.filter(c=>c.lexeme==="haben"&&c.formClass==="auxiliary");
+ assert.equal(matches.length,1);
+ assert.equal(new Set(german.candidates.map(c=>c.candidateId)).size,german.candidates.length);
+ const romanian=scanMultilingualVerbalFormCandidates(snap("ro","Ei sunt aici."));
+ assert.equal(romanian.candidates.filter(c=>c.lexeme==="sunt"&&c.formClass==="copula").length,1);
+});

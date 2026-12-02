@@ -670,3 +670,17 @@
 - Commits de esta ronda: 44ead9a1ed64025564fd5b27d93606933810b677; 15c3b688ea883fa5f2d291a6c5aa38ef62bf9e3f; 810859429e042c459c16a3fb400ecf76e0c2cba6; 297051c9b77c58b0e7fc97cf97c58d3788fe233d; 2ba48ef045dc52d3116c218b0492bad86b040ab8; badb8c9c3613d3400f6237b14fe0465fe78dbb3b; 0e14b04a174a341544f2c617cb44388388444498; 8959abfd843543d321af7ae2ddcdcc85955793af.
 - CI nueva para el commit 8959abf: Área 3 e integraciones en ejecución al registrar esta nota. No se declara aún compilación ni suite aprobada.
 - Límite: los 30 perfiles y los fixtures siguen siendo pruebas sintéticas originales. La cobertura técnica de señales no demuestra comprensión lingüística validada, calidad dialectal ni interpretación humana.
+## 2026-12-02 — tercera ronda: validación de menciones y regresiones de señales
+
+- La CI del commit 8959abf pasó Type-check, pero la suite bajó de 32 a 20 fallos (1.534/1.554 pruebas aprobadas). Se inspeccionaron los 20 fallos y se corrigieron los que tenían una causa concreta en esta ronda.
+- `narrative-context`: la detección de duplicados ahora distingue la repetición del mismo entityId/rango de la atribución de un mismo rango a identidades distintas. El fixture de orden determinista usa rangos distintos y trazables.
+- `narrative-document-continuity`: mensajes de error más precisos para cambios de clase y solapamientos; se explicitó que la variación superficial no demuestra identidad ni alias.
+- `narrative-event-entity-linking`: fixture de Unicode corregido para probar realmente un par sustituto incompleto.
+- `narrative-pronoun-antecedent-adapter`: el conflicto identifica tanto la misma aparición textual como los rangos parcialmente solapados.
+- `narrative-pronoun-continuity-context`: mensajes más claros para evidencia inválida, revisión documental y proyecto ajeno.
+- `narrative-pronoun-event-context`: se ajustó la prueba de ID no canónico para comprobar el error específico del contrato.
+- `narrative-signal-analysis`: prueba tailandesa compara la evidencia de cada oración; las formas verbales añadidas y el patrón de interrogación permanecen en la implementación.
+- `narrative-temporal-relation-candidates`: errores de evidencia ahora mencionan su relación con la oración; fixtures bengalíes usan un solo predicado por evento; la lista de referencias temporales compara solo acontecimientos anteriores, según el contrato. Inglés incorpora leave como forma de acción de prueba.
+- Commits de la ronda: 0f1f2046622859ba79478ea8d26f2eb069149fce; 54c40edb40b58f7445013d80c6ff4cc25d646e38; 482244d5361573f7cb442871a446dd973f5fe3f2; 381ca51c0f0aa31b02c2b96e9bd318635870c748; e4b8e9a6c7d1c1645c49b3a63c0734a32783be52; 9c41cd89b4a1e3dd57b062ef96f687d32d829e7b; 683dbaa18a276d8cde877efb7cd099be72e0f4ae; a004654db4b8eea8c5bba8892462ce033d02ea40; 6464dc3ffdb7a20287d05956351766bc195219ff; c33ea12a21ca032913a2f719fbf64f8e6083185b; 7c36c57b6b35e232829768c42639947a6081106d; 511b33543eaa56819371576e8278059ca5a7d174; 905932aad6db08ef9a4bc402d620fcf1d3bca87b; a9f9602fc84c22ccafb54af02f376fbda4f8c3fb.
+- Validación: la última suite de Área 3 observada corresponde al commit 8959abf y aún falló con 20 casos. La nueva ejecución de Área 3 para los commits posteriores todavía no aparece confirmada; no se declara suite aprobada.
+- Todo lo añadido continúa siendo software y fixtures sintéticos originales. No se incorporan escritos de terceros ni se presentan las pruebas como datos humanos auténticos.

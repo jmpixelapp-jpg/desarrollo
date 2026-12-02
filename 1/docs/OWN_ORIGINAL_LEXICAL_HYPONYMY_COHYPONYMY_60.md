@@ -29,3 +29,15 @@ La verificación comprueba 60 filas, dos por idioma, 30/30 ejemplos de cada rela
 ## Límites
 
 Los ejemplos son borradores originales asistidos por IA, redactados directamente en cada lengua; no son traducciones ni texto copiado. La naturalidad, equivalencia taxonómica local y adecuación de los términos requieren revisión por hablantes competentes. Revisión humana, derechos y privacidad pendientes; no son corpus humano/empírico, gold, aprobados ni integrados. Este lote suma únicamente CONTENIDO-30; no modifica DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## Resultado CI — OWN-BASE-LEXICAL-HYPONYMY-COHYPONYMY-60 (2026-12-02)
+
+Workflow [#46832377741](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832377741), commit probado `83add5d90fa09103569856c002fd24adee8304bc`:
+
+- Carpeta 1 type-check/build **PASS**; suite completa **1326/1326 PASS**.
+- El verificador del lote confirmó 60 filas, 30/30 idiomas, 30 hiponimias y 30 pares de cohipónimos. JSONL UTF-8: 87.547 bytes; SHA-256: `9530a86312e07dc04bf329307639842a05cb76ae41f4c84b09c93ce73a4629a3`.
+- Carpeta 2 build y suite **PASS**, 1023/1023; auditoría de paquetes lingüísticos, muestras base, ingesta local y QA 30/97 **PASS**.
+- Workflow global **FAILURE** por errores TS de Carpeta 3 (módulos de modalidad, negación, marcos de predicado y análisis narrativo). La interpretación cruzada, la suite de Carpeta 3 y la integración quedaron omitidas. No se modificó esa área.
+
+La CI acredita estructura, offsets, build y regresión de Carpeta 1; no sustituye revisión de hablantes, naturalidad ni adecuación taxonómica local, derechos o privacidad.

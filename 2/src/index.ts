@@ -52,4 +52,5 @@ export * from "./source-orthography-unicode-jsonl-ingestion.js";
 export * from "./project-unicode-view.js";
 
 export * from "./source-lexicon-draft-registry.js";
+export * from "./source-regional-lexical-draft-ingestion.js";
 export * from "./source-punctuation-observations.js";

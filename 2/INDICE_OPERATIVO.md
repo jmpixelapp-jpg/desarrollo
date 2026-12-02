@@ -17,6 +17,8 @@
 - [Ingesta JSONL con familia punctuation-mark 0.2.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.2.0.md)
 - [Evaluación gold con familia punctuation-mark 0.3.0](docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.3.0.md)
 
+- [Ingesta de borradores léxicos regionales DATA-35](docs/SOURCE_REGIONAL_LEXICAL_DRAFT_INGESTION_0.1.0.md)
+
 ## Organización de la carpeta
 - src/source-* y source-acquisition*: adquisición, validación de procedencia, observaciones de fuente y entrada de corpus.
 - data/: datos propios y lotes de QA/corpus con clasificación de procedencia.

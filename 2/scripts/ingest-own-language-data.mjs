@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { auditUnregisteredSourceLexiconDraftRegistry, ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
+import { auditUnregisteredSourceLexiconDraftRegistry, ingestSourceRegionalLexicalDraftResource, ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -83,6 +83,31 @@ function assertRegistry(registry) {
   const codes=registry.packages.map(item=>item?.baseLanguage);
   if(codes.some(code=>typeof code!=="string" || !LANGUAGE_CODES.includes(code)) ||
      new Set(codes).size!==30) throw new Error("El registro maestro contiene idiomas inválidos o duplicados.");
+}
+
+function safeRegionalLexicalDraftReport(item) {
+  return Object.freeze({
+    status:item.status,
+    batchId:item.batchId??null,
+    byteLength:item.byteLength??0,
+    sha256:item.sha256??null,
+    expectedLanguageCount:item.expectedLanguageCount??30,
+    representedLanguageCount:item.representedLanguageCount??0,
+    missingLanguages:item.missingLanguages??[],
+    expectedVariantCount:item.expectedVariantCount??0,
+    receivedVariantCount:item.receivedVariantCount??0,
+    missingVariantTags:item.missingVariantTags??[],
+    extraVariantTags:item.extraVariantTags??[],
+    candidateEntryCount:item.candidateEntryCount??0,
+    blockedEntryCount:item.blockedEntryCount??0,
+    blockedEntries:item.blockedEntries??[],
+    perLanguage:item.perLanguage??[],
+    reviewStatus:item.reviewStatus??"unknown",
+    packageIntegration:false,
+    error:item.error??null,
+    warnings:item.warnings??[],
+    gateEffect:"none"
+  });
 }
 
 function safeReportResource(item) {
@@ -518,6 +543,45 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     };
   }
 
+  let regionalLexicalDraftAudit={
+    status:"not-present",batchId:null,byteLength:0,sha256:null,
+    expectedLanguageCount:30,representedLanguageCount:0,missingLanguages:LANGUAGE_CODES,
+    expectedVariantCount:0,receivedVariantCount:0,missingVariantTags:[],extraVariantTags:[],
+    candidateEntryCount:0,blockedEntryCount:0,blockedEntries:[],perLanguage:[],
+    reviewStatus:"unknown",packageIntegration:false,error:null,warnings:[],gateEffect:"none"
+  };
+  try {
+    const ownDataRoot=resolve(areaRoot,"data/own-language-packs");
+    const relativePath="drafts/own-regional-lexical-variation-67-v0.1.0.jsonl";
+    let exists=true;
+    try { await lstat(resolve(ownDataRoot,relativePath)); }
+    catch(error) {
+      if(error && typeof error==="object" && error.code==="ENOENT") exists=false;
+      else throw error;
+    }
+    if(exists) {
+      const file=await readRegularFile(ownDataRoot,relativePath,"borrador de léxico regional v0.1.0",8*1024*1024);
+      let jsonlText;
+      try { jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes); }
+      catch { throw new Error("El borrador de léxico regional no es UTF-8 válido."); }
+      const expectedRegionalVariantTags=[...variantRows.keys()]
+        .filter(tag=>!LANGUAGE_CODES.includes(tag))
+        .sort();
+      const audit=ingestSourceRegionalLexicalDraftResource({
+        rawBytes:file.bytes,
+        jsonlText,
+        expectedVariantTags:expectedRegionalVariantTags
+      });
+      regionalLexicalDraftAudit=safeRegionalLexicalDraftReport(audit);
+    }
+  } catch(error) {
+    regionalLexicalDraftAudit={
+      ...regionalLexicalDraftAudit,
+      status:"blocked",
+      error:error instanceof Error?error.message:String(error)
+    };
+  }
+
   const variants=[...variantRows.values()].map(row=>Object.freeze({
     ...row,
     unhandledResourceFamilies:Object.freeze({...row.unhandledResourceFamilies}),
@@ -553,6 +617,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     lexiconEntryCount,
     unregisteredLexiconDraftAudit,
     unregisteredLexiconDraftEntryCount:unregisteredLexiconDraftAudit.entryCount??0,
+    regionalLexicalDraftAudit,
     orthographyResourceCount,
     orthographySampleCount,
     approvedOrthographyResourceCount,
@@ -573,7 +638,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       unhandledResourceRows.length>0||anyMissing||resourceRows.some(item=>item.status==="blocked")||
       pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||
       unregisteredLexiconDraftAudit.status==="blocked"||
-      unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"?"partial":"observed",
+      unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"||
+      regionalLexicalDraftAudit.status==="blocked"||
+      regionalLexicalDraftAudit.status==="partial-unregistered-draft"?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -589,6 +656,14 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
           : unregisteredLexiconDraftAudit.status==="blocked"
             ? "El registro léxico no registrado v0.3.0 no superó la auditoría; permanece bloqueado y fuera del inventario aceptado."
             : "No se encontró un registro adicional de borradores léxicos no registrados v0.3.0.",
+      regionalLexicalDraftAudit.status==="verified-unregistered-draft"
+        ? "El lote de léxico regional se leyó como candidatos no registrados, con revisión pendiente; no se integra en manifest.resources ni demuestra naturalidad o distribución regional."
+        : regionalLexicalDraftAudit.status==="partial-unregistered-draft"
+          ? "El lote de léxico regional es parcial: se retienen solo los candidatos con metadatos íntegros y se identifican por separado las variantes bloqueadas."
+          : regionalLexicalDraftAudit.status==="blocked"
+            ? "El lote de léxico regional no superó su validación y permanece bloqueado."
+            : "No se encontró un lote de léxico regional no registrado.",
+      "El lote regional contiene " + regionalLexicalDraftAudit.candidateEntryCount + " candidatos retenidos y " + regionalLexicalDraftAudit.blockedEntryCount + " bloqueados; todo permanece pendiente de revisión nativa y regional.",
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus.",
       unhandledResourceRows.length>0
@@ -623,6 +698,7 @@ function printHelp() {
     "",
     "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
     "Se recorren los 30 manifiestos: lexicon y orthography-unicode se validan por separado;",
+    "Los borradores léxicos regionales se inspeccionan fuera de los manifiestos; no se promueven a recursos activos.",
     "literary/dialogue/gold JSONL pasa al extractor de corpus. Solo se leen recursos locales de Área 1.",
     "Sin firmas verificables, las aprobaciones declaradas permanecen pendientes para cobertura empírica.",
     "El modo firmado usa un trust store público separado y sobres JSON por recurso con schemaVersion, resourceId y attestations.",
@@ -655,6 +731,9 @@ export async function main(argv=process.argv.slice(2)) {
       lexiconResourceCount:report.lexiconResourceCount,lexiconEntryCount:report.lexiconEntryCount,
       unregisteredLexiconDraftEntryCount:report.unregisteredLexiconDraftEntryCount,
       unregisteredLexiconDraftAuditStatus:report.unregisteredLexiconDraftAudit.status,
+      regionalLexicalDraftAuditStatus:report.regionalLexicalDraftAudit.status,
+      regionalLexicalCandidateCount:report.regionalLexicalDraftAudit.candidateEntryCount,
+      regionalLexicalBlockedCount:report.regionalLexicalDraftAudit.blockedEntryCount,
       pendingLexiconResourceCount:report.pendingLexiconResourceCount,
       orthographyResourceCount:report.orthographyResourceCount,orthographySampleCount:report.orthographySampleCount,
       pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,

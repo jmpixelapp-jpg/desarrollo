@@ -33,7 +33,7 @@ Las fases y estados de objetivos y motivaciones se validan contra los catálogos
 
 El adaptador `character-motivation-goal-finding-adapter.ts` convierte las cuatro señales conocidas en hallazgos editoriales `candidate/unreviewed`. Conserva los identificadores de personaje, objetivo y motivación, así como las evidencias exactas del snapshot. Las discrepancias de fase se mantienen informativas; un enlace no resuelto tiene severidad menor y un personaje discordante es una señal de continuidad para revisión. Las señales desconocidas o con evidencia ajena al snapshot se omiten y hacen que el resultado sea parcial.
 
-El test de integración de Áreas 2–3 ejecuta la auditoría, serializa su informe, lo convierte a hallazgos, vuelve a serializar y lo agrega al lote editorial. Verifica la procedencia de las evidencias y que el manuscrito no se modifique.
+El adaptador implementa también `warnings` y `omissions`, por lo que cumple directamente el contrato de entrada del agregador editorial. El test de integración de Áreas 2–3 ejecuta la auditoría, serializa su informe, lo convierte a hallazgos, vuelve a serializar y lo agrega al lote editorial. Verifica la procedencia de las evidencias y que el manuscrito no se modifique.
 
 ## Límites e integración
 

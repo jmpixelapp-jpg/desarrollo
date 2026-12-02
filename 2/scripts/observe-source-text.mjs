@@ -140,6 +140,21 @@ function summarizeObservation(observation) {
   const numbers = observation.numericSequences;
   const punctuation = observation.punctuation;
   const graphemes = observation.graphemeSegmentation;
+  let unresolvedGraphemeCount = 0;
+  let unresolvedRunIndex = 0;
+  for (const cluster of graphemes.clusters) {
+    while (unresolvedRunIndex < textUnits.unresolvedRuns.length &&
+      textUnits.unresolvedRuns[unresolvedRunIndex].end <= cluster.start) {
+      unresolvedRunIndex += 1;
+    }
+    const unresolvedRun = textUnits.unresolvedRuns[unresolvedRunIndex];
+    if (unresolvedRun && cluster.start >= unresolvedRun.start && cluster.end <= unresolvedRun.end) {
+      unresolvedGraphemeCount += 1;
+    }
+  }
+  const unresolvedCodePointCount = textUnits.unresolvedRuns.reduce(
+    (sum, item) => sum + Array.from(item.surface).length, 0
+  );
   return Object.freeze({
     source: Object.freeze({
       codePoints: observation.counts.codePoints,
@@ -166,6 +181,8 @@ function summarizeObservation(observation) {
       algorithmCoverage: textUnits.algorithmCoverage,
       ...textUnits.counts,
       unresolvedRuns: textUnits.unresolvedRuns.length,
+      unresolvedGraphemeCount,
+      unresolvedCodePointCount,
       unprocessedRange: textUnits.unprocessedRange
     }),
     quotes: Object.freeze({

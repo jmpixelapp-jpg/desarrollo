@@ -405,3 +405,8 @@ Se añadió `own-original-onomatopoeia-syntactic-parallelism-60-v0.1.0.jsonl`: 6
 ## Actos pragmáticos: aceptación y rechazo condicionado (2026-12-02)
 
 Se incorporó `own-original-pragmatics-acceptance-refusal-60-v0.1.0.jsonl`: 60 respuestas en 30 idiomas base (30 aceptaciones con compromiso y 30 rechazos condicionados con alternativa), organizadas en 30 pares de petición común. Incluye spans UTF-16 para marcador, tarea y compromiso/condición/alternativa. Ficha `docs/OWN_ORIGINAL_PRAGMATICS_ACCEPTANCE_REFUSAL_60.md`; comando `npm --prefix 1 run verify:pragmatics-acceptance-refusal`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.
+
+
+## Actos pragmáticos: advertencia y tranquilización (2026-12-02)
+
+Se incorporó `own-original-pragmatics-warning-reassurance-60-v0.1.0.jsonl`: 60 intervenciones en 30 idiomas base (30 advertencias y 30 tranquilizaciones con evidencia narrativa), organizadas en 30 pares de situación. Incluye spans UTF-16 para marcador, objeto/causa/consecuencia o afirmación/evidencia de seguridad. Ficha `docs/OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md`; comando `npm --prefix 1 run verify:pragmatics-warning-reassurance`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.

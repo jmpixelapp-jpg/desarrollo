@@ -231,6 +231,53 @@ test("extracts explicit relation cues across all 30 language profiles",()=>{
 });
 
 
+test("classifies explicit sequence-unspecified cues across all 30 profiles",()=>{
+ const fixtures={
+  en:["Mara opened the door.","Mara left.","then"],
+  zh:["她打开门。","她离开。","然后"],
+  es:["Mara abrió la puerta.","Mara salió.","entonces"],
+  fr:["Mara ouvrit la porte.","Mara partit.","ensuite"],
+  de:["Mara öffnete die Tür.","Mara ging.","dann"],
+  ru:["Он открыл дверь.","Он ушёл.","затем"],
+  ja:["彼女はドアを開けた。","彼女は去った。","それから"],
+  pt:["Mara abriu a porta.","Mara partiu.","então"],
+  it:["Mara aprì la porta.","Mara partì.","poi"],
+  ar:["فتحت ليلى الباب.","غادرت ليلى.","ثم"],
+  ko:["그녀는 문을 열었다.","그녀는 떠났다.","그다음"],
+  nl:["Mara opende de deur.","Mara vertrok.","vervolgens"],
+  hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","फिर"],
+  bn:["সে দরজা খুলল।","সে চলে গেল।","তারপর"],
+  ur:["اس نے دروازہ کھولا۔","وہ چلا۔","پھر"],
+  tr:["Mara kapıyı açtı.","Mara ayrıldı.","ardından"],
+  pl:["On otworzył drzwi.","On odszedł.","następnie"],
+  sv:["Mara öppnade dörren.","Mara lämnade.","därefter"],
+  fa:["او در را بازکرد.","او رفت.","سپس"],
+  id:["Mara membuka pintu.","Mara pergi.","lalu"],
+  vi:["Mara mở cửa.","Mara rời.","tiếp theo"],
+  el:["Η Μάρα άνοιξε την πόρτα.","Η Μάρα έφυγε.","έπειτα"],
+  he:["הוא פתח את הדלת.","הוא עזב.","ואז"],
+  uk:["Він відкрив двері.","Він пішов.","потім"],
+  ro:["Mara deschise ușa.","Mara plecă.","apoi"],
+  cs:["On otevřel dveře.","On odešel.","následně"],
+  th:["เธอเปิดประตู.","เธอออก.","จากนั้น"],
+  da:["Mara åbnede døren.","Mara forlod.","derefter"],
+  no:["Han åpnet døren.","Han gikk.","deretter"],
+  ta:["அவள் கதவைத் திறந்தாள்.","அவள் சென்றாள்.","பிறகு"]
+ };
+ assert.equal(Object.keys(fixtures).length,30);
+ for(const [language,[first,current,cue]] of Object.entries(fixtures)){
+  const report=analyze(first+" "+cue+" "+current,language);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
+  assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
+  assert.equal(result.relations[0].relation,"sequence-unspecified",language+" should classify "+cue);
+  assert.equal(result.relations[0].status,"candidate",language+" should retain a candidate sequence relation");
+  assert.equal(result.relations[0].cue.value,cue,language+" should preserve the exact cue");
+  assert.equal(result.relations[0].cue.evidence.excerpt,cue,language+" should preserve cue evidence");
+  assert.equal(result.relations[0].referenceEventEvidence.excerpt,first,language+" should preserve the reference event");
+  assert.ok(result.relations[0].currentEventEvidence.excerpt.includes(current),language+" should preserve the current event");
+ }
+});
+
 test("classifies explicit after cues in event-bearing sentences across all 30 profiles",()=>{
  const fixtures={
   en:["Mara opened the door.","Mara left.","later"],

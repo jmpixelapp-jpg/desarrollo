@@ -1,3 +1,113 @@
+## DATA-58 — narración extendida en los 30 idiomas base
+
+Se añadieron 30 narraciones originales de varios párrafos, una directamente compuesta para cada idioma base. El corpus vigente contiene **418 escritos únicos**: los 30 códigos base tienen cinco géneros (150 documentos) y las 67 variantes regionales tienen cuatro géneros (268 documentos).
+
+| Idioma base | Tag | Documentos | Tipos |
+|---|---|---:|---|
+| en | en | 5 | Base: 4 géneros + narrativa extendida |
+| en | en-US | 4 | Variante: cuatro géneros |
+| en | en-GB | 4 | Variante: cuatro géneros |
+| en | en-CA | 4 | Variante: cuatro géneros |
+| en | en-AU | 4 | Variante: cuatro géneros |
+| zh | zh | 5 | Base: 4 géneros + narrativa extendida |
+| zh | zh-Hans | 4 | Variante: cuatro géneros |
+| zh | zh-Hant | 4 | Variante: cuatro géneros |
+| zh | zh-Hans-CN | 4 | Variante: cuatro géneros |
+| zh | zh-Hant-TW | 4 | Variante: cuatro géneros |
+| zh | zh-Hant-HK | 4 | Variante: cuatro géneros |
+| zh | zh-CN | 4 | Variante: cuatro géneros |
+| zh | zh-TW | 4 | Variante: cuatro géneros |
+| zh | zh-HK | 4 | Variante: cuatro géneros |
+| es | es | 5 | Base: 4 géneros + narrativa extendida |
+| es | es-ES | 4 | Variante: cuatro géneros |
+| es | es-MX | 4 | Variante: cuatro géneros |
+| es | es-AR | 4 | Variante: cuatro géneros |
+| es | es-419 | 4 | Variante: cuatro géneros |
+| fr | fr | 5 | Base: 4 géneros + narrativa extendida |
+| fr | fr-FR | 4 | Variante: cuatro géneros |
+| fr | fr-CA | 4 | Variante: cuatro géneros |
+| fr | fr-BE | 4 | Variante: cuatro géneros |
+| de | de | 5 | Base: 4 géneros + narrativa extendida |
+| de | de-DE | 4 | Variante: cuatro géneros |
+| de | de-AT | 4 | Variante: cuatro géneros |
+| de | de-CH | 4 | Variante: cuatro géneros |
+| ru | ru | 5 | Base: 4 géneros + narrativa extendida |
+| ru | ru-RU | 4 | Variante: cuatro géneros |
+| ru | ru-UA | 4 | Variante: cuatro géneros |
+| ja | ja | 5 | Base: 4 géneros + narrativa extendida |
+| ja | ja-JP | 4 | Variante: cuatro géneros |
+| pt | pt | 5 | Base: 4 géneros + narrativa extendida |
+| pt | pt-BR | 4 | Variante: cuatro géneros |
+| pt | pt-PT | 4 | Variante: cuatro géneros |
+| it | it | 5 | Base: 4 géneros + narrativa extendida |
+| it | it-IT | 4 | Variante: cuatro géneros |
+| it | it-CH | 4 | Variante: cuatro géneros |
+| ar | ar | 5 | Base: 4 géneros + narrativa extendida |
+| ar | ar-EG | 4 | Variante: cuatro géneros |
+| ar | ar-SA | 4 | Variante: cuatro géneros |
+| ar | ar-MA | 4 | Variante: cuatro géneros |
+| ar | ar-AE | 4 | Variante: cuatro géneros |
+| ko | ko | 5 | Base: 4 géneros + narrativa extendida |
+| ko | ko-KR | 4 | Variante: cuatro géneros |
+| ko | ko-KP | 4 | Variante: cuatro géneros |
+| nl | nl | 5 | Base: 4 géneros + narrativa extendida |
+| nl | nl-NL | 4 | Variante: cuatro géneros |
+| nl | nl-BE | 4 | Variante: cuatro géneros |
+| hi | hi | 5 | Base: 4 géneros + narrativa extendida |
+| hi | hi-IN | 4 | Variante: cuatro géneros |
+| bn | bn | 5 | Base: 4 géneros + narrativa extendida |
+| bn | bn-BD | 4 | Variante: cuatro géneros |
+| bn | bn-IN | 4 | Variante: cuatro géneros |
+| ur | ur | 5 | Base: 4 géneros + narrativa extendida |
+| ur | ur-PK | 4 | Variante: cuatro géneros |
+| ur | ur-IN | 4 | Variante: cuatro géneros |
+| tr | tr | 5 | Base: 4 géneros + narrativa extendida |
+| tr | tr-TR | 4 | Variante: cuatro géneros |
+| pl | pl | 5 | Base: 4 géneros + narrativa extendida |
+| pl | pl-PL | 4 | Variante: cuatro géneros |
+| sv | sv | 5 | Base: 4 géneros + narrativa extendida |
+| sv | sv-SE | 4 | Variante: cuatro géneros |
+| sv | sv-FI | 4 | Variante: cuatro géneros |
+| fa | fa | 5 | Base: 4 géneros + narrativa extendida |
+| fa | fa-IR | 4 | Variante: cuatro géneros |
+| fa | fa-AF | 4 | Variante: cuatro géneros |
+| id | id | 5 | Base: 4 géneros + narrativa extendida |
+| id | id-ID | 4 | Variante: cuatro géneros |
+| vi | vi | 5 | Base: 4 géneros + narrativa extendida |
+| vi | vi-VN | 4 | Variante: cuatro géneros |
+| el | el | 5 | Base: 4 géneros + narrativa extendida |
+| el | el-GR | 4 | Variante: cuatro géneros |
+| el | el-CY | 4 | Variante: cuatro géneros |
+| he | he | 5 | Base: 4 géneros + narrativa extendida |
+| he | he-IL | 4 | Variante: cuatro géneros |
+| uk | uk | 5 | Base: 4 géneros + narrativa extendida |
+| uk | uk-UA | 4 | Variante: cuatro géneros |
+| ro | ro | 5 | Base: 4 géneros + narrativa extendida |
+| ro | ro-RO | 4 | Variante: cuatro géneros |
+| ro | ro-MD | 4 | Variante: cuatro géneros |
+| cs | cs | 5 | Base: 4 géneros + narrativa extendida |
+| cs | cs-CZ | 4 | Variante: cuatro géneros |
+| th | th | 5 | Base: 4 géneros + narrativa extendida |
+| th | th-TH | 4 | Variante: cuatro géneros |
+| da | da | 5 | Base: 4 géneros + narrativa extendida |
+| da | da-DK | 4 | Variante: cuatro géneros |
+| no | no | 5 | Base: 4 géneros + narrativa extendida |
+| no | no-NO | 4 | Variante: cuatro géneros |
+| no | nb | 4 | Variante: cuatro géneros |
+| no | nb-NO | 4 | Variante: cuatro géneros |
+| no | nn | 4 | Variante: cuatro géneros |
+| no | nn-NO | 4 | Variante: cuatro géneros |
+| ta | ta | 5 | Base: 4 géneros + narrativa extendida |
+| ta | ta-IN | 4 | Variante: cuatro géneros |
+| ta | ta-LK | 4 | Variante: cuatro géneros |
+| ta | ta-SG | 4 | Variante: cuatro géneros |
+
+Las narraciones largas se conservaron como entradas independientes con offsets UTF-16 trazables. El procesador aplica las mismas capas y presupuestos que al resto del corpus. Los mínimos de longitud de validación respetan las diferencias de densidad entre escrituras: no usan un único umbral de puntos de código que penalice indebidamente a CJK.
+
+**CI DATA-58 pendiente** al registrar esta sección. No declarar los 418 recorridos completos hasta confirmar la suite y el resumen del observador.
+
+---
+
 ## DATA-57 — cuatro géneros originales por cada uno de los 97 tags
 
 El lote vigente tiene **388 escritos únicos**, cuatro por cada tag BCP 47 del catálogo:

@@ -45,6 +45,33 @@ test("rankea marcadores léxicos sin convertir el conteo en confianza", () => {
   assert.ok(!("confidence" in spanish));
 });
 
+test("busca marcadores internos en chino, japonés, tailandés y tamil sin asignar idioma", () => {
+  const cases = [
+    { language: "zh", text: "我想知道这个问题，因为没有时间，所以没有去。", markers: ["这个", "因为", "没有", "所以"] },
+    { language: "ja", text: "これは小さな物語です。彼は静かに歩いていました。しかし、誰も気づきませんでした。", markers: ["これ", "です", "して", "しかし"] },
+    { language: "th", text: "วันนี้ฉันจะไปที่ตลาด เพราะมีของที่ต้องซื้อ", markers: ["จะ", "ที่", "เพราะ", "มี", "ของ"] },
+    { language: "ta", text: "நான் இன்று வீட்டிற்கு சென்றேன், ஆனால் அவர் அங்கு இல்லை.", markers: ["நான்", "ஆனால்", "அவர்", "இல்"] }
+  ];
+
+  for (const sample of cases) {
+    const startUtf16 = 320;
+    const result = collectLanguageEvidenceCandidates(makeInput(sample.text, { startUtf16 }));
+    const candidate = result.candidates.find(item => item.baseLanguage === sample.language);
+    assert.ok(candidate, sample.language + ": candidato por escritura");
+    assert.equal(result.language.tag, "und", sample.language + ": conserva abstención");
+    assert.ok(result.metrics.substringMarkerOccurrences >= sample.markers.length, sample.language);
+    for (const marker of sample.markers) {
+      const evidence = candidate.evidence.find(span =>
+        span.matchKind === "substring" && span.normalizedToken === marker
+      );
+      assert.ok(evidence, sample.language + ": evidencia " + marker);
+      assert.equal(sample.text.slice(evidence.startUtf16 - startUtf16, evidence.endUtf16 - startUtf16), evidence.text);
+      assert.equal(evidence.text.normalize("NFC").toLowerCase(), marker);
+    }
+    assert.ok(candidate.evidenceKinds.includes("substring-marker"), sample.language);
+  }
+});
+
 test("conserva offsets UTF-16 absolutos y extractos literales", () => {
   const text = "La casa está en el bosque.";
   const result = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16: 250 }));
@@ -132,7 +159,7 @@ test("es determinista, serializable e inmutable", () => {
   assert.ok(Object.isFrozen(first.candidates));
   assert.ok(Object.isFrozen(first.candidates[0]));
   assert.ok(Object.isFrozen(first.candidates[0].evidence));
-  assert.equal(LANGUAGE_EVIDENCE_SCHEMA_VERSION, "1.0.0");
+  assert.equal(LANGUAGE_EVIDENCE_SCHEMA_VERSION, "1.1.0");
 });
 
 test("no evalúa variantes regionales en esta fase", () => {

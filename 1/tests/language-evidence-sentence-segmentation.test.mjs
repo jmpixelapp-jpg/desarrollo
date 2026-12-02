@@ -40,6 +40,38 @@ test("recoge evidencia independiente por oración y mantiene und", () => {
   assert.ok(spanish.evidence.some(span => span.text.toLowerCase() === "noche"));
   assert.ok(english.evidence.some(span => span.text.toLowerCase() === "the"));
   assert.equal(result.coverage.complete, result.status === "complete");
+  assert.equal(LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION, "1.1.0");
+});
+
+test("propaga evidencia interna de escrituras sin espacios y conserva und por oración", () => {
+  const samples = [
+    { language: "zh", text: "我们知道这个问题，因为时间不够。" },
+    { language: "ja", text: "これは物語です。しかし、彼は来ませんでした。" },
+    { language: "th", text: "วันนี้ฉันจะไปที่ตลาด เพราะมีของที่ต้องซื้อ" },
+    { language: "ta", text: "நான் இன்று வீட்டிற்கு சென்றேன், ஆனால் அவர் அங்கு இல்லை." }
+  ];
+
+  for (const sample of samples) {
+    const result = collectLanguageEvidenceBySentence(makeInput(sample.text, {
+      startUtf16: 500,
+      documentTextLengthUtf16: 500 + sample.text.length
+    }));
+    assert.notEqual(result.status, "rejected", sample.language);
+    assert.equal(result.language.tag, "und", sample.language);
+    const candidate = result.sentences.flatMap(sentence => sentence.candidates)
+      .find(item => item.baseLanguage === sample.language);
+    assert.ok(candidate, sample.language + ": candidato por marcadores internos");
+    const spans = result.sentences.flatMap(sentence =>
+      sentence.candidates
+        .filter(item => item.baseLanguage === sample.language)
+        .flatMap(item => item.evidence)
+    ).filter(span => span.matchKind === "substring");
+    assert.ok(spans.length > 0, sample.language + ": spans internos");
+    for (const span of spans) {
+      assert.equal(sample.text.slice(span.startUtf16 - 500, span.endUtf16 - 500), span.text);
+    }
+    assert.ok(result.coverage.substringMarkerOccurrences > 0, sample.language);
+  }
 });
 
 test("conserva reconstrucción literal y offsets absolutos UTF-16 con caracteres astrales", () => {

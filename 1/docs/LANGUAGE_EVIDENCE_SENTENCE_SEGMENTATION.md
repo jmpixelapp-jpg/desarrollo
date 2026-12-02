@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-evidence-sentence-segmentation.ts`  
 **API pública:** `collectLanguageEvidenceBySentence(input)`  
-**Esquema:** 1.0.0 · **Contrato común:** 1.0.0  
+**Esquema:** 1.1.0 · **Contrato común:** 1.0.0  
 **Dependencias internas:** LNG-003A (evidencia por bloque), LNG-004A (`Intl.Segmenter`)  
 **Estado al redactar:** IMPLEMENTADA_SIN_VALIDAR; la CI del snapshot debe confirmar compilación, suite y compatibilidad.
 
@@ -94,3 +94,10 @@ CI integrada [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions
 
 **Estado:** VALIDADA como operación técnica y contrato del paquete en el runtime probado. No valida detección de idioma: la etiqueta global permanece `und`; variantes no evaluadas; los idiomas del catálogo y los pares direccionales mantienen sus estados previos.
 
+
+
+## Integración LNG-003A.1 — evidencia por subcadena
+
+La recopilación por oración consume el esquema 1.1.0 de LNG-003A y conserva `matchKind` para cada fragmento literal. Sus métricas añaden `substringMarkerOccurrences` tanto por oración como en la cobertura agregada. Las pruebas incluyen chino, japonés, tailandés y tamil, con comprobación de que los rangos absolutos siguen apuntando al texto original.
+
+Esta extensión no modifica la segmentación de oraciones ni asigna un idioma: la salida continúa en `und`. Los marcadores internos pueden coincidir con partes de palabras y no representan límites de token. Se requiere evaluación independiente para medir precisión y falsos positivos.

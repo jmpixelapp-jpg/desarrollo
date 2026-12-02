@@ -14,7 +14,7 @@ import {
   profileUnicodeScriptAndDirection
 } from "./unicode-script-profile.js";
 
-export const LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION = "1.1.0" as const;
 export const LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_OPERATION = "collect-language-evidence-by-sentence" as const;
 
 export const DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_TEXT_UNITS = MAX_SCRIPT_PROFILE_TEXT_UNITS;
@@ -63,6 +63,7 @@ export interface LanguageEvidenceSentence {
   readonly metrics: {
     readonly tokensExamined: number;
     readonly lexicalMarkerOccurrences: number;
+    readonly substringMarkerOccurrences: number;
     readonly candidateCountBeforeLimit: number;
     readonly omittedCandidates: number;
     readonly retainedEvidenceSpans: number;
@@ -109,6 +110,7 @@ export interface LanguageEvidenceSentenceSegmentationSuccess {
     readonly candidateCountBeforeLimit: number;
     readonly omittedCandidateRecords: number;
     readonly tokensExamined: number;
+    readonly substringMarkerOccurrences: number;
     readonly tokenBudgetReached: boolean;
     readonly retainedEvidenceSpans: number;
     readonly omittedEvidenceSpans: number;
@@ -157,7 +159,7 @@ const UNDETERMINED = Object.freeze({
 
 const LIMITATIONS = Object.freeze([
   "La operación localiza candidatos por oración; no asigna idioma, variante, probabilidad ni confianza.",
-  "Los marcadores léxicos actuales son una lista curada inicial y no cubren de forma suficiente las 30 lenguas.",
+  "Los marcadores léxicos son una lista propia inicial; las búsquedas por subcadena cubren parcialmente chino, japonés, tailandés y tamil, pero no constituyen segmentación ni detección calibrada.",
   "La compatibilidad de escritura mantiene candidatos compartidos; una escritura no equivale a un idioma.",
   "Las fronteras de oración dependen de Intl.Segmenter, ICU/CLDR y del locale resuelto por el runtime.",
   "Cuando und se resuelve al locale predeterminado del runtime, el resultado se marca partial y expone ese locale.",
@@ -337,6 +339,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
   let candidateCountBeforeLimit = 0;
   let omittedCandidateRecords = 0;
   let tokensExamined = 0;
+  let substringMarkerOccurrences = 0;
   let tokenBudgetReached = false;
   let retainedEvidenceSpans = 0;
   let omittedEvidenceSpans = 0;
@@ -429,6 +432,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
       candidateCountBeforeLimit += candidateResult.metrics.candidateCountBeforeLimit;
       omittedCandidateRecords += candidateResult.metrics.omittedCandidates;
       tokensExamined += candidateResult.metrics.tokensExamined;
+      substringMarkerOccurrences += candidateResult.metrics.substringMarkerOccurrences;
       tokenBudgetReached ||= candidateResult.metrics.tokenBudgetReached;
       retainedEvidenceSpans += evidenceBudget.retained;
       omittedEvidenceSpans += sentenceOmittedEvidenceSpans;
@@ -457,6 +461,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
         metrics: Object.freeze({
           tokensExamined: candidateResult.metrics.tokensExamined,
           lexicalMarkerOccurrences: candidateResult.metrics.lexicalMarkerOccurrences,
+          substringMarkerOccurrences: candidateResult.metrics.substringMarkerOccurrences,
           candidateCountBeforeLimit: candidateResult.metrics.candidateCountBeforeLimit,
           omittedCandidates: candidateResult.metrics.omittedCandidates,
           retainedEvidenceSpans: evidenceBudget.retained,
@@ -568,6 +573,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
       candidateCountBeforeLimit,
       omittedCandidateRecords,
       tokensExamined,
+      substringMarkerOccurrences,
       tokenBudgetReached,
       retainedEvidenceSpans,
       omittedEvidenceSpans,

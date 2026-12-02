@@ -12,7 +12,7 @@ import type {
   UnicodeScriptCode
 } from "./unicode-script-profile.js";
 
-export const LANGUAGE_EVIDENCE_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_EVIDENCE_SCHEMA_VERSION = "1.1.0" as const;
 export const LANGUAGE_EVIDENCE_OPERATION = "collect-language-evidence-candidates" as const;
 export const MAX_LANGUAGE_EVIDENCE_TEXT_UNITS = 256 * 1024;
 export const DEFAULT_LANGUAGE_EVIDENCE_TOKENS = 16_384;
@@ -34,6 +34,7 @@ export interface LanguageEvidenceSpan {
   readonly endUtf16: number;
   readonly text: string;
   readonly normalizedToken: string;
+  readonly matchKind: "whole-token" | "substring";
 }
 
 export interface LanguageEvidenceCandidate {
@@ -41,7 +42,7 @@ export interface LanguageEvidenceCandidate {
   readonly nameEs: string;
   readonly scriptCompatible: boolean;
   readonly observedScripts: readonly UnicodeScriptCode[];
-  readonly evidenceKinds: readonly ("script-compatibility" | "lexical-marker")[];
+  readonly evidenceKinds: readonly ("script-compatibility" | "lexical-marker" | "substring-marker")[];
   readonly distinctMarkerCount: number;
   readonly matchedMarkerOccurrences: number;
   readonly omittedDistinctMarkers: number;
@@ -87,6 +88,7 @@ export interface LanguageEvidenceSuccess {
   readonly metrics: {
     readonly tokensExamined: number;
     readonly lexicalMarkerOccurrences: number;
+    readonly substringMarkerOccurrences: number;
     readonly candidateCountBeforeLimit: number;
     readonly omittedCandidates: number;
     readonly omittedEvidenceSpans: number;
@@ -121,6 +123,7 @@ interface CandidateAccumulator {
   readonly scriptCompatible: boolean;
   readonly observedScripts: readonly UnicodeScriptCode[];
   readonly distinctMarkers: Set<string>;
+  readonly substringMarkers: Set<string>;
   readonly evidence: LanguageEvidenceSpan[];
   matchedMarkerOccurrences: number;
   omittedDistinctMarkers: number;
@@ -159,6 +162,13 @@ const LANGUAGE_MARKERS: Readonly<Record<CataloguedLanguageCode, readonly string[
   ta: []
 });
 
+const SUBSTRING_MARKERS: Readonly<Partial<Record<CataloguedLanguageCode, readonly string[]>>> = Object.freeze({
+  zh: ["因为", "但是", "我们", "他们", "没有", "这个", "一个", "已经", "可以", "所以", "如果", "什么", "时候", "这样", "不过", "因此", "虽然", "还是", "自己", "知道"],
+  ja: ["です", "ます", "でした", "ません", "する", "した", "して", "いる", "ある", "こと", "もの", "ため", "から", "まで", "そして", "しかし", "では", "には", "という", "それ", "これ", "その", "また", "ので", "ように", "だった", "ない"],
+  th: ["และ", "เป็น", "ใน", "ของ", "ที่", "ได้", "ไม่", "มี", "จะ", "ให้", "จาก", "กับ", "ว่า", "นี้", "นั้น", "เรา", "แต่", "เมื่อ", "เพราะ", "แล้ว", "อยู่", "คือ", "ต้อง", "ด้วย"],
+  ta: ["மற்றும்", "இது", "அது", "ஒரு", "என்று", "உள்ள", "இல்", "க்கு", "இன்", "ஆக", "அவர்", "நான்", "நாம்", "என", "பிறகு", "ஆனால்", "இருந்து", "செய்து", "என்பது", "உடன்"]
+});
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isSafeInteger = (value: unknown): value is number =>
@@ -174,6 +184,7 @@ const UNDETERMINED = Object.freeze({
 const LIMITATIONS = Object.freeze([
   "Los marcadores léxicos son una lista curada inicial, no un corpus estadístico ni un modelo lingüístico.",
   "Los conteos de candidatos no son probabilidades ni confianza calibrada y nunca se convierten en asignación de idioma.",
+  "Los marcadores por subcadena para chino, japonés, tailandés y tamil son señales heurísticas; no equivalen a segmentación de palabras y pueden coincidir con partes de palabras o expresiones compartidas.",
   "La compatibilidad de escritura solo reduce candidatos; las escrituras compartidas no distinguen por sí solas idiomas.",
   "La detección de idioma mixto a nivel de oración, las citas y los nombres propios siguen pendientes.",
   "Las variantes regionales no se evalúan en esta fase; el resultado conserva und.",
@@ -184,11 +195,55 @@ function normalizeMarker(value: string): string {
   return value.normalize("NFC").toLowerCase();
 }
 
-function buildMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
+interface NormalizedSourceRange {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+interface NormalizedTokenWithSourceMap {
+  readonly text: string;
+  readonly sourceRanges: readonly NormalizedSourceRange[];
+}
+
+/**
+ * Normalizes each base-plus-combining-mark run separately so every normalized
+ * UTF-16 unit can be mapped back to the exact literal source range.
+ */
+function normalizeTokenWithSourceMap(value: string): NormalizedTokenWithSourceMap {
+  let normalizedText = "";
+  const sourceRanges: NormalizedSourceRange[] = [];
+
+  for (let cursor = 0; cursor < value.length;) {
+    const clusterStart = cursor;
+    const firstPoint = value.codePointAt(cursor);
+    if (firstPoint === undefined) break;
+    cursor += firstPoint > 0xffff ? 2 : 1;
+
+    while (cursor < value.length) {
+      const point = value.codePointAt(cursor);
+      if (point === undefined) break;
+      const next = String.fromCodePoint(point);
+      if (!/^\p{Mark}$/u.test(next)) break;
+      cursor += point > 0xffff ? 2 : 1;
+    }
+
+    const normalizedCluster = normalizeMarker(value.slice(clusterStart, cursor));
+    normalizedText += normalizedCluster;
+    for (let index = 0; index < normalizedCluster.length; index++) {
+      sourceRanges.push(Object.freeze({ startUtf16: clusterStart, endUtf16: cursor }));
+    }
+  }
+
+  return { text: normalizedText, sourceRanges: Object.freeze(sourceRanges) };
+}
+
+function buildMarkerIndex(
+  markerSets: Readonly<Partial<Record<CataloguedLanguageCode, readonly string[]>>>
+): Map<string, readonly CataloguedLanguageCode[]> {
   const mutable = new Map<string, CataloguedLanguageCode[]>();
-  for (const rawLanguage of Object.keys(LANGUAGE_MARKERS)) {
+  for (const rawLanguage of Object.keys(markerSets)) {
     const language = rawLanguage as CataloguedLanguageCode;
-    for (const rawMarker of LANGUAGE_MARKERS[language]) {
+    for (const rawMarker of markerSets[language] ?? []) {
       const marker = normalizeMarker(rawMarker);
       const current = mutable.get(marker) ?? [];
       if (!current.includes(language)) current.push(language);
@@ -202,7 +257,8 @@ function buildMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
   return index;
 }
 
-const MARKER_INDEX = buildMarkerIndex();
+const MARKER_INDEX = buildMarkerIndex(LANGUAGE_MARKERS);
+const SUBSTRING_MARKER_INDEX = buildMarkerIndex(SUBSTRING_MARKERS);
 const CATALOG_BY_LANGUAGE = new Map<CataloguedLanguageCode, LanguageCatalogEntry>(
   LANGUAGE_CATALOG.map((entry) => [entry.tag, entry])
 );
@@ -241,6 +297,7 @@ function createAccumulator(
     scriptCompatible,
     observedScripts: Object.freeze(entry.scripts.filter((script) => observedScripts.includes(script))),
     distinctMarkers: new Set<string>(),
+    substringMarkers: new Set<string>(),
     evidence: [],
     matchedMarkerOccurrences: 0,
     omittedDistinctMarkers: 0
@@ -312,7 +369,22 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
   const wordPattern = new RegExp(WORD_PATTERN.source, "gu");
   let tokensExamined = 0;
   let lexicalMarkerOccurrences = 0;
+  let substringMarkerOccurrences = 0;
   let tokenBudgetReached = false;
+
+  const recordMarkerEvidence = (
+    language: CataloguedLanguageCode,
+    normalizedMarker: string,
+    span: LanguageEvidenceSpan
+  ): void => {
+    const candidate = ensureCandidate(language);
+    candidate.matchedMarkerOccurrences++;
+    if (span.matchKind === "substring") candidate.substringMarkers.add(normalizedMarker);
+    if (candidate.distinctMarkers.has(normalizedMarker)) return;
+    candidate.distinctMarkers.add(normalizedMarker);
+    if (candidate.evidence.length < maxEvidenceSpans) candidate.evidence.push(span);
+    else candidate.omittedDistinctMarkers++;
+  };
   let match: RegExpExecArray | null;
   while ((match = wordPattern.exec(text)) !== null) {
     if (tokensExamined >= maxTokens) {
@@ -323,24 +395,51 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
     const literalToken = match[0];
     const normalizedToken = normalizeMarker(literalToken);
     const matchedLanguages = MARKER_INDEX.get(normalizedToken);
-    if (!matchedLanguages) continue;
+    if (matchedLanguages) {
+      lexicalMarkerOccurrences++;
+      const startUtf16 = scriptResult.source.startUtf16 + match.index;
+      const span: LanguageEvidenceSpan = Object.freeze({
+        startUtf16,
+        endUtf16: startUtf16 + literalToken.length,
+        text: literalToken,
+        normalizedToken,
+        matchKind: "whole-token"
+      });
 
-    lexicalMarkerOccurrences++;
-    const startUtf16 = scriptResult.source.startUtf16 + match.index;
-    const span: LanguageEvidenceSpan = Object.freeze({
-      startUtf16,
-      endUtf16: startUtf16 + literalToken.length,
-      text: literalToken,
-      normalizedToken
-    });
+      for (const language of matchedLanguages) {
+        recordMarkerEvidence(language, normalizedToken, span);
+      }
+    }
 
-    for (const language of matchedLanguages) {
-      const candidate = ensureCandidate(language);
-      candidate.matchedMarkerOccurrences++;
-      if (candidate.distinctMarkers.has(normalizedToken)) continue;
-      candidate.distinctMarkers.add(normalizedToken);
-      if (candidate.evidence.length < maxEvidenceSpans) candidate.evidence.push(span);
-      else candidate.omittedDistinctMarkers++;
+    if (SUBSTRING_MARKER_INDEX.size > 0) {
+      const normalizedSource = normalizeTokenWithSourceMap(literalToken);
+      for (const [substringMarker, substringLanguages] of SUBSTRING_MARKER_INDEX) {
+        let searchFrom = 0;
+        while (searchFrom <= normalizedSource.text.length - substringMarker.length) {
+          const markerIndex = normalizedSource.text.indexOf(substringMarker, searchFrom);
+          if (markerIndex < 0) break;
+          const firstRange = normalizedSource.sourceRanges[markerIndex];
+          const lastRange = normalizedSource.sourceRanges[markerIndex + substringMarker.length - 1];
+          if (firstRange && lastRange) {
+            const sourceStart = firstRange.startUtf16;
+            const sourceEnd = lastRange.endUtf16;
+            const markerText = literalToken.slice(sourceStart, sourceEnd);
+            const absoluteStart = scriptResult.source.startUtf16 + match.index + sourceStart;
+            const substringSpan: LanguageEvidenceSpan = Object.freeze({
+              startUtf16: absoluteStart,
+              endUtf16: absoluteStart + markerText.length,
+              text: markerText,
+              normalizedToken: substringMarker,
+              matchKind: "substring"
+            });
+            substringMarkerOccurrences++;
+            for (const language of substringLanguages) {
+              recordMarkerEvidence(language, substringMarker, substringSpan);
+            }
+          }
+          searchFrom = markerIndex + 1;
+        }
+      }
     }
   }
 
@@ -360,7 +459,10 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
   const candidates: LanguageEvidenceCandidate[] = selected.map((candidate) => {
     const evidenceKinds: ("script-compatibility" | "lexical-marker")[] = [];
     if (candidate.scriptCompatible) evidenceKinds.push("script-compatibility");
-    if (candidate.distinctMarkers.size > 0) evidenceKinds.push("lexical-marker");
+    if (candidate.distinctMarkers.size > 0 && candidate.substringMarkers.size < candidate.distinctMarkers.size) {
+      evidenceKinds.push("lexical-marker");
+    }
+    if (candidate.substringMarkers.size > 0) evidenceKinds.push("substring-marker");
     return Object.freeze({
       baseLanguage: candidate.entry.tag,
       nameEs: candidate.entry.nameEs,
@@ -377,6 +479,7 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
   const warnings = [
     "No se asigna idioma: los candidatos son evidencia preliminar y requieren calibración independiente."
   ];
+  if (substringMarkerOccurrences > 0) warnings.push("Se encontraron marcadores por subcadena en escrituras sin separación fiable por espacios; se conservan como evidencia literal, no como palabras segmentadas.");
   if (tokenBudgetReached) warnings.push("Se alcanzó el presupuesto de tokens; la lista de candidatos puede estar incompleta.");
   if (omittedCandidates > 0) warnings.push("Se omitieron candidatos por el límite configurado.");
   if (omittedEvidenceSpans > 0) warnings.push("Se limitaron spans de evidencia por candidato; los contadores incluyen las coincidencias omitidas.");
@@ -416,6 +519,7 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
     metrics: Object.freeze({
       tokensExamined,
       lexicalMarkerOccurrences,
+      substringMarkerOccurrences,
       candidateCountBeforeLimit: ranked.length,
       omittedCandidates,
       omittedEvidenceSpans,

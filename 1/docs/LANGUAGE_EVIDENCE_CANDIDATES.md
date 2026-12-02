@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-evidence-candidates.ts`  
 **API:** `collectLanguageEvidenceCandidates(input)`  
-**Versión:** 1.0.0  
+**Versión:** 1.1.0  
 **Estado:** evidencia candidata parcial; no detector calibrado.
 
 ## Objetivo y frontera
@@ -14,7 +14,10 @@ La operación **nunca asigna un idioma**: `language.tag` permanece en `und`, inc
 ## Señales
 
 1. **Compatibilidad de escritura:** compara los scripts observados del bloque con las escrituras declaradas en LNG-001. Una escritura compartida genera varios candidatos: Hani puede ser chino/japonés/coreano; Arab puede ser árabe/urdu/persa; Cyrl puede ser ruso/ucraniano; Latn es compartido por numerosas lenguas.
-2. **Marcadores léxicos:** busca palabras completas de una lista curada y versionada internamente. No hace stemming, lematización ni normalización del manuscrito. Los tokens solo se normalizan en una clave temporal NFC + minúsculas para comparar.
+2. **Marcadores léxicos de token completo:** busca palabras completas para idiomas que suelen delimitar palabras mediante espacios.
+3. **Marcadores internos por subcadena:** en chino, japonés, tailandés y tamil, busca secuencias propias dentro de los tramos continuos de letras, porque no siempre hay espacios entre palabras. El resultado marca `matchKind: "substring"` y `evidenceKinds: "substring-marker"`; no afirma que el fragmento sea una palabra ni una frontera lingüística.
+4. **Procedencia:** cada coincidencia guarda el texto literal, el tipo de coincidencia y sus offsets UTF-16 absolutos. La clave de comparación se normaliza por separado; el texto fuente nunca se reescribe.
+5. **Orden de candidatos:** número de marcadores distintos, ocurrencias, compatibilidad de escritura y etiqueta base en orden determinista. No representa una estimación probabilística.
 3. **Procedencia:** cada coincidencia guarda el texto literal y sus offsets UTF-16 absolutos. Se conserva proyecto, documento, revisión y bloque.
 4. **Orden de candidatos:** número de marcadores distintos, ocurrencias, compatibilidad de escritura y etiqueta base en orden determinista. No representa una estimación probabilística.
 
@@ -27,7 +30,7 @@ La operación **nunca asigna un idioma**: `language.tag` permanece en `und`, inc
 
 ## Cobertura y límites
 
-La lista de marcadores es una primera semilla manual para las 30 lenguas; no se incorporan diccionarios, corpus ni dependencias de terceros. Las escrituras sin segmentación por espacios (chino, japonés y tailandés, entre otras) solo aportan compatibilidad de escritura en esta fase. Los idiomas con escrituras compartidas permanecen como candidatos simultáneos. La puntuación no ha sido calibrada con corpus representativos ni revisión humana.
+La lista de marcadores es una primera semilla manual para las 30 lenguas; no se incorporan diccionarios, corpus ni dependencias de terceros. La versión 1.1.0 añade búsqueda por subcadena para chino, japonés, tailandés y tamil, con mapeo de cada unidad normalizada a su rango UTF-16 exacto en la fuente. Los fragmentos encontrados son evidencia heurística y pueden coincidir con partes de palabras; no equivalen a segmentación. Las demás lenguas conservan coincidencia de tokens completos. Los idiomas con escrituras compartidas permanecen como candidatos simultáneos. La puntuación no ha sido calibrada con corpus representativos ni revisión humana.
 
 La asignación de cambios de idioma dentro de un bloque, el idioma de citas y nombres propios, la transliteración y las variantes regionales siguen pendientes. LNG-003E añade evidencia candidata por oración, pero no atribuye un idioma a cada una ni calcula probabilidades. La próxima fase debe añadir corpus de evaluación legales, matriz de precisión/recall por idioma y longitud, umbrales por lengua y una política de abstención que preserve falsos positivos bajos.
 
@@ -74,3 +77,14 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 La validación es técnica: evidencia candidata, spans y offsets, límites, abstención, serialización e integración. La salida mantiene `und`; no valida detección lingüística ni variantes. LANG-02/LANG-03 y la matriz de 30 idiomas/870 pares no cambian.
 
+
+
+## Extensión LNG-003A.1 — marcadores internos para escrituras no separadas por espacios
+
+La versión 1.1.0 añade listas propias de marcadores de subcadena para `zh`, `ja`, `th` y `ta`. El recolector recorre los tramos continuos de letras, normaliza temporalmente cada secuencia base+marcas y conserva una tabla que relaciona cada unidad normalizada con el rango UTF-16 exacto del texto original.
+
+Cada evidencia nueva expone `matchKind: "substring"`, la clave de proyecto `normalizedToken`, el fragmento literal `text` y sus offsets absolutos. Se distingue de `whole-token` mediante `evidenceKinds: ["substring-marker"]`. El contador `substringMarkerOccurrences` también se conserva en el análisis por oración LNG-003E. La salida continúa en `und`; no genera confianza ni asignación de idioma.
+
+### Casos y límites
+
+Las pruebas propias cubren secuencias sin espacios en los cuatro idiomas, spans absolutos, reconstrucción literal y abstención. Los marcadores no son un diccionario, no calculan límites de palabra, pueden coincidir con subcadenas compartidas y requieren corpus independiente para medir precisión/recall. El trabajo no valida variantes regionales ni asciende LANG-02.

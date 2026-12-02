@@ -270,3 +270,9 @@ El corpus objetivo queda en **1.067 escritos únicos**: 330 base, 737 regionales
 El preparador ahora debe leer seis shards, exigir 1.067 documentos y once por tag, y medir `shortProseStructure` con 291 muestras, tres por tag. Se amplió la suite para comprobar los 97 registros DATA-68 y el paso integral por `acquireSourceText`.
 
 **CI DATA-68:** pendiente de ejecución y confirmación sobre el HEAD final. No elevar G-DATA-30/G-EXTRACT-30 ni iniciar interpretación.
+
+## CI DATA-68 — resultado confirmado
+
+Run [46841376213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841376213), commit `349db526b31e2eb1e83e0693806742dc88d01345`: typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. El workflow general finalizó en failure por el build independiente de Carpeta 3; sus pruebas y la integración real 2→3 quedaron omitidas.
+
+Resultado específico de Carpeta 2: el sexto shard, los 1.067 documentos, once escritos por tag, tres narraciones cortas y tres diálogos quedaron cubiertos por build/typecheck, suite y auditoría QA aprobados. El fallo global corresponde al build de Carpeta 3; no se atribuye a DATA-68. Los registros siguen siendo QA sintético asistido por IA, no corpus humano ni gold. G-DATA-30/G-EXTRACT-30 permanecen sin cambios; interpretación bloqueada.

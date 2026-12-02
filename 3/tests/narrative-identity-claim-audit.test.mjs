@@ -96,3 +96,13 @@ test("rejects malformed snapshots and invalid UTF-16 evidence boundaries", () =>
   assert.throws(() => run([invalid], [emoji]), /snapshot/u);
   assert.throws(() => run([], [snapshot("d1", "x"), snapshot("d1", "y")]), /repetir/u);
 });
+
+
+test("rejects workloads exceeding the cross-document pair budget before comparison", async () => {
+  const { MAX_IDENTITY_CLAIM_PAIRS } = await import("../dist/index.js");
+  const total = 708;
+  const snapshots = Array.from({ length: total }, (_, i) => snapshot("doc-" + i, "x"));
+  const claims = snapshots.map((item, i) => claim("claim-" + i, item.documentId, "x", "value-" + i));
+  assert.ok(total * (total - 1) / 2 > MAX_IDENTITY_CLAIM_PAIRS);
+  assert.throws(() => auditNarrativeIdentityClaims({ projectId: "p", snapshots, claims }), /250000 pares interdocumentales/u);
+});

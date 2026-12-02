@@ -195,6 +195,24 @@ test("rejects offsets outside source UTF-16 bounds and predictions on abstained 
   }), /unidad abstendida/u);
 });
 
+
+test("rejects adjudicated gold annotations attached to a pending review unit", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-pending-gold")],
+    goldAnnotations: [gold("gold-pending", "es-pending-gold")],
+    systemFindings: [],
+    units: [{
+      recordId: "es-pending-gold",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed",
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending",
+      goldAdjudicated: false
+    }]
+  }), /doble revisión adjudicada/u);
+});
+
 test("returns not-evaluated when gold review is pending", () => {
   const report = evaluateMultilingualInterpretation({
     records: [record("es-1")],

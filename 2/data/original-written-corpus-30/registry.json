@@ -73,8 +73,6 @@
   "variantCoverage": {
     "targetVariantCount": 97,
     "registryPath": "data/source-corpus-intake/target-registry.json",
-    "baseTagsWithSixGenres": 30,
-    "regionalTagsWithSixGenres": 67,
     "baseTagsWithSevenWritings": 30,
     "regionalTagsWithSevenWritings": 67
   },

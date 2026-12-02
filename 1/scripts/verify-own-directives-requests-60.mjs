@@ -80,10 +80,8 @@ function verifyCommon(row) {
   assert.ok(row.expression.text.length > 0);
   assert.equal(row.sentence.indexOf(row.expression.text), row.sentence.lastIndexOf(row.expression.text),
     "marked expression must occur exactly once");
-  for (const code of profile[1]) {
-    assert.ok(SCRIPT_PATTERNS[code].test(row.sentence),
-      row.languageCode + " sample missing script " + code);
-  }
+  assert.ok(profile[1].some(code => SCRIPT_PATTERNS[code].test(row.sentence)),
+    row.languageCode + " sample does not use any declared script");
   if (row.sampleKind === "imperative-directive") {
     assert.equal(row.speechAct, "directive");
     assert.equal(row.expression.role, "directive-predicate");

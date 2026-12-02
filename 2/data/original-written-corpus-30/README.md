@@ -32,4 +32,4 @@ El informe no incluye texto fuente ni spans literales. La suite de Área 2 inclu
 
 ## Alcance
 
-Todas las variantes tienen dos tipos de muestra propios, pero esto no certifica la calidad dialectal exhaustiva. El siguiente incremento es ampliar la longitud, los géneros y los registros por tag, y mejorar la adquisición específica por variante a partir de resultados medidos.
+Todas las variantes tienen dos tipos de muestra propios, pero esto no certifica la calidad dialectal exhaustiva. El siguiente incremento es ampliar la longitud, otros géneros y registros por tag, y mejorar la adquisición específica por variante a partir de resultados medidos.

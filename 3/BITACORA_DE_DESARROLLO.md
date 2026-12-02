@@ -1220,3 +1220,18 @@ Alcance preservado: solo carpeta `3/`, COMPRENSIÓN-30. Las correcciones de tipa
 - Commit de código: `c20fdca311ee7e29f25f588e726ed5ad4f8aab02`; actualización del estado: `9a9854b05a463108b448ce15737891aa6b85f37d`.
 - Esta corrección elimina únicamente ese error concreto del log anterior. El resto de errores TypeScript permanece pendiente; no se declara build, suite ni integración aprobados. Debe consultarse la nueva CI y continuar por grupos de errores.
 - Alcance: carpeta 3 / COMPRENSIÓN-30. No se modifican RUNTIME-30 ni DATA-30. No se altera la distinción entre anotaciones sintéticas y validación humana.
+
+
+## 2026-12-02 — recuperación de pruebas tras type-check aprobado
+
+La CI `46851521958` ejecutó el paquete de Carpeta 3 con type-check aprobado, pero la suite terminó con 2.196/2.210 pruebas correctas y 14 fallidas. El fallo de tipado anterior quedó superado; no se declaró build/test global aprobado.
+
+Correcciones publicadas en `main` para los fallos identificados:
+- El informe de señales narrativas ahora conserva `projectId`, `documentId` y `revision` del snapshot; el informe de enlaces evento-entidad propaga esa identidad.
+- El puente multilingüe de participantes exige que la identidad del informe evento-entidad coincida exactamente con el snapshot, además de validar los spans de evidencia.
+- La concordancia de marcos mantiene un conjunto explícito de IDs de participantes expresados emparejados, separado de los índices de enlaces de eventos.
+- El fixture del puente epistemológico se actualiza a la versión vigente `0.2.0` del contrato de trayectorias; no se relaja la validación de versiones del módulo.
+
+Commits: `4ca63b5c4bde3bd2faa144ee2a2b4f27b54c136a`, `b6754e7029eca4ad236a9533aabc7d741e5e41cc`, `b74c8cffc811a4f9e711cc5ab8616df5aefdefd0`, `6f0183eb642808050d58b7d99ecf48fdf5f028fd`, `1e11642db71af410833eacab7527ad9e640815d3`.
+
+Validación posterior: workflows de Área 3 disparados por estos commits aún en cola/en ejecución al documentar esta tanda. Debe consultarse la CI del HEAD más reciente. No atribuir PASS a las pruebas corregidas hasta obtener logs completos. Los fixtures sintéticos siguen sin equivaler a validación lingüística humana de 30 idiomas.

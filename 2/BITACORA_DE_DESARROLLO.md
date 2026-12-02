@@ -3125,3 +3125,16 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - Comprueba que el límite no corte un par sustituto UTF-16, que `processedTextUnits` sea el inicio exacto de la cola y que no se exponga el cuerpo fuente.
 - El test usa los escritos y variantes locales existentes; no incorpora textos nuevos ni terceros.
 - Paquete 0.27.0. CI pendiente de resultado medido.
+
+
+### DATA-62 — resultado CI medido
+
+Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276), snapshot de CI `77d6c5f2dba46f8d7e09f6cacffe0fabd33d43f8`:
+- **Área 2:** typecheck/build success.
+- **Suite:** 1.022/1.022 pass, 0 fail.
+- **QA:** auditoría de 30 idiomas / 97 variantes success.
+- **Regresión DATA-62:** 97/97 narraciones largas ejecutadas con `maxCodePoints: 32`; todas conservaron parcialidad explícita, offsets UTF-16, cola exacta hasta el final y reporte aggregate-only; no se cortó ningún par sustituto.
+- **Datos generales procesados en el mismo run:** 582/582 escritos completos, 0 parciales, 159.899 unidades, 0 mismatches de escritura/dirección.
+- **Workflow global:** failure por el build independiente de Área 3. Suite de Área 3 e integración 2→3 quedaron skipped por esa dependencia. No se modificó Área 3.
+
+Conclusión: el manejo conjunto de presupuesto reducido y cola se verifica sobre cada una de las 97 narraciones largas. No equivale a cobertura integral de todos los límites/capas ni a certificación lingüística.

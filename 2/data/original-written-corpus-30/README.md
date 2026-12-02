@@ -100,4 +100,8 @@ Se agregaron 97 cartas originales independientes en el cuarto shard `written-cor
 
 Cobertura total: 873 escritos únicos, 270 base + 603 regionales. La familia literaria cuenta 679 documentos y la dialogal 194. El informe `letterStructure` medirá 194 cartas, dos por cada uno de los 97 tags. Las cartas son originales asistidas por IA, no humanas/no gold y sin contenido de terceros.
 
-CI DATA-66 pendiente de verificación. El siguiente paso planificado después de validar esta tanda es una tercera muestra de diálogo por tag.
+### CI DATA-66 — adquisición confirmada
+
+Run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784) confirmó 30 idiomas, 97 tags y 873/873 escritos completos (270 base + 603 regionales), 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Narraciones cortas: 194 (dos por tag); descripciones: 194 (dos por tag); cartas: 194 (dos por tag); diálogos: 194. Suite Área 2: **1.026/1.026 pass**; typecheck/build y auditoría QA 30/97: success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta.
+
+Siguiente tarea: un tercer diálogo original por tag.

@@ -70,6 +70,7 @@ export function buildNarrativeWorkContext(input: {
   const causalEdges: NarrativeStorylineContextReport["causalEdges"][number][]=[];
   const impacts: NarrativeStorylineContextReport["characterImpacts"][number][]=[];
   const characters: NarrativeWorkCharacterRecord[]=[];
+  const scopedCharacterIds=new Set<string>();
   const documentEventIds=new Map<string,string[]>();
   for(const report of input.reports){
     if(!report||report.projectId!==projectId||!Array.isArray(report.events)||!Array.isArray(report.temporalEdges)||!Array.isArray(report.causalEdges)||!Array.isArray(report.characterImpacts)||!Array.isArray(report.characters)) throw new RangeError("Reporte narrativo inválido o de otro proyecto.");
@@ -109,12 +110,19 @@ export function buildNarrativeWorkContext(input: {
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
     }
+    const reportCharacterIds=new Set<string>();
     for(const character of report.characters){
+      if(!character||typeof character!=="object")throw new TypeError("Registro de personaje inválido.");
       validId(character.characterId,"characterId");
+      if(reportCharacterIds.has(character.characterId))throw new RangeError("characterId duplicado dentro del reporte documental.");
+      reportCharacterIds.add(character.characterId);
+      if(!Array.isArray(character.cooccurringEventIds)||!Array.isArray(character.sourceImpactIds)||!Array.isArray(character.targetImpactIds))throw new TypeError("Los índices de personaje deben ser listas.");
       for(const id of character.cooccurringEventIds) if(!reportEventIds.has(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
       for(const id of character.sourceImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
       for(const id of character.targetImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
+      if(scopedCharacterIds.has(scopedCharacterId))throw new RangeError("scopedCharacterId compuesto duplicado; los IDs de documento/personaje colisionan con el separador reservado.");
+      scopedCharacterIds.add(scopedCharacterId);
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
         cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),
         targetImpactIds:Object.freeze([...character.targetImpactIds]),identityStatus:"not-cross-document-verified" as const}));

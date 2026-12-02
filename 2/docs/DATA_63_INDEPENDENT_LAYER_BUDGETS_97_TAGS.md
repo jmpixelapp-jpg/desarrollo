@@ -29,7 +29,7 @@ No se almacena ni se incluye el texto fuente en informes. El test corre sobre da
 
 ## CI
 
-La CI del paquete 0.28.0 debe confirmar 582 comprobaciones de capa, los offsets y colas exactos y la suite completa de Área 2 antes de declarar la entrega aprobada. No se anticipan resultados.
+**CI DATA-63 confirmada:** run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230), snapshot `6f86cdb4d75f97c8593b6c190dd9f1e86fa7e062`: las seis capas completaron 97/97 casos cada una (582/582 comprobaciones); build/typecheck de Área 2 success; suite Área 2 **1.023/1.023 pass, 0 fail**; auditoría QA 30 idiomas / 97 variantes success. En el mismo run, la adquisición DATA-30 procesó 582/582 escritos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección. El workflow general quedó failure por el build independiente de Área 3; tests e integración de esa área se omitieron. Área 3 no fue modificada.
 
 ## Límites
 

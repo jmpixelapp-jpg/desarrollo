@@ -59,3 +59,30 @@ test("rejects duplicate recurring identities in malformed continuity reports", (
   const duplicate = { ...report, recurringCharacters: [...report.recurringCharacters, report.recurringCharacters[0]] };
   assert.throws(() => buildNarrativePronounContinuityContext({ continuity: duplicate, references: [] }), /repite una identidad/u);
 });
+
+test("rejects candidate-status cardinality mismatches before adding continuity context", () => {
+  const oneCandidateMarkedAmbiguous = reference({ candidateStatus: "ambiguous" });
+  const twoCandidatesMarkedSingle = reference({ candidates: [
+    reference().candidates[0],
+    { entityId: "other", entityKind: "character", mentionEvidence: evidence("d1", "Ana llegó.", 0) }
+  ] });
+  const unresolvedWithCandidate = reference({ candidateStatus: "unresolved" });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [oneCandidateMarkedAmbiguous]
+  }), /candidateStatus/u);
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [twoCandidatesMarkedSingle]
+  }), /candidateStatus/u);
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [unresolvedWithCandidate]
+  }), /candidateStatus/u);
+});
+test("rejects a candidate mention from another document revision", () => {
+  const foreignRevision = reference({ candidates: [{
+    entityId: "ana", entityKind: "character",
+    mentionEvidence: { ...evidence("d1", "Ana llegó.", 0), revision: 2 }
+  }] });
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: continuity(), references: [foreignRevision]
+  }), /mismo documento y revisión/u);
+});

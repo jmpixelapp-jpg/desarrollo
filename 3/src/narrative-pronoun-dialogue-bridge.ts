@@ -30,6 +30,64 @@ function requireCanonicalId(value: unknown, label: string): asserts value is str
   }
 }
 
+interface IndexedUtterance {
+  readonly event: CharacterDialogueEventInput;
+  readonly index: number;
+  readonly start: number;
+  readonly end: number;
+}
+interface UtteranceIntervalNode {
+  readonly center: number;
+  readonly byStart: readonly IndexedUtterance[];
+  readonly byEnd: readonly IndexedUtterance[];
+  readonly left?: UtteranceIntervalNode;
+  readonly right?: UtteranceIntervalNode;
+}
+/** Centered interval tree: reports utterances containing a pronoun span without scanning every turn. */
+function buildUtteranceIntervalTree(items: readonly IndexedUtterance[]): UtteranceIntervalNode | undefined {
+  if (items.length === 0) return undefined;
+  const centers = items.map(item => (item.start + item.end) / 2).sort((a, b) => a - b);
+  const center = centers[Math.floor(centers.length / 2)]!;
+  const left: IndexedUtterance[] = [], right: IndexedUtterance[] = [], crossing: IndexedUtterance[] = [];
+  for (const item of items) {
+    if (item.end <= center) left.push(item);
+    else if (item.start > center) right.push(item);
+    else crossing.push(item);
+  }
+  if (crossing.length === 0) throw new Error("Interval tree partition failed to retain its median interval.");
+  return Object.freeze({
+    center,
+    byStart: Object.freeze([...crossing].sort((a, b) => a.start - b.start || a.index - b.index)),
+    byEnd: Object.freeze([...crossing].sort((a, b) => b.end - a.end || a.index - b.index)),
+    ...(left.length ? { left: buildUtteranceIntervalTree(left)! } : {}),
+    ...(right.length ? { right: buildUtteranceIntervalTree(right)! } : {})
+  });
+}
+function findContainingUtterances(
+  node: UtteranceIntervalNode | undefined, start: number, end: number, out: IndexedUtterance[] = []
+): IndexedUtterance[] {
+  if (!node) return out;
+  if (end <= node.center) {
+    for (const item of node.byStart) {
+      if (item.start > start) break;
+      if (item.end >= end) out.push(item);
+    }
+    findContainingUtterances(node.left, start, end, out);
+  } else if (start > node.center) {
+    for (const item of node.byEnd) {
+      if (item.end < end) break;
+      if (item.start <= start) out.push(item);
+    }
+    findContainingUtterances(node.right, start, end, out);
+  } else {
+    for (const item of node.byStart) {
+      if (item.start > start) break;
+      if (item.end >= end) out.push(item);
+    }
+  }
+  return out;
+}
+
 function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
   projectId: string; documentId: string; revision: number; start: number; end: number; excerpt: string
 } {
@@ -88,6 +146,9 @@ export function bridgeNarrativePronounsToDialogue(input: {
     utteranceIds.add(event.utteranceId);
     return event;
   });
+  const utteranceTree = buildUtteranceIntervalTree(events.map((event, index) => ({
+    event, index, start: event.evidence.start, end: event.evidence.end
+  })));
   const findingIds = new Set<string>();
   let matchedReferenceCount = 0;
   let unmatchedReferenceCount = 0;
@@ -121,9 +182,8 @@ export function bridgeNarrativePronounsToDialogue(input: {
     }
     findingIds.add(reference.findingId);
     const p = reference.pronounEvidence;
-    const containing = events.filter(event =>
-      p.start >= event.evidence.start && p.end <= event.evidence.end
-    );
+    const containing = findContainingUtterances(utteranceTree, p.start, p.end)
+      .sort((a, b) => a.index - b.index).map(item => item.event);
     if (containing.length === 0) {
       unmatchedReferenceCount += 1;
       return Object.freeze({

@@ -117,7 +117,7 @@ export function linkNarrativeEventEntities(input: {
         (mention.status !== "supported" && mention.status !== "ambiguous") ||
         (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test") ||
         !mention.evidence || !validEvidence(mention.evidence)) {
-      throw new TypeError("Una mención de entidad está mal formada.");
+      throw new TypeError("Una mención de entidad está mal formada o contiene límites Unicode inválidos.");
     }
     requireCanonicalId(mention.entityId, "mention.entityId");
     requireCanonicalId(mention.entityKind, "mention.entityKind");

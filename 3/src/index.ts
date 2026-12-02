@@ -172,3 +172,4 @@ export * from "./narrative-character-knowledge-evolution.js";
 export * from "./narrative-knowledge-transmission.js";
 export * from "./narrative-epistemic-divergence.js";
 export * from "./narrative-epistemic-trajectories.js";
+export * from "./narrative-global-epistemic-coherence.js";

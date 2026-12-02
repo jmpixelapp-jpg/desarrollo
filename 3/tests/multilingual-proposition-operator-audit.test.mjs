@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {auditMultilingualPropositionOperators} from "../src/multilingual-proposition-operator-audit.js";
+import {auditMultilingualPropositionOperators} from "../dist/multilingual-proposition-operator-audit.js";
 const fixtureOrigin="synthetic_test";
 function snap(text){return {projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"};}
 function ev(s,start,end){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)};}

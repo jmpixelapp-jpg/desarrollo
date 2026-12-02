@@ -678,3 +678,10 @@
 - Ahora se fija el proyecto al leer la primera aparición y se rechazan las siguientes si pertenecen a otro. Se añadió una regresión sintética que mezcla `projectId` entre apariciones.
 - La recurrencia sigue exigiendo igualdad exacta de documento, proyecto, revisión, offsets y fragmento; no se infiere alias ni se confirma correferencia.
 - Commits: motor `6bd1fdcae2228ad95bda23fa04f5a3c09dcd25c1`; prueba `201893f13659f3f5dbf328a93afff26f18600140`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — procedencia explícita de identidad entre documentos
+
+- Se auditó la continuidad documental: el motor agrupa menciones por `entityId` estable recibido del extractor upstream y no dispone de evidencia suficiente para reconciliar nombres, alias o identidades entre documentos.
+- Para evitar que el resultado se lea como identidad demostrada, cada candidato del contexto pronominal ahora expone `identityBasis: "upstream-entity-id"`. La limitación del informe declara que compartir `entityId` no demuestra que dos menciones sean la misma persona ni reconcilia alias.
+- Se amplió la prueba sintética para exigir que la base de identidad quede explícita. No se añadió heurística de alias ni fusión de personajes.
+- Commits: motor `d78cdf042b722e82f82ad854695e5e85e4959ac1`; prueba `6a62b530997599dc142b54ddf6a7dcb85262ff6f`. Suite no ejecutada; CI no confirmado.

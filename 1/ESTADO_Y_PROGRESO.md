@@ -2468,3 +2468,17 @@ El workflow de integración global terminó en FAILURE por dos incidencias ajena
 - **Pruebas no ejecutadas en la sesión de publicación:** Node.js/npm, typecheck, build, suite y CI. No marcar los tests como PASS hasta observar ejecución real.
 - **Estado:** aumenta CONTENIDO-30 en 60 borradores; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado, sin integración. No aumenta DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
 - **Continuidad:** siguiente tanda propuesta: 30 ejemplos de evidencialidad reportativa y 30 de reformulación/eco correctivo del discurso, uno de cada clase por idioma base.
+
+
+
+## 2026-12-01 — OWN-BASE-REPORTATIVE-EVIDENCE-DISCOURSE-SELF-REPAIR-60
+
+- **Contenido publicado:** 60 oraciones originales candidatas en 30 idiomas base: 30 reportativas con fuente documental identificada y 30 de autocorrección/reformulación discursiva.
+- **Archivo:** `1/data/own-language-packs/drafts/own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_REPORTATIVE_EVIDENCE_DISCOURSE_SELF_REPAIR_60.md`.
+- **Procedencia:** borrador original asistido por IA, escrito directamente en la lengua objetivo, `translatedFrom: null`, `externalTextCopied: false`; no se usaron textos/datasets de terceros.
+- **Prevalidación de generación:** 60 filas, cobertura 30/30, 60 IDs únicos, dos por idioma y cero errores de spans UTF-16. Tamaño UTF-8: 104.191 bytes.
+- **Soporte:** verificador `scripts/verify-own-reportative-evidence-discourse-self-repair-60.mjs`; prueba `tests/own-reportative-evidence-discourse-self-repair-60.test.mjs`; comando `npm run verify:reportative-evidence-discourse-self-repair`.
+- **Pruebas no ejecutadas en la sesión de publicación:** Node.js/npm, typecheck, build, suite y CI. No afirmar PASS hasta que una ejecución real lo confirme.
+- **Estado:** aumenta CONTENIDO-30 en 60 borradores; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico, no gold, no aprobado, sin integración. No aumenta DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+- **Continuidad:** siguiente tanda propuesta: evidencialidad testimonial/observacional con testigo identificado y reformulación metalingüística, 30 por familia, sin duplicar las familias previas.

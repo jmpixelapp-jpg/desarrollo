@@ -3,7 +3,7 @@ import type {MultilingualEventParticipantBridgeReport} from "./multilingual-even
 import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual-proposition-frame-integration.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.2.0" as const;
+export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.3.0" as const;
 export interface EventFrameParticipantConcordance {
  readonly eventId:string;readonly entityId:string;readonly propositionId:string;
  readonly mentionEvidence:TextEvidence;readonly eventEvidence:TextEvidence;
@@ -37,7 +37,7 @@ export function compareMultilingualEventFrameParticipants(input:{
  readonly propositionFrames:MultilingualPropositionFrameIntegrationReport;
 }):MultilingualEventFrameConcordanceReport{
  const snapshot=input?.snapshot,events=input?.eventParticipants,frames=input?.propositionFrames;
- if(!snapshot||typeof snapshot.text!=="string"||!events||!frames||events.version!=="0.2.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
+ if(!snapshot||typeof snapshot.text!=="string"||!events||!frames||events.version!=="0.3.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
   throw new TypeError("Se requieren informes compatibles de participantes de eventos y marcos proposicionales.");
  if(snapshot.projectId!==events.projectId||snapshot.documentId!==events.documentId||snapshot.revision!==events.revision||
   snapshot.projectId!==frames.projectId||snapshot.documentId!==frames.documentId||snapshot.revision!==frames.revision||

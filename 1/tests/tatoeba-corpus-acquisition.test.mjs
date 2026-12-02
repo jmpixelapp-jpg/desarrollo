@@ -42,7 +42,7 @@ test("la consulta fija idioma, licencia y filtros de calidad de Tatoeba", () => 
   assert.equal(url.searchParams.get("is_unapproved"), "no");
   assert.equal(url.searchParams.get("is_orphan"), "no");
   assert.equal(url.searchParams.get("showtrans"), "none");
-  assert.equal(url.searchParams.get("sort"), "-created");
+  assert.equal(url.searchParams.get("sort"), "created");
   assert.equal(url.searchParams.get("limit"), "250");
 });
 

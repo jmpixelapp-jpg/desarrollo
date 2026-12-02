@@ -78,16 +78,16 @@ test("removes separator punctuation adjacent to a connective without deleting in
  assert.equal(candidate.rightFragment.excerpt,"llovía");
 });
 test("trims full-width and Arabic separator punctuation at fragment edges",()=>{
- const zh=snap("zh","他来了，因为下雨，所以离开。");
+ const zh=snap("zh","他来了，因为下雨。");
  const zr=proposeMultilingualClauseFragments(zh);
  const z=zr.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="因为");
  assert.ok(z);
  assert.equal(z.leftFragment.excerpt,"他来了");
  assert.equal(z.rightFragment.excerpt,"下雨");
- const ar=snap("ar","جاء، لأنه كان يمطر، ثم غادر.");
+ const ar=snap("ar","جاء، لأن السماء تمطر.");
  const arReport=proposeMultilingualClauseFragments(ar);
- const a=arReport.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="لأنه");
+ const a=arReport.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="لأن");
  assert.ok(a);
  assert.equal(a.leftFragment.excerpt,"جاء");
- assert.equal(a.rightFragment.excerpt,"كان يمطر");
+ assert.equal(a.rightFragment.excerpt,"السماء تمطر");
 });

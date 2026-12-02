@@ -325,3 +325,8 @@ Workflow [#46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI del lote distributivo/colectivo — 2026-12-02
 
 Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820129234) SUCCESS: Carpeta 1 1240/1240 pruebas; Carpeta 2 1019/1019; Carpeta 3 1569/1569; integración cruzada 23/23. El lote aportó cuatro pruebas propias. La aprobación lingüística, derechos y privacidad siguen pendientes; son borradores candidate.
+
+
+## Duración de eventos y plazos límite — 60 ejemplos / 30 idiomas
+
+`own-original-duration-deadline-60-v0.1.0.jsonl` añade 30 duraciones de actividad (intervalo durante el que ocurre el evento) y 30 plazos máximos de cumplimiento, dos filas por idioma base. Cada fila anota la oración, el predicado y la expresión temporal con offsets UTF-16. Verificador: `npm run verify:duration-deadline`; ficha `docs/OWN_ORIGINAL_DURATION_DEADLINE_60.md`. Borradores IA candidate, revisión competente/derechos/privacidad pendientes; no corpus empírico, no gold ni integración. No sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

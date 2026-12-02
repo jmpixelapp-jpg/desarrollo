@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición de unidades de texto  
 **Módulo:** `src/source-text-units.ts`  
 **Versión:** 0.6.1  
-**Estado:** corrección y regresiones incorporadas; CI pendiente.
+**Estado:** corrección, regresiones y CI de Área 2→3 confirmados. Run [46880667051](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46880667051), HEAD probado `7f8e13c9da0c59e947f6c4c31c798b44140d49a6`: typecheck/build de Áreas 2 y 3, suite de Área 2 **1.057/1.057**, auditoría QA 30/97, suite de Área 3 **2.243/2.243** e integración real 2→3 **16/16**, todo en success.
 
 ## Inconsistencia
 

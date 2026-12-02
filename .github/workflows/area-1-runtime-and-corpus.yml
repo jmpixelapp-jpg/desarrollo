@@ -124,7 +124,8 @@ jobs:
               matchKind: item.matchKind,
               datasetId: item.datasetId
             })),
-            unmatchedTargetLanguages: result.unmatchedTargetLanguages,
+            searchScope: result.searchScope,
+            unmatchedTargetLanguagesInSearchResults: result.unmatchedTargetLanguagesInSearchResults,
             archiveDownloaded: result.downloadPerformed
           };
           console.log(JSON.stringify(report, null, 2));

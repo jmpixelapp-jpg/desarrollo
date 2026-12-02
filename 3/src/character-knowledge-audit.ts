@@ -3,6 +3,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
 
+export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
 export type KnowledgeEpistemicKind =
   | "fact" | "rumor" | "suspicion" | "deception" | "unknown";
 export type CharacterKnowledgeEventKind =
@@ -24,6 +25,8 @@ export interface CharacterKnowledgeEventInput {
   readonly useMode?: KnowledgeUseMode;
   /** Persona o fuente que comunica la información, si la fuente la identifica. */
   readonly sourceId?: string;
+  /** Relación declarada de sourceId con el contenido de knowledgeId/memoryId; no certifica verdad. */
+  readonly sourceRelation?: SourceRelation;
   /** Cadena declarada desde la fuente inmediata hasta la fuente original conocida. */
   readonly sourceChain?: readonly string[];
   readonly evidence: TextEvidence;
@@ -45,6 +48,7 @@ export interface CharacterKnowledgeReviewItem {
   readonly eventId: string;
   readonly relatedEventId?: string;
   readonly sourceId?: string;
+  readonly sourceRelation?: SourceRelation;
   readonly sourceChain?: readonly string[];
   readonly eventKind: CharacterKnowledgeEventKind;
   readonly epistemicKind: KnowledgeEpistemicKind;
@@ -74,6 +78,7 @@ const EVENT_KINDS: readonly CharacterKnowledgeEventKind[] = [
 const EPISTEMIC_KINDS: readonly KnowledgeEpistemicKind[] = [
   "fact", "rumor", "suspicion", "deception", "unknown"
 ];
+const SOURCE_RELATIONS: readonly SourceRelation[] = ["transmitted", "corroborated", "contradicted", "unknown"];
 const USE_MODES: readonly KnowledgeUseMode[] = [
   "relied-on", "mentioned", "investigated", "unknown"
 ];
@@ -133,6 +138,9 @@ export function auditCharacterKnowledgeProgression(
       throw new TypeError("useMode no admitido.");
     }
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
+    if (event.sourceRelation !== undefined && !SOURCE_RELATIONS.includes(event.sourceRelation)) throw new TypeError("sourceRelation no admitida.");
+    if (event.sourceRelation !== undefined && event.sourceId === undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
+    if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
       const chainIds = new Set<string>();
@@ -202,6 +210,7 @@ export function auditCharacterKnowledgeProgression(
             reason: "used-before-first-acquisition",
             eventId: event.eventId,
             relatedEventId: firstAcquisition.eventId,
+            sourceRelation: event.sourceRelation,
             eventKind: event.eventKind,
             epistemicKind: event.epistemicKind,
             evidence: Object.freeze({ ...event.evidence }),
@@ -308,7 +317,7 @@ export function auditCharacterKnowledgeProgression(
         reason: "acquired-before-source-knew",
         eventId: recipientEvent.eventId,
         relatedEventId: sourceEvent.eventId,
-        sourceId: recipientEvent.sourceId, ...(recipientEvent.sourceChain ? { sourceChain: Object.freeze([...recipientEvent.sourceChain]) } : {}),
+        sourceId: recipientEvent.sourceId, sourceRelation: recipientEvent.sourceRelation, ...(recipientEvent.sourceChain ? { sourceChain: Object.freeze([...recipientEvent.sourceChain]) } : {}),
         eventKind: recipientEvent.eventKind,
         epistemicKind: recipientEvent.epistemicKind,
         evidence: Object.freeze({ ...recipientEvent.evidence }),
@@ -341,6 +350,7 @@ export function auditCharacterKnowledgeProgression(
       "Las correcciones se comparan con la referencia previa de clasificación distinta; no se infiere quién mintió ni por qué.",
       "Los eventos de un grupo con chronologyOrder empatado se excluyen de comparaciones de precedencia y corrección; su cantidad se informa en excludedUnorderedEvents.",
       "No se deducen secretos, recuerdos, omisiones ni conocimiento por ausencia de referencias. Los eventos ambiguos se excluyen y el manuscrito permanece intacto.",
+      "sourceRelation distingue transmisión, corroboración y contradicción declaradas respecto al mismo knowledgeId; no demuestra verdad, falsedad, independencia ni fiabilidad de la fuente.",
       "sourceChain se ordena desde la fuente inmediata (sourceId) hasta la fuente original conocida. Solo se coteja temporalmente el primer vínculo inmediato cuando hay eventos de adquisición compatibles; los eslabones restantes son atribuciones declaradas, no verificaciones independientes."
     ])
   });

@@ -233,3 +233,48 @@ test("rejects continuity occurrences that disagree with the report project ident
     continuity: malformed, references: []
   }), /metadatos o evidencia incoherentes/u);
 });
+
+test("propagates unverified name variation instead of presenting recurrence as stable identity", () => {
+  const variation = analyzeNarrativeDocumentContinuity({ projectId: "p", documents: [
+    { snapshot: { projectId: "p", documentId: "d1", revision: 1, language: "es", sourceFormat: "txt", text: "Ana llegó." },
+      entityMentions: [{ entityId: "person-1", entityKind: "character", status: "supported", evidence: evidence("d1", "Ana llegó.", 0) }] },
+    { snapshot: { projectId: "p", documentId: "d2", revision: 1, language: "es", sourceFormat: "txt", text: "Eva volvió." },
+      entityMentions: [{ entityId: "person-1", entityKind: "character", status: "supported", evidence: evidence("d2", "Eva volvió.", 0) }] }
+  ] });
+  const result = buildNarrativePronounContinuityContext({
+    continuity: variation,
+    references: [reference({ candidates: [{
+      entityId: "person-1", entityKind: "character",
+      mentionEvidence: evidence("d1", "Ana llegó.", 0)
+    }] })]
+  });
+  const candidate = result.contexts[0].candidates[0];
+  assert.equal(candidate.recursAcrossDocuments, true);
+  assert.deepEqual(candidate.observedForms, ["Ana", "Eva"]);
+  assert.equal(candidate.surfaceVariationStatus, "multiple-forms-unverified");
+  assert.equal(result.contexts[0].resolutionStatus, "not-confirmed");
+});
+
+test("rejects continuity reports whose surface variation label contradicts observed forms", () => {
+  const base = continuity();
+  const malformed = { ...base, recurringCharacters: base.recurringCharacters.map(item => ({
+    ...item, observedForms: ["Ana", "Eva"], surfaceVariationStatus: "single-form"
+  })) };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformed, references: []
+  }), /identidad recurrente de personaje inválida/u);
+});
+
+test("marks candidates without an exact recurring occurrence as not recurring", () => {
+  const result = buildNarrativePronounContinuityContext({
+    continuity: continuity(),
+    references: [reference({ candidates: [{
+      entityId: "not-in-continuity", entityKind: "character",
+      mentionEvidence: evidence("d1", "Ana llegó.", 0)
+    }] })]
+  });
+  const candidate = result.contexts[0].candidates[0];
+  assert.equal(candidate.surfaceVariationStatus, "not-recurring");
+  assert.deepEqual(candidate.observedForms, []);
+  assert.equal(candidate.continuityOccurrenceVerified, false);
+});

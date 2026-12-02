@@ -44,7 +44,7 @@ test("DATA-30 contiene seis géneros, dos diálogos y una narración extendida e
         assert.equal(regional.filter(item => item.genre === genre).length, 1, code + " " + tag + " " + genre);
       }
     }
-    assert.equal(group.filter(item => item.family === "dialogue-corpus").length, regionalTags.length + 2, code);
+    assert.equal(group.filter(item => item.family === "dialogue-corpus").length, (regionalTags.length + 1) * 2, code);
   }
   assert.ok(records.every(item => item.humanAuthored === false));
   assert.ok(records.every(item => item.thirdPartyContentUsed === false));

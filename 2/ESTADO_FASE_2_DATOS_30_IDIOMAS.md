@@ -238,3 +238,13 @@ Los escritos son originales asistidos por IA, no humanos/no gold y sin terceros.
 ### DATA-65 — resultado de CI
 
 Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508): 776/776 documentos completos, 0 parciales, 188.640 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Dos narraciones cortas y dos descripciones en 97/97 tags (194 de cada género); diálogos 194. Suite Área 2 **1.025/1.025 pass**, typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta. Los gates empíricos permanecen sin cambios y la interpretación sigue bloqueada.
+
+## DATA-66 — segunda carta original para los 97 tags (2026-12-02)
+
+Área 2 añadió 97 cartas originales independientes, una por cada uno de los 97 tags. El corpus suma **873 documentos**, nueve por tag: 270 base (30 idiomas) y 603 regionales (67 variantes). Cada tag tiene dos relatos cortos, dos descripciones, dos diálogos, dos cartas y una narración larga de tres párrafos.
+
+El cuarto shard DATA-66 se lee junto a los tres anteriores. El preparador 0.31.0 exige nueve documentos por tag y emite `letterStructure`, que debe registrar 194 cartas (dos por cada tag). La suite verifica cobertura, unicidad y procedencia de las 97 nuevas entradas, así como la adquisición integrada de todo el conjunto.
+
+Los textos son originales asistidos por IA, no humanos/no gold y sin terceros. No certifican naturalidad dialectal. Los gates empíricos permanecen sin cambios; interpretación bloqueada.
+
+**CI DATA-66:** pendiente.

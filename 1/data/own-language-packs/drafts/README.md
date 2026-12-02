@@ -505,3 +505,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-89 — Relaciones concesivas y consecutivas (2026-12-02)
 
 `own-original-concession-result-relations-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 relaciones concesivas y 30 consecutivas/resultativas, dos por idioma en escenario editorial compartido. Ver `docs/OWN_ORIGINAL_CONCESSION_RESULT_RELATIONS_60.md`; ejecutar `npm --prefix 1 run verify:concession-result-relations`. Son hipótesis funcionales candidatas, no corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-90 — Relaciones temporales de anterioridad y posterioridad (2026-12-02)
+
+`own-original-temporal-anteriority-posteriority-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 casos de anterioridad y 30 de posterioridad, dos por idioma en escenario compartido. Ver `docs/OWN_ORIGINAL_TEMPORAL_ANTERIORITY_POSTERIORITY_60.md`; ejecutar `npm --prefix 1 run verify:temporal-anteriority-posteriority`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

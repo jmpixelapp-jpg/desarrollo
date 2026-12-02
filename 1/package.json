@@ -76,7 +76,8 @@
     "verify:character-goal-decision": "node scripts/verify-own-character-goal-decision-60.mjs",
     "verify:character-relationship-trust": "node scripts/verify-own-character-relationship-trust-evolution-60.mjs",
     "verify:character-role-change": "node scripts/verify-own-character-role-change-60.mjs",
-    "verify:simile-metaphor": "node scripts/verify-own-simile-metaphor-60.mjs"
+    "verify:simile-metaphor": "node scripts/verify-own-simile-metaphor-60.mjs",
+    "verify:sensory-imagery": "node scripts/verify-own-sensory-imagery-tactile-olfactory-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

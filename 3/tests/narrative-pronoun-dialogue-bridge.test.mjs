@@ -27,6 +27,9 @@ test("matches a first-person speaker candidate by exact containing utterance wit
   assert.equal(result.matches[0].participantCandidateMatch, true);
   assert.equal(result.matches[0].status, "candidate");
   assert.equal(result.matches[0].resolutionStatus, "not-confirmed");
+  assert.equal(result.matches[0].matchBasis, "pronoun-contained-in-utterance");
+  assert.equal(result.matches[0].participantSource, "upstream-dialogue-annotation");
+  assert.equal(result.version, "0.2.0");
 });
 test("uses recipient ID for addressee references", () => {
   const result = run([reference({ role: "addressee", candidates: [{ entityId: "bruno", entityKind: "character" }] })]);
@@ -118,4 +121,13 @@ test("rejects non-canonical snapshot IDs and invalid revisions", () => {
       snapshot: badSnapshot, references: [], dialogueEvents: []
     }), /snapshot\.(projectId|documentId|revision)|identificador canónico/u);
   }
+});
+
+
+test("exposes the literal dialogue match basis and upstream participant provenance for unmatched references", () => {
+  const result = run([reference({ pronounEvidence: evidence(0, 2) })], []);
+  assert.equal(result.matches[0].matchBasis, "pronoun-contained-in-utterance");
+  assert.equal(result.matches[0].participantSource, "upstream-dialogue-annotation");
+  assert.equal(result.matches[0].status, "unmatched");
+  assert.equal(result.version, "0.2.0");
 });

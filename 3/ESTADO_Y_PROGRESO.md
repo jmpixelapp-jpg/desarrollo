@@ -1329,3 +1329,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La prueba negativa ahora cubre ambos predicados, pero omite el comienzo de la primera proposición; el auditor debe rechazar ese caso.
 - Commits: implementación `c34cf31494f0cd3e7bfa9af6ae4c917812d5d831`; prueba `5cf3c2232ec079ce5e587b8e98b68bd7b7b4ed8c`.
 - CI pendiente. La validación sigue siendo estructural: no confirma que la relación anotada sea semántica o gramaticalmente correcta.
+
+
+## 2026-12-02 — límites correctos de fragmentos alrededor de conectores
+
+- Se corrigió `multilingual-clause-fragment-candidates`: el fragmento derecho comienza después del conector (antes lo incluía) y ambos fragmentos quedan limitados a la unidad oracional que contiene el disparador. El fragmento izquierdo también queda acotado al comienzo de esa unidad.
+- Se ajustó la expectativa de la prueba española y se añadió una regresión con tres oraciones para impedir que el contexto de la oración anterior o posterior se cuele en los fragmentos.
+- Commits: implementación `cc08c18071a0f6c9a72347edb4741dadcb9127b1`; pruebas `ff7db622cfcd8fd483ef91ce4bb4a965d6558e88`.
+- CI pendiente. Los fragmentos siguen siendo hipótesis geométricas, no análisis de cláusulas.

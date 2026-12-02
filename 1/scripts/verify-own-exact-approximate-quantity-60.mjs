@@ -44,6 +44,7 @@ export function validateBatch(raw) {
     assert.ok(["ltr", "rtl"].includes(x.direction));
     assert.ok(typeof x.sentence === "string" && x.sentence.length > 0);
     for (const key of ["sentenceSpan", "quantityCueSpan", "numeralSpan", "countedNounSpan"]) assertSpan(x.sentence, x[key], key);
+    for (const key of ["participantGroupSpan", "predicateSpan", "aspectCueSpan"]) assert.equal(Object.hasOwn(x, key), false, "unexpected legacy field " + key);
     assert.notEqual(x.quantityCueSpan.startUtf16, x.numeralSpan.startUtf16, "cue and numeral must be distinct");
     if (x.sampleKind === "exact-numerical-quantity") {
       assert.equal(x.semanticRole, "asserts-the-number-of-counted-entities-as-exact");

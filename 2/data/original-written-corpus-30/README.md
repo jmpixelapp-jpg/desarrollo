@@ -229,3 +229,6 @@ El registro maestro y el preparador declaran 1.746 escritos: 540 base y 1.206 re
 El decimocuarto shard `written-corpus-30-data76.jsonl` contiene 97 actas de reunión originales: 30 códigos base y 67 variantes regionales. Cada acta tiene dos párrafos y se compuso directamente para su idioma/tag. Los géneros son `original-meeting-minutes` y `original-variant-meeting-minutes`; la familia `meeting-minutes-corpus` queda separada de narrativa, diálogo y partes de incidencia.
 
 El registro maestro y el preparador declaran 1.843 escritos: 570 base y 1.273 regionales, diecinueve por tag. `meetingMinutesStructure` exige 97 actas, una por cada uno de los 97 tags. Procedencia: contenido original asistido por IA, no humano/no gold, sin terceros ni traducciones reutilizadas. CI DATA-76 pendiente de ejecución tras los cambios de código.
+
+
+**CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success en el commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. La adquisición integrada comprobó 1.843/1.843 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección; typecheck/build, suites y auditoría QA 30/97 también success.

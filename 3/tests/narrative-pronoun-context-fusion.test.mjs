@@ -108,7 +108,7 @@ test("rejects context signals that inject candidates absent from the pronoun ref
   }), /ajeno a la referencia/u);
   assert.throws(() => fuseNarrativePronounContexts({
     references: [reference], continuity, events,
-    dialogue: { ...dialogue, matches: [{ ...dialogue.matches[0], participantId: "intruder" }] }
+    dialogue: { ...dialogue, matches: [{ ...dialogue.matches[0], candidateEntityIds: ["ana", "bea", "intruder"] }] }
   }), /ajeno a la referencia/u);
 });
 
@@ -118,4 +118,11 @@ test("rejects context reports that silently omit a pronoun candidate", () => {
     continuity: { ...continuity, contexts: [{ ...continuity.contexts[0], candidates: [continuity.contexts[0].candidates[0]] }] },
     events, dialogue
   }), /deben conservar todos los candidatos/u);
+});
+
+test("rejects a dialogue participant marked as a candidate when absent from its candidate list", () => {
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events,
+    dialogue: { ...dialogue, matches: [{ ...dialogue.matches[0], participantId: "intruder" }] }
+  }), /participante de diálogo/u);
 });

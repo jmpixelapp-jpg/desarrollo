@@ -17,3 +17,7 @@ test("links trajectory checkpoints only when both exact spans resolve",()=>{cons
 test("rejects project mismatch",()=>{assert.throws(()=>run(evolution,trajectories,{...chains,projectId:"other"}),/mismo proyecto/u);});
 test("rejects duplicate event evidence spans",()=>{const c={...chains,nodes:[ev("e1","d1"),ev("e2","d1")]};assert.throws(()=>run(evolution,trajectories,c),/mismo tramo/u);});
 test("rejects duplicate event IDs",()=>{const c={...chains,nodes:[ev("e1","d1"),ev("e1","d2",5)]};assert.throws(()=>run(evolution,trajectories,c),/eventId duplicado/u);});
+
+test("rejects checkpoint entry IDs that do not match their evidence",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],checkpoints:[{...trajectories.findings[0].checkpoints[0],leftEntryId:"forged-entry"}]}]};assert.throws(()=>run(evolution,t,chains),/no corresponde a sus IDs de entrada|entrada de conocimiento inexistente/u);});
+test("rejects checkpoint evidence swapped between valid entry IDs",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],checkpoints:[{...trajectories.findings[0].checkpoints[0],leftEvidence:evidence("d2",5)}]}]};assert.throws(()=>run(evolution,t,chains),/no corresponde a sus IDs de entrada/u);});
+test("rejects checkpoints for a different knowledge item or timeline",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],knowledgeId:"other-item"}]};assert.throws(()=>run(evolution,t,chains),/conocimiento y línea temporal/u);});

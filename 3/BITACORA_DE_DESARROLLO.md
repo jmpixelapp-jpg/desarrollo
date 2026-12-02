@@ -403,3 +403,12 @@
 - Se añadieron pruebas sintéticas originales para una oración inglesa con dos acciones y un control con un solo predicado. No son datos humanos ni una evaluación de calidad lingüística.
 - Commits: motor `84e3931`; pruebas `d5fd0d4`.
 - No se han ejecutado `typecheck`, `build` ni `test`; la validación de ejecución sigue pendiente.
+
+
+## 2026-12-01 — abstención ante predicados con negación explícita
+
+- La auditoría detectó una inconsistencia: el módulo ya conservaba señales de negación y las relaciones temporales ambiguas, pero el análisis inicial todavía podía etiquetar como `candidate` un predicado dentro de una oración con negación.
+- Ahora cualquier marcador de negación detectado en la misma oración fuerza `interpretation: "ambiguous"` y, por tanto, `eventCandidates[].status: "ambiguous"`. No se afirma que la acción haya ocurrido.
+- Se documenta expresamente que esta es una abstención a nivel de oración: no determina el alcance sintáctico de la negación. Es una salvaguarda conservadora, no un analizador de negación completo.
+- Se añadieron pruebas sintéticas originales para contraste negativo/positivo y para comprobar que no se declara resuelto el alcance. No son datos humanos ni validación lingüística externa.
+- Pruebas no ejecutadas en esta sesión; quedan pendientes `npm run typecheck`, `npm run build` y `npm test` en Node >=22.13.

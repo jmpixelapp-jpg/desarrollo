@@ -69,6 +69,8 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.deepEqual(variant.partitions,["development","test","validation"]);
   assert.ok(variant.familyCounts["unicode-scalar"]>0);
   assert.ok(variant.familyCounts["text-unit"]>0);
+  assert.ok(variant.familyCounts["punctuation-mark"]>0);
+  assert.equal(result.version,"0.2.0");
   assert.equal(result.documents[0].textSha256,sha256Utf8(rows[0].text));
   assert.equal(result.gateEffect,"none");
   const output=JSON.stringify(result);
@@ -360,4 +362,33 @@ test("la ruta normal conserva la garantía no autenticada aunque el manifiesto d
   assert.equal(result.resourceReviewStatus,"approved");
   assert.equal(result.reviewAssurance,"caller-attested-not-authenticated");
   assert.equal(result.authenticatedSignerCount,undefined);
+});
+
+
+test("incluye puntuación en los recibos JSONL y declara parcialidad por presupuesto",()=>{
+  const rows=validRows().map(item=>({...item,text:"Texto, con signo? y final."}));
+  const text=jsonl(rows);
+  const result=ingestSourceCorpusJsonlResource(makeResource(text));
+  assert.ok(result.documents.every(item=>item.familyCounts["punctuation-mark"]===3));
+  assert.equal(result.variantResults[0].familyCounts["punctuation-mark"],9);
+  assert.ok(result.documents.every(item=>!item.partialFamilies.includes("punctuation-mark")));
+
+  const partial=ingestSourceCorpusJsonlResource({
+    ...makeResource(text),
+    maxPunctuationMarksPerDocument:1
+  });
+  assert.equal(partial.status,"partial");
+  assert.ok(partial.documents.every(item=>item.familyCounts["punctuation-mark"]===1));
+  assert.ok(partial.documents.every(item=>item.partialFamilies.includes("punctuation-mark")));
+  assert.ok(partial.documents.every(item=>item.extractionStatus==="partial"));
+});
+
+test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource({
+      ...makeResource(jsonl(validRows())),
+      maxPunctuationMarksPerDocument:0
+    }),
+    /maxPunctuationMarksPerDocument/
+  );
 });

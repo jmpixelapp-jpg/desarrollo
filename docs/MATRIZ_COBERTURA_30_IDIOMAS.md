@@ -447,12 +447,3 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
-
-
-## DATA-34 — la puntuación ya forma parte de la familia de extracción trazable
-
-**Código:** batch de adquisición 0.2.0; ingesta JSONL 0.2.0; evaluador gold 0.3.0. **Estado:** implementado / CI pendiente en este cambio.
-
-La familia `punctuation-mark` aparece en los contadores por documento y variante. El lote acepta `maxPunctuationMarks`; la ingesta JSONL acepta `maxPunctuationMarksPerDocument`; gold compara `role + span UTF-16` exactos y propaga el agotamiento del presupuesto como parcialidad. Se añaden pruebas de recuento, exactitud, presupuesto e informe parcial.
-
-Este avance conecta una señal ya extraída con su recibo/medición; no amplía por sí solo la cobertura Unicode ni las convenciones lingüísticas. Las fixtures son sintéticas. No se modifican celdas de idiomas ni las puertas: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30 integral, interpretación BLOQUEADA.

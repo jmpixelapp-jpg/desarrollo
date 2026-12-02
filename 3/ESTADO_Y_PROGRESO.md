@@ -1405,3 +1405,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Integración Área 2→3: **SUCCESS**, workflow [46869724255](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46869724255), commit `cffe3fecacf9ba5721115baa27659b13414e8f6b`. Typecheck/build de ambas áreas, suite de Área 2, auditoría QA y suite de Área 3 correctas; integración real **16/16**.
 - En el workflow global 1→2→3 [46869724249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46869724249), Área 3 pasó typecheck/build, la suite **2227/2227** y las pruebas de integración cruzada **23/23**. El workflow global quedó en **FAILURE** por un fallo independiente en la suite de Área 1: `1/tests/language-candidate-selection.test.mjs` importa `DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS`, export que no existe en el módulo compilado. No se modificó Área 1 por la restricción de propiedad de carpeta.
 - La corrección de los helpers Unicode queda validada por CI de Área 3; la incidencia inicial está documentada arriba y no se oculta.
+
+
+### Ampliación ortográfica del escáner de negación
+
+- Se incorporaron las formas con apóstrofo tipográfico U+2019 para el clítico inglés `n’t` y la elisión negativa francesa `n’`.
+- El clítico inglés conserva la etiqueta de contexto interno; la elisión francesa se reconoce como prefijo declarado. Ninguna de las dos formas se eleva a negación semántica confirmada.
+- Pruebas añadidas para ambas formas y sus offsets exactos. Commits: código `090e8f2942401cf335d2cb44730751c444594f8c`; pruebas `f1298287880f0ddb26cfc8f294444f282a4b8b17`; documentación `ee76dde81f0ed78f5b2abcf1a0f99ae69347111a`.
+- CI de esta ampliación: pendiente de ejecución/resultado al momento de registrar esta entrada.

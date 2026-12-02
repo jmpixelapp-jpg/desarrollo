@@ -82,7 +82,8 @@ export function auditNarrativePropositionScopes(input:{
     !["actual","possible","necessary","desired","obligatory","conditional","reported","undetermined"].includes(r.modality)||
     !["narrator","character","external-source","unspecified"].includes(r.attribution)||
     typeof r.rationale!=="string"||!r.rationale.trim()||r.rationale.length>2000||
-    (r.attributionId!==undefined&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
+    (r.attributionId!==undefined&&!validId(r.attributionId))||
+    ((r.attribution==="character"||r.attribution==="external-source")&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
    readingIds.add(r.readingId);return Object.freeze({...r});
   });
   const readingStatuses=new Set(readings.map((r: PropositionReadingAnnotation)=>r.status));

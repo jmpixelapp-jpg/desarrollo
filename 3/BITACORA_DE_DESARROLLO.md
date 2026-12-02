@@ -1435,3 +1435,6 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La mejora conserva la semántica existente: se exponen todas las menciones descriptivas anteriores dentro del mismo snapshot, sin afirmar que sean antecedentes válidos ni que compartan referente. El límite restringe el tamaño de salida, no la ambigüedad lingüística.
 - Commits: optimización `f7b91bf43a15e724cbf0407436097c2f28fef3c0`; pruebas `c2d7032bc3295e6881698cda10782f8aeec4d36b`, `52af19e5d4fbf3166a6e7a8f411efc7b3b3f0419`.
 - Ejecución local y CI remota pendientes de confirmación.
+
+- Ajuste adicional: el desempate de menciones con los mismos offsets usa comparación ordinal de IDs, no reglas regionales de `localeCompare`, para mantener el orden reproducible entre entornos.
+- Commit de determinismo: `ffde4685008da70524940d34ebeabe2ef9c74982`.

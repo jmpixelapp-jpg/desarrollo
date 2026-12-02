@@ -2244,3 +2244,18 @@ Ambos lotes declaran texto original asistido por IA, escrito directamente en la 
 - Los tests del lote aparecen en los logs: cobertura 30 idiomas (test 848), rechazo de span UTF-16 desplazado (test 849), rechazo de fila ausente (test 851); el cuarto test de IDs duplicados también forma parte de la suite y el conjunto termina 1.172/1.172. La comprobación de IDs duplicados comparte además el test general de validación de la suite.
 - Bloqueos ajenos a esta carpeta: Carpeta 2, una prueba de versión `0.5.0` esperada frente a `0.6.0` real; Carpeta 3, TS1127/otros errores sintácticos por carácter inválido en `src/narrative-event-entity-linking.ts:36`.
 - Resultado: no se modifica código fuera de `1/**`. Carpeta 1 queda con validación independiente PASS en ese commit; la integración global permanece FAILURE. No confundir ambos estados.
+
+
+
+## 2026-12-01 — OWN-BASE-CONTRASTIVE-FOCUS-INDIRECT-QUESTIONS-60
+
+- **Objetivo:** ampliar contenido sintáctico/discursivo original de los 30 idiomas base sin duplicar lotes previos.
+- **Inventario revisado:** se comparó el lote de interrogativas directas negativas/interrogativas y el de tópico–comentario/discurso referido. No se reutilizaron las preguntas directas simples; la nueva familia se limita a interrogativas subordinadas. No había lote específico de foco contrastivo en el inventario.
+- **Datos publicados:** `1/data/own-language-packs/drafts/own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl` — 60 filas: 30 de foco contrastivo y 30 de interrogativas indirectas.
+- **Ficha:** `1/docs/OWN_ORIGINAL_CONTRASTIVE_FOCUS_INDIRECT_QUESTIONS_60.md`.
+- **Soporte:** `1/scripts/verify-own-contrastive-focus-indirect-questions-60.mjs`, `1/tests/own-contrastive-focus-indirect-questions-60.test.mjs` y comando `verify:contrastive-focus-indirect-questions` añadido a `1/package.json`.
+- **Prevalidación de generación:** 60 filas, 30/30 idiomas, IDs únicos, dos por lengua, 23 preguntas de contenido, 7 polares y cero spans incorrectos. Tamaño 97.139 bytes UTF-8.
+- **Publicación:** datos `90832aaf2a3e171f695ce38b85051b8014b20544`; ficha `d3474c507f55e1b15cf8660e2ce4a37bff34d6e1`; verificador `574e3a1a7a5c7ad64798f07dd8ab16039b71ef71`; tests `1e83dbe63af48e14acf17c46f35996fa9571a585`; package `55356298ae675eb0b21aed49ca0584a78e0346d0`.
+- **Pruebas:** añadidos cuatro casos automatizados para cobertura, span de foco desplazado, ID duplicado y elemento interrogativo desplazado. No se ejecutaron Node.js/npm, typecheck, build, suite ni CI en esta sesión.
+- **Estado:** borradores IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado y sin integración a manifiestos/paquetes.
+- **Siguiente paso:** evidencialidad reportativa y reformulación/eco correctivo, 30 registros por familia, tras nueva inspección del inventario.

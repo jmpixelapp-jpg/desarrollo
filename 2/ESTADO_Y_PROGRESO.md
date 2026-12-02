@@ -2022,3 +2022,9 @@ CI [run 46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 ## DATA-54 — lote de 120 escritos, cuatro géneros y 30 idiomas (2026-12-02)
 
 Se añadieron 60 escritos originales independientes al lote DATA-53. El corpus tiene 120 documentos únicos: 30 prosa narrativa, 30 diálogos, 30 descripciones y 30 cartas, uno de cada género por idioma base. El ejecutor exige esa distribución por idioma y procesa cada documento con `acquireSourceText`, registrando métricas sin exponer el texto fuente. Versión del paquete: 0.19.0. Validación CI de esta ampliación pendiente; no se declaran 120 extracciones completas hasta comprobar el workflow.
+
+
+
+### DATA-54 — CI medida
+
+Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743): 30 idiomas, 120 textos únicos, cuatro géneros con 30 documentos cada uno, 120/120 extracciones completas, 0 parciales, 22.530 unidades procesadas, 0 conflictos de escritura/dirección y suite Área 2 1.021/1.021 pass. Typecheck/build Área 2 y auditoría QA 30/97 success. El fallo del workflow global está en el build independiente de Área 3, fuera del alcance de esta carpeta.

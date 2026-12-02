@@ -2378,3 +2378,14 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 La ejecución sobre el commit 66b0327416e39185f8aea08e33517cf99f9e633a confirmó typecheck/build de Carpeta 1 PASS y suite completa 1.436/1.436 PASS, 0 fallos. El verificador aprobó 60 registros, 30/30 idiomas, 30 preguntas negativas evaluativas y 30 afirmativas evidentes; 105.365 bytes UTF-8; SHA-256 40b6774004206acc7d988463ec8ff56f91977b91cc1776998c8966cfc5de486f.
 
 Carpeta 2 también pasó typecheck/build y suite 1.028/1.028. El workflow global terminó en FAILURE por errores TypeScript del build independiente de Carpeta 3; su suite y la integración cruzada se omitieron. La validación de Carpeta 1 se registra por separado.
+
+
+## 2026-12-02 — DATA-77: felicitación y condolencia en 30 idiomas
+
+- Revisión del inventario: disculpa/agradecimiento, saludo/despedida, directivas/peticiones, aceptación/rechazo, advertencia/tranquilización, confirmación y preguntas retóricas ya estaban cubiertos; se evitó repetirlos.
+- Se añadieron 60 borradores originales: 30 felicitaciones por logro y 30 condolencias por duelo con ofrecimiento de compañía, dos por cada idioma base.
+- Datos: `1/data/own-language-packs/drafts/own-original-congratulation-condolence-60-v0.1.0.jsonl`; ficha: `1/docs/OWN_ORIGINAL_CONGRATULATION_CONDOLENCE_60.md`.
+- Verificador: `1/scripts/verify-own-congratulation-condolence-60.mjs`; pruebas: `1/tests/own-congratulation-condolence-60.test.mjs`; comando npm: `verify:congratulation-condolence`.
+- Prevalidación de generación: 60 filas, 30/30 idiomas, 30 por familia, 60 IDs y oraciones únicas, spans UTF-16 de texto/marcador/contexto revisados; 110081 bytes UTF-8.
+- Procedencia: redacción original asistida por IA directamente en lengua objetivo, sin datasets de terceros; estado candidate, no humano/empírico/gold, sin integración. Revisión competente/cultural, derechos y privacidad pendientes. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+- CI de este commit pendiente; no declarar PASS antes de consultar Actions.

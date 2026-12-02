@@ -2562,3 +2562,11 @@ El workflow global terminó en `failure` por errores independientes en Carpeta 2
 - CI #46842562247 confirmó typecheck/build y suite completa de Carpeta 1: 1.436/1.436 PASS, 0 fallos; verificador PASS, SHA-256 40b6774004206acc7d988463ec8ff56f91977b91cc1776998c8966cfc5de486f.
 - El workflow global terminó en FAILURE por errores TypeScript en el build independiente de Carpeta 3; su suite e integración cruzada quedaron omitidas.
 - Procedencia y límites: borradores originales asistidos por IA, sin datasets de terceros; no corpus humano/empírico, no gold, revisión competente/derechos/privacidad pendientes, sin integración funcional. No cambia DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CONTENIDO-30 — DATA-77 felicitación/condolencia (2026-12-02)
+
+- Se añadieron 60 borradores originales asistidos por IA: 30 felicitaciones por logro y 30 condolencias por duelo con ofrecimiento de compañía, cobertura 30/30 idiomas base.
+- Archivos: `data/own-language-packs/drafts/own-original-congratulation-condolence-60-v0.1.0.jsonl`, `docs/OWN_ORIGINAL_CONGRATULATION_CONDOLENCE_60.md`, `scripts/verify-own-congratulation-condolence-60.mjs`, `tests/own-congratulation-condolence-60.test.mjs`; comando `verify:congratulation-condolence`.
+- Prevalidación: 60/60 filas, 30/30 idiomas, IDs/textos únicos, spans UTF-16 exactos; 110081 bytes.
+- Estado: candidate; revisión lingüística/cultural competente, derechos y privacidad pendientes; no corpus humano/empírico, no gold ni integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.

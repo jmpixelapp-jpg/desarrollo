@@ -430,3 +430,8 @@ Se añadió own-original-rhetorical-questions-60-v0.1.0.jsonl: una pregunta ret�
 ## CI confirmada — DATA-76 (2026-12-02)
 
 Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46842562247: typecheck/build y suite de Carpeta 1 PASS (1.436/1.436, cero fallos). El verificador DATA-76 aprobó 60 filas y cobertura 30/30 idiomas, con dos estrategias retóricas. El workflow global falló en el build de Carpeta 3 por errores TypeScript; no son fallos de este lote. Ejemplos IA candidatos, no corpus humano ni gold; revisión competente, derechos y privacidad pendientes.
+
+
+## DATA-77 — Felicitación y condolencia / 60 ejemplos en 30 idiomas
+
+Se incorporó `own-original-congratulation-condolence-60-v0.1.0.jsonl`: una felicitación por logro y una condolencia por duelo con ofrecimiento de compañía por cada uno de los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_CONGRATULATION_CONDOLENCE_60.md`; comando `npm --prefix 1 run verify:congratulation-condolence`. Incluye spans UTF-16 para marcador, contexto y reconocimiento/oferta. Borradores IA, revisión competente/cultural, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos activos.

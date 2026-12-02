@@ -98,7 +98,8 @@
     "verify:counterfactual-hypothetical": "node scripts/verify-own-counterfactual-hypothetical-60.mjs",
     "verify:direct-wh-reason-manner": "node scripts/verify-own-direct-wh-reason-manner-60.mjs",
     "verify:confirmation-tags": "node scripts/verify-own-confirmation-tags-60.mjs",
-    "verify:rhetorical-questions": "node scripts/verify-own-rhetorical-questions-60.mjs"
+    "verify:rhetorical-questions": "node scripts/verify-own-rhetorical-questions-60.mjs",
+    "verify:congratulation-condolence": "node scripts/verify-own-congratulation-condolence-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

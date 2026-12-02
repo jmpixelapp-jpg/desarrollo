@@ -498,3 +498,11 @@
 - La auditoría detectó que el puente comprobaba que las evidencias coincidieran con los campos del snapshot, pero no validaba la forma canónica de `projectId`/`documentId` ni el dominio numérico de `revision`.
 - Corrección: IDs canónicos no vacíos, sin espacios exteriores y de hasta 256 unidades; revisión como entero seguro no negativo. Se agregaron casos sintéticos para espacios exteriores, valores negativos, fraccionarios y fuera del rango seguro.
 - Commits: `a16eb5feb408f3cabe8e4ea0f3dc559573d1e433`, `fc112e942354b6a33b5c9f6205389b94e1e82000`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — validación de revisión y límites Unicode en contexto de acontecimientos
+
+- Auditoría de `narrative-pronoun-event-context.ts`: la validación de evidencias ya protegía los límites UTF-16 frente a cortes de pares sustitutos, pero el snapshot no rechazaba revisiones negativas, fraccionarias o fuera del rango entero seguro.
+- Se añadió la validación de `snapshot.revision` y se documentaron regresiones sintéticas para los tres casos inválidos y para límites Unicode partidos. La prueba Unicode protege una garantía ya existente.
+- Commits: `d871ee3a07ae3ce9f7c1103f38afae5c6865259a`, `8e5d4ba3b93749cfbeaa34920c56935d37cb6013`. Sin ejecución local ni CI confirmado.

@@ -8,6 +8,8 @@ import { promisify } from "node:util";
 import { execFile as execFileCallback } from "node:child_process";
 import { ingestSourceCorpusJsonlResource } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
+import { auditOriginalSourceIntake } from "../scripts/audit-original-source-intake.mjs";
 import {
   decodeStrictUtf8,
   validateSourceCorpusJsonlManifest
@@ -278,6 +280,96 @@ test("el CLI ejecuta el JSONL local, informa revisión pendiente y no sobrescrib
   );
 });
 
+test("el CLI recibe bytes originales en el workspace privado y ejecuta el preflight", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "area2-private-intake-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const workspace = join(directory, "private-intake");
+  const prep = await prepareOriginalSourceIntake({ workspace });
+  assert.equal(prep.baseLanguageCount, 30);
+  assert.equal(prep.targetVariantCount, 97);
+  assert.equal(prep.slotCount, 194);
+
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const language = "es";
+  const variantTag = catalog.packages.get(language).targetVariantTags[0];
+  const rows = createRows(language, variantTag, "El manuscrito original que entra al staging.");
+  const jsonlText = buildJsonl(rows);
+  const bytes = new TextEncoder().encode(jsonlText);
+  const manifest = buildManifest(
+    language, variantTag, bytes, catalog.packages.get(language).targetVariantTags
+  );
+  manifest.resource.relativePath = "corpora/" + variantTag + "/literary-corpus.jsonl";
+  const manifestPath = join(directory, "es-manifest.json");
+  const inputPath = join(directory, "es-original.jsonl");
+  await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+  await writeFile(inputPath, bytes);
+
+  const { stdout, stderr } = await execFile(process.execPath, [
+    SCRIPT_PATH,
+    "--manifest", manifestPath,
+    "--input", inputPath,
+    "--store-private-intake",
+    "--workspace", workspace,
+    "--pretty"
+  ]);
+  assert.equal(stderr, "");
+  const report = JSON.parse(stdout);
+  assert.equal(report.sourceCorpusPersisted, true);
+  assert.equal(report.sourceTextIncluded, false);
+  assert.equal(report.privateIntake.stored, true);
+  assert.equal(report.privateIntake.languageTag, variantTag);
+  assert.equal(report.privateIntake.family, "literary-corpus");
+  assert.equal(report.privateIntake.documentCount, 3);
+  assert.equal(report.privateIntake.meetsStructuralMinimum, true);
+  assert.equal(report.privateIntake.status, "pending-human-review");
+  assert.equal(report.privateIntake.humanAuthorshipAuthenticated, false);
+  assert.equal(report.privateIntake.rightsReviewAuthenticated, false);
+  assert.equal(report.privateIntake.signatureVerificationPerformed, false);
+  assert.equal(report.privateIntake.gateEffect, "none");
+  assert.equal(report.privateIntake.interpretation, "BLOCKED");
+  assert.equal(stdout.includes(rows[0].text), false);
+
+  const slotDirectory = join(workspace, "targets", variantTag, "literary-corpus");
+  const storedBytes = await readFile(join(slotDirectory, "documents.jsonl"));
+  const storedResource = JSON.parse(await readFile(join(slotDirectory, "resource.json"), "utf8"));
+  assert.deepEqual(storedBytes, Buffer.from(bytes));
+  assert.equal(storedResource.languageTag, variantTag);
+  assert.equal(storedResource.family, "literary-corpus");
+  assert.equal(storedResource.review.status, "pending");
+  assert.equal(storedResource.byteLength, bytes.byteLength);
+  assert.equal(storedResource.sha256, report.sourceFingerprintSha256);
+
+  const audit = await auditOriginalSourceIntake({
+    projectId: manifest.projectId,
+    workspace
+  });
+  const slot = audit.slots.find(item =>
+    item.languageTag === variantTag && item.family === "literary-corpus"
+  );
+  assert.equal(audit.receivedSlotCount, 1);
+  assert.equal(audit.pendingHumanReviewSlotCount, 1);
+  assert.equal(audit.structurallyCompleteSlotCount, 1);
+  assert.equal(audit.documentCount, 3);
+  assert.equal(audit.gateEffect, "none");
+  assert.equal(audit.interpretation, "BLOCKED");
+  assert.equal(slot.status, "pending-human-review");
+  assert.equal(slot.documentCount, 3);
+  assert.equal(slot.meetsStructuralMinimum, true);
+
+  await assert.rejects(
+    execFile(process.execPath, [
+      SCRIPT_PATH,
+      "--manifest", manifestPath,
+      "--input", inputPath,
+      "--store-private-intake",
+      "--workspace", workspace
+    ]),
+    error => error && error.code === 2 &&
+      /El slot ya contiene datos/.test(error.stderr)
+  );
+  assert.deepEqual(await readFile(join(slotDirectory, "documents.jsonl")), Buffer.from(bytes));
+});
+
 test("el parser CLI rechaza argumentos duplicados y manifiestos fuera de ruta local", async () => {
   const { parseSourceCorpusJsonlCliArguments } =
     await import("../scripts/ingest-source-corpus-jsonl.mjs");
@@ -288,4 +380,7 @@ test("el parser CLI rechaza argumentos duplicados y manifiestos fuera de ruta lo
   assert.throws(() => parseSourceCorpusJsonlCliArguments([
     "--manifest", "-", "--input", "-"
   ]), /archivo local/);
+  assert.throws(() => parseSourceCorpusJsonlCliArguments([
+    "--manifest", "a.json", "--input", "a.jsonl", "--workspace", "private"
+  ]), /solo se permite con/);
 });

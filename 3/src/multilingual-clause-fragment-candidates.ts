@@ -19,8 +19,9 @@ export interface MultilingualClauseFragmentCandidateReport {
 }
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undefined{
- while(start<end&&/\s/u.test(s.text[start]!))start++;
- while(end>start&&(/\s/u.test(s.text[end-1]!)||[".","!","?","。","！","？","؟","۔","।","॥","…"].includes(s.text[end-1]!)))end--;
+ const edgePunctuation=new Set([".",",",";",":","!","?","。","，","、","；","：","！","？","؟","،","؛","۔","।","॥","…"]);
+ while(start<end&&(/\s/u.test(s.text[start]!)||edgePunctuation.has(s.text[start]!)))start++;
+ while(end>start&&(/\s/u.test(s.text[end-1]!)||edgePunctuation.has(s.text[end-1]!)))end--;
  return end>start?ev(s,start,end):undefined;
 }
 function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{

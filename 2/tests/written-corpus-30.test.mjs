@@ -48,7 +48,7 @@ test("DATA-77 contiene veinte escritos por tag e incorpora un aviso público", a
   assert.equal(new Set(records.map(item => item.sourceId)).size, 1940);
   assert.equal(new Set(records.map(item => item.text)).size, 1940);
   const longFormRecords = records.filter(item => ["original-long-form","original-variant-long-form","original-long-form-2","original-variant-long-form-2"].includes(item.genre));
-  assert.equal(longFormRecords.length, 204);
+  assert.equal(longFormRecords.length, 194);
   assert.equal(new Set(longFormRecords.map(item => item.variantTag)).size, 97);
   const secondLongForms = records.filter(item => item.genre === "original-long-form-2" || item.genre === "original-variant-long-form-2");
   assert.equal(secondLongForms.length, 97);

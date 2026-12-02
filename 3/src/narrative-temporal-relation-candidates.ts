@@ -20,6 +20,8 @@ export interface NarrativeTemporalRelationCandidateReport {
   readonly relations: readonly NarrativeTemporalRelationCandidate[];
   readonly eventsWithTemporalCue: number;
   readonly unresolvedCueCount: number;
+  /** Relaciones creadas cuya interpretación no alcanza el nivel de candidata. */
+  readonly ambiguousRelationCount: number;
   readonly limitations: readonly string[];
 }
 
@@ -229,6 +231,7 @@ export function identifyNarrativeTemporalRelationCandidates(
   const relations: NarrativeTemporalRelationCandidate[] = [];
   const eventIdsWithCue = new Set<string>();
   let unresolvedCueCount = 0;
+  let ambiguousRelationCount = 0;
   for (const cue of temporalSignals) {
     const current = bySentence.get(cue.sentenceIndex);
     if (!current) {
@@ -272,6 +275,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     const isAmbiguous = relation === "unresolved" || competingReferenceEvents ||
       prior.status !== "candidate" || current.status !== "candidate" ||
       hasNegatedPredicate;
+    if (isAmbiguous) ambiguousRelationCount += 1;
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
       referenceEventId: prior.id,
@@ -287,8 +291,10 @@ export function identifyNarrativeTemporalRelationCandidates(
     relations: Object.freeze(relations),
     eventsWithTemporalCue: eventIdsWithCue.size,
     unresolvedCueCount,
+    ambiguousRelationCount,
     limitations: Object.freeze([
       "Solo se proponen relaciones cuando un marcador temporal explícito aparece en una oración con acontecimiento candidato y existe un acontecimiento anterior en el texto.",
+      "unresolvedCueCount cuenta marcadores sin relación interpretable; ambiguousRelationCount cuenta relaciones emitidas que conservan una referencia o etiqueta tentativa, pero no alcanzan estado candidate.",
       "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología. Si existen varios acontecimientos previos, el más cercano se conserva solo como referencia provisional y la relación queda ambigua.",
       "Los marcadores ambiguos o con más de una lectura se conservan como unresolved y no se convierten en orden confirmado.",
       "La presencia de negación en cualquiera de los dos acontecimientos mantiene la relación temporal como ambigua; no se interpreta automáticamente el alcance de la negación.",

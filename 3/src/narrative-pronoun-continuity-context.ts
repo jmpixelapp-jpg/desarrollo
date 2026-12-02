@@ -49,6 +49,8 @@ export function buildNarrativePronounContinuityContext(input: {
     documentCount: number;
     occurrences: NarrativeDocumentContinuityReport["recurringCharacters"][number]["occurrences"];
   }>();
+  const documentByOrder = new Map<number, string>();
+  const orderByDocument = new Map<string, number>();
   for (const item of input.continuity.recurringCharacters) {
     if (!item || item.entityKind !== "character" || typeof item.entityId !== "string" ||
         !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
@@ -77,6 +79,14 @@ export function buildNarrativePronounContinuityContext(input: {
       }
       requireCanonicalId(occurrence.documentId, "occurrence.documentId");
       requireCanonicalId(evidence.projectId, "occurrence.evidence.projectId");
+      const knownDocument = documentByOrder.get(occurrence.documentOrder);
+      const knownOrder = orderByDocument.get(occurrence.documentId);
+      if ((knownDocument !== undefined && knownDocument !== occurrence.documentId) ||
+          (knownOrder !== undefined && knownOrder !== occurrence.documentOrder)) {
+        throw new RangeError("El orden documental debe identificar un único documento y cada documento debe conservar un único orden.");
+      }
+      documentByOrder.set(occurrence.documentOrder, occurrence.documentId);
+      orderByDocument.set(occurrence.documentId, occurrence.documentOrder);
       const key = JSON.stringify([occurrence.documentId, evidence.projectId,
         evidence.revision, evidence.start, evidence.end, evidence.excerpt]);
       if (occurrenceKeys.has(key)) {
@@ -84,6 +94,17 @@ export function buildNarrativePronounContinuityContext(input: {
       }
       occurrenceKeys.add(key);
       occurrenceDocuments.add(occurrence.documentId);
+    }
+    let previousOrder = -1;
+    let previousStart = -1;
+    for (const occurrence of item.occurrences) {
+      if (occurrence.documentOrder < previousOrder ||
+          (occurrence.documentOrder === previousOrder && occurrence.evidence.start < previousStart)) {
+        throw new RangeError("Las apariciones de cada personaje deben conservar el orden documental y textual de origen.");
+      }
+      if (occurrence.documentOrder !== previousOrder) previousStart = -1;
+      previousOrder = occurrence.documentOrder;
+      previousStart = occurrence.evidence.start;
     }
     if (occurrenceDocuments.size !== item.documentCount) {
       throw new RangeError("documentCount no coincide con los documentos únicos de las apariciones.");

@@ -112,7 +112,8 @@
     "verify:ellipsis-proform-substitution": "node scripts/verify-own-ellipsis-proform-substitution-60.mjs",
     "verify:evidential-source-attribution": "node scripts/verify-own-evidential-source-attribution-60.mjs",
     "verify:concession-result-relations": "node scripts/verify-own-concession-result-relations-60.mjs",
-    "verify:temporal-anteriority-posteriority": "node scripts/verify-own-temporal-anteriority-posteriority-60.mjs"
+    "verify:temporal-anteriority-posteriority": "node scripts/verify-own-temporal-anteriority-posteriority-60.mjs",
+    "verify:conditional-unless": "node scripts/verify-own-conditional-unless-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

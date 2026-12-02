@@ -3287,3 +3287,17 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Versión:** paquete Área 2 0.36.0.
 - **Validación:** CI [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), código probado en HEAD `eef8847560d7e80a9da408b152c2b06443de9255`: build/typecheck independiente de Carpeta 2 success; suite 1.031/1.031 pass (0 fail); auditoría QA 30/97 success. El observador procesó 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades de texto, 1.358 textos únicos, 97 segundas narraciones extensas y cero mismatches de escritura/dirección. La prueba integrada validó 194 narraciones largas, dos por cada tag, tres párrafos por documento.
 - **Procedencia y límites:** contenido original asistido por IA, no autoría humana/no gold, sin terceros ni traducción reutilizada; no se elevan G-DATA-30/G-EXTRACT-30, no se habilita intake productivo y no se inicia interpretación. No modificar carpetas 1/ ni 3/.
+
+## 2026-12-02 — DATA-72: una entrada de diario original para los 97 tags
+
+- **Datos añadidos:** 97 entradas de diario originales, una por cada tag: 30 códigos base y 67 variantes regionales. Cada texto tiene dos párrafos, fue redactado directamente en el idioma/tag y no traduce ni reutiliza una entrada previa.
+- **Archivo:** `data/original-written-corpus-30/written-corpus-30-data72.jsonl`, décimo shard del corpus. Nuevos géneros `original-diary-entry` y `original-variant-diary-entry`.
+- **Preflight:** 97 registros, 97 tags, 97 textos únicos, 97 IDs de documento y 97 source IDs únicos; dos párrafos en 97/97 entradas; cero colisiones de texto con el corpus anterior de 1.358 escritos.
+- **Distribución:** 30 entradas base + 67 regionales; partición `development` para las 30 base y `test` para 67 regionales; se mantienen script, dirección, idioma y tag del catálogo.
+- **Nuevo alcance:** 1.455 escritos únicos; 450 base + 1.005 regionales; quince documentos por tag; 1.164 literarios y 291 dialogales. Cada tag suma una entrada de diario además de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas.
+- **Código y pruebas:** el preparador ya consume diez shards, admite los dos géneros de diario, exige quince documentos por tag y calcula `diaryEntryStructure` para 97 entradas, una por tag. La suite lee DATA-72, valida 1.455 documentos/textos/IDs únicos, cobertura 30/67 y dos párrafos por entrada.
+- **Registro maestro:** `registry.json` actualizado a 1.455 escritos, 450 base, 1.005 regionales, 15 por tag, diez shards y 97 diarios.
+- **Documentación:** ficha DATA-72, README de corpus y área, instrucciones P0, estado de Fase 2, matriz de cobertura, índice y esta bitácora.
+- **Versión:** paquete Área 2 0.37.0.
+- **Validación:** CI DATA-72 pendiente de build/typecheck independiente de Carpeta 2, suite completa y auditoría QA 30 idiomas / 97 tags. No declarar los 1.455 documentos procesados hasta obtener esos resultados en el SHA exacto.
+- **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.

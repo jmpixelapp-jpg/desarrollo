@@ -4,6 +4,7 @@ import { gzipSync } from "node:zlib";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs";
 import {
   importCommonVoice,
   parseOptions,
@@ -76,6 +77,14 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     assert.equal(Object.hasOwn(record, "accents"), false);
     assert.equal(JSON.stringify(record).includes("speaker-secret"), false);
     assert.equal(JSON.stringify(record).includes("clip-secret"), false);
+
+    const audit = await auditCommonVoiceCorpus({ inputDirectory: path.join(directory, "out") });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.totalRecords, 1);
+    assert.equal(audit.languagesWithDataCount, 1);
+    assert.equal(audit.languagesWithoutData.length, 29);
+    assert.equal(audit.languageCoveragePercent, 3.33);
+    assert.equal(JSON.stringify(audit).includes("Hola, mundo."), false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

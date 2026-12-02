@@ -2714,3 +2714,10 @@ Todos los registros siguen siendo borradores propios asistidos por IA, con revis
 **Límites y contadores:** corrección localizada ja/th; no equivale a soporte integral 30/30. Fixtures propias, no corpus humano ni gold. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0; interpretación BLOQUEADA.
 
 **Próximo paso:** continuar adquiriendo spans de fuente por idioma/variante allí donde los marcadores ortográficos específicos aún introduzcan cortes falsos, con prueba directa e integración en la ruta del observador.
+
+
+## DATA-37 — corrección detectada por CI (2026-12-01)
+
+El primer typecheck del workflow `46798729273` detectó que el objeto de salida aún devolvía la literal de algoritmo `project-orthographic-and-provisional-lexicon-2026-11`, incompatible con el contrato actualizado a `2026-12`. Se corrigió la literal de retorno para que coincida con el tipo y el nuevo algoritmo. Commit de corrección: `97bb0f705443e9c17f3cfed9b576dc8ea3d64b46`.
+
+El error del primer workflow queda registrado como fallo real, no se oculta. El rerun por el nuevo HEAD debe confirmar typecheck/build/tests; no se declara la corrección validada hasta obtener esos resultados.

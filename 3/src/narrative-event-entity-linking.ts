@@ -203,10 +203,7 @@ export function linkNarrativeEventEntities(input: {
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
   for (const event of events) {
-    const sentenceIndex = events.length > 0
-      ? report.sentences.find(sentence => sentence.evidence.start === event.evidence.start &&
-          sentence.evidence.end === event.evidence.end)?.index
-      : undefined;
+    const sentenceIndex = event.sentenceIndex;
     const sentenceMentions = sentenceIndex === undefined ? [] : (mentionsBySentence.get(sentenceIndex) ?? []);
     for (const mention of sentenceMentions) {
       const e = mention.evidence;

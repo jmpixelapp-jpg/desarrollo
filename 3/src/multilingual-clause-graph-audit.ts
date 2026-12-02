@@ -1,5 +1,5 @@
 import type {DocumentSnapshot} from "./contracts.js";
-import {auditMultilingualClauseRelations,type ClauseRelationAnnotation,type ClauseRelationFinding,type ClauseRelationType} from "./multilingual-clause-relation-audit.js";
+import {auditMultilingualClauseRelations,type ClauseRelationAnnotation,type ClauseRelationFinding} from "./multilingual-clause-relation-audit.js";
 import type {PredicateFrameAnnotation} from "./multilingual-predicate-frame-audit.js";
 
 export const MULTILINGUAL_CLAUSE_GRAPH_AUDIT_VERSION="0.1.0" as const;

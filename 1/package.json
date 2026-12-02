@@ -115,7 +115,8 @@
     "verify:temporal-anteriority-posteriority": "node scripts/verify-own-temporal-anteriority-posteriority-60.mjs",
     "verify:conditional-unless": "node scripts/verify-own-conditional-unless-60.mjs",
     "verify:demonstrative-proximal-distal": "node scripts/verify-own-demonstrative-proximal-distal-60.mjs",
-    "verify:number-singular-plural": "node scripts/verify-own-number-singular-plural-60.mjs"
+    "verify:number-singular-plural": "node scripts/verify-own-number-singular-plural-60.mjs",
+    "verify:four-text-forms": "node scripts/verify-own-four-text-forms-120.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

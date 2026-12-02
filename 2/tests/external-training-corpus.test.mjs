@@ -230,7 +230,7 @@ test("holdout evaluation excludes records assigned to the training partition", (
     for (let index = 0; index < 40; index += 1) {
       const text = (language === "en"
         ? "A quiet library welcomes readers every morning. "
-        : "Una biblioteca tranquila recibe lectores cada mañana. ").repeat(5) + String(index);
+        : "Una biblioteca tranquila recibe lectores cada mañana. ").repeat(7) + String(index);
       records.push({
         schemaVersion: "1.0.0",
         documentId: language + "-split-" + index,

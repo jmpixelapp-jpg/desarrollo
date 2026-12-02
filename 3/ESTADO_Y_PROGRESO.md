@@ -362,3 +362,8 @@
 
 - La auditoría detectó que el adaptador de antecedentes validaba `snapshot.projectId` y `snapshot.documentId` como textos no vacíos, pero no rechazaba espacios exteriores. Ahora ambos pasan por `requireCanonicalId`, alineando el límite de entrada con las evidencias y los IDs de hallazgos/personajes.
 - Se añadieron pruebas sintéticas para revisiones negativas, fraccionarias y superiores al entero seguro. Commits: motor `3971f51eb79d26f906dd1919e429cb0a8b3dd827`; pruebas `eb279ce2ae8d15697d238ebebd35bbc6e353a3012`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — límites Unicode y metadatos de evidencia en enlaces evento-entidad
+
+- Se endureció `narrative-event-entity-linking.ts`: los identificadores de proyecto/documento de cada evidencia deben ser canónicos, y los límites de una mención dentro de una oración no pueden dividir pares sustitutos UTF-16. La validación de fragmento literal se mantiene separada de la validación de límites Unicode para producir errores precisos.
+- Se añadieron pruebas sintéticas para un límite que divide un emoji y para metadatos de proyecto con espacios exteriores. Commits: motor `8ca2b95aba60e1793781baafdda54fd4d56f8492`, ajuste de diagnóstico `c30aee3c75169f8806be2b822ab2a69627a2467f`; pruebas `ea423c7098aa203a0e45dc591c5ab42618d22930`. Pruebas no ejecutadas; CI no confirmado.

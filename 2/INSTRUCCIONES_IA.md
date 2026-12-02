@@ -1,6 +1,16 @@
-> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-74):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-74 agrega una tercera carta de dos párrafos por tag; el corpus alcanza **1.649 escritos únicos, diecisiete por tag (510 base + 1.139 regionales)**. Composición por tag: tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas y dos diarios. Todo el contenido es asistido por IA, no autoría humana, no gold ni certificación dialectal. No usar terceros, no alterar gates humanos y no tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación.
+## CONTINUIDAD INMEDIATA — DATA-75 (2026-12-02)
 
-## CONTINUIDAD INMEDIATA — DATA-74 (2026-12-02)
+DATA-75 incorpora 97 partes de incidencia originales: 30 base y 67 regionales. Cada texto tiene dos párrafos, IDs propios y se redactó directamente para su idioma/tag; no reutiliza traducciones ni semillas compartidas. Preflight: 97/97 tags, textos e IDs únicos.
+
+El preparador incorpora el shard DATA-75, añade la familia separada `structured-report-corpus`, exige dieciocho documentos por tag y reporta `structuredReportStructure` con 97 partes, una por tag. El corpus previsto queda en 1.746 escritos: 540 base y 1.206 regionales. CI DATA-75 está pendiente; no afirmar adquisición procesada hasta comprobar 1.746/1.746 completos y 0 parciales.
+
+Procedencia: contenido original del proyecto asistido por IA, no humano/no gold, sin terceros, sin traducción ni semilla reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no habilitar intake productivo y no iniciar interpretación. Solo trabajar dentro de `2/`; no modificar `1/` ni `3/`.
+
+---
+
+> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-75):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-75 añade un parte de incidencia de dos párrafos por tag; el corpus previsto queda en **1.746 escritos, dieciocho por tag (540 base + 1.206 regionales)**. Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas, dos diarios y un parte. Los textos son originales asistidos por IA, no humanos, no gold ni dialectalmente certificados. No usar terceros, no alterar gates humanos ni tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación. CI DATA-75 pendiente de ejecución.
+
+## HISTORIAL RECIENTE — DATA-74 (2026-12-02)
 
 DATA-74 incorpora 97 terceras cartas originales: 30 base y 67 regionales. Cada texto tiene dos párrafos, IDs propios y se compuso directamente en su idioma/tag, sin traducir ni adaptar cartas previas. Preflight: 97/97 tags, 97 textos únicos, 97 document IDs y source IDs únicos, dos párrafos por carta y cero colisiones con los 1.552 textos anteriores.
 

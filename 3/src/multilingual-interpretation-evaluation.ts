@@ -185,7 +185,7 @@ export function evaluateMultilingualInterpretation(
         (unit.status !== "analyzed" && unit.status !== "abstained") ||
         (unit.goldReviewStatus !== "adjudicated" && unit.goldReviewStatus !== "pending") ||
         !Array.isArray(unit.goldReviewerReferences) ||
-        unit.goldReviewerReferences.some(reference => !validText(reference)) ||
+        unit.goldReviewerReferences.some((reference: unknown) => !validText(reference)) ||
         new Set(unit.goldReviewerReferences).size < 2 ||
         unit.goldAdjudicated !== (unit.goldReviewStatus === "adjudicated") ||
         (unit.status === "abstained" && !validText(unit.abstentionReason))) {
@@ -205,7 +205,7 @@ export function evaluateMultilingualInterpretation(
         record.language !== gold.language || !validText(gold.phenomenon) ||
         !validText(gold.label) || !validOffset(gold.start, gold.end, record.textLengthUtf16) ||
         gold.adjudicated !== true || !Array.isArray(gold.reviewerReferences) ||
-        gold.reviewerReferences.some(reference => !validText(reference)) ||
+        gold.reviewerReferences.some((reference: unknown) => !validText(reference)) ||
         new Set(gold.reviewerReferences).size < 2 ||
         !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon)) ||
         unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated") {

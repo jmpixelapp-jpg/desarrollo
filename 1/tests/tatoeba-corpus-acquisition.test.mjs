@@ -30,6 +30,11 @@ test("el registro de adquisición enumera los 30 idiomas sin códigos duplicados
   assert.equal(tatoeba.languageCodes.length, 30);
   assert.equal(new Set(tatoeba.languageCodes.map((item) => item.base)).size, 30);
   assert.equal(new Set(tatoeba.languageCodes.map((item) => item.iso639_3)).size, 30);
+  const persian = tatoeba.languageCodes.find((item) => item.base === "fa");
+  assert.equal(persian.iso639_3, "fas");
+  assert.equal(persian.tatoebaCode, "pes");
+  assert.equal(persian.tatoebaLanguageName, "Persian (Western/Farsi)");
+  assert.match(persian.mappingNote, /narrower than all Persian varieties/u);
   assert.equal(tatoeba.audioIncluded, false);
 });
 
@@ -198,3 +203,19 @@ test("la adquisición simulada crea JSONL train-only y resumen con hashes sin ll
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
 });
+test("la fuente Tatoeba usa el código individual pes para el objetivo Persian y conserva el código macro fas", async () => {
+  const registry = await loadSourceRegistry();
+  const persian = registry.tatoeba.languageCodes.find((item) => item.base === "fa");
+  const query = buildTatoebaSearchUrl({ languageCode: persian.tatoebaCode ?? persian.iso639_3, license: "CC0 1.0", limit: 1 });
+  assert.equal(query.searchParams.get("lang"), "pes");
+  const result = normalizeTatoebaSentence(
+    sentence({ lang: "pes" }),
+    persian,
+    "2026-12-02T12:00:00.000Z",
+    query
+  );
+  assert.equal(result.reason, null);
+  assert.equal(result.record.languageBase, "fa");
+  assert.equal(result.record.sourceLanguageCode, "pes");
+});
+

@@ -76,3 +76,8 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Validación CI — OWN-BASE-NEGATION-RECIPROCITY-60
 
 Workflow [#46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46807624819): type-check/build Carpeta 1 PASS; suite Carpeta 1 **1192/1192 PASS**, incluidos los cuatro tests nuevos (870–873). Fallo global ajeno en Carpeta 3: `src/narrative-event-entity-linking.ts:36`. Ver `docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md`.
+
+
+## Nuevo lote base — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-reflexive-causative-60-v0.1.0.jsonl`: 30 eventos reflexivos + 30 construcciones causativas, dos registros en cada uno de los 30 idiomas base. Ficha: `docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md`. Verificador: `npm run verify:reflexive-causative`. Borradores IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold ni integración.

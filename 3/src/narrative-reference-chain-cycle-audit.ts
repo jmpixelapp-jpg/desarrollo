@@ -52,10 +52,10 @@ export function auditNarrativeReferenceChainCycles(input:{readonly chains:Narrat
  for(const root of [...nodes].sort()){
   if(visited.has(root))continue;
   const stack:{node:string;next:number;neighbors:string[]}[]=[{node:root,next:0,neighbors:adjacency.get(root)??[]}];visited.add(root);
-  while(stack.length){const top=stack[stack.length-1];if(top.next<top.neighbors.length){const next=top.neighbors[top.next++];if(!visited.has(next)){visited.add(next);stack.push({node:next,next:0,neighbors:adjacency.get(next)??[]});}}else{finish.push(top.node);stack.pop();}}
+  while(stack.length){const top=stack[stack.length-1]!;if(top.next<top.neighbors.length){const next=top.neighbors[top.next++];if(!visited.has(next)){visited.add(next);stack.push({node:next,next:0,neighbors:adjacency.get(next)??[]});}}else{finish.push(top.node);stack.pop();}}
  }
  const assigned=new Set<string>(),components:string[][]=[];
- for(let i=finish.length-1;i>=0;i--){const root=finish[i];if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);while(stack.length){const node=stack.pop()!;component.push(node);for(const next of reverse.get(node)??[]){if(!assigned.has(next)){assigned.add(next);stack.push(next);}}}component.sort();components.push(component);}
+ for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);while(stack.length){const node=stack.pop()!;component.push(node);for(const next of reverse.get(node)??[]){if(!assigned.has(next)){assigned.add(next);stack.push(next);}}}component.sort();components.push(component);}
  const cycles:NarrativeReferenceChainCycle[]=[];
  for(const component of components){const members=new Set(component);const internal=edges.filter(e=>members.has(e.source)&&members.has(e.target));if(component.length>1||internal.some(e=>e.source===e.target)){cycles.push(Object.freeze({entityIds:Object.freeze(component),claimIds:Object.freeze(internal.map(e=>e.claim.claimId).sort()),cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}));}}
  cycles.sort((a,b)=>a.entityIds[0].localeCompare(b.entityIds[0]));

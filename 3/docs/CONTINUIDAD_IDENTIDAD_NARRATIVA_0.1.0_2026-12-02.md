@@ -25,12 +25,12 @@ El módulo no modifica ni fusiona registros fuente, no deduce identidad a partir
 
 ## Pruebas
 
-Cinco grupos de pruebas sintéticas:
+Seis grupos de pruebas sintéticas:
 1. Conexión basada solo en decisión `same-entity` y conservación de IDs fuente.
 2. Detección de contradicción `different-entities` dentro de una ruta aceptada.
 3. Conservación de decisiones `undetermined` como pendientes.
 4. Rechazo de personajes no inventariados.
-5. Rechazo de pares duplicados.
+5. Rechazo de pares duplicados.\n6. Rechazo de IDs duplicados y extremos documentales incompatibles.
 
 Fixtures originales sintéticos; no son datos humanos ni validación lingüística.
 

@@ -2151,4 +2151,4 @@ El cuarto shard `written-corpus-30-data66.jsonl` ya está publicado. El preparad
 
 Procedencia: creación original asistida por IA, no humana/no gold y sin terceros. Las cartas regionales son borradores propios; no certifican dialectos ni hablantes nativos. G-DATA-30/G-EXTRACT-30 sin cambios; interpretación BLOQUEADA.
 
-**CI DATA-66:** pendiente de verificación para el HEAD que combina los cuatro shards, runner y suite actualizados.
+**CI DATA-66:** run [46837540784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46837540784) confirmó 873/873 escritos completos, 0 parciales, 201.338 unidades, 0 discrepancias de escritura/dirección, 1.026/1.026 pruebas Área 2, typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3; sus pruebas e integración fueron omitidas. No se modificó esa carpeta.

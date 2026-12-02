@@ -1,0 +1,46 @@
+# Regresión del puente de formas verbales y marcos predicativos (30 códigos)
+
+## Objetivo
+
+Verificar que el puente `bridgeMultilingualVerbalCandidatesToFrames` conserva la evidencia de origen y alinea spans verbales superficiales con spans predicativos suministrados explícitamente en los 30 códigos base admitidos por COMPRENSIÓN-30.
+
+## Cobertura añadida
+
+La prueba `tests/multilingual-verb-frame-bridge-30-languages.test.mjs` contiene un ejemplo sintético por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+
+Comprueba:
+- que el inventario superficial encuentre el lexema de prueba y el puente produzca una coincidencia exacta de span;
+- que los offsets y extractos se correspondan con el snapshot original;
+- que la procedencia siga marcada como `synthetic-test`;
+- que ninguna coincidencia sintética se contabilice como anotación humana;
+- que el estado del puente siga siendo `annotation-alignment-only-not-predicate-validation`.
+
+## Cómo ejecutar
+
+Desde `3/`:
+
+```sh
+npm test -- --test-name-pattern="30 language codes|30-code sample matrix"
+```
+
+La suite completa se ejecuta con:
+
+```sh
+npm test
+```
+
+## Interpretación correcta de resultados
+
+Esta regresión es una prueba de integración del software con ejemplos escritos para los 30 códigos. **No es un corpus de referencia, no es validación por hablantes y no demuestra comprensión lingüística en ninguno de los 30 idiomas.**
+
+El puente solo compara la posición de un candidato superficial con una anotación predicativa explícita. No descubre por sí mismo:
+- si la forma candidata funciona como verbo en ese contexto;
+- quién realiza la acción, quién la recibe o qué participantes están implícitos;
+- relaciones sintácticas, flexión, lema, tiempo, aspecto, modo o voz;
+- sentido contextual, referencia, causalidad, intención o verdad de la proposición.
+
+Para elevar la cobertura a comprensión evaluada hacen falta textos de origen, anotaciones revisadas por hablantes competentes, criterios por fenómeno y métricas por idioma. Los casos sintéticos deben permanecer separados de ese conjunto de evaluación.
+
+## Estado de ejecución
+
+La prueba se ha añadido al repositorio, pero no se declara ejecutada ni aprobada hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.

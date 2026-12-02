@@ -722,3 +722,7 @@
 - El ajuste afecta solo al texto sintético de prueba; no añade cobertura morfológica.
 - Commit: b1206d5144f150e2b742b6e556598d1a4cafe95c. CI del nuevo commit pendiente.
 
+- Segunda revisión de CI: el fixture que debía comprobar que un acontecimiento futuro se excluye aún contenía «encendió», forma no reconocida por el léxico español inicial. Se sustituyó también por «abrió» para que el tercer acontecimiento exista realmente en el informe y la prueba mida el límite temporal previsto.
+- El primer test de referencias competidoras ya pasó en la ejecución posterior a la primera corrección; el fallo restante se limitó al fixture del acontecimiento futuro. Nueva CI pendiente.
+- Commit correctivo: 490fd0ba51751c580e048a34e12fc8621722200c.
+

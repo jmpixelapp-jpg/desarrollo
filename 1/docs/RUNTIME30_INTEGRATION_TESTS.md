@@ -110,3 +110,17 @@ Siguientes acciones: ampliar controles negativos, ambiguos y mixtos; probar tags
 El snapshot documental `20a13fbb23501a224e161330a32f867a14fd1dac` activó [Cross-area contract integration #4319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46774137211), que concluyó `failure` por un error de sintaxis externo a Carpeta 1: `3/tests/character-motivation-goal-alignment-audit.test.mjs:73`, `SyntaxError: missing ) after argument list`. En ese workflow, Área 1 volvió a pasar **1112/1112**, Área 2 **932/932** y la integración cruzada **22/22**; Área 3 registró **1375/1376** y un fallo de carga del módulo. No se modificó ninguna ruta fuera de `1/` para corregirlo.
 
 La validación integral verde del commit de código [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) sigue siendo evidencia válida para el runtime y las pruebas de Área 1 (workflow #4306 `success`). La CI posterior #4319 no debe presentarse como verde ni atribuirse al cambio de Carpeta 1. El estado global de `main` queda pendiente de que Área 3 repare y vuelva a validar ese test.
+
+## Extensión a variantes catalogadas — CI #46802028793 (2026-12-02)
+
+Se añadió al archivo `tests/runtime-30-integration.test.mjs` un test integrado sobre `LANGUAGE_CATALOG`: verifica 30 tags base + 67 variantes = 97 tags únicos. Para cada tag, reutiliza una muestra sintética propia del idioma base y ejecuta el documento canónico en granularidad `word` y `sentence`.
+
+Por cada recorrido se exige:
+- estado `complete`, bloque completo y cero omisiones/huecos;
+- tag declarado idéntico al solicitado;
+- `requestedTag === resolvedTag` y `resolution === exact` (sin fallback);
+- reconstrucción literal del texto y spans UTF-16 contiguos comprobados con `slice()`.
+
+**CI del commit** `711df27e8628c8e06c1088b5ca27d846c596a5fe`: [workflow #46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793). Typecheck/build de Carpeta 1: **success**. Suite completa de Carpeta 1: **success**.
+
+**Límite explícito:** se reutiliza una muestra sintética del idioma base para cada tag asociado. Esto prueba que el pipeline acepta y resuelve exactamente el locale catalogado y conserva texto/offsets; no demuestra diferencias dialectales, gramática regional, corpus humano, precisión gold ni aceptación RUNTIME-30. Las 67 variantes siguen pendientes de revisión lingüística específica y fixtures regionales propios.

@@ -109,3 +109,14 @@ Se amplió el recolector de evidencia candidata:
 ## Evidencia adicional por variante — LNG-003F.1
 
 El recolector de variantes pasa de 6/67 a **8/67 etiquetas regionales evaluadas** al añadir `zh-Hans` y `zh-Hant`. Se reconocen quince caracteres contrastivos propios por forma ortográfica, con spans literales y offsets UTF-16. El resultado no infiere `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` ni `zh-HK`. Se mantienen `language.tag = und` y la abstención ante texto con ambas formas. Pruebas nuevas incorporadas; CI pendiente. RUNTIME-30 sigue en progreso y no se cierra.
+
+
+## Subcapacidad runtime — auditoría estructural de controles bidi (2026-12-02)
+
+- **Código:** `src/unicode-script-profile.ts`; integrada en la salida existente `profileUnicodeScriptAndDirection(...).direction.controlAudit`.
+- **Comportamiento:** cuenta LRM/RLM/ALM; empareja aperturas de embedding/override con PDF; empareja LRI/RLI/FSI con PDI; detecta cierres sin apertura y aperturas que quedan abiertas al final del bloque.
+- **Evidencia:** errores y offsets absolutos UTF-16; no reescribe texto, no corrige controles y no implementa el algoritmo UBA visual.
+- **Pruebas añadidas:** cuatro casos a `tests/unicode-script-profile.test.mjs`; el archivo pasa de 17 a 21 tests declarados.
+- **Commits:** implementación `1c3f558e761dcb70d6cdee29f4ae2bd7afff572c`; pruebas `ebcb42bc9da0e935220959d68705e9b3be871f2b`.
+- **CI:** workflow #46801123633 en ejecución al registrar esta nota. Typecheck/build y suite deben observarse antes de declarar PASS.
+- **Límite de aceptación:** esta mejora es una subcapacidad del perfil Unicode; no cierra RUNTIME-30 ni sustituye UBA, pruebas de bidi visual o validación por idioma/variante.

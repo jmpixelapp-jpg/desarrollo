@@ -3239,3 +3239,11 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Documentación:** ficha DATA-68, README, instrucciones, estado, plan de continuidad y registro.
 - **Validación:** CI pendiente; no declarar completos los 1.067 documentos hasta confirmar typecheck/build, suite y auditoría QA del commit final.
 - **Límites:** textos originales asistidos por IA, no humanos/no gold, sin terceros; no cambian G-DATA-30/G-EXTRACT-30; interpretación bloqueada. No modificar 1/ ni 3/.
+
+## CI DATA-68 — resultado confirmado (2026-12-02)
+
+- **Workflow Área 2→3:** [#46841376213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46841376213), commit `349db526b31e2eb1e83e0693806742dc88d01345`.
+- **Carpeta 2:** typecheck/build success; suite de pruebas success; auditoría QA 30/97 success.
+- **Workflow global:** failure por build independiente de Carpeta 3; suite de Carpeta 3 e integración 2→3 omitidas.
+- **Resultado:** la adquisición DATA-68 queda validada técnicamente dentro de Carpeta 2; no se atribuye el fallo de otra carpeta a este lote.
+- **Límite:** contenido original asistido por IA, no humano/no gold; sin efecto sobre G-DATA-30/G-EXTRACT-30; interpretación bloqueada.

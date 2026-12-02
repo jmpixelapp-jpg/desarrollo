@@ -42,8 +42,12 @@ export function bridgeMultilingualEventsToParticipants(input:{
  if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
+ const eventReport=events as NarrativeEventEntityLinkReport & Partial<Pick<DocumentSnapshot,"projectId"|"documentId"|"revision">>;
  if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||!validId(projectId)||!validId(documentId)||!Number.isSafeInteger(revision)||revision<0||
-  snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision)
+  snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision||
+  (eventReport.projectId!==undefined&&eventReport.projectId!==snapshot.projectId)||
+  (eventReport.documentId!==undefined&&eventReport.documentId!==snapshot.documentId)||
+  (eventReport.revision!==undefined&&eventReport.revision!==snapshot.revision))
   throw new TypeError("El informe de dependencias no contiene identidad de snapshot válida.");
  for(const d of deps.links){
   if(!d||!validId(d.mentionId)||!validId(d.entityId)||!validId(d.propositionId)||!validId(d.participantId)||

@@ -144,3 +144,12 @@ test("exposes different surface forms under one upstream ID without treating the
   assert.ok(result.limitations.some(item => item.includes("no contiene atributos semánticos")));
   assert.ok(result.limitations.some(item => item.includes("no demuestra identidad")));
 });
+
+test("exposes the project identity even when no character recurs", () => {
+  const result = run([
+    doc("single-document", "Una escena.", [])
+  ]);
+  assert.equal(result.projectId, "p");
+  assert.deepEqual(result.recurringCharacters, []);
+  assert.ok(Object.isFrozen(result));
+});

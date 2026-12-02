@@ -114,6 +114,11 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
       "--language=es",
       "--locale=fr"
     ]), /no corresponde al idioma base/u);
+    assert.throws(() => parseOptions([
+      "--input=" + path.join(directory, "train.tsv"),
+      "--language=es",
+      "--locale=es"
+    ]), /Debe confirmar explícitamente/u);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

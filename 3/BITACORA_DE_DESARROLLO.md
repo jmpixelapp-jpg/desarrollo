@@ -1438,3 +1438,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - Ajuste adicional: el desempate de menciones con los mismos offsets usa comparación ordinal de IDs, no reglas regionales de `localeCompare`, para mantener el orden reproducible entre entornos.
 - Commit de determinismo: `ffde4685008da70524940d34ebeabe2ef9c74982`.
+
+
+## 2026-12-02 — validación escalable de rangos de antecedentes pronominales
+
+- El adaptador comprobaba cada aparición candidata contra todas las anteriores para detectar rangos solapados. Con miles de candidatos para un pronombre, ese control podía crecer cuadráticamente.
+- Se sustituyó por una validación de intervalos ordenados: conserva los candidatos en su orden original, ordena una lista auxiliar de rangos y detecta solapamientos en una pasada.
+- Se añadió una regresión para garantizar que el orden de candidatos no cambie y que los rangos solapados sigan siendo rechazados.
+- No se añade compatibilidad gramatical inferida: género, número, persona y función sintáctica siguen sin evaluarse hasta disponer de anotaciones morfológicas explícitas y reglas revisadas por idioma.
+- Commits: implementación `b631af9d1a7ba33c8098b4f14be08e18e30ac57b`; prueba `476bf113d1faf1c81cc9b0345aa7023d866fe219`.
+- Ejecución local y CI remota pendientes de confirmación.

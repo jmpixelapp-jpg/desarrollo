@@ -173,9 +173,6 @@ function adaptFinding(
     if (seen.has(candidate.entityId)) throw new RangeError("El hallazgo repite un candidato de personaje.");
     seen.add(candidate.entityId);
     const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
-    if (seenMentionRanges.some(range => mentionEvidence.start < range.end && mentionEvidence.end > range.start)) {
-      throw new RangeError("Dos identidades candidatas reclaman la misma aparición textual o rangos de aparición textual solapados.");
-    }
     seenMentionRanges.push({ start: mentionEvidence.start, end: mentionEvidence.end });
     const candidatePronounEvidence = adaptEvidence(
       candidate.pronounEvidence, snapshot, "candidate.pronounEvidence"
@@ -201,6 +198,15 @@ function adaptFinding(
       grammaticalCompatibility: "not-assessed" as const
     }));
   }
+  // Comprobar solapamientos después de ordenar los rangos evita el escaneo cuadrático
+  // cuando un pronombre tiene muchos candidatos nominales.
+  seenMentionRanges.sort((a, b) => a.start - b.start || a.end - b.end);
+  for (let rangeIndex = 1; rangeIndex < seenMentionRanges.length; rangeIndex += 1) {
+    if (seenMentionRanges[rangeIndex].start < seenMentionRanges[rangeIndex - 1].end) {
+      throw new RangeError("Dos identidades candidatas reclaman la misma aparición textual o rangos de aparición textual solapados.");
+    }
+  }
+
   if (value.candidateStatus === "single-candidate") {
     if (raw.status !== "candidate" || candidates.length !== 1) {
       throw new RangeError("single-candidate exige un único candidato y status candidate.");

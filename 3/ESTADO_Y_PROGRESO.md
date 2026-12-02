@@ -191,3 +191,11 @@
 - Pruebas sintéticas añadidas para los tres desajustes de cardinalidad y para evidencia de revisión ajena.
 - Commits: implementación `778f4755cac8f93ab45ae72b4430a54caab748f9`; pruebas `9d0d7a1948684d2a37e381435e7dbeffc2a39f5b`.
 - No se afirma resolución de correferencia: la recurrencia documental sigue siendo contexto, no prueba de identidad antecedente. Pruebas/CI pendientes de ejecución.
+
+
+## 2026-12-02 — colisión de identidad en menciones candidatas pronominales
+
+- La auditoría del adaptador encontró que dos IDs de personaje distintos podían reclamar exactamente el mismo rango de mención nominal para un mismo pronombre. Aunque la referencia se mantuviera ambigua, esa colisión hacía que una sola aparición textual pareciera pertenecer simultáneamente a dos identidades sin una señal explícita de conflicto.
+- El adaptador ahora rechaza rangos de mención idénticos atribuidos a candidatos distintos, además de conservar la validación previa de IDs de entidad repetidos y evidencia exacta del snapshot.
+- Se añadió una prueba sintética de regresión con dos identidades candidatas que reclaman el mismo fragmento.
+- Commits: implementación `3006548`; prueba `c9a533b`. No se ha ejecutado la suite en este entorno ni se ha confirmado CI; validación pendiente. La correferencia sigue sin confirmarse.

@@ -105,3 +105,7 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Morfología y sintaxis originales para 30 idiomas — 2026-12-01
 
 `own-original-morphology-syntax-120-v0.1.0.jsonl` incorpora 120 registros nuevos: cuatro por idioma base (paradigma/estrategia de número, derivación/composición, cláusula simple y relación subordinada-principal). Contiene ejemplos compuestos directamente en cada lengua y spans sintácticos con offsets UTF-16. Material original asistido, fuera de manifiestos, no empírico ni gold; revisión nativa y de derechos pendiente. Detalle, cobertura, bytes y SHA-256: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`.
+
+## Variación léxica contextual para 67 tags — OWN-REGIONAL-LEXICAL-67
+
+`own-regional-lexical-variation-67-v0.1.0.jsonl` contiene 67 entradas originales, una por cada tag regional adicional. Cada fila incluye lema, forma observada en contexto, glosa, categoría gramatical candidata y oración escrita directamente en la lengua objetivo. Las diferencias regionales son hipótesis candidatas, no normas certificadas; los términos no se describen como exclusivos sin evidencia. Borrador IA pendiente de revisión nativa/regional, derechos y privacidad; no empírico, no gold y fuera de manifiestos. Ver `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.

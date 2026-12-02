@@ -520,3 +520,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-92 — Deixis demostrativa proximal y distal (2026-12-02)
 
 `own-original-demonstrative-proximal-distal-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 referencias proximales y 30 distales. Ver `docs/OWN_ORIGINAL_DEMONSTRATIVE_PROXIMAL_DISTAL_60.md`; ejecutar `npm --prefix 1 run verify:demonstrative-proximal-distal`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-93 — Número gramatical singular y plural (2026-12-02)
+
+`own-original-number-singular-plural-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 referencias singulares y 30 plurales. Ver `docs/OWN_ORIGINAL_NUMBER_SINGULAR_PLURAL_60.md`; ejecutar `npm --prefix 1 run verify:number-singular-plural`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

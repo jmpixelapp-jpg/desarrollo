@@ -1,43 +1,60 @@
 import type { NarrativeLanguageCode, NarrativeSourceSnapshot } from "./source-surface-observations.js";
 
 export type SourceDigitSystem = "ascii" | "arabic-indic" | "extended-arabic-indic" |
-  "devanagari" | "bengali" | "tamil" | "thai" | "fullwidth";
+  "devanagari" | "bengali" | "tamil" | "thai" | "fullwidth" | "cjk-ideographic";
+export type SourceNumericSystem = SourceDigitSystem;
 
 export interface SourceNumericCandidate {
   readonly start: number;
   readonly end: number;
   readonly surface: string;
   readonly ordinal: number;
+  /** Decimal digits only; ideographic number symbols are counted separately. */
   readonly digitCount: number;
+  readonly ideographicNumeralCount: number;
+  readonly numericSymbolCount: number;
   readonly separatorCount: number;
+  /** @deprecated Use numericSystems; retained for wire compatibility. */
   readonly digitSystems: readonly SourceDigitSystem[];
+  readonly numericSystems: readonly SourceNumericSystem[];
   readonly mixedDigitSystems: boolean;
 }
 export interface SourceNumericObservationOptions { readonly maxCandidates?: number; }
 export interface SourceNumericObservationResult {
   readonly extractor: "narrative-intelligence/source-numeric-observations";
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
   readonly declaredLanguage: NarrativeLanguageCode;
   readonly status: "complete" | "partial";
   readonly processedTextUnits: number;
+  /** Count of decimal digits only. */
   readonly digitCount: number;
+  readonly ideographicNumeralCount: number;
+  readonly numericSymbolCount: number;
   readonly candidates: readonly SourceNumericCandidate[];
+  /** @deprecated Use countsByNumericSystem; retained for wire compatibility. */
   readonly countsByDigitSystem: Readonly<Record<SourceDigitSystem, number>>;
+  readonly countsByNumericSystem: Readonly<Record<SourceNumericSystem, number>>;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
 }
 interface DigitRange { readonly system: SourceDigitSystem; readonly start: number; readonly end: number; }
+type NumericSymbolKind = "decimal-digit" | "ideographic-numeral";
+interface NumericSymbol {
+  readonly width: number;
+  readonly system: SourceDigitSystem;
+  readonly kind: NumericSymbolKind;
+}
 
 const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
   "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
   "ro", "cs", "th", "da", "no", "ta"
 ]);
-/** Ocho bloques explícitos; no pretende representar toda la categoría Unicode Nd. */
+/** Explicit decimal blocks used by this original extractor; not all Unicode Nd. */
 const DIGIT_RANGES: readonly DigitRange[] = Object.freeze([
   { system: "ascii", start: 0x0030, end: 0x0039 },
   { system: "arabic-indic", start: 0x0660, end: 0x0669 },
@@ -48,12 +65,18 @@ const DIGIT_RANGES: readonly DigitRange[] = Object.freeze([
   { system: "thai", start: 0x0e50, end: 0x0e59 },
   { system: "fullwidth", start: 0xff10, end: 0xff19 }
 ]);
-/** Solo se admite dentro de una secuencia y cuando a continuación hay otro dígito. */
+/** Numeral characters used by Chinese and Japanese writing; no value conversion. */
+const CJK_IDEOGRAPHIC_NUMERALS: ReadonlySet<number> = new Set([
+  0x3007, // 〇
+  ...Array.from("零一二三四五六七八九十百千万億兆两兩廿卅卌皕壹贰貳叁參三肆伍陸柒捌玖拾佰仟萬亿弐", ch => ch.codePointAt(0)!),
+  ...Array.from("壱弐参", ch => ch.codePointAt(0)!)
+]);
+/** Separators remain inside a candidate only between recognized numeric symbols. */
 const NUMERIC_SEPARATORS: ReadonlySet<number> = new Set([
   0x002c, 0x002e, 0x002d, 0x002f, 0x003a, 0x066b, 0x066c, 0x00a0, 0x2009, 0x202f
 ]);
 
-export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.1.0" as const;
+export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.2.0" as const;
 export const DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES = 100_000;
 export const MAX_SOURCE_NUMERIC_CANDIDATES = 250_000;
 export const MAX_SOURCE_NUMERIC_TEXT_UNITS = 2_000_000;
@@ -95,18 +118,20 @@ function validateSnapshot(value: unknown): asserts value is NarrativeSourceSnaps
     throw new TypeError("title no es válido.");
 }
 function codePointWidth(codePoint:number):number{return codePoint>0xffff?2:1;}
-function readDigitAt(text:string,offset:number):{readonly width:number;readonly system:SourceDigitSystem}|null{
+function readNumericSymbolAt(text:string,offset:number,language:NarrativeLanguageCode):NumericSymbol|null{
   if(offset<0||offset>=text.length)return null;
   const codePoint=text.codePointAt(offset);if(codePoint===undefined)return null;
   for(const range of DIGIT_RANGES)if(codePoint>=range.start&&codePoint<=range.end)
-    return {width:codePointWidth(codePoint),system:range.system};
+    return {width:codePointWidth(codePoint),system:range.system,kind:"decimal-digit"};
+  if((language==="zh"||language==="ja")&&CJK_IDEOGRAPHIC_NUMERALS.has(codePoint))
+    return {width:codePointWidth(codePoint),system:"cjk-ideographic",kind:"ideographic-numeral"};
   return null;
 }
-function emptyDigitCounts():Record<SourceDigitSystem,number>{
-  return {ascii:0,"arabic-indic":0,"extended-arabic-indic":0,devanagari:0,bengali:0,tamil:0,thai:0,fullwidth:0};
+function emptyNumericCounts():Record<SourceNumericSystem,number>{
+  return {ascii:0,"arabic-indic":0,"extended-arabic-indic":0,devanagari:0,bengali:0,tamil:0,thai:0,fullwidth:0,"cjk-ideographic":0};
 }
 
-/** Obtiene spans literales; no convierte ni interpreta fechas, horas, importes o cantidades. */
+/** Obtiene spans numéricos literales; nunca convierte ni interpreta sus valores. */
 export function observeNarrativeNumericSequences(
   snapshotValue:unknown,
   optionsValue:SourceNumericObservationOptions={}
@@ -119,51 +144,57 @@ export function observeNarrativeNumericSequences(
   if(typeof requestedMax!=="number"||!Number.isSafeInteger(requestedMax)||
      requestedMax<1||requestedMax>MAX_SOURCE_NUMERIC_CANDIDATES)
     throw new RangeError("maxCandidates debe estar entre 1 y "+MAX_SOURCE_NUMERIC_CANDIDATES+".");
-  const snapshot=snapshotValue,candidates:SourceNumericCandidate[]=[],counts=emptyDigitCounts();
-  let digitCount=0,offset=0,pendingStart:number|null=null;
+  const snapshot=snapshotValue,candidates:SourceNumericCandidate[]=[],counts=emptyNumericCounts();
+  let digitCount=0,ideographicNumeralCount=0,numericSymbolCount=0,offset=0,pendingStart:number|null=null;
   while(offset<snapshot.text.length){
-    const firstDigit=readDigitAt(snapshot.text,offset);
-    if(!firstDigit){
+    const firstSymbol=readNumericSymbolAt(snapshot.text,offset,snapshot.language);
+    if(!firstSymbol){
       const cp=snapshot.text.codePointAt(offset);if(cp===undefined)break;
       offset+=codePointWidth(cp);continue;
     }
     if(candidates.length>=requestedMax){pendingStart=offset;break;}
-    const start=offset;let cursor=offset,candidateDigitCount=0,separatorCount=0;
-    const systems=new Set<SourceDigitSystem>();
+    const start=offset;let cursor=offset,candidateDigitCount=0,candidateIdeographicCount=0,separatorCount=0;
+    const systems=new Set<SourceNumericSystem>();
     while(cursor<snapshot.text.length){
-      const digit=readDigitAt(snapshot.text,cursor);
-      if(digit){
-        systems.add(digit.system);counts[digit.system]++;digitCount++;candidateDigitCount++;
-        cursor+=digit.width;continue;
+      const symbol=readNumericSymbolAt(snapshot.text,cursor,snapshot.language);
+      if(symbol){
+        systems.add(symbol.system);counts[symbol.system]++;numericSymbolCount++;
+        if(symbol.kind==="decimal-digit"){digitCount++;candidateDigitCount++;}
+        else {ideographicNumeralCount++;candidateIdeographicCount++;}
+        cursor+=symbol.width;continue;
       }
       const cp=snapshot.text.codePointAt(cursor);if(cp===undefined)break;
       const width=codePointWidth(cp);
-      if(NUMERIC_SEPARATORS.has(cp)&&readDigitAt(snapshot.text,cursor+width)){
+      if(NUMERIC_SEPARATORS.has(cp)&&readNumericSymbolAt(snapshot.text,cursor+width,snapshot.language)){
         separatorCount++;cursor+=width;continue;
       }
       break;
     }
-    const digitSystems=Object.freeze([...systems]);
+    const numericSystems=Object.freeze([...systems]);
     candidates.push(Object.freeze({
       start,end:cursor,surface:snapshot.text.slice(start,cursor),ordinal:candidates.length+1,
-      digitCount:candidateDigitCount,separatorCount,digitSystems,mixedDigitSystems:digitSystems.length>1
+      digitCount:candidateDigitCount,ideographicNumeralCount:candidateIdeographicCount,
+      numericSymbolCount:candidateDigitCount+candidateIdeographicCount,separatorCount,
+      digitSystems:numericSystems,numericSystems,mixedDigitSystems:numericSystems.length>1
     }));
     offset=cursor;
   }
   const partial=pendingStart!==null;
   const warnings=[
     "Las secuencias son candidatos literales; no se interpretan como fechas, horas, importes, cantidades, edades, medidas ni valores.",
-    "El reconocimiento usa ocho bloques decimales explícitos y no representa toda la categoría Unicode Nd.",
-    "Los separadores solo se conservan cuando quedan entre dos dígitos reconocidos; no se añaden signos iniciales ni finales."
+    "Los dígitos decimales cubren ocho bloques explícitos, no toda la categoría Unicode Nd.",
+    "Para chino y japonés se reconocen símbolos numéricos ideográficos como secuencias candidatas; no se convierten a valores ni se desambiguan lexicalmente.",
+    "Los separadores solo se conservan cuando quedan entre dos símbolos numéricos reconocidos; no se añaden signos iniciales ni finales."
   ];
   if(candidates.some(item=>item.mixedDigitSystems))
-    warnings.push("Se encontró al menos una secuencia con sistemas de dígitos mezclados; se preservó sin convertirla.");
+    warnings.push("Se encontró al menos una secuencia con sistemas numéricos mezclados; se preservó sin convertirla.");
   return Object.freeze({
     extractor:"narrative-intelligence/source-numeric-observations",
     version:SOURCE_NUMERIC_OBSERVATIONS_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,
     revision:snapshot.revision,declaredLanguage:snapshot.language,status:partial?"partial":"complete",
-    processedTextUnits:pendingStart??snapshot.text.length,digitCount,candidates:Object.freeze(candidates),
-    countsByDigitSystem:Object.freeze({...counts}),
+    processedTextUnits:pendingStart??snapshot.text.length,digitCount,ideographicNumeralCount,numericSymbolCount,
+    candidates:Object.freeze(candidates),countsByDigitSystem:Object.freeze({...counts}),
+    countsByNumericSystem:Object.freeze({...counts}),
     unprocessedRange:partial?Object.freeze({start:pendingStart!,end:snapshot.text.length}):null,
     warnings:Object.freeze(warnings),
     omissions:Object.freeze(partial?["Se alcanzó maxCandidates; la siguiente secuencia numérica y el resto del texto no se procesaron."]:[])

@@ -1,12 +1,12 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido vigente: 485 escritos únicos
+## Contenido vigente: 582 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con cinco escritos por tag:
+El lote cubre los **97 tags del catálogo**, con seis escritos por tag:
 
-- 30 idiomas base × 5 géneros = 150 documentos.
-- 67 variantes regionales × 5 géneros = 335 documentos.
-- Total: **485 escritos únicos**.
+- 30 idiomas base × 6 documentos = 180 documentos.
+- 67 variantes regionales × 6 documentos = 402 documentos.
+- Total: **582 escritos únicos**.
 
 Cada código base y cada variante regional dispone de cinco géneros. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
@@ -19,8 +19,8 @@ Desde la raíz del repositorio:
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
 - exige cinco géneros para cada código base y cada variante regional;
-- valida 485 IDs de documento/fuente y 485 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
+- valida 582 IDs de documento/fuente y 582 textos únicos;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
 ## Enfoque de longitud
@@ -39,3 +39,8 @@ Ampliar la cantidad de narraciones largas por tag, introducir variación de estr
 ## Estructura larga DATA-60
 
 El recibo de preparación mide `paragraphCount` por documento y `longFormStructure` en el resumen. La aceptación exige tres párrafos en cada una de las 97 narraciones largas. Esta medida es estructural y no certifica calidad dialectal.
+
+
+## Cobertura dialogal DATA-61
+
+Cada uno de los 97 tags tiene dos textos de diálogo independientes. El informe declara `dialogueStructure` con 194 documentos, mínimo y máximo de dos por tag y cobertura de 97/97 tags. La muestra adicional amplía la entrada de pruebas, pero no equivale a atribución validada de hablantes ni a corpus gold.

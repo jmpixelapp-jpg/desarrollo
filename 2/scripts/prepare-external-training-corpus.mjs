@@ -263,14 +263,22 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
 }
 
 export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage = 100000, maxUniqueNgramsPerLanguage = 25000 } = {}) {
-  const states = new Map(), used = new Set();
+  if (!Array.isArray(records)) throw new TypeError("El entrenador requiere una lista de registros.");
+  if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 1 ||
+      !Number.isSafeInteger(maxUniqueNgramsPerLanguage) || maxUniqueNgramsPerLanguage < 1) {
+    throw new RangeError("Los límites de documentos y n-gramas deben ser enteros positivos.");
+  }
+  const states = new Map(), used = new Set(), holdoutRecords = [];
   for (const record of records) {
     if (!record || record.schemaVersion !== "1.0.0" ||
         !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
-        typeof record.text !== "string" || !record.text.trim()) continue;
+        typeof record.documentId !== "string" || !record.documentId.trim() ||
+        typeof record.text !== "string" || !record.text.trim() ||
+        typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
+        sha256(record.text) !== record.textSha256) continue;
     const language = record.baseLanguage;
     if (typeof language !== "string" || !Object.hasOwn(ALIASES, language)) continue;
-    const uniqueKey = String(record.documentId) + ":" + String(record.textSha256);
+    const uniqueKey = record.documentId + ":" + record.textSha256;
     if (used.has(uniqueKey)) continue;
     used.add(uniqueKey);
     if (!states.has(language)) states.set(language, {
@@ -281,9 +289,13 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
     if (state.trainDocuments + state.holdoutDocuments >= maxDocumentsPerLanguage) continue;
     const chars = Array.from(record.text.normalize("NFC").toLowerCase());
     if (parseInt(sha256(uniqueKey).slice(0, 2), 16) % 10 === 0) {
-      state.holdoutDocuments += 1; state.holdoutCodePoints += chars.length; continue;
+      state.holdoutDocuments += 1;
+      state.holdoutCodePoints += chars.length;
+      holdoutRecords.push(record);
+      continue;
     }
-    state.trainDocuments += 1; state.trainCodePoints += chars.length;
+    state.trainDocuments += 1;
+    state.trainCodePoints += chars.length;
     const sequence = ["^", ...chars, "$"];
     for (let n = 2; n <= 4; n += 1) {
       for (let i = 0; i <= sequence.length - n; i += 1) {
@@ -304,14 +316,16 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
       uniqueNgrams: ngrams.length, totalNgramOccurrences: state.totalNgramOccurrences, ngrams
     };
   }
-  return {
+  const model = {
     schemaVersion: "1.0.0", modelId: "AREA2-EXTERNAL-CHARACTER-NGRAM-PROFILES",
     modelType: "character-ngram-frequency-profile", purpose: "language-surface-scoring-prototype",
     ngramLengths: [2, 3, 4], normalization: "NFC+lowercase; no tokenization; no regional inference",
     languages, trainingDocuments: Object.values(languages).reduce((sum, item) => sum + item.trainDocuments, 0),
     holdoutDocuments: Object.values(languages).reduce((sum, item) => sum + item.holdoutDocuments, 0),
-    textIncluded: false, attributionRequired: records.some(item => item.attributionRequired === true)
+    textIncluded: false, attributionRequired: records.some(item => item?.attributionRequired === true)
   };
+  model.holdoutEvaluation = evaluateCharacterNgramHoldout(holdoutRecords, model);
+  return model;
 }
 
 export function scoreTextAgainstNgramProfile(text, profile) {
@@ -328,6 +342,144 @@ export function scoreTextAgainstNgramProfile(text, profile) {
   }
   return { status: total ? "scored-provisional" : "unavailable",
     score: total ? logProbability / total : null, matchedNgramRatio: total ? matched / total : null };
+}
+
+/**
+ * Evalúa únicamente el 10 % reservado por la partición determinista del entrenador.
+ * Produce métricas agregadas; nunca devuelve textos, IDs ni hashes de documentos.
+ */
+export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
+  if (!Array.isArray(holdoutRecords)) throw new TypeError("La evaluación requiere una lista holdout.");
+  if (!model || model.modelType !== "character-ngram-frequency-profile" ||
+      !model.languages || typeof model.languages !== "object" || Array.isArray(model.languages)) {
+    throw new TypeError("Se requiere un modelo de perfiles n-grama compatible.");
+  }
+  const roundMetric = value => Number(value.toFixed(6));
+  const comparisonProfiles = Object.entries(model.languages)
+    .filter(([, profile]) => profile?.status === "trained-provisional" &&
+      Array.isArray(profile.ngrams) && Number.isFinite(profile.totalNgramOccurrences) &&
+      profile.totalNgramOccurrences > 0)
+    .sort(([left], [right]) => left.localeCompare(right));
+  const seen = new Set();
+  const languageStats = new Map();
+  const confusionMatrix = {};
+  let invalidRecords = 0;
+  let nonHoldoutRecords = 0;
+  let duplicateRecords = 0;
+  let scoredDocuments = 0;
+  let correctTop1 = 0;
+  let scoreTotal = 0;
+  let competingScoreTotal = 0;
+  let marginTotal = 0;
+  let matchedRatioTotal = 0;
+
+  for (const record of holdoutRecords) {
+    if (!record || record.schemaVersion !== "1.0.0" ||
+        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        typeof record.documentId !== "string" || !record.documentId.trim() ||
+        typeof record.baseLanguage !== "string" || !Object.hasOwn(ALIASES, record.baseLanguage) ||
+        typeof record.text !== "string" || !record.text.trim() ||
+        typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
+        sha256(record.text) !== record.textSha256) {
+      invalidRecords += 1;
+      continue;
+    }
+    const uniqueKey = record.documentId + ":" + record.textSha256;
+    if (seen.has(uniqueKey)) {
+      duplicateRecords += 1;
+      continue;
+    }
+    seen.add(uniqueKey);
+    if (parseInt(sha256(uniqueKey).slice(0, 2), 16) % 10 !== 0) {
+      nonHoldoutRecords += 1;
+      continue;
+    }
+    const actualLanguage = record.baseLanguage;
+    if (!languageStats.has(actualLanguage)) {
+      languageStats.set(actualLanguage, {
+        holdoutDocuments: 0, scoredDocuments: 0, correctTop1: 0,
+        expectedScoreTotal: 0, competingScoreTotal: 0, marginTotal: 0, matchedRatioTotal: 0
+      });
+    }
+    const stats = languageStats.get(actualLanguage);
+    stats.holdoutDocuments += 1;
+    const expectedProfile = model.languages[actualLanguage];
+    if (comparisonProfiles.length < 2 || expectedProfile?.status !== "trained-provisional") continue;
+
+    const ranked = comparisonProfiles.map(([language, profile]) => ({
+      language,
+      ...scoreTextAgainstNgramProfile(record.text, profile)
+    })).filter(item => item.status === "scored-provisional" && Number.isFinite(item.score))
+      .sort((left, right) => right.score - left.score || left.language.localeCompare(right.language));
+    const expected = ranked.find(item => item.language === actualLanguage);
+    if (!expected || ranked.length < 2) continue;
+    const bestCompetitor = ranked.find(item => item.language !== actualLanguage);
+    if (!bestCompetitor) continue;
+    const predictedLanguage = ranked[0].language;
+    const margin = expected.score - bestCompetitor.score;
+    const correct = predictedLanguage === actualLanguage;
+    stats.scoredDocuments += 1;
+    if (correct) stats.correctTop1 += 1;
+    stats.expectedScoreTotal += expected.score;
+    stats.competingScoreTotal += bestCompetitor.score;
+    stats.marginTotal += margin;
+    stats.matchedRatioTotal += expected.matchedNgramRatio;
+    scoredDocuments += 1;
+    if (correct) correctTop1 += 1;
+    scoreTotal += expected.score;
+    competingScoreTotal += bestCompetitor.score;
+    marginTotal += margin;
+    matchedRatioTotal += expected.matchedNgramRatio;
+    confusionMatrix[actualLanguage] ??= {};
+    confusionMatrix[actualLanguage][predictedLanguage] = (confusionMatrix[actualLanguage][predictedLanguage] ?? 0) + 1;
+  }
+
+  const byLanguage = {};
+  for (const [language, stats] of [...languageStats.entries()].sort(([left], [right]) => left.localeCompare(right))) {
+    const profile = model.languages[language];
+    byLanguage[language] = {
+      status: stats.scoredDocuments > 0 ? "evaluated-provisional"
+        : comparisonProfiles.length < 2 ? "insufficient-comparison-profiles"
+          : profile?.status !== "trained-provisional" ? "insufficient-training-profile"
+            : "no-scored-holdout-samples",
+      holdoutDocuments: stats.holdoutDocuments,
+      scoredDocuments: stats.scoredDocuments,
+      correctTop1: stats.correctTop1,
+      top1Accuracy: stats.scoredDocuments ? roundMetric(stats.correctTop1 / stats.scoredDocuments) : null,
+      meanExpectedScore: stats.scoredDocuments ? roundMetric(stats.expectedScoreTotal / stats.scoredDocuments) : null,
+      meanBestCompetitorScore: stats.scoredDocuments ? roundMetric(stats.competingScoreTotal / stats.scoredDocuments) : null,
+      meanScoreMargin: stats.scoredDocuments ? roundMetric(stats.marginTotal / stats.scoredDocuments) : null,
+      meanMatchedNgramRatio: stats.scoredDocuments ? roundMetric(stats.matchedRatioTotal / stats.scoredDocuments) : null
+    };
+  }
+  const evaluatedLanguages = Object.values(byLanguage).filter(item => item.scoredDocuments > 0);
+  const macroAverageTop1Accuracy = evaluatedLanguages.length
+    ? roundMetric(evaluatedLanguages.reduce((sum, item) => sum + item.top1Accuracy, 0) / evaluatedLanguages.length)
+    : null;
+  const status = scoredDocuments > 0 ? "evaluated-provisional"
+    : comparisonProfiles.length < 2 ? "insufficient-trained-language-profiles"
+      : "no-evaluable-holdout-samples";
+  return {
+    schemaVersion: "1.0.0",
+    status,
+    partition: "deterministic-10-percent-holdout",
+    comparisonLanguageCount: comparisonProfiles.length,
+    eligibleHoldoutDocuments: Object.values(byLanguage).reduce((sum, item) => sum + item.holdoutDocuments, 0),
+    excluded: { invalidRecords, nonHoldoutRecords, duplicateRecords },
+    overall: {
+      evaluatedDocuments: scoredDocuments,
+      correctTop1,
+      top1Accuracy: scoredDocuments ? roundMetric(correctTop1 / scoredDocuments) : null,
+      macroAverageTop1Accuracy,
+      meanExpectedScore: scoredDocuments ? roundMetric(scoreTotal / scoredDocuments) : null,
+      meanBestCompetitorScore: scoredDocuments ? roundMetric(competingScoreTotal / scoredDocuments) : null,
+      meanScoreMargin: scoredDocuments ? roundMetric(marginTotal / scoredDocuments) : null,
+      meanMatchedNgramRatio: scoredDocuments ? roundMetric(matchedRatioTotal / scoredDocuments) : null
+    },
+    byLanguage,
+    confusionMatrix,
+    privacy: { sourceTextIncluded: false, documentIdsIncluded: false, sourceHashesIncluded: false }
+  };
 }
 
 async function readSafeFile(path) {
@@ -446,6 +598,7 @@ export async function main(argv = process.argv.slice(2)) {
       requiredLanguageCount: expectedLanguages.length, requiredVariantCount: expectedTags.length, modelType: model.modelType,
       trainedLanguages: Object.entries(model.languages).filter(([,v]) => v.status === "trained-provisional").map(([k]) => k),
       lowVolumeLanguages: Object.entries(model.languages).filter(([,v]) => v.status !== "trained-provisional").map(([k]) => k),
+      holdoutEvaluation: model.holdoutEvaluation, evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
       preparedPath, modelPath, reportPath, sourceTextIncludedInReport: false, audioIncluded: false,
       speakerIdentifiersIncluded: false, demographicMetadataIncluded: false, gateEffect: "none",
       data30InventoryEffect: "none", productCorpusEffect: "none" };
@@ -495,6 +648,8 @@ export async function main(argv = process.argv.slice(2)) {
       modelType: model.modelType,
       trainedLanguages: Object.entries(model.languages).filter(([, value]) => value.status === "trained-provisional").map(([language]) => language),
       lowVolumeLanguages: Object.entries(model.languages).filter(([, value]) => value.status !== "trained-provisional").map(([language]) => language),
+      holdoutEvaluation: model.holdoutEvaluation,
+      evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
       rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
         [reason, result.rejected.filter(item => item.reason === reason).length])),
       gateEffect: "none",
@@ -565,7 +720,8 @@ export async function main(argv = process.argv.slice(2)) {
     trainedLanguages: Object.entries(model.languages).filter(([, item]) => item.status === "trained-provisional").map(([lang]) => lang),
     lowVolumeLanguages: Object.entries(model.languages).filter(([, item]) => item.status !== "trained-provisional").map(([lang]) => lang),
     trainingDocuments: model.trainingDocuments, holdoutDocuments: model.holdoutDocuments, modelPath,
-    textIncludedInReport: false, evaluationAccuracy: null,
+    holdoutEvaluation: model.holdoutEvaluation,
+    textIncludedInReport: false, evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
     note: "Perfil n-grama provisional; no es LLM ni comprende semántica. Requiere evaluación independiente antes de integrarlo al runtime."
   };
   await writePrivate(resolve(target, "training-report.json"), JSON.stringify(summary, null, 2) + "\n");

@@ -347,3 +347,21 @@ test("does not create an event candidate from a negation marker without a detect
  assert.equal(report.eventCandidates.length,0);
  assert.ok(report.signals.some(signal=>signal.kind==="negation"));
 });
+
+
+test("does not treat a temporal word inside quoted dialogue as narrative chronology",()=>{
+ const report=analyze("Mara opened the door. Leo said, “Later.”","en");
+ assert.ok(report.sentences[1].signals.some(signal=>signal.kind==="dialogue"));
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"unresolved");
+ assert.equal(result.relations[0].status,"ambiguous");
+});
+
+test("keeps competing temporal cues in one sentence unresolved",()=>{
+ const report=analyze("Mara opened the door. Later, but earlier, Leo left.","en");
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,2);
+ assert.ok(result.relations.every(relation=>relation.relation==="unresolved"));
+ assert.ok(result.relations.every(relation=>relation.status==="ambiguous"));
+});

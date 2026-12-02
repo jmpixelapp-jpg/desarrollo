@@ -76,6 +76,9 @@ export function connectNarrativePronounsToEvents(input: {
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
     throw new TypeError("snapshot.revision debe ser un entero seguro no negativo.");
   }
+  if (signalReport.language !== snapshot.language) {
+    throw new RangeError("El idioma del informe narrativo no coincide con el idioma del snapshot.");
+  }
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }

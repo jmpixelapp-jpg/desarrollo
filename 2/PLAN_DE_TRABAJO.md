@@ -1489,3 +1489,15 @@ Los signos repetidos no se expanden ni interpretan; el código solo preserva spa
 ## DATA-42 — actualización del auditor de probes coreanos
 
 La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutilizan `audit-assistant-generated-corpus.mjs`: el probe coreano aún exigía `orthographic-token-candidate`. Se actualiza el control para exigir simultáneamente los dos spans esperados y su clase específica `eojeol-candidate`, incluida la lista dedicada `eojeolCandidates`. No se rebaja la comprobación ni se convierte el paquete AI-assisted en corpus humano o gold.
+
+## Prioridad P0 siguiente — pasar de paquetes base a corpus narrativo verificable
+
+- [x] Confirmar por CI los paquetes originales presentes en 30/30 idiomas: 60 recursos léxicos, 1.440 entradas, 30 recursos ortográficos y 180 muestras.
+- [x] Ejecutar la ingesta de recursos originales en Área 2 y registrar su estado real.
+- [ ] Revisar los 60 recursos léxicos y 30 recursos ortográficos pendientes; no marcarlos aprobados sin revisión y evidencia.
+- [ ] Registrar y auditar las 960 entradas léxicas en borrador sin convertirlas en recursos aprobados automáticamente.
+- [ ] Adquirir documentos narrativos propios para las 30 lenguas y variantes objetivo, con origen, titular, derechos, privacidad y revisión nativa verificables.
+- [ ] Demostrar recepción y extracción de documentos reales por idioma mediante recibos de ingesta y spans de origen.
+- [ ] Solo después de demostrar adquisición y revisión, preparar gold humano; mantener interpretación bloqueada hasta cerrar esa etapa.
+
+**Línea base CI DATA-43:** 30/30 paquetes base presentes; corpus narrativo 0 documentos / 0 recursos. Los 291 drafts AI-assisted son QA no humano y no sustituyen datos narrativos revisados.

@@ -554,3 +554,11 @@ El perfil `ko` declara `space-delimited-orthographic-unit`. El extractor debe pu
 Revisar `docs/SOURCE_TEXT_UNITS-0.6.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.7.0.md`, `docs/SOURCE_ACQUISITION_BATCH_0.5.0.md`, `docs/SOURCE_CORPUS_JSONL_INGESTION_0.3.0.md` y `docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.4.0.md`. Validar en CI del HEAD exacto; no declarar éxito por haber escrito tests.
 
 Los eojeol son candidatos ortográficos, no análisis morfológico ni segmentación de palabras. Las fixtures propias no son corpus humano/gold. Mantener sin cambio RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30 y la interpretación BLOQUEADA. Continuar adquisición P0, nunca interpretación antes de demostrar datos reales validados.
+
+## 44. Continuidad obligatoria tras DATA-43 — prioridad adquisición narrativa P0
+
+Resultados confirmados en CI: Área 2 compila y su suite pasó 979/979; el auditor AI-assisted QA 30 idiomas/97 variantes pasó como paquete QA no humano. Los paquetes base originales aparecen en 30/30 idiomas: 60 recursos léxicos con 1.440 entradas y 30 recursos ortográficos con 180 muestras. Pero 60 recursos léxicos y 30 ortográficos siguen pendientes de revisión; las 960 entradas no registradas siguen siendo borradores. La última ingesta productiva dio `documentCount=0` y `corpusResourceCount=0`.
+
+No confundas paquetes lexicales/ortográficos, borradores o QA AI-assisted con corpus narrativo humano. La siguiente tarea es desarrollar el intake y revisión verificable de documentos narrativos originales para las 30 lenguas, manteniendo autoría, derechos, privacidad, variante y procedencia auténticos. Nunca falsifiques humanAuthored, aprobación o adjudicación. No interpretar antes de que los datos reales estén recibidos y validados. No tocar `1/` ni `3/` mientras se trabaja en Área 2.
+
+Ver `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md` para los resultados DATA-43 y la incidencia externa de compilación de Área 3.

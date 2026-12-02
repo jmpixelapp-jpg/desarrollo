@@ -1892,3 +1892,21 @@ La primera ejecución del commit `0b2588a9d697a4eeba2c1a1184c576397493751e` detu
 ## DATA-42 — actualización del auditor de probes coreanos
 
 La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutilizan `audit-assistant-generated-corpus.mjs`: el probe coreano aún exigía `orthographic-token-candidate`. Se actualiza el control para exigir simultáneamente los dos spans esperados y su clase específica `eojeol-candidate`, incluida la lista dedicada `eojeolCandidates`. No se rebaja la comprobación ni se convierte el paquete AI-assisted en corpus humano o gold.
+
+## DATA-43 — evidencia CI e inventario real de recursos por idioma
+
+**HEAD validado para Área 2:** `350911c3102df485eadb6c7085c57d3f0a695d2a` (código DATA-42 más corrección del auditor).
+
+- Typecheck/build independiente de `2/`: aprobado.
+- Suite de `2/`: 979 pruebas, 979 aprobadas, 0 fallidas.
+- Auditor del paquete QA asistido por IA de 30 idiomas / 97 variantes: aprobado; se mantiene fuera del intake productivo y no se considera gold humano.
+- Auditor de paquetes originales de idioma y verificación de muestras base: aprobados.
+- Ingesta de recursos propios en Área 2: estado `partial`, no `complete`.
+
+**Inventario de recursos observado por CI:** 30/30 idiomas con recursos base presentes; 60 recursos léxicos y 1.440 entradas; 30 recursos ortográficos y 180 muestras. Permanecen pendientes de revisión 60 recursos léxicos y 30 recursos ortográficos. Hay 960 entradas de borrador léxico sin registrar como recursos aprobados; el estado del borrador léxico regional sigue parcial (65 candidatas, 2 bloqueadas).
+
+**Bloqueo de corpus narrativo:** `documentCount=0`, `corpusResourceCount=0`, `approvedCorpusResourceCount=0`. Por tanto, la presencia de paquetes léxicos/ortográficos no se debe presentar como corpus narrativo adquirido, y no abre G-DATA-30 ni G-EXTRACT-30. La interpretación continúa BLOQUEADA.
+
+**Siguiente trabajo P0:** construir y validar la entrada de documentos originales del proyecto en las 30 lenguas, con procedencia, titular, consentimiento/derechos, privacidad, variante, género, partición y revisión nativa verificables. No fabricar autoría humana, aprobaciones, gold ni datos de producción. Primero adquisición y revisión; solo después evaluación lingüística y, al final, interpretación.
+
+**Incidencia externa al alcance:** la integración 2–3 no pudo completar las fases posteriores porque el typecheck independiente de `3/` reportó errores de sintaxis en `3/src/narrative-event-entity-linking.ts:36`. No se modificó Carpeta 3.

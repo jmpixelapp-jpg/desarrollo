@@ -2834,3 +2834,18 @@ La primera ejecución del commit `0b2588a9d697a4eeba2c1a1184c576397493751e` detu
 ## DATA-42 — actualización del auditor de probes coreanos
 
 La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutilizan `audit-assistant-generated-corpus.mjs`: el probe coreano aún exigía `orthographic-token-candidate`. Se actualiza el control para exigir simultáneamente los dos spans esperados y su clase específica `eojeol-candidate`, incluida la lista dedicada `eojeolCandidates`. No se rebaja la comprobación ni se convierte el paquete AI-assisted en corpus humano o gold.
+
+## 2026-12-02 — DATA-43: resultados de CI y estado real de paquetes
+
+El commit `350911c3102df485eadb6c7085c57d3f0a695d2a` quedó comprobado mediante GitHub Actions:
+- typecheck/build independiente de Área 2: éxito;
+- suite Área 2: 979/979 tests aprobados;
+- auditor AI-assisted QA 30/97: éxito, con su exclusión del intake/gold preservada.
+
+La integración de áreas también verificó los recursos originales: 30 idiomas con paquetes base presentes (60 recursos léxicos / 1.440 entradas y 30 recursos ortográficos / 180 muestras). La ingesta de Área 2 finalizó `partial`: 60 recursos léxicos y 30 ortográficos pendientes de revisión; 960 entradas léxicas aún en borrador no registrado como recurso aprobado; 65 candidatas regionales con 2 bloqueadas. Se conservan las cantidades como inventario observado, no como aprobación.
+
+**Dato decisivo para la prioridad:** no se encontró corpus narrativo productivo: 0 documentos y 0 recursos de corpus. Por eso 30/30 paquetes de base no equivalen a 30/30 idiomas con datos narrativos verificados. No se aumenta ningún gate humano con muestras técnicas o borradores.
+
+La integración completa se detuvo por sintaxis en `3/src/narrative-event-entity-linking.ts:36` al compilar Área 3, fuera de Carpeta 2. Carpeta 2 sí superó build y suite en el workflow independiente. No se tocaron archivos de `1/` ni `3/`.
+
+**Próxima prioridad:** desarrollar el intake de documentos narrativos propios para 30 lenguas con trazabilidad y revisión nativa, sin fingir origen humano ni usar material de terceros. Interpretación sigue bloqueada hasta que adquisición y revisión estén demostradas.

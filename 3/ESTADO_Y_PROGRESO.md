@@ -800,3 +800,15 @@
 - CI detectó que la nueva aserción de orientación consultaba el informe local sin haberlo guardado en una variable en la matriz «after». El caso temporal se analizaba correctamente, pero la prueba fallaba con ReferenceError.
 - Se conserva el informe de análisis en una variable y se valida sobre ese mismo objeto la identidad de los eventos. No se modifica el motor ni se debilita la expectativa.
 - Commit correctivo: c760ed61615cf2d892d2e9f8a97709af09922638.
+
+
+## 2026-12-02 — endurecimiento del puente de dependencias entidad–participante
+
+- Se elevó `multilingual-entity-dependency-bridge.ts` a versión 0.2.0.
+- El puente ahora valida identidad documental coincidente, IDs canónicos y únicos, procedencia declarada, estado explícito de enlace de entidad, offsets/longitud UTF-16 de evidencia y campos de participante.
+- Se rechaza un participante anotado como `expressed` cuando carece de evidencia; los estados `not-expressed` y `unknown` sin evidencia permanecen sin enlace.
+- Se añadieron regresiones para IDs duplicados, evidencia de otro documento, ausencia de procedencia explícita y participante expresado sin evidencia. Se conserva la ambigüedad de menciones duplicadas sin asignarlas a relaciones.
+- Documentación: `docs/PUENTE_DEPENDENCIAS_ENTIDAD_MULTILINGUE.md`.
+- Commits: motor `4e7c6d8bfd4ab6b0abe8a1f586f4637acc981822`; pruebas `265692bafd56694f791df1c329cddf14e66213d3`; documentación `920e08069bde6b18e88b88e806de0aa6056d2f1e`.
+- No se ejecutó typecheck/build/tests en este entorno; CI debe confirmar el cambio. Los fixtures son sintéticos, no corpus humano ni validación lingüística.
+- Límite: el puente no recibe el snapshot completo y por ello no puede recalcular el fragmento de evidencia contra el texto original; valida coherencia estructural, identidad documental y longitud del span. Resolver con un adaptador de snapshot en la siguiente tarea, sin duplicar el productor de datos.

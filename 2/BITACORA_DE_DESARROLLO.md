@@ -3206,3 +3206,14 @@ Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 - **Workflow global:** failure por el build independiente de Área 3; la integración 2→3 quedó omitida. No se modificó la carpeta 3.
 
 La prueba valida ejecución técnica de los datos originales asistidos por IA; no certifica autoría humana, naturalidad dialectal, corpus gold ni interpretación narrativa. Los gates empíricos siguen separados.
+
+## 2026-12-02 — DATA-66: segunda carta original en los 97 tags
+
+- **Producción:** 97 cartas únicas, una por tag, compuestas directamente para 30 códigos base y 67 variantes; sin traducción desde una carta común ni uso de terceros. Extensión comprobada: 46–185 puntos de código.
+- **Corpus:** 873 escritos únicos; 270 base + 603 regionales; nueve por tag. Familia literaria 679; dialogal 194.
+- **Datos:** cuarto shard `written-corpus-30-data66.jsonl`, géneros `original-letter-2` y `original-variant-letter-2`.
+- **Código:** paquete 0.31.0; preparador carga cuatro shards, exige nueve escritos por tag y reporta `letterStructure` (194, dos por tag).
+- **Pruebas:** cobertura 97/97 cartas, unicidad de document IDs/source IDs/textos, clasificación base/regional y procedencia; lector de corpus unificado para cuatro shards.
+- **Documentación:** ficha DATA-66, README de carpeta y corpus, matriz, instrucciones, prioridad P0, plan y estado.
+- **Validación:** CI DATA-66 pendiente; todavía no declarar ejecución completa.
+- **Procedencia:** originales asistidos por IA, no humanos/no gold, sin terceros. No se incrementan gates humanos/gold ni se inicia interpretación.

@@ -289,3 +289,8 @@ La siguiente continuación debe hacer una nueva auditoría de todos los JSONL y 
 ## Validación CI del lote posesión/existencia — 2026-12-02
 
 Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): Carpeta 1 type-check/build PASS, suite 1200/1200 PASS, tests del lote 881–884 PASS. El workflow global registra fallos externos a esta carpeta: Área 3 TS1127 en `narrative-event-entity-linking.ts:38`; Área 2 979/980 por aserción de 194 slots (`undefined !== 97`). Mantener los cambios de Área 1 aislados y no corregir archivos ajenos.
+
+
+## Continuidad — 2026-12-02: instrumental y comitativo
+
+Se publicó `own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 construcciones instrumentales de medio/herramienta y 30 de acompañamiento comitativo, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`; verificador y cuatro pruebas agregados. No contar los agentes en pasivas como cobertura de instrumental inanimado en cláusulas activas, ni confundir el acompañante comitativo con un instrumento. Ambas clases quedan cubiertas por borradores candidatos y no deben repetirse como fenómenos nuevos. En la próxima sesión, inspeccionar nuevamente todos los JSONL y elegir dos fenómenos sin cobertura; mantener DATA-30, RUNTIME-30, COMPRENSIÓN-30 y aprobación humana separados.

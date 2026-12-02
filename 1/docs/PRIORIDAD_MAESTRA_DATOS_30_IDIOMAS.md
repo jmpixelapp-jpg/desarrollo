@@ -451,3 +451,7 @@ El primer lote pendiente es 120 textos nuevos: cuatro por cada uno de los 30 idi
 En cada entrega textual completa, enumerar los 30 códigos y la cantidad nueva de cada uno. Para las 67 variantes, demostrar que cada muestra fue creada para el tag declarado; un texto base renombrado no cuenta como nueva muestra regional. Los lotes asistidos son contenido propio creado, pero no corpus humano, gold ni recursos aprobados sin la evidencia correspondiente.
 
 Orden de trabajo: contenido nuevo → comprobación mecánica → registro de producción por idioma/tag/familia → documentación → revisión/aprobación cuando exista evidencia. No repetir como siguiente tarea auditorías externas, kits de word/sentence segmentation o verificadores si el contenido puede redactarse directamente.
+
+## Hito de contenido regional — OWN-REGIONAL-LEXICAL-67 (2026-12-01)
+
+Se publicó `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0.1.0.jsonl`: una entrada contextual original para cada una de las 67 etiquetas regionales adicionales. La entrada separa lema y forma observada y contiene glosa, categoría candidata y ejemplo en la lengua objetivo. Las etiquetas se compararon exactamente con el inventario regional existente. Es borrador asistido, no norma regional certificada, corpus empírico ni gold; revisión nativa, derechos y privacidad pendientes. No se integra a paquetes. Ficha: `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.

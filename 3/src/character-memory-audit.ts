@@ -3,6 +3,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 export const CHARACTER_MEMORY_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
 
+export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
 export type CharacterMemoryEventKind =
   | "formed" | "recalled" | "used" | "forgotten"
   | "corrected" | "disputed" | "unknown";
@@ -20,6 +21,8 @@ export interface CharacterMemoryEventInput {
   readonly sourceEventId?: string;
   /** Identificador explícito de quien comunica o del documento fuente, si se conoce. */
   readonly sourceId?: string;
+  /** Relación declarada de sourceId con el contenido de knowledgeId/memoryId; no certifica verdad. */
+  readonly sourceRelation?: SourceRelation;
   /** Fuentes declaradas desde quien transmite hasta la fuente original conocida. */
   readonly sourceChain?: readonly string[];
   readonly timelineId: string;
@@ -44,6 +47,7 @@ export interface CharacterMemoryReviewItem {
     | "memory-disputed";
   readonly eventId: string;
   readonly sourceId?: string;
+  readonly sourceRelation?: SourceRelation;
   readonly sourceChain?: readonly string[];
   readonly relatedEventId?: string;
   readonly eventKind: CharacterMemoryEventKind;
@@ -74,6 +78,7 @@ const EVENT_KINDS: readonly CharacterMemoryEventKind[] = [
 const ORIGIN_KINDS: readonly MemoryOriginKind[] = [
   "personal-experience", "told-by-other", "document", "inference", "unknown"
 ];
+const SOURCE_RELATIONS: readonly SourceRelation[] = ["transmitted", "corroborated", "contradicted", "unknown"];
 const USE_MODES: readonly MemoryUseMode[] = [
   "relied-on", "mentioned", "investigated", "unknown"
 ];
@@ -129,6 +134,9 @@ export function auditCharacterMemoryContinuity(
     requireIdentifier(event.timelineId, "timelineId");
     if (event.sourceEventId !== undefined) requireIdentifier(event.sourceEventId, "sourceEventId");
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
+    if (event.sourceRelation !== undefined && !SOURCE_RELATIONS.includes(event.sourceRelation)) throw new TypeError("sourceRelation no admitida.");
+    if (event.sourceRelation !== undefined && event.sourceId === undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
+    if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
       const chainIds = new Set<string>();
@@ -217,6 +225,7 @@ export function auditCharacterMemoryContinuity(
             eventId: event.eventId, ...(event.sourceId ? { sourceId: event.sourceId } : {}), ...(event.sourceChain ? { sourceChain: Object.freeze([...event.sourceChain]) } : {}),
             ...(firstFormation ? { relatedEventId: firstFormation.eventId,
               relatedEvidence: Object.freeze({ ...firstFormation.evidence }) } : {}),
+            sourceRelation: event.sourceRelation,
             eventKind: event.eventKind, originKind: event.originKind,
             evidence: Object.freeze({ ...event.evidence })
           }));
@@ -276,6 +285,7 @@ export function auditCharacterMemoryContinuity(
       "sourceChain, cuando existe, se ordena desde la fuente inmediata (sourceId) hasta la fuente original conocida. Cada eslabón posterior es una atribución declarada, no una verificación independiente.",
       "Los eventos empatados en chronologyOrder se excluyen de la secuencia de formación, olvido, uso, corrección y disputa; su cantidad se informa en excludedUnorderedEvents.",
       "Corregir o disputar un recuerdo no determina quién tiene razón, quién miente ni por qué.",
+      "sourceRelation distingue transmisión, corroboración y contradicción declaradas respecto al mismo memoryId; no demuestra verdad, falsedad, independencia ni fiabilidad de la fuente.",
       "No se infieren recuerdos por ausencia, no se diagnostican estados psicológicos, no se comparan recuerdos entre personajes sin una identidad de acontecimiento compartida explícita y no se modifica el manuscrito."
     ])
   });

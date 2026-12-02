@@ -195,3 +195,11 @@
 - Esta validación evita que dos registros compitan por representar la misma aparición textual o que un identificador repetido haga indistinguibles los hallazgos al consumir el resultado.
 - Se añadieron regresiones sintéticas para ambas colisiones. No se elige antecedente: los candidatos únicos siguen siendo no confirmados y los ambiguos/no resueltos se conservan.
 - Validación local/CI pendiente; no se declara aprobada.
+
+
+## 2026-12-02 — alcance explícito de la distancia en antecedentes pronominales
+
+- Se precisó el contrato de salida de `narrative-pronoun-antecedent-adapter.ts`: `distanceInUtf16` mide únicamente el hueco literal entre el final de la mención y el inicio del pronombre, en unidades UTF-16.
+- El informe ahora declara expresamente que esa medida no es distancia entre oraciones/párrafos ni distancia discursiva. También deja constancia de que el adaptador no evalúa límites de oración, concordancia, función sintáctica, saliencia ni continuidad de personaje porque el contrato upstream actual no aporta evidencia estructurada suficiente para hacerlo sin inventar inferencias.
+- Se añadió una regresión sintética que verifica el cálculo literal y la presencia de ambas limitaciones. Se mantienen candidatos únicos sin confirmar y ambigüedades sin resolver.
+- Textos sintéticos propios. No se afirma comprensión pronominal plena ni cobertura lingüística validada de 30 idiomas. Ejecución local/CI pendiente.

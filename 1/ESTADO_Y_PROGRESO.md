@@ -2446,3 +2446,11 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 - **Pruebas no ejecutadas en esta sesión:** Node.js/npm, typecheck, build, suite y CI. No marcar estas pruebas como PASS hasta observar una ejecución real.
 - **Estado:** CONTENIDO-30 aumenta en 60 borradores; revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, no gold, no aprobado, sin integración. No aumenta DATA-30 ni RUNTIME-30 ni COMPRENSIÓN-30.
 - **Continuidad:** siguiente tanda propuesta: 30 ejemplos de foco contrastivo/realce y 30 preguntas indirectas o interrogativas subordinadas, uno de cada clase por idioma base.
+
+
+
+### Evidencia CI posterior — lote de tópico-comentario/discurso indirecto
+
+En el workflow `46803876137` (commit `e570066512cf748da4222f51b75486c5c9d3754f`) se observó: typecheck/build de Carpeta 1 **PASS** y suite de Carpeta 1 **1.172/1.172 PASS**. Los cuatro tests añadidos para el lote nuevo aparecen como `ok` en los logs: cobertura, span desplazado, ID duplicado y fila ausente.
+
+El workflow de integración global terminó en FAILURE por dos incidencias ajenas a Carpeta 1: una prueba de Carpeta 2 espera `0.5.0` pero recibe `0.6.0`; el typecheck de Carpeta 3 falla por carácter inválido en `src/narrative-event-entity-linking.ts:36`. No se modificaron esas carpetas. La validación propia de Carpeta 1 queda aprobada para ese commit; no se declara aprobada la integración cruzada. [Actions #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137).

@@ -24,7 +24,7 @@ export interface SourceStructureObservationOptions {
 
 export interface SourceStructureObservationResult {
   readonly extractor: "narrative-intelligence/source-structure-observations";
-  readonly version: "0.2.0";
+  readonly version: "0.2.1";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;

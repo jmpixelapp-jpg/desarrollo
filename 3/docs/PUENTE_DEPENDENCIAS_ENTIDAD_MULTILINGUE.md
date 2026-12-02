@@ -1,6 +1,7 @@
 # Puente multilingüe entre menciones de entidad y dependencias
 
 **Versión:** 0.2.0  
+**Consumidor actualizado:** `multilingual-event-participant-bridge.ts` acepta la versión 0.2.0; su fixture de integración usa la misma versión.  
 **Módulo:** `src/multilingual-entity-dependency-bridge.ts`  
 **Ámbito:** Área 3 / COMPRENSIÓN-30.
 

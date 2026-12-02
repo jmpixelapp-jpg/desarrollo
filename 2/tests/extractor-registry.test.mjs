@@ -261,13 +261,6 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-dialogue-participant-resolution.host-invocation" &&
     item !== "narrative-graph.transactional-host-storage-port" &&
     item !== "narrative-graph.versioned-cross-family-envelope.programmatic"
-    && item !== "source-surface.scalar-script-and-direction-signals"
-    && item !== "source-surface.grapheme-spans-utf16"
-    && item !== "source-surface.document-structure"
-    && item !== "source-surface.orthographic-unit-candidates"
-    && item !== "source-surface.quote-boundaries"
-    && item !== "source-surface.numeric-sequences"
-    && item !== "source-surface.punctuation-spans"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 

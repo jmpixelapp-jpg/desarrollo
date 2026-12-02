@@ -200,3 +200,8 @@ CI [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826
 Se añaden 67 narraciones extendidas regionales (una por cada variante adicional). El lote asciende a **485 escritos únicos**: 150 documentos base y 335 regionales, cinco por cada uno de los 97 tags. Cada muestra regional fue compuesta directamente para su variante, sin reetiquetar el texto base ni traducir una semilla común.
 
 El preparador ahora exige `original-variant-long-form` para las 67 variantes y procesa los 485 escritos mediante `acquireSourceText`. Paquete 0.24.0; comando `npm --prefix 2 run prepare:written-corpus-30`. CI de DATA-59 pendiente al registrar esta entrada.
+
+
+## DATA-61 — doble muestra dialogal por cada uno de los 97 tags (2026-12-02)
+
+Área 2 añadió 97 diálogos nuevos compuestos de forma independiente para cada tag. El corpus queda en 582 documentos únicos: 180 base, 402 regionales, 388 literarios y 194 dialogales. El ejecutor 0.26.0 exige seis registros por tag y reporta mínimo/máximo/promedio dialogal por variante; las pruebas piden dos diálogos en 97/97 tags. CI pendiente al añadir esta entrada. Contenido AI-assisted, no humano/no gold, sin terceros; no altera G-DATA-30/G-EXTRACT-30.

@@ -47,5 +47,4 @@ jobs:
         run: npm run verify:original-language-samples --prefix 1
 
       - name: Preflight external corpus queries (no download)
-        run: |
-          node --input-type=module -e 'import {parseOptions,runAcquisition} from "./1/scripts/acquire-tatoeba-corpus.mjs"; const r=await runAcquisition(parseOptions(["--dry-run"])); console.log(JSON.stringify({status:r.status,selectedLanguageCount:r.selectedLanguageCount,languageQueries:r.queries.length,licenses:r.requestedLicenses},null,2)); if(r.status!=="dry-run" || r.selectedLanguageCount!==30 || r.queries.length!==30) process.exit(1);'
+        run: npm run acquire:tatoeba --prefix 1 -- --dry-run

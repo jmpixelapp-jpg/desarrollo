@@ -49,3 +49,12 @@ Esta auditoría no ejecuta ni acredita pruebas nuevas. Los tests revisados son f
 ## Siguiente tarea
 
 Diseñar y probar el contrato de afirmaciones explícitas de identidad y sus estados de evidencia. Mantener fuera del alcance la resolución automática de alias y la confirmación automática de correferencia.
+
+
+## Actualización de implementación — 2026-12-02
+
+Se implementó el primer contrato ejecutable en `src/narrative-identity-claim-audit.ts`, se exportó desde `src/index.ts` y se añadieron pruebas en `tests/narrative-identity-claim-audit.test.mjs`. La especificación está en `docs/CONTRATO_AFIRMACIONES_IDENTIDAD_0.1.0.md`.
+
+El comparador valida cada fragmento contra el snapshot exacto, agrupa por identidad y atributo upstream, compara solo afirmaciones apoyadas entre documentos distintos, excluye pares ambiguos y emite `conflict-candidate` con `requires-human-review`. La normalización se limita a NFC, espacios exteriores y minúsculas; no interpreta equivalencia semántica.
+
+**Verificación pendiente:** no se ejecutó `npm test` ni `npm run typecheck` en un entorno de ejecución del repositorio durante esta sesión. GitHub no reportó checks de estado para el commit consultado. Por tanto, la implementación está publicada, pero todavía no se declara CI aprobada.

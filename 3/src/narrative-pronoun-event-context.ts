@@ -23,7 +23,12 @@ export interface NarrativePronounEventContextReport {
   readonly limitations: readonly string[];
 }
 
-function sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
+\nfunction sameEvidence(a: TextEvidence, b: TextEvidence): boolean {
   return a.projectId === b.projectId && a.documentId === b.documentId &&
     a.revision === b.revision && a.start === b.start && a.end === b.end &&
     a.excerpt === b.excerpt;
@@ -63,7 +68,7 @@ export function connectNarrativePronounsToEvents(input: {
       !input.entityLinkReport || !Array.isArray(input.entityLinkReport.links)) {
     throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
   }
-  const { snapshot, signalReport, entityLinkReport } = input;
+  const { snapshot, signalReport, entityLinkReport } = input;\n  requireCanonicalId(snapshot.projectId, "snapshot.projectId");\n  requireCanonicalId(snapshot.documentId, "snapshot.documentId");
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }
@@ -104,7 +109,7 @@ export function connectNarrativePronounsToEvents(input: {
   const findingIds = new Set<string>();
   let eventContextCount = 0, unmatchedCount = 0, ambiguousCount = 0, unresolvedCount = 0;
   const items = input.references.map(reference => {
-    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() || reference.findingId !== reference.findingId.trim() || reference.findingId.length > 256 ||
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
         !validEvidence(reference.pronounEvidence, snapshot) ||
@@ -116,7 +121,7 @@ export function connectNarrativePronounsToEvents(input: {
     }
     findingIds.add(reference.findingId);
     const candidateEntityIds = reference.candidates.map(candidate => {
-      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() || candidate.entityId !== candidate.entityId.trim() || candidate.entityId.length > 256 ||
           candidate.entityKind !== "character" || !validEvidence(candidate.mentionEvidence, snapshot) ||
           candidate.mentionEvidence.end > reference.pronounEvidence.start ||
           typeof candidate.matchedForm !== "string" ||

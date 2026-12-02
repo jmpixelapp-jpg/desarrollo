@@ -3,6 +3,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 export const NARRATIVE_PRONOUN_ANTECEDENT_ADAPTER_VERSION = "0.1.0" as const;
 export const MAX_UPSTREAM_PRONOUN_FINDINGS = 5_000;
 export const MAX_UPSTREAM_PRONOUN_CANDIDATES = 5_000;
+export const MAX_UPSTREAM_PRONOUN_CANDIDATE_TOTAL = 100_000;
 
 export interface NarrativePronounCandidate {
   readonly entityId: string;
@@ -282,6 +283,19 @@ export function adaptNarrativePronounAntecedents(
   if (!Number.isSafeInteger(discovery.processedReferences) ||
       discovery.processedReferences !== discovery.findings.length) {
     throw new TypeError("processedReferences debe coincidir con la cantidad de hallazgos recibidos.");
+  }
+  // El límite por hallazgo no evita una expansión enorme al acumular miles de hallazgos.
+  // Precontar longitudes antes de adaptar evita construir parcialmente un informe excesivo.
+  let totalCandidates = 0;
+  for (const [index, finding] of discovery.findings.entries()) {
+    if (!isRecord(finding) || !isRecord(finding.value) ||
+        !Array.isArray(finding.value.candidates)) {
+      throw new TypeError("findings[" + index + "].value.candidates debe ser una lista.");
+    }
+    totalCandidates += finding.value.candidates.length;
+    if (totalCandidates > MAX_UPSTREAM_PRONOUN_CANDIDATE_TOTAL) {
+      throw new RangeError("La respuesta supera el límite total de 100.000 candidatos pronominales.");
+    }
   }
   const versions = new Set<string>();
   const findingIds = new Set<string>();

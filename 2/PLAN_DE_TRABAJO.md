@@ -1441,7 +1441,16 @@ Cinco regresiones nuevas cubren chino, japonés, escrituras financieras, límite
 - [x] Excluir ZWNJ, ZWJ, LRM/RLM, controles bidi, WORD JOINER, isolates y BOM de la clasificación genérica de puntuación.
 - [x] Mantener ZERO WIDTH SPACE U+200B como separador literal y trazable por UTF-16.
 - [x] Añadir regresiones de persa, urdu, árabe, hebreo y tailandés sobre la ruta integrada/directa.
-- [ ] Confirmar en CI typecheck/build y suite completa de Carpeta 2 para el HEAD final.
+- [x] CI en HEAD `03d58ca1b59205966641515b9800e12b64e79ff2`: typecheck/build Carpeta 2 success; suite **962/962**, 0 fallidas; auditoría sintética 30 idiomas / 97 variantes success. Workflow global falla solo por Carpeta 3; ver run 46800881786.
 - [ ] Continuar con controles y signos específicos de las escrituras restantes sin convertir observaciones en interpretación.
 
 Los controles se preservan como datos del manuscrito; no se eliminan ni se normalizan. Los fixtures solo verifican límites y offsets, no calidad léxica ni corpus empírico.
+
+
+### Evidencia CI DATA-38
+
+- Carpeta 2 typecheck/build: success.
+- Carpeta 2 unit suite: **962/962**, 0 fallidas; las tres pruebas nuevas pasaron como 922–924.
+- Auditoría de borradores técnicos: success, 30 idiomas / 97 variantes; sigue siendo sintética, no corpus humano/gold.
+- Carpeta 3 typecheck falla en archivos propios de `3/src/`; integración 2→3 bloqueada, sin cambios en esa carpeta.
+- [GitHub Actions 46800881786](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46800881786).

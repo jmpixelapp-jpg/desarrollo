@@ -509,3 +509,6 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 
 > **DATA-91 — CONDICIONALES Y EXCEPTIVAS — 2026-12-02:** se añadieron 60 borradores originales IA en 30/30 idiomas: 30 condiciones abiertas con consecuencia y 30 construcciones condicionales negativas/exceptivas. Archivo `data/own-language-packs/drafts/own-original-conditional-unless-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_CONDITIONAL_UNLESS_60.md`; verificador `npm run verify:conditional-unless`; siete pruebas. «A menos que» no tiene equivalencia formal universal; revisar polaridad, alcance, modo, tiempo y pragmática. No corpus humano/empírico, no gold ni integración; no modificar DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni carpetas 2/3.
+
+
+> **DATA-92 — DEIXIS DEMOSTRATIVA — 2026-12-02:** 60 borradores originales IA en 30/30 idiomas: 30 referencias proximales y 30 distales. Archivo `data/own-language-packs/drafts/own-original-demonstrative-proximal-distal-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_DEMONSTRATIVE_PROXIMAL_DISTAL_60.md`; verificador `npm run verify:demonstrative-proximal-distal`; siete pruebas. Revisar sistemas de dos/tres grados, visibilidad, anáfora, concordancia y variación regional; no imponer una oposición universal. No corpus humano/empírico, no gold ni integración; no modificar DATA-30/RUNTIME-30/COMPRENSIÓN-30 ni carpetas 2/3.

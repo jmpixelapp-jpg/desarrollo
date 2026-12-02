@@ -15,3 +15,5 @@ test("rejects duplicate proposition identifiers",()=>{const s=snapshot("Ana no v
 test("rejects undetermined language instead of guessing",()=>{const s=snapshot("No text.","und");assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[]}));});
 
 test("preserves cross-category ambiguity when modality cues are linked to a proposition",()=>{const s=snapshot("May arrive tomorrow.","en");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const may=r.links.filter(x=>x.lexeme.toLowerCase()==="may");assert.equal(may.length,2);assert.ok(may.every(x=>x.categoryAmbiguity==="cross-category-ambiguous"));});
+
+test("propagates possible discourse-initial signal without changing interpretation status",()=>{const s=snapshot("No, gracias.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});assert.equal(r.links[0].contextSignal,"sentence-initial-discourse-marker-possible");assert.equal(r.links[0].interpretationStatus,"not-interpreted");});

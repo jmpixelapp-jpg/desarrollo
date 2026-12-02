@@ -2084,3 +2084,8 @@ Se añadieron 97 diálogos nuevos e independientes (30 códigos base + 67 varian
 El ejecutor 0.26.0 reconoce `original-dialogue-2` y `original-variant-dialogue-2`, exige seis documentos por tag y expone `dialogueStructure` en el informe (total, mínimo/máximo/promedio por tag y tags con dos diálogos). La prueba exige 582 documentos, IDs/fuentes/textos únicos, 97/97 tags con segunda muestra dialogal y las 97 narraciones largas de tres párrafos.
 
 CI de DATA-61: pendiente de resultado al registrar esta entrada. No se declararán 582 extracciones completas hasta verificar el workflow del HEAD que contiene datos, ejecutor y pruebas. Procedencia AI-assisted original/no humana/no gold; sin terceros. G-DATA-30 y G-EXTRACT-30 permanecen sin cambios; interpretación BLOQUEADA.
+
+
+### DATA-61 — cierre CI del segundo diálogo en los 97 tags
+
+Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224), sobre el snapshot de prueba que incluyó la corrección final de la aserción regional: **30 idiomas / 97 variantes, 582 escritos únicos (180 base + 402 regionales), 582/582 completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura y 0 de dirección**. La familia dialogal suma 194 documentos; se verifican dos por tag. Suite Área 2: **1.021/1.021 pass, 0 fail**; typecheck/build Área 2 y auditoría QA 30/97 success. El workflow general queda failure por el build independiente de Área 3; las pruebas e integración de Área 3 fueron omitidas. No se editó Área 3. Los datos siguen siendo originales asistidos por IA, no humanos/no gold y sin terceros. G-DATA-30/G-EXTRACT-30 no cambian; interpretación BLOQUEADA.

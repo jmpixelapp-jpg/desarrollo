@@ -20,7 +20,6 @@ test("supports multiple syntactic functions without forcing voice inference",()=
 test("rejects duplicate participant IDs through frame audit",()=>{const s=snap("Ana come pan.");const f=frame(s);f.participants.push({...f.participants[0]});assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[]}));});
 
 test("rejects relation marker outside proposition evidence",()=>{const s=snap("Ana come pan.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[{...rel("r1","agent","subject"),relationEvidence:ev(s,4,8)}]}));});
-});
 test("rejects duplicate proposition IDs instead of silently selecting the last predicate frame",()=>{
  const s=snap("Ana come pan.");
  const first=frame(s);

@@ -52,7 +52,7 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
   "sequence-unspecified": Object.freeze([
     "then","next","subsequently","entonces","después","luego","ensuite","puis","dann",
     "затем","потом","それから","然后","ثم","پھر","फिर","তারপর","sonra","potem",
-    "sedan","då","apoi","poté","ต่อมา","பிறகு","随后","然后","entonces","ensuite","puis","dann","anschließend","затем","потом","それから","então","em seguida","poi","successivamente","ثم","그다음","vervolgens","daarop","फिर","তারপর","এরপর","پھر","ardından","następnie","därefter","سپس","kemudian","lalu","tiếp theo","rồi","έπειτα","ואז","потім","apoi","následně","จากนั้น","derefter","deretter","பின்னர்"
+    "sedan","då","apoi","ต่อมา","பிறகு","随后","然后","entonces","ensuite","puis","dann","anschließend","затем","потом","それから","então","em seguida","poi","successivamente","ثم","그다음","vervolgens","daarop","फिर","তারপর","এরপর","پھر","ardından","następnie","därefter","سپس","kemudian","lalu","tiếp theo","rồi","έπειτα","ואז","потім","apoi","následně","จากนั้น","derefter","deretter","பின்னர்"
   ]),
   simultaneous: Object.freeze([...new Set(Object.values(NARRATIVE_SIMULTANEOUS_MARKERS).flat())]),
   unresolved: Object.freeze([])

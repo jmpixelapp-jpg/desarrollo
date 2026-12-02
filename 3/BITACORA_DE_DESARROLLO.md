@@ -442,3 +442,11 @@
 - Se detectó que el contexto pronominal aceptaba IDs de acontecimiento con espacios exteriores, aunque aplicaba la regla canónica a IDs de snapshot, referencias, enlaces y candidatos. Esto permitía un identificador formalmente no canónico en el índice `eventById`.
 - Se incorporó `requireCanonicalId(event.id, "event.id")` y se alineó la regresión sintética preexistente con el mensaje de error esperado. Commits: motor `79112e08fc01e76fe7a99592ead4a743176aab9f`; prueba `a296b3973cd52f6c46b06479709009b9feb3bd00`.
 - Los fixtures siguen siendo originales y sintéticos. La publicación no demuestra que la suite se haya ejecutado ni que la CI haya terminado correctamente.
+
+
+
+## 2026-12-02 — auditoría de integridad de recurrencia pronominal
+
+- Hallazgo: el contexto pronominal aceptaba informes de continuidad cuyo `documentCount` o `occurrenceCount` podía contradecir los registros reales. Tampoco exigía que `occurrence.documentId` coincidiera con `occurrence.evidence.documentId`, y algunos IDs y candidatos posteriores al pronombre no se verificaban suficientemente.
+- Corrección: validación estructural de recuentos y documentos únicos; coherencia de documento/evidencia; IDs canónicos en recurrencias, referencias y candidatos; precedencia temporal textual del candidato respecto del pronombre; y coincidencia documental reforzada al adjuntar recurrencia.
+- Pruebas nuevas con fixtures inventados para regresión. No son corpus humanos ni datos externos. Commits: `cb86fc59cb1a44b8ce511783c50cc3db75f4fd27`, `321cd4e30f03dfb306c29c912220835278d61b2a`, `0130f5ec08154d77aba009293ef89ec8f01fcc13`. No se declara ejecución ni aprobación CI.

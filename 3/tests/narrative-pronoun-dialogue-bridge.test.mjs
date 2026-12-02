@@ -33,10 +33,10 @@ test("uses recipient ID for addressee references", () => {
   assert.equal(result.matches[0].participantId, "bruno");
   assert.equal(result.matches[0].participantCandidateMatch, true);
 });
-test("preserves mismatch rather than choosing the dialogue participant", () => {
+test("marks a participant mismatch ambiguous rather than presenting unsupported candidate status", () => {
   const result = run([reference({ candidates: [{ entityId: "other", entityKind: "character" }] })]);
   assert.equal(result.matches[0].participantCandidateMatch, false);
-  assert.equal(result.matches[0].status, "candidate");
+  assert.equal(result.matches[0].status, "ambiguous");
 });
 test("marks multiple containing utterances and ambiguous utterances as ambiguous", () => {
   const overlapping = event({ utteranceId: "u2", speakerId: "other" });

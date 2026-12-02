@@ -37,8 +37,12 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 
 ## Siguiente trabajo
 
-DATA-83 añadió `acquisitionSignals` agregados por los 30 idiomas y 97 tags: código y unidades UTF-16, escrituras/categorías/dirección, grafemas, líneas/párrafos/candidatos de oración, unidades candidatas/no resueltas, citas, números y puntuación. El informe no copia textos ni spans. En el snapshot validado se procesaron 1.940/1.940 documentos sin parciales; los totales globales incluyen 516.411 grafemas y 3.996 tramos no resueltos. Siguiente prioridad: abrir los agregados por idioma/tag, localizar concentraciones de tramos no resueltos y escoger regresiones concretas por escritura. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal ni comprensión narrativa completa.
+DATA-83 añadió `acquisitionSignals` agregados por los 30 idiomas y 97 tags: puntos de código/UTF-16, escrituras y dirección, grafemas, estructura, unidades candidatas/no resueltas, citas, números y puntuación. DATA-84 y DATA-85 aplicaron dos tandas de léxico japonés provisional derivado únicamente del corpus propio. En el snapshot DATA-85 validado se procesaron 1.940/1.940 documentos sin parciales: 516.411 grafemas, 183.867 unidades de texto y 3.930 tramos no resueltos globales. Japónés bajó a 1.056 tramos no resueltos (213,94 por 1.000 grafemas); chino permanece en 2.252 y tailandés en 622. Siguiente prioridad: seguir inspeccionando los tramos japoneses restantes con criterios de recurrencia/holdout, luego abordar chino y tailandés. Un cero de tramos en idiomas segmentados por espacios no implica validez léxica. La presencia de muestras y la extracción de superficie no certifican cobertura dialectal ni comprensión narrativa completa.
 
+
+## DATA-85 — segundo lote de candidatos japoneses
+
+Se añadieron `状態`, `資料室`, `入口`, `前回`, `午後` y `駅前` al léxico provisional japonés tras comprobar recurrencia en documentos de entrenamiento y presencia en el holdout interno determinista. La validación de la preparación sobre los 1.940 escritos bajó los tramos no resueltos japoneses de 1.085 a 1.056 y el total global de 3.959 a 3.930. Estos candidatos son señales internas del corpus asistido por IA; no equivalen a un diccionario normativo ni a validación humana.
 
 ## DATA-83 — agregados por idioma y tag
 

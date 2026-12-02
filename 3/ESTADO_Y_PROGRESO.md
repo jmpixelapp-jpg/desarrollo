@@ -895,3 +895,15 @@
 - Se añadieron regresiones sintéticas para documento y revisión discordantes; se actualizó el fixture para incluir identidad documental.
 - Commits: motor `4eaec40397db7ebf8a19386354a208a22ea37d84`; pruebas `2652f6e740bec8d4208f3ee3b844b8c185d22711`; documentación `c74f5eb9ea0b585416cfc89484982e0f4c14d459`.
 - Ejecución de pruebas y CI no confirmadas.
+
+
+## 2026-12-02 — precisión del informe de operadores proposicionales
+
+- Auditoría del auditor de negación/modalidad: cuando hay N pistas negativas y M modales en una misma proposición, el módulo enumeraba N × M combinaciones. Aunque el estado advertía que solo era coocurrencia, el nombre `pairs` podía leerse como emparejamiento entre operadores.
+- Se añadió a cada registro `pairingBasis: "cartesian-cooccurrence-not-operator-pairing"` y al contador `cooccurrenceCombinations`. Se conserva `negationModalityPairs` por compatibilidad, documentando que cuenta combinaciones, no relaciones lingüísticas.
+- Se mantienen `relationStatus: "co-occurrence-only-not-semantic-scope"` y `semanticScope: "unresolved"`; no se introduce inferencia de alcance.
+- Se reforzaron las pruebas sintéticas para exigir la etiqueta explícita en las combinaciones múltiples.
+- Documentación nueva: `3/docs/OPERADORES_PROPOSICIONALES_COOCURRENCIA.md`.
+- Commits: auditor `7d99b2a865031db0898a35ddc737bf54bc5527eb`; pruebas `977b0332779d5aaf802ceb8cc61f913aa7e81799`; documentación `72f79837c756d0ee942d20c8e295358fd4e7bf3a`.
+- No se ejecutaron tests, typecheck ni build. Los fixtures son sintéticos; no se afirma validación humana ni cobertura lingüística efectiva de 30 idiomas.
+- Siguiente prioridad: revisar los detectores léxicos de negación/modalidad para colisiones, homógrafos y contexto, manteniendo los resultados como candidatos hasta disponer de análisis lingüístico contextual.

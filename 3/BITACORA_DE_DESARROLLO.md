@@ -1393,3 +1393,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión con 250 candidatos de acontecimiento y una mención situada en otra oración, verificando que no se creen enlaces cruzados.
 - Commits: optimización `2aaffe74e5538f43451fa1f33b4a9c874275a193`; prueba `891a16c85527a9f501faa646fdd2670861e985a0`.
 - La validación CI de la nueva tanda queda pendiente de resultado remoto.
+
+
+## 2026-12-02 — validación de contrato de informes de continuidad de identidad
+
+- El constructor de continuidad ya no consume silenciosamente cualquier objeto con forma aproximada de informe: exige la versión conocida del informe de revisión interdocumental y sus contadores.
+- Recalcula el número de decisiones `same-entity`, `different-entities` y `undetermined` desde los enlaces recibidos, y rechaza contadores ausentes, no enteros o inconsistentes.
+- Se actualizaron los fixtures para construir informes con versión y contadores correctos y se añadieron regresiones para versiones incompatibles y dos formas de contadores alterados.
+- La validación no autentica revisores ni convierte las decisiones humanas declaradas en verdad objetiva; solo garantiza consistencia estructural del contrato consumido.
+- Commits: implementación `389e651c7f6f54234f510e3acade37750f0dfa76`; pruebas `5ad0046d51bc18eafb7a1899edd53c3642698680`.
+- CI de la nueva tanda pendiente; no se declara ejecución local ni remota de la suite.

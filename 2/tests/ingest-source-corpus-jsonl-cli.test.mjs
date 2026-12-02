@@ -274,6 +274,9 @@ test("el CLI ejecuta el JSONL local, informa revisión pendiente y no sobrescrib
   assert.ok(report.variantAssessments.every(item =>
     item.assessment.status === (variantTag === "es" ? "not-applicable" : "not-profiled")
   ));
+  assert.ok(report.variantAssessments.every(item =>
+    item.assessment.baseLanguageOrthographicEvidence.language === "es"
+  ));
   assert.equal(reportText.includes(rows[0].text), false);
 
   await assert.rejects(

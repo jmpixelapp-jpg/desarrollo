@@ -1,3 +1,4 @@
+import type {TextEvidence} from "./contracts.js";
 import type {NarrativeCharacterKnowledgeEvolutionReport,NarrativeKnowledgeEvolutionEntry} from "./narrative-character-knowledge-evolution.js";
 import type {NarrativeIdentityContinuityReport} from "./narrative-identity-continuity.js";
 
@@ -8,6 +9,7 @@ export interface EpistemicTrajectoryCheckpoint {
  readonly leftEventKind:string;readonly rightEventKind:string;
  readonly leftEpistemicKind:string;readonly rightEpistemicKind:string;
  readonly leftSourceStatus:"supported"|"ambiguous";readonly rightSourceStatus:"supported"|"ambiguous";
+ readonly leftEvidence:TextEvidence;readonly rightEvidence:TextEvidence;
  readonly comparable:boolean;readonly sameAnnotationState:boolean;
 }
 export interface EpistemicTrajectoryFinding {
@@ -63,6 +65,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
     checkpoints.push(Object.freeze({documentOrder,leftEntryId:previousLeft.entryId,rightEntryId:previousRight.entryId,
      leftEventKind:previousLeft.eventKind,rightEventKind:previousRight.eventKind,leftEpistemicKind:previousLeft.epistemicOrOriginKind,
      rightEpistemicKind:previousRight.epistemicOrOriginKind,leftSourceStatus:previousLeft.sourceStatus,rightSourceStatus:previousRight.sourceStatus,
+     leftEvidence:Object.freeze({...previousLeft.evidence}),rightEvidence:Object.freeze({...previousRight.evidence}),
      comparable,sameAnnotationState:sameState(previousLeft,previousRight)}));
    }
    const valid=checkpoints.filter(c=>c.comparable),firstDifference=valid.find(c=>!c.sameAnnotationState),firstAgreement=valid.find(c=>c.sameAnnotationState);

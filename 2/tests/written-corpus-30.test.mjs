@@ -202,14 +202,25 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
     assert.equal(language.acquisitionSignals.documents, language.documents, language.language);
     assert.equal(language.acquisitionSignals.completeDocuments, language.documents, language.language);
     assert.equal(language.acquisitionSignals.partialDocuments, 0, language.language);
+    const textUnits = language.acquisitionSignals.textUnits;
+    const graphemes = language.acquisitionSignals.graphemes.clusters;
+    assert.equal(textUnits.unresolvedRunsPer1000Graphemes,
+      graphemes ? Number((textUnits.unresolvedRuns * 1000 / graphemes).toFixed(2)) : 0,
+      language.language);
   }
   assert.equal(report.languages.reduce((sum, item) => sum + item.acquisitionSignals.source.codePoints, 0),
     acquisition.source.codePoints);
   assert.equal(report.variantCoverage.length, 97);
-  assert.ok(report.variantCoverage.every(item =>
-    item.acquisitionSignals.documents === 20 &&
-    item.acquisitionSignals.completeDocuments === 20 &&
-    item.acquisitionSignals.partialDocuments === 0));
+  assert.ok(report.variantCoverage.every(item => {
+    const signals = item.acquisitionSignals;
+    const textUnits = signals.textUnits;
+    const graphemes = signals.graphemes.clusters;
+    return signals.documents === 20 &&
+      signals.completeDocuments === 20 &&
+      signals.partialDocuments === 0 &&
+      textUnits.unresolvedRunsPer1000Graphemes ===
+        (graphemes ? Number((textUnits.unresolvedRuns * 1000 / graphemes).toFixed(2)) : 0);
+  }));
   assert.equal(report.variantCoverage.reduce((sum, item) =>
     sum + item.acquisitionSignals.graphemes.clusters, 0), acquisition.graphemes.clusters);
   const serializedAcquisition = JSON.stringify(acquisition);

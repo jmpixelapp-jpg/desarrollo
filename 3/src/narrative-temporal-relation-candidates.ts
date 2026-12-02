@@ -5,8 +5,10 @@ export type NarrativeTemporalRelation =
   | "after" | "before" | "sequence-unspecified" | "simultaneous" | "unresolved";
 export interface NarrativeTemporalRelationCandidate {
   readonly id: string;
-  readonly earlierOrReferenceEventId: string;
-  readonly laterOrCurrentEventId: string;
+  /** El acontecimiento previo usado como referencia local; no implica orden absoluto. */
+  readonly referenceEventId: string;
+  /** El acontecimiento de la oración que contiene el marcador temporal. */
+  readonly currentEventId: string;
   readonly relation: NarrativeTemporalRelation;
   readonly status: "candidate" | "ambiguous";
   readonly cue: NarrativeSignal;
@@ -64,6 +66,8 @@ function classifyCue(value: string): NarrativeTemporalRelation {
 
 /**
  * Propone relaciones temporales locales usando solo marcadores explícitos.
+ * "relation" describe el evento actual respecto al evento de referencia:
+ * after = actual posterior; before = actual anterior; simultaneous = coincidencia temporal propuesta.
  * No crea cronologías absolutas ni deduce causalidad.
  */
 export function identifyNarrativeTemporalRelationCandidates(
@@ -107,8 +111,8 @@ export function identifyNarrativeTemporalRelationCandidates(
       prior.status === "ambiguous" || current.status === "ambiguous";
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
-      earlierOrReferenceEventId: prior.id,
-      laterOrCurrentEventId: current.id,
+      referenceEventId: prior.id,
+      currentEventId: current.id,
       relation,
       status: isAmbiguous ? "ambiguous" : "candidate",
       cue,

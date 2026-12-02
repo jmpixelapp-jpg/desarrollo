@@ -158,3 +158,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Corpus: 970 documentos, diez por tag; tres diálogos por cada uno de los 97 tags.
 - Quinto shard publicado; runner 0.32.0 y suite ampliados para cinco shards.
 - CI DATA-67 pendiente de confirmación. No iniciar interpretación.
+
+
+## Continuidad DATA-70
+
+- [DATA-70 — notas de campo originales para los 97 tags](docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md)

@@ -546,3 +546,11 @@
 - La auditoría de `narrative-signal-analysis.ts` detectó que el snapshot aceptaba IDs con espacios exteriores y el `requestId` no aplicaba una regla canónica. Ahora los tres identificadores se validan de forma estricta, sin normalizarlos silenciosamente, y se limita su longitud a 256 unidades.
 - Se redujeron búsquedas repetidas del catálogo temporal dentro de cada oración: la lista de coincidencias se calcula una vez y se conserva la selección de coincidencias máximas para evitar señales redundantes de subfrases.
 - Se añadieron regresiones con entradas sintéticas. Este cambio refuerza integridad y eficiencia; no amplía por sí solo la comprensión lingüística. Commits: `26cdb05536933038495cd900f058a84c39042a33`, `3f3fbeae8afcaa12cfc64ae7fbbb26f39eacdfa9`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — primera capa de condicionalidad para los 30 idiomas
+
+- Se amplió el análisis narrativo con una categoría de señal `conditional` y el estado de interpretación `hypothetical`. Se añadieron marcadores explícitos iniciales para inglés, chino, español, francés, alemán, ruso, japonés, portugués, italiano, árabe, coreano, neerlandés, hindi, bengalí, urdu, turco, polaco, sueco, persa, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, tailandés, danés, noruego y tamil.
+- Política conservadora: si se detecta un marcador, los candidatos de predicado de esa oración quedan hipotéticos; no se confirma su ocurrencia. La implementación aún no delimita subordinadas ni maneja morfología, alcance de negación o condicionales contrafácticos complejos. Los marcadores son un léxico de arranque, no validación lingüística exhaustiva.
+- Se añadieron pruebas sintéticas iterativas para los 30 perfiles y una regresión en español. Commits: `7158ce492fa0328ee093ba653642dd913d005649`, `84df824acd8075190d6233ee9481cb158c9333f6`. Pruebas no ejecutadas; CI no confirmado.

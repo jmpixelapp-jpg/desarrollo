@@ -1468,3 +1468,14 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones para solapamientos anidados/encadenados y para rangos adyacentes.
 - Commits: implementación `8ee9ad70b5afe023efa7b6b2fed0926b6bdf6686`; pruebas `d8835d863cdfe34e040b8723b8ffc89dcd22e40c`.
 - Ejecución local y CI remota pendientes de confirmación.
+
+
+## 2026-12-02 — reutilización segura de participantes en eventos coocurrentes
+
+- Se corrigió multilingual-event-participant-bridge.ts: una relación explícita de participante ya no se consume globalmente al enlazar el primer evento.
+- Una misma mención y relación de dependencia pueden respaldar asociaciones candidatas con varios eventos coocurrentes del mismo snapshot. Cada asociación sigue marcada como same-sentence-cooccurrence y no se interpreta como participación semántica confirmada.
+- Se mantiene el rechazo conservador cuando más de una relación de dependencia coincide con la misma entidad y el mismo span: no se elige arbitrariamente un participante.
+- El índice de relaciones de dependencia no emparejadas ahora indica si una relación no fue utilizada por ningún evento, no si ya fue reutilizada por otro evento.
+- Se añadieron regresiones para reutilización en dos eventos y para conservar la ambigüedad ante dos relaciones coincidentes.
+- Commits: implementación ae4a7543ca9a8cd3b00af9ab2b2f727b918588cd; pruebas 86ba65436f812ed1d0e1d24297f39de3845796c5.
+- Pruebas locales no ejecutadas; CI remota pendiente de verificación.

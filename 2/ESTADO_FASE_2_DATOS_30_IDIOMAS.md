@@ -90,3 +90,13 @@ La capa DATA-49 ahora compara sus marcadores mediante una vista temporal NFC, de
 La prueba explícita compara `niño` con `nin\u0303o`, verifica que ambas generen U+00F1 y que la segunda cadena permanezca descompuesta. Se conserva el conteo y los límites de los 30 perfiles (16 con candidatos, 14 script-only). El trabajo no incrementa G-DATA-30 ni G-EXTRACT-30.
 
 CI HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, ejecución [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): build/typecheck de Carpeta 2 success, suite de Carpeta 2 success y auditoría QA 30/97 success. La suite de Carpeta 3/integración se procesa por separado; no hubo cambios en esa carpeta.
+
+## DATA-50 — Unicode canónico y evidencia ortográfica sin reescritura (paquete 0.15.0)
+
+La adquisición ortográfica ahora cuenta candidatos en una vista temporal NFC para hacer equivalentes las representaciones precompuestas y descompuestas. Los bytes, hashes, JSONL, texto y offsets originales quedan intactos; el recibo devuelve puntos de código numéricos, sin glifos ni spans.
+
+La validación del HEAD `3ce8c5321d646dc40b227c055b0eb69057c90fc5` terminó success en [GitHub Actions 46814280229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814280229): typecheck/build y suite de Área 2, auditoría QA 30/97, build/typecheck y suite de Área 3, e integración 2–3.
+
+Esto prueba el funcionamiento técnico con fixtures, no la recepción de obras humanas. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30; fase de interpretación BLOQUEADA.
+
+Documentos: `docs/DATA_49_ORTHOGRAPHIC_ACQUISITION_EVIDENCE_0.1.0.md` y `docs/DATA_50_CANONICAL_UNICODE_ORTHOGRAPHIC_MATCHING_0.1.0.md`.

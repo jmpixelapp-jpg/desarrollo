@@ -625,3 +625,8 @@
 - Auditoría de `NARRATIVE_RELATION_TEMPORAL_MARKERS` frente a `CUES` detectó marcadores que el analizador sí extraía, pero que la capa relacional no podía clasificar como anterioridad o posterioridad. Se amplió el inventario de `after` y `before` con formas localizadas que ya figuran en los perfiles lingüísticos.
 - Se mantuvo la política conservadora: el marcador debe estar en el catálogo del idioma del informe; si aparece en varias categorías o su dirección no es inequívoca, el resultado sigue siendo `unresolved`. Se agregaron casos sintéticos para portugués, griego, danés, noruego, inglés y español.
 - Commits: `237f7328ea29f66799d245a9de25db25a64a0363`, `fef829055882224f1b8715124c5c85466f255dde`, `f91c4da25258fe2bc7b5546d3c41d4983ab6ca1c`, `d8cff15d623a605c58d0e3133271da5bde26dd6d`. Ejecución de pruebas pendiente; no se declara validación humana.
+
+## 2026-12-02 — cierre del cableado de clasificación temporal por idioma
+
+- La revisión de la ruta de ejecución reveló una discrepancia entre la firma de `classifyCue(value, language)` y su invocación: faltaba el segundo argumento. Esto podía impedir la compilación estricta o dejar incompleta la nueva restricción por idioma. La llamada ahora entrega `report.language`.
+- Se añadió una prueba de regresión que mezcla un marcador inglés con un informe español y exige abstención. Commits: `162da51251a5f67e33fbfa641c190a5f76d2afa2` y `fb8c56edcfe2d9505e0fa41fe1c54b2d98d173ec`. No se afirma que la suite se haya ejecutado.

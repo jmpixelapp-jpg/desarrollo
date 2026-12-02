@@ -90,6 +90,7 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
   return audit.files.map((file) => {
     if (!SHA256_PATTERN.test(file.outputFileSha256) || !SHA256_PATTERN.test(file.inputFileSha256) ||
         !Number.isSafeInteger(file.recordCount) || file.recordCount < 1 ||
+        typeof file.sourceLanguageCode !== "string" || !/^[a-z]{3}$/u.test(file.sourceLanguageCode) ||
         file.license !== "CC0-1.0" || file.release !== "27.0") {
       throw new Error("El auditor Common Voice devolvió metadatos incompletos.");
     }
@@ -99,7 +100,7 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
       release: file.release,
       languageBase: file.languageBase,
       locale: file.locale,
-      sourceLanguageCode: null,
+      sourceLanguageCode: file.sourceLanguageCode,
       licenses: [file.license],
       split: "train",
       purpose: "model-training-only",

@@ -390,3 +390,8 @@
 - Se añadió `NARRATIVE_MODALITY_MARKERS` con marcadores explícitos iniciales de posibilidad/incertidumbre para los 30 perfiles. El motor emite señales `modality`, expone `modalitySignals` en cada candidato y marca el estado como `modal`, evitando tratar el predicado como hecho confirmado.
 - Se añadieron pruebas sintéticas para los 30 perfiles, evidencia UTF-16 y precedencia de la clasificación condicional sobre la modal. Se amplió también la lista de interpretaciones admitidas en la prueba de limitaciones.
 - Límite: el marcador modal se aplica conservadoramente a toda la oración; no se resuelve su alcance ni se distingue posibilidad epistémica, capacidad, permiso o cortesía. No es comprensión completa ni validación por hablantes. Commit motor `a0bbcdc71d4753c0003e6dad5544ae1fa5825d40`; pruebas `97b5917b29585ebbd8f004570c794f6abacc5504`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — clasificación interrogativa
+
+- Se añadió la señal `interrogative` cuando una oración termina en `?`, `؟` o `？`, ampliando la segmentación para admitir el signo chino/japonés de interrogación de ancho completo. Los predicados de esas oraciones reciben estado `question` y no se cuentan como hechos afirmados. La precedencia conserva primero condicional (`hypothetical`) y después modalidad (`modal`).
+- Pruebas sintéticas añadidas para los 30 perfiles, incluyendo signos de interrogación latino, árabe y de ancho completo, y pruebas de precedencia. La detección es ortográfica: no identifica preguntas retóricas, indirectas, presuposiciones ni tipo interrogativo. Commits: motor `8e8e3e3afa463b8ea2c36af8d35113e441c195d0`; pruebas `7402106058d653aa8b29b7171229af09b2f34b70`. No se han ejecutado las pruebas; CI no confirmado.

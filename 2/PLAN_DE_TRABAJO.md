@@ -5,8 +5,8 @@
 **Entrega vigente en datos/código:** 582 escritos únicos; seis por cada tag del catálogo. Los 30 códigos base tienen 180 documentos y las 67 variantes regionales tienen 402. Cada tag tiene cuatro piezas literarias y dos diálogos propios; las 97 narraciones largas tienen tres párrafos. Ver `docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. CI DATA-60 confirmó 485/485 completos y 1.021/1.021 pruebas pass en Área 2. DATA-61 amplía el corpus a 582; ejecutar y documentar CI 0.26.0 antes de declarar 582/582 adquiridos.
-2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos en las 30 escrituras y en todos los 97 tags.
+1. CI DATA-61 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas pass en Área 2 (159.899 unidades; 0 mismatches de script/dirección). El build independiente de Área 3 permanece como fallo externo.
+2. Próxima tarea: ampliar pruebas adversariales con presupuestos reducidos por capa en los 30 idiomas y 97 tags; verificar offsets UTF-16, colas exactas y parciales explícitos para superficie, unidades, estructura, citas, números y puntuación.
 3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.

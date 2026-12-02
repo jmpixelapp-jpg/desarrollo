@@ -1,6 +1,6 @@
 import type { NarrativeLanguageCode, NarrativeSourceSnapshot } from "./source-surface-observations.js";
 
-export type SourceStructureKind = "line" | "paragraph" | "sentence-candidate" | "separator";
+export type SourceStructureKind = "line" | "paragraph" | "sentence-candidate" | "separator" | "section-boundary";
 export type SentenceBoundaryKind = "terminal-punctuation" | "unterminated-tail";
 
 export interface SourceStructureSpan {
@@ -17,6 +17,13 @@ export interface SourceSentenceCandidate extends SourceStructureSpan {
   readonly terminalPunctuation: string | null;
 }
 
+export type SourceSectionBoundaryType = "long-section-end" | "chapter-or-document-end";
+
+export interface SourceSectionBoundary extends SourceStructureSpan {
+  readonly kind: "section-boundary";
+  readonly boundaryType: SourceSectionBoundaryType;
+}
+
 export interface SourceStructureObservationOptions {
   readonly maxTextUnits?: number;
   readonly maxItems?: number;
@@ -24,7 +31,7 @@ export interface SourceStructureObservationOptions {
 
 export interface SourceStructureObservationResult {
   readonly extractor: "narrative-intelligence/source-structure-observations";
-  readonly version: "0.2.1";
+  readonly version: "0.2.2";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -34,6 +41,7 @@ export interface SourceStructureObservationResult {
   readonly lines: readonly SourceStructureSpan[];
   readonly paragraphs: readonly SourceStructureSpan[];
   readonly sentenceCandidates: readonly SourceSentenceCandidate[];
+  readonly sectionBoundaries: readonly SourceSectionBoundary[];
   readonly lineBreaks: readonly SourceStructureSpan[];
   readonly blankLines: readonly SourceStructureSpan[];
   readonly whitespaceGaps: readonly SourceStructureSpan[];
@@ -41,6 +49,7 @@ export interface SourceStructureObservationResult {
     readonly lines: number;
     readonly paragraphs: number;
     readonly sentenceCandidates: number;
+    readonly sectionBoundaries: number;
     readonly terminalPunctuationCandidates: number;
     readonly unterminatedTailCandidates: number;
     readonly lineBreaks: number;
@@ -67,7 +76,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.1" as const;
+export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.2" as const;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_ITEMS = 100_000;
@@ -124,7 +133,7 @@ const LANGUAGE_SPECIFIC_TERMINALS: Readonly<Record<NarrativeLanguageCode, Readon
   uk: NO_LANGUAGE_SPECIFIC_TERMINALS,
   ro: NO_LANGUAGE_SPECIFIC_TERMINALS,
   cs: NO_LANGUAGE_SPECIFIC_TERMINALS,
-  th: new Set([0x0e5a, 0x0e5b]), // Thai end-of-verse / end-of-chapter signs
+  th: NO_LANGUAGE_SPECIFIC_TERMINALS, // U+0E5A/U+0E5B are section/chapter markers, not sentence endings.
   da: NO_LANGUAGE_SPECIFIC_TERMINALS,
   no: NO_LANGUAGE_SPECIFIC_TERMINALS,
   ta: NO_LANGUAGE_SPECIFIC_TERMINALS // U+0BE4/U+0BE5 están reservados; los dandas genéricos U+0964/U+0965 ya se reconocen en la tabla común.
@@ -317,6 +326,51 @@ function buildParagraphs(text: string, lines: readonly LineRecord[]): {
   });
 }
 
+function scanSectionBoundaries(
+  text: string,
+  maxEnd: number,
+  maxItems: number
+): {
+  readonly boundaries: readonly SourceSectionBoundary[];
+  readonly partial: boolean;
+  readonly unprocessedStart: number | null;
+} {
+  const boundaries: SourceSectionBoundary[] = [];
+  let scan = 0;
+  let partial = false;
+  let unprocessedStart: number | null = null;
+  while (scan < maxEnd) {
+    const codePoint = text.codePointAt(scan);
+    if (codePoint === undefined) break;
+    const width = codePoint > 0xffff ? 2 : 1;
+    if (codePoint === 0x0e5a || codePoint === 0x0e5b) {
+      if (boundaries.length >= maxItems) {
+        partial = true;
+        unprocessedStart = scan;
+        break;
+      }
+      boundaries.push(Object.freeze({
+        kind: "section-boundary",
+        start: scan,
+        end: scan + width,
+        surface: text.slice(scan, scan + width),
+        ordinal: boundaries.length,
+        boundaryType: codePoint === 0x0e5a ? "long-section-end" : "chapter-or-document-end"
+      }));
+    }
+    scan += width;
+  }
+  if (maxEnd < text.length) {
+    partial = true;
+    unprocessedStart = unprocessedStart === null ? maxEnd : Math.min(unprocessedStart, maxEnd);
+  }
+  return Object.freeze({
+    boundaries: Object.freeze(boundaries),
+    partial,
+    unprocessedStart
+  });
+}
+
 function isTerminal(language: NarrativeLanguageCode, codePoint: number): boolean {
   return TERMINAL_CODE_POINTS.has(codePoint) ||
     LANGUAGE_SPECIFIC_TERMINALS[language].has(codePoint);
@@ -461,14 +515,20 @@ export function observeNarrativeSourceStructure(
     lineResult.scannedEnd,
     requestedItems
   );
+  const sectionResult = scanSectionBoundaries(
+    snapshot.text,
+    lineResult.scannedEnd,
+    requestedItems
+  );
   const unprocessedCandidates = [
     lineResult.unprocessedStart,
-    sentenceResult.unprocessedStart
+    sentenceResult.unprocessedStart,
+    sectionResult.unprocessedStart
   ].filter((value): value is number => value !== null);
   const unprocessedStart = unprocessedCandidates.length > 0
     ? Math.min(...unprocessedCandidates)
     : null;
-  const partial = lineResult.partial || sentenceResult.partial || unprocessedStart !== null;
+  const partial = lineResult.partial || sentenceResult.partial || sectionResult.partial || unprocessedStart !== null;
   const safeProcessedEnd = partial ? (unprocessedStart ?? lineResult.scannedEnd) : snapshot.text.length;
   const lines = lineResult.lines
     .filter(item => item.end <= safeProcessedEnd)
@@ -476,6 +536,8 @@ export function observeNarrativeSourceStructure(
   const paragraphs = paragraphResult.paragraphs
     .filter(item => item.end <= safeProcessedEnd);
   const sentenceCandidates = sentenceResult.candidates
+    .filter(item => item.end <= safeProcessedEnd);
+  const sectionBoundaries = sectionResult.boundaries
     .filter(item => item.end <= safeProcessedEnd);
   const lineBreaks = lineResult.lineBreaks.filter(item => item.end <= safeProcessedEnd);
   const blankLines = paragraphResult.blankLines.filter(item => item.end <= safeProcessedEnd);
@@ -489,6 +551,7 @@ export function observeNarrativeSourceStructure(
   const warnings = [
     "Los límites de línea y párrafo se basan en separadores visibles; no reconstruyen la maquetación ni el orden de lectura de formatos complejos.",
     "Los segmentos de oración son candidatos por puntuación y separadores; no reconocen abreviaturas, elipsis, diálogo ni sintaxis.",
+    "U+0E5A y U+0E5B se registran como límites de sección/capítulo separados y no dividen candidatos de oración.",
     "Las convenciones de puntuación pueden variar por idioma, variante y género; esta versión no calibra reglas por variante."
   ];
   const omissions = partial
@@ -507,6 +570,7 @@ export function observeNarrativeSourceStructure(
     lines: Object.freeze(lines),
     paragraphs: Object.freeze(paragraphs),
     sentenceCandidates: Object.freeze(sentenceCandidates),
+    sectionBoundaries: Object.freeze(sectionBoundaries),
     lineBreaks: Object.freeze(lineBreaks),
     blankLines: Object.freeze(blankLines),
     whitespaceGaps: Object.freeze(whitespaceGaps),
@@ -514,6 +578,7 @@ export function observeNarrativeSourceStructure(
       lines: lines.length,
       paragraphs: paragraphs.length,
       sentenceCandidates: sentenceCandidates.length,
+      sectionBoundaries: sectionBoundaries.length,
       terminalPunctuationCandidates: terminalCount,
       unterminatedTailCandidates: tailCount,
       lineBreaks: lineBreaks.length,

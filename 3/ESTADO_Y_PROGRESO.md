@@ -395,3 +395,9 @@
 
 - Se añadió la señal `interrogative` cuando una oración termina en `?`, `؟` o `？`, ampliando la segmentación para admitir el signo chino/japonés de interrogación de ancho completo. Los predicados de esas oraciones reciben estado `question` y no se cuentan como hechos afirmados. La precedencia conserva primero condicional (`hypothetical`) y después modalidad (`modal`).
 - Pruebas sintéticas añadidas para los 30 perfiles, incluyendo signos de interrogación latino, árabe y de ancho completo, y pruebas de precedencia. La detección es ortográfica: no identifica preguntas retóricas, indirectas, presuposiciones ni tipo interrogativo. Commits: motor `8e8e3e3afa463b8ea2c36af8d35113e441c195d0`; pruebas `7402106058d653aa8b29b7171229af09b2f34b70`. No se han ejecutado las pruebas; CI no confirmado.
+
+## 2026-12-02 — integridad semántica de relaciones temporales
+
+- Se endureció `narrative-temporal-relation-candidates`: una relación entre dos eventos solo puede quedar con estado `candidate` si ambos eventos tienen estado afirmativo `candidate`. Si cualquiera es `ambiguous`, `hypothetical`, `modal` o `question`, la relación se conserva como `ambiguous`, aunque el marcador temporal sugiera after/before/simultaneous.
+- Se añadieron pruebas sintéticas para los tres estados no afirmativos tanto en el evento de referencia como en el actual, y una regresión que conserva la relación `after` cuando ambos son afirmativos. Así se evita que la capa temporal convierta preguntas, posibilidades o hipótesis en hechos por accidente.
+- Commits: motor `71c0331bdfc1c9d4011f800c1c7bfbb89fdb3c74`; pruebas `144ee09e260029110234cc10802281a0d9ec46a9`. Pruebas no ejecutadas; CI no confirmado.

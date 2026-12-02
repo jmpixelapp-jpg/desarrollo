@@ -3259,3 +3259,15 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Validación:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron.
 - **Límites:** datos originales asistidos por IA, no humanos/no gold, sin terceros; no se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación. Solo carpeta 2/.
 - **Siguiente lote:** DATA-70, tercera carta original para los 97 tags.
+
+## 2026-12-02 — DATA-70: tercera carta original para los 97 tags
+
+- **Datos:** 97 cartas nuevas, 30 tags base y 67 regionales; destinatario, cuerpo y cierre; IDs de documento/fuente únicos.
+- **Total:** 1.261 escritos (390 base +871 regionales), trece por tag; 970 literarios y 291 dialogales.
+- **Distribución:** tres narraciones cortas, tres descripciones, tres diálogos, tres cartas y una narración extendida de tres párrafos.
+- **Código:** octavo shard integrado al preparador; nuevos géneros de tercera carta; objetivo de trece documentos por tag y métricas de 291 cartas.
+- **Pruebas:** lector de DATA-70, unicidad de IDs/textos, procedencia, cobertura 97/97 y adquisición integrada.
+- **Versión:** paquete Área 2 0.35.0.
+- **CI:** pendiente; no declarar el total como procesado hasta confirmar typecheck/build, suite y auditoría QA del HEAD exacto.
+- **Límites:** contenido original asistido por IA, no humano/no gold, sin terceros; gates empíricos sin cambios; interpretación bloqueada. No modificar 1/ ni 3/.
+- **Siguiente lote:** DATA-71, segunda narración extensa original de tres párrafos para cada tag.

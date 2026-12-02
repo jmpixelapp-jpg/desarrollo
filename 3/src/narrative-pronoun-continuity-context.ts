@@ -75,7 +75,7 @@ export function buildNarrativePronounContinuityContext(input: {
           !Number.isSafeInteger(occurrence.documentOrder) || occurrence.documentOrder < 0 ||
           occurrence.documentOrder >= input.continuity.documentCount ||
           !evidence || typeof evidence !== "object" ||
-          evidence.projectId === undefined || evidence.documentId !== occurrence.documentId ||
+          evidence.projectId !== input.continuity.projectId || evidence.documentId !== occurrence.documentId ||
           !Number.isSafeInteger(evidence.revision) || evidence.revision < 0 ||
           !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
           evidence.start < 0 || evidence.end <= evidence.start ||

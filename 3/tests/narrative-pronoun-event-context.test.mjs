@@ -13,8 +13,8 @@ const report = { language: "es", sentenceCount: 1, dialogueSpanCount: 0, eventCa
   eventCandidates: [event], limitations: [] };
 const mention = evidence(0, 3);
 const pronounEvidence = evidence(10, 14);
-const links = { links: [{ eventId: "e1", eventEvidence: sentence, entityId: "ana", entityKind: "character",
-  mentionEvidence: mention, status: "candidate", relation: "co-occurs-in-sentence", semanticRole: "not-assessed" }],
+const links = { version: "0.2.0", links: [{ eventId: "e1", eventEvidence: sentence, entityId: "ana", entityKind: "character",
+  mentionEvidence: mention, status: "candidate", linkBasis: "same-sentence-cooccurrence", relation: "co-occurs-in-sentence", semanticRole: "not-assessed" }],
   linkedEventCount: 1, unlinkedEventCount: 0, ambiguousLinkCount: 0, limitations: [] };
 const reference = (overrides = {}) => ({ findingId: "f1", role: "speaker", pronoun: "Ella",
   pronounEvidence, candidates: [{ entityId: "ana", entityKind: "character", matchedForm: "Ana", mentionEvidence: mention }],
@@ -28,6 +28,8 @@ test("provides co-location context without confirming a pronoun antecedent", () 
   assert.equal(result.items[0].status, "candidate");
   assert.equal(result.items[0].resolutionStatus, "not-confirmed");
   assert.equal(result.items[0].semanticRole, "not-assessed");
+  assert.equal(result.items[0].contextBasis, "same-sentence-cooccurrence");
+  assert.equal(result.version, "0.2.0");
 });
 test("does not link a pronoun outside every event", () => {
   const emptyReport = { ...report, eventCandidates: [], eventCandidateCount: 0 };
@@ -170,4 +172,11 @@ test("rejects duplicate sentence indexes and sentence evidence outside the snaps
     { index: 0, evidence: { ...sentence, revision: 2 } }
   ] };
   assert.throws(() => run([], foreignSentence, { ...links, links: [] }), /oración duplicada/u);
+});
+
+
+test("rejects event-entity reports without the current version or explicit co-occurrence basis", () => {
+  assert.throws(() => run([reference()], report, { ...links, version: "0.1.0" }), /snapshot|informes/u);
+  assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: undefined }] }), /enlace evento-entidad/u);
+  assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: "semantic-participation" }] }), /enlace evento-entidad/u);
 });

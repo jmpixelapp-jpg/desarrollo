@@ -660,3 +660,13 @@
 - Se tiparon explícitamente las referencias, candidatos, turnos, acontecimientos y enlaces en los callbacks afectados. El resultado sin acontecimiento ahora conserva la misma base declarada por el contrato: same-sentence-cooccurrence.
 - Cambios publicados: continuidad pronominal 06d6d6e23120f7102175b6f698acf8408b087106; puente de diálogo 273f5e448ade0b21cbf24aee7b0d9632e6adefae; contexto de acontecimientos 4392b1ed345750fb9ae48d15967582e4b5712479.
 - Estas correcciones son de tipado y consistencia del contrato; no amplían la capacidad semántica ni resuelven antecedentes. Las pruebas son originales y sintéticas. Pendiente nueva CI; no declarar compilación aprobada hasta verificar los workflows.
+## 2026-12-02 — segunda ronda de regresiones de comprensión y QA
+
+- La ejecución de Área 3 alcanzó Type-check correcto, pero la suite reportó 32 fallos sobre 1.554 pruebas en el commit c79539b. El resultado no se considera aprobado.
+- Se corrigieron causas concretas detectadas en los fixtures y validadores: evidencia de prueba de descubrimiento pronominal ahora incluye projectId; se rechazan también rangos de menciones candidatas parcialmente solapados; el contexto de continuidad pronominal exige mismo projectId incluso con lista de personajes recurrentes vacía; los mensajes de validación identifican el conflicto de proyecto.
+- Se corrigieron fixtures de diálogo que usaban un fragmento distinto del pronombre real y la aserción de versión del contrato (0.3.0).
+- En señales narrativas: se corrigió el patrón final de interrogación que no reconocía espacios de cierre; se añadieron formas verbales originales de prueba para inglés, español, portugués e hindi; un marcador condicional/modal/interrogativo sin predicado ya no convierte por sí solo una oración en hipotética/modal/pregunta.
+- Se corrigió el fixture tailandés para usar un salto de línea real y se evitó elegir como modalidad una forma que también está catalogada como condicional. La negación dentro del diálogo citado mantiene el candidato de habla como ambiguo, no afirmado.
+- Commits de esta ronda: 44ead9a1ed64025564fd5b27d93606933810b677; 15c3b688ea883fa5f2d291a6c5aa38ef62bf9e3f; 810859429e042c459c16a3fb400ecf76e0c2cba6; 297051c9b77c58b0e7fc97cf97c58d3788fe233d; 2ba48ef045dc52d3116c218b0492bad86b040ab8; badb8c9c3613d3400f6237b14fe0465fe78dbb3b; 0e14b04a174a341544f2c617cb44388388444498; 8959abfd843543d321af7ae2ddcdcc85955793af.
+- CI nueva para el commit 8959abf: Área 3 e integraciones en ejecución al registrar esta nota. No se declara aún compilación ni suite aprobada.
+- Límite: los 30 perfiles y los fixtures siguen siendo pruebas sintéticas originales. La cobertura técnica de señales no demuestra comprensión lingüística validada, calidad dialectal ni interpretación humana.

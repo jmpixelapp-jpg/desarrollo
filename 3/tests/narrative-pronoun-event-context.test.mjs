@@ -154,3 +154,8 @@ test("rejects event evidence boundaries that split a Unicode surrogate pair", ()
     signalReport: unicodeReport, entityLinkReport: { ...links, links: [] }
   }), /snapshot/u);
 });
+
+test("rejects a narrative report whose language differs from the document snapshot", () => {
+  const mislabeledReport = { ...report, language: "en" };
+  assert.throws(() => run([reference()], mislabeledReport, links), /idioma del informe narrativo no coincide/u);
+});

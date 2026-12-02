@@ -62,11 +62,10 @@ test("acepta los 30 códigos y conserva candidatos de puntuación sin asignar id
   }
 });
 
-test("aplica terminadores propios del griego, tailandés y tamil", () => {
+test("aplica terminadores propios del griego y tailandés sin asignar signos reservados al tamil", () => {
   const cases = [
     ["el", "«Πού είσαι;» Είμαι εδώ." , ["«Πού είσαι;»", "Είμαι εδώ."]],
-    ["th", "ข้อความหนึ่ง๚ ข้อความสอง๛", ["ข้อความหนึ่ง๚", "ข้อความสอง๛"]],
-    ["ta", "அவன் வந்தான்௤ அவள் சென்றாள்௥", ["அவன் வந்தான்௤", "அவள் சென்றாள்௥"]]
+    ["th", "ข้อความหนึ่ง๚ ข้อความสอง๛", ["ข้อความหนึ่ง๚", "ข้อความสอง๛"]]
   ];
   for (const [language, text, expected] of cases) {
     const result = observeNarrativeSourceStructure(snapshot(language, text));
@@ -75,6 +74,19 @@ test("aplica terminadores propios del griego, tailandés y tamil", () => {
     assert.ok(result.sentenceCandidates.every(item =>
       item.boundaryKind === "terminal-punctuation"), language);
   }
+
+  const reservedTamil = "அவன் வந்தான்\u0be4 அவள் சென்றாள்\u0be5";
+  const reservedResult = observeNarrativeSourceStructure(snapshot("ta", reservedTamil));
+  assert.equal(reservedResult.status, "complete");
+  assert.equal(reservedResult.sentenceCandidates.length, 1);
+  assert.equal(reservedResult.sentenceCandidates[0].surface, reservedTamil);
+  assert.equal(reservedResult.sentenceCandidates[0].boundaryKind, "unterminated-tail");
+
+  const ordinaryTamil = "அவன் வந்தான். அவள் சென்றாள்? மூன்றாவது!";
+  const ordinaryResult = observeNarrativeSourceStructure(snapshot("ta", ordinaryTamil));
+  assert.deepEqual(ordinaryResult.sentenceCandidates.map(item => item.surface), [
+    "அவன் வந்தான்.", "அவள் சென்றாள்?", "மூன்றாவது!"
+  ]);
 });
 
 test("extrae líneas, separadores CRLF/LF/CR y párrafos con offsets UTF-16", () => {

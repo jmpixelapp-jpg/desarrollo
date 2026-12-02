@@ -216,7 +216,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
       for (const hit of findTerms(text,terms)) add(kind,text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     };
     const before = signals.length;
-    collect("action",l.action); collect("speech",l.speech); collect("temporal",[...l.temporal,...SIMULTANEOUS_MARKERS[language]]);
+    collect("action",l.action); collect("speech",l.speech); collect("temporal",[...new Set([...l.temporal,...SIMULTANEOUS_MARKERS[language]])]);
     collect("negation",l.negation); collect("pronoun",l.pronouns);
     for (const r of ranges) {
       const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);

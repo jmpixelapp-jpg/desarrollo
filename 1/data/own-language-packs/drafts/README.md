@@ -385,3 +385,8 @@ Se incorporó `own-original-sensory-imagery-tactile-olfactory-60-v0.1.0.jsonl`: 
 ## Imágenes sensoriales visuales y auditivas (2026-12-02)
 
 Se añadió `own-original-sensory-imagery-visual-auditory-60-v0.1.0.jsonl`: 60 muestras en 30 idiomas base (30 visuales y 30 auditivas). Cada registro incluye la persona perceptora, expresión, pista léxica y estímulo, con spans UTF-16. Ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_VISUAL_AUDITORY_60.md`; comando `npm --prefix 1 run verify:sensory-visual-auditory`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.
+
+
+## Imágenes gustativas amargas y dulces (2026-12-02)
+
+Se incorporó `own-original-sensory-imagery-gustatory-bitter-sweet-60-v0.1.0.jsonl`: 60 ejemplos en 30 idiomas base (30 amargos y 30 dulces). Cada registro distingue persona perceptora, expresión, pista de sabor, estímulo y localización corporal con spans UTF-16. Ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_GUSTATORY_BITTER_SWEET_60.md`; comando `npm --prefix 1 run verify:sensory-gustatory`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.

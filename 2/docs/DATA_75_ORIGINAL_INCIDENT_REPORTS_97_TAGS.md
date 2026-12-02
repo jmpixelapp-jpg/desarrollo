@@ -36,4 +36,4 @@ npm --prefix 2 test
 npm --prefix 2 run prepare:written-corpus-30
 ```
 
-**Estado:** lote de datos incorporado y conectado al preparador; build, suite y recorrido de los 1.746 escritos pendientes de confirmar por CI.
+**CI DATA-75 confirmado:** run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`. Typecheck/build de Carpetas 2 y 3, suite de Carpeta 2, auditoría QA 30/97, suite de Carpeta 3 e integración real 2→3: success. La prueba de DATA-30 recorrió los 1.746 escritos mediante `acquireSourceText`: 1.746 completos, 0 parciales, 0 discrepancias de escritura y 0 discrepancias de dirección. Esto valida adquisición técnica sintética, no autoría humana ni certificación dialectal.

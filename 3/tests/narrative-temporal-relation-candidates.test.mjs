@@ -24,6 +24,16 @@ test("recognizes unambiguous English before/after cues conservatively",()=>{
  assert.equal(result.relations[0].status,"candidate");
  assert.equal(report.sentences[result.relations[0].cue.sentenceIndex].evidence.excerpt,"Later, she left.");
 });
+test("does not classify a cue using another language's marker inventory",()=>{
+ const english=analyze("Mara opened the door. Later, she left.","en");
+ const relabeled={...english,language:"es"};
+ const result=identifyNarrativeTemporalRelationCandidates(relabeled);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"unresolved");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.unresolvedCueCount,1);
+});
+
 test("orients before relative to the current event, not the earlier event",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la puerta. Antes, ella salió."));
  assert.equal(result.relations.length,1);

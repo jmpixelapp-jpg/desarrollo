@@ -548,3 +548,11 @@
 - Prueba sintética: una identidad aparece como `character` en una mención y `object` en otra oración. Se comprueba que el ID queda listado y que ambos enlaces son ambiguos.
 - Esto detecta una contradicción de metadatos de clasificación, no una contradicción semántica de la historia. No demuestra que la entidad esté bien identificada ni asigna agente/paciente.
 - Commits: motor `1b809786ab701c02215b6fa57a01bc00a8898261`; prueba `123d1a2af0dfb1a0a0c38e58cf6361ab9bb13096`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — atribuciones textuales solapadas entre identidades
+
+- Se amplió `narrative-event-entity-linking` para detectar rangos de evidencia que se solapan en el mismo snapshot y son reclamados por `entityId` distintos.
+- En lugar de escoger una identidad, los enlaces de ambas menciones quedan `ambiguous`; el informe expone `overlappingIdentityConflictCount`, que cuenta las menciones afectadas.
+- Se añadió una prueba sintética con los rangos «Mara» y «ara» atribuidos a IDs distintos. Ambos enlaces deben permanecer ambiguos.
+- El solapamiento puede representar una atribución incompatible o entidades textuales anidadas; el motor no tiene evidencia para decidirlo. No se interpreta como contradicción semántica confirmada.
+- Commits: motor `88e11af6bbd5fb2292e769f083bad1d46503b1c0`; prueba `2068603ce356c115e96ae803bc05a0525c44076a`. Suite no ejecutada; CI no confirmado.

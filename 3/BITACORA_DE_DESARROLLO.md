@@ -1426,3 +1426,17 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Workflow Área 3 46870318365: **SUCCESS**, Type-check y build; 2229/2229 pruebas, 0 fallos.
 - Workflow Área 2→3 46870318917: **SUCCESS**, typecheck/build de Áreas 2 y 3, pruebas de Área 2, auditoría QA, pruebas de Área 3 e integración real 16/16.
 - Se confirma que la corrección francesa U+2019 pasó la suite. Los resultados siguen siendo validación técnica con fixtures sintéticos, no validación lingüística humana de 30 idiomas.
+
+
+
+## 2026-12-02 — optimización paralela de formas verbales, modalidad y fragmentos
+
+**Formas verbales:** se reemplazó `Array.from(text.slice(0, offset))` por lectura de puntos de código adyacentes, preservando offsets UTF-16. Se añadió validación de IDs canónicos, clave propia de idioma y pruebas de emoji, límite de texto y entradas inválidas.
+
+**Modalidad:** se aplicó la misma mejora de límites Unicode, validación de IDs y lenguaje, y límite de 2.000.000 unidades. Se añadieron pruebas de offset UTF-16, tamaño máximo e identificadores/códigos no válidos.
+
+**Fragmentos:** la asignación de conectores a unidades dejó de recorrer todos los conectores por cada unidad; usa un cursor sobre listas ordenadas por offset. Se añadió prueba con 300 unidades y 300 conectores.
+
+**Commits:** verbal `5227589b2900b4b9ed75d90842e917923a7b9684`; test verbal `76751508f6de65ee623fe86b040a0d84c852ff32`; modalidad `e5c763b5473d9f19c7e15e6443d98219b9de5a10`; test modalidad `68ea7f971720028548510da916a519b65b4fc6b0`; cursor `b81eb12c3e7d019ae09d8cb2f3667a0ac86c9328`; test `b8b5156af150b49c0cf4b91502e7a000df4cd6ff`.
+
+**Validación:** CI aún en curso; los resultados se registrarán tras su finalización. Los cambios no elevan los resultados a interpretación semántica confirmada.

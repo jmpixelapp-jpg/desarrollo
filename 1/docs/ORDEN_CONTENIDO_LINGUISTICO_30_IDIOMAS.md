@@ -453,3 +453,9 @@ Se añadieron spans UTF-16 para marcador, objetivo, causa/consecuencia de riesgo
 Se incorporaron 60 oraciones originales candidatas en los 30 idiomas base: 30 contrastes de deixis espacial proximal/distal desde la ubicación del hablante y 30 referencias de deixis temporal ancladas al momento de enunciación. Cada idioma tiene una muestra de cada tipo. Archivo `data/own-language-packs/drafts/own-original-spatial-temporal-deixis-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SPATIAL_TEMPORAL_DEIXIS_60.md`.
 
 Se añadieron verificador, seis pruebas y comando `npm run verify:spatial-temporal-deixis`. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas, 150 spans de marcadores y 60 spans de oración exactos en UTF-16. No repetir estas familias. Los registros son borradores originales IA; revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, gold ni integrados. El lote solo suma CONTENIDO-30.
+
+## Entrega — OWN-BASE-LEXICAL-ANTONYMY-CONVERSE-60 (2026-12-02)
+
+Se incorporaron 60 oraciones candidatas originales en los 30 idiomas base: 30 pares de antonimia gradual para temperatura y 30 pares de construcciones conversas que expresan las perspectivas de prestamista/prestatario. Cada idioma tiene una muestra de cada familia. Archivo `data/own-language-packs/drafts/own-original-lexical-antonymy-converse-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_ANTONYMY_CONVERSE_60.md`.
+
+Se añadieron verificador, seis pruebas y comando `npm run verify:lexical-antonymy-converse`. Prevalidación: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 180 spans UTF-16 exactos. Las construcciones conversas pueden codificar dirección mediante marcos, casos o partículas; revisión nativa necesaria. Borradores IA, derechos/privacidad/revisión pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.

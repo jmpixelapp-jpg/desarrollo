@@ -286,3 +286,11 @@ El corpus objetivo actual es de **1.164 escritos únicos** (360 base +804 region
 El preparador consume siete shards, reconoce `original-description-3` y `original-variant-description-3`, exige doce documentos por tag y calcula 291 descripciones (tres por tag). Las pruebas incluyen unicidad, cobertura 97/97, procedencia y adquisición integrada.
 
 **CI DATA-69:** CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2. G-DATA-30/G-EXTRACT-30 permanecen sin cambios y la interpretación continúa bloqueada.
+
+## DATA-70 — tercera carta original en los 97 tags (2026-12-02)
+
+Se añadieron 97 cartas originales: 30 códigos base y 67 variantes regionales, cada una con IDs propios y procedencia asistida por IA, no humana/no gold y sin material de terceros. El corpus alcanza 1.261 escritos (390 base + 871 regionales), trece por tag; 970 literarios y 291 dialogales.
+
+El preparador consume ocho shards, admite `original-letter-3` y `original-variant-letter-3`, exige trece documentos por tag y calcula 291 cartas (tres por tag). La suite se amplió para leer y comprobar DATA-70, cobertura 97/97, unicidad y adquisición integrada.
+
+**CI DATA-70:** pendiente de confirmación. No alterar G-DATA-30/G-EXTRACT-30 ni abrir interpretación.

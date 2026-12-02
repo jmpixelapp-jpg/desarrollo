@@ -122,7 +122,8 @@
     "verify:spatial-containment": "node scripts/verify-own-spatial-containment-in-out-60.mjs",
     "verify:spatial-above-below": "node scripts/verify-own-spatial-above-below-60.mjs",
     "verify:spatial-front-behind": "node scripts/verify-own-spatial-front-behind-60.mjs",
-    "verify:motion-toward-away": "node scripts/verify-own-motion-toward-away-60.mjs"
+    "verify:motion-toward-away": "node scripts/verify-own-motion-toward-away-60.mjs",
+    "verify:imperative-prohibitive": "node scripts/verify-own-imperative-prohibitive-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

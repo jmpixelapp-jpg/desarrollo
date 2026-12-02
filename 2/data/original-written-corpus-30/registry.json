@@ -3,12 +3,13 @@
   "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   "createdAt": "2026-12-02",
   "languageCount": 30,
-  "documentCount": 1843,
+  "documentCount": 1940,
   "familyCounts": {
     "literary-corpus": 1358,
     "dialogue-corpus": 291,
     "structured-report-corpus": 97,
-    "meeting-minutes-corpus": 97
+    "meeting-minutes-corpus": 97,
+    "public-notice-corpus": 97
   },
   "languages": [
     "en",
@@ -42,7 +43,7 @@
     "no",
     "ta"
   ],
-  "composition": "Each base-language and regional-variant tag has nineteen independently composed writings: three short narratives, three descriptions, three dialogue samples, three letters, one field note, two three-paragraph long-form narratives, two two-paragraph diary entries, one two-paragraph incident report and one two-paragraph set of meeting minutes. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
+  "composition": "Each base-language and regional-variant tag has twenty independently composed writings: three short narratives, three descriptions, three dialogue samples, three letters, one field note, two three-paragraph long-form narratives, two two-paragraph diary entries, one two-paragraph incident report, one two-paragraph set of meeting minutes and one two-paragraph public notice. Every text was composed directly for its declared tag; no common source text or translation chain was used.",
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
     "creatorReference": "assistant:openai-gpt-6",
@@ -91,18 +92,20 @@
     "original-incident-report": 30,
     "original-variant-incident-report": 67,
     "original-meeting-minutes": 30,
-    "original-variant-meeting-minutes": 67
+    "original-variant-meeting-minutes": 67,
+    "original-public-notice": 30,
+    "original-variant-public-notice": 67
   },
-  "baseLanguageDocumentCount": 570,
-  "regionalVariantDocumentCount": 1273,
+  "baseLanguageDocumentCount": 600,
+  "regionalVariantDocumentCount": 1340,
   "variantCount": 97,
   "variantCoverage": {
     "targetVariantCount": 97,
     "registryPath": "data/source-corpus-intake/target-registry.json",
-    "baseTagsWithNineteenWritings": 30,
-    "regionalTagsWithNineteenWritings": 67
+    "baseTagsWithTwentyWritings": 30,
+    "regionalTagsWithTwentyWritings": 67
   },
-  "documentsPerTag": 19,
+  "documentsPerTag": 20,
   "longFormNarratives": {
     "documentCount": 194,
     "paragraphsPerDocument": 3,
@@ -124,9 +127,10 @@
     "data/original-written-corpus-30/written-corpus-30-data73.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data74.jsonl",
     "data/original-written-corpus-30/written-corpus-30-data75.jsonl",
-    "data/original-written-corpus-30/written-corpus-30-data76.jsonl"
+    "data/original-written-corpus-30/written-corpus-30-data76.jsonl",
+    "data/original-written-corpus-30/written-corpus-30-data77.jsonl"
   ],
-  "corpusShardCount": 14,
+  "corpusShardCount": 15,
   "diaryEntries": {
     "documentCount": 194,
     "baseLanguageDocuments": 60,
@@ -153,6 +157,13 @@
     "baseLanguageDocuments": 30,
     "regionalVariantDocuments": 67,
     "minutesPerTag": 1,
+    "paragraphsPerDocument": 2
+  },
+  "publicNotices": {
+    "documentCount": 97,
+    "baseLanguageDocuments": 30,
+    "regionalVariantDocuments": 67,
+    "noticesPerTag": 1,
     "paragraphsPerDocument": 2
   }
 }

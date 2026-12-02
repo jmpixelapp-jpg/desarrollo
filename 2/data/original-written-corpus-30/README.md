@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-76: 1.843 escritos únicos
+## Contenido DATA-77: 1.940 escritos únicos
 
-El corpus cubre los **97 tags del catálogo**, con diecinueve escritos por tag:
+El corpus cubre los **97 tags del catálogo**, con veinte escritos por tag:
 
-- 30 idiomas base × 19 documentos = 570 documentos.
-- 67 variantes regionales × 19 documentos = 1.273 documentos.
-- Total: **1.843 escritos únicos**.
+- 30 idiomas base × 20 documentos = 600 documentos.
+- 67 variantes regionales × 20 documentos = 1.340 documentos.
+- Total: **1.940 escritos únicos**.
 
-Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas, dos entradas de diario, un parte de incidencia y un acta de reunión. DATA-76 añade un acta original de dos párrafos por tag, redactada directamente en su idioma/variante sin traducir ni reciclar textos anteriores.
+Cada tag dispone de un aviso público de dos párrafos, tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas, dos entradas de diario, un parte de incidencia y un acta de reunión. DATA-76 añade un acta y DATA-77 un aviso público original, ambos de dos párrafos por tag, redactada directamente en su idioma/variante sin traducir ni reciclar textos anteriores.
 
 ## Preparación
 
@@ -17,9 +17,9 @@ Desde la raíz del repositorio:
 `npm --prefix 2 run prepare:written-corpus-30`
 
 El comando:
-- lee el catálogo oficial local de 30 idiomas y 97 tags desde catorce shards JSONL;
-- exige diecinueve escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
-- valida 1.843 IDs de documento/fuente y 1.843 textos únicos;
+- lee el catálogo oficial local de 30 idiomas y 97 tags desde quince shards JSONL;
+- exige veinte escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
+- valida 1.940 IDs de documento/fuente y 1.940 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
 - exige tres cartas por tag, dos narraciones extensas de tres párrafos y dos entradas de diario de dos párrafos por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
@@ -232,3 +232,10 @@ El registro maestro y el preparador declaran 1.843 escritos: 570 base y 1.273 re
 
 
 **CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success en el commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. La adquisición integrada comprobó 1.843/1.843 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección; typecheck/build, suites y auditoría QA 30/97 también success.
+
+
+## DATA-77 — avisos públicos originales para los 97 tags
+
+El shard `written-corpus-30-data77.jsonl` añade 97 avisos públicos: 30 códigos base y 67 tags regionales. Cada aviso tiene dos párrafos, al menos 100 puntos de código, IDs independientes y composición directa para su tag. La familia `public-notice-corpus` se mantiene separada de narrativa literaria, diálogo, partes de incidencia y actas.
+
+Procedencia: textos originales asistidos por IA, no humanos/no gold, sin material de terceros ni fuente de traducción. No certifican uso dialectal nativo. El preparador y la suite DATA-30 comprueban cobertura y recorrido de adquisición antes de considerar validado este lote.

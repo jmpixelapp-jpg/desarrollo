@@ -377,3 +377,11 @@
 - Se añadieron pruebas sintéticas para IDs no canónicos y enlaces duplicados. Commits: motor `ce37659`, pruebas `1de5701`, ajuste de validación `876432b`.
 - Alcance conservador: la co-localización sigue sin confirmar correferencia ni rol semántico. No se añadieron recursos ni datos externos.
 - No se han ejecutado pruebas locales ni se ha confirmado CI; la validación de ejecución permanece pendiente.
+
+
+## 2026-12-01 — corrección efectiva de solapamientos en continuidad documental
+
+- Reauditoría del archivo `narrative-document-continuity.ts`: la declaración ya era un arreglo de intervalos, pero el cuerpo conservaba llamadas `.has()` y `.add()` propias de un Set. Esa inconsistencia podía impedir compilar el módulo. Se sustituyó el bloque completo por comprobación de intersección de intervalos y almacenamiento mediante `push()`.
+- Se añadió una prueba sintética para rangos parcialmente solapados atribuidos a identidades diferentes.
+- Commits: motor `4b70e91`; prueba `aae8ece`.
+- Esta corrección reemplaza la afirmación anterior de que la protección estaba completa: ahora el cambio sí quedó aplicado al bloque de validación real. No se ha ejecutado la suite ni confirmado CI; la compilación todavía debe verificarse.

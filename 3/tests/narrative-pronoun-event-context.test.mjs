@@ -80,7 +80,7 @@ test("rejects non-canonical IDs in snapshots, events, links, references and cand
   }), /identificador canónico/u);
   assert.throws(() => run([reference({ findingId: " f1 " })]), /duplicada|snapshot/u);
   const badEvent = { ...report, eventCandidates: [{ ...event, id: " e1 " }] };
-  assert.throws(() => run([reference()], badEvent, links), /Acontecimiento/u);
+  assert.throws(() => run([reference()], badEvent, links), /identificador canónico/u);
   const badLink = { ...links, links: [{ ...links.links[0], entityId: " ana " }] };
   assert.throws(() => run([reference()], report, badLink), /identificador canónico/u);
   assert.throws(() => run([reference({ candidates: [{

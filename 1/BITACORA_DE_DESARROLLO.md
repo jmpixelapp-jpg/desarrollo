@@ -2117,3 +2117,18 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Límites:** material redactado por IA; hablantes competentes, derechos y privacidad pendientes; no corpus humano, gold ni recurso integrado. Sin cambios en manifiestos o contadores RUNTIME/DATA aprobados.
 
 **Próximo paso:** producir contraste de perfectivo/resultativo y tiempo pasado/futuro en los 30 idiomas.
+
+
+## 2026-12-01 — OWN-BASE-PERFECTIVE-PAST-FUTURE-60
+
+- **Objetivo:** ampliar contenido propio directamente en los 30 idiomas base sin traducir desde una lengua pivote ni incorporar material de terceros.
+- **Datos:** `1/data/own-language-packs/drafts/own-original-perfective-past-future-60-v0.1.0.jsonl`.
+- **Ficha:** `1/docs/OWN_ORIGINAL_PERFECTIVE_PAST_FUTURE_60.md`.
+- **Contenido:** 30 construcciones perfectivas/resultativas y 30 ejemplos con un evento pasado y una referencia futura; dos registros por idioma, 60 IDs únicos.
+- **Soporte agregado:** verificador `1/scripts/verify-own-perfective-past-future-60.mjs`, cuatro pruebas en `1/tests/own-perfective-past-future-60.test.mjs` y comando npm `verify:perfective-past-future`.
+- **Prevalidación de la generación:** se verificaron 60 objetos JSONL, cobertura 30/30, unicidad de IDs, una muestra por clase e idioma y correspondencia de los spans con las subcadenas del texto según offsets UTF-16.
+- **Correcciones realizadas:** se reubicaron los spans auxiliares de una letra en francés y rumano; se corrigió el perfil de hebreo a RTL.
+- **Publicación:** archivo de datos, verificador, prueba y ficha creados en `main`; todos los cambios se limitaron a `1/**`.
+- **Pruebas ejecutadas:** no se ejecutó Node.js/npm ni CI desde esta sesión. La prevalidación propia de generación sí se ejecutó; el verificador de Node y sus pruebas quedan pendientes de ejecución real.
+- **Estado del contenido:** borrador asistido por IA; revisión por hablantes, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado ni integrado a manifiestos/paquetes.
+- **Continuidad:** siguiente lote requerido: 60 ejemplos originales de evidencialidad y modalidad epistémica, uno de cada clase para cada idioma base.

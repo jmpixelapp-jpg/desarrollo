@@ -1665,3 +1665,15 @@ No se ejecutaron typecheck/build/CI: el cambio contiene datos y documentación, 
 - [ ] Ampliar los registros de los 30 idiomas base con distintos géneros y registros.
 
 No se ejecutaron typecheck/build/CI: lote de datos y documentación, sin cambios de runtime.
+
+## Hito — OWN-REGIONAL-MORPH-SYNTAX-134 (2026-12-01)
+
+- [x] Crear 134 registros nuevos, dos para cada una de las 67 variantes regionales adicionales.
+- [x] Incluir un candidato morfológico y otro sintáctico por tag.
+- [x] Verificar JSONL, 67 tags, IDs únicos, familias y offsets UTF-16 desde el archivo publicado.
+- [x] Registrar bytes UTF-8, SHA-256, autoría, no integración y revisiones pendientes en ficha técnica.
+- [ ] Revisar lingüísticamente los paradigmas y las oraciones con hablantes competentes de cada variedad.
+- [ ] Ampliar paradigmas verbales, concordancia, derivación y subordinación para los 30 idiomas base.
+- [ ] Añadir más construcciones sintácticas diferenciadas sin afirmar normas regionales no verificadas.
+
+No se ejecutaron typecheck/build/CI: se añadieron datos y documentación, no código de runtime.

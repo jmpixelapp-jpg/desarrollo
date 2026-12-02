@@ -2,12 +2,13 @@ import type { NarrativeEventEntityLinkReport } from "./narrative-event-entity-li
 import type { NarrativeTemporalRelationCandidateReport, NarrativeTemporalRelationCandidate } from "./narrative-temporal-relation-candidates.js";
 import type { TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_EVENT_CONTEXT_GRAPH_VERSION = "0.1.0" as const;
+export const NARRATIVE_EVENT_CONTEXT_GRAPH_VERSION = "0.2.0" as const;
 export interface NarrativeEventContextParticipant {
   readonly entityId: string;
   readonly entityKind: string;
   readonly cooccurrenceStatus: "candidate" | "ambiguous";
   readonly mentionEvidence: TextEvidence;
+  readonly annotationOrigin: "human-authored" | "synthetic-test";
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventContextNode {
@@ -27,6 +28,8 @@ export interface NarrativeEventContextGraphReport {
   readonly unresolvedTemporalRelationCount: number;
   readonly entityCooccurrenceCount: number;
   readonly ambiguousEntityCooccurrenceCount: number;
+  readonly syntheticEntityCooccurrenceCount: number;
+  readonly humanAuthoredEntityCooccurrenceCount: number;
   readonly events: readonly NarrativeEventContextNode[];
   readonly limitations: readonly string[];
 }
@@ -64,7 +67,7 @@ export function buildNarrativeEventContextGraph(input: {
   if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
   canonicalId(input.projectId, "projectId");
   if (!input.temporal || !Array.isArray(input.temporal.relations) ||
-      !input.entityLinks || input.entityLinks.version !== "0.2.0" || !Array.isArray(input.entityLinks.links)) {
+      !input.entityLinks || input.entityLinks.version !== "0.3.0" || !Array.isArray(input.entityLinks.links)) {
     throw new TypeError("Se requieren informes temporal y de entidades válidos.");
   }
   type MutableEvent = { evidence: TextEvidence; participants: NarrativeEventContextParticipant[];
@@ -131,8 +134,11 @@ export function buildNarrativeEventContextGraph(input: {
   }
   const cooccurrenceKeys = new Set<string>();
   let ambiguousEntityCooccurrenceCount = 0;
+  let syntheticEntityCooccurrenceCount = 0;
+  let humanAuthoredEntityCooccurrenceCount = 0;
   for (const link of input.entityLinks.links) {
     if (!link || (link.status !== "candidate" && link.status !== "ambiguous") ||
+        (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test") ||
         link.linkBasis !== "same-sentence-cooccurrence" || link.semanticRole !== "not-assessed") {
       throw new TypeError("El enlace de entidad debe conservar su coaparición y rol semántico no evaluado.");
     }
@@ -152,8 +158,11 @@ export function buildNarrativeEventContextGraph(input: {
     if (cooccurrenceKeys.has(key)) throw new RangeError("Coaparición de entidad duplicada para el mismo evento y rango.");
     cooccurrenceKeys.add(key);
     if (link.status === "ambiguous") ambiguousEntityCooccurrenceCount += 1;
+    if (link.annotationOrigin === "synthetic-test") syntheticEntityCooccurrenceCount += 1;
+    else humanAuthoredEntityCooccurrenceCount += 1;
     event.participants.push(Object.freeze({ entityId: link.entityId, entityKind: link.entityKind,
       cooccurrenceStatus: link.status, mentionEvidence: Object.freeze({ ...link.mentionEvidence }),
+      annotationOrigin: link.annotationOrigin,
       semanticRole: "not-assessed" as const }));
   }
   const nodes = [...events.entries()].map(([eventId, event]) => {
@@ -172,6 +181,7 @@ export function buildNarrativeEventContextGraph(input: {
     eventCount: nodes.length, temporalRelationCount: input.temporal.relations.length,
     ambiguousTemporalRelationCount, unresolvedTemporalRelationCount,
     entityCooccurrenceCount: input.entityLinks.links.length, ambiguousEntityCooccurrenceCount,
+    syntheticEntityCooccurrenceCount, humanAuthoredEntityCooccurrenceCount,
     events: Object.freeze(nodes), limitations: Object.freeze([
       "Las relaciones temporales son candidatas locales del productor upstream; no forman una cronología absoluta garantizada.",
       "Los candidatos alternativos de referencia se conservan como IDs y no se expanden si no tienen evidencia individual en los informes recibidos.",
@@ -179,7 +189,7 @@ export function buildNarrativeEventContextGraph(input: {
       "No se infieren agente, paciente, hablante, destinatario, causalidad, intención ni propagación de consecuencias.",
       "Un enlace temporal ambiguo o no resuelto no se transforma en secuencia confirmada.",
       "La ausencia de un nodo, enlace o entidad no demuestra ausencia narrativa.",
-      "La integración conserva los IDs upstream y no verifica identidad, correferencia ni la calidad lingüística de los productores.",
+      "La integración conserva los IDs y la procedencia declarada upstream; no verifica identidad, correferencia ni quién creó realmente las anotaciones.",
       "La salida requiere revisión humana y no constituye comprensión semántica validada en los 30 idiomas."
     ]) });
 }

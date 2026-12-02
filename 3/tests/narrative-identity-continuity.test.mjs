@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildNarrativeIdentityContinuity } from "../dist/index.js";
 const work={projectId:"p",characters:["a","b","c","d"].map((id,i)=>({scopedCharacterId:id,sourceCharacterId:id,documentId:"doc"+i,revision:1,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"not-cross-document-verified"}))};
-const link=(decisionId,left,right,status)=>({decisionId,leftScopedCharacterId:left,rightScopedCharacterId:right,leftDocumentId:work.characters.find(c=>c.scopedCharacterId===left)?.documentId??"missing",rightDocumentId:work.characters.find(c=>c.scopedCharacterId===right)?.documentId??"missing",status,reviewerId:"r",reviewReference:"ticket",evidence:[{},{}],reviewStatus:"human-review-declared"});
+const link=(decisionId,left,right,status)=>({decisionId,leftScopedCharacterId:left,rightScopedCharacterId:right,leftDocumentId:work.characters.find(c=>c.scopedCharacterId===left)?.documentId??"missing",rightDocumentId:work.characters.find(c=>c.scopedCharacterId===right)?.documentId??"missing",status,reviewerId:"r",reviewReference:"ticket",evidence:[evidenceFor(work.characters.find(c=>c.scopedCharacterId===left)?.documentId??"missing"),evidenceFor(work.characters.find(c=>c.scopedCharacterId===right)?.documentId??"missing")],reviewStatus:"human-review-declared"});
+const evidenceFor=(documentId)=>({projectId:"p",documentId,revision:1,start:0,end:1,excerpt:"x"});
 const review=(links)=>({projectId:"p",links});
 test("connects only explicit same-entity decisions and preserves source IDs",()=>{const r=buildNarrativeIdentityContinuity({work,review:review([link("d1","a","b","same-entity")])});const g=r.groups.find(x=>x.memberScopedCharacterIds.includes("a"));assert.deepEqual(g.memberScopedCharacterIds,["a","b"]);assert.equal(g.status,"reviewed-continuity");assert.equal(r.counts.unlinkedCharacters,2);});
 test("marks a component conflicted when a different-entities decision contradicts its accepted path",()=>{const r=buildNarrativeIdentityContinuity({work,review:review([link("d1","a","b","same-entity"),link("d2","b","c","same-entity"),link("d3","a","c","different-entities")])});const g=r.groups.find(x=>x.memberScopedCharacterIds.includes("a"));assert.equal(g.status,"identity-conflict");assert.deepEqual(g.conflictingDecisionIds,["d3"]);});
@@ -20,11 +21,20 @@ test("consolida una cadena larga de identidades sin depender de recursión profu
  const links=Array.from({length:size-1},(_,i)=>{
   const left=characters[i],right=characters[i+1];
   return {decisionId:"decision-"+i,leftScopedCharacterId:left.scopedCharacterId,rightScopedCharacterId:right.scopedCharacterId,
-   leftDocumentId:left.documentId,rightDocumentId:right.documentId,status:"same-entity",reviewerId:"r",reviewReference:"ticket",evidence:[{},{}],reviewStatus:"human-review-declared"};
+   leftDocumentId:left.documentId,rightDocumentId:right.documentId,status:"same-entity",reviewerId:"r",reviewReference:"ticket",evidence:[evidenceFor(left.documentId),evidenceFor(right.documentId)],reviewStatus:"human-review-declared"};
  });
  const result=buildNarrativeIdentityContinuity({work:{projectId:"p",characters},review:review(links)});
  assert.equal(result.groups.length,1);
  assert.equal(result.groups[0].memberScopedCharacterIds.length,size);
  assert.equal(result.groups[0].status,"reviewed-continuity");
  assert.equal(result.counts.linkedCharacters,size);
+});
+
+test("rejects review evidence whose document or revision does not match the character",()=>{
+ const badDocument={...link("d1","a","b","same-entity"),evidence:[evidenceFor("other"),evidenceFor("doc1")]};
+ assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([badDocument])}),/no corresponde al proyecto/u);
+ const badRevision={...link("d1","a","b","same-entity"),evidence:[evidenceFor("doc0"),{...evidenceFor("doc1"),revision:2}]};
+ assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([badRevision])}),/no corresponde al proyecto/u);
+ const badRange={...link("d1","a","b","same-entity"),evidence:[{...evidenceFor("doc0"),end:2},evidenceFor("doc1")]};
+ assert.throws(()=>buildNarrativeIdentityContinuity({work,review:review([badRange])}),/no corresponde al proyecto/u);
 });

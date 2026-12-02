@@ -1374,3 +1374,21 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Implementación: `21b6c90169ca86b55e1551b90a58883ba3d3e463`. La validación CI de este commit está pendiente.
 
 - Corrección posterior a la primera ejecución del recorte: cuando el separador aparece inmediatamente antes del conector (p. ej. `Llegó, porque...`), no existe contenido entre la coma y el conector. En ese caso se conserva la frase anterior a la coma como fragmento izquierdo; si sí hay contenido tras el separador, se prefiere ese tramo. Commit `9a538cf2201ccf3cb8de0b4fc18d77653cc873b6`. La regresión detectó y guió este ajuste; CI pendiente.
+
+
+## 2026-12-02 — rendimiento y límites del escáner de negación
+
+**Objetivo:** quitar trabajo cuadrático evitable en el cálculo de límites de palabra y acotar recursos de escaneo.
+
+**Archivos modificados:**
+- `src/multilingual-negation-candidates.ts`: helpers de punto de código adyacente, comprobación de solapamiento sin arreglo temporal, límite de 2.000.000 unidades UTF-16 y validación de entrada endurecida.
+- `tests/multilingual-negation-candidates.test.mjs`: regresiones de emoji/offset, límite de tamaño e identificadores/códigos inválidos.
+- `docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md`: diseño, alcance y limitaciones.
+
+**Decisiones:** conservar la API y los estados existentes; ninguna forma léxica se eleva a interpretación confirmada. Se usa inspección de puntos de código vecinos para mantener semántica Unicode sin recorrer el prefijo entero en cada coincidencia.
+
+**Pruebas:** se añadieron tres pruebas. No se ejecutaron localmente typecheck, build ni tests; se requiere CI remota. No se declara éxito antes de consultar los checks del commit.
+
+**Commits:** código `aa0eff942af5f5538161603d6abd7f01cbbce921`; tests `e1efb1ecfb5feefcf2fba74980807f2bf07eded2`; documentación `eead2aa6c00926a9f59390f76ab9f868b593cba1`.
+
+**Límites:** texto máximo de 2.000.000 unidades UTF-16; el escaneo sigue siendo léxico y multipasada por forma; no detecta alcance ni interpreta negación. Los fixtures son sintéticos.

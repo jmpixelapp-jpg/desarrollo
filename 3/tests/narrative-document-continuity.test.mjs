@@ -121,3 +121,12 @@ test("rejects partially overlapping mention ranges, not only exact duplicates", 
   ]);
   assert.throws(() => run([entry]), /no pueden solaparse/u);
 });
+
+
+test("rejects partially overlapping mention ranges across different identities", () => {
+  const entry = doc("chapter-1", "Ana llegó.", [
+    { entityId: "ana", start: 0 },
+    { entityId: "other", start: 1 }
+  ]);
+  assert.throws(() => run([entry]), /no pueden solaparse/u);
+});

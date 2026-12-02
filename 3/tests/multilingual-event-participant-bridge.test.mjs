@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {bridgeMultilingualEventsToParticipants} from "../src/multilingual-event-participant-bridge.js";
+import {bridgeMultilingualEventsToParticipants} from "../dist/multilingual-event-participant-bridge.js";
 const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta",sourceFormat:"txt"};
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});

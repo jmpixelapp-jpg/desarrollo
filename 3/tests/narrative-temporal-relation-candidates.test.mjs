@@ -24,6 +24,24 @@ test("recognizes unambiguous English before/after cues conservatively",()=>{
  assert.equal(result.relations[0].status,"candidate");
  assert.equal(report.sentences[result.relations[0].cue.sentenceIndex].evidence.excerpt,"Later, she left.");
 });
+test("recognizes added language-specific directional temporal cues",()=>{
+ const cases=[
+  ["Mara abriu a porta. Mais tarde, Mara partiu.","pt","after"],
+  ["Η Μάρα άνοιξε την πόρτα. Μετά η Μάρα έφυγε.","el","after"],
+  ["Mara åbnede døren. Senere gik Mara.","da","after"],
+  ["Han åpnet døren. Senere gikk han.","no","after"],
+  ["Mara left. Earlier, Mara opened the door.","en","before"],
+  ["Mara salió. Antes, Mara abrió la puerta.","es","before"]
+ ];
+ for(const [text,language,expected] of cases){
+  const report=analyze(text,language);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
+  assert.equal(result.relations.length,1,language);
+  assert.equal(result.relations[0].relation,expected,language);
+  assert.equal(result.relations[0].status,"candidate",language);
+ }
+});
+
 test("does not classify a cue using another language's marker inventory",()=>{
  const english=analyze("Mara opened the door. Later, she left.","en");
  const relabeled={...english,language:"es"};

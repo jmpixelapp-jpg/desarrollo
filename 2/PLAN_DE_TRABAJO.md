@@ -1434,3 +1434,14 @@ Cinco regresiones nuevas cubren chino, japonés, escrituras financieras, límite
 - Carpeta 3: falla su typecheck en archivos propios de `3/src/`; sin tocar esa carpeta, la integración 2→3 queda bloqueada en este workflow.
 - RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen en 0/30; la auditoría sintética no cambia puertas ni acredita corpus humano/gold.
 - [Ejecución GitHub Actions 46798960228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46798960228).
+
+
+## DATA-38 — controles Unicode invisibles en spans de origen (0.12.89)
+
+- [x] Excluir ZWNJ, ZWJ, LRM/RLM, controles bidi, WORD JOINER, isolates y BOM de la clasificación genérica de puntuación.
+- [x] Mantener ZERO WIDTH SPACE U+200B como separador literal y trazable por UTF-16.
+- [x] Añadir regresiones de persa, urdu, árabe, hebreo y tailandés sobre la ruta integrada/directa.
+- [ ] Confirmar en CI typecheck/build y suite completa de Carpeta 2 para el HEAD final.
+- [ ] Continuar con controles y signos específicos de las escrituras restantes sin convertir observaciones en interpretación.
+
+Los controles se preservan como datos del manuscrito; no se eliminan ni se normalizan. Los fixtures solo verifican límites y offsets, no calidad léxica ni corpus empírico.

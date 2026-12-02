@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.2";
+  readonly version: "0.6.3";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.2" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.3" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -100,7 +100,10 @@ const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly st
   ja: Object.freeze([
     // DATA-84: candidatos repetidos en documentos originales independientes;
     // son coincidencias provisionales, no un diccionario humano/gold.
+    // DATA-84 / DATA-85: candidatos repetidos en documentos originales independientes;
+    // son coincidencias provisionales, no un diccionario humano/gold.
     "担当者", "写真", "記録", "番号", "名前",
+    "状態", "資料室", "入口", "前回", "午後", "駅前",
     "日本語", "日本", "物語", "小説", "人物", "友達", "学校", "先生", "学生", "東京",
     "今日", "明日", "昨日", "時間", "世界", "そして", "しかし", "だから", "それから",
     "私", "僕", "彼", "彼女", "猫", "犬", "本", "家", "人", "愛", "好き", "です", "ます",

@@ -65,5 +65,5 @@ test("rejects attempts to assign semantic roles to co-occurrence links", () => {
   data.entityLinks.links[0] = { ...data.entityLinks.links[0], semanticRole: "agent" };
   assert.throws(() => buildNarrativeEventContextGraph(data), /rol semántico/u);
 });
-test("rejects event-entity links without provenance",()=>{const data=fixture();delete data.entityLinks.links[0].annotationOrigin;assert.throws(()=>buildNarrativeEventContextGraph(data),/informes temporal y de entidades válidos|mal formado/u);});
+test("rejects event-entity links without provenance",()=>{const data=fixture();delete data.entityLinks.links[0].annotationOrigin;assert.throws(()=>buildNarrativeEventContextGraph(data),/informes temporal y de entidades válidos|procedencia/u);});
 test("rejects the obsolete event-entity report contract",()=>{const data=fixture();data.entityLinks.version="0.2.0";assert.throws(()=>buildNarrativeEventContextGraph(data),/informes temporal y de entidades válidos/u);});

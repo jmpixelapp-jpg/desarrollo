@@ -3073,3 +3073,16 @@ Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 ### DATA-58 — cierre CI de la narración extendida
 
 Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782) confirmó 418/418 textos únicos completos: 30 idiomas, 97 tags, 150 base, 268 regionales, 87.128 unidades, 0 parciales y 0 mismatches de escritura/dirección. Suite Área 2 1.021/1.021 pass, typecheck/build y auditoría QA success. El workflow general aparece failure por el build independiente de Área 3; no se modificó esa carpeta.
+
+
+## 2026-12-02 — DATA-60: profundidad real en las 97 narraciones
+
+- **Hallazgo:** DATA-59 contabilizaba 97 textos long-form, pero los 67 regionales tenían un solo párrafo. La etiqueta de género no demostraba longitud estructural.
+- **Producción:** se compusieron dos párrafos propios para cada una de las 67 variantes; las 30 narraciones base conservan sus tres párrafos. Total: 97 narraciones de tres párrafos y 134 párrafos regionales nuevos.
+- **Integridad:** 485 registros y cuerpos únicos; IDs estables; revisión incrementada a 1 en los 67 documentos editados.
+- **Código:** el ejecutor ahora exige cinco documentos por cada tag y reporta `paragraphCount` por documento y `longFormStructure` en el resumen.
+- **Pruebas:** se corrigió el conteo agregado regional de cuatro a cinco y se añadieron aserciones para tres párrafos en las 97 narraciones.
+- **Registro y paquete:** se corrigió `documentsPerLanguage: 4` a `documentsPerTag: 5`; versión 0.25.0.
+- **CI DATA-59:** run [46827030920](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46827030920) dejó typecheck/build de Área 2 en success y auditoría QA success, pero falló los dos tests DATA-59 por las expectativas regionales antiguas. El typecheck de Área 3 falló por separado; no se modificó esa carpeta.
+- **CI DATA-60:** pendiente al registrar esta entrada. No se declaran 485 extracciones completas hasta confirmar ejecución real.
+- **Procedencia:** escritos originales asistidos por IA; no humanos, no gold y sin contenido de terceros. Sin efecto sobre G-DATA-30/G-EXTRACT-30.

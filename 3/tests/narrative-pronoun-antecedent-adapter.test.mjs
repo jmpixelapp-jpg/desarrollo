@@ -363,3 +363,12 @@ test("rejects non-canonical project and document identifiers in the snapshot", (
     discovery: discovery([finding()])
   }), /identificador canónico/u);
 });
+
+test("rejects negative, fractional, and unsafe snapshot revisions", () => {
+  for (const revision of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => adaptNarrativePronounAntecedents({
+      snapshot: { ...snapshot, revision },
+      discovery: discovery([])
+    }), /revisión y texto válidos/u);
+  }
+});

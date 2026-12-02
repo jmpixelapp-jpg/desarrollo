@@ -56,6 +56,8 @@ export function buildNarrativePronounDocumentTrails(input: {
   }
   canonicalId(input.continuity.projectId, "continuity.projectId");
   const recurring = new Map<string, NarrativeDocumentContinuityReport["recurringCharacters"][number]>();
+  const documentByOrder = new Map<number, string>();
+  const orderByDocument = new Map<string, number>();
   for (const character of input.continuity.recurringCharacters) {
     if (!character || character.entityKind !== "character" ||
         character.identityStatus !== "upstream-id-unverified" ||
@@ -81,6 +83,14 @@ export function buildNarrativePronounDocumentTrails(input: {
         throw new RangeError("Una aparición documental tiene evidencia o metadatos incoherentes.");
       }
       canonicalId(occurrence.documentId, "occurrence.documentId");
+      const knownDocument = documentByOrder.get(occurrence.documentOrder);
+      const knownOrder = orderByDocument.get(occurrence.documentId);
+      if ((knownDocument !== undefined && knownDocument !== occurrence.documentId) ||
+          (knownOrder !== undefined && knownOrder !== occurrence.documentOrder)) {
+        throw new RangeError("El orden documental debe identificar un único documento.");
+      }
+      documentByOrder.set(occurrence.documentOrder, occurrence.documentId);
+      orderByDocument.set(occurrence.documentId, occurrence.documentOrder);
       if (occurrence.documentOrder < previousOrder ||
           (occurrence.documentOrder === previousOrder && evidence.start < previousStart)) {
         throw new RangeError("Las apariciones deben conservar el orden documental y textual.");
@@ -100,7 +110,16 @@ export function buildNarrativePronounDocumentTrails(input: {
   const items = input.references.map(reference => {
     if (!reference || !Array.isArray(reference.candidates) ||
         reference.resolutionStatus !== "not-confirmed" ||
-        !reference.pronounEvidence || reference.pronounEvidence.projectId !== input.continuity.projectId) {
+        !reference.pronounEvidence || reference.pronounEvidence.projectId !== input.continuity.projectId ||
+        typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
+        !Number.isSafeInteger(reference.pronounEvidence.revision) || reference.pronounEvidence.revision < 0 ||
+        !Number.isSafeInteger(reference.pronounEvidence.start) || reference.pronounEvidence.start < 0 ||
+        !Number.isSafeInteger(reference.pronounEvidence.end) ||
+        reference.pronounEvidence.end <= reference.pronounEvidence.start ||
+        typeof reference.pronounEvidence.excerpt !== "string" ||
+        reference.pronounEvidence.excerpt.length !== reference.pronounEvidence.end - reference.pronounEvidence.start ||
+        reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase() ||
+        !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
       throw new TypeError("La referencia no cumple el contrato de proyecto y resolución.");
     }
     canonicalId(reference.findingId, "reference.findingId");
@@ -114,6 +133,11 @@ export function buildNarrativePronounDocumentTrails(input: {
           candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId ||
           candidate.mentionEvidence.documentId !== reference.pronounEvidence.documentId ||
           candidate.mentionEvidence.revision !== reference.pronounEvidence.revision ||
+          !Number.isSafeInteger(candidate.mentionEvidence.start) || candidate.mentionEvidence.start < 0 ||
+          !Number.isSafeInteger(candidate.mentionEvidence.end) ||
+          candidate.mentionEvidence.end <= candidate.mentionEvidence.start ||
+          typeof candidate.mentionEvidence.excerpt !== "string" ||
+          candidate.mentionEvidence.excerpt.length !== candidate.mentionEvidence.end - candidate.mentionEvidence.start ||
           candidate.mentionEvidence.end > reference.pronounEvidence.start) {
         throw new RangeError("El candidato debe ser un personaje anterior en el mismo snapshot que el pronombre.");
       }
@@ -162,6 +186,11 @@ export function buildNarrativePronounDocumentTrails(input: {
         occurrences: Object.freeze(occurrences)
       });
     });
+    if ((reference.candidateStatus === "single-candidate" && candidates.length !== 1) ||
+        (reference.candidateStatus === "ambiguous" && candidates.length < 2) ||
+        (reference.candidateStatus === "unresolved" && candidates.length !== 0)) {
+      throw new RangeError("candidateStatus no coincide con la cantidad de candidatos.");
+    }
     return Object.freeze({
       findingId: reference.findingId,
       pronounDocumentId: reference.pronounEvidence.documentId,

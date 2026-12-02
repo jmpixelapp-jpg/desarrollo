@@ -22,7 +22,7 @@ test("DATA-30 contiene cinco géneros y una narración extendida en cada uno de 
   assert.equal(new Set(records.map(item => item.text)).size, 485);
   const longFormRecords = records.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
   assert.equal(longFormRecords.length, 97);
-  assert.ok(longFormRecords.every(item => item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length === 3));
+  assert.ok(longFormRecords.every(item => item.text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length === 3));
   for (const code of DATA30_LANGUAGES) {
     const group = records.filter(item => item.baseLanguage === code);
     const baseDocs = group.filter(item => item.variantTag === code);

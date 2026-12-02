@@ -14,7 +14,7 @@ Cada binding declara explícitamente la asociación entre un `entityId` de la an
 
 - Los informes de evidencia, contexto y continuidad deben ser compatibles y pertenecer al mismo proyecto.
 - La continuidad debe cubrir exactamente los personajes del contexto, sin duplicados.
-- Los bindings deben ser únicos y apuntar a personajes inventariados.
+- Cada ID upstream debe tener un único binding y apuntar a un personaje inventariado; se permiten varios IDs upstream explícitos para el mismo personaje. Los dos extremos de una afirmación no pueden colapsar al mismo personaje.
 - Cada evidencia fuente y objetivo debe coincidir exactamente con el documento y revisión del personaje enlazado.
 - Se conservan estados `supported` y `ambiguous` como estados de anotación upstream.
 - Se propaga el estado `identity-conflict` si cualquiera de los extremos pertenece a un grupo conflictivo.
@@ -30,13 +30,15 @@ Los bindings son adecuados únicamente para extremos representados por personaje
 
 ## Pruebas
 
-Seis grupos de pruebas sintéticas:
+Ocho grupos de pruebas sintéticas:
 1. Mapeo explícito de ambos extremos y verificación documental exacta.
 2. Conservación de anotaciones ambiguas.
 3. Rechazo de evidencia asignada al documento incorrecto.
 4. Rechazo de bindings ausentes o duplicados.
 5. Propagación de conflictos de identidad sin resolver la relación.
 6. Rechazo de continuidad que no cubre todos los personajes.
+7. Aceptación de varios IDs upstream explícitos para un mismo personaje.
+8. Rechazo de extremos que terminan asociados al mismo personaje.
 
 Los fixtures son sintéticos y originales; no constituyen corpus auténtico ni validación lingüística humana.
 

@@ -169,7 +169,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     }
   }
   for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId);
-  for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,undefined,e.sourceEventId);
+  for(const e of input.memoryEvents) add("memory",e,e.memoryId,e.eventKind,e.originKind,e.useMode,e.sourceId,e.sourceEventId);
   const sequenceGroups=new Map<string,NarrativeKnowledgeEvolutionEntry[]>();
   for(const e of entries){const identityGroup=groupById.get(e.continuityGroupId)!;const identityPartition=identityGroup.status==="identity-conflict"&&e.domain==="memory"?e.scopedCharacterId:e.continuityGroupId;const key=JSON.stringify([e.continuityGroupId,identityPartition,e.domain,e.itemId,e.timelineId]);const list=sequenceGroups.get(key)??[];list.push(e);sequenceGroups.set(key,list);}
   const tracks:NarrativeKnowledgeEvolutionTrack[]=[];
@@ -192,7 +192,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       "Los bindings de personaje se aceptan únicamente cuando coinciden con grupos de continuidad ya revisados; los grupos con conflicto de identidad no admiten binding obligatorio.",
       "El orden entre documentos procede de documentOrders y el orden interno de chronologyOrder; ambos son datos editoriales, no inferencias del módulo.",
       "Un empate de orden se marca y no se desempata por offsets, IDs ni orden de entrada.",
-      "Las etiquetas acquired/forgotten/formed/recalled y epistemic/origin describen anotaciones de origen, no hechos psicológicos verificados.",
+      "Las etiquetas acquired/forgotten/formed/recalled y epistemic/origin describen anotaciones de origen, no hechos psicológicos verificados. En memoria, sourceId conserva la identidad declarada de la persona o documento que comunica la información; no demuestra que la fuente exista, sea fiable o haya sido consultada.",
       "La ausencia de una anotación no demuestra desconocimiento, olvido o ausencia de memoria.",
       "Knowledge IDs y memory IDs deben ser reutilizados deliberadamente por quien anota; el módulo no equipara contenidos por similitud textual.",
       "La evidencia se valida contra el snapshot exacto; la autenticidad y calidad de anotaciones y decisiones humanas no se autentica aquí.",

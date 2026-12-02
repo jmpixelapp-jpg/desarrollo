@@ -25,6 +25,7 @@
 - [DATA-72: entrada de diario original para los 97 tags](docs/DATA_72_ORIGINAL_DIARY_ENTRIES_97_TAGS.md)
 - [DATA-73: segunda entrada de diario original para los 97 tags](docs/DATA_73_SECOND_DIARY_ENTRIES_97_TAGS.md)
 - [DATA-74: tercera carta original para los 97 tags](docs/DATA_74_THIRD_LETTERS_97_TAGS.md)
+- [DATA-75: partes de incidencia originales para los 97 tags](docs/DATA_75_ORIGINAL_INCIDENT_REPORTS_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
@@ -38,7 +39,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-74 validado:** tercera carta original en 97/97 tags, dos párrafos por carta. Corpus de 1.649 escritos (510 base + 1.139 regionales), diecisiete por tag. CI: build/typecheck de 2 y 3 success; suite 2 1.034/1.034 pass; adquisición 1.649/1.649 completos, 0 parciales, 433.935 unidades, 1.649 textos únicos y 0 mismatches; suite 3 2.224/2.224 pass; integración 2→3 16/16 pass.
+**DATA-75 incorporado; CI pendiente:** 97 partes de incidencia nuevas, una por tag y dos párrafos por parte. El corpus previsto pasa a 1.746 escritos (540 base + 1.206 regionales), dieciocho por tag. La familia estructurada suma 97 documentos y se valida por separado. No declarar adquisición completa hasta que CI procese los 1.746 escritos con 0 parciales.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

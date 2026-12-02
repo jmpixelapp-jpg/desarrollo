@@ -44,3 +44,8 @@ El enlazador de entidades repetía una búsqueda lineal de oración por cada men
 ## Indexación de enlaces verbo-fragmento y verbo-marco
 
 Se eliminaron dos cruces completos adicionales. El enlazador verbo-fragmento ordena los candidatos verbales y localiza por búsqueda binaria los que comienzan dentro de cada fragmento, verificando después la contención exacta. El puente verbo-marco usa un árbol de intervalos para recuperar únicamente candidatos que se solapan con cada predicado anotado. Se preservan todas las coincidencias solapadas, sin forzar asignación única ni convertir co-localización en función gramatical. Pruebas de estrés: 400 oraciones con hipótesis fragmentarias y 500 anotaciones predicativas.
+
+
+## Indexación de alcances proposicionales para enlazar operadores
+
+El enlazador de pistas proposicionales comparaba cada candidato léxico con todos los alcances anotados. Se sustituyó ese cruce por un árbol de intervalos centrado sobre los alcances explícitos. Cada pista consulta solo los tramos que se solapan y después conserva la clasificación exacta (contenido o cruce de límite), el orden original de los alcances y la posibilidad de enlazar una pista a varios alcances solapados. Se añadió una prueba de estrés con 800 proposiciones y 800 pistas de negación. El índice acelera la asociación geométrica: no crea proposiciones, no resuelve alcance sintáctico ni interpreta polaridad o modalidad.

@@ -49,12 +49,12 @@ export function auditMultilingualDependencyRelations(input:{
   if(!frame)throw new RangeError("La relación apunta a una proposición sin marco.");
   const participant=frame.participants.find(p=>p.participantId===r.participantId);
   if(!participant)throw new RangeError("La relación apunta a un participante inexistente en su marco.");
-  if(r.relationEvidence)verify(r.relationEvidence,s,"relationEvidence");
+  if(r.relationEvidence){verify(r.relationEvidence,s,"relationEvidence");if(r.relationEvidence.start<frame.propositionEvidence.start||r.relationEvidence.end>frame.propositionEvidence.end)throw new RangeError("La evidencia de relación debe quedar dentro de la proposición.");}
   if(r.voice==="active")active++;else if(r.voice==="passive")passive++;else if(r.voice==="middle")middle++;else voiceUnknown++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
   linked.add(r.participantId);
   findings.push(Object.freeze({...r,predicateEvidence:Object.freeze({...frame.predicateEvidence}),
-   ...(participant.evidence?{participantEvidence:Object.freeze({...participant.evidence)}:{}),
+   ...(participant.evidence?{participantEvidence:Object.freeze({...participant.evidence})}:{}),
    participantRole:participant.role,participantExpressionStatus:participant.expressionStatus,
    relationEvidenceStatus:r.relationEvidence?"verified":"not-supplied"}));
  }

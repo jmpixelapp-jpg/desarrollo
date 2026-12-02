@@ -96,3 +96,26 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   assert.equal(result.relations[0].status,"candidate",language);
  }
 });
+
+
+test("rejects temporal cue evidence that is altered or detached from its sentence",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const cue=report.signals.find(signal=>signal.kind==="temporal");
+ assert.ok(cue);
+ const altered={...report,signals:report.signals.map(signal=>signal.id===cue.id
+   ? {...signal,evidence:{...signal.evidence,excerpt:"Earlier"}} : signal)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(altered),/literalmente|oración/u);
+ const wrongSentence={...report,signals:report.signals.map(signal=>signal.id===cue.id
+   ? {...signal,sentenceIndex:0} : signal)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(wrongSentence),/literalmente|oración/u);
+});
+
+test("rejects duplicated event IDs and event evidence detached from source sentence",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const first=report.eventCandidates[0];
+ assert.ok(first);
+ const duplicate={...report,eventCandidates:[first,{...first,sentenceIndex:first.sentenceIndex+1}]};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(duplicate),/ID|oración/u);
+ const detached={...report,eventCandidates:[{...first,evidence:{...first.evidence,excerpt:"different"}}]};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(detached),/oración/u);
+});

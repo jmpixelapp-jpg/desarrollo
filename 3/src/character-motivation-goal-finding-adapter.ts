@@ -12,7 +12,7 @@ export const MAX_CHARACTER_MOTIVATION_GOAL_FINDING_SIGNALS = 10_000;
 export interface CharacterMotivationGoalFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;
-  readonly report: CharacterMotivationGoalAlignmentAuditReport;
+  readonly report: CharacterMotivationGoalAlignmentReport;
 }
 export interface CharacterMotivationGoalFindingAdapterResult {
   readonly status: "complete" | "partial";

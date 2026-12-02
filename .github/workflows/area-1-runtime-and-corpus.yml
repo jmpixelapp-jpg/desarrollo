@@ -50,7 +50,7 @@ jobs:
         run: npm run acquire:tatoeba --prefix 1 -- --dry-run
 
       - name: One-time live Tatoeba sample and integrity audit (temporary runner storage)
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-corpus-smoke]')
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-tatoeba-all-licensed]')
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -61,7 +61,6 @@ jobs:
           const options = parseOptions([
             "--languages=all",
             "--max-per-language=1",
-            "--cc0-only",
             "--output-dir=" + outputDirectory
           ]);
           const acquisition = await runAcquisition(options);
@@ -73,6 +72,8 @@ jobs:
             languagesWithData: acquisition.languagesWithDataCount,
             languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
             recordsAcquiredTemporarily: acquisition.totalRecords,
+            licensesUsed: [...new Set(audit.files.flatMap((file) => file.licenses))].sort(),
+            languagesByLicense: audit.files.map((file) => ({languageBase: file.languageBase, licenses: file.licenses})),
             acquisitionErrorCount: acquisition.errors.length,
             acquisitionErrors: acquisition.errors.map((error) => ({
               languageBase: error.languageBase,

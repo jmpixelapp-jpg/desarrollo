@@ -48,3 +48,65 @@ jobs:
 
       - name: Preflight external corpus queries (no download)
         run: npm run acquire:tatoeba --prefix 1 -- --dry-run
+
+      - name: One-time live Tatoeba sample and integrity audit (temporary runner storage)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-corpus-smoke]')
+        run: |
+          node --input-type=module <<'NODE'
+          import path from "node:path";
+          import { parseOptions, runAcquisition } from "./1/scripts/acquire-tatoeba-corpus.mjs";
+          import { auditTatoebaCorpus } from "./1/scripts/audit-tatoeba-corpus.mjs";
+
+          const outputDirectory = path.join(process.env.RUNNER_TEMP, "tatoeba-live-sample");
+          const options = parseOptions([
+            "--languages=all",
+            "--max-per-language=1",
+            "--cc0-only",
+            "--output-dir=" + outputDirectory
+          ]);
+          const acquisition = await runAcquisition(options);
+          const audit = await auditTatoebaCorpus({ inputDirectory: outputDirectory });
+          const report = {
+            source: "tatoeba",
+            status: acquisition.status,
+            targetLanguages: acquisition.languageCountRequested,
+            languagesWithData: acquisition.languagesWithDataCount,
+            languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
+            recordsAcquiredTemporarily: acquisition.totalRecords,
+            acquisitionErrorCount: acquisition.errors.length,
+            auditStatus: audit.status,
+            auditIssueCount: audit.issueCount,
+            storedInRepository: false,
+            uploadedAsArtifact: false,
+            runnerTempOnly: true
+          };
+          console.log(JSON.stringify(report, null, 2));
+          if (acquisition.errors.length > 0 || acquisition.totalRecords < 1 ||
+              !["pass", "pass-with-coverage-gaps"].includes(audit.status)) {
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: One-time live Common Voice catalog metadata discovery (no archive download)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-corpus-smoke]')
+        run: |
+          node --input-type=module <<'NODE'
+          import { discoverCommonVoiceV27 } from "./1/scripts/discover-common-voice-v27.mjs";
+          const result = await discoverCommonVoiceV27();
+          const report = {
+            source: "mozilla-common-voice",
+            status: result.status,
+            targetLanguages: result.targetLanguageCount,
+            catalogReportedTotal: result.catalogReportedTotal,
+            apiItemsRead: result.apiItemCount,
+            exactPackageMatches: result.exactMatchCount,
+            localeVariantsForReview: result.variantCandidateCount,
+            unmatchedTargetLanguages: result.unmatchedTargetLanguages,
+            archiveDownloaded: result.downloadPerformed
+          };
+          console.log(JSON.stringify(report, null, 2));
+          if (result.status !== "discovery-only" || result.downloadPerformed !== false ||
+              result.exactMatchCount < 1) {
+            process.exitCode = 1;
+          }
+          NODE

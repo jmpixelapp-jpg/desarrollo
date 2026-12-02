@@ -455,3 +455,9 @@
 - Se completaron asignaciones direccionales ausentes en el clasificador temporal para marcadores presentes en catálogos lingüísticos, incluyendo portugués `mais tarde`, griego `μετά`/`πριν`, danés y noruego `senere`/`tidligere`, además de formas de anterioridad en persa, hebreo, ucraniano y tailandés.
 - Se corrigieron asignaciones para evitar que marcadores de posterioridad quedaran en la lista de anterioridad. Las coincidencias que continúan siendo polisémicas o se encuentran en más de una categoría siguen devolviendo `unresolved`.
 - Se añadió una regresión sintética con casos localizados en portugués, griego, danés, noruego, inglés y español para verificar relaciones `after` y `before`. Commits: motor `237f7328ea29f66799d245a9de25db25a64a0363`, corrección `fef829055882224f1b8715124c5c85466f255dde`, ampliación final `f91c4da25258fe2bc7b5546d3c41d4983ab6ca1c`; prueba `d8cff15d623a605c58d0e3133271da5bde26dd6d`. No se han ejecutado pruebas; CI no confirmado.
+
+## 2026-12-02 — corrección de propagación del idioma al clasificador temporal
+
+- Auditoría del flujo completo encontró que `classifyCue` ya recibía un parámetro de idioma y filtraba el catálogo por ese idioma, pero el punto de llamada todavía invocaba la función sin pasar `report.language`. Se corrigió la llamada para que la protección lingüística opere realmente durante el análisis.
+- Se añadió una regresión sintética: un informe con marcador inglés `Later` etiquetado deliberadamente como español debe conservar `unresolved` y estado `ambiguous`, no clasificarlo como posterioridad.
+- Commits: motor `162da51251a5f67e33fbfa641c190a5f76d2afa2`; prueba `fb8c56edcfe2d9505e0fa41fe1c54b2d98d173ec`. Las pruebas no se han ejecutado; CI no confirmado.

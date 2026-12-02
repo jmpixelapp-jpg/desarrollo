@@ -365,3 +365,24 @@ test("keeps competing temporal cues in one sentence unresolved",()=>{
  assert.ok(result.relations.every(relation=>relation.relation==="unresolved"));
  assert.ok(result.relations.every(relation=>relation.status==="ambiguous"));
 });
+
+test("rejects sentence evidence with inconsistent offsets or invalid snapshot revision",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const badExcerpt={...report,sentences:report.sentences.map((sentence,index)=>index===0
+  ? {...sentence,evidence:{...sentence.evidence,excerpt:"short"}} : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badExcerpt),/oraciones mal formadas/u);
+ const badRevision={...report,sentences:report.sentences.map((sentence,index)=>index===0
+  ? {...sentence,evidence:{...sentence.evidence,revision:-1}} : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badRevision),/oraciones mal formadas/u);
+});
+
+test("rejects temporal evidence that begins or ends inside a Unicode surrogate pair",()=>{
+ const report=analyze("😀 Later, she left.","en");
+ const cue=report.signals.find(signal=>signal.kind==="temporal");
+ assert.ok(cue);
+ const malformed={...report,signals:report.signals.map(signal=>signal.id===cue.id
+  ? {...signal,value:"\\ude00",evidence:{...signal.evidence,start:1,end:2,excerpt:"\\ude00"}} : signal),
+  sentences:report.sentences.map(sentence=>({...sentence,signals:sentence.signals.map(signal=>signal.id===cue.id
+   ? {...signal,value:"\\ude00",evidence:{...signal.evidence,start:1,end:2,excerpt:"\\ude00"}} : signal)}))};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(malformed),/señales globales mal formadas/u);
+});

@@ -26,12 +26,13 @@
 - [DATA-73: segunda entrada de diario original para los 97 tags](docs/DATA_73_SECOND_DIARY_ENTRIES_97_TAGS.md)
 - [DATA-74: tercera carta original para los 97 tags](docs/DATA_74_THIRD_LETTERS_97_TAGS.md)
 - [DATA-75: partes de incidencia originales para los 97 tags](docs/DATA_75_ORIGINAL_INCIDENT_REPORTS_97_TAGS.md)
+- [DATA-76: actas de reunión originales para los 97 tags](docs/DATA_76_ORIGINAL_MEETING_MINUTES_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario), tres diálogos y un parte de incidencia original, compuestos directamente en su idioma o variante declarada: dieciocho documentos por tag.
+Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descripciones, tres cartas, dos narraciones extensas, una nota de campo y dos entradas de diario), tres diálogos, un parte de incidencia y un acta de reunión originales, compuestos directamente en su idioma o variante declarada: diecinueve documentos por tag.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
@@ -39,7 +40,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-75 validado por CI** (run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit `df28d86bcfc18dc44157260ec7a59746e7463677`): 97 partes de incidencia nuevas, una por tag y dos párrafos por parte. Corpus de 1.746 escritos (540 base + 1.206 regionales), dieciocho por tag. Typecheck/build de Carpetas 2 y 3: success; suite de Carpeta 2: success; auditoría QA 30/97: success; suite de Carpeta 3: success; integración real 2→3: success. La prueba integrada exige 1.746/1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección.
+**DATA-76 validado por CI** (Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`): 97 actas de reunión originales, una por tag, dos párrafos por acta. Corpus de 1.843 escritos (570 base + 1.273 regionales), diecinueve por tag. Typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3: success. La prueba integrada exige 1.843/1.843 completos, 0 parciales y 0 discrepancias de escritura/dirección.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

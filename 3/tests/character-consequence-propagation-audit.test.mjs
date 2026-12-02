@@ -30,3 +30,13 @@ test("excludes ambiguous impacts from metrics and chains",()=>{const r=audit([im
 test("validates exact evidence and duplicate evidence ranges",()=>{assert.throws(()=>audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1,{evidence:{...ev("Ada traicionó a Bruno."),revision:9}})]),/evidencia no coincide/u);assert.throws(()=>audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1),impact("i2","Ada traicionó a Bruno.","ada","cora",2)]),/evidencia está duplicada/u);});
 test("validates IDs, parent arrays, enums and duplicate impact IDs",()=>{assert.throws(()=>audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1,{parentImpactIds:["i1"]})]),/autorreferencia/u);assert.throws(()=>audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1,{impactKind:"bad"})]),/impactKind/u);assert.throws(()=>audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1),impact("i1","Bruno perdió su empleo.","bruno","cora",2)]),/impactId duplicado/u);});
 test("enforces limits and returns immutable deterministic output",()=>{assert.throws(()=>auditCharacterConsequencePropagation({requestId:"x",snapshot:{...snapshot,text:"x".repeat(2_000_001)},impacts:[]}),/2.000.000/u);assert.throws(()=>auditCharacterConsequencePropagation({requestId:"x",snapshot,impacts:Array(10_001).fill(null)}),/10.000/u);const data=[impact("i1","Ada traicionó a Bruno.","ada","bruno",1)];const r=audit(data);assert.deepEqual(r,audit(data));assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.chains));assert.ok(Object.isFrozen(r.summaries[0].distinctSources));assert.ok(Object.isFrozen(r.signals));});
+test("rejects duplicate impact IDs when one record is ambiguous and another is supported",()=>{
+ const ambiguous=impact("same-id","Ada traicionó a Bruno.","ada","bruno",1,{status:"ambiguous"});
+ const supported=impact("same-id","Bruno perdió su empleo.","bruno","cora",2);
+ assert.throws(()=>audit([ambiguous,supported]),/impactId duplicado/u);
+});
+test("rejects duplicate impact IDs across two ambiguous records",()=>{
+ const first=impact("same-id","Ada traicionó a Bruno.","ada","bruno",1,{status:"ambiguous"});
+ const second=impact("same-id","Bruno perdió su empleo.","bruno","cora",2,{status:"ambiguous"});
+ assert.throws(()=>audit([first,second]),/impactId duplicado/u);
+});

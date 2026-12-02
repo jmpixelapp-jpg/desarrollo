@@ -280,3 +280,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Vocativo y cita directa — 60 ejemplos / 30 idiomas
 
 `own-original-vocative-direct-quotation-60-v0.1.0.jsonl` añade 30 vocativos de llamada directa y 30 citas directas con hablante y predicado introductor anotados. Dos oraciones originales por cada idioma base; spans UTF-16. Ficha `docs/OWN_ORIGINAL_VOCATIVE_DIRECT_QUOTATION_60.md`; verificador `scripts/verify-own-vocative-direct-quotation-60.mjs`; prueba `tests/own-vocative-direct-quotation-60.test.mjs`; comando `npm run verify:vocative-direct-quotation`. Borradores IA candidatos, revisión nativa/regional, derechos y privacidad pendientes; no corpus humano, no gold, sin integración.
+
+
+## Disculpa y agradecimiento — 60 ejemplos / 30 idiomas
+
+`own-original-apology-gratitude-60-v0.1.0.jsonl` añade 30 disculpas con reconocimiento y compromiso de reparación y 30 agradecimientos por una ayuda concreta. Dos oraciones originales por cada idioma base; spans UTF-16. Ficha `docs/OWN_ORIGINAL_APOLOGY_GRATITUDE_60.md`; verificador y pruebas en `scripts/verify-own-apology-gratitude-60.mjs` y `tests/own-apology-gratitude-60.test.mjs`; comando `npm run verify:apology-gratitude`. Borradores candidatos asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus humano ni gold, sin integración.

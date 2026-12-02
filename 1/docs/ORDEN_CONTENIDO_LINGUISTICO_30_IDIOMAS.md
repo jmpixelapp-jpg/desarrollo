@@ -86,3 +86,12 @@ Antes de repetir cifras, verificar recursos e índices. No contar plantillas de 
 ## 9. Regla operativa final
 
 Cuando el propietario diga «continúa», avanzar los idiomas **escribiendo y ampliando sus datos**. No volver a convertir esa orden en una sesión de kits, auditorías, planificación o explicaciones. El siguiente trabajo de contenido debe verse en archivos de datos.
+
+## Estado de las entregas de contenido
+
+- CONTENIDO-30.2: 120 textos narrativos/procedimentales nuevos (4 × 30), publicados y validados por CI de Área 1.
+- CONTEXTUAL-LEXICON-180: 180 entradas léxicas nuevas (6 × 30), cada una con lema, definición y ejemplo en la lengua objetivo; borrador separado y sin integración a paquetes.
+- Inventario textual acumulado: 210 textos originales asistidos (7 × 30).
+- Léxico contextual adicional en borrador: 180 registros, sin solapamiento de ID, concepto o lema con los 80 anteriores por lengua.
+
+**Siguiente trabajo prioritario:** crear datos originales de morfología y sintaxis en los 30 idiomas (paradigmas cortos y oraciones anotadas candidatas), en archivos de datos; no repetir estos conceptos ni convertir las pruebas/verificadores en el entregable.

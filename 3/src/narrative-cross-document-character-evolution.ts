@@ -1,0 +1,111 @@
+import type { NarrativeEventCharacterStateBridgeReport, CharacterStateFacet } from "./narrative-event-character-state-bridge.js";
+import type { NarrativeIdentityContinuityReport } from "./narrative-identity-continuity.js";
+import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
+
+export const NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION = "0.1.0" as const;
+export interface CharacterEvolutionDocumentOrder { readonly documentId:string; readonly revision:number; readonly documentOrder:number; }
+export interface CrossDocumentCharacterFacet {
+ readonly eventId:string; readonly documentId:string; readonly revision:number; readonly documentOrder:number;
+ readonly kind:CharacterStateFacet["kind"]; readonly itemIds:readonly string[]; readonly sourceCharacterIds:readonly string[];
+ readonly classification:string; readonly status:"supported"|"ambiguous"|"review-required"; readonly evidence:CharacterStateFacet["evidence"];
+}
+export interface CrossDocumentCharacterEvolutionGroup {
+ readonly continuityGroupId:string; readonly memberScopedCharacterIds:readonly string[];
+ readonly documentCount:number; readonly documents:readonly {readonly documentId:string;readonly revision:number;readonly documentOrder:number;readonly facets:readonly CrossDocumentCharacterFacet[]}[];
+ readonly facetCount:number; readonly ambiguousFacetCount:number; readonly reviewRequiredFacetCount:number;
+}
+export interface NarrativeCrossDocumentCharacterEvolutionReport {
+ readonly version:typeof NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION; readonly projectId:string;
+ readonly groups:readonly CrossDocumentCharacterEvolutionGroup[];
+ readonly counts:Readonly<{reviewedGroups:number;groupsWithMultipleDocuments:number;documents:number;facets:number;ambiguousFacets:number;reviewRequiredFacets:number;unlinkedOrConflictedGroups:number;unmatchedFacets:number}>;
+ readonly limitations:readonly string[];
+}
+/**
+ * Distribuye facetas de estado ya anotadas entre grupos de identidad revisados.
+ * El orden documental debe ser aportado explícitamente; no se infiere cronología
+ * intradocumental ni se deduce evolución psicológica.
+ */
+export function buildNarrativeCrossDocumentCharacterEvolution(input:{
+ readonly work:NarrativeWorkContextReport; readonly continuity:NarrativeIdentityContinuityReport;
+ readonly eventState:NarrativeEventCharacterStateBridgeReport; readonly documentOrders:readonly CharacterEvolutionDocumentOrder[];
+}):NarrativeCrossDocumentCharacterEvolutionReport {
+ const {work,continuity,eventState,documentOrders}=input??{} as never;
+ if(!work||!continuity||!eventState||work.version!=="0.1.0"||continuity.version!=="0.1.0"||eventState.version!=="0.1.0"||
+   work.projectId!==continuity.projectId||work.projectId!==eventState.projectId||!Array.isArray(documentOrders)||!Array.isArray(eventState.events))
+   throw new TypeError("Se requieren informes compatibles del mismo proyecto y órdenes documentales explícitos.");
+ const docs=new Map(work.documents.map(d=>[d.documentId,d]));
+ if(docs.size!==work.documents.length) throw new RangeError("documentId duplicado en el contexto de obra.");
+ const order=new Map<string,number>();
+ for(const item of documentOrders){
+  const doc=docs.get(item.documentId);
+  if(!doc||doc.revision!==item.revision||!Number.isSafeInteger(item.documentOrder)||item.documentOrder<0||order.has(item.documentId))
+   throw new RangeError("Cada orden debe corresponder a un documento y revisión exactos, sin duplicados.");
+  order.set(item.documentId,item.documentOrder);
+ }
+ if(order.size!==docs.size||new Set(order.values()).size!==order.size) throw new RangeError("Se requiere un orden editorial único para cada documento.");
+ const groups=new Map(continuity.groups.map(g=>[g.groupId,g]));
+ if(groups.size!==continuity.groups.length) throw new RangeError("groupId duplicado.");
+ const scopedToGroup=new Map<string,string>();
+ for(const group of continuity.groups) for(const scoped of group.memberScopedCharacterIds){
+  if(scopedToGroup.has(scoped)) throw new RangeError("Un personaje pertenece a más de un grupo de continuidad.");
+  scopedToGroup.set(scoped,group.groupId);
+ }
+ const eligible=[...groups.values()].filter(g=>g.status==="reviewed-continuity"&&g.memberScopedCharacterIds.length>1);
+ const byGroup=new Map<string,Map<string,CrossDocumentCharacterFacet[]>>();
+ const seenEvents=new Set<string>(); let unmatchedFacets=0;
+ for(const event of eventState.events){
+  if(!event||!event.eventId||seenEvents.has(event.eventId)) throw new RangeError("eventId inválido o duplicado.");
+  seenEvents.add(event.eventId);
+  const doc=docs.get(event.evidence.documentId);
+  if(!doc||doc.revision!==event.evidence.revision||event.evidence.projectId!==work.projectId||
+    !Number.isSafeInteger(event.evidence.start)||!Number.isSafeInteger(event.evidence.end)||event.evidence.start<0||
+    event.evidence.end<=event.evidence.start||event.evidence.excerpt.length!==event.evidence.end-event.evidence.start)
+   throw new RangeError("La evidencia del evento no coincide con el inventario documental.");
+  for(const facet of event.facets){
+   if(!facet||!Array.isArray(facet.characterIds)||!Array.isArray(facet.itemIds)) throw new TypeError("Faceta de estado inválida.");
+   const matched=new Set<string>();
+   for(const characterId of facet.characterIds){
+    if(groups.has(characterId)){matched.add(characterId);continue;}
+    const scoped=event.evidence.documentId+"@"+event.evidence.revision+"::"+characterId;
+    const groupId=scopedToGroup.get(scoped); if(groupId) matched.add(groupId);
+   }
+   const targets=[...matched].filter(id=>eligible.some(g=>g.groupId===id));
+   if(targets.length===0){unmatchedFacets++;continue;}
+   for(const groupId of targets){
+    const perDocument=byGroup.get(groupId)??new Map<string,CrossDocumentCharacterFacet[]>();
+    const key=event.evidence.documentId;
+    const list=perDocument.get(key)??[];
+    list.push(Object.freeze({eventId:event.eventId,documentId:key,revision:event.evidence.revision,documentOrder:order.get(key)!,
+      kind:facet.kind,itemIds:Object.freeze([...facet.itemIds]),sourceCharacterIds:Object.freeze([...facet.characterIds]),
+      classification:facet.classification,status:facet.status,evidence:Object.freeze({...facet.evidence})}));
+    perDocument.set(key,list);byGroup.set(groupId,perDocument);
+   }
+  }
+ }
+ const result=eligible.map(group=>{
+  const perDocument=byGroup.get(group.groupId)??new Map<string,CrossDocumentCharacterFacet[]>();
+  const documents=[...perDocument.entries()].map(([documentId,facets])=>{
+   const d=docs.get(documentId)!;
+   facets.sort((a,b)=>a.documentOrder-b.documentOrder||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId)||a.kind.localeCompare(b.kind));
+   return Object.freeze({documentId,revision:d.revision,documentOrder:order.get(documentId)!,facets:Object.freeze(facets)});
+  }).sort((a,b)=>a.documentOrder-b.documentOrder);
+  const all=documents.flatMap(d=>d.facets);
+  return Object.freeze({continuityGroupId:group.groupId,memberScopedCharacterIds:Object.freeze([...group.memberScopedCharacterIds]),
+   documentCount:documents.length,documents:Object.freeze(documents),facetCount:all.length,
+   ambiguousFacetCount:all.filter(f=>f.status==="ambiguous").length,reviewRequiredFacetCount:all.filter(f=>f.status==="review-required").length});
+ }).sort((a,b)=>a.continuityGroupId.localeCompare(b.continuityGroupId));
+ const all=result.flatMap(g=>g.documents.flatMap(d=>d.facets));
+ return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION,projectId:work.projectId,groups:Object.freeze(result),
+  counts:Object.freeze({reviewedGroups:result.length,groupsWithMultipleDocuments:result.filter(g=>g.documentCount>1).length,
+   documents:new Set(result.flatMap(g=>g.documents.map(d=>d.documentId))).size,facets:all.length,
+   ambiguousFacets:all.filter(f=>f.status==="ambiguous").length,reviewRequiredFacets:all.filter(f=>f.status==="review-required").length,
+   unlinkedOrConflictedGroups:groups.size-eligible.length,unmatchedFacets}),
+  limitations:Object.freeze(["Solo se incluyen grupos con estado reviewed-continuity y más de un personaje documental; grupos unlinked, singleton e identity-conflict no se presentan como evolución confirmada.",
+   "La asignación exige coincidencia exacta de IDs scopedCharacterId derivados de documento, revisión y personaje, o el groupId ya explícito en una observación de conocimiento.",
+   "Los impactos con dos personajes pueden aparecer en más de un grupo si ambos extremos tienen continuidad revisada; esto conserva la atribución y no prueba interacción causal.",
+   "El orden mostrado es editorial y explícito por documento; no se deduce cronología dentro del documento ni causalidad entre documentos.",
+   "Las facetas conservan sus estados supported, ambiguous o review-required; no se elevan señales de revisión a hechos.",
+   "No se infieren motivaciones, aprendizaje, olvido, cambio psicológico, identidad por nombre ni equivalencia semántica entre idiomas.",
+   "La calidad de las decisiones humanas de continuidad y de las anotaciones upstream no se autentica en este módulo.",
+   "Este informe organiza anotaciones existentes; no constituye comprensión lingüística validada ni suma idiomas validados de los 30."])});
+}

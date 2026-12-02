@@ -570,3 +570,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-102 — Modalidad: capacidad y obligación (2026-12-02)
 
 `own-original-modality-ability-obligation-60-v0.1.0.jsonl` añade 60 borradores originales IA: una expresión de capacidad y otra de obligación por idioma base. Ver `docs/OWN_ORIGINAL_MODALITY_ABILITY_OBLIGATION_60.md`; ejecutar `npm --prefix 1 run verify:modality-ability-obligation`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-103 — Voz activa y pasiva/foco en paciente (2026-12-02)
+
+`own-original-voice-active-passive-60-v0.1.0.jsonl` añade 60 borradores originales IA: una oración activa y otra pasiva o equivalente centrada en paciente por idioma base. Ver `docs/OWN_ORIGINAL_VOICE_ACTIVE_PASSIVE_60.md`; ejecutar `npm --prefix 1 run verify:voice-active-passive`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

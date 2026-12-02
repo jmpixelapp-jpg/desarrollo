@@ -533,6 +533,25 @@ test("extracts at least one explicit simultaneity marker for all 30 language pro
  }
 });
 
+test("does not classify a simultaneous marker from another language profile",()=>{
+ const english=analyze("Mara opened the door. Meanwhile, Mara left.","en");
+ const mislabeled={...english,language:"es"};
+ const result=identifyNarrativeTemporalRelationCandidates(mislabeled);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"unresolved");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.unresolvedCueCount,1);
+});
+
+test("does not turn simultaneous wording inside quoted dialogue into narrative chronology",()=>{
+ const report=analyze('Mara opened the door. Leo said, "Meanwhile, I will leave."',"en");
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"unresolved");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.unresolvedCueCount,1);
+});
+
 test("retains candidate temporal links when both events are affirmative candidates",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(
   analyze("Mara opened the door. Later, Mara left.","en")

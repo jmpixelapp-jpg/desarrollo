@@ -1725,3 +1725,35 @@ Se corrige U+037E como interrogación griega, manteniendo U+003B ASCII como sepa
 Archivos de código/pruebas: `src/source-surface-observations.ts`, `src/source-punctuation-observations.ts`, `tests/source-surface-observations.test.mjs`, `package.json`. Documentación: `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`, instrucciones, estado, plan y bitácora.
 
 **Validación:** pruebas añadidas, pendiente de ejecutar por CI en el commit resultante. No se afirma build/typecheck/tests aprobados todavía. Fixtures sintéticas, no corpus humano/gold; no prueban variantes regionales exhaustivas ni aceptación en DAG. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano recibido 0; interpretación BLOQUEADA.
+
+
+## DATA-33 — ajuste de expectativa de versión tras CI (2026-12-02)
+
+CI del commit `acd4038b5179c37e973858cf0b2f71c7137f6dbc`: typecheck/build de Área 2 y Área 3 correctos; auditoría de QA sintético correcta; suite Área 2 **935/936**. La única falla fue una expectativa desactualizada en `tests/source-acquisition-gold-evaluation.test.mjs:341`: el contrato del agregado ahora informa `sourceSurfaceVersion = 0.5.0`, pero la prueba aún exigía `0.4.0`. La prueba se sincroniza con la versión nueva; no se cambia el algoritmo ni el resultado funcional. La repetición de CI queda pendiente en el commit correctivo.
+
+
+## DATA-33 — CI final aprobada (2026-12-02)
+
+El commit correctivo `2cceda1cda30b6702038cf02e08ebbf322677063` sincronizó la expectativa heredada `sourceSurfaceVersion = 0.5.0` en `tests/source-acquisition-gold-evaluation.test.mjs`. Workflow Área 2→3 #46780713665: **success**. Typecheck/build Área 2 y Área 3: success; suite Área 2: **936/936**, suite Área 3: **1411/1411**, auditoría QA sintético (30 códigos/97 variantes): success, integración real 2→3: **16/16**. Todas las suites indicadas finalizaron con 0 fallos. Evidencia: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46780713665
+
+Los fixtures son sintéticos y no acreditan corpus humano, revisión nativa ni cobertura empírica. Las puertas no cambian: RUNTIME-30 0/30 aceptados, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Próximo trabajo: nuevas señales de adquisición conectadas y medibles, sin empezar interpretación.
+
+
+## DATA-34 — contabilizar puntuación desde extracción hasta dataset y evaluación (2026-12-01)
+
+Se corrige una omisión de trazabilidad: DATA-33 ya recuperaba signos en el observador de superficie, pero el lote de adquisición, el recibo JSONL por documento y el evaluador gold no enumeraban esa familia. La puntuación se detectaba, pero se perdía como contador/familia en el dataset entregable.
+
+**Implementación:**
+- `SourceAcquisitionFamily` incorpora `punctuation-mark`; el evaluador gold añade predicciones por rol tipográfico y span UTF-16 exacto.
+- `observeSourceAcquisitionBatch` pasa a 0.2.0, incluye el recuento de marcas en cada recibo y en métricas por variante, y acepta `maxPunctuationMarks`.
+- `ingestSourceCorpusJsonlResource` pasa a 0.2.0, añade la familia al recuento agregado y por documento, y acepta `maxPunctuationMarksPerDocument`.
+- `evaluateSourceAcquisitionGold` pasa a 0.3.0, compara marca/rol/span exactos y acepta `maxPunctuationMarks`.
+- El paquete pasa a **0.12.85**.
+
+**Reglas de parcialidad:** si se agota el presupuesto, la familia aparece en `partialFamilies`, la extracción del documento queda parcial y la métrica gold no se etiqueta como completa. Los recibos siguen sin incluir textos ni excerpts del manuscrito. La procedencia, bytes, hashes y atestaciones Ed25519 conservan el contrato existente.
+
+**Pruebas añadidas:** recuentos en lote y por variante; agotamiento e invalidación del presupuesto del lote; coincidencia gold exacta de roles/spans; parcialidad de métrica gold; recuentos JSONL por documento/variante; parcialidad e invalidación del presupuesto JSONL. Son fixtures técnicas sintéticas y no corpus humano, gold lingüístico adjudicado ni revisión nativa.
+
+**Validación:** implementación y pruebas añadidas; ejecución CI de este commit pendiente. No declarar build/typecheck/suite aprobados hasta consultar el workflow del HEAD exacto.
+
+**Puertas sin cambio:** RUNTIME-30 **0/30** aceptados; G-DATA-30 **0/30**; G-EXTRACT-30 integral **0/30**; corpus humano literario/dialogal recibido **0**; interpretación **BLOQUEADA**. Esta integración no crea textos, no autentica autores/revisores y no transforma muestras sintéticas en evidencia empírica.

@@ -97,7 +97,7 @@ test("cuenta grafemas y puntos de código no reconocidos sin exponer sus superfi
   assert.equal(aggregate.signals.textUnits.unresolvedCodePointCount, expectedCodePoints);
   assert.ok(expectedGraphemes > 0);
   assert.ok(expectedGraphemes >= aggregate.signals.textUnits.unresolvedRuns);
-  assert.equal(aggregate.sourceSurfacesIncluded, false);
+  assert.equal(aggregate.sourceTextIncluded, false);
   assert.equal(JSON.stringify(aggregate).includes("汉语书车门学习体国爱爱情时空"), false);
 });
 

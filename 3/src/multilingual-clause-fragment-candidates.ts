@@ -20,7 +20,7 @@ export interface MultilingualClauseFragmentCandidateReport {
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undefined{
  while(start<end&&/\s/u.test(s.text[start]!))start++;
- while(end>start&&/\s/u.test(s.text[end-1]!))end--;
+ while(end>start&&(/\s/u.test(s.text[end-1]!)||[".","!","?","。","！","？","؟","۔","।","॥","…"].includes(s.text[end-1]!)))end--;
  return end>start?ev(s,start,end):undefined;
 }
 function fromConnective(s:DocumentSnapshot,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{

@@ -71,3 +71,8 @@ RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga pro
 ## Nuevo lote base — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-negation-reciprocity-60-v0.1.0.jsonl`: 30 construcciones de negación oracional + 30 construcciones recíprocas, dos registros en cada uno de los 30 idiomas base. Ficha: `docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md`. Verificador: `npm run verify:negation-reciprocity`. Estado: borradores originales asistidos; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no integración.
+
+
+## Validación CI — OWN-BASE-NEGATION-RECIPROCITY-60
+
+Workflow [#46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46807624819): type-check/build Carpeta 1 PASS; suite Carpeta 1 **1192/1192 PASS**, incluidos los cuatro tests nuevos (870–873). Fallo global ajeno en Carpeta 3: `src/narrative-event-entity-linking.ts:36`. Ver `docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md`.

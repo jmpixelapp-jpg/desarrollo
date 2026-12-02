@@ -321,3 +321,29 @@ test("applies conservative negation handling to synthetic predicates in all 30 l
   assert.equal(report.eventCandidates[0].status,"ambiguous",language+" event candidate must remain ambiguous");
  }
 });
+
+
+test("keeps negation local to its sentence and does not contaminate a later positive event",()=>{
+ const report=analyzeNarrativeSignals({
+  requestId:"negation-sentence-boundary",
+  snapshot:{projectId:"synthetic",documentId:"negation-boundary",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara never opened the door. Later, Mara left."}
+ });
+ assert.equal(report.sentences.length,2);
+ assert.equal(report.sentences[0].interpretation,"ambiguous");
+ assert.equal(report.eventCandidates[0].status,"ambiguous");
+ assert.equal(report.sentences[1].interpretation,"event-candidate");
+ assert.equal(report.eventCandidates[1].status,"candidate");
+ assert.equal(report.eventCandidates[1].negationSignals.length,0);
+});
+
+test("does not create an event candidate from a negation marker without a detected predicate",()=>{
+ const report=analyzeNarrativeSignals({
+  requestId:"negation-without-predicate",
+  snapshot:{projectId:"synthetic",documentId:"negation-only",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara never."}
+ });
+ assert.equal(report.sentences[0].interpretation,"context-only");
+ assert.equal(report.eventCandidates.length,0);
+ assert.ok(report.signals.some(signal=>signal.kind==="negation"));
+});

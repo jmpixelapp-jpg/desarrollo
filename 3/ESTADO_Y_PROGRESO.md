@@ -517,3 +517,11 @@
 - Para evitar que el resultado se lea como identidad demostrada, cada candidato del contexto pronominal ahora expone `identityBasis: "upstream-entity-id"`. La limitación del informe declara que compartir `entityId` no demuestra que dos menciones sean la misma persona ni reconcilia alias.
 - Se amplió la prueba sintética para exigir que la base de identidad quede explícita. No se añadió heurística de alias ni fusión de personajes.
 - Commits: motor `d78cdf042b722e82f82ad854695e5e85e4959ac1`; prueba `6a62b530997599dc142b54ddf6a7dcb85262ff6f`. Suite no ejecutada; CI no confirmado.
+
+## 2026-12-02 — etiquetas de alias conservadas como hipótesis no verificadas
+
+- Auditoría del adaptador pronominal: `matchType` (`canonical-name` o `alias`) llega desde el extractor upstream. El adaptador valida la evidencia literal, pero no dispone de un registro independiente que pruebe que un alias pertenece al personaje indicado.
+- Cada candidato ahora expone `matchTypeVerification: "upstream-unverified"`. Se conserva la etiqueta original y el fragmento literal, pero se declara explícitamente que este módulo no verifica la relación alias-personaje ni confirma correferencia.
+- Se añadió una prueba sintética con una etiqueta `alias`; verifica conservación del texto y del tipo declarado, estado de verificación no confirmada y `resolutionStatus: "not-confirmed"`.
+- No se creó un reconciliador automático ni se fusionaron entidades por coincidencia de nombres. Para verificar alias se necesitaría una fuente de identidad independiente y evidencia trazable, que el contrato actual no proporciona.
+- Commits: adaptador `44f58f922bccabf7113071f8930374f1aacb67a7`; prueba `8ff5f2b28921c35c2f520f3e695de27d27d20de0`. Suite no ejecutada; CI no confirmado.

@@ -43,3 +43,22 @@ test("deduplicates repeated lexicon entries instead of emitting duplicate eviden
  const romanian=scanMultilingualVerbalFormCandidates(snap("ro","Ei sunt aici."));
  assert.equal(romanian.candidates.filter(c=>c.lexeme==="sunt"&&c.formClass==="copula").length,1);
 });
+
+test("uses constant-time Unicode boundary checks and preserves UTF-16 offsets",()=>{
+ const text="😀She is ready.";
+ const snapshot=snap("en",text);
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const hit=report.candidates.find(candidate=>candidate.lexeme==="is");
+ assert.ok(hit);
+ assert.equal(hit.evidence.start,6);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"is");
+});
+
+test("rejects oversized scans before searching the verbal inventory",()=>{
+ assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("en","x".repeat(2_000_001))),/límite de 2\.000\.000/u);
+});
+
+test("rejects noncanonical identifiers and inherited language property names",()=>{
+ assert.throws(()=>scanMultilingualVerbalFormCandidates({...snap("en","is"),projectId:" p "}),/Snapshot inválido/u);
+ assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("toString","is")),/30 códigos/u);
+});

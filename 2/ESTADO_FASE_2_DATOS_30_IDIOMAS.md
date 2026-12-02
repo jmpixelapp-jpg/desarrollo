@@ -122,3 +122,16 @@ La prueba de recorrido procesa una muestra independiente de cada uno de los 30 p
 CI del HEAD de código `40ec48c16b009675a95efe5e849bf936deb0fabb`, [workflow Área 2–3 46819483897](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819483897): success. Typecheck/build de `2/` y `3/`; Área 2 **1.019/1.019**, auditoría QA 30/97 success; Área 3 **1.559/1.559**; integración 2→3 **16/16**.
 
 Esta validación establece RUNTIME-30 **30/30 exclusivamente para la ruta técnica de adquisición de superficie sobre los códigos base**. No se extiende a 97 variantes con reglas regionales específicas ni demuestra extracción lingüística integral. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30, corpus humano/gold acreditado = 0. La interpretación permanece BLOQUEADA. La próxima prioridad es recibir originales propios, separados por variante y familia, y medir con revisión/gold auténticos.
+
+
+## DATA-53 — escritos originales y preparación ejecutable 30 idiomas (2026-12-02)
+
+Se incorporó el primer lote de **60 escritos originales**: una pieza narrativa y un diálogo por cada uno de los 30 idiomas base. Los 60 cuerpos son únicos, con IDs/fuentes únicos, familias separadas y composición directa en el idioma declarado; no se tradujo una semilla común ni se copió contenido de terceros.
+
+El ejecutor `scripts/prepare-written-corpus-30.mjs` valida el JSONL y envía cada documento a `acquireSourceText`, el observador de superficie integrado de Área 2. Genera métricas por documento/idioma (SHA-256, UTF-8, UTF-16, puntos de código, escritura, dirección, grafemas, estructura, unidades, citas, números, puntuación, advertencias y omisiones) sin exponer manuscritos ni spans. Comando: `npm --prefix 2 run prepare:written-corpus-30`.
+
+**Procedencia:** escritos originales del proyecto creados con asistencia de IA; `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`. No se presentan como textos humanos. La ausencia de certificación humana no bloquea la producción ni el procesamiento técnico de estos datos propios. Los gates que representan evidencia humana/gold mantienen sus contadores y no se elevan por este lote.
+
+Archivos: `data/original-written-corpus-30/written-corpus-30.jsonl`, `registry.json`, `scripts/prepare-written-corpus-30.mjs`, `tests/written-corpus-30.test.mjs`, `docs/DATA_53_ORIGINAL_WRITTEN_CORPUS_30.md` y `package.json` v0.18.0.
+
+**Siguiente trabajo inmediato:** ampliar los escritos por idioma (longitud, géneros, registros y estructuras) y ejecutar el flujo para obtener resultados comparables; no volver a priorizar únicamente auditorías de manifiestos/intake ni esperar corpus humano certificado.

@@ -37,11 +37,22 @@ export function auditMultilingualClauseGraph(input:{
  const visited=new Set<string>(),finish:string[]=[];
  for(const root of nodes){if(visited.has(root))continue;const stack:{node:string;next:number;neighbors:string[]}[]=[{node:root,next:0,neighbors:adjacency.get(root)??[]}];visited.add(root);
   while(stack.length){const top=stack[stack.length-1]!;if(top.next<top.neighbors.length){const next=top.neighbors[top.next++]!;if(!visited.has(next)){visited.add(next);stack.push({node:next,next:0,neighbors:adjacency.get(next)??[]});}}else{finish.push(top.node);stack.pop();}}}
- const assigned=new Set<string>(),cycles:ClauseGraphCycle[]=[];
+ const assigned=new Set<string>(),components:string[][]=[],componentByNode=new Map<string,number>();
  for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);
   while(stack.length){const n=stack.pop()!;component.push(n);for(const next of reverse.get(n)??[])if(!assigned.has(next)){assigned.add(next);stack.push(next);}}
-  component.sort();const members=new Set(component);
-  const internal=validated.relations.filter(e=>members.has(e.headPropositionId)&&members.has(e.dependentPropositionId));
+  component.sort();const componentIndex=components.length;components.push(component);
+  for(const node of component)componentByNode.set(node,componentIndex);
+ }
+ // Assign every validated edge to its SCC once; avoid rescanning all edges per component.
+ const internalByComponent=new Map<number,ClauseRelationFinding[]>();
+ for(const edge of validated.relations){
+  const componentIndex=componentByNode.get(edge.headPropositionId);
+  if(componentIndex===undefined||componentIndex!==componentByNode.get(edge.dependentPropositionId))continue;
+  const list=internalByComponent.get(componentIndex)??[];list.push(edge);internalByComponent.set(componentIndex,list);
+ }
+ const cycles:ClauseGraphCycle[]=[];
+ for(let i=0;i<components.length;i++){
+  const component=components[i]!,internal=internalByComponent.get(i)??[];
   if(component.length>1||internal.some(e=>e.headPropositionId===e.dependentPropositionId))
    cycles.push(Object.freeze({propositionIds:Object.freeze(component),relationIds:Object.freeze(internal.map(e=>e.relationId).sort()),status:"structural-cycle-review-only"}));
  }

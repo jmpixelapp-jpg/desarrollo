@@ -58,3 +58,11 @@
 - Se sustituyeron por `referenceEventId` y `currentEventId`; la relación se define explícitamente desde el evento actual respecto al evento previo de referencia. Así, `before` significa que el evento actual se propone como anterior al de referencia, y `after` como posterior.
 - Prueba sintética añadida para «Antes, ella salió», verificando relación `before`, evidencia de ambos eventos e identidades distintas. Commits: `7feeb8f2305eacd7ce00bab9ad43a7bd7f5c8d0e`, `1570deb7fa451853b418b7f79a26d0e7d2cc732f`, `1a1f534ab3389e9f8473e892670c731c067bcb27`.
 - CI del cambio pendiente de terminar. No se afirma validación final hasta comprobar sus workflows.
+
+
+## 2026-12-02 — cobertura de clasificación de simultaneidad por idioma
+
+- Se sincronizó el catálogo del clasificador temporal con los marcadores explícitos incorporados al analizador de señales, evitando que una frase detectada como temporal termine sin clasificar solo porque faltaba en la segunda capa.
+- Se añadió una prueba de integración sintética para los 30 idiomas objetivo: dos candidatos de acontecimiento separados por un marcador propio de simultaneidad; se exige relación `simultaneous` y estado `candidate`, sin inferir causalidad.
+- Los textos de la prueba son originales/sintéticos. Esta comprobación verifica coherencia interna entre los dos catálogos y la tubería, no calidad idiomática validada por hablantes ni comprensión completa.
+- Commits: `50f84f6e8746f26147b9b70b9f028875dd8379df`, `fd238e72bf31cb22573a49806f41a03bbde3fd90`. CI pendiente.

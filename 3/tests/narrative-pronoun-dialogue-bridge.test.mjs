@@ -72,3 +72,11 @@ test("rejects candidate status inconsistent with candidate cardinality and misma
   assert.throws(() => run([reference({ pronoun: "Ella" })]), /snapshot/u);
   assert.throws(() => run([reference({ candidates: [{ entityId: "ana", entityKind: "location" }] })]), /personaje/u);
 });
+
+test("rejects non-canonical dialogue participant, utterance, finding, and candidate IDs", () => {
+  assert.throws(() => run([reference()], [event({ speakerId: " ana" })]), /identificador canónico/u);
+  assert.throws(() => run([reference()], [event({ recipientId: "bruno " })]), /identificador canónico/u);
+  assert.throws(() => run([reference()], [event({ utteranceId: " u1" })]), /identificador canónico/u);
+  assert.throws(() => run([reference({ findingId: " f1" })]), /identificador canónico/u);
+  assert.throws(() => run([reference({ candidates: [{ entityId: "ana ", entityKind: "character" }] })]), /identificador canónico/u);
+});

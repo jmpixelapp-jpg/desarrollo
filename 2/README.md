@@ -1,26 +1,26 @@
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas, incorporarlos como datos propios, prepararlos y ejecutar sobre ellos el observador del programa. No esperar textos humanos certificados para avanzar.
+**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, incorporarlos como datos propios, prepararlos y ejecutar sobre ellos el observador del programa. No esperar textos humanos certificados.
 
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
-- [Prioridad de adquisición](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md)
-- [DATA-57: cuatro géneros para todos los tags](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
-- [DATA-58: narración extendida en los 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
+- [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
+- [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
+- [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote contiene **418 escritos originales únicos** distribuidos en los 97 tags: cinco géneros para los 30 códigos base (150 documentos) y cuatro géneros para las 67 variantes regionales (268 documentos). Cada código base incluye una narración extendida de varios párrafos, además de prosa, diálogo, descripción y carta.
+El lote contiene **485 escritos originales únicos**, cinco por cada uno de los 97 tags: 150 documentos base (30 idiomas) y 335 regionales (67 variantes). Cada tag tiene prosa/escena, diálogo, descripción, carta y narración extendida, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-Todo el contenido es original del proyecto creado con asistencia de IA. No se presenta como escritura humana ni gold. No se incorporó material de terceros y no se requiere certificación humana para producir y procesar estos datos propios.
+Todo el contenido es original del proyecto creado con asistencia de IA; no se presenta como escritura humana ni gold. No se incorporó material de terceros. No se necesita certificación humana para crear y procesar estos datos propios.
 
 ## Siguiente prioridad
 
-Procesar y medir los 418 escritos, ampliar textos largos para variantes regionales y añadir nuevas piezas por género/tag. No reetiquetar ni traducir un texto base para simular cobertura regional. La calidad dialectal exhaustiva sigue siendo un objetivo distinto de la presencia y procesamiento de muestras.
+Validar los 485 textos en CI, someter las narraciones largas a presupuestos menores y ampliar los textos largos por tag. Mejorar los extractores con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.

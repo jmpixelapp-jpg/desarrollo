@@ -481,6 +481,11 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
     await documentHandle.writeFile(validated.rawBytes);
     await documentHandle.sync();
   } catch (error) {
+    if (resourceHandle) {
+      try { await resourceHandle.close(); }
+      catch { /* Se conserva el error original de recepción. */ }
+      resourceHandle = null;
+    }
     if (documentHandle) {
       try {
         await documentHandle.truncate(0);

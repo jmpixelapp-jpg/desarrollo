@@ -96,3 +96,10 @@ test("reports limitations and freezes returned structures", () => {
   assert.ok(Object.isFrozen(result.recurringCharacters));
   assert.ok(Object.isFrozen(result.recurringCharacters[0].occurrences));
 });
+
+
+test("rejects non-character entities instead of mislabeling them as recurring characters", () => {
+  assert.throws(() => run([
+    doc("chapter-1", "Ana llegó.", [{ entityId: "ana", start: 0, entityKind: "object" }])
+  ]), /solo admite menciones de entityKind character/u);
+});

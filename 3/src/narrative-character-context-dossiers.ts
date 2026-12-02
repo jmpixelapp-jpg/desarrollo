@@ -73,7 +73,7 @@ export function buildNarrativeCharacterContextDossiers(input: {
   if (!input.roles || input.roles.version !== "0.1.0" || input.roles.projectId !== input.projectId ||
       !Array.isArray(input.roles.timelines) || !input.relations || input.relations.version !== "0.1.0" ||
       input.relations.projectId !== input.projectId || !Array.isArray(input.relations.timelines) ||
-      !input.eventLinks || input.eventLinks.version !== "0.3.0" || !Array.isArray(input.eventLinks.links)) {
+      !input.eventLinks || !["0.2.0","0.3.0"].includes(input.eventLinks.version as string) || !Array.isArray(input.eventLinks.links)) {
     throw new TypeError("Se requieren informes compatibles del mismo proyecto.");
   }
   const roleByEntity = new Map<string, NarrativeCharacterRoleTimelineReport["timelines"][number]>();

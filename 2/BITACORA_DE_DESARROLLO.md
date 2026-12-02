@@ -2925,3 +2925,14 @@ Pruebas nuevas: matriz de 97 tags, ocho tags chinos especializados, concordancia
 ## 2026-12-02 — CI DATA-48: Área 2 aprobada independientemente
 
 Run [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`: typecheck/build `2/` success; suite `2/` success; auditoría QA 30/97 success. El workflow global terminó failure por suite de Área 3 e integración 2–3. No se modificó `3/`. Los resultados de QA son sintéticos; no aumentan puertas de corpus humano.
+
+## 2026-12-02 — revalidación DATA-48 en paquete 0.13.0
+
+### Revalidación final DATA-48 — paquete 0.13.0
+
+Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46813032989), snapshot `c5ac80f8b9a4bead15b5d44a1ed453ec7c66927c`:
+- Carpeta 2 typecheck/build: success.
+- Carpeta 2 suite completa: success.
+- Auditoría QA 30 idiomas / 97 variantes: success.
+
+La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.

@@ -45,8 +45,8 @@ export function auditMultilingualClauseRelations(input:{
   const head=frameMap.get(r.headPropositionId),dependent=frameMap.get(r.dependentPropositionId);
   if(!head||!dependent)throw new RangeError("La relación referencia una proposición sin marco.");
   verify(r.relationEvidence,s,"relationEvidence");
-  if(head.predicateEvidence.start<r.relationEvidence.start||head.predicateEvidence.end>r.relationEvidence.end||dependent.predicateEvidence.start<r.relationEvidence.start||dependent.predicateEvidence.end>r.relationEvidence.end)
-   throw new RangeError("La evidencia de relación debe abarcar los dos anclajes predicativos relacionados.");
+  if(head.propositionEvidence.start<r.relationEvidence.start||head.propositionEvidence.end>r.relationEvidence.end||dependent.propositionEvidence.start<r.relationEvidence.start||dependent.propositionEvidence.end>r.relationEvidence.end)
+   throw new RangeError("La evidencia de relación debe abarcar las dos proposiciones relacionadas completas.");
   if(r.connectiveEvidence){verify(r.connectiveEvidence,s,"connectiveEvidence");
    if(r.connectiveEvidence.start<r.relationEvidence.start||r.connectiveEvidence.end>r.relationEvidence.end)
     throw new RangeError("El conector debe quedar dentro de la evidencia de relación.");}

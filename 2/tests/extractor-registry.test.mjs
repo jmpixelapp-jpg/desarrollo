@@ -37,7 +37,7 @@ test("returns frozen registry metadata and frozen nested collections", () => {
 });
 
 test("versions the expanded artifact-aware registry schema", () => {
-  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.6.0");
+  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.7.0");
   for (const module of registry) {
     assert.ok(module.requiredArtifacts.length > 0, module.id);
     assert.ok(module.producedArtifacts.length > 0, module.id);

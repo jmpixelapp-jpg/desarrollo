@@ -50,3 +50,11 @@ La ruta de entrada y el directorio de salida deben permanecer fuera de Git. No s
 Common Voice es habla leída. No debe describirse como corpus equilibrado de literatura, diálogo espontáneo ni evaluación gold. La licencia del texto no convierte las transcripciones en validación lingüística nativa del Motor Literario. Los resultados sirven como evidencia adicional para entrenamiento lingüístico, con dominio, sesgo de fuentes y cobertura por idioma documentados.
 
 El catálogo se obtuvo de fichas públicas; las pruebas CI verifican estructura y consistencia local, no la descarga ni el entrenamiento real. Estado siguiente: localizar más locales exactos, descargar paquetes de manera privada, ejecutar auditoría real y registrar por idioma el número de transcripciones aceptadas antes de entrenar.
+
+## Consulta pública y acceso a descarga
+
+El catálogo puede consultarse sin credenciales mediante el endpoint público GET `https://mozilladatacollective.com/api/datasets`. El comando `npm --prefix 1 run discover:common-voice-v27` pagina ese catálogo y separa coincidencias de locale base de variantes regionales; solo imprime metadatos, no modifica el índice ni descarga archivos.
+
+La descarga es un paso distinto: el endpoint POST `/api/datasets/{datasetId}/download` requiere una clave API Bearer y que el usuario ya haya completado su perfil, aceptado los términos y satisfecho cualquier requisito de acceso desde la interfaz web. No se incluye ni se solicita una clave en el repositorio o en el chat. La clave debe configurarse únicamente en el entorno privado local cuando el propietario decida efectuar la descarga.
+
+Documentación oficial de la API: https://mozilladatacollective.com/api-reference/docs (secciones List and search datasets, Create dataset download y Authentication).

@@ -37,7 +37,7 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 
 ## Siguiente trabajo
 
-Confirmar CI DATA-71 para los 1.358 escritos y la segunda narración extensa en los 97 tags. Después, ampliar la diversidad de géneros/longitudes con escritos originales independientes y procesarlos con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+DATA-77 ya está validado: el lote completo de 1.940 escritos atravesó el observador integrado, con 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas y 0 discrepancias de escritura/dirección. La siguiente prioridad es usar el informe por idioma/tag/familia para escoger brechas concretas de extracción y añadir regresiones específicas, no duplicar muestras sin una necesidad observada. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal ni comprensión narrativa completa.
 
 
 ## Estructura larga DATA-60
@@ -239,3 +239,5 @@ El registro maestro y el preparador declaran 1.843 escritos: 570 base y 1.273 re
 El shard `written-corpus-30-data77.jsonl` añade 97 avisos públicos: 30 códigos base y 67 tags regionales. Cada aviso tiene dos párrafos, al menos 100 puntos de código, IDs independientes y composición directa para su tag. La familia `public-notice-corpus` se mantiene separada de narrativa literaria, diálogo, partes de incidencia y actas.
 
 Procedencia: textos originales asistidos por IA, no humanos/no gold, sin material de terceros ni fuente de traducción. No certifican uso dialectal nativo. El preparador y la suite DATA-30 comprueban cobertura y recorrido de adquisición antes de considerar validado este lote.
+
+**CI DATA-77 confirmado:** [run Área 2→3 46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), commit probado `910b5587a16bbc6b34433057efee6b2396d6601b`. La preparación integrada informó 30 idiomas, 97 tags, 600 documentos base y 1.340 regionales; 1.940 textos únicos, 1.940 completos, 0 parciales, 539.444 unidades procesadas y 0 discrepancias de escritura/dirección. Área 2 typecheck/build y suite 1.037/1.037 pass; Área 3 suite 2.224/2.224 pass; integración 2→3 16/16 pass. Este resultado valida el procesamiento técnico de los textos originales asistidos por IA, no corpus humano, gold o G-EXTRACT-30.

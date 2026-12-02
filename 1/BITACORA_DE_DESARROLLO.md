@@ -2219,3 +2219,18 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - CI #46803023046: typecheck/build Carpeta 1 PASS y suite 1168/1168 PASS. Workflow global FAILURE por typecheck de Carpeta 3.
 
 Ambos lotes declaran texto original asistido por IA, escrito directamente en la lengua objetivo, sin traducción pivote ni copia de terceros. Revisión nativa, derechos y privacidad pendientes; no corpus humano/empírico, no gold, sin integración a manifiestos.
+
+
+
+## 2026-12-01 — OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
+
+- **Objetivo:** ampliar el contenido original de los 30 idiomas base sin repetir familias ya incorporadas.
+- **Inventario revisado:** se comprobaron los lotes JSONL ya existentes; la familia nueva de tópico–comentario + discurso indirecto no estaba registrada como lote propio.
+- **Datos publicados:** `1/data/own-language-packs/drafts/own-original-information-structure-reported-speech-60-v0.1.0.jsonl` — 60 filas: 30 estructuras tópico–comentario y 30 reportes indirectos.
+- **Ficha:** `1/docs/OWN_ORIGINAL_INFORMATION_STRUCTURE_REPORTED_SPEECH_60.md`.
+- **Soporte:** `1/scripts/verify-own-information-structure-reported-speech-60.mjs`, `1/tests/own-information-structure-reported-speech-60.test.mjs` y comando `verify:information-structure-reported-speech` añadido a `1/package.json`.
+- **Prevalidación de generación:** cobertura 30/30, dos registros por idioma, 60 IDs únicos, 0 spans inconsistentes; tamaño 99.131 bytes UTF-8.
+- **Publicación:** commit de datos `11418a7194ee19849cf7e44e8363331028dfc3fa`; ficha `d3d1eb5575ebd5a7eead3fa235b5be198ef63362`; verificador `3cbbd5eedb8aea004e8087b968c3406f2334e9d0`; prueba `e05f6f98f0d45139b1f66de06c4c7e76a9149d9a`; package `e570066512cf748da4222f51b75486c5c9d3754f`.
+- **Pruebas:** se agregaron cuatro casos reproducibles (cobertura correcta, span desplazado, ID duplicado y fila ausente). No se ejecutaron Node.js/npm, typecheck, build, suite ni CI durante esta sesión.
+- **Estado:** borrador asistido por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a manifiestos.
+- **Siguiente paso:** producir foco contrastivo/realce informativo y preguntas indirectas subordinadas en los 30 idiomas, después de verificar que no haya un lote concurrente que cubra las mismas construcciones.

@@ -270,3 +270,8 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 ## Destinatario y benefactivo — 60 ejemplos / 30 idiomas
 
 `own-original-recipient-benefactive-60-v0.1.0.jsonl` incorpora 30 eventos de transferencia con destinatario explícito y 30 ejemplos de participante beneficiario de una acción. Dos oraciones nuevas por cada idioma base, redacción directa en la lengua objetivo y anotaciones UTF-16. Borradores IA, con revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración. Ver `docs/OWN_ORIGINAL_RECIPIENT_BENEFACTIVE_60.md`; comando `npm run verify:recipient-benefactive`.
+
+
+## Experimentante y estímulo emocional — 60 ejemplos / 30 idiomas
+
+`own-original-emotional-experiencer-stimulus-60-v0.1.0.jsonl` añade 30 ejemplos de experimentante emocional y 30 de estímulo que desencadena una respuesta emocional. Dos filas por cada idioma base, frases originales redactadas directamente en cada lengua, anotaciones UTF-16. Borradores IA, sin revisión nativa/derechos/privacidad aprobados, no corpus empírico, no gold y sin integración. Ver `docs/OWN_ORIGINAL_EMOTIONAL_EXPERIENCER_STIMULUS_60.md`; comando `npm run verify:emotional-experiencer-stimulus`.

@@ -190,3 +190,8 @@ Se añadieron 60 borradores originales IA: 30 preguntas de lugar y 30 de tiempo.
 ## DATA-106 — lecturas distributivas y colectivas en 30 idiomas (2026-12-02)
 
 Se incorporaron 60 borradores originales IA: 30 lecturas distributivas y 30 colectivas, con anotaciones de grupo participante, predicado y marcador candidato. Datos: `data/own-language-packs/drafts/own-original-distributive-collective-60-v0.1.0.jsonl`; ficha: `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`; verificador: `npm run verify:distributive-collective`; cuatro pruebas. CI confirmada en [workflow #46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820129234): build y 1240/1240 tests PASS. Validación automatizada estructural; revisión lingüística humana pendiente. Borradores no empíricos/no gold, sin integración.
+
+
+## DATA-107 — aspecto progresivo y habitual en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 eventos en curso y 30 eventos habituales, dos por idioma. Datos `data/own-language-packs/drafts/own-original-aspect-progressive-habitual-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_ASPECT_PROGRESSIVE_HABITUAL_60.md`; verificador `npm run verify:aspect-progressive-habitual`; seis pruebas. Las pistas temporales/aspectuales son candidatas y requieren revisión tipológica. No corpus empírico ni gold; sin integración y revisión humana pendiente.

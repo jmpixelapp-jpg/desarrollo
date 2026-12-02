@@ -174,3 +174,8 @@ Borradores originales asistidos por IA; revisión nativa, derechos y privacidad 
 ## Relaciones espaciales y trayectorias — 30 idiomas base
 
 `own-original-spatial-path-60-v0.1.0.jsonl` añade 60 borradores originales: 30 relaciones locativas estáticas y 30 trayectorias con actor, origen, recorrido y meta, dos por idioma. IDs: `own-base-ext12-{code}-...`. Verificador/pruebas: `scripts/verify-own-spatial-path-60.mjs`, `tests/own-spatial-path-60.test.mjs`; comando `npm run verify:spatial-path`. Borradores asistidos por IA, revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold ni integración. Ficha: `docs/OWN_ORIGINAL_SPATIAL_PATH_60.md`.
+
+
+## Directivas y peticiones corteses — 30 idiomas base
+
+`own-original-directives-requests-60-v0.1.0.jsonl` incorpora 60 borradores originales asistidos: una directiva/imperativo y una petición cortés por cada idioma base (30/30). Las expresiones directivas o fórmulas de petición y las oraciones completas tienen spans UTF-16. Ver `docs/OWN_ORIGINAL_DIRECTIVES_REQUESTS_60.md`; verificador `scripts/verify-own-directives-requests-60.mjs`, test `tests/own-directives-requests-60.test.mjs` y comando `npm run verify:directives-requests`. Borradores IA, revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold y fuera de manifiestos.

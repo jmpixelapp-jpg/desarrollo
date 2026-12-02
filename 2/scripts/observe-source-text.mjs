@@ -13,6 +13,7 @@ import {
   sha256Utf8
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { assessSourceLanguageVariant } from "../dist/index.js";
 
 export const SOURCE_TEXT_ACQUISITION_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_TEXT_INPUT_BYTES = 8 * 1024 * 1024;
@@ -239,6 +240,7 @@ export async function acquireSourceText({
     declaredLanguage: language,
     declaredVariant: declaredVariant.variantTag,
     variantCatalogVersion: declaredVariant.variantCatalogVersion,
+    variantAssessment: assessSourceLanguageVariant(language, declaredVariant.variantTag, text),
     variantProfileStatus: declaredVariant.variantProfileStatus,
     languageProfileId: profile.profileId,
     languageProfileVersion: observation.languageProfileVersion,

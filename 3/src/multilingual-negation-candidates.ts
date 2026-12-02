@@ -69,7 +69,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:bounds.start,end:bounds.end,excerpt:snapshot.text.slice(bounds.start,bounds.end)});
    const afterCue=snapshot.text.slice(end,bounds.end);
    const sentenceInitial=contextEvidence.start===start;
-   const discoursePunctuation=/^[\\s]*[,;:!?¡¿、，。]/u.test(afterCue);
+   const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
    const contextSignal=sentenceInitial&&discoursePunctuation?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
    found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
   }

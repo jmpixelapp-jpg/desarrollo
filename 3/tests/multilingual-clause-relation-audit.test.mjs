@@ -19,3 +19,8 @@ test("rejects self relation",()=>{const s=snap("Ana dice que Luis canta.");asser
 test("rejects duplicate relation IDs",()=>{const s=snap("Ana dice que Luis canta.");assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[relation(s),relation(s,{headPropositionId:"p2",dependentPropositionId:"p1"})]}));});
 test("rejects duplicate proposition frames",()=>{const s=snap("Ana dice que Luis canta.");const fs=frames(s);fs.push({...fs[0],annotationId:"a2"});assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[]}));});
 test("does not infer causal relation from lexical evidence",()=>{const s=snap("Ana dice que Luis canta.");const r=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[relation(s,{relationType:"other"})]});assert.equal(r.counts.causal,0);assert.equal(r.counts.other,1);});
+
+test("requires relation evidence to span both predicate anchors",()=>{
+ const s=snap("Ana dice que Luis canta."),fs=frames(s);
+ assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,0,9)})]}),/abarcar los dos anclajes predicativos/u);
+});

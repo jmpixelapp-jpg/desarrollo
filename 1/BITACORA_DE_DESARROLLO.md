@@ -1889,3 +1889,10 @@ La validación integral verde del commit de código [`f090ab1db59556424e55fa9f65
 **Documentación:** actualizados LANGUAGE_VARIANT_EVIDENCE.md, MATRIZ_COBERTURA_30_IDIOMAS.md, ESTADO_FASE_1_30_IDIOMAS.md, RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md y PLAN_DE_TRABAJO.md.
 
 **Validación al registrar:** no se pudo clonar el repo desde este entorno por falta de resolución DNS hacia github.com; por tanto no se afirma ejecución local. El cambio se publica para validación obligatoria en CI. No hay cambios fuera de `1/`, ni nuevas dependencias ni promoción de LANG-02/RUNTIME-30.
+
+
+## 2026-12-02 — Corrección LNG-003F.1a tras type-check
+
+La primera CI del avance chino no llegó a la suite: TypeScript detectó que el mapa `VARIANT_BASE_LANGUAGE` en `language-corpus-evaluation.ts` seguía enumerando seis tags y no incluía los nuevos `zh-Hans` y `zh-Hant`. La tabla quedó sincronizada con la unión pública y se incorporó una regresión que mide recuperación gold 2/2 para ambas formas.
+
+En revisión se añadió otra salvaguarda: caracteres Han presentes en texto japonés o coreano no deben producir evidencia de variante china cuando el bloque también contiene Hira, Kana o Hang. El recolector inhibe esos marcadores en dichos bloques mixtos y las pruebas cubren ambos casos. La CI inicial queda registrada como FAILURE por type-check; la corrección requiere nueva CI y no se declara validada hasta su resultado.

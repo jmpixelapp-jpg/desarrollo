@@ -8,7 +8,7 @@ Conectar el recolector conservador de LNG-003F con el manifiesto de corpus revis
 
 ## Qué mide
 
-- Recuperación de evidencia gold por variante, agregada y para cada uno de los seis tags cubiertos: `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-ES` y `es-MX`.
+- Recuperación de evidencia gold por variante, agregada y para cada uno de los ocho tags cubiertos: `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-ES`, `es-MX`, `zh-Hans` y `zh-Hant`.
 - Ejemplos gold recuperados, no recuperados, parciales y no evaluados por separado.
 - Marcadores candidatos adicionales dentro de los mismos idiomas gold, sin etiquetarlos como falsos positivos definitivos.
 - Ambigüedad cuando el recolector encuentra marcadores de variantes opuestas de una misma lengua.
@@ -56,3 +56,8 @@ Un registro multilingüe puede declarar una variante por idioma base. Si algunas
 El manifiesto limita las etiquetas gold a una variante por idioma base en cada registro; no es válida una pareja como `en-GB` + `en-CA` dentro del mismo registro. La regresión usa dos bases distintas para cubrir el caso de gold mixto.
 
 La recuperación por tag cubierto sigue siendo útil, pero debe leerse junto al estado parcial y a los contadores de no evaluados. El número `candidateEvidenceRecall` no representa cobertura total de un gold mixto mientras existan tags no evaluados. Un candidato adicional de la misma lengua se conserva como evidencia adicional y no se etiqueta como falso positivo definitivo.
+
+
+## Extensión LNG-003G.1 — evaluación gold de forma ortográfica china
+
+El evaluador de corpus ahora reconoce `zh-Hans` y `zh-Hant` como tags cubiertos y los vincula al idioma base `zh`. Una partición puede medir su recuperación por separado sin extrapolar a etiquetas territoriales. El test integrado declara dos registros gold sintéticos, uno simplificado y otro tradicional, y exige recuperación 2/2. El resultado sigue siendo evaluación de candidatos, no detección de locale ni certificación lingüística.

@@ -172,6 +172,7 @@ const UNDETERMINED = Object.freeze({
 const WORD_PATTERN = /[\p{Letter}\p{Mark}]+/gu;
 const LIMITATIONS = Object.freeze([
   "Los marcadores son una allowlist curada para ocho tags; no cubren todas las variantes regionales del catálogo ni todas las diferencias de escritura.",
+  "Los indicios zh-Hans/zh-Hant solo se recopilan en bloques Han sin Hiragana, Katakana ni Hangul; los bloques CJK mixtos se dejan sin candidato chino para evitar confundir japonés o coreano.",
   "Una coincidencia puede pertenecer a una cita, diálogo, ejemplo, topónimo o texto sobre otra región.",
   "Los candidatos y contadores no son probabilidades ni confianza calibrada; nunca se elige una variante automáticamente.",
   "La presencia de marcadores de varias variantes no demuestra mezcla lingüística ni variante híbrida.",
@@ -289,7 +290,7 @@ function failure(
   });
 }
 
-/** Collects regional-variant clues for six catalogue tags; language stays undetermined. */
+/** Collects regional-variant clues for eight catalogue tags; language stays undetermined. */
 export function collectLanguageVariantEvidenceCandidates(input: unknown): LanguageVariantEvidenceResult {
   if (!isRecord(input) || !onlyKeys(input, [
     "projectId", "documentId", "revision", "blockId", "startUtf16",
@@ -342,6 +343,12 @@ export function collectLanguageVariantEvidenceCandidates(input: unknown): Langua
       scriptResult.error.offsetUtf16
     );
   }
+
+  const observedScripts = new Set(scriptResult.writingSystem.scripts.map(item => item.code));
+  const allowHanVariantEvidence = observedScripts.has("Hani") &&
+    !observedScripts.has("Hira") &&
+    !observedScripts.has("Kana") &&
+    !observedScripts.has("Hang");
 
   const accumulators = new Map<LanguageVariantTag, CandidateAccumulator>();
   const ensureCandidate = (entry: IndexedMarker): CandidateAccumulator => {
@@ -404,7 +411,9 @@ export function collectLanguageVariantEvidenceCandidates(input: unknown): Langua
       const codePoint = literal.codePointAt(localOffset);
       if (codePoint === undefined) break;
       const character = String.fromCodePoint(codePoint);
-      const characterMatches = ORTHOGRAPHIC_CHARACTER_INDEX.get(character);
+      const characterMatches = allowHanVariantEvidence
+        ? ORTHOGRAPHIC_CHARACTER_INDEX.get(character)
+        : undefined;
       if (characterMatches) {
         matchedMarkerOccurrences++;
         for (const entry of characterMatches) {

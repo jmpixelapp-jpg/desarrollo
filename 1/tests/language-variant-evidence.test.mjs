@@ -208,3 +208,16 @@ test("no crea candidatos Han si el texto no contiene marcadores ortográficos ev
   assert.equal(result.variantAnalysis.candidates.length, 0);
   assert.equal(result.language.tag, "und");
 });
+
+
+test("no confunde caracteres Han compartidos con japonés o coreano mixtos", () => {
+  const japanese = collectLanguageVariantEvidenceCandidates(base("国語の物語です。"));
+  const korean = collectLanguageVariantEvidenceCandidates(base("한국어와 國語の話。"));
+
+  assert.equal(japanese.variantAnalysis.status, "insufficient-evidence");
+  assert.equal(korean.variantAnalysis.status, "insufficient-evidence");
+  assert.equal(japanese.variantAnalysis.candidates.length, 0);
+  assert.equal(korean.variantAnalysis.candidates.length, 0);
+  assert.equal(japanese.language.tag, "und");
+  assert.equal(korean.language.tag, "und");
+});

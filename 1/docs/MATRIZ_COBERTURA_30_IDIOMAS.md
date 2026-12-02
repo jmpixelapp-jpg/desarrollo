@@ -285,3 +285,8 @@ La suite `1/tests/runtime-30-integration.test.mjs` se amplió con una segunda mu
 ## Evidencia de variante china — LNG-003F.1
 
 La operación de evidencia candidata regional dispone ahora de 8/67 tags evaluados: seis tags latinos previos más `zh-Hans` y `zh-Hant`. La nueva subcapacidad reconoce caracteres ortográficos contrastivos en escritura Han y preserva offsets UTF-16; no detecta una región. Los tags territoriales chinos siguen no evaluados. Esta mejora no cambia el estado de LANG-02 (detección automática), ni promueve ningún idioma a validado. CI de esta extensión pendiente.
+
+
+### Regresión de escrituras compartidas
+
+La evidencia regional `zh-Hans/zh-Hant` se inhibe en bloques con escritura Hira, Kana o Hang, aunque también contengan caracteres Hani. Se añaden regresiones específicas de japonés y coreano para evitar que el uso de kanji/hanja se convierta en un falso indicio chino. Los bloques Han sin esas escrituras siguen siendo candidatos ambiguos, no detecciones.

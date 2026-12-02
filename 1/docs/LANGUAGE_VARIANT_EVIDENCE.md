@@ -25,7 +25,7 @@ No hay score, probabilidad, confianza, umbral ni decisión automática. El orden
 
 Los marcadores ingleses son contrastes ortográficos comunes (color/colour, center/centre, organize/organise, etc.). Portugués y español usan un conjunto reducido de lexemas regionales curados.
 
-Para chino se buscan caracteres de correspondencia ortográfica propia dentro de secuencias Han continuas, sin exigir espacios. Los spans señalan únicamente el carácter literal que respalda el candidato. La evidencia `zh-Hans` o `zh-Hant` **no** permite inferir `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` ni `zh-HK`; todas esas etiquetas territoriales permanecen fuera de evaluación.
+Para chino se buscan caracteres de correspondencia ortográfica propia dentro de secuencias Han continuas, sin exigir espacios. La búsqueda se desactiva si el bloque contiene Hiragana, Katakana o Hangul, para no confundir caracteres compartidos por japonés o coreano. Los spans señalan únicamente el carácter literal que respalda el candidato. La evidencia `zh-Hans` o `zh-Hant` **no** permite inferir `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` ni `zh-HK`; todas esas etiquetas territoriales permanecen fuera de evaluación.
 
 Se excluyen contrastes demasiado generales o que necesitan más contexto, como voseo, vocabulario panhispánico común y simples diferencias de tratamiento. No se infiere es-AR, es-419, en-CA, en-AU ni otras variantes por pertenecer al catálogo.
 
@@ -67,3 +67,8 @@ Se amplía la lista de seis a ocho etiquetas evaluadas al añadir `zh-Hans` y `z
 Se añadieron pruebas para texto simplificado, tradicional, mezcla de ambas formas, ausencia de marcadores y preservación de offsets tras un prefijo astral. Los tags `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` y `zh-HK` permanecen en `notEvaluatedVariantTags`.
 
 **Estado al publicar:** implementación y pruebas incorporadas; typecheck/build/CI pendientes. No se asigna idioma o variante; la salida continúa en `und`.
+
+
+### Control de escrituras CJK compartidas — LNG-003F.1a
+
+Los caracteres simplificado/tradicional solo generan candidatos cuando el perfil del bloque observa Hani sin Hira, Kana ni Hang. Los textos japoneses o coreanos mixtos que contienen kanji/hanja no reciben por ello un candidato chino. Un bloque formado únicamente por Han todavía puede ser ambiguo entre chino y japonés; la API mantiene `und` y no intenta decidir idioma.

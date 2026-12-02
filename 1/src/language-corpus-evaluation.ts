@@ -141,7 +141,8 @@ function hasUnpairedSurrogate(text: string): boolean {
  */
 
 const VARIANT_BASE_LANGUAGE: Readonly<Record<LanguageVariantTag, CataloguedLanguageCode>> = Object.freeze({
-  "en-GB": "en", "en-US": "en", "es-ES": "es", "es-MX": "es", "pt-BR": "pt", "pt-PT": "pt"
+  "en-GB": "en", "en-US": "en", "es-ES": "es", "es-MX": "es", "pt-BR": "pt", "pt-PT": "pt",
+  "zh-Hans": "zh", "zh-Hant": "zh"
 });
 const EVALUATED_VARIANT_TAG_SET = new Set<string>(EVALUATED_LANGUAGE_VARIANT_TAGS);
 interface MutableVariantMetrics {

@@ -2240,3 +2240,8 @@ La primera CI detectó dos errores de QA (fixture japonés sin el marcador decla
 ## 2026-12-02 — LNG-003F.1: indicios ortográficos zh-Hans / zh-Hant
 
 Se amplió `src/language-variant-evidence.ts` de seis a ocho tags evaluados. La nueva búsqueda identifica quince caracteres contrastivos simplificado/tradicional en secuencias Han continuas, sin depender de espacios. Cada señal conserva el carácter fuente y su span UTF-16 absoluto, incluso después de prefijos astrales. Se añadieron pruebas para texto simplificado, tradicional, mezcla de ambas escrituras y ausencia de marcadores. Se mantiene `language.tag = und`; no se infieren China continental, Taiwán, Hong Kong ni otros territorios. `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` y `zh-HK` permanecen no evaluados. Estado de código y pruebas: publicados; typecheck/build/CI: pendientes de confirmación.
+
+
+## 2026-12-02 — LNG-003F.1a: contrato de variantes y protección CJK mixta
+
+La primera CI del commit `235ec291e69304ffc2eba327e570e7d67660d5c6` detuvo el type-check de Área 1: `language-corpus-evaluation.ts` tipaba su mapa de idioma base para seis variantes, pero la unión pública ya contenía ocho. Se amplió el mapa para `zh-Hans -> zh` y `zh-Hant -> zh`, y se añadió una prueba gold de ambas formas (2/2) al evaluador. Se protegió además la evidencia Han: no se generan candidatos chinos si el bloque contiene Hiragana, Katakana o Hangul; se añadieron regresiones de japonés y coreano. Nueva validación CI pendiente.

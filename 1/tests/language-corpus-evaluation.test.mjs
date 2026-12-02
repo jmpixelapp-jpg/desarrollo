@@ -352,3 +352,51 @@ test("registra gold cubierto y no cubierto en un registro multilingüe sin crear
   assert.deepEqual(fixture.missedGoldVariantTags, []);
   assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);
 });
+
+
+test("evalúa recuperación gold de zh-Hans y zh-Hant sin inferir etiquetas territoriales", () => {
+  const simplified = "国门书车学东体电话网时见长风万。";
+  const traditional = "國門書車學東體電話網時見長風萬。";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([
+      record(simplified, {
+        recordId: "zh-hans-01",
+        sourceDocumentReference: "source:zh-hans",
+        goldBaseLanguages: ["zh"],
+        goldVariantTags: ["zh-Hans"],
+        observedScripts: ["Hani"],
+        direction: "ltr"
+      }),
+      record(traditional, {
+        recordId: "zh-hant-01",
+        sourceDocumentReference: "source:zh-hant",
+        goldBaseLanguages: ["zh"],
+        goldVariantTags: ["zh-Hant"],
+        observedScripts: ["Hani"],
+        direction: "ltr"
+      })
+    ]),
+    partition: "test",
+    textSources: [
+      { recordId: "zh-hans-01", text: simplified },
+      { recordId: "zh-hant-01", text: traditional }
+    ]
+  });
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.variantAnalysis.status, "complete");
+  assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 2);
+  assert.equal(result.variantAnalysis.metrics.retrievedGoldVariantOccurrences, 2);
+  assert.equal(result.variantAnalysis.metrics.missedGoldVariantOccurrences, 0);
+  assert.equal(result.variantAnalysis.metrics.candidateEvidenceRecall, 1);
+  assert.deepEqual(
+    result.variantAnalysis.fixtures.map(fixture => fixture.retrievedGoldVariantTags),
+    [["zh-Hans"], ["zh-Hant"]]
+  );
+  assert.ok(result.variantAnalysis.perVariant.some(item =>
+    item.variantTag === "zh-Hans" && item.candidateEvidenceRecall === 1
+  ));
+  assert.ok(result.variantAnalysis.perVariant.some(item =>
+    item.variantTag === "zh-Hant" && item.candidateEvidenceRecall === 1
+  ));
+});

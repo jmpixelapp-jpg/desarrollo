@@ -37,3 +37,14 @@ La versión no añade dependencias externas ni modifica otras carpetas. No convi
 ## Validación pendiente
 
 El paquete se actualiza a 0.12.89 y se agregan tres pruebas a la suite de `2/`. La validación de typecheck/build y suite completa debe registrarse desde CI del commit que contiene estos cambios. Los contadores oficiales no cambian por esta corrección: RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen bajo sus puertas empíricas independientes.
+
+
+## Resultados de CI — HEAD `03d58ca1b59205966641515b9800e12b64e79ff2`
+
+GitHub Actions confirmó en la ejecución [46800881786](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46800881786):
+- typecheck/build independientes de Carpeta 2: success;
+- suite de Carpeta 2: **962/962 aprobadas, 0 fallidas**;
+- las tres regresiones DATA-38 pasaron (tests 922–924);
+- auditoría técnica sintética de 30 idiomas / 97 variantes: success.
+
+El workflow global está en failure por el typecheck/build de Carpeta 3, con errores propios en `3/src/`. La integración 2→3 no se ejecuta por ese bloqueo externo. No se modificó Carpeta 3. La auditoría indica expresamente `humanAuthored: false`, `goldStatus: not-gold`, `empiricalStatus: non-human-empirical` y `gateEffect: none`; por tanto, no cambia ninguna puerta ni demuestra calidad por variante.

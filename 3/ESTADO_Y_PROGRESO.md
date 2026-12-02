@@ -336,3 +336,8 @@
 
 - `narrative-pronoun-dialogue-bridge.ts` ahora valida identificadores canónicos (no vacíos, sin espacios exteriores y con máximo de 256 unidades) para `utteranceId`, `speakerId`, `recipientId`, `findingId` y cada `candidate.entityId`. Esto evita que diferencias accidentales de formato se interpreten como identidades distintas o coincidentes.
 - Se añadió una regresión sintética con IDs que contienen espacios exteriores para cada campo. Commits: motor `ba40b1022129d37aa54b77823db14fc425cc2c9c`; prueba `93a7173c46949c0bbfbbbb1461546c565af3abad`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — integridad Unicode en evidencias del puente de diálogo
+
+- `narrative-pronoun-dialogue-bridge.ts` ahora rechaza evidencias cuyos límites cortan un par sustituto UTF-16. Antes una anotación podía seleccionar solo la mitad de un carácter fuera del plano básico y aun así coincidir con `slice()`, contaminando los offsets de texto.
+- Se añadió una regresión sintética con un emoji y un rango cuyo final divide el par sustituto. Commits: motor `0c8723cde37945d217aac20d981001b98420fab9`; prueba `4f5edaefa9bbcb5cb9331b66c99d4a6b6b69df86`. Pruebas no ejecutadas; CI no confirmado.

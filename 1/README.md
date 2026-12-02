@@ -45,3 +45,8 @@ Se sumaron 67 diálogos y 67 micro-narrativas originales, uno de cada clase para
 ## Nuevo lote de aspecto y referencia temporal — 2026-12-01
 
 Se incorporaron 60 registros originales de borrador (dos por idioma base): 30 ejemplos de aspecto en curso y 30 de secuencia temporal, con predicados, marcadores y eventos anotados mediante offsets UTF-16. Ver [ficha del lote](docs/OWN_ORIGINAL_ASPECT_TEMPORAL_60.md). Verificación: `npm run verify:aspect-temporal`. Revisión nativa, derechos y privacidad pendientes; no es corpus humano, gold ni recurso integrado.
+
+
+## Nuevo lote base — negación y reciprocidad (2026-12-02)
+
+Se incorporaron 60 borradores originales en los 30 idiomas base: 30 ejemplos de negación oracional y 30 de construcciones recíprocas. Archivo: `data/own-language-packs/drafts/own-original-negation-reciprocity-60-v0.1.0.jsonl`. Cada idioma tiene dos registros, con anotaciones UTF-16 y metadatos de borrador asistido. Ver [ficha y límites](docs/OWN_ORIGINAL_NEGATION_RECIPROCITY_60.md). Verificador: `npm run verify:negation-reciprocity`. La prevalidación estructural durante la generación pasó; Node.js, typecheck, build y CI siguen pendientes.

@@ -68,7 +68,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
    const valid=checkpoints.filter(c=>c.comparable),firstDifference=valid.find(c=>!c.sameAnnotationState),firstAgreement=valid.find(c=>c.sameAnnotationState);
    const hasAmbiguous=checkpoints.some(c=>!c.comparable);
    const conflict=lg.status==="identity-conflict"||rg.status==="identity-conflict";
-   const status:EpistemicTrajectoryStatus=conflict?"identity-conflict":valid.length===0?(hasAmbiguous?"ambiguous-or-tied-history":"insufficient-comparable-history"):
+   const status:EpistemicTrajectoryStatus=conflict?"identity-conflict":valid.length<2?(hasAmbiguous?"ambiguous-or-tied-history":"insufficient-comparable-history"):
     !firstDifference?"annotation-states-converge":!firstAgreement?"annotation-states-remain-different":
     valid.indexOf(firstAgreement)>valid.indexOf(firstDifference)?"annotation-states-converge":"annotation-states-diverge";
    findings.push(Object.freeze({findingId:"epistemic-trajectory:"+key+":"+leftId+":"+rightId,

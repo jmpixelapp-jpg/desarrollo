@@ -36,3 +36,5 @@ Datasets versionados, documentos/fragmentos, idioma/variante/script, hash, proce
 DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia y estado verificables. Los textos sintéticos no cuentan como corpus humano.
 
 - [DATA-37 — Unidades ortográficas ja/th 0.2.0](docs/SOURCE_TEXT_UNITS-0.2.0.md)
+
+- [DATA-38 — Controles Unicode invisibles en unidades textuales 0.3.0](docs/SOURCE_TEXT_UNITS-0.3.0.md)

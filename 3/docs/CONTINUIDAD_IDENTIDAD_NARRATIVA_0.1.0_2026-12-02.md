@@ -30,7 +30,8 @@ Seis grupos de pruebas sintéticas:
 2. Detección de contradicción `different-entities` dentro de una ruta aceptada.
 3. Conservación de decisiones `undetermined` como pendientes.
 4. Rechazo de personajes no inventariados.
-5. Rechazo de pares duplicados.\n6. Rechazo de IDs duplicados y extremos documentales incompatibles.
+5. Rechazo de pares duplicados.
+6. Rechazo de IDs duplicados y extremos documentales incompatibles.
 
 Fixtures originales sintéticos; no son datos humanos ni validación lingüística.
 

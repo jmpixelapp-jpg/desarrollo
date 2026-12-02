@@ -41,7 +41,7 @@ export function auditMultilingualDependencyRelations(input:{
   if(frameMap.has(frame.propositionId))throw new RangeError("propositionId ambiguo: varias anotaciones de marco no pueden resolverse desde una relación que solo identifica propositionId.");
   frameMap.set(frame.propositionId,frame);
  }
- const seen=new Set<string>(),linked=new Set<string>();const findings:PredicateDependencyFinding[]=[];
+ const seen=new Set<string>(),linked=new Set<string>(),unexpressedLinked=new Set<string>(),unknownLinked=new Set<string>();const findings:PredicateDependencyFinding[]=[];
  let active=0,passive=0,middle=0,voiceUnknown=0,syntheticRelations=0,humanAuthoredRelations=0;
  for(const r of relations){
   if(!r||!validId(r.relationId)||seen.has(r.relationId)||!validId(r.propositionId)||!validId(r.participantId)||
@@ -56,7 +56,10 @@ export function auditMultilingualDependencyRelations(input:{
   if(r.relationEvidence){verify(r.relationEvidence,s,"relationEvidence");if(r.relationEvidence.start<frame.propositionEvidence.start||r.relationEvidence.end>frame.propositionEvidence.end)throw new RangeError("La evidencia de relación debe quedar dentro de la proposición.");}
   if(r.voice==="active")active++;else if(r.voice==="passive")passive++;else if(r.voice==="middle")middle++;else voiceUnknown++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
-  linked.add(r.participantId);
+  const participantKey=JSON.stringify([r.propositionId,r.participantId]);
+  linked.add(participantKey);
+  if(participant.expressionStatus==="not-expressed")unexpressedLinked.add(participantKey);
+  if(participant.expressionStatus==="unknown")unknownLinked.add(participantKey);
   findings.push(Object.freeze({...r,predicateEvidence:Object.freeze({...frame.predicateEvidence}),
    ...(participant.evidence?{participantEvidence:Object.freeze({...participant.evidence})}:{}),
    participantRole:participant.role,participantExpressionStatus:participant.expressionStatus,
@@ -64,8 +67,8 @@ export function auditMultilingualDependencyRelations(input:{
  }
  return Object.freeze({version:MULTILINGUAL_DEPENDENCY_RELATION_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
   relations:Object.freeze(findings),counts:Object.freeze({relations:findings.length,participantsLinked:linked.size,
-   unexpressedParticipantsLinked:findings.filter(x=>x.participantExpressionStatus==="not-expressed").length,
-   unknownParticipantsLinked:findings.filter(x=>x.participantExpressionStatus==="unknown").length,
+   unexpressedParticipantsLinked:unexpressedLinked.size,
+   unknownParticipantsLinked:unknownLinked.size,
    active,passive,middle,voiceUnknown,syntheticRelations,humanAuthoredRelations}),
   limitations:Object.freeze(["Las funciones sintácticas y la voz son anotaciones explícitas, no resultados de un parser automático.",
    "Los roles semánticos y las funciones sintácticas se conservan como dimensiones distintas; no se equiparan sujeto y agente ni objeto y paciente.",

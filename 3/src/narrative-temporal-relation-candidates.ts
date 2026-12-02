@@ -205,8 +205,14 @@ export function identifyNarrativeTemporalRelationCandidates(
     }
     const relation = classifyCue(cue.value);
     if (relation === "unresolved") unresolvedCueCount += 1;
+    // Una acción negada no se trata como un acontecimiento afirmado.
+    // El alcance de la negación puede ser complejo; por eso se conserva el vínculo
+    // temporal como ambiguo en vez de descartar la evidencia o confirmar el evento.
+    const hasNegatedPredicate = prior.negationSignals.length > 0 ||
+      current.negationSignals.length > 0;
     const isAmbiguous = relation === "unresolved" ||
-      prior.status === "ambiguous" || current.status === "ambiguous";
+      prior.status === "ambiguous" || current.status === "ambiguous" ||
+      hasNegatedPredicate;
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
       referenceEventId: prior.id,
@@ -226,6 +232,7 @@ export function identifyNarrativeTemporalRelationCandidates(
       "Solo se proponen relaciones cuando un marcador temporal explícito aparece en una oración con acontecimiento candidato y existe un acontecimiento anterior en el texto.",
       "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología.",
       "Los marcadores ambiguos o con más de una lectura se conservan como unresolved y no se convierten en orden confirmado.",
+      "La presencia de negación en cualquiera de los dos acontecimientos mantiene la relación temporal como ambigua; no se interpreta automáticamente el alcance de la negación.",
       "La secuencia narrativa no demuestra causalidad, simultaneidad física ni duración.",
       "No se infieren fechas, intervalos, zonas horarias ni orden absoluto.",
       "El catálogo de marcadores es inicial y no constituye cobertura lingüística validada de los 30 idiomas."

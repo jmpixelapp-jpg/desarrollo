@@ -2014,3 +2014,15 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Límites:** son borradores creados por IA, no corpus humano, gold ni normas regionales certificadas. Revisión por hablantes competentes, derechos y privacidad pendientes. Los tags de escritura/territorio amplio no demuestran por sí solos una variante gramatical diferente. No se ejecutaron typecheck/build/CI porque no se modificó runtime.
 
 **Siguiente paso:** añadir nuevos paradigmas verbales, concordancia y subordinación en cada uno de los 30 idiomas base; mantener separados los contadores de contenido, aprobación, corpus humano, gold y runtime.
+
+## 2026-12-01 — OWN-BASE-VERB-AND-SYNTAX-60
+
+**Objetivo:** ampliar datos de paradigmas verbales y subordinación causal en los 30 idiomas base.
+
+**Archivo:** `data/own-language-packs/drafts/own-original-verb-syntax-60-v0.1.0.jsonl`.
+
+**Contenido:** 30 paradigmas verbales (60? No: 30 registros, cada uno con varias formas) y 30 oraciones sintácticas causales. Se usan flexiones cuando existen y marcadores analíticos/partículas cuando la lengua no flexiona de la misma manera.
+
+**Verificación:** recuperado desde `main`; 60 filas JSONL, 30 idiomas, dos filas por código, IDs únicos y spans UTF-16 coincidentes. UTF-8: 82698 bytes. SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Commit: `34347200c776b27b75b7c34efeb2c54eedde9d1d`.
+
+**Límites:** borrador asistido por IA; no corpus humano ni gold; revisión lingüística, derechos y privacidad pendientes. No se ejecutaron typecheck/build/CI por ser un cambio de datos, no runtime.

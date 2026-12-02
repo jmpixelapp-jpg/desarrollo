@@ -1790,3 +1790,41 @@ Se añade `source-regional-lexical-draft-ingestion.ts` y se conecta a `scanArea1
 Todos los registros siguen siendo borradores asistidos por IA: revisión nativa/regional, derechos y privacidad pendientes; no gold ni corpus empírico. El importador no modifica `manifest.resources`, mantiene `packageIntegration: false` y `gateEffect: none`. No se incrementa DATA-30, G-DATA-30, G-EXTRACT-30 ni RUNTIME-30.
 
 Pruebas incorporadas: 8 pruebas del contrato regional y una integración del CLI sobre staging actual; además se comprueba `not-present` cuando el archivo regional falta. **CI del commit que incorpora DATA-35: pendiente de ejecución.**
+
+
+## DATA-35 — evidencia confirmada en main
+
+## DATA-35 — validación posterior al merge (2026-12-02)
+
+**Commit integrado:** `344862aae0103b2c2e7fff0085cae95a63a090b4`  
+**Versión Área 2:** 0.12.86  
+**PR:** [#87](https://github.com/jmpixelapp-jpg/desarrollo/pull/87)
+
+### Evidencia de CI del commit en main
+
+- Build/typecheck Área 1: success.
+- Build/typecheck Área 2: success.
+- Suite Área 1: **1131/1131**, 0 fallidas.
+- Suite Área 2: **951/951**, 0 fallidas.
+- Auditoría de los 30 paquetes originales, comprobación de muestras base e ingesta de recursos locales: success.
+- Auditoría de QA sintético (30 idiomas / 97 variantes): success. Sigue siendo evidencia técnica sintética, no corpus empírico.
+- Build/typecheck Área 3: failure ajeno a DATA-35, con cuatro errores TypeScript en archivos de Área 3:
+  - `3/src/narrative-document-continuity.ts:148` — TS2345, el tipo de destino se resuelve como `never`.
+  - `3/src/narrative-pronoun-continuity-context.ts:63` — TS7006, parámetro `candidate` sin tipo.
+  - `3/src/narrative-pronoun-dialogue-bridge.ts:90` — TS7006, parámetro `c` sin tipo.
+  - `3/src/narrative-pronoun-dialogue-bridge.ts:100` — TS7006, parámetro `candidate` sin tipo.
+- Por el fallo de compilación de Área 3, CI omite la suite e integración de esa área en estos dos workflows; no se presenta esa frontera como verificada en este commit.
+
+### Resultado comprobable del lote regional recibido desde Área 1
+
+- 67/67 tags regionales recibidos; 30/30 códigos base representados.
+- 65 registros conservados como candidatos no registrados.
+- 2 registros bloqueados: `nb-NO` y `nn-NO`; ambos omiten `languageName` y traen `scriptCodes: [null]`. Se informan ambas razones por fila; no se adivina ni corrige metadata fuente.
+- Estado global: `partial-unregistered-draft`.
+- La CLI no expone lemas, glosas, ejemplos ni texto fuente.
+
+### Restricciones preservadas
+
+Todos los registros siguen siendo borradores propios asistidos por IA, con revisión nativa/regional, derechos y privacidad pendientes; no son gold ni corpus empírico y no se integran en `manifest.resources`. `packageIntegration: false`; `gateEffect: none`.
+
+**Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El siguiente trabajo continúa en adquisición/recepción y validación original por idioma/variante. No iniciar interpretación por haber recibido estos candidatos.

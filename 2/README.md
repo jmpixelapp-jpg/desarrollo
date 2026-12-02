@@ -17,12 +17,13 @@
 - [DATA-64: segunda narración corta original en los 97 tags](docs/DATA_64_SECOND_SHORT_PROSE_ALL_97_TAGS.md)
 - [DATA-65: segunda descripción original en los 97 tags](docs/DATA_65_SECOND_DESCRIPTION_ALL_97_TAGS.md)
 - [DATA-66: segunda carta original en los 97 tags](docs/DATA_66_SECOND_LETTER_ALL_97_TAGS.md)
+- [DATA-67: tercer diálogo original en los 97 tags](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-El lote DATA-66 contiene **873 escritos originales únicos**, nueve por cada uno de los 97 tags: 270 documentos base (30 idiomas) y 603 regionales (67 variantes). Cada tag tiene siete escritos literarios (dos narraciones cortas, dos descripciones, dos cartas y una narración de tres párrafos) y dos diálogos originales, compuestos directamente en su idioma o variante declarada.
+El lote DATA-67 contiene **970 escritos originales únicos**, diez por cada uno de los 97 tags: 300 documentos base (30 idiomas) y 670 regionales (67 variantes). Cada tag tiene siete escritos literarios (dos narraciones cortas, dos descripciones, dos cartas y una narración larga) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
@@ -30,4 +31,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI DATA-66 #46837540784 confirmó 873/873 escritos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura/dirección y 1.026/1.026 pruebas Área 2; typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3. Próxima prioridad: crear un tercer diálogo original e independiente para cada uno de los 97 tags y procesarlo. La interpretación permanece bloqueada.
+CI DATA-66 #46837540784 confirmó 873/873 escritos completos, 0 parciales, 201.338 unidades procesadas, 0 discrepancias de escritura/dirección y 1.026/1.026 pruebas Área 2; typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3. DATA-67 añade un tercer diálogo original por tag; CI pendiente. Próximo paso después de validar el lote: ampliar narraciones cortas con una tercera muestra por cada uno de los 97 tags. La interpretación permanece bloqueada.

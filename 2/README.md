@@ -12,6 +12,7 @@
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
 - [DATA-60: tres párrafos medidos en las 97 narraciones largas](docs/DATA_60_LONG_FORM_DEPTH_97_TAGS.md)
 - [DATA-61: segundo diálogo original para los 97 tags](docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md)
+- [DATA-62: presupuesto reducido y cola UTF-16 en las 97 variantes](docs/DATA_62_BUDGET_TAIL_97_VARIANTS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
@@ -25,4 +26,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. Próximo: pruebas adversariales de presupuesto reducido y offsets/colas por idioma y variante. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.
+CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. DATA-62 añade una regresión de presupuesto reducido en las 97 narraciones largas; CI 0.27.0 pendiente. Mejorar la adquisición con métricas por idioma, variante y género; conservar explícitamente parciales y rangos no procesados.

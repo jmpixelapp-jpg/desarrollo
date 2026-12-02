@@ -394,3 +394,12 @@
 - Se añadieron pruebas sintéticas para negación en el acontecimiento previo, negación en el acontecimiento actual y control positivo sin negación. Los ejemplos son originales y artificiales, no datos humanos ni evaluación lingüística externa.
 - Commits: motor `87ddef1`; pruebas `062e445` y ajuste de fixture inglés `7b22df3`.
 - Pendiente: ejecutar `npm test` en entorno Node >=22.13. No se afirma que las pruebas hayan pasado.
+
+
+## 2026-12-01 — abstención ante múltiples predicados en una oración
+
+- `narrative-signal-analysis.ts` ya no presenta automáticamente como evento único confirmado una oración que contiene más de una señal de predicado (`action` o `speech`). La interpretación de la oración y el candidato de evento pasan a `ambiguous`.
+- Motivo: el módulo aún no segmenta sintácticamente predicados coordinados ni distingue con fiabilidad entre eventos independientes, fases de un mismo evento y construcciones complejas. Mantener un único candidato seguro podía fusionar acciones diferentes y contaminar relaciones temporales posteriores.
+- Se añadieron pruebas sintéticas originales para una oración inglesa con dos acciones y un control con un solo predicado. No son datos humanos ni una evaluación de calidad lingüística.
+- Commits: motor `84e3931`; pruebas `d5fd0d4`.
+- No se han ejecutado `typecheck`, `build` ni `test`; la validación de ejecución sigue pendiente.

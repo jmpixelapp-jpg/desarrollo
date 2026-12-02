@@ -181,3 +181,8 @@ Se añadieron 60 oraciones candidatas originales, una pareja por cada idioma bas
 ## DATA-71 — preguntas directas de contenido en los 30 idiomas (2026-12-02)
 
 Se añadieron 60 preguntas directas originales, una pregunta de agente (*quién*) y otra locativa (*dónde*) por cada idioma base. Archivo: `data/own-language-packs/drafts/own-original-direct-wh-questions-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_DIRECT_WH_QUESTIONS_60.md`. Verificador: `npm run verify:direct-wh-questions`; diez pruebas en `tests/own-direct-wh-questions-60.test.mjs`. Se anotan expresiones interrogativas y offsets UTF-16, rol semántico, respuesta esperada y posición superficial inicial/intermedia/final. Se distingue de los lotes existentes de preguntas polares e indirectas. Son borradores IA candidate; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## DATA-72 — preguntas directas de objeto y tiempo en los 30 idiomas (2026-12-02)
+
+Se añadieron 60 preguntas directas originales, una sobre objeto (*qué*) y otra temporal (*cuándo*) por cada idioma base. Archivo: `data/own-language-packs/drafts/own-original-direct-wh-object-time-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_DIRECT_WH_OBJECT_TIME_60.md`. Verificador: `npm run verify:direct-wh-object-time`; diez pruebas en `tests/own-direct-wh-object-time-60.test.mjs`. Se anotan expresión interrogativa, rol semántico, respuesta esperada, posición superficial y offsets UTF-16. Amplía DATA-71 sin duplicar sus roles de agente (*quién*) ni ubicación (*dónde*). Borradores IA candidate; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

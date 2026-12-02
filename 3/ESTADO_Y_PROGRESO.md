@@ -443,3 +443,9 @@
 - La capa de relaciones temporales ahora exige que el marcador esté presente en el inventario temporal del idioma declarado por el informe. Los marcadores de simultaneidad también deben pertenecer al catálogo específico de ese idioma. Esto evita clasificar, por ejemplo, `later` como marcador válido de un informe español solo porque la palabra existe en el catálogo general de otro idioma.
 - Se mantiene la salida `unresolved` cuando el marcador no está catalogado para ese idioma, cuando hay varias orientaciones posibles o cuando `después` es ambiguo en español. No se infiere una traducción ni se amplía automáticamente el vocabulario.
 - Prueba sintética añadida para impedir la clasificación cruzada entre idiomas. Commits: motor `11c6838e7d028b29f9fa1416fc73aef271b9be20`; prueba `8b59309e771615332213c5256fb948ed6fdc3448`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — ampliación de marcadores de secuencia en 30 idiomas
+
+- Se amplió el inventario del clasificador temporal con marcadores explícitos de secuencia para los 30 perfiles, incluyendo formas como `随后`, `entonces`, `anschließend`, `それから`, `em seguida`, `그다음`, `তারপর`, `ardından`, `následně`, `จากนั้น`, `deretter` y `பின்னர்`.
+- Se añadieron casos sintéticos para los 30 idiomas que verifican que esos marcadores produzcan una relación `sequence-unspecified` y no una dirección temporal más específica. La cobertura de pruebas documenta el comportamiento esperado; no equivale a evaluación lingüística humana ni a comprensión completa.
+- Commits: inventario `e76b6d9c0e240e6e45f2b04c7c6629992479a53a` y corrección de separador `3b80ba8af050c3eadbda234f42dd0bbbdb36e8d8`; pruebas `5f429b7783a122e4645dfec179fba6c385ec66d0`. No se han ejecutado las pruebas; CI no confirmado.

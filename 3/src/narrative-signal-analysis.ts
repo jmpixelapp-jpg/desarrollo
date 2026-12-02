@@ -161,7 +161,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     const text = s.text.slice(range.start,range.end);
     const local: NarrativeSignal[] = [];
     const collect = (kind:NarrativeSignalKind, terms:readonly string[]) => {
-      for (const hit of findTerms(text,terms)) add(kind,hit.term,range.start+hit.start,range.start+hit.end,i);
+      for (const hit of findTerms(text,terms)) add(kind,text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     };
     const before = signals.length;
     collect("action",l.action); collect("speech",l.speech); collect("temporal",l.temporal);

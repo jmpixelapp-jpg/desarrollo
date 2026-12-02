@@ -620,3 +620,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-112 — transiciones de fase (2026-12-02)
 
 `own-original-phase-transitions-60-v0.1.0.jsonl` incorpora 60 borradores candidate: congelación del agua y fusión del hielo, uno de cada clase en cada idioma base. Los spans marcan material/estado inicial, transición, resultado, tiempo y ubicación en UTF-16. Autoría asistida por IA, sin textos ni datasets externos; no son corpus empírico, gold ni registros integrados. Revisión nativa, regional, cultural, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_PHASE_TRANSITIONS_60.md`.
+
+
+## DATA-113 — evaporación y condensación (2026-12-02)
+
+`own-original-evaporation-condensation-60-v0.1.0.jsonl` contiene 60 borradores candidate, uno de evaporación y otro de condensación por idioma base. Complementa DATA-112 (congelación y fusión); no duplica esas transiciones. Los spans UTF-16 marcan el material de origen, la transición, el resultado, el tiempo y el lugar. Autoría original asistida por IA; no corpus empírico, no gold ni integrado. Revisión nativa/regional, cultural, de derechos y privacidad pendiente. Ver `docs/OWN_ORIGINAL_EVAPORATION_CONDENSATION_60.md`.

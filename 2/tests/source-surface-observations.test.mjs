@@ -53,6 +53,9 @@ test("acepta los 30 códigos declarados y observa la escritura correspondiente",
     const result = observeNarrativeSourceSurface(snapshot(language, text));
     assert.equal(result.status, "complete", language);
     assert.equal(result.declaredLanguage, language, language);
+    assert.equal(result.languageFit.status, "consistent", language);
+    assert.deepEqual(result.languageFit.unexpectedScripts, [], language);
+    assert.equal(result.languageProfileVersion, "0.1.0", language);
     assert.ok(result.counts.scripts[expectedScript] > 0, language);
     assert.equal(result.observations.map(item => item.surface).join(""), text, language);
     assert.equal(result.graphemeSegmentation.clusters.map(item => item.surface).join(""), text, language);
@@ -158,7 +161,7 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
 test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
   const text = "«Dijo: “hola”.»";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
-  assert.equal(result.version, "0.5.0");
+  assert.equal(result.version, "0.6.0");
   assert.equal(result.quoteBoundaries.status, "complete");
   assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
   assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
@@ -184,7 +187,7 @@ test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
 test("integra candidatos numéricos literales en el observador principal", () => {
   const text = "En ٢٠٢٦/١٢/٠١ hubo una nota.";
   const result = observeNarrativeSourceSurface(snapshot("ar", text));
-  assert.equal(result.version, "0.5.0");
+  assert.equal(result.version, "0.6.0");
   assert.equal(result.numericSequences.status, "complete");
   assert.deepEqual(result.numericSequences.candidates.map(item => item.surface), ["٢٠٢٦/١٢/٠١"]);
   const candidate = result.numericSequences.candidates[0];
@@ -256,4 +259,32 @@ test("rechaza un presupuesto inválido de signos", () => {
   assert.throws(() => observeNarrativeSourceSurface(
     snapshot("es", "Hola."), { maxPunctuationMarks: 0 }
   ), /maxPunctuationMarks/);
+});
+
+
+test("advierte una etiqueta incompatible sin alterar el texto original", () => {
+  const text = "مرحبا";
+  const result = observeNarrativeSourceSurface(snapshot("hi", text));
+  assert.equal(result.status, "complete");
+  assert.equal(result.languageFit.status, "mismatch");
+  assert.equal(result.languageFit.scriptStatus, "mismatch");
+  assert.equal(result.languageFit.directionStatus, "mismatch");
+  assert.deepEqual(result.languageFit.observedScripts, ["arabic"]);
+  assert.equal(result.observations.map(item => item.surface).join(""), text);
+  assert.ok(result.warnings.some(warning => warning.includes("no coincide con el perfil")));
+});
+
+test("identifica mezcla de escrituras sin marcar la extracción como fallida", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ar", "مرحبا English"));
+  assert.equal(result.status, "complete");
+  assert.equal(result.languageFit.status, "mixed");
+  assert.equal(result.languageFit.scriptStatus, "mixed");
+  assert.equal(result.languageFit.directionStatus, "mixed");
+  assert.deepEqual(result.languageFit.observedScripts, ["arabic", "latin"]);
+});
+
+test("no declara compatibilidad cuando no hay letras que contrastar", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ja", "1234！？"));
+  assert.equal(result.languageFit.status, "unverifiable");
+  assert.equal(result.languageFit.scriptStatus, "no-letter-evidence");
 });

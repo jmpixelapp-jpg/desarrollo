@@ -1,4 +1,5 @@
 import type { NarrativeLanguageCode, NarrativeSourceSnapshot } from "./source-surface-observations.js";
+import { getSourceLanguageAcquisitionProfile, SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION, type SourceLanguageTextUnitStrategy } from "./source-language-acquisition-profiles.js";
 import {
   segmentNarrativeGraphemes,
   type NarrativeGrapheme
@@ -36,7 +37,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.4.0";
+  readonly version: "0.5.0";
   readonly algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-and-japanese-iteration-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -46,11 +47,9 @@ export interface SourceTextUnitResult {
   readonly documentId: string;
   readonly revision: number;
   readonly declaredLanguage: NarrativeLanguageCode;
-  readonly strategy:
-    | "whitespace-orthographic"
-    | "space-delimited-syllabic"
-    | "space-delimited-orthographic-unit"
-    | "provisional-longest-match-with-unresolved-runs";
+  readonly strategy: SourceLanguageTextUnitStrategy;
+  readonly languageProfileId: string;
+  readonly languageProfileVersion: typeof SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION;
   readonly status: "complete" | "partial";
   readonly units: readonly SourceTextUnit[];
   readonly wordCandidates: readonly SourceTextUnit[];
@@ -80,7 +79,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.4.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.5.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -338,15 +337,6 @@ function makeUnit(
   });
 }
 
-function strategyFor(language: NarrativeLanguageCode): SourceTextUnitResult["strategy"] {
-  if (language === "zh" || language === "ja" || language === "th") {
-    return "provisional-longest-match-with-unresolved-runs";
-  }
-  if (language === "vi") return "space-delimited-syllabic";
-  if (language === "ko") return "space-delimited-orthographic-unit";
-  return "whitespace-orthographic";
-}
-
 function buildUnits(
   text: string,
   clusters: readonly NarrativeGrapheme[],
@@ -503,11 +493,12 @@ export function observeNarrativeTextUnits(
   const unresolvedRuns = Object.freeze(units.filter(unit => unit.kind === "unresolved-script-run"));
   const punctuation = units.filter(unit => unit.kind === "punctuation").length;
   const whitespace = units.filter(unit => unit.kind === "whitespace").length;
-  const languageStrategy = strategyFor(snapshot.language);
+  const languageProfile = getSourceLanguageAcquisitionProfile(snapshot.language);
+  const languageStrategy = languageProfile.textUnitStrategy;
   const algorithmCoverage: SourceTextUnitResult["algorithmCoverage"] =
-    snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th"
+    languageStrategy === "provisional-longest-match-with-unresolved-runs"
       ? "provisional-internal-lexicon"
-      : snapshot.language === "vi"
+      : languageStrategy === "space-delimited-syllabic"
         ? "syllable-candidates-only"
         : "orthographic-boundaries-only";
   const warnings = [
@@ -553,13 +544,15 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-orthographic-and-provisional-lexicon-with-format-controls-and-japanese-iteration-2026-12",
+    algorithm: "project-language-profiled-orthographic-and-provisional-lexicon-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     declaredLanguage: snapshot.language,
     strategy: languageStrategy,
+    languageProfileId: languageProfile.profileId,
+    languageProfileVersion: SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION,
     status: partial ? "partial" : "complete",
     units,
     wordCandidates,

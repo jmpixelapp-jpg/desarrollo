@@ -8,6 +8,7 @@ import { observeNarrativeNumericSequences, DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES
   MAX_SOURCE_NUMERIC_CANDIDATES } from "./source-numeric-observations.js";
 import { observeNarrativePunctuation, DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
   MAX_SOURCE_PUNCTUATION_MARKS } from "./source-punctuation-observations.js";
+import { assessDeclaredSourceLanguageFit, SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION, type SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
@@ -60,13 +61,15 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.5.0";
+  readonly version: "0.6.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
   /** Idioma declarado por la fuente; nunca inferido por este extractor. */
   readonly declaredLanguage: NarrativeLanguageCode;
   readonly declaredDirection: "ltr" | "rtl";
+  readonly languageProfileVersion: typeof SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION;
+  readonly languageFit: SourceLanguageFitResult;
   readonly status: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
@@ -92,7 +95,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.5.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.6.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -494,11 +497,17 @@ export function observeNarrativeSourceSurface(
     ? Object.freeze({ start: unprocessedStart, end: snapshot.text.length })
     : null;
   const fullyProcessedUnits = unprocessedStart ?? snapshot.text.length;
+  const languageFit = assessDeclaredSourceLanguageFit(snapshot.language, observations, offset >= snapshot.text.length);
   const warnings: string[] = [
     "La escritura se clasifica mediante rangos internos versionados; no equivale a detección de idioma ni de variante.",
     "Cada observación es un punto de código; las unidades de texto se obtienen en una capa separada y no equivalen automáticamente a palabras validadas ni a análisis gramatical.",
-    "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo."
+    "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo.",
+    "El ajuste de escritura contrasta el idioma declarado con las escrituras observadas; no detecta idioma ni valida dialecto."
   ];
+  if (languageFit.status === "mismatch") warnings.push("La escritura o dirección observada no coincide con el perfil del idioma declarado; revisar etiqueta, mezcla de idiomas o transliteración.");
+  else if (languageFit.status === "mixed") warnings.push("Se observan escrituras o direcciones mixtas; se conserva el texto y no se decide si corresponde a préstamo, cita o cambio de idioma.");
+  else if (languageFit.status === "unverifiable") warnings.push("El texto no contiene letras suficientes para contrastar el perfil de escritura declarado.");
+  else if (languageFit.status === "partial") warnings.push("El perfil de escritura no pudo contrastarse con toda la entrada porque la lectura alcanzó un límite.");
   if (malformedSurrogates > 0) {
     warnings.push("Se encontraron unidades sustitutas UTF-16 aisladas; se preservaron literalmente y se marcaron como Unicode mal formado.");
   }
@@ -517,6 +526,8 @@ export function observeNarrativeSourceSurface(
     revision: snapshot.revision,
     declaredLanguage: snapshot.language,
     declaredDirection: RTL_LANGUAGES.has(snapshot.language) ? "rtl" : "ltr",
+    languageProfileVersion: SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION,
+    languageFit,
     status: partial ? "partial" : "complete",
     processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),

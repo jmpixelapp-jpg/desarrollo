@@ -316,3 +316,21 @@ test("rechaza idioma, getters y presupuestos inválidos", () => {
   Object.defineProperty(hostile, "text", { enumerable: true, get() { throw new Error("no ejecutar"); } });
   assert.throws(() => observeNarrativeTextUnits(hostile), /propiedad ausente o ejecutable/);
 });
+
+
+test("las estrategias de segmentación proceden de perfiles ejecutables para los 30 idiomas", () => {
+  const expected = new Map([
+    ["zh", "provisional-longest-match-with-unresolved-runs"],
+    ["ja", "provisional-longest-match-with-unresolved-runs"],
+    ["th", "provisional-longest-match-with-unresolved-runs"],
+    ["vi", "space-delimited-syllabic"],
+    ["ko", "space-delimited-orthographic-unit"]
+  ]);
+  for (const [language, text] of LANGUAGE_SAMPLES) {
+    const result = observeNarrativeTextUnits(snapshot(language, text));
+    assert.equal(result.strategy, expected.get(language) ?? "whitespace-orthographic", language);
+    assert.equal(result.languageProfileVersion, "0.1.0", language);
+    assert.match(result.languageProfileId, new RegExp("^" + language + "-"), language);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+  }
+});

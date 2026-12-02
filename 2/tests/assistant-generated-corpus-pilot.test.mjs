@@ -33,6 +33,11 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.ok(report.checkedUtf16Spans>0);
   assert.equal(report.variants.length,97);
   assert.ok(report.variants.every(item=>item.documentCount===3));
+  assert.equal(report.variants.filter(item=>item.baseLanguage==="ko").length,3);
+  assert.ok(report.variants.filter(item=>item.baseLanguage==="ko").every(item=>item.eojeolCandidateCount>0));
+  assert.ok(report.variants.filter(item=>item.baseLanguage!=="ko").every(item=>item.eojeolCandidateCount===0));
+  assert.equal(report.eojeolCandidateCount,report.languages.reduce((sum,item)=>sum+item.eojeolCandidateCount,0));
+  assert.ok(report.eojeolCandidateCount>0);
   assert.equal(report.adversarialStressProbeCount,97);
   assert.equal(report.adversarialStressCompleteCount,97);
   assert.equal(report.adversarialStressPartialCount,0);
@@ -49,6 +54,12 @@ test("audita 30 idiomas, 97 variantes y 291 borradores AI-assisted sin abrir pue
   assert.equal(report.textUnitProbeCompleteCount,97);
   assert.equal(report.textUnitProbePartialCount,0);
   assert.ok(report.textUnitProbeCandidateCount>0);
+  assert.equal(report.textUnitProbeEojeolCandidateCount,6);
+  const koreanProbes=report.textUnitProbeVariants.filter(item=>item.baseLanguage==="ko");
+  assert.equal(koreanProbes.length,3);
+  assert.ok(koreanProbes.every(item=>item.eojeolCandidateCount===2));
+  assert.ok(report.textUnitProbeVariants.filter(item=>item.baseLanguage!=="ko")
+    .every(item=>item.eojeolCandidateCount===0));
   assert.ok(report.textUnitProbeCheckedSpans>0);
   assert.ok(report.textUnitProbeVariants.every(item=>item.status==="complete"));
   assert.ok(report.textUnitProbeVariants.every(item=>item.unresolvedSurfacePreserved));

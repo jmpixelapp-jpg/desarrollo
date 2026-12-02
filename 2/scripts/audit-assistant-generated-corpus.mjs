@@ -18,7 +18,7 @@ import {
 } from "../dist/index.js";
 
 export const ASSISTANT_CORPUS_PILOT_ID = "AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97";
-export const ASSISTANT_CORPUS_PILOT_VERSION = "0.1.0";
+export const ASSISTANT_CORPUS_PILOT_VERSION = "0.2.0";
 const EXPECTED_LANGUAGES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
@@ -359,6 +359,7 @@ function runVariantTextUnitProbe(language,variantTag,sourceText) {
     strategy:result.strategy,
     unitCount:result.counts.units,
     wordCandidateCount:result.counts.wordCandidates,
+    eojeolCandidateCount:result.counts.eojeolCandidates,
     unresolvedRunCount:result.counts.unresolvedRuns,
     unresolvedSurfacePreserved:JSON.stringify(unresolved)===JSON.stringify(expectedUnresolved),
     checkedUnitSpans:unitSpanCount,
@@ -608,7 +609,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     languageTotals.set(language.baseLanguage,{
       baseLanguage:language.baseLanguage,variantCount:language.variantTags.length,
       documentCount:0,processedCodePoints:0,checkedUtf16Spans:0,
-      sentenceCandidates:0,textUnitCandidates:0,graphemeClusters:0,
+      sentenceCandidates:0,textUnitCandidates:0,eojeolCandidateCount:0,graphemeClusters:0,
       quoteSpans:0,numericCandidates:0,expectedDigitCandidateCount:0,
       scriptCoverageFailures:0,directionSignalFailures:0,
       surfaceCompleteCount:0,surfacePartialCount:0,unprocessedTextUnits:0
@@ -617,7 +618,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       variantRows.set(tag,{
         baseLanguage:language.baseLanguage,variantTag:tag,documentCount:0,
         processedCodePoints:0,checkedUtf16Spans:0,sentenceCandidates:0,
-        textUnitCandidates:0,graphemeClusters:0,quoteSpans:0,
+        textUnitCandidates:0,eojeolCandidateCount:0,graphemeClusters:0,quoteSpans:0,
         numericCandidates:0,expectedDigitCandidateCount:0,
         surfaceCompleteCount:0,surfacePartialCount:0,
         unprocessedTextUnits:0,observedScripts:new Set(),
@@ -720,6 +721,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     stats.checkedUtf16Spans+=spanCount;
     stats.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
     stats.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    stats.eojeolCandidateCount+=observation.textUnits.counts.eojeolCandidates;
     stats.graphemeClusters+=observation.graphemeSegmentation.graphemeCount;
     stats.quoteSpans+=observation.quoteBoundaries.quotedSpans.length;
     stats.numericCandidates+=observation.numericSequences.candidates.length;
@@ -730,6 +732,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     languageSummary.checkedUtf16Spans+=spanCount;
     languageSummary.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
     languageSummary.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    languageSummary.eojeolCandidateCount+=observation.textUnits.counts.eojeolCandidates;
     languageSummary.graphemeClusters+=observation.graphemeSegmentation.graphemeCount;
     languageSummary.quoteSpans+=observation.quoteBoundaries.quotedSpans.length;
     languageSummary.numericCandidates+=observation.numericSequences.candidates.length;
@@ -742,6 +745,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
 
   const textUnitProbeSummaries=[];
   let textUnitProbeCandidateCount=0;
+  let textUnitProbeEojeolCandidateCount=0;
   let textUnitProbeUnresolvedRunCount=0;
   let textUnitProbeCheckedSpans=0;
   let textUnitBudgetPartialCount=0;
@@ -754,6 +758,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
       const probe=runVariantTextUnitProbe(language,tag,sourceText);
       textUnitProbeSummaries.push(probe);
       textUnitProbeCandidateCount+=probe.wordCandidateCount;
+      textUnitProbeEojeolCandidateCount+=probe.eojeolCandidateCount;
       textUnitProbeUnresolvedRunCount+=probe.unresolvedRunCount;
       textUnitProbeCheckedSpans+=probe.checkedUnitSpans;
       if(probe.budgetStatus==="partial")textUnitBudgetPartialCount+=1;
@@ -822,6 +827,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
         surfacePartialCount:item.surfacePartialCount,
         unprocessedTextUnits:item.unprocessedTextUnits,
         textUnitCandidates:item.textUnitCandidates,
+        eojeolCandidateCount:item.eojeolCandidateCount,
         graphemeClusters:item.graphemeClusters,quoteSpans:item.quoteSpans,
         numericCandidates:item.numericCandidates,
         expectedDigitCandidateCount:item.expectedDigitCandidateCount,
@@ -855,6 +861,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     checkedUtf16Spans,
     sentenceCandidates:languages.reduce((sum,item)=>sum+item.sentenceCandidates,0),
     textUnitCandidates:languages.reduce((sum,item)=>sum+item.textUnitCandidates,0),
+    eojeolCandidateCount:languages.reduce((sum,item)=>sum+item.eojeolCandidateCount,0),
     graphemeClusters:languages.reduce((sum,item)=>sum+item.graphemeClusters,0),
     quoteSpans:languages.reduce((sum,item)=>sum+item.quoteSpans,0),
     numericCandidates:languages.reduce((sum,item)=>sum+item.numericCandidates,0),
@@ -872,6 +879,7 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     textUnitProbeCompleteCount:textUnitProbeSummaries.filter(item=>item.status==="complete").length,
     textUnitProbePartialCount:textUnitProbeSummaries.filter(item=>item.status==="partial").length,
     textUnitProbeCandidateCount,
+    textUnitProbeEojeolCandidateCount,
     textUnitProbeUnresolvedRunCount,
     textUnitProbeCheckedSpans,
     textUnitBudgetPartialCount,

@@ -535,3 +535,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-95 — Polaridad afirmativa y negativa (2026-12-02)
 
 `own-original-polarity-affirmative-negative-60-v0.1.0.jsonl` añade 60 borradores originales IA: un par afirmativo/negativo por idioma base. Ver `docs/OWN_ORIGINAL_POLARITY_AFFIRMATIVE_NEGATIVE_60.md`; ejecutar `npm --prefix 1 run verify:polarity`. La negación se expresa según cada lengua y requiere revisión humana. No corpus empírico ni gold, no integración.
+
+
+## DATA-96 — Grado comparativo y superlativo (2026-12-02)
+
+`own-original-degree-comparative-superlative-60-v0.1.0.jsonl` añade 60 borradores originales IA: un comparativo y un superlativo por idioma base. Ver `docs/OWN_ORIGINAL_DEGREE_COMPARATIVE_SUPERLATIVE_60.md`; ejecutar `npm --prefix 1 run verify:degree`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

@@ -101,7 +101,7 @@ export function connectNarrativePronounsToEvents(input: {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
-        !validEvidence(reference.pronounEvidence, snapshot)) {
+        !validEvidence(reference.pronounEvidence, snapshot) ||\n        typeof reference.pronoun !== "string" ||\n        reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
     }
     findingIds.add(reference.findingId);

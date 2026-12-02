@@ -625,7 +625,7 @@ test("keeps multiple preceding events as competing references instead of silentl
 
 test("does not include future events among candidate temporal references",()=>{
  const report=analyze(
-  "Mara abrió la puerta. Después, Mara salió. Leo encendió la luz."
+  "Mara abrió la puerta. Después, Mara salió. Leo abrió la ventana."
  );
  const result=identifyNarrativeTemporalRelationCandidates(report);
  assert.equal(result.relations.length,1);

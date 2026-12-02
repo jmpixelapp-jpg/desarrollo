@@ -80,11 +80,11 @@ export function buildNarrativeWorkContext(input: {
     reportDocuments.add(documentId);
     const snapshot=snapshots.get(documentId);
     if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
-    const ids:string[]=[];
+    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportImpactIds=new Set<string>();
     for(const event of report.events){
       validId(event.eventId,"eventId");
       if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
-      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); events.push(event); eventById.set(event.eventId,event);
+      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); reportEventIds.add(event.eventId); events.push(event); eventById.set(event.eventId,event);
     }
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){
@@ -104,16 +104,16 @@ export function buildNarrativeWorkContext(input: {
     }
     for(const impact of report.characterImpacts){
       if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
-      impactIds.add(impact.impactId);
+      impactIds.add(impact.impactId); reportImpactIds.add(impact.impactId);
       const event=eventById.get(impact.eventId);
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
     }
     for(const character of report.characters){
       validId(character.characterId,"characterId");
-      for(const id of character.cooccurringEventIds) if(!ids.includes(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
-      for(const id of character.sourceImpactIds) if(!impacts.some(x=>x.impactId===id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
-      for(const id of character.targetImpactIds) if(!impacts.some(x=>x.impactId===id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
+      for(const id of character.cooccurringEventIds) if(!reportEventIds.has(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
+      for(const id of character.sourceImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
+      for(const id of character.targetImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
         cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),

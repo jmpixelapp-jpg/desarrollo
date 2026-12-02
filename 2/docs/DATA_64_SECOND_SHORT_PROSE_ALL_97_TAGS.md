@@ -50,4 +50,4 @@ Todos los textos son originales del proyecto, escritos con asistencia de IA (`hu
 
 ## Resultado de CI
 
-**Pendiente al crear esta ficha.** Solo se añadirá el número del workflow y las métricas que GitHub Actions confirme sobre este HEAD. No se anticipará el resultado.
+**CI confirmada:** run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976) procesó 679/679 documentos completos (210 base + 469 regionales), 0 parciales, 173.579 unidades, 0 discrepancias de escritura/dirección y 97/97 tags con dos relatos cortos (194 documentos). Suite Área 2 **1.024/1.024 pass**; typecheck/build de Área 2 y auditoría QA 30 idiomas / 97 variantes: success. El workflow general concluyó failure por el build independiente de Área 3; sus pruebas y la integración 2→3 quedaron skipped. No se modificó Área 3.

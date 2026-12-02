@@ -62,7 +62,14 @@ function requireString(value: unknown, label: string, max = 256): asserts value 
   }
 }
 
-function requireCanonicalId(value: unknown, label: string, max = 256): asserts value is string {\n  requireString(value, label, max);\n  if (value !== value.trim()) {\n    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores.");\n  }\n}\n\nfunction requireMessageList(value: unknown, label: string): readonly string[] {
+function requireCanonicalId(value: unknown, label: string, max = 256): asserts value is string {
+  requireString(value, label, max);
+  if (value !== value.trim()) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores.");
+  }
+}
+
+function requireMessageList(value: unknown, label: string): readonly string[] {
   if (!Array.isArray(value) || value.length > 1_000) {
     throw new TypeError(label + " debe ser una lista de mensajes acotada.");
   }

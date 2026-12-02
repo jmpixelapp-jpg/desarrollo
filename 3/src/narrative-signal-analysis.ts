@@ -171,6 +171,11 @@ const QUOTE_PAIRS: ReadonlyArray<readonly [string, string]> = [
 ];
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
 function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextEvidence {
   return { projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
     start, end, excerpt: snapshot.text.slice(start, end) };
@@ -237,10 +242,14 @@ function dialogueRanges(text: string): Array<{start:number;end:number}> {
  * La salida es candidata: no resuelve correferencia, identidad, intención ni causalidad.
  */
 export function analyzeNarrativeSignals(input: {readonly requestId:string; readonly snapshot:DocumentSnapshot}): NarrativeSignalReport {
-  if (!input || typeof input !== "object" || typeof input.requestId !== "string" || !input.requestId.trim()) throw new TypeError("requestId es obligatorio.");
+  if (!input || typeof input !== "object") throw new TypeError("requestId es obligatorio.");
+  requireCanonicalId(input.requestId, "requestId");
   const s = input.snapshot;
-  if (!s || typeof s !== "object" || typeof s.text !== "string" || !Number.isSafeInteger(s.revision) || s.revision < 0 ||
-      !s.projectId?.trim() || !s.documentId?.trim()) throw new TypeError("snapshot documental inválido.");
+  if (!s || typeof s !== "object" || typeof s.text !== "string" || !Number.isSafeInteger(s.revision) || s.revision < 0) {
+    throw new TypeError("snapshot documental inválido.");
+  }
+  requireCanonicalId(s.projectId, "snapshot.projectId");
+  requireCanonicalId(s.documentId, "snapshot.documentId");
   if (s.language === "und" || !Object.hasOwn(NARRATIVE_SIGNAL_LEXICONS, s.language)) throw new TypeError("Se requiere uno de los 30 idiomas objetivo.");
   if (s.text.length > MAX_NARRATIVE_SIGNAL_TEXT_UNITS) throw new RangeError("El texto supera el límite de 1.000.000 unidades UTF-16.");
   const language = s.language as Language;
@@ -262,8 +271,9 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     const before = signals.length;
     collect("action",l.action); collect("speech",l.speech);
     const temporalTerms=[...new Set([...l.temporal,...NARRATIVE_SIMULTANEOUS_MARKERS[language],...NARRATIVE_RELATION_TEMPORAL_MARKERS[language]])];
-    const temporalHits=findTerms(text,temporalTerms).filter(hit =>
-      !findTerms(text,temporalTerms).some(other =>
+    const allTemporalHits=findTerms(text,temporalTerms);
+    const temporalHits=allTemporalHits.filter(hit =>
+      !allTemporalHits.some(other =>
         other.start<=hit.start && other.end>=hit.end &&
         (other.end-other.start)>(hit.end-hit.start)
       )

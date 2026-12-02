@@ -80,3 +80,10 @@
 - La primera deduplicación eliminó términos idénticos, pero CI mostró que en chino `与此同时` también contiene el marcador más corto `同时`. Eran dos coincidencias solapadas, no dos apariciones independientes.
 - Se ajustó únicamente la extracción temporal para conservar la coincidencia más larga cuando contiene por completo otra más corta. Las demás categorías léxicas mantienen su comportamiento. Las pruebas existentes verifican una señal y una relación para el marcador chino, además de los 30 fixtures sintéticos.
 - Commit: `84dd594cc29bf7a77ee978c64863c54951bb10b9`. La corrección requiere CI nueva.
+
+
+## 2026-12-02 — ajuste del fixture ruso de simultaneidad
+
+- La CI posterior al cambio de marcadores solapados dejó de fallar en el caso chino y señaló el fixture ruso: el texto usaba formas femeninas `открыла/ушла`, mientras el léxico de acciones inicial contiene formas masculinas `открыл/ушёл`. El test estaba midiendo una forma que el analizador no declara reconocer.
+- Se corrigió el fixture a `Он открыл дверь. Тем временем Он ушёл.` para probar el marcador temporal con predicados presentes en el léxico, sin ampliar artificialmente la cobertura lingüística. Esto no equivale a resolver flexión rusa; esa limitación permanece.
+- Commit de prueba: `51004b0aa56f62119dd2c2734fb1b0ef4b82d619`. CI pendiente.

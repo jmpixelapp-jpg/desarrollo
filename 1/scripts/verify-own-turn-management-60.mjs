@@ -14,7 +14,7 @@ function assertSpan(text, span, label) {
 }
 
 export function validateBatch(raw) {
-  const rows = raw.split(/\\r?\\n/u).filter(Boolean).map((line, index) => {
+  const rows = raw.split(/\r?\n/u).filter(Boolean).map((line, index) => {
     try { return JSON.parse(line); }
     catch (error) { throw new Error("invalid JSONL line " + (index + 1) + ": " + error.message); }
   });

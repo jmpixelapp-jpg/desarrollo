@@ -240,8 +240,7 @@ export async function inspectExternalTrainingManifest(options = {}, dependencies
   });
 }
 
-export async function* iterateExternalTrainingRecords(options = {}, dependencies = {}) {
-  const inspection = await inspectExternalTrainingManifest(options, dependencies);
+async function* yieldVerifiedTrainingRecords(inspection) {
   let yielded = 0;
   for (const { fileEntry, filePath } of inspection.preparedFiles) {
     const input = createReadStream(filePath);
@@ -281,14 +280,18 @@ export async function* iterateExternalTrainingRecords(options = {}, dependencies
   if (yielded !== inspection.totalRecords) {
     throw fail("total-record-count-mismatch", "El número total leído difiere del manifiesto.");
   }
-  return inspection;
+}
+
+export async function* iterateExternalTrainingRecords(options = {}, dependencies = {}) {
+  const inspection = await inspectExternalTrainingManifest(options, dependencies);
+  yield* yieldVerifiedTrainingRecords(inspection);
 }
 
 export async function consumeExternalTrainingRecords(options, onRecord, dependencies = {}) {
   if (typeof onRecord !== "function") throw new TypeError("onRecord debe ser una función.");
   const inspection = await inspectExternalTrainingManifest(options, dependencies);
   let recordCount = 0;
-  for await (const record of iterateExternalTrainingRecords(options, dependencies)) {
+  for await (const record of yieldVerifiedTrainingRecords(inspection)) {
     await onRecord(record);
     recordCount++;
   }

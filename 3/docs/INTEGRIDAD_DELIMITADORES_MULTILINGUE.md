@@ -1,3 +1,10 @@
+
+## Corrección de offsets base antes de CI
+
+Durante la revisión estática posterior al commit inicial se comprobó el contrato interno de `add()`: recibe offsets relativos y aplica `baseOffset` una sola vez. Se corrigió el escáner para pasar offsets relativos, evitando sumar dos veces el desplazamiento. También se tipó explícitamente como tupla cada entrada del mapa cierre→apertura para mantener compatibilidad estricta de TypeScript.
+
+Commits correctivos: `2ee65f73e9aab85f36955c35d7e025bcb0225e58` y `ef44c36c56e2da00447fe447a92ab8df7c6dad01`. La prueba con emoji anterior al delimitador verifica el offset absoluto esperado (103 con baseOffset 100).
+
 # Integridad de delimitadores multilingües en calidad textual
 
 **Estado:** implementación añadida; validación de ejecución pendiente de CI  

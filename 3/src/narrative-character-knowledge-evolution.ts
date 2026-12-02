@@ -83,7 +83,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   readonly knowledgeEvents:readonly CharacterKnowledgeEventInput[];
   readonly memoryEvents:readonly CharacterMemoryEventInput[];
 }):NarrativeCharacterKnowledgeEvolutionReport {
-  if(!input?.work||!input.continuity||input.work.projectId!==input.continuity.projectId) throw new RangeError("Contexto y continuidad deben pertenecer al mismo proyecto.");
+  if(!input?.work||!input.continuity||input.work.version!=="0.1.0"||input.continuity.version!=="0.1.0"||input.work.projectId!==input.continuity.projectId||!Array.isArray(input.work.characters)||!Array.isArray(input.continuity.groups)) throw new RangeError("Se requieren informes compatibles de contexto y continuidad del mismo proyecto.");
   for(const key of ["snapshots","documentOrders","bindings","knowledgeEvents","memoryEvents"] as const) if(!Array.isArray(input[key])) throw new TypeError(key+" debe ser una lista.");
   const projectId=input.work.projectId;
   if(input.snapshots.length>10000||input.documentOrders.length>10000||input.bindings.length>100000||
@@ -107,13 +107,28 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   const groupById=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
   const characterById=new Map(input.work.characters.map(c=>[c.scopedCharacterId,c]));
   if(groupById.size!==input.continuity.groups.length||characterById.size!==input.work.characters.length) throw new RangeError("El contexto contiene IDs duplicados.");
+  const membershipByCharacter=new Map<string,string>();
+  for(const group of input.continuity.groups){
+    requireId(group.groupId,"groupId");
+    if(!["reviewed-continuity","identity-conflict","unlinked"].includes(group.status)||!Array.isArray(group.memberScopedCharacterIds)||group.memberScopedCharacterIds.length===0) throw new TypeError("Grupo de continuidad inválido.");
+    const localMembers=new Set<string>();
+    for(const id of group.memberScopedCharacterIds){
+      requireId(id,"memberScopedCharacterId");
+      if(localMembers.has(id)||!characterById.has(id)||membershipByCharacter.has(id)) throw new RangeError("Miembro de continuidad duplicado o ausente del contexto de obra.");
+      localMembers.add(id);membershipByCharacter.set(id,group.groupId);
+    }
+  }
+  for(const character of input.work.characters){
+    requireId(character.sourceCharacterId,"sourceCharacterId");requireId(character.documentId,"character.documentId");
+    if(!Number.isSafeInteger(character.revision)||character.revision<0||character.scopedCharacterId!==character.documentId+"@"+character.revision+"::"+character.sourceCharacterId) throw new RangeError("La identidad acotada del personaje no coincide con sus metadatos documentales.");
+  }
   const bindingByCharacter=new Map<string,string>();
   const boundGroups=new Map<string,Set<string>>();
   for(const b of input.bindings){
     requireId(b.scopedCharacterId,"scopedCharacterId");requireId(b.continuityGroupId,"continuityGroupId");
     if(bindingByCharacter.has(b.scopedCharacterId)) throw new RangeError("Binding de personaje duplicado.");
     const character=characterById.get(b.scopedCharacterId),group=groupById.get(b.continuityGroupId);
-    if(!character||!group||!group.memberScopedCharacterIds.includes(b.scopedCharacterId)) throw new RangeError("Binding no respaldado por el contexto y la continuidad.");
+    if(!character||!group||membershipByCharacter.get(b.scopedCharacterId)!==b.continuityGroupId||!group.memberScopedCharacterIds.includes(b.scopedCharacterId)) throw new RangeError("Binding no respaldado por el contexto y la continuidad.");
     bindingByCharacter.set(b.scopedCharacterId,b.continuityGroupId);
     const set=boundGroups.get(b.continuityGroupId)??new Set<string>();set.add(b.scopedCharacterId);boundGroups.set(b.continuityGroupId,set);
   }

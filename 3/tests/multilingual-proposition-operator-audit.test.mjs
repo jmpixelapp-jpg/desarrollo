@@ -19,3 +19,16 @@ test("labels every multi-cue combination as cooccurrence rather than operator pa
 
 test("does not count discourse-initial No thanks as a propositional negation operator",()=>{const s={...snap("No, gracias."),language:"en"};const r=auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:ev(s,0,s.text.length)}]});assert.equal(r.pairs.length,0);assert.equal(r.counts.discourseMarkedNegationCues,1);assert.equal(r.counts.negationOnly,0);});
 test("keeps propositional No vino eligible for negation audit",()=>{const s={...snap("No vino."),language:"es"};const r=auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:ev(s,0,s.text.length)}]});assert.equal(r.counts.discourseMarkedNegationCues,0);assert.equal(r.counts.negationOnly,1);});
+
+test("preserves ambiguous cue membership across overlapping explicit proposition scopes",()=>{
+ const s=snap("Ana no puede venir.");
+ const scopes=[
+  {propositionId:"wide",scopeEvidence:ev(s,0,s.text.length)},
+  {propositionId:"narrow",scopeEvidence:ev(s,4,s.text.length)}
+ ];
+ const r=auditMultilingualPropositionOperators({snapshot:s,scopes});
+ assert.equal(r.pairs.length,2);
+ assert.deepEqual([...new Set(r.pairs.map(p=>p.propositionId))].sort(),["narrow","wide"]);
+ assert.ok(r.pairs.every(p=>p.semanticScope==="unresolved"));
+ assert.ok(r.pairs.every(p=>p.pairingBasis==="cartesian-cooccurrence-not-operator-pairing"));
+});

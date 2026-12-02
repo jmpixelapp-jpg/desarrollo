@@ -455,3 +455,7 @@ Orden de trabajo: contenido nuevo → comprobación mecánica → registro de pr
 ## Hito de contenido regional — OWN-REGIONAL-LEXICAL-67 (2026-12-01)
 
 Se publicó `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0.1.0.jsonl`: una entrada contextual original para cada una de las 67 etiquetas regionales adicionales. La entrada separa lema y forma observada y contiene glosa, categoría candidata y ejemplo en la lengua objetivo. Las etiquetas se compararon exactamente con el inventario regional existente. Es borrador asistido, no norma regional certificada, corpus empírico ni gold; revisión nativa, derechos y privacidad pendientes. No se integra a paquetes. Ficha: `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.
+
+## Ampliación regional — OWN-REGIONAL-DIALOGUE-NARRATIVE-134
+
+Se añadieron 67 registros, uno por tag regional, con dos unidades originales por registro: diálogo de dos turnos y micro-narrativa. Total 134 unidades de contenido contextual. El lote cubre exactamente las 67 etiquetas regionales existentes, permanece en borradores y no es corpus humano ni gold. Revisión competente, derechos y privacidad pendientes. Ficha: `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.

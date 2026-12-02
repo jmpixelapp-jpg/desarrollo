@@ -228,7 +228,19 @@ export interface NarrativeModuleDescriptor {
 function freezeLanguageSupport(
   value: NarrativeLanguageSupport
 ): NarrativeLanguageSupport {
-  if ("codes" in value) {
+  if (value.mode === "caller-declared-document-language") {
+    return Object.freeze({
+      mode: value.mode,
+      codes: Object.freeze([...value.codes])
+    });
+  }
+  if (value.mode === "caller-declared-source-language") {
+    return Object.freeze({
+      mode: value.mode,
+      codes: Object.freeze([...value.codes])
+    });
+  }
+  if (value.mode === "closed-lexical-inventory") {
     return Object.freeze({
       mode: value.mode,
       codes: Object.freeze([...value.codes])

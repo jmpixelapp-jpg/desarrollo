@@ -415,7 +415,7 @@ async function main() {
   }
   const result = await runAcquisition(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (result.status !== "acquired") process.exitCode = 1;
+  if (result.status !== "acquired" && result.status !== "dry-run") process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

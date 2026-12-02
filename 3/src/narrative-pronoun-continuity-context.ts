@@ -54,17 +54,38 @@ export function buildNarrativePronounContinuityContext(input: {
   const seenFindings = new Set<string>();
   const contexts = input.references.map(reference => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
+        typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
+        (reference.role !== "speaker" && reference.role !== "addressee") ||
         !reference.pronounEvidence || !Array.isArray(reference.candidates) ||
-        reference.resolutionStatus !== "not-confirmed") {
+        reference.resolutionStatus !== "not-confirmed" ||
+        !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
       throw new TypeError("La referencia pronominal no cumple el contrato del adaptador.");
     }
     if (seenFindings.has(reference.findingId)) throw new RangeError("La lista repite un hallazgo pronominal.");
+    const candidateIds = reference.candidates.map(candidate => {
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
+          candidate.entityKind !== "character" || !candidate.mentionEvidence ||
+          candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId ||
+          candidate.mentionEvidence.documentId !== reference.pronounEvidence.documentId ||
+          candidate.mentionEvidence.revision !== reference.pronounEvidence.revision ||
+          !Number.isSafeInteger(candidate.mentionEvidence.start) ||
+          !Number.isSafeInteger(candidate.mentionEvidence.end) ||
+          candidate.mentionEvidence.start < 0 ||
+          candidate.mentionEvidence.end <= candidate.mentionEvidence.start ||
+          typeof candidate.mentionEvidence.excerpt !== "string" ||
+          !candidate.mentionEvidence.excerpt.trim()) {
+        throw new RangeError("El candidato y el pronombre deben pertenecer al mismo documento y revisión y ser personajes con evidencia válida.");
+      }
+      return candidate.entityId;
+    });
+    if (new Set(candidateIds).size !== candidateIds.length ||
+        (reference.candidateStatus === "single-candidate" && candidateIds.length !== 1) ||
+        (reference.candidateStatus === "ambiguous" && candidateIds.length < 2) ||
+        (reference.candidateStatus === "unresolved" && candidateIds.length !== 0)) {
+      throw new RangeError("candidateStatus no coincide con la cantidad o unicidad de candidatos.");
+    }
     seenFindings.add(reference.findingId);
     const candidates = reference.candidates.map(candidate => {
-      if (candidate.entityKind !== "character" || !candidate.mentionEvidence ||
-          candidate.mentionEvidence.projectId !== reference.pronounEvidence.projectId) {
-        throw new RangeError("El candidato y el pronombre deben pertenecer al mismo proyecto y ser personajes.");
-      }
       const group = recurring.get(candidate.entityId);
       const exactOccurrence = group?.occurrences.some(occurrence =>
         occurrence.documentId === candidate.mentionEvidence.documentId &&

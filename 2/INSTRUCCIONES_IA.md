@@ -572,3 +572,13 @@ Son datos QA originales AI-assisted, no corpus humano/gold; el intake productivo
 ## 46. Continuidad DATA-45 — intake local y autónomo en Área 2
 
 El catálogo `data/source-corpus-intake/target-registry.json` define solo los 30 idiomas y 97 tags; no contiene corpus. `prepare:original-intake` y `audit:original-intake` deben usarlo por defecto, sin leer Área 1. Mantener `--area1-root` solo como compatibilidad. La prueba verifica los 194 slots y el informe vacío sin Área 1. La adquisición real continúa en 0 hasta recibir documentos originales con procedencia, derechos y revisión auténticos.
+
+## 16. Continuidad vigente DATA-46 — entrada directa de texto fuente (2026-12-02)
+
+La versión 0.12.97 añade `scripts/observe-source-text.mjs` y el comando `npm run observe:source-text`. La herramienta recibe UTF-8 local o stdin, valida idioma y variante con el catálogo propio 30/97, ejecuta `observeNarrativeSourceSurface` y emite métricas agregadas y SHA-256. Rechaza UTF-8 inválido/BOM; no altera ni persiste el manuscrito. Las superficies solo se exponen con `--include-spans`.
+
+**Límite explícito:** los 97 tags son validados, pero la extracción continúa usando las reglas del perfil base; no declarar soporte regional completo. Las pruebas de 30 idiomas son sintéticas y solo de comportamiento técnico. No son corpus humanos/gold. DATA-46 no cambia PROFILE-30, G-DATA-30 ni G-EXTRACT-30: estos últimos siguen 0/30 y la interpretación permanece bloqueada.
+
+**Siguiente trabajo P0:** obtener textos originales propios autorizados para cada lengua/variante y utilizar el CLI para medir brechas concretas. A partir de esas muestras, cerrar primero las fallas observables de adquisición (offsets, escrituras mixtas, grafemas, estructura, unidades, puntuación, citas y números), con pruebas por idioma y variante. Para QA, los fixtures deben quedar etiquetados como sintéticos; no crear autores, permisos, validaciones o gold ficticios. Cuando existan documentos humanos reales, ingresarlos al staging privado y completar verificación de autoría/derechos/privacidad y revisión competente. No abrir interpretación ni aumentar gates por la mera ejecución del CLI.
+
+**Evidencia y documentación:** consultar `docs/DATA_46_DIRECT_SOURCE_TEXT_ACQUISITION_CLI_0.1.0.md`, `ESTADO_FASE_2_DATOS_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`. Antes de declarar validación, revisar el resultado de GitHub Actions del HEAD que contiene código, pruebas y documentación; no atribuir el resultado de un commit anterior al HEAD actual.

@@ -112,7 +112,18 @@ jobs:
             catalogReportedTotal: result.catalogReportedTotal,
             apiItemsRead: result.apiItemCount,
             exactPackageMatches: result.exactMatchCount,
+            exactMatchLanguages: result.exactMatches.map((item) => ({
+              languageBase: item.languageBase,
+              locale: item.locale,
+              datasetId: item.datasetId
+            })),
             localeVariantsForReview: result.variantCandidateCount,
+            regionalCandidates: result.variantCandidates.map((item) => ({
+              languageBase: item.languageBase,
+              locale: item.locale,
+              matchKind: item.matchKind,
+              datasetId: item.datasetId
+            })),
             unmatchedTargetLanguages: result.unmatchedTargetLanguages,
             archiveDownloaded: result.downloadPerformed
           };

@@ -82,6 +82,8 @@ export function buildNarrativeWorkContext(input: {
     const snapshot=snapshots.get(documentId);
     if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
     const ids:string[]=[]; const reportEventById=new Map<string, NarrativeStorylineContextReport["events"][number]>(); const reportImpactIds=new Set<string>();
+    const reportTemporalById=new Map<string, NarrativeStorylineContextReport["temporalEdges"][number]>();
+    const reportCausalById=new Map<string, NarrativeStorylineContextReport["causalEdges"][number]>();
     const reportImpactById=new Map<string, NarrativeStorylineContextReport["characterImpacts"][number]>();
     for(const event of report.events){
       validId(event.eventId,"eventId");
@@ -93,7 +95,7 @@ export function buildNarrativeWorkContext(input: {
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){
       if(temporalIds.has(edge.relationId)) throw new RangeError("relationId temporal duplicado entre documentos.");
-      temporalIds.add(edge.relationId);
+      temporalIds.add(edge.relationId); reportTemporalById.set(edge.relationId,edge);
       const from=eventById.get(edge.fromEventId),to=eventById.get(edge.toEventId);
       if(!from||!to) throw new RangeError("Una relación temporal cruza documentos o apunta a un evento no inventariado; no se acepta como continuidad confirmada.");
       if(from.evidence.documentId!==documentId||to.evidence.documentId!==documentId) throw new RangeError("La relación temporal excede el ámbito documental de su reporte.");
@@ -101,7 +103,7 @@ export function buildNarrativeWorkContext(input: {
     }
     for(const edge of report.causalEdges){
       if(causalIds.has(edge.linkId)) throw new RangeError("linkId causal duplicado entre documentos.");
-      causalIds.add(edge.linkId);
+      causalIds.add(edge.linkId); reportCausalById.set(edge.linkId,edge);
       const cause=eventById.get(edge.causeEventId),effect=eventById.get(edge.effectEventId);
       if(!cause||!effect||cause.evidence.documentId!==documentId||effect.evidence.documentId!==documentId) throw new RangeError("Vínculo causal fuera del documento auditado.");
       validateEvidence(edge.evidence,snapshot,"causal evidence"); causalEdges.push(edge);
@@ -142,11 +144,43 @@ export function buildNarrativeWorkContext(input: {
         if(!character.cooccurringEventIds.includes(event.eventId))throw new RangeError("El índice del personaje no devuelve el evento que lo declara coocurrente.");
       }
     }
+    for(const event of report.events){
+      const indexes=[
+        ["incomingTemporalRelationIds",event.incomingTemporalRelationIds,"incoming-temporal"],
+        ["outgoingTemporalRelationIds",event.outgoingTemporalRelationIds,"outgoing-temporal"],
+        ["incomingCausalLinkIds",event.incomingCausalLinkIds,"incoming-causal"],
+        ["outgoingCausalLinkIds",event.outgoingCausalLinkIds,"outgoing-causal"],
+        ["impactIds",event.impactIds,"impact"]
+      ] as const;
+      for(const [field,values,kind] of indexes){
+        if(!Array.isArray(values))throw new TypeError(field+" debe ser una lista.");
+        const unique=new Set<string>();
+        for(const id of values){
+          validId(id,field);
+          if(unique.has(id))throw new RangeError(field+" contiene referencias duplicadas.");
+          unique.add(id);
+          if(kind==="incoming-temporal"){const edge=reportTemporalById.get(id);if(!edge||edge.toEventId!==event.eventId)throw new RangeError("El índice temporal entrante no coincide con las aristas del evento.");}
+          else if(kind==="outgoing-temporal"){const edge=reportTemporalById.get(id);if(!edge||edge.fromEventId!==event.eventId)throw new RangeError("El índice temporal saliente no coincide con las aristas del evento.");}
+          else if(kind==="incoming-causal"){const edge=reportCausalById.get(id);if(!edge||edge.effectEventId!==event.eventId)throw new RangeError("El índice causal entrante no coincide con las aristas del evento.");}
+          else if(kind==="outgoing-causal"){const edge=reportCausalById.get(id);if(!edge||edge.causeEventId!==event.eventId)throw new RangeError("El índice causal saliente no coincide con las aristas del evento.");}
+          else {const impact=reportImpactById.get(id);if(!impact||impact.eventId!==event.eventId)throw new RangeError("El índice de impactos del evento no coincide con sus impactos.");}
+        }
+      }
+    }
+    for(const edge of report.temporalEdges){
+      const from=reportEventById.get(edge.fromEventId),to=reportEventById.get(edge.toEventId);
+      if(!from?.outgoingTemporalRelationIds.includes(edge.relationId)||!to?.incomingTemporalRelationIds.includes(edge.relationId))throw new RangeError("La arista temporal no figura en los índices de entrada y salida de sus eventos.");
+    }
+    for(const edge of report.causalEdges){
+      const cause=reportEventById.get(edge.causeEventId),effect=reportEventById.get(edge.effectEventId);
+      if(!cause?.outgoingCausalLinkIds.includes(edge.linkId)||!effect?.incomingCausalLinkIds.includes(edge.linkId))throw new RangeError("La arista causal no figura en los índices de entrada y salida de sus eventos.");
+    }
     for(const impact of report.characterImpacts){
-      const source=reportCharacterById.get(impact.sourceCharacterId),target=reportCharacterById.get(impact.targetCharacterId);
+      const source=reportCharacterById.get(impact.sourceCharacterId),target=reportCharacterById.get(impact.targetCharacterId),event=reportEventById.get(impact.eventId);
       if(!source||!target)throw new RangeError("Un impacto referencia un personaje ausente del índice documental.");
       if(!source.sourceImpactIds.includes(impact.impactId))throw new RangeError("El impacto no figura en el índice fuente de su personaje.");
       if(!target.targetImpactIds.includes(impact.impactId))throw new RangeError("El impacto no figura en el índice destino de su personaje.");
+      if(!event?.impactIds.includes(impact.impactId))throw new RangeError("El impacto no figura en el índice de impactos de su evento.");
     }
   }
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");

@@ -1308,3 +1308,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Commits: implementación `5b88b277dd8309e84f48c07abd4b7096b4fd398e`; regresión `a89f45393f618077d74e1baf7643cff7b9d1dea6`.
 - CI de estos cambios pendiente.
 - La detección sigue siendo léxica: no interpreta cláusulas ni demuestra causalidad, aunque el lexema detectado sea causal en un contexto de ejemplo.
+
+
+## 2026-12-02 — anclaje bilateral de evidencia en relaciones entre cláusulas
+
+- Se endureció `auditMultilingualClauseRelations`: además de validar snapshot, revisión, proposiciones y conector opcional, ahora exige que el tramo de evidencia de la relación abarque los dos anclajes predicativos de los extremos relacionados.
+- Esto evita aceptar como evidencia de una relación entre dos proposiciones un fragmento local que solo documenta uno de los predicados. La regla valida cobertura textual, no la verdad de la etiqueta gramatical ni su interpretación semántica.
+- Se agregó una regresión negativa para una evidencia que cubre el primer predicado pero omite el segundo.
+- Commits: implementación `3c4abb402ade0b8217435b79d86f3b11712b8a50`; prueba `5fc75e95ad0e97d2740af14be1621f774c137b45`.
+- CI pendiente para estos commits.

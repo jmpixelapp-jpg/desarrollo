@@ -1,6 +1,6 @@
 # Índice operativo — Carpeta 3
 
-**Fase 3: COMPRENSIÓN-30.** Se abre tras las puertas RUNTIME-30 y DATA-30.
+**Fase 3: COMPRENSIÓN-30.** Desarrollo en paralelo desde ahora; integración y aceptación con datos reales tras RUNTIME-30 y DATA-30.
 
 ## Orden de lectura
 1. [Mandato operativo](INSTRUCCIONES_IA.md)

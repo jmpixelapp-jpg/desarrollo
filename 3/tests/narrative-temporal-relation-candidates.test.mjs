@@ -636,6 +636,49 @@ test("does not include future events among candidate temporal references",()=>{
  assert.ok(!relation.referenceEventCandidateIds.includes(report.eventCandidates[2].id));
 });
 
+test("classifies explicit after cues in event-bearing sentences across all 30 profiles",()=>{
+ const fixtures={
+  en:["Mara opened the door.","Mara left.","Later"],
+  zh:["她打开门。","她离开。","之后"],
+  es:["Mara abrió la puerta.","Mara salió.","más tarde"],
+  fr:["Mara ouvrit la porte.","Mara partit.","après"],
+  de:["Mara öffnete die Tür.","Mara ging.","danach"],
+  ru:["Он открыл дверь.","Он ушёл.","после"],
+  ja:["彼女はドアを開けた。","彼女は去った。","その後"],
+  pt:["Mara abriu a porta.","Mara partiu.","depois"],
+  it:["Mara aprì la porta.","Mara partì.","dopo"],
+  ar:["فتحت ليلى الباب.","غادرت ليلى.","بعد"],
+  ko:["그녀는 문을 열었다.","그녀는 떠났다.","그 후"],
+  nl:["Mara opende de deur.","Mara vertrok.","daarna"],
+  hi:["उसने दरवाज़ा खोला।","वह चली गई।","इसके बाद"],
+  bn:["সে দরজা খুলল।","সে চলে গেল।","পরে"],
+  ur:["اس نے دروازہ کھولا۔","وہ چلا۔","اس کے بعد"],
+  tr:["Mara kapıyı açtı.","Mara ayrıldı.","daha sonra"],
+  pl:["On otworzył drzwi.","On odszedł.","później"],
+  sv:["Mara öppnade dörren.","Mara lämnade.","efteråt"],
+  fa:["او در را بازکرد.","او رفت.","پس از آن"],
+  id:["Mara membuka pintu.","Mara pergi.","setelah itu"],
+  vi:["Mara mở cửa.","Mara rời.","sau đó"],
+  el:["Η Μάρα άνοιξε την πόρτα.","Η Μάρα έφυγε.","μετά"],
+  he:["הוא פתח את הדלת.","הוא עזב.","לאחר מכן"],
+  uk:["Він відкрив двері.","Він пішов.","після цього"],
+  ro:["Mara deschise ușa.","Mara plecă.","după aceea"],
+  cs:["On otevřel dveře.","On odešel.","poté"],
+  th:["เธอเปิดประตู.","เธอออก.","หลังจากนั้น"],
+  da:["Mara åbnede døren.","Mara forlod.","bagefter"],
+  no:["Han åpnet døren.","Han gikk.","etterpå"],
+  ta:["அவள் கதவைத் திறந்தாள்.","அவள் சென்றாள்.","அதன் பிறகு"]
+ };
+ assert.equal(Object.keys(fixtures).length,30);
+ for(const [language,[first,current,cue]] of Object.entries(fixtures)){
+  const report=analyze(first+" "+cue+" "+current,language);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
+  assert.equal(result.relations.length,1,language+" should link the event-bearing sentence");
+  assert.equal(result.relations[0].relation,"after",language+" should classify "+cue);
+  assert.ok(["candidate","ambiguous"].includes(result.relations[0].status),language+" should preserve a classified or explicitly ambiguous relation");
+ }
+});
+
 test("classifies explicit before cues in event-bearing sentences across all 30 profiles",()=>{
  const fixtures={
   en:["Mara opened the door.","Mara left.","Earlier"],

@@ -907,3 +907,15 @@
 - Commits: auditor `7d99b2a865031db0898a35ddc737bf54bc5527eb`; pruebas `977b0332779d5aaf802ceb8cc61f913aa7e81799`; documentación `72f79837c756d0ee942d20c8e295358fd4e7bf3a`.
 - No se ejecutaron tests, typecheck ni build. Los fixtures son sintéticos; no se afirma validación humana ni cobertura lingüística efectiva de 30 idiomas.
 - Siguiente prioridad: revisar los detectores léxicos de negación/modalidad para colisiones, homógrafos y contexto, manteniendo los resultados como candidatos hasta disponer de análisis lingüístico contextual.
+
+
+## 2026-12-02 — ambigüedad de categoría en pistas modales
+
+- Se identificó una colisión real del inventario: formas como `may` (inglés) y `puede` (español) figuran en más de una categoría modal y se emitían como candidatos separados sin una marca estructurada de ambigüedad.
+- `multilingual-modality-candidates.ts` ahora añade `categoryAmbiguity`: `cross-category-ambiguous` cuando el mismo tramo coincide con varias categorías, o `single-category-lexical-cue` cuando solo coincide con una categoría del inventario. Ninguna etiqueta significa interpretación confirmada.
+- `multilingual-proposition-cue-linker.ts` propaga esa marca al enlazar los candidatos con alcances proposicionales explícitos; no la elimina en la integración.
+- Pruebas sintéticas nuevas: ambigüedad para `may`, para `puede`, cue de obligación sin colisión y propagación de ambigüedad a través del linker.
+- Documentación nueva: `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- Commits: detector `7879a27fc35b4af8f43e71214963f46515dbbea2`; pruebas detector `758dfdd38dca0c909da203a55828692ffc629cbc`; documentación `fc40552619d5ccee0adb4c2e70c48b6ceb37fc88`; propagación `c7b7ea06f1eaf3fdeaa73f8b67c7eae892511b6f`; prueba linker `6eb7e46957d7dac44ed2b0fee028467f035567cc`.
+- No se ejecutaron tests, typecheck ni build. Fixtures sintéticos; no demuestran validación humana ni comprensión efectiva de 30 idiomas.
+- Siguiente prioridad: corregir el inventario y la tokenización de pistas con usos funcionales múltiples, empezando por marcadores de negación ambiguos (p. ej. español `no` como respuesta discursiva y francés `ne` en construcciones elípticas) y formas dependientes de morfología.

@@ -65,3 +65,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [DATA-50 — comparación Unicode canónica sin reescritura](docs/DATA_50_CANONICAL_UNICODE_ORTHOGRAPHIC_MATCHING_0.1.0.md) — compara formas precompuestas/descompuestas mediante NFC temporal, conserva intactos bytes y texto y devuelve solo puntos de código numéricos.
 - [DATA-51 — informe operativo de brechas de adquisición original](docs/DATA_51_ORIGINAL_SOURCE_ACQUISITION_COVERAGE_REPORT_0.1.0.md) — resume 30 idiomas, 97 variantes y 194 slots, con acción siguiente por idioma/variante/familia, sin exponer manuscritos.
+- [DATA-52 — adquisición de superficie multilingüe desde el DAG](docs/DATA_52_DAG_SOURCE_SURFACE_ACQUISITION_30_LANGUAGES_0.1.0.md) — conecta perfiles base 30/30 y siete capas de observación al registry/handler/artefacto del runtime, con spans UTF-16 y estados parciales explícitos.

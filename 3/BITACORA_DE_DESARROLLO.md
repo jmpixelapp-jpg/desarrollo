@@ -187,3 +187,11 @@
 - Se rechazan índices de oración duplicados, acontecimientos mal formados e identificadores de acontecimiento repetidos, para evitar enlaces ambiguos o evidencia desacoplada del texto fuente.
 - Se añadieron regresiones sintéticas para evidencia de acontecimiento alterada y colisión de identificadores. Se mantiene la abstención semántica: coocurrencia no asigna agente, paciente ni correferencia.
 - Validación local/CI de estos cambios: pendiente; no se declara aprobada.
+
+
+## 2026-12-01 — unicidad de referencias pronominales adaptadas
+
+- Se reforzó `narrative-pronoun-antecedent-adapter.ts` para rechazar identificadores de hallazgo repetidos dentro de una misma respuesta y rangos pronominales duplicados en el mismo proyecto/documento/revisión.
+- Esta validación evita que dos registros compitan por representar la misma aparición textual o que un identificador repetido haga indistinguibles los hallazgos al consumir el resultado.
+- Se añadieron regresiones sintéticas para ambas colisiones. No se elige antecedente: los candidatos únicos siguen siendo no confirmados y los ambiguos/no resueltos se conservan.
+- Validación local/CI pendiente; no se declara aprobada.

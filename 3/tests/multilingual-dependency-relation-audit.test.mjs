@@ -26,3 +26,17 @@ test("rejects duplicate proposition IDs instead of silently selecting the last p
  const second={...frame(s),annotationId:"f2",participants:frame(s).participants.map((p,i)=>({...p,participantId:"second-"+i}))};
  assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations:[rel("r1","agent","subject")]}),/propositionId ambiguo/u);
 });
+test("counts participants within proposition scope and deduplicates repeated links",()=>{
+ const s=snap("Ana come pan.");
+ const first=frame(s);
+ const second={...frame(s),annotationId:"f2",propositionId:"p2"};
+ const relations=[
+  rel("r1","agent","subject"),
+  rel("r2","implicit","indirect-object"),
+  rel("r3","implicit","oblique"),
+  {...rel("r4","agent","subject"),propositionId:"p2"}
+ ];
+ const r=auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations});
+ assert.equal(r.counts.participantsLinked,3);
+ assert.equal(r.counts.unexpressedParticipantsLinked,1);
+});

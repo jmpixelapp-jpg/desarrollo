@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30: validates 254 original writings across 97 tags and runs every one through Area 2 acquisition.
+ * DATA-30: validates 388 original writings across 97 tags and runs every one through Area 2 acquisition.
  * The report stores metrics and hashes only; it never copies manuscript text or spans.
  */
 import { createHash } from "node:crypto";
@@ -15,15 +15,17 @@ const DATA_FILE = resolve(HERE, "../data/original-written-corpus-30/written-corp
 const DEFAULT_REPORT = resolve(HERE, "../reports/data30-written-corpus-acquisition.json");
 export const DATA30_LANGUAGES = Object.freeze(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
 export const DATA30_BASE_DOCUMENT_COUNT = 120;
-export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 134;
-export const DATA30_DOCUMENT_COUNT = 254;
+export const DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT = 268;
+export const DATA30_DOCUMENT_COUNT = 388;
 const GENRE_FAMILY = Object.freeze({
   "original-short-prose": "literary-corpus",
   "original-dialogue": "dialogue-corpus",
   "original-description": "literary-corpus",
   "original-letter": "literary-corpus",
   "original-variant-scene": "literary-corpus",
-  "original-variant-dialogue": "dialogue-corpus"
+  "original-variant-dialogue": "dialogue-corpus",
+  "original-variant-description": "literary-corpus",
+  "original-variant-letter": "literary-corpus"
 });
 const BASE_GENRES = Object.freeze(["original-short-prose","original-dialogue","original-description","original-letter"]);
 const SUPPORTED_GENRES = Object.freeze(Object.keys(GENRE_FAMILY));
@@ -44,7 +46,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     try { return JSON.parse(line); }
     catch { fail("JSON inválido en la línea " + (index + 1) + "."); }
   });
-  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 254 escritos.");
+  if (records.length !== DATA30_DOCUMENT_COUNT) fail("se esperaban exactamente 388 escritos.");
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
 
   const allowedLanguages = new Set(DATA30_LANGUAGES);
@@ -82,8 +84,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (record.variantTag === record.baseLanguage) {
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
-    } else if (!["original-variant-scene","original-variant-dialogue"].includes(record.genre)) {
-      fail("el tag regional requiere escena y diálogo originales: " + record.documentId);
+    } else if (!["original-variant-scene","original-variant-dialogue","original-variant-description","original-variant-letter"].includes(record.genre)) {
+      fail("el tag regional requiere cuatro géneros originales: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }
@@ -96,7 +98,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
 
   for (const [tag, count] of variantCoverage) {
     const target = targetCatalog.targets.find(item => item.languageTag === tag);
-    const expected = target && target.baseLanguage === tag ? 4 : 2;
+    const expected = 4;
     if (count !== expected) fail("cobertura de variante " + tag + ": se esperaba " + expected + " documento(s), encontrados " + count);
   }
 

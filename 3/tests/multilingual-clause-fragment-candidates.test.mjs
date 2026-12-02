@@ -46,3 +46,25 @@ test("keeps punctuation fragment hypotheses within the exact sentence unit",()=>
  assert.ok(candidate.leftFragment.start>=s.text.indexOf("Llegó"));
  assert.ok(candidate.rightFragment.end<=s.text.indexOf("Después."));
 });
+
+test("keeps connective-free fragment boundaries for one causal cue in each of the 30 target languages",()=>{
+ const samples=[
+  ["en","because"],["zh","因为"],["es","porque"],["fr","parce que"],["de","weil"],
+  ["ru","потому что"],["ja","ので"],["pt","porque"],["it","perché"],["ar","لأن"],
+  ["ko","왜냐하면"],["nl","omdat"],["hi","क्योंकि"],["bn","কারণ"],["ur","کیونکہ"],
+  ["tr","çünkü"],["pl","ponieważ"],["sv","eftersom"],["fa","چون"],["id","karena"],
+  ["vi","bởi vì"],["el","επειδή"],["he","כי"],["uk","тому що"],["ro","deoarece"],
+  ["cs","protože"],["th","เพราะ"],["da","fordi"],["no","fordi"],["ta","ஏனெனில்"]
+ ];
+ assert.equal(samples.length,30);
+ for(const [language,cue] of samples){
+  const s=snap(language,"X "+cue+" Y.");
+  const r=proposeMultilingualClauseFragments(s);
+  const found=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt===cue);
+  assert.ok(found,language+" should locate its fixture cue");
+  assert.equal(found.leftFragment?.excerpt,"X",language+" left fragment");
+  assert.equal(found.rightFragment?.excerpt,"Y",language+" right fragment");
+  assert.ok(!found.leftFragment?.excerpt.includes(cue),language+" left excludes cue");
+  assert.ok(!found.rightFragment?.excerpt.includes(cue),language+" right excludes cue");
+ }
+});

@@ -325,3 +325,12 @@ DATA-74 añade 97 terceras cartas originales de dos párrafos: 30 códigos base 
 El corpus alcanza 1.649 escritos únicos: 510 base y 1.139 regionales, diecisiete por tag; 1.358 literarios y 291 dialogales. El preparador consume doce shards, valida diecisiete escritos por tag y calcula `letterStructure` con 291 cartas, tres por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
 
 **CI DATA-74 confirmado:** run [46856163626](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46856163626), HEAD probado `19c1f6af82fe26438e5e5f0a11bec5e68c5ab901`: build/typecheck de Carpetas 2 y 3 success; suite Carpeta 2 1.034/1.034 pass; suite Carpeta 3 2.224/2.224 pass; integración real 2→3 16/16 pass. El observador procesó 1.649/1.649 completos, 0 parciales, 433.935 unidades, 1.649 textos únicos y 0 mismatches de escritura/dirección. `letterStructure` confirmó 291 cartas, tres por cada tag. El piloto `audit:assistant-corpus` de 291 muestras pasó, pero es independiente del corpus DATA-30. G-DATA-30/G-EXTRACT-30 no cambian ni se inicia interpretación.
+
+
+## DATA-75 — partes de incidencia originales para los 97 tags (2026-12-02)
+
+DATA-75 añade 97 partes de incidencia originales de dos párrafos: 30 códigos base y 67 variantes regionales. Los géneros son `original-incident-report` y `original-variant-incident-report`; la familia queda clasificada como `structured-report-corpus`. Cada registro tiene document ID y source ID propios, conserva idioma/tag/script/dirección y declara procedencia asistida por IA, no humana/no gold y sin contenido de terceros.
+
+El corpus previsto alcanza 1.746 escritos únicos: 540 base y 1.206 regionales, dieciocho por cada uno de los 97 tags. El preparador consume trece shards, exige dieciocho documentos por tag y añade `structuredReportStructure` con 97 partes, una por tag.
+
+**CI DATA-75:** pendiente de ejecución y comprobación tras los commits. Hasta entonces, 1.746 representa la cobertura estructural prevista, no una afirmación de adquisición integrada exitosa. Las puertas humanas, dialectales y gold no cambian.

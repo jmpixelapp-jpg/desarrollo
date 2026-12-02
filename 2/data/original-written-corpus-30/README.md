@@ -48,3 +48,8 @@ El recibo de preparación mide `paragraphCount` por documento y `longFormStructu
 ## Cobertura dialogal DATA-61
 
 Cada uno de los 97 tags tiene dos textos de diálogo independientes. El informe declara `dialogueStructure` con 194 documentos, mínimo y máximo de dos por tag y cobertura de 97/97 tags. La muestra adicional amplía la entrada de pruebas, pero no equivale a atribución validada de hablantes ni a corpus gold.
+
+
+## DATA-62 — presupuesto y cola en las 97 variantes
+
+La suite toma una narración larga de cada tag y ejecuta `acquireSourceText` con `maxCodePoints: 32`. Comprueba estado parcial, offset UTF-16 de inicio, cola literal conservada hasta el final, ausencia de superficies/texto fuente en el reporte y que no se corte un par sustituto. Es una prueba técnica del presupuesto; no añade contenido ni modifica límites por defecto.

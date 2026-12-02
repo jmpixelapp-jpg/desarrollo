@@ -165,3 +165,4 @@ export * from "./narrative-cross-document-identity-review.js";
 export * from "./narrative-identity-continuity.js";
 export * from "./narrative-cross-document-character-dossiers.js";
 export * from "./narrative-indirect-reference-continuity.js";
+export * from "./narrative-cross-document-reference-context.js";

@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import test from "node:test";
+import {DATA_URL,validateBatch} from "../scripts/verify-own-clarification-repair-60.mjs";
+const raw=await readFile(DATA_URL,"utf8");
+test("covers clarification and repair uptake in all 30 base languages",()=>assert.deepEqual(validateBatch(raw),{records:60,languages:30,clarifications:30,repairUptakes:30,uniqueIds:60}));
+test("rejects a missing record",()=>assert.throws(()=>validateBatch(raw.trimEnd().split(/\r?\n/u).slice(1).join("\n")),/expected 60 records/u));
+test("rejects duplicate identifiers",()=>{const a=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(a[1]);x.entryId=JSON.parse(a[0]).entryId;a[1]=JSON.stringify(x);assert.throws(()=>validateBatch(a.join("\n")),/duplicate IDs/u)});
+test("rejects package integration",()=>{const a=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(a[0]);x.packageIntegration=true;a[0]=JSON.stringify(x);assert.throws(()=>validateBatch(a.join("\n")),/true !== false/u)});
+test("rejects a corrupted sentence span",()=>{const a=raw.trimEnd().split(/\r?\n/u);const x=JSON.parse(a[0]);x.sentenceSpan.endUtf16--;a[0]=JSON.stringify(x);assert.throws(()=>validateBatch(a.join("\n")),/strictEqual/u)});

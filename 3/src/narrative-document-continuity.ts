@@ -189,6 +189,7 @@ export function analyzeNarrativeDocumentContinuity(
       "Cada grupo recurrente expone identityStatus upstream-id-unverified: el ID compartido procede del extractor y no demuestra que las menciones sean la misma persona.",
       "Una coincidencia de entityId entre documentos es una identidad upstream asumida para el análisis, no una correferencia demostrada por este módulo.",
       "Las formas literales distintas bajo un mismo entityId se exponen como multiple-forms-unverified; no se presumen alias válidos ni se fusionan o separan identidades a partir del texto superficial.",
+      "La variación de forma no demuestra identidad ni confirma alias entre personajes.",
       "Este contrato solo recibe fragmentos literales y metadatos de atribución; no contiene atributos semánticos de identidad (por ejemplo edad, parentesco o biografía), por lo que no puede confirmar contradicciones entre descripciones. La ausencia de variación literal tampoco demuestra identidad.",
       "Una forma distinta es una señal para revisión, no una contradicción semántica ni una prueba de alias; las menciones ambiguas permanecen excluidas del agrupamiento.",
       "Las menciones ambiguas se excluyen y no se usan para unir identidades.",

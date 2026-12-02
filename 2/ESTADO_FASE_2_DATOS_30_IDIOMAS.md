@@ -234,3 +234,7 @@ El shard DATA-65 es el tercero de la colección JSONL. El preparador 0.30.0 los 
 Los escritos son originales asistidos por IA, no humanos/no gold y sin terceros. No certifican dialectos ni calidad nativa. G-DATA-30/G-EXTRACT-30 y RUNTIME-30 permanecen sin cambios; interpretación bloqueada.
 
 **CI DATA-65:** pendiente.
+
+### DATA-65 — resultado de CI
+
+Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508): 776/776 documentos completos, 0 parciales, 188.640 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. Dos narraciones cortas y dos descripciones en 97/97 tags (194 de cada género); diálogos 194. Suite Área 2 **1.025/1.025 pass**, typecheck/build y auditoría QA 30/97 success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta. Los gates empíricos permanecen sin cambios y la interpretación sigue bloqueada.

@@ -80,6 +80,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     }
     sentences.set(sentence.index, sentence);
   }
+  const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));
   const sameSnapshot = (a: NarrativeEventCandidate["evidence"], b: NarrativeEventCandidate["evidence"]) =>
     a.projectId === b.projectId && a.documentId === b.documentId &&
     a.revision === b.revision;
@@ -87,7 +88,6 @@ export function identifyNarrativeTemporalRelationCandidates(
     Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
     e.start >= 0 && e.end > e.start && e.end <= sentencesTextLength &&
     typeof e.excerpt === "string";
-  const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));
   const events = [...report.eventCandidates].sort((a,b) =>
     a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end
   );

@@ -257,3 +257,12 @@
 - Se añadió una prueba sintética para rangos parcialmente solapados atribuidos a identidades diferentes.
 - Commits: motor `4b70e91`; prueba `aae8ece`.
 - Esta corrección reemplaza la afirmación anterior de que la protección estaba completa: ahora el cambio sí quedó aplicado al bloque de validación real. No se ha ejecutado la suite ni confirmado CI; la compilación todavía debe verificarse.
+
+
+## 2026-12-01 — negación y confianza de relaciones temporales
+
+- `narrative-temporal-relation-candidates.ts` ahora consulta las señales `negationSignals` de ambos acontecimientos vinculados. Si el acontecimiento de referencia o el actual contiene un marcador explícito de negación, la relación se conserva pero su estado pasa a `ambiguous`; no se presenta como acontecimiento afirmado.
+- Se documenta que el módulo no resuelve automáticamente el alcance de la negación. Esto es deliberadamente conservador: marcadores como `no` o `never` pueden negar el predicado, pero las construcciones complejas requieren análisis sintáctico adicional.
+- Se añadieron pruebas sintéticas para negación en el acontecimiento previo, negación en el acontecimiento actual y control positivo sin negación. Los ejemplos son originales y artificiales, no datos humanos ni evaluación lingüística externa.
+- Commits: motor `87ddef1`; pruebas `062e445` y ajuste de fixture inglés `7b22df3`.
+- Pendiente: ejecutar `npm test` en entorno Node >=22.13. No se afirma que las pruebas hayan pasado.

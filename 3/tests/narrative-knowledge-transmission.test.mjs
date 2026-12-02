@@ -4,10 +4,10 @@ import { auditNarrativeKnowledgeTransmissions } from "../dist/index.js";
 const a={projectId:"p",documentId:"d1",revision:1,language:"es",sourceFormat:"txt",text:"Luis conoce la clave. Luis se la cuenta a Ana."};
 const b={...a,documentId:"d2",text:"Ana recibe la clave."};
 const evidence=(s,q)=>{const start=s.text.indexOf(q);return {projectId:"p",documentId:s.documentId,revision:s.revision,start,end:start+q.length,excerpt:q};};
-const work={projectId:"p",characters:[{scopedCharacterId:"d1@1::luis",sourceCharacterId:"luis",documentId:"d1",revision:1},{scopedCharacterId:"d1@1::ana",sourceCharacterId:"ana",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::ana",sourceCharacterId:"ana",documentId:"d2",revision:1}]};
-const continuity={projectId:"p",groups:[{groupId:"luis",memberScopedCharacterIds:["d1@1::luis"],status:"unlinked"},{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity"}]};
-const bindings=[{scopedCharacterId:"d1@1::luis",continuityGroupId:"luis"},{scopedCharacterId:"d1@1::ana",continuityGroupId:"ana"},{scopedCharacterId:"d2@1::ana",continuityGroupId:"ana"}];
-const sourceBindings=[{documentId:"d1",revision:1,sourceId:"luis",scopedCharacterId:"d1@1::luis"}];
+const work={projectId:"p",characters:[{scopedCharacterId:"d1@1::luis",sourceCharacterId:"luis",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::luis",sourceCharacterId:"luis",documentId:"d2",revision:1},{scopedCharacterId:"d1@1::ana",sourceCharacterId:"ana",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::ana",sourceCharacterId:"ana",documentId:"d2",revision:1}]};
+const continuity={projectId:"p",groups:[{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis"],status:"reviewed-continuity"},{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"reviewed-continuity"}]};
+const bindings=[{scopedCharacterId:"d1@1::luis",continuityGroupId:"luis"},{scopedCharacterId:"d2@1::luis",continuityGroupId:"luis"},{scopedCharacterId:"d1@1::ana",continuityGroupId:"ana"},{scopedCharacterId:"d2@1::ana",continuityGroupId:"ana"}];
+const sourceBindings=[{documentId:"d2",revision:1,sourceId:"luis",scopedCharacterId:"d2@1::luis"}];
 const sourceEvent={eventId:"luis-learned",characterId:"luis",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:evidence(a,"Luis conoce la clave.")};
 const transfer={eventId:"ana-learned",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"acquired",epistemicKind:"fact",sourceId:"luis",evidence:evidence(b,"Ana recibe la clave.")};
 function run(events=[sourceEvent,transfer],more={}){return auditNarrativeKnowledgeTransmissions({work,continuity,snapshots:[a,b],documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],characterBindings:bindings,sourceBindings,events,...more});}

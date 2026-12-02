@@ -91,3 +91,8 @@ Workflow [#46808251300](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote base — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-possession-existential-60-v0.1.0.jsonl`: 30 predicaciones posesivas + 30 predicaciones existenciales, dos registros por cada idioma base. Ficha: `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`. Verificador: `npm run verify:possession-existential`. Estado: borradores propios asistidos; revisión nativa, derechos y privacidad pendientes; no corpus empírico humano, no gold, no integración.
+
+
+## Validación CI — OWN-BASE-POSSESSION-EXISTENTIAL-60
+
+Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): type-check/build Carpeta 1 PASS; suite Carpeta 1 **1200/1200 PASS**, tests del lote 881–884. Workflow global con fallos ajenos en Carpetas 2 y 3; se detallan en `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`.

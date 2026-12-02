@@ -598,3 +598,17 @@ Documentación: `docs/DATA_47_LOCAL_ORIGINAL_JSONL_INGESTION_CLI_0.1.0.md`. Cons
 ### Resultado CI DATA-47
 
 GitHub Actions del snapshot `9eceb498dec9ddc5f1725e9510cc21bd765e412e` (ejecución [46810475320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810475320)): Carpeta 2 typecheck/build aprobado, **992/992 tests** sin fallos y auditor 30/97 QA aprobado. La fase completa de integración no pasó porque Carpeta 3 presenta `TS1127` en `3/src/narrative-event-entity-linking.ts:38`; no tocar Carpeta 3 por ese fallo. G-DATA-30/G-EXTRACT-30 siguen 0/30 y la interpretación continúa bloqueada.
+
+## 18. Continuidad DATA-47.1 — persistencia de originales en staging privado
+
+El CLI JSONL ya puede hacer recepción persistente optativa con `--store-private-intake`. Flujo operativo:
+1. Preparar una vez el workspace: `npm --prefix 2 run prepare:original-intake`.
+2. Preparar un manifiesto y JSONL original para una sola variante/familia.
+3. Ejecutar `npm --prefix 2 run ingest:source-corpus-jsonl -- --manifest MANIFEST.json --input ORIGINAL.jsonl --store-private-intake`.
+4. Revisar el preflight y el slot resultante; ejecutar `npm --prefix 2 run audit:original-intake -- --project-id ID`.
+
+El modo de persistencia exige `resource.variantTags=[resource.languageTag]`, `resource.relativePath=corpora/<tag>/<family>.jsonl`, plan de workspace 30/97 compatible y slots `documents.jsonl` vacío, `resource.json` ausente y plantilla canónica. Escribe una sola vez; nunca reemplaza un slot poblado. Sin `--store-private-intake`, el CLI solo genera recibos y no guarda el corpus. El workspace predeterminado `2/.private-source-intake` es privado/ignorado por Git.
+
+Un slot con mínimos estructurales cumplidos pero `review.status=pending` queda `pending-human-review`, no aprobado. La auditoría no autentica autoría, derechos, personas ni firmas; las referencias del manifiesto deben corresponder a expedientes reales. No importar material asistido por IA como si fuera humano, no fabricar evidencia y no subir el contenido privado al repo.
+
+CI de Área 2 snapshot `f98180c56361efc4a8d442093a570cc169d723bd`: 993/993 pass; ver [run 46811599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46811599466). La matriz cubre los 97 tags, pero solo con fixtures sintéticos. G-DATA-30/G-EXTRACT-30 permanecen 0/30; fase de interpretación BLOQUEADA.

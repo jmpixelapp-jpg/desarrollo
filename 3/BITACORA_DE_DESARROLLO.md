@@ -1006,3 +1006,11 @@
 - Ambas deben conservar la expresión completa de permiso y no emitir por separado el fragmento inicial como otro candidato.
 - Se añadió un control chino: `可以` conserva las dos categorías en el mismo tramo porque se trata de una colisión real del inventario, no de una subcadena de una expresión más larga.
 - Las pruebas son fixtures sintéticos; no se ejecutaron localmente. Estado de CI pendiente de consulta.
+
+
+## 2026-12-02 — supresión de subcandidatos anidados
+
+- La auditoría del caso tailandés mostró que `ได้รับอนุญาต` contiene dos formas del inventario: `ได้` al inicio y `อนุญาต` más adelante. La regla previa solo suprimía subcandidatos con el mismo offset inicial y dejaba escapar `อนุญาต`.
+- Se generalizó la prioridad de expresión completa: un candidato se suprime si su tramo está completamente contenido en el tramo de una expresión léxica más larga. Se mantienen las colisiones de categorías sobre el mismo tramo y las pistas distintas y adyacentes.
+- Se añadieron dos pruebas sintéticas: supresión de ambas subcadenas tailandesas y conservación de `may` + `must` como pistas adyacentes independientes.
+- Motor y pruebas publicados; documentación, estado y bitácora actualizados. No se ejecutaron tests/build/typecheck. CI pendiente de consulta.

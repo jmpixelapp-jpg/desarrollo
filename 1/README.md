@@ -60,3 +60,8 @@ Workflow [#46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote base — reflexividad y causación (2026-12-02)
 
 Se añadieron 60 borradores originales en los 30 idiomas base: 30 ejemplos de eventos reflexivos y 30 construcciones causativas. Archivo: `data/own-language-packs/drafts/own-original-reflexive-causative-60-v0.1.0.jsonl`. Hay dos registros por idioma, con anotaciones UTF-16 y estados explícitos de borrador. Ver [ficha y límites](docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md). Verificador: `npm run verify:reflexive-causative`. La prevalidación de las filas y spans pasó durante la generación; CI y suite deben confirmarse por workflow.
+
+
+## CI del lote de reflexividad/causación — 2026-12-02
+
+Workflow [#46808251300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46808251300): type-check/build Carpeta 1 PASS y suite de Carpeta 1 **1196/1196 PASS**, incluidos los cuatro tests del lote (881–884). El workflow global falló por errores sintácticos en Carpeta 3, `3/src/narrative-event-entity-linking.ts:36`; no corresponde a esta tanda. Ver [ficha completa](docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md).

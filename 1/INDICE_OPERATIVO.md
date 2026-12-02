@@ -24,3 +24,7 @@ Proporcionar metadatos de idioma/escritura, segmentación, offsets, versión del
 
 ## Criterio de cierre
 RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga procesamiento integrado y pruebas específicas. La presencia de 30 manifiestos o recursos no es suficiente.
+
+## Continuidad de contenido regional — 2026-12-01
+
+Último lote publicado: `own-regional-lexical-variation-67-v0.1.0.jsonl` (67 entradas, 67 tags regionales, una por etiqueta). Próximo contenido: diálogos y micro-narrativas originales por tag, más paradigmas regionales candidatos. Consultar `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md` y no confundir contenido creado con validación humana ni DATA-30 aprobado.

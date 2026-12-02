@@ -1,6 +1,6 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 **Matriz operativa de Carpeta 2:** adquisición, perfiles, extracción de señales y datasets propios en 30 idiomas. La integración posterior con otras áreas no es condición de desarrollo.
-**Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.
+**Estado actual:** la matriz separa funcionamiento técnico del runtime (RUNTIME-30), disponibilidad de paquetes reales (G-DATA-30) y validación integral con corpus revisado (G-EXTRACT-30). Estar operativo en la capa de superficie no significa que un idioma esté validado lingüísticamente.
 
 ## 0. Prioridad P0 y seguimiento de las puertas 30/30
 

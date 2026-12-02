@@ -233,7 +233,11 @@ export function identifyNarrativeTemporalRelationCandidates(
     const current = bySentence.get(cue.sentenceIndex);
     if (!current) continue;
     eventIdsWithCue.add(current.id);
-    const prior = events.filter(event => event.sentenceIndex < current.sentenceIndex).at(-1);
+    const precedingEvents = events.filter(event => event.sentenceIndex < current.sentenceIndex);
+    // Se conserva el antecedente más cercano como referencia provisional,
+    // pero varios eventos previos impiden tratar esa elección como inequívoca.
+    const prior = precedingEvents.at(-1);
+    const competingReferenceEvents = precedingEvents.length > 1;
     if (!prior) {
       unresolvedCueCount += 1;
       continue;
@@ -260,7 +264,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     // Una relación temporal no convierte en hechos los predicados hipotéticos,
     // modales o interrogativos. Solo dos candidatos afirmativos pueden producir
     // una relación con estado candidate.
-    const isAmbiguous = relation === "unresolved" ||
+    const isAmbiguous = relation === "unresolved" || competingReferenceEvents ||
       prior.status !== "candidate" || current.status !== "candidate" ||
       hasNegatedPredicate;
     relations.push(Object.freeze({
@@ -280,7 +284,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     unresolvedCueCount,
     limitations: Object.freeze([
       "Solo se proponen relaciones cuando un marcador temporal explícito aparece en una oración con acontecimiento candidato y existe un acontecimiento anterior en el texto.",
-      "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología.",
+      "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología. Si existen varios acontecimientos previos, el más cercano se conserva solo como referencia provisional y la relación queda ambigua.",
       "Los marcadores ambiguos o con más de una lectura se conservan como unresolved y no se convierten en orden confirmado.",
       "La presencia de negación en cualquiera de los dos acontecimientos mantiene la relación temporal como ambigua; no se interpreta automáticamente el alcance de la negación.",
       "Si el acontecimiento previo o actual es ambiguo, hipotético, modal o interrogativo, la relación temporal nunca recibe estado candidate; se conserva como ambigua sin afirmar la ocurrencia de ninguno de los predicados.",

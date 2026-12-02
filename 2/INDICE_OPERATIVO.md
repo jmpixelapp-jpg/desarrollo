@@ -62,3 +62,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-48 — perfiles de adquisición conscientes de la variante](docs/DATA_48_VARIANT_AWARE_ACQUISITION_PROFILES_0.1.0.md) — identifica escritura/región, aplica señales simplificado/tradicional limitadas a ocho tags chinos y deja 89 tags explícitamente en fallback base.
 
 - [DATA-49 — señales ortográficas candidatas de adquisición en 30 idiomas](docs/DATA_49_ORTHOGRAPHIC_ACQUISITION_EVIDENCE_0.1.0.md) — 30 perfiles, 16 conjuntos candidatos y 14 perfiles de solo escritura; señales cautelosas sin exposición del manuscrito.
+
+- [DATA-50 — comparación Unicode canónica sin reescritura](docs/DATA_50_CANONICAL_UNICODE_ORTHOGRAPHIC_MATCHING_0.1.0.md) — compara formas precompuestas/descompuestas mediante NFC temporal, conserva intactos bytes y texto y devuelve solo puntos de código numéricos.

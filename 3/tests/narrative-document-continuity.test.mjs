@@ -129,7 +129,7 @@ test("rejects partially overlapping mention ranges across different identities",
     { entityId: "ana", start: 0 },
     { entityId: "other", start: 1 }
   ]);
-  assert.throws(() => run([entry]), /no pueden solaparse/u);
+  assert.throws(() => run([entry]), /solapados/u);
 });
 
 test("exposes different surface forms under one upstream ID without treating them as verified aliases", () => {

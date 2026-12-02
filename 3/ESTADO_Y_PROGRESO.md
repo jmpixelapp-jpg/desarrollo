@@ -431,3 +431,9 @@
 - El módulo temporal ahora comprueba que los índices de oración respeten el orden creciente de sus offsets de origen. Antes, un informe manipulado podía conservar evidencias individualmente válidas pero intercambiar su posición documental, haciendo que la selección de acontecimientos anteriores por índice contradijera el orden real de los offsets.
 - Se añadió una regresión sintética que altera la posición de la segunda oración y verifica que el informe se rechaza antes de generar relaciones temporales. No se exige continuidad de offsets, porque puede haber espacios o separadores entre oraciones.
 - Commits: motor `e35bea482373f636d3fd256040b548f8236d87bf`; prueba `d76358d0ed146bd1dd2329ecee7874cc190f6546`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — rechazo de evidencias de oración solapadas
+
+- Se endureció la validación de orden documental: además de exigir offsets iniciales crecientes según el índice de oración, ahora exige que la siguiente oración comience después del final de la anterior. Así se rechazan spans superpuestos que podrían asignar un mismo fragmento a dos oraciones y contaminar la selección de antecedentes temporales.
+- Se añadió una regresión sintética que construye dos evidencias de oración solapadas y comprueba que el informe se rechaza. Se permiten huecos entre oraciones; solo se prohíbe el solapamiento.
+- Commits: motor `324e2dd143d6abca2ab59c9fd6a4417b87655e60`; prueba `26bc991af83825db0dc66e234cd68544f9bb5302`. Pruebas no ejecutadas; CI no confirmado.

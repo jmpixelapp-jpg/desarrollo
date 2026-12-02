@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {integrateMultilingualPredicateFrames} from "../src/multilingual-proposition-frame-integration.js";
+import {integrateMultilingualPredicateFrames} from "../dist/multilingual-proposition-frame-integration.js";
 const fixtureOrigin="synthetic_test";
 function snap(text,language="es"){return {projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"};}
 function ev(s,a,b){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start:a,end:b,excerpt:s.text.slice(a,b)};}

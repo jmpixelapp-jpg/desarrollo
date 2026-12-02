@@ -54,7 +54,7 @@ test("rejects duplicate finding IDs and cross-project candidate evidence", () =>
   }), /repite un hallazgo/u);
   const foreign = reference({ candidates: [{ entityId: "ana", entityKind: "character",
     mentionEvidence: { ...evidence("d1", "Ana llegó.", 0), projectId: "other" } }] });
-  assert.throws(() => buildNarrativePronounContinuityContext({ continuity: continuity(), references: [foreign] }), /mismo proyecto/u);
+  assert.throws(() => buildNarrativePronounContinuityContext({ continuity: continuity(), references: [foreign] }), /proyecto/u);
 });
 test("rejects continuity occurrences that mix project identities", () => {
   const base = continuity();

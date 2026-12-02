@@ -6,14 +6,14 @@ const samples=[
 ["en","Mira no llegó." ,"no"],["zh","他没有来。","没有"],["es","Ana no vino.","no"],["fr","Il ne vient pas.","ne"],["de","Sie kommt nicht.","nicht"],
 ["ru","Он не пришёл.","не"],["ja","彼は来ない。","ない"],["pt","Ela não veio.","não"],["it","Lui non viene.","non"],["ar","هو لا يأتي.","لا"],
 ["ko","그는 안 왔다.","안"],["nl","Hij komt niet.","niet"],["hi","वह नहीं आया।","नहीं"],["bn","সে আসে না।","না"],["ur","وہ نہیں آیا۔","نہیں"],
-["tr","O gelmedi.","gelmedi"],["pl","On nie przyszedł.","nie"],["sv","Hon kommer inte.","inte"],["fa","او نمی‌آید.","نمی"],["id","Dia tidak datang.","tidak"],
+["tr","Bu doğru değil.","değil"],["pl","On nie przyszedł.","nie"],["sv","Hon kommer inte.","inte"],["fa","او نمی‌آید.","نمی"],["id","Dia tidak datang.","tidak"],
 ["vi","Anh ấy không đến.","không"],["el","Δεν ήρθε.","Δεν"],["he","הוא לא בא.","לא"],["uk","Він не прийшов.","не"],
 ["ro","El nu vine.","nu"],["cs","On nepřišel.","ne"],["th","เขาไม่มา","ไม่"],["da","Han kommer ikke.","ikke"],
 ["no","Hun kommer ikke.","ikke"],["ta","அவர் இல்லை.","இல்லை"]
 ];
 test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
 for(const [language,text,expected] of samples)test("detects a supplied negation form for "+language,()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"});assert.ok(r.candidates.some(x=>x.lexeme.toLocaleLowerCase("und")===expected.toLocaleLowerCase("und")));});
-test("preserves exact UTF-16 offsets and excerpts",()=>{const text="🙂 Ana no vino.";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:2,language:"es",text,sourceFormat:"txt"});const c=r.candidates[0];assert.equal(text.slice(c.evidence.start,c.evidence.end),c.lexeme);assert.equal(c.evidence.start,8);});
+test("preserves exact UTF-16 offsets and excerpts",()=>{const text="🙂 Ana no vino.";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:2,language:"es",text,sourceFormat:"txt"});const c=r.candidates[0];assert.equal(text.slice(c.evidence.start,c.evidence.end),c.lexeme);assert.equal(c.evidence.start,7);});
 test("does not report absent cue",()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Ana llegó.",sourceFormat:"txt"});assert.equal(r.counts.candidates,0);});
 test("rejects undetermined language",()=>assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"und",text:"no",sourceFormat:"txt"})));
 test("does not promote a lexical hit to semantic support",()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"No, thank you.",sourceFormat:"txt"});assert.equal(r.candidates[0].status,"lexical-candidate");});

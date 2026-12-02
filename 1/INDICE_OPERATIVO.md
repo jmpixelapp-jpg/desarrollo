@@ -161,3 +161,8 @@ Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## DATA-67 — nuevo lote base: condicionales y cláusulas relativas (2026-12-02)
 
 Se añadieron 60 borradores originales: 30 condicionales abiertos y 30 relativas restrictivas, uno de cada clase en cada uno de los 30 idiomas base. Archivo: `data/own-language-packs/drafts/own-original-conditional-relative-clauses-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_CONDITIONAL_RELATIVE_CLAUSES_60.md`. Verificador: `npm run verify:conditional-relative`; pruebas: `tests/own-conditional-relative-clauses-60.test.mjs`. Estados candidate y revisión nativa/derechos/privacidad pendientes; no es corpus humano, gold ni integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## DATA-68 — colocaciones originales en los 30 idiomas (2026-12-02)
+
+Se añadieron 60 oraciones candidatas: 30 colocaciones verbo–objeto sobre plegar un mapa y 30 colocaciones adjetivo–sustantivo sobre niebla densa, una de cada tipo en cada idioma base. Archivo: `data/own-language-packs/drafts/own-original-collocations-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_COLLOCATIONS_60.md`. Verificador: `npm run verify:collocations`; pruebas: `tests/own-collocations-60.test.mjs`. Se anotan componentes separados y orden superficial por offsets UTF-16. Los textos son borradores propios asistidos por IA; la frecuencia y preferencia local no se presuponen. Revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni paquete aprobado/integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.

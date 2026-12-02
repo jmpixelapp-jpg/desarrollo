@@ -117,3 +117,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Corpus: 485 documentos únicos; 97 narraciones largas, todas con tres párrafos.
 - Ejecutor: cinco documentos por tag y métricas `paragraphCount` / `longFormStructure`.
 - Paquete Área 2: 0.25.0; CI pendiente de confirmación.
+
+
+## DATA-61 — segunda muestra dialogal en los 97 tags
+- [Ficha DATA-61](docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md): 97 diálogos originales independientes, uno por tag.
+- Corpus: 582 escritos únicos, seis por tag (cuatro literarios y dos dialogales); 180 base + 402 regionales.
+- Ejecutor: reporte `dialogueStructure` para comprobar 194 diálogos y 97/97 tags con dos muestras.
+- Paquete Área 2: 0.26.0; CI pendiente de confirmación.

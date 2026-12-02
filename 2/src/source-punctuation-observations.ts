@@ -6,6 +6,7 @@ export type NarrativePunctuationSnapshot = SourceDocumentSnapshot;
 
 export type SourcePunctuationRole =
   | "sentence-terminal"
+  | "section-boundary"
   | "interrogative"
   | "separator"
   | "quotation-open"
@@ -37,7 +38,7 @@ export interface SourcePunctuationObservationOptions {
 
 export interface SourcePunctuationObservationResult {
   readonly extractor: "narrative-intelligence/source-punctuation-observations";
-  readonly version: "0.1.0";
+  readonly version: "0.1.1";
   readonly algorithm: "project-explicit-punctuation-map-2026-12";
   readonly projectId: string;
   readonly documentId: string;
@@ -110,8 +111,8 @@ const PUNCTUATION_RULES: readonly PunctuationRule[] = Object.freeze([
   { codePoint: 0x07f9, role: "separator" },
   { codePoint: 0x0964, role: "sentence-terminal" },
   { codePoint: 0x0e4f, role: "other-mark" },
-  { codePoint: 0x0e5a, role: "other-mark" },
-  { codePoint: 0x0e5b, role: "other-mark" },
+  { codePoint: 0x0e5a, role: "section-boundary" },
+  { codePoint: 0x0e5b, role: "section-boundary" },
   { codePoint: 0x0f0d, role: "sentence-terminal" },
   { codePoint: 0x0f0e, role: "sentence-terminal" },
   { codePoint: 0x0f0f, role: "sentence-terminal" },
@@ -272,12 +273,12 @@ const RULE_BY_CODE_POINT: ReadonlyMap<number, SourcePunctuationRole> = new Map(
 );
 
 const ROLE_NAMES: readonly SourcePunctuationRole[] = Object.freeze([
-  "sentence-terminal", "interrogative", "separator", "quotation-open",
+  "sentence-terminal", "section-boundary", "interrogative", "separator", "quotation-open",
   "quotation-close", "quotation-ambiguous", "bracket-open", "bracket-close",
   "dash", "ellipsis", "slash", "other-mark"
 ]);
 
-export const SOURCE_PUNCTUATION_OBSERVATIONS_VERSION = "0.1.0" as const;
+export const SOURCE_PUNCTUATION_OBSERVATIONS_VERSION = "0.1.1" as const;
 export const DEFAULT_MAX_SOURCE_PUNCTUATION_TEXT_UNITS = 2_000_000;
 export const MAX_SOURCE_PUNCTUATION_TEXT_UNITS = 2_000_000;
 export const DEFAULT_MAX_SOURCE_PUNCTUATION_CODE_POINTS = 500_000;
@@ -321,6 +322,7 @@ function readLimit(
 function emptyRoleCounts(): Record<SourcePunctuationRole, number> {
   return {
     "sentence-terminal": 0,
+    "section-boundary": 0,
     interrogative: 0,
     separator: 0,
     "quotation-open": 0,

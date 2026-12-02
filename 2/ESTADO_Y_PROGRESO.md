@@ -1974,3 +1974,12 @@ GitHub Actions [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/action
 - Auditoría QA asistida de 30 idiomas / 97 variantes: success.
 
 La ejecución global terminó failure porque las pruebas de `3/` y la integración 2–3 fallaron. Esa carpeta no fue modificada en esta tarea. El resultado confirma únicamente la aceptación independiente de Área 2. DATA-48 no recibe ni inventa corpus narrativo humano; G-DATA-30 y G-EXTRACT-30 continúan 0/30 y la interpretación sigue bloqueada.
+
+### Revalidación final DATA-48 — paquete 0.13.0
+
+Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46813032989), snapshot `c5ac80f8b9a4bead15b5d44a1ed453ec7c66927c`:
+- Carpeta 2 typecheck/build: success.
+- Carpeta 2 suite completa: success.
+- Auditoría QA 30 idiomas / 97 variantes: success.
+
+La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.

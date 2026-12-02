@@ -328,3 +328,10 @@
 - La regla detecta una colisión de identidad en la evidencia de origen; no elige cuál identidad es correcta ni transforma el hallazgo en una resolución.
 - Se incorporó un caso sintético original que reproduce la colisión. Commits: `3006548` (motor) y `c9a533b` (regresión).
 - Pruebas locales y CI pendientes de ejecución/verificación.
+
+
+## 2026-12-02 — controles de integridad en contexto pronominal de acontecimientos
+
+- El consumidor de contexto de acontecimientos ahora no confía ciegamente en las referencias que recibe: vuelve a comprobar cardinalidad/estado, rol, evidencia de mención del mismo snapshot y coincidencia entre fragmento y forma nominal.
+- La mención candidata debe preceder al pronombre en el texto. Esto es una condición estructural conservadora, no una prueba de antecedencia ni correferencia.
+- Se añadieron regresiones sintéticas para estados incompatibles con el número de candidatos y evidencia/formas alteradas. Commits: `ef729a8` (motor), `abbdd3d` (pruebas). Validación automatizada pendiente.

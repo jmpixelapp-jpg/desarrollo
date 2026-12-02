@@ -656,3 +656,10 @@ Esto no es adquisición empírica. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, c
 El auditor ahora conserva sourceId y SHA-256 de textos recuperables de líneas JSONL parseables antes de validar resource.json, hash/bytes o llamar al importador. Un recurso bloqueado por metadata ausente o hash incorrecto ya no puede ocultar las identidades que contenía y permitir que otra variante reutilice la fuente/texto. Los IDs/hashes permanecen en memoria; no se exponen. Se prueban ambos fallos con duplicados en un segundo tag. Paquete 0.12.83, preflight 0.9.0. Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
 
 No cambia adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI pendiente. La prioridad útil sigue siendo recibir originales internos propios, no más muestras sintéticas.
+
+
+## DATA-34 — registrar la puntuación en todas las salidas de adquisición (2026-12-01)
+
+La señal `punctuation` del observador conjunto debe mantenerse hasta los tres resultados del pipeline: recibo de lote, recibo de corpus JSONL y evaluación gold. La familia `punctuation-mark` cuenta spans por rol tipográfico, se agrega por variante y puede medirse con anotación gold exacta. Presupuestos por lote/documento deben propagar `partialFamilies` y estado parcial.
+
+No usar el número de signos para inferir normas o calidad. No sumar idiomas ni puertas por estas fixtures. Los expedientes técnicos DATA-34 registran implementaciones, límites y pruebas; la CI del commit de integración sigue siendo obligatoria. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30 integral, corpus humano 0, interpretación BLOQUEADA.

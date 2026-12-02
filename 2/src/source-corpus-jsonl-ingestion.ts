@@ -12,6 +12,8 @@ import {
   type SourceAcquisitionTrustStore
 } from "./source-acquisition-batch.js";
 import { sha256Bytes, sha256Utf8, utf8ByteLength } from "./sha256-utf8.js";
+import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
+  from "./source-punctuation-observations.js";
 
 export type SourceCorpusFamily = "literary-corpus" | "dialogue-corpus" | "gold-evaluation";
 export type SourceCorpusReviewStatus = "pending" | "approved" | "rejected";
@@ -54,6 +56,7 @@ export interface SourceCorpusJsonlIngestionOptions {
   readonly maxTotalTextUnits?: number;
   readonly maxCodePointsPerDocument?: number;
   readonly maxNumericCandidatesPerDocument?: number;
+  readonly maxPunctuationMarksPerDocument?: number;
 }
 
 export interface SourceCorpusDocumentReceipt {
@@ -97,7 +100,7 @@ export interface SourceCorpusVariantResult {
 
 export interface SourceCorpusJsonlIngestionResult {
   readonly ingestion: "narrative-intelligence/source-corpus-jsonl";
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly projectId: string;
   readonly baseLanguage: NarrativeLanguageCode;
   readonly resourceId: string;
@@ -374,7 +377,8 @@ function emptyFamilyCounts(): Record<SourceAcquisitionFamily, number> {
   return {
     "unicode-scalar":0,"script-run":0,grapheme:0,line:0,paragraph:0,
     "sentence-candidate":0,"line-break":0,"blank-line":0,"whitespace-gap":0,
-    "text-unit":0,"quote-span":0,"quote-open":0,"quote-delimiter":0,"numeric-sequence":0
+    "text-unit":0,"quote-span":0,"quote-open":0,"quote-delimiter":0,"numeric-sequence":0,
+    "punctuation-mark":0
   };
 }
 function countFamilies(result: ReturnType<typeof observeNarrativeSourceSurface>): Record<SourceAcquisitionFamily, number> {
@@ -392,7 +396,8 @@ function countFamilies(result: ReturnType<typeof observeNarrativeSourceSurface>)
     "quote-span":result.quoteBoundaries.quotedSpans.length,
     "quote-open":result.quoteBoundaries.openCandidates.length,
     "quote-delimiter":result.quoteBoundaries.delimiters.length,
-    "numeric-sequence":result.numericSequences.candidates.length
+    "numeric-sequence":result.numericSequences.candidates.length,
+    "punctuation-mark":result.punctuation.marks.length
   };
 }
 function partialFamilies(result: ReturnType<typeof observeNarrativeSourceSurface>, textLength: number): readonly SourceAcquisitionFamily[] {
@@ -407,6 +412,7 @@ function partialFamilies(result: ReturnType<typeof observeNarrativeSourceSurface
     partial.add("quote-span"); partial.add("quote-open"); partial.add("quote-delimiter");
   }
   if (result.numericSequences.status === "partial") partial.add("numeric-sequence");
+  if (result.punctuation.status === "partial") partial.add("punctuation-mark");
   return Object.freeze([...partial]);
 }
 
@@ -482,6 +488,8 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     "maxCodePointsPerDocument",1,250_000);
   const maxNumericCandidates = requiredInteger(input.maxNumericCandidatesPerDocument ?? 100_000,
     "maxNumericCandidatesPerDocument",1,250_000);
+  const maxPunctuationMarks = requiredInteger(input.maxPunctuationMarksPerDocument ?? DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
+    "maxPunctuationMarksPerDocument",1,MAX_SOURCE_PUNCTUATION_MARKS);
   const lines = input.jsonlText.split(String.fromCharCode(10));
   if (lines.length > maxDocuments + 1) throw new RangeError("JSONL excede el máximo de documentos.");
   const parsed: ParsedCorpusDocument[] = [];
@@ -539,7 +547,8 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     };
     const extraction = observeNarrativeSourceSurface(snapshot, {
       maxCodePoints,
-      maxNumericCandidates
+      maxNumericCandidates,
+      maxPunctuationMarks
     });
     receipts.push(Object.freeze({
       documentId: document.documentId,
@@ -607,7 +616,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     variants.some(item => !item.meetsStructuralMinimum);
   return Object.freeze({
     ingestion: "narrative-intelligence/source-corpus-jsonl",
-    version: "0.1.0",
+    version: "0.2.0",
     projectId,
     baseLanguage,
     resourceId: resource.resourceId,

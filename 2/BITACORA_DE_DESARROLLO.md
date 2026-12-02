@@ -3086,3 +3086,12 @@ Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 - **CI DATA-59:** run [46827030920](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46827030920) dejó typecheck/build de Área 2 en success y auditoría QA success, pero falló los dos tests DATA-59 por las expectativas regionales antiguas. El typecheck de Área 3 falló por separado; no se modificó esa carpeta.
 - **CI DATA-60:** pendiente al registrar esta entrada. No se declaran 485 extracciones completas hasta confirmar ejecución real.
 - **Procedencia:** escritos originales asistidos por IA; no humanos, no gold y sin contenido de terceros. Sin efecto sobre G-DATA-30/G-EXTRACT-30.
+
+
+### DATA-60 — resultado CI medido
+
+Run [46828799383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46828799383), HEAD `366240bd787b972ac66dced69619b249e328f063):
+- **Adquisición:** 30 idiomas / 97 variantes; 485 documentos únicos (150 base + 335 regionales); 485 completos; 0 parciales; 142.271 unidades procesadas; 0 mismatches de script y 0 mismatches de dirección.
+- **Área 2:** typecheck/build success; suite **1.021/1.021 pass, 0 fail**; auditoría QA 30/97 success.
+- **Workflow general:** failure por el typecheck/build independiente de Área 3. Por la dependencia del workflow, tests de Área 3 e integración 2→3 quedaron skipped. Ningún archivo de Área 3 fue editado en DATA-60.
+- **Conclusión de alcance:** adquisición técnica de los 485 documentos confirmada en Área 2. La clasificación de autoría sigue AI-assisted original/no humano/no gold; no se afirma certificación dialectal ni comprensión narrativa integral. Gates sin cambios.

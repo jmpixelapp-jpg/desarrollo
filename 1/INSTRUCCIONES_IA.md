@@ -343,3 +343,8 @@ Se publicó `own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 instrumen
 ## Continuidad de contenido — OWN-BASE-VOCATIVE-DIRECT-QUOTATION-60 (2026-12-02)
 
 Se publicó `own-original-vocative-direct-quotation-60-v0.1.0.jsonl`: 30 llamadas vocativas y 30 citas directas, dos registros por cada idioma base. Ficha `docs/OWN_ORIGINAL_VOCATIVE_DIRECT_QUOTATION_60.md`; verificador, cuatro pruebas y comando `npm run verify:vocative-direct-quotation`. Prevalidación de generación: 60 registros/IDs/oraciones, cobertura 30/30 y 210 spans UTF-16 exactos. No confundir estas citas con discurso indirecto ya cubierto, ni los vocativos con meras menciones de nombres. Borradores originales asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico, gold ni integración. Próxima continuación: auditar el inventario global antes de escoger dos fenómenos verdaderamente nuevos; mantener el foco en añadir ejemplos en cada idioma.
+
+
+## Continuidad de contenido — OWN-BASE-APOLOGY-GRATITUDE-60 (2026-12-02)
+
+Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la incidencia y compromiso de reparación y 30 agradecimientos por ayuda concreta, con dos por cada uno de los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_APOLOGY_GRATITUDE_60.md`; verificador, cuatro pruebas y comando `npm run verify:apology-gratitude`. Prevalidación local de generación: 60 IDs y oraciones únicas, cobertura 30/30 y 210 spans UTF-16 exactos. No son corpus humano, gold ni paquetes integrados; la revisión nativa/regional, derechos y privacidad siguen pendientes. Próxima continuación: revisar inventario y agregar dos fenómenos realmente no cubiertos, sin reutilizar disculpas ni agradecimientos como familias nuevas por simple cambio de nombre.

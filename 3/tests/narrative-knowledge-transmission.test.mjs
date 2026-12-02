@@ -19,3 +19,25 @@ test("exige binding explícito del emisor",()=>{assert.equal(run([transfer],{sou
 test("rechaza evidencia alterada",()=>{assert.throws(()=>run([{...sourceEvent,evidence:{...sourceEvent.evidence,excerpt:"inventado"}},transfer]),/snapshot/u);});
 
 test("no establece precedencia cuando emisor y transferencia tienen el mismo orden",()=>{const tied={...sourceEvent,eventId:"tied",characterId:"luis",chronologyOrder:2,evidence:evidence(b,"Ana recibe la clave.")};assert.equal(run([tied,transfer]).findings[0].status,"source-and-transfer-order-tied");});
+
+test("una adquisición ambigua más reciente impide confirmar una adquisición previa",()=>{
+ const newerAmbiguous={...sourceEvent,eventId:"luis-uncertain",chronologyOrder:2,status:"ambiguous",evidence:evidence(a,"Luis conoce la clave.")};
+ const r=run([sourceEvent,newerAmbiguous,transfer]);
+ assert.equal(r.findings[0].status,"ambiguous-source-acquisition");
+ assert.equal(r.findings[0].sourceAcquisitionEventId,"luis-uncertain");
+ assert.equal(r.counts.priorAcquisitions,0);
+ assert.equal(r.counts.ambiguous,1);
+});
+test("adquisiciones más recientes empatadas no se resuelven por orden de entrada",()=>{
+ const tied={...sourceEvent,eventId:"luis-tied",chronologyOrder:1,evidence:evidence(a,"Luis conoce la clave.")};
+ const r=run([sourceEvent,tied,transfer]);
+ assert.equal(r.findings[0].status,"source-acquisition-order-tied");
+ assert.equal(r.counts.priorAcquisitions,0);
+ assert.equal(r.counts.ambiguous,1);
+});
+test("una adquisición supported posterior a una ambigua más antigua puede confirmar la última observación",()=>{
+ const oldAmbiguous={...sourceEvent,eventId:"luis-old-uncertain",chronologyOrder:0,status:"ambiguous"};
+ const r=run([oldAmbiguous,sourceEvent,transfer]);
+ assert.equal(r.findings[0].status,"source-prior-acquisition-observed");
+ assert.equal(r.findings[0].sourceAcquisitionEventId,"luis-learned");
+});

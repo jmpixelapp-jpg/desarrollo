@@ -258,6 +258,7 @@ export async function importCommonVoice(options, dependencies = {}) {
         source: SOURCE_ID,
         sourceDataset: "Common Voice Scripted Speech",
         sourceRelease: options.release,
+        languageBase: options.languageBase,
         sourceLocale: options.locale,
         sourceLanguageCode: language.iso639_3,
         sourceDocumentationUrl: DATASET_DOCUMENTATION_URL,

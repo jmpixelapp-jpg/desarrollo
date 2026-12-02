@@ -46,9 +46,9 @@ Un texto redactado por IA es **contenido original efectivamente producido para e
 
 ## 4. Próximo lote concreto
 
-**Último lote publicado:** `OWN-BASE-AGREEMENT-ORDER-60`, 60 registros nuevos para los 30 idiomas base: 30 patrones de concordancia/invariancia y 30 patrones de orden de constituyentes. Archivo `data/own-language-packs/drafts/own-original-agreement-order-60-v0.1.0.jsonl`; commit `464d2a8de6e38941ea40bdceaba9389db27d3efb`. Verificación sobre `main`: 60 filas, 60 IDs únicos, dos por idioma, 30 por clase, cero errores en spans UTF-16 o secuencias lineales, 80936 bytes UTF-8 y SHA-256 `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`. Ficha: `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.
+**Último lote publicado:** `OWN-BASE-NEGATION-INTERROGATIVE-60`, 60 registros para los 30 idiomas base: 30 ejemplos de negación y 30 preguntas polares. Archivo `data/own-language-packs/drafts/own-original-negation-interrogative-60-v0.1.0.jsonl`; commit final de datos `9aaf6f34352bd52a8a0353c3087df7352c6d4d09`. Verificación sobre `main`: 60 filas, 60 IDs únicos, dos por idioma, 30 por clase, cero errores en spans UTF-16/procedencia/notas en español, 82738 bytes UTF-8 y SHA-256 `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`. Ficha: `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.
 
-**Siguiente lote de contenido recomendado:** crear 60 ejemplos originales para los 30 idiomas sobre negación e interrogación (un ejemplo de cada clase por idioma), con alcance de negación, partícula/auxiliar o estrategia negativa; y tipo de pregunta, marcador interrogativo o estrategia de pregunta. No suponer que todas las lenguas usan inversión, signos escritos o partículas equivalentes. Conservar spans UTF-16 y mantener las anotaciones como candidatas hasta revisión competente.
+**Siguiente lote recomendado:** crear 60 ejemplos originales para los 30 idiomas sobre voz/diátesis (activa, pasiva, media, antipasiva o estrategias impersonales/perifrásticas según corresponda) y modalidad (posibilidad, obligación o prohibición), uno de cada clase por idioma. No imponer voz pasiva morfológica a lenguas que expresan el mismo contraste por otros medios; marcar estrategias candidatas y conservar spans UTF-16.
 
 ## 5. Requisitos de trazabilidad por lote
 

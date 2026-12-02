@@ -29,3 +29,15 @@ La verificación comprueba 60 filas, 30/30 idiomas, un par por marco semántico 
 ## Límites
 
 Los textos son borradores originales asistidos por IA, redactados directamente en cada lengua, no traducciones ni contenido copiado. La naturalidad, la proximidad semántica y las preferencias de uso local requieren revisión por hablantes competentes. La sinonimia no se afirma como absoluta. Revisión humana, derechos y privacidad pendientes; no son corpus humano/empírico, gold, aprobados ni integrados. El lote suma únicamente CONTENIDO-30; no modifica DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## Resultado CI — OWN-BASE-LEXICAL-NEAR-SYNONYMY-60 (2026-12-02)
+
+Workflow [#46834006264](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46834006264), commit probado `0822c3ff1c88da68091065ffed0ab199bac2da24`:
+
+- Carpeta 1 type-check/build **PASS**; suite completa **1342/1342 PASS**.
+- Verificador DATA-66: 60 registros, 30/30 idiomas, 30 pares de inicio de viaje y 30 pares de finalización de informe, 120 oraciones alternativas; JSONL UTF-8 130.180 bytes; SHA-256 `6d90a863ea30f81c4ee2b01fb973559bfb253bf6b2c3eeb3c6f8321058c20725`.
+- Carpeta 2 build y suite **PASS**, 1023/1023; auditoría de paquetes lingüísticos, verificación de muestras base, ingesta local y QA 30/97 **PASS**.
+- Workflow global **FAILURE** por errores TypeScript de Carpeta 3, en módulos de auditoría de cláusulas/dependencias/predicados, modalidad/negación y evolución narrativa. Interpretación cruzada, suite F3 e integración omitidas; no se modificó esa área.
+
+La CI acredita integridad de estructura, spans, build y regresión de Carpeta 1; no sustituye la revisión de hablantes ni certifica sinonimia absoluta o naturalidad local. Derechos y privacidad también pendientes.

@@ -333,3 +333,33 @@ test("rejects non-canonical project, document, finding, and entity identifiers",
   paddedEntity.value.candidates[0].mention.entityId = " ana ";
   assert.throws(() => adapt(discovery([paddedEntity])), /identificador canónico/u);
 });
+
+
+test("rejects partially overlapping candidate mention evidence ranges", () => {
+  const item = finding("ambiguous", {
+    candidates: [
+      candidate("ana", "Ana", text.indexOf("Ana")),
+      candidate("eva", "na ", text.indexOf("Ana") + 1)
+    ]
+  });
+  item.value.candidates[1].mentionEvidence.excerpt = "na ";
+  item.value.candidates[1].mention.matchedForm = "na ";
+  item.value.candidates[1].distanceInUtf16 =
+    item.value.pronounEvidence.start - item.value.candidates[1].mentionEvidence.end;
+  item.evidence = [
+    ...item.value.candidates.map(x => x.mentionEvidence),
+    item.value.pronounEvidence
+  ];
+  assert.throws(() => adapt(discovery([item])), /solapadas/u);
+});
+
+test("rejects non-canonical project and document identifiers in the snapshot", () => {
+  assert.throws(() => adaptNarrativePronounAntecedents({
+    snapshot: { ...snapshot, projectId: " project-a " },
+    discovery: discovery([finding()])
+  }), /identificador canónico/u);
+  assert.throws(() => adaptNarrativePronounAntecedents({
+    snapshot: { ...snapshot, documentId: " chapter-a " },
+    discovery: discovery([finding()])
+  }), /identificador canónico/u);
+});

@@ -14,3 +14,23 @@ test("rejects word-internal English matches",()=>{const r=scanMultilingualVerbal
 test("retains exact source revision and immutable text",()=>{const s=snap("pt","Ela vai e escreve.");const original=s.text;const r=scanMultilingualVerbalFormCandidates(s);assert.equal(s.text,original);for(const c of r.candidates){assert.equal(c.evidence.revision,3);assert.equal(s.text.slice(c.evidence.start,c.evidence.end),c.evidence.excerpt);}});
 test("marks results as surface candidates, not predicates",()=>{const r=scanMultilingualVerbalFormCandidates(snap("de","Sie ist hier."));assert.ok(r.candidates.every(c=>c.status==="surface-form-candidate-not-predicate"));});
 test("rejects unsupported language and oversized text",()=>{assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("und","text")));assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("es","x".repeat(2_000_001))),/límite/u);});
+
+test("finds a language-specific verb form in each of the 30 target languages",()=>{
+ const samples=[
+  ["en","She is here.","is"],["zh","他去学校。","去"],["es","Ella es buena.","es"],
+  ["fr","Elle est ici.","est"],["de","Sie ist hier.","ist"],["ru","Он идёт домой.","идёт"],
+  ["ja","彼は行く。","行く"],["pt","Ela está aqui.","está"],["it","Lei è qui.","è"],
+  ["ar","هو يذهب.","يذهب"],["ko","그는 간다.","간다"],["nl","Hij is hier.","is"],
+  ["hi","वह जाता है।","जाता"],["bn","সে যায়।","যায়"],["ur","وہ جاتا ہے۔","جاتا"],
+  ["tr","O eve gider.","gider"],["pl","On jest tutaj.","jest"],["sv","Hon är här.","är"],
+  ["fa","او می‌رود.","می‌رود"],["id","Dia pergi.","pergi"],["vi","Anh đi.","đi"],
+  ["el","Αυτός είναι εδώ.","είναι"],["he","הוא הולך.","הולך"],["uk","Він іде.","іде"],
+  ["ro","El merge.","merge"],["cs","On jde.","jde"],["th","เขาไปบ้าน","ไป"],
+  ["da","Hun er her.","er"],["no","Han er her.","er"],["ta","அவன் செல்.","செல்"]
+ ];
+ for(const [language,text,lexeme] of samples){
+  const snapshot=snap(language,text),report=scanMultilingualVerbalFormCandidates(snapshot);
+  assert.ok(report.candidates.some(candidate=>candidate.lexeme===lexeme),language+" must find "+lexeme);
+  for(const candidate of report.candidates)assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
+ }
+});

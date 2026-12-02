@@ -20,6 +20,7 @@ export interface MultilingualEventFrameConcordanceReport {
  readonly concordances:readonly EventFrameParticipantConcordance[];
  readonly unmatchedEventParticipantIndexes:readonly number[];
  readonly unmatchedFrameParticipantIds:readonly string[];
+ readonly unmatchedFrameParticipantKeys:readonly string[];
  readonly ambiguousEventIds:readonly string[];
  readonly counts:Readonly<{concordances:number;eventParticipants:number;expressedFrameParticipants:number;unmatchedEventParticipants:number;unmatchedFrameParticipants:number;ambiguousConcordances:number;sameRoleLabels:number;differentRoleLabels:number;syntheticConcordances:number;humanAuthoredConcordances:number}>;
  readonly limitations:readonly string[];

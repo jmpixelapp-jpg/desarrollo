@@ -788,3 +788,9 @@
 - Se mantiene la exigencia de clasificación temporal y evidencia literal, pero se permite que el estado sea candidate o ambiguous. No se fuerza confianza cuando el candidato de acontecimiento no alcanza ese nivel.
 - La primera ejecución falló únicamente por la expectativa excesiva de estado en bengalí; se registra como corrección del test, no como validación aprobada.
 - Commit correctivo: 3d5e85fe60ebe596a23b49f11cd00a9e3d8b960f.
+
+### Control de orientación de eventos en matrices temporales
+
+- Se reforzaron las tres matrices multilingües (before, after y sequence-unspecified) para verificar también los identificadores: el acontecimiento de referencia debe ser el primero y el acontecimiento actual el segundo.
+- Se comprueba la lista completa de candidatos de referencia, evitando que una relación conserve la evidencia textual correcta pero intercambie silenciosamente los roles de los eventos.
+- Pruebas sintéticas; no equivalen a evaluación lingüística humana. Commit: 12253db14709606f1e4d9235d761eff147b27c5d.

@@ -3049,3 +3049,16 @@ Run [46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 - **Resultado CI 46824257164:** 97/97 tags con muestra, 187/187 extracciones completas, 0 parciales, 32.670 unidades procesadas, 0 mismatches de escritura/dirección, Área 2 1.021/1.021 tests pass, typecheck/build y auditoría QA 30/97 success. El workflow global falla por el build independiente de Área 3; no se modificó esa carpeta.
 - **Límite:** el estado significa muestra presente y procesada; no certifica dialecto, naturalidad ni cobertura gramatical integral.
 - **Siguiente prioridad:** producir más géneros y longitudes por cada uno de los 67 tags adicionales, y especializar la adquisición regional con evidencia de esas muestras.
+
+
+
+## 2026-12-02 — DATA-57: cuatro géneros por cada tag del catálogo
+
+- **Objetivo:** dar a todas las 97 variantes la misma variedad de géneros que los 30 idiomas base.
+- **Contenido añadido:** 134 escritos, una descripción y una carta/correspondencia para cada una de las 67 variantes regionales adicionales.
+- **Corpus:** 388 escritos únicos (120 base + 268 regionales). Cada tag tiene exactamente cuatro tipos: prosa/escena, diálogo, descripción y carta.
+- **Composición:** se redactó cada pieza directamente para el idioma/tag declarado; no se reetiquetó un texto base ni se tradujo una semilla común.
+- **Implementación:** el runner permite y exige los cuatro géneros por tag y procesa cada documento por `acquireSourceText`. Se actualizó el registro, el README, la matriz y el test integrado.
+- **Pruebas:** el test comprueba 388 registros, IDs/fuentes/cuerpos únicos, cuatro géneros por cada tag y resultado del observador para cada documento.
+- **CI:** pendiente en el momento de esta entrada. La bitácora se actualizará con cifras medidas, sin anticipar éxito.
+- **Próximo trabajo:** verificar la extracción de 388 escritos y ampliar la longitud/cantidad de documentos por variante con contrastes más profundos.

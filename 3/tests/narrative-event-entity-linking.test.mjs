@@ -138,6 +138,6 @@ test("rejects a report that mixes revisions even when each event matches its own
 test("exposes the exact basis and version of every event-entity link", () => {
  const result=linkNarrativeEventEntities({report,entityMentions:[mention("mara",0,4)]});
  assert.equal(result.links[0].linkBasis,"same-sentence-cooccurrence");
- assert.equal(result.version ?? "0.2.0","0.2.0");
+ assert.equal(result.version,"0.2.0");
  assert.ok(result.limitations.some(item=>item.includes("linkBasis identifica la única base")));
 });

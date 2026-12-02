@@ -37,6 +37,43 @@ function match(candidate:TextEvidence,scope:TextEvidence):ScopeMatchStatus{
  if(candidate.start<scope.end&&scope.start<candidate.end)return "intersects-scope-boundary";
  return "outside-scope";
 }
+
+interface IndexedPropositionScope {readonly scope:ExplicitPropositionScope;readonly index:number;readonly start:number;readonly end:number;}
+interface ScopeIntervalNode {
+ readonly center:number;
+ readonly byStart:readonly IndexedPropositionScope[];
+ readonly byEnd:readonly IndexedPropositionScope[];
+ readonly left?:ScopeIntervalNode;
+ readonly right?:ScopeIntervalNode;
+}
+function buildScopeIntervalTree(items:readonly IndexedPropositionScope[]):ScopeIntervalNode|undefined{
+ if(items.length===0)return undefined;
+ const centers=items.map(item=>(item.start+item.end)/2).sort((a,b)=>a-b);
+ const center=centers[Math.floor(centers.length/2)]!;
+ const left:IndexedPropositionScope[]=[],right:IndexedPropositionScope[]=[],crossing:IndexedPropositionScope[]=[];
+ for(const item of items){
+  if(item.end<=center)left.push(item);
+  else if(item.start>center)right.push(item);
+  else crossing.push(item);
+ }
+ if(crossing.length===0)throw new Error("Scope interval tree partition failed.");
+ return Object.freeze({center,byStart:Object.freeze([...crossing].sort((a,b)=>a.start-b.start||a.index-b.index)),
+  byEnd:Object.freeze([...crossing].sort((a,b)=>b.end-a.end||a.index-b.index)),
+  ...(left.length?{left:buildScopeIntervalTree(left)!}:{}),...(right.length?{right:buildScopeIntervalTree(right)!}:{})});
+}
+function findIntersectingScopes(node:ScopeIntervalNode|undefined,start:number,end:number,out:IndexedPropositionScope[]=[]):IndexedPropositionScope[]{
+ if(!node)return out;
+ if(end<=node.center){
+  for(const item of node.byStart){if(item.start>=end)break;if(item.end>start)out.push(item);}
+  findIntersectingScopes(node.left,start,end,out);
+ }else if(start>node.center){
+  for(const item of node.byEnd){if(item.end<=start)break;if(item.start<end)out.push(item);}
+  findIntersectingScopes(node.right,start,end,out);
+ }else{
+  for(const item of node.byStart){if(item.start>=end)break;out.push(item);}
+ }
+ return out;
+}
 /**
  * Vincula candidatos superficiales con alcances de proposición anotados explícitamente.
  * No crea proposiciones, no decide polaridad ni interpreta fuerza modal.
@@ -58,10 +95,14 @@ export function linkMultilingualCuesToPropositionScopes(input:{
   ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,cueMorphology:"not-applicable" as const,lexicalContextRisk:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
   ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,cueMorphology:c.cueMorphology,lexicalContextRisk:c.lexicalContextRisk,contextSignal:"not-applicable" as const,matchContext:c.matchContext}))
  ];
+ const indexedScopes=scopes.map((scope,index)=>({scope,index,start:scope.scopeEvidence.start,end:scope.scopeEvidence.end}));
+ const scopeIntervalTree=buildScopeIntervalTree(indexedScopes);
  const links:PropositionCueLink[]=[];
  let unmatched=0;
  for(const candidate of candidates){
-  const matching=scopes.map(scope=>({scope,status:match(candidate.evidence,scope.scopeEvidence)})).filter(x=>x.status!=="outside-scope");
+  const matching=findIntersectingScopes(scopeIntervalTree,candidate.evidence.start,candidate.evidence.end)
+   .sort((a,b)=>a.index-b.index)
+   .map(item=>({scope:item.scope,status:match(candidate.evidence,item.scope.scopeEvidence)}));
   if(matching.length===0){unmatched++;continue;}
   for(const item of matching)links.push(Object.freeze({linkId:candidate.id+":"+item.scope.propositionId,propositionId:item.scope.propositionId,
    kind:candidate.kind,lexeme:candidate.lexeme,evidence:Object.freeze({...candidate.evidence}),contextEvidence:Object.freeze({...candidate.contextEvidence}),

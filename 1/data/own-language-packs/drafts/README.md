@@ -365,3 +365,8 @@ Se incorporó `own-original-character-goal-decision-60-v0.1.0.jsonl`: 60 registr
 ## Evolución de confianza entre personajes (2026-12-02)
 
 Se incorporó `own-original-character-relationship-trust-evolution-60-v0.1.0.jsonl`: 60 eventos en 30 idiomas base, un vínculo profesional establecido y un debilitamiento posterior de confianza por idioma. La perspectiva está limitada a Niko; no se afirma reciprocidad. Ficha `docs/OWN_ORIGINAL_CHARACTER_RELATIONSHIP_TRUST_EVOLUTION_60.md`; comando `npm --prefix 1 run verify:character-relationship-trust`. Borradores IA, fuera de manifiestos activos y pendientes de revisión competente, derechos y privacidad.
+
+
+## Cambio temporal de roles narrativos (2026-12-02)
+
+Se añadió `own-original-character-role-change-60-v0.1.0.jsonl`: 60 registros para los 30 idiomas base, un rol inicial y una sustitución explícita por idioma. Cada pareja conserva `entityId` y `timelineId`, pero cambia `roleId` y enlaza el rol previo. Ficha `docs/OWN_ORIGINAL_CHARACTER_ROLE_CHANGE_60.md`; comando `npm --prefix 1 run verify:character-role-change`. Borradores candidatos IA, pendientes de revisión competente, derechos y privacidad, fuera de los manifiestos activos.

@@ -43,3 +43,10 @@ Todo el contenido DATA-67 es original asistido por IA: `humanAuthored:false`, `t
 ## Resultado de CI
 
 **Pendiente** al crear esta ficha. Se anotarán solamente los resultados confirmados por GitHub Actions para el HEAD que incluye los cinco shards, el preparador y las pruebas.
+
+
+## CI DATA-67 — resultado confirmado
+
+Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.
+
+El resultado valida la adquisición asistida por IA del proyecto; no equivale a corpus humano, certificación dialectal ni datos gold. G-DATA-30 y G-EXTRACT-30 permanecen sin cambios y la interpretación continúa bloqueada.

@@ -176,11 +176,17 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   assert.equal(catalog.projectTargetLanguageCount, 30);
   assert.equal(catalog.verifiedPackageMatchCount, 12);
   assert.equal(catalog.unverifiedTargetLanguageCount, 18);
+  assert.equal(catalog.downloadedPackageCount, 0);
   assert.equal(catalog.packages.length, 12);
+  const sourceRegistry = JSON.parse(await readFile(
+    new URL("../data/external-corpus/sources.json", import.meta.url), "utf8"
+  ));
+  const targetCodes = new Set(sourceRegistry.sources.find((item) => item.id === "tatoeba").languageCodes.map((item) => item.base));
   assert.equal(catalog.matchStatus, "catalog-verified-not-downloaded");
   const languages = new Set();
   for (const item of catalog.packages) {
     assert.ok(!languages.has(item.languageBase));
+    assert.ok(targetCodes.has(item.languageBase));
     languages.add(item.languageBase);
     assert.equal(item.locale, item.languageBase);
     assert.match(item.datasetId, /^[a-z0-9]{24}$/u);

@@ -23,12 +23,13 @@
 - [DATA-70: nota de campo original en los 97 tags](docs/DATA_70_ORIGINAL_FIELD_NOTES_97_TAGS.md)
 - [DATA-71: segunda narración extensa original en los 97 tags](docs/DATA_71_SECOND_LONG_FORM_ALL_97_TAGS.md)
 - [DATA-72: entrada de diario original para los 97 tags](docs/DATA_72_ORIGINAL_DIARY_ENTRIES_97_TAGS.md)
+- [DATA-73: segunda entrada de diario original para los 97 tags](docs/DATA_73_SECOND_DIARY_ENTRIES_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
 ## Estado DATA-30
 
-Cada tag tiene doce escritos literarios (tres narraciones cortas, tres descripciones, dos cartas, dos narraciones extensas, una nota de campo y una entrada de diario) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
+Cada tag tiene trece escritos literarios (tres narraciones cortas, tres descripciones, dos cartas, dos narraciones extensas, una nota de campo y dos entradas de diario) y tres diálogos originales, compuestos directamente en su idioma o variante declarada.
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
@@ -36,7 +37,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-72 validado:** 97 entradas de diario originales de dos párrafos, una por tag. Corpus de 1.455 escritos (450 base + 1.005 regionales), quince por tag. CI Carpeta 2: build/typecheck success, **1.032/1.032 pruebas pass** y auditoría QA 30/97 success; 1.455/1.455 completos, 0 parciales, 373.020 unidades y 0 discrepancias.
+**DATA-73 creado:** segunda entrada de diario original en 97/97 tags, dos párrafos por entrada. Corpus de 1.552 escritos (480 base + 1.072 regionales), dieciséis por tag. Preflight de unicidad, IDs y estructura aprobado; CI de integración pendiente.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 
@@ -44,3 +45,6 @@ CI DATA-71 #46849705222 validó el build y la suite de Carpeta 2 (1.031/1.031 pa
 
 
 DATA-72 está conectado a diez shards: 1.455 registros, 97 entradas de diario y una por tag. Build/typecheck, suite y auditoría QA 30/97 están pendientes de CI.
+
+
+El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97 textos únicos, 97 IDs de documento y 97 IDs de fuente nuevos, dos párrafos por entrada y cero colisiones con los 1.455 textos previos. No declarar procesamiento hasta CI.

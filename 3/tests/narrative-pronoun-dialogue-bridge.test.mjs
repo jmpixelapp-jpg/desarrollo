@@ -55,3 +55,20 @@ test("rejects cross-snapshot evidence and duplicate identifiers", () => {
   assert.throws(() => run([reference(), reference()]), /duplicada/u);
   assert.throws(() => run([reference()], [event(), event()]), /duplicada/u);
 });
+
+test("does not downgrade an ambiguous antecedent set to a single dialogue candidate", () => {
+  const ambiguous = reference({
+    candidateStatus: "ambiguous",
+    candidates: [{ entityId: "ana", entityKind: "character" }, { entityId: "other", entityKind: "character" }]
+  });
+  const result = run([ambiguous]);
+  assert.equal(result.matches[0].status, "ambiguous");
+  assert.equal(result.matches[0].participantCandidateMatch, true);
+  assert.deepEqual(result.matches[0].candidateEntityIds, ["ana", "other"]);
+});
+test("rejects candidate status inconsistent with candidate cardinality and mismatched pronoun evidence", () => {
+  assert.throws(() => run([reference({ candidateStatus: "ambiguous" })]), /candidateStatus/u);
+  assert.throws(() => run([reference({ candidateStatus: "unresolved" })]), /candidateStatus/u);
+  assert.throws(() => run([reference({ pronoun: "Ella" })]), /snapshot/u);
+  assert.throws(() => run([reference({ candidates: [{ entityId: "ana", entityKind: "location" }] })]), /personaje/u);
+});

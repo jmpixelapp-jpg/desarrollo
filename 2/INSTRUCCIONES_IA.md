@@ -1,3 +1,9 @@
+## ACTUALIZACIÓN DATA-78.1 — TATOEBA CC0 (2026-12-02)
+
+La fuente de incorporación más rápida aprobada es el export oficial `sentences_CC0.csv` de Tatoeba (CC0 1.0; campos id, ISO 639-3, texto, fecha). Ejecutar: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Descarga solo desde `downloads.tatoeba.org`, verifica HTTPS/host/tamaño/UTF-8, calcula SHA-256, filtra a los 30 idiomas, deduplica, prepara e inicia entrenamiento n-grama. Fuente, JSONL, modelo e informe quedan privados en `2/.private-training-corpus/`; jamás añadirlos a Git ni mezclar con DATA-30/QA/gold. El export general CC-BY no sustituye al fichero CC0. CI parser: Área 2→3 run 46873251214, Área 2 1.049/1.049, Área 3 2.241/2.241, integración 16/16. La descarga completa aún no está acreditada: ejecutar el comando desde máquina con Internet y registrar el informe real por idioma.
+
+---
+
 # ACTUALIZACIÓN PRIORITARIA — DATA-78: ENTRENAMIENTO AUXILIAR EXTERNO (2026-12-02)
 
 El propietario autorizó el uso de corpus externos solo para entrenamiento auxiliar; el código, importador, entrenador y puntuador permanecen propios. No utilizar código, APIs, dependencias ni modelos externos. Textos y modelos externos solo en `2/.private-training-corpus/`, excluidos de Git y separados de DATA-30.

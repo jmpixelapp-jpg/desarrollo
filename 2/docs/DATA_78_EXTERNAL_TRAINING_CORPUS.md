@@ -58,3 +58,8 @@ Workflow Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/
 
 
 La descarga directa Tatoeba requiere conexión de red desde el equipo que ejecuta el comando. El contenedor de esta sesión no resuelve DNS externo; por eso se integró la vía ejecutable y sus pruebas, sin afirmar que el corpus real ya fue importado.
+
+
+## DATA-78.1 — CI de la descarga y parser Tatoeba CC0
+
+CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214), SHA `8401b7a7466d59b7ceaf5b5f6bec8556fa6a7c48`: success; typecheck/build Área 2/3; Área 2 **1.049/1.049 pass**; auditoría QA 30/97 success; Área 3 **2.241/2.241 pass**; integración 2→3 **16/16 pass**. Se validó parser CC0 en en/cmn/ben, licencia, mapeo y rechazos. El archivo CC0 completo no se descargó desde esta sesión por bloqueo DNS; su descarga/entrenamiento real siguen pendientes en un equipo con red.

@@ -3399,3 +3399,12 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Comando nuevo: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Descarga desde host oficial, valida HTTPS/host, tamaño, UTF-8 y SHA-256, guarda fuente/JSONL/modelo solo en `.private-training-corpus/` y genera perfiles n-grama privados con holdout.
 - Pruebas nuevas: parser ISO-639-3 para inglés/mandarín/bengalí, licencia CC0, URL de origen, filas malformadas e IDs repetidos.
 - Limitación de esta sesión: el contenedor bloquea DNS externo; no se importó ni entrenó aún el archivo real. El comando permite hacerlo desde equipo con red; CI validará parser y flujo.
+
+
+## 2026-12-02 — DATA-78.1: validación CI de Tatoeba CC0 y vía de entrenamiento
+
+- Commit probado: `8401b7a7466d59b7ceaf5b5f6bec8556fa6a7c48` (Tatoeba CC0 parser, catálogo de test ampliado con bengalí).
+- CI Área 2→3 run [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214): **success**. Typecheck/build Área 2/3, suite Área 2 **1.049/1.049 pass**, auditoría QA 30/97, suite Área 3 **2.241/2.241 pass**, integración 2→3 **16/16 pass**.
+- La suite prueba el parser Tatoeba CC0 en inglés, mandarín y bengalí, conversión ISO-639-3, URL/ID de origen, CC0 y rechazo de filas malformadas/duplicadas. No se incorporó ningún texto externo al repositorio.
+- Estado del corpus externo real: **pendiente de ejecución en máquina con acceso de red**. Este entorno no resuelve DNS hacia `downloads.tatoeba.org`; el comando descargador está implementado y probado por fixtures, pero no se declara que el archivo completo ya se haya descargado o entrenado.
+- Comando: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. El informe resultante guarda URL final, bytes, SHA-256, recuentos por idioma, licencias, modelos y rutas privadas; textos y modelos nunca se versionan.

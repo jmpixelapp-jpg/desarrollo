@@ -68,3 +68,6 @@ CI DATA-78 — run Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/d
 
 
 Fuente externa adicional DATA-78: export oficial Tatoeba CC0, con descarga y entrenamiento privado mediante `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Solo `sentences_CC0.csv`, nunca el export general CC-BY.
+
+
+DATA-78.1 CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214): Área 2 1.049/1.049, Área 3 2.241/2.241, integración 16/16, typecheck/build y QA success. Parser Tatoeba CC0 probado; descarga y entrenamiento del archivo real pendientes de ejecutar con acceso de red.

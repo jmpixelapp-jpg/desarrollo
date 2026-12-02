@@ -117,3 +117,9 @@
 - Se añadió una prueba independiente para hindi que exige dos oraciones separadas por `।`, dos señales de acción y offsets de evidencia que reconstruyen exactamente el texto original.
 - Commits relevantes: `0cc7c707` (hebreo), `2a3539b9` (ucraniano), `573fe95f` (checo), `a114c63f` (regresión danda).
 - CI de Área 3 e integraciones para `573fe95f` estaba en ejecución al documentar; no se declara aprobada la matriz hasta que termine.
+
+
+## 2026-12-02 — fixture noruego
+
+- La matriz de simultaneidad encontró que el fixture noruego usaba `dro`, forma no declarada en el léxico inicial. Se sustituyó por `gikk`, forma explícita reconocida; el primer predicado usa `åpnet`, también declarado.
+- Commit: `84519f5b`. CI de Área 3 iniciada; resultado pendiente al registrar esta entrada. El ajuste es del fixture y no amplía el inventario morfológico noruego.

@@ -209,20 +209,21 @@
       "name": "Mozilla Common Voice",
       "kind": "validated-speech-transcript-corpus",
       "officialWebsite": "https://commonvoice.mozilla.org",
-      "purpose": "speech-recognition-and-acoustic-training-only",
+      "purpose": "spoken-language-transcript-model-training-only",
       "license": "CC0-1.0",
       "acquisitionMode": "owner-downloaded-local-train-tsv",
       "status": "importer-implemented; release-and-locale-package-must-be-verified-at-download",
       "audioIncluded": false,
       "notes": [
         "Common Voice datasets are accessed through Mozilla Data Collective; the operator must verify the exact package locale, release and CC0-1.0 license in the platform before importing.",
-        "Only the validated training partition train.tsv or train.tsv.gz is accepted; dev/test and non-training partitions are rejected.",
+        "Only the train.tsv or train.tsv.gz training partition is accepted; dev/test and non-training partitions are rejected.",
         "The import reads client_id only to validate the expected source schema, then discards it; it never persists speaker IDs, clip paths, audio or demographic columns.",
         "Mozilla's usage conditions prohibit attempting to identify Common Voice speakers; no linking, profiling, or re-identification is performed.",
-        "Transcripts are spoken-language data and must not be represented as literary prose or as complete coverage of any project language."
+        "Transcripts are spoken-language data and must not be represented as literary prose or as complete coverage of any project language.",
+        "The 27.0 clip TSV schema includes locale; the importer requires it and rejects rows whose locale differs from the explicitly confirmed package locale.",
+        "The published archive size includes MP3 audio; the importer only reads the local train TSV and never uses audio as a model input."
       ],
       "release": "Scripted Speech 27.0",
-      "releaseAnnouncementDate": "2026-09-18",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "officialDatasetDocumentation": "https://common-voice.github.io/common-voice-docs/en/datasets/",
       "downloadPlatform": "https://mozilladatacollective.com/",
@@ -233,7 +234,8 @@
       "inputColumnsRequired": [
         "client_id",
         "path",
-        "sentence"
+        "sentence",
+        "locale"
       ],
       "allowedPartitions": [
         "train"
@@ -246,7 +248,8 @@
         "other"
       ],
       "speakerIdentifiersRetained": false,
-      "demographicFieldsRetained": false
+      "demographicFieldsRetained": false,
+      "releasePublishedAt": "2026-09-17"
     }
   ]
 }

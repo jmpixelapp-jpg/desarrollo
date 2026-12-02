@@ -81,3 +81,13 @@ La prevalidación estructural sobre el archivo recuperado desde `main` dio 60 fi
 El lote declara `assistant-authored-original-draft`, redacción directa en la lengua objetivo, `translatedFrom: null`, `externalTextCopied: false` y `no-third-party-dataset-used`. La revisión por hablantes competentes, los derechos y la privacidad siguen pendientes. Estos registros **no son corpus humano/empírico, gold, traducción profesional ni validación nativa**. `packageIntegration: false`; no se modifican manifiestos ni recursos activos.
 
 La verificación de spans y cobertura no certifica naturalidad, semántica discursiva, orden de cláusulas, registro, dialecto ni exhaustividad. Todas las clasificaciones son candidatas y requieren revisión lingüística competente.
+
+
+## Validación CI reproducida
+
+CI [#46803023046](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803023046), commit probado `3c1838e67b9359f536506c8e2f335f6af617be59`:
+- Typecheck/build de Carpeta 1: **PASS**.
+- Suite completa de Carpeta 1: **1168/1168 PASS**, 0 fallos.
+- Pasaron los cuatro tests nuevos: cobertura 30/30, span UTF-16 alterado rechazado, ID duplicado rechazado y registro ausente rechazado.
+
+El workflow global terminó **FAILURE** porque el typecheck de Carpeta 3 falló; las pruebas e integración posteriores de esa área se omitieron. El resultado de Carpeta 1 sí es verde. Los datos continúan como borrador IA, con revisión nativa, derechos y privacidad pendientes.

@@ -14,6 +14,7 @@ import {
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
+import { assessSourceLanguageVariant } from "../dist/index.js";
 
 export const SOURCE_CORPUS_JSONL_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_CORPUS_JSONL_BYTES = 64 * 1024 * 1024;
@@ -544,6 +545,14 @@ export async function runSourceCorpusJsonlCli(argv = process.argv.slice(2), io =
     jsonlText
   };
   const ingestion = ingestSourceCorpusJsonlResource(input);
+  const variantAssessments = jsonlText.split(/\r?\n/u).filter(line => line.length > 0).map(line => {
+    const document = JSON.parse(line);
+    return Object.freeze({
+      documentId: document.documentId,
+      languageTag: document.variantTag,
+      assessment: assessSourceLanguageVariant(validated.baseLanguage, document.variantTag, document.text)
+    });
+  });
   const privateIntake = args.storePrivateIntake
     ? await persistOriginalSourceCorpusToIntake(validated, args.workspacePath)
     : null;
@@ -555,6 +564,7 @@ export async function runSourceCorpusJsonlCli(argv = process.argv.slice(2), io =
     sourceCorpusPersisted: privateIntake !== null,
     sourceFingerprintSha256: validated.resource.sha256,
     ...ingestion,
+    variantAssessments: Object.freeze(variantAssessments),
     ...(privateIntake ? { privateIntake } : {})
   };
   await writeReport(args.outputPath, JSON.stringify(report, null, args.pretty ? 2 : 0), io);

@@ -2096,3 +2096,10 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 Se añadió un test integrado que toma la narración larga de cada uno de los 97 tags y ejecuta `acquireSourceText` con `maxCodePoints: 32`. Por cada entrada exige `status: partial`, `unprocessedRange` hasta el final del texto, `processedTextUnits === unprocessedRange.start`, máximo 32 puntos de código, no exposición de texto/superficies, hash presente, cola literal preservada y límite que no corte un par sustituto UTF-16. Reutiliza corpus propio ya existente y catálogo local.
 
 Paquete 0.27.0. CI de DATA-62 pendiente; no se declara la regresión aprobada hasta ejecutar el workflow completo. Sin cambios al corpus, límites predeterminados ni gates; interpretación bloqueada.
+
+
+### DATA-62 — cierre CI de presupuesto reducido por variante
+
+Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276), HEAD de ejecución `77d6c5f2dba46f8d7e09f6cacffe0fabd33d43f8): Área 2 typecheck/build success; suite **1.022/1.022 pass, 0 fail**; auditoría QA 30/97 success. La regresión nueva recorrió las 97 narraciones largas con `maxCodePoints: 32` y aprobó estado parcial explícito, `unprocessedRange` hasta el final UTF-16, `processedTextUnits` igual al inicio de la cola, límite de 32 puntos de código, hash presente, reporte sin contenido fuente/superficies, cola literal intacta y frontera que no corta pares sustitutos.
+
+El workflow global terminó failure por el build independiente de Área 3; las pruebas de Área 3 y la integración se omitieron. No se modificó ninguna ruta fuera de `2/`. No se modificó el corpus DATA-61 (582 documentos); G-DATA-30 y G-EXTRACT-30 conservan su estado, y la interpretación sigue BLOQUEADA.

@@ -151,6 +151,7 @@ test("exposes the project identity even when no character recurs", () => {
     doc("single-document", "Una escena.", [])
   ]);
   assert.equal(result.projectId, "p");
+  assert.equal(result.version, "0.2.0");
   assert.deepEqual(result.recurringCharacters, []);
   assert.ok(Object.isFrozen(result));
 });

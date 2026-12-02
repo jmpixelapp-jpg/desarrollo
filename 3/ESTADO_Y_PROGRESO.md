@@ -123,3 +123,11 @@
 
 - La matriz de simultaneidad encontró que el fixture noruego usaba `dro`, forma no declarada en el léxico inicial. Se sustituyó por `gikk`, forma explícita reconocida; el primer predicado usa `åpnet`, también declarado.
 - Commit: `84519f5b`. CI de Área 3 iniciada; resultado pendiente al registrar esta entrada. El ajuste es del fixture y no amplía el inventario morfológico noruego.
+
+
+## 2026-12-02 — reconocimiento explícito de formas femeninas en tamil
+
+- La matriz de simultaneidad volvió a fallar en `ta`: el fixture usa `திறந்தாள்` y `சென்றாள்`, pero el léxico tamil solo declaraba las formas masculinas `திறந்தான்` y `சென்றான்`.
+- Se añadieron las dos formas femeninas al inventario de acciones tamil. Se agregó una prueba unitaria independiente que exige detectar ambas señales y verificar que los offsets UTF-16 recuperan exactamente la evidencia original.
+- Commits: `168c6e96` (léxico), `a602f721` (prueba). Esto amplía el reconocimiento explícito de dos formas; no equivale a análisis morfológico tamil general.
+- CI para `a602f721`: iniciada y pendiente al registrar esta entrada.

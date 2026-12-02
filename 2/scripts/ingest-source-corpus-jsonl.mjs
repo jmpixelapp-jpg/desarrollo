@@ -4,18 +4,22 @@
  * La API valida procedencia, derechos, privacidad, manifiesto y extracción;
  * el informe resultante no incluye texto literal ni persiste el corpus.
  */
-import { lstat, open, readFile, realpath, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { constants as fsConstants } from "node:fs";
+import { lstat, open, readFile, realpath, unlink } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ingestSourceCorpusJsonlResource,
   sha256Bytes
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
 
 export const SOURCE_CORPUS_JSONL_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_CORPUS_JSONL_BYTES = 64 * 1024 * 1024;
 export const MAX_SOURCE_CORPUS_MANIFEST_BYTES = 1024 * 1024;
+export const DEFAULT_PRIVATE_SOURCE_INTAKE_WORKSPACE =
+  resolve(dirname(fileURLToPath(import.meta.url)), "../.private-source-intake");
 
 const RESOURCE_TEMPLATE_KEYS = Object.freeze([
   "resourceId", "family", "relativePath", "languageTag", "variantTags",
@@ -41,6 +45,7 @@ const HELP = [
   "Uso:",
   "  npm run ingest:source-corpus-jsonl -- --manifest ./es-manifest.json --input ./es-corpus.jsonl --pretty",
   "  npm run ingest:source-corpus-jsonl -- --manifest ./ja-manifest.json --input ./ja-corpus.jsonl --output ./reports/ja-ingestion.json",
+  "  npm run ingest:source-corpus-jsonl -- --manifest ./es-MX-manifest.json --input ./es-MX.jsonl --store-private-intake",
   "",
   "Obligatorios:",
   "  --manifest PATH   Metadatos de recurso y alcance del idioma, en JSON.",
@@ -48,17 +53,20 @@ const HELP = [
   "",
   "Opcionales:",
   "  --output PATH     Guarda el informe JSON sin sobrescribir archivos existentes.",
+  "  --store-private-intake  Guarda los bytes originales en el slot privado 2/.private-source-intake.",
+  "  --workspace PATH  Workspace privado personalizado (solo con --store-private-intake).",
   "  --pretty          Indenta el informe.",
   "  --help            Muestra esta ayuda.",
   "",
   "El manifiesto declara idioma base, los tags objetivo completos y los metadatos",
   "del recurso. El CLI calcula SHA-256 y longitud de los bytes JSONL exactos.",
   "No crea autoría, permisos, revisión ni aprobación. Los recursos pending siguen pending.",
-  "El informe contiene recibos y métricas; no incluye textos ni persiste el corpus."
+  "Sin --store-private-intake solo analiza. Con esa opción guarda el JSONL original en un slot vacío",
+  "del workspace privado y ejecuta su preflight; el informe nunca contiene los textos."
 ].join("\n");
 
-const VALUE_OPTIONS = new Set(["--manifest", "--input", "--output"]);
-const BOOLEAN_OPTIONS = new Set(["--pretty", "--help"]);
+const VALUE_OPTIONS = new Set(["--manifest", "--input", "--output", "--workspace"]);
+const BOOLEAN_OPTIONS = new Set(["--pretty", "--help", "--store-private-intake"]);
 
 function isPlainRecord(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -179,11 +187,17 @@ export function parseSourceCorpusJsonlCliArguments(argv) {
     if (!Object.hasOwn(values, required)) throw new Error("Falta la opción obligatoria " + required + ".");
   }
   if (values["--manifest"] === "-") throw new Error("--manifest debe ser un archivo local, no stdin.");
+  const storePrivateIntake = flags.has("--store-private-intake");
+  if (Object.hasOwn(values, "--workspace") && !storePrivateIntake) {
+    throw new Error("--workspace solo se permite con --store-private-intake.");
+  }
   return Object.freeze({
     help: false,
     manifestPath: values["--manifest"],
     inputPath: values["--input"],
     outputPath: values["--output"] ?? null,
+    storePrivateIntake,
+    workspacePath: values["--workspace"] ?? DEFAULT_PRIVATE_SOURCE_INTAKE_WORKSPACE,
     pretty: flags.has("--pretty")
   });
 }
@@ -335,6 +349,179 @@ async function writeReport(outputPath, serialized, io) {
   finally { await handle.close(); }
 }
 
+function isWithinWorkspace(root, candidate) {
+  const relativePath = relative(root, candidate);
+  return relativePath === "" ||
+    (relativePath !== ".." && !relativePath.startsWith(".." + sep) && !isAbsolute(relativePath));
+}
+
+async function inspectWorkspacePath(root, relativePath, label, { allowMissing = false } = {}) {
+  const safe = validateRelativeResourcePath(relativePath);
+  const absolute = resolve(root, safe);
+  if (!isWithinWorkspace(root, absolute)) throw new Error(label + " sale del workspace privado.");
+  const segments = safe.split("/");
+  let cursor = root;
+  for (let index = 0; index < segments.length; index += 1) {
+    cursor = resolve(cursor, segments[index]);
+    let info;
+    try { info = await lstat(cursor); }
+    catch (error) {
+      if (allowMissing && index === segments.length - 1 && error?.code === "ENOENT") {
+        return Object.freeze({ path: absolute, exists: false });
+      }
+      throw error;
+    }
+    if (info.isSymbolicLink()) throw new Error(label + " no admite enlaces simbólicos.");
+    if (index < segments.length - 1 && !info.isDirectory()) {
+      throw new Error("Un componente de " + label + " no es un directorio.");
+    }
+    if (index === segments.length - 1 && !info.isFile()) {
+      throw new Error(label + " debe ser un archivo regular.");
+    }
+    const real = await realpath(cursor);
+    if (!isWithinWorkspace(root, real)) throw new Error(label + " resuelve fuera del workspace.");
+  }
+  return Object.freeze({ path: absolute, exists: true, info: await lstat(absolute) });
+}
+
+export async function persistOriginalSourceCorpusToIntake(validated, workspacePath = DEFAULT_PRIVATE_SOURCE_INTAKE_WORKSPACE) {
+  if (!validated || !validated.resource || !(validated.rawBytes instanceof Uint8Array)) {
+    throw new TypeError("La entrada validada y sus bytes originales son obligatorios.");
+  }
+  const { baseLanguage, projectId, resource } = validated;
+  const languageTag = resource.languageTag;
+  const family = resource.family;
+  if (resource.variantTags.length !== 1 || resource.variantTags[0] !== languageTag) {
+    throw new Error("Un slot privado recibe exactamente una variante por recurso; separa el JSONL por tag.");
+  }
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const targetPackage = catalog.packages.get(baseLanguage);
+  if (!targetPackage || !targetPackage.targetVariantTags.includes(languageTag)) {
+    throw new Error("El tag del recurso no corresponde al idioma base en el catálogo local.");
+  }
+  const expectedRelativePath = "corpora/" + languageTag + "/" + family + ".jsonl";
+  if (resource.relativePath !== expectedRelativePath) {
+    throw new Error("resource.relativePath debe ser " + expectedRelativePath + " para guardar en el slot privado.");
+  }
+
+  const unresolvedWorkspace = resolve(workspacePath);
+  const workspaceInfo = await lstat(unresolvedWorkspace);
+  if (workspaceInfo.isSymbolicLink() || !workspaceInfo.isDirectory()) {
+    throw new Error("El workspace privado debe ser un directorio real, no simbólico.");
+  }
+  const root = await realpath(unresolvedWorkspace);
+  const planFile = await inspectWorkspacePath(root, "intake-plan.json", "intake-plan.json");
+  if (planFile.info.size <= 0 || planFile.info.size > 4 * 1024 * 1024) {
+    throw new RangeError("intake-plan.json está vacío o supera el límite permitido.");
+  }
+  const planText = decodeStrictUtf8(await readFile(planFile.path), "intake-plan.json");
+  const plan = parseManifestJson(planText);
+  if (plan.workspaceId !== "motor-literario/original-source-intake-workspace" ||
+      plan.schemaVersion !== "0.1.0" || plan.status !== "template-only-not-data" ||
+      plan.baseLanguageCount !== 30 || plan.targetVariantCount !== 97 ||
+      plan.familyCount !== 2 || plan.slotCount !== 194 || !Array.isArray(plan.targets) ||
+      plan.targets.length !== 97) {
+    throw new Error("intake-plan.json no corresponde al workspace privado 30/97 esperado.");
+  }
+  const target = plan.targets.find(item =>
+    item.baseLanguage === baseLanguage && item.languageTag === languageTag
+  );
+  if (!target || !Array.isArray(target.families)) {
+    throw new Error("El workspace privado no tiene el tag " + languageTag + " del idioma " + baseLanguage + ".");
+  }
+  const slot = target.families.find(item => item.family === family);
+  const prefix = "targets/" + languageTag + "/" + family;
+  if (!slot || slot.documentsPath !== prefix + "/documents.jsonl" ||
+      slot.resourcePath !== prefix + "/resource.json" ||
+      slot.resourceTemplatePath !== prefix + "/resource.template.json") {
+    throw new Error("El plan no contiene las rutas canónicas del slot solicitado.");
+  }
+
+  const documentsFile = await inspectWorkspacePath(root, slot.documentsPath, "documents.jsonl");
+  if (documentsFile.info.size !== 0) {
+    throw new Error("El slot ya contiene datos; no se sobrescriben documentos recibidos.");
+  }
+  const templateFile = await inspectWorkspacePath(root, slot.resourceTemplatePath, "resource.template.json");
+  if (templateFile.info.size <= 0 || templateFile.info.size > MAX_SOURCE_CORPUS_MANIFEST_BYTES) {
+    throw new RangeError("resource.template.json está vacío o supera el límite.");
+  }
+  const template = parseManifestJson(
+    decodeStrictUtf8(await readFile(templateFile.path), "resource.template.json")
+  );
+  if (template.family !== family || template.languageTag !== languageTag ||
+      template.relativePath !== expectedRelativePath ||
+      !Array.isArray(template.variantTags) || template.variantTags.length !== 1 ||
+      template.variantTags[0] !== languageTag) {
+    throw new Error("La plantilla del slot no coincide con familia, variante o ruta canónica.");
+  }
+  const resourceFile = await inspectWorkspacePath(root, slot.resourcePath, "resource.json", {
+    allowMissing: true
+  });
+  if (resourceFile.exists) throw new Error("resource.json ya existe; el slot no se sobrescribe.");
+
+  const resourceMetadata = JSON.stringify(resource, null, 2) + "\n";
+  let documentHandle = null;
+  let resourceHandle = null;
+  let resourceCreated = false;
+  try {
+    const noFollow = fsConstants.O_NOFOLLOW ?? 0;
+    documentHandle = await open(
+      documentsFile.path,
+      fsConstants.O_RDWR | noFollow
+    );
+    const documentStat = await documentHandle.stat();
+    if (!documentStat.isFile() || documentStat.size !== 0) {
+      throw new Error("documents.jsonl dejó de estar vacío antes de la recepción; se canceló la escritura.");
+    }
+    resourceHandle = await open(resourceFile.path, "wx", 0o600);
+    resourceCreated = true;
+    if (!(await resourceHandle.stat()).isFile()) throw new Error("resource.json no se creó como archivo regular.");
+    await resourceHandle.writeFile(resourceMetadata, "utf8");
+    await resourceHandle.sync();
+    await documentHandle.writeFile(validated.rawBytes);
+    await documentHandle.sync();
+  } catch (error) {
+    if (documentHandle) {
+      try {
+        await documentHandle.truncate(0);
+        await documentHandle.sync();
+      } catch { /* La auditoría posterior señalará el slot si el rollback no es posible. */ }
+    }
+    if (resourceCreated) {
+      try { await unlink(resourceFile.path); }
+      catch { /* No eliminar archivos ajenos si el rollback falla. */ }
+    }
+    throw error;
+  } finally {
+    if (resourceHandle) await resourceHandle.close();
+    if (documentHandle) await documentHandle.close();
+  }
+
+  const audit = await auditOriginalSourceIntake({ projectId, workspace: root });
+  const slotResult = audit.slots.find(item =>
+    item.languageTag === languageTag && item.family === family
+  );
+  if (!slotResult) throw new Error("La recepción se almacenó, pero la auditoría no devolvió su slot.");
+  return Object.freeze({
+    stored: true,
+    status: slotResult.status,
+    languageTag,
+    family,
+    documentCount: slotResult.documentCount,
+    meetsStructuralMinimum: slotResult.meetsStructuralMinimum,
+    missingRequirements: slotResult.missingRequirements,
+    workspaceAuditStatus: audit.status,
+    receivedSlotCount: audit.receivedSlotCount,
+    pendingHumanReviewSlotCount: audit.pendingHumanReviewSlotCount,
+    structurallyCompleteSlotCount: audit.structurallyCompleteSlotCount,
+    gateEffect: audit.gateEffect,
+    interpretation: audit.interpretation,
+    humanAuthorshipAuthenticated: audit.humanAuthorshipAuthenticated,
+    rightsReviewAuthenticated: audit.rightsReviewAuthenticated,
+    signatureVerificationPerformed: audit.signatureVerificationPerformed
+  });
+}
+
 export async function runSourceCorpusJsonlCli(argv = process.argv.slice(2), io = process) {
   const args = parseSourceCorpusJsonlCliArguments(argv);
   if (args.help) {
@@ -352,14 +539,18 @@ export async function runSourceCorpusJsonlCli(argv = process.argv.slice(2), io =
     jsonlText
   };
   const ingestion = ingestSourceCorpusJsonlResource(input);
+  const privateIntake = args.storePrivateIntake
+    ? await persistOriginalSourceCorpusToIntake(validated, args.workspacePath)
+    : null;
   const report = {
     schemaVersion: "1.0.0",
     tool: "area2-source-corpus-jsonl-ingestion",
     toolVersion: SOURCE_CORPUS_JSONL_CLI_VERSION,
     sourceTextIncluded: false,
-    sourceCorpusPersisted: false,
+    sourceCorpusPersisted: privateIntake !== null,
     sourceFingerprintSha256: validated.resource.sha256,
-    ...ingestion
+    ...ingestion,
+    ...(privateIntake ? { privateIntake } : {})
   };
   await writeReport(args.outputPath, JSON.stringify(report, null, args.pretty ? 2 : 0), io);
   return 0;

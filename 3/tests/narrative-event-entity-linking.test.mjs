@@ -41,3 +41,21 @@ test("rejects altered mention excerpts before event linking",()=>{
   /no coincide con la oración/u
  );
 });
+test("rejects event evidence that does not exactly match its indexed source sentence",()=>{
+ const forged={...report,eventCandidates:report.eventCandidates.map((event,index)=>index===0?{
+  ...event,evidence:{...event.evidence,excerpt:"Xara abrió la puerta."}
+ }:event)};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:forged,entityMentions:[mention("mara",0,4)]}),
+  /no coincide con su oración de origen/u
+ );
+});
+test("rejects duplicate event identifiers before creating ambiguous links",()=>{
+ const first=report.eventCandidates[0];
+ const duplicated={...report,eventCandidates:[first,{...report.eventCandidates[1],id:first.id}]};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:duplicated,entityMentions:[mention("mara",0,4)]}),
+  /identificador duplicado/u
+ );
+});
+

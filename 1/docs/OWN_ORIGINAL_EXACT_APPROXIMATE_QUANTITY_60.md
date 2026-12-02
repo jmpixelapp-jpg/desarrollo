@@ -17,6 +17,10 @@ Cada fila incluye `sentenceSpan`, `quantityCueSpan`, `numeralSpan` y `countedNou
 
 El verificador comprueba 60 filas, cobertura de los 30 códigos, reparto 30/30, IDs y frases únicas, procedencia, políticas de revisión, metadatos y coincidencia exacta de cada span con el segmento UTF-16.
 
+## Auditoría correctiva de integridad — 2026-12-02
+
+Se detectaron tres campos residuales copiados de una plantilla ajena a este lote: `participantGroupSpan`, `predicateSpan` y `aspectCueSpan`. Se eliminaron de las 60 filas porque no describían la cantidad cuantificada. Los cuatro spans pertinentes (oración, pista cuantitativa, numeral y nombre contado) se comprobaron de nuevo y no presentan discrepancias UTF-16. El verificador ahora rechaza la reintroducción de esos campos heredados.
+
 ## Procedencia y límites
 
 Contenido redactado originalmente por IA directamente en las lenguas objetivo; no se copiaron datasets ni textos de terceros. Estado `candidate`, `packageIntegration=false`, `not-empirical-corpus` y `not-gold`. La revisión por hablantes nativos, variantes regionales, adecuación cultural, derechos y privacidad sigue pendiente. La validación de formato no demuestra naturalidad lingüística ni validez empírica.

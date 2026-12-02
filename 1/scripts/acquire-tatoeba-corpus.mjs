@@ -197,8 +197,12 @@ async function fetchJson(url, fetchImpl, delayMs) {
       lastError = error;
     } catch (error) {
       lastError = error;
-      const httpStatus = /^Tatoeba API respondió HTTP (\\d{3})\\.$/u.exec(String(error?.message ?? ""));
-      if (attempt === 3 || (httpStatus && Number(httpStatus[1]) !== 429 && Number(httpStatus[1]) < 500)) {
+      const httpPrefix = "Tatoeba API respondió HTTP ";
+      const httpMessage = String(error?.message ?? "");
+      const httpCodeText = httpMessage.startsWith(httpPrefix) ? httpMessage.slice(httpPrefix.length).replace(/\\.$/u, "") : "";
+      const httpCode = Number(httpCodeText);
+      const nonRetryableClientError = Number.isInteger(httpCode) && httpCode >= 400 && httpCode < 500 && httpCode !== 429;
+      if (attempt === 3 || nonRetryableClientError) {
         throw error;
       }
       await wait(Math.max(delayMs, 500 * (attempt + 1)));

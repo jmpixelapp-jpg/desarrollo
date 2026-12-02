@@ -2769,3 +2769,20 @@ Se ejecutó [Area 2-3 narrative integration #46800881786](https://github.com/jmp
 **Naturaleza de la auditoría:** borradores asistidos por IA; `humanAuthored: false`, revisión nativa pendiente, `goldStatus: not-gold`, `empiricalStatus: non-human-empirical`, `gateEffect: none`. No es corpus humano ni gold y no aumenta las puertas oficiales.
 
 **Contadores sin cambio:** RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.
+
+
+## 2026-12-01 — DATA-39: preservación de marcas japonesas de repetición (paquete 0.12.90)
+
+**Brecha:** el rango U+3001–U+303F mezclaba puntuación con marcas de repetición japonesas. El extractor podía cortar `々`, `〻` y marcas verticales al separarlas del elemento repetido. Las marcas kana de repetición también podían no quedar unidas a un candidato léxico previo.
+
+**Implementación:** `source-text-units.ts` 0.4.0 añade marcas japonesas de repetición como sufijos de la unidad precedente para `ja`: U+3005, U+303B, U+3031–U+3035, U+309D–U+309E y U+30FD–U+30FE. No expande el signo ni interpreta qué se repite; los prefijos conocidos quedan como candidatos provisionales y los desconocidos como spans sin resolver.
+
+**Pruebas:** dos nuevas pruebas: casos `人々`, `人〻`, `人〱`, `時々`, `時ゞ`; y comprobación desde `observeNarrativeSourceSurface` para `人々`.
+
+**Archivos:** `src/source-text-units.ts`, `tests/source-text-units.test.mjs`, `package.json`, `docs/SOURCE_TEXT_UNITS-0.4.0.md`, `INDICE_OPERATIVO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora. Todos en 2/.
+
+**Commits:** implementación `488519ff4a36fc74c727ca00b1c2ba2a9ae30cda`; actualizaciones documentales posteriores en main.
+
+**Validación:** pruebas escritas; typecheck/build y suite completa pendientes de CI del HEAD documental final. Fixtures propias, no corpus humano, gold ni evaluación de idioma/variante.
+
+**Puertas:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.

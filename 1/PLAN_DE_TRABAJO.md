@@ -1730,3 +1730,19 @@ No se ejecutaron typecheck/build/CI: esta entrega modifica datos y documentació
 - [ ] Mantener todos estos datos fuera de manifiestos hasta revisión, derechos y privacidad.
 
 No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación, no código de runtime.
+
+
+## Hito — OWN-BASE-NEGATION-INTERROGATIVE-60
+
+- [x] Crear un ejemplo negativo para cada uno de los 30 idiomas base.
+- [x] Crear una pregunta polar sí/no para cada uno de los 30 idiomas base.
+- [x] Anotar alcance y marcadores negativos; estrategias interrogativas y marcadores.
+- [x] Representar estrategias afijales, discontinuas, auxiliares, de partícula, orden, entonación y puntuación sin homogeneizarlas.
+- [x] Verificar 60 filas, IDs únicos, cobertura 30/30, spans UTF-16 y procedencia.
+- [x] Uniformar las notas `analysisNoteEs` en español y volver a verificar el archivo.
+- [x] Registrar 82738 bytes UTF-8 y SHA-256 `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`.
+- [ ] Revisar ejemplos y segmentación con hablantes competentes.
+- [ ] Crear datos de voz/diátesis y modalidad en los 30 idiomas.
+- [ ] Mantener borradores fuera de manifiestos hasta revisión, derechos y privacidad.
+
+No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación, no código de runtime.

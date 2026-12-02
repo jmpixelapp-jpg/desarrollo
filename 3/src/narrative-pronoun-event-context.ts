@@ -3,10 +3,11 @@ import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-a
 import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import type { NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
 
-export const NARRATIVE_PRONOUN_EVENT_CONTEXT_VERSION = "0.1.0" as const;
+export const NARRATIVE_PRONOUN_EVENT_CONTEXT_VERSION = "0.2.0" as const;
 
 export interface NarrativePronounEventContextItem {
   readonly findingId: string;
+  readonly contextBasis: "same-sentence-cooccurrence";
   readonly eventIds: readonly string[];
   readonly candidateEntityIds: readonly string[];
   readonly coLocatedCandidateEntityIds: readonly string[];
@@ -16,6 +17,7 @@ export interface NarrativePronounEventContextItem {
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativePronounEventContextReport {
+  readonly version: typeof NARRATIVE_PRONOUN_EVENT_CONTEXT_VERSION;
   readonly items: readonly NarrativePronounEventContextItem[];
   readonly eventContextCount: number;
   readonly unmatchedCount: number;
@@ -67,7 +69,7 @@ export function connectNarrativePronounsToEvents(input: {
       typeof input.snapshot.text !== "string" || !Array.isArray(input.references) ||
       input.references.length > 50_000 || !input.signalReport ||
       !Array.isArray(input.signalReport.eventCandidates) ||
-      !input.entityLinkReport || !Array.isArray(input.entityLinkReport.links)) {
+      !input.entityLinkReport || input.entityLinkReport.version !== "0.2.0" || !Array.isArray(input.entityLinkReport.links)) {
     throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
   }
   const { snapshot, signalReport, entityLinkReport } = input;
@@ -107,7 +109,7 @@ export function connectNarrativePronounsToEvents(input: {
   const linksByEvent = new Map<string, typeof entityLinkReport.links[number][]>();
   const linkKeys = new Set<string>();
   for (const link of entityLinkReport.links) {
-    if (!link || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
+    if (!link || link.linkBasis !== "same-sentence-cooccurrence" || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
         !link.entityId.trim() || link.entityKind !== "character") {
       throw new TypeError("Enlace evento-entidad mal formado; se requiere una entidad personaje.");
     }
@@ -170,7 +172,7 @@ export function connectNarrativePronounsToEvents(input: {
     }
     if (reference.candidateStatus === "unresolved") {
       unresolvedCount += 1;
-      return Object.freeze({ findingId: reference.findingId, eventIds: Object.freeze([]),
+      return Object.freeze({ findingId: reference.findingId, contextBasis: "same-sentence-cooccurrence" as const, eventIds: Object.freeze([]),
         candidateEntityIds: Object.freeze([]), coLocatedCandidateEntityIds: Object.freeze([]),
         coLocatedAmbiguousCandidateEntityIds: Object.freeze([]), status: "unresolved" as const, resolutionStatus: "not-confirmed" as const,
         semanticRole: "not-assessed" as const });
@@ -203,6 +205,7 @@ export function connectNarrativePronounsToEvents(input: {
     eventContextCount += 1;
     if (status === "ambiguous") ambiguousCount += 1;
     return Object.freeze({ findingId: reference.findingId,
+      contextBasis: "same-sentence-cooccurrence" as const,
       eventIds: Object.freeze(containing.map(event => event.id)),
       candidateEntityIds: Object.freeze(candidateEntityIds),
       coLocatedCandidateEntityIds: Object.freeze(coLocated),
@@ -210,9 +213,10 @@ export function connectNarrativePronounsToEvents(input: {
       status, resolutionStatus: "not-confirmed" as const,
       semanticRole: "not-assessed" as const });
   });
-  return Object.freeze({ items: Object.freeze(items), eventContextCount, unmatchedCount,
+  return Object.freeze({ version: NARRATIVE_PRONOUN_EVENT_CONTEXT_VERSION, items: Object.freeze(items), eventContextCount, unmatchedCount,
     ambiguousCount, unresolvedCount,
     limitations: Object.freeze([
+      "El contexto se deriva de enlaces con linkBasis same-sentence-cooccurrence y conserva esa base en cada elemento.",
       "La co-localización solo indica que el pronombre y una mención enlazada aparecen dentro de la evidencia de un mismo acontecimiento/oración.",
       "No demuestra correferencia, antecedente, identidad de personaje, agencia, paciente, experimentante ni ningún otro rol semántico.",
       "Los enlaces evento-entidad deben proceder de un informe validado y conservar semanticRole not-assessed.",

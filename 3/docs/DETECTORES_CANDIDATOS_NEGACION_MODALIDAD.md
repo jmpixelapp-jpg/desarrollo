@@ -101,3 +101,8 @@ La regla de coincidencia más larga también se documenta con dos casos adiciona
 ## Subcandidatos contenidos en expresiones más largas
 
 La prioridad ya no se limita a candidatos que empiezan en el mismo offset. Si una coincidencia está completamente contenida en el tramo de una expresión léxica más larga, se suprime como subcandidato. Esto corrige el tailandés `ได้รับอนุญาต`, que contenía tanto `ได้` al inicio como `อนุญาต` más adelante. Las pruebas también verifican que pistas diferentes y adyacentes, como `may` y `must`, se conservan. La regla es ortográfica: no reemplaza un análisis morfosintáctico ni una revisión humana.
+
+
+## Auditoría adicional de expresiones contenidas
+
+La comparación de inventarios generó nuevas regresiones sintéticas: danés `må gerne` debe prevalecer sobre la coincidencia contenida `må`, y tailandés `เป็นไปได้` debe prevalecer sobre `ได้`. Un control con danés `måske` comprueba que una secuencia que solo comparte prefijo no se detecta dentro de una palabra. La comparación de cadenas es una herramienta de auditoría, no una prueba de que las expresiones sean semánticamente equivalentes ni de que el inventario sea exhaustivo.

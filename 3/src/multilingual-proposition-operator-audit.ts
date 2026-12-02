@@ -39,7 +39,12 @@ export function auditMultilingualPropositionOperators(input:{
   const links=byScope.get(scope.propositionId)??[];
   const contained=links.filter(x=>x.scopeMatch==="contained-in-scope");
   const negations=contained.filter(x=>x.kind==="negation"&&x.contextSignal==="propositional-context-unresolved");
-  const modalities=contained.filter(x=>x.kind!=="negation");
+  const modalityBySpan=new Map<string,typeof contained[number]>();
+  for(const modality of contained.filter(x=>x.kind!=="negation")){
+   const spanKey=modality.evidence.start+":"+modality.evidence.end;
+   if(!modalityBySpan.has(spanKey))modalityBySpan.set(spanKey,modality);
+  }
+  const modalities=[...modalityBySpan.values()];
   if(negations.length&&modalities.length)propositionsWithBoth++;
   else if(negations.length)negationOnly++;
   else if(modalities.length)modalityOnly++;

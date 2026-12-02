@@ -214,3 +214,8 @@ Se retiraron de las 60 filas tres campos residuales de una plantilla ajena al lo
 ## DATA-110 — gestión de turnos conversacionales (2026-12-02)
 
 Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 señales de escucha activa (*backchannel*) y 30 fórmulas para conservar el turno mientras se completa una idea. Archivo `data/own-language-packs/drafts/own-original-turn-management-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_TURN_MANAGEMENT_60.md`; verificador `npm run verify:turn-management`; ocho pruebas específicas. Cada registro marca en UTF-16 el enunciado y la señal conversacional candidata. Revisión nativa, pragmática regional, cultura, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.
+
+
+## DATA-111 — eventos meteorológicos (2026-12-02)
+
+Se incorporaron 60 borradores originales asistidos por IA en los 30 idiomas base: 30 eventos de precipitación y 30 de viento fuerte. Archivo `data/own-language-packs/drafts/own-original-meteorological-events-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_METEOROLOGICAL_EVENTS_60.md`; verificador `npm run verify:meteorological-events`; ocho pruebas. Cada registro anota la señal meteorológica, el predicado, el marco temporal y el lugar con offsets UTF-16. Revisión competente/nativa, regional, cultural, derechos y privacidad pendientes; no corpus empírico, no gold y sin integración.

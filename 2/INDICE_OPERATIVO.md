@@ -99,3 +99,14 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Matriz por tag](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): distribución de cinco documentos en base y cuatro en variantes regionales.
 - Ejecutar `npm --prefix 2 run prepare:written-corpus-30`.
 - Próximo trabajo: ampliar textos largos a las variantes regionales y medir cortes/presupuestos de la adquisición.
+
+
+
+
+
+## DATA-59 — narración extendida para todos los 97 tags
+- [Ficha DATA-59](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md): 67 narraciones extendidas nuevas para las variantes regionales.
+- Corpus actual: 485 escritos únicos, cinco por cada tag (150 base + 335 regionales).
+- [Matriz por tag](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): 97 filas con la distribución actual.
+- Ejecutar: `npm --prefix 2 run prepare:written-corpus-30`.
+- Siguiente trabajo: presupuestos parciales, offsets/rangos pendientes y textos largos adicionales por variante.

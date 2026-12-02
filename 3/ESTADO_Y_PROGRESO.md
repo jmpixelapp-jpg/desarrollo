@@ -1448,3 +1448,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La suite aprobada incluye las optimizaciones de formas verbales, modalidad y asignación lineal de conectores a unidades.
 - Integración Área 2→3 workflow [46871189027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189027): typecheck/build de Áreas 2 y 3 correctos; las suites de integración continúan ejecutándose al registrar esta nota.
 - La prueba de estrés de fragmentos contiene 300 unidades y 300 conectores; CI de Área 3 la incluye y pasó.
+
+
+### Integración confirmada de la tanda paralela
+
+- Área 2→3: **SUCCESS**, workflow [46871189027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189027). Typecheck/build de Áreas 2 y 3, suite Área 2, auditoría del corpus QA original (30 idiomas / 97 variantes), suite Área 3 e integración real **16/16**, 0 fallos.
+- Área 3 aislada: **SUCCESS**, workflow [46871189044](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189044), **2236/2236** tests, 0 fallos.
+- El resultado valida técnicamente la tanda en Área 3 y su integración con Área 2. No es una validación lingüística humana del contenido de los 30 idiomas.

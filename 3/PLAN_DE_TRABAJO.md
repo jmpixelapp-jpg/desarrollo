@@ -1,3 +1,9 @@
+## Revisión de la implementación de delimitadores
+
+- [x] Revisar contrato de offsets del helper y corregir el uso de `baseOffset` para que se aplique una sola vez.
+- [x] Tipar el mapa inverso de pares como tuplas readonly para TypeScript.
+- [ ] Obtener ejecución de CI con typecheck/build/tests del snapshot final.
+
 ## Calidad textual — integridad de delimitadores
 
 - [x] Añadir comprobación de aperturas/cierres emparejados con stack y offsets UTF-16.

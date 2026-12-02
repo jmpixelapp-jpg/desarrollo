@@ -54,10 +54,10 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 
 - [DATA-77 — avisos públicos originales en 97 tags](docs/DATA_77_ORIGINAL_PUBLIC_NOTICES_97_TAGS.md)
-- [[DATA-78.3 — evaluación holdout reproducible por idioma](docs/DATA_78_3_EXTERNAL_TRAINING_HOLDOUT_EVALUATION.md)
+- [DATA-78 — corpus externo privado para entrenamiento auxiliar](docs/DATA_78_EXTERNAL_TRAINING_CORPUS.md)
+- [DATA-78.3 — evaluación holdout reproducible por idioma](docs/DATA_78_3_EXTERNAL_TRAINING_HOLDOUT_EVALUATION.md)
 - [DATA-79 — corrección de puntuación reservada en tamil](docs/DATA_79_TAMIL_RESERVED_PUNCTUATION_FIX.md)
-
-DATA-78 — corpus externo privado para entrenamiento auxiliar](docs/DATA_78_EXTERNAL_TRAINING_CORPUS.md)
+- [DATA-80 — clasificación de signos tamiles como símbolos](docs/DATA_80_TAMIL_SYMBOL_CATEGORY_FIX.md)
 
 
 ## Entrenamiento auxiliar con corpus externo (autorización 2026-12-02)

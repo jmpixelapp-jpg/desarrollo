@@ -1,50 +1,56 @@
 # Demo ejecutable de coherencia narrativa global
 
-**Estado:** escenario de integración local implementado; no equivale a validación lingüística ni a comprensión de corpus real.  
+**Estado:** pipeline ampliado; ejecución npm/CI pendiente de confirmación  
 **Fecha:** 2026-12-01  
-**Alcance:** exclusivamente `3/`.
+**Ámbito:** exclusivamente `3/`
 
 ## Objetivo
 
-Demostrar que Área 3 puede recibir un snapshot documental y anotaciones narrativas explícitas, resolver el documento mediante el proveedor del anfitrión, despachar la operación solicitada y producir una señal de coherencia global con evidencia verificable.
+Demostrar el recorrido de una operación de coherencia global de Área 3 desde un snapshot documental hasta la auditoría, usando la adaptación de hallazgos editoriales tipados y el registro real de handlers.
 
 ## Escenario original de prueba
 
-El texto de demostración fue escrito desde cero para este repositorio:
+Texto sintético original:
 
 > Mara guardó la llave en el cajón. Más tarde, Mara afirmó que nunca tuvo la llave.
 
-Se suministran dos observaciones anotadas explícitamente por fuentes de auditoría distintas y un vínculo `contradicts`. La demo **no** pretende que Área 3 descubra por sí sola esas observaciones a partir del texto; comprueba la composición de entradas ya anotadas y la auditoría de coherencia que le corresponde.
+El script crea dos hallazgos editoriales mediante `createEditorialFinding`, cada uno con evidencia exacta y procedencia explícita. Los hallazgos pasan por `adaptEditorialFindingsForGlobalCoherence`, que los convierte en observaciones globales manteniendo auditoría, sujeto, cronología y evidencia. El anfitrión declara una relación `contradicts` explícita entre las observaciones. La operación se ejecuta mediante `LiteraryOperationExecutor`, el proveedor documental y `createSnapshotLiteraryHandlerRegistry()`.
+
+La demo **no** afirma que Área 3 descubra automáticamente la posesión, el personaje ni la contradicción a partir del texto. Comprueba el recorrido de integración cuando existen hallazgos editoriales ya anotados.
 
 ## Ejecución
 
 Desde `3/`:
 
 ```sh
-npm run build
-node scripts/run-global-coherence-demo.mjs
+npm run demo:coherence
 node --test tests/literary-global-coherence-demo.test.mjs
 ```
 
-El script usa `LiteraryOperationExecutor`, `createSnapshotLiteraryHandlerRegistry`, el proveedor documental y el handler integrado `narrative-global-coherence-audit`. No usa red, servicios, modelos ni dependencias de runtime externas.
+El script compila con el build del paquete y usa el runtime ya declarado. No necesita red ni servicios de análisis externos.
 
-## Criterios comprobados
+## Criterios comprobados por la prueba
 
+- El adaptador editorial produce exactamente dos observaciones y no omite hallazgos.
+- El transporte identifica el productor `demo-editorial-findings-adapter-v1`.
 - El executor resuelve exactamente el proyecto y documento solicitados.
-- El DTO declara contrato, productor, proyecto, documento y revisión coincidentes.
-- Cada fragmento conserva offsets UTF-16 y coincide exactamente con `snapshot.text.slice(start, end)`.
 - Se indexan dos observaciones de auditorías distintas y un vínculo explícito.
 - La salida incluye `explicit-observation-contradiction`.
+- Los offsets UTF-16 corresponden a fragmentos exactos del snapshot.
 - La prueba exige estado `completed` y ausencia de advertencias/omisiones.
 
 ## Límites
 
-- El texto y las anotaciones son sintéticos y originales; solo sirven para QA.
-- No se acredita corpus humano, derechos, revisión lingüística ni cobertura de ninguno de los 30 idiomas.
+- El texto y las anotaciones son sintéticos y originales; sirven solo para QA.
+- No acreditan corpus humano, derechos, revisión lingüística ni cobertura de ninguno de los 30 idiomas.
 - No se demuestra extracción automática de personajes, eventos, contradicciones ni causalidad.
-- La demo cubre un único snapshot y una sola operación.
 - El vínculo contradictorio es una anotación de entrada; el auditor no decide si la contradicción es un error del autor o una revelación intencional.
+- No se implementa aquí creación de idioma ficticio, render cartográfico ni generación visual; esas capacidades no deben inferirse de esta demo de Área 3.
+
+## Procedencia y dependencias
+
+Se reutilizan únicamente módulos propios ya exportados por Área 3. No se añaden paquetes, SDK, modelos, APIs ni servicios externos. El escenario y sus anotaciones fueron redactados desde cero para este repositorio.
 
 ## Siguiente paso
 
-Ampliar el escenario a una composición narrativa con DTOs reales versionados de Área 2 (sin importar su código), cuando el productor de afirmaciones/eventos esté disponible y su contrato esté aprobado. Mantener la separación entre anotaciones explícitas, inferencias y ambigüedades.
+Ejecutar build y pruebas en CI; después, sustituir el fixture de anfitrión por DTOs versionados emitidos por productores reales cuando las áreas responsables los publiquen y validen. Mantener separadas las observaciones apoyadas, ambiguas y candidatas.

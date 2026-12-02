@@ -1424,3 +1424,14 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La corrección no afirma que el perfil histórico haya sido autenticado contra su documento de origen: ese documento puede no formar parte de los snapshots suministrados. La relación descriptiva sigue siendo contexto candidato, no correferencia confirmada.
 - Commits: implementación `dd04f9449c4c54be1dd3c2817b19f2184c366a84`; prueba `f0a518dda02d67e1beff08a4b2748903c1614fa7`.
 - Ejecución local y CI remota de esta tanda pendientes de confirmación.
+
+
+## 2026-12-02 — indexación y límite de expansión del contexto descriptivo pronominal
+
+- Se eliminó el filtrado completo de todas las menciones descriptivas para cada pronombre. Las menciones se ordenan una vez por posición textual y cada pronombre localiza el prefijo anterior mediante búsqueda binaria.
+- El informe ahora mantiene un orden textual determinista aunque el productor entregue las menciones desordenadas.
+- Se añadió un límite explícito de 250.000 enlaces de contexto expandidos para impedir que una combinación grande de referencias pronominales y descripciones produzca informes desmesurados.
+- Se añadieron regresiones para el orden textual y el límite de expansión.
+- La mejora conserva la semántica existente: se exponen todas las menciones descriptivas anteriores dentro del mismo snapshot, sin afirmar que sean antecedentes válidos ni que compartan referente. El límite restringe el tamaño de salida, no la ambigüedad lingüística.
+- Commits: optimización `f7b91bf43a15e724cbf0407436097c2f28fef3c0`; pruebas `c2d7032bc3295e6881698cda10782f8aeec4d36b`, `52af19e5d4fbf3166a6e7a8f411efc7b3b3f0419`.
+- Ejecución local y CI remota pendientes de confirmación.

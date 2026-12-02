@@ -1482,3 +1482,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Prueba de estrés: 600 oraciones y 600 menciones; exige al menos 500 enlaces producidos por el analizador.
 - Commits: optimización `8ecfa6e606475b1914775e7eab29440cbfdfebd4`; uso del índice de oración validado `9ebb6f47ae906bdacbbe4707bd3bbc89ec469a95`; prueba `dbd95925a518e93547eca0d1d9bc7e8b1aabbf0c`.
 - CI pendiente.
+
+
+### Validación CI de enlaces evento-entidad indexados
+
+- Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46872163237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163237), typecheck/build y suite **2238/2238**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [46872163440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163440), typecheck/build de ambas áreas, suite Área 2, auditoría del corpus QA (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
+- La prueba de 600 oraciones/menciones quedó incluida en la suite aprobada. La optimización mejora el indexado de evidencias; no equivale a comprensión semántica ni valida por sí misma la calidad de anotaciones.

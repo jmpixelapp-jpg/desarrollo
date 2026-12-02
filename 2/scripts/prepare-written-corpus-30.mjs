@@ -100,6 +100,11 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     documentIds.add(record.documentId);
     sourceIds.add(record.sourceId);
 
+    if (record.genre === "original-incident-report" || record.genre === "original-variant-incident-report") {
+      const reportParagraphs = record.text.split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.trim().length > 0);
+      if (reportParagraphs.length !== 2) fail("un parte de incidencia debe contener exactamente dos párrafos: " + record.documentId);
+    }
+
     if (record.authorshipClass !== "assistant-generated-original-project-writing" ||
         record.creatorReference !== "assistant:openai-gpt-6" ||
         record.origin !== "project-created" || record.humanAuthored !== false ||
@@ -115,7 +120,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       if (!BASE_GENRES.includes(record.genre)) fail("género regional no permitido en código base: " + record.documentId);
       counts[record.genre] += 1;
     } else if (!["original-variant-scene","original-variant-short-prose-2","original-variant-short-prose-3","original-variant-dialogue","original-variant-dialogue-2","original-variant-dialogue-3","original-variant-description","original-variant-description-2","original-variant-description-3","original-variant-letter","original-variant-letter-2","original-variant-letter-3","original-variant-field-note","original-variant-long-form","original-variant-long-form-2","original-variant-diary-entry","original-variant-diary-entry-2","original-variant-incident-report"].includes(record.genre)) {
-      fail("el tag regional requiere dieciocho escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos entradas de diario y dos narraciones extensas: " + record.documentId);
+      fail("el tag regional requiere dieciocho escritos originales, incluidos tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos entradas de diario, dos narraciones extensas y un parte de incidencia: " + record.documentId);
     }
     variantCoverage.set(record.variantTag, (variantCoverage.get(record.variantTag) ?? 0) + 1);
   }

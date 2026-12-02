@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  evaluateMultilingualInterpretation
+  evaluateMultilingualInterpretation,
+  MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION
 } from "../dist/multilingual-interpretation-evaluation.js";
+
+assert.equal(MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION, "0.3.3");
 
 const HASH_A = "a".repeat(64);
 const HASH_B = "b".repeat(64);

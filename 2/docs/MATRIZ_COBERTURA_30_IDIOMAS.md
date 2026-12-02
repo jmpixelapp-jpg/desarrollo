@@ -1,6 +1,6 @@
 ## DATA-63 — seis presupuestos de capa para las 97 narraciones
 
-La prueba del paquete 0.28.0 aplica seis límites independientes a la narración larga real de cada tag: grafemas, unidades textuales, estructura, comillas, secuencias numéricas y puntuación. Total esperado: 582 comprobaciones de presupuesto (97 × 6), todas con estado partial y cola UTF-16 exacta. CI pendiente.
+La prueba del paquete 0.28.0 aplica seis límites independientes a la narración larga real de cada tag: grafemas, unidades textuales, estructura, comillas, secuencias numéricas y puntuación. Total: 582 comprobaciones de presupuesto (97 × 6), todas con estado partial y cola UTF-16 exacta. CI 0.28.0 (#46832128230) confirmó 582/582 y suite Área 2 1.023/1.023 pass.
 
 ---
 

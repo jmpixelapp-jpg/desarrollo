@@ -30,3 +30,7 @@ Hay recursos léxicos y ortográficos propios declarados para 30/30 y 90 muestra
 ## Evidencia técnica adicional — 2026-12-01
 
 La prueba integrada de dos cohortes por idioma y su CI están documentadas en [RUNTIME30_INTEGRATION_TESTS.md](docs/RUNTIME30_INTEGRATION_TESTS.md) y [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). Mantener separados recursos declarados, muestras de QA, procesamiento técnico y aceptación lingüística completa.
+
+## Avance de variantes — LNG-003F.1
+
+Se incorporó evidencia candidata de escritura para `zh-Hans` y `zh-Hant`, elevando el alcance técnico de este recolector de seis a ocho tags de las 67 variantes registradas. La búsqueda recorre caracteres Han dentro de secuencias continuas y preserva rangos UTF-16. No atribuye variante territorial ni asigna idioma; `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK` y las etiquetas `zh-CN/TW/HK` siguen no evaluadas. Las pruebas de simplificado, tradicional, mezcla y ausencia de señal están añadidas; CI pendiente.

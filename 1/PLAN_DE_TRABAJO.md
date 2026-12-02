@@ -1613,3 +1613,8 @@ El kit vacío de revisión humana está versionado y listo para distribución in
 ## DATA-30 — adquisición de escritos (fase posterior, no operativa en Carpeta 1)
 
 La producción y adquisición masiva de escritos se difiere a Carpeta 2 hasta que RUNTIME-30 supere sus criterios de aceptación. La autorización AUT-DATA-30 y los documentos históricos se conservan como especificación para esa fase. En Área 1 solo se crean muestras sintéticas originales cuando son necesarias para probar una capacidad del runtime. No iniciar nuevas tandas de corpus, variantes ni kits de adquisición como sustituto de código, integración y pruebas RUNTIME-30.
+
+
+## Subavance LNG-003F.1 — escritura china simplificada/tradicional
+
+Se amplió el recolector de evidencia regional de seis a ocho tags evaluados, incorporando `zh-Hans` y `zh-Hant`. Se detectan quince caracteres contrastivos por forma ortográfica dentro de secuencias Han continuas; la señal conserva offsets UTF-16 y no permite inferir país o región. Pruebas nuevas cubren ambas escrituras, texto mixto, ausencia de marcadores y prefijo astral. CI pendiente de confirmación. Siguiente tarea RUNTIME-30: ampliar casos adversariales/negativos por los grupos de escrituras compartidas sin relajar la abstención `und`.

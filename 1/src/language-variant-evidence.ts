@@ -20,7 +20,7 @@ export const DEFAULT_LANGUAGE_VARIANT_EVIDENCE_CANDIDATES = 16;
 export const MAX_LANGUAGE_VARIANT_EVIDENCE_CANDIDATES = 32;
 
 export const EVALUATED_LANGUAGE_VARIANT_TAGS = Object.freeze([
-  "en-GB", "en-US", "es-ES", "es-MX", "pt-BR", "pt-PT"
+  "en-GB", "en-US", "es-ES", "es-MX", "pt-BR", "pt-PT", "zh-Hans", "zh-Hant"
 ] as const);
 export type LanguageVariantTag = (typeof EVALUATED_LANGUAGE_VARIANT_TAGS)[number];
 export type LanguageVariantMarkerKind = "orthographic-marker" | "regional-lexeme";
@@ -171,7 +171,7 @@ const UNDETERMINED = Object.freeze({
 });
 const WORD_PATTERN = /[\p{Letter}\p{Mark}]+/gu;
 const LIMITATIONS = Object.freeze([
-  "Los marcadores son una allowlist curada para seis tags; no cubren todas las variantes regionales del catálogo.",
+  "Los marcadores son una allowlist curada para ocho tags; no cubren todas las variantes regionales del catálogo ni todas las diferencias de escritura.",
   "Una coincidencia puede pertenecer a una cita, diálogo, ejemplo, topónimo o texto sobre otra región.",
   "Los candidatos y contadores no son probabilidades ni confianza calibrada; nunca se elige una variante automáticamente.",
   "La presencia de marcadores de varias variantes no demuestra mezcla lingüística ni variante híbrida.",
@@ -218,6 +218,42 @@ function buildMarkerIndex(): Map<string, readonly IndexedMarker[]> {
   ]));
 }
 const MARKER_INDEX = buildMarkerIndex();
+
+// Han characters that distinguish common simplified/traditional spellings.
+// These identify a writing-form candidate only; they do not identify a region.
+const ORTHOGRAPHIC_CHARACTER_MARKERS: Readonly<Record<"zh-Hans" | "zh-Hant", readonly string[]>> = Object.freeze({
+  "zh-Hans": Object.freeze(["国", "门", "书", "车", "学", "东", "体", "电", "话", "网", "时", "见", "长", "风", "万"]),
+  "zh-Hant": Object.freeze(["國", "門", "書", "車", "學", "東", "體", "電", "話", "網", "時", "見", "長", "風", "萬"])
+});
+
+function buildOrthographicCharacterIndex(): Map<string, readonly IndexedMarker[]> {
+  const mutable = new Map<string, IndexedMarker[]>();
+  for (const [rawTag, markers] of Object.entries(ORTHOGRAPHIC_CHARACTER_MARKERS)) {
+    const variantTag = rawTag as "zh-Hans" | "zh-Hant";
+    const baseLanguage = VARIANT_BASE_LANGUAGE.get(variantTag);
+    const resolution = resolveLanguageTag(variantTag);
+    if (!baseLanguage || resolution.status !== "catalogued" || !resolution.isVariant ||
+        resolution.baseLanguage !== baseLanguage) {
+      throw new Error("El índice ortográfico contiene una variante china fuera del catálogo.");
+    }
+    for (const marker of markers) {
+      const current = mutable.get(marker) ?? [];
+      current.push(Object.freeze({
+        variantTag,
+        baseLanguage,
+        kind: "orthographic-marker" as const
+      }));
+      mutable.set(marker, current);
+    }
+  }
+  return new Map([...mutable].map(([marker, entries]) => [
+    marker,
+    Object.freeze([...entries].sort((a, b) =>
+      a.variantTag < b.variantTag ? -1 : a.variantTag > b.variantTag ? 1 : 0
+    ))
+  ]));
+}
+const ORTHOGRAPHIC_CHARACTER_INDEX = buildOrthographicCharacterIndex();
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -338,27 +374,60 @@ export function collectLanguageVariantEvidenceCandidates(input: unknown): Langua
     const literal = match[0];
     const normalized = normalizeMarker(literal);
     const matched = MARKER_INDEX.get(normalized);
-    if (!matched) continue;
-    matchedMarkerOccurrences++;
     const absoluteStart = scriptResult.source.startUtf16 + match.index;
 
-    for (const entry of matched) {
-      const candidate = ensureCandidate(entry);
-      candidate.matchedMarkerOccurrences++;
-      candidate.markerKinds.add(entry.kind);
-      if (candidate.distinctMarkers.has(normalized)) continue;
-      candidate.distinctMarkers.add(normalized);
-      if (candidate.evidence.length < maxEvidenceSpans) {
-        candidate.evidence.push(Object.freeze({
-          startUtf16: absoluteStart,
-          endUtf16: absoluteStart + literal.length,
-          text: literal,
-          normalizedToken: normalized,
-          markerKind: entry.kind
-        }));
-      } else {
-        candidate.omittedDistinctMarkers++;
+    if (matched) {
+      matchedMarkerOccurrences++;
+      for (const entry of matched) {
+        const candidate = ensureCandidate(entry);
+        candidate.matchedMarkerOccurrences++;
+        candidate.markerKinds.add(entry.kind);
+        if (candidate.distinctMarkers.has(normalized)) continue;
+        candidate.distinctMarkers.add(normalized);
+        if (candidate.evidence.length < maxEvidenceSpans) {
+          candidate.evidence.push(Object.freeze({
+            startUtf16: absoluteStart,
+            endUtf16: absoluteStart + literal.length,
+            text: literal,
+            normalizedToken: normalized,
+            markerKind: entry.kind
+          }));
+        } else {
+          candidate.omittedDistinctMarkers++;
+        }
       }
+    }
+
+    // Search each Unicode code point inside the matched source token so CJK
+    // writing-form clues are found without spaces and retain exact UTF-16 spans.
+    for (let localOffset = 0; localOffset < literal.length;) {
+      const codePoint = literal.codePointAt(localOffset);
+      if (codePoint === undefined) break;
+      const character = String.fromCodePoint(codePoint);
+      const characterMatches = ORTHOGRAPHIC_CHARACTER_INDEX.get(character);
+      if (characterMatches) {
+        matchedMarkerOccurrences++;
+        for (const entry of characterMatches) {
+          const candidate = ensureCandidate(entry);
+          candidate.matchedMarkerOccurrences++;
+          candidate.markerKinds.add(entry.kind);
+          if (!candidate.distinctMarkers.has(character)) {
+            candidate.distinctMarkers.add(character);
+            if (candidate.evidence.length < maxEvidenceSpans) {
+              candidate.evidence.push(Object.freeze({
+                startUtf16: absoluteStart + localOffset,
+                endUtf16: absoluteStart + localOffset + character.length,
+                text: character,
+                normalizedToken: character,
+                markerKind: entry.kind
+              }));
+            } else {
+              candidate.omittedDistinctMarkers++;
+            }
+          }
+        }
+      }
+      localOffset += codePoint > 0xffff ? 2 : 1;
     }
   }
 

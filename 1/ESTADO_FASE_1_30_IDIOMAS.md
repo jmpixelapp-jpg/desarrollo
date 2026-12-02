@@ -104,3 +104,8 @@ Se amplió el recolector de evidencia candidata:
 **Validación CI #4348:** [workflow completo success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308), commit de pruebas `388f7c5d120e073baeeb8ed561038295bbf8c325`. Área 1 **1114/1114**, Área 2 **932/932**, Área 3 **1390/1390**, integración **23/23**; typecheck/build y auditorías previas aprobados.
 
 **Estado:** avance técnico de candidatos de evidencia, no aceptación de LANG-02, LANG-03 ni de soporte lingüístico completo. Los marcadores son heurísticos, pueden coincidir con subcadenas de palabras y requieren corpus representativo y evaluación de falsos positivos/recall. La cobertura de variantes regionales continúa separada.
+
+
+## Evidencia adicional por variante — LNG-003F.1
+
+El recolector de variantes pasa de 6/67 a **8/67 etiquetas regionales evaluadas** al añadir `zh-Hans` y `zh-Hant`. Se reconocen quince caracteres contrastivos propios por forma ortográfica, con spans literales y offsets UTF-16. El resultado no infiere `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` ni `zh-HK`. Se mantienen `language.tag = und` y la abstención ante texto con ambas formas. Pruebas nuevas incorporadas; CI pendiente. RUNTIME-30 sigue en progreso y no se cierra.

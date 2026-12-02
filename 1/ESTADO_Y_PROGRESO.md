@@ -2235,3 +2235,8 @@ Se amplió `collectLanguageEvidenceCandidates` con evidencia por subcadena para 
 **Validación final observada:** [Cross-area contract integration #4348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308) `success`, sobre el commit de pruebas `388f7c5d120e073baeeb8ed561038295bbf8c325`. Typecheck/build de las tres áreas: success. Área 1 **1114/1114**, Área 2 **932/932**, Área 3 **1390/1390**, integración real **23/23**. Auditoría de paquetes, verificación de muestras e ingestión local también success.
 
 La primera CI detectó dos errores de QA (fixture japonés sin el marcador declarado y expectativa de esquema de oración 1.0.0); ambos se corrigieron sin relajar aserciones. La CI final pasó completa. El cambio no añade dependencias funcionales externas ni modifica archivos de otras carpetas. Los resultados son señales candidatas, no detección calibrada ni aceptación lingüística.
+
+
+## 2026-12-02 — LNG-003F.1: indicios ortográficos zh-Hans / zh-Hant
+
+Se amplió `src/language-variant-evidence.ts` de seis a ocho tags evaluados. La nueva búsqueda identifica quince caracteres contrastivos simplificado/tradicional en secuencias Han continuas, sin depender de espacios. Cada señal conserva el carácter fuente y su span UTF-16 absoluto, incluso después de prefijos astrales. Se añadieron pruebas para texto simplificado, tradicional, mezcla de ambas escrituras y ausencia de marcadores. Se mantiene `language.tag = und`; no se infieren China continental, Taiwán, Hong Kong ni otros territorios. `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` y `zh-HK` permanecen no evaluados. Estado de código y pruebas: publicados; typecheck/build/CI: pendientes de confirmación.

@@ -280,3 +280,8 @@ La suite `1/tests/runtime-30-integration.test.mjs` se amplió con una segunda mu
 **CI final:** [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), commit [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce), `success`. Área 1 1112/1112, Área 2 932/932, Área 3 1372/1372, integración 22/22. La prueba japonesa mixta Han/Hiragana/Katakana acepta `partially-determined` en vez de forzar dirección LTR.
 
 **Estado:** 30/30 idiomas base pasan dos muestras técnicas en Node 22 CI. Esto no convierte LANG-02/03 ni RUNTIME-30 completa en aceptadas: no hay detección de idioma en la API, las muestras son sintéticas, las 97 variantes no se probaron individualmente, la segmentación depende de ICU/CLDR y no se aporta gold humano. Ver [detalle de casos y límites](RUNTIME30_INTEGRATION_TESTS.md) y [estado por idioma](../ESTADO_FASE_1_30_IDIOMAS.md).
+
+
+## Evidencia de variante china — LNG-003F.1
+
+La operación de evidencia candidata regional dispone ahora de 8/67 tags evaluados: seis tags latinos previos más `zh-Hans` y `zh-Hant`. La nueva subcapacidad reconoce caracteres ortográficos contrastivos en escritura Han y preserva offsets UTF-16; no detecta una región. Los tags territoriales chinos siguen no evaluados. Esta mejora no cambia el estado de LANG-02 (detección automática), ni promueve ningún idioma a validado. CI de esta extensión pendiente.

@@ -1876,3 +1876,16 @@ La validación integral verde del commit de código [`f090ab1db59556424e55fa9f65
 **Validación final:** [Cross-area contract integration #4348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308) terminó `success`. Typecheck/build de las áreas 1/2/3: success. Área 1 **1114/1114**, Área 2 **932/932**, Área 3 **1390/1390**, integración real **23/23**. Auditoría de paquetes, verificación de muestras base e ingestión local de recursos: success.
 
 **Límites:** los marcadores son heurísticos y pueden coincidir con subcadenas compartidas. No constituyen léxico completo, segmentación de palabras, detección de idioma o variante, ni confianza calibrada. No ascienden LANG-02 ni los estados de aceptación de RUNTIME-30; requieren corpus representativo y evaluación específica de precisión/recall. No se añadieron paquetes funcionales externos ni se modificaron archivos fuera de `1/`.
+
+
+## 2026-12-02 — LNG-003F.1: búsqueda de caracteres contrastivos Han
+
+**Brecha:** LNG-003F solo evaluaba seis tags regionales latinos; el catálogo aceptaba `zh-Hans` y `zh-Hant`, pero el recolector no exponía evidencia para esas formas ortográficas.
+
+**Cambio:** se añadieron quince caracteres contrastivos por forma, escaneados por punto de código dentro de cada secuencia de letras. La operación conserva el rango literal UTF-16 de cada carácter, cuenta ocurrencias y marcadores distintos, y usa el mismo límite de spans/candidatos ya existente. Los resultados mixtos mantienen ambos candidatos y `language.tag = und`.
+
+**Pruebas añadidas:** simplificado con prefijo astral, tradicional, texto mixto simplificado/tradicional y texto Han sin marcadores evaluados. Se comprueba que los tags territoriales no se infieren.
+
+**Documentación:** actualizados LANGUAGE_VARIANT_EVIDENCE.md, MATRIZ_COBERTURA_30_IDIOMAS.md, ESTADO_FASE_1_30_IDIOMAS.md, RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md y PLAN_DE_TRABAJO.md.
+
+**Validación al registrar:** no se pudo clonar el repo desde este entorno por falta de resolución DNS hacia github.com; por tanto no se afirma ejecución local. El cambio se publica para validación obligatoria en CI. No hay cambios fuera de `1/`, ni nuevas dependencias ni promoción de LANG-02/RUNTIME-30.

@@ -4,11 +4,12 @@
 
 ## Objetivo y alcance
 
-Este módulo recoge marcadores ortográficos o léxicos curados para seis etiquetas regionales iniciales:
+Este módulo recoge marcadores ortográficos o léxicos propios para ocho etiquetas regionales iniciales:
 
 - Inglés: `en-US`, `en-GB`.
 - Portugués: `pt-BR`, `pt-PT`.
 - Español: `es-ES`, `es-MX`.
+- Chino: `zh-Hans`, `zh-Hant`, únicamente como indicios de forma ortográfica simplificada/tradicional.
 
 No asigna idioma ni variante. El campo de idioma siempre permanece en `und`. Una ocurrencia puede proceder de una cita, un diálogo, un ejemplo, un topónimo o texto que describe una región distinta de la variante del autor.
 
@@ -24,6 +25,8 @@ No hay score, probabilidad, confianza, umbral ni decisión automática. El orden
 
 Los marcadores ingleses son contrastes ortográficos comunes (color/colour, center/centre, organize/organise, etc.). Portugués y español usan un conjunto reducido de lexemas regionales curados.
 
+Para chino se buscan caracteres de correspondencia ortográfica propia dentro de secuencias Han continuas, sin exigir espacios. Los spans señalan únicamente el carácter literal que respalda el candidato. La evidencia `zh-Hans` o `zh-Hant` **no** permite inferir `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` ni `zh-HK`; todas esas etiquetas territoriales permanecen fuera de evaluación.
+
 Se excluyen contrastes demasiado generales o que necesitan más contexto, como voseo, vocabulario panhispánico común y simples diferencias de tratamiento. No se infiere es-AR, es-419, en-CA, en-AU ni otras variantes por pertenecer al catálogo.
 
 ## Ambigüedad, límites y revisión
@@ -32,7 +35,7 @@ Si un texto contiene marcadores de dos variantes de la misma lengua, se exponen 
 
 ## Limitaciones y siguiente validación
 
-La capacidad es preclasificación de evidencia, no detector de variante. Para ampliarla se necesita corpus con derechos y privacidad revisados, gold adjudicado por hablantes competentes y evaluación de recall/precision por variante, región, género, formato, longitud y texto mixto. El recolector no debe activar locale ni umbrales automáticos.
+La capacidad es preclasificación de evidencia, no detector de variante. La lista evaluada actual contiene 8 de las 67 etiquetas variantes registradas por el catálogo; las restantes siguen explícitamente no evaluadas. Para ampliarla se necesita corpus con derechos y privacidad revisados, gold adjudicado por hablantes competentes y evaluación de recall/precision por variante, región, género, formato, longitud y texto mixto. El recolector no debe activar locale ni umbrales automáticos.
 
 
 ## Validación integrada LNG-003F — CI #46514401499
@@ -55,3 +58,12 @@ El módulo de evaluación de corpus ahora consume este recolector únicamente de
 ## Validación técnica LNG-003G — CI #46516144262
 
 Snapshot `8288e839283a0f8834b3a77f3d92ba1999365e71`: SUCCESS. Typecheck/build de las tres áreas aprobados; Área 1 695/695, Área 2 587/587, Área 3 1033/1033 e integración 21/21; fallos 0. LNG-003G valida solo la medición técnica de evidencia candidata para seis tags y no asigna locale ni certifica exactitud lingüística.
+
+
+## Extensión LNG-003F.1 — evidencia ortográfica china
+
+Se amplía la lista de seis a ocho etiquetas evaluadas al añadir `zh-Hans` y `zh-Hant`. El recolector busca quince caracteres contrastivos por cada forma ortográfica dentro de secuencias Han continuas; no depende de separación por espacios. Cada señal conserva carácter literal, offset UTF-16 absoluto y longitud exacta. La evidencia se limita a la forma simplificada/tradicional; no atribuye país, territorio ni subvariante regional.
+
+Se añadieron pruebas para texto simplificado, tradicional, mezcla de ambas formas, ausencia de marcadores y preservación de offsets tras un prefijo astral. Los tags `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW` y `zh-HK` permanecen en `notEvaluatedVariantTags`.
+
+**Estado al publicar:** implementación y pruebas incorporadas; typecheck/build/CI pendientes. No se asigna idioma o variante; la salida continúa en `und`.

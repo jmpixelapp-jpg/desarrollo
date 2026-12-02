@@ -152,3 +152,59 @@ test("es determinista, serializable e inmutable", () => {
     Object.isFrozen(item) && Object.isFrozen(item.evidence)
   ));
 });
+
+
+test("recoge indicios de chino simplificado sin inferir región y conserva offsets UTF-16", () => {
+  const text = "😀 国门书车学东体电话网时见长风万。";
+  const startUtf16 = 700;
+  const result = collectLanguageVariantEvidenceCandidates(base(text, { startUtf16 }));
+  const candidate = result.variantAnalysis.candidates.find(item => item.variantTag === "zh-Hans");
+
+  assert.ok(candidate);
+  assert.equal(candidate.baseLanguage, "zh");
+  assert.ok(candidate.markerKinds.includes("orthographic-marker"));
+  assert.equal(candidate.distinctMarkerCount, 15);
+  assert.equal(candidate.evidence.length, 15);
+  for (const span of candidate.evidence) {
+    assert.equal(text.slice(span.startUtf16 - startUtf16, span.endUtf16 - startUtf16), span.text);
+    assert.equal(span.endUtf16 - span.startUtf16, 1);
+  }
+  assert.equal(result.language.tag, "und");
+  assert.ok(result.variantAnalysis.notEvaluatedVariantTags.includes("zh-Hans-CN"));
+  assert.ok(result.variantAnalysis.notEvaluatedVariantTags.includes("zh-Hant-TW"));
+  assert.ok(result.variantAnalysis.notEvaluatedVariantTags.includes("zh-Hant-HK"));
+  assert.ok(!result.variantAnalysis.candidates.some(item => item.variantTag === "zh-Hans-CN"));
+});
+
+test("recoge indicios de chino tradicional sin extrapolar etiquetas territoriales", () => {
+  const text = "國門書車學東體電話網時見長風萬。";
+  const result = collectLanguageVariantEvidenceCandidates(base(text, { startUtf16: 1200 }));
+  const candidate = result.variantAnalysis.candidates.find(item => item.variantTag === "zh-Hant");
+
+  assert.ok(candidate);
+  assert.equal(candidate.distinctMarkerCount, 15);
+  assert.ok(candidate.evidence.every(span =>
+    text.slice(span.startUtf16 - 1200, span.endUtf16 - 1200) === span.text
+  ));
+  assert.equal(result.language.tag, "und");
+  assert.equal(result.variantAnalysis.status, "candidate-evidence");
+});
+
+test("preserva ambigüedad cuando conviven caracteres simplificados y tradicionales", () => {
+  const text = "国门书。國門書。";
+  const result = collectLanguageVariantEvidenceCandidates(base(text, { startUtf16: 1600 }));
+  const ambiguity = result.variantAnalysis.ambiguities.find(item => item.baseLanguage === "zh");
+
+  assert.ok(ambiguity);
+  assert.deepEqual(ambiguity.competingVariantTags, ["zh-Hans", "zh-Hant"]);
+  assert.equal(result.variantAnalysis.status, "ambiguous");
+  assert.equal(result.language.tag, "und");
+});
+
+test("no crea candidatos Han si el texto no contiene marcadores ortográficos evaluados", () => {
+  const result = collectLanguageVariantEvidenceCandidates(base("春天的故事正在发生。"));
+
+  assert.equal(result.variantAnalysis.status, "insufficient-evidence");
+  assert.equal(result.variantAnalysis.candidates.length, 0);
+  assert.equal(result.language.tag, "und");
+});

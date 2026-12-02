@@ -340,3 +340,8 @@ Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Borrador original de cohesión referencial — 2026-12-02
 
 Se añadió `own-original-anaphora-cataphora-60-v0.1.0.jsonl`: 60 ejemplos, una referencia anafórica y una catafórica por cada idioma base (30/30). Incluye spans UTF-16 para la expresión referencial y el referente, y distingue si el referente aparece antes o después. Ver `docs/OWN_ORIGINAL_ANAPHORA_CATAPHORA_60.md`; validar con `npm --prefix 1 run verify:anaphora-cataphora`. Borradores asistidos por IA, sin revisión lingüística competente, derechos o privacidad aprobados; fuera de los manifiestos activos y sin integración al runtime.
+
+
+## Figuras retóricas originales — personificación e hipérbole (2026-12-02)
+
+Se añadió `own-original-personification-hyperbole-60-v0.1.0.jsonl`: 60 ejemplos en los 30 idiomas base, uno de personificación y otro de hipérbole por idioma. Los spans permiten comprobar el sujeto no humano y la acción humana atribuida, o la expresión de magnitud exagerada y su predicado. Ficha `docs/OWN_ORIGINAL_PERSONIFICATION_HYPERBOLE_60.md`; verificar con `npm --prefix 1 run verify:personification-hyperbole`. Son borradores candidatos asistidos por IA, pendientes de revisión lingüística competente, derechos y privacidad; permanecen fuera de los manifiestos activos.

@@ -3228,3 +3228,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Documentación:** ficha DATA-67, README, matriz, prioridad, instrucciones, plan y estado.
 - **Validación:** Run [46839462706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46839462706), commit `7874f639cbb26a6f4b18bee65bdce54ac9badef4`: typecheck/build, suite de pruebas y auditoría QA 30/97 de Carpeta 2 en success. La suite integrada confirmó 970 documentos completos, cobertura 30/30 idiomas y 97/97 tags, 291 diálogos (tres por tag) y cero discrepancias de escritura o dirección. El workflow general quedó en failure por el build independiente de Carpeta 3; sus pruebas y la integración 2→3 se omitieron.
 - **Procedencia:** contenido original asistido por IA, no humano/no gold, sin terceros; no iniciar interpretación.
+
+## 2026-12-02 — DATA-68: tercera narración corta original para los 97 tags
+
+- **Datos añadidos:** 97 narraciones cortas únicas, un párrafo cada una; 30 idiomas base y 67 variantes.
+- **Nuevo total:** 1.067 escritos (330 base + 737 regionales), once por tag; 776 literarios y 291 dialogales.
+- **Composición por tag:** tres narraciones cortas, dos descripciones, tres diálogos, dos cartas y una narración extendida.
+- **Código:** preparador de seis shards, once documentos por tag, nuevos géneros short-prose-3 y métricas de tres muestras narrativas cortas.
+- **Pruebas:** lector de DATA-68, unicidad de 97 textos/IDs, procedencia, un párrafo y adquisición integrada.
+- **Documentación:** ficha DATA-68, README, instrucciones, estado, plan de continuidad y registro.
+- **Validación:** CI pendiente; no declarar completos los 1.067 documentos hasta confirmar typecheck/build, suite y auditoría QA del commit final.
+- **Límites:** textos originales asistidos por IA, no humanos/no gold, sin terceros; no cambian G-DATA-30/G-EXTRACT-30; interpretación bloqueada. No modificar 1/ ni 3/.

@@ -8,7 +8,7 @@ function fixture() {
   const first = evidence(0, "ALICE ARRIVES");
   const second = evidence(20, "later BOB LEAVES");
   const snapshot = { projectId: "p", documentId: "d1", revision: 1, language: "en", text, sourceFormat: "txt" };
-  const eventGraph = { version: "0.1.0", projectId: "p", eventCount: 2, temporalRelationCount: 0,
+  const eventGraph = { version: "0.2.0", projectId: "p", eventCount: 2, temporalRelationCount: 0,
     ambiguousTemporalRelationCount: 0, unresolvedTemporalRelationCount: 0, entityCooccurrenceCount: 0,
     ambiguousEntityCooccurrenceCount: 0, events: [
       { eventId: "ne-1", evidence: first, participants: [], incomingTemporalRelations: [], outgoingTemporalRelations: [], temporalStatus: "no-temporal-link" },
@@ -31,6 +31,7 @@ test("joins explicitly audited causal links and character impacts to matching ev
   assert.equal(report.supportedCausalEdgeCount, 1);
   assert.equal(effect.causalEdgesAsEffect[0].causeEventId, "ne-1");
   assert.equal(effect.characterImpacts[0].targetCharacterId, "bob");
+  assert.equal(report.eventGraphVersion, "0.2.0");
   assert.equal(report.characterImpactCount, 1);
   assert.equal(report.causalityAudit.causalLinkCount, 1);
 });
@@ -58,3 +59,5 @@ test("rejects event IDs whose evidence differs from the graph and mismatched sna
   mismatch.consequences.snapshot = { ...mismatch.consequences.snapshot, revision: 2 };
   assert.throws(() => bridgeNarrativeEventsAndConsequences(mismatch), /mismo snapshot exacto/u);
 });
+test("rejects obsolete event graph contract",()=>{const data=fixture();data.eventGraph.version="0.1.0";assert.throws(()=>bridgeNarrativeEventsAndConsequences(data),/grafo, auditoría causal y auditoría de impactos/u);});
+test("preserves participant provenance through consequence integration",()=>{const data=fixture();data.eventGraph.events[1].participants=[{entityId:"bob",entityKind:"character",cooccurrenceStatus:"candidate",mentionEvidence:evidence(26,"BOB"),annotationOrigin:"synthetic-test",semanticRole:"not-assessed"}];const report=bridgeNarrativeEventsAndConsequences(data);const participant=report.events.find(e=>e.eventId==="ne-2").participants[0];assert.equal(participant.entityId,"bob");assert.equal(participant.annotationOrigin,"synthetic-test");});

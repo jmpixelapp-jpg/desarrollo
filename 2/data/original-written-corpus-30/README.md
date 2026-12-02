@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-70: 1.261 escritos únicos
+## Contenido DATA-71: 1.358 escritos únicos
 
-El corpus cubre los **97 tags del catálogo**, con trece escritos por tag:
+El corpus cubre los **97 tags del catálogo**, con catorce escritos por tag:
 
-- 30 idiomas base × 13 documentos = 390 documentos.
-- 67 variantes regionales × 13 documentos = 871 documentos.
-- Total: **1.261 escritos únicos**.
+- 30 idiomas base × 14 documentos = 420 documentos.
+- 67 variantes regionales × 14 documentos = 938 documentos.
+- Total: **1.358 escritos únicos**.
 
-Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una narración extendida y una nota de campo original. Cada texto se compuso directamente para su idioma/tag; no se reetiqueta el texto base ni se traduce una semilla común.
+Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo y dos narraciones extensas de tres párrafos. DATA-71 incorpora la segunda narración larga de forma independiente para cada tag; las 97 piezas se redactaron directamente en su idioma de destino, sin reutilizar ni traducir el texto de DATA-59/60.
 
 ## Preparación
 
@@ -17,14 +17,15 @@ Desde la raíz del repositorio:
 `npm --prefix 2 run prepare:written-corpus-30`
 
 El comando:
-- lee el catálogo oficial local de 30 idiomas y 97 tags desde ocho shards JSONL;
-- exige trece escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
-- valida 1.261 IDs de documento/fuente y 1.261 textos únicos;
-- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas tres narraciones cortas, tres descripciones, dos cartas, tres diálogos y una nota de campo por tag;
+- lee el catálogo oficial local de 30 idiomas y 97 tags desde nueve shards JSONL;
+- exige catorce escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
+- valida 1.358 IDs de documento/fuente y 1.358 textos únicos;
+- ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
+- exige dos narraciones extensas por tag, ambas con tres párrafos, e informa 194 documentos de narración extensa;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 ## Enfoque de longitud
 
-Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las muestras se compusieron directamente en el idioma o variante; no se creó cobertura regional reutilizando o traduciendo el texto base. Los offsets son UTF-16 y los límites de longitud se controlan sin usar un umbral único que penalice escrituras densas.
+Cada uno de los 97 tags tiene dos narraciones extendidas independientes de varios párrafos. Las muestras se compusieron directamente en el idioma o variante; no se creó cobertura regional reutilizando o traduciendo el texto base. Los offsets son UTF-16 y los límites de longitud se controlan sin usar un umbral único que penalice escrituras densas.
 
 ## Procedencia
 
@@ -159,3 +160,10 @@ Procedencia DATA-70: textos originales asistidos por IA, no humanos/no gold, sin
 El octavo shard `written-corpus-30-data70.jsonl` contiene 97 notas de campo originales: 30 códigos base y 67 variantes regionales. El registro maestro declara 1.261 escritos únicos, trece por tag: 390 base y 871 regionales. El preparador valida una nota por cada tag mediante `fieldNoteStructure`.
 
 Los textos DATA-70 son originales con asistencia de IA; no son autoría humana ni gold, no usan contenido de terceros y no presentan una cadena de traducción. No certifican por sí mismos naturalidad regional ni elevan gates empíricos.
+
+
+## DATA-71 — segunda narración extensa en los 97 tags
+
+El noveno shard `written-corpus-30-data71.jsonl` añade 97 narraciones extensas originales: 30 códigos base y 67 variantes regionales. Cada texto posee tres párrafos, ID de documento y source ID únicos, y metadatos del catálogo. Los nuevos géneros son `original-long-form-2` y `original-variant-long-form-2`.
+
+El registro maestro y el preparador pasan a 1.358 escritos: 420 base y 938 regionales, catorce por tag. La métrica `longFormStructure` mide 194 narraciones, dos por cada uno de los 97 tags y tres párrafos por documento. Procedencia AI-assisted, no humana/no gold, sin contenido de terceros ni traducción reutilizada. G-DATA-30 y G-EXTRACT-30 no cambian.

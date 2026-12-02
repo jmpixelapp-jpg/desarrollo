@@ -216,7 +216,10 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     completeDocuments: items.filter(item => select(item) === "complete").length,
     partialDocuments: items.filter(item => select(item) === "partial").length
   });
-  const aggregateAcquisitionSignals = items => ({
+  const aggregateAcquisitionSignals = items => {
+    const graphemeClusters = sumMetric(items, item => item.graphemes?.clusterCount);
+    const unresolvedRuns = sumMetric(items, item => item.textUnits?.unresolvedRuns);
+    return ({
     documents: items.length,
     completeDocuments: items.filter(item => item.status === "complete").length,
     partialDocuments: items.filter(item => item.status === "partial").length,
@@ -232,7 +235,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     },
     graphemes: {
       ...countByStatus(items, item => item.graphemes?.status),
-      clusters: sumMetric(items, item => item.graphemes?.clusterCount),
+      clusters: graphemeClusters,
       processedCodePoints: sumMetric(items, item => item.graphemes?.processedCodePointCount)
     },
     structure: {
@@ -252,7 +255,10 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       units: sumMetric(items, item => item.textUnits?.units),
       wordCandidates: sumMetric(items, item => item.textUnits?.wordCandidates),
       eojeolCandidates: sumMetric(items, item => item.textUnits?.eojeolCandidates),
-      unresolvedRuns: sumMetric(items, item => item.textUnits?.unresolvedRuns),
+      unresolvedRuns,
+      unresolvedRunsPer1000Graphemes: graphemeClusters
+        ? Number((unresolvedRuns * 1000 / graphemeClusters).toFixed(2))
+        : 0,
       punctuation: sumMetric(items, item => item.textUnits?.punctuation),
       whitespace: sumMetric(items, item => item.textUnits?.whitespace),
       strategies: Object.fromEntries([...items.reduce((counts, item) => {
@@ -286,7 +292,8 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
       ...countByStatus(items, item => item.punctuation?.status),
       marks: sumMetric(items, item => item.punctuation?.markCount)
     }
-  });
+    });
+  };
 
   const languages = DATA30_LANGUAGES.map(language => {
     const items = documents.filter(item => item.language === language);

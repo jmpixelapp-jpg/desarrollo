@@ -172,10 +172,10 @@ function findTerms(text: string, terms: readonly string[]): Array<{term:string;s
   return found.sort((a,b)=>a.start-b.start || b.end-a.end);
 }
 function isWordApostrophe(text: string, index: number): boolean {
-  if (text[index] !== "'" && text[index] !== "\\u2019") return false;
+  if (text[index] !== "'" && text[index] !== "\u2019") return false;
   const before = index > 0 ? Array.from(text.slice(0,index)).at(-1) ?? "" : "";
   const after = text[index + 1] ?? "";
-  return /[\\p{L}\\p{M}\\p{N}]/u.test(before) && /[\\p{L}\\p{M}\\p{N}]/u.test(after);
+  return /[\p{L}\p{M}\p{N}]/u.test(before) && /[\p{L}\p{M}\p{N}]/u.test(after);
 }
 function dialogueRanges(text: string): Array<{start:number;end:number}> {
   const ranges: Array<{start:number;end:number}> = [];

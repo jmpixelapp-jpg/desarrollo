@@ -466,3 +466,11 @@
 - Hallazgo: el contexto de evento podía devolver estado `candidate` aun cuando el único candidato pronominal no coincidía con ninguna identidad de personaje enlazada al acontecimiento. La presencia del pronombre dentro de una oración-evento no aporta evidencia de que ese candidato participe en ella.
 - Corrección: el estado pasa a `ambiguous` si la intersección entre candidatos y entidades enlazadas está vacía. Se mantiene `resolutionStatus: not-confirmed`, `semanticRole: not-assessed` y la lista de candidatos original. Se documentó expresamente la limitación y se añadió un caso de regresión sintético.
 - Commits: `4213733d5afe9a24cd1abc2bbe185524039e48d9`, `74c33086807716ce6be84e007d0f8672f0902996`. Sin ejecución de pruebas ni CI confirmado.
+
+
+
+## 2026-12-02 — discrepancia de identidad en referencias de diálogo
+
+- Auditoría del puente entre pronombres y turnos de diálogo: se calculaba `participantCandidateMatch`, pero el estado podía seguir siendo `candidate` aunque el participante no coincidiera con ningún candidato antecedente. Esto hacía que el resultado pareciera respaldar una asociación que los propios IDs contradecían.
+- Corrección: `candidate` ahora exige coincidencia única de participante/candidato, un solo turno contenedor, turno no ambiguo y un único candidato antecedente. Si falta coincidencia, el resultado es `ambiguous`; los candidatos no se sustituyen y la resolución permanece `not-confirmed`.
+- Prueba sintética actualizada. Commits: `3e506557dd9b7b2729a1aab94bce1421f658927b`, `322d63b5e9b3ab2ae6eb54e43f7aa4af59004299`. No hay ejecución de pruebas ni CI confirmado.

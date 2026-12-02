@@ -53,3 +53,8 @@ Cada uno de los 97 tags tiene dos textos de diálogo independientes. El informe 
 ## DATA-62 — presupuesto y cola en las 97 variantes
 
 La suite toma una narración larga de cada tag y ejecuta `acquireSourceText` con `maxCodePoints: 32`. Comprueba estado parcial, offset UTF-16 de inicio, cola literal conservada hasta el final, ausencia de superficies/texto fuente en el reporte y que no se corte un par sustituto. Es una prueba técnica del presupuesto; no añade contenido ni modifica límites por defecto.
+
+
+### CI DATA-62
+
+Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276) confirmó 97/97 narraciones largas con presupuesto `maxCodePoints: 32`, colas UTF-16 correctas y reporte sin texto fuente. La suite de Área 2 quedó en 1.022/1.022 pass y la auditoría QA 30/97 success. El build independiente de Área 3 falló fuera del alcance de esta carpeta.

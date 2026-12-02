@@ -1983,3 +1983,12 @@ Ejecución GitHub Actions [46813032989](https://github.com/jmpixelapp-jpg/desarr
 - Auditoría QA 30 idiomas / 97 variantes: success.
 
 La ejecución global terminó failure en la suite de Carpeta 3 y en la integración 2–3. La validación aquí reportada es independiente y corresponde a Carpeta 2; no se modificó Carpeta 3. No hay nuevo corpus humano productivo y las puertas G-DATA-30 / G-EXTRACT-30 permanecen 0/30.
+
+
+## DATA-51 — reporte operativo de adquisición por variante/familia (2026-12-02)
+
+Implementado `scripts/report-original-source-coverage.mjs` y el comando `report:original-coverage` en paquete 0.16.0. Produce informes Markdown/JSON/TSV a partir del preflight privado, reconstruye 30 idiomas, 97 tags y 194 slots (literary-corpus/dialogue-corpus) y detalla estado, cantidad de documentos, mínimos estructurales, requisitos faltantes y acción siguiente. El reporte no modifica staging ni incluye texto fuente, IDs ni hashes; crea los archivos de salida sin sobrescribir.
+
+Pruebas nuevas: workspace temporal vacío 30/97/194, dos familias por variante, proyección de un recurso pendiente de revisión y otra familia ausente, rechazo de duplicados/cobertura incompleta, formatos Markdown/TSV, validación CLI y no sobrescritura. Pendiente verificar CI del HEAD final.
+
+Límite y estado real: DATA-51 es observabilidad/planificación de recepción, no adquisición de documentos. No ha llegado corpus humano nuevo. G-DATA-30 y G-EXTRACT-30 continúan 0/30; interpretación BLOQUEADA. Próximo paso: recibir material original propio y diferenciado por variante/familia, sin usar traducciones, fixtures ni contenido de terceros como corpus.

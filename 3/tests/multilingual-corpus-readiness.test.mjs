@@ -749,3 +749,18 @@ test("rejects a gold reviewer who is a source owner elsewhere in the multilingua
   assert.equal(spanish.acceptedDocumentCount, 0);
   assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-reviewer-is-source-owner"));
 });
+
+ 
+test("rejects malformed or duplicated gold reviewer references in corpus evidence", () => {
+  const malformed = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, { goldReviewerReferences: ["reviewer-a", "reviewer-b", ""] })]
+  });
+  const duplicate = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, { goldReviewerReferences: ["reviewer-a", "reviewer-a"] })]
+  });
+  for (const report of [malformed, duplicate]) {
+    const spanish = report.languages.find(item => item.language === "es");
+    assert.equal(spanish.acceptedDocumentCount, 0);
+    assert.ok(spanish.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"));
+  }
+});

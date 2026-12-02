@@ -179,3 +179,5 @@ export * from "./narrative-reference-chain-context.js";
 export * from "./narrative-reference-chain-cycle-audit.js";
 
 export * from "./narrative-reference-relation-comparison.js";
+
+export * from "./narrative-global-reference-coherence.js";

@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   assessMultilingualCorpusReadiness,
+  MULTILINGUAL_CORPUS_READINESS_VERSION,
   TARGET_CORPUS_LANGUAGES
 } from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
+
+assert.equal(MULTILINGUAL_CORPUS_READINESS_VERSION, "0.5.1");
 
 // Synthetic control-flow fixtures only. They are never corpus data or acquisition evidence.
 function fixtureHash(value) {

@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildNarrativeDescriptiveEvolution } from "../dist/index.js";
+const a={projectId:"p",documentId:"d1",revision:1,language:"es",sourceFormat:"txt",text:"La mujer llevaba una capa roja."};
+const b={projectId:"p",documentId:"d2",revision:1,language:"es",sourceFormat:"txt",text:"La viajera llevaba una capa azul."};
+const ev=(s,v)=>{const start=s.text.indexOf(v);return {projectId:"p",documentId:s.documentId,revision:1,start,end:start+v.length,excerpt:v};};
+const trail={version:"0.1.0",projectId:"p",documentCount:2,processedReferences:2,ambiguousReferences:0,trails:[{entityId:"e1",identityStatus:"upstream-id-unverified",occurrenceCount:2,distinctDocumentCount:2,occurrences:[{findingId:"f1",documentId:"d1",documentOrder:0,status:"candidate",surface:"capa roja",evidence:ev(a,"capa roja"),reviewIds:["r1"]},{findingId:"f2",documentId:"d2",documentOrder:1,status:"candidate",surface:"capa azul",evidence:ev(b,"capa azul"),reviewIds:["r2"]}]}],limitations:[]};
+const work={version:"0.1.0",projectId:"p",characters:[{scopedCharacterId:"d1@1::c",documentId:"d1",revision:1},{scopedCharacterId:"d2@1::c",documentId:"d2",revision:1}]};
+const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"g",memberScopedCharacterIds:["d1@1::c","d2@1::c"],status:"reviewed-continuity"}]};
+const bindings=[{entityId:"e1",continuityGroupId:"g"}];
+const input=(t=trail,c=continuity,bs=bindings)=>({trail:t,work,continuity:c,snapshots:[a,b],bindings:bs});
+test("orders descriptive observations across reviewed documents without confirming trait evolution",()=>{const r=buildNarrativeDescriptiveEvolution(input());assert.equal(r.groups[0].occurrences.length,2);assert.equal(r.groups[0].evolutionStatus,"candidate-evolution");assert.equal(r.groups[0].resolutionStatus,"not-confirmed");assert.equal(r.groups[0].occurrences[0].surface,"capa roja");});
+test("preserves ambiguity and marks the evolution as ambiguous",()=>{const t={...trail,trails:[{...trail.trails[0],occurrences:[trail.trails[0].occurrences[0],{...trail.trails[0].occurrences[1],status:"ambiguous"}]}]};const r=buildNarrativeDescriptiveEvolution(input(t));assert.equal(r.groups[0].ambiguousOccurrences,1);assert.equal(r.groups[0].evolutionStatus,"ambiguous-evolution");});
+test("keeps single observations insufficient",()=>{const t={...trail,trails:[{...trail.trails[0],occurrences:[trail.trails[0].occurrences[0]]}]};const r=buildNarrativeDescriptiveEvolution(input(t));assert.equal(r.groups[0].evolutionStatus,"insufficient-observations");});
+test("rejects altered evidence",()=>{const t={...trail,trails:[{...trail.trails[0],occurrences:[{...trail.trails[0].occurrences[0],evidence:{...trail.trails[0].occurrences[0].evidence,excerpt:"alterada"}}]}]};assert.throws(()=>buildNarrativeDescriptiveEvolution(input(t)),/snapshot/u);});
+test("rejects a binding when an occurrence document is absent from its continuity group",()=>{const c={...continuity,groups:[{...continuity.groups[0],memberScopedCharacterIds:["d1@1::c"]}]};assert.throws(()=>buildNarrativeDescriptiveEvolution(input(trail,c)),/ningún personaje/u);});
+test("rejects duplicate entity bindings",()=>{assert.throws(()=>buildNarrativeDescriptiveEvolution(input(trail,continuity,[...bindings,...bindings])),/Binding duplicado/u);});
+test("preserves identity conflicts instead of treating them as confirmed continuity",()=>{const c={...continuity,groups:[{...continuity.groups[0],status:"identity-conflict"}]};const r=buildNarrativeDescriptiveEvolution(input(trail,c));assert.equal(r.groups[0].identityStatus,"identity-conflict");assert.equal(r.groups[0].resolutionStatus,"not-confirmed");});

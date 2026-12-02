@@ -117,7 +117,7 @@ test("la evaluación por variante incorpora evidencia ortográfica de idioma bas
   assert.deepEqual(result.baseLanguageOrthographicEvidence.matchedMarkerCodePoints, [0x00f1]);
 });
 
-test("rechaza idiomas y entradas no válidos sin alterar ni normalizar texto", () => {
+test("rechaza entradas inválidas y compara formas Unicode canónicas sin reescribir la fuente", () => {
   assert.throws(
     () => getSourceLanguageOrthographicEvidenceProfile("xx"),
     /No existe un perfil/

@@ -278,3 +278,27 @@ test("counts an exhaustively adjudicated negative unit as reviewed gold, not mis
   assert.equal(spanish.goldPositiveCount, 0);
   assert.equal(report.languagesWithGoldCount, 1);
 });
+
+
+test("reports complete only when every target language has adjudicated review coverage", () => {
+  const languages = ["en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+    "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+    "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"];
+  const records = languages.map(language => record(language + "-negative", language));
+  const units = languages.map(language => ({
+    recordId: language + "-negative",
+    language,
+    phenomenon: "syntax",
+    status: "analyzed",
+    goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+    goldReviewStatus: "adjudicated",
+    goldAdjudicated: true
+  }));
+  const report = evaluateMultilingualInterpretation({
+    records, goldAnnotations: [], systemFindings: [], units
+  });
+  assert.equal(report.status, "complete");
+  assert.equal(report.languagesWithGoldCount, 30);
+  assert.equal(report.languagesNotEvaluatedCount, 0);
+  assert.ok(report.languageCoverage.every(item => item.status === "measured"));
+});

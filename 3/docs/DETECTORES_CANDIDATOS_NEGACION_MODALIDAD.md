@@ -40,3 +40,15 @@ Se amplió la detección superficial para dos fenómenos concretos:
 - Coreano: se permite localizar los elementos negativos del inventario dentro de una forma verbal (por ejemplo, `않` en `않았다`). El hallazgo sigue siendo un candidato morfológico superficial, no una segmentación morfémica validada.
 
 Se agregaron pruebas para las formas positivas y para una palabra inglesa que no contiene el clítico. Esto no equivale a cobertura morfológica completa: no se generaliza la regla a todos los idiomas ni se resuelve alomorfía, segmentación, alcance o ambigüedad.
+
+## Sufijos modales turcos: detección acotada
+
+El inventario turco incluía marcadores escritos como `-ebilir`, `-meli` y `-malı`, pero el detector los buscaba literalmente con el guion. Ese guion representa un límite morfológico, no un carácter presente en el texto; por tanto, la búsqueda anterior no encontraba formas como `yapabilir` o `gitmeli`.
+
+Ahora el detector:
+- busca `-ebilir` y `-abilir` al final de una palabra para posibilidad/capacidad;
+- busca `-meli` y `-malı` al final de una palabra para obligación;
+- devuelve solo el tramo del sufijo como evidencia y marca `cueMorphology: "suffix-form"`;
+- marca las formas léxicas ordinarias como `cueMorphology: "lexical-form"`.
+
+La condición de final de palabra reduce coincidencias internas como `yapılabilirlik`, pero no valida raíz, armonía vocálica, morfemas intermedios ni lectura modal. Es un detector de candidatos acotado, no un analizador morfológico turco.

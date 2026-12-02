@@ -1255,3 +1255,13 @@ Ejecución **Area 3 Literary Analysis Quality** #46851874572, commit probado `1d
 Correcciones finales de la ronda: unmatched frame participant IDs ahora excluye participantes ya emparejados; el puente evento-entidad/dependencias valida metadatos de snapshot opcionales cuando están presentes; el puente epistemológico admite reportes de trayectoria 0.1.0 y 0.2.0 y conserva la validación de IDs/evidencias de checkpoints. Las pruebas cubren además fixtures de 30 códigos lingüísticos, pero siguen siendo sintéticas donde así se declara.
 
 No interpretar el PASS como validación lingüística real. Queda pendiente la evaluación humana/corpus real por idioma, con métricas de calidad y separación estricta entre datos sintéticos y humanos.
+
+
+## 2026-12-02 — endurecimiento del criterio global de evaluación de 30 idiomas
+
+- Auditoría del evaluador `multilingual-interpretation-evaluation.ts`: el estado global `complete` admitía que 29 idiomas estuvieran `not-evaluated`, siempre que al menos uno tuviera gold adjudicado. Eso podía presentar una evaluación parcial como completa.
+- Corregido: `complete` ahora exige que los 30 idiomas objetivo tengan estado `measured` (cobertura de unidades revisadas/adjudicadas); si falta cualquiera, el estado es `partial`. Si ninguno tiene gold revisado, sigue `not-evaluated`.
+- Añadidas regresiones: un único idioma evaluado no completa el total; un conjunto exhaustivamente revisado de los 30 idiomas sí puede alcanzar `complete` (incluidos negativos adjudicados sin positivos). La prueba usa fixtures sintéticos y no se presenta como corpus real.
+- Commits: lógica `d489d163896da861c7e313baed263aafecfd0ac6`; regresiones `8a753368247095128d16b003f18486fca60f2112`, `d19de9b9ab5d4249262cc8b96f847d53421a845c`.
+- CI posterior: workflows de Área 3 disparados por los commits de cambio aún en cola al documentar; no se declara PASS hasta inspeccionar ejecución del HEAD más reciente.
+- Próximo paso: usar corpus original con derechos/privacidad verificados y adjudicación humana independiente por idioma/variante/fenómeno; no rellenar la cobertura con traducciones de semillas compartidas ni fixtures.

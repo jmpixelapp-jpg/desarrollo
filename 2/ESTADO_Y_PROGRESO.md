@@ -2059,3 +2059,14 @@ Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 ## DATA-59 — ampliación a 485 escritos (2026-12-02)
 
 El lote contiene 485 escritos únicos, cinco por cada uno de los 97 tags. DATA-59 añadió 67 narraciones extendidas regionales, una por variante adicional, con varios párrafos y contenido compuesto directamente para el tag. El runner y el test exigen cinco géneros por cada tag y ejecutan los documentos por el observador integrado. Paquete 0.24.0; CI pendiente de resultado.
+
+
+## DATA-60 — profundidad estructural de las 97 narraciones (2026-12-02)
+
+La inspección del corpus DATA-59 detectó que los 67 textos regionales clasificados como long-form tenían un solo párrafo. Se añadieron dos párrafos originales a cada texto regional, sin traducir una semilla compartida ni alterar sus IDs; la revisión de los 67 documentos pasa a 1. Las 97 narraciones largas (30 base + 67 regionales) contienen ahora tres párrafos cada una. El corpus sigue teniendo 485 documentos únicos.
+
+Se corrigieron dos defectos de aceptación observados en CI DATA-59: el ejecutor esperaba cuatro documentos por tag regional y la prueba agregada multiplicaba por cuatro, aunque las comprobaciones por género ya exigían cinco. Ambos ahora exigen cinco en los 97 tags. El informe incluye `paragraphCount` por documento y `longFormStructure` agregado. Paquete 0.25.0.
+
+La comprobación del JSONL actualizado registra 97/97 narraciones con exactamente tres párrafos, 134 párrafos nuevos y 485 textos únicos. La ejecución integrada de adquisición y la suite completa deben confirmar 485/485 completos antes de anotar éxito CI.
+
+Procedencia: contenido original asistido por IA, no humano/no gold y sin terceros. No incrementa gates humanos/gold ni certifica dialectos. `G-DATA-30` y `G-EXTRACT-30` no cambian; interpretación BLOQUEADA.

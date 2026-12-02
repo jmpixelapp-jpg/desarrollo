@@ -350,7 +350,7 @@ test("rejects partially overlapping candidate mention evidence ranges", () => {
     ...item.value.candidates.map(x => x.mentionEvidence),
     item.value.pronounEvidence
   ];
-  assert.throws(() => adapt(discovery([item])), /solapadas/u);
+  assert.throws(() => adapt(discovery([item])), /rangos de aparición textual solapados/u);
 });
 
 test("rejects non-canonical project and document identifiers in the snapshot", () => {

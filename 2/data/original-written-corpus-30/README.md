@@ -76,4 +76,8 @@ Se añadieron 97 relatos cortos únicos, uno por cada tag base o regional. El lo
 
 Cobertura: 30 relatos cortos base y 67 relatos cortos regionales; todos tienen IDs y source IDs únicos. El registro nuevo utiliza `original-short-prose-2` para base y `original-variant-short-prose-2` para variantes regionales.
 
-Procedencia: creación original asistida por IA, no humana/no gold y sin terceros. Las muestras no certifican naturalidad dialectal ni sustituyen revisión competente. CI DATA-64 pendiente.
+Procedencia: creación original asistida por IA, no humana/no gold y sin terceros. Las muestras no certifican naturalidad dialectal ni sustituyen revisión competente.
+
+### CI DATA-64 — adquisición confirmada
+
+Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976) confirmó 30 idiomas, 97 tags y 679/679 escritos completos (210 base + 469 regionales), 0 parciales, 173.579 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. La segunda narración corta quedó en 97/97 tags, dos por tag en total: 194. Suite Área 2: **1.024/1.024 pass**; typecheck/build y auditoría original QA 30/97: success. El workflow general falló por el build independiente de Área 3; sus tests y la integración 2→3 quedaron omitidos. No se modificó Área 3.

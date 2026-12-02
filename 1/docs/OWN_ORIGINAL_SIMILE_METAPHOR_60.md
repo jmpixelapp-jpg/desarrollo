@@ -37,3 +37,8 @@ Las pruebas validan cobertura, tipos de figura, metadatos de idioma, unicidad, s
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI — ejecución #46824464418
+
+Workflow [#46824464418](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824464418), commit `fba7d3cb9ecf70489febb9caebbae91c4df469cd`: Carpeta 1 type-check/build y suite unitaria **PASS**; Carpeta 2 type-check/build y suite **PASS**; auditoría de QA lingüística 30 idiomas/97 variantes **PASS**. El workflow global terminó `failure` por type-check/build de Carpeta 3. La suite de Carpeta 3 y la integración cruzada quedaron omitidas. No se modificaron otras áreas. La CI estructural no reemplaza revisión lingüística, derechos ni privacidad.

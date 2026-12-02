@@ -630,3 +630,8 @@
 
 - La revisión de la ruta de ejecución reveló una discrepancia entre la firma de `classifyCue(value, language)` y su invocación: faltaba el segundo argumento. Esto podía impedir la compilación estricta o dejar incompleta la nueva restricción por idioma. La llamada ahora entrega `report.language`.
 - Se añadió una prueba de regresión que mezcla un marcador inglés con un informe español y exige abstención. Commits: `162da51251a5f67e33fbfa641c190a5f76d2afa2` y `fb8c56edcfe2d9505e0fa41fe1c54b2d98d173ec`. No se afirma que la suite se haya ejecutado.
+
+## 2026-12-02 — corrección de la ruta de simultaneidad
+
+- Se comparó la lista de términos que la extracción considera temporal (`temporal + simultaneidad + direccionales`) con la puerta de entrada del clasificador. La puerta solo admitía los direccionales, por lo que rechazaba los marcadores simultáneos válidos aunque ya estuvieran extraídos y catalogados por idioma.
+- La clasificación ahora admite explícitamente el catálogo simultáneo del idioma; no se amplía la clasificación con términos de otros idiomas. Se añadieron tres casos sintéticos (inglés, español y portugués) para evitar la regresión. Commits: `530867576ee76457a74bf3a2832394d220cedf68` y `f68c297c4db3244a590092a2b25b15d2f41914c5`. Ejecución pendiente.

@@ -472,3 +472,8 @@
 
 - Se amplió la regresión de simultaneidad con un inventario explícito de un marcador por cada uno de los 30 perfiles lingüísticos (`en`, `zh`, `es`, `fr`, `de`, `ru`, `ja`, `pt`, `it`, `ar`, `ko`, `nl`, `hi`, `bn`, `ur`, `tr`, `pl`, `sv`, `fa`, `id`, `vi`, `el`, `he`, `uk`, `ro`, `cs`, `th`, `da`, `no`, `ta`). La prueba exige que el analizador extraiga cada marcador como señal temporal.
 - Esta prueba valida extracción del marcador, no comprensión completa ni la relación simultánea de los 30 idiomas: para esto último se requieren casos con predicados reconocidos y revisión semántica específica por idioma. Commit de prueba `81862f3123d684d2db95dab0cb3dd6272e425c14`. No se ha ejecutado la suite; CI no confirmado.
+
+## 2026-12-02 — controles negativos para simultaneidad
+
+- Se añadieron dos regresiones de abstención: un marcador inglés `Meanwhile` en un informe etiquetado como español no puede clasificarse como simultáneo; y el mismo marcador dentro de diálogo citado no debe convertirse en cronología de la voz narrativa.
+- Estas pruebas complementan los casos positivos ya existentes para los 30 perfiles lingüísticos y separan extracción léxica de interpretación contextual. Commit de pruebas `bf5c2dd35f47bc042523e420a8768f538e417e8f`. No se han ejecutado las pruebas; CI no confirmado.

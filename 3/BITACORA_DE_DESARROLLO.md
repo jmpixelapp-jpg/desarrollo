@@ -640,3 +640,8 @@
 
 - Se agregó una prueba sintética con un marcador simultáneo por perfil lingüístico. La aserción comprueba que cada forma configurada aparece en `report.signals` como señal `temporal`; no presupone que la extracción léxica por sí sola comprenda el alcance, el evento paralelo o la cronología.
 - La validación de relaciones simultáneas con acontecimientos reales sintéticos en todos los perfiles sigue pendiente. Commit `81862f3123d684d2db95dab0cb3dd6272e425c14`. Pruebas no ejecutadas.
+
+## 2026-12-02 — abstención ante simultaneidad fuera de idioma o en diálogo
+
+- Se añadieron pruebas negativas para evitar que un marcador de simultaneidad de otro perfil lingüístico o una expresión dentro de diálogo citado se interpreten como cronología narrativa. El motor ya aplica el filtro por idioma y la detección de diálogo; las pruebas fijan ambos comportamientos como contrato.
+- Commit `bf5c2dd35f47bc042523e420a8768f538e417e8f`. Ejecución de suite pendiente; no se afirma validación humana.

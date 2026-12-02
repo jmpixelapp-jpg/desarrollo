@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
 
 export const MULTILINGUAL_NEGATION_CANDIDATES_VERSION = "0.1.0" as const;
+export const MAX_NEGATION_SCAN_UNITS = 2_000_000;
 export interface NegationLexeme { readonly form: string; readonly normalized: string; readonly language: Exclude<EngineLanguage,"und">; }
 export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly contextEvidence:TextEvidence; readonly status:"lexical-candidate"; readonly contextSignal:"sentence-initial-discourse-marker-possible"|"propositional-context-unresolved"; readonly matchContext:"word-boundary-or-prefix"|"word-internal-context-required"; readonly warning:string; }
 export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
@@ -41,9 +42,9 @@ function findMatches(text:string,form:string,allowInsideWord=false,allowWordPref
  let match:RegExpExecArray|null;
  while((match=expression.exec(text))!==null){
   const at=match.index,end=at+match[0].length;
-  const before=at>0?Array.from(text.slice(0,at)).at(-1):undefined;
-  const after=Array.from(text.slice(end))[0];
-  const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
+  const before=codePointBefore(text,at);
+  const after=codePointAt(text,end);
+  const first=codePointAt(match[0],0),last=codePointBefore(match[0],match[0].length);
   const wholeWordOrBoundary=(!isWordLike(first)||!isWordLike(before))&&(!isWordLike(last)||!isWordLike(after));
   const wordPrefix=allowWordPrefix&&(!isWordLike(first)||!isWordLike(before))&&isWordLike(last)&&isWordLike(after);
   if(allowInsideWord||wholeWordOrBoundary||wordPrefix)out.push(at);
@@ -53,16 +54,21 @@ function findMatches(text:string,form:string,allowInsideWord=false,allowWordPref
 }
 /** Encuentra formas de negación escritas; cada resultado es candidato léxico, no interpretación. */
 export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):MultilingualNegationScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
+ if(!snapshot||typeof snapshot.text!=="string"||
+  typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||snapshot.projectId!==snapshot.projectId.trim()||snapshot.projectId.length>256||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||snapshot.documentId!==snapshot.documentId.trim()||snapshot.documentId.length>256||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ if(snapshot.text.length>MAX_NEGATION_SCAN_UNITS)throw new RangeError("El texto supera el límite de escaneo de negación.");
+ if(typeof snapshot.language!=="string"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:NegationCandidate[]=[];
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();
  for(const form of forms){
   for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",(language==="cs"&&form==="ne")||(language==="ko"&&form==="않"))){
    const start=normalizedAt,end=start+form.length;
-   if([...Array(end-start)].some((_,i)=>occupied.has(start+i)))continue;
+   let overlaps=false;
+   for(let i=start;i<end;i++){if(occupied.has(i)){overlaps=true;break;}}
+   if(overlaps)continue;
    const excerpt=snapshot.text.slice(start,end);
    if(normalize(excerpt)!==normalize(form))continue;
    for(let i=start;i<end;i++)occupied.add(i);
@@ -73,7 +79,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const sentenceInitial=contextEvidence.start===start;
    const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
    const contextSignal=sentenceInitial&&discoursePunctuation?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
-   const before=Array.from(snapshot.text.slice(0,start)).at(-1),after=Array.from(snapshot.text.slice(end))[0];
+   const before=codePointBefore(snapshot.text,start),after=codePointAt(snapshot.text,end);
    const isDeclaredPrefix=(language==="cs"&&form==="ne")||(language==="ko"&&form==="않");
    const matchContext=(isDeclaredPrefix&&!isWordLike(before)&&isWordLike(after))||(!isWordLike(before)&&!isWordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,matchContext,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));

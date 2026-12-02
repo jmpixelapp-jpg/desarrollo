@@ -19,13 +19,13 @@ export interface NarrativeReferenceRelationComparisonReport {
  readonly counts:Readonly<{contexts:number;uniqueClaims:number;entityPairs:number;pairsWithSignals:number;relationKindVariations:number;oppositeDirectionPairs:number;annotationStatusVariations:number;endpointBindingVariations:number}>;
  readonly limitations:readonly string[];
 }
-interface NormalizedClaim {claim:NarrativeReferenceChainLinkedClaim;sourceId:string;targetId:string;sourceDocumentId:string;targetDocumentId:string;}
+interface NormalizedClaim {claim:NarrativeReferenceChainLinkedClaim;sourceId:string;targetId:string;sourceDocumentId:string;targetDocumentId:string;sourceContinuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked";targetContinuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked";}
 function normalize(c:NarrativeReferenceChainLinkedClaim):NormalizedClaim {
  const matchedIsSource=c.matchedEndpoint==="source";
- return {claim:c,sourceId:matchedIsSource?c.matchedEntityId:c.relatedEndpoint.entityId,targetId:matchedIsSource?c.relatedEndpoint.entityId:c.matchedEntityId,sourceDocumentId:matchedIsSource?c.matchedDocumentId:c.relatedEndpoint.documentId,targetDocumentId:matchedIsSource?c.relatedEndpoint.documentId:c.matchedDocumentId};
+ return {claim:c,sourceId:matchedIsSource?c.matchedEntityId:c.relatedEndpoint.entityId,targetId:matchedIsSource?c.relatedEndpoint.entityId:c.matchedEntityId,sourceDocumentId:matchedIsSource?c.matchedDocumentId:c.relatedEndpoint.documentId,targetDocumentId:matchedIsSource?c.relatedEndpoint.documentId:c.matchedDocumentId,sourceContinuityStatus:matchedIsSource?c.matchedContinuityStatus:c.relatedEndpoint.continuityStatus,targetContinuityStatus:matchedIsSource?c.relatedEndpoint.continuityStatus:c.matchedContinuityStatus};
 }
 function signature(c:NormalizedClaim):string {
- return JSON.stringify([c.sourceId,c.targetId,c.sourceDocumentId,c.targetDocumentId,c.claim.relationKind,c.claim.annotationStatus,c.claim.matchedContinuityStatus,c.claim.relatedEndpoint.scopedCharacterId,c.claim.relatedEndpoint.continuityGroupId,c.claim.relatedEndpoint.continuityStatus]);
+ return JSON.stringify([c.sourceId,c.targetId,c.sourceDocumentId,c.targetDocumentId,c.claim.relationKind,c.claim.annotationStatus,c.sourceContinuityStatus,c.targetContinuityStatus,c.claim.relatedEndpoint.scopedCharacterId,c.claim.relatedEndpoint.continuityGroupId]);
 }
 /**
  * Compara anotaciones de una misma pareja de entidades sin imponer orden temporal ni semántica.
@@ -56,10 +56,8 @@ export function compareNarrativeReferenceRelations(input:{readonly chains:Narrat
   const kinds=[...new Set(claims.map(c=>c.claim.relationKind))].sort();
   const directions=[...new Set(claims.map(c=>c.sourceId===p.low?"forward" as const:"reverse" as const))].sort();
   const statuses=[...new Set(claims.map(c=>c.claim.annotationStatus))].sort();
-  const bindings=new Set(claims.flatMap(c=>[JSON.stringify([c.sourceId,c.sourceId===p.low?c.claim.matchedContinuityStatus:c.claim.relatedEndpoint.continuityStatus,c.sourceId===p.low?c.claim.relatedEndpoint.scopedCharacterId:c.claim.matchedEntityId]),JSON.stringify([c.targetId,c.targetId===p.high?c.claim.relatedEndpoint.scopedCharacterId:c.claim.matchedEntityId,c.targetId===p.high?c.claim.relatedEndpoint.continuityStatus:c.claim.matchedContinuityStatus])]));
-  // Binding signatures are compared per endpoint ID; conflicting identity/continuity annotations are only review signals.
   const bindingByEntity=new Map<string,Set<string>>();
-  for(const c of claims){for(const [id,scoped,status] of [[c.sourceId,c.sourceId===p.low?c.claim.matchedContinuityStatus:c.claim.relatedEndpoint.scopedCharacterId,c.sourceId===p.low?c.claim.matchedContinuityStatus:c.claim.relatedEndpoint.continuityStatus],[c.targetId,c.targetId===p.high?c.claim.relatedEndpoint.scopedCharacterId:c.claim.matchedEntityId,c.targetId===p.high?c.claim.relatedEndpoint.continuityStatus:c.claim.matchedContinuityStatus]] as const){const set=bindingByEntity.get(id)??new Set<string>();set.add(JSON.stringify([scoped,status]));bindingByEntity.set(id,set);}}
+  for(const c of claims){for(const [id,status] of [[c.sourceId,c.sourceContinuityStatus],[c.targetId,c.targetContinuityStatus]] as const){const set=bindingByEntity.get(id)??new Set<string>();set.add(status);bindingByEntity.set(id,set);}}
   const bindingVariation=[...bindingByEntity.values()].some(s=>s.size>1);
   const signals:NarrativeReferenceRelationSignalKind[]=[];
   if(kinds.length>1){signals.push("relation-kind-variation");relationKindVariations++;}

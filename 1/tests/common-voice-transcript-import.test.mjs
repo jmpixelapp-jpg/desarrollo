@@ -133,7 +133,8 @@ test("rechaza correos, URLs, controles y texto vacío antes de crear filas de en
     await writeFile(input, tsv, "utf8");
     const result = await importCommonVoice(options);
     assert.equal(result.acceptedRecords, 1);
-    assert.equal(result.skipped["text-rejected"], 3);
+    assert.equal(result.skipped["text-rejected"], 2);
+    assert.equal(result.skipped["required-field-empty"], 1);
     const content = await readFile(result.outputPath, "utf8");
     assert.equal(content.includes("user@example.com"), false);
     assert.equal(content.includes("https://example.com"), false);

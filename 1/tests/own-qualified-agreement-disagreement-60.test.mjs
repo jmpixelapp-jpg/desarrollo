@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const rows=readFileSync(resolve(root,"data/own-language-packs/drafts/own-original-qualified-agreement-disagreement-60-v0.1.0.jsonl"),"utf8").trim().split(/\r?\n/).map(JSON.parse);
+test("contiene 60 borradores",()=>assert.equal(rows.length,60));
+test("cubre exactamente los 30 idiomas base",()=>assert.equal(new Set(rows.map(r=>r.languageCode)).size,30));
+test("incluye 30 acuerdos matizados y 30 desacuerdos respetuosos",()=>{assert.equal(rows.filter(r=>r.sampleKind==="qualified-agreement").length,30);assert.equal(rows.filter(r=>r.sampleKind==="respectful-disagreement").length,30);});
+test("cada idioma tiene un ejemplo de cada acto",()=>{for(const c of new Set(rows.map(r=>r.languageCode))){const p=rows.filter(r=>r.languageCode===c);assert.deepEqual(p.map(r=>r.sampleKind).sort(),["qualified-agreement","respectful-disagreement"]);}});
+test("IDs y oraciones son únicos",()=>{assert.equal(new Set(rows.map(r=>r.entryId)).size,60);assert.equal(new Set(rows.map(r=>r.sentence)).size,60);});
+test("spans UTF-16 delimitan texto exacto",()=>{for(const r of rows){assert.equal(r.sentence.slice(r.sentenceSpan.startUtf16,r.sentenceSpan.endUtf16),r.sentenceSpan.text);assert.equal(r.sentence.slice(r.stanceCueSpan.startUtf16,r.stanceCueSpan.endUtf16),r.stanceCueSpan.text);}});
+test("procedencia y estado de borrador están declarados",()=>{for(const r of rows){assert.equal(r.authorship.status,"assistant-authored-original-draft");assert.equal(r.authorship.translatedFrom,null);assert.equal(r.authorship.externalTextCopied,false);assert.equal(r.review.goldStatus,"not-gold");assert.equal(r.review.empiricalCorpusStatus,"not-empirical-corpus");assert.equal(r.packageIntegration,false);}});

@@ -220,3 +220,7 @@ El shard nuevo se mantiene separado del JSONL anterior. El preparador 0.29.0 lee
 Los escritos son originales asistidos por IA; no son autoría humana ni gold. No se usó contenido de terceros. No cambian los gates G-DATA-30/G-EXTRACT-30 y no se abre interpretación.
 
 **CI DATA-64:** pendiente de validación sobre el HEAD actualizado.
+
+### DATA-64 — adquisición verificada por CI
+
+Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976): 679/679 escritos completos, 0 parciales, 173.579 unidades procesadas, cero discrepancias de escritura y dirección, 30 idiomas y 97 tags. Se verifican 194 narraciones cortas, dos por tag. Suite Área 2: **1.024/1.024 pass**; typecheck/build y auditoría QA 30/97 success. El resultado global del workflow es failure por el build independiente de Área 3; sus pruebas e integración se omitieron. No se editó Área 3. RUNTIME-30, G-DATA-30 y G-EXTRACT-30 no cambian; interpretación bloqueada.

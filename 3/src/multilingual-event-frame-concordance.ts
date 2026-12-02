@@ -45,7 +45,7 @@ export function compareMultilingualEventFrameParticipants(input:{
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
  for(const p of frames.propositions){if(!p||!p.frame||!p.propositionEvidence||propositionMap.has(p.propositionId))throw new TypeError("Marco proposicional ausente o propositionId duplicado.");propositionMap.set(p.propositionId,p);}
  const used=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
- const frameParticipantOwners=new Map<string,string>();
+ const frameParticipantOwners=new Map<string,string>(),seenFrameParticipantIds=new Set<string>();
  for(const p of frames.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||!p.frame||!Array.isArray(p.frame.participants)||
    !valid(p.propositionEvidence,snapshot))
@@ -59,8 +59,9 @@ export function compareMultilingualEventFrameParticipants(input:{
     throw new RangeError("La evidencia del participante del marco no coincide con el snapshot original.");
    if(participant.expressionStatus==="expressed"&&!participant.evidence)
     throw new TypeError("Un participante expresado requiere evidencia.");
-   const owner=frameParticipantOwners.get(participant.participantId);
-   if(owner&&owner!==p.propositionId)throw new TypeError("participantId reutilizado entre proposiciones.");
+   if(seenFrameParticipantIds.has(participant.participantId))
+    throw new TypeError("participantId duplicado en los marcos del documento.");
+   seenFrameParticipantIds.add(participant.participantId);
    frameParticipantOwners.set(participant.participantId,p.propositionId);
   }
  }

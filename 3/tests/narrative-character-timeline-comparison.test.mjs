@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareNarrativeCharacterTimelineLabels } from "../src/narrative-character-timeline-comparison.js";
+import { compareNarrativeCharacterTimelineLabels } from "../dist/narrative-character-timeline-comparison.js";
 const fixtureOrigin="synthetic_test";
 const ev=(documentId,revision)=>({projectId:"p",documentId,revision,start:0,end:1,excerpt:"x"});
 function input(){return {evolution:{version:"0.1.0",projectId:"p",groups:[{continuityGroupId:"g",documents:[

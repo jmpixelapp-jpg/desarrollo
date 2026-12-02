@@ -249,7 +249,7 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   if (record.privacyStatus !== "approved" || !nonEmpty(record.privacyReviewReference)) reasons.push("privacy-not-approved-or-not-traceable");
   if (record.goldReviewStatus !== "approved" || !nonEmpty(record.goldReviewReference)) reasons.push("gold-review-not-approved-or-not-traceable");
   if (!Array.isArray(record.goldReviewerReferences) ||
-      record.goldReviewerReferences.some(value => !nonEmpty(value)) ||
+      record.goldReviewerReferences.some((value: unknown) => !nonEmpty(value)) ||
       new Set(record.goldReviewerReferences).size !== record.goldReviewerReferences.length ||
       new Set(record.goldReviewerReferences).size < 2) {
     reasons.push("two-independent-gold-reviewers-required");

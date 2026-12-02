@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { traceNarrativeReferenceRelationsAcrossEvents } from "../dist/index.js";
-const ev=(id,entities,doc=id)=>({eventId:id,evidence:{projectId:"p",documentId:doc,revision:1,start:0,end:4,excerpt:"evento"},cooccurringEntityIds:entities});
-const impact=(id,event,source,target)=>({impactId:id,eventId:event,sourceCharacterId:source,targetCharacterId:target,impactKind:"change",relation:"affects",parentImpactIds:[],status:"supported",evidence:{projectId:"p",documentId:"impact-doc",revision:1,start:0,end:4,excerpt:"impact"}});
+const ev=(id,entities,doc=id)=>({eventId:id,evidence:{projectId:"p",documentId:doc,revision:1,start:0,end:6,excerpt:"evento"},cooccurringEntityIds:entities});
+const impact=(id,event,source,target)=>({impactId:id,eventId:event,sourceCharacterId:source,targetCharacterId:target,impactKind:"change",relation:"affects",parentImpactIds:[],status:"supported",evidence:{projectId:"p",documentId:"impact-doc",revision:1,start:0,end:6,excerpt:"impact"}});
 const storyline={version:"0.1.0",projectId:"p",events:[ev("e1",["a"],"d1"),ev("e2",["b"],"d2"),ev("e3",["a","b"],"d3")],characterImpacts:[impact("i1","e1","a","c"),impact("i2","e2","c","b")],temporalEdges:[],causalEdges:[],characters:[],counts:{},limitations:[]};
 const relations={version:"0.1.0",projectId:"p",comparisons:[{entityPair:["a","b"],claimIds:["c1","c2"],documentIds:["d1","d2"],relationKinds:["kinship","alliance"],directions:["forward"],annotationStatuses:["supported"],signals:["relation-kind-variation"],reviewStatus:"annotation-variation-requires-review-not-proven-contradiction"}],counts:{},limitations:[]};
 const cycles={version:"0.1.0",projectId:"p",cycles:[{entityIds:["a","b"],claimIds:["c1","c2"],cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}],reciprocalPatterns:[],counts:{},limitations:[]};

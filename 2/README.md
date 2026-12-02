@@ -13,6 +13,7 @@
 - [DATA-60: tres párrafos medidos en las 97 narraciones largas](docs/DATA_60_LONG_FORM_DEPTH_97_TAGS.md)
 - [DATA-61: segundo diálogo original para los 97 tags](docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md)
 - [DATA-62: presupuesto reducido y cola UTF-16 en las 97 variantes](docs/DATA_62_BUDGET_TAIL_97_VARIANTS.md)
+- [DATA-63: seis presupuestos independientes por capa en los 97 tags](docs/DATA_63_INDEPENDENT_LAYER_BUDGETS_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
 
@@ -26,4 +27,4 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. Próximo: presupuestos independientes por capa y regresiones de colas/offsets para unidades, estructura, citas, números y puntuación.
+CI 0.26.0 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas de Área 2; auditoría QA success. CI 0.27.0 confirmó la regresión de presupuesto reducido en 97/97 narraciones y 1.022/1.022 pruebas de Área 2. DATA-63 agrega 582 comprobaciones de presupuesto (seis capas × 97 tags) en el paquete 0.28.0; CI pendiente. Mantener los rangos parciales y offsets UTF-16 verificables en cada capa.

@@ -2311,3 +2311,18 @@ El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/nar
 - Los cuatro tests añadidos por este lote aparecen aprobados: cobertura 30 idiomas (test 900), identidad del testigo con span desplazado (901), ID duplicado (902) y término corregido con span desplazado (903).
 
 La integración general encontró un error independiente en el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36`, TS1127 (carácter inválido), junto con errores sintácticos derivados. En el momento de registrar esta nota, el workflow seguía en curso en otros pasos. No se modificó Carpeta 3.
+
+
+
+## 2026-12-01 — OWN-BASE-ALTERNATIVE-COORDINATION-RESULTATIVE-CLAUSES-60
+
+- Se revisó el inventario de contenido existente antes de seleccionar fenómenos no cubiertos. Se descartaron condicionales, cláusulas de propósito/concesión, relativas/completivas y causas ya registradas.
+- Se publicaron 60 ejemplos originales: 30 coordinaciones disyuntivas y 30 cláusulas consecutivas/resultativas; dos por idioma base.
+- Archivo: `1/data/own-language-packs/drafts/own-original-alternative-coordination-resultative-clauses-60-v0.1.0.jsonl`.
+- Ficha: `1/docs/OWN_ORIGINAL_ALTERNATIVE_COORDINATION_RESULTATIVE_CLAUSES_60.md`.
+- Verificador: `1/scripts/verify-own-alternative-coordination-resultative-clauses-60.mjs`; tests: `1/tests/own-alternative-coordination-resultative-clauses-60.test.mjs`.
+- Comando npm: `verify:alternative-coordination-resultative-clauses`.
+- Prevalidación de generación: 60 registros, 30/30 idiomas, 60 IDs únicos, 60 oraciones distintas y 0 errores de spans UTF-16; 103.789 bytes.
+- Commits: datos `14c46eed42fbcd8f08865c528c76ea6852e56a4c`; ficha `5c7be9c09b8d9628197b7d49700b89857ecfa90e`; verificador `0a1c18ced2d6316c7a432822c9eb29b8fd81f5d8`; tests `ae026ed80fd3df358d31c410f287abaa5828b8f2`; package `32d0d7a428dd3222e742af7560b8fc97ea9b9c9a`.
+- CI/npm de esta revisión: pendiente.
+- Estado: borradores originales asistidos por IA, candidatos; revisión lingüística, derechos y privacidad pendientes; no corpus humano, no gold ni integración.

@@ -24,6 +24,9 @@ export interface NarrativeEventEntityLink {
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventEntityLinkReport {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
   readonly version: typeof NARRATIVE_EVENT_ENTITY_LINKING_VERSION;
   readonly links: readonly NarrativeEventEntityLink[];
   readonly linkedEventCount: number;
@@ -214,7 +217,9 @@ export function linkNarrativeEventEntities(input: {
       }
     }
   }
+  if (!reportSnapshot) throw new TypeError("El informe narrativo no contiene identidad de snapshot verificable.");
   return Object.freeze({
+    projectId: reportSnapshot.projectId, documentId: reportSnapshot.documentId, revision: reportSnapshot.revision,
     version: NARRATIVE_EVENT_ENTITY_LINKING_VERSION,
     links: Object.freeze(links),
     linkedEventCount: linkedEvents.size,

@@ -1397,3 +1397,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 ### Incidencia y corrección detectadas por CI
 
 La primera ejecución de Área 3 falló en typecheck/build porque la sustitución automatizada del archivo dejó las llamadas a `codePointBefore`/`codePointAt` pero no insertó sus definiciones (el ancla de sustitución no coincidió). Se inspeccionó el archivo publicado, se añadieron explícitamente las dos funciones y se publicó el commit `113e997b3907aa85f76d5930857c4348bb5b3e75`. No se declara validación exitosa hasta que finalice la CI posterior a esta corrección.
+
+
+### Resultados CI confirmados
+
+- Área 3 Literary Analysis Quality workflow 46869724338: SUCCESS; Type-check y build correctos; 2227 pruebas aprobadas, 0 fallidas.
+- Área 2→3 workflow 46869724255: SUCCESS; typecheck/build de Áreas 2 y 3, suite de Área 2, auditoría QA y suite de Área 3; 16 pruebas de integración aprobadas, 0 fallidas.
+- Workflow global 1→2→3 46869724249: FAILURE por una prueba de Área 1 que importa el export inexistente `DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS` desde `1/dist/language-evidence-candidates.js`. En ese mismo workflow, Área 3 pasó 2227/2227 y las pruebas de integración cruzada pasaron 23/23. No se modificó la carpeta 1.
+- Resultado de esta tarea: cambio del escáner de negación validado en Área 3 y en integración Área 2→3. La puerta global sigue afectada por la incidencia ajena de Área 1.

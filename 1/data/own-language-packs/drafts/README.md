@@ -140,3 +140,12 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Negación e interrogación polar — 30 idiomas (2026-12-01)
 
 `own-original-negation-interrogative-60-v0.1.0.jsonl` contiene 60 borradores originales: una oración negativa y una pregunta polar (sí/no) por cada idioma base. Se anotan alcance de negación, partículas/afijos/auxiliares o marcadores interrogativos, orden y puntuación mediante offsets UTF-16. La versión final publicada se verificó: 60 filas/IDs, 30 códigos, dos por idioma, offsets y procedencia correctos, notas explicativas en español. Tamaño: 82738 bytes UTF-8; SHA-256: `747c2a929e0583988ad7ae6941487993b11a80b871a7fbcdcb9cef27b5110b81`. Borrador asistido por IA, no corpus humano ni gold, fuera de manifiestos y pendiente de revisión nativa, derechos y privacidad. Ficha: `docs/OWN_ORIGINAL_NEGATION_INTERROGATIVE_60.md`.
+
+
+## OWN-BASE-VOICE-MODALITY-60 — 60 ejemplos originales de voz/diátesis y modalidad (2026-12-01)
+
+`own-original-voice-modality-60-v0.1.0.jsonl` añade 60 registros nuevos: un ejemplo de voz/diátesis pasiva y uno de modalidad de obligación/necesidad por cada idioma base. Las anotaciones preservan el paciente, agente, partes del predicado y marcadores de voz, o expresión modal y alcance, usando offsets UTF-16. Se adaptan estrategias perifrásticas, morfológicas y analíticas; las lecturas sensibles al contexto quedan marcadas como candidatas. Verificación sobre el archivo recuperado de `main`: 60 filas, 60 IDs, 30 idiomas, 30 por clase, cero errores de offsets/procedencia. Bytes UTF-8: 78.839; SHA-256: `0b4ebbbe0608ca5d3642520230228fccbb25b9a25fd3284747065b41b818027b`. Ficha: `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
+
+Borradores originales asistidos por IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold, fuera de manifiestos y sin integración al runtime. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
+
+**Siguiente tanda:** 60 registros originales para los 30 idiomas base: 30 ejemplos de aspecto verbal (progresivo, habitual, resultativo o estrategia equivalente según la lengua) y 30 ejemplos de referencia temporal/relación temporal, con construcciones propias de cada idioma, spans UTF-16 y notas de análisis en español.

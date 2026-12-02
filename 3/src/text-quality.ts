@@ -239,7 +239,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       const expectedOpening = closingToOpening.get(character);
       const current = delimiterStack[delimiterStack.length - 1];
       if (!current || current.character !== expectedOpening) {
-        add("unmatched-closing-delimiter", base + offset, base + offset + character.length,
+        add("unmatched-closing-delimiter", offset, offset + character.length,
           "El delimitador de cierre no tiene una apertura compatible inmediatamente pendiente; revisar la estructura manualmente.");
       } else {
         delimiterStack.pop();
@@ -248,8 +248,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     offset += character.length;
   }
   for (const opening of delimiterStack) {
-    add("unclosed-opening-delimiter", base + opening.offset,
-      base + opening.offset + opening.character.length,
+    add("unclosed-opening-delimiter", opening.offset,
+      opening.offset + opening.character.length,
       "El delimitador de apertura no tiene un cierre compatible posterior; revisar la estructura manualmente.");
   }
 

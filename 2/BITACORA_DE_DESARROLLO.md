@@ -3344,4 +3344,4 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Preflight:** 97 tags, 97 textos únicos, 97 IDs de documento y fuente, dos párrafos por registro.
 - **Procedencia:** originales del proyecto asistidos por IA; no humanos, no gold, sin terceros, sin traducciones ni semilla compartida.
 - **Preparador:** se amplía a 1.746 registros y 18 por tag, recorriendo cada texto con `acquireSourceText`.
-- **Validación:** CI posterior a estos cambios pendiente; no declarar éxito de build, suite ni adquisición integrada hasta verificarlo.
+- **Validación:** CI [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377) en success para build/typecheck, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3. El test integrado DATA-30 verificó 1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección.

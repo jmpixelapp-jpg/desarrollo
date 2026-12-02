@@ -207,3 +207,5 @@ export * from "./multilingual-proposition-cue-linker.js";
 export * from "./multilingual-proposition-operator-audit.js";
 
 export * from "./multilingual-predicate-frame-audit.js";
+
+export * from "./multilingual-proposition-frame-integration.js";

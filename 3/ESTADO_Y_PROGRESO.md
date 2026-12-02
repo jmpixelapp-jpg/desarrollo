@@ -352,3 +352,8 @@
 - `narrative-pronoun-event-context.ts` ahora exige que `snapshot.revision` sea un entero seguro no negativo, además de los IDs canónicos y las evidencias exactas ya validadas.
 - Se añadieron pruebas sintéticas para revisiones negativas, fraccionarias y fuera del rango seguro, y una regresión de evidencia que intenta cortar un par sustituto Unicode (la validación de límites Unicode ya estaba implementada en este módulo).
 - Commits: motor `d871ee3a07ae3ce9f7c1103f38afae5c6865259a`; pruebas `8e5d4ba3b93749cfbeaa34920c56935d37cb6013`. No se ejecutaron pruebas ni se confirmó CI.
+
+## 2026-12-02 — coherencia entre offsets y fragmentos en continuidad pronominal
+
+- `narrative-pronoun-continuity-context.ts` ahora exige que la longitud UTF-16 de `excerpt` coincida con `end - start` en evidencias de pronombres, menciones candidatas y apariciones del informe de continuidad. También valida revisión, rango y coincidencia normalizada del fragmento pronominal con el pronombre declarado.
+- Se agregaron regresiones sintéticas para fragmentos cuya longitud no coincide con sus offsets en los tres niveles. Commits: motor `e99c442a4f69fc64846c87ef4fdcdb24ec252b29`; pruebas `e120714b21d7c30bfe9281d17b70e501ca506404`. Pruebas no ejecutadas; CI no confirmado.

@@ -490,3 +490,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-86 — Delimitación de alcance y entrega acotada (2026-12-02)
 
 `own-original-scope-boundary-delivery-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: una delimitación explícita del alcance de revisión y un compromiso de entrega priorizada por idioma. Incluye spans UTF-16 y escenario emparejado. Ver `docs/OWN_ORIGINAL_SCOPE_BOUNDARY_DELIVERY_60.md`; ejecutar `npm --prefix 1 run verify:scope-boundary-delivery`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-87 — Elipsis verbal y sustitución mediante proforma (2026-12-02)
+
+`own-original-ellipsis-proform-substitution-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 ejemplos candidatos de elipsis verbal coordinada y 30 de sustitución nominal mediante proforma/estrategia equivalente. Incluye spans UTF-16 y dos estructuras por escenario. Ver `docs/OWN_ORIGINAL_ELLIPSIS_PROFORM_SUBSTITUTION_60.md`; ejecutar `npm --prefix 1 run verify:ellipsis-proform-substitution`. No es corpus humano/empírico ni gold; revisión competente y regional, derechos y privacidad pendientes; fuera de paquetes activos.

@@ -4,6 +4,12 @@ import { buildNarrativeWorkContext } from "../dist/index.js";
 
 const snap=(documentId,text,revision=1)=>({projectId:"work",documentId,revision,language:"es",text,sourceFormat:"txt"});
 const evidence=(documentId,text,revision=1)=>({projectId:"work",documentId,revision,start:0,end:text.length,excerpt:text});
+function addImpact(r,id,source,target,parentImpactIds=[]){
+ const item={impactId:id,eventId:r.events[0].eventId,sourceCharacterId:source,targetCharacterId:target,impactKind:"harms",relation:"direct",parentImpactIds,status:"supported",evidence:r.events[0].evidence};
+ r.characterImpacts.push(item);r.events[0]={...r.events[0],impactIds:[...r.events[0].impactIds,id]};
+ const ensure=(characterId)=>{let entry=r.characters.find(x=>x.characterId===characterId);if(!entry){entry={characterId,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"};r.characters.push(entry);}return entry;};
+ const from=ensure(source),to=ensure(target);from.sourceImpactIds=[...from.sourceImpactIds,id];to.targetImpactIds=[...to.targetImpactIds,id];
+}
 function report(documentId,text,eventId,characterId){
  const ev=evidence(documentId,text);
  const event={eventId,evidence:ev,cooccurringEntityIds:[characterId],incomingTemporalRelationIds:[],outgoingTemporalRelationIds:[],incomingCausalLinkIds:[],outgoingCausalLinkIds:[],impactIds:[],reviewStatus:"requires-human-review"};
@@ -131,4 +137,29 @@ test("requires each event impact index to list the impact assigned to it",()=>{
  r.characters[0]={...r.characters[0],sourceImpactIds:["impact-one"]};
  r.characters.push({characterId:"bob",cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:["impact-one"],identityStatus:"upstream-id-unverified"});
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/no figura en el índice de impactos de su evento/u);
+});
+test("accepts a parent impact declared later in the same document when participant continuity matches",()=>{
+ const r=report("c1","Texto","e1","ana");
+ addImpact(r,"child","bob","cora",["parent"]);addImpact(r,"parent","ana","bob");
+ const result=buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]});
+ assert.equal(result.characterImpacts.length,2);
+});
+test("rejects parent impact references that are not inventoried",()=>{
+ const r=report("c1","Texto","e1","ana");addImpact(r,"child","bob","cora",["missing"]);
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/impacto no inventariado/u);
+});
+test("rejects parent impact references that cross document boundaries",()=>{
+ const first=report("c1","Texto uno","e1","ana"),second=report("c2","Texto dos","e2","bob");
+ addImpact(first,"parent","ana","bob");addImpact(second,"child","bob","cora",["parent"]);
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[first,second]}),/cruza documentos/u);
+});
+test("rejects parent impacts whose target is not the derived impact source",()=>{
+ const r=report("c1","Texto","e1","ana");addImpact(r,"parent","ana","bob");addImpact(r,"child","cora","dana",["parent"]);
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[r]}),/no termina en el personaje fuente/u);
+});
+test("rejects self-referential and duplicate parent impact IDs",()=>{
+ const self=report("c1","Texto","e1","ana");addImpact(self,"impact","ana","bob",["impact"]);
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[self]}),/autorreferencia/u);
+ const duplicate=report("c1","Texto","e1","ana");addImpact(duplicate,"parent","ana","bob");addImpact(duplicate,"child","bob","cora",["parent","parent"]);
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto")],reports:[duplicate]}),/autorreferencia o duplicados/u);
 });

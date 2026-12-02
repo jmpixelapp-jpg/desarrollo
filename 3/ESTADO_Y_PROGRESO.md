@@ -635,3 +635,13 @@
 - Pruebas sintéticas añadidas: rechazo de enlaces sin base explícita, base inventada o versión obsoleta; comprobación de procedencia y base explícitas en resultados de diálogo, incluidos los no coincidentes.
 - Commits: contexto acontecimiento `5a69299436b17902539e2e555ba88978cf24154d`; puente diálogo `e34e663dbd7da49f053a510c634877591587d64b`; pruebas acontecimiento `74b16f5deca5e9ccc21f4211afa927ca0da00cfb`; pruebas diálogo `41089575c4846884957cf30b21880796b0fdf820`.
 - Los cuatro archivos se recuperaron de `main` después de los commits y se verificaron sus versiones y campos nuevos. La suite no se ejecutó en esta sesión y no se declara CI aprobada. Los casos son sintéticos y no prueban comprensión lingüística humana ni cobertura real de los 30 idiomas.
+
+
+## 2026-12-02 — regresión de afirmación indebida en candidatos de evento
+
+- Auditoría de `narrative-signal-analysis.ts` confirmó que la interpretación de una oración con negación, modalidad, condición o interrogación debe impedir que el predicado se presente como evento afirmado.
+- Se añadieron pruebas originales para cuatro estados: negación (`ambiguous`), condición (`hypothetical`), modalidad (`modal`) e interrogación (`question`).
+- Se añadió además un caso de negación dentro de diálogo referido: el predicado de habla permanece como candidato ambiguo; el módulo no interpreta la frase citada como hecho ni confirma que la acción haya ocurrido.
+- Las pruebas verifican que las señales de predicado y la evidencia UTF-16 coinciden con el texto exacto.
+- Alcance: regresión sintética propia; no valida comprensión humana ni precisión lingüística en los 30 idiomas. No se modifican runtime, DATA-30, manuscritos ni canon.
+- Estado de ejecución: pendiente de CI remota después del commit; no declarar suite aprobada hasta consultar el workflow.

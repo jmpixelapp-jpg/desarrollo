@@ -73,3 +73,10 @@
 - La CI de la matriz sintética de simultaneidad detectó un caso concreto en chino: el marcador `与此同时` estaba presente tanto en el léxico temporal base como en el catálogo ampliado, y el recolector lo emitía dos veces. El motor de relaciones generaba por ello dos relaciones para una sola evidencia.
 - Se corrigió el recolector para deduplicar términos antes de buscar coincidencias y se añadió una regresión que exige una sola señal temporal para ese marcador. La prueba multilingüe de relaciones conserva la expectativa de una sola relación por marcador.
 - Commits: `4b8a1c3c6d037d361c40a8c395c4f274b5a6ecf3`, `bce3de64d6c1625afd9f0cc823581be1ecafa5e8`. CI nueva pendiente; el fallo anterior no se oculta y queda documentado.
+
+
+## 2026-12-02 — prioridad a marcadores temporales compuestos
+
+- La primera deduplicación eliminó términos idénticos, pero CI mostró que en chino `与此同时` también contiene el marcador más corto `同时`. Eran dos coincidencias solapadas, no dos apariciones independientes.
+- Se ajustó únicamente la extracción temporal para conservar la coincidencia más larga cuando contiene por completo otra más corta. Las demás categorías léxicas mantienen su comportamiento. Las pruebas existentes verifican una señal y una relación para el marcador chino, además de los 30 fixtures sintéticos.
+- Commit: `84dd594cc29bf7a77ee978c64863c54951bb10b9`. La corrección requiere CI nueva.

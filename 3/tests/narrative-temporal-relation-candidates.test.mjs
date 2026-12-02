@@ -648,7 +648,7 @@ test("classifies explicit before cues in event-bearing sentences across all 30 p
   pt:["Mara abriu a porta.","Mara partiu.","antes"],
   it:["Mara aprì la porta.","Mara partì.","prima"],
   ar:["فتحت ليلى الباب.","غادرت ليلى.","قبل"],
-  ko:["그녀는 문을 열었다.","그녀는 떠났다.","전에"],
+  ko:["그녀는 문을 열었다.","그녀는 떠났다.","그 전에"],
   nl:["Mara opende de deur.","Mara vertrok.","eerder"],
   hi:["उसने दरवाज़ा खोला।","उसने दरवाज़ा खोला।","पहले"],
   bn:["সে দরজা খুলল।","সে চলে গেল।","আগে"],

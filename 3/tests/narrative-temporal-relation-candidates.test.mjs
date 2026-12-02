@@ -55,3 +55,44 @@ test("preserves evidence and distinguishes temporal order from causality",()=>{
  assert.equal(relation.referenceEventEvidence.excerpt,"Mara abrió la puerta.");
  assert.equal(relation.currentEventEvidence.excerpt,"Luego, ella salió.");
 });
+
+test("classifies explicit simultaneity markers for all 30 target languages",()=>{
+ const fixtures={
+  en:["Mara opened the door.","Meanwhile","Mara left."],
+  zh:["她打开门。","与此同时","她离开。"],
+  es:["Mara abrió la puerta.","Mientras tanto","Mara salió."],
+  fr:["Mara ouvrit la porte.","Pendant ce temps","Mara partit."],
+  de:["Mara öffnete die Tür.","Währenddessen","Mara ging."],
+  ru:["Мара открыла дверь.","Тем временем","Мара ушла."],
+  ja:["彼女はドアを開けた。","同時に","彼女は去った。"],
+  pt:["Mara abriu a porta.","Enquanto isso","Mara partiu."],
+  it:["Mara aprì la porta.","Nel frattempo","Mara partì."],
+  ar:["فتحت ليلى الباب.","في الوقت نفسه","غادرت ليلى."],
+  ko:["그녀는 문을 열었다.","그동안","그녀는 떠났다."],
+  nl:["Mara opende de deur.","Ondertussen","Mara vertrok."],
+  hi:["उसने दरवाज़ा खोला।","इस बीच","वह चली।"],
+  bn:["সে দরজা খুলল।","এদিকে","সে চলে গেল।"],
+  ur:["اس نے دروازہ کھولا۔","اسی دوران","وہ چلی۔"],
+  tr:["Mara kapıyı açtı.","Bu sırada","Mara ayrıldı."],
+  pl:["Mara otworzyła drzwi.","W międzyczasie","Mara odeszła."],
+  sv:["Mara öppnade dörren.","Under tiden","Mara lämnade."],
+  fa:["او در را بازکرد.","در همین حال","او رفت."],
+  id:["Mara membuka pintu.","Sementara itu","Mara pergi."],
+  vi:["Mara mở cửa.","Trong khi đó","Mara rời."],
+  el:["Η Μάρα άνοιξε την πόρτα.","Εν τω μεταξύ","Η Μάρα έφυγε."],
+  he:["מארה פתחה את הדלת.","בינתיים","מארה עזבה."],
+  uk:["Мара відкрила двері.","Тим часом","Мара пішла."],
+  ro:["Mara deschise ușa.","Între timp","Mara plecă."],
+  cs:["Mara otevřela dveře.","Mezitím","Mara odešla."],
+  th:["เธอเปิดประตู","ในขณะเดียวกัน","เธอออก"],
+  da:["Mara åbnede døren.","Samtidig","Mara forlod."],
+  no:["Mara åpnet døren.","I mellomtiden","Mara dro."],
+  ta:["அவள் கதவைத் திறந்தாள்.","இதற்கிடையில்","அவள் சென்றாள்."]
+ };
+ for(const [language,[first,marker,last]] of Object.entries(fixtures)){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(first+" "+marker+" "+last,language));
+  assert.equal(result.relations.length,1,language);
+  assert.equal(result.relations[0].relation,"simultaneous",language);
+  assert.equal(result.relations[0].status,"candidate",language);
+ }
+});

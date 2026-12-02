@@ -140,3 +140,12 @@ Archivos: `data/original-written-corpus-30/written-corpus-30.jsonl`, `registry.j
 ### DATA-53 — resultado medido de adquisición 30 idiomas
 
 CI [46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354): 30/30 idiomas, 60/60 documentos únicos (30 narrativos + 30 dialogales), 60/60 extracciones completas, 0 parciales, 12.252 unidades procesadas, 0 conflictos de escritura y 0 de dirección. Suite Área 2: **1.021/1.021 pass**; typecheck/build de Área 2: success; auditoría QA 30/97: success. El workflow global aparece failure por el typecheck/build independiente de Área 3, no por Área 2; no se modificó esa carpeta. El informe y la ficha DATA-53 conservan estos resultados.
+
+
+## DATA-54 — ampliación a cuatro géneros por idioma (2026-12-02)
+
+El JSONL de escritos propios aumenta de 60 a **120 documentos únicos**. Cada uno de los 30 idiomas base cuenta con exactamente una pieza de prosa narrativa, un diálogo, una descripción de entorno y una carta. Los 60 nuevos textos se compusieron directamente en su idioma declarado, sin traducción cruzada ni semilla común. El registro se clasifica como contenido original del proyecto creado con asistencia de IA, no autoría humana ni gold.
+
+Se actualizó `prepare-written-corpus-30.mjs` para exigir los cuatro géneros en cada idioma, validar el vínculo familia↔género, procesar los 120 textos por `acquireSourceText` y exponer contadores de género por documento e idioma. La suite prueba unicidad, cobertura 30/30, cuatro géneros y extracción completa sin mismatches de escritura/dirección. Comando: `npm --prefix 2 run prepare:written-corpus-30`.
+
+**CI pendiente** al registrar esta entrada. Próximo paso: confirmar los resultados reales del lote 120 y continuar con escritos independientes para los tags de variante, sin reetiquetar o traducir el texto base.

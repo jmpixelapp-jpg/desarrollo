@@ -141,7 +141,7 @@ export function analyzeNarrativeDocumentContinuity(
         continue;
       }
       processedMentions += 1;
-      const group = groups.get(mention.entityId) ?? {
+      const group: { entityKind: string; documents: Set<string>; forms: Set<string>; occurrences: NarrativeContinuityOccurrence[] } = groups.get(mention.entityId) ?? {
         entityKind: mention.entityKind,
         documents: new Set<string>(),
         forms: new Set<string>(),

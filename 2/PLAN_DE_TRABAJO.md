@@ -1554,3 +1554,16 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Confirmar typecheck/build de Área 2, suite, auditoría QA y métricas de adquisición: CI #46835260976, 1.024/1.024 tests; 679/679 completos, 0 parciales, 173.579 unidades, 0 mismatches de escritura/dirección.
 
 **Siguiente tarea:** crear una segunda descripción original por cada uno de los 97 tags y medir su extracción, manteniendo los textos base y regionales independientes. La interpretación permanece bloqueada.
+
+## DATA-65 — segunda descripción para cada tag (2026-12-02)
+
+- [x] Componer 97 descripciones originales independientes, una por tag (30 base + 67 regionales), sin semilla común ni traducción.
+- [x] Añadir el tercer shard JSONL con IDs y source IDs únicos.
+- [x] Actualizar el corpus a ocho documentos por tag: 776 total (240 base + 536 regionales).
+- [x] Conectar el tercer shard al preparador y exigir dos descripciones en 97/97 tags.
+- [x] Añadir el recibo de métricas descriptionStructure (194, dos por tag).
+- [x] Ampliar la suite con cobertura, unicidad, procedencia y adquisición integrada.
+- [x] Documentar la distribución por idioma y la procedencia de los textos.
+- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición DATA-65 por GitHub Actions.
+
+**Siguiente tarea tras CI:** crear una segunda carta original e independiente para los 97 tags y procesarla. No iniciar interpretación.

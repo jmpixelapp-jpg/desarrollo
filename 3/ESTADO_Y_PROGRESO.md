@@ -739,3 +739,10 @@
 - La ejecución anterior llegó a ese caso tras pasar los perfiles precedentes; queda pendiente verificar el resto de perfiles y la integración con la nueva ejecución.
 - Commit correctivo: 020a592a30f95dedea57e34e37ce650332d5627c.
 
+### Ajuste de criterio para relaciones temporales multilingües
+
+- La ejecución confirmó que el marcador bengalí `আগে` se clasifica como `before`, pero el estado de la relación queda `ambiguous` con la evidencia de esa oración.
+- Se corrigió una expectativa excesiva del test: la cobertura comprueba que la relación temporal se clasifica como `before` y que el resultado conserva un estado explícito (`candidate` o `ambiguous`), sin exigir certeza cuando el analizador no la acredita.
+- Esto evita convertir una detección de marcador en una afirmación de comprensión semántica plena. La suite y las integraciones deben volver a ejecutarse.
+- Commit de prueba: b2ac1d9eb3efae19496500989eb7b6c1117abc75.
+

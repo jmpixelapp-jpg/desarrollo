@@ -45,6 +45,20 @@ Se usa \`Script\` (no \`Script_Extensions\`) para no asignar automáticamente ca
 La salida incluye el conteo de letras por script, las letras no clasificadas, el total de letras y el total de puntos de código. Los conteos se basan en puntos de código clasificados como Unicode Letter; no son conteos de grafemas ni de palabras.
 
 ## 4. Dirección y bidi
+### Auditoría estructural de controles explícitos — actualización 2026-12-02
+
+El resultado `direction.controlAudit` complementa el conteo `bidiControlCount` sin modificar ni reordenar el texto. Revisa exclusivamente el balance estructural de controles explícitos:
+
+- aperturas de embedding/override: LRE, RLE, LRO y RLO;
+- cierre PDF asociado al embedding superior disponible;
+- aperturas de isolate: LRI, RLI y FSI;
+- cierre PDI del isolate más reciente, cerrando también embeddings anidados sobre ese isolate;
+- marcas direccionales LRM, RLM y ALM, que se cuentan pero no requieren pareja.
+
+La auditoría expone `balanced`, cantidad de controles, marcas, parejas y contadores/offsets UTF-16 de PDF/PDI sin pareja y aperturas que quedan abiertas. Los offsets son absolutos respecto al bloque canónico. Un resultado no balanceado es una advertencia estructural revisable, no una corrección automática ni un rechazo del manuscrito.
+
+**Límite:** esta auditoría no implementa las reglas completas UAX #9, no calcula niveles bidi, no resuelve runs, no reordena texto y no certifica renderizado. No usarla para presentación visual ni normalización. Se mantiene `method=first-strong-script-heuristic` y su limitación original.
+
 
 Cada letra de Arabic/Hebrew contribuye a RTL; las otras escrituras reconocidas contribuyen a LTR. Se informa:
 - \`flow\`: \`ltr\`, \`rtl\`, \`mixed\` o \`neutral\`;
@@ -80,7 +94,7 @@ Presupuesto máximo predeterminado: 256 Ki unidades UTF-16 por bloque; puede red
 - marcas combinantes, offsets absolutos, bloque fuera de rango y overflow;
 - identidad inválida, UTF-16 malformado, presupuestos, determinismo e inmutabilidad.
 
-**Resultado de la ejecución focalizada:** Node.js 22.16.0, ICU 77.1, TypeScript global 5.8.3; \`tsc --noEmit -p tsconfig.json\`, \`tsc -p tsconfig.json\` y \`node --test tests/*.test.mjs\` sobre un harness aislado de este módulo: 17/17 aprobadas. No equivale a \`npm test\` del paquete completo ni certifica TypeScript \`^5.9.3\`.
+**Resultado de la ejecución focalizada previa a la auditoría de controles:** Node.js 22.16.0, ICU 77.1, TypeScript global 5.8.3; \`tsc --noEmit -p tsconfig.json\`, \`tsc -p tsconfig.json\` y \`node --test tests/*.test.mjs\` sobre un harness aislado de este módulo: 17/17 aprobadas. No equivale a \`npm test\` del paquete completo ni certifica TypeScript \`^5.9.3\`.
 
 ## 7. No cubierto / siguientes pasos
 
@@ -93,3 +107,10 @@ Presupuesto máximo predeterminado: 256 Ki unidades UTF-16 por bloque; puede red
 - Un orquestador de ingesta debe invocar esta operación por bloque estructural de TXT/MD/EPUB/PDF/DOCX, conservando sus localizadores. Esta etapa de conexión no se incluye en el módulo inicial.
 
 El resultado es un perfil de escritura reproducible por runtime, no una etiqueta de idioma ni una certificación de soporte lingüístico.
+
+
+## Pruebas de auditoría estructural añadidas — 2026-12-02
+
+Se añadieron cuatro casos a `tests/unicode-script-profile.test.mjs` para pares embedding/isolate anidados, PDF/PDI sin apertura, aperturas no cerradas, cierre implícito por PDI y marcas LRM/RLM. La suite focalizada pasa de 17 a 21 casos declarados. El commit de la implementación es `1c3f558e761dcb70d6cdee29f4ae2bd7afff572c`; el commit de pruebas es `ebcb42bc9da0e935220959d68705e9b3be871f2b`.
+
+**CI del cambio:** [Cross-area contract integration #46801123633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801123633) — en ejecución al documentar esta actualización. No marcar las cuatro pruebas como aprobadas hasta que el workflow termine y se inspeccione el paso de suite de Carpeta 1.

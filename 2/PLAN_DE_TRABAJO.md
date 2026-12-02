@@ -5,9 +5,10 @@
 **Entrega vigente en datos/código:** 582 escritos únicos; seis por cada tag del catálogo. Los 30 códigos base tienen 180 documentos y las 67 variantes regionales tienen 402. Cada tag tiene cuatro piezas literarias y dos diálogos propios; las 97 narraciones largas tienen tres párrafos. Ver `docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. CI DATA-61 confirmó 582/582 completos, 0 parciales y 1.021/1.021 pruebas pass en Área 2 (159.899 unidades; 0 mismatches de script/dirección). El build independiente de Área 3 permanece como fallo externo.
-2. DATA-62 CI 0.27.0 confirmó 97/97 narraciones con presupuesto `maxCodePoints: 32`, offsets/colas válidos y suite Área 2 1.022/1.022 pass. Próximo: pruebas con presupuestos independientes por capa (unidades, estructura, citas, números y puntuación), verificando rangos/colas por idioma y tag.
-3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
+1. DATA-63 CI 0.28.0 confirmó 582/582 comprobaciones de presupuesto (seis capas × 97 tags), build Área 2 success, 1.023/1.023 pruebas pass y auditoría QA 30/97 success. La adquisición del lote quedó en 582/582 completos, 0 parciales y 159.899 unidades. El build independiente de Área 3 continúa fallando fuera del alcance.
+2. Añadir una segunda muestra narrativa corta propia para cada uno de los 97 tags (30 códigos base + 67 variantes), sin traducir semillas ni reutilizar el mismo relato; exigir IDs/textos únicos y ejecutar cada pieza por acquireSourceText.
+3. Ampliar después la matriz a varias muestras por género y longitudes contrastantes, y usar los recibos para identificar límites reales por escritura.
+4. Mejorar perfiles regionales solo donde el texto propio y las señales observadas den evidencia concreta; mantener la distinción entre muestra presente y variante certificada.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.
 6. Mantener procedencia IA original, no humana/no gold y sin terceros. La falta de revisión humana no bloquea producir ni procesar escritos propios.

@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {linkMultilingualCuesToPropositionScopes} from "../src/multilingual-proposition-cue-linker.js";
+const fixtureOrigin="synthetic_test";
+function snapshot(text,language="es"){return {projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"};}
+function evidence(s,start,end){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)};}
+test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
+test("links Spanish negation to an explicitly supplied scope without interpreting it",()=>{const s=snapshot("Ana no vino.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});assert.equal(r.links.length,1);assert.equal(r.links[0].kind,"negation");assert.equal(r.links[0].scopeMatch,"contained-in-scope");assert.equal(r.links[0].interpretationStatus,"not-interpreted");});
+test("links modality candidates while preserving categories",()=>{const s=snapshot("Ana puede venir. Ana debe salir.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,16)},{propositionId:"p2",scopeEvidence:evidence(s,17,s.text.length)}]});assert.ok(r.links.some(x=>x.kind==="possibility"&&x.propositionId==="p1"));assert.ok(r.links.some(x=>x.kind==="obligation"&&x.propositionId==="p2"));});
+test("does not attach a cue outside any explicit scope",()=>{const s=snapshot("Ana no vino. Luis llegó.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p2",scopeEvidence:evidence(s,13,s.text.length)}]});assert.equal(r.links.length,0);assert.equal(r.counts.unmatchedCandidates,1);});
+test("marks a cue crossing a scope boundary for review",()=>{const s=snapshot("Ana no vino.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,4,8)}]});assert.equal(r.links[0].scopeMatch,"intersects-scope-boundary");});
+test("preserves overlapping scopes instead of choosing one",()=>{const s=snapshot("Ana no vino.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,12)},{propositionId:"p2",scopeEvidence:evidence(s,4,12)}]});assert.equal(r.links.length,2);});
+test("rejects scope evidence from a different snapshot",()=>{const s=snapshot("Ana no vino.");assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:{...evidence(s,0,12),revision:2}}]}));});
+test("rejects duplicate proposition identifiers",()=>{const s=snapshot("Ana no vino.");const e=evidence(s,0,12);assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:e},{propositionId:"p1",scopeEvidence:e}]}));});
+test("rejects undetermined language instead of guessing",()=>{const s=snapshot("No text.","und");assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[]}));});

@@ -1,6 +1,6 @@
 # Índice operativo — Carpeta 1
 
-**Fase 1: RUNTIME-30.** Este es el punto de entrada para trabajar en esta carpeta.
+**Prioridad operativa vigente: CONTENIDO-30.** Cada continuación produce datos lingüísticos originales nuevos en los 30 idiomas o sus variantes. Los kits, auditorías y herramientas son solo soporte; RUNTIME-30 conserva su contador independiente.
 
 ## Orden de lectura
 1. [Mandato operativo](INSTRUCCIONES_IA.md)

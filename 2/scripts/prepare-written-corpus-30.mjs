@@ -143,7 +143,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     datasetSha256: digest(bytes),
     datasetBytes: bytes.byteLength,
     languageCount: 30,
-    documentCount: 60,
+    documentCount: documents.length,
     uniqueTextCount: textHashes.size,
     literaryCount: documents.filter(item => item.family === "literary-corpus").length,
     dialogueCount: documents.filter(item => item.family === "dialogue-corpus").length,

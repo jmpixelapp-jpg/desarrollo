@@ -27,6 +27,7 @@ test("attaches exact cross-document recurrence without confirming a pronoun ante
   assert.equal(result.contexts[0].candidates[0].recursAcrossDocuments, true);
   assert.equal(result.contexts[0].candidates[0].recurringDocumentCount, 2);
   assert.equal(result.contexts[0].candidates[0].identityBasis, "upstream-entity-id");
+  assert.equal(result.contexts[0].candidates[0].identityStatus, "upstream-id-unverified");
   assert.equal(result.contexts[0].resolutionStatus, "not-confirmed");
 });
 test("does not attach recurrence if the candidate mention is not an exact continuity occurrence", () => {
@@ -292,4 +293,27 @@ test("rejects observed name forms that are not present in the exact continuity o
 test("publishes the revised pronoun continuity context contract version", () => {
   const result = buildNarrativePronounContinuityContext({ continuity: continuity(), references: [] });
   assert.equal(result.version, "0.2.0");
+});
+
+
+test("rejects continuity groups that omit or falsify upstream identity verification status", () => {
+  const base = continuity();
+  const malformed = { ...base, recurringCharacters: base.recurringCharacters.map(item => ({
+    ...item, identityStatus: "verified"
+  })) };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformed, references: []
+  }), /identidad recurrente de personaje inválida/u);
+});
+
+test("retains upstream-unverified identity status when no exact recurrence is available", () => {
+  const result = buildNarrativePronounContinuityContext({
+    continuity: continuity(),
+    references: [reference({ candidates: [{
+      entityId: "external-candidate", entityKind: "character",
+      mentionEvidence: evidence("d1", "Ana llegó.", 0)
+    }] })]
+  });
+  assert.equal(result.contexts[0].candidates[0].identityStatus, "upstream-id-unverified");
+  assert.equal(result.contexts[0].candidates[0].continuityOccurrenceVerified, false);
 });

@@ -11,7 +11,7 @@ La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación in
 - [ ] Conectar los DTO reales de Área 2 y capacidades de Área 1; validar por idioma cuando estén disponibles.
 - [ ] Ejecutar typecheck/build/tests y registrar CI del commit final.
 
-## BLOQUEO P0 — no abrir COMPRENSIÓN-30 antes de RUNTIME-30 y DATA-30
+## REGISTRO HISTÓRICO — bloqueo de inicio sustituido por desarrollo paralelo
 
 - [x] Consultar arquitectura maestra y estados versionados de Áreas 1 y 2.
 - [x] Confirmar que Área 1 aún declara aceptación integral RUNTIME-30 pendiente.

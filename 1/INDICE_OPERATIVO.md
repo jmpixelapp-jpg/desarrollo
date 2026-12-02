@@ -86,3 +86,8 @@ Workflow [#46807624819](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Validación CI — OWN-BASE-REFLEXIVE-CAUSATIVE-60
 
 Workflow [#46808251300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46808251300): type-check/build Carpeta 1 PASS; suite Carpeta 1 **1196/1196 PASS**, incluidos los cuatro tests nuevos (881–884). Fallo global ajeno en Carpeta 3: `src/narrative-event-entity-linking.ts:36`. Ver `docs/OWN_ORIGINAL_REFLEXIVE_CAUSATIVE_60.md`.
+
+
+## Nuevo lote base — 2026-12-02
+
+`data/own-language-packs/drafts/own-original-possession-existential-60-v0.1.0.jsonl`: 30 predicaciones posesivas + 30 predicaciones existenciales, dos registros por cada idioma base. Ficha: `docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md`. Verificador: `npm run verify:possession-existential`. Estado: borradores propios asistidos; revisión nativa, derechos y privacidad pendientes; no corpus empírico humano, no gold, no integración.

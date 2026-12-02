@@ -1109,3 +1109,9 @@ La auditoría de `narrative-character-knowledge-evolution.ts` encontró que acep
 La revisión detectó que el productor de evolución hacía únicos los `eventId` por dominio (`knowledge` y `memory`) en lugar de hacerlo globalmente. Eso permitía que una anotación de conocimiento y otra de memoria compartieran el mismo identificador, aunque los recuerdos admiten `sourceEventId` para referirse a un acontecimiento original. Ahora `eventId` debe ser único en ambos dominios y se rechaza una referencia de memoria cuyo `sourceEventId` sea su propio `eventId`. No se exige que todo `sourceEventId` encuentre una entrada en estos dos lotes: puede identificar un acontecimiento narrativo externo a los eventos de conocimiento/memoria suministrados. Se añadieron dos pruebas sintéticas de colisión y autorreferencia.
 
 - Tests, typecheck y build no ejecutados; CI no confirmada.
+
+
+## Orden temporal de referencias a acontecimientos de origen de recuerdos
+
+El productor de evolución ahora coteja referencias `sourceEventId` que resuelven dentro del mismo lote: cuando el evento de origen y el recuerdo comparten `timelineId`, el `chronologyOrder` del origen debe ser estrictamente anterior al del recuerdo. Las referencias externas o pertenecientes a otra línea temporal se conservan sin inferir su orden. Se añadieron pruebas para inversión temporal, referencia previa válida y referencia externa no resuelta. Esta regla no confunde el orden editorial entre documentos con la cronología narrativa: solo compara `chronologyOrder` dentro de una misma línea temporal.
+- Tests, typecheck y build no ejecutados; CI no confirmada.

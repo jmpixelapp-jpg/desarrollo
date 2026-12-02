@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildNarrativeWorkContext } from "../dist/index.js";
+
+const snap=(documentId,text,revision=1)=>({projectId:"work",documentId,revision,language:"es",text,sourceFormat:"txt"});
+const evidence=(documentId,text,revision=1)=>({projectId:"work",documentId,revision,start:0,end:text.length,excerpt:text});
+function report(documentId,text,eventId,characterId){
+ const ev=evidence(documentId,text);
+ const event={eventId,evidence:ev,cooccurringEntityIds:[characterId],incomingTemporalRelationIds:[],outgoingTemporalRelationIds:[],incomingCausalLinkIds:[],outgoingCausalLinkIds:[],impactIds:[],reviewStatus:"requires-human-review"};
+ const character={characterId,cooccurringEventIds:[eventId],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"};
+ return {version:"0.1.0",projectId:"work",events:[event],temporalEdges:[],causalEdges:[],characterImpacts:[],characters:[character],counts:{events:1,temporalEdges:0,ambiguousTemporalEdges:0,causalEdges:0,correlationEdges:0,ambiguousCausalEdges:0,characterImpacts:0,ambiguousCharacterImpacts:0,characters:1},limitations:[]};
+}
+test("compiles chapters from distinct documents and retains empty documents",()=>{
+ const r=buildNarrativeWorkContext({snapshots:[snap("chapter-1","Ana llega."),snap("chapter-2","Ana parte."),snap("appendix","Notas sin eventos.")],reports:[report("chapter-1","Ana llega.","event-1","ana"),report("chapter-2","Ana parte.","event-2","ana")]});
+ assert.equal(r.counts.documents,3);assert.equal(r.counts.events,2);assert.deepEqual(r.documents.find(x=>x.documentId==="appendix").eventIds,[]);
+});
+test("does not merge equal character IDs across chapters",()=>{
+ const r=buildNarrativeWorkContext({snapshots:[snap("c1","Ana llega."),snap("c2","Ana parte.")],reports:[report("c1","Ana llega.","e1","ana"),report("c2","Ana parte.","e2","ana")]});
+ assert.equal(r.characters.length,2);assert.notEqual(r.characters[0].scopedCharacterId,r.characters[1].scopedCharacterId);assert.ok(r.characters.every(x=>x.identityStatus==="not-cross-document-verified"));
+});
+test("rejects duplicate document revisions and foreign project snapshots",()=>{
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","A"),snap("c1","B",2)],reports:[]}),/documentId duplicado/u);
+ const foreign={...snap("c2","B"),projectId:"other"};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","A"),foreign],reports:[]}),/mismo proyecto/u);
+});
+test("rejects reports whose evidence does not match the exact document revision",()=>{
+ const r=report("c1","Texto correcto","e1","ana");
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto alterado")],reports:[r]}),/no coincide exactamente/u);
+});
+test("rejects event ID collisions across documents",()=>{
+ const r1=report("c1","Texto uno","same-event","ana"),r2=report("c2","Texto dos","same-event","ana");
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/eventId repetido/u);
+});
+test("keeps document ordering independent of caller array order",()=>{
+ const input={snapshots:[snap("z","Zeta"),snap("a","Alfa")],reports:[report("z","Zeta","ez","z"),report("a","Alfa","ea","a")]};
+ const r=buildNarrativeWorkContext(input);assert.deepEqual(r.documents.map(x=>x.documentId),["a","z"]);
+});

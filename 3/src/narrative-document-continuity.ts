@@ -126,11 +126,11 @@ export function analyzeNarrativeDocumentContinuity(
           snapshot.text.slice(evidence.start, evidence.end) !== evidence.excerpt) {
         throw new RangeError("La evidencia de la mención no coincide con el snapshot del documento.");
       }
-      const rangeKey = JSON.stringify([evidence.start, evidence.end]);
-      if (rangesSeen.has(rangeKey)) {
-        throw new RangeError("Una misma aparición textual no puede tener más de una atribución.");
+      if (rangesSeen.some(range =>
+        evidence.start < range.end && range.start < evidence.end)) {
+        throw new RangeError("Dos atribuciones no pueden solaparse sobre la misma aparición textual.");
       }
-      rangesSeen.add(rangeKey);
+      rangesSeen.push({ start: evidence.start, end: evidence.end });
       if (mention.status === "ambiguous") {
         excludedAmbiguousMentions += 1;
         continue;

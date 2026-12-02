@@ -1403,3 +1403,14 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La validación no autentica revisores ni convierte las decisiones humanas declaradas en verdad objetiva; solo garantiza consistencia estructural del contrato consumido.
 - Commits: implementación `389e651c7f6f54234f510e3acade37750f0dfa76`; pruebas `5ad0046d51bc18eafb7a1899edd53c3642698680`.
 - CI de la nueva tanda pendiente; no se declara ejecución local ni remota de la suite.
+
+
+## 2026-12-02 — integridad de procedencia en la fusión de contexto pronominal
+
+- Se endureció `narrative-pronoun-context-fusion.ts`: las señales de continuidad, evento y diálogo ya no pueden introducir candidatos que no existan en la referencia pronominal original.
+- Se comprueba que cada informe contextual conserve el conjunto completo de candidatos de la referencia; una omisión no puede convertir silenciosamente un candidato en inexistente.
+- Las menciones co-localizadas deben pertenecer también a los candidatos declarados por el evento, y un participante marcado como coincidencia debe pertenecer a la lista de candidatos del diálogo.
+- Se añadieron regresiones adversariales para inyección de IDs ajenos, omisión de candidatos y discrepancia de participante.
+- La fusión sigue sin resolver correferencia: la convergencia contextual no prueba identidad, y todas las salidas continúan en `not-confirmed`.
+- Commits: implementación `3008287f0f1bd6dc24f4f19a72c6544627925b2c`; pruebas `9630f391fe6dbc12f5ddaccf29ed875696c03b6b`, `544b120f0b1d245a909e359aeeaf6cc8388c33de`.
+- Ejecución de tests y CI de esta tanda pendientes de confirmación.

@@ -514,6 +514,25 @@ test("classifies explicit simultaneous cues for English, Spanish, and Portuguese
  }
 });
 
+test("extracts at least one explicit simultaneity marker for all 30 language profiles",()=>{
+ const cases=[
+  ["en","meanwhile"],["zh","与此同时"],["es","mientras tanto"],["fr","pendant ce temps"],
+  ["de","währenddessen"],["ru","тем временем"],["ja","同時に"],["pt","enquanto isso"],
+  ["it","nel frattempo"],["ar","في الوقت نفسه"],["ko","그동안"],["nl","ondertussen"],
+  ["hi","इस बीच"],["bn","এদিকে"],["ur","اسی دوران"],["tr","bu sırada"],
+  ["pl","w międzyczasie"],["sv","under tiden"],["fa","در همین حال"],["id","sementara itu"],
+  ["vi","trong khi đó"],["el","εν τω μεταξύ"],["he","בינתיים"],["uk","тим часом"],
+  ["ro","între timp"],["cs","mezitím"],["th","ในขณะเดียวกัน"],["da","imens"],
+  ["no","i mellomtiden"],["ta","இதற்கிடையில்"]
+ ];
+ assert.equal(cases.length,30);
+ for(const [language,cue] of cases){
+  const report=analyze("Mara "+cue+" Mara.",language);
+  assert.ok(report.signals.some(signal=>signal.kind==="temporal"&&signal.value===cue),
+   language+" must extract its configured simultaneity marker");
+ }
+});
+
 test("retains candidate temporal links when both events are affirmative candidates",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(
   analyze("Mara opened the door. Later, Mara left.","en")

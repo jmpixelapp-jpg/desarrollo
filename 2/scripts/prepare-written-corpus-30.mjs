@@ -44,7 +44,7 @@ export async function prepareWrittenCorpus30({ writeReport = true, reportPath = 
     if (!record || typeof record !== "object" || Array.isArray(record)) fail("registro JSONL no plano.");
     if (record.schemaVersion !== "1.0.0" || record.datasetId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS") fail("esquema/dataset incorrecto.");
     if (!allowedLanguages.has(record.baseLanguage) || record.variantTag !== record.baseLanguage) fail("idioma o variante base incorrecta.");
-    if (!FAMILIES.has(record.family) || typeof record.text !== "string" || record.text.trim() !== record.text || record.text.length < 80) {
+    if (!FAMILIES.has(record.family) || typeof record.text !== "string" || record.text.trim() !== record.text || Array.from(record.text).length < 16) {
       fail("familia o texto no válido en " + String(record.documentId));
     }
     if (typeof record.documentId !== "string" || documentIds.has(record.documentId) ||

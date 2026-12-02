@@ -439,3 +439,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:onomatopoeia
 Se añadieron 60 respuestas conversacionales candidatas originales en los 30 idiomas base: 30 aceptaciones con compromiso y 30 rechazos condicionados con alternativa. Cada idioma tiene un par para la misma petición de abrir la sala del archivo. Archivo `data/own-language-packs/drafts/own-original-pragmatics-acceptance-refusal-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PRAGMATICS_ACCEPTANCE_REFUSAL_60.md`.
 
 Se registraron `dialoguePairId`, petición común, respuesta y spans de marcador ilocutivo, tarea, compromiso o condición/alternativa. Se añadieron verificador, cuatro pruebas y comando `npm run verify:pragmatics-acceptance-refusal`. Prevalidación: 60 filas, 30/30 idiomas, 30 pares, IDs/respuestas únicas y 270 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-PRAGMATICS-WARNING-REASSURANCE-60 (2026-12-02)
+
+Se añadieron 60 intervenciones candidatas originales en los 30 idiomas base: 30 advertencias que identifican objeto, causa y consecuencia posible; y 30 tranquilizaciones con afirmación de seguridad y evidencia narrativa declarada. Cada idioma contiene una pareja para la misma situación de estantería. Archivo `data/own-language-packs/drafts/own-original-pragmatics-warning-reassurance-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md`.
+
+Se añadieron spans UTF-16 para marcador, objetivo, causa/consecuencia de riesgo y afirmación/evidencia de seguridad, además de verificador, cuatro pruebas y comando `npm run verify:pragmatics-warning-reassurance`. Prevalidación: 60 filas, 30/30 idiomas, 30 pares, 60 IDs/textos únicos y 270 spans exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildNarrativeCrossDocumentCharacterDossiers } from "../dist/index.js";
 const work={projectId:"p",characters:[{scopedCharacterId:"d1@1::a",sourceCharacterId:"a",documentId:"d1",revision:1,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"not-cross-document-verified"},{scopedCharacterId:"d2@2::b",sourceCharacterId:"b",documentId:"d2",revision:2,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"not-cross-document-verified"}]};
-const continuity={projectId:"p",groups:[{groupId:"g1",memberScopedCharacterIds:["d1@1::a","d2@2::b"],status:"reviewed-continuity"}]};
+const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"g1",memberScopedCharacterIds:["d1@1::a","d2@2::b"],status:"reviewed-continuity"}]};
 const dossier=(entityId,documentId,revision)=>({entityId,roleTimeline:null,roleEvidenceStatus:"not-provided",relations:[],events:[{eventId:"e-"+entityId,eventEvidence:{projectId:"p",documentId,revision,start:0,end:4,excerpt:"text"},cooccurrenceStatus:"candidate",linkBasis:"same-sentence-cooccurrence",semanticRole:"not-assessed"}],evidenceFamilyCount:1,reviewStatus:"requires-human-review"});
 const dossiers={version:"0.1.0",projectId:"p",dossiers:[dossier("a","d1",1),dossier("b","d2",2)]};
 test("attaches dossiers only through explicit member bindings and verifies document revisions",()=>{const r=buildNarrativeCrossDocumentCharacterDossiers({work,continuity,dossiers,bindings:[{scopedCharacterId:"d1@1::a",dossierEntityId:"a"},{scopedCharacterId:"d2@2::b",dossierEntityId:"b"}]});assert.equal(r.counts.membersWithDossiers,2);assert.equal(r.groups[0].eventEvidenceCount,2);});

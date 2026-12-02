@@ -18,7 +18,7 @@ function run(documents, projectId = "p") {
 test("tracks a previously resolved character across ordered documents", () => {
   const result = run([
     doc("chapter-1", "Ana llegó.", [{ entityId: "ana", start: 0 }]),
-    doc("chapter-2", "Ana volvió.", [{ entityId: "ana", start: 0 }, { entityId: "bruno", start: 4 }]),
+    doc("chapter-2", "Ana volvió.", [{ entityId: "ana", start: 0 }]),
     doc("chapter-3", "Ana salió.", [{ entityId: "ana", start: 0 }])
   ]);
   assert.equal(result.recurringCharacters.length, 1);

@@ -29,3 +29,8 @@ Código y tests publicados en commits separados. La CI remota debe aprobar typec
 ## Ajuste adicional: fragmentos de cláusula
 
 El generador de hipótesis de fragmentos recorría todos los conectores por cada unidad ortográfica, con coste proporcional a unidades × conectores. Ahora ambas listas, ordenadas por offset de origen, se recorren con un cursor monótono: cada conector se examina una sola vez para asignarlo a su unidad. Se añadió una prueba con 300 unidades y 300 conectores, verificando spans y ausencia de fuga entre unidades. Este módulo sigue produciendo hipótesis de fragmentos, no cláusulas parseadas.
+
+
+## Índice de contención para pronombres y turnos de diálogo
+
+El puente pronombre-diálogo antes comparaba cada referencia con todos los turnos mediante un filtro lineal, con coste potencial O(referencias × turnos) (límites de entrada: 50.000 × 10.000). Se incorporó un árbol de intervalos centrado para consultar los turnos que contienen un span pronominal; se preserva el orden original de turnos en la salida. El índice solo determina contención textual de spans: no confirma quién pronuncia el pronombre ni resuelve identidad. Se añadió una regresión de 1.200 turnos y 1.200 referencias.

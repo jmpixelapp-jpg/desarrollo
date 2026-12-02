@@ -2117,3 +2117,13 @@ Los fixtures técnicos de comillas/números/puntuación se usan solo para activa
 Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230), snapshot `6f86cdb4d75f97c8593b6c190dd9f1e86fa7e062): **582/582 comprobaciones de capa pass**; cada una de las 97 narraciones probó presupuestos para grafemas, unidades, estructura, comillas, números y puntuación. Typecheck/build de Área 2 success; suite Área 2 **1.023/1.023 pass, 0 fail**; auditoría QA 30/97 success. La adquisición general procesó 582/582 escritos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección.
 
 El workflow general acabó failure por el build independiente de Área 3; sus pruebas y la integración se omitieron por esa dependencia. No se modificó Área 3. Este resultado prueba límites técnicos y colas, no calidad lingüística, gold, RUNTIME-30 ni puertas G-DATA/G-EXTRACT; interpretación BLOQUEADA.
+
+## DATA-64 — segunda narración corta en cada uno de los 97 tags (2026-12-02)
+
+Se añadieron 97 textos originales cortos, uno compuesto directamente para cada tag. El corpus pasa de 582 a **679 escritos únicos**: 210 para los 30 códigos base y 469 para las 67 variantes regionales; cada uno de los 97 tags tiene siete documentos, incluidos dos relatos cortos, dos diálogos, descripción, carta y narración larga de tres párrafos.
+
+La nueva muestra se guarda como shard `data/original-written-corpus-30/written-corpus-30-data64.jsonl`; el corpus anterior permanece sin modificación. El ejecutor 0.29.0 carga ambos shards, reconoce `original-short-prose-2` y `original-variant-short-prose-2`, exige siete documentos por tag y añade `shortProseStructure` al informe. Las 679 entradas se procesan mediante `acquireSourceText`; el informe excluye texto y spans fuente. Tests ampliados para 97/97 relatos nuevos, IDs/source IDs/textos únicos y procedencia.
+
+Procedencia: escritos originales asistidos por IA, no humanos/no gold, sin contenido de terceros. Las muestras específicas de tag no certifican dialectos ni calidad nativa. G-DATA-30/G-EXTRACT-30 permanecen sin cambios; interpretación BLOQUEADA.
+
+**CI DATA-64:** pendiente; no declarar completitud de extracción ni número de pruebas aprobadas hasta ejecutar y revisar el workflow del HEAD que incluye todos los cambios.

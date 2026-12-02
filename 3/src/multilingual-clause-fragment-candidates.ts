@@ -31,7 +31,10 @@ function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undef
 }
 function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{
  let leftStart=Math.max(unitEvidence.start,c.leftContext.start),rightEnd=Math.min(unitEvidence.end,c.rightContext.end);
- for(let i=leftStart;i<c.evidence.start;i++)if(FRAGMENT_SEPARATORS.has(s.text[i]!)&&!isNumericSeparator(s.text,i))leftStart=i+1;
+ for(let i=leftStart;i<c.evidence.start;i++)if(FRAGMENT_SEPARATORS.has(s.text[i]!)&&!isNumericSeparator(s.text,i)){
+  // Prefer content after an earlier separator, but retain the preceding phrase when the cue follows it immediately.
+  if(trimSpan(s,i+1,c.evidence.start))leftStart=i+1;
+ }
  for(let i=c.evidence.end;i<rightEnd;i++)if(FRAGMENT_SEPARATORS.has(s.text[i]!)&&!isNumericSeparator(s.text,i)){rightEnd=i;break;}
  const left=trimSpan(s,leftStart,c.evidence.start);
  const right=trimSpan(s,c.evidence.end,rightEnd);

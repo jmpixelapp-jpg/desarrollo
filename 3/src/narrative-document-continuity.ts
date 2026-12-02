@@ -112,7 +112,7 @@ export function analyzeNarrativeDocumentContinuity(
       requireId(mention.entityId, "entityId");
       requireId(mention.entityKind, "entityKind");
       if (mention.entityKind !== "character") {
-        throw new TypeError("La continuidad de personajes solo admite menciones de entityKind character.");
+        throw new TypeError("Una identidad no puede cambiar de clase: la continuidad de personajes solo admite menciones de entityKind character.");
       }
       if (mention.status !== "supported" && mention.status !== "ambiguous") {
         throw new TypeError("El estado de la mención no está admitido.");
@@ -133,7 +133,7 @@ export function analyzeNarrativeDocumentContinuity(
       }
       if (rangesSeen.some(range =>
         evidence.start < range.end && range.start < evidence.end)) {
-        throw new RangeError("Dos atribuciones no pueden solaparse sobre la misma aparición textual.");
+        throw new RangeError("La misma aparición textual no puede tener más de una atribución; los rangos solapados se rechazan.");
       }
       rangesSeen.push({ start: evidence.start, end: evidence.end });
       if (mention.status === "ambiguous") {

@@ -3270,6 +3270,7 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Suite:** CI del commit `2820745904318747accacac86d74338408f1a38a` confirmó `npm test` de Área 2 con 1.030/1.030 pruebas aprobadas, cero fallos.
 - **Adquisición integrada:** el mismo job emitió `DATA-30_ACQUISITION_SUMMARY` con 30 idiomas, 97 tags, 1.261/1.261 documentos completos, 0 parciales, 261.190 unidades de texto procesadas, 1.261 textos únicos, 97 notas de campo, 194 cartas (dos por tag), 291 diálogos y 0 discrepancias de escritura/dirección.
 - **Auditoría:** auditoría independiente del corpus QA 30/97 completada en success. Type-check/build independiente de Carpeta 2 también success.
+- **Integración cruzada:** en el mismo workflow, la suite real 2→3 terminó success (16/16 pass). La suite independiente de Carpeta 3 falló 40/2.210 pruebas (2.170 pass); es un fallo ajeno a Carpeta 2 y no se modificó 3/.
 - **CI global:** el workflow completo figura en failure por el build independiente de Carpeta 3; esto es ajeno a la carpeta 2. La suite y auditoría de Carpeta 2 sí concluyeron correctamente. No modificar Carpeta 3 para corregirlo.
 - **Límites:** no se elevan G-DATA-30/G-EXTRACT-30; no se habilita intake productivo ni se inicia interpretación. Solo carpeta `2/`.
 - **Siguiente lote:** DATA-71, segunda narración extensa original de tres párrafos para cada tag.
@@ -3284,5 +3285,5 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Pruebas:** el lector agrega DATA-71; la prueba de inventario exige 1.358 registros, 14 por tag y dos narraciones extensas; una prueba específica comprueba las 97 segundas narraciones, sus IDs, unicidad, tres párrafos y procedencia.
 - **Documentación:** registro maestro, README del corpus, README de Carpeta 2, instrucciones operativas, estado de Fase 2, matriz de cobertura, índice, ficha DATA-71 y bitácora.
 - **Versión:** paquete Área 2 0.36.0.
-- **Validación:** CI DATA-71 pendiente en el commit que integra todos los cambios. No afirmar procesamiento completo hasta verificar build/typecheck, suite y auditoría QA 30/97 de Carpeta 2.
+- **Validación:** CI [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), código probado en HEAD `eef8847560d7e80a9da408b152c2b06443de9255`: build/typecheck independiente de Carpeta 2 success; suite 1.031/1.031 pass (0 fail); auditoría QA 30/97 success. El observador procesó 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades de texto, 1.358 textos únicos, 97 segundas narraciones extensas y cero mismatches de escritura/dirección. La prueba integrada validó 194 narraciones largas, dos por cada tag, tres párrafos por documento.
 - **Procedencia y límites:** contenido original asistido por IA, no autoría humana/no gold, sin terceros ni traducción reutilizada; no se elevan G-DATA-30/G-EXTRACT-30, no se habilita intake productivo y no se inicia interpretación. No modificar carpetas 1/ ni 3/.

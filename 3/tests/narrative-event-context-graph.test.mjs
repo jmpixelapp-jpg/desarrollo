@@ -14,12 +14,12 @@ function fixture() {
     referenceEventEvidence: first, currentEventEvidence: second };
   return { projectId: "p",
     temporal: { relations: [relation], eventsWithTemporalCue: 1, unresolvedCueCount: 0, ambiguousRelationCount: 0, limitations: [] },
-    entityLinks: { version: "0.2.0", links: [
+    entityLinks: { version: "0.3.0", links: [
       { eventId: "ne-1", eventEvidence: first, entityId: "alice", entityKind: "character",
-        mentionEvidence: evidence("d1", "ALICE", 0), status: "candidate", relation: "co-occurs-in-sentence",
+        mentionEvidence: evidence("d1", "ALICE", 0), annotationOrigin: "human-authored", status: "candidate", relation: "co-occurs-in-sentence",
         linkBasis: "same-sentence-cooccurrence", semanticRole: "not-assessed" },
       { eventId: "ne-2", eventEvidence: second, entityId: "bob", entityKind: "character",
-        mentionEvidence: evidence("d1", "BOB", 26), status: "ambiguous", relation: "co-occurs-in-sentence",
+        mentionEvidence: evidence("d1", "BOB", 26), annotationOrigin: "synthetic-test", status: "ambiguous", relation: "co-occurs-in-sentence",
         linkBasis: "same-sentence-cooccurrence", semanticRole: "not-assessed" }
     ], linkedEventCount: 2, unlinkedEventCount: 0, ambiguousLinkCount: 1, identityKindConflictEntityIds: [],
       overlappingIdentityConflictCount: 0, limitations: [] }
@@ -36,6 +36,10 @@ test("builds event nodes with temporal direction and entity co-occurrence", () =
   assert.equal(second.participants[0].cooccurrenceStatus, "ambiguous");
   assert.equal(second.participants[0].semanticRole, "not-assessed");
   assert.equal(report.ambiguousEntityCooccurrenceCount, 1);
+  assert.equal(report.syntheticEntityCooccurrenceCount, 1);
+  assert.equal(report.humanAuthoredEntityCooccurrenceCount, 1);
+  assert.equal(first.participants[0].annotationOrigin, "human-authored");
+  assert.equal(second.participants[0].annotationOrigin, "synthetic-test");
 });
 test("keeps ambiguous temporal references from becoming a confirmed sequence", () => {
   const data = fixture();
@@ -61,3 +65,5 @@ test("rejects attempts to assign semantic roles to co-occurrence links", () => {
   data.entityLinks.links[0] = { ...data.entityLinks.links[0], semanticRole: "agent" };
   assert.throws(() => buildNarrativeEventContextGraph(data), /rol semántico/u);
 });
+test("rejects event-entity links without provenance",()=>{const data=fixture();delete data.entityLinks.links[0].annotationOrigin;assert.throws(()=>buildNarrativeEventContextGraph(data),/informes temporal y de entidades válidos|mal formado/u);});
+test("rejects the obsolete event-entity report contract",()=>{const data=fixture();data.entityLinks.version="0.2.0";assert.throws(()=>buildNarrativeEventContextGraph(data),/informes temporal y de entidades válidos/u);});

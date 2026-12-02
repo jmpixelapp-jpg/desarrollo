@@ -64,7 +64,6 @@ interface ChineseOrthographyPair {
 const CHINESE_ORTHOGRAPHY_PAIRS: readonly ChineseOrthographyPair[] = Object.freeze([
   { simplified: "汉", traditional: "漢" },
   { simplified: "语", traditional: "語" },
-  { simplified: "书", traditional: "書" },
   { simplified: "车", traditional: "車" },
   { simplified: "门", traditional: "門" },
   { simplified: "学", traditional: "學" },
@@ -94,9 +93,7 @@ const CHINESE_ORTHOGRAPHY_PAIRS: readonly ChineseOrthographyPair[] = Object.free
   { simplified: "们", traditional: "們" },
   { simplified: "来", traditional: "來" },
   { simplified: "书", traditional: "書" },
-  { simplified: "后", traditional: "後" },
   { simplified: "亲", traditional: "親" },
-  { simplified: "发", traditional: "髮" },
   { simplified: "头", traditional: "頭" },
   { simplified: "马", traditional: "馬" },
   { simplified: "鱼", traditional: "魚" },

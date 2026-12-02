@@ -235,3 +235,13 @@
 - Se detectó una incoherencia de contrato: el informe se denomina continuidad de personajes, pero aceptaba cualquier `entityKind` y podía incluir objetos o lugares en `recurringCharacters`.
 - El módulo ahora exige `entityKind: character` en cada mención, antes de agruparla. Se añadió una regresión sintética para impedir que una entidad no-personaje se presente como personaje recurrente.
 - No se amplía la resolución de identidad: los IDs siguen siendo aportados por el extractor upstream. Validación local/CI pendiente.
+
+
+
+## 2026-12-02 — contexto de continuidad para candidatos pronominales
+
+- Nuevo `3/src/narrative-pronoun-continuity-context.ts`: conecta candidatos del adaptador pronominal con el informe de continuidad documental.
+- Solo adjunta recurrencia cuando la mención nominal del candidato coincide exactamente en proyecto, documento, revisión, offsets y fragmento con una aparición del informe de continuidad.
+- Conserva candidatos ambiguos y referencias sin resolver. La salida mantiene `resolutionStatus: not-confirmed`; recurrencia no equivale a correferencia ni selecciona antecedente.
+- Añade cinco pruebas sintéticas para coincidencia exacta, evidencia no coincidente, ambigüedad, referencias no resueltas, proyectos ajenos e identidades duplicadas. Exportado desde `3/src/index.ts`.
+- Commits: módulo `f5622f8`, pruebas `61144e7`, export `c77aac0`. Validación de build/tests y CI pendiente de confirmación.

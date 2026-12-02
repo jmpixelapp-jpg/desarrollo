@@ -37,6 +37,7 @@ export * from "./narrative-graph-envelope.js";
 export * from "./source-surface-observations.js";
 export * from "./source-language-acquisition-profiles.js";
 export * from "./source-language-variant-acquisition.js";
+export * from "./source-language-orthographic-evidence.js";
 export * from "./grapheme-segmentation.js";
 export * from "./source-structure-observations.js";
 export * from "./source-text-units.js";

@@ -1310,3 +1310,45 @@ Pruebas incorporadas: 8 pruebas del contrato regional y una integración del CLI
 Todos los registros siguen siendo borradores propios asistidos por IA, con revisión nativa/regional, derechos y privacidad pendientes; no son gold ni corpus empírico y no se integran en `manifest.resources`. `packageIntegration: false`; `gateEffect: none`.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El siguiente trabajo continúa en adquisición/recepción y validación original por idioma/variante. No iniciar interpretación por haber recibido estos candidatos.
+
+## DATA-64 — distribución comprobable de escritos por idioma y tag (2026-12-02)
+
+Se incorporó una segunda narración corta, compuesta de forma independiente, para cada tag del catálogo. La tabla informa presencia de muestras, no certificación de dialecto ni aprobación de G-EXTRACT-30.
+
+| Código base | Tags cubiertos | Relatos nuevos DATA-64 | Documentos del grupo tras DATA-64 (7/tag) |
+|---|---:|---:|---:|
+| en | 5 | 5 | 35 |
+| zh | 9 | 9 | 63 |
+| es | 5 | 5 | 35 |
+| fr | 4 | 4 | 28 |
+| de | 4 | 4 | 28 |
+| ru | 3 | 3 | 21 |
+| ja | 2 | 2 | 14 |
+| pt | 3 | 3 | 21 |
+| it | 3 | 3 | 21 |
+| ar | 5 | 5 | 35 |
+| ko | 3 | 3 | 21 |
+| nl | 3 | 3 | 21 |
+| hi | 2 | 2 | 14 |
+| bn | 3 | 3 | 21 |
+| ur | 3 | 3 | 21 |
+| tr | 2 | 2 | 14 |
+| pl | 2 | 2 | 14 |
+| sv | 3 | 3 | 21 |
+| fa | 3 | 3 | 21 |
+| id | 2 | 2 | 14 |
+| vi | 2 | 2 | 14 |
+| el | 3 | 3 | 21 |
+| he | 2 | 2 | 14 |
+| uk | 2 | 2 | 14 |
+| ro | 3 | 3 | 21 |
+| cs | 2 | 2 | 14 |
+| th | 2 | 2 | 14 |
+| da | 2 | 2 | 14 |
+| no | 6 | 6 | 42 |
+| ta | 4 | 4 | 28 |
+| **Total** | **97** | **97** | **679** |
+
+Los 679 documentos son el total de los dos shards combinados: 210 documentos de tags base y 469 de tags regionales. La familia literaria cuenta 485 documentos y la dialogal 194. Cada tag tiene siete escritos: dos relatos breves, dos diálogos, descripción, carta y narración larga de tres párrafos.
+
+**Procedencia:** contenido original con asistencia de IA, `humanAuthored:false`, `goldStatus:not-gold`, sin material de terceros. Esta tabla no eleva RUNTIME-30, G-DATA-30 ni G-EXTRACT-30; no autoriza a iniciar interpretación.

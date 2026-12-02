@@ -1,4 +1,4 @@
-import type {TextEvidence} from "./contracts.js";
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import type {PropositionEntityBridgeReport} from "./multilingual-proposition-entity-bridge.js";
 import type {MultilingualDependencyRelationReport} from "./multilingual-dependency-relation-audit.js";
 
@@ -22,10 +22,10 @@ export interface EntityDependencyBridgeReport {
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
-function validEvidence(e:TextEvidence,projectId:string,documentId:string,revision:number):boolean{
- return !!e&&e.projectId===projectId&&e.documentId===documentId&&e.revision===revision&&
-  Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&
-  typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
+function validEvidence(e:TextEvidence,snapshot:DocumentSnapshot):boolean{
+ return !!e&&e.projectId===snapshot.projectId&&e.documentId===snapshot.documentId&&e.revision===snapshot.revision&&
+  Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=snapshot.text.length&&
+  typeof e.excerpt==="string"&&snapshot.text.slice(e.start,e.end)===e.excerpt;
 }
 function key(propositionId:string,evidence:{projectId:string;documentId:string;revision:number;start:number;end:number}):string{
  return JSON.stringify([propositionId,evidence.projectId,evidence.documentId,evidence.revision,evidence.start,evidence.end]);
@@ -35,14 +35,16 @@ function key(propositionId:string,evidence:{projectId:string;documentId:string;r
  * source spans match exactly. It does not infer grammatical roles or coreference.
  */
 export function bridgeMultilingualEntityDependencies(input:{
+ readonly snapshot:DocumentSnapshot;
  readonly entities:PropositionEntityBridgeReport;
  readonly dependencies:MultilingualDependencyRelationReport;
 }):EntityDependencyBridgeReport{
- const entities=input?.entities,deps=input?.dependencies;
- if(!entities||!deps||entities.version!=="0.1.0"||deps.version!=="0.1.0")
+ const snapshot=input?.snapshot,entities=input?.entities,deps=input?.dependencies;
+ if(!snapshot||typeof snapshot.text!=="string"||!entities||!deps||entities.version!=="0.1.0"||deps.version!=="0.1.0")
   throw new TypeError("Se requieren informes compatibles de entidades y dependencias.");
- if(!validId(entities.projectId)||!validId(entities.documentId)||!Number.isSafeInteger(entities.revision)||entities.revision<0||
-    entities.projectId!==deps.projectId||entities.documentId!==deps.documentId||entities.revision!==deps.revision)
+ if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||
+    entities.projectId!==snapshot.projectId||entities.documentId!==snapshot.documentId||entities.revision!==snapshot.revision||
+    deps.projectId!==snapshot.projectId||deps.documentId!==snapshot.documentId||deps.revision!==snapshot.revision)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión válidos.");
  if(!Array.isArray(entities.propositionEntityLinks)||!Array.isArray(deps.relations))
   throw new TypeError("Los informes deben contener listas de menciones y relaciones.");
@@ -52,7 +54,7 @@ export function bridgeMultilingualEntityDependencies(input:{
   if(!m||!validId(m.mentionId)||mentionIds.has(m.mentionId)||!validId(m.entityId)||!validId(m.propositionId)||
      m.entityLinkStatus!=="explicit-id-only"||
      (m.annotationOrigin!=="human-authored"&&m.annotationOrigin!=="synthetic-test")||
-     !validEvidence(m.evidence,entities.projectId,entities.documentId,entities.revision))
+     !validEvidence(m.evidence,snapshot))
    throw new TypeError("Mención de entidad inválida, duplicada o sin procedencia/evidencia verificable.");
   mentionIds.add(m.mentionId);
   const k=key(m.propositionId,m.evidence),group=mentionGroups.get(k)??[];
@@ -66,7 +68,7 @@ export function bridgeMultilingualEntityDependencies(input:{
      (r.annotationOrigin!=="human-authored"&&r.annotationOrigin!=="synthetic-test"))
    throw new TypeError("Relación de dependencia inválida o duplicada.");
   relationIds.add(r.relationId);
-  if(r.participantEvidence&&!validEvidence(r.participantEvidence,deps.projectId,deps.documentId,deps.revision))
+  if(r.participantEvidence&&!validEvidence(r.participantEvidence,snapshot))
    throw new RangeError("La evidencia del participante no coincide con el snapshot del informe.");
   if(r.participantExpressionStatus==="expressed"&&!r.participantEvidence)
    throw new TypeError("Un participante marcado como expresado requiere evidencia textual.");
@@ -100,7 +102,7 @@ export function bridgeMultilingualEntityDependencies(input:{
   counts:Object.freeze({links:links.length,mentions:entities.propositionEntityLinks.length,dependencyRelations:deps.relations.length,
    unmatchedMentions:unmatchedMentionIds.length,unmatchedDependencyRelations:unmatchedDependencyRelationIds.length,ambiguousMentions:ambiguous.size,syntheticLinks,humanAuthoredLinks}),
   limitations:Object.freeze(["El enlace exige coincidencia exacta de propositionId y span entre mención y participante expresado.",
-   "Los informes deben compartir proyecto, documento y revisión; se rechazan IDs repetidos y evidencia con procedencia discordante.",
+   "Los informes deben compartir proyecto, documento y revisión con el snapshot; cada excerpt se compara literalmente con el texto original mediante offsets UTF-16.",
    "Una mención con varias anotaciones sobre el mismo span se marca ambigua y no se asigna a ninguna relación.",
    "Los participantes no expresados o desconocidos sin evidencia no se enlazan; un estado expresado sin evidencia es inválido.",
    "Las funciones sintácticas, voz y roles semánticos se copian de anotaciones upstream; no se predicen ni se equiparan entre sí.",

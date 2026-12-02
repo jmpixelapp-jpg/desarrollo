@@ -31,6 +31,18 @@ test("DATA-30 contiene dos escritos originales distintos por cada uno de los 30 
 
 test("los 60 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
+  console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
+    languages: report.languageCount,
+    documents: report.documentCount,
+    uniqueTexts: report.uniqueTextCount,
+    literary: report.literaryCount,
+    dialogues: report.dialogueCount,
+    completeDocuments: report.completeDocuments,
+    partialDocuments: report.partialDocuments,
+    processedTextUnits: report.documents.reduce((sum, item) => sum + item.processedTextUnits, 0),
+    scriptMismatches: report.documents.filter(item => item.scriptFit === "mismatch").length,
+    directionMismatches: report.documents.filter(item => item.directionFit === "mismatch").length
+  }));
   assert.equal(report.languageCount, 30);
   assert.equal(report.documentCount, 60);
   assert.equal(report.uniqueTextCount, 60);

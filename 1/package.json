@@ -90,7 +90,8 @@
     "verify:lexical-hyponymy-cohyponymy": "node scripts/verify-own-lexical-hyponymy-cohyponymy-60.mjs",
     "verify:lexical-polysemy-open": "node scripts/verify-own-lexical-polysemy-open-60.mjs",
     "verify:lexical-near-synonymy": "node scripts/verify-own-lexical-near-synonymy-60.mjs",
-    "verify:conditional-relative": "node scripts/verify-own-conditional-relative-clauses-60.mjs"
+    "verify:conditional-relative": "node scripts/verify-own-conditional-relative-clauses-60.mjs",
+    "verify:collocations": "node scripts/verify-own-collocations-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

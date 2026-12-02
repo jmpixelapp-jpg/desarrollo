@@ -208,7 +208,15 @@ export function validateMultilingualGoldAdjudication(
 
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
-    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    const byId = new Map<string, MultilingualGoldAnnotation>();
+    for (const annotation of annotations) {
+      if (!annotation || typeof annotation !== "object" || !nonEmpty(annotation.annotationId)) continue;
+      if (byId.has(annotation.annotationId)) {
+        errors.push("adjudication-source-annotation-id-duplicate");
+        continue;
+      }
+      byId.set(annotation.annotationId, annotation);
+    }
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
     const reviewerIds = new Set<string>();

@@ -278,3 +278,5 @@
 - Se añadieron regresiones para señales temporales manipuladas o asignadas a otra oración, IDs de acontecimientos duplicados y evidencia de evento alterada.
 - Esto protege la procedencia de los candidatos de orden temporal; no mejora por sí mismo la cobertura de marcadores ni valida cronologías semánticas. Las relaciones siguen siendo locales y no prueban causalidad.
 - Commits: motor `c323e42`, pruebas `2b8a1b3`. No se incorporó material de terceros. Build, `npm test` y CI siguen pendientes de ejecución/verificación.
+
+- Endurecimiento adicional: los registros de eventos y señales se validan antes de ordenarse, de modo que entradas nulas o mal formadas no provocan accesos prematuros durante la ordenación. Se añadió una regresión para un evento nulo. Commits adicionales: motor `ae07ad4` y `f5178f3`, pruebas `015e3ab`.

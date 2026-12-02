@@ -130,3 +130,8 @@ Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*)
 ## DATA-94 — cuatro formas de texto en 30 idiomas (2026-12-02)
 
 Se incorporaron 120 textos originales breves, cuatro por idioma base: observación descriptiva, instrucción procedimental, micro-narrativa y discurso directo. Archivo `data/own-language-packs/drafts/own-original-four-text-forms-120-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_FOUR_TEXT_FORMS_120.md`; verificador `npm run verify:four-text-forms`; cinco pruebas específicas. Los textos son borradores IA candidate, no corpus empírico ni gold; revisión nativa/regional/cultural, derechos y privacidad pendientes, sin integración. No incrementan DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## DATA-95 — polaridad afirmativa y negativa en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 pares afirmativo/negativo sobre el mismo estado. Archivo `data/own-language-packs/drafts/own-original-polarity-affirmative-negative-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_POLARITY_AFFIRMATIVE_NEGATIVE_60.md`; verificador `npm run verify:polarity`; seis pruebas específicas. La negación se trata como contraste funcional, no como morfología universal. No corpus empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; sin integración.

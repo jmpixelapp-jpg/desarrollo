@@ -1,0 +1,52 @@
+import type { NarrativeCharacterKnowledgeEvolutionReport, NarrativeKnowledgeEvolutionEntry } from "./narrative-character-knowledge-evolution.js";
+import type { NarrativeEpistemicTrajectoryReport, EpistemicTrajectoryCheckpoint } from "./narrative-epistemic-trajectories.js";
+import type { NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
+import type { TextEvidence } from "./contracts.js";
+
+export const NARRATIVE_EVENT_EPISTEMIC_BRIDGE_VERSION="0.1.0" as const;
+export interface EventKnowledgeObservation {
+ readonly eventId:string;readonly entryId:string;readonly continuityGroupId:string;readonly itemId:string;readonly timelineId:string;
+ readonly eventKind:string;readonly epistemicOrOriginKind:string;readonly sourceStatus:"supported"|"ambiguous";
+ readonly evidence:TextEvidence;readonly incomingTemporalEdgeIds:readonly string[];readonly outgoingTemporalEdgeIds:readonly string[];
+ readonly incomingCausalEdgeIds:readonly string[];readonly outgoingCausalEdgeIds:readonly string[];
+}
+export interface EventEpistemicComparison {
+ readonly findingId:string;readonly knowledgeId:string;readonly timelineId:string;readonly status:string;
+ readonly leftEventId:string;readonly rightEventId:string;readonly leftEntryId:string;readonly rightEntryId:string;
+ readonly sameAnnotationState:boolean;readonly comparable:boolean;
+}
+export interface NarrativeEventEpistemicBridgeReport {
+ readonly version:typeof NARRATIVE_EVENT_EPISTEMIC_BRIDGE_VERSION;readonly projectId:string;
+ readonly observations:readonly EventKnowledgeObservation[];readonly comparisons:readonly EventEpistemicComparison[];
+ readonly unmatchedEntryIds:readonly string[];
+ readonly counts:Readonly<{events:number;knowledgeEntries:number;matchedObservations:number;unmatchedEntries:number;trajectoryCheckpoints:number;eventComparisons:number;ambiguousObservations:number}>;
+ readonly limitations:readonly string[];
+}
+function evidenceKey(e:TextEvidence):string{return JSON.stringify([e.projectId,e.documentId,e.revision,e.start,e.end,e.excerpt]);}
+function matchEvent(e:TextEvidence,nodes:readonly NarrativeEventChainAuditReport["nodes"][number][]):string|undefined{return nodes.find(n=>evidenceKey(n.evidence)===evidenceKey(e))?.eventId;}
+/**
+ * Une anotaciones epistemológicas y cadenas de eventos únicamente cuando comparten
+ * exactamente el mismo tramo de evidencia documental. No interpreta ni propaga estados mentales.
+ */
+export function integrateNarrativeEventEpistemicBridge(input:{
+ readonly evolution:NarrativeCharacterKnowledgeEvolutionReport;
+ readonly trajectories:NarrativeEpistemicTrajectoryReport;
+ readonly eventChains:NarrativeEventChainAuditReport;
+}):NarrativeEventEpistemicBridgeReport{
+ const {evolution,trajectories,eventChains}=input??{} as typeof input;
+ if(!evolution||!trajectories||!eventChains||evolution.version!=="0.1.0"||trajectories.version!=="0.1.0"||eventChains.version!=="0.1.0"||!Array.isArray(evolution.tracks)||!Array.isArray(trajectories.findings)||!Array.isArray(eventChains.nodes))throw new TypeError("Se requieren informes compatibles de evolución, trayectorias y cadenas de eventos.");
+ if(!evolution.projectId||evolution.projectId!==trajectories.projectId||evolution.projectId!==eventChains.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
+ const nodes=new Map(eventChains.nodes.map(n=>[n.eventId,n]));if(nodes.size!==eventChains.nodes.length)throw new RangeError("eventId duplicado en cadenas de eventos.");
+ const byEvidence=new Map<string,string>();for(const n of eventChains.nodes){const k=evidenceKey(n.evidence);if(byEvidence.has(k))throw new RangeError("Dos eventos comparten exactamente la misma evidencia; enlace ambiguo.");byEvidence.set(k,n.eventId);}
+ const edgeIndex=new Map<string,{it:string[];ot:string[];ic:string[];oc:string[]}>();
+ for(const n of eventChains.nodes)edgeIndex.set(n.eventId,{it:[...n.incomingTemporalEdgeIds],ot:[...n.outgoingTemporalEdgeIds],ic:[...n.incomingCausalEdgeIds],oc:[...n.outgoingCausalEdgeIds]});
+ const entries=new Map<string,NarrativeKnowledgeEvolutionEntry>();
+ for(const track of evolution.tracks){if(track.domain!=="knowledge")continue;for(const entry of track.entries){if(entry.domain!=="knowledge"||entries.has(entry.entryId))throw new RangeError("Entrada de conocimiento duplicada o dominio incompatible.");entries.set(entry.entryId,entry);}}
+ const observations:EventKnowledgeObservation[]=[],matched=new Map<string,string>();
+ for(const entry of entries.values()){const eventId=byEvidence.get(evidenceKey(entry.evidence));if(!eventId)continue;const n=nodes.get(eventId)!,edges=edgeIndex.get(eventId)!;matched.set(entry.entryId,eventId);observations.push(Object.freeze({eventId,entryId:entry.entryId,continuityGroupId:entry.continuityGroupId,itemId:entry.itemId,timelineId:entry.timelineId,eventKind:entry.eventKind,epistemicOrOriginKind:entry.epistemicOrOriginKind,sourceStatus:entry.sourceStatus,evidence:Object.freeze({...entry.evidence}),incomingTemporalEdgeIds:Object.freeze([...edges.it]),outgoingTemporalEdgeIds:Object.freeze([...edges.ot]),incomingCausalEdgeIds:Object.freeze([...edges.ic]),outgoingCausalEdgeIds:Object.freeze([...edges.oc])}));}
+ observations.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.entryId.localeCompare(b.entryId));
+ const comparisons:EventEpistemicComparison[]=[];let trajectoryCheckpoints=0;
+ for(const finding of trajectories.findings){for(const checkpoint of finding.checkpoints){trajectoryCheckpoints++;const leftEventId=byEvidence.get(evidenceKey(checkpoint.leftEvidence)),rightEventId=byEvidence.get(evidenceKey(checkpoint.rightEvidence));if(!leftEventId||!rightEventId)continue;comparisons.push(Object.freeze({findingId:finding.findingId,knowledgeId:finding.knowledgeId,timelineId:finding.timelineId,status:finding.status,leftEventId,rightEventId,leftEntryId:checkpoint.leftEntryId,rightEntryId:checkpoint.rightEntryId,sameAnnotationState:checkpoint.sameAnnotationState,comparable:checkpoint.comparable}));}}
+ const unmatched=[...entries.keys()].filter(id=>!matched.has(id)).sort();
+ return Object.freeze({version:NARRATIVE_EVENT_EPISTEMIC_BRIDGE_VERSION,projectId:evolution.projectId,observations:Object.freeze(observations),comparisons:Object.freeze(comparisons),unmatchedEntryIds:Object.freeze(unmatched),counts:Object.freeze({events:nodes.size,knowledgeEntries:entries.size,matchedObservations:observations.length,unmatchedEntries:unmatched.length,trajectoryCheckpoints,eventComparisons:comparisons.length,ambiguousObservations:observations.filter(o=>o.sourceStatus==="ambiguous").length}),limitations:Object.freeze(["El enlace evento-conocimiento requiere coincidencia exacta de projectId, documentId, revision, offsets y excerpt; no usa proximidad ni similitud textual.", "Si dos eventos comparten exactamente el mismo tramo de evidencia, el proceso falla en vez de elegir uno arbitrariamente.", "Las observaciones muestran anotaciones de conocimiento vinculadas a un mismo tramo textual que un evento, no prueban que el evento haya causado adquisición, pérdida o cambio de conocimiento.", "Los IDs de continuidad conservan su estado upstream; no se resuelve identidad real.", "Las comparaciones reproducen etiquetas y comparabilidad de trayectorias ya calculadas; no interpretan estados mentales ni verdad.", "Los enlaces temporales y causales se exponen como IDs de anotaciones upstream y no se propagan al conocimiento.", "Las entradas sin coincidencia exacta quedan en unmatchedEntryIds; su ausencia no implica falta de conocimiento o de evento.", "No se infieren cronología, causalidad, correferencia ni caminos narrativos no anotados; requiere revisión humana y no equivale a comprensión validada en 30 idiomas."])});
+}

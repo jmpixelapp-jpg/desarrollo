@@ -125,7 +125,8 @@
     "verify:motion-toward-away": "node scripts/verify-own-motion-toward-away-60.mjs",
     "verify:imperative-prohibitive": "node scripts/verify-own-imperative-prohibitive-60.mjs",
     "verify:modality-ability-obligation": "node scripts/verify-own-modality-ability-obligation-60.mjs",
-    "verify:voice-active-passive": "node scripts/verify-own-voice-active-passive-60.mjs"
+    "verify:voice-active-passive": "node scripts/verify-own-voice-active-passive-60.mjs",
+    "verify:cause-purpose": "node scripts/verify-own-cause-purpose-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

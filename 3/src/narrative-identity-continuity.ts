@@ -34,6 +34,8 @@ export function buildNarrativeIdentityContinuity(input: {
  readonly review: NarrativeCrossDocumentIdentityReviewReport;
 }): NarrativeIdentityContinuityReport {
  if(!input?.work||!input.review||input.work.projectId!==input.review.projectId) throw new RangeError("Contexto y revisión deben pertenecer al mismo proyecto.");
+ if(input.review.version!=="0.1.0") throw new RangeError("La versión del informe de revisión de identidad no es compatible.");
+ if(!input.review.counts||typeof input.review.counts!=="object") throw new TypeError("El informe de revisión no contiene contadores verificables.");
  const ids=input.work.characters.map(c=>c.scopedCharacterId);
  if(new Set(ids).size!==ids.length) throw new RangeError("El contexto de obra contiene IDs de personaje duplicados.");
  if(!Array.isArray(input.review.links)) throw new TypeError("El informe de revisión no contiene una lista de enlaces.");
@@ -41,6 +43,7 @@ export function buildNarrativeIdentityContinuity(input: {
  const parent=new Map(ids.map(id=>[id,id]));
  const find=(id:string):string=>{let current=id;const path:string[]=[];while(true){const p=parent.get(current);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===current)break;path.push(current);current=p;}for(const member of path)parent.set(member,current);return current;};
  const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
+ const observedCounts={sameEntity:0,differentEntities:0,undetermined:0};
  const decisionIds=new Set<string>(); const pairs=new Set<string>();
  for(const [index,link] of input.review.links.entries()){
   if(!link||typeof link!=="object")throw new TypeError("Enlace de revisión inválido en índice "+index+".");
@@ -48,6 +51,7 @@ export function buildNarrativeIdentityContinuity(input: {
   requireCanonicalId(link.reviewerId,"reviewerId");requireCanonicalId(link.reviewReference,"reviewReference");
   if(link.reviewStatus!=="human-review-declared") throw new RangeError("La revisión contiene un estado de revisión no admitido.");
   if(!["same-entity","different-entities","undetermined"].includes(link.status)) throw new TypeError("La revisión contiene un estado de identidad no admitido.");
+  observedCounts[link.status==="same-entity"?"sameEntity":link.status==="different-entities"?"differentEntities":"undetermined"]++;
   if(decisionIds.has(link.decisionId)) throw new RangeError("decisionId duplicado en el informe de revisión."); decisionIds.add(link.decisionId);
   const pair=JSON.stringify([link.leftScopedCharacterId,link.rightScopedCharacterId].sort());
   if(pairs.has(pair)) throw new RangeError("El informe contiene más de una decisión para el mismo par."); pairs.add(pair);
@@ -58,6 +62,10 @@ export function buildNarrativeIdentityContinuity(input: {
   validateLinkEvidence(link.evidence[0],input.work.projectId,left.documentId,left.revision,"evidence[0]");
   validateLinkEvidence(link.evidence[1],input.work.projectId,right.documentId,right.revision,"evidence[1]");
   if(link.status==="same-entity") union(link.leftScopedCharacterId,link.rightScopedCharacterId);
+ }
+ for(const key of ["sameEntity","differentEntities","undetermined"] as const){
+  if(!Number.isSafeInteger(input.review.counts[key])||input.review.counts[key]!==observedCounts[key])
+   throw new RangeError("Los contadores del informe de revisión no coinciden con sus decisiones: "+key+".");
  }
  const members=new Map<string,string[]>();
  for(const id of ids){const root=find(id);const list=members.get(root)??[];list.push(id);members.set(root,list);}

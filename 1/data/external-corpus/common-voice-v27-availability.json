@@ -146,5 +146,23 @@
   "notMatchedNote": "The remaining 15 target languages were not matched to an exact Common Voice Scripted Speech 27.0 package in this catalog review. This is not proof that no other release or suitable dataset exists.",
   "downloadedPackageCount": 0,
   "releaseAnnouncementDate": "2026-09-16",
-  "packagePublicationDate": "2026-09-17"
+  "packagePublicationDate": "2026-09-17",
+  "regionalVariantCandidates": [
+    {
+      "languageBase": "zh",
+      "language": "Mandarin Chinese",
+      "locale": "zh-TW",
+      "languageVariant": "Taiwan Mandarin (Traditional Chinese)",
+      "matchKind": "regional-variant-not-base-locale",
+      "datasetId": "cmu5wkw5i00c6o107jnm3t51u",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u",
+      "archiveSize": "2.96 GB",
+      "license": "CC0-1.0",
+      "release": "27.0",
+      "task": "ASR",
+      "publicationDate": "2026-09-17",
+      "note": "Dataset metadata identifies Taiwanese Mandarin (cmn-TW) and Traditional Chinese (zh-TW). Keep separate from the generic zh base locale until the project language policy explicitly accepts this regional writing/speech variety."
+    }
+  ],
+  "regionalVariantCandidateCount": 1
 }

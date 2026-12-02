@@ -27,7 +27,13 @@ export interface NarrativeEventEntityLinkReport {
   readonly ambiguousLinkCount: number;
   readonly limitations: readonly string[];
 }
-function validEvidence(e: TextEvidence): boolean {
+
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
+\nfunction validEvidence(e: TextEvidence): boolean {
   return typeof e.projectId === "string" && e.projectId.length > 0 &&
     typeof e.documentId === "string" && e.documentId.length > 0 &&
     Number.isSafeInteger(e.revision) && e.revision >= 0 &&
@@ -69,6 +75,7 @@ export function linkNarrativeEventEntities(input: {
         !event.evidence || !validEvidence(event.evidence)) {
       throw new TypeError("El informe contiene un acontecimiento mal formado o un identificador duplicado.");
     }
+    requireCanonicalId(event.id, "event.id");
     eventIds.add(event.id);
     const sourceSentence = sentenceByIndex.get(event.sentenceIndex);
     if (!sourceSentence ||
@@ -88,6 +95,8 @@ export function linkNarrativeEventEntities(input: {
         !mention.evidence || !validEvidence(mention.evidence)) {
       throw new TypeError("Una mención de entidad está mal formada.");
     }
+    requireCanonicalId(mention.entityId, "mention.entityId");
+    requireCanonicalId(mention.entityKind, "mention.entityKind");
     const e = mention.evidence;
     const containingSentence = report.sentences.find(sentence =>
       e.start >= sentence.evidence.start && e.end <= sentence.evidence.end
@@ -106,6 +115,14 @@ export function linkNarrativeEventEntities(input: {
     if (sentenceEvidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
       throw new RangeError("El fragmento de mención no coincide con la oración de evidencia.");
     }
+  }
+  const mentionClaims = new Map<string, Set<string>>();
+  for (const mention of entityMentions) {
+    const e = mention.evidence;
+    const key = JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]);
+    const ids = mentionClaims.get(key) ?? new Set<string>();
+    ids.add(mention.entityId);
+    mentionClaims.set(key, ids);
   }
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
@@ -129,7 +146,9 @@ export function linkNarrativeEventEntities(input: {
           entityId: mention.entityId,
           entityKind: mention.entityKind,
           mentionEvidence: e,
-          status: mention.status === "supported" && event.status === "candidate" ? "candidate" : "ambiguous",
+          status: mention.status === "supported" && event.status === "candidate" &&
+            (mentionClaims.get(JSON.stringify([e.projectId, e.documentId, e.revision, e.start, e.end]))?.size ?? 0) === 1
+            ? "candidate" : "ambiguous",
           relation: "co-occurs-in-sentence",
           semanticRole: "not-assessed"
         }));
@@ -144,6 +163,7 @@ export function linkNarrativeEventEntities(input: {
     limitations: Object.freeze([
       "La coocurrencia en una oración no demuestra que una entidad sea agente, paciente, hablante, destinatario ni participante causal.",
       "Cada mención debe quedar contenida en una oración del mismo snapshot y reconstruir su fragmento literal antes de intentar el enlace.",
+      "Las menciones ambiguas o las identidades distintas que reclaman el mismo rango textual se conservan como enlaces ambiguos.",
       "Las menciones ambiguas se conservan como ambiguas y nunca se convierten en identidades confirmadas.",
       "Las entidades y sus evidencias deben proceder de una extracción externa validada; este módulo no vuelve a descubrirlas.",
       "El enlace depende de la segmentación de oraciones del informe narrativo; menciones que cruzan límites no se enlazan.",

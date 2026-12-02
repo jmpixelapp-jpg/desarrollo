@@ -51,7 +51,8 @@
     "verify:spatial-path": "node scripts/verify-own-spatial-path-60.mjs",
     "verify:directives-requests": "node scripts/verify-own-directives-requests-60.mjs",
     "verify:concessive-purpose": "node scripts/verify-own-concessive-purpose-60.mjs",
-    "verify:information-structure-reported-speech": "node scripts/verify-own-information-structure-reported-speech-60.mjs"
+    "verify:information-structure-reported-speech": "node scripts/verify-own-information-structure-reported-speech-60.mjs",
+    "verify:contrastive-focus-indirect-questions": "node scripts/verify-own-contrastive-focus-indirect-questions-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

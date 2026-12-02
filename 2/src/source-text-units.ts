@@ -98,10 +98,8 @@ const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly st
     "我", "你", "他", "她", "它", "爱", "猫", "狗", "书", "家", "人", "好", "是", "不", "在", "有"
   ]),
   ja: Object.freeze([
-    // DATA-84: candidatos repetidos en documentos originales independientes;
-    // son coincidencias provisionales, no un diccionario humano/gold.
     // DATA-84 / DATA-85: candidatos repetidos en documentos originales independientes;
-    // son coincidencias provisionales, no un diccionario humano/gold.
+    // coincidencias provisionales, no un diccionario humano/gold.
     "担当者", "写真", "記録", "番号", "名前",
     "状態", "資料室", "入口", "前回", "午後", "駅前",
     "日本語", "日本", "物語", "小説", "人物", "友達", "学校", "先生", "学生", "東京",

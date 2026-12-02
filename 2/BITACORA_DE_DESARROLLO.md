@@ -3377,4 +3377,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Datos/modelos externos se guardan localmente en `2/.private-training-corpus/`, excluido por `.gitignore`; no se versionan ni alteran la cuenta DATA-30.
 - Fuentes seleccionadas: PleIAs Common Corpus (por licencia/documento) y Mozilla Common Voice v27.0 (texto CC0 solamente). FineWeb2 en espera de revisión adicional de CommonCrawl.
 - Código publicado en commit DATA-78: `94104ea1154faf664c55055b86cc089507b91d57`. Registro, comandos y política operativa se actualizarán en el commit de documentación.
-- CI de DATA-78: pendiente de ejecución en la rama principal tras conectar los comandos y ejecutar las pruebas nuevas. El modelo no se declara entrenado hasta importar datos externos reales; los tests usan fixtures técnicas propias.
+- CI DATA-78 confirmado en main: workflow Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA `133d08f751b170036e3c71bcc934db3ca2f13648`, success. Typecheck/build de Áreas 2 y 3: success; suite Área 2: 1.047/1.047 pass; QA 30/97: success; suite Área 3: 2.235/2.235 pass; integración real 2→3: 16/16 pass. La prueba específica del entrenador n-grama propio también pasó. Esto valida el código y los fixtures, no significa que se haya importado ni entrenado con corpus externo real: ese paso sigue pendiente de archivos fuente licenciados en el workspace privado.
+
+
+## 2026-12-02 — DATA-78: validación CI completada
+
+- Workflow Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA `133d08f751b170036e3c71bcc934db3ca2f13648`: **success**.
+- Typecheck/build de Áreas 2 y 3: success.
+- Suite Área 2: **1.047/1.047 pass, 0 fail**; la prueba propia del importador y entrenador n-grama se ejecutó correctamente.
+- Auditoría de corpus QA de 30 idiomas / 97 variantes: success.
+- Suite Área 3: **2.235/2.235 pass, 0 fail**.
+- Integración real Área 2→3: **16/16 pass, 0 fail**.
+- DATA-30 se mantiene en **1.940/1.940 completos**, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de script y 0 de dirección.
+- Límite de evidencia: los tests del entrenador usan fixtures técnicas propias. No se afirma aún que se descargó/importó un corpus externo real ni que exista un modelo entrenado con dichos textos.

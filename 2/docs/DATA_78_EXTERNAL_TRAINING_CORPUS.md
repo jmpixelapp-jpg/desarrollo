@@ -43,3 +43,8 @@ El primer entrenador es propio: frecuencias de caracteres n-grama (longitudes 2�
 ## Separación y límites
 
 Los textos y modelos externos viven solo en `2/.private-training-corpus/`, excluido de Git. Nunca se fusionan con DATA-30, QA sintético o gold; no aumentan el inventario original ni elevan G-DATA-30/G-EXTRACT-30. No se infiere variante regional desde una etiqueta base. Se conservan licencia, URL y atribución por documento; los informes no contienen texto fuente.
+
+
+## CI DATA-78 — validación de código confirmada
+
+Workflow Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA probado `133d08f751b170036e3c71bcc934db3ca2f13648`: typecheck/build de Áreas 2 y 3 success; suite Área 2 **1.047/1.047 pass**; auditoría QA 30/97 success; suite Área 3 **2.235/2.235 pass**; integración real 2→3 **16/16 pass**. La prueba del n-grama propio pasó. Esto verifica implementación y fixtures; la preparación y entrenamiento con archivos de corpus externos reales siguen pendientes de incorporar los archivos de origen licenciados a `2/.private-training-corpus/`.

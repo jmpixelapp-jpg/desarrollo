@@ -62,3 +62,6 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 El código de importación y entrenamiento es propio. Los textos externos se limitan a licencias permitidas, se conservan fuera de Git en `2/.private-training-corpus/` y no se suman al corpus original DATA-30. Comandos nuevos: `npm --prefix 2 run prepare:external-training-corpus -- --help` y `npm --prefix 2 run train:external-language-profiles -- --help`.
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
+
+
+CI DATA-78 — run Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA `133d08f751b170036e3c71bcc934db3ca2f13648`: Área 2 **1.047/1.047**, Área 3 **2.235/2.235**, integración **16/16**, typecheck/build y QA success. El código del importador/entrenador queda validado; el entrenamiento con fuentes externas reales aún requiere importar archivos licenciados al workspace privado.

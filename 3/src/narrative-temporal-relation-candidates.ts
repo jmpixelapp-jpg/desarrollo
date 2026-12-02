@@ -108,6 +108,12 @@ export function identifyNarrativeTemporalRelationCandidates(
     }
     sentences.set(sentence.index, sentence);
   }
+  const orderedSentences = [...sentences.values()].sort((a,b) => a.index - b.index);
+  for (let i = 1; i < orderedSentences.length; i += 1) {
+    if (orderedSentences[i]!.evidence.start <= orderedSentences[i - 1]!.evidence.start) {
+      throw new RangeError("Los índices de oración no respetan el orden de sus offsets en el documento.");
+    }
+  }
   const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));
   const sameSnapshot = (a: NarrativeEventCandidate["evidence"], b: NarrativeEventCandidate["evidence"]) =>
     a.projectId === b.projectId && a.documentId === b.documentId &&

@@ -56,7 +56,7 @@ test("cuenta señales ortográficas candidatas originales en las lenguas con mar
     assert.equal(result.status, "markers-observed", language);
     assert.ok(result.observedMarkerCount > 0, language);
     assert.ok(result.distinctObservedMarkerCount > 0, language);
-    assert.ok(result.observedMarkerCodePoints.every(codePoint => text.includes(String.fromCodePoint(codePoint))), language);
+    assert.ok(result.matchedMarkerCodePoints.every(codePoint => text.includes(String.fromCodePoint(codePoint))), language);
     assert.equal(JSON.stringify(result).includes(text), false, language);
     assert.ok(result.caution.length > 0, language);
   }
@@ -126,8 +126,15 @@ test("rechaza idiomas y entradas no válidos sin alterar ni normalizar texto", (
     () => assessDeclaredSourceLanguageOrthographicEvidence("es", null),
     /cadena/
   );
-  const composed = assessDeclaredSourceLanguageOrthographicEvidence("es", "niño");
-  const decomposed = assessDeclaredSourceLanguageOrthographicEvidence("es", "nin\u0303o");
+  const composedText = "niño";
+  const decomposedText = "nin\u0303o";
+  const composed = assessDeclaredSourceLanguageOrthographicEvidence("es", composedText);
+  const decomposed = assessDeclaredSourceLanguageOrthographicEvidence("es", decomposedText);
   assert.equal(composed.status, "markers-observed");
-  assert.equal(decomposed.status, "no-marker-observed");
+  assert.equal(decomposed.status, "markers-observed");
+  assert.deepEqual(composed.matchedMarkerCodePoints, [0x00f1]);
+  assert.deepEqual(decomposed.matchedMarkerCodePoints, [0x00f1]);
+  assert.equal(decomposed.comparisonNormalization, "NFC-temporary-comparison-only");
+  assert.equal(decomposedText, "nin\u0303o");
+  assert.equal(JSON.stringify(decomposed).includes(decomposedText), false);
 });

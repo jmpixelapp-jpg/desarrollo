@@ -74,10 +74,10 @@ test("aplica terminadores propios del griego y tailandés sin asignar signos res
     if (language === "th") {
       assert.equal(result.sentenceCandidates.length, 1);
       assert.equal(result.sentenceCandidates[0].boundaryKind, "unterminated-tail");
-      assert.equal(result.counts.sectionBoundaries, 2);
-      assert.deepEqual(result.sectionBoundaries.map(item => item.surface), ["๚", "๛"]);
+      assert.equal(result.counts.sectionBoundaries, 3);
+      assert.deepEqual(result.sectionBoundaries.map(item => item.surface), ["๚", "๚", "๛"]);
       assert.deepEqual(result.sectionBoundaries.map(item => item.boundaryType), [
-        "long-section-end", "chapter-or-document-end"
+        "long-section-end", "long-section-end", "chapter-or-document-end"
       ]);
       assert.ok(result.sectionBoundaries.every(item =>
         text.slice(item.start, item.end) === item.surface && item.end - item.start === 1));

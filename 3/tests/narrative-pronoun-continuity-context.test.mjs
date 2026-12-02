@@ -54,6 +54,20 @@ test("rejects duplicate finding IDs and cross-project candidate evidence", () =>
     mentionEvidence: { ...evidence("d1", "Ana llegó.", 0), projectId: "other" } }] });
   assert.throws(() => buildNarrativePronounContinuityContext({ continuity: continuity(), references: [foreign] }), /mismo proyecto/u);
 });
+test("rejects continuity occurrences that mix project identities", () => {
+  const base = continuity();
+  const character = base.recurringCharacters[0];
+  const malformed = { ...base, recurringCharacters: [{
+    ...character,
+    occurrences: character.occurrences.map((occurrence, index) => index === 1
+      ? { ...occurrence, evidence: { ...occurrence.evidence, projectId: "other-project" } }
+      : occurrence)
+  }] };
+  assert.throws(() => buildNarrativePronounContinuityContext({
+    continuity: malformed, references: [reference()]
+  }), /mismo proyecto/u);
+});
+
 test("rejects continuity reports that assign different documents to the same order", () => {
   const base = continuity();
   const character = base.recurringCharacters[0];

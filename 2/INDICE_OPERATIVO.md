@@ -188,3 +188,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## Continuidad DATA-75
 
 - [DATA-75 — partes de incidencia originales para los 97 tags](docs/DATA_75_ORIGINAL_INCIDENT_REPORTS_97_TAGS.md)
+
+
+## Continuidad DATA-76
+
+- [DATA-76 — actas de reunión originales para los 97 tags](docs/DATA_76_ORIGINAL_MEETING_MINUTES_97_TAGS.md)

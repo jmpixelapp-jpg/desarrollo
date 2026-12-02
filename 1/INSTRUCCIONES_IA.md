@@ -401,3 +401,5 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 > **NUEVO LOTE CONTENIDO-30 — IMÁGENES TÁCTILES/OLFATIVAS — 2026-12-02:** se añadió `own-original-sensory-imagery-tactile-olfactory-60-v0.1.0.jsonl`, con 30 muestras táctiles + 30 olfativas, dos registros en cada uno de los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_TACTILE_OLFACTORY_60.md`; verificador `npm run verify:sensory-imagery`; cuatro pruebas en `tests/own-sensory-imagery-tactile-olfactory-60.test.mjs`. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 330 spans UTF-16 exactos (seis por muestra táctil, cinco por olfativa); las muestras táctiles incluyen localización corporal explícita. Borradores IA; revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No cambiar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
 
+> **CI SÍMIL/METÁFORA #46824464418:** Carpeta 1 build/type-check y suite PASS; Carpeta 2 build/suite PASS; auditoría QA 30/97 PASS. Workflow global FAILURE por build/type-check de Carpeta 3; tests de Carpeta 3 e integración omitidos. Evidencia en `docs/OWN_ORIGINAL_SIMILE_METAPHOR_60.md`.
+

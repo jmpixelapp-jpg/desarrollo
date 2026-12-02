@@ -158,6 +158,6 @@ Workflow [#46820129234](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 Workflow [#46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820813689) SUCCESS: Área 1 1244/1244 PASS (tests del lote 856–859); Área 2 1019/1019; Área 3 1570/1570; integración cruzada 23/23. Auditorías lingüísticas e ingesta PASS. La revisión humana y los estados de derechos/privacidad siguen pendientes.
 
 
-## Nuevo lote base — condicionales y cláusulas relativas (2026-12-02)
+## DATA-67 — nuevo lote base: condicionales y cláusulas relativas (2026-12-02)
 
 Se añadieron 60 borradores originales: 30 condicionales abiertos y 30 relativas restrictivas, uno de cada clase en cada uno de los 30 idiomas base. Archivo: `data/own-language-packs/drafts/own-original-conditional-relative-clauses-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_CONDITIONAL_RELATIVE_CLAUSES_60.md`. Verificador: `npm run verify:conditional-relative`; pruebas: `tests/own-conditional-relative-clauses-60.test.mjs`. Estados candidate y revisión nativa/derechos/privacidad pendientes; no es corpus humano, gold ni integrado. No incrementa DATA-30/RUNTIME-30/COMPRENSIÓN-30.

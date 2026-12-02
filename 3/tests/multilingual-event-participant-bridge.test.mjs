@@ -45,7 +45,8 @@ test("indexes exact event-entity dependency joins across a large document",()=>{
   dependencies.push(depLink({mentionId:"m"+i,entityId:"entity"+i,propositionId:"prop"+i,
    participantId:"part"+i,dependencyRelationId:"rel"+i,mentionEvidence:mention}));
  }
- const report=bridgeMultilingualEventsToParticipants(input(events,dependencies));
+ const data=input(events,dependencies);data.snapshot.text=text;
+ const report=bridgeMultilingualEventsToParticipants(data);
  assert.equal(report.counts.links,count);
  assert.equal(report.counts.unmatchedEventLinks,0);
  assert.equal(report.counts.unmatchedDependencyLinks,0);

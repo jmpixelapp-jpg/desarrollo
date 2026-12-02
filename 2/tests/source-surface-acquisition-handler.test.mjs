@@ -203,10 +203,8 @@ test("DATA-52 conserva artefacto y rango UTF-16 cuando una observación individu
   assert.equal(artifact.payload.partialDocumentCount, 1);
   const result = artifact.payload.documents[0];
   assert.equal(result.status, "partial");
-  assert.deepEqual(result.observation.unprocessedRange, {
-    start: 2,
-    end: documents[0].text.length
-  });
+  assert.equal(result.observation.unprocessedRange.start, 2);
+  assert.equal(result.observation.unprocessedRange.end, documents[0].text.length);
   assert.equal(result.observation.observations.map(item => item.surface).join(""), "😀 ");
   assert.ok(run.omissions.some(item => item.includes("UTF-16 pendiente 2..")));
 });

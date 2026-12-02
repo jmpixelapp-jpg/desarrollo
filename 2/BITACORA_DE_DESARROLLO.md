@@ -2921,3 +2921,7 @@ Los otros 89 tags se marcan honestamente como `base-language-rules-only` / `not-
 Pruebas nuevas: matriz de 97 tags, ocho tags chinos especializados, concordancia, discordancia, mezcla, muestras no discriminantes, fallback de variantes regionales, alias noruegos, validación de tag e integración CLI/privacidad. Los fixtures son sintéticos y no son corpus humano/gold.
 
 **Estado CI:** pendiente para el HEAD final con todos los tests y documentación de DATA-48. Mantener las puertas empíricas G-DATA-30 y G-EXTRACT-30 en 0/30; no se recibió corpus humano nuevo.
+
+## 2026-12-02 — CI DATA-48: Área 2 aprobada independientemente
+
+Run [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`: typecheck/build `2/` success; suite `2/` success; auditoría QA 30/97 success. El workflow global terminó failure por suite de Área 3 e integración 2–3. No se modificó `3/`. Los resultados de QA son sintéticos; no aumentan puertas de corpus humano.

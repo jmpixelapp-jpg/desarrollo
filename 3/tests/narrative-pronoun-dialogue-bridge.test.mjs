@@ -105,3 +105,17 @@ test("rejects dialogue evidence whose boundary splits a Unicode surrogate pair",
     dialogueEvents: [event({ evidence: splitEvidence })]
   }), /snapshot/u);
 });
+
+test("rejects non-canonical snapshot IDs and invalid revisions", () => {
+  for (const badSnapshot of [
+    { ...snapshot, projectId: " p" },
+    { ...snapshot, documentId: "d " },
+    { ...snapshot, revision: -1 },
+    { ...snapshot, revision: 1.5 },
+    { ...snapshot, revision: Number.MAX_SAFE_INTEGER + 1 }
+  ]) {
+    assert.throws(() => bridgeNarrativePronounsToDialogue({
+      snapshot: badSnapshot, references: [], dialogueEvents: []
+    }), /snapshot\.(projectId|documentId|revision)|identificador canónico/u);
+  }
+});

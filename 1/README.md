@@ -70,3 +70,8 @@ Workflow [#46808251300](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote base — posesión y existencia (2026-12-02)
 
 Se incorporaron 60 borradores originales en los 30 idiomas base: 30 predicaciones posesivas y 30 predicaciones existenciales, dos registros por idioma. Datos: `data/own-language-packs/drafts/own-original-possession-existential-60-v0.1.0.jsonl`. Anotaciones UTF-16 y perfiles de escritura/dirección alineados con las muestras base. Ficha: [posesión y existencia](docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md). Verificador: `npm run verify:possession-existential`. La recuperación final confirmó 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y cero spans inconsistentes. CI pendiente de resultado para el commit actual.
+
+
+## CI del lote de posesión/existencia — 2026-12-02
+
+Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46809041509): type-check/build Carpeta 1 PASS; suite de Carpeta 1 **1200/1200 PASS**, incluidos los cuatro tests del lote (881–884). El workflow global falló por incidencias independientes: Carpeta 3, error TS1127 en `narrative-event-entity-linking.ts:38`; Carpeta 2, 979/980, una aserción de 194 slots esperaba 97 y recibió undefined. Ver [ficha de lote y CI](docs/OWN_ORIGINAL_POSSESSION_EXISTENTIAL_60.md).

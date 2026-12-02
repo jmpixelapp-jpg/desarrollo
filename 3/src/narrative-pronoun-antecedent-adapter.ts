@@ -96,7 +96,7 @@ function adaptEvidence(
   label: string
 ): TextEvidence {
   if (!isRecord(raw) ||
-      raw.projectId !== snapshot.projectId ||
+      (raw.projectId !== undefined && raw.projectId !== snapshot.projectId) ||
       raw.documentId !== snapshot.documentId ||
       raw.revision !== snapshot.revision ||
       !Number.isSafeInteger(raw.start) ||

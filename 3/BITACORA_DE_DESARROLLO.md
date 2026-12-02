@@ -160,3 +160,13 @@
 
 
 - Revisión posterior al commit inicial: se detectó que el patrón se había escrito con barras invertidas duplicadas y, por tanto, no reconocía saltos de línea reales. Se corrigió en `3a877033` para usar CR/LF efectivos. La validación CI de esta corrección queda pendiente.
+
+
+## 2026-12-02 — matriz ejecutable de cinco señales para los 30 idiomas
+
+- Se añadió `tests/narrative-signal-lexicon-coverage.test.mjs`, que ejecuta el analizador narrativo real sobre los 30 perfiles léxicos y comprueba acción, habla, temporalidad, negación y pronombres en cada idioma.
+- Para cada una de las 150 comprobaciones, la prueba exige la familia y el término esperados, offsets UTF-16 exactos y conservación de proyecto, documento y revisión.
+- Los textos de control se componen exclusivamente con términos ya escritos en los catálogos propios del repositorio. No se descargó ni incorporó corpus, código o contenido de terceros.
+- Diseño y límites: `docs/MATRIZ_EJECUTABLE_SENALES_NARRATIVAS_30_IDIOMAS.md`.
+- Commits de los dos archivos: `51081369dbedf0807b25c714c44d91642fdbe4bb` (prueba) y `747ce974df2fe4618f27cbd2f4bff994ccc29030` (documentación).
+- La prueba aún no se ha ejecutado en un entorno Node.js de este trabajo; por tanto, su resultado queda **pendiente de CI**. Aunque pase, solo acredita la ejecución de términos declarados, no comprensión morfológica, semántica, pragmática ni validación humana de los 30 idiomas.

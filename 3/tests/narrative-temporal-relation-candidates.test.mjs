@@ -386,3 +386,31 @@ test("rejects temporal evidence that begins or ends inside a Unicode surrogate p
    ? {...signal,value:"\\ude00",evidence:{...signal.evidence,start:1,end:2,excerpt:"\\ude00"}} : signal)}))};
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(malformed),/señales globales mal formadas/u);
 });
+
+test("never upgrades temporal links involving hypothetical, modal, or interrogative events",()=>{
+ const cases=[
+  ["If Mara opened the door. Later, Mara left.","hypothetical"],
+  ["Mara might open the door. Later, Mara left.","modal"],
+  ["Mara opened the door? Later, Mara left.","question"],
+  ["Mara opened the door. Later, if Mara left.","hypothetical"],
+  ["Mara opened the door. Later, Mara might leave.","modal"],
+  ["Mara opened the door. Later, did Mara leave?","question"]
+ ];
+ for(const [text,expected] of cases){
+  const report=analyze(text,"en");
+  assert.ok(report.eventCandidates.some(event=>event.status===expected),text);
+  const result=identifyNarrativeTemporalRelationCandidates(report);
+  assert.equal(result.relations.length,1,text);
+  assert.equal(result.relations[0].status,"ambiguous",text);
+  assert.ok(["after","unresolved","sequence-unspecified"].includes(result.relations[0].relation),text);
+ }
+});
+
+test("retains candidate temporal links when both events are affirmative candidates",()=>{
+ const result=identifyNarrativeTemporalRelationCandidates(
+  analyze("Mara opened the door. Later, Mara left.","en")
+ );
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"after");
+ assert.equal(result.relations[0].status,"candidate");
+});

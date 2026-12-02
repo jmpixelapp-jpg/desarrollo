@@ -540,3 +540,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-96 — Grado comparativo y superlativo (2026-12-02)
 
 `own-original-degree-comparative-superlative-60-v0.1.0.jsonl` añade 60 borradores originales IA: un comparativo y un superlativo por idioma base. Ver `docs/OWN_ORIGINAL_DEGREE_COMPARATIVE_SUPERLATIVE_60.md`; ejecutar `npm --prefix 1 run verify:degree`. No corpus empírico ni gold, revisión humana pendiente, sin integración.
+
+
+## DATA-97 — Localización espacial interior/exterior (2026-12-02)
+
+`own-original-spatial-containment-in-out-60-v0.1.0.jsonl` añade 60 borradores originales IA: una localización interior y otra exterior por idioma base. Ver `docs/OWN_ORIGINAL_SPATIAL_CONTAINMENT_IN_OUT_60.md`; ejecutar `npm --prefix 1 run verify:spatial-containment`. No corpus empírico ni gold, revisión humana pendiente, sin integración.

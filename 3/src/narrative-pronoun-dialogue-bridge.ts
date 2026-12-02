@@ -64,6 +64,11 @@ export function bridgeNarrativePronounsToDialogue(input: {
     throw new TypeError("Se requiere snapshot, referencias y turnos dentro de los límites.");
   }
   const snapshot = input.snapshot;
+  requireCanonicalId(snapshot.projectId, "snapshot.projectId");
+  requireCanonicalId(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
+    throw new TypeError("snapshot.revision debe ser un entero seguro no negativo.");
+  }
   const utteranceIds = new Set<string>();
   const events = input.dialogueEvents.map((event, index) => {
     if (!event || typeof event.utteranceId !== "string" || !event.utteranceId.trim() ||

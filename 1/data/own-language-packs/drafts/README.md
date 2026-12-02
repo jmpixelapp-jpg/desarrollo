@@ -450,3 +450,8 @@ Se incorporó `own-original-invitation-practical-offer-60-v0.1.0.jsonl`: una inv
 ## DATA-78 — CI confirmada (2026-12-02)
 
 Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754: Carpeta 1 build/typecheck y suite 1.453/1.453 PASS; nueve tests del lote incluidos. Carpeta 2 build PASS, suite 1.027 PASS / 3 FAIL en fixtures/recuentos DATA-70; verificación de muestras base, ingesta y QA 30/97 PASS. Build F3 FAILURE por errores TypeScript narrativos; suite e integración global omitidas. Las muestras DATA-78 permanecen candidate, no corpus humano/gold, sin integración y pendientes de revisión lingüística/cultural, derechos y privacidad.
+
+
+## DATA-79 — Reparación conversacional (2026-12-02)
+
+`own-original-clarification-repair-60-v0.1.0.jsonl` incorpora 60 ejemplos originales en los 30 idiomas base: una aclaración correctiva y una aceptación/reformulación por idioma. Se mantiene fuera de manifiestos y paquetes activos, con revisión nativa/regional, derechos y privacidad pendientes. Ver `docs/OWN_ORIGINAL_CLARIFICATION_REPAIR_60.md`; ejecutar `npm run verify:clarification-repair`.

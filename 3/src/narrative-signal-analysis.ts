@@ -1,0 +1,194 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+
+/**
+ * Motor propio de señales narrativas multilingües.
+ * Extrae indicios léxicos observables; no afirma comprensión semántica completa.
+ * Cada hallazgo conserva evidencia exacta y puede abstenerse.
+ */
+export const NARRATIVE_SIGNAL_ANALYSIS_VERSION = "0.1.0";
+export const MAX_NARRATIVE_SIGNAL_TEXT_UNITS = 1_000_000;
+
+type Language = Exclude<DocumentSnapshot["language"], "und">;
+interface Lexicon {
+  readonly action: readonly string[];
+  readonly speech: readonly string[];
+  readonly temporal: readonly string[];
+  readonly negation: readonly string[];
+  readonly pronouns: readonly string[];
+}
+const lex = (action: string, speech: string, temporal: string, negation: string, pronouns: string): Lexicon => Object.freeze({
+  action: Object.freeze(action.split("|")), speech: Object.freeze(speech.split("|")),
+  temporal: Object.freeze(temporal.split("|")), negation: Object.freeze(negation.split("|")),
+  pronouns: Object.freeze(pronouns.split("|"))
+});
+
+/** Formas explícitas conservadoras; no son analizadores morfológicos ni diccionarios exhaustivos. */
+export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
+  en: lex("said|asked|went|ran|opened|found|left", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
+  zh: lex("说|问|去|跑|打开|发现|离开", "说|问|回答|低声说|喊", "之前|以后|然后|昨天|明天|后来", "不|没|没有", "他|她|它|他们|她们"),
+  es: lex("dijo|preguntó|fue|corrió|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
+  fr: lex("dit|demanda|alla|courut|ouvrit|trouva|partit", "dit|demanda|répondit|murmura|cria", "avant|après|puis|hier|demain|ensuite", "ne|pas|jamais|non", "il|elle|ils|elles|lui"),
+  de: lex("sagte|fragte|ging|rannte|öffnete|fand|verließ", "sagte|fragte|antwortete|flüsterte|rief", "vorher|nachher|dann|gestern|morgen|später", "nicht|nie|kein", "er|sie|ihn|ihnen"),
+  ru: lex("сказал|спросил|пошёл|побежал|открыл|нашёл|ушёл", "сказал|спросил|ответил|прошептал|крикнул", "до|после|затем|вчера|завтра|позже", "не|нет|никогда", "он|она|они|его|её|их"),
+  ja: lex("言った|尋ねた|行った|走った|開けた|見つけた|去った", "言った|尋ねた|答えた|ささやいた|叫んだ", "前に|後で|そして|昨日|明日|その後", "ない|ません|なかった", "彼|彼女|彼ら"),
+  pt: lex("disse|perguntou|foi|correu|abriu|encontrou|partiu", "disse|perguntou|respondeu|sussurrou|gritou", "antes|depois|então|ontem|amanhã|mais tarde", "não|nunca|jamais", "ele|ela|eles|elas|o|a"),
+  it: lex("disse|chiese|andò|corse|aprì|trovò|partì", "disse|chiese|rispose|sussurrò|gridò", "prima|dopo|poi|ieri|domani|successivamente", "non|mai|nessuno", "lui|lei|loro"),
+  ar: lex("قال|سأل|ذهب|ركض|فتح|وجد|غادر", "قال|سأل|أجاب|همس|صرخ", "قبل|بعد|ثم|أمس|غدا|لاحقا", "لا|لم|لن|ليس", "هو|هي|هم|هن"),
+  ko: lex("말했다|물었다|갔다|달렸다|열었다|찾았다|떠났다", "말했다|물었다|대답했다|속삭였다|외쳤다", "전에|후에|그때|어제|내일|나중에", "안|못|없다", "그|그녀|그들"),
+  nl: lex("zei|vroeg|ging|rende|opende|vond|vertrok", "zei|vroeg|antwoordde|fluisterde|riep", "voor|na|daarna|gisteren|morgen|later", "niet|nooit|geen", "hij|zij|ze|hen"),
+  hi: lex("कहा|पूछा|गया|दौड़ा|खोला|पाया|चला", "कहा|पूछा|जवाब दिया|फुसफुसाया|चिल्लाया", "पहले|बाद|फिर|कल|बाद में", "नहीं|मत|कभी नहीं", "वह|वे|उसने|उन्होंने"),
+  bn: lex("বলল|জিজ্ঞাসা|গেল|দৌড়াল|খুলল|পেল|চলে", "বলল|জিজ্ঞাসা|উত্তর|ফিসফিস|চিৎকার", "আগে|পরে|তারপর|গতকাল|আগামীকাল", "না|নয়|কখনও", "সে|তারা|তাকে"),
+  ur: lex("کہا|پوچھا|گیا|دوڑا|کھولا|پایا|چلا", "کہا|پوچھا|جواب|سرگوشی|چیخا", "پہلے|بعد|پھر|کل|بعد میں", "نہیں|نہ|کبھی", "وہ|اس|ان"),
+  tr: lex("dedi|sordu|gitti|koştu|açtı|buldu|ayrıldı", "dedi|sordu|yanıtladı|fısıldadı|bağırdı", "önce|sonra|dün|yarın|daha sonra", "değil|hayır|asla", "o|onlar"),
+  pl: lex("powiedział|zapytał|poszedł|pobiegł|otworzył|znalazł|odszedł", "powiedział|zapytał|odpowiedział|szepnął|krzyknął", "przed|po|potem|wczoraj|jutro|później", "nie|nigdy|żaden", "on|ona|oni|ich"),
+  sv: lex("sa|frågade|gick|sprang|öppnade|hittade|lämnade", "sa|frågade|svarade|viskade|ropade", "före|efter|sedan|igår|imorgon|senare", "inte|aldrig|ingen", "han|hon|de|dem"),
+  fa: lex("گفت|پرسید|رفت|دوید|بازکرد|یافت|ترک", "گفت|پرسید|پاسخ|نجوا|فریاد", "قبل|بعد|سپس|دیروز|فردا|بعدا", "نه|نیست|نمی", "او|آنها"),
+  id: lex("berkata|bertanya|pergi|berlari|membuka|menemukan|meninggalkan", "berkata|bertanya|menjawab|berbisik|berteriak", "sebelum|setelah|lalu|kemarin|besok|kemudian", "tidak|bukan|jangan", "dia|mereka"),
+  vi: lex("nói|hỏi|đi|chạy|mở|tìm|rời", "nói|hỏi|trả lời|thì thầm|la", "trước|sau|rồi|hôm qua|ngày mai|sau đó", "không|chẳng|chưa", "anh|cô|họ"),
+  el: lex("είπε|ρώτησε|πήγε|έτρεξε|άνοιξε|βρήκε|έφυγε", "είπε|ρώτησε|απάντησε|ψιθύρισε|φώναξε", "πριν|μετά|τότε|χθες|αύριο|αργότερα", "δεν|μη|ποτέ", "αυτός|αυτή|αυτοί"),
+  he: lex("אמר|שאל|הלך|רץ|פתח|מצא|עזב", "אמר|שאל|ענה|לחש|צעק", "לפני|אחרי|אז|אתמול|מחר|מאוחר יותר", "לא|אין|לעולם", "הוא|היא|הם|הן"),
+  uk: lex("сказав|запитав|пішов|побіг|відкрив|знайшов|пішла", "сказав|запитав|відповів|прошепотів|вигукнув", "до|після|потім|учора|завтра|пізніше", "не|ні|ніколи", "він|вона|вони|його"),
+  ro: lex("spuse|întrebă|merse|alergă|deschise|găsi|plecă", "spuse|întrebă|răspunse|șopti|strigă", "înainte|după|apoi|ieri|mâine|mai târziu", "nu|niciodată|nimeni", "el|ea|ei|ele"),
+  cs: lex("řekl|zeptal|šel|běžel|otevřel|našel|odešel", "řekl|zeptal|odpověděl|zašeptal|vykřikl", "před|po|potom|včera|zítra|později", "ne|nikdy|žádný", "on|ona|oni|jejich"),
+  th: lex("พูด|ถาม|ไป|วิ่ง|เปิด|พบ|ออก", "พูด|ถาม|ตอบ|กระซิบ|ตะโกน", "ก่อน|หลัง|แล้ว|เมื่อวาน|พรุ่งนี้|ต่อมา", "ไม่|ไม่มี|มิได้", "เขา|เธอ|พวกเขา"),
+  da: lex("sagde|spurgte|gik|løb|åbnede|fandt|forlod", "sagde|spurgte|svarede|hviskede|råbte", "før|efter|så|i går|i morgen|senere", "ikke|aldrig|ingen", "han|hun|de|dem"),
+  no: lex("sa|spurte|gikk|løp|åpnet|fant|forlot", "sa|spurte|svarte|hvisket|ropte", "før|etter|så|i går|i morgen|senere", "ikke|aldri|ingen", "han|hun|de|dem"),
+  ta: lex("சொன்னான்|கேட்டான்|சென்றான்|ஓடினான்|திறந்தான்|கண்டான்|விட்டான்", "சொன்னான்|கேட்டான்|பதிலளித்தான்|கிசுகிசுத்தான்|கத்தினான்", "முன்|பின்|பிறகு|நேற்று|நாளை", "இல்லை|அல்ல|மாட்ட", "அவன்|அவள்|அவர்கள்")
+});
+
+export type NarrativeSignalKind = "action" | "speech" | "temporal" | "negation" | "pronoun" | "dialogue";
+export interface NarrativeSignal {
+  readonly id: string;
+  readonly kind: NarrativeSignalKind;
+  readonly value: string;
+  readonly evidence: TextEvidence;
+  readonly sentenceIndex: number;
+}
+export interface NarrativeSentence {
+  readonly index: number;
+  readonly evidence: TextEvidence;
+  readonly signals: readonly NarrativeSignal[];
+  readonly interpretation: "event-candidate" | "dialogue-candidate" | "context-only" | "ambiguous";
+}
+export interface NarrativeSignalReport {
+  readonly language: Language;
+  readonly sentenceCount: number;
+  readonly dialogueSpanCount: number;
+  readonly eventCandidateCount: number;
+  readonly signals: readonly NarrativeSignal[];
+  readonly sentences: readonly NarrativeSentence[];
+  readonly limitations: readonly string[];
+}
+
+const QUOTE_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ["“", "”"], ["‘", "’"], ["«", "»"], ["「", "」"], ["『", "』"], ["《", "》"], ["\u0022", "\u0022"], ["\u0027", "\u0027"]
+];
+const WORD = /[\p{L}\p{M}\p{N}]+/gu;
+
+function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextEvidence {
+  return { projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
+    start, end, excerpt: snapshot.text.slice(start, end) };
+}
+function splitSentences(text: string): Array<{start:number; end:number}> {
+  const result: Array<{start:number;end:number}> = [];
+  const re = /[^.!?。！？؟۔॥]+(?:[.!?。！？؟۔॥]+|$)/gu;
+  for (const match of text.matchAll(re)) {
+    const raw = match[0];
+    const leading = raw.search(/\S/u);
+    if (leading < 0) continue;
+    const start = (match.index ?? 0) + leading;
+    let end = (match.index ?? 0) + raw.length;
+    while (end > start && /\s/u.test(text[end - 1] ?? "")) end -= 1;
+    result.push({start,end});
+  }
+  return result;
+}
+function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
+  const found: Array<{term:string;start:number;end:number}> = [];
+  for (const term of terms) {
+    let from = 0;
+    while (from <= text.length - term.length) {
+      const at = text.indexOf(term, from);
+      if (at < 0) break;
+      const before = at === 0 ? "" : text[at - 1] ?? "";
+      const after = text[at + term.length] ?? "";
+      const boundary = !/[\p{L}\p{M}\p{N}]/u.test(term[0] ?? "") ||
+        (!/[\p{L}\p{M}\p{N}]/u.test(before) && !/[\p{L}\p{M}\p{N}]/u.test(after)) ||
+        /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}]/u.test(term);
+      if (boundary) found.push({term,start:at,end:at+term.length});
+      from = at + Math.max(1, term.length);
+    }
+  }
+  return found.sort((a,b)=>a.start-b.start || b.end-a.end);
+}
+function dialogueRanges(text: string): Array<{start:number;end:number}> {
+  const ranges: Array<{start:number;end:number}> = [];
+  for (const [open, close] of QUOTE_PAIRS) {
+    let cursor = 0;
+    while (cursor < text.length) {
+      const start = text.indexOf(open, cursor);
+      if (start < 0) break;
+      const contentStart = start + open.length;
+      const end = text.indexOf(close, contentStart);
+      if (end < 0) break;
+      if (end > contentStart) ranges.push({start:contentStart,end});
+      cursor = end + close.length;
+    }
+  }
+  return ranges.sort((a,b)=>a.start-b.start);
+}
+
+/**
+ * Detecta indicios narrativos explícitos con un léxico propio por idioma.
+ * La salida es candidata: no resuelve correferencia, identidad, intención ni causalidad.
+ */
+export function analyzeNarrativeSignals(input: {readonly requestId:string; readonly snapshot:DocumentSnapshot}): NarrativeSignalReport {
+  if (!input || typeof input !== "object" || typeof input.requestId !== "string" || !input.requestId.trim()) throw new TypeError("requestId es obligatorio.");
+  const s = input.snapshot;
+  if (!s || typeof s !== "object" || typeof s.text !== "string" || !Number.isSafeInteger(s.revision) || s.revision < 0 ||
+      !s.projectId?.trim() || !s.documentId?.trim()) throw new TypeError("snapshot documental inválido.");
+  if (s.language === "und" || !Object.hasOwn(NARRATIVE_SIGNAL_LEXICONS, s.language)) throw new TypeError("Se requiere uno de los 30 idiomas objetivo.");
+  if (s.text.length > MAX_NARRATIVE_SIGNAL_TEXT_UNITS) throw new RangeError("El texto supera el límite de 1.000.000 unidades UTF-16.");
+  const l = NARRATIVE_SIGNAL_LEXICONS[s.language];
+  const ranges = dialogueRanges(s.text);
+  const signals: NarrativeSignal[] = [];
+  const sentences: NarrativeSentence[] = [];
+  const add = (kind:NarrativeSignalKind, value:string, start:number, end:number, sentenceIndex:number):void => {
+    signals.push({id:"ns-"+(signals.length+1),kind,value,evidence:evidence(s,start,end),sentenceIndex});
+  };
+  const sentenceRanges = splitSentences(s.text);
+  for (let i=0;i<sentenceRanges.length;i+=1) {
+    const range = sentenceRanges[i]!;
+    const text = s.text.slice(range.start,range.end);
+    const local: NarrativeSignal[] = [];
+    const collect = (kind:NarrativeSignalKind, terms:readonly string[]) => {
+      for (const hit of findTerms(text,terms)) add(kind,hit.term,range.start+hit.start,range.start+hit.end,i);
+    };
+    const before = signals.length;
+    collect("action",l.action); collect("speech",l.speech); collect("temporal",l.temporal);
+    collect("negation",l.negation); collect("pronoun",l.pronouns);
+    for (const r of ranges) {
+      const a=Math.max(r.start,range.start), b=Math.min(r.end,range.end);
+      if (b>a) add("dialogue",s.text.slice(a,b),a,b,i);
+    }
+    local.push(...signals.slice(before));
+    const hasDialogue = local.some(x=>x.kind==="dialogue" || x.kind==="speech");
+    const hasAction = local.some(x=>x.kind==="action");
+    const hasTemporal = local.some(x=>x.kind==="temporal");
+    const interpretation = hasDialogue && hasAction ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
+      hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
+    sentences.push({index:i,evidence:evidence(s,range.start,range.end),signals:local,interpretation});
+  }
+  return {
+    language:s.language, sentenceCount:sentences.length, dialogueSpanCount:ranges.length,
+    eventCandidateCount:sentences.filter(x=>x.interpretation==="event-candidate").length,
+    signals, sentences,
+    limitations:Object.freeze([
+      "Léxico inicial de formas explícitas: no es un analizador morfológico, sintáctico ni semántico completo.",
+      "Las formas flexionadas no incluidas pueden pasar inadvertidas; no se infieren equivalencias ni traducciones.",
+      "Los pronombres no se resuelven a personajes; los nombres propios y las entidades no se identifican en esta versión.",
+      "Las comillas delimitan diálogo citado, pero no identifican hablante ni distinguen siempre cita de diálogo.",
+      "Las señales son candidatas explicables, no hechos narrativos confirmados; causalidad, cronología y contradicción requieren evidencia adicional."
+    ])
+  };
+}

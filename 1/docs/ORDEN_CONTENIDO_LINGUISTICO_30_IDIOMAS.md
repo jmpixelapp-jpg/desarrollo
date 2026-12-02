@@ -338,3 +338,8 @@ Se incorporaron 60 ejemplos candidatos originales asistidos por IA en los 30 idi
 
 
 **CI de OWN-BASE-VOCATIVE-DIRECT-QUOTATION-60:** workflow [#46816549994](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816549994) success. Área 1 type-check/build PASS, suite 1220/1220; Área 2 1013/1013; Área 3 1556/1556; integración cruzada 23/23. No cambia el estado lingüístico candidato ni reemplaza revisión humana.
+
+
+
+
+**CI de OWN-BASE-APOLOGY-GRATITUDE-60:** workflow [#46816780039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816780039) success: Área 1 type-check/build PASS y 1224/1224 pruebas; Área 2 1013/1013; Área 3 1556/1556; integración cruzada 23/23. La CI estructural no reemplaza revisión lingüística, derechos ni privacidad.

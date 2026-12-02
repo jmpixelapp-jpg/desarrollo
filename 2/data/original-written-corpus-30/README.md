@@ -1,14 +1,14 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido vigente: 582 escritos únicos
+## Contenido DATA-64: 679 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con seis escritos por tag:
+El lote cubre los **97 tags del catálogo**, con siete escritos por tag:
 
-- 30 idiomas base × 6 documentos = 180 documentos.
-- 67 variantes regionales × 6 documentos = 402 documentos.
-- Total: **582 escritos únicos**.
+- 30 idiomas base × 7 documentos = 210 documentos.
+- 67 variantes regionales × 7 documentos = 469 documentos.
+- Total: **679 escritos únicos**.
 
-Cada código base y cada variante regional dispone de cinco géneros. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base y cada variante regional dispone de siete escritos: dos narraciones cortas, dos diálogos, una descripción, una carta y una narración extendida. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -19,7 +19,7 @@ Desde la raíz del repositorio:
 El comando:
 - lee el catálogo oficial local de 30 idiomas y 97 tags;
 - exige cinco géneros para cada código base y cada variante regional;
-- valida 582 IDs de documento/fuente y 582 textos únicos;
+- valida 679 IDs de documento/fuente y 679 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante, incluidas dos muestras dialogales por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
 
@@ -31,7 +31,7 @@ Cada uno de los 97 tags tiene una narración extendida de varios párrafos. Las 
 
 Contenido original del proyecto creado con asistencia de IA. No es escritura humana ni gold y no se presenta como tal. No se incorporó contenido de terceros. No se requiere certificación humana para crear, almacenar, procesar y utilizar estos datos propios.
 
-## CI DATA-61
+## CI DATA-63
 
 Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224) confirmó 582/582 escritos completos, 0 parciales, 159.899 unidades procesadas, 0 mismatches de escritura/dirección y 1.021/1.021 pruebas de Área 2 aprobadas. El build independiente de Área 3 falló fuera del alcance de esta carpeta.
 
@@ -68,3 +68,12 @@ La suite aplica seis límites separados a las narraciones largas de los 97 tags:
 ### CI DATA-63
 
 Run [46832128230](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832128230) confirmó 582/582 comprobaciones de capa, 1.023/1.023 pruebas de Área 2 y auditoría QA success. En el mismo run se procesaron los 582 escritos: 582 completos, 0 parciales, 159.899 unidades y 0 mismatches de escritura/dirección. El build independiente de Área 3 falló fuera del alcance de Área 2.
+
+
+## DATA-64 — segunda narración corta en los 97 tags
+
+Se añadieron 97 relatos cortos únicos, uno por cada tag base o regional. El lote se conserva en dos shards JSONL: `written-corpus-30.jsonl` (582 registros anteriores) y `written-corpus-30-data64.jsonl` (97 nuevos). El preparador carga ambos shards y procesa los 679 documentos mediante `acquireSourceText`.
+
+Cobertura: 30 relatos cortos base y 67 relatos cortos regionales; todos tienen IDs y source IDs únicos. El registro nuevo utiliza `original-short-prose-2` para base y `original-variant-short-prose-2` para variantes regionales.
+
+Procedencia: creación original asistida por IA, no humana/no gold y sin terceros. Las muestras no certifican naturalidad dialectal ni sustituyen revisión competente. CI DATA-64 pendiente.

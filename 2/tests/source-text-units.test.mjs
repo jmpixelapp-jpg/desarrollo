@@ -101,6 +101,18 @@ test("usa coincidencia más larga del léxico provisional chino sin inventar el 
   assert.equal(result.algorithmCoverage, "provisional-internal-lexicon");
 });
 
+test("reconoce cuatro candidatos chinos recurrentes de los escritos propios", () => {
+  const text = "下午维修上午確認";
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [
+    "下午", "维修", "上午", "確認"
+  ]);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.ok(result.wordCandidates.every(unit =>
+    unit.basis === "internal-provisional-lexicon"));
+});
+
 test("reconoce candidatos japoneses provisionales sin confundirlos con interpretación", () => {
   const text = "私は猫です。";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

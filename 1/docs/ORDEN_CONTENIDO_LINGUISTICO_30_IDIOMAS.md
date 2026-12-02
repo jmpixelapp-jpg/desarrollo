@@ -182,3 +182,9 @@ La prevalidación previa a la publicación comprobó 60 filas, 30/30 idiomas, 60
 No se ejecutaron Node.js/npm, typecheck, build, pruebas ni CI desde esta sesión; el resultado anterior es únicamente la comprobación estructural ejecutada durante la generación. Todo el contenido sigue en estado `assistant-authored-original-draft`, con revisión lingüística nativa, derechos y privacidad pendientes; no corpus humano, no gold, no aprobado y sin integración a paquetes.
 
 **Siguiente lote propuesto:** 30 construcciones de foco contrastivo/realce informativo y 30 preguntas indirectas o interrogativas subordinadas, una de cada clase por idioma base. Comprobar inventario e IDs antes de redactar; no duplicar este lote.
+
+
+
+### Resultado CI observado para OWN-BASE-INFORMATION-STRUCTURE-REPORTED-SPEECH-60
+
+El workflow `46803876137` confirmó typecheck/build de Carpeta 1 PASS y suite 1.172/1.172 PASS, incluidos los casos de validación del nuevo lote. La integración global continúa en FAILURE por una prueba de versión en Carpeta 2 (`0.5.0` esperado, `0.6.0` real) y un carácter inválido en el typecheck de Carpeta 3 (`src/narrative-event-entity-linking.ts:36`). Estos errores no pertenecen a Carpeta 1 y no se modificaron desde esta área. [Workflow #46803876137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46803876137).

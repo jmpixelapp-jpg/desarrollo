@@ -1608,3 +1608,110 @@ Cada tag incorpora un parte de incidencia propio y pasa de 17 a **18 escritos**.
 | 97 | ta | `ta-SG` | 18 |
 
 Resumen: 30/30 idiomas base, 97/97 tags, 30 partes base y 67 partes regionales. Corpus objetivo: 1.746 documentos únicos (540 base + 1.206 regionales). Nueva familia: 97 documentos `structured-report-corpus`. Procedencia: borradores originales asistidos por IA, no humanos/no gold, sin contenido de terceros. CI DATA-75 confirmado por run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`: 1.746/1.746 documentos completos, 0 parciales, 0 discrepancias de escritura/dirección; compilación, suite Área 2, auditoría QA 30/97, suite Área 3 e integración 2→3: success.
+
+
+## DATA-76 — acta de reunión original (2026-12-02)
+
+Cada tag incorpora un acta de reunión original y pasa de 18 a **19 escritos**. La entrega añade contenido documental de agenda, acuerdos, responsables, plazos y seguimiento; no equivale a certificación dialectal ni evidencia humana.
+
+| N.º | Idioma base | Tag | Documentos |
+|---:|:---:|:---|---:|
+| 1 | en | `en` | 19 |
+| 2 | en | `en-US` | 19 |
+| 3 | en | `en-GB` | 19 |
+| 4 | en | `en-CA` | 19 |
+| 5 | en | `en-AU` | 19 |
+| 6 | zh | `zh` | 19 |
+| 7 | zh | `zh-Hans` | 19 |
+| 8 | zh | `zh-Hant` | 19 |
+| 9 | zh | `zh-Hans-CN` | 19 |
+| 10 | zh | `zh-Hant-TW` | 19 |
+| 11 | zh | `zh-Hant-HK` | 19 |
+| 12 | zh | `zh-CN` | 19 |
+| 13 | zh | `zh-TW` | 19 |
+| 14 | zh | `zh-HK` | 19 |
+| 15 | es | `es` | 19 |
+| 16 | es | `es-ES` | 19 |
+| 17 | es | `es-MX` | 19 |
+| 18 | es | `es-AR` | 19 |
+| 19 | es | `es-419` | 19 |
+| 20 | fr | `fr` | 19 |
+| 21 | fr | `fr-FR` | 19 |
+| 22 | fr | `fr-CA` | 19 |
+| 23 | fr | `fr-BE` | 19 |
+| 24 | de | `de` | 19 |
+| 25 | de | `de-DE` | 19 |
+| 26 | de | `de-AT` | 19 |
+| 27 | de | `de-CH` | 19 |
+| 28 | ru | `ru` | 19 |
+| 29 | ru | `ru-RU` | 19 |
+| 30 | ru | `ru-UA` | 19 |
+| 31 | ja | `ja` | 19 |
+| 32 | ja | `ja-JP` | 19 |
+| 33 | pt | `pt` | 19 |
+| 34 | pt | `pt-BR` | 19 |
+| 35 | pt | `pt-PT` | 19 |
+| 36 | it | `it` | 19 |
+| 37 | it | `it-IT` | 19 |
+| 38 | it | `it-CH` | 19 |
+| 39 | ar | `ar` | 19 |
+| 40 | ar | `ar-EG` | 19 |
+| 41 | ar | `ar-SA` | 19 |
+| 42 | ar | `ar-MA` | 19 |
+| 43 | ar | `ar-AE` | 19 |
+| 44 | ko | `ko` | 19 |
+| 45 | ko | `ko-KR` | 19 |
+| 46 | ko | `ko-KP` | 19 |
+| 47 | nl | `nl` | 19 |
+| 48 | nl | `nl-NL` | 19 |
+| 49 | nl | `nl-BE` | 19 |
+| 50 | hi | `hi` | 19 |
+| 51 | hi | `hi-IN` | 19 |
+| 52 | bn | `bn` | 19 |
+| 53 | bn | `bn-BD` | 19 |
+| 54 | bn | `bn-IN` | 19 |
+| 55 | ur | `ur` | 19 |
+| 56 | ur | `ur-PK` | 19 |
+| 57 | ur | `ur-IN` | 19 |
+| 58 | tr | `tr` | 19 |
+| 59 | tr | `tr-TR` | 19 |
+| 60 | pl | `pl` | 19 |
+| 61 | pl | `pl-PL` | 19 |
+| 62 | sv | `sv` | 19 |
+| 63 | sv | `sv-SE` | 19 |
+| 64 | sv | `sv-FI` | 19 |
+| 65 | fa | `fa` | 19 |
+| 66 | fa | `fa-IR` | 19 |
+| 67 | fa | `fa-AF` | 19 |
+| 68 | id | `id` | 19 |
+| 69 | id | `id-ID` | 19 |
+| 70 | vi | `vi` | 19 |
+| 71 | vi | `vi-VN` | 19 |
+| 72 | el | `el` | 19 |
+| 73 | el | `el-GR` | 19 |
+| 74 | el | `el-CY` | 19 |
+| 75 | he | `he` | 19 |
+| 76 | he | `he-IL` | 19 |
+| 77 | uk | `uk` | 19 |
+| 78 | uk | `uk-UA` | 19 |
+| 79 | ro | `ro` | 19 |
+| 80 | ro | `ro-RO` | 19 |
+| 81 | ro | `ro-MD` | 19 |
+| 82 | cs | `cs` | 19 |
+| 83 | cs | `cs-CZ` | 19 |
+| 84 | th | `th` | 19 |
+| 85 | th | `th-TH` | 19 |
+| 86 | da | `da` | 19 |
+| 87 | da | `da-DK` | 19 |
+| 88 | no | `no` | 19 |
+| 89 | no | `no-NO` | 19 |
+| 90 | no | `nb` | 19 |
+| 91 | no | `nb-NO` | 19 |
+| 92 | no | `nn` | 19 |
+| 93 | no | `nn-NO` | 19 |
+| 94 | ta | `ta` | 19 |
+| 95 | ta | `ta-IN` | 19 |
+| 96 | ta | `ta-LK` | 19 |
+| 97 | ta | `ta-SG` | 19 |
+
+Resumen: 30/30 idiomas base, 97/97 tags, 30 actas base y 67 regionales. Corpus: 1.843 escritos (570 base + 1.273 regionales). Familia nueva: 97 registros `meeting-minutes-corpus`. Procedencia sintética asistida por IA, no humana/no gold y sin terceros. CI DATA-76 confirmado: runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success.

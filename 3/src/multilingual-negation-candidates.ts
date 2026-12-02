@@ -30,7 +30,7 @@ function sentenceBounds(text:string,start:number,end:number):{start:number;end:n
  const boundaries=new Set([".","!","?","。","！","？","؟","؛","\n","\r"]);
  let left=start,right=end;
  for(let i=start-1;i>=0;i--){if(boundaries.has(text.charAt(i))){left=i+1;break;}}
- for(let i=end;i<text.length;i++){if(boundaries.has(text[i])){right=i;break;}}
+ for(let i=end;i<text.length;i++){if(boundaries.has(text.charAt(i))){right=i;break;}}
  while(left<right&&/\s/u.test(text.charAt(left)))left++;
  while(right>left&&/\s/u.test(text.charAt(right-1)))right--;
  return {start:left,end:right};

@@ -1,0 +1,86 @@
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import type {MultilingualClauseGraphReport} from "./multilingual-clause-graph-audit.js";
+import type {PropositionEntityBridgeReport} from "./multilingual-proposition-entity-bridge.js";
+import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual-proposition-frame-integration.js";
+import type {MultilingualEventParticipantBridgeReport} from "./multilingual-event-participant-bridge.js";
+import type {MultilingualEventFrameConcordanceReport} from "./multilingual-event-frame-concordance.js";
+
+export const MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION="0.1.0" as const;
+export interface DocumentInterpretationProposition {
+ readonly propositionId:string;readonly evidence:TextEvidence;
+ readonly frame:MultilingualPropositionFrameIntegrationReport["propositions"][number];
+ readonly entityMentions:PropositionEntityBridgeReport["propositionEntityLinks"];
+ readonly eventParticipants:MultilingualEventParticipantBridgeReport["links"];
+ readonly clauseRelations:MultilingualClauseGraphReport["relations"];
+ readonly participantConcordances:MultilingualEventFrameConcordanceReport["concordances"];
+ readonly annotationState:"integrated-annotations-present"|"frame-only"|"entity-only"|"event-only";
+}
+export interface MultilingualDocumentInterpretationLedger {
+ readonly version:typeof MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:DocumentSnapshot["language"];
+ readonly propositions:readonly DocumentInterpretationProposition[];
+ readonly graph:Readonly<{roots:readonly string[];unreachable:readonly string[];isolated:readonly string[];cycles:MultilingualClauseGraphReport["cycles"]}>;
+ readonly counts:Readonly<{propositions:number;entityMentions:number;entities:number;eventParticipants:number;participantConcordances:number;sameRoleLabels:number;differentRoleLabels:number;operatorPairs:number;propositionsWithOperators:number;syntheticEntityMentions:number;humanAuthoredEntityMentions:number;syntheticEventParticipants:number;humanAuthoredEventParticipants:number}>;
+ readonly limitations:readonly string[];
+}
+function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}
+/**
+ * Builds a document-local ledger from independently audited annotations.
+ * It composes results but does not generate semantic interpretations or fill gaps.
+ */
+export function buildMultilingualDocumentInterpretationLedger(input:{
+ readonly snapshot:DocumentSnapshot;
+ readonly clauseGraph:MultilingualClauseGraphReport;
+ readonly entities:PropositionEntityBridgeReport;
+ readonly propositionFrames:MultilingualPropositionFrameIntegrationReport;
+ readonly eventParticipants:MultilingualEventParticipantBridgeReport;
+ readonly concordance:MultilingualEventFrameConcordanceReport;
+}):MultilingualDocumentInterpretationLedger{
+ const s=input?.snapshot,g=input?.clauseGraph,entities=input?.entities,frames=input?.propositionFrames,events=input?.eventParticipants,concordance=input?.concordance;
+ if(!s||!g||!entities||!frames||!events||!concordance)throw new TypeError("Se requieren snapshot e informes completos.");
+ const reports=[g,entities,frames,events,concordance];
+ for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
+ if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||events.version!=="0.1.0"||concordance.version!=="0.1.0")throw new TypeError("Versión de informe no compatible.");
+ if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
+ const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
+ const graphIds=new Set(g.propositionIds);
+ if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))
+  throw new RangeError("Los marcos y nodos del grafo deben cubrir las mismas proposiciones sin duplicados.");
+ const entityBy=new Map<string,typeof entities.propositionEntityLinks[number][]>();
+ for(const m of entities.propositionEntityLinks){if(!frameMap.has(m.propositionId)||!validEvidence(m.evidence,s))throw new RangeError("Mención de entidad fuera del inventario o snapshot.");const a=entityBy.get(m.propositionId)??[];a.push(m);entityBy.set(m.propositionId,a);}
+ const eventBy=new Map<string,typeof events.links[number][]>();
+ for(const e of events.links){if(!frameMap.has(e.propositionId)||!validEvidence(e.eventEvidence,s)||!validEvidence(e.mentionEvidence,s))throw new RangeError("Participante de evento fuera del inventario o snapshot.");const a=eventBy.get(e.propositionId)??[];a.push(e);eventBy.set(e.propositionId,a);}
+ const concordanceBy=new Map<string,typeof concordance.concordances[number][]>();
+ for(const c of concordance.concordances){if(!frameMap.has(c.propositionId)||!validEvidence(c.mentionEvidence,s))throw new RangeError("Concordancia fuera del inventario o snapshot.");const a=concordanceBy.get(c.propositionId)??[];a.push(c);concordanceBy.set(c.propositionId,a);}
+ const relationsBy=new Map<string,typeof g.relations[number][]>();
+ for(const r of g.relations){if(!frameMap.has(r.headPropositionId)||!frameMap.has(r.dependentPropositionId)||!validEvidence(r.evidence,s))throw new RangeError("Relación entre cláusulas fuera del snapshot.");for(const id of [r.headPropositionId,r.dependentPropositionId]){const a=relationsBy.get(id)??[];a.push(r);relationsBy.set(id,a);}}
+ const propositions=[...frameMap.entries()].map(([id,frame])=>{
+  if(!validEvidence(frame.propositionEvidence,s))throw new RangeError("Evidencia proposicional no coincide con el snapshot.");
+  const entityMentions=Object.freeze([...(entityBy.get(id)??[])].sort((a,b)=>a.evidence.start-b.evidence.start));
+  const eventLinks=Object.freeze([...(eventBy.get(id)??[])].sort((a,b)=>a.eventEvidence.start-b.eventEvidence.start||a.mentionEvidence.start-b.mentionEvidence.start));
+  const links=Object.freeze([...(concordanceBy.get(id)??[])].sort((a,b)=>a.mentionEvidence.start-b.mentionEvidence.start));
+  const hasFrame=!!frame.frame,hasEntity=entityMentions.length>0,hasEvent=eventLinks.length>0;
+  const annotationState=hasFrame&&hasEntity&&hasEvent?"integrated-annotations-present":hasFrame&&!hasEntity&&!hasEvent?"frame-only":hasEntity&&!hasFrame?"entity-only":hasEvent&&!hasFrame?"event-only":"integrated-annotations-present";
+  return Object.freeze({propositionId:id,evidence:Object.freeze({...frame.propositionEvidence}),frame,
+   entityMentions,eventParticipants:eventLinks,clauseRelations:Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId))),
+   participantConcordances:links,annotationState});
+ }).sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId));
+ const operatorPairs=frames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0);
+ const sameRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length;
+ const differentRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length;
+ return Object.freeze({version:MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
+  propositions:Object.freeze(propositions),graph:Object.freeze({roots:Object.freeze([...g.roots]),unreachable:Object.freeze([...g.unreachablePropositionIds]),isolated:Object.freeze([...g.isolatedPropositionIds]),cycles:Object.freeze([...g.cycles])}),
+  counts:Object.freeze({propositions:propositions.length,entityMentions:entities.counts.mentions,entities:entities.counts.entities,eventParticipants:events.counts.links,
+   participantConcordances:concordance.counts.concordances,sameRoleLabels,differentRoleLabels,operatorPairs,propositionsWithOperators:frames.counts.propositionsWithOperatorPairs,
+   syntheticEntityMentions:entities.counts.syntheticMentions,humanAuthoredEntityMentions:entities.counts.humanAuthoredMentions,
+   syntheticEventParticipants:events.counts.syntheticLinks,humanAuthoredEventParticipants:events.counts.humanAuthoredLinks}),
+  limitations:Object.freeze(["El ledger es una composición de anotaciones e informes previos, no un intérprete automático del texto.",
+   "Cada relación conserva su nivel de procedencia: marcos, menciones, dependencias, coocurrencias y concordancias no son equivalentes.",
+   "Las relaciones de cláusulas se adjuntan a ambos extremos como contexto estructural; esto no establece dirección causal ni jerarquía semántica.",
+   "Las asociaciones de entidad con eventos continúan siendo coocurrencias candidatas o ambiguas, no participación semántica confirmada.",
+   "La concordancia de roles compara etiquetas anotadas; igualdad o diferencia no demuestra corrección lingüística.",
+   "Los huecos de anotación permanecen como huecos; no se inventan entidades, participantes, relaciones ni alcance de operadores.",
+   "No se infieren correferencia, identidad, agencia, causalidad, intención, verdad ni cronología.",
+   "Los ejemplos sintéticos no son corpus humano ni validación de comprensión en los 30 idiomas."])});
+}

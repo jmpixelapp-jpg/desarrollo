@@ -15,6 +15,17 @@ test("the interpreter declares explicit lexicons for all 30 target languages", (
   }
 });
 
+test("segments Hindi sentences at danda and preserves two action evidences", () => {
+  const text="उसने दरवाज़ा खोला। उसने दरवाज़ा खोला।";
+  const result=analyzeNarrativeSignals(make("hi",text));
+  assert.equal(result.sentenceCount,2);
+  const actions=result.signals.filter(x=>x.kind==="action");
+  assert.equal(actions.length,2);
+  for (const signal of actions) {
+    assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.evidence.excerpt);
+  }
+});
+
 test("extracts event, speech, temporal, negation and pronoun signals with exact UTF-16 evidence", () => {
   const text="Ana dijo: “No iré”. Después, ella abrió la puerta.";
   const result=analyzeNarrativeSignals(make("es",text));

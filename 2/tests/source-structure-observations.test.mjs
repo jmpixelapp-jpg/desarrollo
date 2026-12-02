@@ -65,14 +65,27 @@ test("acepta los 30 códigos y conserva candidatos de puntuación sin asignar id
 test("aplica terminadores propios del griego y tailandés sin asignar signos reservados al tamil", () => {
   const cases = [
     ["el", "«Πού είσαι;» Είμαι εδώ." , ["«Πού είσαι;»", "Είμαι εδώ."]],
-    ["th", "ข้อความหนึ่ง๚ ข้อความสอง๛", ["ข้อความหนึ่ง๚", "ข้อความสอง๛"]]
+    ["th", "ข้อความหนึ่ง๚ะข้อความสอง๚ะ๛", ["ข้อความหนึ่ง๚ะข้อความสอง๚ะ๛"]]
   ];
   for (const [language, text, expected] of cases) {
     const result = observeNarrativeSourceStructure(snapshot(language, text));
     assert.equal(result.status, "complete", language);
     assert.deepEqual(result.sentenceCandidates.map(item => item.surface), expected, language);
-    assert.ok(result.sentenceCandidates.every(item =>
-      item.boundaryKind === "terminal-punctuation"), language);
+    if (language === "th") {
+      assert.equal(result.sentenceCandidates.length, 1);
+      assert.equal(result.sentenceCandidates[0].boundaryKind, "unterminated-tail");
+      assert.equal(result.counts.sectionBoundaries, 2);
+      assert.deepEqual(result.sectionBoundaries.map(item => item.surface), ["๚", "๛"]);
+      assert.deepEqual(result.sectionBoundaries.map(item => item.boundaryType), [
+        "long-section-end", "chapter-or-document-end"
+      ]);
+      assert.ok(result.sectionBoundaries.every(item =>
+        text.slice(item.start, item.end) === item.surface && item.end - item.start === 1));
+      assert.ok(result.warnings.some(item => item.includes("no dividen candidatos de oración")));
+    } else {
+      assert.ok(result.sentenceCandidates.every(item =>
+        item.boundaryKind === "terminal-punctuation"), language);
+    }
   }
 
   const reservedTamil = "அவன் வந்தான்\u0be4 அவள் சென்றாள்\u0be5";
@@ -162,6 +175,17 @@ test("el presupuesto de candidatos de oración conserva el resto literal", () =>
   assert.equal(result.status, "partial");
   assert.deepEqual(result.sentenceCandidates.map(item => item.surface), ["Uno.", "Dos."]);
   assert.deepEqual(result.unprocessedRange, { start: 10, end: text.length });
+});
+
+test("limita los límites de sección sin perder la cola UTF-16", () => {
+  const text = "அத்தியாயம் ஒன்று๛தொடர்கிறது๛முடிவு";
+  const result = observeNarrativeSourceStructure(snapshot("th", text), { maxItems: 1 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.sectionBoundaries.length, 1);
+  assert.equal(result.sectionBoundaries[0].surface, "๛");
+  const secondMarker = text.indexOf("๛", text.indexOf("๛") + 1);
+  assert.deepEqual(result.unprocessedRange, { start: secondMarker, end: text.length });
+  assert.equal(text.slice(result.unprocessedRange.start), "๛முடிவு");
 });
 
 test("un texto vacío no inventa párrafos ni candidatos", () => {

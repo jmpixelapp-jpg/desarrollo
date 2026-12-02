@@ -1267,7 +1267,7 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       punctuationMarks: MAX_SOURCE_SURFACE_ACQUISITION_PUNCTUATION_MARKS
     },
     testFile: "tests/source-surface-acquisition-handler.test.mjs",
-    definedTestCases: 6,
+    definedTestCases: 5,
     validationStatus: "tests-defined-not-executed",
     limitations: [
       "Uses a dedicated source-snapshot artifact with declared language and BCP 47 tag; it does not widen the legacy EngineLanguage type or enable legacy narrative extractors.",

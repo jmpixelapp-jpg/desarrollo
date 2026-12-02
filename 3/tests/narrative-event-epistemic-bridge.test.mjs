@@ -15,5 +15,5 @@ test("retains ambiguous epistemic annotations",()=>{const e={...evolution,tracks
 test("reports unmatched knowledge entries without interpreting absence",()=>{const c={...chains,nodes:[ev("e1","other")]};const r=run(evolution,trajectories,c);assert.equal(r.unmatchedEntryIds.length,2);});
 test("links trajectory checkpoints only when both exact spans resolve",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],checkpoints:[...trajectories.findings[0].checkpoints,{...trajectories.findings[0].checkpoints[0],rightEvidence:evidence("missing")}]}]};const r=run(evolution,t,chains);assert.equal(r.counts.trajectoryCheckpoints,2);assert.equal(r.comparisons.length,1);});
 test("rejects project mismatch",()=>{assert.throws(()=>run(evolution,trajectories,{...chains,projectId:"other"}),/mismo proyecto/u);});
-test("rejects duplicate event evidence spans",()=>{const c={...chains,nodes:[ev("e1","d1"),{...ev("e2","d1") ]};assert.throws(()=>run(evolution,trajectories,c),/mismo tramo/u);});
+test("rejects duplicate event evidence spans",()=>{const c={...chains,nodes:[ev("e1","d1"),ev("e2","d1")]};assert.throws(()=>run(evolution,trajectories,c),/mismo tramo/u);});
 test("rejects duplicate event IDs",()=>{const c={...chains,nodes:[ev("e1","d1"),ev("e1","d2",5)]};assert.throws(()=>run(evolution,trajectories,c),/eventId duplicado/u);});

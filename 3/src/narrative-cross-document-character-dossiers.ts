@@ -40,17 +40,17 @@ export function buildNarrativeCrossDocumentCharacterDossiers(input:{readonly wor
  }
  const groups=input.continuity.groups.map(group=>{
   const members=group.memberScopedCharacterIds.map((id:string)=>{const c=characters.get(id);if(!c)throw new RangeError("Grupo de continuidad referencia personaje inexistente.");return Object.freeze({scopedCharacterId:id,documentId:c.documentId,revision:c.revision,dossier:bindingByCharacter.get(id)??null});});
-  const roleSets=members.map(m=>new Set((m.dossier?.roleTimeline?.occurrences??[]).filter((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.status==="supported").map((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.roleLabel.normalize("NFC").trim())));
+  const roleSets=members.map((m:typeof members[number])=>new Set((m.dossier?.roleTimeline?.occurrences??[]).filter((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.status==="supported").map((o:{ readonly claim: { readonly status: string; readonly roleLabel: string } })=>o.claim.roleLabel.normalize("NFC").trim())));
   const sharedRoleLabels=roleSets.length>1? [...roleSets[0]!].filter(label=>roleSets.slice(1).every(set=>set.has(label))).sort():[];
   return Object.freeze({groupId:group.groupId,status:group.status,members:Object.freeze(members),sharedRoleLabels:Object.freeze(sharedRoleLabels),
-   relationSummaryAvailable:members.some(m=>(m.dossier?.relations.length??0)>0),eventEvidenceCount:members.reduce((n,m)=>n+(m.dossier?.events.length??0),0),
+   relationSummaryAvailable:members.some((m:typeof members[number])=>(m.dossier?.relations.length??0)>0),eventEvidenceCount:members.reduce((n:number,m:typeof members[number])=>n+(m.dossier?.events.length??0),0),
    limitations:Object.freeze(["Las relaciones se muestran solo como disponibilidad de resumen; este informe no verifica equivalencias de relationId ni comparte evidencia de relación entre documentos.",
     "Las etiquetas de rol coincidentes son coincidencias literales NFC, no equivalencias semánticas ni traducciones.",
     "Cada dossier se adjunta mediante binding explícito; no se deduce el enlace entre entityId y scopedCharacterId.",
     "La evidencia de roles y acontecimientos se verifica contra documento y revisión del miembro; los resúmenes de relaciones no exponen aquí sus spans originales.",
     "Los grupos identity-conflict no deben interpretarse como continuidad aceptada aunque incluyan enlaces same-entity revisados."])});
  }).sort((a,b)=>a.groupId.localeCompare(b.groupId));
- const members=groups.reduce((n,g)=>n+g.members.length,0),membersWithDossiers=groups.reduce((n,g)=>n+g.members.filter(m=>m.dossier!==null).length,0);
+ const members=groups.reduce((n:number,g:typeof groups[number])=>n+g.members.length,0),membersWithDossiers=groups.reduce((n,g)=>n+g.members.filter(m=>m.dossier!==null).length,0);
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_CHARACTER_DOSSIER_VERSION,projectId:input.work.projectId,groups:Object.freeze(groups),
   counts:Object.freeze({groups:groups.length,members,membersWithDossiers,membersWithoutDossiers:members-membersWithDossiers,identityConflicts:groups.filter(g=>g.status==="identity-conflict").length}),
   limitations:Object.freeze(["La continuidad procede exclusivamente del informe de decisiones explícitas revisadas.",

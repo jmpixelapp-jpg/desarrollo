@@ -80,14 +80,14 @@ export function buildNarrativeDescriptiveReferenceTrails(input: {
     const reference = input.references[index];
     if (!reference || !Array.isArray(reference.candidates) || reference.candidates.length < 1 ||
         !Array.isArray(reference.entityIds) || reference.reviewStatus !== "candidate" ||
-        !["candidate", "ambiguous"].includes(reference.status) || typeof reference.surface !== "string" ||
-        reference.surface !== reference.evidence?.excerpt) throw new TypeError("Referencia descriptiva inválida en índice " + index + ".");
+        !["candidate", "ambiguous"].includes(reference.status) || typeof reference.surface !== "string") throw new TypeError("Referencia descriptiva inválida en índice " + index + ".");
     canonicalId(reference.findingId, "findingId");
     if (findingIds.has(reference.findingId)) throw new RangeError("findingId descriptivo duplicado.");
     findingIds.add(reference.findingId);
     const located = snapshots.get(reference.evidence.documentId);
     if (!located) throw new RangeError("La referencia apunta a un documento fuera de la secuencia.");
     validateEvidence(reference.evidence, located.snapshot, "references[" + index + "].evidence");
+    if (reference.surface !== reference.evidence.excerpt) throw new TypeError("La superficie no coincide con la evidencia del snapshot.");
     const candidateIds = new Set<string>();
     const reviewIds: string[] = [];
     for (const candidate of reference.candidates) {

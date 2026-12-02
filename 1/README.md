@@ -170,3 +170,8 @@ Se añadieron 60 borradores originales IA: 30 peticiones corteses para cerrar un
 ## DATA-102 — modalidad: capacidad y obligación en 30 idiomas (2026-12-02)
 
 Se añadieron 60 borradores originales IA: 30 expresiones de capacidad para abrir una puerta y 30 de obligación. Archivo `data/own-language-packs/drafts/own-original-modality-ability-obligation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_MODALITY_ABILITY_OBLIGATION_60.md`; verificador `npm run verify:modality-ability-obligation`; seis pruebas. La modalidad se expresa de formas distintas según lengua y variedad; revisión pendiente. Borradores no empíricos/no gold, sin integración.
+
+
+## DATA-103 — voz activa y pasiva/foco en paciente en 30 idiomas (2026-12-02)
+
+Se añadieron 60 borradores originales IA: 30 construcciones con agente como sujeto y 30 pasivas o equivalentes centradas en el paciente. Archivo `data/own-language-packs/drafts/own-original-voice-active-passive-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_VOICE_ACTIVE_PASSIVE_60.md`; verificador `npm run verify:voice-active-passive`; seis pruebas. Las lenguas difieren en productividad de la pasiva y estrategias de foco; revisión por variedad pendiente. Borradores no empíricos/no gold, sin integración.

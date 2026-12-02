@@ -2588,3 +2588,15 @@ Workflow [#46843890130](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - Archivos: `data/own-language-packs/drafts/own-original-invitation-practical-offer-60-v0.1.0.jsonl`, ficha `docs/OWN_ORIGINAL_INVITATION_PRACTICAL_OFFER_60.md`, verificador `scripts/verify-own-invitation-practical-offer-60.mjs`, suite `tests/own-invitation-practical-offer-60.test.mjs`; comando `verify:invitation-practical-offer`.
 - Prevalidación: 60 filas, 30/30 idiomas, IDs/oraciones únicos y spans UTF-16 comprobados; 109828 bytes UTF-8.
 - Estado: candidate, no corpus humano/empírico/gold ni integrado; revisión nativa/regional, cortesía, registro, derechos y privacidad pendientes. No modifica DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Validación CI — DATA-78 / workflow #46845704754
+
+[GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754), commit de corrección `92697ce84e8d586fdfa703e4577a960dd6d7d058`:
+
+- Carpeta 1 typecheck/build: **PASS**.
+- Suite completa de Carpeta 1: **1.453/1.453 PASS**, cero fallos. Los nueve tests de DATA-78 pasaron (tests 998–1006), incluida la cobertura 30/30, los cinco rechazos de spans UTF-16, duplicados/procedencia y ejecución CLI del verificador.
+- Carpeta 2 typecheck/build: **PASS**; suite: **1.027 PASS / 3 FAIL** por expectativas previas de DATA-70 sobre recuentos/fixtures e ingesta de textos. No son fallos de DATA-78.
+- Auditoría de paquetes lingüísticos, validación de muestras base 30/30, ingesta local y auditoría QA 30/97: **PASS**.
+- Workflow global: **FAILURE** por errores TypeScript del build independiente de Carpeta 3 y los tres tests DATA-70 de Carpeta 2. La interpretación de borradores, suite F3 e integración cruzada quedaron omitidas.
+- Corrección aplicada en DATA-78: cinco tests negativos de span esperaban el mensaje de subcadena, pero la validación detecta antes la longitud UTF-16 incorrecta. Se corrigieron las expectativas; el JSONL y sus 60 oraciones permanecen sin cambios.

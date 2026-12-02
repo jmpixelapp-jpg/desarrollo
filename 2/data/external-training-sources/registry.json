@@ -1,0 +1,42 @@
+{
+  "schemaVersion":"1.0.0",
+  "registryId":"AREA2-EXTERNAL-TRAINING-SOURCES",
+  "purpose":"training-only-not-product-corpus",
+  "ownerAuthorizationDate":"2026-12-02",
+  "codeOwnership":"project-owned-importers-trainers-and-scoring",
+  "sources":[
+    {
+      "datasetId":"pleias-common-corpus",
+      "datasetUrl":"https://huggingface.co/datasets/PleIAs/common_corpus",
+      "use":"long-form model training only",
+      "rightsStrategy":"per-document-license-filter",
+      "defaultAllowedLicenses":["public-domain","cc0-1.0"],
+      "optionalAttributionLicenses":["cc-by-4.0","odc-by-1.0"],
+      "optionalLicenseFlag":"--allow-attribution",
+      "requires":["document-license","original-source-url","language","source-record-id","creator-and-title-when-attribution-applies"],
+      "coverageNote":"Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
+      "status":"approved-with-row-level-license-filter"
+    },
+    {
+      "datasetId":"mozilla-common-voice",
+      "datasetUrl":"https://common-voice.github.io/common-voice-docs/en/datasets/",
+      "verifiedRelease":"v27.0",
+      "verifiedCutoff":"2026-09",
+      "use":"CC0 sentence text only; supplemental surface-language training, not literary corpus",
+      "license":"CC0-1.0",
+      "importFields":["sentence"],
+      "excludedFields":["client_id","path","age","gender","accents","audio"],
+      "restriction":"Never attempt to identify speakers.",
+      "status":"approved-text-only"
+    },
+    {
+      "datasetId":"huggingface-fineweb-2",
+      "datasetUrl":"https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "datasetLicense":"ODC-By-1.0",
+      "additionalTerms":"CommonCrawl Terms of Use",
+      "status":"hold-per-document-source-rights-review"
+    }
+  ],
+  "storage":{"workspace":".private-training-corpus/","gitTracked":false,"data30InventoryEffect":"none","originalCorpusEffect":"none","productRuntimeIntake":false},
+  "trainingPrototype":{"type":"project-owned-character-ngram-frequency-profile","purpose":"provisional-language-surface-scoring","externalModelUsed":false,"runtimeDependencyAdded":false}
+}

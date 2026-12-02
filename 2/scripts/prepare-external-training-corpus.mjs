@@ -1,0 +1,411 @@
+#!/usr/bin/env node
+/** Project-owned, training-only import and character n-gram baseline. */
+import { createHash } from "node:crypto";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve, relative, sep, isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
+export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
+export const MAX_RECORDS = 100000;
+const DATASET_URLS = Object.freeze({
+  "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
+  "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/"
+});
+const ALIASES = Object.freeze({
+  en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
+  es:"es",spa:"es",spanish:"es",fr:"fr",fra:"fr",fre:"fr",french:"fr",
+  de:"de",deu:"de",ger:"de",german:"de",ru:"ru",rus:"ru",russian:"ru",
+  ja:"ja",jpn:"ja",japanese:"ja",pt:"pt",por:"pt",portuguese:"pt",
+  it:"it",ita:"it",italian:"it",ar:"ar",ara:"ar",arabic:"ar",
+  ko:"ko",kor:"ko",korean:"ko",nl:"nl",nld:"nl",dut:"nl",dutch:"nl",
+  hi:"hi",hin:"hi",hindi:"hi",bn:"bn",ben:"bn",bengali:"bn",
+  ur:"ur",urd:"ur",urdu:"ur",tr:"tr",tur:"tr",turkish:"tr",
+  pl:"pl",pol:"pl",polish:"pl",sv:"sv",swe:"sv",swedish:"sv",
+  fa:"fa",fas:"fa",per:"fa",persian:"fa",id:"id",ind:"id",indonesian:"id",
+  vi:"vi",vie:"vi",vietnamese:"vi",el:"el",ell:"el",gre:"el",greek:"el",
+  he:"he",heb:"he",hebrew:"he",uk:"uk",ukr:"uk",ukrainian:"uk",
+  ro:"ro",ron:"ro",rum:"ro",romanian:"ro",cs:"cs",ces:"cs",cze:"cs",czech:"cs",
+  th:"th",tha:"th",thai:"th",da:"da",dan:"da",danish:"da",
+  no:"no",nor:"no",nb:"no",nob:"no",nn:"no",nno:"no",
+  ta:"ta",tam:"ta",tamil:"ta"
+});
+const sha256 = text => createHash("sha256").update(text).digest("hex");
+const safeId = value => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(value);
+const within = (root, candidate) => {
+  const rel = relative(root, candidate);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+};
+
+export function mapExternalLanguage(value, catalog) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const raw = value.trim().replaceAll("_", "-");
+  const exact = catalog.targets.find(target => target.languageTag.toLowerCase() === raw.toLowerCase());
+  if (exact) return { baseLanguage: exact.baseLanguage, languageTag: exact.languageTag, exactTag: true };
+  const alias = ALIASES[raw.toLowerCase().split("-")[0]];
+  if (!alias || !catalog.packages.has(alias)) return null;
+  return { baseLanguage: alias, languageTag: alias, exactTag: false };
+}
+
+export function classifyExternalLicense(value, { allowAttribution = false } = {}) {
+  if (typeof value !== "string" || !value.trim()) {
+    return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
+  }
+  const text = value.toLowerCase().replaceAll("_", "-").replace(/\s+/g, " ").trim();
+  if (/public domain|public-domain|u\.s\. federal.*public domain|us federal.*public domain/.test(text)) {
+    return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
+  }
+  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero/.test(text)) {
+    return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
+  }
+  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0/.test(text)) {
+    return { status: allowAttribution ? "approved" : "blocked", licenseId: "cc-by-4.0", attributionRequired: true,
+      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  }
+  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0/.test(text)) {
+    return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
+      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  }
+  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
+}
+
+const isHttps = value => {
+  try { return new URL(value).protocol === "https:"; } catch { return false; }
+};
+const hasLikelyDirectPersonalData = text =>
+  /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(text) || /(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u.test(text);
+
+export function normalizeCommonCorpusRows(rows, datasetVersion) {
+  if (!Array.isArray(rows)) throw new TypeError("Common Corpus requiere una lista de registros.");
+  return rows.map((row, index) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+    const identifier = String(row.identifier ?? "");
+    return {
+      sourceRecordId: String(row.id ?? ("record-" + sha256(identifier || String(index)).slice(0, 32))),
+      sourceUrl: String(row.url ?? row.source_url ?? identifier),
+      language: String(row.language ?? ""),
+      license: String(row.license ?? ""),
+      creator: String(row.creator ?? ""),
+      title: String(row.title ?? ("Common Corpus document " + (index + 1))),
+      text: String(row.text ?? ""),
+      collection: String(row.collection ?? ""),
+      datasetVersion
+    };
+  });
+}
+
+function parseTsvRow(line) {
+  const cells = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"' && quoted && line[i + 1] === '"') { cell += '"'; i += 1; }
+    else if (ch === '"') quoted = !quoted;
+    else if (ch === "\t" && !quoted) { cells.push(cell); cell = ""; }
+    else cell += ch;
+  }
+  if (quoted) throw new Error("Common Voice TSV contiene una celda sin cerrar.");
+  cells.push(cell);
+  return cells;
+}
+
+export function parseCommonVoiceTsv(tsv, { language, datasetVersion }) {
+  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice TSV vacío.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un tag explícito.");
+  const lines = tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u);
+  const header = parseTsvRow(lines.shift() ?? "");
+  const sentenceIndex = header.indexOf("sentence");
+  if (sentenceIndex < 0) throw new Error("Common Voice TSV debe incluir la columna sentence.");
+  const rows = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!lines[i]) continue;
+    const sentence = parseTsvRow(lines[i])[sentenceIndex] ?? "";
+    if (!sentence.trim()) continue;
+    rows.push({
+      sourceRecordId: "cv-" + datasetVersion + "-" + language.replaceAll("_", "-") + "-row-" + String(i + 2).padStart(8, "0"),
+      sourceUrl: DATASET_URLS["mozilla-common-voice"],
+      language,
+      license: "CC0-1.0",
+      creator: "Mozilla Common Voice contributors",
+      title: "Common Voice scripted-speech sentence",
+      text: sentence.trim(),
+      collection: "scripted-speech"
+    });
+  }
+  return rows;
+}
+
+export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion, allowAttribution = false, catalog } = {}) {
+  if (!Object.hasOwn(DATASET_URLS, datasetId)) throw new Error("Dataset externo no admitido.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) throw new TypeError("Catálogo de targets obligatorio.");
+  if (!Array.isArray(rows)) throw new TypeError("rows debe ser una lista.");
+  const accepted = [], rejected = [], duplicates = [];
+  const ids = new Set(), texts = new Set();
+  for (let index = 0; index < Math.min(rows.length, MAX_RECORDS); index += 1) {
+    const row = rows[index];
+    if (!row || typeof row !== "object" || Array.isArray(row)) { rejected.push({ index, reason: "invalid-record" }); continue; }
+    const text = typeof row.text === "string" ? row.text.trim() : "";
+    if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
+    if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
+    if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
+    const lang = mapExternalLanguage(row.language, catalog);
+    if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
+    const license = classifyExternalLicense(row.license, { allowAttribution });
+    if (datasetId === "mozilla-common-voice" && license.licenseId !== "cc0-1.0") {
+      rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
+    }
+    if (license.status !== "approved") { rejected.push({ index, reason: license.reason }); continue; }
+    const sourceUrl = typeof row.sourceUrl === "string" ? row.sourceUrl : "";
+    if (!isHttps(sourceUrl)) { rejected.push({ index, reason: "missing-or-invalid-source-url" }); continue; }
+    const creator = typeof row.creator === "string" ? row.creator.trim() : "";
+    const title = typeof row.title === "string" ? row.title.trim() : "";
+    if (license.attributionRequired && (!creator || !title)) { rejected.push({ index, reason: "attribution-fields-missing" }); continue; }
+    const sourceRecordId = typeof row.sourceRecordId === "string" && safeId(row.sourceRecordId)
+      ? row.sourceRecordId : ("record-" + sha256(String(row.sourceRecordId ?? index)).slice(0, 32));
+    const documentId = datasetId + "-" + datasetVersion + "-" + sourceRecordId;
+    if (ids.has(documentId)) { rejected.push({ index, reason: "duplicate-source-record-id" }); continue; }
+    ids.add(documentId);
+    const textSha256 = sha256(text);
+    if (texts.has(textSha256)) { duplicates.push({ index, sourceRecordId, textSha256 }); continue; }
+    texts.add(textSha256);
+    accepted.push({
+      schemaVersion: "1.0.0", documentId, datasetId, datasetVersion,
+      baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
+      textType: datasetId === "mozilla-common-voice" ? "sentence" : "document",
+      collection: typeof row.collection === "string" ? row.collection : "",
+      title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
+      attributionRequired: license.attributionRequired,
+      attribution: license.attributionRequired ? { creator, title, sourceUrl, license: license.licenseId } : null,
+      textSha256, speakerMetadataIncluded: false, audioIncluded: false, text
+    });
+  }
+  const byLanguage = {}, byLicense = {};
+  for (const item of accepted) {
+    byLanguage[item.baseLanguage] = (byLanguage[item.baseLanguage] ?? 0) + 1;
+    byLicense[item.license] = (byLicense[item.license] ?? 0) + 1;
+  }
+  return {
+    accepted, rejected, duplicates,
+    report: {
+      datasetId, datasetVersion, datasetUrl: DATASET_URLS[datasetId],
+      acceptedDocuments: accepted.length, rejectedDocuments: rejected.length, duplicateTexts: duplicates.length,
+      languageCount: Object.keys(byLanguage).length, languages: byLanguage, licenses: byLicense,
+      attributionRequiredDocuments: accepted.filter(item => item.attributionRequired).length,
+      audioIncluded: false, speakerIdentifiersIncluded: false, demographicMetadataIncluded: false,
+      sourceTextIncludedInReport: false, trainingOnly: true
+    }
+  };
+}
+
+export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage = 100000, maxUniqueNgramsPerLanguage = 25000 } = {}) {
+  const states = new Map(), used = new Set();
+  for (const record of records) {
+    if (!record || record.schemaVersion !== "1.0.0" ||
+        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        typeof record.text !== "string" || !record.text.trim()) continue;
+    const language = record.baseLanguage;
+    if (typeof language !== "string" || !Object.hasOwn(ALIASES, language)) continue;
+    const uniqueKey = String(record.documentId) + ":" + String(record.textSha256);
+    if (used.has(uniqueKey)) continue;
+    used.add(uniqueKey);
+    if (!states.has(language)) states.set(language, {
+      trainDocuments: 0, holdoutDocuments: 0, trainCodePoints: 0, holdoutCodePoints: 0,
+      totalNgramOccurrences: 0, counts: new Map()
+    });
+    const state = states.get(language);
+    if (state.trainDocuments + state.holdoutDocuments >= maxDocumentsPerLanguage) continue;
+    const chars = Array.from(record.text.normalize("NFC").toLowerCase());
+    if (parseInt(sha256(uniqueKey).slice(0, 2), 16) % 10 === 0) {
+      state.holdoutDocuments += 1; state.holdoutCodePoints += chars.length; continue;
+    }
+    state.trainDocuments += 1; state.trainCodePoints += chars.length;
+    const sequence = ["^", ...chars, "$"];
+    for (let n = 2; n <= 4; n += 1) {
+      for (let i = 0; i <= sequence.length - n; i += 1) {
+        const gram = sequence.slice(i, i + n).join("");
+        if (!state.counts.has(gram) && state.counts.size >= maxUniqueNgramsPerLanguage) continue;
+        state.counts.set(gram, (state.counts.get(gram) ?? 0) + 1);
+        state.totalNgramOccurrences += 1;
+      }
+    }
+  }
+  const languages = {};
+  for (const [language, state] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const ngrams = [...state.counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    languages[language] = {
+      status: state.trainDocuments >= 10 && state.trainCodePoints >= 10000 ? "trained-provisional" : "pilot-insufficient-volume",
+      trainDocuments: state.trainDocuments, holdoutDocuments: state.holdoutDocuments,
+      trainCodePoints: state.trainCodePoints, holdoutCodePoints: state.holdoutCodePoints,
+      uniqueNgrams: ngrams.length, totalNgramOccurrences: state.totalNgramOccurrences, ngrams
+    };
+  }
+  return {
+    schemaVersion: "1.0.0", modelId: "AREA2-EXTERNAL-CHARACTER-NGRAM-PROFILES",
+    modelType: "character-ngram-frequency-profile", purpose: "language-surface-scoring-prototype",
+    ngramLengths: [2, 3, 4], normalization: "NFC+lowercase; no tokenization; no regional inference",
+    languages, trainingDocuments: Object.values(languages).reduce((sum, item) => sum + item.trainDocuments, 0),
+    holdoutDocuments: Object.values(languages).reduce((sum, item) => sum + item.holdoutDocuments, 0),
+    textIncluded: false, attributionRequired: records.some(item => item.attributionRequired === true)
+  };
+}
+
+export function scoreTextAgainstNgramProfile(text, profile) {
+  if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
+    return { status: "unavailable", score: null, matchedNgramRatio: null };
+  }
+  const counts = new Map(profile.ngrams);
+  const sequence = ["^", ...Array.from(text.normalize("NFC").toLowerCase()), "$"];
+  let logProbability = 0, total = 0, matched = 0;
+  for (let n = 2; n <= 4; n += 1) for (let i = 0; i <= sequence.length - n; i += 1) {
+    const count = counts.get(sequence.slice(i, i + n).join("")) ?? 0;
+    logProbability += Math.log((count + 0.1) / (profile.totalNgramOccurrences + 0.1 * Math.max(1, counts.size)));
+    total += 1; if (count) matched += 1;
+  }
+  return { status: total ? "scored-provisional" : "unavailable",
+    score: total ? logProbability / total : null, matchedNgramRatio: total ? matched / total : null };
+}
+
+async function readSafeFile(path) {
+  const info = await lstat(path);
+  if (info.isSymbolicLink() || !info.isFile() || info.size <= 0 || info.size > MAX_INPUT_BYTES) {
+    throw new Error("Entrada debe ser archivo regular, no simbólico y menor de 512 MiB.");
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path));
+}
+async function ensurePrivateRoot() {
+  try {
+    const info = await lstat(PRIVATE_ROOT);
+    if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("Workspace privado inseguro.");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    await mkdir(PRIVATE_ROOT, { recursive: true, mode: 0o700 });
+  }
+}
+async function writePrivate(path, content) {
+  const target = resolve(path);
+  if (!within(PRIVATE_ROOT, target)) throw new Error("La salida debe permanecer en 2/.private-training-corpus.");
+  await mkdir(dirname(target), { recursive: true, mode: 0o700 });
+  const parent = await lstat(dirname(target));
+  if (parent.isSymbolicLink() || !parent.isDirectory()) throw new Error("Directorio de salida inseguro.");
+  await writeFile(target, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
+}
+function parseArguments(argv) {
+  const args = { mode: "prepare", format: "common-corpus-jsonl", inputs: [], allowAttribution: false, runId: "pilot-01" };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--help") { args.help = true; continue; }
+    if (arg === "--allow-attribution") { args.allowAttribution = true; continue; }
+    const value = argv[i + 1];
+    if (!value || value.startsWith("--")) throw new Error("Falta valor para " + arg + ".");
+    if (arg === "--mode") args.mode = value;
+    else if (arg === "--format") args.format = value;
+    else if (arg === "--input") args.inputs.push(value);
+    else if (arg === "--language") args.language = value;
+    else if (arg === "--dataset-version") args.datasetVersion = value;
+    else if (arg === "--run-id") args.runId = value;
+    else throw new Error("Opción no reconocida: " + arg);
+    i += 1;
+  }
+  if (args.help) return args;
+  if (!["prepare", "train"].includes(args.mode) || !args.inputs.length || !safeId(args.runId)) throw new Error("Modo, input o run-id inválido.");
+  if (args.mode === "prepare") {
+    if (!args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("--dataset-version obligatorio y seguro.");
+    if (!["common-corpus-jsonl", "common-voice-tsv"].includes(args.format)) throw new Error("--format no reconocido.");
+    if (args.format === "common-voice-tsv" && !args.language) throw new Error("Common Voice requiere --language explícito.");
+  }
+  return args;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write([
+      "External training-only corpus — Área 2",
+      "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
+      "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
+      "CC-BY/ODC-By: añade --allow-attribution.",
+      "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
+      "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía."
+    ].join("\n") + "\n");
+    return 0;
+  }
+  await ensurePrivateRoot();
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  if (args.mode === "prepare") {
+    const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
+    const rows = [];
+    for (const input of args.inputs) {
+      const content = await readSafeFile(resolve(input));
+      if (args.format === "common-voice-tsv") rows.push(...parseCommonVoiceTsv(content, { language: args.language, datasetVersion: args.datasetVersion }));
+      else for (const [index, line] of content.split(/\r?\n/u).entries()) {
+        if (!line.trim()) continue;
+        try { rows.push(JSON.parse(line)); } catch { throw new Error("JSONL inválido en " + input + " línea " + (index + 1)); }
+      }
+    }
+    if (rows.length > MAX_RECORDS) throw new RangeError("Lote superior a 100.000 registros; dividir en shards.");
+    const normalized = args.format === "common-corpus-jsonl" ? normalizeCommonCorpusRows(rows, args.datasetVersion) : rows;
+    const result = prepareExternalTrainingRecords(normalized, {
+      datasetId, datasetVersion: args.datasetVersion, allowAttribution: args.allowAttribution, catalog
+    });
+    const target = resolve(PRIVATE_ROOT, datasetId, args.datasetVersion);
+    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta de dataset inválida.");
+    await mkdir(target, { recursive: true, mode: 0o700 });
+    const preparedPath = resolve(target, "prepared-training.jsonl");
+    const attributionPath = resolve(target, "attributions.json");
+    const reportPath = resolve(target, "preparation-report.json");
+    const jsonl = result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : "");
+    await writePrivate(preparedPath, jsonl);
+    const attributions = result.accepted.filter(item => item.attributionRequired).map(item => item.attribution);
+    await writePrivate(attributionPath, JSON.stringify(attributions, null, 2) + "\n");
+    const report = {
+      ...result.report, inputRecords: rows.length, preparedPath, attributionPath,
+      rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
+        [reason, result.rejected.filter(item => item.reason === reason).length])),
+      gateEffect: "none", data30InventoryEffect: "none", productCorpusEffect: "none"
+    };
+    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    return 0;
+  }
+  const prepared = [];
+  for (const input of args.inputs) {
+    const canonical = resolve(input);
+    if (!within(PRIVATE_ROOT, canonical)) throw new Error("Entrenamiento solo lee 2/.private-training-corpus.");
+    const content = await readSafeFile(canonical);
+    for (const [index, line] of content.split(/\r?\n/u).entries()) if (line.trim()) {
+      try { prepared.push(JSON.parse(line)); } catch { throw new Error("JSONL preparado inválido en línea " + (index + 1)); }
+    }
+  }
+  const model = trainCharacterNgramProfiles(prepared);
+  model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
+  model.licenses = [...new Set(prepared.map(item => item.license))].sort();
+  model.trainingOnly = true;
+  const target = resolve(PRIVATE_ROOT, "models", args.runId);
+  await mkdir(target, { recursive: true, mode: 0o700 });
+  const modelPath = resolve(target, "character-ngram-profiles.json");
+  await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
+  const summary = {
+    modelId: model.modelId, modelType: model.modelType, purpose: model.purpose,
+    datasets: model.datasets, licenses: model.licenses, languages: Object.keys(model.languages),
+    trainedLanguages: Object.entries(model.languages).filter(([, item]) => item.status === "trained-provisional").map(([lang]) => lang),
+    lowVolumeLanguages: Object.entries(model.languages).filter(([, item]) => item.status !== "trained-provisional").map(([lang]) => lang),
+    trainingDocuments: model.trainingDocuments, holdoutDocuments: model.holdoutDocuments, modelPath,
+    textIncludedInReport: false, evaluationAccuracy: null,
+    note: "Perfil n-grama provisional; no es LLM ni comprende semántica. Requiere evaluación independiente antes de integrarlo al runtime."
+  };
+  await writePrivate(resolve(target, "training-report.json"), JSON.stringify(summary, null, 2) + "\n");
+  process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then(code => { process.exitCode = code; }).catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\n");
+    process.exitCode = 1;
+  });
+}

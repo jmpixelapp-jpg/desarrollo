@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  mapExternalLanguage, classifyExternalLicense, normalizeCommonCorpusRows,
+  parseCommonVoiceTsv, prepareExternalTrainingRecords,
+  trainCharacterNgramProfiles, scoreTextAgainstNgramProfile
+} from "../scripts/prepare-external-training-corpus.mjs";
+
+const targets = [
+  { baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en-US" },
+  { baseLanguage: "zh", languageTag: "zh" }, { baseLanguage: "no", languageTag: "no" },
+  { baseLanguage: "no", languageTag: "nb" }, { baseLanguage: "no", languageTag: "nn" },
+  { baseLanguage: "pt", languageTag: "pt" }, { baseLanguage: "pt", languageTag: "pt-BR" }
+];
+const catalog = {
+  targets,
+  packages: new Map([
+    ["en", { targetVariantTags: ["en", "en-US"] }], ["zh", { targetVariantTags: ["zh"] }],
+    ["no", { targetVariantTags: ["no", "nb", "nn"] }], ["pt", { targetVariantTags: ["pt", "pt-BR"] }]
+  ])
+};
+
+test("maps ISO-639-1/3 and never invents a regional tag", () => {
+  assert.deepEqual(mapExternalLanguage("eng_Latn", catalog), { baseLanguage: "en", languageTag: "en", exactTag: false });
+  assert.deepEqual(mapExternalLanguage("pt-BR", catalog), { baseLanguage: "pt", languageTag: "pt-BR", exactTag: true });
+  assert.deepEqual(mapExternalLanguage("nob", catalog), { baseLanguage: "no", languageTag: "no", exactTag: false });
+  assert.equal(mapExternalLanguage("xx", catalog), null);
+});
+
+test("license screening defaults to Public Domain and CC0 only", () => {
+  assert.equal(classifyExternalLicense("Public Domain").status, "approved");
+  assert.equal(classifyExternalLicense("CC0-1.0").status, "approved");
+  assert.equal(classifyExternalLicense("CC-BY-4.0").status, "blocked");
+  assert.equal(classifyExternalLicense("CC-BY-NC-4.0", { allowAttribution: true }).status, "blocked");
+  assert.equal(classifyExternalLicense("unknown").status, "blocked");
+});
+
+test("explicit attribution switch accepts CC-BY/ODC-By only with attribution", () => {
+  assert.equal(classifyExternalLicense("CC BY 4.0", { allowAttribution: true }).attributionRequired, true);
+  assert.equal(classifyExternalLicense("ODC-By-1.0", { allowAttribution: true }).licenseId, "odc-by-1.0");
+});
+
+test("normalizes Common Corpus metadata and hashes long IDs to safe deterministic IDs", () => {
+  const rows = normalizeCommonCorpusRows([{
+    identifier: "https://example.org/archive/document-1", license: "Public Domain",
+    language: "English", creator: "Archive", title: "Historical notice", text: "An openly licensed example document."
+  }], "snapshot-3");
+  assert.match(rows[0].sourceRecordId, /^record-[a-f0-9]{32}$/);
+  assert.equal(rows[0].sourceUrl, "https://example.org/archive/document-1");
+});
+
+test("Common Voice TSV imports only sentence and drops speaker/audio/demographic fields", () => {
+  const tsv = [
+    "client_id\tpath\tsentence\tup_votes\tage\tgender\taccents",
+    "speaker-secret\tclips/a.mp3\tA short public sentence.\t4\ttwenties\tfemale\tregion"
+  ].join("\n");
+  const rows = parseCommonVoiceTsv(tsv, { language: "en-US", datasetVersion: "v27.0" });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].text, "A short public sentence.");
+  assert.equal(rows[0].license, "CC0-1.0");
+  assert.equal(rows[0].sourceRecordId, "cv-v27.0-en-US-row-00000002");
+  assert.equal(Object.hasOwn(rows[0], "client_id"), false);
+  assert.equal(Object.hasOwn(rows[0], "path"), false);
+  assert.equal(Object.hasOwn(rows[0], "age"), false);
+});
+
+test("rejects unknown rights, missing source URL and likely direct identifiers", () => {
+  const rows = [
+    { sourceRecordId: "a", sourceUrl: "https://example.org/a", language: "en", license: "Public Domain", creator: "X", title: "A", text: "A safe document with enough words." },
+    { sourceRecordId: "b", sourceUrl: "https://example.org/b", language: "en", license: "all rights reserved", creator: "X", title: "B", text: "Another document that is not approved." },
+    { sourceRecordId: "c", sourceUrl: "not-a-url", language: "en", license: "CC0-1.0", creator: "X", title: "C", text: "This document has a clear source missing." },
+    { sourceRecordId: "d", sourceUrl: "https://example.org/d", language: "en", license: "CC0-1.0", creator: "X", title: "D", text: "Contact test@example.com for this document." }
+  ];
+  const result = prepareExternalTrainingRecords(rows, { datasetId: "pleias-common-corpus", datasetVersion: "v1", catalog });
+  assert.equal(result.accepted.length, 1);
+  assert.equal(result.report.rejectedDocuments, 3);
+  assert.equal(result.report.trainingOnly, true);
+  assert.equal(result.report.sourceTextIncludedInReport, false);
+});
+
+test("deduplicates exact text and maps coverage by base language", () => {
+  const text = "A unique and reusable public domain sample document.";
+  const rows = [
+    { sourceRecordId: "id-one", sourceUrl: "https://example.org/1", language: "eng", license: "Public Domain", creator: "Archive", title: "One", text },
+    { sourceRecordId: "id-two", sourceUrl: "https://example.org/2", language: "en", license: "CC0-1.0", creator: "Archive", title: "Two", text }
+  ];
+  const result = prepareExternalTrainingRecords(rows, { datasetId: "pleias-common-corpus", datasetVersion: "v1", catalog });
+  assert.equal(result.accepted.length, 1);
+  assert.equal(result.duplicates.length, 1);
+  assert.equal(result.report.languageCount, 1);
+});
+
+test("CC-BY/ODC-By records retain attribution metadata when explicitly enabled", () => {
+  const result = prepareExternalTrainingRecords([{
+    sourceRecordId: "by-1", sourceUrl: "https://example.org/by-1", language: "en",
+    license: "CC BY 4.0", creator: "Author", title: "Open text",
+    text: "This licensed text has sufficient length for the training intake."
+  }], { datasetId: "pleias-common-corpus", datasetVersion: "v1", allowAttribution: true, catalog });
+  assert.equal(result.accepted.length, 1);
+  assert.equal(result.accepted[0].attributionRequired, true);
+  assert.equal(result.accepted[0].attribution.sourceUrl, "https://example.org/by-1");
+});
+
+test("character n-gram trainer builds a provisional profile and scores text without retaining source text", () => {
+  const records = [];
+  for (let i = 0; i < 40; i += 1) {
+    const text = ("The quiet library opens each morning and welcomes readers. ").repeat(5) + String(i);
+    records.push({ schemaVersion: "1.0.0", documentId: "doc-" + i, baseLanguage: "en",
+      license: "cc0-1.0", textSha256: String(i).padStart(64, "0"), text });
+  }
+  const model = trainCharacterNgramProfiles(records);
+  assert.equal(model.modelType, "character-ngram-frequency-profile");
+  assert.equal(model.languages.en.trainDocuments + model.languages.en.holdoutDocuments, 40);
+  assert.ok(model.languages.en.uniqueNgrams > 0);
+  assert.equal(model.textIncluded, false);
+  const score = scoreTextAgainstNgramProfile("The quiet library welcomes readers.", model.languages.en);
+  assert.equal(score.status, "scored-provisional");
+  assert.ok(Number.isFinite(score.score));
+});
+
+test("does not claim trained status for insufficient data", () => {
+  const model = trainCharacterNgramProfiles([{
+    schemaVersion: "1.0.0", documentId: "one", baseLanguage: "en", license: "cc0-1.0",
+    textSha256: "one", text: "A very short test example."
+  }]);
+  assert.equal(model.languages.en.status, "pilot-insufficient-volume");
+});

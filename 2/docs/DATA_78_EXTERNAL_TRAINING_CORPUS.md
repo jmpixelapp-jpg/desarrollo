@@ -1,0 +1,45 @@
+# DATA-78 — corpus externo privado para entrenamiento auxiliar
+
+**Autorización del propietario:** 2026-12-02.  
+**Ámbito:** entrenamiento auxiliar separado del corpus original DATA-30.  
+**Implementación:** importador y entrenador propios, sin dependencias nuevas.
+
+## Fuentes
+
+- **PleIAs Common Corpus:** material extenso, multilingüe y con licencia/procedencia por documento. Por defecto entran solo Public Domain y CC0. CC-BY-4.0 y ODC-By-1.0 exigen activar `--allow-attribution` y conservar creador, título, URL y licencia. La cobertura real de los 30 idiomas se calcula desde las filas importadas.
+- **Mozilla Common Voice Scripted Speech v27.0:** frases CC0 como apoyo de superficie; no es corpus literario. Se importa solo la columna `sentence`; audio, `client_id`, rutas y demografía se descartan. No intentar identificar hablantes.
+- **FineWeb2:** queda en revisión. Declara ODC-By 1.0 y también está sujeto a CommonCrawl Terms of Use; no se activa hasta resolver derechos/procedencia de las fuentes.
+
+## Comandos
+
+Preparar Common Corpus JSONL con su metadato original:
+
+```bash
+npm --prefix 2 run prepare:external-training-corpus -- --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./common-corpus.jsonl
+```
+
+Preparar un TSV de frases Common Voice para un idioma/tag:
+
+```bash
+npm --prefix 2 run prepare:external-training-corpus -- --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv
+```
+
+Habilitar documentos CC-BY/ODC-By con atribución:
+
+```bash
+npm --prefix 2 run prepare:external-training-corpus -- --format common-corpus-jsonl --dataset-version SNAPSHOT --allow-attribution --input ./common-corpus.jsonl
+```
+
+Entrenar perfiles desde el JSONL privado:
+
+```bash
+npm --prefix 2 run train:external-language-profiles -- --input ./2/.private-training-corpus/pleias-common-corpus/SNAPSHOT/prepared-training.jsonl
+```
+
+## Modelo inicial
+
+El primer entrenador es propio: frecuencias de caracteres n-grama (longitudes 2–4), separadas por idioma base y con holdout determinista del 10 %. Produce una señal superficial provisional de afinidad lingüística; no es un LLM, no genera semántica ni se presenta como modelo de comprensión. Solo etiqueta `trained-provisional` desde 10 documentos y 10.000 puntos de código de entrenamiento; si no alcanza ese volumen, queda como piloto insuficiente.
+
+## Separación y límites
+
+Los textos y modelos externos viven solo en `2/.private-training-corpus/`, excluido de Git. Nunca se fusionan con DATA-30, QA sintético o gold; no aumentan el inventario original ni elevan G-DATA-30/G-EXTRACT-30. No se infiere variante regional desde una etiqueta base. Se conservan licencia, URL y atribución por documento; los informes no contienen texto fuente.

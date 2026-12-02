@@ -129,4 +129,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-62 — prueba de presupuesto limitado sobre las 97 narraciones
 - [Ficha DATA-62](docs/DATA_62_BUDGET_TAIL_97_VARIANTS.md): prueba integrada de `maxCodePoints: 32` sobre las 97 narraciones largas.
 - Aceptación: estado partial, cola exacta hasta longitud UTF-16, máximo 32 puntos de código y sin exponer texto fuente.
-- Paquete Área 2: 0.27.0; CI pendiente.
+- Paquete Área 2: 0.27.0; CI 46830680276 confirmó 97/97 narraciones con presupuesto limitado y suite Área 2 1.022/1.022 pass.

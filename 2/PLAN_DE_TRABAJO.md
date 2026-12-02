@@ -1,19 +1,19 @@
-# CONTINUIDAD VIGENTE DATA-77 — 1.940 ESCRITOS EN 97 TAGS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-83 — ADQUISICIÓN MEDIBLE EN 30 IDIOMAS / 97 TAGS (2026-12-02)
 
-**Orden del propietario:** producir escritos originales en los 30 idiomas y sus 97 tags, procesarlos en el programa y avanzar sin esperar textos humanos certificados. Mantener procedencia AI-assisted original, sin falsear autoría humana/gold.
+**Orden del propietario:** crear escritos originales en los 30 idiomas y 97 tags, procesarlos realmente en Área 2 y continuar cerrando brechas funcionales por escritura. Los datos son originales con asistencia de IA; no se anuncian como humanos ni gold.
 
-**Entrega vigente en datos:** 1.940 escritos originales únicos, veinte por cada uno de los 97 tags: 600 documentos en los 30 códigos base y 1.340 en las 67 variantes regionales. Cada tag tiene tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones largas de tres párrafos, dos entradas de diario, un parte de incidencia, un acta de reunión y un aviso público de dos párrafos. Ver `data/original-written-corpus-30/registry.json` y `docs/DATA_77_ORIGINAL_PUBLIC_NOTICES_97_TAGS.md`.
+**Corpus vigente DATA-77:** 1.940 escritos originales únicos, veinte por cada tag: 600 documentos de los 30 códigos base y 1.340 documentos de 67 variantes regionales. Cada tag incluye tres relatos cortos, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones largas de tres párrafos, dos diarios, un parte de incidencia, un acta y un aviso público de dos párrafos.
 
-**Validación DATA-77 en CI:** run [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), snapshot `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 documentos completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección; Área 2 1.037/1.037 pruebas, Área 3 2.224/2.224 y puente 2→3 16/16, todo en success.
+**Adquisición medida DATA-83:** el preparador ejecuta cada documento por `acquireSourceText` y ahora publica agregados globales, por idioma base y por tag, sin texto ni spans. En CI del snapshot `9b02bf44b00ba5ed3af26462ed626fe4b2655f81` se midieron 539.444 puntos de código, 516.411 clusters de grafema, 2.910 párrafos, 8.073 candidatos de oración, 183.815 unidades de texto, 3.996 tramos sin resolver, 323 spans citados, 1.426 candidatos numéricos y 14.600 marcas de puntuación. Los 1.940 documentos estuvieron completos, sin parciales, con 0 discrepancias de escritura/dirección.
 
-**Procedencia y límites:** escritos creados para el proyecto con asistencia de IA; no son autoría humana, corpus humano, gold ni evaluación dialectal certificada. El lote demuestra que los textos originales están almacenados y que el recorrido integrado de Área 2 los procesó sin truncamiento ni discrepancias básicas de escritura/dirección. No acredita G-DATA-30, G-EXTRACT-30, RUNTIME-30 ni comprensión narrativa integral.
+**CI DATA-83:** [Área 2→3 run 46881460117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46881460117): Área 2 1.057/1.057 pruebas, QA 30/97, Área 3 2.243/2.243 e integración 2→3 16/16, todo en success. La adquisición es evidencia técnica del funcionamiento de los extractores; no certifica lenguaje humano, comprensión, naturalidad o dialecto.
 
-**Siguiente prioridad ejecutable:**
-1. Mantener conectada la preparación `prepare:written-corpus-30` al CI de Área 2 para que cada nuevo shard se procese mediante `acquireSourceText` y se informe por idioma/tag; no aceptar lotes solo por conteo de archivos.
-2. Ampliar la matriz de adquisición por idioma con métricas reales de grafemas, unidades, estructura, puntuación, citas, números, offsets y omisiones; encontrar brechas concretas por escritura en el flujo integrado.
-3. Añadir pruebas de regresión por idioma cuando los escritos originales expongan un defecto observable; priorizar escrituras CJK, RTL e índicas sin transferir reglas automáticamente.
-4. Mantener separados los contadores RUNTIME-30, G-DATA-30 y G-EXTRACT-30. Un corpus original propio y su procesamiento técnico no se presentan como corpus humano o gold.
-5. Usar texto externo solo bajo la excepción DATA-78, con licencia comprobada, para entrenamiento auxiliar privado; nunca mezclarlo con DATA-30, QA o gold.
+**Siguiente trabajo ejecutable:**
+1. Usar `acquisitionSignals` por idioma/tag para localizar dónde se concentran los 3.996 tramos no resueltos, comparando estrategia, escritura, tipo de unidad y cantidad de grafemas; no inferir que cada tramo sea un error.
+2. Priorizar la siguiente brecha observada en escrituras CJK, tailandesa, índica o RTL según volumen y comportamiento reales; implementar regla acotada, regresión de ese idioma y prueba integrada.
+3. Mantener en CI la preparación de los 1.940 escritos mediante `acquireSourceText` y comprobar sumas globales contra los 30 agregados por idioma y los 97 por tag.
+4. Mantener separados RUNTIME-30, G-DATA-30 y G-EXTRACT-30. Los escritos originales asistidos por IA no son corpus humano ni gold.
+5. Texto externo solo bajo DATA-78, con licencia verificada, para entrenamiento auxiliar privado aislado; nunca se mezcla con DATA-30, QA ni gold.
 
 No iniciar interpretación narrativa mientras las puertas P0 sigan pendientes.
 ---

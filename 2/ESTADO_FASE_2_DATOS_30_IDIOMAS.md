@@ -165,3 +165,13 @@ Se añadieron 67 escenas originales específicas para los 67 tags regionales que
 CI [46824257164](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824257164): 97/97 tags con muestra presente; 187/187 extracciones completas; 0 parciales; 32.670 unidades procesadas; 0 mismatches de escritura/dirección; typecheck/build Área 2 success; suite Área 2 **1.021/1.021 pass**; auditoría QA 30/97 success. El workflow general falló en el build independiente de Área 3, fuera de esta carpeta.
 
 El estado regional significa muestra presente y procesada, no dialecto certificado ni cobertura lingüística exhaustiva. Próximo paso: ampliar cada variante a más géneros, longitudes y registros con pruebas específicas.
+
+
+
+## DATA-57 — cuatro géneros para cada uno de los 97 tags (2026-12-02)
+
+Se añaden **134 escritos originales** al lote DATA-56: descripción y carta/correspondencia para cada una de las 67 variantes regionales adicionales. El corpus queda en **388 documentos únicos**: 120 de idiomas base (cuatro géneros × 30) y 268 regionales (cuatro géneros × 67). Todos los 97 tags tienen cuatro escritos separados: prosa/escena, diálogo, descripción y carta.
+
+Se actualizó `prepare-written-corpus-30.mjs` para exigir los cuatro géneros para cada tag y procesar las 388 entradas con `acquireSourceText`. El test valida cobertura por tag, familia, género, IDs y textos únicos. Comando: `npm --prefix 2 run prepare:written-corpus-30`.
+
+**CI pendiente** a la hora de esta anotación. No se declaran las 388 extracciones completas hasta confirmar el resultado de la nueva ejecución.

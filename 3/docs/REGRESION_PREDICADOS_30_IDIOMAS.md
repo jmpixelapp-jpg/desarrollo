@@ -6,7 +6,7 @@ Verificar que el puente `bridgeMultilingualVerbalCandidatesToFrames` conserva la
 
 ## Cobertura añadida
 
-Las pruebas `tests/multilingual-verb-frame-bridge-30-languages.test.mjs`, `tests/multilingual-dependency-relation-audit-30-languages.test.mjs` , `tests/multilingual-event-frame-concordance-30-languages.test.mjs` contienen ejemplos sintéticos por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+Las pruebas `tests/multilingual-verb-frame-bridge-30-languages.test.mjs`, `tests/multilingual-dependency-relation-audit-30-languages.test.mjs`, `tests/multilingual-event-frame-concordance-30-languages.test.mjs` contienen ejemplos sintéticos por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
 
 Comprueba:
 - que el inventario superficial encuentre el lexema de prueba y el puente produzca una coincidencia exacta de span;
@@ -50,3 +50,13 @@ Para elevar la cobertura a comprensión evaluada hacen falta textos de origen, a
 ## Estado de ejecución
 
 Las cuatro pruebas se han añadido al repositorio, pero no se declaran ejecutadas ni aprobadas hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.
+
+## Auditoría de pistas de negación y modalidad
+
+Los detectores léxicos y el enlazador proposicional son componentes de búsqueda y trazabilidad, no intérpretes. Los inventarios iniciales tienen entradas para los 30 códigos base, pero no equivalen a cobertura gramatical completa.
+
+La regresión del enlazador conserva explícitamente la ambigüedad de categoría cuando una misma forma y el mismo tramo superficial aparecen como más de una clase modal. Se añadieron casos para el español `puede` y el chino `可以`: ambas etiquetas permanecen sobre el mismo tramo exacto y ninguna se elige como lectura correcta. En escrituras sin separación regular, también se conserva la advertencia de que el candidato puede estar dentro de una palabra o construcción mayor.
+
+Los contadores de enlaces describen asociaciones entre candidatos y alcances proporcionados explícitamente. Una misma forma puede producir más de un enlace por ambigüedad de categoría o por alcances solapados; por tanto, no deben interpretarse como número de operadores semánticos independientes ni como número de proposiciones comprendidas.
+
+No se ha añadido una resolución automática de homógrafos, alcance modal, alcance de negación ni segmentación morfológica. La validación de esas lecturas requiere anotaciones contextualizadas y revisión lingüística por idioma.

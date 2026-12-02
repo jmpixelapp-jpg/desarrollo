@@ -4,8 +4,8 @@
  * Lee UTF-8 local o stdin; no modifica ni persiste el manuscrito.
  */
 import { open } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   observeNarrativeSourceSurface,
   getSourceLanguageAcquisitionProfile,
@@ -231,6 +231,8 @@ export async function acquireSourceText({
     extractorVersion: SOURCE_SURFACE_OBSERVATIONS_VERSION,
     sourceFingerprintSha256: sha256Utf8(text),
     sourceTextIncluded: false,
+    sourceSurfacesIncluded: includeSpans,
+    privacyMode: includeSpans ? "surfaces-explicitly-included" : "aggregate-only",
     projectId,
     documentId,
     revision,

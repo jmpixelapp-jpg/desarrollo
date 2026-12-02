@@ -26,6 +26,7 @@ export interface NarrativeContinuityOccurrence {
 export interface NarrativeCharacterContinuity {
   readonly entityId: string;
   readonly entityKind: string;
+  readonly identityStatus: "upstream-id-unverified";
   readonly documentCount: number;
   readonly occurrenceCount: number;
   readonly observedForms: readonly string[];
@@ -164,6 +165,7 @@ export function analyzeNarrativeDocumentContinuity(
     .map(([entityId, group]): NarrativeCharacterContinuity => ({
       entityId,
       entityKind: group.entityKind,
+      identityStatus: "upstream-id-unverified" as const,
       documentCount: group.documents.size,
       occurrenceCount: group.occurrences.length,
       observedForms: Object.freeze([...group.forms]),
@@ -184,6 +186,7 @@ export function analyzeNarrativeDocumentContinuity(
     recurringCharacters: Object.freeze(recurringCharacters.map(item => Object.freeze(item))),
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId estables y previamente resueltos; este módulo no reconcilia personajes ni alias.",
+      "Cada grupo recurrente expone identityStatus upstream-id-unverified: el ID compartido procede del extractor y no demuestra que las menciones sean la misma persona.",
       "Una coincidencia de entityId entre documentos es una identidad upstream asumida para el análisis, no una correferencia demostrada por este módulo.",
       "Las formas literales distintas bajo un mismo entityId se exponen como multiple-forms-unverified; no se presumen alias válidos ni se fusionan o separan identidades a partir del texto superficial.",
       "Este contrato solo recibe fragmentos literales y metadatos de atribución; no contiene atributos semánticos de identidad (por ejemplo edad, parentesco o biografía), por lo que no puede confirmar contradicciones entre descripciones. La ausencia de variación literal tampoco demuestra identidad.",

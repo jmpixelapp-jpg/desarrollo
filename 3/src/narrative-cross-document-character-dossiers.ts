@@ -35,7 +35,7 @@ export function buildNarrativeCrossDocumentCharacterDossiers(input:{readonly wor
   if(bindingByCharacter.has(binding.scopedCharacterId)||usedDossiers.has(binding.dossierEntityId))throw new RangeError("Binding duplicado: cada personaje y dossier solo puede aparecer una vez.");
   for(const occurrence of dossier.roleTimeline?.occurrences??[])if(!evidenceMatches(occurrence.claim.evidence,character.documentId,character.revision,input.work.projectId))throw new RangeError("Evidencia de rol no corresponde al documento y revisión del personaje vinculado.");
   for(const transition of dossier.roleTimeline?.transitions??[])for(const e of [transition.fromEvidence,transition.toEvidence])if(!evidenceMatches(e,character.documentId,character.revision,input.work.projectId))throw new RangeError("Evidencia de transición de rol incompatible con el personaje vinculado.");
-  for(const event of dossier.events)if(!evidenceMatches(event.eventEvidence,character.documentId,character.revision,input.work.projectId))throw new RangeError("Evidencia de acontecimiento incompatible con el personaje vinculado.");
+  for(const event of dossier.events)if(!evidenceMatches(event.eventEvidence,character.documentId,character.revision,input.work.projectId))throw new RangeError("La evidencia del acontecimiento debe pertenecer al mismo documento y revisión del personaje vinculado.");
   bindingByCharacter.set(binding.scopedCharacterId,dossier);usedDossiers.add(binding.dossierEntityId);
  }
  const groups=input.continuity.groups.map(group=>{

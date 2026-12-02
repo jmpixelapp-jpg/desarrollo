@@ -1922,3 +1922,11 @@ El auditor reporta `eojeolCandidateCount` separado de `textUnitCandidates` por i
 El generador del workspace y el auditor de originales usan por defecto `2/data/source-corpus-intake/target-registry.json`. El catálogo local contiene únicamente configuración de 30 idiomas y 97 tags, sin textos ni corpus. Así, `prepare:original-intake` y `audit:original-intake` preparan y miden los 194 slots privados sin leer ni necesitar Área 1.
 
 Se mantienen controles de seguridad, procedencia, duplicados, estructura y extracción. Se añadió una prueba de preparación autónoma y preflight vacío que informa 194 slots no recibidos. Esto no crea datos narrativos ni autoriza corpus: la ingesta real continúa en 0 documentos y las puertas siguen cerradas.
+
+## DATA-46 — entrada directa de adquisición de texto multilingüe (2026-12-02)
+
+Se añadió `scripts/observe-source-text.mjs` como punto de entrada ejecutable del paquete Área 2. Recibe texto UTF-8 desde archivo local o `stdin`, valida el código base y el tag de variante contra el catálogo local de 30 idiomas / 97 variantes, consume el perfil ejecutable y llama al observador integrado de superficie. El informe agregado devuelve huella SHA-256, métricas de fuente, grafemas, estructura, unidades, citas, números y puntuación, además de warnings y rangos parciales.
+
+El informe predeterminado no expone superficies del manuscrito; `--include-spans` habilita explícitamente su inclusión. La entrada UTF-8 es estricta y no se normaliza. Se añadió `npm run observe:source-text` y una suite específica para las 30 muestras base, los 97 tags, incompatibilidades de variante, privacidad, decodificación y CLI.
+
+**Límites:** las variantes se validan, pero DATA-46 aplica todavía las reglas del perfil de idioma base, no reglas regionales distintas. Las pruebas usan fixtures sintéticos de QA. El CLI no crea corpus, no autentica autoría y no aprueba recursos. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral permanece 0/30; interpretación BLOQUEADA. La CI del HEAD final debe confirmar typecheck/build y la suite antes de considerar validada esta entrega.

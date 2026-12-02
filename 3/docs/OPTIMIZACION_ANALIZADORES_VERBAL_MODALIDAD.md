@@ -1,0 +1,27 @@
+# Optimización de analizadores de formas verbales y modalidad
+
+**Fecha:** 2026-12-02  
+**Área:** COMPRENSIÓN-30  
+**Módulos:** `multilingual-verbal-form-candidates.ts`, `multilingual-modality-candidates.ts`
+
+## Motivo
+Ambos analizadores inspeccionaban el carácter anterior mediante `Array.from(text.slice(0, offset))` para cada coincidencia. En documentos con muchas coincidencias esto recorría y materializaba repetidamente prefijos completos. La modalidad repetía el patrón también al construir el contexto de cada candidato.
+
+## Cambios
+- Se añadieron lectores de punto de código adyacente (`codePointBefore`, `codePointAt`) con coste constante, preservando offsets UTF-16.
+- Los límites de palabra ya no recorren el prefijo completo en cada coincidencia.
+- La modalidad incorpora límite de 2.000.000 unidades UTF-16.
+- Ambos módulos validan IDs canónicos, longitud máxima de IDs y códigos de idioma mediante `Object.hasOwn`, evitando claves heredadas del prototipo.
+- Se mantienen las etiquetas prudentes: `surface-form-candidate-not-predicate` y `lexical-candidate`. No se infieren predicados ni fuerza modal.
+
+## Regresiones añadidas
+- Offset UTF-16 exacto después de un carácter astral (emoji).
+- Rechazo de documentos sobredimensionados.
+- Rechazo de IDs con espacios exteriores.
+- Rechazo de claves heredadas como `toString` como código de idioma.
+
+## Limitaciones
+La optimización elimina recorridos repetidos del prefijo para límites Unicode; no convierte inventarios superficiales en analizadores morfológicos completos. Siguen pendientes flexión productiva, lematización, desambiguación contextual, alcance modal, identificación de predicados y evaluación con corpus humanos. Los fixtures sintéticos no demuestran comprensión validada de 30 idiomas.
+
+## Validación
+Código y tests publicados en commits separados. La CI remota debe aprobar typecheck/build y las suites antes de considerar cerrada esta tanda.

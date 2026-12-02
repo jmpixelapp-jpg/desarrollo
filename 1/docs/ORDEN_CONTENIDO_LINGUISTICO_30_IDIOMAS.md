@@ -418,3 +418,10 @@ Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-visu
 Se incorporaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes gustativas amargas (té y sensación amarga en la lengua) y 30 dulces (conserva de pera y sensación dulce en la lengua). Cada idioma contiene una muestra de cada tipo. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-gustatory-bitter-sweet-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_GUSTATORY_BITTER_SWEET_60.md`.
 
 Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-gustatory`. Cada fila distingue persona perceptora, expresión y pista gustativa, estímulo y localización corporal. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 360 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-SENSORY-IMAGERY-THERMAL-KINESTHETIC-60 (2026-12-02)
+
+Se incorporaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes térmicas de frío percibido al tocar un pestillo de hierro y 30 imágenes cinestésicas de flexión de rodillas/desplazamiento de peso al balancearse una barca. Cada idioma contiene una muestra por modalidad. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-thermal-kinesthetic-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_THERMAL_KINESTHETIC_60.md`.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-thermal-kinesthetic`. Cada fila anota persona perceptora, expresión y pista sensorial, estímulo y zona corporal. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 360 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

@@ -69,7 +69,7 @@ export function connectNarrativePronounsToEvents(input: {
       typeof input.snapshot.text !== "string" || !Array.isArray(input.references) ||
       input.references.length > 50_000 || !input.signalReport ||
       !Array.isArray(input.signalReport.eventCandidates) ||
-      !input.entityLinkReport || input.entityLinkReport.version !== "0.2.0" || !Array.isArray(input.entityLinkReport.links)) {
+      !input.entityLinkReport || input.entityLinkReport.version !== "0.3.0" || !Array.isArray(input.entityLinkReport.links)) {
     throw new TypeError("Se requiere snapshot y los informes narrativo y evento-entidad válidos.");
   }
   const { snapshot, signalReport, entityLinkReport } = input;

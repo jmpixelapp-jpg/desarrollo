@@ -35,16 +35,16 @@ const SCRIPT_PATTERNS = Object.freeze({
 });
 
 function verifySpan(sentence, span, label) {
-  assert.ok(span && typeof span.text === "string", \`missing \${label}\`);
-  assert.ok(Number.isInteger(span.startUtf16) && Number.isInteger(span.endUtf16), \`invalid offsets: \${label}\`);
-  assert.ok(span.startUtf16 >= 0 && span.startUtf16 < span.endUtf16 && span.endUtf16 <= sentence.length, \`out-of-range: \${label}\`);
-  assert.equal(sentence.slice(span.startUtf16, span.endUtf16), span.text, \`incorrect UTF-16 substring: \${label}\`);
-  assert.equal(span.endUtf16 - span.startUtf16, span.text.length, \`incorrect UTF-16 width: \${label}\`);
+  assert.ok(span && typeof span.text === "string", `missing ${label}`);
+  assert.ok(Number.isInteger(span.startUtf16) && Number.isInteger(span.endUtf16), `invalid offsets: ${label}`);
+  assert.ok(span.startUtf16 >= 0 && span.startUtf16 < span.endUtf16 && span.endUtf16 <= sentence.length, `out-of-range: ${label}`);
+  assert.equal(sentence.slice(span.startUtf16, span.endUtf16), span.text, `incorrect UTF-16 substring: ${label}`);
+  assert.equal(span.endUtf16 - span.startUtf16, span.text.length, `incorrect UTF-16 width: ${label}`);
 }
 function verifyCommon(row) {
   assert.equal(row.schemaVersion, "0.1.0");
   assert.equal(row.batchId, BATCH_ID);
-  assert.ok(BASE_LANGUAGES.includes(row.languageCode), \`unknown language: \${row.languageCode}\`);
+  assert.ok(BASE_LANGUAGES.includes(row.languageCode), `unknown language: ${row.languageCode}`);
   const profile = LANGUAGE_PROFILE[row.languageCode];
   assert.equal(row.languageName, profile[0]);
   assert.equal(row.languageTag, row.languageCode);
@@ -69,7 +69,7 @@ function verifyCommon(row) {
   assert.ok(typeof row.sentence === "string" && row.sentence.trim().length > 5);
   assert.ok(typeof row.analysisNoteEs === "string" && row.analysisNoteEs.length > 10);
   for (const script of profile[1]) {
-    assert.ok(SCRIPT_PATTERNS[script].test(row.sentence), \`\${row.languageCode} sample missing script \${script}\`);
+    assert.ok(SCRIPT_PATTERNS[script].test(row.sentence), `${row.languageCode} sample missing script ${script}`);
   }
 }
 export function validateOwnRelativeComplement60(source) {
@@ -77,7 +77,7 @@ export function validateOwnRelativeComplement60(source) {
   const rows = source.split(/\r?\n/u).filter(Boolean).map((line, index) => {
     let row;
     try { row = JSON.parse(line); }
-    catch (error) { throw new Error(\`invalid JSONL line \${index + 1}: \${String(error)}\`); }
+    catch (error) { throw new Error(`invalid JSONL line ${index + 1}: ${String(error)}`); }
     verifyCommon(row);
     if (row.sampleKind === "relative-clause") {
       verifySpan(row.sentence, row.head, "relative head");
@@ -100,14 +100,14 @@ export function validateOwnRelativeComplement60(source) {
         } else if (row.complementizerPosition === "preposed-or-attached") {
           assert.ok(row.complementizer.startUtf16 >= row.complementClause.startUtf16 && row.complementizer.endUtf16 <= row.complementClause.endUtf16, "preposed/attached complementizer must be inside complement clause");
         } else {
-          assert.fail(\`unknown complementizerPosition: \${row.complementizerPosition}\`);
+          assert.fail(`unknown complementizerPosition: ${row.complementizerPosition}`);
         }
       } else {
         assert.equal(row.complementizerKind, "zero-complementizer");
         assert.equal(row.complementizerPosition, "absent");
       }
     } else {
-      throw new Error(\`unsupported sampleKind: \${row.sampleKind}\`);
+      throw new Error(`unsupported sampleKind: ${row.sampleKind}`);
     }
     return row;
   });
@@ -116,9 +116,9 @@ export function validateOwnRelativeComplement60(source) {
   assert.equal(new Set(rows.map(row => row.sentence)).size, 60, "sentences must be unique");
   for (const code of BASE_LANGUAGES) {
     const group = rows.filter(row => row.languageCode === code);
-    assert.equal(group.length, 2, \`\${code} must have two rows\`);
-    assert.equal(group.filter(row => row.sampleKind === "relative-clause").length, 1, \`\${code} needs one relative clause\`);
-    assert.equal(group.filter(row => row.sampleKind === "clausal-complement").length, 1, \`\${code} needs one clausal complement\`);
+    assert.equal(group.length, 2, `${code} must have two rows`);
+    assert.equal(group.filter(row => row.sampleKind === "relative-clause").length, 1, `${code} needs one relative clause`);
+    assert.equal(group.filter(row => row.sampleKind === "clausal-complement").length, 1, `${code} needs one clausal complement`);
   }
   return rows;
 }

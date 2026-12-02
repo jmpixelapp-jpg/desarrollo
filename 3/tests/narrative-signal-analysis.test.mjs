@@ -127,3 +127,20 @@ test("emits a temporal cue only once when catalogs contain the same marker",()=>
  const cues=result.signals.filter(x=>x.kind==="temporal" && x.value==="与此同时");
  assert.equal(cues.length,1);
 });
+
+
+test("does not mistake apostrophes inside English contractions for dialogue quotes",()=>{
+ const text="Mara didn't leave. 'She went.'";
+ const result=analyzeNarrativeSignals(make("en",text));
+ const dialogue=result.signals.filter(x=>x.kind==="dialogue");
+ assert.equal(dialogue.length,1);
+ assert.equal(dialogue[0].value,"She went.");
+ assert.equal(text.slice(dialogue[0].evidence.start,dialogue[0].evidence.end),dialogue[0].evidence.excerpt);
+});
+
+test("ignores apostrophes inside contractions even when a quoted phrase follows",()=>{
+ const text="He said he wouldn't return. 'Not today.'";
+ const result=analyzeNarrativeSignals(make("en",text));
+ const dialogue=result.signals.filter(x=>x.kind==="dialogue");
+ assert.deepEqual(dialogue.map(x=>x.value),["Not today."]);
+});

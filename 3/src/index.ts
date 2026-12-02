@@ -215,3 +215,5 @@ export * from "./multilingual-dependency-relation-audit.js";
 export * from "./multilingual-clause-relation-audit.js";
 
 export * from "./multilingual-clause-graph-audit.js";
+
+export * from "./multilingual-proposition-entity-bridge.js";

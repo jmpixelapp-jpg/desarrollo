@@ -316,3 +316,12 @@ DATA-73 añade 97 segundas entradas de diario originales de dos párrafos: 30 c�
 El corpus alcanza 1.552 escritos únicos: 480 base y 1.072 regionales, dieciséis por tag; 1.261 literarios y 291 dialogales. El preparador consume once shards, valida dieciséis escritos por tag y calcula `diaryEntryStructure` con 194 entradas, dos por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
 
 **Primer CI DATA-73:** run [46854605128](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46854605128), HEAD `5d6ff0790e78fdcaebd4311ff3f4933021a4c6a1`: build/typecheck Carpeta 2 success; suite **1.033/1.033 pass**; observador DATA-30 **1.552/1.552 completos, 0 parciales, 402.187 unidades, 1.552 textos únicos y 0 mismatches**. La aserción estructural confirmó 194 diarios, dos por tag. El campo compacto `diaryEntries` del log contó solo la primera tanda (97); commit `cd0cf6f0549f1ae1f32dab20b808192c64fc131e` corrigió el filtro a 194 y queda pendiente el CI repetido. Carpeta 3 suite 2.220/2.220 pass e integración 2→3 16/16 pass. El auditor `audit:assistant-corpus` es un piloto separado de 291 textos, no auditoría de los 1.552 escritos DATA-30. G-DATA-30/G-EXTRACT-30 no cambian ni se inicia interpretación.
+
+
+## DATA-74 — tercera carta original para los 97 tags (2026-12-02)
+
+DATA-74 añade 97 terceras cartas originales de dos párrafos: 30 códigos base y 67 variantes regionales. Los géneros nuevos son `original-letter-3` y `original-variant-letter-3`. Cada registro tiene document ID y source ID propios, conserva escritura/dirección/tag del catálogo y no utiliza traducciones ni semillas compartidas.
+
+El corpus alcanza 1.649 escritos únicos: 510 base y 1.139 regionales, diecisiete por tag; 1.358 literarios y 291 dialogales. El preparador consume doce shards, valida diecisiete escritos por tag y calcula `letterStructure` con 291 cartas, tres por cada uno de los 97 tags. Los textos son asistidos por IA, no humanos/no gold y no usan contenido de terceros.
+
+**CI DATA-74:** pendiente de build/typecheck, suite y adquisición completa de 1.649 escritos. No se elevan G-DATA-30/G-EXTRACT-30 ni se inicia interpretación.

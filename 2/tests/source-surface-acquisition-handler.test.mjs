@@ -159,12 +159,19 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
       languageProfile.expectedScripts,
       source.language
     );
-    for (const expectedScript of languageProfile.expectedScripts) {
-      assert.ok(
-        document.observation.languageFit.observedScripts.includes(expectedScript),
-        source.language + ":" + expectedScript
-      );
-    }
+    assert.ok(
+      document.observation.languageFit.observedScripts.some(script =>
+        languageProfile.expectedScripts.includes(script)
+      ),
+      source.language + ": sin evidencia de escritura compatible"
+    );
+    assert.deepEqual(
+      document.observation.languageFit.unexpectedScripts,
+      [],
+      source.language + ": escritura observada fuera del perfil"
+    );
+    assert.equal(document.observation.languageFit.scriptStatus, "consistent");
+    assert.equal(document.observation.languageFit.directionStatus, "consistent");
     assert.equal(document.observation.declaredDirection, languageProfile.expectedDirection);
     assert.equal(document.observation.textUnits.languageProfileId, languageProfile.profileId);
     assert.equal(document.observation.textUnits.strategy, languageProfile.textUnitStrategy);

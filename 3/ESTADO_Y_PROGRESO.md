@@ -812,3 +812,10 @@
 - Commits: motor `4e7c6d8bfd4ab6b0abe8a1f586f4637acc981822`; pruebas `265692bafd56694f791df1c329cddf14e66213d3`; documentación `920e08069bde6b18e88b88e806de0aa6056d2f1e`.
 - No se ejecutó typecheck/build/tests en este entorno; CI debe confirmar el cambio. Los fixtures son sintéticos, no corpus humano ni validación lingüística.
 - Límite: el puente no recibe el snapshot completo y por ello no puede recalcular el fragmento de evidencia contra el texto original; valida coherencia estructural, identidad documental y longitud del span. Resolver con un adaptador de snapshot en la siguiente tarea, sin duplicar el productor de datos.
+
+
+### Compatibilidad del consumidor downstream — versión 0.2.0
+
+- La revisión de consumidores encontró que `multilingual-event-participant-bridge.ts` exigía aún la versión 0.1.0 del puente de dependencias. Se actualizó la comprobación estricta a 0.2.0 y su fixture de integración al mismo contrato.
+- Commits: consumidor `df4fce4b60d8aede70e9db678218702e0c27cbca`; prueba `9a97410ffefa9dd8e1196b8425f3d64abb8cb97f`; documentación `eeab406aacc9bd08d88a6f20b73709e746a289ec`.
+- La CI no ha devuelto ejecuciones ni estados para el commit de pruebas consultado; por tanto, no se declara typecheck, build ni suite aprobados. Revisar workflows tras el HEAD actual.

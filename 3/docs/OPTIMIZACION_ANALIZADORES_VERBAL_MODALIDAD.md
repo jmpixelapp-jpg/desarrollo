@@ -34,3 +34,8 @@ El generador de hipótesis de fragmentos recorría todos los conectores por cada
 ## Índice de contención para pronombres y turnos de diálogo
 
 El puente pronombre-diálogo antes comparaba cada referencia con todos los turnos mediante un filtro lineal, con coste potencial O(referencias × turnos) (límites de entrada: 50.000 × 10.000). Se incorporó un árbol de intervalos centrado para consultar los turnos que contienen un span pronominal; se preserva el orden original de turnos en la salida. El índice solo determina contención textual de spans: no confirma quién pronuncia el pronombre ni resuelve identidad. Se añadió una regresión de 1.200 turnos y 1.200 referencias.
+
+
+## Índice de menciones por oración para enlaces evento-entidad
+
+El enlazador de entidades repetía una búsqueda lineal de oración por cada mención y luego comparaba cada evento con la lista completa de menciones. Ahora ordena las oraciones una vez, localiza la oración de cada mención mediante búsqueda binaria y agrupa las menciones por índice de oración. Cada evento consulta únicamente su grupo, conservando el orden original de las menciones y los criterios conservadores de coaparición. Se añadió una prueba de estrés con 600 oraciones y menciones. No se asignan roles semánticos ni se confirma causalidad o correferencia.

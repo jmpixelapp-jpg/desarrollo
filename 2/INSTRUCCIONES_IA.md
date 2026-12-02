@@ -1,4 +1,14 @@
-## CONTINUIDAD INMEDIATA — DATA-75 (2026-12-02)
+## CONTINUIDAD INMEDIATA — DATA-76 (2026-12-02)
+
+DATA-76 incorpora 97 actas de reunión originales: 30 base y 67 regionales. Cada texto tiene dos párrafos, IDs propios y se redactó directamente para su idioma/tag, sin traducciones reutilizadas ni semilla compartida. Preflight del lote: 97/97 tags, textos e IDs únicos.
+
+El preparador incorpora el decimocuarto shard, añade la familia separada `meeting-minutes-corpus`, exige diecinueve documentos por tag y reporta `meetingMinutesStructure` con 97 actas, una por tag. El corpus queda en 1.843 escritos: 570 base y 1.273 regionales. **CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos en success sobre el commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. Typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración 2→3: success. Las pruebas de adquisición exigen 1.843/1.843 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección.
+
+Procedencia: contenido original del proyecto asistido por IA, no humano/no gold ni certificado dialectalmente, sin terceros. No elevar G-DATA-30/G-EXTRACT-30, no habilitar intake productivo y no iniciar interpretación. Solo trabajar dentro de `2/`; no modificar `1/` ni `3/`.
+
+---
+
+## HISTORIAL RECIENTE — DATA-75 (2026-12-02)
 
 DATA-75 incorpora 97 partes de incidencia originales: 30 base y 67 regionales. Cada texto tiene dos párrafos, IDs propios y se redactó directamente para su idioma/tag; no reutiliza traducciones ni semillas compartidas. Preflight: 97/97 tags, textos e IDs únicos.
 
@@ -8,7 +18,7 @@ Procedencia: contenido original del proyecto asistido por IA, no humano/no gold,
 
 ---
 
-> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-75):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-75 añade un parte de incidencia de dos párrafos por tag; el corpus previsto queda en **1.746 escritos, dieciocho por tag (540 base + 1.206 regionales)**. Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas, dos diarios y un parte. Los textos son originales asistidos por IA, no humanos, no gold ni dialectalmente certificados. No usar terceros, no alterar gates humanos ni tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación. CI DATA-75 confirmado: run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`; compilación, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3 en success. Adquisición integrada: 1.746/1.746 completos, 0 parciales, sin discrepancias de escritura/dirección.
+> **CONTINUIDAD P0 — DATA-30 / ORDEN DEL PROPIETARIO (2026-12-02, DATA-76):** producir y procesar escritos originales directamente en los 30 idiomas y 97 tags. DATA-76 añade un acta de reunión de dos párrafos por tag; el corpus queda en **1.843 escritos, diecinueve por tag (570 base + 1.273 regionales)**. Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas, dos diarios, un parte de incidencia y un acta de reunión. Todo el contenido es asistido por IA, no humano, no gold ni dialectalmente certificado. No usar terceros, no alterar gates humanos ni tocar otras carpetas. Continuar con adquisición, preparación y observación reales; no iniciar interpretación. CI DATA-76 confirmado: runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success en el commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`; 1.843/1.843 completos, 0 parciales, 0 discrepancias de escritura/dirección.
 
 ## HISTORIAL RECIENTE — DATA-74 (2026-12-02)
 

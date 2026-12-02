@@ -33,3 +33,8 @@ Las construcciones conversas no siempre usan verbos diferentes: algunos idiomas 
 ## Límites
 
 Los textos son borradores originales asistidos por IA. Revisión nativa, derechos y privacidad pendientes; no son corpus humano/empírico, no son gold, no están aprobados ni integrados en manifiestos. La validación estructural no certifica equivalencia semántica, naturalidad ni exhaustividad. El lote incrementa únicamente CONTENIDO-30; no modifica DATA-30, RUNTIME-30 ni COMPRENSIÓN-30.
+
+
+## Ajuste de revisión estructural — 2026-12-02
+
+La CI inicial señaló una superposición de subcadena en los dos marcos conversos del registro indonesio: `meminjamkan` contiene la secuencia `meminjam`. Para que las anotaciones no seleccionen un fragmento dentro del predicado equivocado, se sustituyeron por dos expresiones completas y no repetidas: `Mira meminjamkan kunci kuningan kepada Arun` y `Arun meminjam kunci itu dari Mira`. Se recalcularon sus spans UTF-16 y se verificó de nuevo el archivo completo: 60 filas y cero errores de spans. La naturalidad lingüística sigue pendiente de revisión competente.

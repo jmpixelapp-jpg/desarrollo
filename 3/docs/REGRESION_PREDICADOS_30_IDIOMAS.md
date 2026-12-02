@@ -124,3 +124,7 @@ El auditor de transmisión ya no acepta un informe de continuidad solo porque co
 ## Unicidad de identidades locales de personaje
 
 La compilación de contexto de obra rechaza ahora IDs de personaje repetidos dentro de un mismo reporte y colisiones en el identificador compuesto `documentId@revision::characterId`. Como los IDs de origen pueden contener los propios separadores, dos pares distintos de documento/personaje podían producir la misma cadena y quedar confundidos por mapas posteriores. La regresión cubre tanto duplicados locales como una colisión construida entre dos documentos. La corrección no cambia ni normaliza los IDs de origen: falla explícitamente ante la colisión para preservar la trazabilidad.
+
+## Coherencia de índices de impactos por personaje
+
+El contexto de obra valida ahora no solo que los IDs de impacto existan dentro del reporte, sino también que cada referencia fuente corresponda al `sourceCharacterId` del impacto y cada referencia destino a su `targetCharacterId`. Además, los tres índices por personaje deben ser listas de IDs canónicos sin duplicados. Esto evita que un impacto real pero perteneciente a otro personaje se atribuya a la persona equivocada por un índice mal formado. Las pruebas cubren asignación de fuente incorrecta, destino correcto y referencias repetidas. La comprobación valida consistencia entre anotaciones; no demuestra que el impacto narrativo anotado sea semánticamente correcto.

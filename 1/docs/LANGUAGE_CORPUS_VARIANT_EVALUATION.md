@@ -61,3 +61,8 @@ La recuperación por tag cubierto sigue siendo útil, pero debe leerse junto al 
 ## Extensión LNG-003G.1 — evaluación gold de forma ortográfica china
 
 El evaluador de corpus ahora reconoce `zh-Hans` y `zh-Hant` como tags cubiertos y los vincula al idioma base `zh`. Una partición puede medir su recuperación por separado sin extrapolar a etiquetas territoriales. El test integrado declara dos registros gold sintéticos, uno simplificado y otro tradicional, y exige recuperación 2/2. El resultado sigue siendo evaluación de candidatos, no detección de locale ni certificación lingüística.
+
+
+### Integridad de fixture multirregistro — LNG-003G.1b
+
+Cada registro gold del fixture representa un archivo fuente original distinto con digest propio. El manifiesto rechaza reutilizar el mismo `contentSha256` entre documentos diferentes, aunque cada texto canónico tenga su hash correcto. La regresión simplificado/tradicional asigna ahora un SHA-256 de origen independiente a cada documento; no se relaja la validación del manifiesto ni se altera el digest canónico comprobado por el evaluador.

@@ -30,18 +30,18 @@ Este módulo no decide si dos personajes son la misma persona. Solo registra una
 
 `same-entity` no fusiona IDs ni modifica el contexto de obra. `different-entities` no se confunde con `undetermined`. La ausencia de una decisión no equivale a una decisión negativa.
 
-El identificador del revisor y la referencia de revisión son trazabilidad declarada; el módulo no autentica al revisor ni valida el sistema externo de aprobación. La revisión requiere controles editoriales y auditoría fuera de este módulo.
+El origen `human`, el identificador del revisor y la referencia de revisión son declaraciones del productor. El estado de revisión se denomina `human-review-declared`: no autentica al revisor ni certifica el sistema externo de aprobación. El módulo rechaza decisiones duplicadas para el mismo par incluso si se invierte el orden de los personajes. La revisión requiere controles editoriales y auditoría fuera de este módulo.
 
 No se infiere identidad por coincidencia de nombres, descripciones, pronombres, atributos, orden de capítulos o semejanza textual. No se crea continuidad temporal ni causal entre documentos.
 
 ## Pruebas
 
-Cinco grupos de pruebas sintéticas:
+Seis grupos de pruebas sintéticas:
 1. Registro de identidad revisada con evidencia de ambos documentos.
 2. Distinción entre identidad común, entidades distintas e indeterminación.
 3. Rechazo de evidencia que no coincide con el snapshot.
 4. Rechazo de pares del mismo documento y personajes inexistentes.
-5. Rechazo de decisiones duplicadas y snapshots ausentes.
+5. Rechazo de pares duplicados o invertidos y snapshots ausentes.\n6. Rechazo de decisiones cuyo origen no se declara explícitamente como humano.
 
 Los fixtures son sintéticos y estructurales; no constituyen corpus ni validación lingüística humana.
 

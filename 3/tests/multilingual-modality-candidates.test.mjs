@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scanMultilingualModalityCandidates } from "../src/multilingual-modality-candidates.js";
+import { scanMultilingualModalityCandidates } from "../dist/multilingual-modality-candidates.js";
 const fixtureOrigin="synthetic_test";
 const samples=[
 ["en","You must wait.","obligation"],["zh","你必须等待。","obligation"],["es","Debes esperar.","obligation"],["fr","Il doit attendre.","obligation"],["de","Er muss warten.","obligation"],

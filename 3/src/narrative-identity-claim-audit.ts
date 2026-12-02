@@ -52,7 +52,7 @@ function splitsSurrogatePair(text: string, offset: number): boolean {
   return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
 }
 function normalizedValue(value: string): string {
-  return value.normalize("NFC").trim().toLocaleLowerCase("und");
+  return value.normalize("NFC").trim().toLowerCase();
 }
 function validateEvidence(
   evidence: TextEvidence,

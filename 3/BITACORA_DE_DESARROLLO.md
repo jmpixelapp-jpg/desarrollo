@@ -1374,3 +1374,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Implementación: `21b6c90169ca86b55e1551b90a58883ba3d3e463`. La validación CI de este commit está pendiente.
 
 - Corrección posterior a la primera ejecución del recorte: cuando el separador aparece inmediatamente antes del conector (p. ej. `Llegó, porque...`), no existe contenido entre la coma y el conector. En ese caso se conserva la frase anterior a la coma como fragmento izquierdo; si sí hay contenido tras el separador, se prefiere ese tramo. Commit `9a538cf2201ccf3cb8de0b4fc18d77653cc873b6`. La regresión detectó y guió este ajuste; CI pendiente.
+
+
+## 2026-12-02 — identificadores sin colisiones en parejas de pistas proposicionales
+
+- El auditor de coocurrencia negación–modalidad construía `pairId` concatenando tres identificadores con `:`. Como los identificadores admiten ese carácter, dos tuplas distintas podían producir la misma cadena.
+- Se sustituyó la concatenación por serialización de tupla con `JSON.stringify([propositionId, negationLinkId, modalityLinkId])`, que conserva los límites de cada componente.
+- Se añadió una regresión que usa un `propositionId` con separador y comprueba unicidad y recuperación de los tres componentes.
+- Commits: implementación `1147d714a2e1e45f095b085384a8776ecfe2cf47`; prueba `1fddb856d68042af787d41d2a7622989b41e221b`.
+- La modificación está en la rama del PR #88. La suite local/remota para estos commits aún no se ha observado; no se declara validación hasta comprobar CI.

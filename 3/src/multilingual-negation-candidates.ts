@@ -74,7 +74,8 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
    const contextSignal=sentenceInitial&&discoursePunctuation?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
    const before=Array.from(snapshot.text.slice(0,start)).at(-1),after=Array.from(snapshot.text.slice(end))[0];
-   const matchContext=(!isWordLike(before)||!isWordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
+   const isDeclaredPrefix=(language==="cs"&&form==="ne")||(language==="ko"&&form==="않");
+   const matchContext=(isDeclaredPrefix&&!isWordLike(before)&&isWordLike(after))||(!isWordLike(before)&&!isWordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,matchContext,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
   }
  }

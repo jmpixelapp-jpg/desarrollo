@@ -111,3 +111,8 @@ La comparación de inventarios generó nuevas regresiones sintéticas: danés `m
 ## Homógrafos no modales conocidos
 
 El detector modal añade `lexicalContextRisk`. En el inventario inglés marca `can`, `may` y `must` como `known-nonmodal-homograph-possible`, porque pueden aparecer también como sustantivos u otros usos no modales. No interpreta el contexto ni elige una lectura: el candidato permanece léxico y requiere revisión. Las demás formas reciben `no-specific-homograph-flag`, que significa únicamente que no hay una regla específica implementada, no que estén libres de ambigüedad. El linker propaga la marca. Las pruebas son sintéticas y no equivalen a evaluación lingüística humana.
+
+
+## Corrección de integración de `lexicalContextRisk`
+
+Una auditoría posterior detectó y corrigió dos omisiones: el mapa inglés de homógrafos ahora está declarado en el detector, y el linker copia `lexicalContextRisk` a cada enlace emitido. Las pruebas existentes incluyen comprobaciones para `can`, `may`, `must` y para la propagación de `can`. Estas pruebas están escritas pero no se han ejecutado en este entorno.

@@ -6,7 +6,7 @@ Verificar que el puente `bridgeMultilingualVerbalCandidatesToFrames` conserva la
 
 ## Cobertura añadida
 
-Las pruebas `tests/multilingual-verb-frame-bridge-30-languages.test.mjs`, `tests/multilingual-dependency-relation-audit-30-languages.test.mjs` y `tests/multilingual-event-frame-concordance-30-languages.test.mjs` contienen ejemplos sintéticos por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
+Las pruebas `tests/multilingual-verb-frame-bridge-30-languages.test.mjs`, `tests/multilingual-dependency-relation-audit-30-languages.test.mjs` , `tests/multilingual-event-frame-concordance-30-languages.test.mjs` contienen ejemplos sintéticos por código: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta.
 
 Comprueba:
 - que el inventario superficial encuentre el lexema de prueba y el puente produzca una coincidencia exacta de span;
@@ -16,6 +16,8 @@ Comprueba:
 - que rol semántico, función sintáctica y voz permanezcan como dimensiones independientes;
 - que participantes de evento y marco proposicional solo concuerden con el mismo propositionId y el mismo span exacto;
 - que los spans distintos permanezcan sin emparejar y se contabilicen para revisión.
+
+La prueba `tests/multilingual-proposition-operator-audit.test.mjs` también comprueba que una pista contenida en alcances proposicionales explícitos solapados se conserve asociada a ambos, sin fingir que el sistema ha resuelto cuál es el alcance correcto. Las combinaciones negación-modalidad siguen siendo coocurrencias, no relaciones semánticas.
 - que ninguna coincidencia sintética se contabilice como anotación humana;
 - que el estado del puente siga siendo `annotation-alignment-only-not-predicate-validation`.
 
@@ -47,4 +49,4 @@ Para elevar la cobertura a comprensión evaluada hacen falta textos de origen, a
 
 ## Estado de ejecución
 
-Las tres pruebas se han añadido al repositorio, pero no se declaran ejecutadas ni aprobadas hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.
+Las cuatro pruebas se han añadido al repositorio, pero no se declaran ejecutadas ni aprobadas hasta que una ejecución real de `npm test` en CI o en un entorno Node compatible confirme el resultado.

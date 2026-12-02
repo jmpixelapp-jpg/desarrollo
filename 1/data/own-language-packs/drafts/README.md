@@ -460,3 +460,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754: 
 ## DATA-80 — Litotes y circunloquio eufemístico (2026-12-02)
 
 `own-original-litotes-euphemism-60-v0.1.0.jsonl` añade 60 borradores originales en los 30 idiomas base: 30 litotes y 30 circunloquios eufemísticos sobre la muerte. Incluye spans UTF-16 de oración completa y metadatos de revisión cultural; permanece fuera de manifiestos y paquetes activos. Ver `docs/OWN_ORIGINAL_LITOTES_EUPHEMISM_60.md`; comando `npm run verify:litotes-euphemism`.
+
+
+## DATA-81 — Contraste de registro formal/informal (2026-12-02)
+
+`own-original-register-contrast-60-v0.1.0.jsonl` añade 60 borradores originales en los 30 idiomas base: una petición formal/deferente y otra informal/familiar para la misma situación por idioma. Incluye spans UTF-16 y revisión sociolingüística pendiente; no presupone una oposición binaria universal ni se integra en paquetes activos. Ver `docs/OWN_ORIGINAL_REGISTER_CONTRAST_60.md`; comando `npm run verify:register-contrast`.

@@ -1,4 +1,5 @@
 import type { NarrativeEventCandidate, NarrativeSignalReport, NarrativeSignal } from "./narrative-signal-analysis.js";
+import { NARRATIVE_SIMULTANEOUS_MARKERS } from "./narrative-signal-analysis.js";
 
 export const NARRATIVE_TEMPORAL_RELATION_CANDIDATES_VERSION = "0.1.0" as const;
 export type NarrativeTemporalRelation =
@@ -38,37 +39,7 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "затем","потом","それから","然后","ثم","پھر","फिर","তারপর","sonra","potem",
     "sedan","då","apoi","poté","ต่อมา","பிறகு"
   ]),
-  simultaneous: Object.freeze([
-    "meanwhile","at the same time",
-    "mientras tanto","al mismo tiempo","simultáneamente",
-    "pendant ce temps","en même temps","simultanément",
-    "währenddessen","gleichzeitig","zur gleichen zeit",
-    "тем временем","одновременно","в то же время",
-    "同時に","その間に","与此同时","同时",
-    "في الوقت نفسه","في نفس الوقت","بالتزامن",
-    "그동안","동시에",
-    "ondertussen","tegelijkertijd","op hetzelfde moment",
-    "इस बीच","उसी समय","एक ही समय पर",
-    "এদিকে","একই সময়ে",
-    "اسی دوران","اسی وقت","ایک ہی وقت میں",
-    "bu sırada","aynı zamanda","eşzamanlı olarak",
-    "w międzyczasie","w tym samym czasie","jednocześnie",
-    "under tiden","samtidigt",
-    "در همین حال","همزمان","در همان زمان",
-    "sementara itu","pada saat yang sama","bersamaan",
-    "trong khi đó","cùng lúc","đồng thời",
-    "εν τω μεταξύ","ταυτόχρονα","την ίδια στιγμή",
-    "בינתיים","באותו זמן","במקביל",
-    "тим часом","одночасно","у той самий час",
-    "între timp","în același timp","simultan",
-    "mezitím","současně","ve stejnou dobu",
-    "ในขณะเดียวกัน","พร้อมกัน","ระหว่างนั้น","ในเวลาเดียวกัน",
-    "imens","samtidig","på samme tid",
-    "i mellomtiden","samtidig","på samme tid",
-    "இதற்கிடையில்","அதே நேரத்தில்","ஒரே நேரத்தில்",
-    "enquanto isso","ao mesmo tempo","simultaneamente",
-    "nel frattempo","allo stesso tempo","contemporaneamente"
-  ]),
+  simultaneous: Object.freeze([...new Set(Object.values(NARRATIVE_SIMULTANEOUS_MARKERS).flat())]),
   unresolved: Object.freeze([])
 });
 

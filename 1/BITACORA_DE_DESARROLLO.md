@@ -2081,3 +2081,18 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Corrección de calidad:** se sustituyeron notas explicativas en inglés por notas `analysisNoteEs` en español y se volvió a verificar la versión actualizada. No se alteraron las oraciones ni los offsets.
 
 **Límites:** borradores IA, no corpus humano/empírico ni gold; revisión nativa, derechos y privacidad pendientes; no se modificaron manifiestos o runtime. No se ejecutaron typecheck/build/CI al no haber cambios de código.
+
+
+## 2026-12-01 — OWN-BASE-VOICE-MODALITY-60
+
+- **Objetivo:** añadir ejemplos originales de voz/diátesis y modalidad para los 30 idiomas base, sin traducir desde una lengua pivote ni usar textos/datasets de terceros.
+- **Archivo:** `data/own-language-packs/drafts/own-original-voice-modality-60-v0.1.0.jsonl`.
+- **Ficha:** `docs/OWN_ORIGINAL_VOICE_MODALITY_60.md`.
+- **Contenido:** 30 construcciones pasivas candidatas y 30 construcciones de obligación/necesidad, dos por idioma; se anotan paciente, agente, partes del predicado, marcadores, expresión modal y alcance.
+- **Verificación publicada:** recuperación desde GitHub `main`; 60 JSONL parseables, 60 IDs únicos, 30 idiomas, 30 registros por clase, cero errores en spans UTF-16 o metadatos; 78.839 bytes UTF-8; SHA-256 `0b4ebbbe0608ca5d3642520230228fccbb25b9a25fd3284747065b41b818027b`.
+- **Correcciones realizadas antes del cierre:** separar auxiliar/predicado discontinuo en noruego y ajustar la estructura paciente-agente de la muestra pasiva urdu; después se volvió a recuperar y validar el archivo.
+- **Commit final de datos:** `782699b9bd1e5b1b8775b39f31cd5b66d5436f1f`. Commit de la ficha: `19d9343ac14ad9f9e615d6392b5c98240ec9c233`.
+- **Estado:** borradores originales asistidos; revisión lingüística por hablantes competentes, derechos y privacidad pendientes; no corpus empírico, no gold, no integración en manifiestos.
+- **Pruebas:** validación estructural de datos, cobertura, unicidad, offsets, procedencia y SHA-256 ejecutada sobre el archivo publicado. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
+
+**Continuidad prioritaria:** producir el siguiente lote de 60 registros: aspecto verbal y referencia temporal, con un ejemplo de cada clase por idioma base.

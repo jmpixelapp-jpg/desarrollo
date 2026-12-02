@@ -63,7 +63,8 @@
     "verify:meronymy-material-composition": "node scripts/verify-own-meronymy-material-composition-60.mjs",
     "verify:recipient-benefactive": "node scripts/verify-own-recipient-benefactive-60.mjs",
     "verify:emotional-experiencer-stimulus": "node scripts/verify-own-emotional-experiencer-stimulus-60.mjs",
-    "verify:vocative-direct-quotation": "node scripts/verify-own-vocative-direct-quotation-60.mjs"
+    "verify:vocative-direct-quotation": "node scripts/verify-own-vocative-direct-quotation-60.mjs",
+    "verify:apology-gratitude": "node scripts/verify-own-apology-gratitude-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

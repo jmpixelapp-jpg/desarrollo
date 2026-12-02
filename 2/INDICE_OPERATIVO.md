@@ -81,3 +81,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): distribución por los 30 códigos base.
 - Ejecutar: `npm --prefix 2 run prepare:written-corpus-30`.
 - Siguiente prioridad: escritos originales independientes para los 97 tags regionales y mayor variedad de longitudes y géneros. No reetiquetar ni traducir escritos base para simular variantes.
+
+
+
+## DATA-55 — escritos originales para 97 tags
+- [Ficha DATA-55](docs/DATA_55_INDEPENDENT_VARIANT_WRITINGS_97.md): 67 muestras nuevas e independientes para los tags regionales adicionales.
+- [Matriz por tag](docs/MATRIZ_COBERTURA_30_IDIOMAS.md): 97 tags, número de documentos y clasificación de cada muestra.
+- Corpus total: 187 escritos únicos (120 base + 67 variantes).
+- CI: 187/187 completos, 32.670 unidades, 0 parciales, 0 mismatch de escritura/dirección, Área 2 1.021/1.021 tests pass.
+- Límite: muestra presente y procesada, no dialecto certificado. Siguiente paso: más géneros, longitudes y registros por variante.

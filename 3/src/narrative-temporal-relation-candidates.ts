@@ -8,6 +8,10 @@ export interface NarrativeTemporalRelationCandidate {
   readonly id: string;
   /** El acontecimiento previo usado como referencia local; no implica orden absoluto. */
   readonly referenceEventId: string;
+  /** Todos los acontecimientos anteriores que compiten como referencia local. */
+  readonly referenceEventCandidateIds: readonly string[];
+  /** La unicidad se refiere solo al contexto previo visible, no a resolución semántica global. */
+  readonly referenceSelectionStatus: "unique" | "ambiguous";
   /** El acontecimiento de la oración que contiene el marcador temporal. */
   readonly currentEventId: string;
   readonly relation: NarrativeTemporalRelation;
@@ -292,6 +296,8 @@ export function identifyNarrativeTemporalRelationCandidates(
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
       referenceEventId: prior.id,
+      referenceEventCandidateIds: Object.freeze(precedingEvents.map(event => event.id)),
+      referenceSelectionStatus: competingReferenceEvents ? "ambiguous" : "unique",
       currentEventId: current.id,
       relation,
       status: isAmbiguous ? "ambiguous" : "candidate",
@@ -308,7 +314,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     limitations: Object.freeze([
       "Solo se proponen relaciones cuando un marcador temporal explícito aparece en una oración con acontecimiento candidato y existe un acontecimiento anterior en el texto.",
       "unresolvedCueCount cuenta marcadores sin relación interpretable; ambiguousRelationCount cuenta relaciones emitidas que conservan una referencia o etiqueta tentativa, pero no alcanzan estado candidate.",
-      "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología. Si existen varios acontecimientos previos, el más cercano se conserva solo como referencia provisional y la relación queda ambigua.",
+      "La referencia al acontecimiento anterior es local y heurística; el marcador puede referirse a otro pasaje, capítulo, recuerdo o cronología. Se exponen todos los acontecimientos previos como candidatos; si hay varios, el más cercano se conserva solo como referencia provisional y la relación queda ambigua.",
       "Los marcadores ambiguos o con más de una lectura se conservan como unresolved y no se convierten en orden confirmado.",
       "La presencia de negación en cualquiera de los dos acontecimientos mantiene la relación temporal como ambigua; no se interpreta automáticamente el alcance de la negación.",
       "Si el acontecimiento previo o actual es ambiguo, hipotético, modal o interrogativo, la relación temporal nunca recibe estado candidate; se conserva como ambigua sin afirmar la ocurrencia de ninguno de los predicados.",

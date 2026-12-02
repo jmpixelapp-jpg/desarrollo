@@ -1,3 +1,9 @@
+## ESTADO DATA-78.2 — CI VERDE (2026-12-02)
+
+Importador Common Voice multi-locale publicado y validado en CI Área 2→3 run `46874863456`: Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16; typecheck/build y QA success. Para ejecutar con paquetes CC0 reales, descarga locales v27.0 desde Mozilla Data Collective y ejecuta `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El reporte lista exactos idiomas y tags presentes/faltantes. Los tests usan fixtures propios; no declarar ingestión real ni entrenamiento hasta ejecutar ese comando localmente.
+
+---
+
 ## DATA-78.2 — IMPORTACIÓN COMMON VOICE MULTIIDIOMA (2026-12-02)
 
 Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. Descarga del Mozilla Data Collective los paquetes CC0 Scripted Speech v27.0 de los locales disponibles y extrae las carpetas (ej. `cv-corpus-27.0-.../en/validated.tsv`, `.../pt-BR/validated.tsv`). El escáner descubre archivos por tag de carpeta; no sigue symlinks. Solo toma `sentence`, descarta IDs/rutas/audio/demografía, calcula SHA-256 por fichero, prepara JSONL y perfiles en el workspace privado, informa 30 idiomas/97 tags presentes/faltantes y no inventa tags regionales. El CI prueba el descubrimiento/parser con fixtures técnicos propios; no se declara ingestión real hasta ejecutar sobre archivos reales.

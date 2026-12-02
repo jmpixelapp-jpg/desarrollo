@@ -3419,3 +3419,12 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - El informe enumera fuentes con hash/bytes, tags presentes y faltantes (30/97), distribución por idioma/licencia y estado provisional de entrenamiento. No eleva DATA-30/gates.
 - Pruebas añadidas con locales `en` y `pt-BR`, ignorar locale no admitido y comprobar separación de duplicados por tag.
 - No se afirma importación real hasta ejecutar con archivos CC0 descargados de Mozilla Data Collective.
+
+
+## 2026-12-02 — DATA-78.2: Common Voice multiidioma validado por CI
+
+- Commit probado: `f93e095a18eff1bb10301854a1b25fcdcc6386c5`.
+- CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): **success**. Typecheck/build Área 2/3: success; suite Área 2 **1.051/1.051 pass**; auditoría QA 30/97: success; suite Área 3 **2.243/2.243 pass**; integración real 2→3 **16/16 pass**.
+- Pruebas agregadas verifican descubrimiento de `validated.tsv` por locale, omisión de carpetas no reconocidas y deduplicación por `languageTag`, preservando la misma frase en idiomas/tags distintos.
+- Estado de datos externos: código y parser validados; no se afirma aún que los paquetes CC0 reales de Common Voice se hayan descargado ni que haya un entrenamiento externo real. El importador requiere que el usuario descargue los archivos v27.0 desde Mozilla Data Collective y los sitúe bajo el directorio local de entrada.
+- Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El informe privado registra cada archivo por hash y recuentos de idiomas/tags presentes y faltantes.

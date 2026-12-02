@@ -74,3 +74,6 @@ DATA-78.1 CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarro
 
 
 Para preparar Common Voice en varios idiomas de una sola vez, descarga los paquetes CC0 Scripted Speech v27.0 desde Mozilla Data Collective, extrae las carpetas de locale y ejecuta `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El informe mide los locales que realmente existen y lista los idiomas/tags faltantes.
+
+
+DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16, typecheck/build y QA success. Código de importación multi-locale validado; datos externos reales pendientes de descarga a la carpeta local indicada.

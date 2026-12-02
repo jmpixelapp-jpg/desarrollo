@@ -74,3 +74,8 @@ npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-di
 ```
 
 El escáner recorre directorios sin seguir enlaces simbólicos, toma solo `validated.tsv` bajo carpetas cuyo locale coincide con el catálogo de Área 2, conserva exclusivamente `sentence` y descarta IDs, rutas de audio y datos demográficos. Informa los idiomas y tags realmente presentes y los faltantes entre 30 idiomas/97 tags; no infiere regionales. El JSONL y los perfiles resultantes quedan privados en `.private-training-corpus/mozilla-common-voice/v27.0-multi/`.
+
+
+## DATA-78.2 — CI del importador Common Voice multiidioma
+
+CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456), SHA `f93e095a18eff1bb10301854a1b25fcdcc6386c5`: success. Typecheck/build Área 2/3; Área 2 **1.051/1.051 pass**; QA 30/97 success; Área 3 **2.243/2.243 pass**; integración 2→3 **16/16 pass**. La suite valida scanner multi-locale, filtro de locale desconocido y deduplicación independiente por tag. No se declara descarga/entrenamiento con corpus real; requiere colocar los paquetes oficiales CC0 en la carpeta local indicada.

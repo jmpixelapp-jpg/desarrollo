@@ -138,7 +138,9 @@
     "acquire:tatoeba": "node scripts/acquire-tatoeba-corpus.mjs",
     "audit:tatoeba": "node scripts/audit-tatoeba-corpus.mjs",
     "verify:tatoeba-intake": "node --test tests/tatoeba-corpus-acquisition.test.mjs",
-    "verify:tatoeba-regression": "node --test tests/tatoeba-corpus-regression.test.mjs"
+    "verify:tatoeba-regression": "node --test tests/tatoeba-corpus-regression.test.mjs",
+    "import:common-voice": "node scripts/import-common-voice-transcripts.mjs",
+    "verify:common-voice-import": "node --test tests/common-voice-transcript-import.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

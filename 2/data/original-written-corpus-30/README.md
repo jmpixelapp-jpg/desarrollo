@@ -2,7 +2,7 @@
 
 ## Contenido DATA-67: 970 escritos únicos
 
-El lote cubre los **97 tags del catálogo**, con nueve escritos por tag:
+El lote cubre los **97 tags del catálogo**, con diez escritos por tag:
 
 - 30 idiomas base × 10 documentos = 300 documentos.
 - 67 variantes regionales × 10 documentos = 670 documentos.

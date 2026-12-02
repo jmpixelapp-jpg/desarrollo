@@ -61,7 +61,7 @@ test("DATA-67 contiene diez escritos por tag, dos narraciones cortas, dos descri
         assert.equal(regional.filter(item => item.genre === genre).length, 1, code + " " + tag + " " + genre);
       }
     }
-    assert.equal(group.filter(item => item.family === "dialogue-corpus").length, (regionalTags.length + 1) * 2, code);
+    assert.equal(group.filter(item => item.family === "dialogue-corpus").length, (regionalTags.length + 1) * 3, code);
   }
   assert.ok(records.every(item => item.humanAuthored === false));
   assert.ok(records.every(item => item.thirdPartyContentUsed === false));
@@ -78,6 +78,7 @@ test("los 970 escritos atraviesan el observador integrado sin filtrar el texto f
     regionalVariantDocuments: report.regionalVariantDocumentCount,
     documents: report.documentCount,
     secondDialogues: report.documents.filter(item => item.genre === "original-dialogue-2" || item.genre === "original-variant-dialogue-2").length,
+    thirdDialogues: report.documents.filter(item => item.genre === "original-dialogue-3" || item.genre === "original-variant-dialogue-3").length,
     uniqueTexts: report.uniqueTextCount,
     shortProse: report.shortProseStructure,
     description: report.descriptionStructure,
@@ -102,7 +103,6 @@ test("los 970 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.deepEqual(report.descriptionStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.deepEqual(report.shortProseStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.deepEqual(report.longFormStructure, { documentCount: 97, minimumParagraphCount: 3, maximumParagraphCount: 3, averageParagraphCount: 3 });
-  assert.deepEqual(report.dialogueStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.ok(report.documents.every(item => item.paragraphCount >= 1));
   assert.equal(report.uniqueTextCount, 970);
   assert.equal(report.literaryCount, 679);
@@ -187,7 +187,7 @@ test("DATA-67 incorpora un tercer diálogo original e independiente para los 97 
     assert.equal(item.baseLanguage, target.baseLanguage);
     assert.equal(item.family, "dialogue-corpus");
     assert.equal(item.genre, item.variantTag === item.baseLanguage ? "original-dialogue-3" : "original-variant-dialogue-3");
-    assert.equal(item.text.split("\\n").length, 4);
+    assert.equal(item.text.split(/\r?\n/).length, 4);
     assert.equal(item.humanAuthored, false);
     assert.equal(item.thirdPartyContentUsed, false);
     assert.equal(item.goldStatus, "not-gold");

@@ -262,3 +262,34 @@ test("keeps a single explicit predicate as an event candidate",()=>{
  assert.equal(report.sentences[0].interpretation,"event-candidate");
  assert.equal(report.eventCandidates[0].status,"candidate");
 });
+
+
+test("marks a predicate in a negated sentence ambiguous instead of affirming the event",()=>{
+ const negative=analyzeNarrativeSignals({
+  requestId:"negated-predicate",
+  snapshot:{projectId:"synthetic",documentId:"negated-event",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara never opened the door."}
+ });
+ assert.equal(negative.sentences[0].interpretation,"ambiguous");
+ assert.equal(negative.eventCandidates.length,1);
+ assert.equal(negative.eventCandidates[0].status,"ambiguous");
+ assert.equal(negative.eventCandidates[0].negationSignals[0].value,"never");
+
+ const positive=analyzeNarrativeSignals({
+  requestId:"affirmed-predicate",
+  snapshot:{projectId:"synthetic",documentId:"affirmed-event",revision:1,language:"en",sourceFormat:"txt",
+   text:"Mara opened the door."}
+ });
+ assert.equal(positive.sentences[0].interpretation,"event-candidate");
+ assert.equal(positive.eventCandidates[0].status,"candidate");
+});
+
+test("does not claim the syntactic scope of sentence-level negation",()=>{
+ const report=analyzeNarrativeSignals({
+  requestId:"negation-scope",
+  snapshot:{projectId:"synthetic",documentId:"negation-scope",revision:1,language:"es",sourceFormat:"txt",
+   text:"Mara no dijo que Leo salió."}
+ });
+ assert.equal(report.eventCandidates[0].status,"ambiguous");
+ assert.ok(report.limitations.some(x=>x.includes("alcance sintáctico")));
+});

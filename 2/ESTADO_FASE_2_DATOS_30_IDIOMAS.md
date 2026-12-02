@@ -29,3 +29,13 @@ Los textos que cree el proyecto directamente en cada idioma son **datos original
 5. Acreditar autoría, titularidad, permisos, privacidad, revisión competente, anotación y evaluación antes de incrementar G-DATA-30 o G-EXTRACT-30.
 
 No se marca la fase como iniciada/cerrada por el mero hecho de que existan scripts o pilotos de QA anteriores.
+
+## DATA-47 — importación local de corpus original JSONL
+
+La versión 0.12.98 añade `ingest:source-corpus-jsonl`. Área 2 dispone ahora de dos vías ejecutables complementarias: (1) observación directa de un archivo de texto individual para diagnóstico de señales (DATA-46), y (2) importación de lotes JSONL con metadatos originales completos, hashes, comprobación de idioma/variante y recibos por documento (DATA-47).
+
+La segunda ruta consume recursos authored por el proyecto y exige referencias de titularidad, derechos y privacidad aprobados por el responsable del proyecto. No crea esas aprobaciones. El recurso puede permanecer `pending`; el informe revela el estado. Esta ruta no autentica identidades ni firmas; la garantía es `caller-attested-not-authenticated`. La familia gold-evaluation queda fuera del CLI y conserva su flujo de revisión/adjudicación.
+
+Se han añadido fixtures de QA de los 30 idiomas y pruebas del CLI. Su resultado no cuenta como corpus humano, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea interpretación.
+
+**Prioridad inmediata:** usar el intake local con documentos originales propios reales, empezar por uno o más idiomas y cerrar todas las advertencias estructurales; luego ampliar a las otras variantes del mismo idioma, sin traducir una única semilla. Repetir por los 30 idiomas; exigir revisión auténtica por variante antes de subir gates.

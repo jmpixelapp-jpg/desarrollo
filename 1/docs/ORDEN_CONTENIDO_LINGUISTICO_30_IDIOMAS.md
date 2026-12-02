@@ -139,3 +139,14 @@ Se añadieron 60 registros en `data/own-language-packs/drafts/own-original-spati
 Se añadieron verificador, pruebas y comando `npm run verify:spatial-path`. La prevalidación de generación comprobó cobertura e offsets. El workflow y las pruebas Node deben confirmarse; los registros siguen como borradores IA, con revisión nativa/derechos/privacidad pendientes, no corpus humano, no gold y sin integración.
 
 **Siguiente trabajo:** 60 ejemplos originales de cláusulas relativas y completivas.
+
+
+## Entrega — OWN-BASE-DIRECTIVES-REQUESTS-60 (2026-12-02)
+
+Se incorporaron 60 enunciados originales asistidos por IA en los 30 idiomas base: 30 directivas/imperativos y 30 peticiones corteses, exactamente dos registros por idioma. Archivo: `data/own-language-packs/drafts/own-original-directives-requests-60-v0.1.0.jsonl`. Se marcaron la expresión directiva o la fórmula de petición y la oración completa mediante offsets UTF-16; se mantuvieron escritura, dirección, procedencia y estados de revisión.
+
+Verificación estructural inicial sobre el archivo recuperado desde `main`: 60 filas, 60 IDs únicos, 60 oraciones únicas, cobertura 30/30, 30 directivas, 30 peticiones, 8 filas RTL, cero errores en spans de expresión/oración. El validador ejecutable y test de regresión están añadidos; la ejecución CI queda pendiente de su workflow.
+
+Es borrador original asistido por IA; revisión nativa, derechos y privacidad pendientes. No corpus humano, no corpus empírico, no gold, no traducción profesional, no integración a manifiestos.
+
+**Siguiente lote propuesto:** 30 construcciones concesivas/contrastivas y 30 construcciones finales/de propósito, con dos registros por idioma base, tras comprobar que no existan duplicados en el inventario.

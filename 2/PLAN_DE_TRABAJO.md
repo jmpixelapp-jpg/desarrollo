@@ -1567,3 +1567,16 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Confirmar typecheck/build de Área 2, suite y auditoría QA: run #46836175508, 1.025/1.025 pruebas pass; 776/776 escritos completos, 0 parciales, 188.640 unidades, 0 discrepancias de escritura/dirección, dos descripciones en 97/97 tags.
 
 **Siguiente tarea:** crear una segunda carta original e independiente para los 97 tags y procesarla. La interpretación permanece bloqueada.
+
+## DATA-66 — segunda carta por cada tag (2026-12-02)
+
+- [x] Componer 97 cartas originales independientes, una por tag (30 base + 67 regionales), sin reutilizar una plantilla de contenido ni traducir una carta común.
+- [x] Añadir el cuarto shard JSONL con IDs y source IDs únicos.
+- [x] Actualizar el corpus a nueve documentos por tag: 873 total (270 base + 603 regionales).
+- [x] Conectar el cuarto shard al preparador y exigir dos cartas en 97/97 tags.
+- [x] Añadir `letterStructure` para medir 194 cartas y dos por tag.
+- [x] Ampliar las pruebas para cobertura, unicidad, procedencia y adquisición integrada.
+- [x] Actualizar manifiesto, versión del paquete e instrucciones.
+- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición DATA-66 por GitHub Actions.
+
+**Siguiente tarea tras CI:** crear un tercer diálogo original e independiente en cada uno de los 97 tags y procesarlo. No iniciar interpretación.

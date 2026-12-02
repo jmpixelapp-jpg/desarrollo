@@ -1,12 +1,12 @@
-# CONTINUIDAD VIGENTE DATA-60 — PROFUNDIDAD DE LAS 97 NARRACIONES (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-61 — DOS DIÁLOGOS POR CADA TAG (2026-12-02)
 
 **Orden del propietario:** producir escritos originales en los 30 idiomas y sus 97 tags, procesarlos en el programa y avanzar sin esperar textos humanos certificados. Mantener procedencia AI-assisted original, sin falsear autoría humana/gold.
 
-**Entrega vigente en datos/código:** 485 escritos únicos; cinco por cada tag del catálogo. Los 30 códigos base tienen 150 documentos (cinco géneros cada uno) y las 67 variantes regionales tienen 335 (cinco géneros cada una). DATA-58 añadió narración larga para los códigos base; DATA-59 añade narración extendida independiente a las 67 variantes. Ver `docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md`.
+**Entrega vigente en datos/código:** 582 escritos únicos; seis por cada tag del catálogo. Los 30 códigos base tienen 180 documentos y las 67 variantes regionales tienen 402. Cada tag tiene cuatro piezas literarias y dos diálogos propios; las 97 narraciones largas tienen tres párrafos. Ver `docs/DATA_61_SECOND_DIALOGUE_97_TAGS.md`.
 
 **Siguiente prioridad ejecutable:**
-1. CI DATA-60 ya confirmó 485/485 completos, 0 parciales y 1.021/1.021 tests pass en Área 2; conservar el fallo independiente de build de Área 3 como externo al alcance.
-2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos en cada una de las 30 escrituras.
+1. CI DATA-60 confirmó 485/485 completos y 1.021/1.021 pruebas pass en Área 2. DATA-61 amplía el corpus a 582; ejecutar y documentar CI 0.26.0 antes de declarar 582/582 adquiridos.
+2. Ejecutar pruebas adversariales con presupuestos reducidos por capa y verificar offsets UTF-16, colas y parciales explícitos en las 30 escrituras y en todos los 97 tags.
 3. Añadir varias piezas por género y tag para aumentar diversidad de estructura, registro y longitud; no confundir una muestra con cobertura exhaustiva.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.

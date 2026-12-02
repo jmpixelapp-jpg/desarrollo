@@ -90,3 +90,17 @@ test("rejects foreign evidence, duplicate IDs and malformed identity lists", () 
     snapshot, references: [reference(snapshot)], descriptiveReferences: [mismatch]
   }), /entityIds\/status/u);
 });
+
+test("rejects descriptive profile evidence attributed to another project", () => {
+  const snapshot = makeSnapshot("es");
+  const foreignProfile = {
+    ...descriptive(snapshot),
+    candidates: descriptive(snapshot).candidates.map(candidate => ({
+      ...candidate,
+      profileEvidence: { ...candidate.profileEvidence, projectId: "foreign-project" }
+    }))
+  };
+  assert.throws(() => connectPronounsToDescriptiveContext({
+    snapshot, references: [reference(snapshot)], descriptiveReferences: [foreignProfile]
+  }), /procedencia estructural/u);
+});

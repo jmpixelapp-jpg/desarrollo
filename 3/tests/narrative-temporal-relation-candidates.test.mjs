@@ -414,3 +414,13 @@ test("retains candidate temporal links when both events are affirmative candidat
  assert.equal(result.relations[0].relation,"after");
  assert.equal(result.relations[0].status,"candidate");
 });
+
+test("does not present the nearest prior event as an unambiguous reference when several compete",()=>{
+ const report=analyze("Mara opened the door. Leo closed the window. Later, Mara left.","en");
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ assert.equal(result.relations[0].relation,"after");
+ assert.equal(result.relations[0].referenceEventEvidence.excerpt,"Leo closed the window.");
+ assert.equal(result.relations[0].status,"ambiguous");
+ assert.equal(result.unresolvedCueCount,0);
+});

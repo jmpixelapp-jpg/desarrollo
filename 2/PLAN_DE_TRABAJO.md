@@ -1551,6 +1551,6 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Hacer que el preparador lea ambos shards, exija `shortProseStructure` para 97/97 tags y procese cada registro mediante `acquireSourceText`.
 - [x] Añadir pruebas de cobertura, unicidad, clasificación y procedencia.
 - [x] Actualizar índice, instrucciones, catálogo de datos y documentación de prioridad.
-- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición con GitHub Actions.
+- [x] Confirmar typecheck/build de Área 2, suite, auditoría QA y métricas de adquisición: CI #46835260976, 1.024/1.024 tests; 679/679 completos, 0 parciales, 173.579 unidades, 0 mismatches de escritura/dirección.
 
-**Siguiente tarea tras CI:** crear una segunda descripción original por cada uno de los 97 tags y medir su extracción, manteniendo los textos base y regionales independientes. No iniciar interpretación.
+**Siguiente tarea:** crear una segunda descripción original por cada uno de los 97 tags y medir su extracción, manteniendo los textos base y regionales independientes. La interpretación permanece bloqueada.

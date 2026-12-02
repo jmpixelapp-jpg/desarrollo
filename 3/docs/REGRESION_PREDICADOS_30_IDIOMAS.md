@@ -154,3 +154,6 @@ Las métricas `participantsLinked`, `unexpressedParticipantsLinked` y `unknownPa
 ## Alcance local de `participantId`
 
 `participantId` identifica un participante dentro de su anotación de marco, no en todo el documento. Por ello, dos proposiciones pueden reutilizar legítimamente el mismo identificador local (por ejemplo, `agent`). La unicidad se valida dentro de cada `annotationId`; los informes y métricas de relaciones usan `(propositionId, participantId)` para distinguirlos. Esto evita rechazar marcos independientes por una colisión de nombres locales.
+## Concordancia de participantes con IDs locales
+
+La concordancia entre participantes de eventos y marcos predicativos también respeta el alcance local de `participantId`: la identidad usada para validar duplicados, impedir dobles emparejamientos y marcar participantes no emparejados es `(propositionId, participantId)`. Dos proposiciones pueden reutilizar el mismo ID local sin colisionar. Para conservar compatibilidad, `unmatchedFrameParticipantIds` mantiene los IDs locales (y puede contener repeticiones); `unmatchedFrameParticipantKeys` añade claves JSON inequívocas `[propositionId, participantId]`. El contador de participantes no emparejados usa estas claves compuestas.

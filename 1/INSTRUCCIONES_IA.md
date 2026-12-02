@@ -260,3 +260,7 @@ Se creó y verificó un lote de 134 registros morfológicos/sintácticos para la
 ## Continuidad de datos base — OWN-BASE-VERB-AND-SYNTAX-60 (2026-12-01)
 
 Se publicó y verificó `own-original-verb-syntax-60-v0.1.0.jsonl`: 60 registros nuevos, dos por cada idioma base (30 paradigmas verbales y 30 oraciones con subordinación causal). El lote incluye formas flexivas o construcciones analíticas según la tipología de cada lengua. Bytes UTF-8: 82698; SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Ficha: `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`. La siguiente sesión debe ampliar derivación/compuestos y subordinación condicional en los 30 idiomas.
+
+## Continuidad base — OWN-BASE-DERIV-COND-60 (2026-12-01)
+
+Se publicó y verificó `own-original-derivation-conditional-60-v0.1.0.jsonl`: 60 registros, dos por cada idioma base, con 30 candidatos de formación de palabras y 30 oraciones condicionales anotadas. Ficha: `docs/OWN_ORIGINAL_DERIVATION_CONDITIONAL_60.md`. Bytes UTF-8: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. Siguiente ampliación: cláusulas relativas y completivas y nuevos patrones de concordancia.

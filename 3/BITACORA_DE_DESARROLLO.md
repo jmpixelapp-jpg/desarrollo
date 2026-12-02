@@ -320,3 +320,11 @@
 - Pruebas sintéticas añadidas para los tres desajustes de cardinalidad y para evidencia de revisión ajena.
 - Commits: implementación `778f4755cac8f93ab45ae72b4430a54caab748f9`; pruebas `9d0d7a1948684d2a37e381435e7dbeffc2a39f5b`.
 - No se afirma resolución de correferencia: la recurrencia documental sigue siendo contexto, no prueba de identidad antecedente. Pruebas/CI pendientes de ejecución.
+
+
+## 2026-12-02 — rechazo de rangos nominales en colisión dentro de candidatos pronominales
+
+- Se añadió una protección de integridad al adaptador de antecedentes: candidatos con IDs diferentes ya no pueden atribuirse la misma aparición textual exacta en el mismo hallazgo.
+- La regla detecta una colisión de identidad en la evidencia de origen; no elige cuál identidad es correcta ni transforma el hallazgo en una resolución.
+- Se incorporó un caso sintético original que reproduce la colisión. Commits: `3006548` (motor) y `c9a533b` (regresión).
+- Pruebas locales y CI pendientes de ejecución/verificación.

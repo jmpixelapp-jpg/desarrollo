@@ -159,3 +159,4 @@ export * from "./narrative-character-relation-timeline.js";
 export * from "./narrative-character-context-dossiers.js";
 export * from "./narrative-event-context-graph.js";
 export * from "./narrative-event-consequence-bridge.js";
+export * from "./narrative-storyline-context.js";

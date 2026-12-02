@@ -603,3 +603,8 @@
 
 - Se detectó que la lógica de antecedentes temporales compara `sentenceIndex`, mientras que los acontecimientos también llevan offsets de origen. Para impedir que un informe inconsistente haga que ambas referencias discrepen, se añadió una validación de orden creciente de `evidence.start` al recorrer oraciones por índice.
 - La comprobación permite huecos entre oraciones y no presupone que sus offsets sean contiguos. Se agregó una prueba sintética de offsets retrocedidos. Commits `e35bea482373f636d3fd256040b548f8236d87bf` y `d76358d0ed146bd1dd2329ecee7874cc190f6546`. Ejecución de pruebas pendiente; CI no confirmado.
+
+## 2026-12-02 — integridad de límites entre oraciones para relaciones temporales
+
+- Se detectó un segundo caso de inconsistencia documental: dos oraciones podían tener offsets iniciales ordenados y aun así compartir parte de su evidencia. La validación ahora requiere que `next.start >= previous.end`, además de mantener el orden por índice. No exige contigüidad, por lo que los espacios y separadores permanecen permitidos.
+- Se añadió prueba sintética de rechazo de spans solapados. Commits `324e2dd143d6abca2ab59c9fd6a4417b87655e60` y `26bc991af83825db0dc66e234cd68544f9bb5302`. Ejecución de pruebas pendiente; CI no confirmado.

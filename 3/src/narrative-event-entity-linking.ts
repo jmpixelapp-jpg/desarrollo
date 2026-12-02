@@ -70,12 +70,21 @@ export function linkNarrativeEventEntities(input: {
     throw new TypeError("El informe no contiene segmentos de oración verificables.");
   }
   const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
+  let reportSnapshot: Pick<TextEvidence, "projectId" | "documentId" | "revision"> | undefined;
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
         !sentence.evidence || !validEvidence(sentence.evidence) ||
         sentenceByIndex.has(sentence.index)) {
       throw new TypeError("El informe contiene una oración mal formada o un índice duplicado.");
     }
+    const currentSnapshot = sentence.evidence;
+    if (reportSnapshot && (currentSnapshot.projectId !== reportSnapshot.projectId ||
+        currentSnapshot.documentId !== reportSnapshot.documentId ||
+        currentSnapshot.revision !== reportSnapshot.revision)) {
+      throw new RangeError("El informe mezcla oraciones de snapshots documentales diferentes.");
+    }
+    reportSnapshot ??= { projectId: currentSnapshot.projectId,
+      documentId: currentSnapshot.documentId, revision: currentSnapshot.revision };
     sentenceByIndex.set(sentence.index, sentence);
   }
   const eventIds = new Set<string>();

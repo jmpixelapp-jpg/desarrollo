@@ -562,3 +562,11 @@
 - Se incorporó una segunda dimensión de no-afirmación: posibilidad e incertidumbre. El catálogo `NARRATIVE_MODALITY_MARKERS` define formas iniciales por cada uno de los 30 idiomas; `modality` se conserva como señal trazable y los candidatos exponen `modalitySignals` y estado `modal`.
 - La precedencia es deliberadamente conservadora: si hay marcador condicional y modal en la misma oración, la interpretación queda `hypothetical`; si solo hay marcador modal, queda `modal`. En ambos casos el predicado no se presenta como hecho confirmado.
 - Se añadieron pruebas sintéticas para todos los idiomas y para la precedencia. No se interpreta el alcance modal, no se separan sentidos de posibilidad/capacidad/permiso/cortesía y los marcadores pueden producir falsos positivos en usos no modales. Commits: motor `a0bbcdc71d4753c0003e6dad5544ae1fa5825d40`; pruebas `97b5917b29585ebbd8f004570c794f6abacc5504`. Ejecución de pruebas pendiente; CI no confirmado.
+
+
+
+## 2026-12-02 — señales de interrogación en los 30 idiomas
+
+- El motor ahora registra una señal `interrogative` respaldada por el signo final `?`, `؟` o `？`, y asigna `question` a los candidatos de predicado de esa oración. Se amplió el segmentador para reconocer el signo de ancho completo utilizado, entre otros, en chino y japonés.
+- La regla evita tratar automáticamente una pregunta como un acontecimiento afirmado. Orden de precedencia: condicional > modalidad > interrogación > controles de negación/ambigüedad. Pruebas sintéticas recorren los 30 idiomas y cubren la precedencia.
+- Alcance deliberadamente limitado: puntuación explícita, no comprensión de interrogativas indirectas, retóricas, presuposiciones o preguntas sin signo. Commits: `8e8e3e3afa463b8ea2c36af8d35113e441c195d0`, `7402106058d653aa8b29b7171229af09b2f34b70`. Pruebas no ejecutadas; CI no confirmado.

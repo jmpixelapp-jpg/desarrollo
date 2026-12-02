@@ -81,14 +81,14 @@ export function buildNarrativeWorkContext(input: {
     reportDocuments.add(documentId);
     const snapshot=snapshots.get(documentId);
     if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
-    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportEventById=new Map<string, NarrativeStorylineContextReport["events"][number]>(); const reportImpactIds=new Set<string>();
+    const ids:string[]=[]; const reportEventById=new Map<string, NarrativeStorylineContextReport["events"][number]>(); const reportImpactIds=new Set<string>();
     const reportImpactById=new Map<string, NarrativeStorylineContextReport["characterImpacts"][number]>();
     for(const event of report.events){
       validId(event.eventId,"eventId");
       if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
       if(!Array.isArray(event.cooccurringEntityIds))throw new TypeError("cooccurringEntityIds debe ser una lista.");
       const cooccurringIds=new Set<string>();for(const characterId of event.cooccurringEntityIds){validId(characterId,"cooccurringEntityId");if(cooccurringIds.has(characterId))throw new RangeError("Un evento contiene personajes coocurrentes duplicados.");cooccurringIds.add(characterId);}
-      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); reportEventIds.add(event.eventId); reportEventById.set(event.eventId,event); events.push(event); eventById.set(event.eventId,event);
+      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); reportEventById.set(event.eventId,event); events.push(event); eventById.set(event.eventId,event);
     }
     documentEventIds.set(documentId,ids);
     for(const edge of report.temporalEdges){

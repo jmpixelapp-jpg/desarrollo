@@ -269,3 +269,12 @@
 
 - Revisión de robustez posterior: el puente ahora valida la estructura de la lista de oraciones, rechaza acontecimientos nulos/mal formados o con IDs repetidos y exige que cada enlace aporte una entidad de clase `character` con identificador válido. Se añadieron regresiones para acontecimientos nulos y enlaces de entidades de otra clase.
 - Commits correctivos: motor `d7d7494`, endurecimiento `f4374be`, pruebas `ae0b254` y `5c998c9`. Los archivos fueron recuperados de GitHub tras los commits; la ejecución de `npm test` y CI sigue sin confirmarse (la consulta de workflows para el commit de pruebas devolvió una lista vacía).
+
+
+## 2026-12-01 — integridad de evidencia en relaciones temporales
+
+- Se reforzó `3/src/narrative-temporal-relation-candidates.ts`: ahora exige la lista de oraciones, índices únicos, acontecimientos con identificadores únicos y evidencia exactamente igual a la oración de origen.
+- Las señales temporales deben tener identificadores únicos, valor textual y evidencia dentro de la oración correspondiente; el valor debe coincidir literalmente con el fragmento de evidencia (normalización NFC y minúsculas, sin alterar el texto fuente).
+- Se añadieron regresiones para señales temporales manipuladas o asignadas a otra oración, IDs de acontecimientos duplicados y evidencia de evento alterada.
+- Esto protege la procedencia de los candidatos de orden temporal; no mejora por sí mismo la cobertura de marcadores ni valida cronologías semánticas. Las relaciones siguen siendo locales y no prueban causalidad.
+- Commits: motor `c323e42`, pruebas `2b8a1b3`. No se incorporó material de terceros. Build, `npm test` y CI siguen pendientes de ejecución/verificación.

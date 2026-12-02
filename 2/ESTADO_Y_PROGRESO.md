@@ -2195,3 +2195,8 @@ Se incorporaron 97 cartas originales, una por tag, 30 base y 67 regionales. El c
 ## 2026-12-02 — DATA-75: familia de partes de incidencia en los 97 tags
 
 Se incorpora un lote de 97 partes de incidencia originales, uno por tag, en `written-corpus-30-data75.jsonl`. El preparador se amplía a 1.746 registros, dieciocho por tag, y reporta la familia independiente `structured-report-corpus`. Procedencia IA/no humana/no gold. La validación de CI queda pendiente de ejecución posterior a los cambios de código.
+
+
+### Resultado de CI DATA-75 (2026-12-02)
+
+Run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit probado `df28d86bcfc18dc44157260ec7a59746e7463677`: typecheck/build de Áreas 2 y 3, suite de Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3 en success. La prueba integrada recorrió 1.746/1.746 escritos y exigió estado completo en todos, 0 parciales y 0 discrepancias de escritura/dirección. Procedencia sigue siendo sintética asistida por IA/no gold.

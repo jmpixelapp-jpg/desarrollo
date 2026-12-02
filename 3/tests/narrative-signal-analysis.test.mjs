@@ -49,6 +49,23 @@ test("does not claim resolved character identity, causality or confirmed facts",
   assert.ok(result.sentences.every(x=>["event-candidate","dialogue-candidate","context-only","ambiguous"].includes(x.interpretation)));
 });
 
+
+test("builds traceable event candidates without inventing actors or confirmed events", () => {
+  const text="Mara dijo: “No volveré”. Después, ella abrió la puerta.";
+  const result=analyzeNarrativeSignals(make("es",text));
+  assert.equal(result.eventCandidates.length,2);
+  const speech=result.eventCandidates[0];
+  assert.equal(speech.kind,"speech");
+  assert.equal(speech.status,"candidate");
+  assert.equal(speech.dialogueSignals[0].value,"No volveré");
+  assert.ok(speech.negationSignals.some(x=>x.value==="No"));
+  const action=result.eventCandidates[1];
+  assert.equal(action.kind,"action");
+  assert.equal(action.participantReferenceSignals[0].value,"ella");
+  assert.equal(text.slice(action.evidence.start,action.evidence.end),action.evidence.excerpt);
+  assert.ok(action.predicateSignals.every(x=>x.kind==="action" || x.kind==="speech"));
+});
+
 test("rejects unknown language, malformed snapshot and oversized text", () => {
   assert.throws(()=>analyzeNarrativeSignals({...make("es","hola"),snapshot:{...make("es","hola").snapshot,language:"und"}}),/30 idiomas/u);
   assert.throws(()=>analyzeNarrativeSignals({requestId:"x",snapshot:null}),/snapshot/u);

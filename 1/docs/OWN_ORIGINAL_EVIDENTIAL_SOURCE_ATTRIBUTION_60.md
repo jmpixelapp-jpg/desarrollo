@@ -8,7 +8,7 @@ Fecha: 2026-12-02. Lote: `OWN-BASE-EVIDENTIAL-SOURCE-ATTRIBUTION-60-2026-12-02`.
 Archivo: `data/own-language-packs/drafts/own-original-evidential-source-attribution-60-v0.1.0.jsonl`.
 
 ## Verificación
-Desde `1/`: `npm run verify:evidential-source-attribution`. El verificador comprueba 60 registros, 30 idiomas, dos tipos por idioma, escenario compartido, unicidad, spans UTF-16, procedencia y exclusión de integración. Se incluyen siete pruebas automatizadas.
+Desde `1/`: `npm run verify:evidential-source-attribution`. El verificador comprueba 60 registros, 30 idiomas, dos tipos por idioma, escenario compartido, unicidad, spans UTF-16, procedencia y exclusión de integración. Se incluyen ocho pruebas automatizadas.
 
 ## Límites lingüísticos
 El lote representa estrategias discursivas de fuente de conocimiento, no un inventario de morfemas evidenciales. Las lenguas difieren en cómo codifican percepción, inferencia, reporte, aspecto y compromiso epistémico; la atribución léxica a una fuente no equivale necesariamente a evidencialidad gramatical. Deben revisarse naturalidad, tiempo/aspecto, marcadores evidenciales y matiz de certeza por hablantes competentes y variantes regionales.

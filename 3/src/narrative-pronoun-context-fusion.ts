@@ -97,7 +97,7 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("Ningún contexto de entrada puede llegar con resolución confirmada.");
     }
 
-    const candidateIds = reference.candidates.map(candidate => {
+    const candidateIds = reference.candidates.map((candidate: NarrativePronounReference["candidates"][number]) => {
       if (!candidate || candidate.entityKind !== "character") {
         throw new TypeError("La fusión solo admite candidatos de personaje.");
       }
@@ -109,9 +109,9 @@ export function fuseNarrativePronounContexts(input: {
     }
 
     const continuityIds = new Set(continuity.candidates
-      .filter(candidate => candidate.continuityOccurrenceVerified &&
+      .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.continuityOccurrenceVerified &&
         candidate.identityStatus === "upstream-id-unverified")
-      .map(candidate => candidate.entityId));
+      .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.entityId));
     const eventIds = new Set(event.coLocatedCandidateEntityIds);
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
@@ -129,7 +129,7 @@ export function fuseNarrativePronounContexts(input: {
           independentContextCount === 1 ? "single-context-signal" as const : "no-context-signal" as const
       });
     });
-    const hasConvergence = candidates.some(candidate => candidate.independentContextCount >= 2);
+    const hasConvergence = candidates.some((candidate: NarrativePronounFusedCandidate) => candidate.independentContextCount >= 2);
     const hasAnySignal = candidates.some(candidate => candidate.independentContextCount > 0);
     const contextAgreement = ambiguous ? "ambiguous-source" as const :
       hasConvergence ? "convergent" as const :

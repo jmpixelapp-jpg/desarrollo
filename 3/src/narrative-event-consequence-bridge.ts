@@ -80,7 +80,6 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   const consequenceAudit = auditCharacterConsequencePropagation(input.consequences);
   const graphEvents = new Map(input.eventGraph.events.map(event => [event.eventId, event]));
   if (graphEvents.size !== input.eventGraph.events.length) throw new RangeError("El grafo repite eventId.");
-  for (const event of input.eventGraph.events) validateGraphEvidence(event.evidence, input.causality.snapshot);
   if (input.causality.snapshot.documentId !== input.consequences.snapshot.documentId ||
       input.causality.snapshot.revision !== input.consequences.snapshot.revision ||
       input.causality.snapshot.text !== input.consequences.snapshot.text) {
@@ -89,6 +88,7 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   const causalEvents = new Map(input.causality.events.map(event => [event.eventId, event]));
   if (causalEvents.size !== input.causality.events.length) throw new RangeError("La entrada causal repite eventId.");
   for (const event of input.causality.events) {
+    validateGraphEvidence(event.evidence, input.causality.snapshot);
     const graphEvent = graphEvents.get(event.eventId);
     if (!graphEvent || !exactEvidence(graphEvent.evidence, event.evidence)) {
       throw new RangeError("Cada evento causal debe enlazar con el mismo eventId y evidencia exacta del grafo.");

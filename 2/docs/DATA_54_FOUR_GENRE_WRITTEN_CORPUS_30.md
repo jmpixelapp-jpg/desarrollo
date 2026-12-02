@@ -40,3 +40,33 @@ Este lote cubre los 30 códigos base, no los 97 tags de variante regional. No se
 ## Validación
 
 El resultado de typecheck, build y CI de esta ampliación se registra después de que el workflow ejecute la suite de Área 2. No declarar completos los 120 recorridos hasta que estén confirmados los contadores reales de la prueba integrada.
+
+
+
+## Validación ejecutada — CI 2026-12-02
+
+La ejecución [Área 2–3 narrative integration #46823591743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46823591743), sobre el commit del lote 120, confirmó:
+
+| Métrica | Resultado |
+|---|---:|
+| Idiomas | 30/30 |
+| Documentos | 120/120 |
+| Textos únicos | 120/120 |
+| Prosa narrativa | 30 |
+| Diálogos | 30 |
+| Descripciones | 30 |
+| Cartas | 30 |
+| Extracciones completas | 120/120 |
+| Extracciones parciales | 0 |
+| Unidades de texto procesadas | 22.530 |
+| Mismatch de escritura | 0 |
+| Mismatch de dirección | 0 |
+| Pruebas de Área 2 | 1.021/1.021 pass |
+
+Typecheck/build de Área 2 y auditoría QA 30/97: success. El workflow general quedó en failure por el paso independiente de typecheck/build de Área 3; no se modificó Área 3. La suite y el build de 2/ terminaron correctamente en el mismo run.
+
+El test ejecutó el preparador del corpus y envió los 120 documentos por el observador integrado. El resumen de CI confirma la distribución de 30 documentos en cada género y 22.530 unidades acumuladas. Los informes continúan sin exponer texto fuente ni spans literales.
+
+## Próximo incremento
+
+Crear textos originales independientes para los tags regionales adicionales del catálogo 97, validar variante declarada contra el catálogo y procesarlos con el mismo observador. No atribuir cobertura regional a los cuatro textos de código base.

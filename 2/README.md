@@ -39,7 +39,7 @@ Todo el contenido es original del proyecto creado con asistencia de IA; no se pr
 
 ## Siguiente prioridad
 
-**DATA-75 incorporado; CI pendiente:** 97 partes de incidencia nuevas, una por tag y dos párrafos por parte. El corpus previsto pasa a 1.746 escritos (540 base + 1.206 regionales), dieciocho por tag. La familia estructurada suma 97 documentos y se valida por separado. No declarar adquisición completa hasta que CI procese los 1.746 escritos con 0 parciales.
+**DATA-75 validado por CI** (run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46863466377), commit `df28d86bcfc18dc44157260ec7a59746e7463677`): 97 partes de incidencia nuevas, una por tag y dos párrafos por parte. Corpus de 1.746 escritos (540 base + 1.206 regionales), dieciocho por tag. Typecheck/build de Carpetas 2 y 3: success; suite de Carpeta 2: success; auditoría QA 30/97: success; suite de Carpeta 3: success; integración real 2→3: success. La prueba integrada exige 1.746/1.746 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

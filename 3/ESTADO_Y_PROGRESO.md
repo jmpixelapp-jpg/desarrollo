@@ -1209,3 +1209,12 @@ Commits de esta tanda (referencias publicadas):
 Validación: push a `main` inició automáticamente el workflow **Area 3 Literary Analysis Quality**, ejecución `46847046642`, job `143341879408` (**Area 3 TypeScript build and tests**). En la última consulta el job estaba `queued`; por tanto, no se declara PASS ni se afirma que el build esté reparado. Consultar el resultado y corregir los errores nuevos que arroje esta ejecución.
 
 Alcance preservado: solo carpeta `3/`, COMPRENSIÓN-30. Las correcciones de tipado y contratos no convierten candidatos léxicos ni anotaciones sintéticas en comprensión semántica validada. La siguiente fase depende del resultado de CI y de añadir evaluación humana/corpus real por idioma.
+
+
+## 2026-12-02 — corrección puntual de compatibilidad del puente epistemológico
+
+- La revisión del log CI `46847046642` confirmó un error TS2367 en `narrative-event-epistemic-bridge.ts`: el guard admitía `trajectories.version` como `0.1.0` o `0.2.0`, pero el contrato importado declara literalmente `0.2.0`. TypeScript detectaba una comparación imposible.
+- Se ajustó la validación para aceptar exactamente `0.2.0`, conservando la comprobación estricta de versión.
+- Commit publicado en `main`: `c20fdca311ee7e29f25f588e726ed5ad4f8aab02`.
+- Esta corrección elimina únicamente ese error concreto del log anterior. El resto de errores TypeScript permanece pendiente; no se declara build, suite ni integración aprobados. Debe consultarse la nueva CI y continuar por grupos de errores.
+- Alcance: carpeta 3 / COMPRENSIÓN-30. No se modifican RUNTIME-30 ni DATA-30. No se altera la distinción entre anotaciones sintéticas y validación humana.

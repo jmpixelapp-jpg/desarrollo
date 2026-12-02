@@ -378,6 +378,15 @@ test("rejects sentence evidence with inconsistent offsets or invalid snapshot re
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(badRevision),/oraciones mal formadas/u);
 });
 
+test("rejects sentence indices whose source offsets run backwards",()=>{
+ const report=analyze("Mara opened the door. Later, she left.","en");
+ const first=report.sentences[0].evidence;
+ const reordered={...report,sentences:report.sentences.map((sentence,index)=>index===1
+  ? {...sentence,evidence:{...sentence.evidence,start:first.start,end:first.start+sentence.evidence.excerpt.length}}
+  : sentence)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(reordered),/orden de sus offsets/u);
+});
+
 test("rejects sentence evidence with non-canonical snapshot IDs and mismatched excerpt length",()=>{
  const report=analyze("Mara opened the door. Later, she left.","en");
  const badId={...report,sentences:report.sentences.map((sentence,index)=>index===0

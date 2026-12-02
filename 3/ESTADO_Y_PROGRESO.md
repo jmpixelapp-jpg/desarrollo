@@ -1390,3 +1390,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Commits: implementación `aa0eff942af5f5538161603d6abd7f01cbbce921`; pruebas `e1efb1ecfb5feefcf2fba74980807f2bf07eded2`; documentación `eead2aa6c00926a9f59390f76ab9f868b593cba1`.
 - Typecheck/build/tests locales: no ejecutados en esta sesión. CI del commit de pruebas: pendiente de comprobación; no declarar validado hasta observar resultado.
 - Límite: el léxico sigue siendo inicial y los resultados son candidatos superficiales, no comprensión semántica ni validación de 30 idiomas.
+
+
+### Corrección tras CI — helpers Unicode no incluidos en primer commit
+
+- La primera ejecución remota detectó que el cambio de optimización hacía referencia a `codePointBefore` y `codePointAt` sin que sus definiciones hubieran quedado insertadas en el archivo. El typecheck/build de Área 3 falló; no se ocultó ni se dio por aprobada la tanda.
+- Se añadieron ambas funciones en `src/multilingual-negation-candidates.ts` y se publicó la corrección `113e997b3907aa85f76d5930857c4348bb5b3e75`.
+- La CI de esta corrección debe comprobar typecheck/build y suite completa; resultado aún pendiente al registrar esta nota.

@@ -45,10 +45,30 @@ export function compareMultilingualEventFrameParticipants(input:{
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
  for(const p of frames.propositions){if(!p||!p.frame||!p.propositionEvidence||propositionMap.has(p.propositionId))throw new TypeError("Marco proposicional ausente o propositionId duplicado.");propositionMap.set(p.propositionId,p);}
  const used=new Set<string>(),ambiguous=new Set<string>(),unmatchedEvents:number[]=[];
+ const frameParticipantOwners=new Map<string,string>();
+ for(const p of frames.propositions){
+  if(!p||typeof p.propositionId!=="string"||!p.propositionId||!p.frame||!Array.isArray(p.frame.participants)||
+   !valid(p.propositionEvidence,snapshot))
+   throw new TypeError("Marco proposicional o evidencia inválidos.");
+  for(const participant of p.frame.participants){
+   if(!participant||typeof participant.participantId!=="string"||!participant.participantId||
+    typeof participant.role!=="string"||!participant.role||
+    !["expressed","not-expressed","unknown"].includes(participant.expressionStatus))
+    throw new TypeError("Participante de marco inválido.");
+   if(participant.evidence&&!valid(participant.evidence,snapshot))
+    throw new RangeError("La evidencia del participante del marco no coincide con el snapshot original.");
+   if(participant.expressionStatus==="expressed"&&!participant.evidence)
+    throw new TypeError("Un participante expresado requiere evidencia.");
+   const owner=frameParticipantOwners.get(participant.participantId);
+   if(owner&&owner!==p.propositionId)throw new TypeError("participantId reutilizado entre proposiciones.");
+   frameParticipantOwners.set(participant.participantId,p.propositionId);
+  }
+ }
  const concordances:EventFrameParticipantConcordance[]=[];
  const frameParticipantIds:string[]=[];
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
+  if(e?.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);
   if(!e||typeof e.eventId!=="string"||!e.eventId||typeof e.propositionId!=="string"||!e.propositionId||
    !valid(e.eventEvidence,snapshot)||!valid(e.mentionEvidence,snapshot)||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
@@ -58,8 +78,6 @@ export function compareMultilingualEventFrameParticipants(input:{
   if(!valid(p.propositionEvidence,snapshot)||
    e.mentionEvidence.start<p.propositionEvidence.start||e.mentionEvidence.end>p.propositionEvidence.end)
    throw new RangeError("La mención no está contenida en la proposición anotada.");
-  for(const participant of p.frame.participants)if(participant.evidence&&!valid(participant.evidence,snapshot))
-   throw new RangeError("La evidencia del participante del marco no coincide con el snapshot original.");
   const candidates=p.frame.participants.filter(x=>x.expressionStatus==="expressed"&&x.evidence&&valid(x.evidence,snapshot)&&exact(x.evidence,e.mentionEvidence));
   if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
   const f=candidates[0]!;

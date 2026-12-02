@@ -67,7 +67,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.0" as const;
+export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.1" as const;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_ITEMS = 100_000;
@@ -127,7 +127,7 @@ const LANGUAGE_SPECIFIC_TERMINALS: Readonly<Record<NarrativeLanguageCode, Readon
   th: new Set([0x0e5a, 0x0e5b]), // Thai end-of-verse / end-of-chapter signs
   da: NO_LANGUAGE_SPECIFIC_TERMINALS,
   no: NO_LANGUAGE_SPECIFIC_TERMINALS,
-  ta: new Set([0x0be4, 0x0be5]) // Tamil danda / double danda
+  ta: NO_LANGUAGE_SPECIFIC_TERMINALS // U+0BE4/U+0BE5 están reservados; los dandas genéricos U+0964/U+0965 ya se reconocen en la tabla común.
 });
 
 const OPENING_OR_CLOSING_QUOTES = new Set<number>([

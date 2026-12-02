@@ -290,14 +290,15 @@ test("documents that UTF-16 gap is not sentence or discourse distance", () => {
 });
 
 
-test("rejects evidence from another project or without project identity", () => {
+test("rejects foreign evidence projects and binds legacy project-less evidence to the exact snapshot", () => {
   const wrongProject = finding();
   wrongProject.value.pronounEvidence.projectId = "other-project";
   assert.throws(() => adapt(discovery([wrongProject])), /snapshot exacto/u);
 
   const missingProject = finding();
   delete missingProject.value.candidates[0].mentionEvidence.projectId;
-  assert.throws(() => adapt(discovery([missingProject])), /snapshot exacto/u);
+  const result = adapt(discovery([missingProject]));
+  assert.equal(result.references[0].candidates[0].mentionEvidence.projectId, snapshot.projectId);
 });
 
 test("rejects evidence offsets that split a Unicode surrogate pair", () => {

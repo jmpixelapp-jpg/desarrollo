@@ -13,6 +13,7 @@ import {
   type CanonicalBookAdapterResult
 } from "./canonical-book-adapter.js";
 import { adaptCanonicalEpubImport } from "./canonical-epub-import-adapter.js";
+import { createSourceSurfaceAcquisitionHandler } from "./source-surface-acquisition-handler.js";
 import {
   discoverNarrativeObjectEventMentions,
   reviewNarrativeObjectEventMentions,
@@ -151,7 +152,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.11.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.12.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -232,7 +233,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "action-relation-review",
   "action-relation-graph-projection",
   "action-relation-graph-aggregation",
-  "action-relation-graph-history"
+  "action-relation-graph-history",
+  "source-surface-acquisition"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -2856,7 +2858,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "action-relation-review": createActionRelationReviewHandler(),
   "action-relation-graph-projection": createActionRelationGraphProjectionHandler(),
   "action-relation-graph-aggregation": createActionRelationGraphAggregationHandler(),
-  "action-relation-graph-history": createActionRelationGraphHistoryHandler()
+  "action-relation-graph-history": createActionRelationGraphHistoryHandler(),
+  "source-surface-acquisition": createSourceSurfaceAcquisitionHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

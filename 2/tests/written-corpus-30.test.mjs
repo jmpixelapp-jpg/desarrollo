@@ -19,22 +19,23 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30.jsonl");
 const DATA64_CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30-data64.jsonl");
 const DATA65_CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30-data65.jsonl");
+const DATA66_CORPUS = resolve(DIR, "../data/original-written-corpus-30/written-corpus-30-data66.jsonl");
 async function readCorpusRecords() {
-  const [base, data64, data65] = await Promise.all([readFile(CORPUS, "utf8"), readFile(DATA64_CORPUS, "utf8"), readFile(DATA65_CORPUS, "utf8")]);
-  return [...base.trimEnd().split("\n"), ...data64.trimEnd().split("\n"), ...data65.trimEnd().split("\n")].map(line => JSON.parse(line));
+  const [base, data64, data65, data66] = await Promise.all([readFile(CORPUS, "utf8"), readFile(DATA64_CORPUS, "utf8"), readFile(DATA65_CORPUS, "utf8"), readFile(DATA66_CORPUS, "utf8")]);
+  return [...base.trimEnd().split("\n"), ...data64.trimEnd().split("\n"), ...data65.trimEnd().split("\n"), ...data66.trimEnd().split("\n")].map(line => JSON.parse(line));
 }
 const TARGET_CATALOG = resolve(DIR, "../data/source-corpus-intake/target-registry.json");
 
-test("DATA-65 contiene ocho escritos por tag, dos narraciones cortas, dos descripciones y dos diálogos", async () => {
+test("DATA-66 contiene nueve escritos por tag, dos narraciones cortas, dos descripciones, dos diálogos y dos cartas", async () => {
   const records = await readCorpusRecords();
   const catalog = JSON.parse(await readFile(TARGET_CATALOG, "utf8"));
   assert.equal(records.length, DATA30_DOCUMENT_COUNT);
   assert.equal(records.filter(item => item.variantTag === item.baseLanguage).length, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(records.filter(item => item.variantTag !== item.baseLanguage).length, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.deepEqual([...new Set(records.map(item => item.baseLanguage))], DATA30_LANGUAGES);
-  assert.equal(new Set(records.map(item => item.documentId)).size, 776);
-  assert.equal(new Set(records.map(item => item.sourceId)).size, 776);
-  assert.equal(new Set(records.map(item => item.text)).size, 776);
+  assert.equal(new Set(records.map(item => item.documentId)).size, 873);
+  assert.equal(new Set(records.map(item => item.sourceId)).size, 873);
+  assert.equal(new Set(records.map(item => item.text)).size, 873);
   const longFormRecords = records.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
   assert.equal(longFormRecords.length, 97);
   const secondDialogues = records.filter(item => item.genre === "original-dialogue-2" || item.genre === "original-variant-dialogue-2");
@@ -44,18 +45,18 @@ test("DATA-65 contiene ocho escritos por tag, dos narraciones cortas, dos descri
   for (const code of DATA30_LANGUAGES) {
     const group = records.filter(item => item.baseLanguage === code);
     const baseDocs = group.filter(item => item.variantTag === code);
-    assert.equal(baseDocs.length, 8, code);
-    for (const genre of ["original-short-prose","original-short-prose-2","original-dialogue","original-dialogue-2","original-description","original-description-2","original-letter","original-long-form"]) {
+    assert.equal(baseDocs.length, 9, code);
+    for (const genre of ["original-short-prose","original-short-prose-2","original-dialogue","original-dialogue-2","original-description","original-description-2","original-letter","original-letter-2","original-long-form"]) {
       assert.equal(baseDocs.filter(item => item.genre === genre).length, 1, code + " " + genre);
     }
     const target = catalog.languages.find(item => item.baseLanguage === code);
     assert.ok(target, code);
     const regionalTags = target.targetVariantTags.filter(tag => tag !== code);
-    assert.equal(group.filter(item => item.variantTag !== code).length, regionalTags.length * 8, code);
+    assert.equal(group.filter(item => item.variantTag !== code).length, regionalTags.length * 9, code);
     for (const tag of regionalTags) {
       const regional = group.filter(item => item.variantTag === tag);
-      assert.equal(regional.length, 8, code + " " + tag);
-      for (const genre of ["original-variant-scene","original-variant-short-prose-2","original-variant-dialogue","original-variant-dialogue-2","original-variant-description","original-variant-description-2","original-variant-letter","original-variant-long-form"]) {
+      assert.equal(regional.length, 9, code + " " + tag);
+      for (const genre of ["original-variant-scene","original-variant-short-prose-2","original-variant-dialogue","original-variant-dialogue-2","original-variant-description","original-variant-description-2","original-variant-letter","original-variant-letter-2","original-variant-long-form"]) {
         assert.equal(regional.filter(item => item.genre === genre).length, 1, code + " " + tag + " " + genre);
       }
     }
@@ -67,7 +68,7 @@ test("DATA-65 contiene ocho escritos por tag, dos narraciones cortas, dos descri
   assert.ok(records.every(item => item.productIntakeEligible === false));
 });
 
-test("los 776 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
+test("los 873 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
   console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
     languages: report.languageCount,
@@ -79,6 +80,7 @@ test("los 776 escritos atraviesan el observador integrado sin filtrar el texto f
     uniqueTexts: report.uniqueTextCount,
     shortProse: report.shortProseStructure,
     description: report.descriptionStructure,
+    letter: report.letterStructure,
     literary: report.literaryCount,
     dialogues: report.dialogueCount,
     genres: report.genreCounts,
@@ -93,15 +95,16 @@ test("los 776 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.baseDocumentCount, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(report.regionalVariantDocumentCount, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.equal(report.documentCount, DATA30_DOCUMENT_COUNT);
+  assert.deepEqual(report.letterStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.deepEqual(report.descriptionStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.deepEqual(report.shortProseStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.deepEqual(report.longFormStructure, { documentCount: 97, minimumParagraphCount: 3, maximumParagraphCount: 3, averageParagraphCount: 3 });
   assert.deepEqual(report.dialogueStructure, { documentCount: 194, minimumPerTag: 2, maximumPerTag: 2, averagePerTag: 2, tagsWithTwoDocuments: 97 });
   assert.ok(report.documents.every(item => item.paragraphCount >= 1));
-  assert.equal(report.uniqueTextCount, 776);
-  assert.equal(report.literaryCount, 582);
+  assert.equal(report.uniqueTextCount, 873);
+  assert.equal(report.literaryCount, 679);
   assert.equal(report.dialogueCount, 194);
-  assert.equal(report.documents.length, 776);
+  assert.equal(report.documents.length, 873);
   assert.ok(report.documents.every(item => item.sha256.length === 64 && item.utf8Bytes > 0 && item.codePoints > 0));
   assert.ok(report.documents.every(item => item.status === "complete"));
   assert.ok(report.documents.every(item => item.scriptFit !== "mismatch"));
@@ -116,6 +119,8 @@ test("los 776 escritos atraviesan el observador integrado sin filtrar el texto f
     "original-description-2": 30,
     "original-variant-description-2": 67,
     "original-letter": 30,
+    "original-letter-2": 30,
+    "original-variant-letter-2": 67,
     "original-variant-scene": 67,
     "original-variant-dialogue": 67,
     "original-variant-dialogue-2": 67,
@@ -125,10 +130,10 @@ test("los 776 escritos atraviesan el observador integrado sin filtrar el texto f
     "original-variant-long-form": 67
   });
   assert.equal(report.variantCoverage.length, 97);
-  assert.ok(report.variantCoverage.every(item => item.status === "sample-present-not-dialect-certified" && item.documentCount === 8));
-  assert.equal(report.variantCoverage.filter(item => item.language === item.variant && item.documentCount === 8).length, 30);
-  assert.equal(report.variantCoverage.filter(item => item.language !== item.variant && item.documentCount === 8).length, 67);
-  assert.ok(report.languages.every(item => item.documents >= 8 && item.literary >= 6 && item.dialogue >= 2));
+  assert.ok(report.variantCoverage.every(item => item.status === "sample-present-not-dialect-certified" && item.documentCount === 9));
+  assert.equal(report.variantCoverage.filter(item => item.language === item.variant && item.documentCount === 9).length, 30);
+  assert.equal(report.variantCoverage.filter(item => item.language !== item.variant && item.documentCount === 9).length, 67);
+  assert.ok(report.languages.every(item => item.documents >= 9 && item.literary >= 7 && item.dialogue >= 2));
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.sourceSurfacesIncluded, false);
   assert.equal(report.gateEffect, "none");
@@ -159,6 +164,30 @@ test("DATA-64 añade una segunda narración corta independiente para los 97 tags
   }
 });
 
+
+
+test("DATA-66 añade una segunda carta original independiente para los 97 tags", async () => {
+  const records = await readCorpusRecords();
+  const samples = records.filter(item => item.genre === "original-letter-2" || item.genre === "original-variant-letter-2");
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  assert.equal(samples.length, 97);
+  assert.equal(new Set(samples.map(item => item.variantTag)).size, 97);
+  assert.equal(new Set(samples.map(item => item.documentId)).size, 97);
+  assert.equal(new Set(samples.map(item => item.sourceId)).size, 97);
+  assert.equal(new Set(samples.map(item => item.text)).size, 97);
+  for (const item of samples) {
+    const target = catalog.targets.find(entry => entry.languageTag === item.variantTag);
+    assert.ok(target, item.variantTag);
+    assert.equal(item.baseLanguage, target.baseLanguage);
+    assert.equal(item.family, "literary-corpus");
+    assert.equal(item.genre, item.variantTag === item.baseLanguage ? "original-letter-2" : "original-variant-letter-2");
+    assert.equal(item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length, 1);
+    assert.equal(item.humanAuthored, false);
+    assert.equal(item.thirdPartyContentUsed, false);
+    assert.equal(item.goldStatus, "not-gold");
+    assert.equal(item.productIntakeEligible, false);
+  }
+});
 
 test("DATA-65 incorpora una segunda descripción original independiente para los 97 tags", async () => {
   const records = await readCorpusRecords();

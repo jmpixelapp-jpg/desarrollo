@@ -252,3 +252,7 @@ Se publicó `data/own-language-packs/drafts/own-regional-dialogue-micronarrative
 Validación tras publicación: 67 filas JSONL, 67 tags coincidentes, 67 IDs únicos, 134 unidades, 89.970 bytes UTF-8 y trazabilidad de borrador/no integración comprobada. Revisión nativa/regional, derechos y privacidad pendientes; no es corpus humano ni gold.
 
 **Siguiente sesión:** crear paradigmas morfológicos y estructuras sintácticas candidatas por variante, y ampliar los registros contextuales en idiomas base. No detener la creación esperando textos del usuario ni corpus humano; no copiar recursos de terceros.
+
+## Registro de continuidad — OWN-REGIONAL-MORPH-SYNTAX-134 (2026-12-01)
+
+Se creó y verificó un lote de 134 registros morfológicos/sintácticos para las 67 variantes adicionales (uno de cada familia por tag). Ficha: `docs/OWN_REGIONAL_MORPHOLOGY_SYNTAX_134.md`. El siguiente lote debe ampliar datos originales de fenómenos verbales, concordancia, derivación y subordinación en los 30 idiomas base. No esperar aportes del propietario, no copiar terceros y no sustituir creación de datos por kits/auditorías.

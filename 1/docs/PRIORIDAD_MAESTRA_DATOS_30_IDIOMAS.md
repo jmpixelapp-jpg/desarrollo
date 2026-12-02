@@ -1,9 +1,6 @@
-> **NOTA DE REASIGNACIÓN:** este documento conserva especificaciones históricas sobre creación de contenido lingüístico. La responsabilidad actual de Carpeta 1 es RUNTIME-30, no adquisición de corpus. Los trabajos de producción/adquisición y almacenamiento de escritos pertenecen a Carpeta 2 después de cerrar la Fase 1. Seguir [mandato operativo de Carpeta 1](../RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+> **ACLARACIÓN OPERATIVA VIGENTE — 2026-12-01:** las notas históricas que difieren la adquisición o asignan la producción a otra área están supersedidas para el trabajo actual de Carpeta 1. Prevalece `INSTRUCCIONES_IA.md` y `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`: CONTENIDO-30 está activa. Cada continuación produce datos originales concretos en los 30 idiomas base y, después, en las 67 variantes adicionales. Esta matriz conserva la lista oficial, familias, variantes y criterios de aceptación; no se usa para posponer la escritura de contenido ni para sustituirla por instrumentos.
 
-> **ESTADO OPERATIVO:** AUT-DATA-30 / G-DATA-30 queda como fase diferida de adquisición. No usar esta matriz para decidir el siguiente trabajo de Carpeta 1 mientras RUNTIME-30 siga activa. La prioridad y el reparto vigentes están definidos en `INSTRUCCIONES_IA.md` y `../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md`.
-
-
-# ESPECIFICACIÓN HISTÓRICA DATA-30 — adquisición de datos antes de interpretación
+# Especificación maestra DATA-30 — cobertura y datos propios
 
 **Alcance conservado para la fase DATA-30:** adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
 **Orden diferida:** después de cerrar RUNTIME-30, Área 2 adquiere y prepara escritos propios para los 30 idiomas y sus variantes. La cobertura se revisa y aprueba conforme a los criterios de DATA-30.  

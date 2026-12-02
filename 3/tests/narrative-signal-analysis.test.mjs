@@ -150,7 +150,7 @@ test("uses line breaks as conservative paragraph boundaries in Thai text",()=>{
  const text="เขาเปิดประตู\nเธอเดินออกไป";
  const result=analyzeNarrativeSignals(make("th",text));
  assert.equal(result.sentenceCount,2);
- assert.deepEqual(result.sentences.map(x=>x.text),["เขาเปิดประตู","เธอเดินออกไป"]);
+ assert.deepEqual(result.sentences.map(x=>x.evidence.excerpt),["เขาเปิดประตู","เธอเดินออกไป"]);
 });
 
 test("rejects non-canonical request, project and document identifiers",()=>{

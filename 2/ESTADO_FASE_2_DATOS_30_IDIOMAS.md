@@ -192,3 +192,11 @@ CI [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46825
 ### DATA-58 — resultado de adquisición extendida
 
 CI [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782): 418/418 textos únicos procesados, 150 documentos base y 268 regionales, 97/97 tags; 418 completos, 0 parciales, **87.128 unidades** y 0 mismatches de escritura/dirección. Suite de Área 2 **1.021/1.021 pass**, typecheck/build Área 2 success y auditoría QA success. El workflow global falló únicamente en el build independiente de Área 3, fuera del alcance de esta continuidad.
+
+
+
+## DATA-59 — narración extendida en los 97 tags (2026-12-02)
+
+Se añaden 67 narraciones extendidas regionales (una por cada variante adicional). El lote asciende a **485 escritos únicos**: 150 documentos base y 335 regionales, cinco por cada uno de los 97 tags. Cada muestra regional fue compuesta directamente para su variante, sin reetiquetar el texto base ni traducir una semilla común.
+
+El preparador ahora exige `original-variant-long-form` para las 67 variantes y procesa los 485 escritos mediante `acquireSourceText`. Paquete 0.24.0; comando `npm --prefix 2 run prepare:written-corpus-30`. CI de DATA-59 pendiente al registrar esta entrada.

@@ -357,3 +357,8 @@
 
 - `narrative-pronoun-continuity-context.ts` ahora exige que la longitud UTF-16 de `excerpt` coincida con `end - start` en evidencias de pronombres, menciones candidatas y apariciones del informe de continuidad. También valida revisión, rango y coincidencia normalizada del fragmento pronominal con el pronombre declarado.
 - Se agregaron regresiones sintéticas para fragmentos cuya longitud no coincide con sus offsets en los tres niveles. Commits: motor `e99c442a4f69fc64846c87ef4fdcdb24ec252b29`; pruebas `e120714b21d7c30bfe9281d17b70e501ca506404`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — identificadores canónicos del snapshot en el adaptador pronominal
+
+- La auditoría detectó que el adaptador de antecedentes validaba `snapshot.projectId` y `snapshot.documentId` como textos no vacíos, pero no rechazaba espacios exteriores. Ahora ambos pasan por `requireCanonicalId`, alineando el límite de entrada con las evidencias y los IDs de hallazgos/personajes.
+- Se añadieron pruebas sintéticas para revisiones negativas, fraccionarias y superiores al entero seguro. Commits: motor `3971f51eb79d26f906dd1919e429cb0a8b3dd827`; pruebas `eb279ce2ae8d15697d238ebebd35bbc6e353a3012`. Pruebas no ejecutadas; CI no confirmado.

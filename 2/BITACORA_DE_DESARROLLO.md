@@ -2944,3 +2944,9 @@ Se creó `src/source-language-orthographic-evidence.ts`, con 30 perfiles. 16 idi
 El resultado se enlazó dentro de `baseLanguageOrthographicEvidence` de DATA-48, lo que lo propaga a los recibos DATA-46/47 sin exponer contenido literal. Se añadieron pruebas por todos los 30 idiomas, presencia/ausencia, repetición, script-only, integración por variante y preservación de formas Unicode sin normalización. Fixtures sintéticos únicamente.
 
 `package.json` pasa a 0.14.0. Documento técnico: `docs/DATA_49_ORTHOGRAPHIC_ACQUISITION_EVIDENCE_0.1.0.md`. Pendiente la confirmación de CI del HEAD final. No cambia G-DATA-30/G-EXTRACT-30 ni el bloqueo de interpretación.
+
+## 2026-12-02 — DATA-50: comparación Unicode canónica sin reescritura
+
+Se amplió DATA-49 para comparar temporalmente candidatos mediante NFC, reduciendo falsos negativos entre formas precompuestas y descompuestas. El motor no modifica ni guarda el contenido normalizado, conserva los bytes/hash/JSONL originales y devuelve solo puntos de código numéricos de coincidencias. Se añadió prueba de `niño` precompuesto frente a `nin\u0303o` descompuesto; la segunda entrada sigue intacta y ambas producen U+00F1.
+
+CI HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, run [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): build/typecheck de Carpeta 2 success, suite completa de Carpeta 2 success y auditoría QA 30/97 success. No modifica corpus humano ni gates; DATA-G-DATA y G-EXTRACT permanecen 0/30.

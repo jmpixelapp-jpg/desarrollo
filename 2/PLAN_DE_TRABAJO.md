@@ -1421,7 +1421,16 @@ Cinco regresiones nuevas cubren chino, japonés, escrituras financieras, límite
 - [x] Conservar U+30FB `・` dentro de secuencias contiguas japonesas como un span ortográfico no resuelto; no inferir identidad ni significado.
 - [x] Adjuntar U+0E46 `ๆ` y U+0E2F `ฯ` al tramo tailandés precedente, sea candidato léxico provisional o tramo no resuelto.
 - [x] Añadir regresiones por idioma y una prueba desde la salida integrada de `observeNarrativeSourceSurface`.
-- [ ] Ejecutar typecheck, build y suite completa de Área 2 en CI del commit exacto; registrar resultados antes de declarar validación.
+- [x] Ejecutar typecheck/build de Carpeta 2 y suite completa en CI: typecheck/build success; **959/959 pruebas aprobadas, 0 fallidas**; auditoría QA sintética 30 idiomas / 97 variantes success. Workflow 46798960228. Carpeta 3 falla en su propio typecheck y bloquea integración 2→3; no se modificó.
 - [ ] Continuar con la siguiente señal superficial por idioma/variante que fragmente spans del texto fuente.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.
+
+
+### Evidencia de validación DATA-37
+
+- Commit de código y pruebas incluido en snapshot validado: `d4a99aa400d8609d8577915706bbdb499ed23db3`.
+- Carpeta 2: typecheck/build success; `npm test` **959/959, 0 fallidas**; auditoría sintética 30 idiomas / 97 variantes success.
+- Carpeta 3: falla su typecheck en archivos propios de `3/src/`; sin tocar esa carpeta, la integración 2→3 queda bloqueada en este workflow.
+- RUNTIME-30, G-DATA-30 y G-EXTRACT-30 permanecen en 0/30; la auditoría sintética no cambia puertas ni acredita corpus humano/gold.
+- [Ejecución GitHub Actions 46798960228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46798960228).

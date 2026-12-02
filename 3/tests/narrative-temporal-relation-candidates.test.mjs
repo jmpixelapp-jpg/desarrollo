@@ -63,7 +63,7 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   es:["Mara abrió la puerta.","Mientras tanto","Mara salió."],
   fr:["Mara ouvrit la porte.","Pendant ce temps","Mara partit."],
   de:["Mara öffnete die Tür.","Währenddessen","Mara ging."],
-  ru:["Мара открыла дверь.","Тем временем","Мара ушла."],
+  ru:["Он открыл дверь.","Тем временем","Он ушёл."],
   ja:["彼女はドアを開けた。","同時に","彼女は去った。"],
   pt:["Mara abriu a porta.","Enquanto isso","Mara partiu."],
   it:["Mara aprì la porta.","Nel frattempo","Mara partì."],

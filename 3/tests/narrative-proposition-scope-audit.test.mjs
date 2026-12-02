@@ -5,7 +5,7 @@ const fixtureOrigin="synthetic_test";
 const snapshot={projectId:"p",documentId:"d",revision:1,language:"es",text:"Quizá Ana no llegue mañana.",sourceFormat:"txt"};
 const ev=(start,end)=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt:snapshot.text.slice(start,end)});
 function annotation(){return {annotationId:"a1",propositionId:"p1",language:"es",propositionEvidence:ev(6,26),scopeEvidence:ev(0,26),
- cues:[{cueId:"c1",kind:"negation",evidence:ev(11,13)},{cueId:"c2",kind:"possibility",evidence:ev(0,5)}],
+ cues:[{cueId:"c1",kind:"negation",evidence:ev(10,12)},{cueId:"c2",kind:"possibility",evidence:ev(0,5)}],
  readings:[{readingId:"r1",status:"ambiguous",polarity:"negated",modality:"possible",attribution:"narrator",rationale:"La negación y la posibilidad se anotan como lectura de prueba."}],annotationOrigin:"synthetic-test"};}
 test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
 test("1. valida evidencia y conserva lectura anotada",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.counts.annotations,1);assert.equal(r.findings[0].status,"ambiguous");});

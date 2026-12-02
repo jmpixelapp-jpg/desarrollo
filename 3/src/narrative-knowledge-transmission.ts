@@ -87,7 +87,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   missingPriorAcquisitions:findings.filter(f=>f.status==="source-prior-acquisition-not-observed"||f.status==="source-acquisition-after-transfer").length,
   unresolvedSources:findings.filter(f=>f.status==="source-identity-unresolved").length,
   ambiguous:findings.filter(f=>f.status==="ambiguous-transfer"||f.status==="ambiguous-source-acquisition"||f.status==="source-acquisition-order-tied").length,
-  orderTies:findings.filter(f=>f.status==="source-and-transfer-order-tied").length}),
+  orderTies:findings.filter(f=>f.status==="source-and-transfer-order-tied"||f.status==="source-acquisition-order-tied").length}),
  limitations:Object.freeze(["Solo se examinan eventos acquired con sourceId explícito; el diálogo no se interpreta automáticamente como transmisión de conocimiento.",
  "La identidad del emisor requiere sourceBindings exactos por documento y revisión; no se resuelve por nombre.",
  "La adquisición previa solo se considera observada si existe otra anotación acquired con el mismo knowledgeId y timelineId, vinculada explícitamente al emisor.",

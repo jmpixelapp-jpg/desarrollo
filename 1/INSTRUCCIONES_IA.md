@@ -256,3 +256,7 @@ Validación tras publicación: 67 filas JSONL, 67 tags coincidentes, 67 IDs úni
 ## Registro de continuidad — OWN-REGIONAL-MORPH-SYNTAX-134 (2026-12-01)
 
 Se creó y verificó un lote de 134 registros morfológicos/sintácticos para las 67 variantes adicionales (uno de cada familia por tag). Ficha: `docs/OWN_REGIONAL_MORPHOLOGY_SYNTAX_134.md`. El siguiente lote debe ampliar datos originales de fenómenos verbales, concordancia, derivación y subordinación en los 30 idiomas base. No esperar aportes del propietario, no copiar terceros y no sustituir creación de datos por kits/auditorías.
+
+## Continuidad de datos base — OWN-BASE-VERB-AND-SYNTAX-60 (2026-12-01)
+
+Se publicó y verificó `own-original-verb-syntax-60-v0.1.0.jsonl`: 60 registros nuevos, dos por cada idioma base (30 paradigmas verbales y 30 oraciones con subordinación causal). El lote incluye formas flexivas o construcciones analíticas según la tipología de cada lengua. Bytes UTF-8: 82698; SHA-256: `396d7642810f86934bb1eb94906169c9bd6d8c86dbca59b421a7c90892f4979f`. Ficha: `docs/OWN_ORIGINAL_VERB_SYNTAX_60.md`. La siguiente sesión debe ampliar derivación/compuestos y subordinación condicional en los 30 idiomas.

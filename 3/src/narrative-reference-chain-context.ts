@@ -11,7 +11,8 @@ export interface NarrativeReferenceChainLinkedClaim {
  readonly resolutionStatus:"not-confirmed";
  readonly matchedEndpoint:"source"|"target";
  readonly matchedEntityId:string;
- readonly matchedDocumentId:string;\n readonly matchedContinuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked";
+ readonly matchedDocumentId:string;
+ readonly matchedContinuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked";
  readonly relatedEndpoint:Readonly<{entityId:string;scopedCharacterId:string;documentId:string;revision:number;continuityGroupId:string;continuityStatus:"reviewed-continuity"|"identity-conflict"|"unlinked"}>;
  readonly sourceEvidence:TextEvidence;
  readonly targetEvidence:TextEvidence;

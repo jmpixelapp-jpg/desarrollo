@@ -18,6 +18,9 @@
 - [Solicitud de paquetes de corpus a Área 2](docs/SOLICITUD_CORPUS_EXTERNO_A_AREA2_2026-12-02.md)
 - [Bitácora de autorización](docs/BITACORA_SESION_2026-12-02_CORPUS_EXTERNO.md)
 
+## Optimizaciones recientes
+- [Escáner multilingüe de negación: rendimiento, límites y variantes tipográficas](docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md)
+
 ## Organización de la carpeta
 - src/multilingual-* : interpretación/validación multilingüe y evaluación.
 - src/*-audit.ts: comprensión y auditoría literaria/narrativa.

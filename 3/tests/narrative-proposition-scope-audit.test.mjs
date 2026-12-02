@@ -18,3 +18,18 @@ test("7. rechaza IDs de lectura duplicados",()=>{const a=annotation();a.readings
 test("8. rechaza evidencia de otro documento",()=>{const a=annotation();a.propositionEvidence={...a.propositionEvidence,documentId:"other"};assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));});
 test("9. separa procedencia sintética de anotación humana",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.counts.syntheticAnnotations,1);assert.equal(r.counts.humanAuthoredAnnotations,0);});
 test("10. no interpreta el alcance como relación causal",()=>{const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[annotation()]});assert.equal(r.findings[0].status,"ambiguous");assert.ok(r.limitations.some(x=>x.includes("no descubre")) );});
+
+test("no marca como supported una proposición con lecturas apoyadas y candidatas en competencia",()=>{
+ const a=annotation();
+ a.readings[0].status="supported";
+ a.readings.push({readingId:"r2",status:"candidate",polarity:"affirmed",modality:"undetermined",attribution:"unspecified",rationale:"Lectura alternativa aún no resuelta."});
+ const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});
+ assert.equal(r.findings[0].status,"ambiguous");
+ assert.equal(r.counts.supportedReadings,1);
+ assert.equal(r.counts.candidateReadings,1);
+});
+test("un conjunto de lecturas exclusivamente supported conserva ese estado",()=>{
+ const a=annotation();a.readings[0].status="supported";
+ const r=auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]});
+ assert.equal(r.findings[0].status,"supported");
+});

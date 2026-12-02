@@ -1414,3 +1414,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La fusión sigue sin resolver correferencia: la convergencia contextual no prueba identidad, y todas las salidas continúan en `not-confirmed`.
 - Commits: implementación `3008287f0f1bd6dc24f4f19a72c6544627925b2c`; pruebas `9630f391fe6dbc12f5ddaccf29ed875696c03b6b`, `544b120f0b1d245a909e359aeeaf6cc8388c33de`.
 - Ejecución de tests y CI de esta tanda pendientes de confirmación.
+
+
+## 2026-12-02 — aislamiento de procedencia en contexto descriptivo pronominal
+
+- Se corrigió `narrative-pronoun-descriptive-context.ts`: la evidencia de perfil histórico asociada a una mención descriptiva debe pertenecer al mismo proyecto que el snapshot donde aparece la mención y el pronombre.
+- Antes se validaban los campos y offsets estructurales del perfil, pero se aceptaba un `projectId` ajeno. Ahora se rechaza esa mezcla de procedencias.
+- Se añadió una regresión adversarial que inyecta evidencia de perfil de otro proyecto y verifica el rechazo.
+- La corrección no afirma que el perfil histórico haya sido autenticado contra su documento de origen: ese documento puede no formar parte de los snapshots suministrados. La relación descriptiva sigue siendo contexto candidato, no correferencia confirmada.
+- Commits: implementación `dd04f9449c4c54be1dd3c2817b19f2184c366a84`; prueba `f0a518dda02d67e1beff08a4b2748903c1614fa7`.
+- Ejecución local y CI remota de esta tanda pendientes de confirmación.

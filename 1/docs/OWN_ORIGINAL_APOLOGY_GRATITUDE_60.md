@@ -24,3 +24,8 @@ Prevalidación de generación: **60 registros**, **30/30 idiomas**, **60 IDs ún
 - Comando: `npm run verify:apology-gratitude`.
 
 La validación estructural no equivale a validación pragmática o lingüística humana. Son borradores originales asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes. No son corpus empírico, gold ni paquetes aprobados o integrados.
+
+
+## CI confirmada — workflow #46816780039
+
+El workflow [Cross-area contract integration #46816780039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816780039), sobre el commit que contiene la tanda, terminó en **success**. Área 1: type-check/build PASS y **1224/1224** pruebas PASS (incluye los cuatro tests nuevos). Área 2: **1013/1013**; Área 3: **1556/1556**; integración cruzada: **23/23**. Esto acredita la validación automatizada del repositorio para ese commit, no una aprobación lingüística nativa de los borradores.

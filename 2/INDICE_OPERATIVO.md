@@ -57,3 +57,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-45 — staging y preflight autónomos en Área 2, sin dependencia de Área 1](docs/DATA_45_AREA2_STANDALONE_ORIGINAL_CORPUS_INTAKE.md)
 
 - [DATA-46 — adquisición directa de texto fuente multilingüe por archivo o stdin](docs/DATA_46_DIRECT_SOURCE_TEXT_ACQUISITION_CLI_0.1.0.md) — CLI local, validación de 30 códigos/97 variantes, métricas agregadas y preservación de privacidad predeterminada.
+- [DATA-47 — importación local de corpus original JSONL](docs/DATA_47_LOCAL_ORIGINAL_JSONL_INGESTION_CLI_0.1.0.md) — manifiesto propio 30 idiomas/97 variantes, SHA-256 desde bytes y recibos de extracción sin exposición del texto.

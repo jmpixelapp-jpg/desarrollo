@@ -166,3 +166,26 @@ test("parser TSV conserva tabuladores escapados dentro de campos entrecomillados
   assert.throws(() => parseTsvRow('a\t"sin cerrar'), /sin cierre/u);
   assert.throws(() => parseTsvRow('a\t"cerrado"x'), /después de cerrar/u);
 });
+
+test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los presenta como descargados", async () => {
+  const catalogPath = new URL("../data/external-corpus/common-voice-v27-availability.json", import.meta.url);
+  const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+  assert.equal(catalog.schemaVersion, "common-voice-package-availability/1.0.0");
+  assert.equal(catalog.release, "27.0");
+  assert.equal(catalog.license, "CC0-1.0");
+  assert.equal(catalog.projectTargetLanguageCount, 30);
+  assert.equal(catalog.verifiedPackageMatchCount, 12);
+  assert.equal(catalog.unverifiedTargetLanguageCount, 18);
+  assert.equal(catalog.packages.length, 12);
+  assert.equal(catalog.matchStatus, "catalog-verified-not-downloaded");
+  const languages = new Set();
+  for (const item of catalog.packages) {
+    assert.ok(!languages.has(item.languageBase));
+    languages.add(item.languageBase);
+    assert.equal(item.license, undefined);
+    assert.match(item.datasetId, /^[a-z0-9]{24}$/u);
+    assert.equal(item.datasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
+    assert.ok(item.archiveSize.length > 0);
+  }
+});
+

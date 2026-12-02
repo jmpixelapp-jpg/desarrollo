@@ -500,6 +500,20 @@ test("classifies temporal cues using the report language",()=>{
  assert.equal(result.unresolvedCueCount,1);
 });
 
+test("classifies explicit simultaneous cues for English, Spanish, and Portuguese",()=>{
+ const cases=[
+  ["Mara opened the door. Meanwhile, Mara left.","en"],
+  ["Mara abrió la puerta. Mientras tanto, Mara salió.","es"],
+  ["Mara abriu a porta. Enquanto isso, Mara saiu.","pt"]
+ ];
+ for(const [source,language] of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,language));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,"simultaneous",source);
+  assert.equal(result.relations[0].status,"candidate",source);
+ }
+});
+
 test("retains candidate temporal links when both events are affirmative candidates",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(
   analyze("Mara opened the door. Later, Mara left.","en")

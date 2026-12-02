@@ -105,3 +105,68 @@ export function assessDeclaredSourceLanguageFit(language: NarrativeLanguageCode,
     observedDirections:Object.freeze(directions),completeScan
   });
 }
+
+
+export type SourceScriptTagFitStatus =
+  | "consistent" | "mixed" | "mismatch" | "unverifiable" | "unsupported-tag" | "partial";
+
+export interface SourceScriptTagFitResult {
+  readonly declaredScriptTag: string;
+  readonly status: SourceScriptTagFitStatus;
+  readonly expectedScripts: readonly SourceSurfaceScript[];
+  readonly observedScripts: readonly SourceSurfaceScript[];
+  readonly unexpectedScripts: readonly SourceSurfaceScript[];
+  readonly completeScan: boolean;
+}
+
+const ISO_15924_SCRIPT_EXPECTATIONS: Readonly<Record<string, readonly SourceSurfaceScript[]>> = Object.freeze({
+  Latn: Object.freeze(["latin"]), Grek: Object.freeze(["greek"]), Cyrl: Object.freeze(["cyrillic"]),
+  Hani: Object.freeze(["han"]), Hans: Object.freeze(["han"]), Hant: Object.freeze(["han"]),
+  Jpan: Object.freeze(["han", "hiragana", "katakana"]), Hira: Object.freeze(["hiragana"]),
+  Kana: Object.freeze(["katakana"]), Kore: Object.freeze(["hangul", "han"]),
+  Arab: Object.freeze(["arabic"]), Hebr: Object.freeze(["hebrew"]),
+  Deva: Object.freeze(["devanagari"]), Beng: Object.freeze(["bengali"]),
+  Thai: Object.freeze(["thai"]), Taml: Object.freeze(["tamil"])
+});
+
+/** Compara el tag ISO 15924 declarado con letras realmente observadas. */
+export function assessDeclaredSourceScriptTagFit(
+  scriptTag: string,
+  observations: readonly SourceLanguageFitObservation[],
+  completeScan: boolean
+): SourceScriptTagFitResult {
+  const expectedScripts = ISO_15924_SCRIPT_EXPECTATIONS[scriptTag];
+  const letters = observations.filter(item => item.category === "letter");
+  const observedScripts = [...new Set(letters.map(item => item.script))].sort();
+  if (!expectedScripts) {
+    return Object.freeze({
+      declaredScriptTag: scriptTag,
+      status: completeScan ? "unsupported-tag" : "partial",
+      expectedScripts: Object.freeze([]),
+      observedScripts: Object.freeze(observedScripts),
+      unexpectedScripts: Object.freeze(observedScripts),
+      completeScan
+    });
+  }
+  if (letters.length === 0) {
+    return Object.freeze({
+      declaredScriptTag: scriptTag,
+      status: completeScan ? "unverifiable" : "partial",
+      expectedScripts,
+      observedScripts: Object.freeze([]),
+      unexpectedScripts: Object.freeze([]),
+      completeScan
+    });
+  }
+  const expected = new Set(expectedScripts);
+  const matching = observedScripts.filter(script => expected.has(script));
+  const unexpectedScripts = observedScripts.filter(script => !expected.has(script));
+  const status: SourceScriptTagFitStatus = matching.length === 0
+    ? completeScan ? "mismatch" : "partial"
+    : unexpectedScripts.length > 0 ? "mixed" : "consistent";
+  return Object.freeze({
+    declaredScriptTag: scriptTag, status, expectedScripts,
+    observedScripts: Object.freeze(observedScripts),
+    unexpectedScripts: Object.freeze(unexpectedScripts), completeScan
+  });
+}

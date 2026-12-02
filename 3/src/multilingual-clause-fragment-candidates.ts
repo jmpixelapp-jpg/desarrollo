@@ -23,9 +23,9 @@ function trimSpan(s:DocumentSnapshot,start:number,end:number):TextEvidence|undef
  while(end>start&&(/\s/u.test(s.text[end-1]!)||[".","!","?","。","！","？","؟","۔","।","॥","…"].includes(s.text[end-1]!)))end--;
  return end>start?ev(s,start,end):undefined;
 }
-function fromConnective(s:DocumentSnapshot,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{
- const left=trimSpan(s,Math.max(0,c.leftContext.start),c.evidence.start);
- const right=trimSpan(s,c.evidence.start,c.rightContext.end);
+function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:string,c:ConnectiveCandidate):ClauseFragmentCandidate{
+ const left=trimSpan(s,Math.max(unitEvidence.start,c.leftContext.start),c.evidence.start);
+ const right=trimSpan(s,c.evidence.end,Math.min(unitEvidence.end,c.rightContext.end));
  return Object.freeze({candidateId:"cue:"+c.candidateId,unitId,triggerId:c.candidateId,triggerKind:"connective",triggerEvidence:c.evidence,
   ...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),status:"fragment-boundary-hypothesis-not-clause"});
 }
@@ -39,7 +39,7 @@ export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):Mu
  for(const unit of units.units){
   for(const c of connectives.candidates){
    if(c.evidence.start<unit.evidence.start||c.evidence.end>unit.evidence.end)continue;
-   candidates.push(fromConnective(snapshot,unit.unitId,c));
+   candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,c));
   }
   for(let i=unit.evidence.start;i<unit.evidence.end;i++){
    const ch=snapshot.text[i]!;

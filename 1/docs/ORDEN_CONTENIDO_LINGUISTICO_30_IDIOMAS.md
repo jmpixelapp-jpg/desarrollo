@@ -212,3 +212,15 @@ Prevalidación de generación: 60 filas, 30/30 idiomas, 60 IDs únicos, dos regi
 No se ejecutaron Node.js/npm, typecheck, build, suite ni CI durante la generación. Los datos permanecen como borrador asistido por IA; revisión nativa/regional, derechos y privacidad pendientes; no corpus empírico humano, no gold, no aprobado y sin integración a manifiestos/paquetes. La mención a un registro documental en la oración inventada no acredita que exista una fuente real.
 
 **Siguiente lote propuesto:** 30 ejemplos de evidencialidad testimonial/observacional con testigo identificado y 30 de reformulación metalingüística, una de cada clase por idioma base. Evitar repetir la inferencia visual, modalidad epistémica, registro documental y autocorrección temporal.
+
+
+
+## Anexo de validación CI — 2026-12-02 UTC
+
+El workflow [Cross-area contract integration #46805262186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46805262186), ejecutado sobre el commit `7edda6ad8ae70691c8aa5e392bfcbb8223fab00c`, confirmó para Carpeta 1:
+
+- Typecheck/build independientes: **PASS**.
+- Suite completa de Carpeta 1: **1.180/1.180 PASS**, 0 fallos y 0 omitidas.
+- Los cuatro casos de este lote aparecen como `ok`: cobertura reportativa/autocorrección en 30 idiomas (test 887), rechazo de fuente con span desplazado (888), rechazo de IDs duplicados (test 889 dentro de la secuencia; el registro general de duplicados también se mantiene) y rechazo de expresión corregida con span desplazado (890).
+
+El workflow global terminó en `failure` por el typecheck de Carpeta 3: `src/narrative-event-entity-linking.ts:36` informa TS1127 (carácter inválido) y errores sintácticos derivados. Carpeta 1 no presenta fallos en esta ejecución; no se modificó la carpeta de otra área. La integración cruzada permanece pendiente.

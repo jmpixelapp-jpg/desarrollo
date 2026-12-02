@@ -9,10 +9,11 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
-export const MAX_RECORDS = 100000;
+export const MAX_RECORDS = 1000000;
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
-  "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/"
+  "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
+  "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
@@ -29,7 +30,7 @@ const ALIASES = Object.freeze({
   he:"he",heb:"he",hebrew:"he",uk:"uk",ukr:"uk",ukrainian:"uk",
   ro:"ro",ron:"ro",rum:"ro",romanian:"ro",cs:"cs",ces:"cs",cze:"cs",czech:"cs",
   th:"th",tha:"th",thai:"th",da:"da",dan:"da",danish:"da",
-  no:"no",nor:"no",nb:"no",nob:"no",nn:"no",nno:"no",
+  no:"no",nor:"no",nb:"no",nob:"no",nn:"no",nno:"no",cmn:"zh",
   ta:"ta",tam:"ta",tamil:"ta"
 });
 const sha256 = text => createHash("sha256").update(text).digest("hex");
@@ -139,6 +140,35 @@ export function parseCommonVoiceTsv(tsv, { language, datasetVersion }) {
   return rows;
 }
 
+export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
+  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  const rows = [];
+  const seen = new Set();
+  for (const [index, line] of tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u).entries()) {
+    if (!line) continue;
+    const cells = parseTsvRow(line);
+    if (cells.length !== 4) throw new Error("Tatoeba CC0 requiere cuatro campos TSV (id, lang, text, modified) en línea " + (index + 1) + ".");
+    const [id, language, text, modified] = cells;
+    if (!/^\d+$/u.test(id) || !language.trim() || !text.trim() || seen.has(id)) {
+      throw new Error("Tatoeba CC0 contiene ID duplicado o campos obligatorios inválidos en línea " + (index + 1) + ".");
+    }
+    seen.add(id);
+    rows.push({
+      sourceRecordId: id,
+      sourceUrl: "https://tatoeba.org/en/sentences/show/" + id,
+      language,
+      license: "CC0-1.0",
+      creator: "Tatoeba CC0 contributors",
+      title: "Tatoeba CC0 sentence " + id,
+      text: text.trim(),
+      collection: "cc0-original-sentence",
+      sourceDateModified: modified
+    });
+  }
+  return rows;
+}
+
 export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion, allowAttribution = false, catalog } = {}) {
   if (!Object.hasOwn(DATASET_URLS, datasetId)) throw new Error("Dataset externo no admitido.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -156,7 +186,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     const lang = mapExternalLanguage(row.language, catalog);
     if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
     const license = classifyExternalLicense(row.license, { allowAttribution });
-    if (datasetId === "mozilla-common-voice" && license.licenseId !== "cc0-1.0") {
+    if (["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) && license.licenseId !== "cc0-1.0") {
       rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
     }
     if (license.status !== "approved") { rejected.push({ index, reason: license.reason }); continue; }
@@ -176,7 +206,9 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     accepted.push({
       schemaVersion: "1.0.0", documentId, datasetId, datasetVersion,
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
-      textType: datasetId === "mozilla-common-voice" ? "sentence" : "document",
+      sourceLanguageCode: row.language,
+      sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
+      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
       attributionRequired: license.attributionRequired,
@@ -312,7 +344,12 @@ function parseArguments(argv) {
     i += 1;
   }
   if (args.help) return args;
-  if (!["prepare", "train"].includes(args.mode) || !args.inputs.length || !safeId(args.runId)) throw new Error("Modo, input o run-id inválido.");
+  if (!["prepare", "train", "download-tatoeba-cc0"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
+  if (args.mode === "download-tatoeba-cc0") {
+    if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
+    return args;
+  }
+  if (!args.inputs.length) throw new Error("Indica al menos un --input.");
   if (args.mode === "prepare") {
     if (!args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("--dataset-version obligatorio y seguro.");
     if (!["common-corpus-jsonl", "common-voice-tsv"].includes(args.format)) throw new Error("--format no reconocido.");
@@ -328,14 +365,69 @@ export async function main(argv = process.argv.slice(2)) {
       "External training-only corpus — Área 2",
       "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
       "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
+      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
       "CC-BY/ODC-By: añade --allow-attribution.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
-      "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía."
+      "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía.",
+      "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256."
     ].join("\n") + "\n");
     return 0;
   }
   await ensurePrivateRoot();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
+  if (args.mode === "download-tatoeba-cc0") {
+    const sourceUrl = DATASET_URLS["tatoeba-cc0"];
+    const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" } });
+    if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
+    const finalUrl = new URL(response.url || sourceUrl);
+    if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
+      throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const rows = parseTatoebaCc0Tsv(text, { datasetVersion: args.datasetVersion });
+    if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");
+    const result = prepareExternalTrainingRecords(rows, {
+      datasetId: "tatoeba-cc0", datasetVersion: args.datasetVersion, allowAttribution: false, catalog
+    });
+    const target = resolve(PRIVATE_ROOT, "tatoeba-cc0", args.datasetVersion);
+    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Tatoeba inválida.");
+    await mkdir(target, { recursive: true, mode: 0o700 });
+    const rawPath = resolve(target, "sentences_CC0.tsv");
+    const preparedPath = resolve(target, "prepared-training.jsonl");
+    const reportPath = resolve(target, "preparation-report.json");
+    const model = trainCharacterNgramProfiles(result.accepted);
+    model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
+    model.licenses = ["cc0-1.0"];
+    model.trainingOnly = true;
+    const modelPath = resolve(target, "character-ngram-profiles.json");
+    await writePrivate(rawPath, text);
+    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
+    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
+    const report = {
+      ...result.report,
+      downloadUrl: sourceUrl,
+      finalDownloadHost: finalUrl.hostname,
+      sourceBytes: bytes.byteLength,
+      sourceSha256: sha256(text),
+      rawExportPath: rawPath,
+      preparedPath,
+      modelPath,
+      modelType: model.modelType,
+      trainedLanguages: Object.entries(model.languages).filter(([, value]) => value.status === "trained-provisional").map(([language]) => language),
+      lowVolumeLanguages: Object.entries(model.languages).filter(([, value]) => value.status !== "trained-provisional").map(([language]) => language),
+      rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
+        [reason, result.rejected.filter(item => item.reason === reason).length])),
+      gateEffect: "none",
+      data30InventoryEffect: "none",
+      productCorpusEffect: "none",
+      sourceTextIncludedInReport: false
+    };
+    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    return 0;
+  }
   if (args.mode === "prepare") {
     const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
     const rows = [];

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   mapExternalLanguage, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, prepareExternalTrainingRecords,
+  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -50,6 +50,32 @@ test("normalizes Common Corpus metadata and hashes long IDs to safe deterministi
   }], "snapshot-3");
   assert.match(rows[0].sourceRecordId, /^record-[a-f0-9]{32}$/);
   assert.equal(rows[0].sourceUrl, "https://example.org/archive/document-1");
+});
+
+test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {
+  const tsv = [
+    "1001\teng\tA short sentence from a CC0 contributor.\t2026-11-28",
+    "1002\tcmn\t这是一句简短的中文句子。\t2026-11-28",
+    "1003\tben\tএটি একটি ছোট বাক্য।\t2026-11-28"
+  ].join("\n");
+  const rows = parseTatoebaCc0Tsv(tsv, { datasetVersion: "2026-11-28" });
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].sourceRecordId, "1001");
+  assert.equal(rows[0].sourceUrl, "https://tatoeba.org/en/sentences/show/1001");
+  assert.equal(rows[0].license, "CC0-1.0");
+  assert.equal(rows[1].language, "cmn");
+  assert.equal(rows[2].language, "ben");
+  const prepared = prepareExternalTrainingRecords(rows, { datasetId: "tatoeba-cc0", datasetVersion: "2026-11-28", catalog });
+  assert.equal(prepared.accepted.length, 3);
+  assert.deepEqual(prepared.report.licenses, { "cc0-1.0": 3 });
+  assert.equal(prepared.accepted[1].baseLanguage, "zh");
+  assert.equal(prepared.accepted[2].baseLanguage, "bn");
+  assert.equal(prepared.accepted[0].textType, "sentence");
+});
+
+test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () => {
+  assert.throws(() => parseTatoebaCc0Tsv("1\teng\tOnly three columns", { datasetVersion: "2026-11-28" }), /cuatro campos TSV/u);
+  assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
 });
 
 test("Common Voice TSV imports only sentence and drops speaker/audio/demographic fields", () => {

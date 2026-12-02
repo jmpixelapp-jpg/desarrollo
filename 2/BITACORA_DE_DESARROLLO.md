@@ -3390,3 +3390,12 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Integración real Área 2→3: **16/16 pass, 0 fail**.
 - DATA-30 se mantiene en **1.940/1.940 completos**, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de script y 0 de dirección.
 - Límite de evidencia: los tests del entrenador usan fixtures técnicas propias. No se afirma aún que se descargó/importó un corpus externo real ni que exista un modelo entrenado con dichos textos.
+
+
+## 2026-12-02 — DATA-78.1: descarga directa del export Tatoeba CC0
+
+- Fuente: export oficial semanal `sentences_CC0.csv`, licencia CC0 1.0; cuatro campos (`id`, ISO 639-3, texto, fecha de modificación), conforme a la documentación oficial.
+- El importador mapea códigos ISO 639-3 al catálogo de Área 2, conserva enlace de sentencia, rechaza IDs duplicados y textos/idiomas no aptos; excluye export general CC-BY, audio y datos de usuarios.
+- Comando nuevo: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Descarga desde host oficial, valida HTTPS/host, tamaño, UTF-8 y SHA-256, guarda fuente/JSONL/modelo solo en `.private-training-corpus/` y genera perfiles n-grama privados con holdout.
+- Pruebas nuevas: parser ISO-639-3 para inglés/mandarín/bengalí, licencia CC0, URL de origen, filas malformadas e IDs repetidos.
+- Limitación de esta sesión: el contenedor bloquea DNS externo; no se importó ni entrenó aún el archivo real. El comando permite hacerlo desde equipo con red; CI validará parser y flujo.

@@ -8,6 +8,7 @@
 
 - **PleIAs Common Corpus:** material extenso, multilingüe y con licencia/procedencia por documento. Por defecto entran solo Public Domain y CC0. CC-BY-4.0 y ODC-By-1.0 exigen activar `--allow-attribution` y conservar creador, título, URL y licencia. La cobertura real de los 30 idiomas se calcula desde las filas importadas.
 - **Mozilla Common Voice Scripted Speech v27.0:** frases CC0 como apoyo de superficie; no es corpus literario. Se importa solo la columna `sentence`; audio, `client_id`, rutas y demografía se descartan. No intentar identificar hablantes.
+- **Tatoeba CC0:** export oficial semanal `sentences_CC0.csv`, con cuatro campos `id`, código ISO 639-3, texto y fecha. La descarga programática comprueba host oficial, tamaño, UTF-8 y SHA-256, filtra al catálogo 30 idiomas y entrena perfiles privados. Solo se usa el fichero CC0, nunca el export general CC-BY.
 - **FineWeb2:** queda en revisión. Declara ODC-By 1.0 y también está sujeto a CommonCrawl Terms of Use; no se activa hasta resolver derechos/procedencia de las fuentes.
 
 ## Comandos
@@ -30,7 +31,13 @@ Habilitar documentos CC-BY/ODC-By con atribución:
 npm --prefix 2 run prepare:external-training-corpus -- --format common-corpus-jsonl --dataset-version SNAPSHOT --allow-attribution --input ./common-corpus.jsonl
 ```
 
-Entrenar perfiles desde el JSONL privado:
+Descargar, preparar y entrenar el export CC0 directamente:
+
+```bash
+npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28
+```
+
+Entrenar perfiles desde el JSONL privado preparado:
 
 ```bash
 npm --prefix 2 run train:external-language-profiles -- --input ./2/.private-training-corpus/pleias-common-corpus/SNAPSHOT/prepared-training.jsonl
@@ -48,3 +55,6 @@ Los textos y modelos externos viven solo en `2/.private-training-corpus/`, exclu
 ## CI DATA-78 — validación de código confirmada
 
 Workflow Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA probado `133d08f751b170036e3c71bcc934db3ca2f13648`: typecheck/build de Áreas 2 y 3 success; suite Área 2 **1.047/1.047 pass**; auditoría QA 30/97 success; suite Área 3 **2.235/2.235 pass**; integración real 2→3 **16/16 pass**. La prueba del n-grama propio pasó. Esto verifica implementación y fixtures; la preparación y entrenamiento con archivos de corpus externos reales siguen pendientes de incorporar los archivos de origen licenciados a `2/.private-training-corpus/`.
+
+
+La descarga directa Tatoeba requiere conexión de red desde el equipo que ejecuta el comando. El contenedor de esta sesión no resuelve DNS externo; por eso se integró la vía ejecutable y sus pruebas, sin afirmar que el corpus real ya fue importado.

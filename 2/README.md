@@ -65,3 +65,6 @@ DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpix
 
 
 CI DATA-78 — run Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA `133d08f751b170036e3c71bcc934db3ca2f13648`: Área 2 **1.047/1.047**, Área 3 **2.235/2.235**, integración **16/16**, typecheck/build y QA success. El código del importador/entrenador queda validado; el entrenamiento con fuentes externas reales aún requiere importar archivos licenciados al workspace privado.
+
+
+Fuente externa adicional DATA-78: export oficial Tatoeba CC0, con descarga y entrenamiento privado mediante `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Solo `sentences_CC0.csv`, nunca el export general CC-BY.

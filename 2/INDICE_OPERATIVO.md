@@ -183,3 +183,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## Continuidad DATA-74
 
 - [DATA-74 — tercera carta original para los 97 tags](docs/DATA_74_THIRD_LETTERS_97_TAGS.md)
+
+
+## Continuidad DATA-75
+
+- [DATA-75 — partes de incidencia originales para los 97 tags](docs/DATA_75_ORIGINAL_INCIDENT_REPORTS_97_TAGS.md)

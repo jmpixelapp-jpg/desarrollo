@@ -174,6 +174,7 @@ export async function auditCommonVoiceCorpus(options = {}) {
       summaryFile: summaryName,
       outputFile,
       languageBase: base,
+      sourceLanguageCode: summary.sourceLanguageCode,
       locale: summary.sourceLocale,
       release: summary.sourceRelease,
       license: summary.license,

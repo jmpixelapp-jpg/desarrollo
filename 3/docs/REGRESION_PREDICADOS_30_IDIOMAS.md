@@ -82,3 +82,9 @@ La etiqueta `supported` continúa siendo una clasificación aportada por la anot
 La auditoría de alcance proposicional ahora exige `attributionId` cuando una lectura se atribuye a un personaje o a una fuente externa. Sin ese identificador, la etiqueta podía indicar quién sostiene una proposición sin aportar ninguna referencia trazable a esa entidad o fuente.
 
 La atribución al narrador y la atribución no especificada no requieren un ID externo. Esta validación solo comprueba que la anotación incluya una identidad referencial; no determina automáticamente quién habla, si la fuente es fiable, ni si la proposición es verdadera. Se añadieron pruebas para ambos casos y para las atribuciones que no requieren ID.
+
+## Transmisión de conocimiento: última adquisición del emisor
+
+Se corrigió `narrative-knowledge-transmission`: ya no basta con encontrar cualquier adquisición anterior marcada `supported`. La evaluación considera la observación previa más reciente del emisor para el mismo `knowledgeId` y `timelineId`. Si esa última observación es ambigua, la transmisión queda como `ambiguous-source-acquisition`, aunque exista una adquisición supported más antigua. Si varias adquisiciones más recientes empatan en el mismo orden documental y cronológico, se registra `source-acquisition-order-tied` y no se elige una por el orden de entrada.
+
+Se añadieron pruebas para ambos escenarios y para el caso inverso: una adquisición supported posterior sí puede prevalecer sobre una observación ambigua más antigua. Esto sigue siendo comparación de anotaciones y orden declarados; no demuestra que el personaje conozca realmente el contenido ni interpreta el diálogo.

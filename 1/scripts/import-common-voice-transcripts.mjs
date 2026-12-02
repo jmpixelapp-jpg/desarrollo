@@ -24,8 +24,8 @@ const LICENSE = "CC0-1.0";
 const LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/";
 const DATASET_DOCUMENTATION_URL = "https://common-voice.github.io/common-voice-docs/en/datasets/";
 const DATA_COLLECTIVE_URL = "https://mozilladatacollective.com/";
-const CONTACT_PATTERN = /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|https?:\\/\\/\\S+|www\\.\\S+)/iu;
-const CONTROL_PATTERN = /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/u;
+const CONTACT_PATTERN = /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+|www\.\S+)/iu;
+const CONTROL_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 const MAX_LINE_LENGTH = 100_000;
 const MAX_TEXT_LENGTH = 10_000;
 const MAX_RECORDS = 250_000;
@@ -157,7 +157,7 @@ function safeText(text) {
     text.trim() === text &&
     !CONTROL_PATTERN.test(text) &&
     !CONTACT_PATTERN.test(text) &&
-    !/\\p{Cc}/u.test(text);
+    !/\p{Cc}/u.test(text);
 }
 
 function stableRecordId(locale, inputSha256, rowNumber) {

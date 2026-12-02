@@ -477,3 +477,9 @@
 
 - Se añadieron dos regresiones de abstención: un marcador inglés `Meanwhile` en un informe etiquetado como español no puede clasificarse como simultáneo; y el mismo marcador dentro de diálogo citado no debe convertirse en cronología de la voz narrativa.
 - Estas pruebas complementan los casos positivos ya existentes para los 30 perfiles lingüísticos y separan extracción léxica de interpretación contextual. Commit de pruebas `bf5c2dd35f47bc042523e420a8768f538e417e8f`. No se han ejecutado las pruebas; CI no confirmado.
+
+## 2026-12-02 — simultaneidad sin evidencia de intervalos
+
+- Ajuste semántico: una relación marcada como `simultaneous` ya no recibe estado `candidate` únicamente porque exista un marcador explícito y dos candidatos de acontecimiento en oraciones distintas. Pasa a `ambiguous` hasta que exista evidencia temporal de intervalos que permita justificar solapamiento; el marcador se conserva como señal, no como demostración de simultaneidad física.
+- Se actualizaron las pruebas sintéticas para los 30 perfiles y el caso general: comprueban `relation: simultaneous`, `status: ambiguous` y el recuento de ambigüedad. No se modifican las clasificaciones `after`, `before` o `sequence-unspecified`.
+- Commits: motor `d726f72c957b2731e9fa8755a41f0f956f2df18a`; pruebas `954c40a8b97b38fc40fa5ab868b3f3dce91d54b9`. Pruebas no ejecutadas en este entorno; CI pendiente de confirmación.

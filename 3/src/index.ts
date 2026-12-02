@@ -189,3 +189,5 @@ export * from "./narrative-event-chain-audit.js";
 export * from "./narrative-event-epistemic-bridge.js";
 
 export * from "./narrative-event-character-state-bridge.js";
+
+export * from "./narrative-cross-document-character-evolution.js";

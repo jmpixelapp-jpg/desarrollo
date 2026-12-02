@@ -28,6 +28,8 @@ export interface NarrativeCharacterContinuity {
   readonly entityKind: string;
   readonly documentCount: number;
   readonly occurrenceCount: number;
+  readonly observedForms: readonly string[];
+  readonly surfaceVariationStatus: "single-form" | "multiple-forms-unverified";
   readonly occurrences: readonly NarrativeContinuityOccurrence[];
 }
 export interface NarrativeDocumentContinuityReport {
@@ -67,6 +69,7 @@ export function analyzeNarrativeDocumentContinuity(
   const groups = new Map<string, {
     entityKind: string;
     documents: Set<string>;
+    forms: Set<string>;
     occurrences: NarrativeContinuityOccurrence[];
   }>();
   let processedMentions = 0;
@@ -139,12 +142,14 @@ export function analyzeNarrativeDocumentContinuity(
       const group = groups.get(mention.entityId) ?? {
         entityKind: mention.entityKind,
         documents: new Set<string>(),
+        forms: new Set<string>(),
         occurrences: []
       };
       if (group.entityKind !== mention.entityKind) {
         throw new RangeError("Una identidad de personaje no puede cambiar de clase entre documentos.");
       }
       group.documents.add(snapshot.documentId);
+      group.forms.add(evidence.excerpt);
       group.occurrences.push(Object.freeze({
         documentId: snapshot.documentId,
         documentOrder,
@@ -160,6 +165,10 @@ export function analyzeNarrativeDocumentContinuity(
       entityKind: group.entityKind,
       documentCount: group.documents.size,
       occurrenceCount: group.occurrences.length,
+      observedForms: Object.freeze([...group.forms]),
+      surfaceVariationStatus: group.forms.size > 1
+        ? "multiple-forms-unverified" as const
+        : "single-form" as const,
       occurrences: Object.freeze(group.occurrences)
     }))
     .sort((a, b) => a.occurrences[0]!.documentOrder - b.occurrences[0]!.documentOrder ||
@@ -174,6 +183,7 @@ export function analyzeNarrativeDocumentContinuity(
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId estables y previamente resueltos; este módulo no reconcilia personajes ni alias.",
       "Una coincidencia de entityId entre documentos es una identidad upstream asumida para el análisis, no una correferencia demostrada por este módulo.",
+      "Las formas literales distintas bajo un mismo entityId se exponen como multiple-forms-unverified; no se presumen alias válidos ni se fusionan o separan identidades a partir del texto superficial.",
       "Las menciones ambiguas se excluyen y no se usan para unir identidades.",
       "El orden de documentos es exactamente el orden recibido; no se infiere cronología a partir de nombres, fechas o contenido.",
       "El resultado mide presencia de una entidad en varios documentos; no evalúa evolución psicológica, cambios de rol, continuidad temporal ni coherencia de la trama."

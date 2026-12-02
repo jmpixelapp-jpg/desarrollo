@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { BASE_LANGUAGES, validateOwnEvidentialEpistemic60 } from "../scripts/verify-own-evidential-epistemic-60.mjs";
+const DATA=resolve(dirname(fileURLToPath(import.meta.url)),"../data/own-language-packs/drafts/own-original-evidential-epistemic-60-v0.1.0.jsonl");
+const source=await readFile(DATA,"utf8");
+test("60 evidential and epistemic drafts cover all 30 base languages",()=>{const rows=validateOwnEvidentialEpistemic60(source);assert.equal(rows.length,60);assert.equal(BASE_LANGUAGES.length,30);assert.equal(rows.filter(r=>r.sampleKind==="evidential-inferential-visual").length,30);assert.equal(rows.filter(r=>r.sampleKind==="epistemic-possibility").length,30);});
+test("validator rejects a corrupted evidence-source span",()=>{const lines=source.trimEnd().split("\n");const row=JSON.parse(lines[0]);row.evidenceMarker.startUtf16+=1;lines[0]=JSON.stringify(row);assert.throws(()=>validateOwnEvidentialEpistemic60(lines.join("\n")+"\n"),/incorrect UTF-16 substring/);});
+test("validator rejects a missing language record",()=>{const lines=source.trimEnd().split("\n");lines.pop();assert.throws(()=>validateOwnEvidentialEpistemic60(lines.join("\n")+"\n"),/expected exactly 60/);});
+test("validator rejects an epistemic marker outside its scope",()=>{const lines=source.trimEnd().split("\n");const i=lines.findIndex(line=>JSON.parse(line).sampleKind==="epistemic-possibility");const row=JSON.parse(lines[i]);row.epistemicScope={text:"",startUtf16:0,endUtf16:0};lines[i]=JSON.stringify(row);assert.throws(()=>validateOwnEvidentialEpistemic60(lines.join("\n")+"\n"),/out-of-range epistemic scope/);});

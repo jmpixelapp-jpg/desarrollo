@@ -91,9 +91,17 @@ export function buildNarrativeDescriptiveReferenceTrails(input: {
     const candidateIds = new Set<string>();
     const reviewIds: string[] = [];
     for (const candidate of reference.candidates) {
-      if (!candidate || candidate.entityKind !== "character" ||
-          !candidate.profileEvidence || candidate.profileEvidence.projectId !== projectId ||
-          typeof candidate.profileEvidence.excerpt !== "string") throw new TypeError("Candidato descriptivo sin procedencia.");
+      const profile = candidate?.profileEvidence;
+      if (!candidate || candidate.entityKind !== "character" || !profile ||
+          profile.projectId !== projectId || typeof profile.documentId !== "string" ||
+          !profile.documentId.trim() || !Number.isSafeInteger(profile.revision) ||
+          profile.revision < 0 || !Number.isSafeInteger(profile.start) ||
+          !Number.isSafeInteger(profile.end) || profile.start < 0 ||
+          profile.end <= profile.start || typeof profile.excerpt !== "string" ||
+          profile.excerpt.length !== profile.end - profile.start ||
+          candidate.approvedLabel !== profile.excerpt) {
+        throw new TypeError("Candidato descriptivo sin procedencia histórica coherente.");
+      }
       canonicalId(candidate.entityId, "candidate.entityId");
       canonicalId(candidate.reviewId, "candidate.reviewId");
       if (candidateIds.has(candidate.entityId)) throw new RangeError("entityId candidato duplicado.");

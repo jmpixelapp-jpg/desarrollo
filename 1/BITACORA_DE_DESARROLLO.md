@@ -2171,3 +2171,14 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - **Pruebas no ejecutadas:** no se ejecutó Node.js/npm, build, suite ni CI para este lote. El workflow deberá confirmarlo.
 - **Estado:** borrador asistido por IA; revisión nativa/derechos/privacidad pendientes; no corpus humano, no gold y sin integración.
 - **Continuidad:** siguiente lote, 60 ejemplos originales de cláusulas relativas y completivas.
+
+
+## 2026-12-02 — Auditoría estructural de controles bidi y recuperación de suite
+
+- Código en 1/src/unicode-script-profile.ts: profileUnicodeScriptAndDirection ahora devuelve direction.controlAudit, que cuenta marcas direccionales LRM/RLM/ALM, empareja controles embedding/override con PDF y isolates con PDI, y localiza cierres sobrantes y aperturas sin cerrar con offsets UTF-16 absolutos.
+- Alcance: auditoría conservadora de balance explícito; no implementa UBA completo, no reordena el manuscrito y no realiza correcciones automáticas.
+- Pruebas: cuatro casos añadidos a 1/tests/unicode-script-profile.test.mjs (pares anidados; PDF/PDI huérfanos; aperturas no cerradas; cierre de embedding por PDI y marcas direccionales).
+- CI: workflow #46801357232, revisión 2bd2f93b042d7a2640296337af37582f49469ea6: typecheck/build de Carpeta 1 success y suite de Carpeta 1 success.
+- Recuperación de bloqueo preexistente en Carpeta 1: corregidos escapes literales en plantillas de 1/scripts/verify-own-relative-complement-60.mjs, que impedían cargar sus pruebas. Commit: 5d4108dff73ede1f5cccbefaebb938f21e6dcc77.
+- Estado global de CI: workflow #46801357232 falló después, en typecheck de Carpeta 3; no atribuirlo a Carpeta 1. Los pasos de interpretación y de integración posterior fueron omitidos.
+- Estado de fase: RUNTIME-30 sigue abierto; se añadió una subcapacidad de seguridad Unicode, no se cerró el runtime de los 30 idiomas.

@@ -59,7 +59,7 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
  if(snapshot.text.length>MAX_VERBAL_FORM_SCAN_UNITS)throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
  const language=snapshot.language as Language,inventory=LEXICON[language];if(!inventory)throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
  const candidates:VerbalFormCandidate[]=[];let lexiconForms=0;
- for(const formClass of ["copula","auxiliary","lexical-verb"] as const)for(const form of inventory[formClass]){lexiconForms++;
+ for(const formClass of ["copula","auxiliary","lexical-verb"] as const)for(const form of new Set(inventory[formClass])){lexiconForms++;
   for(const start of scanOccurrences(snapshot.text,form,language)){const end=start+form.length;
    let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[right]!))right++;
    while(left<right&&/\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\s/u.test(snapshot.text[right-1]!))right--;

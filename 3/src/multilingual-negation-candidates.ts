@@ -2,7 +2,7 @@ import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts
 
 export const MULTILINGUAL_NEGATION_CANDIDATES_VERSION = "0.1.0" as const;
 export interface NegationLexeme { readonly form: string; readonly normalized: string; readonly language: Exclude<EngineLanguage,"und">; }
-export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly contextEvidence:TextEvidence; readonly status:"lexical-candidate"; readonly contextSignal:"sentence-initial-discourse-marker-possible"|"propositional-context-unresolved"; readonly warning:string; }
+export interface NegationCandidate { readonly candidateId:string; readonly language:Exclude<EngineLanguage,"und">; readonly lexeme:string; readonly normalizedLexeme:string; readonly evidence:TextEvidence; readonly contextEvidence:TextEvidence; readonly status:"lexical-candidate"; readonly contextSignal:"sentence-initial-discourse-marker-possible"|"propositional-context-unresolved"; readonly matchContext:"word-boundary-or-prefix"|"word-internal-context-required"; readonly warning:string; }
 export interface MultilingualNegationScanReport { readonly version:typeof MULTILINGUAL_NEGATION_CANDIDATES_VERSION; readonly projectId:string; readonly documentId:string; readonly revision:number; readonly language:EngineLanguage; readonly candidates:readonly NegationCandidate[]; readonly counts:Readonly<{candidates:number;distinctForms:number}>; readonly limitations:readonly string[]; }
 
 const LEXICON:Readonly<Record<Exclude<EngineLanguage,"und">,readonly string[]>> = Object.freeze({
@@ -73,7 +73,9 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const sentenceInitial=contextEvidence.start===start;
    const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
    const contextSignal=sentenceInitial&&discoursePunctuation?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
-   found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
+   const before=Array.from(snapshot.text.slice(0,start)).at(-1),after=Array.from(snapshot.text.slice(end))[0];
+   const matchContext=(!isWordLike(before)||!isWordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
+   found.push(Object.freeze({candidateId:language+":"+start+":"+end,language,lexeme:excerpt,normalizedLexeme:normalize(form),evidence,contextEvidence,status:"lexical-candidate",contextSignal,matchContext,warning:"La forma puede tener usos no negativos o alcance dependiente del contexto; requiere análisis y revisión."}));
   }
  }
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end);
@@ -81,6 +83,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
   counts:Object.freeze({candidates:found.length,distinctForms:new Set(found.map(x=>x.normalizedLexeme)).size}),
   limitations:Object.freeze(["Léxico inicial original y explícito; no es un inventario exhaustivo ni una gramática completa de ningún idioma.",
    "La coincidencia superficial puede producir falsos positivos, especialmente con formas ambiguas, clíticos y homógrafos.",
+   "Las coincidencias internas de palabra en chino, japonés y tailandés se etiquetan word-internal-context-required; requieren contexto léxico y revisión, no son negaciones confirmadas.",
    "Una pista al inicio de segmento seguida de puntuación se marca solo como posible marcador discursivo; la puntuación no decide si niega una proposición.",
    "No detecta automáticamente negación morfológica productiva, alcance, doble negación, litotes, ironía ni negación implícita.",
    "No segmenta ni traduce; conserva offsets UTF-16 del snapshot.",

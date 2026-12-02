@@ -390,3 +390,8 @@ Se añadió `own-original-sensory-imagery-visual-auditory-60-v0.1.0.jsonl`: 60 m
 ## Imágenes gustativas amargas y dulces (2026-12-02)
 
 Se incorporó `own-original-sensory-imagery-gustatory-bitter-sweet-60-v0.1.0.jsonl`: 60 ejemplos en 30 idiomas base (30 amargos y 30 dulces). Cada registro distingue persona perceptora, expresión, pista de sabor, estímulo y localización corporal con spans UTF-16. Ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_GUSTATORY_BITTER_SWEET_60.md`; comando `npm --prefix 1 run verify:sensory-gustatory`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.
+
+
+## Imágenes térmicas y cinestésicas (2026-12-02)
+
+Se incorporó `own-original-sensory-imagery-thermal-kinesthetic-60-v0.1.0.jsonl`: 60 muestras en 30 idiomas base (30 térmicas y 30 cinestésicas). Cada registro incluye persona perceptora, expresión, pista, estímulo y zona corporal con spans UTF-16. Ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_THERMAL_KINESTHETIC_60.md`; comando `npm --prefix 1 run verify:sensory-thermal-kinesthetic`. Borradores IA candidatos, pendientes de revisión competente, derechos y privacidad, fuera de manifiestos activos.

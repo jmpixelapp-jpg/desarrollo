@@ -919,3 +919,15 @@
 - Commits: detector `7879a27fc35b4af8f43e71214963f46515dbbea2`; pruebas detector `758dfdd38dca0c909da203a55828692ffc629cbc`; documentación `fc40552619d5ccee0adb4c2e70c48b6ceb37fc88`; propagación `c7b7ea06f1eaf3fdeaa73f8b67c7eae892511b6f`; prueba linker `6eb7e46957d7dac44ed2b0fee028467f035567cc`.
 - No se ejecutaron tests, typecheck ni build. Fixtures sintéticos; no demuestran validación humana ni comprensión efectiva de 30 idiomas.
 - Siguiente prioridad: corregir el inventario y la tokenización de pistas con usos funcionales múltiples, empezando por marcadores de negación ambiguos (p. ej. español `no` como respuesta discursiva y francés `ne` en construcciones elípticas) y formas dependientes de morfología.
+
+
+## 2026-12-02 — señal conservadora para negación discursiva inicial
+
+- Se observó que el linker geométrico podía enlazar `No, gracias.` como si la pista tuviera el mismo papel que una negación proposicional; la capa de enlace no disponía de una señal contextual.
+- `multilingual-negation-candidates.ts` ahora emite `contextSignal`. Marca `sentence-initial-discourse-marker-possible` solo cuando la forma coincide al inicio del segmento y va seguida de puntuación compatible con respuesta/marcador discursivo. El resto queda como `propositional-context-unresolved`; no se afirma que sea proposicional.
+- El linker propaga la señal sin elevar el estado de interpretación. El auditor excluye de las combinaciones negación-modalidad las pistas marcadas como posible marcador discursivo y las contabiliza en `discourseMarkedNegationCues`.
+- Pruebas sintéticas nuevas: `No, gracias.`, `No vino.`, `No, thanks.`, propagación por linker y exclusión de las combinaciones de operadores.
+- Documentación ampliada en `3/docs/DETECTORES_CANDIDATOS_NEGACION_MODALIDAD.md`.
+- Commits: detector `8937eb82d66b717f00df7223f747b4c238872b55`; pruebas `063b00ffdc2859b712d0e04807a78677f8fa60f8`; linker `1cce10eea6afff8604ade25396901eb77c241203`; auditor `b412d4c4f986851a9682a5109dfa35051c0bb307`; pruebas linker `0d9251b9969a421bf2f3bf97d2a8ce874106b21a`; pruebas auditor `540c475f4af5d3a7e19447dfdd59ed0738fae370`; documentación `cfbb8b5482aa946f940fc7cbbb096d9f6aa0ef9a`.
+- No se ejecutaron tests, typecheck ni build. Los casos agregados son fixtures sintéticos; no hay validación humana de esta heurística.
+- Limitación explícita: la puntuación no determina función discursiva. La heurística puede dar falsos positivos y falsos negativos; debe sustituirse o complementarse con análisis contextual validado.

@@ -154,7 +154,7 @@ export function identifyNarrativeTemporalRelationCandidates(
         globalSignals.has(signal.id) || typeof signal.kind !== "string" ||
         typeof signal.value !== "string" || !Number.isSafeInteger(signal.sentenceIndex) ||
         !signal.evidence || !matchesText(signal.evidence)) {
-      throw new TypeError("El informe contiene señales globales mal formadas o IDs duplicados.");
+      throw new TypeError("El informe contiene señales globales mal formadas, evidencia no literal respecto a la oración o IDs duplicados.");
     }
     requireCanonicalId(signal.id, "signal.id");
     const sentence = sentences.get(signal.sentenceIndex);
@@ -206,7 +206,7 @@ export function identifyNarrativeTemporalRelationCandidates(
         eventIds.has(event.id) || !Number.isSafeInteger(event.sentenceIndex) ||
         event.sentenceIndex < 0 || !event.evidence ||
         !matchesText(event.evidence)) {
-      throw new TypeError("Un acontecimiento candidato tiene ID, evidencia o índice inválido.");
+      throw new TypeError("Un acontecimiento candidato tiene ID, evidencia o índice inválido o no coincide con su oración.");
     }
     const sentence = sentences.get(event.sentenceIndex);
     if (!sentence || !sameSnapshot(event.evidence, sentence.evidence) ||

@@ -41,7 +41,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  if(!s||!g||!entities||!frames||!events||!concordance)throw new TypeError("Se requieren snapshot e informes completos.");
  const reports=[g,entities,frames,events,concordance];
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
- if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||events.version!=="0.1.0"||concordance.version!=="0.1.0")throw new TypeError("Versión de informe no compatible.");
+ if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||events.version!=="0.3.0"||concordance.version!=="0.3.0")throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
  const graphIds=new Set(g.propositionIds);

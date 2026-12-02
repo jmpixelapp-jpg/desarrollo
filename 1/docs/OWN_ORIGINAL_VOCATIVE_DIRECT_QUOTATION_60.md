@@ -15,7 +15,7 @@ Idiomas: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv,
 
 Cada fila incluye metadatos de autoría/procedencia, estado `candidate`, etiqueta de idioma base, dirección de escritura, oración completa y offsets UTF-16. Los vocativos incluyen `vocativeSpan` y `directivePredicateSpan`; las citas incluyen `speakerSpan`, `reportingPredicateSpan` y `quotationSpan`.
 
-Prevalidación de generación: **60 registros**, **30/30 idiomas**, **60 IDs únicos**, **60 oraciones únicas** y **0 spans incorrectos** en los 270 rangos comprobados (4 spans × 30 vocativos más 5 × 30 citas).
+Prevalidación de generación: **60 registros**, **30/30 idiomas**, **60 IDs únicos**, **60 oraciones únicas** y **0 spans incorrectos** en los 210 rangos comprobados (3 spans × 30 vocativos más 4 × 30 citas).
 
 ## Verificación automatizada
 

@@ -11,11 +11,21 @@ function contains(outer:TextEvidence,inner:TextEvidence):boolean{return inner.st
 export function linkMultilingualVerbalFormsToFragments(snapshot:DocumentSnapshot):MultilingualVerbFragmentLinkReport{
  const verbs=scanMultilingualVerbalFormCandidates(snapshot),fragments=proposeMultilingualClauseFragments(snapshot);
  const links:VerbFragmentLink[]=[],assigned=new Set<string>();let fragmentsWithNoVerbalCandidates=0;
+ const orderedVerbs=[...verbs.candidates].sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.candidateId.localeCompare(b.candidateId));
+ const lowerBoundStart=(offset:number):number=>{
+  let low=0,high=orderedVerbs.length;
+  while(low<high){const middle=(low+high)>>>1;if(orderedVerbs[middle]!.evidence.start<offset)low=middle+1;else high=middle;}
+  return low;
+ };
  for(const fragment of fragments.candidates){
   const sides:[ "left"|"right",TextEvidence|undefined][]=[["left",fragment.leftFragment],["right",fragment.rightFragment]];
   for(const [side,evidence] of sides){
    if(!evidence)continue;
-   const matches=verbs.candidates.filter(v=>contains(evidence,v.evidence));
+   const matches:VerbalFormCandidate[]=[];
+   for(let i=lowerBoundStart(evidence.start);i<orderedVerbs.length&&orderedVerbs[i]!.evidence.start<evidence.end;i++){
+    const candidate=orderedVerbs[i]!;
+    if(contains(evidence,candidate.evidence))matches.push(candidate);
+   }
    if(matches.length===0){fragmentsWithNoVerbalCandidates++;continue;}
    for(const match of matches)assigned.add(match.candidateId);
    links.push(Object.freeze({linkId:fragment.candidateId+":"+side,fragmentCandidateId:fragment.candidateId,side,fragmentEvidence:evidence,

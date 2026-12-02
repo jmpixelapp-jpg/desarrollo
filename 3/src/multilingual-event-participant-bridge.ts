@@ -57,10 +57,8 @@ export function bridgeMultilingualEventsToParticipants(input:{
   const matches:number[]=[];
   for(let j=0;j<deps.links.length;j++){
    const d=deps.links[j]!;
-   if(d.entityId===e.entityId&&sameEvidence(d.annotationOrigins?{...e.mentionEvidence}:e.mentionEvidence,e.mentionEvidence)&&
-      d.mentionId&&d.propositionId&&d.evidenceMatch==="exact-span"&&
-      // The entity-dependency report stores the mention ID, while the narrative report stores its evidence.
-      d.annotationOrigins.length>0) matches.push(j);
+   if(d.entityId===e.entityId&&d.mentionId&&d.propositionId&&d.evidenceMatch==="exact-span"&&
+      d.mentionEvidence&&sameEvidence(d.mentionEvidence,e.mentionEvidence)&&d.annotationOrigins.length>0) matches.push(j);
   }
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
   const candidates=matches.filter(j=>!usedDependencies.has(j));

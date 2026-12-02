@@ -100,3 +100,9 @@ test("detects an explicit simultaneity marker in every target-language lexicon",
   assert.ok(result.signals.some(x=>x.kind==="temporal" && x.value.toLocaleLowerCase()===marker.toLocaleLowerCase()),language);
  }
 });
+
+test("emits a temporal cue only once when catalogs contain the same marker",()=>{
+ const result=analyzeNarrativeSignals(make("zh","她打开门。与此同时，她离开。"));
+ const cues=result.signals.filter(x=>x.kind==="temporal" && x.value==="与此同时");
+ assert.equal(cues.length,1);
+});

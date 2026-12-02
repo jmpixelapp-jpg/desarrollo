@@ -244,3 +244,11 @@ Se publicó `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0
 El lote se verificó tras publicarse: 67 filas JSONL, 67 tags exactos, 67 IDs únicos, 78.864 bytes UTF-8. Los datos siguen siendo borradores asistidos con revisión regional/nativa, derechos y privacidad pendientes; no son corpus empírico, gold ni paquetes integrados.
 
 **Siguiente continuación:** crear diálogos y micro-narrativas originales para las 67 variantes, y ampliar las familias morfológicas/sintácticas cuando existan diferencias candidatas justificables. No sustituir datos por kits o auditorías.
+
+## Registro operativo — OWN-REGIONAL-DIALOGUE-NARRATIVE-134 (2026-12-01)
+
+Se publicó `data/own-language-packs/drafts/own-regional-dialogue-micronarrative-67-v0.1.0.jsonl`: 67 pares de contenido para las 67 variantes regionales adicionales. Cada tag recibe un diálogo de dos turnos y una micro-narrativa original (134 unidades en total). Ver `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.
+
+Validación tras publicación: 67 filas JSONL, 67 tags coincidentes, 67 IDs únicos, 134 unidades, 89.970 bytes UTF-8 y trazabilidad de borrador/no integración comprobada. Revisión nativa/regional, derechos y privacidad pendientes; no es corpus humano ni gold.
+
+**Siguiente sesión:** crear paradigmas morfológicos y estructuras sintácticas candidatas por variante, y ampliar los registros contextuales en idiomas base. No detener la creación esperando textos del usuario ni corpus humano; no copiar recursos de terceros.

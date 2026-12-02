@@ -425,3 +425,9 @@
 - El análisis de relaciones temporales ahora valida cada evidencia de oración con el mismo contrato estricto usado para evidencias de eventos y señales: IDs de proyecto/documento canónicos, revisión entera segura no negativa, offsets enteros seguros y coherentes, longitud exacta del fragmento y ausencia de sustitutos Unicode aislados en los extremos.
 - Se añadieron regresiones sintéticas para IDs con espacios exteriores y fragmentos cuyo rango no coincide con su longitud. Así se rechazan snapshots mal formados antes de calcular relaciones o referencias temporales.
 - Commits: motor `d7150e456d4a24f059cbf08478c0e53d4ac2a619`; pruebas `2b17f76aaf183cda2f248c6cb05d8ef6661fdb17`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — coherencia entre índices de oración y orden del documento
+
+- El módulo temporal ahora comprueba que los índices de oración respeten el orden creciente de sus offsets de origen. Antes, un informe manipulado podía conservar evidencias individualmente válidas pero intercambiar su posición documental, haciendo que la selección de acontecimientos anteriores por índice contradijera el orden real de los offsets.
+- Se añadió una regresión sintética que altera la posición de la segunda oración y verifica que el informe se rechaza antes de generar relaciones temporales. No se exige continuidad de offsets, porque puede haber espacios o separadores entre oraciones.
+- Commits: motor `e35bea482373f636d3fd256040b548f8236d87bf`; prueba `d76358d0ed146bd1dd2329ecee7874cc190f6546`. Pruebas no ejecutadas; CI no confirmado.

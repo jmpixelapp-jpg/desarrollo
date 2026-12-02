@@ -647,3 +647,11 @@ El módulo `source-language-orthographic-evidence.ts` añade observación conser
 No usar marcadores para identificar automáticamente el idioma, aceptar/rechazar textos o adjudicar variantes. La evidencia puede ser compartida, aparecer en préstamos/nombres/citas, o no aparecer en un documento válido. No normalizar Unicode ni cambiar la superficie. Cada perfil incluye una cautela explícita y los perfiles sin conjunto fiable permanecen script-only.
 
 Siguiente P0: comparar con documentos originales del proyecto autorizados por variante, registrar falsos positivos/ausencias y solo ampliar perfiles cuando haya evidencia adecuada. No fabricar muestras humanas, derechos ni revisión. Fixtures de QA no cuentan como corpus. G-DATA-30/G-EXTRACT-30 0/30; interpretación BLOQUEADA.
+
+## 21. Continuidad DATA-50 — Unicode canónico sin alterar original
+
+La evidencia ortográfica realiza una comparación NFC temporal para equiparar representaciones canónicamente equivalentes (por ejemplo, ñ precompuesta y n+tilde combinante). La vista NFC existe solo durante el conteo; los bytes/hash/offsets/texto JSONL permanecen como fueron recibidos y el sistema no persiste una copia normalizada. En el informe devuelve `matchedMarkerCodePoints` numéricos y `comparisonNormalization: NFC-temporary-comparison-only`; no devolver glifos, superficies ni spans.
+
+No convertir esto en normalización de documentos ni en validación lingüística. NFC no resuelve confusables, no detecta idioma, no determina dialecto y no acredita autoría. Mantener fixtures sintéticos separados del corpus humano.
+
+CI sobre HEAD `c3953663cafeb7219064854027ed33f4bff88e40`, run [46814142641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46814142641): typecheck/build Área 2, suite Área 2 y auditoría QA 30/97 success. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación BLOQUEADA.

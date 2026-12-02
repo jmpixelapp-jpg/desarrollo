@@ -69,6 +69,8 @@ export function buildNarrativeWorkContext(input: {
   const temporalEdges: NarrativeStorylineContextReport["temporalEdges"][number][]=[];
   const causalEdges: NarrativeStorylineContextReport["causalEdges"][number][]=[];
   const impacts: NarrativeStorylineContextReport["characterImpacts"][number][]=[];
+  const impactById=new Map<string,NarrativeStorylineContextReport["characterImpacts"][number]>();
+  const impactDocumentById=new Map<string,string>();
   const characters: NarrativeWorkCharacterRecord[]=[];
   const scopedCharacterIds=new Set<string>();
   const documentEventIds=new Map<string,string[]>();
@@ -112,8 +114,16 @@ export function buildNarrativeWorkContext(input: {
     }
     for(const impact of report.characterImpacts){
       validId(impact.impactId,"impactId");validId(impact.sourceCharacterId,"sourceCharacterId");validId(impact.targetCharacterId,"targetCharacterId");
+      if(!Array.isArray(impact.parentImpactIds)||impact.parentImpactIds.length>100)throw new RangeError("parentImpactIds debe contener hasta 100 IDs.");
+      const parentIds=new Set<string>();
+      for(const parentId of impact.parentImpactIds){
+        validId(parentId,"parentImpactId");
+        if(parentId===impact.impactId||parentIds.has(parentId))throw new RangeError("parentImpactIds contiene autorreferencia o duplicados.");
+        parentIds.add(parentId);
+      }
       if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
       impactIds.add(impact.impactId); reportImpactIds.add(impact.impactId); reportImpactById.set(impact.impactId,impact);
+      impactById.set(impact.impactId,impact);impactDocumentById.set(impact.impactId,documentId);
       const event=eventById.get(impact.eventId);
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
@@ -187,6 +197,15 @@ export function buildNarrativeWorkContext(input: {
     }
   }
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
+  for(const impact of impacts){
+    const documentId=impactDocumentById.get(impact.impactId)!;
+    for(const parentId of impact.parentImpactIds){
+      const parent=impactById.get(parentId);
+      if(!parent)throw new RangeError("parentImpactId referencia un impacto no inventariado.");
+      if(impactDocumentById.get(parentId)!==documentId)throw new RangeError("parentImpactId cruza documentos; la continuidad entre capítulos requiere una identidad y un enlace interdocumental revisados explícitamente.");
+      if(parent.targetCharacterId!==impact.sourceCharacterId)throw new RangeError("parentImpactId no termina en el personaje fuente del impacto derivado.");
+    }
+  }
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
     language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
     .sort((a,b)=>a.documentId.localeCompare(b.documentId));

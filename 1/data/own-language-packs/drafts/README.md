@@ -233,3 +233,16 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 - Prueba: `tests/own-reportative-evidence-discourse-self-repair-60.test.mjs`.
 - Comando: `npm run verify:reportative-evidence-discourse-self-repair`.
 - No es corpus humano/empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI pendientes.
+
+
+## OWN-BASE-TESTIMONIAL-OBSERVATION-METALINGUISTIC-60
+
+- Archivo: `own-original-testimonial-observation-metalinguistic-reformulation-60-v0.1.0.jsonl`.
+- 60 filas: 30 observaciones directas con testigo humano identificado + 30 reformulaciones metalingüísticas de precisión léxica.
+- Cobertura: 30 idiomas base, dos muestras por idioma.
+- Borradores originales asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes.
+- Prevalidación: 60 IDs únicos, cobertura 30/30 y spans UTF-16 exactos; 109.418 bytes UTF-8.
+- Verificador: `scripts/verify-own-testimonial-observation-metalinguistic-reformulation-60.mjs`.
+- Prueba: `tests/own-testimonial-observation-metalinguistic-reformulation-60.test.mjs`.
+- Comando: `npm run verify:testimonial-observation-metalinguistic-reformulation`.
+- No es corpus empírico humano, gold, aprobado ni paquete integrado. CI pendiente.

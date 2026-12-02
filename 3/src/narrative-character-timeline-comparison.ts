@@ -44,7 +44,7 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
       typeof facet.evidence.excerpt!=="string"||facet.evidence.end-facet.evidence.start!==facet.evidence.excerpt.length)
       throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");
     const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.kind]);
-    const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,kind:facet.kind,facets:[]};
+    const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,kind:facet.kind,facets:[] as CrossDocumentCharacterFacet[]};
     bucket.facets.push(facet);buckets.set(key,bucket);
    }
   }
@@ -54,14 +54,14 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
   const perDoc=new Map<string,CrossDocumentCharacterFacet[]>();
   for(const facet of bucket.facets){const key=facet.documentId+"@"+facet.revision;const list=perDoc.get(key)??[];list.push(facet);perDoc.set(key,list);}
   const checkpoints=[...perDoc.values()].map(fs=>{
-   const first=fs[0];
+   const first=fs[0]!;
    return Object.freeze({documentId:first.documentId,revision:first.revision,documentOrder:first.documentOrder,
     facetIds:Object.freeze(stable(fs.flatMap(f=>f.itemIds))),classifications:Object.freeze(stable(fs.map(f=>f.classification))),
     statuses:Object.freeze(stable(fs.map(f=>f.status))),evidence:Object.freeze(fs.map(f=>f.evidence))});
   }).sort((a,b)=>a.documentOrder-b.documentOrder);
   const transitions:CharacterTimelineTransition[]=[];
   for(let i=1;i<checkpoints.length;i++){
-   const from=checkpoints[i-1],to=checkpoints[i];
+   const from=checkpoints[i-1]!,to=checkpoints[i]!;
    const classificationDiff=checkpointSignature(from.classifications)!==checkpointSignature(to.classifications);
    const statusDiff=checkpointSignature(from.statuses)!==checkpointSignature(to.statuses);
    const result=classificationDiff&&statusDiff?"both-labels-and-statuses-differ":classificationDiff?"classification-labels-differ":statusDiff?"review-statuses-differ":"labels-unchanged";

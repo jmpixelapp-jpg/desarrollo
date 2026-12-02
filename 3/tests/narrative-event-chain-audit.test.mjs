@@ -20,5 +20,5 @@ test("does not turn simultaneous into a directed edge",()=>{assert.equal(run().t
 test("retains ambiguous temporal status",()=>{assert.equal(run().temporalEdges.find(x=>x.edgeId==="t2").status,"ambiguous");assert.equal(run().counts.ambiguousTemporalEdges,1);});
 test("keeps correlation separate from causal edges",()=>{const r=run();assert.equal(r.causalEdges.some(x=>x.edgeId==="c3"),false);assert.equal(r.correlationEdges.length,1);});
 test("records cross-document transitions from endpoint documents",()=>{const r=run();assert.equal(r.counts.crossDocumentTemporalEdges,2);assert.equal(r.counts.crossDocumentCausalEdges,2);});
-test("reports branching without inventing paths",()=>{const r=run();assert.equal(r.nodes.find(x=>x.eventId==="a").temporalBranching,"branching");assert.equal(r.nodes.find(x=>x.eventId==="b").causalBranching,"single-path");});
+test("reports branching without inventing paths",()=>{const r=run();assert.equal(r.nodes.find(x=>x.eventId==="b").temporalBranching,"converging");assert.equal(r.nodes.find(x=>x.eventId==="b").causalBranching,"single-path");});
 test("rejects missing edge endpoints",()=>{const bad={...storyline,causalEdges:[{...storyline.causalEdges[0],effectEventId:"missing"}]};assert.throws(()=>run(bad),/Arista causal inválida/u);});

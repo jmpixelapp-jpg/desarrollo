@@ -311,3 +311,25 @@ test("rejects evidence offsets that split a Unicode surrogate pair", () => {
     snapshot: unicodeSnapshot, discovery: discovery([item])
   }), /snapshot exacto/u);
 });
+
+
+test("rejects non-canonical project, document, finding, and entity identifiers", () => {
+  const paddedProject = { ...snapshot, projectId: " project-a " };
+  assert.throws(() => adaptNarrativePronounAntecedents({
+    snapshot: paddedProject, discovery: discovery([finding()])
+  }), /identificador canónico/u);
+
+  const paddedDocument = { ...snapshot, documentId: " chapter-a " };
+  assert.throws(() => adaptNarrativePronounAntecedents({
+    snapshot: paddedDocument, discovery: discovery([finding()])
+  }), /identificador canónico/u);
+
+  const paddedFinding = finding();
+  paddedFinding.id = " " + paddedFinding.id;
+  assert.throws(() => adapt(discovery([paddedFinding])), /identificador canónico/u);
+
+  const paddedEntity = finding();
+  paddedEntity.value.candidates[0].entityId = " ana ";
+  paddedEntity.value.candidates[0].mention.entityId = " ana ";
+  assert.throws(() => adapt(discovery([paddedEntity])), /identificador canónico/u);
+});

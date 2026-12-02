@@ -3,7 +3,6 @@
   "source": "mozilla-common-voice",
   "datasetType": "Scripted Speech",
   "release": "27.0",
-  "releaseDate": "2026-09-16",
   "reviewedAt": "2026-12-02",
   "license": "CC0-1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -120,5 +119,8 @@
     "These are read-speech transcripts, not a balanced literary corpus or proof of human linguistic adjudication for the project.",
     "The archive sizes are the full published package sizes; the importer consumes the local train TSV file only."
   ],
-  "notMatchedNote": "The remaining 18 target languages were not matched to an exact Common Voice Scripted Speech 27.0 package in this catalog review. This is not proof that no other release or suitable dataset exists."
+  "notMatchedNote": "The remaining 18 target languages were not matched to an exact Common Voice Scripted Speech 27.0 package in this catalog review. This is not proof that no other release or suitable dataset exists.",
+  "downloadedPackageCount": 0,
+  "releaseAnnouncementDate": "2026-09-16",
+  "packagePublicationDate": "2026-09-17"
 }

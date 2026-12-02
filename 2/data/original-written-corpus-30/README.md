@@ -89,4 +89,6 @@ Se añadieron 97 descripciones de composición independiente, una para cada tag.
 
 El total es 776 escritos únicos: 240 base y 536 regionales; 582 literarios y 194 dialogales. El informe `descriptionStructure` mide 194 descripciones, mínimo/máximo/promedio de dos por tag y cobertura 97/97. Los textos se marcaron como originales asistidos por IA, no humanos/no gold y sin terceros.
 
-CI DATA-65 pendiente de verificación; no se anticipan métricas.
+### CI DATA-65 — adquisición confirmada
+
+Run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) confirmó 30 idiomas, 97 tags y 776/776 escritos completos (240 base + 536 regionales), 0 parciales, 188.640 unidades procesadas, 0 discrepancias de escritura y 0 de dirección. La métrica de narraciones cortas queda en 194 (dos por tag), descripciones en 194 (dos por tag) y diálogos en 194 (dos por tag). Suite Área 2: **1.025/1.025 pass**; typecheck/build y auditoría QA 30/97: success. El workflow global falló por el build independiente de Área 3; no se modificó esa carpeta.

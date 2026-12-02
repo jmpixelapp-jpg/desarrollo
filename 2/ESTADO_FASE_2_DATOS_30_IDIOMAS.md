@@ -224,3 +224,13 @@ Los escritos son originales asistidos por IA; no son autoría humana ni gold. No
 ### DATA-64 — adquisición verificada por CI
 
 Run [46835260976](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46835260976): 679/679 escritos completos, 0 parciales, 173.579 unidades procesadas, cero discrepancias de escritura y dirección, 30 idiomas y 97 tags. Se verifican 194 narraciones cortas, dos por tag. Suite Área 2: **1.024/1.024 pass**; typecheck/build y auditoría QA 30/97 success. El resultado global del workflow es failure por el build independiente de Área 3; sus pruebas e integración se omitieron. No se editó Área 3. RUNTIME-30, G-DATA-30 y G-EXTRACT-30 no cambian; interpretación bloqueada.
+
+## DATA-65 — segunda descripción original para 97 tags (2026-12-02)
+
+Área 2 añadió una descripción original independiente para cada uno de los 97 tags. El corpus suma **776 documentos**, ocho por tag: 240 base (30 idiomas) y 536 regionales (67 variantes). La distribución total es de dos narraciones cortas, dos descripciones, dos diálogos, una carta y una narración larga de tres párrafos.
+
+El shard DATA-65 es el tercero de la colección JSONL. El preparador 0.30.0 los carga de forma conjunta y exige dos descripciones para cada tag. El nuevo recibo descriptionStructure debe mostrar 194 documentos, mínimo y máximo de dos y cobertura 97/97. La prueba integrada y las regresiones anteriores leen los tres shards.
+
+Los escritos son originales asistidos por IA, no humanos/no gold y sin terceros. No certifican dialectos ni calidad nativa. G-DATA-30/G-EXTRACT-30 y RUNTIME-30 permanecen sin cambios; interpretación bloqueada.
+
+**CI DATA-65:** pendiente.

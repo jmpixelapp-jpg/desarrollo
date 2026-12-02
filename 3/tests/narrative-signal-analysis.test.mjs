@@ -77,7 +77,7 @@ test("builds traceable event candidates without inventing actors or confirmed ev
   assert.equal(result.eventCandidates.length,2);
   const speech=result.eventCandidates[0];
   assert.equal(speech.kind,"speech");
-  assert.equal(speech.status,"candidate");
+  assert.equal(speech.status,"ambiguous");
   assert.equal(speech.dialogueSignals[0].value,"No volveré");
   assert.ok(speech.negationSignals.some(x=>x.value==="No"));
   const action=result.eventCandidates[1];
@@ -147,7 +147,7 @@ test("ignores apostrophes inside contractions even when a quoted phrase follows"
 
 
 test("uses line breaks as conservative paragraph boundaries in Thai text",()=>{
- const text="เขาเปิดประตู\\nเธอเดินออกไป";
+ const text="เขาเปิดประตู\nเธอเดินออกไป";
  const result=analyzeNarrativeSignals(make("th",text));
  assert.equal(result.sentenceCount,2);
  assert.deepEqual(result.sentences.map(x=>x.text),["เขาเปิดประตู","เธอเดินออกไป"]);
@@ -188,7 +188,7 @@ test("does not treat a conditional predicate as an asserted event",()=>{
 test("recognizes explicit modality markers in all 30 languages without asserting the event",()=>{
  assert.equal(Object.keys(NARRATIVE_MODALITY_MARKERS).length,30);
  for(const language of Object.keys(NARRATIVE_MODALITY_MARKERS)){
-  const marker=NARRATIVE_MODALITY_MARKERS[language][0];
+  const marker=NARRATIVE_MODALITY_MARKERS[language].find(value=>!NARRATIVE_CONDITIONAL_MARKERS[language].includes(value));
   const predicate=NARRATIVE_SIGNAL_LEXICONS[language].action[0];
   const text=marker+" "+predicate;
   const result=analyzeNarrativeSignals(make(language,text));

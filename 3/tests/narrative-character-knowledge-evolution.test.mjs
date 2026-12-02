@@ -23,7 +23,7 @@ function build(overrides={}){return buildNarrativeCharacterKnowledgeEvolution({
  ],...overrides
 });}
 test("consolida conocimiento y memoria entre documentos enlazados explícitamente",()=>{const r=build();assert.equal(r.counts.tracks,2);assert.equal(r.counts.knowledgeEntries,2);assert.equal(r.tracks.find(t=>t.domain==="knowledge").entries[1].documentId,"d2");});
-test("preserva observaciones ambiguas sin elevarlas a confirmadas",()=>{const r=build({knowledgeEvents:[{...build().tracks.find(t=>t.domain==="knowledge").entries[0],entryId:undefined}]});});
+test("preserva observaciones ambiguas sin elevarlas a confirmadas",()=>{const original={eventId:"uncertain",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:3,status:"ambiguous",eventKind:"used",epistemicKind:"unknown",useMode:"mentioned",evidence:ev(snapshot2,"Ana usa la clave.")};const r=build({knowledgeEvents:[original]});assert.equal(r.counts.ambiguousEntries,1);assert.equal(r.tracks[0].entries[0].sourceStatus,"ambiguous");});
 test("marca empates de orden sin desempatar por posición textual",()=>{const r=build({documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:1}]});assert.equal(r.counts.tiedEntries,2);});
 test("rechaza evidencia que no coincide con el snapshot",()=>{const x=build();assert.ok(x.counts.entries>0);assert.throws(()=>build({knowledgeEvents:[{eventId:"bad",characterId:"ana",knowledgeId:"k",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:{...ev(snapshot,"Ana descubre la clave."),excerpt:"texto falso"}}]}),/snapshot/u);});
 test("rechaza binding ausente o identidad no respaldada",()=>{assert.throws(()=>build({bindings:[]}),/binding explícito/u);});

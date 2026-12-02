@@ -1531,3 +1531,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), integración **16/16**, 0 fallos.
 - Área 3 aislada: **SUCCESS**, workflow [46873037468](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037468), suite **2241/2241**, 0 fallos.
 - La verificación con borradores sintéticos demuestra funcionamiento del recorrido técnico en 30 idiomas; no equivale a corpus humano, comprensión general ni validación de calidad lingüística.
+
+
+### Optimización del grafo de cláusulas
+
+- Se eliminó el filtrado completo de todas las relaciones por cada componente fuertemente conexa.
+- Ahora se asigna cada nodo a su componente y se agrupan las aristas internas en una sola pasada, preservando ciclos y sus relationId.
+- Kosaraju sigue siendo iterativo, sin riesgo de desbordamiento de pila por recursión en documentos largos.
+- Prueba de estrés: cadena de 1.200 proposiciones y 1.199 relaciones; CI pendiente.
+- Commits: optimización `421a0bc5752bddc4444779a3f30c62acea506ec2`; test `bdff9c0108a93d994f188447e04a1324b2f1144a`.
+- El análisis sigue siendo topológico sobre relaciones anotadas; no interpreta jerarquía discursiva ni significado.

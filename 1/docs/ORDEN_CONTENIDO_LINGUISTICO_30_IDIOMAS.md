@@ -404,3 +404,10 @@ El lote incluye spans UTF-16 para la oración, segmento figurativo, tema e image
 Se publicaron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes táctiles (cuerda mojada que roza o presiona la mano) y 30 olfativas (olor de cedro mojado procedente de tablas rotas). Cada idioma contiene una muestra de cada modalidad. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-tactile-olfactory-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_TACTILE_OLFACTORY_60.md`.
 
 Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-imagery`. Cada fila contiene spans de persona perceptora, expresión, pista léxica y estímulo; los casos táctiles incluyen localización corporal. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 330 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## Entrega — OWN-BASE-SENSORY-IMAGERY-VISUAL-AUDITORY-60 (2026-12-02)
+
+Se añadieron 60 ejemplos candidatos originales en los 30 idiomas base: 30 imágenes visuales de una franja de luz ámbar que cruza el archivo y 30 imágenes auditivas de una contraventana suelta que golpea el marco con el viento. Cada idioma contiene una muestra de cada modalidad. Archivo `data/own-language-packs/drafts/own-original-sensory-imagery-visual-auditory-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_SENSORY_IMAGERY_VISUAL_AUDITORY_60.md`.
+
+Se añadieron verificador, cuatro pruebas y comando `npm run verify:sensory-visual-auditory`. Cada fila anota persona perceptora, expresión sensorial, pista léxica y estímulo. Prevalidación directa: 60 filas, 30/30 idiomas, 60 IDs/oraciones únicas y 300 spans UTF-16 exactos. Build/suite/CI pendientes al registrar esta nota. Borradores IA, revisión competente, derechos y privacidad pendientes; no corpus humano, gold ni integración. No aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

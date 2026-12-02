@@ -525,3 +525,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-93 — Número gramatical singular y plural (2026-12-02)
 
 `own-original-number-singular-plural-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 referencias singulares y 30 plurales. Ver `docs/OWN_ORIGINAL_NUMBER_SINGULAR_PLURAL_60.md`; ejecutar `npm --prefix 1 run verify:number-singular-plural`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-94 — Cuatro formas de texto en 30 idiomas
+
+`own-original-four-text-forms-120-v0.1.0.jsonl` contiene 120 textos originales breves (4 × 30): observación descriptiva, instrucción procedimental, micro-narrativa y discurso directo. Borradores IA con spans UTF-16, revisión pendiente, no corpus empírico ni gold, sin integración. Ver `docs/OWN_ORIGINAL_FOUR_TEXT_FORMS_120.md`; ejecutar `npm run verify:four-text-forms`.

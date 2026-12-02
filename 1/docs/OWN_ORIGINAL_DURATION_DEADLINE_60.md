@@ -35,3 +35,10 @@ Cuatro pruebas: cobertura/conteos; offset de duración; offset de plazo límite;
 ## Estado
 
 Borradores originales asistidos por IA (`candidate`); revisión por hablantes competentes pendiente; derechos pendientes de revisión humana; privacidad pendiente. No son corpus empírico humano, gold, recursos aprobados ni paquetes integrados. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.
+
+
+## CI confirmada — workflow #46820813689
+
+Ejecución [Cross-area contract integration #46820813689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46820813689) sobre el commit `fa263d53422b7d7983e036566b55b24eaa497c9b`: **SUCCESS**. Área 1 type-check/build PASS y suite **1244/1244 PASS**, incluidos los cuatro tests propios del lote (856–859): cobertura duración/deadline en 30 idiomas, rechazo de span de duración alterado, rechazo de span de deadline alterado y rechazo de IDs duplicados. Área 2 **1019/1019 PASS**; Área 3 **1570/1570 PASS**; integración cruzada **23/23 PASS**. Auditoría de los 30 paquetes lingüísticos, verificación de muestras base, ingesta local, interpretación de borradores en 30 idiomas y auditoría QA de 30 idiomas/97 variantes: PASS.
+
+La CI demuestra build, integridad estructural y regresión automatizada; no sustituye la revisión lingüística competente. Los registros siguen como borradores IA `candidate`, con revisión nativa, derechos y privacidad pendientes; no son corpus empírico humano, gold, recursos aprobados ni paquetes integrados. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30.

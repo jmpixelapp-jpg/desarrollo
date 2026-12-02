@@ -108,6 +108,14 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
    found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,matchContext,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
   }
  }
+ // Una expresión léxica más larga que comienza en el mismo punto prevalece
+ // sobre sus subcadenas: p. ej., "peut-être" no debe generar además
+ // una lectura de permiso a partir del fragmento "peut".
+ const longestFirst=found.filter(candidate=>!found.some(other=>
+  other.evidence.start===candidate.evidence.start&&
+  other.evidence.end>candidate.evidence.end
+ ));
+ found.length=0;found.push(...longestFirst);
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
  const classified=found.map(candidate=>{const sameSpan=found.filter(other=>other.evidence.start===candidate.evidence.start&&other.evidence.end===candidate.evidence.end);const kinds=new Set(sameSpan.map(x=>x.kind));return Object.freeze({...candidate,categoryAmbiguity:kinds.size>1?"cross-category-ambiguous" as const:"single-category-lexical-cue" as const});});
  const counts=Object.freeze({candidates:classified.length,possibility:classified.filter(x=>x.kind==="possibility").length,obligation:classified.filter(x=>x.kind==="obligation").length,permission:classified.filter(x=>x.kind==="permission").length});

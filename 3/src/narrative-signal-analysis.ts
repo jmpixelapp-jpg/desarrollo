@@ -261,7 +261,7 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     };
     const before = signals.length;
     collect("action",l.action); collect("speech",l.speech);
-    const temporalTerms=[...new Set([...l.temporal,...NARRATIVE_SIMULTANEOUS_MARKERS[language]])];
+    const temporalTerms=[...new Set([...l.temporal,...NARRATIVE_SIMULTANEOUS_MARKERS[language],...NARRATIVE_RELATION_TEMPORAL_MARKERS[language]])];
     const temporalHits=findTerms(text,temporalTerms).filter(hit =>
       !findTerms(text,temporalTerms).some(other =>
         other.start<=hit.start && other.end>=hit.end &&

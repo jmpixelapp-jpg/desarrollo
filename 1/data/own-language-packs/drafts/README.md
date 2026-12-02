@@ -220,3 +220,16 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 - Prueba: `tests/own-contrastive-focus-indirect-questions-60.test.mjs`.
 - Comando: `npm run verify:contrastive-focus-indirect-questions`.
 - No es corpus empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI no se ejecutaron al publicar.
+
+
+
+## OWN-BASE-REPORTATIVE-EVIDENCE-DISCOURSE-SELF-REPAIR-60
+
+- Archivo: `own-original-reportative-evidence-discourse-self-repair-60-v0.1.0.jsonl`.
+- 60 filas: 30 evidencialidad reportativa basada en registro documental + 30 autocorrecciones/reformulaciones, dos por cada idioma base.
+- Borradores originales asistidos por IA; revisión nativa/regional, derechos y privacidad pendientes.
+- Prevalidación de generación: 60 IDs únicos, cobertura 30/30, spans UTF-16 exactos; 104.191 bytes UTF-8.
+- Verificador: `scripts/verify-own-reportative-evidence-discourse-self-repair-60.mjs`.
+- Prueba: `tests/own-reportative-evidence-discourse-self-repair-60.test.mjs`.
+- Comando: `npm run verify:reportative-evidence-discourse-self-repair`.
+- No es corpus humano/empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI pendientes.

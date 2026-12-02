@@ -108,12 +108,13 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
    found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,matchContext,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
   }
  }
- // Una expresión léxica más larga que comienza en el mismo punto prevalece
- // sobre sus subcadenas: p. ej., "peut-être" no debe generar además
- // una lectura de permiso a partir del fragmento "peut".
+ // Una expresión léxica más larga prevalece sobre cualquier candidato
+ // completamente contenido en su tramo, incluso si comienza más tarde:
+ // p. ej., "peut-être" / "peut" y tailandés "ได้รับอนุญาต" / "อนุญาต".
  const longestFirst=found.filter(candidate=>!found.some(other=>
-  other.evidence.start===candidate.evidence.start&&
-  other.evidence.end>candidate.evidence.end
+  other.evidence.start<=candidate.evidence.start&&
+  other.evidence.end>=candidate.evidence.end&&
+  (other.evidence.start<candidate.evidence.start||other.evidence.end>candidate.evidence.end)
  ));
  found.length=0;found.push(...longestFirst);
  found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));

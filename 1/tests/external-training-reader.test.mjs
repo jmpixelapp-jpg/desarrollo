@@ -78,7 +78,8 @@ async function makeFixture() {
   const manifests = path.join(acquired, "training-manifests");
   const tatoeba = path.join(acquired, "tatoeba");
   const commonVoice = path.join(acquired, "common-voice");
-  await Promise.all([mkdir(manifests, { recursive: true }), mkdir(tatoeba), mkdir(commonVoice)]);
+  await mkdir(acquired, { recursive: true });
+  await Promise.all([mkdir(manifests), mkdir(tatoeba), mkdir(commonVoice)]);
 
   const tatoebaRecord = createTatoebaRecord();
   const cvRecord = createCommonVoiceRecord();

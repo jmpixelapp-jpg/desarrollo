@@ -1848,3 +1848,6 @@ El extractor `source-text-units.ts` pasa a 0.2.0. Para `ja`, U+30FB `・` ya no 
 **Validación:** pruebas añadidas, ejecución local no realizada en esta sesión; CI del commit exacto aún por comprobar. No se declara build, typecheck ni suite aprobados.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Esto corrige preservación de spans en dos escrituras, no valida el idioma completo ni acredita corpus/gold.
+
+
+**Corrección de CI DATA-37:** el primer typecheck remoto encontró una literal de algoritmo aún etiquetada como 2026-11 mientras el contrato ya declaraba 2026-12. Se corrigió en `src/source-text-units.ts`, commit `97bb0f705443e9c17f3cfed9b576dc8ea3d64b46`. El workflow nuevo de este HEAD debe confirmar el typecheck y la suite; hasta entonces permanece sin validar.

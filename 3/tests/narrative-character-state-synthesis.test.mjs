@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { synthesizeNarrativeCharacterState } from "../src/narrative-character-state-synthesis.js";
+import { synthesizeNarrativeCharacterState } from "../dist/narrative-character-state-synthesis.js";
 const fixtureOrigin="synthetic_test";
 const ev=(documentId,revision,start=0,excerpt="x")=>({projectId:"p",documentId,revision,start,end:start+excerpt.length,excerpt});
 function input(){return {evolution:{version:"0.1.0",projectId:"p",groups:[{continuityGroupId:"g",documents:[

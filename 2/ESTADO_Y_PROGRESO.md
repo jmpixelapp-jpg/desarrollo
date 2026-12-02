@@ -1965,3 +1965,12 @@ La ejecución [46811853566](https://github.com/jmpixelapp-jpg/desarrollo/actions
 - Auditoría del piloto QA 30 idiomas/97 variantes: success.
 
 La integración de `2/` con `3/` no terminó porque el typecheck de `3/` falló en módulos ajenos a esta entrega (`narrative-document-continuity.ts`, `narrative-pronoun-continuity-context.ts`, `narrative-pronoun-dialogue-bridge.ts` y `narrative-pronoun-event-context.ts`). No se modificó `3/`. Esta evidencia confirma el estado de Área 2 en un HEAD posterior; no acredita corpus humano productivo. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+### CI de DATA-48 — validación independiente de Área 2
+
+GitHub Actions [46812872924](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46812872924), snapshot `21790bc647197312712e937a57f3470ce7d2ac1e`:
+- Typecheck/build de `2/`: success.
+- Suite completa de `2/`: success.
+- Auditoría QA asistida de 30 idiomas / 97 variantes: success.
+
+La ejecución global terminó failure porque las pruebas de `3/` y la integración 2–3 fallaron. Esa carpeta no fue modificada en esta tarea. El resultado confirma únicamente la aceptación independiente de Área 2. DATA-48 no recibe ni inventa corpus narrativo humano; G-DATA-30 y G-EXTRACT-30 continúan 0/30 y la interpretación sigue bloqueada.

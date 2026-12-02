@@ -183,6 +183,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
     if (lines.at(-1) === "") lines.pop();
     let fileRecords = 0;
     let fileIssues = 0;
+    const fileLicenses = new Set();
     for (let index = 0; index < lines.length; index++) {
       const lineText = lines[index];
       if (lineText.length === 0) {
@@ -198,6 +199,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
         fileIssues++;
         continue;
       }
+      if (typeof record?.license === "string") fileLicenses.add(record.license);
       const recordIssues = validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTextHashes, filename, index + 1);
       issues.push(...recordIssues);
       fileIssues += recordIssues.length;
@@ -210,7 +212,15 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
       issues.push(issue("record-count-mismatch", filename, 0, "El número de líneas difiere del resumen."));
       fileIssues++;
     }
-    fileResults.push({ file: filename, recordCount: fileRecords, fileSha256: digest, issueCount: fileIssues });
+    fileResults.push({
+      file: filename,
+      languageBase: fileEntry.languageBase,
+      sourceLanguageCode: fileEntry.sourceLanguageCode,
+      licenses: [...fileLicenses].sort(),
+      recordCount: fileRecords,
+      fileSha256: digest,
+      issueCount: fileIssues
+    });
   }
 
   if (Number.isInteger(summary.totalRecords) && summary.totalRecords !== totalRecords) {

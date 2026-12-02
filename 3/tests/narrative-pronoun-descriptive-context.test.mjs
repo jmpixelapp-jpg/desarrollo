@@ -106,16 +106,14 @@ test("rejects descriptive profile evidence attributed to another project", () =>
 });
 
 test("returns preceding descriptive mentions in textual order, independent of input order", () => {
-  const snapshot = makeSnapshot("es");
+  const base = makeSnapshot("es");
+  const snapshot = { ...base, text: "DESCRIPTIVE_MARKER and DESCRIPTIVE_MARKER GAP PRONOUN_MARKER" };
   const first = descriptive(snapshot, "first");
+  const secondStart = snapshot.text.lastIndexOf("DESCRIPTIVE_MARKER");
   const second = { ...descriptive(snapshot, "second"), evidence: {
-    ...ev(snapshot, "DESCRIPTIVE_MARKER"),
-    start: ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
-    end: ev(snapshot, "DESCRIPTIVE_MARKER").end + 1,
-    excerpt: snapshot.text.slice(ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
-      ev(snapshot, "DESCRIPTIVE_MARKER").end + 1)
-  }, surface: snapshot.text.slice(ev(snapshot, "DESCRIPTIVE_MARKER").start + 1,
-      ev(snapshot, "DESCRIPTIVE_MARKER").end + 1) };
+    ...ev(snapshot, "DESCRIPTIVE_MARKER"), start: secondStart,
+    end: secondStart + "DESCRIPTIVE_MARKER".length
+  } };
   const report = connectPronounsToDescriptiveContext({
     snapshot, references: [reference(snapshot)], descriptiveReferences: [second, first]
   });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {bridgeMultilingualEntityDependencies} from "../src/multilingual-entity-dependency-bridge.js";
 const base={projectId:"p",documentId:"d",revision:1};
 function mention(id,entity="e1",start=0,end=3,origin="synthetic-test"){return {mentionId:id,entityId:entity,propositionId:"p1",evidence:{...base,start,end,excerpt:"Ana".slice(start,end)},annotationOrigin:origin,entityLinkStatus:"explicit-id-only"};}
-function relation(id,start=0,end=3,origin="synthetic-test"){return {relationId:id,propositionId:"p1",participantId:"part1",syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",participantEvidence:{...base,start,end,excerpt:"Ana".slice(0,end-start)},annotationOrigin:origin};}
+function relation(id,start=0,end=3,origin="synthetic-test"){return {relationId:id,propositionId:"p1",participantId:"part1",syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",participantEvidence:{...base,start,end,excerpt:"Ana".slice(start,end)},annotationOrigin:origin};}
 function reports(ms=[mention("m1")],rs=[relation("r1")],overrides={}){return {
  snapshot:{...base,language:"en",text:"Ana",sourceFormat:"txt"},
  entities:{version:"0.1.0",...base,propositionEntityLinks:ms,...overrides.entities},

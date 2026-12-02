@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición del corpus original DATA-30  
 **Implementación:** `scripts/prepare-written-corpus-30.mjs`  
-**Estado:** implementación, pruebas y CI de Área 2→3 confirmados. Run [46881460117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46881460117), HEAD probado `9b02bf44b00ba5ed3af26462ed626fe4b2655f81`: build/typecheck de las áreas, suite de Área 2 **1.057/1.057**, auditoría QA 30/97, suite de Área 3 **2.243/2.243** e integración 2→3 **16/16**, todo en success. El informe de ese lote sumó 539.444 puntos de código, 516.411 clusters de grafema, 2.910 párrafos, 8.073 candidatos de oración, 183.815 unidades de texto, 3.996 tramos no resueltos, 323 spans citados, 1.426 candidatos numéricos y 14.600 marcas de puntuación.
+**Estado:** implementación, métricas normalizadas, pruebas y CI de Área 2→3 confirmadas. Run [46882395911](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46882395911), HEAD probado `35ee01f950b80cf79bfc05d4383a6153a9f10622`: typecheck/build de las áreas, suite de Área 2 **1.057/1.057**, QA 30/97, suite de Área 3 **2.243/2.243** e integración 2→3 **16/16**, todo en success. El desglose del lote registra 539.444 puntos de código, 516.411 grafemas, 2.910 párrafos, 8.073 candidatos de oración, 183.815 unidades de texto, 3.996 tramos sin resolver, 323 spans citados, 1.426 candidatos numéricos y 14.600 marcas de puntuación.
 
 ## Brecha que se cierra
 
@@ -37,6 +37,17 @@ El test de los 1.940 escritos verifica que los totales de puntos de código, uni
 - Los agregados no serializan IDs, superficies ni texto fuente.
 
 El informe persistente guarda además `unresolvedRunsPer1000Graphemes` en cada agregado global, de idioma y de tag. La salida de CI imprime un resumen compacto de los 30 idiomas y los diez tags con mayor tasa de tramos no resueltos por cada 1.000 grafemas. Esta tasa es un indicador de localización de trabajo, no una puntuación de error: en escrituras sin espacios o con léxicos provisionales pequeños, una proporción alta puede ser esperable. Cada hotspot debe inspeccionarse en el idioma/escritura y validarse con regresiones antes de añadir reglas.
+
+## Hallazgo de adquisición del snapshot DATA-83
+
+| Idioma | Grafemas | Tramos no resueltos | Por 1.000 grafemas |
+|---|---:|---:|---:|
+| Japonés (`ja`) | 4.936 | 1.122 | 227,31 |
+| Chino (`zh`) | 18.657 | 2.252 | 120,71 |
+| Tailandés (`th`) | 7.533 | 622 | 82,57 |
+| Otros 27 idiomas | 485.285 | 0 | 0 |
+
+Los 3.996 tramos no resueltos del lote están concentrados en `zh`, `ja` y `th`, precisamente los tres idiomas que usan coincidencia más larga con un léxico interno provisional. Los otros 27 usan candidatos ortográficos, silábicos o eojeol delimitados por espacios: un valor cero en `unresolvedRuns` no significa reconocimiento léxico completo ni validación humana. Las 97 tasas por variante pueden consultarse en `variantCoverage`; los tags japoneses ocupan los dos primeros lugares del top diez, seguidos por variantes chinas.
 
 Las métricas expresan volumen y comportamiento de los extractores actuales. No miden exactitud semántica, naturalidad, competencia de hablante nativo, cobertura dialectal, comprensión o calidad literaria; tampoco transforman escritos asistidos por IA en corpus humano o gold.
 

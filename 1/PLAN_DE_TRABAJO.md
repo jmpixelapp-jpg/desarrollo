@@ -1652,3 +1652,16 @@ No se ejecutaron typecheck/build/CI: el hito modificó datos y documentación, n
 - [ ] Ampliar paradigmas morfológicos y estructuras sintácticas regionales tras distinguir variantes con evidencia.
 
 No se ejecutaron typecheck/build/CI: el cambio contiene datos y documentación, no código de runtime.
+
+## Hito completado — OWN-REGIONAL-DIALOGUE-NARRATIVE-134
+
+- [x] Crear un diálogo de dos turnos por cada uno de los 67 tags regionales adicionales.
+- [x] Crear una micro-narrativa por cada uno de los 67 tags regionales adicionales.
+- [x] Verificar 67 filas, tags coincidentes, IDs únicos y 134 unidades textuales.
+- [x] Comprobar estados de borrador original, revisión pendiente y no integración.
+- [x] Documentar bytes, límites y ruta de continuidad.
+- [ ] Crear paradigmas morfológicos candidatos por variante sin inventar diferencias exclusivas.
+- [ ] Crear ejemplos sintácticos regionales y anotaciones candidatas.
+- [ ] Ampliar los registros de los 30 idiomas base con distintos géneros y registros.
+
+No se ejecutaron typecheck/build/CI: lote de datos y documentación, sin cambios de runtime.

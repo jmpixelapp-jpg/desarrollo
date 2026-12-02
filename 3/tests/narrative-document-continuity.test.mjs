@@ -120,7 +120,7 @@ test("rejects partially overlapping mention ranges, not only exact duplicates", 
     { entityId: "ana", start: 0 },
     { entityId: "other", start: 1 }
   ]);
-  assert.throws(() => run([entry]), /no pueden solaparse/u);
+  assert.throws(() => run([entry]), /solapados/u);
 });
 
 

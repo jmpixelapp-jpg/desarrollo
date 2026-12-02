@@ -20,6 +20,9 @@ test("DATA-30 contiene cinco géneros y una narración extendida en cada uno de 
   assert.equal(new Set(records.map(item => item.documentId)).size, 485);
   assert.equal(new Set(records.map(item => item.sourceId)).size, 485);
   assert.equal(new Set(records.map(item => item.text)).size, 485);
+  const longFormRecords = records.filter(item => item.genre === "original-long-form" || item.genre === "original-variant-long-form");
+  assert.equal(longFormRecords.length, 97);
+  assert.ok(longFormRecords.every(item => item.text.split(/\\r?\\n\\s*\\r?\\n/).filter(part => part.trim()).length === 3));
   for (const code of DATA30_LANGUAGES) {
     const group = records.filter(item => item.baseLanguage === code);
     const baseDocs = group.filter(item => item.variantTag === code);
@@ -30,7 +33,7 @@ test("DATA-30 contiene cinco géneros y una narración extendida en cada uno de 
     const target = catalog.languages.find(item => item.baseLanguage === code);
     assert.ok(target, code);
     const regionalTags = target.targetVariantTags.filter(tag => tag !== code);
-    assert.equal(group.filter(item => item.variantTag !== code).length, regionalTags.length * 4, code);
+    assert.equal(group.filter(item => item.variantTag !== code).length, regionalTags.length * 5, code);
     for (const tag of regionalTags) {
       const regional = group.filter(item => item.variantTag === tag);
       assert.equal(regional.length, 5, code + " " + tag);
@@ -69,6 +72,8 @@ test("los 485 escritos atraviesan el observador integrado sin filtrar el texto f
   assert.equal(report.baseDocumentCount, DATA30_BASE_DOCUMENT_COUNT);
   assert.equal(report.regionalVariantDocumentCount, DATA30_REGIONAL_VARIANT_DOCUMENT_COUNT);
   assert.equal(report.documentCount, DATA30_DOCUMENT_COUNT);
+  assert.deepEqual(report.longFormStructure, { documentCount: 97, minimumParagraphCount: 3, maximumParagraphCount: 3, averageParagraphCount: 3 });
+  assert.ok(report.documents.every(item => item.paragraphCount >= 1));
   assert.equal(report.uniqueTextCount, 485);
   assert.equal(report.literaryCount, 388);
   assert.equal(report.dialogueCount, 97);

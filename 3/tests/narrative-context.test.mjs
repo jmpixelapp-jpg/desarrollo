@@ -51,3 +51,13 @@ test("returns deterministic ordering and immutable report structures",()=>{
  assert.ok(Object.isFrozen(first)); assert.ok(Object.isFrozen(first.recurringEntities));
  assert.ok(Object.isFrozen(first.recurringEntities[0].evidence));
 });
+
+
+test("rejects one exact mention range assigned to different entity identities",()=>{
+ assert.throws(()=>analyze([mention("ana",0,3),mention("bruno",0,3)]),/misma aparición textual/u);
+});
+test("rejects evidence offsets that split a Unicode surrogate pair",()=>{
+ const unicodeSnapshot={...snapshot,text:"😀"};
+ const invalid={entityId:"ana",entityKind:"character",status:"supported",evidence:{projectId:"project-a",documentId:"document-a",revision:7,start:0,end:1,excerpt:"\ud83d"}};
+ assert.throws(()=>analyzeNarrativeEntityRecurrence({requestId:"unicode-boundary",snapshot:unicodeSnapshot,entityMentions:[invalid]}),/snapshot exacto/u);
+});

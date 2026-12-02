@@ -219,7 +219,11 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
   const languagesWithData = tatoeba.languageCodes.filter((item) => (countsByLanguage.get(item.base) ?? 0) > 0);
   const languagesWithoutData = tatoeba.languageCodes.filter((item) => (countsByLanguage.get(item.base) ?? 0) === 0);
   const languageCoveragePercent = Number(((languagesWithData.length / tatoeba.languageCodes.length) * 100).toFixed(2));
-  const status = issues.length > 0 || totalRecords === 0 ? "blocked" : "pass";
+  const status = issues.length > 0 || totalRecords === 0
+    ? "blocked"
+    : languagesWithoutData.length > 0
+      ? "pass-with-coverage-gaps"
+      : "pass";
 
   return {
     schemaVersion: "external-corpus-audit/1.0.0",

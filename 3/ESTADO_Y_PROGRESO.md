@@ -413,3 +413,9 @@
 - Corregido el contador `unresolvedCueCount`: si una señal temporal aparece en una oración sin acontecimiento candidato, ahora se cuenta explícitamente como no resuelta y no se inventa una relación con un acontecimiento anterior.
 - Se añadió una prueba sintética para «Mara opened the door. Later, in the evening.»: espera cero relaciones, cero eventos con marcador anclado y una señal temporal no resuelta.
 - Commits: motor `7f3ae02d7ed438794b062fc38d4ad3c09d847524`; prueba `080e5974307dc8a2d2a0ca07cca1a21066181e6d`. Pruebas no ejecutadas; CI no confirmado.
+
+## 2026-12-02 — métricas separadas de incertidumbre temporal
+
+- Se añadió `ambiguousRelationCount` al informe temporal para separar dos situaciones que antes quedaban mezcladas: marcadores sin relación interpretable (`unresolvedCueCount`) y relaciones emitidas con referencia/etiqueta tentativa pero sin estado candidato (`ambiguousRelationCount`).
+- Las pruebas sintéticas comprueban ambos contadores en marcadores no clasificables, antecedentes competidores y señales sin acontecimiento ancla. El cambio es aditivo y no altera la clasificación de las relaciones existentes.
+- Commits: motor `fc1502eec636d806578afa9d0439060dfab4f944`; pruebas `fe762ce1983a029dd53af4ee46e4145901e83533`. Pruebas no ejecutadas; CI no confirmado.

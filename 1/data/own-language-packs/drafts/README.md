@@ -500,3 +500,8 @@ Se añadió `own-original-uncertainty-verification-60-v0.1.0.jsonl`: 60 borrador
 ## DATA-88 — Evidencialidad y atribución de la fuente (2026-12-02)
 
 `own-original-evidential-source-attribution-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 enunciados de observación directa y 30 reportes atribuidos a una fuente, con falta de verificación personal explícita. Cada idioma contiene la pareja en un escenario compartido. Ver `docs/OWN_ORIGINAL_EVIDENTIAL_SOURCE_ATTRIBUTION_60.md`; ejecutar `npm --prefix 1 run verify:evidential-source-attribution`. No es corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-89 — Relaciones concesivas y consecutivas (2026-12-02)
+
+`own-original-concession-result-relations-60-v0.1.0.jsonl` añade 60 borradores originales IA en 30 idiomas: 30 relaciones concesivas y 30 consecutivas/resultativas, dos por idioma en escenario editorial compartido. Ver `docs/OWN_ORIGINAL_CONCESSION_RESULT_RELATIONS_60.md`; ejecutar `npm --prefix 1 run verify:concession-result-relations`. Son hipótesis funcionales candidatas, no corpus humano/empírico ni gold; revisión nativa/regional, derechos y privacidad pendientes; fuera de paquetes activos.

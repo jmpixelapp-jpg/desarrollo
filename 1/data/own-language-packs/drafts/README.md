@@ -206,3 +206,17 @@ Ambos workflows globales siguen FAILURE por el typecheck de Carpeta 3. No presen
 - Prueba: `tests/own-information-structure-reported-speech-60.test.mjs`.
 - Comando: `npm run verify:information-structure-reported-speech`.
 - No es corpus empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI no se ejecutaron en la sesión de publicación.
+
+
+
+## OWN-BASE-CONTRASTIVE-FOCUS-INDIRECT-QUESTIONS-60
+
+- Archivo: `own-original-contrastive-focus-indirect-questions-60-v0.1.0.jsonl`.
+- 60 filas: 30 de foco contrastivo y 30 de interrogativas indirectas/subordinadas, 2 por cada idioma base.
+- De las interrogativas: 23 preguntas de contenido y 7 polares.
+- Procedencia: borrador original asistido por IA, composición directa en la lengua objetivo; revisión lingüística/derechos/privacidad pendientes.
+- Prevalidación de generación: 60 IDs únicos, cobertura 30/30 y spans UTF-16 exactos; 97.139 bytes UTF-8.
+- Verificador: `scripts/verify-own-contrastive-focus-indirect-questions-60.mjs`.
+- Prueba: `tests/own-contrastive-focus-indirect-questions-60.test.mjs`.
+- Comando: `npm run verify:contrastive-focus-indirect-questions`.
+- No es corpus empírico, gold, recurso aprobado ni paquete integrado. Node/npm y CI no se ejecutaron al publicar.

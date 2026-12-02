@@ -210,3 +210,13 @@ El preparador ahora exige `original-variant-long-form` para las 67 variantes y p
 ### DATA-61 — adquisición dialogal validada por CI
 
 Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830178224): 582/582 documentos completos, 159.899 unidades procesadas, cero parciales y cero mismatches de escritura/dirección; Área 2 1.021/1.021 tests pass, typecheck/build success y auditoría QA success. El workflow global falla en el build independiente de Área 3, fuera de alcance. Se mantiene G-DATA-30/G-EXTRACT-30 0/30 empírico y la interpretación bloqueada.
+
+## DATA-64 — segunda narración corta original en 97 tags (2026-12-02)
+
+Área 2 incorporó 97 narraciones cortas originales independientes, una por cada tag del catálogo. El conjunto total sube a **679 documentos**: 210 base (30 idiomas) y 469 regionales (67 variantes), siete escritos por tag. La distribución incluye dos narraciones cortas, dos diálogos, descripción, carta y narración extendida de tres párrafos.
+
+El shard nuevo se mantiene separado del JSONL anterior. El preparador 0.29.0 lee ambos archivos, exige 97/97 tags con dos narraciones cortas y procesa cada una de las 679 entradas por `acquireSourceText`. La salida agrega `shortProseStructure` y conserva los recibos sin texto ni spans fuente. Las pruebas comprueban unicidad y procedencia.
+
+Los escritos son originales asistidos por IA; no son autoría humana ni gold. No se usó contenido de terceros. No cambian los gates G-DATA-30/G-EXTRACT-30 y no se abre interpretación.
+
+**CI DATA-64:** pendiente de validación sobre el HEAD actualizado.

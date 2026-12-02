@@ -420,3 +420,14 @@ test("keeps candidate order while checking mention overlaps independently of inp
   ];
   assert.throws(() => adapt(discovery([overlapping])), /rangos de aparición textual solapados/u);
 });
+
+test("rejects aggregate candidate expansion before adapting individual findings", () => {
+  const findings = Array.from({ length: 21 }, (_, index) => ({
+    value: { candidates: new Array(5_000) },
+    id: "oversized-" + index
+  }));
+  assert.throws(
+    () => adapt(discovery(findings)),
+    /límite total de 100\.000 candidatos/u
+  );
+});

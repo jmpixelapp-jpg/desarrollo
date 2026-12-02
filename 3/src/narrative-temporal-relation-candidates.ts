@@ -1,5 +1,5 @@
 import type { NarrativeEventCandidate, NarrativeSignalReport, NarrativeSignal } from "./narrative-signal-analysis.js";
-import { NARRATIVE_SIMULTANEOUS_MARKERS } from "./narrative-signal-analysis.js";
+import { NARRATIVE_SIMULTANEOUS_MARKERS, NARRATIVE_RELATION_TEMPORAL_MARKERS } from "./narrative-signal-analysis.js";
 
 export const NARRATIVE_TEMPORAL_RELATION_CANDIDATES_VERSION = "0.1.0" as const;
 export type NarrativeTemporalRelation =

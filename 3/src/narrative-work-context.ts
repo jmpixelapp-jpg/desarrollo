@@ -81,7 +81,7 @@ export function buildNarrativeWorkContext(input: {
     reportDocuments.add(documentId);
     const snapshot=snapshots.get(documentId);
     if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
-    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportImpactIds=new Set<string>();
+    const ids:string[]=[]; const reportEventIds=new Set<string>(); const reportImpactIds=new Set<string>();\n    const reportImpactById=new Map<string, NarrativeStorylineContextReport["characterImpacts"][number]>();
     for(const event of report.events){
       validId(event.eventId,"eventId");
       if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
@@ -105,7 +105,7 @@ export function buildNarrativeWorkContext(input: {
     }
     for(const impact of report.characterImpacts){
       if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
-      impactIds.add(impact.impactId); reportImpactIds.add(impact.impactId);
+      impactIds.add(impact.impactId); reportImpactIds.add(impact.impactId); reportImpactById.set(impact.impactId,impact);
       const event=eventById.get(impact.eventId);
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
@@ -117,9 +117,13 @@ export function buildNarrativeWorkContext(input: {
       if(reportCharacterIds.has(character.characterId))throw new RangeError("characterId duplicado dentro del reporte documental.");
       reportCharacterIds.add(character.characterId);
       if(!Array.isArray(character.cooccurringEventIds)||!Array.isArray(character.sourceImpactIds)||!Array.isArray(character.targetImpactIds))throw new TypeError("Los índices de personaje deben ser listas.");
+      for(const [field,values] of [["cooccurringEventIds",character.cooccurringEventIds],["sourceImpactIds",character.sourceImpactIds],["targetImpactIds",character.targetImpactIds]] as const){
+        const unique=new Set<string>();
+        for(const value of values){validId(value,field);if(unique.has(value))throw new RangeError(field+" contiene referencias duplicadas.");unique.add(value);}
+      }
       for(const id of character.cooccurringEventIds) if(!reportEventIds.has(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
-      for(const id of character.sourceImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
-      for(const id of character.targetImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
+      for(const id of character.sourceImpactIds){const impact=reportImpactById.get(id);if(!impact)throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");if(impact.sourceCharacterId!==character.characterId)throw new RangeError("El impacto fuente no pertenece al personaje indexado.");}
+      for(const id of character.targetImpactIds){const impact=reportImpactById.get(id);if(!impact)throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");if(impact.targetCharacterId!==character.characterId)throw new RangeError("El impacto destino no pertenece al personaje indexado.");}
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
       if(scopedCharacterIds.has(scopedCharacterId))throw new RangeError("scopedCharacterId compuesto duplicado; los IDs de documento/personaje colisionan con el separador reservado.");
       scopedCharacterIds.add(scopedCharacterId);

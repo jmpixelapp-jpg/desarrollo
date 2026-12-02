@@ -47,4 +47,4 @@ El lote no incrementa G-DATA-30, G-EXTRACT-30 ni RUNTIME-30. La interpretación 
 
 ## Resultado de CI
 
-**Pendiente de verificación** al crear esta ficha. Se consignarán únicamente los resultados reales de GitHub Actions para el HEAD que contenga los tres shards, el preparador y las pruebas actualizadas.
+**CI confirmada:** run [46836175508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46836175508) procesó 776/776 documentos completos (240 base + 536 regionales), 0 parciales, 188.640 unidades, 0 discrepancias de escritura/dirección y 97/97 tags con dos descripciones (194 documentos). La métrica de relatos cortos también registra 194/194, dos por tag; diálogos: 194. Suite Área 2 **1.025/1.025 pass**; typecheck/build de Área 2 y auditoría QA 30 idiomas / 97 variantes: success. El workflow global concluyó failure por el build independiente de Área 3; no se modificó esa carpeta.

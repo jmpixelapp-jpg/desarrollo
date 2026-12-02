@@ -1696,8 +1696,22 @@ No se ejecutaron typecheck/build/CI: no se modificó código de runtime.
 - [x] Crear una oración condicional anotada por idioma base.
 - [x] Verificar 60 filas, 30 idiomas, IDs y offsets UTF-16 después de publicar.
 - [x] Registrar bytes y SHA-256 en la ficha del lote.
-- [ ] Añadir cláusulas relativas y completivas para los 30 idiomas.
+- [x] Añadir cláusulas relativas y completivas para los 30 idiomas: 60 registros publicados y verificados en OWN-BASE-RELATIVE-COMPLEMENT-60.
 - [ ] Crear ejemplos de concordancia, referencia y orden de constituyentes.
 - [ ] Revisar formas y anotaciones con hablantes competentes antes de aprobarlas.
 
 No se ejecutaron typecheck/build/CI: el cambio añade datos, no código de runtime.
+
+
+## Hito — OWN-BASE-RELATIVE-COMPLEMENT-60
+
+- [x] Redactar una cláusula relativa original para cada uno de los 30 idiomas base.
+- [x] Redactar un complemento oracional original para cada uno de los 30 idiomas base.
+- [x] Anotar cabeza, cláusula relativa, relativizador o ausencia; predicado matriz, complemento y complementizador.
+- [x] Verificar publicación, 60 IDs, cobertura 30/30, dos registros por idioma y spans UTF-16.
+- [x] Registrar 83336 bytes UTF-8 y SHA-256 `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d` en la ficha técnica.
+- [ ] Revisar naturalidad, análisis y marcadores con hablantes competentes.
+- [ ] Crear el siguiente lote de concordancia nominal/verbal y orden de constituyentes.
+- [ ] Mantener los registros fuera de manifiestos hasta cumplir revisión, derechos y privacidad.
+
+No se ejecutaron typecheck/build/CI: esta entrega modifica datos y documentación, no runtime.

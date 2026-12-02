@@ -2038,3 +2038,18 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Verificación:** recuperación desde `main`; 60 filas JSONL, 30 códigos, 60 IDs únicos, dos filas por idioma y spans UTF-16 correctos. Bytes UTF-8: 73364; SHA-256: `19febea4a927de459b72c475748f00e87de8ed5955f3aa18a022e3bb866d9ecf`. Commit del archivo: `451cf65d4be2030d58e0e4e3093245f1078d620c`.
 
 **Límites:** borrador asistido, sin revisión nativa, derechos o privacidad aprobados; no corpus humano ni gold. No se ejecutaron typecheck/build/CI porque no hubo cambios de runtime.
+
+
+## 2026-12-01 — OWN-BASE-RELATIVE-COMPLEMENT-60
+
+**Objetivo:** producir ejemplos propios de cláusulas relativas y completivas para cada idioma base, sin traducir desde una lengua pivote ni incorporar material de terceros.
+
+**Archivo de datos:** `data/own-language-packs/drafts/own-original-relative-complement-60-v0.1.0.jsonl`. **Ficha:** `docs/OWN_ORIGINAL_RELATIVE_COMPLEMENT_60.md`.
+
+**Implementación de contenido:** 30 ejemplos de modificación relativa (cabeza, cláusula y relativizador o ausencia explícita) y 30 complementos oracionales (predicado matriz, cláusula y complementizador explícito/pospuesto/ausente). Cada registro conserva tag base, script, dirección, IDs propios y offsets UTF-16.
+
+**Verificación publicada:** GitHub `main` recuperó 60 líneas JSONL; 60 IDs únicos; 30 códigos, exactamente dos filas por código; 30 registros por clase; todos los spans reconstruyen exactamente sus subcadenas. Tamaño UTF-8 83336 bytes; SHA-256 `115c1a18aa320ad6889d64ceb993a62691192adbd947631478b5554de25ad62d`. Commit de datos: `f9ae19fa3e0c1c6065b1e01af676180014c48d90`.
+
+**Decisiones y límites:** en construcciones sin nexo explícito se registra `null` en vez de inventar uno. Marcadores ligados o pospuestos se identifican como candidatos. Son borradores asistidos por IA, no corpus humano, gold ni recursos aprobados; revisión nativa, derechos y privacidad pendientes. No se modificaron manifiestos ni runtime.
+
+**Pruebas:** verificación de datos ejecutada después de publicar; no se ejecutaron typecheck/build/CI por tratarse de datos y documentación sin cambios de código.

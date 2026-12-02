@@ -53,7 +53,7 @@ export function buildTatoebaSearchUrl({ languageCode, license, limit = 500, afte
   url.searchParams.set("license", license);
   url.searchParams.set("is_unapproved", "no");
   url.searchParams.set("is_orphan", "no");
-  url.searchParams.set("sort", "-created");
+  url.searchParams.set("sort", "created");
   url.searchParams.set("limit", String(limit));
   url.searchParams.set("showtrans", "none");
   if (after !== undefined && after !== null && String(after).length > 0) {

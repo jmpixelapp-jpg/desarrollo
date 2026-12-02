@@ -98,6 +98,24 @@ test("el catálogo local valida individualmente los 97 tags sin asignar reglas r
   );
 });
 
+test("la adquisición directa informa el contraste ortográfico simplificado/tradicional", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const simplified = "汉语书车门学习体国爱爱情时空";
+  const report = await acquireSourceText({
+    language: "zh",
+    variantTag: "zh-CN",
+    projectId: "qa-zh-variant",
+    documentId: "qa-zh-simplified",
+    text: simplified,
+    catalog
+  });
+  assert.equal(report.variantProfileStatus, "project-authored-script-specific-rules");
+  assert.equal(report.variantAssessment.profile.expectedChineseOrthography, "simplified");
+  assert.equal(report.variantAssessment.status, "consistent");
+  assert.ok(report.variantAssessment.matchingMarkerCount > 0);
+  assert.equal(JSON.stringify(report).includes(simplified), false);
+});
+
 test("el informe predeterminado no expone superficies del manuscrito; la inclusión es explícita", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const text = "The private manuscript sentinel is only source input.";

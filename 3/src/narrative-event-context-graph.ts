@@ -140,7 +140,7 @@ export function buildNarrativeEventContextGraph(input: {
     if (!link || (link.status !== "candidate" && link.status !== "ambiguous") ||
         (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test") ||
         link.linkBasis !== "same-sentence-cooccurrence" || link.semanticRole !== "not-assessed") {
-      throw new TypeError("El enlace de entidad debe conservar su coaparición y rol semántico no evaluado.");
+      throw new TypeError("El enlace de entidad debe conservar procedencia, coaparición y rol semántico no evaluado.");
     }
     canonicalId(link.eventId, "entityLink.eventId");
     canonicalId(link.entityId, "entityLink.entityId");

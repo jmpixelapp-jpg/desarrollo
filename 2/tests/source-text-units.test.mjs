@@ -213,20 +213,37 @@ test("el observador integrado conserva candidatos eojeol y sus offsets originale
   assert.equal(result.textUnits.status, "complete");
 });
 
-test("separa los signos de cierre de frase propios de la escritura tamil", () => {
-  const text = "அவன் வந்தான்௤ அவள் சென்றாள்௥";
+test("separa los signos de cierre de frase genéricos usados por la escritura tamil", () => {
+  const text = "அவன் வந்தான்\u0964 அவள் சென்றாள்\u0965";
   const result = observeNarrativeTextUnits(snapshot("ta", text));
   assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
     ["orthographic-token-candidate", "அவன்"],
     ["whitespace", " "],
     ["orthographic-token-candidate", "வந்தான்"],
-    ["punctuation", "௤"],
+    ["punctuation", "\u0964"],
     ["whitespace", " "],
     ["orthographic-token-candidate", "அவள்"],
     ["whitespace", " "],
     ["orthographic-token-candidate", "சென்றாள்"],
-    ["punctuation", "௥"]
+    ["punctuation", "\u0965"]
   ]);
+});
+
+test("preserva U+0BE4 y U+0BE5 reservados sin tratarlos como puntuación tamil", () => {
+  const text = "அவன் வந்தான்\u0be4 அவள் சென்றாள்\u0be5";
+  const result = observeNarrativeTextUnits(snapshot("ta", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["orthographic-token-candidate", "அவன்"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "வந்தான்\u0be4"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "அவள்"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "சென்றாள்\u0be5"]
+  ]);
+  assert.equal(result.counts.punctuation, 0);
+  assert.ok(result.warnings.some(warning => warning.includes("U+0BE4 y U+0BE5")));
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
 });
 
 test("preserva dirección visual y diacríticos de secuencias árabes y hebreas", () => {

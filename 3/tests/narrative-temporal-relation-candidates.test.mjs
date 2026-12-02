@@ -569,9 +569,20 @@ test("does not present the nearest prior event as an unambiguous reference when 
  assert.equal(result.relations.length,1);
  assert.equal(result.relations[0].relation,"after");
  assert.equal(result.relations[0].referenceEventEvidence.excerpt,"Leo closed the window.");
+ assert.deepEqual(result.relations[0].referenceEventCandidateIds,
+  report.eventCandidates.map(event=>event.id));
+ assert.equal(result.relations[0].referenceSelectionStatus,"ambiguous");
  assert.equal(result.relations[0].status,"ambiguous");
  assert.equal(result.unresolvedCueCount,0);
  assert.equal(result.ambiguousRelationCount,1);
+});
+
+test("exposes a unique prior event as the only local reference candidate",()=>{
+ const report=analyze("Mara opened the door. Later, Mara left.","en");
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,1);
+ assert.deepEqual(result.relations[0].referenceEventCandidateIds,[report.eventCandidates[0].id]);
+ assert.equal(result.relations[0].referenceSelectionStatus,"unique");
 });
 
 test("counts temporal cues without an event anchor as unresolved without inventing a relation",()=>{

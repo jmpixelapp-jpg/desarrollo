@@ -2075,3 +2075,12 @@ Procedencia: contenido original asistido por IA, no humano/no gold y sin tercero
 ### DATA-60 — cierre de CI de adquisición 485 escritos
 
 Run [46828799383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46828799383), HEAD de Área 2 `366240bd787b972ac66dced69619b249e328f063): **30 idiomas, 97 variantes, 485 documentos únicos (150 base + 335 regionales), 485/485 completos, 0 parciales, 142.271 unidades procesadas, 0 conflictos de script y 0 de dirección**. La suite de Área 2 aprobó **1.021/1.021 pruebas (0 fallos)**; typecheck/build Área 2 y auditoría QA 30/97: success. La ejecución completa del workflow quedó failure por el build independiente de Área 3; por esa causa sus pruebas y el test de integración fueron omitidos. No se modificó Área 3. La evidencia de este run confirma la adquisición técnica de los 485 textos; no certifica autoría humana, dialecto, naturalidad ni calidad gold. DATA-60 mantiene gates G-DATA-30/G-EXTRACT-30 sin cambio e interpretación BLOQUEADA.
+
+
+## DATA-61 — segunda muestra dialogal propia en los 97 tags (2026-12-02)
+
+Se añadieron 97 diálogos nuevos e independientes (30 códigos base + 67 variantes) al corpus original de Área 2. No se compartió una conversación fuente ni se tradujo una semilla. Cada tag dispone ahora de seis escritos: cuatro géneros literarios y dos diálogos. Total: **582 documentos únicos** (180 base + 402 regionales); 388 literarios y 194 dialogales.
+
+El ejecutor 0.26.0 reconoce `original-dialogue-2` y `original-variant-dialogue-2`, exige seis documentos por tag y expone `dialogueStructure` en el informe (total, mínimo/máximo/promedio por tag y tags con dos diálogos). La prueba exige 582 documentos, IDs/fuentes/textos únicos, 97/97 tags con segunda muestra dialogal y las 97 narraciones largas de tres párrafos.
+
+CI de DATA-61: pendiente de resultado al registrar esta entrada. No se declararán 582 extracciones completas hasta verificar el workflow del HEAD que contiene datos, ejecutor y pruebas. Procedencia AI-assisted original/no humana/no gold; sin terceros. G-DATA-30 y G-EXTRACT-30 permanecen sin cambios; interpretación BLOQUEADA.

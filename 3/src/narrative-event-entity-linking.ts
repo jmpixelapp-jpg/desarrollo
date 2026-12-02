@@ -27,11 +27,13 @@ export interface NarrativeEventEntityLinkReport {
   readonly ambiguousLinkCount: number;
   readonly limitations: readonly string[];
 }
-function validEvidence(e: TextEvidence, report: NarrativeSignalReport): boolean {
-  return e.projectId.length > 0 && e.documentId.length > 0 &&
-    Number.isSafeInteger(e.revision) && Number.isSafeInteger(e.start) &&
-    Number.isSafeInteger(e.end) && e.start >= 0 && e.end > e.start &&
-    e.end <= Number.MAX_SAFE_INTEGER && typeof e.excerpt === "string";
+function validEvidence(e: TextEvidence): boolean {
+  return typeof e.projectId === "string" && e.projectId.length > 0 &&
+    typeof e.documentId === "string" && e.documentId.length > 0 &&
+    Number.isSafeInteger(e.revision) && e.revision >= 0 &&
+    Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
+    e.start >= 0 && e.end > e.start &&
+    typeof e.excerpt === "string" && e.excerpt.length === e.end - e.start;
 }
 /**
  * Enlaza menciones ya identificadas con eventos candidatos por coocurrencia en la misma oración.
@@ -52,17 +54,14 @@ export function linkNarrativeEventEntities(input: {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
         (mention.status !== "supported" && mention.status !== "ambiguous") ||
-        !mention.evidence || !validEvidence(mention.evidence, report)) {
+        !mention.evidence || !validEvidence(mention.evidence)) {
       throw new TypeError("Una mención de entidad está mal formada.");
     }
     const e = mention.evidence;
-    if (e.projectId !== events[0]?.evidence.projectId && events.length > 0 ||
-        e.documentId !== events[0]?.evidence.documentId && events.length > 0 ||
-        e.revision !== events[0]?.evidence.revision && events.length > 0) {
+    const reference = report.sentences[0]?.evidence ?? events[0]?.evidence ?? report.signals[0]?.evidence;
+    if (reference && (e.projectId !== reference.projectId ||
+        e.documentId !== reference.documentId || e.revision !== reference.revision)) {
       throw new RangeError("La mención pertenece a otro snapshot documental.");
-    }
-    if (e.projectId !== e.projectId || e.excerpt.length !== e.end - e.start) {
-      throw new RangeError("La evidencia de mención no es consistente.");
     }
   }
   const links: NarrativeEventEntityLink[] = [];
@@ -71,6 +70,15 @@ export function linkNarrativeEventEntities(input: {
     for (const mention of entityMentions) {
       const e = mention.evidence;
       if (e.start >= event.evidence.start && e.end <= event.evidence.end) {
+        const localStart = e.start - event.evidence.start;
+        const localEnd = e.end - event.evidence.start;
+        if (event.evidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+          throw new RangeError("El fragmento de mención no coincide con la evidencia de la oración.");
+        }
+        if (e.projectId !== event.evidence.projectId || e.documentId !== event.evidence.documentId ||
+            e.revision !== event.evidence.revision) {
+          throw new RangeError("La mención pertenece a otro snapshot documental.");
+        }
         linkedEvents.add(event.id);
         links.push(Object.freeze({
           eventId: event.id,

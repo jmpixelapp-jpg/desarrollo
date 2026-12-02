@@ -111,7 +111,7 @@ export function connectNarrativePronounsToEvents(input: {
   for (const link of entityLinkReport.links) {
     if (!link || link.linkBasis !== "same-sentence-cooccurrence" || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
         !link.entityId.trim() || link.entityKind !== "character") {
-      throw new TypeError("Enlace evento-entidad mal formado; se requiere una entidad personaje.");
+      throw new TypeError("El enlace evento-entidad está mal formado; se requiere una entidad personaje.");
     }
     requireCanonicalId(link.eventId, "link.eventId");
     requireCanonicalId(link.entityId, "link.entityId");

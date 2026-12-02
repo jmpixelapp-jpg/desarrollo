@@ -424,3 +424,13 @@ test("does not present the nearest prior event as an unambiguous reference when 
  assert.equal(result.relations[0].status,"ambiguous");
  assert.equal(result.unresolvedCueCount,0);
 });
+
+test("counts temporal cues without an event anchor as unresolved without inventing a relation",()=>{
+ const report=analyze("Mara opened the door. Later, in the evening.","en");
+ assert.ok(report.signals.some(signal=>signal.kind==="temporal"));
+ assert.equal(report.eventCandidates.length,1);
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,0);
+ assert.equal(result.eventsWithTemporalCue,0);
+ assert.equal(result.unresolvedCueCount,1);
+});

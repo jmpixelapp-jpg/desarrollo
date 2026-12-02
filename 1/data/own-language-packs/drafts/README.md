@@ -109,3 +109,7 @@ Las plantillas vacías de revisión de palabras/oraciones son infraestructura y 
 ## Variación léxica contextual para 67 tags — OWN-REGIONAL-LEXICAL-67
 
 `own-regional-lexical-variation-67-v0.1.0.jsonl` contiene 67 entradas originales, una por cada tag regional adicional. Cada fila incluye lema, forma observada en contexto, glosa, categoría gramatical candidata y oración escrita directamente en la lengua objetivo. Las diferencias regionales son hipótesis candidatas, no normas certificadas; los términos no se describen como exclusivos sin evidencia. Borrador IA pendiente de revisión nativa/regional, derechos y privacidad; no empírico, no gold y fuera de manifiestos. Ver `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`.
+
+## Diálogo y micro-narrativa por cada variante regional — 2026-12-01
+
+`own-regional-dialogue-micronarrative-67-v0.1.0.jsonl` contiene 67 filas y 134 unidades: un diálogo original de dos turnos y una micro-narrativa por cada uno de los 67 tags adicionales. Textos compuestos directamente en la lengua objetivo. Borradores asistidos, revisión nativa/regional, derechos y privacidad pendientes; no empíricos, no gold y fuera de manifiestos. Validación: 67 tags, 67 IDs, 134 unidades, 89.970 bytes UTF-8. Ficha: `docs/OWN_REGIONAL_DIALOGUE_MICRONARRATIVE_67.md`.

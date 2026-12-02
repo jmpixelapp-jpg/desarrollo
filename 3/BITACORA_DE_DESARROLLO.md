@@ -554,3 +554,11 @@
 - Se amplió el análisis narrativo con una categoría de señal `conditional` y el estado de interpretación `hypothetical`. Se añadieron marcadores explícitos iniciales para inglés, chino, español, francés, alemán, ruso, japonés, portugués, italiano, árabe, coreano, neerlandés, hindi, bengalí, urdu, turco, polaco, sueco, persa, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, tailandés, danés, noruego y tamil.
 - Política conservadora: si se detecta un marcador, los candidatos de predicado de esa oración quedan hipotéticos; no se confirma su ocurrencia. La implementación aún no delimita subordinadas ni maneja morfología, alcance de negación o condicionales contrafácticos complejos. Los marcadores son un léxico de arranque, no validación lingüística exhaustiva.
 - Se añadieron pruebas sintéticas iterativas para los 30 perfiles y una regresión en español. Commits: `7158ce492fa0328ee093ba653642dd913d005649`, `84df824acd8075190d6233ee9481cb158c9333f6`. Pruebas no ejecutadas; CI no confirmado.
+
+
+
+## 2026-12-02 — interpretación modal explícita
+
+- Se incorporó una segunda dimensión de no-afirmación: posibilidad e incertidumbre. El catálogo `NARRATIVE_MODALITY_MARKERS` define formas iniciales por cada uno de los 30 idiomas; `modality` se conserva como señal trazable y los candidatos exponen `modalitySignals` y estado `modal`.
+- La precedencia es deliberadamente conservadora: si hay marcador condicional y modal en la misma oración, la interpretación queda `hypothetical`; si solo hay marcador modal, queda `modal`. En ambos casos el predicado no se presenta como hecho confirmado.
+- Se añadieron pruebas sintéticas para todos los idiomas y para la precedencia. No se interpreta el alcance modal, no se separan sentidos de posibilidad/capacidad/permiso/cortesía y los marcadores pueden producir falsos positivos en usos no modales. Commits: motor `a0bbcdc71d4753c0003e6dad5544ae1fa5825d40`; pruebas `97b5917b29585ebbd8f004570c794f6abacc5504`. Ejecución de pruebas pendiente; CI no confirmado.

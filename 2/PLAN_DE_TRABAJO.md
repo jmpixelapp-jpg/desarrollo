@@ -1542,3 +1542,15 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [ ] Validar typecheck/build/suite completa en CI.
 
 **Límite:** este cambio independiza la recepción y extracción operativa; no inventa documentos ni certifica autoría/revisión.
+
+## DATA-64 — segunda narración corta por cada tag (2026-12-02)
+
+- [x] Componer 97 relatos cortos originales e independientes, uno por tag (30 base + 67 regionales), sin semilla compartida ni traducción de una pieza común.
+- [x] Incorporar los 97 registros en un shard JSONL independiente, conservando intacto el corpus anterior.
+- [x] Ampliar el contrato del corpus a siete documentos por tag: 679 total (210 base + 469 regionales).
+- [x] Hacer que el preparador lea ambos shards, exija `shortProseStructure` para 97/97 tags y procese cada registro mediante `acquireSourceText`.
+- [x] Añadir pruebas de cobertura, unicidad, clasificación y procedencia.
+- [x] Actualizar índice, instrucciones, catálogo de datos y documentación de prioridad.
+- [ ] Confirmar typecheck/build, suite completa, auditoría QA y métricas de adquisición con GitHub Actions.
+
+**Siguiente tarea tras CI:** crear una segunda descripción original por cada uno de los 97 tags y medir su extracción, manteniendo los textos base y regionales independientes. No iniciar interpretación.

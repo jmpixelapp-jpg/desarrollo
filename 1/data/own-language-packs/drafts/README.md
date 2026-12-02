@@ -475,3 +475,8 @@ Se añadió `own-original-qualified-agreement-disagreement-60-v0.1.0.jsonl`: 60 
 ## DATA-83 — Disculpa responsable y reparación concreta (2026-12-02)
 
 Se añadió `own-original-apology-accountable-repair-60-v0.1.0.jsonl`: 60 borradores en los 30 idiomas base, con una disculpa por incumplir un plazo acordado y un compromiso concreto de reparación por idioma. Incluye spans UTF-16, escenario común y metadatos de procedencia/revisión. Ver `docs/OWN_ORIGINAL_APOLOGY_ACCOUNTABLE_REPAIR_60.md`; ejecutar `npm --prefix 1 run verify:apology-accountable-repair`. Borradores IA candidatos, no corpus humano/empírico ni gold; revisión nativa, regional, cultural, derechos y privacidad pendientes; fuera de paquetes activos.
+
+
+## DATA-84 — Solicitud de permiso y consentimiento condicionado (2026-12-02)
+
+Se añadió `own-original-permission-consent-conditions-60-v0.1.0.jsonl`: 60 borradores en los 30 idiomas base, con una solicitud para citar una frase de un borrador y una concesión condicionada por idioma. Incluye spans UTF-16 y metadatos de procedencia/revisión. Ver `docs/OWN_ORIGINAL_PERMISSION_CONSENT_CONDITIONS_60.md`; ejecutar `npm --prefix 1 run verify:permission-consent-conditions`. Borradores IA candidatos, no corpus humano/empírico ni gold; revisión nativa, regional, cultural, derechos y privacidad pendientes; fuera de paquetes activos.

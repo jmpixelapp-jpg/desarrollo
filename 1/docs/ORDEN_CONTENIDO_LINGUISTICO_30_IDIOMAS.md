@@ -478,3 +478,8 @@ Workflow [#46831673900](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 Se incorporaron 60 oraciones candidatas originales en los 30 idiomas base: 30 casos de hiponimia (hiperónimo/hipónimo) y 30 pares de cohipónimos que comparten una categoría superordinada. Cada idioma tiene una muestra de cada relación. Archivo `data/own-language-packs/drafts/own-original-lexical-hyponymy-cohyponymy-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_LEXICAL_HYPONYMY_COHYPONYMY_60.md`.
 
 Se añadieron verificador, siete pruebas y comando `npm run verify:lexical-hyponymy-cohyponymy`. Prevalidación: 60 registros, 30/30 idiomas, 60 IDs/oraciones únicas y 120 spans de expresiones UTF-16 correctos. Los términos y la equivalencia de categorías requieren revisión lingüística competente. Borradores IA; derechos/privacidad pendientes; no corpus humano, gold ni integrados. El lote suma únicamente CONTENIDO-30.
+
+
+## Resultado CI — OWN-BASE-LEXICAL-HYPONYMY-COHYPONYMY-60 (2026-12-02)
+
+Workflow [#46832377741](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46832377741): Carpeta 1 build/type-check PASS y suite **1326/1326 PASS**; verificador del lote 60 registros, 30/30 idiomas, 30 hiponimias y 30 cohiponimias; JSONL SHA-256 `9530a86312e07dc04bf329307639842a05cb76ae41f4c84b09c93ce73a4629a3`. Carpeta 2 suite **1023/1023 PASS**, auditorías de muestras e ingesta y QA 30/97 PASS. Workflow global FAILURE por build TypeScript de Carpeta 3; interpretación cruzada, suite F3 e integración omitidas. No modificar áreas externas a Carpeta 1.

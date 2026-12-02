@@ -14,6 +14,7 @@ test("detects explicit after relation between adjacent event candidates",()=>{
  assert.equal(result.relations[0].relation,"unresolved");
  assert.equal(result.relations[0].status,"ambiguous");
  assert.equal(result.unresolvedCueCount,1);
+ assert.equal(result.ambiguousRelationCount,1);
 });
 test("recognizes unambiguous English before/after cues conservatively",()=>{
  const report=analyze("Mara opened the door. Later, she left.","en");
@@ -46,6 +47,7 @@ test("does not invent a reference event when the temporal cue is first",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(analyze("Antes, Mara abrió la puerta."));
  assert.equal(result.relations.length,0);
  assert.equal(result.unresolvedCueCount,1);
+ assert.equal(result.ambiguousRelationCount,0);
 });
 test("preserves evidence and distinguishes temporal order from causality",()=>{
  const result=identifyNarrativeTemporalRelationCandidates(analyze("Mara abrió la puerta. Luego, ella salió."));
@@ -423,6 +425,7 @@ test("does not present the nearest prior event as an unambiguous reference when 
  assert.equal(result.relations[0].referenceEventEvidence.excerpt,"Leo closed the window.");
  assert.equal(result.relations[0].status,"ambiguous");
  assert.equal(result.unresolvedCueCount,0);
+ assert.equal(result.ambiguousRelationCount,1);
 });
 
 test("counts temporal cues without an event anchor as unresolved without inventing a relation",()=>{

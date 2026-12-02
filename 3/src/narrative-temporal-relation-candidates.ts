@@ -84,7 +84,9 @@ function classifyCue(value: string, language: NarrativeSignalReport["language"])
     .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
   const simultaneousMarkers = new Set(NARRATIVE_SIMULTANEOUS_MARKERS[language]
     .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
-  if (!languageMarkers.has(normalized)) return "unresolved";
+  // La extracción incorpora ambos catálogos; la clasificación debe aceptar también
+  // los marcadores simultáneos, aunque no formen parte del inventario direccional.
+  if (!languageMarkers.has(normalized) && !simultaneousMarkers.has(normalized)) return "unresolved";
   const matches = (Object.keys(CUES) as NarrativeTemporalRelation[])
     .filter(relation => relation !== "unresolved" &&
       CUES[relation].some(cue => cue.normalize("NFC").toLocaleLowerCase() === normalized) &&

@@ -1414,3 +1414,14 @@ Se amplía el productor numérico de fuente a 0.2.0. Además de ocho bloques dec
 Cinco regresiones nuevas cubren chino, japonés, escrituras financieras, límites, offsets y no extrapolación a ko. El módulo aislado pasó typecheck y 15/15 pruebas con Node 22.16.0; falta ejecutar el paquete completo y CI. El paquete avanza a 0.12.87.
 
 **Siguiente tarea P0:** ampliar la adquisición literal de señales para las escrituras y variantes restantes con reglas explícitas, pruebas individualizadas y salida conectada al observador integrado. Medir familias por idioma sin convertir los fixtures en corpus; no abrir interpretación.
+
+
+## DATA-37 — conectores ortográficos japoneses y marcadores tailandeses (paquete 0.12.88)
+
+- [x] Conservar U+30FB `・` dentro de secuencias contiguas japonesas como un span ortográfico no resuelto; no inferir identidad ni significado.
+- [x] Adjuntar U+0E46 `ๆ` y U+0E2F `ฯ` al tramo tailandés precedente, sea candidato léxico provisional o tramo no resuelto.
+- [x] Añadir regresiones por idioma y una prueba desde la salida integrada de `observeNarrativeSourceSurface`.
+- [ ] Ejecutar typecheck, build y suite completa de Área 2 en CI del commit exacto; registrar resultados antes de declarar validación.
+- [ ] Continuar con la siguiente señal superficial por idioma/variante que fragmente spans del texto fuente.
+
+**Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación BLOQUEADA.

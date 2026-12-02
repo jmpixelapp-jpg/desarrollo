@@ -26,6 +26,16 @@ test("segments Hindi sentences at danda and preserves two action evidences", () 
   }
 });
 
+test("recognizes explicit feminine Tamil action forms", () => {
+  const text="அவள் கதவைத் திறந்தாள். அவள் சென்றாள்.";
+  const result=analyzeNarrativeSignals(make("ta",text));
+  const actions=result.signals.filter(x=>x.kind==="action");
+  assert.deepEqual(actions.map(x=>x.value),["திறந்தாள்","சென்றாள்"]);
+  for (const signal of actions) {
+    assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.evidence.excerpt);
+  }
+});
+
 test("extracts event, speech, temporal, negation and pronoun signals with exact UTF-16 evidence", () => {
   const text="Ana dijo: “No iré”. Después, ella abrió la puerta.";
   const result=analyzeNarrativeSignals(make("es",text));

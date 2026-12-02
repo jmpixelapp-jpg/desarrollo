@@ -101,3 +101,8 @@ CI integrada [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions
 La recopilación por oración consume el esquema 1.1.0 de LNG-003A y conserva `matchKind` para cada fragmento literal. Sus métricas añaden `substringMarkerOccurrences` tanto por oración como en la cobertura agregada. Las pruebas incluyen chino, japonés, tailandés y tamil, con comprobación de que los rangos absolutos siguen apuntando al texto original.
 
 Esta extensión no modifica la segmentación de oraciones ni asigna un idioma: la salida continúa en `und`. Los marcadores internos pueden coincidir con partes de palabras y no representan límites de token. Se requiere evaluación independiente para medir precisión y falsos positivos.
+
+
+### Alcance por escritura de LNG-003A.1
+
+Los marcadores internos se distribuyen en dos grupos: secuencias continuas de chino/japonés/tailandés, donde el espacio no ofrece un límite fiable entre palabras, y marcadores morfológicos internos de tamil, que pueden aparecer dentro de formas aglutinadas. Esta distinción no cambia la segmentación de oraciones ni convierte los fragmentos en tokens lingüísticos.

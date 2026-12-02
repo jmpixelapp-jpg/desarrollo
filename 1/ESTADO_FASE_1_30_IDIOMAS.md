@@ -91,3 +91,16 @@ No aumentar el contador de aceptación integral hasta tener código, tests espec
 El snapshot documental `20a13fbb23501a224e161330a32f867a14fd1dac` activó [Cross-area contract integration #4319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46774137211), que concluyó `failure` por un error de sintaxis externo a Carpeta 1: `3/tests/character-motivation-goal-alignment-audit.test.mjs:73`, `SyntaxError: missing ) after argument list`. En ese workflow, Área 1 volvió a pasar **1112/1112**, Área 2 **932/932** y la integración cruzada **22/22**; Área 3 registró **1375/1376** y un fallo de carga del módulo. No se modificó ninguna ruta fuera de `1/` para corregirlo.
 
 La validación integral verde del commit de código [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) sigue siendo evidencia válida para el runtime y las pruebas de Área 1 (workflow #4306 `success`). La CI posterior #4319 no debe presentarse como verde ni atribuirse al cambio de Carpeta 1. El estado global de `main` queda pendiente de que Área 3 repare y vuelva a validar ese test.
+
+## Subcapacidad nueva — LNG-003A.1: evidencia interna zh/ja/th/ta (2026-12-02)
+
+Se amplió el recolector de evidencia candidata:
+- `zh`, `ja`, `th`: marcadores por subcadena en tramos continuos sin delimitación fiable por espacios.
+- `ta`: marcadores internos que también pueden aparecer dentro de formas morfológicas aglutinadas; no se describe el tamil como escritura sin espacios.
+- Cada span conserva `matchKind`, fragmento literal y offset UTF-16 absoluto; la comparación temporal NFC no altera el manuscrito.
+- LNG-003E expone `substringMarkerOccurrences` por oración y en cobertura agregada.
+- La etiqueta final permanece `und`; no se produce detector, confianza ni límite de palabra.
+
+**Validación CI #4348:** [workflow completo success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308), commit de pruebas `388f7c5d120e073baeeb8ed561038295bbf8c325`. Área 1 **1114/1114**, Área 2 **932/932**, Área 3 **1390/1390**, integración **23/23**; typecheck/build y auditorías previas aprobados.
+
+**Estado:** avance técnico de candidatos de evidencia, no aceptación de LANG-02, LANG-03 ni de soporte lingüístico completo. Los marcadores son heurísticos, pueden coincidir con subcadenas de palabras y requieren corpus representativo y evaluación de falsos positivos/recall. La cobertura de variantes regionales continúa separada.

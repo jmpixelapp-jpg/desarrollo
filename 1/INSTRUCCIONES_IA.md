@@ -197,6 +197,8 @@ Cada continuación debe elegir una capacidad de runtime pendiente y avanzar cód
 
 **No elevar el contador de aceptación integral** por estos smoke tests. Distinguir: catálogo 30/30; recorrido técnico con 2 muestras 30/30; RUNTIME-30 plenamente aceptado: pendiente de variantes regionales, pruebas negativas/ambiguas más amplias, calibración lingüística y pruebas multiplataforma. Ver `docs/RUNTIME30_INTEGRATION_TESTS.md`.
 
+**Último subavance de evidencia (2026-12-02):** LNG-003A 1.1.0 añade marcadores propios por subcadena en chino/japonés/tailandés (escritura continua) y tamil (formas aglutinadas), con mapeo exacto a texto literal/offsets UTF-16 y salida aún `und`. La evidencia se propaga a LNG-003E por oración mediante `substringMarkerOccurrences`. CI #4348 [aprobó el workflow completo](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308): Área 1 1114/1114, Área 2 932/932, Área 3 1390/1390, integración 23/23. Commits de implementación/corrección: `40aa67577cd2`, `e1e183e629cb`, `388f7c5d120e`. No convertir estos candidatos en detección ni en idiomas aceptados.
+
 ## 12. Gobierno del desarrollo integral
 Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa: implementa tu parte funcional, adaptadores, fixtures, pruebas y documentación. Independencia significa propiedad exclusiva y ausencia de imports cruzados, no desconexión: coordina mediante contratos versionados y fixtures. Mantén 30 idiomas/870 direcciones como requisito transversal y mide cobertura por idioma, variante, operación y formato. Sigue G0–G6; no declares integración por existir módulos aislados.
 

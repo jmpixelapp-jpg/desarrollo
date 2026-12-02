@@ -2226,3 +2226,12 @@ Se añadió `tests/runtime-30-integration.test.mjs`. La prueba utiliza exclusiva
 Se amplió `tests/runtime-30-integration.test.mjs` con 30 casos Unicode complejos (uno por idioma). La primera ejecución reveló un único desacuerdo en la expectativa de dirección de japonés mixto: el perfil devolvía `partially-determined`, no `ltr`. Se mantuvo el comportamiento conservador del runtime y se corrigió la expectativa del test, sin alterar el código de perfil.
 
 **Validación final:** commit `f090ab1db59556424e55fa9f650c54fcc8a658ce`; [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) `success`. Área 1 1112/1112, Área 2 932/932, Área 3 1372/1372, integración 22/22. Typecheck/build de las tres áreas, auditoría de paquetes y comprobación de muestras completados. Resultado técnico: 60 muestras originales (dos por idioma) × 3 granularidades = 180 recorridos. No implica detección de idioma, gold humano, variantes ni cierre integral RUNTIME-30.
+
+
+## 2026-12-02 — LNG-003A.1: marcadores internos para zh/ja/th y formas aglutinadas ta
+
+Se amplió `collectLanguageEvidenceCandidates` con evidencia por subcadena para chino, japonés y tailandés —donde los espacios no delimitan de forma fiable las palabras— y para tamil, donde ciertos marcadores pueden aparecer dentro de formas aglutinadas. El resultado diferencia `whole-token` de `substring`, mantiene texto literal y offsets UTF-16 absolutos, registra `substringMarkerOccurrences` y conserva `language.tag = und`. El análisis por oración LNG-003E propaga el contador por frase y en cobertura agregada.
+
+**Validación final observada:** [Cross-area contract integration #4348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46775863308) `success`, sobre el commit de pruebas `388f7c5d120e073baeeb8ed561038295bbf8c325`. Typecheck/build de las tres áreas: success. Área 1 **1114/1114**, Área 2 **932/932**, Área 3 **1390/1390**, integración real **23/23**. Auditoría de paquetes, verificación de muestras e ingestión local también success.
+
+La primera CI detectó dos errores de QA (fixture japonés sin el marcador declarado y expectativa de esquema de oración 1.0.0); ambos se corrigieron sin relajar aserciones. La CI final pasó completa. El cambio no añade dependencias funcionales externas ni modifica archivos de otras carpetas. Los resultados son señales candidatas, no detección calibrada ni aceptación lingüística.

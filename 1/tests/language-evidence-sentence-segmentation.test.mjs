@@ -43,7 +43,7 @@ test("recoge evidencia independiente por oración y mantiene und", () => {
   assert.equal(LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION, "1.1.0");
 });
 
-test("propaga evidencia interna de escrituras sin espacios y conserva und por oración", () => {
+test("propaga evidencia interna en chino, japonés, tailandés y tamil sin asignar idioma", () => {
   const samples = [
     { language: "zh", text: "我们知道这个问题，因为时间不够。" },
     { language: "ja", text: "これは物語です。しかし、彼は来ませんでした。" },

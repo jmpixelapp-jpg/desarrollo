@@ -479,7 +479,7 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
   const warnings = [
     "No se asigna idioma: los candidatos son evidencia preliminar y requieren calibración independiente."
   ];
-  if (substringMarkerOccurrences > 0) warnings.push("Se encontraron marcadores por subcadena en escrituras sin separación fiable por espacios; se conservan como evidencia literal, no como palabras segmentadas.");
+  if (substringMarkerOccurrences > 0) warnings.push("Se encontraron marcadores por subcadena en secuencias continuas (zh/ja/th) o formas aglutinadas (ta); se conservan como evidencia literal, no como palabras segmentadas.");
   if (tokenBudgetReached) warnings.push("Se alcanzó el presupuesto de tokens; la lista de candidatos puede estar incompleta.");
   if (omittedCandidates > 0) warnings.push("Se omitieron candidatos por el límite configurado.");
   if (omittedEvidenceSpans > 0) warnings.push("Se limitaron spans de evidencia por candidato; los contadores incluyen las coincidencias omitidas.");

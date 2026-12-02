@@ -22,6 +22,8 @@ La tarea principal es integrar y probar capacidades de procesamiento para los 30
 
 **Pendiente:** variantes regionales individuales, pruebas negativas/ambiguas más amplias, calibración lingüística humana, diferencias ICU entre plataformas y operaciones aún no implementadas. No llamar completo a RUNTIME-30 por smoke tests.
 
+**Subavance LNG-003A.1 validado (2026-12-02):** evidencia de subcadena para zh/ja/th y formas aglutinadas ta, con offsets UTF-16 literales y propagación por oración; CI #4348 aprobó Área 1 1114/1114, Área 2 932/932, Área 3 1390/1390 e integración 23/23. No implica detección calibrada ni soporte lingüístico completo. Siguiente paso: ampliar pruebas negativas y contrastes por lengua, evaluar falsos positivos y aumentar cobertura de marcadores con evidencia propia, manteniendo `und` hasta calibración.
+
 ## Auditoría del anfitrión
 
 La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md, sobre el snapshot main 864b84ff0aa1edcb0ab3318426c91dc180b728e2. Se inspeccionaron las rutas principales, contratos, límites, errores y pruebas de TXT/Markdown, EPUB, DOCX, PDF y ZIP, además de los adaptadores canónicos de 1/.

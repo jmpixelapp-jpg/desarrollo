@@ -445,3 +445,8 @@ Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46843890130, 
 ## DATA-78 — Invitaciones y ofrecimientos prácticos / 60 ejemplos en 30 idiomas
 
 Se incorporó `own-original-invitation-practical-offer-60-v0.1.0.jsonl`: una invitación a una actividad conjunta y un ofrecimiento de ayuda práctica voluntaria por idioma base. Ficha `docs/OWN_ORIGINAL_INVITATION_PRACTICAL_OFFER_60.md`; verificador `npm --prefix 1 run verify:invitation-practical-offer`; nueve pruebas en `tests/own-invitation-practical-offer-60.test.mjs`. Incluye spans UTF-16 para fórmula, actividad/tarea y contexto. Borradores originales IA; revisión nativa/regional de cortesía y registro, derechos y privacidad pendientes; no corpus humano/gold ni integración.
+
+
+## DATA-78 — CI confirmada (2026-12-02)
+
+Workflow https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46845704754: Carpeta 1 build/typecheck y suite 1.453/1.453 PASS; nueve tests del lote incluidos. Carpeta 2 build PASS, suite 1.027 PASS / 3 FAIL en fixtures/recuentos DATA-70; verificación de muestras base, ingesta y QA 30/97 PASS. Build F3 FAILURE por errores TypeScript narrativos; suite e integración global omitidas. Las muestras DATA-78 permanecen candidate, no corpus humano/gold, sin integración y pendientes de revisión lingüística/cultural, derechos y privacidad.

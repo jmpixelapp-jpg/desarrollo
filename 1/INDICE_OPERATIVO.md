@@ -101,3 +101,8 @@ Workflow [#46809041509](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## Nuevo lote base — 2026-12-02
 
 `data/own-language-packs/drafts/own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 instrumentales inanimados + 30 comitativos humanos, dos registros por cada idioma base. Ficha: `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`. Verificador: `npm run verify:instrumental-comitative`. Borradores propios asistidos; revisión nativa, derechos y privacidad pendientes; no corpus empírico, no gold ni integración.
+
+
+## Validación CI — OWN-BASE-INSTRUMENTAL-COMITATIVE-60
+
+Workflow [#46810182436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46810182436): Carpeta 1 type-check/build PASS, suite **1204/1204 PASS**, tests del lote 860–863. Carpeta 2 suite 986/986 PASS. Workflow global bloqueado únicamente por TS1127 en Carpeta 3; detalle en `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`.

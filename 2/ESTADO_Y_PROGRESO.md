@@ -2012,3 +2012,8 @@ Prueba DAG con un snapshot por cada uno de los 30 idiomas base: verifica perfil/
 Área 2 incorpora 60 escritos originales asistidos por IA, 30 narrativos y 30 diálogos, con dos documentos independientes por idioma base. Los textos se compusieron directamente en cada idioma y no derivan de una semilla compartida traducida. Hay validación de esquema/procedencia/unicidad y un comando que ejecuta los 60 documentos por `acquireSourceText`, generando métricas y hashes sin exportar texto fuente. Ejecutar `npm --prefix 2 run prepare:written-corpus-30`.
 
 Los documentos son contenido original de proyecto, no escritura humana ni gold. No se espera una certificación humana para producir y procesar estos escritos. Los gates que exigen otras clases de evidencia conservan su significado y no bloquean esta línea de desarrollo. Siguiente prioridad: ampliar y diversificar el corpus propio en los 30 idiomas y medir la extracción por idioma; la interpretación permanece posterior a adquisición.
+
+
+### DATA-53 — evidencia de ejecución y cobertura
+
+CI [run 46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354) procesó 30/30 idiomas y 60/60 textos originales únicos (30 narrativos, 30 dialogales). Resultado del observador: **60 completos, 0 parciales, 12.252 unidades de texto, 0 conflictos de escritura, 0 conflictos de dirección**. La suite de Área 2 quedó en **1.021/1.021 pass**, typecheck/build de Área 2 success y auditoría QA 30/97 success. El workflow global falló en el build independiente de Área 3; el resultado de Área 2 fue exitoso y la carpeta 3 no fue modificada.

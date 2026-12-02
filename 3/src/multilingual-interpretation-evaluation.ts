@@ -125,11 +125,11 @@ function validOffset(start: unknown, end: unknown, length: number): boolean {
 }
 
 function unitKey(recordId: string, language: string, phenomenon: string): string {
-  return recordId + "\u0000" + language + "\u0000" + phenomenon;
+  return JSON.stringify([recordId, language, phenomenon]);
 }
 
 function findingKey(recordId: string, language: string, phenomenon: string, label: string, start: number, end: number): string {
-  return [recordId, language, phenomenon, label, String(start), String(end)].join("\u0000");
+  return JSON.stringify([recordId, language, phenomenon, label, start, end]);
 }
 
 function ratio(numerator: number, denominator: number): number | null {

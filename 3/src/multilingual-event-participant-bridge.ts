@@ -36,7 +36,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
  const events=input?.eventEntities,deps=input?.entityDependencies;
- if(!events||!deps||events.version!=="0.2.0"||deps.version!=="0.2.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ if(!events||!deps||events.version!=="0.2.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
  if(typeof projectId!=="string"||!projectId||typeof documentId!=="string"||!Number.isSafeInteger(revision)||revision<0)

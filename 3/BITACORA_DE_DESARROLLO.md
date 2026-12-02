@@ -1265,3 +1265,12 @@ No interpretar el PASS como validación lingüística real. Queda pendiente la e
 - Commits: lógica `d489d163896da861c7e313baed263aafecfd0ac6`; regresiones `8a753368247095128d16b003f18486fca60f2112`, `d19de9b9ab5d4249262cc8b96f847d53421a845c`.
 - CI posterior: workflows de Área 3 disparados por los commits de cambio aún en cola al documentar; no se declara PASS hasta inspeccionar ejecución del HEAD más reciente.
 - Próximo paso: usar corpus original con derechos/privacidad verificados y adjudicación humana independiente por idioma/variante/fenómeno; no rellenar la cobertura con traducciones de semillas compartidas ni fixtures.
+
+
+## 2026-12-02 — cobertura positiva sintética de formas verbales en 30 códigos
+
+Se añadió un fixture positivo por cada idioma en `tests/multilingual-verbal-form-candidates.test.mjs`; cada uno comprueba detección de una forma superficial concreta y exactitud de offsets UTF-16. La prueba no afirma que se haya identificado el predicado ni que se cubra toda la morfología del idioma.
+
+CI **Area 3 Literary Analysis Quality** #46852345379, SHA `6c033bb6a830e4585cd09e2b22c33035aa9bb58b`: TypeScript PASS, build PASS, **2.211/2.211 tests PASS, 0 FAIL**. https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46852345379
+
+Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados. La evaluación real sigue pendiente de corpus autorizado, gold doblemente revisado y métricas por idioma/fenómeno.

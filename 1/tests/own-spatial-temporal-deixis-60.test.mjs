@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { auditDeixisRows } from "../scripts/verify-own-spatial-temporal-deixis-60.mjs";
+const data=new URL("../data/own-language-packs/drafts/own-original-spatial-temporal-deixis-60-v0.1.0.jsonl",import.meta.url);
+const rows=(await readFile(data,"utf8")).trim().split(/\r?\n/).map(line=>JSON.parse(line));
+test("one spatial and one temporal sample exist for each base language",()=>{const m=new Map();for(const r of rows)m.set(r.languageCode,[...(m.get(r.languageCode)||[]),r.family]);assert.equal(m.size,30);for(const [c,f] of m){assert.equal(f.length,2,c);assert.deepEqual([...f].sort(),["spatial-deixis","temporal-deixis"],c)}});
+test("catalogue writing systems and RTL directions are preserved",()=>{assert.deepEqual([...new Set(rows.filter(r=>r.direction==="rtl").map(r=>r.languageCode))].sort(),["ar","fa","he","ur"]);assert.ok(rows.filter(r=>r.languageCode==="ja").every(r=>r.scriptCodes.join(",")==="Hani,Hira,Kana"));assert.ok(rows.filter(r=>r.languageCode==="ko").every(r=>r.scriptCodes.join(",")==="Hang,Hani"))});
+test("sentence and marker spans reconstruct exact UTF-16 substrings",()=>{for(const r of rows){assert.equal(r.sentence.slice(r.sentenceSpan.startUtf16,r.sentenceSpan.endUtf16),r.sentence,r.entryId);for(const s of r.deicticMarkerSpans)assert.equal(r.sentence.slice(s.startUtf16,s.endUtf16),s.text,r.entryId)}});
+test("all records remain original AI-assisted candidates, not approved corpus",()=>{for(const r of rows){assert.equal(r.annotationStatus,"candidate");assert.equal(r.authorship.status,"assistant-authored-original-draft");assert.equal(r.authorship.writtenDirectlyInTargetLanguage,true);assert.equal(r.authorship.translatedFrom,null);assert.equal(r.authorship.externalTextCopied,false);assert.equal(r.sourcePolicy,"no-third-party-dataset-used");assert.equal(r.review.nativeSpeakerStatus,"pending");assert.equal(r.review.rightsStatus,"pending-human-review");assert.equal(r.review.privacyStatus,"pending");assert.equal(r.review.goldStatus,"not-gold");assert.equal(r.review.empiricalCorpusStatus,"not-empirical-corpus");assert.equal(r.packageIntegration,false)}});
+test("standalone verifier passes published JSONL",()=>{const x=spawnSync(process.execPath,[fileURLToPath(new URL("../scripts/verify-own-spatial-temporal-deixis-60.mjs",import.meta.url))],{encoding:"utf8"});assert.equal(x.status,0,x.stderr||x.stdout);assert.match(x.stdout,/PASS own spatial\/temporal deixis: 60 rows; 30\/30 languages/)});
+test("mutated marker offset is rejected",()=>{const copy=structuredClone(rows);copy[0].deicticMarkerSpans[0].startUtf16++;const a=auditDeixisRows(copy);assert.equal(a.ok,false);assert.ok(a.errors.some(e=>e.includes("marker offset mismatch")))});

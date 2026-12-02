@@ -2301,3 +2301,8 @@ Se publicó el borrador `data/own-language-packs/drafts/own-original-morphology-
 
 Detalle completo: `docs/OWN_ORIGINAL_MORPHOLOGY_SYNTAX_120.md`. Commit del archivo de datos: `0962a0379d953808bddd42531146f185790ad3df`. Commit de la ficha documental: `d981a24da3c863b0d18b1d965d032b65f8dda3a1`.
 
+## 2026-12-01 — OWN-REGIONAL-LEXICAL-67
+
+Se publicó un lote de 67 registros originales, uno por cada tag regional adicional. Verificación sobre el archivo recuperado de `main`: 67 filas JSONL parseables; 67 etiquetas exactas coincidentes con el inventario regional; 67 IDs únicos; 78.864 bytes UTF-8; los estados de autoría original asistida, revisión pendiente y no integración se comprobaron por fila. Archivo: `data/own-language-packs/drafts/own-regional-lexical-variation-67-v0.1.0.jsonl`. Commit: `77308c5179de62b3c88d10e503f38e0310ce0ccd`. Ficha: `docs/OWN_REGIONAL_LEXICAL_VARIATION_67.md`, commit `8e7f29ebc56603191447659de4ca74fb09ea63be`.
+
+El lote contiene candidatos léxicos contextuales; no certifica normatividad, frecuencia, exclusividad ni representatividad. No se usó corpus humano ni datasets de terceros. Revisión nativa/regional, derechos y privacidad siguen pendientes; no es gold y queda fuera de manifiestos. No se ejecutaron typecheck/build/CI porque solo se agregaron datos y documentación.

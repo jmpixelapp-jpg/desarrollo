@@ -24,7 +24,7 @@ export interface NarrativeEpistemicDivergenceReport {
  readonly limitations:readonly string[];
 }
 function id(v:unknown,n:string):asserts v is string{if(typeof v!=="string"||!v.trim()||v!==v.trim()||v.length>256)throw new TypeError(n+" inválido.");}
-function order(a:{documentOrder:number;chronologyOrder:number},b:{documentOrder:number;chronologyOrder:number}):number{return a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder;}
+function order(a:{documentOrder:number;chronologyOrder?:number},b:{documentOrder:number;chronologyOrder?:number}):number{return a.documentOrder-b.documentOrder||(a.chronologyOrder??0)-(b.chronologyOrder??0);}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&e.excerpt===s.text.slice(e.start,e.end);}
 
 /**

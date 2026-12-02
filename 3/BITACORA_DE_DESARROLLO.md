@@ -450,3 +450,11 @@
 - Hallazgo: el contexto pronominal aceptaba informes de continuidad cuyo `documentCount` o `occurrenceCount` podía contradecir los registros reales. Tampoco exigía que `occurrence.documentId` coincidiera con `occurrence.evidence.documentId`, y algunos IDs y candidatos posteriores al pronombre no se verificaban suficientemente.
 - Corrección: validación estructural de recuentos y documentos únicos; coherencia de documento/evidencia; IDs canónicos en recurrencias, referencias y candidatos; precedencia temporal textual del candidato respecto del pronombre; y coincidencia documental reforzada al adjuntar recurrencia.
 - Pruebas nuevas con fixtures inventados para regresión. No son corpus humanos ni datos externos. Commits: `cb86fc59cb1a44b8ce511783c50cc3db75f4fd27`, `321cd4e30f03dfb306c29c912220835278d61b2a`, `0130f5ec08154d77aba009293ef89ec8f01fcc13`. No se declara ejecución ni aprobación CI.
+
+
+
+## 2026-12-02 — colisión de identidades en una misma mención textual
+
+- Auditoría: el enlazador podía emitir dos enlaces `candidate` cuando dos IDs de personaje diferentes reclamaban exactamente el mismo rango de texto. La coocurrencia no permite decidir cuál ID es correcto.
+- Corrección: las reclamaciones de identidades distintas sobre el mismo rango se mantienen como enlaces `ambiguous`; los registros exactamente duplicados se rechazan. Se endureció también la forma canónica de IDs de acontecimiento y entidad.
+- Pruebas de regresión con texto sintético creado para el proyecto; no representan anotaciones humanas ni datos externos. Commits: `0dfc23bc2c21a98457155159b4fe2baf6e9101a5`, `946652dbd55b9b86491841c00f429e3317c09ac9`, `1d413953d435b71bb9c9cffb5fa8e68c96792c64`. No se declara ejecución ni aprobación CI.

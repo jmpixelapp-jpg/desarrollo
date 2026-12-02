@@ -8,10 +8,11 @@ const evidence = (start, end) => ({ projectId: "p", documentId: "d", revision: 1
 const sentence = evidence(0, text.length);
 const event = { id: "e1", sentenceIndex: 0, evidence: sentence, kind: "action", status: "candidate",
   predicateSignals: [], temporalSignals: [], negationSignals: [], participantReferenceSignals: [], dialogueSignals: [] };
-const report = { language: "es", sentenceCount: 2, dialogueSpanCount: 0, eventCandidateCount: 1,
+const report = { language: "es", sentenceCount: 1, dialogueSpanCount: 0, eventCandidateCount: 1,
   signals: [], sentences: [{ index: 0, evidence: sentence }],
   eventCandidates: [event], limitations: [] };
-const mention = evidence(0, 3);\nconst pronounEvidence = evidence(10, 14);
+const mention = evidence(0, 3);
+const pronounEvidence = evidence(10, 14);
 const links = { links: [{ eventId: "e1", eventEvidence: sentence, entityId: "ana", entityKind: "character",
   mentionEvidence: mention, status: "candidate", relation: "co-occurs-in-sentence", semanticRole: "not-assessed" }],
   linkedEventCount: 1, unlinkedEventCount: 0, ambiguousLinkCount: 0, limitations: [] };
@@ -29,7 +30,9 @@ test("provides co-location context without confirming a pronoun antecedent", () 
   assert.equal(result.items[0].semanticRole, "not-assessed");
 });
 test("does not link a pronoun outside every event", () => {
-  const result = run();
+  const emptyReport = { ...report, eventCandidates: [], eventCandidateCount: 0 };
+  const emptyLinks = { ...links, links: [], linkedEventCount: 0 };
+  const result = run([reference()], emptyReport, emptyLinks);
   assert.equal(result.items[0].status, "unmatched");
   assert.deepEqual(result.items[0].coLocatedCandidateEntityIds, []);
 });

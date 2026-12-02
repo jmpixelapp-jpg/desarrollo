@@ -203,3 +203,5 @@ export * from "./multilingual-negation-candidates.js";
 export * from "./multilingual-modality-candidates.js";
 
 export * from "./multilingual-proposition-cue-linker.js";
+
+export * from "./multilingual-proposition-operator-audit.js";

@@ -503,3 +503,10 @@
 - Esto protege la recurrencia adjunta a candidatos pronominales contra informes inconsistentes o manipulados. La coincidencia exacta de evidencia sigue siendo requisito; la recurrencia no resuelve el antecedente ni demuestra identidad discursiva.
 - Se añadieron dos regresiones sintéticas para órdenes documentales incompatibles y apariciones invertidas. Commits: motor `fde81c9f2b708574bb40128e9769de00a58d20c6`; pruebas `c5a1c4c0b53ddad466f17e993ec5b6f048b85171`.
 - Suite local no ejecutada en esta sesión. No se declara CI aprobada hasta consultar una ejecución real.
+
+## 2026-12-02 — aislamiento de proyecto en continuidad pronominal
+
+- Se detectó que el constructor validaba la identidad del proyecto en cada evidencia, pero no exigía que todas las apariciones del informe pertenecieran a un único proyecto. Un informe serializado manipulado podía mezclar proyectos.
+- Ahora se fija el proyecto al leer la primera aparición y se rechazan las siguientes si pertenecen a otro. Se añadió una regresión sintética que mezcla `projectId` entre apariciones.
+- La recurrencia sigue exigiendo igualdad exacta de documento, proyecto, revisión, offsets y fragmento; no se infiere alias ni se confirma correferencia.
+- Commits: motor `6bd1fdcae2228ad95bda23fa04f5a3c09dcd25c1`; prueba `201893f13659f3f5dbf328a93afff26f18600140`. Suite no ejecutada; CI no confirmado.

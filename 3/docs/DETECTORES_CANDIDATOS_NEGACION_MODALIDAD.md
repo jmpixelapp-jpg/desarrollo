@@ -96,3 +96,8 @@ La revisión detectó que una expresión compuesta podía producir además candi
 ## Colisiones de expresiones compuestas en otros inventarios
 
 La regla de coincidencia más larga también se documenta con dos casos adicionales: tailandés `ได้รับอนุญาต` frente a su secuencia inicial `ได้`, y vietnamita `được phép` frente a `được`. En ambos se conserva la expresión completa como permiso, sin emitir el fragmento inicial como candidato separado. Un control chino confirma que `可以` mantiene las dos categorías en el mismo tramo: esa es una colisión real de categorías y no una subcadena de una expresión más larga. Son pruebas sintéticas, no validación humana.
+
+
+## Subcandidatos contenidos en expresiones más largas
+
+La prioridad ya no se limita a candidatos que empiezan en el mismo offset. Si una coincidencia está completamente contenida en el tramo de una expresión léxica más larga, se suprime como subcandidato. Esto corrige el tailandés `ได้รับอนุญาต`, que contenía tanto `ได้` al inicio como `อนุญาต` más adelante. Las pruebas también verifican que pistas diferentes y adyacentes, como `may` y `must`, se conservan. La regla es ortográfica: no reemplaza un análisis morfosintáctico ni una revisión humana.

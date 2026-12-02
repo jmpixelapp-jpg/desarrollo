@@ -276,9 +276,15 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     }
     local.push(...signals.slice(before));
     const hasDialogue = local.some(x=>x.kind==="dialogue" || x.kind==="speech");
-    const hasAction = local.some(x=>x.kind==="action");
+    const actionSignals = local.filter(x=>x.kind==="action" || x.kind==="speech");
+    const hasAction = actionSignals.length > 0;
     const hasTemporal = local.some(x=>x.kind==="temporal");
-    const interpretation = hasDialogue && hasAction ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
+    // Una oración con varios predicados puede contener varios eventos o una
+    // construcción compleja. Sin segmentación sintáctica, no se fusionan en
+    // un único evento afirmado.
+    const hasMultiplePredicates = actionSignals.length > 1;
+    const interpretation = hasMultiplePredicates || (hasDialogue && local.some(x=>x.kind==="action"))
+      ? "ambiguous" : hasDialogue ? "dialogue-candidate" :
       hasAction ? "event-candidate" : hasTemporal ? "ambiguous" : "context-only";
     sentences.push({index:i,evidence:evidence(s,range.start,range.end),signals:local,interpretation});
   }

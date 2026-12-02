@@ -1,8 +1,8 @@
-import type {EntityDependencyBridgeReport} from "./multilingual-entity-dependency-bridge.js";
+import type {DocumentSnapshot,EntityDependencyBridgeReport} from "./multilingual-entity-dependency-bridge.js";
 import type {NarrativeEventEntityLinkReport} from "./narrative-event-entity-linking.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.1.0" as const;
+export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.2.0" as const;
 export interface MultilingualEventParticipantLink {
  readonly eventId:string;readonly eventEvidence:TextEvidence;
  readonly entityId:string;readonly entityKind:string;readonly mentionEvidence:TextEvidence;
@@ -25,21 +25,23 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly limitations:readonly string[];
 }
 function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
-function validEvidence(e:TextEvidence,p:string):boolean{return !!e&&e.projectId===p&&typeof e.documentId==="string"&&!!e.documentId&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Joins explicit entity-to-dependency links with narrative event co-occurrence
  * links through the exact same mention and entity ID. Co-occurrence remains
  * a candidate association; grammatical participation is not inferred.
  */
 export function bridgeMultilingualEventsToParticipants(input:{
+ readonly snapshot:DocumentSnapshot;
  readonly eventEntities:NarrativeEventEntityLinkReport;
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
- const events=input?.eventEntities,deps=input?.entityDependencies;
- if(!events||!deps||events.version!=="0.2.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ const snapshot=input?.snapshot,events=input?.eventEntities,deps=input?.entityDependencies;
+ if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.2.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
- if(typeof projectId!=="string"||!projectId||typeof documentId!=="string"||!Number.isSafeInteger(revision)||revision<0)
+ if(typeof projectId!=="string"||!projectId||typeof documentId!=="string"||!Number.isSafeInteger(revision)||revision<0||
+  snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision)
   throw new TypeError("El informe de dependencias no contiene identidad de snapshot válida.");
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
  const usedDependencies=new Set<number>();
@@ -47,7 +49,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
   const e=events.links[i]!;
   if(!e||typeof e.eventId!=="string"||!e.eventId||typeof e.entityId!=="string"||!e.entityId||
    (e.status!=="candidate"&&e.status!=="ambiguous")||!e.eventEvidence||!e.mentionEvidence||
-   !validEvidence(e.eventEvidence,projectId)||!validEvidence(e.mentionEvidence,projectId)||
+   !validEvidence(e.eventEvidence,snapshot)||!validEvidence(e.mentionEvidence,snapshot)||
    e.eventEvidence.documentId!==documentId||e.eventEvidence.revision!==revision||
    e.mentionEvidence.documentId!==documentId||e.mentionEvidence.revision!==revision||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
@@ -56,7 +58,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
   for(let j=0;j<deps.links.length;j++){
    const d=deps.links[j]!;
    if(d.entityId===e.entityId&&d.mentionId&&d.propositionId&&d.evidenceMatch==="exact-span"&&
-      d.mentionEvidence&&sameEvidence(d.mentionEvidence,e.mentionEvidence)&&d.annotationOrigins.length>0) matches.push(j);
+      d.mentionEvidence&&validEvidence(d.mentionEvidence,snapshot)&&sameEvidence(d.mentionEvidence,e.mentionEvidence)&&Array.isArray(d.annotationOrigins)&&d.annotationOrigins.length>0&&d.annotationOrigins.every(o=>o==="human-authored"||o==="synthetic-test")) matches.push(j);
   }
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
   const candidates=matches.filter(j=>!usedDependencies.has(j));
@@ -83,7 +85,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    ambiguousLinks:links.filter(x=>x.eventAssociationStatus==="ambiguous").length,syntheticLinks,humanAuthoredLinks}),
   limitations:Object.freeze(["La asociación evento-entidad se hereda como coocurrencia en la misma oración; no demuestra que la entidad participe semánticamente en el evento.",
    "El enlace con la relación sintáctica se hace mediante el mismo entityId y la evidencia exacta de la mención; los informes de dependencias upstream son responsables de validar el span del participante.",
-   "Este puente no valida nuevamente el texto fuente porque recibe informes auditados y no el snapshot original.",
+   "Cada evidencia de evento, mención y dependencia se vuelve a contrastar literalmente con el snapshot original; esto acredita el span, no la corrección lingüística de la anotación.",
    "La función sintáctica, la voz y el rol semántico permanecen separados y se copian sin reinterpretación.",
    "Los enlaces ambiguos no se elevan a confirmados; las asociaciones no emparejadas se conservan en índices de revisión.",
    "No se infieren correferencia, agencia, causalidad, intención, cronología ni participación no expresada.",

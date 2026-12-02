@@ -53,5 +53,15 @@ Los 97 textos son contenido original del proyecto creado con asistencia de IA. N
 
 ## Validación
 
-CI DATA-73 pendiente sobre el commit que integra el shard, preparador, suite y documentación. No declarar 1.552 escritos procesados hasta confirmar build/typecheck independiente de Carpeta 2, suite completa y el resumen `DATA-30_ACQUISITION_SUMMARY` de la prueba integrada `written-corpus-30`. El workflow también ejecuta `audit:assistant-corpus`, pero ese comando audita un piloto separado de 291 registros; no es una auditoría de los 1.552 escritos de este corpus. Si el workflow global falla por otra carpeta, separar explícitamente los resultados de Área 2.
+**Primer CI DATA-73:** workflow [46854605128](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46854605128), código probado en HEAD `5d6ff0790e78fdcaebd4311ff3f4933021a4c6a1`.
+
+- Build/typecheck independiente de Carpeta 2: **success**.
+- Suite completa de Carpeta 2: **1.033/1.033 pass, 0 fail**.
+- Preparación/adquisición integrada: **1.552/1.552 documentos completos**, 0 parciales; 402.187 unidades de texto; 1.552 textos únicos; 0 discrepancias de escritura y 0 de dirección.
+- La suite afirma `diaryEntryStructure`: **194 entradas, dos por cada uno de los 97 tags**. El campo compacto `diaryEntries` impreso en ese primer log contó solo el primer lote (97); se corrigió el filtro del resumen en el commit `cd0cf6f0549f1ae1f32dab20b808192c64fc131e` para informar 194, y se espera el CI repetido de ese cambio.
+- Suite independiente de Carpeta 3: **2.220/2.220 pass**; integración real 2→3: **16/16 pass**.
+
+**Distinción de auditoría:** el workflow también ejecuta `audit:assistant-corpus`, que comprueba el piloto independiente de 291 muestras (tres por tag). No debe presentarse como auditoría de los 1.552 escritos DATA-30. La cobertura DATA-30 se prueba con el preparador y su suite integrada `written-corpus-30`.
+
+**Corrección del log:** el commit `cd0cf6f0549f1ae1f32dab20b808192c64fc131e` modifica el contador impreso para incluir ambas tandas de diario (`194` total y `97` DATA-73). El CI de la corrección está pendiente; la aserción estructural 194/97 ya pasó en el primer CI.
 

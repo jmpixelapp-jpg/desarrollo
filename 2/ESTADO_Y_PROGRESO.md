@@ -2053,3 +2053,9 @@ Run [46825550617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4682
 ### DATA-58 — adquisición de 418 textos y 30 narraciones extendidas
 
 Run [46826376782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46826376782): 30 idiomas, 97 tags, 418 documentos únicos (150 base + 268 regionales), 418 completos, 0 parciales, 87.128 unidades, 0 conflictos de escritura/dirección y suite Área 2 1.021/1.021 pass. Build/typecheck y auditoría QA Área 2 success. El workflow global falló en la compilación independiente de Área 3; no se modificó esa carpeta.
+
+
+
+## DATA-59 — ampliación a 485 escritos (2026-12-02)
+
+El lote contiene 485 escritos únicos, cinco por cada uno de los 97 tags. DATA-59 añadió 67 narraciones extendidas regionales, una por variante adicional, con varios párrafos y contenido compuesto directamente para el tag. El runner y el test exigen cinco géneros por cada tag y ejecutan los documentos por el observador integrado. Paquete 0.24.0; CI pendiente de resultado.

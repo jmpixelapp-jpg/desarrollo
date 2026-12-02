@@ -458,3 +458,11 @@
 - Auditoría: el enlazador podía emitir dos enlaces `candidate` cuando dos IDs de personaje diferentes reclamaban exactamente el mismo rango de texto. La coocurrencia no permite decidir cuál ID es correcto.
 - Corrección: las reclamaciones de identidades distintas sobre el mismo rango se mantienen como enlaces `ambiguous`; los registros exactamente duplicados se rechazan. Se endureció también la forma canónica de IDs de acontecimiento y entidad.
 - Pruebas de regresión con texto sintético creado para el proyecto; no representan anotaciones humanas ni datos externos. Commits: `0dfc23bc2c21a98457155159b4fe2baf6e9101a5`, `946652dbd55b9b86491841c00f429e3317c09ac9`, `1d413953d435b71bb9c9cffb5fa8e68c96792c64`. No se declara ejecución ni aprobación CI.
+
+
+
+## 2026-12-02 — evitar candidatos pronominales sin apoyo co-localizado
+
+- Hallazgo: el contexto de evento podía devolver estado `candidate` aun cuando el único candidato pronominal no coincidía con ninguna identidad de personaje enlazada al acontecimiento. La presencia del pronombre dentro de una oración-evento no aporta evidencia de que ese candidato participe en ella.
+- Corrección: el estado pasa a `ambiguous` si la intersección entre candidatos y entidades enlazadas está vacía. Se mantiene `resolutionStatus: not-confirmed`, `semanticRole: not-assessed` y la lista de candidatos original. Se documentó expresamente la limitación y se añadió un caso de regresión sintético.
+- Commits: `4213733d5afe9a24cd1abc2bbe185524039e48d9`, `74c33086807716ce6be84e007d0f8672f0902996`. Sin ejecución de pruebas ni CI confirmado.

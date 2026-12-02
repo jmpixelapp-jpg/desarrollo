@@ -3,6 +3,12 @@ import type { NarrativeDocumentContinuityReport } from "./narrative-document-con
 
 export const NARRATIVE_PRONOUN_CONTINUITY_CONTEXT_VERSION = "0.1.0" as const;
 
+function requireCanonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico sin espacios exteriores y de hasta 256 unidades.");
+  }
+}
+
 export interface NarrativePronounContinuityCandidate {
   readonly entityId: string;
   readonly candidateStatus: "single-candidate" | "ambiguous";
@@ -45,10 +51,41 @@ export function buildNarrativePronounContinuityContext(input: {
   for (const item of input.continuity.recurringCharacters) {
     if (!item || item.entityKind !== "character" || typeof item.entityId !== "string" ||
         !item.entityId.trim() || !Number.isSafeInteger(item.documentCount) ||
-        item.documentCount < 2 || !Array.isArray(item.occurrences)) {
+        item.documentCount < 2 || !Number.isSafeInteger(item.occurrenceCount) ||
+        item.occurrenceCount < 2 || !Array.isArray(item.occurrences) ||
+        item.occurrenceCount !== item.occurrences.length) {
       throw new TypeError("El informe contiene una identidad recurrente de personaje inválida.");
     }
+    requireCanonicalId(item.entityId, "continuity.entityId");
     if (recurring.has(item.entityId)) throw new RangeError("El informe repite una identidad de personaje.");
+    const occurrenceDocuments = new Set<string>();
+    const occurrenceKeys = new Set<string>();
+    for (const occurrence of item.occurrences) {
+      const evidence = occurrence?.evidence;
+      if (!occurrence || typeof occurrence.documentId !== "string" ||
+          !Number.isSafeInteger(occurrence.documentOrder) || occurrence.documentOrder < 0 ||
+          occurrence.documentOrder >= input.continuity.documentCount ||
+          !evidence || typeof evidence !== "object" ||
+          evidence.projectId === undefined || evidence.documentId !== occurrence.documentId ||
+          !Number.isSafeInteger(evidence.revision) || evidence.revision < 0 ||
+          !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
+          evidence.start < 0 || evidence.end <= evidence.start ||
+          typeof evidence.excerpt !== "string" || !evidence.excerpt.trim()) {
+        throw new RangeError("Una aparición de continuidad tiene metadatos o evidencia incoherentes.");
+      }
+      requireCanonicalId(occurrence.documentId, "occurrence.documentId");
+      requireCanonicalId(evidence.projectId, "occurrence.evidence.projectId");
+      const key = JSON.stringify([occurrence.documentId, evidence.projectId,
+        evidence.revision, evidence.start, evidence.end, evidence.excerpt]);
+      if (occurrenceKeys.has(key)) {
+        throw new RangeError("El informe repite una aparición documental idéntica.");
+      }
+      occurrenceKeys.add(key);
+      occurrenceDocuments.add(occurrence.documentId);
+    }
+    if (occurrenceDocuments.size !== item.documentCount) {
+      throw new RangeError("documentCount no coincide con los documentos únicos de las apariciones.");
+    }
     recurring.set(item.entityId, { documentCount: item.documentCount, occurrences: item.occurrences });
   }
   const seenFindings = new Set<string>();
@@ -61,6 +98,9 @@ export function buildNarrativePronounContinuityContext(input: {
         !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus)) {
       throw new TypeError("La referencia pronominal no cumple el contrato del adaptador.");
     }
+    requireCanonicalId(reference.findingId, "reference.findingId");
+    requireCanonicalId(reference.pronounEvidence.projectId, "reference.pronounEvidence.projectId");
+    requireCanonicalId(reference.pronounEvidence.documentId, "reference.pronounEvidence.documentId");
     if (seenFindings.has(reference.findingId)) throw new RangeError("La lista repite un hallazgo pronominal.");
     const candidateIds = reference.candidates.map(candidate => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
@@ -76,6 +116,12 @@ export function buildNarrativePronounContinuityContext(input: {
           !candidate.mentionEvidence.excerpt.trim()) {
         throw new RangeError("El candidato y el pronombre deben pertenecer al mismo documento y revisión y ser personajes con evidencia válida.");
       }
+      requireCanonicalId(candidate.entityId, "candidate.entityId");
+      requireCanonicalId(candidate.mentionEvidence.projectId, "candidate.mentionEvidence.projectId");
+      requireCanonicalId(candidate.mentionEvidence.documentId, "candidate.mentionEvidence.documentId");
+      if (candidate.mentionEvidence.end > reference.pronounEvidence.start) {
+        throw new RangeError("La mención candidata debe preceder al pronombre evaluado.");
+      }
       return candidate.entityId;
     });
     if (new Set(candidateIds).size !== candidateIds.length ||
@@ -89,6 +135,7 @@ export function buildNarrativePronounContinuityContext(input: {
       const group = recurring.get(candidate.entityId);
       const exactOccurrence = group?.occurrences.some(occurrence =>
         occurrence.documentId === candidate.mentionEvidence.documentId &&
+        occurrence.evidence.documentId === candidate.mentionEvidence.documentId &&
         occurrence.evidence.projectId === candidate.mentionEvidence.projectId &&
         occurrence.evidence.revision === candidate.mentionEvidence.revision &&
         occurrence.evidence.start === candidate.mentionEvidence.start &&

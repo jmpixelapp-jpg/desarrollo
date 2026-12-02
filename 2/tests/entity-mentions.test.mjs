@@ -171,7 +171,14 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-graph.object-event-evidence-and-provenance",
     "narrative-graph.multi-document-object-event-aggregation",
     "narrative-graph.project-scoped-reference-deduplication",
-    "narrative-graph.versioned-cross-family-envelope.programmatic"
+    "narrative-graph.versioned-cross-family-envelope.programmatic",
+    "source-surface.scalar-script-and-direction-signals",
+    "source-surface.grapheme-spans-utf16",
+    "source-surface.document-structure",
+    "source-surface.orthographic-unit-candidates",
+    "source-surface.quote-boundaries",
+    "source-surface.numeric-sequences",
+    "source-surface.punctuation-spans"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

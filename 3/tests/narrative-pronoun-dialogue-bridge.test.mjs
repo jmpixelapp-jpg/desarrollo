@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { bridgeNarrativePronounsToDialogue } from "../dist/index.js";
+
+const text = "Ana dijo: «Yo regresaré».";
+const snapshot = { projectId: "p", documentId: "d", revision: 2, language: "es", sourceFormat: "txt", text };
+const evidence = (start, end) => ({ projectId: "p", documentId: "d", revision: 2, start, end, excerpt: text.slice(start, end) });
+const pronounStart = text.indexOf("Yo");
+function reference(overrides = {}) {
+  return { findingId: "f1", role: "speaker", pronoun: "Yo",
+    pronounEvidence: evidence(pronounStart, pronounStart + 2),
+    candidates: [{ entityId: "ana", entityKind: "character" }],
+    candidateStatus: "single-candidate", resolutionStatus: "not-confirmed",
+    reviewStatus: "candidate", ...overrides };
+}
+function event(overrides = {}) {
+  return { utteranceId: "u1", speakerId: "ana", recipientId: "bruno",
+    timelineId: "main", chronologyOrder: 1, status: "supported",
+    eventKind: "unknown", evidence: evidence(0, text.length), ...overrides };
+}
+function run(references = [reference()], dialogueEvents = [event()]) {
+  return bridgeNarrativePronounsToDialogue({ snapshot, references, dialogueEvents });
+}
+test("matches a first-person speaker candidate by exact containing utterance without confirming identity", () => {
+  const result = run();
+  assert.equal(result.matches[0].participantId, "ana");
+  assert.equal(result.matches[0].participantCandidateMatch, true);
+  assert.equal(result.matches[0].status, "candidate");
+  assert.equal(result.matches[0].resolutionStatus, "not-confirmed");
+});
+test("uses recipient ID for addressee references", () => {
+  const result = run([reference({ role: "addressee", candidates: [{ entityId: "bruno", entityKind: "character" }] })]);
+  assert.equal(result.matches[0].participantId, "bruno");
+  assert.equal(result.matches[0].participantCandidateMatch, true);
+});
+test("preserves mismatch rather than choosing the dialogue participant", () => {
+  const result = run([reference({ candidates: [{ entityId: "other", entityKind: "character" }] })]);
+  assert.equal(result.matches[0].participantCandidateMatch, false);
+  assert.equal(result.matches[0].status, "candidate");
+});
+test("marks multiple containing utterances and ambiguous utterances as ambiguous", () => {
+  const overlapping = event({ utteranceId: "u2", speakerId: "other" });
+  assert.equal(run([reference()], [event(), overlapping]).matches[0].status, "ambiguous");
+  assert.equal(run([reference()], [event({ status: "ambiguous" })]).matches[0].status, "ambiguous");
+});
+test("preserves unmatched and unresolved pronouns", () => {
+  const outside = reference({ pronounEvidence: evidence(0, 2) });
+  const result = run([outside], []);
+  assert.equal(result.unmatchedReferenceCount, 1);
+  const unresolved = reference({ findingId: "f2", candidateStatus: "unresolved", candidates: [] });
+  assert.deepEqual(run([unresolved]).matches[0].candidateEntityIds, []);
+});
+test("rejects cross-snapshot evidence and duplicate identifiers", () => {
+  assert.throws(() => run([reference()], [event({ evidence: { ...evidence(0, text.length), revision: 1 } })]), /snapshot/u);
+  assert.throws(() => run([reference(), reference()]), /duplicada/u);
+  assert.throws(() => run([reference()], [event(), event()]), /duplicada/u);
+});

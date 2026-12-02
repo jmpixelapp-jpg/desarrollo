@@ -1,3 +1,14 @@
+## DATA-74 — tercera carta en los 97 tags
+
+DATA-74 incorpora 97 terceras cartas originales de dos párrafos: 30 códigos base y 67 variantes regionales, una tercera por tag. Los géneros son `original-letter-3` (30) y `original-variant-letter-3` (67).
+
+El corpus contiene 1.649 escritos únicos: 510 base + 1.139 regionales, diecisiete por tag. La composición incorpora tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas y dos entradas de diario.
+
+Los textos son originales asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. Su presencia y procesamiento no elevan G-DATA-30/G-EXTRACT-30 ni habilitan interpretación.
+
+**CI DATA-74:** pendiente de build, suite y ejecución completa del preparador DATA-30.
+
+---
 ## DATA-73 — segunda entrada de diario en los 97 tags
 
 DATA-73 incorpora 97 segundas entradas de diario originales de dos párrafos: 30 códigos base y 67 variantes regionales, una segunda por tag. Los géneros son `original-diary-entry-2` (30) y `original-variant-diary-entry-2` (67).

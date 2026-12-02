@@ -319,3 +319,8 @@ Se publicó `data/own-language-packs/drafts/own-original-spatial-path-60-v0.1.0.
 La generación comprobó 60 registros, 60 IDs únicos, cobertura 30/30 y coincidencia de spans UTF-16 con cada subcadena marcada. Borradores IA; revisión nativa, derechos y privacidad pendientes; no corpus humano, no gold y sin integración. Node.js/npm/CI para este lote deben confirmarse en el workflow.
 
 **Siguiente sesión:** producir 60 ejemplos de cláusulas relativas y completivas, dos por cada idioma base.
+
+
+> **CONTINUIDAD ACTUALIZADA — 2026-12-02:**
+
+Se publicó `own-original-instrumental-comitative-60-v0.1.0.jsonl`: 30 instrumentales de medio/herramienta + 30 comitativos de acompañamiento humano, dos registros por idioma en los 30 idiomas base. Ficha `docs/OWN_ORIGINAL_INSTRUMENTAL_COMITATIVE_60.md`; comando `npm run verify:instrumental-comitative`; verificador y cuatro pruebas añadidos. No repetir estas clases. Mantener la distinción entre instrumento inanimado usado en una acción activa y agente de una pasiva, así como entre acompañante humano y herramienta. Recuperación remota: 60 filas, 30/30, 60 IDs/oraciones únicas, perfiles alineados y 0 spans incorrectos. Próxima sesión: auditar el inventario completo y añadir dos familias verdaderamente nuevas. Los contadores DATA-30/RUNTIME-30/COMPRENSIÓN-30 no cambian por este lote. Borradores IA, revisión nativa/derechos/privacidad pendientes; no corpus humano ni gold.

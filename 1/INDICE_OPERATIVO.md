@@ -136,3 +136,8 @@ Workflow [#46818641557](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 ## CI confirmada — OWN-BASE-MANNER-EVENT-FREQUENCY-60
 
 Workflow [#46819351555](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46819351555): carpeta 1 type-check/build y suite PASS; auditoría QA 30 idiomas/97 variantes PASS; integración cruzada 23/23 PASS. Workflow global FAILURE por suites de áreas 2 y 3. No atribuir esos fallos a esta entrega ni modificar las otras carpetas.
+
+
+## Nuevo lote CONTENIDO-30 — distributividad y lectura colectiva
+
+`data/own-language-packs/drafts/own-original-distributive-collective-60-v0.1.0.jsonl`: 30 lecturas distributivas y 30 colectivas, cobertura 30/30. Ficha `docs/OWN_ORIGINAL_DISTRIBUTIVE_COLLECTIVE_60.md`. Verificador: `npm run verify:distributive-collective`. Borradores originales asistidos, candidate; revisión competente, derechos y privacidad pendientes. No corpus humano, gold ni integración; no sumar a DATA-30/RUNTIME-30/COMPRENSIÓN-30.

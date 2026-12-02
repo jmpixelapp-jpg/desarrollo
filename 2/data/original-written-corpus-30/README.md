@@ -58,3 +58,8 @@ La suite toma una narración larga de cada tag y ejecuta `acquireSourceText` con
 ### CI DATA-62
 
 Run [46830680276](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46830680276) confirmó 97/97 narraciones largas con presupuesto `maxCodePoints: 32`, colas UTF-16 correctas y reporte sin texto fuente. La suite de Área 2 quedó en 1.022/1.022 pass y la auditoría QA 30/97 success. El build independiente de Área 3 falló fuera del alcance de esta carpeta.
+
+
+## DATA-63 — presupuestos por capa
+
+La suite aplica seis límites separados a las narraciones largas de los 97 tags: tres grafemas, dos unidades, dos elementos estructurales, dos marcas de cita, dos candidatos numéricos y un signo de puntuación. Se esperan 582 comprobaciones (97 × 6) que deben preservar processedTextUnits, rango pendiente y cola UTF-16 literal. Los textos auxiliares de puntuación/números/comillas son fixtures de software, no corpus lingüístico.

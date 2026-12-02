@@ -1397,3 +1397,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La primera ejecución remota detectó que el cambio de optimización hacía referencia a `codePointBefore` y `codePointAt` sin que sus definiciones hubieran quedado insertadas en el archivo. El typecheck/build de Área 3 falló; no se ocultó ni se dio por aprobada la tanda.
 - Se añadieron ambas funciones en `src/multilingual-negation-candidates.ts` y se publicó la corrección `113e997b3907aa85f76d5930857c4348bb5b3e75`.
 - La CI de esta corrección debe comprobar typecheck/build y suite completa; resultado aún pendiente al registrar esta nota.
+
+
+### Resultado de CI posterior a la corrección
+
+- Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46869724338](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46869724338), commit probado `cffe3fecacf9ba5721115baa27659b13414e8f6b`. Type-check y build correctos; suite completa **2227/2227**.
+- Integración Área 2→3: **SUCCESS**, workflow [46869724255](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46869724255), commit `cffe3fecacf9ba5721115baa27659b13414e8f6b`. Typecheck/build de ambas áreas, suite de Área 2, auditoría QA y suite de Área 3 correctas; integración real **16/16**.
+- En el workflow global 1→2→3 [46869724249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46869724249), Área 3 pasó typecheck/build, la suite **2227/2227** y las pruebas de integración cruzada **23/23**. El workflow global quedó en **FAILURE** por un fallo independiente en la suite de Área 1: `1/tests/language-candidate-selection.test.mjs` importa `DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS`, export que no existe en el módulo compilado. No se modificó Área 1 por la restricción de propiedad de carpeta.
+- La corrección de los helpers Unicode queda validada por CI de Área 3; la incidencia inicial está documentada arriba y no se oculta.

@@ -65,3 +65,12 @@ Este módulo es un adaptador de segmentación del runtime ECMAScript: usa `Intl.
 La suite integrada `tests/runtime-30-integration.test.mjs` cubre dos muestras sintéticas originales por idioma base (60 muestras en total) en grafema, palabra y oración (180 recorridos), con offsets UTF-16 y reconstrucción exacta. La ejecución [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) aprobó Área 1 1112/1112 y la integración completa.
 
 Esta evidencia valida el recorrido técnico y los contratos, no la precisión gold, la detección de idioma, los 97 tags regionales ni el análisis morfológico/sintáctico. RUNTIME-30 sigue abierto. La adquisición de corpus y escritos pertenece a DATA-30 / Carpeta 2 después de cerrar el runtime; las referencias antiguas a G-DATA-30 como prioridad de Carpeta 1 quedan superadas por `INSTRUCCIONES_IA.md` y la arquitectura maestra.
+
+
+## Verificación ampliada de variantes — 2026-12-02
+
+La suite integrada de Carpeta 1 recorre los 97 tags del catálogo (30 base + 67 variantes) a través de segmentación canónica de palabra y oración. Para todos exige locale solicitado/resuelto exacto, cero fallback, reconstrucción literal completa y offsets UTF-16 sin huecos.
+
+CI [#46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793), commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`: typecheck/build y suite de Carpeta 1 **success**.
+
+El test usa una muestra sintética propia por idioma base repetida para sus tags regionales. La prueba solo valida el cableado/resolución locale de ICU/CLDR; no es una prueba de diferencias dialectales ni de precisión de segmentación regional. La variante exacta sigue necesitando texto propio y evaluación específica.

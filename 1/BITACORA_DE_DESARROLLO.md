@@ -2053,3 +2053,16 @@ Workflow [#46782440924](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 **Decisiones y límites:** en construcciones sin nexo explícito se registra `null` en vez de inventar uno. Marcadores ligados o pospuestos se identifican como candidatos. Son borradores asistidos por IA, no corpus humano, gold ni recursos aprobados; revisión nativa, derechos y privacidad pendientes. No se modificaron manifiestos ni runtime.
 
 **Pruebas:** verificación de datos ejecutada después de publicar; no se ejecutaron typecheck/build/CI por tratarse de datos y documentación sin cambios de código.
+
+
+## 2026-12-01 — OWN-BASE-AGREEMENT-ORDER-60
+
+**Objetivo:** producir datos propios de concordancia e invariancia y orden de constituyentes para los 30 idiomas base.
+
+**Archivo:** `data/own-language-packs/drafts/own-original-agreement-order-60-v0.1.0.jsonl`. **Ficha técnica:** `docs/OWN_ORIGINAL_AGREEMENT_ORDER_60.md`.
+
+**Contenido:** 30 patrones de concordancia/invariancia (19 overt, 4 partial, 7 invariant en estas muestras) y 30 patrones de orden SVO/SOV/VSO/V2. En cada oración se anotaron spans UTF-16 para los controladores y formas relevantes o para sujeto, predicado, objeto y adjunto. En los casos sin concordancia flexiva obligatoria se dejó constancia expresa.
+
+**Validación:** archivo recuperado desde `main`; 60 filas JSONL, 60 IDs únicos, 30 códigos, exactamente dos filas por idioma, 30 de cada tipo; cero spans inconsistentes y cero diferencias entre orden anotado y el orden lineal de los spans. Bytes UTF-8 80936; SHA-256 `b883c3203653515ed40d91839fc17d6e9269e2018c866661a3aaf4189c8a2cc6`. Commit de datos `464d2a8de6e38941ea40bdceaba9389db27d3efb`.
+
+**Límites:** borrador original asistido por IA, sin validación nativa ni aprobación de derechos/privacidad; no corpus humano/empírico ni gold; no se modificaron manifiestos o runtime. No se ejecutaron typecheck/build/CI por no haber cambios de código.

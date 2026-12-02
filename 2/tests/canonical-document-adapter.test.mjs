@@ -235,7 +235,8 @@ test("announces the canonical document input contract separately from operations
     "narrative.action-relation-graphs.v1.0.0",
     "narrative.action-relation-graph-history-state.v1.0.0",
     "narrative.action-relation-review-decisions.v1.0.0",
-    "narrative.action-relation-reviews.v1.0.0"
+    "narrative.action-relation-reviews.v1.0.0",
+    "narrative.source-document-snapshot-set.v1.0.0"
   ];
   assert.deepEqual(adapter.getInputContracts(), inputContracts);
   for (const contract of inputContracts) {

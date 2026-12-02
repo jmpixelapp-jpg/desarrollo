@@ -3318,3 +3318,18 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Corrección posterior del resumen:** el campo `diaryEntries` del log inicial contaba solo DATA-72 (97); el commit `cd0cf6f0549f1ae1f32dab20b808192c64fc131e` amplió el filtro para sumar DATA-72 + DATA-73 y añadió `secondDiaryEntries` y `diaryEntryStructure`. CI de este ajuste pendiente.
 - **Integración cruzada:** suite de Carpeta 3 **2.220/2.220 pass** e integración real 2→3 **16/16 pass**. El paso `audit:assistant-corpus` valida un piloto independiente de 291 registros, no el corpus DATA-30 completo.
 - **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.
+
+## 2026-12-02 — DATA-74: tercera carta original para los 97 tags
+
+- **Datos añadidos:** 97 terceras cartas originales, una tercera por cada tag; 30 códigos base y 67 variantes regionales. Cada texto tiene dos párrafos y fue redactado directamente para su idioma/tag, sin traducir ni adaptar cartas anteriores.
+- **Archivo:** `data/original-written-corpus-30/written-corpus-30-data74.jsonl`, duodécimo shard del corpus. Nuevos géneros `original-letter-3` y `original-variant-letter-3`.
+- **Preflight:** 97 registros, 97 tags, 97 textos únicos, 97 IDs de documento y 97 source IDs únicos; dos párrafos en 97/97 cartas; longitud mínima de 113 puntos de código; cero colisiones de texto/document/source ID con los 1.552 registros anteriores.
+- **Distribución:** 30 cartas base + 67 regionales; 3 cartas por tag en total. Se conservan `baseLanguage`, `variantTag`, `scriptTag`, `direction` y partición del catálogo.
+- **Nuevo alcance:** 1.649 escritos únicos; 510 base + 1.139 regionales; diecisiete documentos por tag; 1.358 literarios y 291 dialogales. Cada tag contiene tres cartas, tres narraciones cortas, tres descripciones, tres diálogos, una nota de campo, dos narraciones extensas y dos entradas de diario.
+- **Código:** el preparador consume doce shards, admite los nuevos géneros, exige 17 documentos por tag y calcula `letterStructure` para 291 cartas, tres por cada uno de los 97 tags.
+- **Pruebas:** la suite lee DATA-74, valida 1.649 documentos/textos/IDs únicos, 17 por tag, tres cartas por tag y una prueba específica de las 97 terceras cartas, sus IDs, unicidad, dos párrafos y procedencia.
+- **Registro maestro:** `registry.json` actualizado a 1.649 escritos, 510 base, 1.139 regionales, 17 por tag, doce shards y 291 cartas.
+- **Documentación:** ficha DATA-74, README del corpus y de Área 2, instrucciones P0, estado de Fase 2, matriz de cobertura, índice y esta bitácora.
+- **Versión:** paquete Área 2 0.39.0.
+- **Validación:** CI DATA-74 pendiente de build/typecheck independiente de Carpeta 2, suite completa y resumen de adquisición DATA-30 de 1.649 escritos. El piloto `audit:assistant-corpus` de 291 muestras no sustituye la prueba de adquisición `written-corpus-30`.
+- **Procedencia y límites:** contenido original asistido por IA, no humano/no gold ni certificación dialectal, sin terceros ni traducciones reutilizadas; G-DATA-30/G-EXTRACT-30 permanecen sin cambios; no se habilita intake productivo ni interpretación. Solo carpeta `2/`; no modificar `1/` ni `3/`.

@@ -3009,3 +3009,14 @@ No hubo corpus humano productivo nuevo ni cambios en gates; G-DATA-30 y G-EXTRAC
 - **Comando:** `npm --prefix 2 run prepare:written-corpus-30`.
 - **Documentación:** ficha DATA-53, README, estado de Fase 2, estado general y prioridad P0.
 - **Siguiente avance:** ampliar lotes con distintos géneros y longitudes en todos los idiomas, revisar resultados por idioma y mejorar los extractores donde aparezcan parciales. No esperar certificación humana ni convertir la sesión en documentación únicamente.
+
+
+### DATA-53 — cierre de validación automatizada (2026-12-02)
+
+- Run [46822239354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46822239354), sobre el lote y el test que emite métricas agregadas.
+- Resultado: 30 idiomas, 60 documentos y 60 cuerpos únicos; 30 narrativos y 30 dialogales.
+- `prepareWrittenCorpus30` procesó los 60 por `acquireSourceText`: 60 completos, 0 parciales, 12.252 unidades de texto agregadas, 0 mismatches de escritura y 0 mismatches de dirección.
+- Suite Área 2: 1.021/1.021 pass; typecheck/build Área 2: success; auditoría QA 30/97: success.
+- El workflow general aparece failure debido al typecheck/build de Área 3; no se atribuye ese fallo al paquete 2 ni se modificó la carpeta 3.
+- La clasificación de origen asistido por IA se mantiene; no se afirma autoría humana ni estado gold. La salida agregada no exporta contenido fuente ni spans literales.
+- Siguiente tarea: aumentar el corpus por cada idioma a más longitudes y géneros, y usar los resultados por idioma para encontrar y corregir límites específicos de adquisición.

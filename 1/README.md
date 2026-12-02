@@ -200,3 +200,12 @@ Se añadieron 60 borradores originales IA: 30 eventos en curso y 30 eventos habi
 ## DATA-108 — cantidad numérica exacta y aproximada (2026-12-02)
 
 Se incorporaron 60 borradores originales IA: 30 expresiones de cantidad exacta y 30 aproximadas, dos por cada idioma base. Datos `data/own-language-packs/drafts/own-original-exact-approximate-quantity-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EXACT_APPROXIMATE_QUANTITY_60.md`; verificador `npm run verify:exact-approximate-quantity`; seis pruebas automatizadas. El lote anota pista de cantidad, numeral y sustantivo contado con offsets UTF-16. No es corpus empírico ni gold; revisión humana pendiente y sin integración.
+
+
+## DATA-109 — transferencia y recepción (2026-12-02)
+
+Se incorporaron 60 borradores originales en los 30 idiomas base: 30 eventos de entrega y 30 de recepción del mismo escenario. Archivo `data/own-language-packs/drafts/own-original-transfer-receipt-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_TRANSFER_RECEIPT_60.md`; verificador `npm run verify:transfer-receipt`; ocho pruebas específicas. Los roles de agente, destinatario, receptor, origen y tema se anotan con offsets UTF-16. Borradores candidate, no corpus empírico ni gold; revisión lingüística y regional pendiente, sin integración.
+
+## Corrección de integridad DATA-108 (2026-12-02)
+
+Se retiraron de las 60 filas tres campos residuales de una plantilla ajena al lote de cantidad (`participantGroupSpan`, `predicateSpan`, `aspectCueSpan`). Se reforzó el verificador y se añadió una prueba para rechazar su reaparición. Los cuatro spans propios de cantidad permanecen validados.

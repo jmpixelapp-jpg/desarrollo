@@ -70,7 +70,7 @@ test("classifies explicit simultaneity markers for all 30 target languages",()=>
   ar:["فتحت ليلى الباب.","في الوقت نفسه","غادرت ليلى."],
   ko:["그녀는 문을 열었다.","그동안","그녀는 떠났다."],
   nl:["Mara opende de deur.","Ondertussen","Mara vertrok."],
-  hi:["उसने दरवाज़ा खोला।","इस बीच","वह गया।"],
+  hi:["उसने दरवाज़ा खोला।","इस बीच","उसने दरवाज़ा खोला।"],
   bn:["সে দরজা খুলল।","এদিকে","সে চলে গেল।"],
   ur:["اس نے دروازہ کھولا۔","اسی دوران","وہ چلی۔"],
   tr:["Mara kapıyı açtı.","Bu sırada","Mara ayrıldı."],

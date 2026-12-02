@@ -97,6 +97,9 @@ export function buildNarrativeEventContextGraph(input: {
     relationIds.add(relation.id);
     canonicalId(relation.referenceEventId, "temporal.referenceEventId");
     canonicalId(relation.currentEventId, "temporal.currentEventId");
+    if (new Set(relation.referenceEventCandidateIds).size !== relation.referenceEventCandidateIds.length) {
+      throw new RangeError("La lista de eventos de referencia contiene IDs duplicados.");
+    }
     if (!relation.referenceEventCandidateIds.includes(relation.referenceEventId)) {
       throw new RangeError("La referencia seleccionada debe estar entre los candidatos declarados.");
     }
@@ -106,6 +109,18 @@ export function buildNarrativeEventContextGraph(input: {
     }
     validateEvidence(relation.referenceEventEvidence, input.projectId, "referenceEventEvidence");
     validateEvidence(relation.currentEventEvidence, input.projectId, "currentEventEvidence");
+    if (!relation.cue || typeof relation.cue.id !== "string" || !relation.cue.id.trim() ||
+        typeof relation.cue.value !== "string" || relation.cue.value !== relation.cue.evidence?.excerpt) {
+      throw new TypeError("La relación temporal debe conservar la señal literal que la originó.");
+    }
+    validateEvidence(relation.cue.evidence, input.projectId, "temporal cue");
+    sameSnapshot(relation.currentEventEvidence, relation.cue.evidence, "Temporal cue/current event");
+    if (relation.cue.evidence.start < relation.currentEventEvidence.start ||
+        relation.cue.evidence.end > relation.currentEventEvidence.end ||
+        relation.currentEventEvidence.excerpt.slice(relation.cue.evidence.start - relation.currentEventEvidence.start,
+          relation.cue.evidence.end - relation.currentEventEvidence.start) !== relation.cue.evidence.excerpt) {
+      throw new RangeError("La señal temporal debe estar contenida exactamente en el acontecimiento actual.");
+    }
     sameSnapshot(relation.referenceEventEvidence, relation.currentEventEvidence, "Temporal relation");
     const reference = ensureEvent(relation.referenceEventId, relation.referenceEventEvidence, "reference");
     const current = ensureEvent(relation.currentEventId, relation.currentEventEvidence, "current");

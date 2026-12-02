@@ -52,5 +52,8 @@ Los 97 textos son contenido original del proyecto creado con asistencia de IA. N
 
 ## Validación
 
-CI DATA-71 pendiente sobre el commit que integra corpus, preparador, suite y documentación. No declarar 1.358 escritos procesados hasta confirmar typecheck/build independiente de Carpeta 2, suite completa y auditoría QA 30 idiomas / 97 tags. Si el workflow global falla por otra carpeta, separar explícitamente los resultados de Área 2.
+**CI DATA-71 confirmado:** workflow [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), código probado en HEAD `eef8847560d7e80a9da408b152c2b06443de9255`. Type-check/build independiente de Carpeta 2: success; suite de Carpeta 2: **1.031/1.031 pass, 0 fail**; auditoría de corpus QA 30 idiomas / 97 tags: success.
 
+El resumen de adquisición registró 30 idiomas, 97 tags, 420 documentos base, 938 regionales, **1.358/1.358 documentos completos**, 0 parciales, 334.550 unidades de texto procesadas, 1.358 textos únicos, 97 segundas narraciones extensas y 0 discrepancias de escritura/dirección. La suite comprobó 194 narraciones extensas: dos por tag, tres párrafos por documento.
+
+El mismo workflow completó correctamente las pruebas reales de integración Carpeta 2→3. La suite independiente de Carpeta 3 quedó en failure (40/2.210 pruebas; 2.170 pass); no corresponde a los resultados de Carpeta 2 y no se modificó esa carpeta. El workflow global concluyó failure por ese resultado ajeno a DATA-71.

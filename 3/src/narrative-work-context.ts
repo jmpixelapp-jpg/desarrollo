@@ -1,0 +1,137 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
+
+export const NARRATIVE_WORK_CONTEXT_VERSION = "0.1.0" as const;
+export interface NarrativeWorkDocumentRecord {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly language: string;
+  readonly title?: string;
+  readonly eventIds: readonly string[];
+}
+export interface NarrativeWorkCharacterRecord {
+  readonly scopedCharacterId: string;
+  readonly sourceCharacterId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly cooccurringEventIds: readonly string[];
+  readonly sourceImpactIds: readonly string[];
+  readonly targetImpactIds: readonly string[];
+  readonly identityStatus: "not-cross-document-verified";
+}
+export interface NarrativeWorkContextReport {
+  readonly version: typeof NARRATIVE_WORK_CONTEXT_VERSION;
+  readonly projectId: string;
+  readonly documents: readonly NarrativeWorkDocumentRecord[];
+  readonly events: NarrativeStorylineContextReport["events"];
+  readonly temporalEdges: NarrativeStorylineContextReport["temporalEdges"];
+  readonly causalEdges: NarrativeStorylineContextReport["causalEdges"];
+  readonly characterImpacts: NarrativeStorylineContextReport["characterImpacts"];
+  readonly characters: readonly NarrativeWorkCharacterRecord[];
+  readonly counts: Readonly<{documents:number; events:number; temporalEdges:number; causalEdges:number; correlationEdges:number; characterImpacts:number; characters:number}>;
+  readonly limitations: readonly string[];
+}
+function validId(value: unknown, field: string): asserts value is string {
+  if(typeof value!=="string"||!value.trim()||value!==value.trim()||value.length>256) throw new TypeError(field+" debe ser un ID canónico.");
+}
+function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: string): void {
+  if(!e||e.projectId!==snapshot.projectId||e.documentId!==snapshot.documentId||e.revision!==snapshot.revision||
+    !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
+    e.end>snapshot.text.length||snapshot.text.slice(e.start,e.end)!==e.excerpt) {
+    throw new RangeError(field+" no coincide exactamente con el snapshot inventariado.");
+  }
+}
+/**
+ * Integra informes por documento dentro de una obra. No ordena capítulos ni
+ * fusiona identidades entre documentos: esas relaciones requieren evidencia y
+ * una anotación explícita que este contrato todavía no recibe.
+ */
+export function buildNarrativeWorkContext(input: {
+  readonly snapshots: readonly DocumentSnapshot[];
+  readonly reports: readonly NarrativeStorylineContextReport[];
+}): NarrativeWorkContextReport {
+  if(!input||!Array.isArray(input.snapshots)||!Array.isArray(input.reports)) throw new TypeError("Se requieren snapshots y reportes por documento.");
+  if(input.snapshots.length===0||input.snapshots.length>10000) throw new RangeError("snapshots debe contener entre 1 y 10.000 documentos.");
+  if(input.reports.length>10000) throw new RangeError("reports supera 10.000 elementos.");
+  const projectId=input.snapshots[0].projectId; validId(projectId,"projectId");
+  const snapshots=new Map<string,DocumentSnapshot>();
+  for(const snapshot of input.snapshots){
+    if(!snapshot||snapshot.projectId!==projectId) throw new RangeError("Todos los snapshots deben pertenecer al mismo proyecto.");
+    validId(snapshot.documentId,"documentId");
+    if(!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||typeof snapshot.text!=="string") throw new TypeError("Snapshot documental inválido.");
+    if(snapshots.has(snapshot.documentId)) throw new RangeError("documentId duplicado: se requiere una sola revisión por documento en esta compilación.");
+    snapshots.set(snapshot.documentId,snapshot);
+  }
+  const reportDocuments=new Set<string>();
+  const eventIds=new Set<string>(), temporalIds=new Set<string>(), causalIds=new Set<string>(), impactIds=new Set<string>();
+  const events: NarrativeStorylineContextReport["events"][number][]=[];
+  const temporalEdges: NarrativeStorylineContextReport["temporalEdges"][number][]=[];
+  const causalEdges: NarrativeStorylineContextReport["causalEdges"][number][]=[];
+  const impacts: NarrativeStorylineContextReport["characterImpacts"][number][]=[];
+  const characters: NarrativeWorkCharacterRecord[]=[];
+  const documentEventIds=new Map<string,string[]>();
+  for(const report of input.reports){
+    if(!report||report.projectId!==projectId||!Array.isArray(report.events)||!Array.isArray(report.temporalEdges)||!Array.isArray(report.causalEdges)||!Array.isArray(report.characterImpacts)||!Array.isArray(report.characters)) throw new RangeError("Reporte narrativo inválido o de otro proyecto.");
+    const reportDocs=new Set(report.events.map(e=>e.evidence.documentId));
+    if(reportDocs.size!==1) throw new RangeError("Cada reporte debe corresponder a exactamente un documento; reportes vacíos requieren una entrada explícita sin reporte.");
+    const documentId=[...reportDocs][0];
+    if(reportDocuments.has(documentId)) throw new RangeError("Hay más de un reporte para el mismo documento.");
+    reportDocuments.add(documentId);
+    const snapshot=snapshots.get(documentId);
+    if(!snapshot) throw new RangeError("El reporte referencia un documento ausente del inventario.");
+    const ids:string[]=[];
+    for(const event of report.events){
+      validId(event.eventId,"eventId");
+      if(eventIds.has(event.eventId)) throw new RangeError("eventId repetido entre documentos; use IDs globales únicos.");
+      eventIds.add(event.eventId); validateEvidence(event.evidence,snapshot,"event evidence"); ids.push(event.eventId); events.push(event);
+    }
+    documentEventIds.set(documentId,ids);
+    for(const edge of report.temporalEdges){
+      if(temporalIds.has(edge.relationId)) throw new RangeError("relationId temporal duplicado entre documentos.");
+      temporalIds.add(edge.relationId);
+      const from=events.find(e=>e.eventId===edge.fromEventId),to=events.find(e=>e.eventId===edge.toEventId);
+      if(!from||!to) throw new RangeError("Una relación temporal cruza documentos o apunta a un evento no inventariado; no se acepta como continuidad confirmada.");
+      if(from.evidence.documentId!==documentId||to.evidence.documentId!==documentId) throw new RangeError("La relación temporal excede el ámbito documental de su reporte.");
+      validateEvidence(edge.evidence,snapshot,"temporal evidence"); temporalEdges.push(edge);
+    }
+    for(const edge of report.causalEdges){
+      if(causalIds.has(edge.linkId)) throw new RangeError("linkId causal duplicado entre documentos.");
+      causalIds.add(edge.linkId);
+      const cause=events.find(e=>e.eventId===edge.causeEventId),effect=events.find(e=>e.eventId===edge.effectEventId);
+      if(!cause||!effect||cause.evidence.documentId!==documentId||effect.evidence.documentId!==documentId) throw new RangeError("Vínculo causal fuera del documento auditado.");
+      validateEvidence(edge.evidence,snapshot,"causal evidence"); causalEdges.push(edge);
+    }
+    for(const impact of report.characterImpacts){
+      if(impactIds.has(impact.impactId)) throw new RangeError("impactId duplicado entre documentos.");
+      impactIds.add(impact.impactId);
+      const event=events.find(e=>e.eventId===impact.eventId);
+      if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
+      validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
+    }
+    for(const character of report.characters){
+      const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
+      characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
+        cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),
+        targetImpactIds:Object.freeze([...character.targetImpactIds]),identityStatus:"not-cross-document-verified" as const}));
+    }
+  }
+  for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
+  const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
+    language:snapshot.language,title:snapshot.title,eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
+    .sort((a,b)=>a.documentId.localeCompare(b.documentId));
+  events.sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
+  temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));
+  causalEdges.sort((a,b)=>a.linkId.localeCompare(b.linkId));
+  impacts.sort((a,b)=>a.impactId.localeCompare(b.impactId));
+  characters.sort((a,b)=>a.scopedCharacterId.localeCompare(b.scopedCharacterId));
+  return Object.freeze({version:NARRATIVE_WORK_CONTEXT_VERSION,projectId,documents:Object.freeze(documents),events:Object.freeze(events),
+    temporalEdges:Object.freeze(temporalEdges),causalEdges:Object.freeze(causalEdges),characterImpacts:Object.freeze(impacts),
+    characters:Object.freeze(characters),counts:Object.freeze({documents:documents.length,events:events.length,temporalEdges:temporalEdges.length,
+      causalEdges:causalEdges.filter(e=>e.relation!=="correlates-with").length,correlationEdges:causalEdges.filter(e=>e.relation==="correlates-with").length,
+      characterImpacts:impacts.length,characters:characters.length}),
+    limitations:Object.freeze(["La obra se compila desde informes independientes por documento y revisión.", "No se deduce orden de capítulos a partir del orden de entrada ni del ID documental.",
+      "No se crean relaciones temporales o causales entre documentos; los enlaces actuales deben permanecer dentro del documento de su reporte.",
+      "Los IDs de personaje se aíslan por documento y revisión: compartir el mismo texto de ID no demuestra identidad entre capítulos.",
+      "No se fusionan revisiones alternativas del mismo documento dentro de una sola compilación.", "Los documentos sin eventos permanecen en el inventario, sin inferir que carezcan de contenido narrativo.",
+      "La evidencia de cada evento, enlace e impacto se verifica contra el snapshot exacto inventariado.", "El resultado es una consolidación estructural y requiere revisión humana; no acredita comprensión validada en 30 idiomas."])});
+}

@@ -8,7 +8,7 @@ El lote cubre los **97 tags del catálogo**, con cinco escritos por tag:
 - 67 variantes regionales × 5 géneros = 335 documentos.
 - Total: **485 escritos únicos**.
 
-Cada código base tiene prosa narrativa, diálogo, descripción, carta y narración extendida. Cada variante regional adicional tiene escena, diálogo, descripción, carta y una narración extendida compuestas directamente para el tag declarado. No se reetiqueta el texto base ni se traduce una semilla común.
+Cada código base y cada variante regional dispone de cinco géneros. Las 97 narraciones extendidas tienen exactamente tres párrafos: las 30 base ya contaban con esa estructura y DATA-60 amplió las 67 regionales con dos párrafos originales por texto. No se reetiqueta el texto base ni se traduce una semilla común.
 
 ## Preparación
 
@@ -34,3 +34,8 @@ Contenido original del proyecto creado con asistencia de IA. No es escritura hum
 ## Siguiente trabajo
 
 Ampliar la cantidad de narraciones largas por tag, introducir variación de estructuras y probar lotes grandes con presupuestos distintos. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+
+
+## Estructura larga DATA-60
+
+El recibo de preparación mide `paragraphCount` por documento y `longFormStructure` en el resumen. La aceptación exige tres párrafos en cada una de las 97 narraciones largas. Esta medida es estructural y no certifica calidad dialectal.

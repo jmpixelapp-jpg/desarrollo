@@ -159,7 +159,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
-      epistemicOrOriginKind:epistemic,useMode,sourceId,sourceRelation,sourceChain:sourceChain?Object.freeze([...sourceChain]):undefined,sourceEventId,evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
+      epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
   };
   const sourceEventsById=new Map<string,CharacterKnowledgeEventInput|CharacterMemoryEventInput>();
   for(const event of [...input.knowledgeEvents,...input.memoryEvents]){

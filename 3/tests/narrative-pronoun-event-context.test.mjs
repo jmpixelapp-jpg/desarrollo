@@ -159,3 +159,15 @@ test("rejects a narrative report whose language differs from the document snapsh
   const mislabeledReport = { ...report, language: "en" };
   assert.throws(() => run([reference()], mislabeledReport, links), /idioma del informe narrativo no coincide/u);
 });
+
+test("rejects duplicate sentence indexes and sentence evidence outside the snapshot", () => {
+  const duplicateSentenceIndex = { ...report, sentences: [
+    ...report.sentences,
+    { index: 0, evidence: evidence(0, 3) }
+  ] };
+  assert.throws(() => run([], duplicateSentenceIndex, { ...links, links: [] }), /oración duplicada/u);
+  const foreignSentence = { ...report, sentences: [
+    { index: 0, evidence: { ...sentence, revision: 2 } }
+  ] };
+  assert.throws(() => run([], foreignSentence, { ...links, links: [] }), /oración duplicada/u);
+});

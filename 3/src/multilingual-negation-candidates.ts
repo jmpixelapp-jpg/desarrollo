@@ -36,7 +36,7 @@ function sentenceBounds(text:string,start:number,end:number):{start:number;end:n
  return {start:left,end:right};
 }
 function findMatches(text:string,form:string,allowInsideWord=false,allowWordPrefix=false):number[]{
- const escaped=form.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
+ const escaped=form.replace(/[|\\{}()[\]^$+*.?]/g,"\\$&");
  const expression=new RegExp(escaped,"giu"),out:number[]=[];
  let match:RegExpExecArray|null;
  while((match=expression.exec(text))!==null){

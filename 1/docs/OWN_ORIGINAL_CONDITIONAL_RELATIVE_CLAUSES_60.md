@@ -47,3 +47,10 @@ El lote suma únicamente CONTENIDO-30. No cambia DATA-30, G-DATA-30, RUNTIME-30 
 ## CI
 
 La ejecución de type-check/build, suite y el workflow global debe documentarse únicamente después de observar el resultado del commit exacto. Hasta entonces, el estado de CI queda pendiente.
+
+
+## Prevalidación de recuperación desde main — 2026-12-02
+
+Se volvió a recuperar el JSONL publicado y se verificó su contenido: **60 filas JSONL parseables, 30/30 idiomas, 30 condicionales abiertos, 30 relativas restrictivas, 60 IDs únicos, 60 oraciones únicas y cero errores de metadatos, procedencia, estados o spans UTF-16**. Se confirmó también la presencia del script, el archivo de ocho pruebas y el comando `verify:conditional-relative` en `package.json`.
+
+Esta prevalidación de lectura/estructura no equivale a ejecutar Node.js, type-check, build, suite completa ni GitHub Actions. **CI de DATA-67 permanece pendiente de resultado observable**; no marcar como aprobado hasta disponer del workflow del commit final.

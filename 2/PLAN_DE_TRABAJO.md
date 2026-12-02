@@ -11,7 +11,7 @@
 4. Mejorar perfiles regionales solo donde el texto propio y las señales observadas den evidencia concreta; mantener la distinción entre muestra presente y variante certificada.
 4. Mejorar perfiles y estrategias regionales solo cuando las muestras propias aporten evidencia observable.
 5. Mantener `sample-present-not-dialect-certified` hasta disponer de evidencia amplia; no declarar dialecto certificado.
-6. Mantener procedencia IA original, no humana/no gold y sin terceros. La falta de revisión humana no bloquea producir ni procesar escritos propios.
+6. Mantener procedencia IA original, no humana/no gold en DATA-30. No incluir texto externo en el corpus principal; la excepción DATA-78 permite texto con licencia verificada únicamente como entrenamiento auxiliar privado en `2/.private-training-corpus/`, sin mezcla ni promoción a QA/gold/producto. La falta de revisión humana no bloquea producir ni procesar escritos propios.
 
 No iniciar interpretación narrativa mientras la prioridad de adquisición y los gates correspondientes sigan pendientes.
 

@@ -48,7 +48,7 @@ test("429 se reintenta, la paginación conserva la URL real y la cobertura se mi
               data: [],
               paging: {
                 has_next: true,
-                next: "https://api.tatoeba.org/v1/sentences?after=page-two"
+                next: "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC0%201.0&is_unapproved=no&is_orphan=no&sort=created&limit=10&showtrans=none&after=page-two"
               }
             })
           };

@@ -1,0 +1,143 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  importCommonVoice,
+  parseOptions,
+  parseTsvRow
+} from "../scripts/import-common-voice-transcripts.mjs";
+
+const capturedAt = "2026-12-02T12:30:00.000Z";
+const header = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale";
+const row = (speaker, clip, sentence, locale = "es") =>
+  [speaker, clip, JSON.stringify(sentence), "3", "0", "twenties", "female", "regional-accent", locale].join("\t");
+
+async function createOptions(directory, filename, extra = []) {
+  const input = path.join(directory, filename);
+  return {
+    input,
+    options: parseOptions([
+      "--input=" + input,
+      "--language=es",
+      "--locale=es",
+      "--release=27.0",
+      "--license=CC0-1.0",
+      "--captured-at=" + capturedAt,
+      "--output-dir=" + path.join(directory, "out"),
+      ...extra
+    ])
+  };
+}
+
+test("importa solo transcripciones de train.tsv y descarta speaker, audio y demografía", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const tsv = [
+      header,
+      row("speaker-secret-A", "clips/clip-secret-a.mp3", "Hola, mundo."),
+      row("speaker-secret-B", "clips/clip-secret-b.mp3", "Hola, mundo."),
+      row("speaker-secret-C", "clips/clip-secret-c.mp3", "Good morning.", "en")
+    ].join("\n") + "\n";
+    await writeFile(input, tsv, "utf8");
+
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.acceptedRecords, 1);
+    assert.equal(result.inputRows, 3);
+    assert.equal(result.duplicateTextCount, 1);
+    assert.equal(result.skipped["locale-mismatch"], 1);
+    assert.equal(result.license, "CC0-1.0");
+    assert.equal(result.split, "train-only");
+    assert.equal(result.speakerIdentifiersRetained, false);
+    assert.equal(result.mediaImported, false);
+    assert.equal(result.demographicsImported, false);
+
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
+    assert.equal(records.length, 1);
+    const record = records[0];
+    assert.equal(record.text, "Hola, mundo.");
+    assert.equal(record.source, "mozilla-common-voice");
+    assert.equal(record.sourceRelease, "27.0");
+    assert.equal(record.sourceLocale, "es");
+    assert.equal(record.sourceFileSha256, result.inputFileSha256);
+    assert.equal(record.license, "CC0-1.0");
+    assert.equal(record.trainingPurpose, "model-training-only");
+    assert.equal(record.split, "train");
+    assert.equal(Object.hasOwn(record, "client_id"), false);
+    assert.equal(Object.hasOwn(record, "speakerId"), false);
+    assert.equal(Object.hasOwn(record, "path"), false);
+    assert.equal(Object.hasOwn(record, "clipPath"), false);
+    assert.equal(Object.hasOwn(record, "age"), false);
+    assert.equal(Object.hasOwn(record, "gender"), false);
+    assert.equal(Object.hasOwn(record, "accents"), false);
+    assert.equal(JSON.stringify(record).includes("speaker-secret"), false);
+    assert.equal(JSON.stringify(record).includes("clip-secret"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-gzip-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv.gz");
+    const tsv = header + "\n" + row("speaker-private", "clip.mp3", "Esta es una prueba.");
+    await writeFile(input, gzipSync(Buffer.from(tsv, "utf8")));
+    const result = await importCommonVoice(options);
+    assert.equal(result.acceptedRecords, 1);
+    assert.equal(result.inputFileName, "train.tsv.gz");
+
+    assert.throws(() => parseOptions([
+      "--input=" + path.join(directory, "dev.tsv"),
+      "--language=es"
+    ]), /Solo se admite train.tsv/u);
+    assert.throws(() => parseOptions([
+      "--input=" + path.join(directory, "train.tsv"),
+      "--language=es",
+      "--license=CC-BY"
+    ]), /Solo se admite CC0-1.0/u);
+    assert.throws(() => parseOptions([
+      "--input=" + path.join(directory, "train.tsv"),
+      "--language=es",
+      "--locale=fr"
+    ]), /no corresponde al idioma base/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza correos, URLs, controles y texto vacío antes de crear filas de entrenamiento", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-privacy-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const tsv = [
+      header,
+      row("s1", "1.mp3", "Contacto: user@example.com"),
+      row("s2", "2.mp3", "Visita https://example.com"),
+      row("s3", "3.mp3", ""),
+      row("s4", "4.mp3", "Texto válido.")
+    ].join("\n") + "\n";
+    await writeFile(input, tsv, "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.acceptedRecords, 1);
+    assert.equal(result.skipped["text-rejected"], 3);
+    const content = await readFile(result.outputPath, "utf8");
+    assert.equal(content.includes("user@example.com"), false);
+    assert.equal(content.includes("https://example.com"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("parser TSV conserva tabuladores escapados dentro de campos entrecomillados", () => {
+  assert.deepEqual(parseTsvRow('speaker\tclip.mp3\t"Texto\tcon tabulador"'), [
+    "speaker", "clip.mp3", "Texto\tcon tabulador"
+  ]);
+  assert.deepEqual(parseTsvRow('a\t"Una ""comilla"" dentro"'), ["a", 'Una "comilla" dentro']);
+  assert.throws(() => parseTsvRow('a\t"sin cerrar'), /sin cierre/u);
+  assert.throws(() => parseTsvRow('a\t"cerrado"x'), /después de cerrar/u);
+});

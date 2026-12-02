@@ -108,20 +108,28 @@ export function connectNarrativePronounsToEvents(input: {
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
         !validEvidence(reference.pronounEvidence, snapshot) ||
-        typeof reference.pronoun !== "string" ||
+        typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
+        (reference.role !== "speaker" && reference.role !== "addressee") ||
+        !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus) ||
         reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !== reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
     }
     findingIds.add(reference.findingId);
     const candidateEntityIds = reference.candidates.map(candidate => {
       if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
-          candidate.entityKind !== "character") {
-        throw new TypeError("Candidato pronominal de personaje mal formado.");
+          candidate.entityKind !== "character" || !validEvidence(candidate.mentionEvidence, snapshot) ||
+          candidate.mentionEvidence.end > reference.pronounEvidence.start ||
+          typeof candidate.matchedForm !== "string" ||
+          candidate.mentionEvidence.excerpt.normalize("NFC").toLowerCase() !== candidate.matchedForm.normalize("NFC").toLowerCase()) {
+        throw new TypeError("Candidato pronominal de personaje mal formado o con evidencia ajena al snapshot.");
       }
       return candidate.entityId;
     });
-    if (new Set(candidateEntityIds).size !== candidateEntityIds.length) {
-      throw new RangeError("La referencia repite candidatos de entidad.");
+    if (new Set(candidateEntityIds).size !== candidateEntityIds.length ||
+        (reference.candidateStatus === "single-candidate" && candidateEntityIds.length !== 1) ||
+        (reference.candidateStatus === "ambiguous" && candidateEntityIds.length < 2) ||
+        (reference.candidateStatus === "unresolved" && candidateEntityIds.length !== 0)) {
+      throw new RangeError("candidateStatus no coincide con la cardinalidad o unicidad de candidatos.");
     }
     if (reference.candidateStatus === "unresolved") {
       unresolvedCount += 1;

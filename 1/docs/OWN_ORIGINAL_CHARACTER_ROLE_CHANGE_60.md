@@ -34,3 +34,8 @@ Las pruebas validan cobertura, IDs, precedencia, enlace al rol previo, metadatos
 ## Estado y límites
 
 Borradores originales asistidos por IA (`candidate`). Revisión por hablantes competentes, derechos y privacidad pendientes. No son corpus empírico humano, gold, material aprobado ni paquetes integrados. No modificar manifiestos activos ni aumentar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por la creación de este lote.
+
+
+## CI del lote — ejecución #46824001056
+
+> **CI DEL LOTE DE OBJETIVOS/RELACIONES/ROLES — corte 2026-12-02:** workflow [#46824001056](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46824001056), commit `209d15b54692ad5435cd9604b3c3ac5f1d874e91`: Carpeta 1 type-check/build **PASS** y suite unitaria **PASS**, incluidos los tests añadidos para objetivos/decisiones, evolución relacional y cambio temporal de roles. Carpeta 2 type-check/build PASS; auditoría de paquetes, muestras base e ingesta local PASS. La compilación de Carpeta 3 reportó FAILURE; su suite e integración quedaron pendientes/omitidas. Al consultar, el workflow seguía `in_progress` por la suite de Carpeta 2. No se modificaron otras áreas.

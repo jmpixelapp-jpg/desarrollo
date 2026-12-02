@@ -2575,3 +2575,8 @@ Archivos:
 **Resultado de validación al registrar:** pendiente de CI del commit resultante. No se afirma ejecución aprobada de build/typecheck/tests. Las muestras son sintéticas; no corpus humano/gold ni revisión lingüística competente. No se acredita la totalidad de variantes regionales, integración DAG o idioma operativo.
 
 **Puertas sin cambio:** RUNTIME-30 0/30; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Próximo paso: continuar conectando señales de adquisición y sus límites reales, sin iniciar interpretación.
+
+
+## DATA-33 — ajuste de expectativa de versión tras CI (2026-12-02)
+
+CI del commit `acd4038b5179c37e973858cf0b2f71c7137f6dbc`: typecheck/build de Área 2 y Área 3 correctos; auditoría de QA sintético correcta; suite Área 2 **935/936**. La única falla fue una expectativa desactualizada en `tests/source-acquisition-gold-evaluation.test.mjs:341`: el contrato del agregado ahora informa `sourceSurfaceVersion = 0.5.0`, pero la prueba aún exigía `0.4.0`. La prueba se sincroniza con la versión nueva; no se cambia el algoritmo ni el resultado funcional. La repetición de CI queda pendiente en el commit correctivo.

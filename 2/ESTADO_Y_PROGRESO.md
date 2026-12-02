@@ -1725,3 +1725,8 @@ Se corrige U+037E como interrogación griega, manteniendo U+003B ASCII como sepa
 Archivos de código/pruebas: `src/source-surface-observations.ts`, `src/source-punctuation-observations.ts`, `tests/source-surface-observations.test.mjs`, `package.json`. Documentación: `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`, instrucciones, estado, plan y bitácora.
 
 **Validación:** pruebas añadidas, pendiente de ejecutar por CI en el commit resultante. No se afirma build/typecheck/tests aprobados todavía. Fixtures sintéticas, no corpus humano/gold; no prueban variantes regionales exhaustivas ni aceptación en DAG. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano recibido 0; interpretación BLOQUEADA.
+
+
+## DATA-33 — ajuste de expectativa de versión tras CI (2026-12-02)
+
+CI del commit `acd4038b5179c37e973858cf0b2f71c7137f6dbc`: typecheck/build de Área 2 y Área 3 correctos; auditoría de QA sintético correcta; suite Área 2 **935/936**. La única falla fue una expectativa desactualizada en `tests/source-acquisition-gold-evaluation.test.mjs:341`: el contrato del agregado ahora informa `sourceSurfaceVersion = 0.5.0`, pero la prueba aún exigía `0.4.0`. La prueba se sincroniza con la versión nueva; no se cambia el algoritmo ni el resultado funcional. La repetición de CI queda pendiente en el commit correctivo.

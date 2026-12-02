@@ -452,3 +452,8 @@ Consultar CI del HEAD exacto antes de declarar typecheck/build/tests aprobados. 
 Paquete 0.12.84; observador conjunto 0.5.0. El productor `observeNarrativePunctuation` se conecta a `observeNarrativeSourceSurface` como propiedad `punctuation`. La opción nueva `maxPunctuationMarks` propaga estado parcial y rango pendiente al resultado combinado. U+037E se clasifica como interrogación griega y U+003B ASCII continúa como separador.
 
 Consultar `docs/SOURCE_PUNCTUATION_OBSERVATIONS-0.1.0.md` y `docs/SOURCE_SURFACE_OBSERVATIONS-0.5.0.md`. Ejecutar pruebas del agregado y de puntuación. No sumar ningún idioma por estas fixtures: RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Consultar CI del HEAD exacto antes de declarar validación.
+
+
+## 35. Continuidad DATA-33 — corregir expectativa de versión detectada por CI (2026-12-02)
+
+CI del commit anterior confirmó typecheck/build exitosos y encontró una única expectativa vieja en `tests/source-acquisition-gold-evaluation.test.mjs:341`: esperaba `sourceSurfaceVersion = 0.4.0`, mientras que el observador ya es 0.5.0. Se actualizó la expectativa a 0.5.0. Repetir suite y CI del commit correctivo antes de declarar validado el avance; no modificar otros contratos ni cambiar contadores de cobertura.

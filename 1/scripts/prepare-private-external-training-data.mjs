@@ -128,10 +128,7 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
   // Its absence is a valid no-corpus-found state and does not block Tatoeba.
   const acquisition = await acquire(options.acquisitionOptions, {
     fetchImpl: dependencies.fetchImpl,
-    capturedAt,
-    registryPath,
-    requestTimeoutMs: dependencies.requestTimeoutMs,
-    onLanguageComplete: dependencies.onLanguageComplete
+    capturedAt
   });
   const acquisitionSummary = summarizeAcquisition(acquisition);
 
@@ -280,9 +277,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
-  const result = await preparePrivateExternalTrainingData(options, {
-    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
-  });
+  const result = await preparePrivateExternalTrainingData(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (!["dry-run", "prepared-and-reader-verified"].includes(result.status)) {
     process.exitCode = 1;

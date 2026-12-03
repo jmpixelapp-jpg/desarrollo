@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,7 +175,7 @@ test("atomicWrite no sigue un symlink temporal preexistente ni modifica su desti
       (error) => error?.code === "EEXIST"
     );
     assert.equal(await readFile(sentinelPath, "utf8"), "do-not-overwrite");
-    assert.equal((await stat(temporaryStatePath)).isSymbolicLink(), true);
+    assert.equal((await lstat(temporaryStatePath)).isSymbolicLink(), true);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

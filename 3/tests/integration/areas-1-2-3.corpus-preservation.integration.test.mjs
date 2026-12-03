@@ -25,10 +25,10 @@ function loadCorpusInventory() {
   assert.equal(registry.schemaVersion, "1.0.0");
   assert.equal(registry.languageCount, 30);
   assert.equal(registry.variantCount, 97);
-  assert.equal(registry.documentCount, 1649);
-  assert.equal(registry.documentsPerTag, 17);
-  assert.equal(registry.baseLanguageDocumentCount, 510);
-  assert.equal(registry.regionalVariantDocumentCount, 1139);
+  assert.equal(registry.documentCount, 1940);
+  assert.equal(registry.documentsPerTag, 20);
+  assert.equal(registry.baseLanguageDocumentCount, 600);
+  assert.equal(registry.regionalVariantDocumentCount, 1340);
   assert.equal(registry.gateEffect, "none");
   assert.equal(registry.provenance.humanAuthored, false);
   assert.equal(registry.provenance.goldStatus, "not-gold");
@@ -110,13 +110,13 @@ test("audits all 97 DATA-30 tags without collapsing regional variants into base 
     }
   }
 
-  assert.equal(documentIds.size, 1649);
+  assert.equal(documentIds.size, 1940);
   assert.equal(perTag.size, 97);
   assert.deepEqual([...perTag.keys()].sort(), [...targetBaseByTag.keys()].sort(),
     "the corpus tag set must exactly match the authoritative target registry");
-  assert.equal(baseDocuments, 510);
-  assert.equal(regionalDocuments, 1139);
-  assert.ok([...perTag.entries()].every(([, count]) => count === 17),
+  assert.equal(baseDocuments, 600);
+  assert.equal(regionalDocuments, 1340);
+  assert.ok([...perTag.entries()].every(([, count]) => count === 20),
     "every base and regional tag must retain exactly seventeen original writings");
   assert.equal(baseCounts.size, 30);
   assert.ok([...baseCounts.entries()].every(([, count]) => count >= 17));

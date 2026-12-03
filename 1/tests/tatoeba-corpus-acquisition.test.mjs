@@ -425,3 +425,126 @@ test("runAcquisition consulta y persiste Persian como fa usando el código indiv
   }
 });
 
+
+
+test("reanuda una adquisición interrumpida desde su checkpoint y rechaza cambios de contrato", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-resume-checkpoint-"));
+  const capturedAt = "2026-12-03T01:00:00.000Z";
+  const first = sentence({
+    id: 938101,
+    license: "CC0 1.0",
+    text: "The first page contains this sentence."
+  });
+  const second = sentence({
+    id: 938102,
+    license: "CC0 1.0",
+    text: "The resumed page contains another sentence."
+  });
+  const nextPage = buildTatoebaSearchUrl({
+    languageCode: "eng",
+    license: "CC0 1.0",
+    limit: 1
+  });
+  nextPage.searchParams.set("after", String(first.id));
+
+  const baseArgs = [
+    "--languages=en",
+    "--max-per-language=2",
+    "--page-size=1",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ];
+
+  try {
+    let interruptedCalls = 0;
+    const interrupted = await runAcquisition(parseOptions(baseArgs), {
+      capturedAt,
+      retryBudgetMs: 0,
+      fetchImpl: async () => {
+        interruptedCalls++;
+        if (interruptedCalls === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [first],
+              paging: { has_next: true, next: String(nextPage) }
+            })
+          };
+        }
+        throw new Error("simulated network interruption");
+      }
+    });
+
+    assert.equal(interrupted.status, "partial-with-errors");
+    assert.equal(interrupted.totalRecords, 0);
+    assert.equal(interrupted.partialRecords, 1);
+    assert.equal(interrupted.partialFiles.length, 1);
+    assert.equal(interrupted.partialFiles[0].recordCount, 1);
+    assert.equal(interruptedCalls, 2);
+
+    const mismatchedOptions = parseOptions([
+      ...baseArgs.filter((arg) => !arg.startsWith("--max-per-language=")),
+      "--max-per-language=3",
+      "--resume"
+    ]);
+    await assert.rejects(
+      runAcquisition(mismatchedOptions, {
+        retryBudgetMs: 0,
+        fetchImpl: async () => {
+          throw new Error("No debe llamar a la red si el contrato no coincide.");
+        }
+      }),
+      /checkpoint no coincide/u
+    );
+
+    let resumedCalls = 0;
+    const resumed = await runAcquisition(parseOptions([...baseArgs, "--resume"]), {
+      retryBudgetMs: 0,
+      fetchImpl: async (input) => {
+        resumedCalls++;
+        const url = new URL(input);
+        if (!url.searchParams.has("after")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [first],
+              paging: { has_next: true, next: String(nextPage) }
+            })
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            data: [second],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(resumed.status, "acquired");
+    assert.equal(resumed.totalRecords, 2);
+    assert.equal(resumed.partialRecords, 0);
+    assert.equal(resumed.languages[0].resumedCheckpointRecords, 1);
+    assert.equal(resumed.languages[0].skipped.duplicateId, 1);
+    assert.equal(resumed.files.length, 1);
+    assert.equal(resumed.files[0].recordCount, 2);
+    assert.equal(resumedCalls, 2);
+
+    const finalPath = path.join(directory, "tatoeba-en-2026-12-03.training.jsonl");
+    const records = (await readFile(finalPath, "utf8"))
+      .trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(records.map((record) => record.sourceSentenceId), [first.id, second.id]);
+    await assert.rejects(
+      readFile(path.join(directory, "tatoeba-resume-state.json"), "utf8"),
+      { code: "ENOENT" }
+    );
+    await assert.rejects(
+      readFile(path.join(directory, "tatoeba-en-2026-12-03.partial.jsonl"), "utf8"),
+      { code: "ENOENT" }
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

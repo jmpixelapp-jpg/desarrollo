@@ -406,3 +406,38 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
   }
 });
 
+
+
+test("acepta BOM UTF-8 y conserva la fila física de origen tras líneas vacías", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-bom-line-number-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const sentenceText = "Una frase con acción y pingüino.";
+    await writeFile(
+      input,
+      "\uFEFF" + header + "\n\n" +
+        row("speaker-secret", "clip-secret.mp3", sentenceText, "es") + "\n",
+      "utf8"
+    );
+
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.inputRows, 1);
+    assert.equal(result.acceptedRecords, 1);
+
+    const outputPath = path.join(
+      options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.training.jsonl"
+    );
+    const records = (await readFile(outputPath, "utf8"))
+      .trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(records.length, 1);
+    assert.equal(records[0].text, sentenceText);
+    assert.equal(records[0].sourceRowNumber, 3);
+    assert.equal(records[0].sourceFileSha256, result.inputFileSha256);
+    assert.equal(JSON.stringify(records[0]).includes("speaker-secret"), false);
+    assert.equal(JSON.stringify(records[0]).includes("clip-secret"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

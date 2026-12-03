@@ -236,18 +236,21 @@ export async function importCommonVoice(options, dependencies = {}) {
   const skipped = {};
   let headerMap;
   let inputRows = 0;
+  let sourceLineNumber = 0;
   let accepted = 0;
   let rowsAfterLimit = 0;
 
   const skip = (reason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   try {
     for await (const line of rl) {
+      sourceLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
         skip("line-too-long");
         continue;
       }
       if (headerMap === undefined) {
-        const headers = parseTsvRow(line.replace(/^\\uFEFF/u, ""));
+        const headerLine = line.charCodeAt(0) === 0xFEFF ? line.slice(1) : line;
+        const headers = parseTsvRow(headerLine);
         headerMap = new Map(headers.map((header, index) => [header, index]));
         for (const required of ["client_id", "path", "sentence", "locale"]) {
           if (!headerMap.has(required)) throw new Error("El TSV no contiene la columna obligatoria " + required + ".");
@@ -293,7 +296,7 @@ export async function importCommonVoice(options, dependencies = {}) {
         sourceDataPlatformUrl: DATA_COLLECTIVE_URL,
         sourceFileName: path.basename(options.inputPath),
         sourceFileSha256: "pending-until-stream-finished",
-        sourceRowNumber: inputRows + 1,
+        sourceRowNumber: sourceLineNumber,
         text: sentence,
         license: options.license,
         licenseUrl: LICENSE_URL,

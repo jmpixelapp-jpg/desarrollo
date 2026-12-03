@@ -115,7 +115,8 @@ const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.
  fr:new Set(["ne","n"]),
  de:new Set(["nicht","nie","niemals"]),
  it:new Set(["non","mai"]),
- nl:new Set(["niet","nooit"]),\n sv:new Set(["inte","aldrig"])
+ nl:new Set(["niet","nooit"]),
+ sv:new Set(["inte","aldrig"])
 });
 const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{

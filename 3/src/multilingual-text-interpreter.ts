@@ -177,7 +177,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const discourse=i===0&&snapshot.text.slice(current.end,sentence.end).match(/^\s*[,;:]/u);
    const portugueseCompoundPerfect=language==="pt"&&!!next&&PORTUGUESE_PERFECT_AUXILIARIES.has(next.value)&&!!tokens[i+2]&&PORTUGUESE_PERFECT_PARTICIPLES.has(tokens[i+2]!.value);
    if(discourse){status="ambiguous";ruleId="NEGATION_POSSIBLE_DISCOURSE_MARKER";explanation="La forma inicial seguida de puntuación puede ser una respuesta discursiva y no negar la proposición.";}
-   else if(portugueseCompoundPerfect){status="ambiguous";ruleId="PORTUGUESE_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS";explanation="La pista negativa precede a una forma de ter seguida de un participio enumerado. Se reconoce una posible construcción de perfecto compuesto, pero esta versión no resuelve el enlace entre auxiliar, participio, aspecto y alcance; se abstiene de atribuir un predicado.";}
+   else if(portugueseCompoundPerfect){status="ambiguous";ruleId="PORTUGUESE_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS";explanation="La pista negativa precede a una forma auxiliar enumerada de ter/haver seguida de un participio reconocido. Se reconoce una posible construcción de perfecto compuesto, pero esta versión no resuelve el enlace entre auxiliar, participio, aspecto y alcance; se abstiene de atribuir un predicado.";}
    else if(next&&VERBS[language].has(next.value)&&(language!=="fr"||tokens[i+2]?.value==="pas")){
     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
     const simpleNo=current.value===(language==="es"?"no":language==="pt"?"não":"not");
@@ -202,7 +202,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado.",
      "La desambiguación have/has/had + participio es una lista cerrada de formas inglesas; no valida tiempo, aspecto ni todas las perífrasis perfectas.",
-     "En portugués se abstiene ante pistas negativas seguidas de formas enumeradas de ter + participio enumerado; no determina perfecto compuesto, aspecto, enlace predicativo ni alcance."])}));
+     "En portugués se abstiene ante pistas negativas seguidas de formas enumeradas de ter/haver + participio reconocido; no determina perfecto compuesto, aspecto, enlace predicativo ni alcance."])}));
   }
  }
  const sentenceKey=(start:number,end:number)=>start+":"+end;

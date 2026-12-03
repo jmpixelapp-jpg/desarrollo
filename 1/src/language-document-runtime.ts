@@ -1,0 +1,450 @@
+/**
+ * RUNTIME-30 public processing entry point.
+ *
+ * Composes the verified document reader, structural/canonical model, Unicode
+ * script profile and locale-scoped segmentation. Language is declared by the
+ * caller; this operation does not guess a language or silently translate it.
+ */
+import { readTextDocument } from "./text-document-reader.js";
+import { segmentTextDocument } from "./structural-segmenter.js";
+import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
+import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
+import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
+import {
+  segmentCanonicalDocumentLanguage,
+  type CanonicalDocumentLanguageSegmentationOutcome,
+  type CanonicalDocumentLanguageSegmentationResult,
+  type CanonicalDocumentLanguageSegmentationLimits
+} from "./canonical-document-language-segmentation.js";
+
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.1.0" as const;
+export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
+export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 500_000;
+export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS = 25_000;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS = 100_000;
+export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS = 256 * 1024;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS = 1024 * 1024;
+
+export interface LanguageDocumentRuntimeLimits {
+  readonly maxBytes?: number;
+  readonly maxTextUnits?: number;
+  readonly maxSegments?: number;
+  readonly maxBlocks?: number;
+  readonly maxTextUnitsPerBlock?: number;
+}
+export interface LanguageDocumentRuntimeInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly fileName: string;
+  readonly bytes: Uint8Array;
+  readonly encoding?: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
+  readonly languageTag: string;
+  readonly limits?: LanguageDocumentRuntimeLimits;
+}
+export type LanguageDocumentRuntimeGranularity = "grapheme" | "word" | "sentence";
+export type LanguageDocumentRuntimeScriptCompatibility = "compatible" | "mixed-or-unexpected-script" | "insufficient-evidence" | "unavailable";
+
+export interface LanguageDocumentRuntimeBlockScriptProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly expectedScripts: readonly string[];
+  readonly observedScripts: readonly string[];
+  readonly unexpectedScripts: readonly string[];
+  readonly compatibility: LanguageDocumentRuntimeScriptCompatibility;
+  readonly profile: UnicodeScriptProfileResult;
+}
+
+export interface LanguageDocumentRuntimeCapabilities {
+  readonly sourceReading: "implemented";
+  readonly structuralDocumentModel: "implemented";
+  readonly byteUtf16OffsetMap: "implemented";
+  readonly writingSystemProfile: "implemented-generic";
+  readonly bidiControlAudit: "implemented-structural-only";
+  readonly graphemeSegmentation: "host-backed-icu-cldr";
+  readonly wordSegmentation: "host-backed-icu-cldr-locale";
+  readonly sentenceSegmentation: "host-backed-icu-cldr-locale";
+  readonly automaticLanguageDetection: "not-implemented";
+  readonly morphology: "not-implemented";
+  readonly syntax: "not-implemented";
+  readonly transliteration: "not-implemented";
+  readonly visualBidiReordering: "not-implemented";
+  readonly languageSpecificWordRules: "not-implemented";
+  readonly languageSpecificSentenceAndAbbreviationRules: "not-implemented";
+}
+
+export interface LanguageDocumentRuntimeComplete {
+  readonly schemaVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION;
+  readonly operation: "process-language-document";
+  readonly status: "complete" | "partial";
+  readonly source: {
+    readonly projectId: string;
+    readonly documentId: string;
+    readonly revision: number;
+    readonly fileName: string;
+    readonly sourceFormat: "txt" | "md";
+    readonly encoding: string;
+    readonly bom: string;
+    readonly byteLength: number;
+    readonly textLengthUtf16: number;
+    readonly reconstructionExact: boolean;
+  };
+  readonly language: {
+    readonly requestedTag: string;
+    readonly canonicalTag: string;
+    readonly baseLanguage: string;
+    readonly isVariant: boolean;
+    readonly declaration: "caller-explicit";
+    readonly detection: "not-performed";
+  };
+  readonly document: CanonicalTextDocumentModel;
+  readonly scriptProfiles: readonly LanguageDocumentRuntimeBlockScriptProfile[];
+  readonly segmentation: {
+    readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
+    readonly word: CanonicalDocumentLanguageSegmentationResult;
+    readonly sentence: CanonicalDocumentLanguageSegmentationResult;
+  };
+  readonly capabilities: LanguageDocumentRuntimeCapabilities;
+  readonly warnings: readonly string[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageDocumentRuntimeFailure {
+  readonly schemaVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION;
+  readonly operation: "process-language-document";
+  readonly status: "rejected" | "unavailable";
+  readonly source: null;
+  readonly languageTag: string;
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation";
+    readonly granularity?: LanguageDocumentRuntimeGranularity;
+  };
+}
+export type LanguageDocumentRuntimeResult = LanguageDocumentRuntimeComplete | LanguageDocumentRuntimeFailure;
+
+interface ParsedRuntimeInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly fileName: string;
+  readonly bytes: Uint8Array;
+  readonly encoding?: LanguageDocumentRuntimeInput["encoding"];
+  readonly languageTag: string;
+  readonly limits: {
+    readonly maxBytes: number;
+    readonly maxTextUnits: number;
+    readonly maxSegments: number;
+    readonly maxBlocks: number;
+    readonly maxTextUnitsPerBlock: number;
+  };
+}
+
+const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
+  sourceReading: "implemented",
+  structuralDocumentModel: "implemented",
+  byteUtf16OffsetMap: "implemented",
+  writingSystemProfile: "implemented-generic",
+  bidiControlAudit: "implemented-structural-only",
+  graphemeSegmentation: "host-backed-icu-cldr",
+  wordSegmentation: "host-backed-icu-cldr-locale",
+  sentenceSegmentation: "host-backed-icu-cldr-locale",
+  automaticLanguageDetection: "not-implemented",
+  morphology: "not-implemented",
+  syntax: "not-implemented",
+  transliteration: "not-implemented",
+  visualBidiReordering: "not-implemented",
+  languageSpecificWordRules: "not-implemented",
+  languageSpecificSentenceAndAbbreviationRules: "not-implemented"
+});
+
+const LIMITATIONS = Object.freeze([
+  "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
+  "Grafemas, palabras y oraciones se segmentan mediante Intl.Segmenter del host y dependen de ICU/CLDR.",
+  "La segmentación de palabras/oraciones no incorpora todavía reglas morfológicas, abreviaturas ni puntuación propias de cada idioma.",
+  "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
+  "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
+  "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
+]);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const safeInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value);
+const validId = (value: unknown, maxUnits = 512): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= maxUnits;
+const onlyKeys = (value: Record<string, unknown>, allowed: readonly string[]): boolean =>
+  Object.keys(value).every((key) => allowed.includes(key));
+
+function failure(
+  status: "rejected" | "unavailable",
+  code: string,
+  message: string,
+  stage: LanguageDocumentRuntimeFailure["error"]["stage"],
+  languageTag = "und",
+  granularity?: LanguageDocumentRuntimeGranularity
+): LanguageDocumentRuntimeFailure {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
+    operation: "process-language-document",
+    status,
+    source: null,
+    languageTag,
+    error: Object.freeze({
+      code,
+      message,
+      stage,
+      ...(granularity === undefined ? {} : { granularity })
+    })
+  });
+}
+
+function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
+  if (!isRecord(value) || !onlyKeys(value, [
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "limits"
+  ])) {
+    return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
+  }
+  const { projectId, documentId, revision, fileName, bytes, languageTag } = value;
+  if (!validId(projectId) || !validId(documentId) || !safeInteger(revision) || revision < 0 ||
+      !validId(fileName) || fileName.length > 512 || !(bytes instanceof Uint8Array) ||
+      !validId(languageTag, 128)) {
+    return failure("rejected", "invalid-source-or-language", "Se requieren identidad, archivo, bytes y locale explícito válidos.", "input",
+      typeof languageTag === "string" ? languageTag : "und");
+  }
+  const supportedEncodings = new Set(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
+  if (value.encoding !== undefined && (typeof value.encoding !== "string" || !supportedEncodings.has(value.encoding))) {
+    return failure("rejected", "unsupported-encoding", "La codificación declarada no está admitida por el lector.", "input", languageTag);
+  }
+  if (value.limits !== undefined && !isRecord(value.limits)) {
+    return failure("rejected", "invalid-limits", "limits debe ser un objeto.", "input", languageTag);
+  }
+  const raw = isRecord(value.limits) ? value.limits : {};
+  if (!onlyKeys(raw, ["maxBytes", "maxTextUnits", "maxSegments", "maxBlocks", "maxTextUnitsPerBlock"])) {
+    return failure("rejected", "invalid-limits", "limits contiene opciones no admitidas.", "input", languageTag);
+  }
+  const limits = {
+    maxBytes: raw.maxBytes ?? 64 * 1024 * 1024,
+    maxTextUnits: raw.maxTextUnits ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS,
+    maxSegments: raw.maxSegments ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS,
+    maxBlocks: raw.maxBlocks ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS,
+    maxTextUnitsPerBlock: raw.maxTextUnitsPerBlock ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
+  };
+  if (!safeInteger(limits.maxBytes) || limits.maxBytes < 1 || limits.maxBytes > 64 * 1024 * 1024 ||
+      !safeInteger(limits.maxTextUnits) || limits.maxTextUnits < 1 || limits.maxTextUnits > MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS ||
+      !safeInteger(limits.maxSegments) || limits.maxSegments < 1 || limits.maxSegments > MAX_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS ||
+      !safeInteger(limits.maxBlocks) || limits.maxBlocks < 1 || limits.maxBlocks > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS ||
+      !safeInteger(limits.maxTextUnitsPerBlock) || limits.maxTextUnitsPerBlock < 1 ||
+      limits.maxTextUnitsPerBlock > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS) {
+    return failure("rejected", "invalid-limits", "Uno o más límites exceden los máximos seguros del runtime.", "input", languageTag);
+  }
+  if (bytes.byteLength > limits.maxBytes) {
+    return failure("rejected", "source-byte-budget-exceeded", "El archivo supera el presupuesto de bytes configurado.", "input", languageTag);
+  }
+  return {
+    projectId, documentId, revision, fileName, bytes, languageTag,
+    ...(value.encoding === undefined ? {} : { encoding: value.encoding as LanguageDocumentRuntimeInput["encoding"] }),
+    limits
+  };
+}
+
+function scriptCompatibility(
+  profile: UnicodeScriptProfileResult,
+  expectedScripts: readonly string[]
+): Pick<LanguageDocumentRuntimeBlockScriptProfile, "observedScripts" | "unexpectedScripts" | "compatibility"> {
+  if (profile.status !== "complete") {
+    return { observedScripts: Object.freeze([]), unexpectedScripts: Object.freeze([]), compatibility: "unavailable" };
+  }
+  const observed = profile.writingSystem.scripts.map((script) => script.code);
+  const unexpected = observed.filter((script) => !expectedScripts.includes(script));
+  const compatibility: LanguageDocumentRuntimeScriptCompatibility =
+    observed.length === 0 ? "insufficient-evidence" :
+    unexpected.length > 0 || profile.writingSystem.unclassifiedLetterCount > 0 ? "mixed-or-unexpected-script" :
+    "compatible";
+  return {
+    observedScripts: Object.freeze(observed),
+    unexpectedScripts: Object.freeze(unexpected),
+    compatibility
+  };
+}
+
+function terminalTextNodes(document: CanonicalTextDocumentModel) {
+  const byId = new Map(document.structure.nodes.map((node) => [node.id, node]));
+  return document.structure.readingOrder
+    .map((id) => byId.get(id))
+    .filter((node) => node !== undefined &&
+      node.kind !== "document" && node.kind !== "separator" && node.kind !== "list");
+}
+
+/**
+ * Processes one real TXT/Markdown document end-to-end for an explicitly declared
+ * base language or accepted BCP 47 variant. Returns canonical text, block-level
+ * writing-system evidence and three segmentation granularities.
+ */
+export function processLanguageDocument(input: unknown): LanguageDocumentRuntimeResult {
+  const parsed = parseInput(input);
+  if ("status" in parsed) return parsed;
+
+  const languageResolution = resolveLanguageRuntimeProfile(parsed.languageTag);
+  if (languageResolution.status !== "resolved") {
+    return failure("rejected", "unsupported-language-tag",
+      "El idioma o variante no está en el catálogo explícito de los 30 idiomas.", "language", parsed.languageTag);
+  }
+
+  const read = readTextDocument({
+    fileName: parsed.fileName,
+    bytes: parsed.bytes,
+    ...(parsed.encoding === undefined ? {} : { encoding: parsed.encoding }),
+    maxBytes: parsed.limits.maxBytes,
+    maxTextUnits: parsed.limits.maxTextUnits
+  });
+  if (read.status !== "complete") {
+    return failure("rejected", read.error.code, read.error.message, "reader", languageResolution.canonicalTag);
+  }
+
+  const structural = segmentTextDocument({
+    projectId: parsed.projectId,
+    documentId: parsed.documentId,
+    revision: parsed.revision,
+    document: {
+      fileName: read.document.fileName,
+      sourceFormat: read.document.sourceFormat,
+      text: read.document.text,
+      encoding: read.document.encoding,
+      bom: read.document.bom
+    },
+    limits: {
+      maxTextUnits: parsed.limits.maxTextUnits,
+      maxBlocks: parsed.limits.maxBlocks
+    }
+  });
+  if (structural.status === "rejected" || structural.source === null) {
+    return failure("rejected", "structural-segmentation-rejected",
+      structural.issues[0]?.message ?? "No se pudo estructurar el documento.", "structure", languageResolution.canonicalTag);
+  }
+
+  const built = buildCanonicalTextDocumentModel({
+    projectId: parsed.projectId,
+    documentId: parsed.documentId,
+    revision: parsed.revision,
+    document: read.document,
+    segmentation: structural
+  });
+  if (built.status === "rejected") {
+    return failure("rejected", built.error.code, built.error.message, "canonical-model", languageResolution.canonicalTag);
+  }
+
+  const document = built.model;
+  const warnings = new Set<string>(read.warnings);
+  for (const issue of structural.issues) warnings.add("structural:" + issue.code);
+  if (!document.integrity.reconstructionExact || document.integrity.uncoveredUnitsUtf16 > 0) {
+    warnings.add("canonical-document-reconstruction-is-not-exact");
+  }
+
+  const scriptProfiles: LanguageDocumentRuntimeBlockScriptProfile[] = [];
+  for (const node of terminalTextNodes(document)) {
+    const startUtf16 = node.sourceRange.startUtf16;
+    const endUtf16 = node.sourceRange.endUtf16;
+    const blockText = document.text.slice(startUtf16, endUtf16);
+    const profile = profileUnicodeScriptAndDirection({
+      projectId: parsed.projectId,
+      documentId: parsed.documentId,
+      revision: parsed.revision,
+      blockId: node.id,
+      startUtf16,
+      documentTextLengthUtf16: document.text.length,
+      text: blockText
+    });
+    const compatibility = scriptCompatibility(profile, languageResolution.profile.scripts);
+    if (compatibility.compatibility === "mixed-or-unexpected-script") {
+      warnings.add("mixed-or-unexpected-script:" + node.id);
+    } else if (compatibility.compatibility === "unavailable") {
+      warnings.add("script-profile-unavailable:" + node.id);
+    }
+    scriptProfiles.push(Object.freeze({
+      nodeId: node.id,
+      kind: node.kind,
+      startUtf16,
+      endUtf16,
+      expectedScripts: languageResolution.profile.scripts,
+      ...compatibility,
+      profile
+    }));
+  }
+
+  const segmentationLimits: CanonicalDocumentLanguageSegmentationLimits = {
+    maxBlocks: parsed.limits.maxBlocks,
+    maxTotalTextUnits: parsed.limits.maxTextUnits,
+    maxSegments: parsed.limits.maxSegments,
+    maxTextUnitsPerBlock: parsed.limits.maxTextUnitsPerBlock
+  };
+  const runGranularity = (granularity: LanguageDocumentRuntimeGranularity): CanonicalDocumentLanguageSegmentationOutcome =>
+    segmentCanonicalDocumentLanguage({
+      document,
+      granularity,
+      ...(granularity === "grapheme" ? {} : { languageTag: languageResolution.canonicalTag }),
+      limits: segmentationLimits
+    });
+
+  const grapheme = runGranularity("grapheme");
+  const word = runGranularity("word");
+  const sentence = runGranularity("sentence");
+  for (const [granularity, result] of [["grapheme", grapheme], ["word", word], ["sentence", sentence]] as const) {
+    if ("error" in result) {
+      return failure(result.status === "unavailable" ? "unavailable" : "rejected",
+        "runtime-segmentation-" + granularity + "-" + result.error.code,
+        result.error.message, "segmentation", languageResolution.canonicalTag, granularity);
+    }
+    for (const warning of result.warnings) warnings.add(granularity + ":" + warning);
+  }
+
+  const results = [grapheme, word, sentence] as const;
+  const partial = built.status === "partial" || structural.status === "partial" ||
+    !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
+    scriptProfiles.some((item) => item.profile.status !== "complete");
+  return Object.freeze({
+    schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
+    operation: "process-language-document",
+    status: partial ? "partial" : "complete",
+    source: Object.freeze({
+      projectId: parsed.projectId,
+      documentId: parsed.documentId,
+      revision: parsed.revision,
+      fileName: document.source.fileName,
+      sourceFormat: document.source.sourceFormat,
+      encoding: document.source.encoding,
+      bom: document.source.bom,
+      byteLength: document.source.byteLength,
+      textLengthUtf16: document.text.length,
+      reconstructionExact: document.integrity.reconstructionExact
+    }),
+    language: Object.freeze({
+      requestedTag: languageResolution.requestedTag,
+      canonicalTag: languageResolution.canonicalTag,
+      baseLanguage: languageResolution.baseLanguage,
+      isVariant: languageResolution.isVariant,
+      declaration: "caller-explicit",
+      detection: "not-performed"
+    }),
+    document,
+    scriptProfiles: Object.freeze(scriptProfiles),
+    segmentation: Object.freeze({
+      grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
+      word: word as CanonicalDocumentLanguageSegmentationResult,
+      sentence: sentence as CanonicalDocumentLanguageSegmentationResult
+    }),
+    capabilities: CAPABILITIES,
+    warnings: Object.freeze([...warnings]),
+    limitations: LIMITATIONS
+  });
+}

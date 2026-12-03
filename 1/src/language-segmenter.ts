@@ -55,7 +55,7 @@ export interface LanguageSegmentationComplete {
   };
   readonly granularity: LanguageSegmentationGranularity; readonly languageTag: string;
   readonly languageScope: "language-neutral" | "single-locale" | "multiple-locales";
-  readonly segmenter: "project-owned" | "ECMAScript Intl.Segmenter" | "project-owned+ECMAScript Intl.Segmenter";
+  readonly segmenter: "project-owned";
   readonly locales: readonly LanguageSegmentationLocale[]; readonly segments: readonly LanguageSegmentationPiece[];
   readonly omissions: readonly LanguageSegmentationOmission[]; readonly nextStartUtf16: number | null;
   readonly warnings: readonly string[]; readonly limitations: readonly string[];
@@ -946,7 +946,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
   const localeMap = new Map<string, LanguageSegmentationLocale>();
   const warnings: string[] = [];
   const omissions: LanguageSegmentationOmission[] = [];
-  const engines = new Set<"project-owned" | "ECMAScript Intl.Segmenter">();
+  const engines = new Set<"project-owned">();
   let partial = false;
   let nextStartUtf16: number | null = null;
   let stop = false;
@@ -1084,79 +1084,13 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
       continue;
     }
 
-    engines.add("ECMAScript Intl.Segmenter");
-    if (typeof Intl.Segmenter !== "function") {
-      return fail("unavailable", "intl-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter para esta granularidad.", parsed.granularity, parsed.languageTag);
-    }
-    let supportedLocales: string[];
-    try {
-      supportedLocales = Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" });
-    } catch {
-      return fail("unavailable", "locale-support-check-failed", "El runtime falló al consultar los locales soportados.", parsed.granularity, scope.languageTag);
-    }
-    if (!Array.isArray(supportedLocales)) {
-      return fail("unavailable", "locale-support-check-invalid", "El runtime devolvió una respuesta inválida al consultar los locales soportados.", parsed.granularity, scope.languageTag);
-    }
-    if (supportedLocales.length === 0) {
-      return fail("unavailable", "locale-not-supported-by-runtime", "El runtime no soporta el locale; no se aplicará sustitución silenciosa.", parsed.granularity, scope.languageTag);
-    }
-    let segmenter: Intl.Segmenter;
-    try {
-      segmenter = new Intl.Segmenter(scope.languageTag, { granularity: "word" });
-    } catch {
-      return fail("unavailable", "segmenter-construction-failed", "No se pudo crear Intl.Segmenter para el locale y granularidad.", parsed.granularity, scope.languageTag);
-    }
-    let resolvedTag: string;
-    try {
-      const resolvedOptions = segmenter.resolvedOptions();
-      if (typeof resolvedOptions.locale !== "string" || resolvedOptions.locale.trim().length === 0) {
-        return fail("unavailable", "segmenter-resolution-invalid", "El runtime devolvió un locale resuelto vacío o inválido.", parsed.granularity, scope.languageTag);
-      }
-      resolvedTag = resolvedOptions.locale;
-    } catch {
-      return fail("unavailable", "segmenter-resolution-failed", "El runtime falló al resolver el locale efectivo.", parsed.granularity, scope.languageTag);
-    }
-    const localeResolution = resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
-    localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution: localeResolution }));
-    if (localeResolution === "runtime-fallback") {
-      partial = true;
-      warnings.push("El runtime resolvió " + scope.languageTag + " como " + resolvedTag + "; no garantiza la variante solicitada.");
-    }
-    warnings.push("Intl.Segmenter depende de ICU/CLDR y de la versión del runtime anfitrión.");
-    let expected = 0;
-    try {
-      for (const part of segmenter.segment(slice)) {
-        if (part.index !== expected || part.segment.length === 0) {
-          return fail("unavailable", "non-contiguous-segmentation", "El runtime devolvió rangos vacíos o no contiguos.", parsed.granularity, scope.languageTag);
-        }
-        const absoluteStart = scope.startUtf16 + part.index;
-        const absoluteEnd = absoluteStart + part.segment.length;
-        if (pieces.length >= parsed.maxSegments) {
-          omissions.push(Object.freeze({ startUtf16: absoluteStart, endUtf16: parsed.endUtf16, reason: "segment-budget-exceeded" }));
-          nextStartUtf16 = absoluteStart;
-          partial = true;
-          stop = true;
-          break;
-        }
-        const wordLike = part.isWordLike;
-        pieces.push(Object.freeze({
-          index: pieces.length,
-          startUtf16: absoluteStart,
-          endUtf16: absoluteEnd,
-          text: part.segment,
-          kind: kindOf(part.segment, wordLike, parsed.granularity),
-          languageTag: scope.languageTag,
-          ...(wordLike === undefined ? {} : { isWordLike: wordLike })
-        }));
-        expected = part.index + part.segment.length;
-      }
-    } catch {
-      return fail("unavailable", "segmentation-runtime-failed", "El runtime falló al recorrer el texto.", parsed.granularity, scope.languageTag);
-    }
-    if (stop) break;
-    if (expected !== slice.length) {
-      return fail("unavailable", "incomplete-segmentation", "El runtime no cubrió toda la franja.", parsed.granularity, scope.languageTag);
-    }
+    return fail(
+      "unavailable",
+      "project-owned-segmentation-unavailable",
+      "No existe un motor de segmentación propio para esta granularidad e idioma; no se delegará en ICU/CLDR.",
+      parsed.granularity,
+      scope.languageTag
+    );
   }
   const uniqueTags = new Set(parsed.scopes.map((s) => s.languageTag));
   const languageScope = uniqueTags.size > 1 ? "multiple-locales" :
@@ -1171,8 +1105,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
       ...(parsed.documentTextLengthUtf16 === undefined ? {} : { documentTextLengthUtf16: parsed.documentTextLengthUtf16 })
     }),
     granularity: parsed.granularity, languageTag: parsed.languageTag, languageScope,
-    segmenter: engines.size > 1 ? "project-owned+ECMAScript Intl.Segmenter" :
-      engines.has("project-owned") ? "project-owned" : "ECMAScript Intl.Segmenter",
+    segmenter: "project-owned",
     locales: Object.freeze([...localeMap.values()]), segments: Object.freeze(pieces),
     omissions: Object.freeze(omissions), nextStartUtf16,
     warnings: Object.freeze(warnings), limitations: LIMITATIONS

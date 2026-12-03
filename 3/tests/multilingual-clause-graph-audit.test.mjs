@@ -65,7 +65,7 @@ test("detects a reachable cycle without marking its nodes unreachable",()=>{
 });
 test("separates multiple cyclic components from an independent rooted component",()=>{
  const x=setup();
- const extra=[2,3,4,5].map((n)=>({...x.frames[1],annotationId:"a"+n,propositionId:"p"+n}));
+ const extra=[3,4,5,6].map((n)=>({...x.frames[1],annotationId:"a"+n,propositionId:"p"+n}));
  const frames=[...x.frames,...extra];
  const relations=[
   x.relation("r1","p1","p2"),

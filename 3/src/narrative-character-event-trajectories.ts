@@ -26,17 +26,44 @@ export interface NarrativeCharacterEventTrajectory {
 /** Agrupa enlaces de evento por ID upstream y rango exacto de cada mención recurrente. */
 export function buildNarrativeCharacterEventTrajectories(input:{
   readonly continuity:NarrativeDocumentContinuityReport;
-  readonly eventLinks:readonly Readonly<{documentId:string;report:NarrativeEventEntityLinkReport}>[];
+  readonly eventLinks:readonly Readonly<{documentId:string;revision:number;report:NarrativeEventEntityLinkReport}>[];
 }):readonly NarrativeCharacterEventTrajectory[]{
   if(!input||!input.continuity||!Array.isArray(input.eventLinks)) throw new TypeError("Se requieren continuidad y enlaces documentales.");
-  const byDocument=new Map(input.eventLinks.map(item=>[item.documentId,item.report]));
-  return Object.freeze(input.continuity.recurringCharacters.map(character=>{
+  const continuity=input.continuity;
+  if(!Array.isArray(continuity.recurringCharacters)||typeof continuity.projectId!=="string"||!continuity.projectId.trim())
+    throw new TypeError("El informe de continuidad no contiene proyecto y personajes válidos.");
+  const byDocument=new Map<string,NarrativeEventEntityLinkReport>();
+  for(const item of input.eventLinks){
+    if(!item||typeof item.documentId!=="string"||!item.documentId.trim()||
+      !Number.isSafeInteger(item.revision)||item.revision<0||!item.report||
+      item.report.projectId!==continuity.projectId||item.report.documentId!==item.documentId||
+      item.report.revision!==item.revision||!Array.isArray(item.report.links)||byDocument.has(item.documentId))
+      throw new RangeError("Cada informe de enlaces debe ser único y coincidir con proyecto, documento y revisión.");
+    byDocument.set(item.documentId,item.report);
+  }
+  const entityIds=new Set<string>();
+  return Object.freeze(continuity.recurringCharacters.map(character=>{
+    if(!character||typeof character.entityId!=="string"||!character.entityId.trim()||entityIds.has(character.entityId)||
+      character.identityStatus!=="upstream-id-unverified"||!Array.isArray(character.occurrences))
+      throw new TypeError("Personaje recurrente inválido o duplicado.");
+    entityIds.add(character.entityId);
     const documentOccurrences=Object.freeze(character.occurrences.map(occurrence=>{
+      if(!occurrence||typeof occurrence.documentId!=="string"||!Number.isSafeInteger(occurrence.documentOrder)||
+        occurrence.documentOrder<0||!occurrence.evidence||occurrence.evidence.projectId!==continuity.projectId||
+        occurrence.evidence.documentId!==occurrence.documentId||
+        !["human-authored","synthetic-test","unspecified"].includes(occurrence.annotationOrigin))
+        throw new RangeError("La aparición del personaje no contiene evidencia documental y procedencia coherentes.");
       const report=byDocument.get(occurrence.documentId);
+      if(report&&report.revision!==occurrence.evidence.revision)
+        throw new RangeError("La aparición y el informe de eventos pertenecen a revisiones distintas.");
       const eventLinks=Object.freeze((report?.links??[])
         .filter(link=>link.entityId===character.entityId&&
+          link.mentionEvidence.projectId===occurrence.evidence.projectId&&
+          link.mentionEvidence.documentId===occurrence.evidence.documentId&&
+          link.mentionEvidence.revision===occurrence.evidence.revision&&
           link.mentionEvidence.start===occurrence.evidence.start&&
-          link.mentionEvidence.end===occurrence.evidence.end)
+          link.mentionEvidence.end===occurrence.evidence.end&&
+          link.mentionEvidence.excerpt===occurrence.evidence.excerpt)
         .map(link=>Object.freeze({eventId:link.eventId,status:link.status,eventEvidence:link.eventEvidence,
           annotationOrigin:link.annotationOrigin,semanticRole:link.semanticRole})));
       return Object.freeze({documentId:occurrence.documentId,documentOrder:occurrence.documentOrder,

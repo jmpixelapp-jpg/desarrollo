@@ -174,3 +174,19 @@ test("rejects submission receipts for unknown tasks and duplicate annotation IDs
  ]);
  assert.deepEqual(progress.tasks.find(t=>t.taskId===task.taskId).submissions.map(s=>s.annotationId),["ann-a","ann-b"]);
 });
+
+test("rejects fractional UTF-16 offsets in submitted evidence",()=>{
+ const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(input()));
+ const task=queue.tasks[0];
+ assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[{
+  taskId:task.taskId,annotationId:"ann-fractional",annotatorReference:"reviewer-a",
+  evidence:{...ev(0,3),start:0.5,end:3.5}
+ }]),/no coincide exactamente/u);
+});
+test("rejects proposition context whose span length disagrees with its excerpt",()=>{
+ const ledger=buildMultilingualDocumentInterpretationLedger(input());
+ const proposition=ledger.propositions[0];
+ assert.throws(()=>buildMultilingualAnnotationCompletionQueue({...ledger,propositions:[{
+  ...proposition,evidence:{...proposition.evidence,end:proposition.evidence.end-1}
+ }]}),/evidencia o los canales pendientes/u);
+});

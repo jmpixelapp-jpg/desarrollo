@@ -43,6 +43,9 @@ jobs:
           npm run typecheck --prefix 1
           npm run build --prefix 1
 
+      - name: Audit host-independent Unicode normalization
+        run: npm run audit:unicode-normalization --prefix 1
+
       - name: Run complete Area 1 suite and benchmark
         run: npm test --prefix 1
 

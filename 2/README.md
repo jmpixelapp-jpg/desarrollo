@@ -156,6 +156,6 @@ Para validar conjuntamente los escritos y suplementos almacenados en `data/origi
 
 La salida excluye textos, IDs y hashes de contenido. Los escritos asistidos por IA siguen separados de los textos humanos certificados y de los datos gold. Véase [la ficha técnica](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md).
 
-## Minería CJK v3 — límites de palabra
+## Minería CJK v4 — límites de palabra y offsets exactos
 
-El minero residual ahora exige que cada candidato n-grama coincida con segmentos de palabra del texto fuente (Intl.Segmenter), además de aparecer en una secuencia no resuelta y superar validación documental train/holdout. La última ejecución confirmada usó 412 escritos CJK y produjo 3 candidatos zh, 9 ja y 30 th, sin inserción automática en el léxico. Los resultados requieren revisión nativa: [ficha técnica CJK v3](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+El minero residual exige que cada candidato n-grama coincida con una palabra segmentada del texto fuente y con los offsets UTF-16 exactos de una secuencia no resuelta. Mantiene el holdout por documento. La última ejecución confirmada usó 412 escritos CJK y produjo 3 candidatos zh, 9 ja y 30 th, sin inserción automática en el léxico. Los resultados requieren revisión nativa: [ficha técnica CJK v4](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).

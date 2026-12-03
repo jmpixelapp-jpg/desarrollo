@@ -1509,3 +1509,5 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones para formas en mayúsculas con evidencia exacta y para texto largo sin coincidencias.
 - Commits: agrupación de barridos `17d95ca52dafaaf1da7eba2e2a755e4b6a3f94c4`; pruebas `6c84e727af298eee4ce83ee4afb668d9cfa50fb6`; límites Unicode `f14a6cdaf869474a141198a21c86e003a3cee604`.
 - No se ejecutaron pruebas locales en esta sesión; la CI del nuevo HEAD queda pendiente. La optimización no amplía el inventario, no reconoce flexión productiva ni convierte coincidencias superficiales en predicados. La cobertura de comprensión y el gold humano siguen sin acreditarse.
+
+- Se añadió además una regresión con letras suplementarias Unicode (pares sustitutos UTF-16) a ambos lados de una forma candidata; solo se admite la coincidencia delimitada correctamente. Commit de prueba: `57bc47953d2013c96c32507d1a8dc891a0fbc986`.

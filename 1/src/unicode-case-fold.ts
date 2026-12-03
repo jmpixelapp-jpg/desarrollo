@@ -32,6 +32,9 @@ function lookup(codePoint: number, entries: readonly (readonly [number, string])
  * equivalent spellings. This result must never replace the original source.
  */
 export function foldUnicodeCase(value: string, mode: UnicodeCaseFoldMode = "default"): string {
+  if (mode !== "default" && mode !== "turkic") {
+    throw new RangeError("El modo de Full Case Folding debe ser default o turkic.");
+  }
   let output = "";
   for (const character of normalizeUnicodeCanonical(value, "NFC")) {
     const codePoint = character.codePointAt(0)!;

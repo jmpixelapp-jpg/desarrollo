@@ -1,3 +1,30 @@
+# DATA-131 — auditoría de integridad literal de unidades del texto fuente
+
+**Fecha:** 3 de diciembre de 2026  
+**Estado:** implementación en una rama basada en el main actual; nueva CI pendiente.
+
+## Cambio ejecutable
+- Ejecuta observeNarrativeTextUnits sobre cada registro de data/original-written-*.jsonl.
+- Verifica spans UTF-16 válidos y contiguos, superficies idénticas a text.slice(start,end), reconstrucción literal, ordinales, puntos de código y listas candidatas derivadas.
+- Resume incidencias y tipos por 30 idiomas y 97 tags sin publicar texto, IDs ni hashes individuales.
+- Comando: npm --prefix 2 run audit:source-unit-integrity.
+
+## Evidencia previa del mismo código y pruebas
+- Área 2→3 #47205421433: success; Área 2 1.172/1.172; inventario real 30/30 idiomas, 97/97 tags, cero documentos inválidos; Área 3 2.487/2.487; integración 2→3 16/16.
+- Transversal #47205421613: success; Área 1 2.111/2.111, Área 2 1.172/1.172, Área 3 2.487/2.487; QA 30/97 e integración 23/23.
+- No se modifica README para evitar conflicto con la matriz DATA-130 paralela. Revalidar ambos workflows en el HEAD actual antes de integrar.
+
+## Criterios de aceptación
+1. Las pruebas detectan huecos/solapamientos, superficies alteradas, ordinales, contadores y listas inconsistentes.
+2. Las muestras de los 30 idiomas reconstruyen exactamente la fuente.
+3. Auditoría real 30/30 idiomas y 97/97 tags; cero documentos inválidos.
+4. Build, suites de Áreas 2/3, QA e integraciones verdes sobre el HEAD actual.
+5. La salida excluye textos, IDs documentales/de fuente y hashes individuales.
+
+## Límites
+El resultado certifica integridad mecánica, no calidad nativa ni comprensión. No altera corpus, gates, datos externos o runtime; COMPRENSIÓN-30 sigue bloqueada hasta cumplir la prioridad de adquisición DATA-30.
+---
+
 # DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
 
 ## Entrega integrada en main

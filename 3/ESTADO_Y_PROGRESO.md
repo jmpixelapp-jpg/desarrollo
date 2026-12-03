@@ -1595,3 +1595,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La CI #4527 ejecutó 2.545 pruebas: 2.544 pasaron y una falló únicamente porque la aserción esperaba un texto de error distinto del contrato real; el rechazo de evidencia manipulada sí ocurrió.
 - Se corrigió la expectativa para comprobar el error estable de señal inválida. No se ocultó ni se marcó verde el fallo original.
 - El nuevo HEAD requiere una nueva ejecución CI para confirmar el arreglo y todavía debe validar los módulos causales añadidos después del checkout de esa ejecución.
+
+
+### Cobertura de regresión para conectores causales (2026-12-03)
+
+- Se añadió `narrative-causal-cue-link-candidates-30-languages.test.mjs` para comprobar coincidencia literal y clasificación conservadora de un conector causal por cada uno de los 30 perfiles.
+- Esta prueba solo verifica el inventario léxico y la integridad de evidencia; no demuestra que el conector tenga función causal en cualquier contexto ni valida competencia de hablantes.
+- Commit de la prueba: `a45b5a725963013ba570a0d50dbea2d7de48dbe2`. La siguiente CI del HEAD debe incluirla.

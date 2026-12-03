@@ -592,3 +592,55 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
     })
   });
 }
+
+/**
+ * Cross-platform adapter for the exact private JSON artifact emitted by the
+ * trainer. It checks the file-content digest before parsing and delegates to
+ * the same schema/privacy validator used by the object API.
+ */
+export function scoreCharacterNgramProfileJsonEvidence(input: unknown): CharacterNgramProfileEvidenceOutcome {
+  if (!isRecord(input) || !onlyKeys(input, [
+    "projectId", "documentId", "revision", "blockId", "startUtf16",
+    "text", "profileJson", "profileSha256", "limits"
+  ])) return fail("invalid-input", "La entrada JSON contiene campos no admitidos o no es un objeto.");
+
+  const profileJson = input.profileJson;
+  if (typeof profileJson !== "string" || !hasWellFormedUtf16(profileJson)) {
+    return fail("invalid-profile-json", "El artefacto del perfil debe ser JSON UTF-16 válido.");
+  }
+  const byteLength = new TextEncoder().encode(profileJson).byteLength;
+  if (byteLength > MAX_CHARACTER_NGRAM_PROFILE_JSON_BYTES) {
+    return fail("profile-size-exceeded", "El artefacto JSON supera el máximo de 64 MiB.");
+  }
+  if (!validHash(input.profileSha256) || sha256Utf8(profileJson) !== input.profileSha256) {
+    return fail("profile-digest-mismatch", "La huella SHA-256 no coincide con el contenido exacto del JSON privado.");
+  }
+
+  let profile: unknown;
+  try {
+    profile = JSON.parse(profileJson) as unknown;
+  } catch {
+    return fail("invalid-profile-json", "El artefacto privado no contiene JSON válido.");
+  }
+  let canonicalJson: string;
+  try {
+    canonicalJson = JSON.stringify(profile, null, 2) + "\n";
+  } catch {
+    return fail("invalid-profile-json", "El perfil no se puede validar como JSON canónico.");
+  }
+  if (canonicalJson !== profileJson) {
+    return fail("profile-json-not-canonical", "El JSON debe conservar el formato canónico emitido por el entrenador.");
+  }
+
+  return scoreCharacterNgramProfileEvidence({
+    projectId: input.projectId,
+    documentId: input.documentId,
+    revision: input.revision,
+    blockId: input.blockId,
+    startUtf16: input.startUtf16,
+    text: input.text,
+    profile,
+    profileSha256: input.profileSha256,
+    ...(input.limits === undefined ? {} : { limits: input.limits })
+  });
+}

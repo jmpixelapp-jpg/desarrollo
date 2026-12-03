@@ -57,3 +57,17 @@ test("reports participant expression states once per audited frame, not once per
  assert.deepEqual({participants:r.counts.participants,expressed:r.counts.expressedParticipants,notExpressed:r.counts.notExpressedParticipants,unknown:r.counts.unknownParticipants},
   {participants:3,expressed:1,notExpressed:1,unknown:1});
 });
+
+test("returns participant and evidence snapshots detached from mutable annotations",()=>{
+ const s=snap("Ana va pan.");
+ const annotation=frame(s);
+ const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[annotation]});
+ const link=r.links[0];
+ const original=annotation.participants[0].evidence;
+ const returned=link.participants.find(x=>x.participantId==="a1-agent").evidence;
+ assert.notEqual(returned,original);
+ assert.ok(Object.isFrozen(returned));
+ assert.ok(Object.isFrozen(link.participants));
+ original.excerpt="mutated";
+ assert.equal(returned.excerpt,"Ana");
+});

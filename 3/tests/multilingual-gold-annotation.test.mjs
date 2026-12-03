@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudication } from "../dist/multilingual-gold-annotation.js";
+import { MULTILINGUAL_GOLD_ANNOTATION_VERSION, validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudication } from "../dist/multilingual-gold-annotation.js";
+
+assert.equal(MULTILINGUAL_GOLD_ANNOTATION_VERSION, "0.1.1");
 
 const corpusRecord = {
   recordId: "es-record-001",
@@ -187,4 +189,18 @@ test("rejects annotations whose locale tag is outside the declared review catalo
     "Hola mundo"
   );
   assert.ok(result.errors.includes("annotation-variant-outside-review-catalog"));
+});
+
+
+test("rejects duplicate source annotation IDs instead of silently selecting the last row", () => {
+  const judgments = independentAnnotations();
+  const duplicateRows = [
+    judgments[0],
+    { ...judgments[0], annotatorReference: "reviewer-b" },
+    judgments[1]
+  ];
+  const result = validateMultilingualGoldAdjudication(adjudication(), duplicateRows, corpusEvidence, "Hola mundo", guidelineApproval);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("adjudication-source-annotation-id-duplicate"));
+  assert.equal(result.evaluationGold, null);
 });

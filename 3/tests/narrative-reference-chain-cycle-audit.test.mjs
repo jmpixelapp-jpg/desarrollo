@@ -14,3 +14,20 @@ test("counts identity conflict claims inside cycles without resolving them",()=>
 test("deduplicates the same claim repeated across contexts",()=>{const c=claim("ab","a","b");const base=chains([c]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[c]});const r=auditNarrativeReferenceChainCycles({chains:base});assert.equal(r.counts.uniqueClaims,1);assert.equal(r.counts.contexts,2);});
 test("rejects incompatible endpoints for one claim ID",()=>{const base=chains([claim("ab","a","b")]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("ab","a","z")]});assert.throws(()=>auditNarrativeReferenceChainCycles({chains:base}),/extremos incompatibles/u);});
 test("rejects unresolved or unverified claims",()=>{assert.throws(()=>audit([claim("ab","a","b",{evidencePairVerified:false})]),/inválida/u);assert.throws(()=>audit([claim("ab","a","b",{resolutionStatus:"confirmed"})]),/inválida/u);});
+
+test("orders cycles and reciprocal patterns independently of locale",()=>{
+ const r=audit([claim("z-a","z","a"),claim("a-z","a","z"),claim("b-10","b","10"),claim("10-b","10","b")]);
+ assert.deepEqual(r.cycles.map(x=>x.entityIds[0]),["10","a"]);
+ assert.deepEqual(r.reciprocalPatterns.map(x=>x.entityPair),[["10","b"],["a","z"]]);
+});
+test("rejects reference-chain reports and claim graphs beyond budgets",()=>{
+ const huge=chains([]);huge.items=Array.from({length:5_001},(_,i)=>({...huge.items[0],findingId:"f"+i,linkedIndirectClaims:[]}));
+ assert.throws(()=>auditNarrativeReferenceChainCycles({chains:huge}),/válido/u);
+ const claims=Array.from({length:100_001},(_,i)=>claim("c"+i,"s"+i,"t"+i));
+ assert.throws(()=>audit(claims),/100\.000 afirmaciones/u);
+});
+
+test("handles a long acyclic chain without rescanning every edge for each component",()=>{
+ const links=Array.from({length:12_000},(_,i)=>claim("chain-"+i,"node-"+i,"node-"+(i+1)));
+ const r=audit(links);assert.equal(r.cycles.length,0);assert.equal(r.counts.uniqueClaims,12_000);
+});

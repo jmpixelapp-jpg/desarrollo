@@ -1,9 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
-import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate,type ConnectiveCandidateKind} from "./multilingual-connective-candidates.js";
 import {auditMultilingualPredicateFrames,type PredicateFrameAnnotation} from "./multilingual-predicate-frame-audit.js";
 
-export const MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION="0.1.0" as const;
-export const MAX_MULTILINGUAL_CLAUSE_RELATIONS=100_000;
+export const MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION="0.2.0" as const;
 export type ClauseRelationType="coordination"|"subordination"|"relative"|"complement"|"adverbial"|"conditional"|"causal"|"temporal"|"concessive"|"purpose"|"other";
 export interface ClauseRelationAnnotation {
  readonly relationId:string;readonly headPropositionId:string;readonly dependentPropositionId:string;
@@ -13,8 +11,6 @@ export interface ClauseRelationAnnotation {
 export interface ClauseRelationFinding extends ClauseRelationAnnotation {
  readonly headPredicateEvidence:TextEvidence;readonly dependentPredicateEvidence:TextEvidence;
  readonly connectiveEvidenceStatus:"not-supplied"|"verified";
- readonly connectiveCandidateStatus:"not-supplied"|"exact-lexical-candidate"|"overlapping-lexical-candidate"|"no-lexical-candidate";
- readonly connectiveCandidateKinds:readonly ConnectiveCandidateKind[];
 }
 export interface MultilingualClauseRelationReport {
  readonly version:typeof MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION;readonly projectId:string;readonly documentId:string;
@@ -23,9 +19,14 @@ export interface MultilingualClauseRelationReport {
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
+function splitsSurrogatePair(text:string,offset:number):boolean{
+ if(offset<=0||offset>=text.length)return false;
+ const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);
+ return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;
+}
 function verify(e:TextEvidence,s:DocumentSnapshot,label:string):void{
  if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
- !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>s.text.length||
+ !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>s.text.length||splitsSurrogatePair(s.text,e.start)||splitsSurrogatePair(s.text,e.end)||
  typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)throw new RangeError(label+" no coincide exactamente con el snapshot.");
 }
 /** Audits explicitly annotated inter-clausal links; it does not parse clauses. */
@@ -34,23 +35,17 @@ export function auditMultilingualClauseRelations(input:{
  readonly relations:readonly ClauseRelationAnnotation[];
 }):MultilingualClauseRelationReport{
  const s=input?.snapshot,frames=input?.frames,relations=input?.relations;
- if(!s||!Array.isArray(frames)||!Array.isArray(relations))throw new TypeError("Snapshot, marcos y relaciones son obligatorios.");
+ if(!s||!Array.isArray(frames)||!Array.isArray(relations))
+  throw new TypeError("Snapshot, marcos y relaciones son obligatorios.");
+ if(frames.length>20_000||relations.length>100_000)
+  throw new RangeError("El análisis de relaciones supera el límite de 20.000 marcos o 100.000 relaciones.");
  auditMultilingualPredicateFrames({snapshots:[s],annotations:frames});
  const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
  if(frameMap.size!==frames.length)throw new TypeError("Cada proposición debe tener un marco único.");
- const needsConnectiveAudit=relations.some(r=>r?.connectiveEvidence!==undefined);
- const connectiveCandidates=s.language==="und"||!needsConnectiveAudit?[]:scanMultilingualConnectiveCandidates(s).candidates;
- const maxConnectiveLength=connectiveCandidates.reduce((max,candidate)=>Math.max(max,candidate.evidence.end-candidate.evidence.start),0);
- const lowerBoundCandidateStart=(offset:number):number=>{
-  let low=0,high=connectiveCandidates.length;
-  while(low<high){const middle=(low+high)>>>1;if(connectiveCandidates[middle]!.evidence.start<offset)low=middle+1;else high=middle;}
-  return low;
- };
  const ids=new Set<string>(),findings:ClauseRelationFinding[]=[];
  const counts={coordination:0,subordination:0,relative:0,complement:0,adverbial:0,conditional:0,causal:0,temporal:0,concessive:0,purpose:0,other:0};
  let syntheticRelations=0,humanAuthoredRelations=0;
  for(const r of relations){
-  if(findings.length>=MAX_MULTILINGUAL_CLAUSE_RELATIONS)throw new RangeError("La auditoría supera el límite de 100.000 relaciones entre cláusulas.");
   if(!r||!validId(r.relationId)||ids.has(r.relationId)||!validId(r.headPropositionId)||!validId(r.dependentPropositionId)||
    r.headPropositionId===r.dependentPropositionId||!Object.hasOwn(counts,r.relationType)||
    !["human-authored","synthetic-test"].includes(r.annotationOrigin))throw new TypeError("Relación entre cláusulas inválida.");
@@ -66,24 +61,10 @@ export function auditMultilingualClauseRelations(input:{
   const relationType=r.relationType as ClauseRelationType;
   counts[relationType]++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
-  let relatedCandidates:ConnectiveCandidate[]=[];
-  let exactCandidates:ConnectiveCandidate[]=[];
-  if(r.connectiveEvidence){
-   const start=r.connectiveEvidence.start,end=r.connectiveEvidence.end;
-   const first=lowerBoundCandidateStart(Math.max(0,start-maxConnectiveLength));
-   for(let i=first;i<connectiveCandidates.length&&connectiveCandidates[i]!.evidence.start<end;i++){
-    const candidate=connectiveCandidates[i]!;
-    if(candidate.evidence.end>start)relatedCandidates.push(candidate);
-   }
-   exactCandidates=relatedCandidates.filter(candidate=>candidate.evidence.start===start&&candidate.evidence.end===end);
-  }
-  const candidateKinds=[...new Set((exactCandidates.length?exactCandidates:relatedCandidates).map(candidate=>candidate.kind))].sort();
-  const connectiveCandidateStatus=!r.connectiveEvidence?"not-supplied":exactCandidates.length?"exact-lexical-candidate":relatedCandidates.length?"overlapping-lexical-candidate":"no-lexical-candidate";
   findings.push(Object.freeze({...r,headPredicateEvidence:Object.freeze({...head.predicateEvidence}),
    dependentPredicateEvidence:Object.freeze({...dependent.predicateEvidence}),
    ...(r.connectiveEvidence?{connectiveEvidence:Object.freeze({...r.connectiveEvidence})}:{}),
-   relationEvidence:Object.freeze({...r.relationEvidence}),connectiveEvidenceStatus:r.connectiveEvidence?"verified":"not-supplied",
-   connectiveCandidateStatus,connectiveCandidateKinds:Object.freeze(candidateKinds)}));
+   relationEvidence:Object.freeze({...r.relationEvidence}),connectiveEvidenceStatus:r.connectiveEvidence?"verified":"not-supplied"}));
  }
  return Object.freeze({version:MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,
   revision:s.revision,language:s.language,relations:Object.freeze(findings),
@@ -92,8 +73,6 @@ export function auditMultilingualClauseRelations(input:{
    "headPropositionId y dependentPropositionId conservan la dirección anotada, sin afirmar jerarquía universal entre idiomas.",
    "Coordinación, subordinación, relativas y relaciones adverbiales se registran como etiquetas; no se infieren por conectores aislados.",
    "La evidencia exacta verifica fragmentos y revisión, no la corrección del análisis gramatical.",
-   "La coincidencia del conector anotado con un candidato léxico solo verifica forma y offsets; no valida la etiqueta de relación ni la lectura contextual.",
-   "Las categorías léxicas ambiguas se conservan en connectiveCandidateKinds; una ausencia del inventario no invalida una anotación humana.",
    "No se deducen causalidad, temporalidad, condición, propósito ni concesión del significado del conector; esas etiquetas requieren anotación.",
    "Este módulo no resuelve alcance, correferencia, elipsis, estructura discursiva ni ciclos entre proposiciones.",
    "Los fixtures sintéticos no son corpus humano ni validación lingüística de los 30 idiomas."])});

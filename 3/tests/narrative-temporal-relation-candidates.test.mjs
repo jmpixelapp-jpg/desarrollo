@@ -474,12 +474,15 @@ test("does not treat a temporal word inside quoted dialogue as narrative chronol
  assert.equal(result.relations[0].status,"ambiguous");
 });
 
-test("keeps competing temporal cues in one sentence unresolved",()=>{
+test("keeps competing temporal cues in one sentence unresolved and shares frozen reference candidates",()=>{
  const report=analyze("Mara opened the door. Later, but earlier, Leo left.","en");
  const result=identifyNarrativeTemporalRelationCandidates(report);
  assert.equal(result.relations.length,2);
  assert.ok(result.relations.every(relation=>relation.relation==="unresolved"));
  assert.ok(result.relations.every(relation=>relation.status==="ambiguous"));
+ assert.deepEqual(result.relations[0].referenceEventCandidateIds, [report.eventCandidates[0].id]);
+ assert.strictEqual(result.relations[0].referenceEventCandidateIds,result.relations[1].referenceEventCandidateIds);
+ assert.ok(Object.isFrozen(result.relations[0].referenceEventCandidateIds));
 });
 
 test("rejects sentence evidence with inconsistent offsets or invalid snapshot revision",()=>{

@@ -239,3 +239,7 @@ export * from "./multilingual-verb-fragment-linker.js";
 export * from "./multilingual-fragment-cue-audit.js";
 
 export * from "./multilingual-verb-frame-bridge.js";
+
+export * from "./multilingual-text-interpreter.js";
+
+export * from "./multilingual-negative-concord-audit.js";

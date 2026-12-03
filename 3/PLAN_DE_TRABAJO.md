@@ -1,3 +1,25 @@
+# INSTRUCCIÓN PRIORITARIA DEL PROPIETARIO — TERMINAR EL DESARROLLO HOY (2026-12-03)
+
+**Orden vigente:** dedicar el trabajo de desarrollo de esta rama a implementar y cerrar COMPRENSIÓN-30 hoy, 3 de diciembre de 2026. El usuario ha indicado expresamente que la tarea prioritaria es trabajar en el desarrollo y terminarlo hoy; no basta con elaborar planes, repetir diagnósticos ni presentar avances cosméticos.
+
+## Obligación operativa para cada tanda
+
+1. Trabajar directamente en el repositorio y dentro del alcance autorizado de Carpeta `3/`; mantener los cambios en la rama de Área 3 y documentarlos.
+2. Priorizar capacidades funcionales sobre escritos completos: segmentación y proposiciones, predicados, relaciones y participantes solo cuando haya evidencia, negación/modalidad/tiempo, referencias entre oraciones, continuidad y representación semántica explicable.
+3. Convertir cada capacidad en pruebas de integración con textos completos y casos positivos, negativos, ambiguos y de abstención. No confundir fixtures sintéticos con corpus auténtico ni pruebas añadidas con pruebas ejecutadas.
+4. Trabajar en tandas sustantivas sobre implementación, pruebas, integración, documentación y corrección de fallos; evitar tareas periféricas mientras falten capacidades centrales.
+5. Verificar compilación, pruebas y CI del HEAD final. Corregir los fallos observados antes de declarar una tarea cerrada. Registrar commit y resultado comprobado.
+6. Mantener trazabilidad y límites. No inventar roles, lecturas, métricas, corpus, cobertura ni resultados. Si falta evidencia o infraestructura, documentar el bloqueo concreto y continuar con lo que sí puede desarrollarse.
+7. Respetar las responsabilidades de Áreas 1 y 2 y la política vigente de desarrollo propio.
+
+## Definición honesta de terminado
+
+La fecha objetivo solicitada por el propietario es **hoy, 2026-12-03**. Es una prioridad de ejecución, no autorización para declarar falsamente completado el alcance. COMPRENSIÓN-30 solo puede marcarse terminado si las capacidades comprometidas están implementadas, integradas, probadas y respaldadas por evidencia válida en los 30 idiomas/variantes exigidos. Si puertas externas, corpus originales o validación humana impiden el cierre, informar el estado real, bloqueos concretos y entregables efectivamente cerrados; nunca sustituirlos por porcentajes o afirmaciones no verificadas.
+
+**Regla de continuidad:** ante cada instrucción «continúa», reanudar el trabajo en el código y pruebas del objetivo central, no responder solo con promesas o listas de intenciones.
+
+---
+
 # Corrección operativa — desarrollo de COMPRENSIÓN-30 en paralelo (2026-12-01)
 
 La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación integrada, **no prohíbe desarrollar en paralelo el motor de Área 3**. Carpeta 3 debe construir ahora sus analizadores propios sobre contratos locales y snapshots de prueba originales. La validación con datos adquiridos reales y la integración final quedan pendientes hasta que Áreas 1 y 2 entreguen sus productos. No duplicar runtime ni adquisición.

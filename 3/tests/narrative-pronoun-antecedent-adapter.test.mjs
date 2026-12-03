@@ -396,3 +396,38 @@ test("preserves alias labels as unverified upstream metadata without confirming 
   assert.equal(result.references[0].resolutionStatus, "not-confirmed");
   assert.ok(result.limitations.some(item => item.includes("no valida la relación entre alias y personaje")));
 });
+
+test("keeps candidate order while checking mention overlaps independently of input order", () => {
+  const later = candidate("bruno", "Bruno", text.indexOf("Bruno"));
+  const earlier = candidate("ana", "Ana", text.indexOf("Ana"));
+  const result = adapt(discovery([
+    finding("ambiguous", { candidates: [later, earlier] })
+  ]));
+  assert.deepEqual(result.references[0].candidates.map(item => item.entityId), ["bruno", "ana"]);
+  const overlapping = finding("ambiguous", {
+    candidates: [
+      candidate("ana", "Ana", text.indexOf("Ana")),
+      candidate("eva", "na ", text.indexOf("Ana") + 1)
+    ]
+  });
+  overlapping.value.candidates[1].mentionEvidence.excerpt = "na ";
+  overlapping.value.candidates[1].mention.matchedForm = "na ";
+  overlapping.value.candidates[1].distanceInUtf16 =
+    overlapping.value.pronounEvidence.start - overlapping.value.candidates[1].mentionEvidence.end;
+  overlapping.evidence = [
+    ...overlapping.value.candidates.map(item => item.mentionEvidence),
+    overlapping.value.pronounEvidence
+  ];
+  assert.throws(() => adapt(discovery([overlapping])), /rangos de aparición textual solapados/u);
+});
+
+test("rejects aggregate candidate expansion before adapting individual findings", () => {
+  const findings = Array.from({ length: 21 }, (_, index) => ({
+    value: { candidates: new Array(5_000) },
+    id: "oversized-" + index
+  }));
+  assert.throws(
+    () => adapt(discovery(findings)),
+    /límite total de 100\.000 candidatos/u
+  );
+});

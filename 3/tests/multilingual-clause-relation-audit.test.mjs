@@ -25,121 +25,38 @@ test("requires relation evidence to span both predicate anchors",()=>{
  assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,4,23)})]}),/abarcar las dos proposiciones relacionadas completas/u);
 });
 
-
-test("matches annotated connector to exact lexical candidates without inferring relation type",()=>{
- const s=snap("Ana dice porque Luis canta.");
- const start=s.text.indexOf("porque");
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
-  relation(s,{connectiveEvidence:ev(s,start,start+6),relationType:"other"})
+test("keeps multiple relation hypotheses for the same proposition pair",()=>{
+ const s=snap("Ana dice que Luis canta."),fs=frames(s);
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+  relation(s,{relationId:"r-sub",relationType:"subordination"}),
+  relation(s,{relationId:"r-causal",relationType:"causal"})
  ]});
- const finding=result.relations[0];
- assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate");
- assert.deepEqual(finding.connectiveCandidateKinds,["causal"]);
- assert.equal(finding.relationType,"other");
- assert.equal(result.counts.causal,0);
+ assert.equal(r.relations.length,2);
+ assert.deepEqual(new Set(r.relations.map(x=>x.relationType)),new Set(["subordination","causal"]));
+ assert.equal(r.counts.syntheticRelations,2);
+ assert.equal(r.counts.humanAuthoredRelations,0);
 });
-
-test("retains multiple lexical categories for an ambiguous connector annotation",()=>{
- const s=snap("Ana dice mientras Luis canta.");
- const start=s.text.indexOf("mientras");
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
-  relation(s,{connectiveEvidence:ev(s,start,start+8),relationType:"other"})
+test("does not treat an exact connective span as proof of its relation label",()=>{
+ const s=snap("Ana dice que Luis canta."),fs=frames(s);
+ const connective=ev(s,9,12);
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+  relation(s,{connectiveEvidence:connective,relationType:"causal"})
  ]});
- assert.equal(result.relations[0].connectiveCandidateStatus,"exact-lexical-candidate");
- assert.deepEqual(result.relations[0].connectiveCandidateKinds,["concessive","temporal"]);
+ assert.equal(r.relations[0].connectiveEvidenceStatus,"verified");
+ assert.equal(r.relations[0].relationType,"causal");
+ assert.equal(r.relations[0].connectiveEvidence.excerpt,"que");
+ assert.ok(r.limitations.some(x=>/no se deducen causalidad/iu.test(x)));
 });
-
-test("preserves all lexical labels for the Spanish homograph que",()=>{
+test("counts human-authored relation provenance separately from synthetic fixtures",()=>{
  const s=snap("Ana dice que Luis canta.");
- const start=s.text.indexOf("que");
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
-  relation(s,{connectiveEvidence:ev(s,start,start+3)})
+ const r=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{annotationOrigin:"human-authored"})
  ]});
- assert.equal(result.relations[0].connectiveCandidateStatus,"exact-lexical-candidate");
- assert.deepEqual(result.relations[0].connectiveCandidateKinds,["complement","relative"]);
+ assert.equal(r.counts.humanAuthoredRelations,1);
+ assert.equal(r.counts.syntheticRelations,0);
 });
 
-test("keeps manual connective annotations when no inventory candidate exists",()=>{
- const s=snap("Ana dice que Luis canta.");
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
-  relation(s,{connectiveEvidence:ev(s,0,3)})
- ]});
- assert.equal(result.relations[0].connectiveCandidateStatus,"no-lexical-candidate");
- assert.deepEqual(result.relations[0].connectiveCandidateKinds,[]);
-});
-
-test("does not require lexical scanning for undetermined language snapshots",()=>{
- const s={...snap("Ana dice que Luis canta."),language:"und"};
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[relation(s)]});
- assert.equal(result.relations[0].connectiveCandidateStatus,"not-supplied");
-});
-
-
-test("distinguishes a partial overlap from an exact lexical candidate",()=>{
- const s=snap("Ana dice porque Luis canta.");
- const start=s.text.indexOf("porque");
- const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
-  relation(s,{connectiveEvidence:ev(s,start,start+3)})
- ]});
- assert.equal(result.relations[0].connectiveCandidateStatus,"overlapping-lexical-candidate");
- assert.deepEqual(result.relations[0].connectiveCandidateKinds,["causal"]);
-});
-
-test("caps annotated clause relations without returning a partial audit",()=>{
- const s=snap("Ana dice que Luis canta.");
- const relations=Array.from({length:100_001},(_,i)=>relation(s,{relationId:"r"+i}));
- assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations}),/100\.000 relaciones/u);
-});
-
-test("preserves context-sensitive connective alternatives across five languages",()=>{
- const cases=[
-  ["en","She left since it rained.","since",["causal","temporal"]],
-  ["es","Llegó mientras yo leía.","mientras",["concessive","temporal"]],
-  ["pt","Ficou enquanto eu lia.","enquanto",["concessive","temporal"]],
-  ["fr","Il part alors que je lis.","alors que",["concessive","temporal"]],
-  ["ja","東京から始まった。","から",["causal","temporal"]]
- ];
- for(const [language,text,cue,kinds] of cases){
-  const s={...snap(text),language};
-  const firstEnd=Math.max(1,s.text.indexOf(" "));
-  const lastSpace=s.text.lastIndexOf(" ");
-  const lastStart=lastSpace>=0?lastSpace+1:s.text.length-1;
-  const fs=[
-   {annotationId:"a",propositionId:"p1",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,0,firstEnd),participants:[],annotationOrigin:"synthetic-test"},
-   {annotationId:"b",propositionId:"p2",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,lastStart,s.text.length),participants:[],annotationOrigin:"synthetic-test"}
-  ];
-  const start=s.text.indexOf(cue);
-  const finding=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
-   relation(s,{connectiveEvidence:ev(s,start,start+cue.length),relationType:"other"})
-  ]}).relations[0];
-  assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate",language);
-  assert.deepEqual(finding.connectiveCandidateKinds,kinds,language);
-  assert.equal(finding.relationType,"other",language);
- }
-});
-
-test("cross-checks one causal cue in each of the 30 target language inventories",()=>{
- const samples=[
-  ["en","because"],["zh","因为"],["es","porque"],["fr","parce que"],["de","weil"],
-  ["ru","потому что"],["ja","ので"],["pt","porque"],["it","perché"],["ar","لأن"],
-  ["ko","왜냐하면"],["nl","omdat"],["hi","क्योंकि"],["bn","কারণ"],["ur","کیونکہ"],
-  ["tr","çünkü"],["pl","ponieważ"],["sv","eftersom"],["fa","چون"],["id","karena"],
-  ["vi","bởi vì"],["el","επειδή"],["he","כי"],["uk","тому що"],["ro","deoarece"],
-  ["cs","protože"],["th","เพราะ"],["da","fordi"],["no","fordi"],["ta","ஏனெனில்"]
- ];
- assert.equal(samples.length,30);
- for(const [language,cue] of samples){
-  const s={...snap("X "+cue+" Y."),language};
-  const fs=[
-   {annotationId:"a",propositionId:"p1",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,0,1),participants:[],annotationOrigin:"synthetic-test"},
-   {annotationId:"b",propositionId:"p2",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,s.text.length-2,s.text.length-1),participants:[],annotationOrigin:"synthetic-test"}
-  ];
-  const start=s.text.indexOf(cue);
-  const finding=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
-   relation(s,{connectiveEvidence:ev(s,start,start+cue.length),relationType:"other"})
-  ]}).relations[0];
-  assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate",language);
-  assert.ok(finding.connectiveCandidateKinds.length>0,language);
-  assert.equal(finding.relationType,"other",language);
- }
+test("rejects relation evidence boundaries that split a supplementary Unicode character",()=>{
+ const s=snap("😀Ana dice que Luis canta."),fs=frames(s);
+ assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,1,s.text.length)})]}),/no coincide exactamente/u);
 });

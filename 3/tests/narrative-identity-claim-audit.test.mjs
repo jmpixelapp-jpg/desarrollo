@@ -30,13 +30,23 @@ test("flags different explicit values as review candidates and preserves both ev
   assert.equal(result.comparedPairCount, 1);
 });
 
-test("treats NFC/case/outer-space equivalent values as equal", () => {
+test("treats NFC and outer-space equivalent values as equal without case folding", () => {
   const result = run([
-    claim("c1", "d1", "30 años", "  ÁRBOL "),
-    claim("c2", "d2", "31 años", "árbol")
+    claim("c1", "d1", "30 años", "  A\u0301RBOL "),
+    claim("c2", "d2", "31 años", "ÁRBOL")
   ]);
   assert.equal(result.conflictCandidates.length, 0);
   assert.equal(result.equalValuePairCount, 1);
+});
+
+test("keeps case-different values as review candidates when locale is unavailable", () => {
+  const result = run([
+    claim("c1", "d1", "30 años", "I"),
+    claim("c2", "d2", "31 años", "ı")
+  ]);
+  assert.equal(result.conflictCandidates.length, 1);
+  assert.equal(result.equalValuePairCount, 0);
+  assert.equal(result.conflictCandidates[0].reviewStatus, "requires-human-review");
 });
 
 test("does not compare ambiguous claims", () => {

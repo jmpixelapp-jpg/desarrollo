@@ -2,7 +2,7 @@ import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import type {PropositionEntityBridgeReport} from "./multilingual-proposition-entity-bridge.js";
 import type {MultilingualDependencyRelationReport} from "./multilingual-dependency-relation-audit.js";
 
-export const MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION="0.3.0" as const;
+export const MULTILINGUAL_ENTITY_DEPENDENCY_BRIDGE_VERSION="0.3.1" as const;
 export interface EntityDependencyLink {
  readonly mentionId:string;readonly entityId:string;readonly propositionId:string;
  readonly participantId:string;readonly dependencyRelationId:string;readonly mentionEvidence:TextEvidence;
@@ -25,6 +25,8 @@ function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&
 function validEvidence(e:TextEvidence,snapshot:DocumentSnapshot):boolean{
  return !!e&&e.projectId===snapshot.projectId&&e.documentId===snapshot.documentId&&e.revision===snapshot.revision&&
   Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=snapshot.text.length&&
+  !(e.start>0&&e.start<snapshot.text.length&&snapshot.text.charCodeAt(e.start-1)>=0xd800&&snapshot.text.charCodeAt(e.start-1)<=0xdbff&&snapshot.text.charCodeAt(e.start)>=0xdc00&&snapshot.text.charCodeAt(e.start)<=0xdfff)&&
+  !(e.end>0&&e.end<snapshot.text.length&&snapshot.text.charCodeAt(e.end-1)>=0xd800&&snapshot.text.charCodeAt(e.end-1)<=0xdbff&&snapshot.text.charCodeAt(e.end)>=0xdc00&&snapshot.text.charCodeAt(e.end)<=0xdfff)&&
   typeof e.excerpt==="string"&&snapshot.text.slice(e.start,e.end)===e.excerpt;
 }
 function key(propositionId:string,evidence:{projectId:string;documentId:string;revision:number;start:number;end:number}):string{
@@ -40,13 +42,13 @@ export function bridgeMultilingualEntityDependencies(input:{
  readonly dependencies:MultilingualDependencyRelationReport;
 }):EntityDependencyBridgeReport{
  const snapshot=input?.snapshot,entities=input?.entities,deps=input?.dependencies;
- if(!snapshot||typeof snapshot.text!=="string"||!entities||!deps||entities.version!=="0.1.0"||deps.version!=="0.1.0")
+ if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!entities||!deps||entities.version!=="0.1.1"||deps.version!=="0.1.0")
   throw new TypeError("Se requieren informes compatibles de entidades y dependencias.");
  if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||
     entities.projectId!==snapshot.projectId||entities.documentId!==snapshot.documentId||entities.revision!==snapshot.revision||
     deps.projectId!==snapshot.projectId||deps.documentId!==snapshot.documentId||deps.revision!==snapshot.revision)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión válidos.");
- if(!Array.isArray(entities.propositionEntityLinks)||!Array.isArray(deps.relations))
+ if(!Array.isArray(entities.propositionEntityLinks)||!Array.isArray(deps.relations)||entities.propositionEntityLinks.length>100_000||deps.relations.length>100_000)
   throw new TypeError("Los informes deben contener listas de menciones y relaciones.");
  const mentionIds=new Set<string>(),relationIds=new Set<string>();
  const mentionGroups=new Map<string,typeof entities.propositionEntityLinks[number][]>();
@@ -91,7 +93,7 @@ export function bridgeMultilingualEntityDependencies(input:{
     annotationOrigins:Object.freeze([mention.annotationOrigin,relation.annotationOrigin])}));
   }
  }
- links.sort((a,b)=>a.mentionId.localeCompare(b.mentionId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));
+ links.sort((a,b)=>(a.mentionId<b.mentionId?-1:a.mentionId>b.mentionId?1:0)||(a.dependencyRelationId<b.dependencyRelationId?-1:a.dependencyRelationId>b.dependencyRelationId?1:0));
  const unmatchedMentionIds=entities.propositionEntityLinks.filter(m=>!matchedMentions.has(m.mentionId)&&!ambiguous.has(m.mentionId)).map(m=>m.mentionId).sort();
  const unmatchedDependencyRelationIds=deps.relations.filter(r=>!matchedRelations.has(r.relationId)).map(r=>r.relationId).sort();
  const syntheticLinks=links.filter(l=>l.annotationOrigins.includes("synthetic-test")).length;

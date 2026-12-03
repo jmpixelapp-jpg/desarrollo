@@ -1,0 +1,243 @@
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
+
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.9.0" as const;
+type InterpreterLanguage="en"|"es"|"pt";
+export type InterpretedPolarity="negative"|"unresolved";
+export interface TextInterpretationFinding {
+ readonly id:string;
+ readonly language:InterpreterLanguage;
+ readonly sentenceEvidence:TextEvidence;
+ readonly negationEvidence:TextEvidence;
+ readonly predicateEvidence?:TextEvidence;
+ readonly polarity:InterpretedPolarity;
+ readonly status:"supported"|"ambiguous"|"insufficient-evidence";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly limitations:readonly string[];
+}
+export interface PredicateCandidateFinding {
+ readonly id:string;
+ readonly language:InterpreterLanguage;
+ readonly sentenceEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly classification:"finite-verb-candidate"|"modal-auxiliary-candidate"|"do-support-auxiliary-candidate";
+ readonly status:"candidate";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly limitations:readonly string[];
+}
+export interface ModalConstructionFinding {
+ readonly id:string;
+ readonly language:InterpreterLanguage;
+ readonly sentenceEvidence:TextEvidence;
+ readonly modalityEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly negationEvidence?:TextEvidence;
+ readonly force:"unresolved";
+ readonly candidateReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];
+ readonly status:"supported";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly limitations:readonly string[];
+}
+export interface PropositionCandidateFinding {
+ readonly id:string;
+ readonly language:InterpreterLanguage;
+ readonly sentenceEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly predicateKind:"lexical-finite-candidate"|"modal-infinitive-candidate"|"do-support-infinitive-candidate"|"unresolved";
+ readonly polarity:"negative"|"unresolved";
+ readonly negationEvidence?:TextEvidence;
+ readonly modalityEvidence?:TextEvidence;
+ readonly modalReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];
+ readonly status:"candidate"|"ambiguous";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly unresolvedRoles:readonly ("subject"|"agent"|"patient"|"object")[];
+ readonly limitations:readonly string[];
+}
+export interface MultilingualTextInterpretationReport {
+ readonly version:typeof MULTILINGUAL_TEXT_INTERPRETER_VERSION;
+ readonly projectId:string;readonly documentId:string;readonly revision:number;
+ readonly language:DocumentSnapshot["language"];
+ readonly findings:readonly TextInterpretationFinding[];
+ readonly modalFindings:readonly ModalConstructionFinding[];
+ readonly predicateCandidates:readonly PredicateCandidateFinding[];
+ readonly propositionCandidates:readonly PropositionCandidateFinding[];
+ readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
+ readonly coverage:"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links";
+ readonly limitations:readonly string[];
+}
+const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
+ en:new Set(["is","are","am","was","were","becomes","became","has","have","had","goes","went","comes","came","sees","saw","says","said","works","worked","writes","wrote","reads","read","likes","liked","wants","wanted","needs","needed","knows","knew","feels","felt","lives","lived","opens","opened","waits","waited","arrives","arrived","helps","helped","leaves","left","speaks","spoke","asks","asked","gives","gave","takes","took","thinks","thought","sleeps","slept","eats","ate","plays","played","calls","called","answers","answered","walks","walked","runs","ran","stays","stayed","moves","moved","tries","tried","found","led","stopped","wound","used","can","could","may","might","must","should"]),
+ es:new Set(["soy","eres","es","somos","son","era","eran","fue","fueron","estoy","está","estan","están","estaba","estaban","voy","vas","va","vamos","van","fui","fue","viene","vienen","vine","vino","vinieron","veo","ves","ve","vemos","ven","hago","hace","hacen","hizo","dicen","dice","dijo","sé","sabe","saben","conoce","conocen","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","ocupaba","entraba","caía","encontró","había","recordaba","queda","acaba","tendrás","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","hay","llueve"]),
+ pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","secavam","misturava","encontrou","tinha","terminava","passa","pode","podem","deve","devem","quer","querem","tem","têm","há","chove"])
+});
+const MODAL:Readonly<Record<InterpreterLanguage,Readonly<Record<string,readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[]>>>>=Object.freeze({
+ en:Object.freeze({can:["possibility","permission"] as const,could:["possibility"] as const,may:["possibility","permission"] as const,might:["possibility"] as const,must:["obligation","epistemic-inference"] as const,should:["obligation"] as const}),
+ es:Object.freeze({puede:["possibility","permission"] as const,pueden:["possibility","permission"] as const,debe:["obligation","epistemic-inference"] as const,deben:["obligation","epistemic-inference"] as const}),
+ pt:Object.freeze({pode:["possibility","permission"] as const,podem:["possibility","permission"] as const,deve:["obligation","epistemic-inference"] as const,devem:["obligation","epistemic-inference"] as const})
+});
+const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
+ en:new Set(["be","have","do","go","come","see","say","appear","work","write","read","like","want","need","know","feel","live","open","wait","arrive","help","leave","make","speak","ask","give","take","think","sleep","eat","play","call","answer","walk","run","stay","move","try"]),
+ es:new Set(["venir","trabajar","leer","salir","llegar","escribir","comer","dormir","hacer","ir","ver","hablar"]),
+ pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"])
+});
+const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
+const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
+const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
+ en:new Set(["not","never"]),
+ es:new Set(["no","nunca","jamás"]),
+ pt:new Set(["não","nunca","jamais"])
+});
+const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
+function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
+ return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});
+}
+function normalize(s:string):string{return s.normalize("NFC").toLocaleLowerCase("und");}
+function words(text:string,offset:number):Array<{value:string;start:number;end:number}>{
+ const out:Array<{value:string;start:number;end:number}>=[];for(const m of text.matchAll(WORD)){const start=offset+(m.index??0);out.push({value:normalize(m[0]),start,end:start+m[0].length});}return out;
+}
+/**
+ * Conservative interpretation rules for simple Spanish/Portuguese clauses.
+ * Lexical inventories are explicit and incomplete; unsupported structures abstain.
+ */
+export function interpretMultilingualText(snapshot:DocumentSnapshot):MultilingualTextInterpretationReport{
+ if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
+  throw new TypeError("Snapshot documental inválido.");
+ if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt")throw new RangeError("La primera regla interpretativa solo admite inglés (en), español (es) y portugués (pt).");
+ const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
+ const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
+ for(const sentence of sentenceSegments){
+  const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
+  for(let i=0;i<tokens.length;i++){
+   const current=tokens[i];if(!current)continue;
+   const modalReadings=Object.hasOwn(MODAL[language],current.value)?MODAL[language][current.value]:undefined;
+   const interveningNegation=tokens[i+1]&&NEGATORS[language].has(tokens[i+1]!.value)?tokens[i+1]:undefined;
+   const modalPredicate=tokens[i+(interveningNegation?2:1)];
+   const modalConstruction=!!(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value));
+   const doSupportPredicate=language==="en"&&DO_SUPPORT.has(current.value)
+    ?tokens[i+1]?.value==="not"?tokens[i+2]:tokens[i+1]
+    :undefined;
+   const doSupportConstruction=!!(doSupportPredicate&&INFINITIVES.en.has(doSupportPredicate.value));
+   if(doSupportConstruction&&doSupportPredicate){
+    predicateCandidates.push(Object.freeze({id:language+":do-support:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,doSupportPredicate.start,doSupportPredicate.end),
+     classification:"do-support-auxiliary-candidate",status:"candidate",ruleId:"ENGLISH_DO_SUPPORT_INFINITIVE_CANDIDATE_V1",
+     explanation:"Se reconoce un auxiliar do/does/did con un infinitivo enumerado; el infinitivo se conserva como candidato de predicado sin inferir estructura argumental.",
+     limitations:Object.freeze(["La regla cubre solo do/does/did seguidos de un infinitivo enumerado, con not opcional entre ambos.","No resuelve preguntas, énfasis, elipsis ni todas las construcciones auxiliares del inglés."])}));
+   }
+   if(VERBS[language].has(current.value)){
+    predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
+     classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",
+     ruleId:modalConstruction?"FINITE_MODAL_AUXILIARY_CANDIDATE_V1":"FINITE_VERB_LEXICON_CANDIDATE_V1",
+     explanation:modalConstruction?"La forma finita coincide con un auxiliar modal reconocido y seguido por un infinitivo enumerado; se conserva como auxiliar candidato, no como predicado léxico de la acción.":"La forma coincide con una entrada del inventario verbal finito inicial; se informa como candidato predicativo, sin atribuir estructura argumental ni significado contextual.",
+     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial y solo cubre inglés, español y portugués; no detectar una forma no demuestra que no exista predicado."])}));
+   }
+   if(modalConstruction){
+    modalFindings.push(Object.freeze({id:language+":modal:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
+     modalityEvidence:evidence(snapshot,current.start,current.end),
+     predicateEvidence:evidence(snapshot,modalPredicate.start,modalPredicate.end),
+     ...(interveningNegation?{negationEvidence:evidence(snapshot,interveningNegation.start,interveningNegation.end)}:{}),
+     force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
+     ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
+     explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo enumerado, inmediato o separado por una única pista negativa admitida. La fuerza exacta permanece sin resolver.",
+     limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
+      "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
+      "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
+   }
+   if(!NEGATORS[language].has(current.value))continue;
+   const next=tokens[i+1];
+   let status:TextInterpretationFinding["status"]="insufficient-evidence",polarity:InterpretedPolarity="unresolved",ruleId="NEGATION_CUE_WITHOUT_VERIFIED_PREDICATE";
+   let explanation="Se detectó una pista negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";
+   let predicateEvidence:TextEvidence|undefined;
+   const discourse=i===0&&snapshot.text.slice(current.end,sentence.end).match(/^\s*[,;:]/u);
+   if(discourse){status="ambiguous";ruleId="NEGATION_POSSIBLE_DISCOURSE_MARKER";explanation="La forma inicial seguida de puntuación puede ser una respuesta discursiva y no negar la proposición.";}
+   else if(next&&VERBS[language].has(next.value)){
+    predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+    const simpleNo=current.value===(language==="es"?"no":language==="pt"?"não":"not");
+    ruleId=language==="en"&&current.value==="not"?"NEGATION_PREVERBAL_NOT_V1":simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
+    explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
+    }else{
+    const previous=tokens[i-1];
+    if(language==="en"&&previous&&DO_SUPPORT.has(previous.value)&&next&&INFINITIVES.en.has(next.value)){
+     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+     ruleId="NEGATION_DO_SUPPORT_NOT_V1";
+     explanation="La partícula not aparece entre un auxiliar do/does/did y un infinitivo enumerado; se conserva evidencia negativa sobre el infinitivo sin inferir estructura sintáctica adicional.";
+    }else if(previous&&Object.hasOwn(MODAL[language],previous.value)&&next&&INFINITIVES[language].has(next.value)){
+     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+     ruleId="NEGATION_POSTMODAL_INFINITIVE_V1";
+     explanation="Una pista negativa enumerada aparece entre un auxiliar modal enumerado y un infinitivo enumerado; se conserva evidencia de la negación local del infinitivo sin decidir la fuerza modal ni su alcance discursivo.";
+    }
+   }
+   findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
+    negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
+    limitations:Object.freeze(["Regla inicial limitada a not/never, do-support not + infinitivo, no/não y nunca/jamás/jamais ante formas finitas enumeradas o entre un auxiliar modal reconocido y un infinitivo enumerado.",
+     "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
+     "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
+     "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
+  }
+ }
+ const sentenceKey=(start:number,end:number)=>start+":"+end;
+ const candidatesBySentence=new Map<string,PredicateCandidateFinding[]>();
+ const modalsBySentence=new Map<string,ModalConstructionFinding[]>();
+ const supportedNegationsBySentence=new Map<string,TextInterpretationFinding[]>();
+ for(const candidate of predicateCandidates){
+  const key=sentenceKey(candidate.sentenceEvidence.start,candidate.sentenceEvidence.end);
+  const group=candidatesBySentence.get(key)??[];group.push(candidate);candidatesBySentence.set(key,group);
+ }
+ for(const modal of modalFindings){
+  const key=sentenceKey(modal.sentenceEvidence.start,modal.sentenceEvidence.end);
+  const group=modalsBySentence.get(key)??[];group.push(modal);modalsBySentence.set(key,group);
+ }
+ for(const finding of findings){
+  if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
+ }
+ const propositionCandidates:PropositionCandidateFinding[]=[];
+ for(const sentence of sentenceSegments){
+  const key=sentenceKey(sentence.start,sentence.end);
+  const sentenceCandidates=candidatesBySentence.get(key)??[];
+  const sentenceModals=modalsBySentence.get(key)??[];
+  const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
+  const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
+  const doSupportAuxiliaries=sentenceCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate");
+  const totalPredicateCandidates=lexical.length+modalAuxiliaries.length+doSupportAuxiliaries.length;
+  const selected=totalPredicateCandidates===1&&lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
+   totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:
+   totalPredicateCandidates===1&&doSupportAuxiliaries.length===1?{evidence:doSupportAuxiliaries[0]!.predicateEvidence,kind:"do-support-infinitive-candidate" as const,auxiliary:undefined}:undefined;
+  if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
+  const ambiguous=!selected;
+  const sentenceNegations=supportedNegationsBySentence.get(key)??[];
+  const linkedNegation=selected&&sentenceNegations.length===1?sentenceNegations[0]:undefined;
+  const multipleNegations=!!selected&&sentenceNegations.length>1;
+  const linkedModal=selected&&sentenceModals.length===1?sentenceModals[0]:undefined;
+  const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;
+  propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,
+   sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:candidateEvidence,
+   predicateKind:selected?.kind??"unresolved",polarity:linkedNegation?"negative":"unresolved",
+   ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),
+   ...(linkedModal?{modalityEvidence:linkedModal.modalityEvidence}:{}),
+   modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous||multipleNegations?"ambiguous":"candidate",
+   ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
+   explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":multipleNegations?"Se detectaron varias pistas negativas compatibles en la misma oración; podrían tener alcances distintos o formar una construcción de concordancia/doble negación, por lo que no se selecciona una sola evidencia ni se calcula polaridad.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
+   unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
+   limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas, homografías y auxiliares fuera del inventario requieren análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
+ }
+ return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
+  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),propositionCandidates:Object.freeze(propositionCandidates),
+  counts:Object.freeze({sentences:sentenceSegments.length,negative:findings.filter(x=>x.status==="supported").length,
+   ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length,
+   predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
+   modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
+   doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
+   propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
+  coverage:"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición enlazados a candidatos verbales, negación simple y construcciones modales en inglés, español y portugués.",
+   "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
+   "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
+   "Los idiomas distintos de inglés, español y portugués se rechazan explícitamente en lugar de fingir cobertura."])});
+}

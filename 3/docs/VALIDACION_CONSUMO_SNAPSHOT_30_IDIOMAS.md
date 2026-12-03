@@ -110,3 +110,50 @@ Por tanto:
 - La prueba acoplada a `1/dist` ya no existe.
 
 **Lectura correcta:** el consumidor Área 3 y los puentes de integración actuales funcionan en este snapshot; la suite unitaria de Área 2 conserva un fallo de expectativa de versión. La adquisición real de Área 1 para los 30 idiomas no queda validada por la suite de Área 3.
+
+## E2E con escritos originales de DATA-30 — 2026-12-02
+
+La auditoría de main encontró un corpus de desarrollo sustancialmente ampliado en Área 2: AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS, registro schema 1.0.0, con **1.940 escritos únicos**, 20 por cada uno de los **97 tags** (600 documentos de tags base y 1.340 de variantes regionales). El registro declara explícitamente assistant-generated-original-project-writing, humanAuthored:false, goldStatus:not-gold y gateEffect:none. Es material original del proyecto útil para integración y regresión, no corpus humano adjudicado ni evidencia de Puerta A superada.
+
+Se añadió tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs. La prueba lee los shards declarados por el registro, selecciona un escrito base de cada uno de los 30 idiomas y ejecuta el recorrido real:
+
+1. Bytes UTF-8 → readTextDocument y segmentTextDocument de Área 1.
+2. buildCanonicalTextDocumentModel v1.0.0, exigiendo reconstrucción exacta y cero unidades sin cubrir.
+3. adaptCanonicalTextDocument de Área 2.
+4. resolveLiteraryDocumentSnapshots de Área 3, verificando proyecto, documento, revisión, código base, texto literal y longitud UTF-16.
+
+La prueba también comprueba que las muestras conservan su clasificación de origen asistido por IA y not-gold; no promueve sus contenidos a evidencia humana. Commit de prueba: 680577e166f0b7d8ee78d34fcc413ec726d99ffb.
+
+**Límites que permanecen:** esta integración consume un documento por cada código base (30/30), no certifica los 20 documentos de cada tag ni ejecuta los 67 tags regionales a través de Área 3. El snapshot local de Área 3 conserva un código base, no un languageTag BCP 47; no se debe descartar ni fingir la identidad regional. La prueba cubre TXT UTF-8 con idioma base suministrado, no detección automática, segmentación lingüística validada, formatos adicionales ni otras codificaciones. La evidencia de corpus del proyecto sigue separada de la revisión de derechos/procedencia y del gold humano. **Puerta A continúa ABIERTA; Fase B continúa BLOQUEADA.** CI de este nuevo test pendiente de ejecución sobre el HEAD que lo incorpora.
+## Auditoría de los 97 tags DATA-30 sin colapsar variantes — 2026-12-02
+
+Se amplió la prueba de integración de corpus para leer los 15 shards declarados por el registro DATA-30 y auditar el inventario completo antes de seleccionar fixtures para Área 3. La regresión exige 1.940 IDs documentales únicos, 97 tags, veinte escritos por tag, 600 documentos de tags base y 1.340 de 67 tags regionales. También comprueba la clasificación de procedencia asistida por IA, `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`, la etiqueta de escritura y la dirección declaradas por cada registro.
+
+El recorrido Área 1→2→3 sigue limitado deliberadamente a un documento por cada uno de los 30 tags base. Ningún registro regional se convierte silenciosamente en un idioma base. Esta auditoría demuestra integridad estructural del inventario del proyecto, no corrección lingüística, autenticidad humana, derechos de terceros ni interpretación validada.
+
+**Contrato regional pendiente:** Área 2 documenta que los tags regionales/script se conservan en metadatos de ingesta, mientras el `DocumentSnapshot` consumido por Área 3 solo expone `language` como código base. El modelo canónico v1.0.0 tampoco declara por sí mismo idioma o tag. Área 3 no debe fabricar `languageTag` a partir de `baseLanguage`, `scriptTag` o heurísticas. Para que las variantes regionales recorran el consumidor sin pérdida se necesita un campo/tag versionado en el DTO upstream y su adaptación explícita; esa modificación pertenece al contrato productor y no se implementa fuera de `3/`.
+
+Prueba ampliada: `tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs`. Commit: `2112d15df8e18bb1410308addbf5feda58c5f0c3`. CI pendiente para este HEAD. Puerta A ABIERTA; Fase B BLOQUEADA.
+### Conciliación contra el registro oficial de alcance 30/97
+
+La prueba ahora lee también `2/data/source-corpus-intake/target-registry.json` y exige que el conjunto exacto de 97 `variantTag` presentes en los escritos coincida con los 97 tags objetivo, sin duplicados, y que cada tag apunte al `baseLanguage` declarado por ese registro. Esto detecta tags ausentes, extras o asignados al idioma base incorrecto; no equivale a validación lingüística de cada variante.
+
+Commit de esta ampliación: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`. Pendiente de CI.
+## Semántica de formas con prefijo compartido en el escáner verbal — 2026-12-03
+
+Se aclaró el comportamiento real del barrido regex: el lookahead conserva coincidencias que comienzan en posiciones solapadas diferentes; cuando varias entradas de la misma clase comienzan exactamente en la misma posición, el orden descendente por longitud hace que se emita solo la forma más larga. Esto evita fragmentar formas flexionadas incluidas junto a formas más cortas (por ejemplo, `es`/`estar`, `fue`/`fueron`), pero no equivale a desambiguación morfológica ni contextual.
+
+Se añadieron regresiones para la selección de formas españolas con prefijo compartido y para dos coincidencias adyacentes chinas en posiciones distintas (`去去`). El comportamiento conserva offsets y evidencia literal. Commits: comentario `851822a4c09a0c04f6e710dd4fef14d408e43305`; pruebas `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`. CI pendiente.
+## Límite de acumulación de candidatos verbales — 2026-12-03
+
+El escáner verbal ahora limita cada análisis a 100.000 candidatos acumulados, además del límite de entrada de 2.000.000 unidades UTF-16. El control se aplica durante cada barrido por clase gramatical, antes de continuar acumulando coincidencias excesivas; al superar el umbral se lanza `RangeError` en lugar de construir una salida potencialmente desproporcionada. Se añadió una regresión con 100.001 coincidencias chinas contiguas.
+
+Este límite protege recursos y no es un umbral lingüístico ni un recorte silencioso: el análisis falla explícitamente si lo supera. Los límites y la semántica superficial del escáner siguen documentados. Commits: implementación `b2b57b8eba6d585bab1790b7bd702ee6f23f1f16`; prueba `1c5ab00f722149a42ab38da734505a205935b44c`. CI pendiente.
+## Límite de fragmentos contextuales del escáner verbal — 2026-12-03
+
+Se detectó que el límite de 100.000 candidatos no acotaba por sí solo la memoria de los fragmentos contextuales: una coincidencia podía copiar una oración de hasta el tamaño completo del snapshot. Ahora cada `contextEvidence` se limita a 512 unidades UTF-16 alrededor de la forma candidata. El nuevo campo `contextEvidenceTruncated` indica si el contexto de oración fue recortado. La evidencia exacta de la forma (`evidence`) permanece sin recortes y los offsets del contexto se ajustan para no partir pares sustitutos.
+
+Se añadieron regresiones con 20.000 coincidencias en una secuencia sin puntuación y con caracteres suplementarios Unicode alrededor de una forma inglesa. Las pruebas exigen que el fragmento contextual sea acotado, contenga la evidencia exacta y pueda reconstruirse desde el snapshot. Este límite es de recursos; no cambia la detección superficial ni aporta desambiguación gramatical. Commits: implementación `a992328fbb707bf24877e95f990b2377225b2d9e`; pruebas `476de5efd6187936f1af6998ec20ca920626112f`. CI pendiente.
+### Corrección de límites UTF-16 en el recorte contextual
+
+En la revisión del recorte se endureció un detalle: ajustar una frontera para evitar dividir un par sustituto podía aumentar el fragmento por encima de 512 unidades. La implementación ahora desplaza las fronteras hacia dentro cuando hace falta y vuelve a comprobar el máximo después del ajuste. Así mantiene simultáneamente el límite estricto y la integridad de pares sustitutos. Commit correctivo: `1fc6f9a27f68870e656b18561bba0e40a75e7128`.

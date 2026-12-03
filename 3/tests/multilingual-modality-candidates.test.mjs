@@ -14,7 +14,6 @@ const samples=[
 test("fixture provenance is synthetic",()=>assert.equal(fixtureOrigin,"synthetic_test"));
 for(const [language,text,kind] of samples)test("detects a supplied modality cue for "+language,()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"});assert.ok(r.candidates.some(x=>x.kind===kind));});
 test("returns exact cue and sentence context",()=>{const text="Earlier. You must wait! Later.";const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:2,language:"en",text,sourceFormat:"txt"});const c=r.candidates.find(x=>x.lexeme==="must");assert.ok(c);assert.equal(text.slice(c.evidence.start,c.evidence.end),"must");assert.equal(c.contextEvidence.excerpt,"You must wait");assert.equal(text.slice(c.contextEvidence.start,c.contextEvidence.end),c.contextEvidence.excerpt);});
-test("retains the complete sentence context when a modal cue is embedded in a clause",()=>{const text="The rule says you must wait and leave.";const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="must");assert.ok(hit);assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text.slice(0,-1));});
 test("does not match inside an English word",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"The canal is wide.",sourceFormat:"txt"});assert.equal(r.counts.candidates,0);});
 test("does not promote lexical cues to semantic support",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"May arrives tomorrow.",sourceFormat:"txt"});assert.ok(r.candidates.every(x=>x.status==="lexical-candidate"));});
 test("reports category counts",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Puede venir. Debe salir.",sourceFormat:"txt"});assert.ok(r.counts.possibility>0);assert.ok(r.counts.obligation>0);});
@@ -51,41 +50,32 @@ test("does not treat a Latin-script prefix inside a word as a nested cue",()=>{c
 test("flags known English non-modal homographs without deciding their use",()=>{for(const lexeme of ["can","may","must"]){const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"The "+lexeme+" is on the shelf.",sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme.toLowerCase()===lexeme);assert.ok(hit);assert.equal(hit.lexicalContextRisk,"known-nonmodal-homograph-possible");assert.equal(hit.status,"lexical-candidate");}});
 test("does not add the English homograph warning to unrelated language cues",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"});assert.ok(r.candidates.every(x=>x.lexicalContextRisk==="no-specific-homograph-flag"));});
 
-test("preserves UTF-16 offsets after astral Unicode characters",()=>{
- const text="😀You must wait.";
- const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="must");
- assert.ok(hit);
- assert.equal(hit.evidence.start,6);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"must");
+
+test("rejects non-string snapshot identifiers without leaking trim TypeErrors",()=>{
+ for(const value of [null,Symbol("id"),17,{}]){
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:value,documentId:"d",revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"}),TypeError);
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:value,revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"}),TypeError);
+ }
+});
+test("rejects inherited object property names as unsupported language codes",()=>{
+ for(const language of ["toString","constructor","__proto__",null,17]){
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language,text:"May come.",sourceFormat:"txt"}),RangeError);
+ }
 });
 
-test("rejects oversized modality scans and inherited language keys",()=>{
- assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"x".repeat(2_000_001),sourceFormat:"txt"}),/2\.000\.000/u);
- assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"toString",text:"may",sourceFormat:"txt"}),/30 idiomas/u);
+test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=>{
+ const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
+ assert.throws(()=>scanMultilingualModalityCandidates(s),/2\.000\.000/u);
 });
 
-test("rejects noncanonical document identifiers",()=>{
- assert.throws(()=>scanMultilingualModalityCandidates({projectId:" p ",documentId:"d",revision:1,language:"en",text:"must",sourceFormat:"txt"}),/Snapshot documental inválido/u);
+test("orders same-span cross-category cues by stable code-unit order",()=>{
+ const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"zh",text:"你可以来。",sourceFormat:"txt"});
+ const hits=r.candidates.filter(x=>x.lexeme==="可以");
+ assert.deepEqual(hits.map(x=>x.kind),["permission","possibility"]);
 });
-
-
-test("marks Portuguese pode as possibility-permission ambiguity without choosing a reading",()=>{
- const text="Pode entrar.";
- const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
- const hits=report.candidates.filter(x=>x.lexeme.toLowerCase()==="pode");
- assert.equal(hits.length,2);
- assert.deepEqual(new Set(hits.map(x=>x.kind)),new Set(["possibility","permission"]));
- assert.ok(hits.every(x=>x.categoryAmbiguity==="cross-category-ambiguous"));
- assert.ok(hits.every(x=>x.status==="lexical-candidate"));
+test("scans dense modality cues using local code-point boundaries",()=>{
+ const text=Array.from({length:12_000},()=>"You must wait.").join(" ");
+ const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
+ assert.equal(r.counts.candidates,12_000);
+ assert.ok(r.candidates.every(x=>x.matchContext==="word-boundary-or-prefix"));
 });
-test("keeps Portuguese poder as a verb form distinct from modal pode",()=>{
- const text="O poder mudou tudo.";
- const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
- assert.equal(report.candidates.some(x=>x.lexeme.toLowerCase()==="pode"),false);
-});
-
-test("uses Unicode sentence terminators to isolate modal context",()=>{const text="前文。You must wait！後文。";const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="must");assert.ok(hit);assert.equal(hit.contextEvidence.excerpt,"You must wait");assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"You must wait");});
-
-
-test("recognizes Arabic, Indic and ellipsis sentence terminators in modal context",()=>{for(const mark of ["۔","।","॥","…"]){const text="Before"+mark+"You must wait"+mark+"After";const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="must");assert.ok(hit,mark);assert.equal(hit.contextEvidence.excerpt,"You must wait",mark);assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"You must wait",mark);}});

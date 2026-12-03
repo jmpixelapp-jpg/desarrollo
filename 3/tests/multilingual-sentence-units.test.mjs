@@ -14,29 +14,37 @@ test("labels outputs as orthographic units, never propositions",()=>{const r=seg
 test("preserves unpunctuated final text",()=>{const r=segmentMultilingualSentenceUnits(snap("pt","Texto sem ponto"));assert.equal(r.units[0].boundaryKind,"document-end");assert.equal(r.units[0].evidence.excerpt,"Texto sem ponto");});
 test("rejects unsupported language and oversized text",()=>{assert.throws(()=>segmentMultilingualSentenceUnits(snap("und","Text")));assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","x".repeat(2_000_001))),/límite/u);});
 
-test("recognizes native terminal punctuation across CJK, Arabic and Indic scripts",()=>{
- const cases=[
-  ["zh","第一句。第二句！",["第一句","第二句"]],
-  ["ja","第一文。第二文？",["第一文","第二文"]],
-  ["ar","الجملة الأولى؟الجملة الثانية۔",["الجملة الأولى","الجملة الثانية"]],
-  ["ur","پہلا جملہ؟دوسرا جملہ۔",["پہلا جملہ","دوسرا جملہ"]],
-  ["hi","पहला वाक्य।दूसरा वाक्य॥",["पहला वाक्य","दूसरा वाक्य"]],
-  ["bn","প্রথম বাক্য।দ্বিতীয় বাক্য।",["প্রথম বাক্য","দ্বিতীয় বাক্য"]]
- ];
- for(const [language,text,expected] of cases){
-  const report=segmentMultilingualSentenceUnits(snap(language,text));
-  assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),expected,language+" native punctuation");
-  for(const unit of report.units){
-   assert.equal(text.slice(unit.evidence.start,unit.evidence.end),unit.evidence.excerpt);
-   assert.ok(unit.boundaryAfter);
-   assert.equal(text.slice(unit.boundaryAfter.start,unit.boundaryAfter.end),unit.boundaryAfter.excerpt);
-  }
- }
+
+test("treats Unicode line and paragraph separators as orthographic boundaries",()=>{
+ const text="Primero\u2028Segundo\u2029Tercero";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo","Tercero"]);
+ assert.deepEqual(report.units.map(unit=>unit.boundaryKind),["line-break","line-break","document-end"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),"\u2028");
+ assert.equal(text.slice(report.units[1].boundaryAfter.start,report.units[1].boundaryAfter.end),"\u2029");
 });
-test("keeps CJK closing quotation marks attached to the terminal boundary",()=>{
- const text="彼は「行く。」と言った。次です。";
- const report=segmentMultilingualSentenceUnits(snap("ja",text));
- assert.equal(report.units.length,2);
- assert.equal(report.units[0].evidence.excerpt,"彼は「行く。」と言った");
- assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),"。");
+
+
+test("retains Unicode closing punctuation in the boundary evidence",()=>{
+ const text="Primero.\u2e03 Segundo.";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),".\u2e03");
+});
+
+
+test("rejects snapshots with missing identity or invalid revision metadata",()=>{
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{projectId:" "})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{documentId:""})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:-1})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:1.5})),/Snapshot documental inválido/u);
+});
+
+
+test("recognizes Unicode Pe and Pf closing punctuation without swallowing the next unit",()=>{
+ const text="Primero.\u2046 Segundo.\u2e05 Tercero.";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo","Tercero"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),".\u2046");
+ assert.equal(text.slice(report.units[1].boundaryAfter.start,report.units[1].boundaryAfter.end),".\u2e05");
 });

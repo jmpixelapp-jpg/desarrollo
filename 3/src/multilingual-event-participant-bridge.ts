@@ -3,7 +3,7 @@ import type {EntityDependencyBridgeReport} from "./multilingual-entity-dependenc
 import type {NarrativeEventEntityLinkReport} from "./narrative-event-entity-linking.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.3.0" as const;
+export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.3.1" as const;
 export interface MultilingualEventParticipantLink {
  readonly eventId:string;readonly eventEvidence:TextEvidence;
  readonly entityId:string;readonly entityKind:string;readonly mentionEvidence:TextEvidence;
@@ -25,8 +25,10 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly counts:Readonly<{links:number;eventEntityLinks:number;entityDependencyLinks:number;unmatchedEventLinks:number;unmatchedDependencyLinks:number;ambiguousLinks:number;syntheticLinks:number;humanAuthoredLinks:number}>;
  readonly limitations:readonly string[];
 }
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
-function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
+function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&!splitsSurrogatePair(s.text,e.start)&&!splitsSurrogatePair(s.text,e.end)&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Joins explicit entity-to-dependency links with narrative event co-occurrence
  * links through the exact same mention and entity ID. Co-occurrence remains
@@ -38,14 +40,22 @@ export function bridgeMultilingualEventsToParticipants(input:{
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
  const snapshot=input?.snapshot,events=input?.eventEntities,deps=input?.entityDependencies;
- if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.1"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
+ if(events.links.length>100_000||deps.links.length>100_000)
+  throw new RangeError("Los informes de enlace superan el límite de 100.000 registros por colección.");
  const projectId=deps.projectId,documentId=deps.documentId,revision=deps.revision;
  const eventReport=events as NarrativeEventEntityLinkReport;
  if(!validId(snapshot.projectId)||!validId(snapshot.documentId)||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||!validId(projectId)||!validId(documentId)||!Number.isSafeInteger(revision)||revision<0||
   snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision||
   eventReport.projectId!==snapshot.projectId||eventReport.documentId!==snapshot.documentId||eventReport.revision!==snapshot.revision)
   throw new TypeError("El informe de dependencias no contiene identidad de snapshot válida.");
+ const dependencyRelationIds=new Set<string>();
+ for(const d of deps.links){
+  if(!d||!validId(d.dependencyRelationId)||dependencyRelationIds.has(d.dependencyRelationId))
+   throw new RangeError("Cada relación de dependencia debe tener un identificador único y canónico.");
+  dependencyRelationIds.add(d.dependencyRelationId);
+ }
  for(const d of deps.links){
   if(!d||!validId(d.mentionId)||!validId(d.entityId)||!validId(d.propositionId)||!validId(d.participantId)||
    !validId(d.dependencyRelationId)||!validId(d.syntacticFunction)||!validId(d.voice)||!validId(d.participantRole)||
@@ -56,13 +66,16 @@ export function bridgeMultilingualEventsToParticipants(input:{
    throw new TypeError("Una relación de dependencia contiene campos o evidencia inválidos.");
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
- const usedDependencies=new Set<number>();
- const dependencyBuckets=new Map<string,number[]>();
+ const eventMentionKeys=new Set<string>();
+ const matchedDependencies=new Set<number>();
+ // Index dependency links by the full exact mention identity once, avoiding a
+ // nested scan of every dependency for every event-entity link.
+ const dependencyIndexes=new Map<string,number[]>();
  for(let j=0;j<deps.links.length;j++){
   const d=deps.links[j]!;
-  const key=JSON.stringify([d.entityId,d.mentionEvidence.projectId,d.mentionEvidence.documentId,
-   d.mentionEvidence.revision,d.mentionEvidence.start,d.mentionEvidence.end,d.mentionEvidence.excerpt]);
-  const bucket=dependencyBuckets.get(key)??[];bucket.push(j);dependencyBuckets.set(key,bucket);
+  const k=JSON.stringify([d.entityId,d.mentionEvidence.projectId,d.mentionEvidence.documentId,d.mentionEvidence.revision,d.mentionEvidence.start,d.mentionEvidence.end,d.mentionEvidence.excerpt]);
+  const group=dependencyIndexes.get(k)??[];
+  group.push(j);dependencyIndexes.set(k,group);
  }
  for(let i=0;i<events.links.length;i++){
   const e=events.links[i]!;
@@ -73,23 +86,27 @@ export function bridgeMultilingualEventsToParticipants(input:{
    e.mentionEvidence.documentId!==documentId||e.mentionEvidence.revision!==revision||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
    throw new RangeError("El enlace narrativo de entidad no corresponde al snapshot o a su evidencia.");
-  const matchKey=JSON.stringify([e.entityId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,
-   e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
+  const eventMentionKey=JSON.stringify([e.eventId,e.entityId,
+   e.eventEvidence.projectId,e.eventEvidence.documentId,e.eventEvidence.revision,e.eventEvidence.start,e.eventEvidence.end,e.eventEvidence.excerpt,
+   e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
+  if(eventMentionKeys.has(eventMentionKey))throw new RangeError("El informe narrativo repite el mismo enlace evento-entidad y evidencia exacta.");
+  eventMentionKeys.add(eventMentionKey);
+  const matchKey=JSON.stringify([e.entityId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
-  const candidates=(dependencyBuckets.get(matchKey)??[]).filter(j=>!usedDependencies.has(j));
+  const candidates=dependencyIndexes.get(matchKey)??[];
   if(candidates.length!==1){unmatchedEvent.push(i);if(candidates.length>1||e.status==="ambiguous")ambiguousEvents.add(e.eventId);continue;}
   const j=candidates[0]!,d=deps.links[j]!;
   // The event report supplies the mention evidence; dependency bridge guarantees exact-span linking.
-  usedDependencies.add(j);
+  matchedDependencies.add(j);
   links.push(Object.freeze({eventId:e.eventId,eventEvidence:Object.freeze({...e.eventEvidence}),entityId:e.entityId,
    entityKind:e.entityKind,mentionEvidence:Object.freeze({...e.mentionEvidence}),propositionId:d.propositionId,
    participantId:d.participantId,dependencyRelationId:d.dependencyRelationId,syntacticFunction:d.syntacticFunction,
    voice:d.voice,participantRole:d.participantRole,participantExpressionStatus:d.participantExpressionStatus,
    eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:e.status,evidenceJoin:"exact-mention-and-entity",
-   annotationOrigins:Object.freeze([e.annotationOrigin,...d.annotationOrigins])}));
+   annotationOrigins:Object.freeze([...new Set([e.annotationOrigin,...d.annotationOrigins])].sort(compareOrdinal))}));
  }
- for(let j=0;j<deps.links.length;j++)if(!usedDependencies.has(j))unmatchedDependency.push(j);
- links.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));
+ for(let j=0;j<deps.links.length;j++)if(!matchedDependencies.has(j))unmatchedDependency.push(j);
+ links.sort((a,b)=>compareOrdinal(a.eventId,b.eventId)||compareOrdinal(a.dependencyRelationId,b.dependencyRelationId));
  const syntheticLinks=links.filter(x=>x.annotationOrigins.includes("synthetic-test")).length;
  const humanAuthoredLinks=links.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
  return Object.freeze({version:MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION,projectId,documentId,revision,links:Object.freeze(links),
@@ -103,6 +120,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    "Cada evidencia de evento, mención y dependencia se vuelve a contrastar literalmente con el snapshot original; esto acredita el span, no la corrección lingüística de la anotación.",
    "La función sintáctica, la voz y el rol semántico permanecen separados y se copian sin reinterpretación.",
    "Los enlaces ambiguos no se elevan a confirmados; las asociaciones no emparejadas se conservan en índices de revisión.",
+   "Una misma relación de participante puede asociarse con varios eventos coocurrentes; el puente no consume globalmente una anotación al crear el primer enlace.",
    "No se infieren correferencia, agencia, causalidad, intención, cronología ni participación no expresada.",
    "Los fixtures sintéticos no son corpus humano ni validación lingüística de los 30 idiomas."])});
 }

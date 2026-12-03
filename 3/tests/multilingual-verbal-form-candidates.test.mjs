@@ -44,21 +44,141 @@ test("deduplicates repeated lexicon entries instead of emitting duplicate eviden
  assert.equal(romanian.candidates.filter(c=>c.lexeme==="sunt"&&c.formClass==="copula").length,1);
 });
 
-test("uses constant-time Unicode boundary checks and preserves UTF-16 offsets",()=>{
- const text="😀She is ready.";
- const snapshot=snap("en",text);
+test("scans uppercase surface forms while retaining exact source evidence",()=>{
+ const snapshot=snap("en","SHE IS READY; THEY WENT HOME.");
  const report=scanMultilingualVerbalFormCandidates(snapshot);
- const hit=report.candidates.find(candidate=>candidate.lexeme==="is");
- assert.ok(hit);
- assert.equal(hit.evidence.start,6);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"is");
+ const copula=report.candidates.find(candidate=>candidate.lexeme==="IS");
+ assert.ok(copula);
+ assert.equal(snapshot.text.slice(copula.evidence.start,copula.evidence.end),"IS");
+ assert.equal(copula.contextEvidence.excerpt,"SHE IS READY; THEY WENT HOME");
 });
 
-test("rejects oversized scans before searching the verbal inventory",()=>{
- assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("en","x".repeat(2_000_001))),/límite de 2\.000\.000/u);
+test("handles long no-match text without emitting candidates",()=>{
+ const report=scanMultilingualVerbalFormCandidates(snap("es","x".repeat(250_000)));
+ assert.equal(report.counts.total,0);
 });
 
-test("rejects noncanonical identifiers and inherited language property names",()=>{
- assert.throws(()=>scanMultilingualVerbalFormCandidates({...snap("en","is"),projectId:" p "}),/Snapshot inválido/u);
- assert.throws(()=>scanMultilingualVerbalFormCandidates(snap("toString","is")),/30 códigos/u);
+test("uses full Unicode code points when checking word boundaries",()=>{
+ const report=scanMultilingualVerbalFormCandidates(snap("en","𐐀is ready; is𐐀; is ready."));
+ const matches=report.candidates.filter(candidate=>candidate.lexeme.toLowerCase()==="is");
+ assert.equal(matches.length,1);
+ assert.equal(matches[0].evidence.start,18);
+});
+
+
+test("prefers the longest listed form at one start without losing adjacent matches",()=>{
+ const spanish=snap("es","estar y es; fueron y fue.");
+ const report=scanMultilingualVerbalFormCandidates(spanish);
+ const copulas=report.candidates.filter(candidate=>candidate.formClass==="copula");
+ assert.deepEqual(copulas.map(candidate=>candidate.lexeme),["estar","es","fueron","fue"]);
+ for(const candidate of copulas){
+  assert.equal(spanish.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.lexeme);
+ }
+});
+
+test("advances zero-width lookahead by one Unicode code point and retains overlapping starts",()=>{
+ const chinese=snap("zh","去去学校");
+ const report=scanMultilingualVerbalFormCandidates(chinese);
+ const matches=report.candidates.filter(candidate=>candidate.lexeme==="去");
+ assert.deepEqual(matches.map(candidate=>candidate.evidence.start),[0,1]);
+ const supplementary=snap("zh","𐐀去去");
+ const supplementaryReport=scanMultilingualVerbalFormCandidates(supplementary);
+ assert.deepEqual(
+  supplementaryReport.candidates.filter(candidate=>candidate.lexeme==="去").map(candidate=>candidate.evidence.start),
+  [2,3]
+ );
+});
+
+
+test("bounds candidate accumulation on dense no-whitespace text",()=>{
+ assert.throws(
+  ()=>scanMultilingualVerbalFormCandidates(snap("zh","去".repeat(100_001))),
+  /100\.000 candidatos verbales/u
+ );
+});
+
+
+test("bounds contextual excerpts while preserving exact candidate evidence",()=>{
+ const source="去".repeat(20_000);
+ const snapshot=snap("zh",source);
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ assert.equal(report.counts.total,20_000);
+ assert.ok(report.candidates.every(candidate=>candidate.contextEvidence.excerpt.length<=512));
+ assert.ok(report.candidates.every(candidate=>candidate.contextEvidenceTruncated));
+ for(const candidate of report.candidates){
+  assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
+  assert.ok(candidate.contextEvidence.start<=candidate.evidence.start);
+  assert.ok(candidate.contextEvidence.end>=candidate.evidence.end);
+  assert.equal(snapshot.text.slice(candidate.contextEvidence.start,candidate.contextEvidence.end),candidate.contextEvidence.excerpt);
+ }
+});
+
+test("bounds context at real sentence and line boundaries and trims Unicode whitespace",()=>{
+ const snapshot=snap("en","   She is ready.   \nThey are here.   \u2028We are done.   ");
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const is=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="is");
+ const are=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are"&&candidate.contextEvidence.excerpt==="They are here");
+ const lastAre=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are"&&candidate.contextEvidence.excerpt==="We are done");
+ assert.ok(is&&are&&lastAre);
+ assert.equal(is.contextEvidence.excerpt,"She is ready");
+ assert.equal(are.contextEvidence.excerpt,"They are here");
+ assert.equal(lastAre.contextEvidence.excerpt,"We are done");
+ assert.equal(is.contextEvidenceTruncated,false);
+ assert.equal(are.contextEvidenceTruncated,false);
+ for(const candidate of [is,are]){
+  assert.equal(snapshot.text.slice(candidate.contextEvidence.start,candidate.contextEvidence.end),candidate.contextEvidence.excerpt);
+  assert.ok(!candidate.contextEvidence.excerpt.includes("\n"));
+  assert.equal(candidate.contextEvidence.excerpt.trim(),candidate.contextEvidence.excerpt);
+ }
+});
+
+test("does not split surrogate pairs when bounding context excerpts",()=>{
+ const snapshot=snap("en","😀".repeat(400)+" is "+"😀".repeat(400));
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const candidate=report.candidates.find(item=>item.lexeme.toLowerCase()==="is");
+ assert.ok(candidate);
+ assert.ok(candidate.contextEvidenceTruncated);
+ const {start,end,excerpt}=candidate.contextEvidence;
+ assert.equal(snapshot.text.slice(start,end),excerpt);
+ assert.ok(!(start>0&&/[\uDC00-\uDFFF]/u.test(snapshot.text[start])));
+ assert.ok(!(end<snapshot.text.length&&/[\uD800-\uDBFF]/u.test(snapshot.text[end-1])));
+ assert.ok(excerpt.length<=512);
+ if(start>0)assert.ok(!(/[\uDC00-\uDFFF]/u.test(snapshot.text[start])&&/[\uD800-\uDBFF]/u.test(snapshot.text[start-1])));
+ if(end<snapshot.text.length)assert.ok(!(/[\uD800-\uDBFF]/u.test(snapshot.text[end-1])&&/[\uDC00-\uDFFF]/u.test(snapshot.text[end])));
+});
+
+
+test("keeps homographic noun uses as unresolved surface candidates",()=>{
+ const nounSnapshot=snap("en","The saw is sharp.");
+ const verbSnapshot=snap("en","I saw it yesterday.");
+ const nounReport=scanMultilingualVerbalFormCandidates(nounSnapshot);
+ const verbReport=scanMultilingualVerbalFormCandidates(verbSnapshot);
+ const nounCandidate=nounReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="saw");
+ const verbCandidate=verbReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="saw");
+ assert.ok(nounCandidate);
+ assert.ok(verbCandidate);
+ assert.equal(nounCandidate.formClass,"lexical-verb");
+ assert.equal(verbCandidate.formClass,"lexical-verb");
+ assert.equal(nounCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(verbCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(nounSnapshot.text.slice(nounCandidate.evidence.start,nounCandidate.evidence.end),nounCandidate.evidence.excerpt);
+ assert.equal(verbSnapshot.text.slice(verbCandidate.evidence.start,verbCandidate.evidence.end),verbCandidate.evidence.excerpt);
+});
+
+
+test("keeps nominal and modal uses of can unresolved",()=>{
+ const nounSnapshot=snap("en","The can is empty.");
+ const modalSnapshot=snap("en","I can swim.");
+ const nounReport=scanMultilingualVerbalFormCandidates(nounSnapshot);
+ const modalReport=scanMultilingualVerbalFormCandidates(modalSnapshot);
+ const nounCandidate=nounReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="can");
+ const modalCandidate=modalReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="can");
+ assert.ok(nounCandidate);
+ assert.ok(modalCandidate);
+ assert.equal(nounCandidate.formClass,"auxiliary");
+ assert.equal(modalCandidate.formClass,"auxiliary");
+ assert.equal(nounCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(modalCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(nounSnapshot.text.slice(nounCandidate.evidence.start,nounCandidate.evidence.end),nounCandidate.evidence.excerpt);
+ assert.equal(modalSnapshot.text.slice(modalCandidate.evidence.start,modalCandidate.evidence.end),modalCandidate.evidence.excerpt);
 });

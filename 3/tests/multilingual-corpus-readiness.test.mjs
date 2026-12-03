@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   assessMultilingualCorpusReadiness,
+  MULTILINGUAL_CORPUS_READINESS_VERSION,
   TARGET_CORPUS_LANGUAGES
 } from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
+
+assert.equal(MULTILINGUAL_CORPUS_READINESS_VERSION, "0.5.1");
 
 // Synthetic control-flow fixtures only. They are never corpus data or acquisition evidence.
 function fixtureHash(value) {
@@ -749,3 +752,41 @@ test("rejects a gold reviewer who is a source owner elsewhere in the multilingua
   assert.equal(spanish.acceptedDocumentCount, 0);
   assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-reviewer-is-source-owner"));
 });
+
+ 
+test("rejects malformed or duplicated gold reviewer references in corpus evidence", () => {
+  const malformed = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, { goldReviewerReferences: ["reviewer-a", "reviewer-b", ""] })]
+  });
+  const duplicate = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, { goldReviewerReferences: ["reviewer-a", "reviewer-a"] })]
+  });
+  for (const report of [malformed, duplicate]) {
+    const spanish = report.languages.find(item => item.language === "es");
+    assert.equal(spanish.acceptedDocumentCount, 0);
+    assert.ok(spanish.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"));
+  }
+});
+
+test("rejects non-string digest values without throwing regex coercion errors", () => {
+  for (const digest of [Symbol("digest"), 42, null, {}]) {
+    const report = assessMultilingualCorpusReadiness({
+      records: [record("es", 0, { sourceSha256: digest })]
+    });
+    const spanish = report.languages.find(item => item.language === "es");
+    assert.ok(spanish.rejectedRecords[0].reasons.includes("source-sha256-invalid"));
+  }
+});
+
+test("reports symbol-valued partition metadata instead of crashing during grouping", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceDocumentId: "shared-doc", partition: Symbol("invalid-partition") }),
+      record("es", 1, { sourceDocumentId: "shared-doc", partition: "development" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const malformed = spanish.rejectedRecords.find(item => item.recordId === "es-record-0");
+  assert.ok(malformed.reasons.includes("partition-invalid"));
+});
+

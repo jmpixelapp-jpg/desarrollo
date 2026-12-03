@@ -134,6 +134,7 @@ export function auditCharacterConsequencePropagation(
     throw new RangeError("impacts debe contener hasta 10.000 elementos.");
   }
   const impacts = new Map<string, CharacterConsequenceImpactInput>();
+  const seenImpactIds = new Set<string>();
   const ambiguousIds = new Set<string>();
   const ranges = new Set<string>();
   const characters = new Set<string>();
@@ -166,9 +167,10 @@ export function auditCharacterConsequencePropagation(
     if (impact.status !== "supported" && impact.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
     }
+    if (seenImpactIds.has(impact.impactId)) throw new RangeError("impactId duplicado, incluso entre registros ambiguos y supported.");
+    seenImpactIds.add(impact.impactId);
     validateEvidence(impact, snapshot);
     if (impact.status === "ambiguous") { excludedAmbiguousImpacts += 1; ambiguousIds.add(impact.impactId); continue; }
-    if (impacts.has(impact.impactId)) throw new RangeError("impactId duplicado.");
     const rangeKey = JSON.stringify([impact.evidence.start, impact.evidence.end]);
     if (ranges.has(rangeKey)) throw new RangeError("La evidencia está duplicada.");
     ranges.add(rangeKey);

@@ -1376,192 +1376,871 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Corrección posterior a la primera ejecución del recorte: cuando el separador aparece inmediatamente antes del conector (p. ej. `Llegó, porque...`), no existe contenido entre la coma y el conector. En ese caso se conserva la frase anterior a la coma como fragmento izquierdo; si sí hay contenido tras el separador, se prefiere ese tramo. Commit `9a538cf2201ccf3cb8de0b4fc18d77653cc873b6`. La regresión detectó y guió este ajuste; CI pendiente.
 
 
-## 2026-12-02 — rendimiento y límites del escáner de negación
+## 2026-12-02 — identificadores sin colisiones en parejas de pistas proposicionales
 
-**Objetivo:** quitar trabajo cuadrático evitable en el cálculo de límites de palabra y acotar recursos de escaneo.
+- El auditor de coocurrencia negación–modalidad construía `pairId` concatenando tres identificadores con `:`. Como los identificadores admiten ese carácter, dos tuplas distintas podían producir la misma cadena.
+- Se sustituyó la concatenación por serialización de tupla con `JSON.stringify([propositionId, negationLinkId, modalityLinkId])`, que conserva los límites de cada componente.
+- Se añadió una regresión que usa un `propositionId` con separador y comprueba unicidad y recuperación de los tres componentes.
+- Commits: implementación `1147d714a2e1e45f095b085384a8776ecfe2cf47`; prueba `1fddb856d68042af787d41d2a7622989b41e221b`.
+- La modificación está en la rama del PR #88. La suite local/remota para estos commits aún no se ha observado; no se declara validación hasta comprobar CI.
 
-**Archivos modificados:**
-- `src/multilingual-negation-candidates.ts`: helpers de punto de código adyacente, comprobación de solapamiento sin arreglo temporal, límite de 2.000.000 unidades UTF-16 y validación de entrada endurecida.
-- `tests/multilingual-negation-candidates.test.mjs`: regresiones de emoji/offset, límite de tamaño e identificadores/códigos inválidos.
-- `docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md`: diseño, alcance y limitaciones.
 
-**Decisiones:** conservar la API y los estados existentes; ninguna forma léxica se eleva a interpretación confirmada. Se usa inspección de puntos de código vecinos para mantener semántica Unicode sin recorrer el prefijo entero en cada coincidencia.
+## 2026-12-02 — indexación de menciones por oración para escalar enlaces evento-entidad
 
-**Pruebas:** se añadieron tres pruebas. No se ejecutaron localmente typecheck, build ni tests; se requiere CI remota. No se declara éxito antes de consultar los checks del commit.
+- El enlazador recorría todas las menciones por cada acontecimiento, aunque la mención ya había sido validada y asignada a una oración de origen. Esto producía comparaciones innecesarias entre oraciones no relacionadas.
+- Se conserva el índice de oración de cada mención validada y se agrupan las menciones por ese índice. Cada acontecimiento consulta únicamente el grupo de su propia oración.
+- Se mantiene la verificación exacta de evidencia, la ambigüedad de identidades solapadas y el estado semántico `not-assessed`; no se cambia la regla de coocurrencia ni se asignan roles.
+- Se añadió una regresión con 250 candidatos de acontecimiento y una mención situada en otra oración, verificando que no se creen enlaces cruzados.
+- Commits: optimización `2aaffe74e5538f43451fa1f33b4a9c874275a193`; prueba `891a16c85527a9f501faa646fdd2670861e985a0`.
+- La validación CI de la nueva tanda queda pendiente de resultado remoto.
 
-**Commits:** código `aa0eff942af5f5538161603d6abd7f01cbbce921`; tests `e1efb1ecfb5feefcf2fba74980807f2bf07eded2`; documentación `eead2aa6c00926a9f59390f76ab9f868b593cba1`.
 
-**Límites:** texto máximo de 2.000.000 unidades UTF-16; el escaneo sigue siendo léxico y multipasada por forma; no detecta alcance ni interpreta negación. Los fixtures son sintéticos.
+## 2026-12-02 — validación de contrato de informes de continuidad de identidad
 
+- El constructor de continuidad ya no consume silenciosamente cualquier objeto con forma aproximada de informe: exige la versión conocida del informe de revisión interdocumental y sus contadores.
+- Recalcula el número de decisiones `same-entity`, `different-entities` y `undetermined` desde los enlaces recibidos, y rechaza contadores ausentes, no enteros o inconsistentes.
+- Se actualizaron los fixtures para construir informes con versión y contadores correctos y se añadieron regresiones para versiones incompatibles y dos formas de contadores alterados.
+- La validación no autentica revisores ni convierte las decisiones humanas declaradas en verdad objetiva; solo garantiza consistencia estructural del contrato consumido.
+- Commits: implementación `389e651c7f6f54234f510e3acade37750f0dfa76`; pruebas `5ad0046d51bc18eafb7a1899edd53c3642698680`.
+- CI de la nueva tanda pendiente; no se declara ejecución local ni remota de la suite.
 
-### Incidencia y corrección detectadas por CI
 
-La primera ejecución de Área 3 falló en typecheck/build porque la sustitución automatizada del archivo dejó las llamadas a `codePointBefore`/`codePointAt` pero no insertó sus definiciones (el ancla de sustitución no coincidió). Se inspeccionó el archivo publicado, se añadieron explícitamente las dos funciones y se publicó el commit `113e997b3907aa85f76d5930857c4348bb5b3e75`. No se declara validación exitosa hasta que finalice la CI posterior a esta corrección.
+## 2026-12-02 — integridad de procedencia en la fusión de contexto pronominal
 
+- Se endureció `narrative-pronoun-context-fusion.ts`: las señales de continuidad, evento y diálogo ya no pueden introducir candidatos que no existan en la referencia pronominal original.
+- Se comprueba que cada informe contextual conserve el conjunto completo de candidatos de la referencia; una omisión no puede convertir silenciosamente un candidato en inexistente.
+- Las menciones co-localizadas deben pertenecer también a los candidatos declarados por el evento, y un participante marcado como coincidencia debe pertenecer a la lista de candidatos del diálogo.
+- Se añadieron regresiones adversariales para inyección de IDs ajenos, omisión de candidatos y discrepancia de participante.
+- La fusión sigue sin resolver correferencia: la convergencia contextual no prueba identidad, y todas las salidas continúan en `not-confirmed`.
+- Commits: implementación `3008287f0f1bd6dc24f4f19a72c6544627925b2c`; pruebas `9630f391fe6dbc12f5ddaccf29ed875696c03b6b`, `544b120f0b1d245a909e359aeeaf6cc8388c33de`.
+- Ejecución de tests y CI de esta tanda pendientes de confirmación.
 
-### Resultados CI confirmados
 
-- Área 3 Literary Analysis Quality workflow 46869724338: SUCCESS; Type-check y build correctos; 2227 pruebas aprobadas, 0 fallidas.
-- Área 2→3 workflow 46869724255: SUCCESS; typecheck/build de Áreas 2 y 3, suite de Área 2, auditoría QA y suite de Área 3; 16 pruebas de integración aprobadas, 0 fallidas.
-- Workflow global 1→2→3 46869724249: FAILURE por una prueba de Área 1 que importa el export inexistente `DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS` desde `1/dist/language-evidence-candidates.js`. En ese mismo workflow, Área 3 pasó 2227/2227 y las pruebas de integración cruzada pasaron 23/23. No se modificó la carpeta 1.
-- Resultado de esta tarea: cambio del escáner de negación validado en Área 3 y en integración Área 2→3. La puerta global sigue afectada por la incidencia ajena de Área 1.
+## 2026-12-02 — aislamiento de procedencia en contexto descriptivo pronominal
 
+- Se corrigió `narrative-pronoun-descriptive-context.ts`: la evidencia de perfil histórico asociada a una mención descriptiva debe pertenecer al mismo proyecto que el snapshot donde aparece la mención y el pronombre.
+- Antes se validaban los campos y offsets estructurales del perfil, pero se aceptaba un `projectId` ajeno. Ahora se rechaza esa mezcla de procedencias.
+- Se añadió una regresión adversarial que inyecta evidencia de perfil de otro proyecto y verifica el rechazo.
+- La corrección no afirma que el perfil histórico haya sido autenticado contra su documento de origen: ese documento puede no formar parte de los snapshots suministrados. La relación descriptiva sigue siendo contexto candidato, no correferencia confirmada.
+- Commits: implementación `dd04f9449c4c54be1dd3c2817b19f2184c366a84`; prueba `f0a518dda02d67e1beff08a4b2748903c1614fa7`.
+- Ejecución local y CI remota de esta tanda pendientes de confirmación.
 
-## 2026-12-02 — variantes tipográficas de negación
 
-- Se amplió el inventario inglés con `n’t` y el francés con `n’` para reconocer el apóstrofo tipográfico U+2019, frecuente en prosa editorial.
-- El clítico inglés sigue marcado como forma interna de palabra; la elisión francesa se declara prefijo reconocido. No se interpreta el alcance semántico.
-- Pruebas nuevas para ambas formas, verificando fragmento y offsets UTF-16 exactos.
-- Commits: implementación `090e8f2942401cf335d2cb44730751c444594f8c`; pruebas `f1298287880f0ddb26cfc8f294444f282a4b8b17`; documentación `ee76dde81f0ed78f5b2abcf1a0f99ae69347111a`.
-- CI pendiente; no declarar la ampliación validada hasta observar los checks.
+## 2026-12-02 — indexación y límite de expansión del contexto descriptivo pronominal
 
+- Se eliminó el filtrado completo de todas las menciones descriptivas para cada pronombre. Las menciones se ordenan una vez por posición textual y cada pronombre localiza el prefijo anterior mediante búsqueda binaria.
+- El informe ahora mantiene un orden textual determinista aunque el productor entregue las menciones desordenadas.
+- Se añadió un límite explícito de 250.000 enlaces de contexto expandidos para impedir que una combinación grande de referencias pronominales y descripciones produzca informes desmesurados.
+- Se añadieron regresiones para el orden textual y el límite de expansión.
+- La mejora conserva la semántica existente: se exponen todas las menciones descriptivas anteriores dentro del mismo snapshot, sin afirmar que sean antecedentes válidos ni que compartan referente. El límite restringe el tamaño de salida, no la ambigüedad lingüística.
+- Commits: optimización `f7b91bf43a15e724cbf0407436097c2f28fef3c0`; pruebas `c2d7032bc3295e6881698cda10782f8aeec4d36b`, `52af19e5d4fbf3166a6e7a8f411efc7b3b3f0419`.
+- Ejecución local y CI remota pendientes de confirmación.
 
-### Incidencia CI — clasificación del prefijo francés U+2019
+- Ajuste adicional: el desempate de menciones con los mismos offsets usa comparación ordinal de IDs, no reglas regionales de `localeCompare`, para mantener el orden reproducible entre entornos.
+- Commit de determinismo: `ffde4685008da70524940d34ebeabe2ef9c74982`.
 
-La CI encontró que el lexema francés `n’` era detectado pero recibía `word-internal-context-required`; la prueba exige `word-boundary-or-prefix`. Resultado del primer intento: 2228/2229. Se corrigió la clasificación de prefijos declarados para incluir las dos variantes francesas `n'` y `n’`, commit `0345974c53c5d6ca1cdbdd205944fb4a87e93bd6`. CI de la corrección pendiente.
 
+## 2026-12-02 — validación escalable de rangos de antecedentes pronominales
 
-### CI final de la ampliación tipográfica
+- El adaptador comprobaba cada aparición candidata contra todas las anteriores para detectar rangos solapados. Con miles de candidatos para un pronombre, ese control podía crecer cuadráticamente.
+- Se sustituyó por una validación de intervalos ordenados: conserva los candidatos en su orden original, ordena una lista auxiliar de rangos y detecta solapamientos en una pasada.
+- Se añadió una regresión para garantizar que el orden de candidatos no cambie y que los rangos solapados sigan siendo rechazados.
+- No se añade compatibilidad gramatical inferida: género, número, persona y función sintáctica siguen sin evaluarse hasta disponer de anotaciones morfológicas explícitas y reglas revisadas por idioma.
+- Commits: implementación `b631af9d1a7ba33c8098b4f14be08e18e30ac57b`; prueba `476bf113d1faf1c81cc9b0345aa7023d866fe219`.
+- Ejecución local y CI remota pendientes de confirmación.
 
-- Workflow Área 3 46870318365: **SUCCESS**, Type-check y build; 2229/2229 pruebas, 0 fallos.
-- Workflow Área 2→3 46870318917: **SUCCESS**, typecheck/build de Áreas 2 y 3, pruebas de Área 2, auditoría QA, pruebas de Área 3 e integración real 16/16.
-- Se confirma que la corrección francesa U+2019 pasó la suite. Los resultados siguen siendo validación técnica con fixtures sintéticos, no validación lingüística humana de 30 idiomas.
 
+## 2026-12-02 — límite agregado de candidatos de antecedentes pronominales
 
+- El adaptador ya limitaba a 5.000 los candidatos por referencia y a 5.000 las referencias por respuesta, pero esos dos límites permitían una carga teórica de hasta 25 millones de candidatos.
+- Se añadió un preconteo de candidatos antes de adaptar hallazgos y un máximo agregado de 100.000 candidatos por respuesta. Se rechaza la expansión antes de construir parcialmente el informe.
+- La comprobación no reordena ni filtra candidatos y no modifica su interpretación lingüística; es un límite de seguridad de recursos del contrato.
+- Se añadió una regresión con 21 hallazgos de 5.000 posiciones de candidato para comprobar el rechazo agregado.
+- Commits: implementación `6a2e2f8395fad9ab775cb1988ed1befccf020eeb`; prueba `6e581d3c616271070bc62fb481599d5dd06bdfa7`.
+- Ejecución local y CI remota pendientes de confirmación.
 
-## 2026-12-02 — optimización paralela de formas verbales, modalidad y fragmentos
 
-**Formas verbales:** se reemplazó `Array.from(text.slice(0, offset))` por lectura de puntos de código adyacentes, preservando offsets UTF-16. Se añadió validación de IDs canónicos, clave propia de idioma y pruebas de emoji, límite de texto y entradas inválidas.
+## 2026-12-02 — barrido eficiente de solapamientos entre menciones de entidades
 
-**Modalidad:** se aplicó la misma mejora de límites Unicode, validación de IDs y lenguaje, y límite de 2.000.000 unidades. Se añadieron pruebas de offset UTF-16, tamaño máximo e identificadores/códigos no válidos.
+- Se sustituyó la comparación por pares de todas las menciones (O(n²)) en `narrative-event-entity-linking.ts` por un barrido de intervalos ordenados por inicio y fin.
+- El barrido conserva la regla anterior: dos menciones de entidades distintas que se solapan se marcan como conflicto; los intervalos adyacentes, bajo semántica de rangos semiabiertos, no se consideran solapados.
+- Los registros ya marcados se retiran del conjunto activo, evitando volver a recorrerlos en cada comparación. La salida continúa señalando como ambiguos todos los enlaces afectados y no asigna roles semánticos.
+- Se añadieron regresiones para solapamientos anidados/encadenados y para rangos adyacentes.
+- Commits: implementación `8ee9ad70b5afe023efa7b6b2fed0926b6bdf6686`; pruebas `d8835d863cdfe34e040b8723b8ffc89dcd22e40c`.
+- Ejecución local y CI remota pendientes de confirmación.
 
-**Fragmentos:** la asignación de conectores a unidades dejó de recorrer todos los conectores por cada unidad; usa un cursor sobre listas ordenadas por offset. Se añadió prueba con 300 unidades y 300 conectores.
 
-**Commits:** verbal `5227589b2900b4b9ed75d90842e917923a7b9684`; test verbal `76751508f6de65ee623fe86b040a0d84c852ff32`; modalidad `e5c763b5473d9f19c7e15e6443d98219b9de5a10`; test modalidad `68ea7f971720028548510da916a519b65b4fc6b0`; cursor `b81eb12c3e7d019ae09d8cb2f3667a0ac86c9328`; test `b8b5156af150b49c0cf4b91502e7a000df4cd6ff`.
+## 2026-12-02 — reutilización segura de participantes en eventos coocurrentes
 
-**Validación:** CI aún en curso; los resultados se registrarán tras su finalización. Los cambios no elevan los resultados a interpretación semántica confirmada.
+- Se corrigió multilingual-event-participant-bridge.ts: una relación explícita de participante ya no se consume globalmente al enlazar el primer evento.
+- Una misma mención y relación de dependencia pueden respaldar asociaciones candidatas con varios eventos coocurrentes del mismo snapshot. Cada asociación sigue marcada como same-sentence-cooccurrence y no se interpreta como participación semántica confirmada.
+- Se mantiene el rechazo conservador cuando más de una relación de dependencia coincide con la misma entidad y el mismo span: no se elige arbitrariamente un participante.
+- El índice de relaciones de dependencia no emparejadas ahora indica si una relación no fue utilizada por ningún evento, no si ya fue reutilizada por otro evento.
+- Se añadieron regresiones para reutilización en dos eventos y para conservar la ambigüedad ante dos relaciones coincidentes.
+- Commits: implementación ae4a7543ca9a8cd3b00af9ab2b2f727b918588cd; pruebas 86ba65436f812ed1d0e1d24297f39de3845796c5.
+- Pruebas locales no ejecutadas; CI remota pendiente de verificación.
 
 
-### CI de la tanda paralela de optimización
+## 2026-12-02 — indexación de uniones exactas evento-participante
 
-- Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46871189044](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189044), commit `d68f6ec590e16a3868f3c66fbce3aae41dabcc28`. Type-check/build y suite **2236/2236**, 0 fallos.
-- La suite aprobada incluye las optimizaciones de formas verbales, modalidad y asignación lineal de conectores a unidades.
-- Integración Área 2→3 workflow [46871189027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189027): typecheck/build de Áreas 2 y 3 correctos; las suites de integración continúan ejecutándose al registrar esta nota.
-- La prueba de estrés de fragmentos contiene 300 unidades y 300 conectores; CI de Área 3 la incluye y pasó.
+- El puente evento-participante comparaba cada enlace evento-entidad contra toda la lista de relaciones de dependencia. Se reemplazó el doble recorrido por un índice de relaciones construido una vez con la identidad completa de entidad y evidencia (proyecto, documento, revisión, offsets y excerpt).
+- El lookup conserva la regla conservadora: solo una coincidencia exacta produce enlace; cero coincidencias queda sin emparejar y varias coincidencias siguen ambiguas. La misma relación puede respaldar eventos distintos sin ser consumida globalmente.
+- Se añadió una regresión con 400 menciones/relaciones distintas para comprobar que no hay cruces entre entidades y que todos los enlaces se conservan.
+- La mejora optimiza el emparejamiento estructural; no añade análisis gramatical, semántico ni validación lingüística.
+- Commits: implementación cb8c7ed05741a4bac3da20e3abded9041606458f; prueba 9d798688ee2fa6ffa00ae5abec5b485dc3481018.
+- Pruebas locales no ejecutadas; CI remota pendiente de confirmación.
 
 
-### Integración confirmada de la tanda paralela
+## 2026-12-02 — reanudación de auditoría de prioridad y evidencia en HEAD f8fefbf9
 
-- Área 2→3: **SUCCESS**, workflow [46871189027](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189027). Typecheck/build de Áreas 2 y 3, suite Área 2, auditoría del corpus QA original (30 idiomas / 97 variantes), suite Área 3 e integración real **16/16**, 0 fallos.
-- Área 3 aislada: **SUCCESS**, workflow [46871189044](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871189044), **2236/2236** tests, 0 fallos.
-- El resultado valida técnicamente la tanda en Área 3 y su integración con Área 2. No es una validación lingüística humana del contenido de los 30 idiomas.
+- Se releyó el estado del PR #88 y la directriz de prioridad de Área 3. El HEAD actual de la rama es `f8fefbf9f53e9b096d46b7bfc23853912e28332c`; el PR sigue abierto, en borrador y sin integrar.
+- La revisión de `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`, `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md` y `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` confirma que las 97 variantes siguen en `NOT_REQUESTED`: 0 creadores identificados, 0 encargos acreditados, 0 originales recibidos, 0 derechos revisados, 0 hashes verificados y 0 paquetes READY_OFFLINE. El mínimo operativo documentado es 291 documentos originales, todavía 0 recibidos.
+- Por la directriz vigente, la Fase B de interpretación profunda no puede declararse habilitada mientras la Puerta A de adquisición siga abierta. Los módulos de candidatos verbales, marcos, dependencias y continuidad narrativa son infraestructura de análisis/anotación; sus fixtures sintéticos no sustituyen corpus originales ni gold humano.
+- La última ejecución de CI de Área 3 que se inspeccionó (workflow `46868073350`, HEAD `c0ee1b8f87689e59eb6d026c28b6dbb4b6deb51c`) aprobó 2.282/2.282 pruebas. Ese SHA es anterior al HEAD actual, por lo que no se atribuye ese resultado a `f8fefbf9`. No se encontraron ejecuciones de workflow asociadas exactamente al HEAD actual durante esta auditoría; su validación queda pendiente.
+- La carpeta 3 no modifica Área 1/2 ni declara que ha adquirido corpus. El siguiente bloqueo operativo está fuera de esta carpeta: designar responsables de encargos, localizar creadores por variante, formalizar derechos y recibir originales en custodia privada mediante el intake de Área 1. Área 3 podrá verificar los DTO/evidencias resultantes cuando existan.
+- No se cambia ningún estado de idioma o variante. Puerta A: ABIERTA; Fase B: BLOQUEADA. Esta entrada registra auditoría y límites, no implementación lingüística nueva.
 
 
-### Índice de intervalos para referencias pronominales en diálogo
+## 2026-12-02 — reducción de recorridos del inventario verbal superficial
 
-- El puente pronombre-diálogo reemplaza el filtro completo de turnos por referencia por un árbol de intervalos centrado, reduciendo la búsqueda de turnos que contienen cada pronombre y manteniendo el orden de salida.
-- Se conserva la semántica conservadora: contención textual no confirma identidad del hablante ni autoría del pronombre.
-- Prueba de estrés añadida: 1.200 turnos y 1.200 referencias, con verificación de emparejamiento individual.
-- Commits: índice `df1a0912e2d41795d1604b0ac7628e92c6eab55a`; prueba `d3ce06373a73cd5b6b10cf089924ff4bfe148b90`.
-- CI de esta ampliación pendiente.
+- Se optimizó `multilingual-verbal-form-candidates.ts`: en lugar de recorrer el documento una vez por cada forma del inventario, ahora se agrupan las formas por clase (cópula, auxiliar, verbo léxico) y se realiza un barrido regex por clase.
+- La búsqueda usa lookahead para conservar coincidencias que comienzan en posiciones solapadas; mantiene la comprobación de límites de palabra para escrituras segmentadas por espacios y la búsqueda de subcadenas declarada para zh/ja/th.
+- Se sustituyeron copias del prefijo/sufijo completo por lectura puntual de puntos de código Unicode al comprobar límites, evitando trabajo cuadrático accidental en documentos largos con muchas coincidencias.
+- Se añadieron regresiones para formas en mayúsculas con evidencia exacta y para texto largo sin coincidencias.
+- Commits: agrupación de barridos `17d95ca52dafaaf1da7eba2e2a755e4b6a3f94c4`; pruebas `6c84e727af298eee4ce83ee4afb668d9cfa50fb6`; límites Unicode `f14a6cdaf869474a141198a21c86e003a3cee604`.
+- No se ejecutaron pruebas locales en esta sesión; la CI del nuevo HEAD queda pendiente. La optimización no amplía el inventario, no reconoce flexión productiva ni convierte coincidencias superficiales en predicados. La cobertura de comprensión y el gold humano siguen sin acreditarse.
 
+- Se añadió además una regresión con letras suplementarias Unicode (pares sustitutos UTF-16) a ambos lados de una forma candidata; solo se admite la coincidencia delimitada correctamente. Commit de prueba: `57bc47953d2013c96c32507d1a8dc891a0fbc986`.
 
-### CI del índice de contención pronombre-diálogo
+## 2026-12-02 — E2E de preservación del corpus DATA-30 a través de Áreas 1→2→3
 
-- Área 3: **SUCCESS**, workflow [46871554519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871554519), typecheck/build y suite **2237/2237**, 0 fallos.
-- Integración Área 2→3: **SUCCESS**, workflow [46871554445](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46871554445), typecheck/build de ambas áreas, suite Área 2, auditoría QA original 30 idiomas/97 variantes, suite Área 3 e integración **16/16**, 0 fallos.
-- El test nuevo de estrés (1.200 turnos y 1.200 referencias) pasó en la suite de Área 3. La búsqueda indexada preserva el orden de turnos y la etiqueta `not-confirmed`.
-- La integración de esta tanda queda técnicamente aprobada; la validación semántica humana de referentes y diálogos sigue pendiente.
+- Reauditoría de los contratos upstream actuales: Área 1 expone el modelo canónico v1.0.0; Área 2 mantiene el adaptador de modelo canónico v1.0.0. En main, DATA-30 declara 1.940 escritos originales asistidos por IA, veinte por cada uno de 97 tags (600 base y 1.340 regionales). El registro marca explícitamente humanAuthored=false, goldStatus=not-gold y gateEffect=none.
+- Se añadió tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs. Lee los shards declarados por el registro, selecciona un texto real del proyecto por cada código base y recorre bytes UTF-8 → lector/segmentador/modelo canónico de Área 1 → adaptador canónico de Área 2 → resolver de snapshots de Área 3.
+- La regresión exige reconstrucción exacta, cero unidades UTF-16 sin cubrir, identidad documental/revisión conservada, código base correcto y texto literal idéntico después del recorrido. También verifica que la procedencia de cada fixture siga clasificada como asistida por IA y no gold.
+- No se ejecutaron pruebas localmente. La CI del nuevo test queda pendiente para el HEAD actualizado; no se atribuye aprobación anticipada.
+- Límite: la integración cubre un documento por código base (30/30), no todos los documentos ni las 67 variantes regionales a través de Área 3. El snapshot actual de Área 3 solo conserva el código base, no el tag BCP 47. TXT UTF-8 e idioma suministrado no prueban detección automática ni cobertura de otros formatos/codificaciones.
+- Estado de puertas sin cambios: Puerta A ABIERTA y Fase B BLOQUEADA. Los escritos del proyecto son útiles para pruebas de integración, pero no son corpus humano gold ni sustituyen procedencia/revisión independientes.
+- Commits: prueba 680577e166f0b7d8ee78d34fcc413ec726d99ffb; documentación de consumo 2a05c7aadee3b8853e079345f34ee005673f75d0.
+## 2026-12-02 — auditoría exhaustiva de tags DATA-30 y límite de variantes regionales
 
+- Se amplió la prueba `tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs` para recorrer los 15 shards del registro DATA-30 y auditar los 1.940 documentos: IDs únicos, 97 tags, 20 escritos por tag, 600 documentos base, 1.340 regionales, procedencia, clasificación no-gold, ausencia declarada de contenido de terceros, escritura y dirección.
+- La regresión exige que los 67 tags regionales sigan siendo distintos de los 30 códigos base; el selector de fixtures de integración solo admite `variantTag === baseLanguage`. No permite etiquetar silenciosamente una muestra regional como si fuera base.
+- Se confirmó el límite del contrato: el modelo canónico v1.0.0 no declara idioma/tag; el adaptador de Área 2 recibe un `language` base aportado por quien llama; el `DocumentSnapshot` de Área 3 solo expone `language`. No se inventa `languageTag` ni se infiere desde script o texto. El paso regional requiere un campo explícito y versionado en el DTO productor/adaptador, fuera del alcance de modificación de esta carpeta.
+- Documentación de límite actualizada en `docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md`. Commits: prueba `2112d15df8e18bb1410308addbf5feda58c5f0c3`; documento `06cb3927b2b4e1c65a5fc00b15d7ff5624eac604`.
+- La prueba no se ejecutó localmente. CI de este HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+### Conciliación de DATA-30 con el registro objetivo 30/97
 
-### Índice de menciones por oración en enlaces evento-entidad
+- La regresión de inventario ahora lee también `2/data/source-corpus-intake/target-registry.json`: exige 97 tags objetivo únicos, igualdad exacta entre tags objetivo y tags del corpus, y correspondencia de cada `variantTag` con el `baseLanguage` autorizado para ese tag. Se verificó que el registro está presente también en la rama del PR.
+- Commit de prueba: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`; registro documental: `74c3a40c223bf0c4b4d1bbc300ff8ab0d1fdff48`. La suite no se ejecutó localmente; CI del HEAD final pendiente.
+## 2026-12-03 — precisión del escáner de formas con prefijos compartidos
 
-- Se eliminó la búsqueda lineal de oración por mención y el cruce completo eventos × menciones.
-- Oraciones ordenadas una vez; asignación de mención mediante búsqueda binaria; menciones agrupadas por índice de oración; cada evento procesa solo su grupo.
-- Se conserva el orden de salida y la semántica de coaparición candidata; no se deducen roles, causalidad ni correferencia.
-- Prueba de estrés: 600 oraciones y 600 menciones; exige al menos 500 enlaces producidos por el analizador.
-- Commits: optimización `8ecfa6e606475b1914775e7eab29440cbfdfebd4`; uso del índice de oración validado `9ebb6f47ae906bdacbbe4707bd3bbc89ec469a95`; prueba `dbd95925a518e93547eca0d1d9bc7e8b1aabbf0c`.
-- CI pendiente.
+- Se auditó el regex agrupado del escáner verbal y se precisó su contrato: el lookahead conserva inicios solapados en posiciones diferentes; para alternativas que comienzan en el mismo índice, el orden por longitud emite la forma más larga. La documentación previa del comentario no distinguía esos dos casos.
+- Se añadieron pruebas con `es/estar` y `fue/fueron` para confirmar selección de la forma más larga y preservación de formas adyacentes; otra prueba china exige dos coincidencias `去` en offsets consecutivos dentro de `去去学校`.
+- No se amplió el inventario ni se afirma análisis morfológico: sigue siendo selección de superficie y no predicado. Commits: `851822a4c09a0c04f6e710dd4fef14d408e43305`, `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`, documentación `342bd563160ebb3ea8dd61447598058b62b6fd99`.
+- Pruebas no ejecutadas localmente; CI pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+## 2026-12-03 — límite explícito de acumulación del escáner verbal
 
+- Se añadió `MAX_VERBAL_FORM_CANDIDATES = 100_000` al escáner de formas verbales. Cada barrido recibe el presupuesto restante y falla con `RangeError` al excederlo, antes de continuar acumulando resultados densos. El límite de entrada de 2.000.000 unidades UTF-16 se mantiene.
+- Se añadió una regresión de estrés con 100.001 apariciones contiguas del candidato chino `去`; exige fallo explícito y evita truncar resultados silenciosamente. El umbral es protección de recursos, no una medida de calidad lingüística.
+- Commits: implementación `b2b57b8eba6d585bab1790b7bd702ee6f23f1f16`; prueba `1c5ab00f722149a42ab38da734505a205935b44c`; documentación `2e3d15a5178955e193271dee200e51588509b216`. No se ejecutó localmente; CI pendiente.
+## 2026-12-03 — acotación de evidencia contextual del escáner verbal
 
-### Validación CI de enlaces evento-entidad indexados
+- Se encontró un riesgo de memoria que no quedaba cubierto por el máximo de 100.000 candidatos: muchas coincidencias podían copiar repetidamente una oración enorme en `contextEvidence`.
+- Cada fragmento contextual queda ahora limitado a 512 unidades UTF-16. `contextEvidenceTruncated` informa si se recortó el contexto; `evidence` conserva la forma exacta sin recortes. Los límites del fragmento se ajustan para no dividir pares sustitutos Unicode.
+- Se añadieron regresiones con 20.000 candidatos en texto chino sin puntuación y con pares sustitutos alrededor de una coincidencia inglesa. Se verifica tamaño máximo, inclusión de la evidencia, reconstrucción literal y límites Unicode.
+- Commits: implementación `a992328fbb707bf24877e95f990b2377225b2d9e`; pruebas `476de5efd6187936f1af6998ec20ca920626112f`; documentación `2d967667635a3a65c0d446e75779440792c74fbb`. CI pendiente; no se declaran pruebas ejecutadas.
+- Revisión adicional del recorte: se corrigió el ajuste de fronteras UTF-16 para que evitar un par sustituto partido nunca amplíe el contexto por encima de 512 unidades. Las fronteras se desplazan hacia dentro y se vuelve a verificar el máximo. Commit correctivo `1fc6f9a27f68870e656b18561bba0e40a75e7128`; aclaración documental `596a3398bf1c66c3659a0478948fe9276d7e3047`.
 
-- Área 3 Literary Analysis Quality: **SUCCESS**, workflow [46872163237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163237), typecheck/build y suite **2238/2238**, 0 fallos.
-- Integración Área 2→3: **SUCCESS**, workflow [46872163440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872163440), typecheck/build de ambas áreas, suite Área 2, auditoría del corpus QA (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
-- La prueba de 600 oraciones/menciones quedó incluida en la suite aprobada. La optimización mejora el indexado de evidencias; no equivale a comprensión semántica ni valida por sí misma la calidad de anotaciones.
+## 2026-12-03 — regresión de homografía nominal/verbal sin promoción a predicado
 
+- Se contrastaron dos usos de la misma forma inglesa `saw`: sustantivo en «The saw is sharp» y verbo en «I saw it yesterday».
+- Ambos permanecen como coincidencias del inventario `lexical-verb` con estado `surface-form-candidate-not-predicate`. La clase del inventario no se presenta como función gramatical contextual y no se incorpora una heurística que desambigüe sin evidencia.
+- Se añadió una regresión sintética que verifica ambos contextos y la literalidad de sus spans UTF-16. La documentación explicita que esto prueba abstención del detector, no desambiguación lingüística ni cobertura multilingüe.
+- No se ejecutaron pruebas localmente. CI del nuevo HEAD pendiente; Puerta A ABIERTA y Fase B BLOQUEADA.
 
-### Indexación de vínculos verbo-fragmento y verbo-marco
 
-- `multilingual-verb-fragment-linker.ts`: los candidatos verbales se ordenan una vez; cada fragmento usa búsqueda binaria para localizar candidatos que empiezan en su rango y confirma la contención exacta.
-- `multilingual-verb-frame-bridge.ts`: árbol de intervalos para consultar candidatos verbales solapados con spans predicativos anotados; conserva todos los solapamientos y su clasificación original.
-- Pruebas de estrés: 400 oraciones / hipótesis de fragmento y 500 anotaciones predicativas.
-- Commits: fragmentos `b51e46dbe48e22755353bfbf62bcd5e624300f65`; test fragmentos `c3e7603ebe00d9cc4d1844eac5c3bb49e19531dd`; árbol verbo-marco `2503db168b50f718e326d1fdb6f94a83feb6912e`; limpieza `f28c7def2ad02742a9e3df4af8f6ba5507a5ab22`; test verbo-marco `a5e32904bbe971145a72e559bf1ae475452bc395`.
-- CI pendiente.
-- Alcance: alineación geométrica de evidencias; no prueba que una forma sea predicado ni que una hipótesis sea cláusula sintáctica.
+## 2026-12-03 — segundo contraste de homografía para abstención contextual
 
+- Se añadió `can` en «The can is empty» y «I can swim»: las dos coincidencias permanecen como candidatas `auxiliary` y ninguna se promueve a predicado.
+- Se conserva evidencia literal UTF-16 en ambos contextos. La prueba no incorpora reglas de desambiguación ni extrapola el resultado a otros idiomas.
+- Se actualizó la documentación para describir la suite sin mantener un recuento de pruebas obsoleto.
+- No se ejecutaron pruebas localmente; CI del HEAD final pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### CI de indexación de vínculos verbales
 
-- Área 3: **SUCCESS**, workflow [46872593478](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593478), typecheck/build y suite **2240/2240**, 0 fallos.
-- Integración Área 2→3: **SUCCESS**, workflow [46872593479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46872593479), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
-- Las nuevas pruebas de 400 fragmentos y 500 anotaciones predicativas pasaron. Se valida la integridad técnica de la indexación, no la corrección semántica de los marcos ni la comprensión humana.
+## 2026-12-03 — corrección de asignación base para variantes noruegas
 
+- La auditoría cruzada de los 157 textos redactados con el catálogo objetivo 30/97 encontró cuatro registros regionales (`nb`, `nb-NO`, `nn`, `nn-NO`) cuyo campo `language` contenía `nb`/`nn`, aunque el catálogo Área 3 los agrupa bajo el idioma base `no`. Los tags de variante estaban bien conservados; el campo base no.
+- Se corrigieron los cuatro registros para mantener `variantTag` exacto y asignar `language: "no"`. Se endureció la regresión para consultar el mapa oficial `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, en lugar de inferir el idioma base por el prefijo textual del tag.
+- Se corrigió la documentación que afirmaba que `nb` y `nn` eran códigos base propios en este catálogo. La corrección alinea los fixtures con el contrato 30 idiomas / 97 variantes; no valida dialectos ni convierte estos textos asistidos en corpus humano.
+- Resultado de la auditoría estática previa a la corrección: 157 documentos, 157 IDs únicos, 97/97 tags presentes, pero solo 65/67 tags regionales estaban correctamente contados como regionales por el campo base; los dos tags sin guion `nb` y `nn` habían quedado falsamente clasificados como idiomas base. Tras la corrección esperada: 90 documentos base (3 por idioma) y 67 documentos regionales (1 por variante).
+- Pruebas no ejecutadas en esta sesión; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### Indexación de alcances proposicionales
 
-- Se reemplazó el cruce completo candidatos léxicos × alcances explícitos por un árbol de intervalos centrado.
-- Se conservan todos los alcances solapados, la clasificación contenido/límite y el orden original; no se fuerza una proposición única.
-- Prueba de estrés añadida: 800 proposiciones y 800 pistas de negación, con comprobación de cero pérdidas y cero falsos enlaces entre tramos adyacentes.
-- Commits: índice `52f42520e15a935c727bd8dc7cc38f9d7f39e653`; test `c84dca0f2f40c862f3cb58f4af98f9b137356585`.
-- CI pendiente. Alcance técnico: indexación de evidencias, no interpretación semántica de operadores.
+## 2026-12-03 — endurecimiento de la regresión regional completa
 
+- La revisión posterior a la corrección noruega detectó que el bloque de pruebas de `regional-expansion-47.jsonl` todavía infería el idioma base con `variantTag.split("-")[0]`. Esa regla vuelve a fallar para `nb` y `nn`, aunque el bloque de 20 variantes ya consulta el catálogo oficial.
+- Se sustituyó también esa inferencia en el bloque de 47 variantes por `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, evitando una regresión futura del mismo defecto. Se añadió además una aserción explícita de autoría asistida en el bloque regional de 20 textos.
+- No se cambiaron datos en esta tanda. La corrección afecta a la calidad de la prueba y mantiene separadas las etiquetas regionales de la clasificación por idioma base.
+- Pruebas no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### CI de indexación de alcances proposicionales
 
-- Área 3: **SUCCESS**, workflow [46873037468](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037468), typecheck/build y suite **2241/2241**, 0 fallos.
-- Integración Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), typecheck/build de ambas áreas, suite Área 2, auditoría QA original (30 idiomas / 97 variantes), suite Área 3 e integración **16/16**, 0 fallos.
-- Prueba nueva de 800 proposiciones/800 pistas aprobada. El índice conserva asociaciones geométricas y no interpreta alcance semántico.
-- La integración transversal 1→2→3 del mismo commit está ejecutándose; no se declara aprobada todavía.
+## 2026-12-03 — regresión transversal de los cuatro conjuntos de textos
 
+- La auditoría conjunta de `corpus.jsonl`, `expansion-60.jsonl`, `regional-expansion-20.jsonl` y `regional-expansion-47.jsonl` confirmó 157 registros, 157 IDs únicos, 30 idiomas base con tres textos cada uno, 67 tags regionales distintos y presencia de los 97 tags del catálogo.
+- Se añadió una prueba transversal que verifica esos invariantes en conjunto: unicidad global de IDs, recuento 90/67, tres textos por idioma base, exactamente un fixture por tag regional, correspondencia con el catálogo oficial, y que ningún registro se promocione a corpus real ni se atribuya a terceros o a traducción de otra semilla.
+- La prueba complementa, no reemplaza, las pruebas individuales de cada conjunto. Los textos siguen siendo material redactado y no revisado; este control no demuestra autenticidad dialectal, adquisición real ni comprensión lingüística.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### Integración transversal completa confirmada
 
-- Área 1→2→3: **SUCCESS**, workflow [46873037533](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037533). Compilación independiente de las tres áreas, auditoría de los 30 paquetes lingüísticos, muestras base originales en 30 idiomas, ingestión de recursos locales en Área 2, ejecución de borradores sintéticos en 30 idiomas, suites de las tres áreas y pruebas reales de integración **23/23**, 0 fallos.
-- Área 2→3: **SUCCESS**, workflow [46873037569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037569), integración **16/16**, 0 fallos.
-- Área 3 aislada: **SUCCESS**, workflow [46873037468](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873037468), suite **2241/2241**, 0 fallos.
-- La verificación con borradores sintéticos demuestra funcionamiento del recorrido técnico en 30 idiomas; no equivale a corpus humano, comprensión general ni validación de calidad lingüística.
+## 2026-12-03 — aislamiento inmutable de listas en el adaptador de evidencia
 
+- La revisión del adaptador JSONL de Área 1 detectó que `Object.freeze` sobre cada registro no protegía las listas anidadas `scripts`, `goldBaseLanguages` y `goldReviewerReferences`: el adaptador conservaba las referencias del objeto productor.
+- Se corrigió el mapeo para copiar y congelar esas listas cuando son arrays. Los valores malformados no se normalizan ni se convierten en evidencia válida; continúan disponibles para el rechazo del readiness.
+- Se añadió una regresión que modifica las listas originales tras adaptar el lote y comprueba que el DTO consumido permanece estable y que sus listas no admiten mutación.
+- No se alteran estados de derechos, privacidad, gold, origen ni adquisición. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### Optimización del grafo de cláusulas
 
-- Se eliminó el filtrado completo de todas las relaciones por cada componente fuertemente conexa.
-- Ahora se asigna cada nodo a su componente y se agrupan las aristas internas en una sola pasada, preservando ciclos y sus relationId.
-- Kosaraju sigue siendo iterativo, sin riesgo de desbordamiento de pila por recursión en documentos largos.
-- Prueba de estrés: cadena de 1.200 proposiciones y 1.199 relaciones; CI pendiente.
-- Commits: optimización `421a0bc5752bddc4444779a3f30c62acea506ec2`; test `bdff9c0108a93d994f188447e04a1324b2f1144a`.
-- El análisis sigue siendo topológico sobre relaciones anotadas; no interpreta jerarquía discursiva ni significado.
+## 2026-12-03 — aislamiento del alcance de manifiestos y contenedores de salida
 
+- Se amplió la regresión de inmutabilidad del adaptador para cubrir el otro límite de confianza: el mapa de 30 idiomas y sus listas de tags se copian desde el manifiesto, y las colecciones de salida quedan congeladas.
+- La prueba muta los arrays de manifiesto después de adaptar el lote y verifica que el alcance consumido por Área 3 no cambia; también comprueba que no se pueden alterar el mapa, sus listas ni la colección de registros devuelta.
+- Esto cierra las referencias mutables retenidas en el adaptador para las estructuras de arrays/objetos de este DTO. No autentica los manifiestos ni verifica hashes/archivos: eso sigue siendo responsabilidad del productor y de la auditoría de bytes.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### Índice de uniones evento-participante
 
-- El puente evento-participante ya no recorre todas las dependencias para cada enlace narrativo.
-- Indexa las dependencias por entityId y evidencia exacta de mención (proyecto, documento, revisión, offsets y excerpt).
-- Conserva uniones únicas, casos ambiguos, dependencias consumidas y enlaces no emparejados.
-- Prueba de estrés añadida: 1.200 eventos/menciones y 1.200 anotaciones de dependencia.
-- Commits: índice `a49b895df5068c7dcedb83ed2f5b94414c3384db`; limpieza `dcfc2848f48e895d01f07316451f3381a92decdf`; test `b47311fee740a66f1948b7bd3e9cc952fd183c79`.
-- CI de esta tanda pendiente. El puente sigue uniendo anotaciones explícitas: no interpreta roles ni descubre participantes.
+## 2026-12-03 — regresión de rechazo de evidencia anidada malformada
 
+- Se verificó el contrato entre adaptador y readiness con listas anidadas que contienen tipos y valores inválidos. El adaptador las copia y congela sin corregirlas ni descartarlas; el evaluador posterior debe rechazarlas con motivos específicos de escritura, idioma base y revisores gold.
+- La prueba comprueba el flujo completo: el DTO malformado no se convierte en evidencia válida por el mapeo tipado, y el registro aporta cero documentos aceptados.
+- No se añadió verificación criptográfica en Área 3: el contrato vigente reserva la apertura de originales y la comprobación de bytes al productor/inspección independiente, sin duplicar RUNTIME/DATA ni alterar otras áreas.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### CI de la unión evento-participante
 
-- Área 3 aislada: **SUCCESS**, workflow [46874171254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874171254), type-check/build y suite **2243/2243**, 0 fallos.
-- La nueva prueba de 1.200 uniones exactas pasó. Se corrigió el fixture para que el snapshot contuviera el texto sintético completo y se comprobó la correspondencia por eventId, respetando el orden lexicográfico del informe.
-- Integración Área 2→3 y transversal 1→2→3 del mismo commit siguen en ejecución; no se declaran aprobadas aún.
+## 2026-12-03 — coherencia de idioma y variante en admisión lingüística
 
+- Se detectó que el evaluador de admisión verificaba el responseId y la unanimidad de las revisiones, pero no contrastaba el idioma/tag de cada revisión con el registro que se pretende admitir.
+- Se añadió el bloqueo `review-language-or-variant-mismatch` cuando cualquier revisión válida del lote declara otro idioma base o variante. La comprobación se aplica incluso cuando las dos revisiones coinciden entre sí.
+- Se añadieron regresiones para el desajuste de idioma y de variante; ambos casos deben permanecer bloqueados y nunca marcarse como admitidos.
+- Esta validación no autentica las identidades, los bytes ni el consentimiento: sigue evaluando declaraciones estructuradas. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
 
-### Confirmación de CI posterior a la corrección de la prueba de estrés
 
-- Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
-- Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
-- La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+## 2026-12-03 — validación calendárica estricta de marcas UTC
+
+- Se detectó que `Date.parse` acepta y normaliza algunas fechas imposibles, como el 30 de febrero, aunque el formato ISO aparente sea correcto.
+- Los evaluadores de revisión lingüística y autorización ahora comparan la serialización UTC parseada con sus componentes originales normalizados solo en precisión fraccionaria. Fechas imposibles, horas fuera de rango y días inexistentes quedan rechazados.
+- Se añadieron regresiones para fechas de autorización y revisión no válidas. Se mantienen las formas UTC existentes y no se aceptan offsets locales.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — orden temporal e independencia de autorización
+
+- La auditoría conjunta de revisión lingüística y admisión detectó que una autorización podía preceder o coincidir con las revisiones, y que una adjudicación podía aparecer antes de las revisiones primarias. Se añadió orden temporal estricto: la adjudicación debe ser posterior a ambas revisiones y la autorización posterior a todas las revisiones incluidas.
+- Se simplificó la comprobación de independencia de la autoridad: debe ser distinta del autor, de los dos revisores y del adjudicador cuando exista. Se elimina una condición redundante basada en el contador de revisores.
+- Se añadieron regresiones para marcas temporales anteriores e iguales. Los evaluadores siguen siendo puertas de decisión declarativa; no escriben un ledger, no autentican personas y nunca marcan por sí mismos un documento como admitido.
+- Se documentó el flujo y sus límites en docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — progreso explícito del escáner verbal con lookahead
+
+- Auditoría del núcleo COMPRENSIÓN-30 detectó que RegExp.exec con una expresión global de lookahead de longitud cero deja lastIndex en la misma posición. El bucle de scanOccurrences podía no terminar al encontrar la primera forma verbal.
+- Se corrigió el avance explícito en un punto de código Unicode por iteración, preservando los inicios solapados y evitando avanzar al interior de un par sustituto UTF-16.
+- Se reforzó la regresión de chino para comprobar dos formas contiguas y el mismo caso precedido por un carácter suplementario.
+- La corrección elimina un bloqueo de ejecución del detector; no amplía su léxico ni convierte coincidencias superficiales en predicados.
+- Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — solapamientos encadenados de menciones de entidad
+
+- La auditoría del barrido de intervalos detectó que, al hallar el primer conflicto, el algoritmo retiraba del conjunto activo las menciones ya marcadas y omitía insertar la mención actual. En una cadena A–B–C, donde B solapa con A y C pero A y C no se solapan, C podía quedar falsamente como enlace candidato.
+- Se corrigió el barrido para conservar todos los intervalos activos hasta su expiración y marcar las menciones no resueltas una sola vez. La detección mantiene coste acotado por el número de menciones, sin comparar todos los pares.
+- Nueva regresión: A [0,10], B [5,14], C [11,20]; los extremos no se solapan, pero las tres menciones deben quedar ambiguas por la cadena que forma B.
+- La corrección solo afecta a conflictos de rangos de menciones; no infiere correferencia, identidad ni roles semánticos.
+- Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — indexación de marcadores temporales narrativos
+
+- Se agruparon las señales temporales por oración en una sola pasada, evitando volver a filtrar la lista global para cada marcador.
+- Se cachea por oración la lista de acontecimientos anteriores y su lista inmutable de IDs candidatos. Varios marcadores de la misma oración comparten esa evidencia local, sin cambiar la regla conservadora que los deja unresolved.
+- Se sustituyó el plegado de mayúsculas dependiente de la configuración regional del entorno por `toLowerCase()` después de normalización NFC, para que la clasificación de marcadores no cambie según el locale del servidor.
+- La regresión de marcadores competidores verifica que ambos resultados siguen ambiguos y comparten una lista de referencias congelada.
+- Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — extracción literal y barrido lineal de marcadores narrativos
+
+- `findTerms` ahora escapa cada entrada del léxico antes de compilar la expresión regular. Así los términos se interpretan como texto literal y no como sintaxis accidental de regex.
+- La eliminación de marcadores temporales contenidos dejó de comparar cada coincidencia con todas las demás. Como `findTerms` ya ordena por inicio ascendente y longitud descendente, se usa un máximo de fin y el inicio más temprano para detectar contención estricta en un barrido lineal.
+- Se añadieron regresiones para el marcador chino anidado `与此同时`/`同时` (solo se conserva la forma más larga) y 300 ocurrencias temporales inglesas con offsets literales.
+- Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — orden determinista del inventario verbal independiente del locale
+
+- La auditoría detectó dos desempates con `localeCompare` en el escáner verbal: el orden de alternativas de igual longitud y el orden de clases cuando varias etiquetas comparten el mismo span podían depender del locale del entorno.
+- Se sustituyeron por comparación ordinal explícita de cadenas. La prioridad de mayor longitud y el orden primario por offsets permanecen sin cambios.
+- Esto elimina una fuente de variación entre servidores; no modifica el inventario, no añade reglas lingüísticas y no convierte candidatos superficiales en predicados.
+- Commit de implementación: `2a6afbae8c86c5d114caa981d883b22419973830`. Pruebas y CI aún pendientes de ejecución/confirmación; no se declara validación.
+
+
+## 2026-12-03 — orden estable en auditoría de operadores y puente verbal
+
+- La revisión de los informes de alcance proposicional y alineación verbal encontró desempates con `localeCompare`, que podían variar según la configuración regional del runtime.
+- Se sustituyeron por comparadores ordinales explícitos en la ordenación final de parejas negación-modalidad y enlaces candidato-marco. Los criterios principales por posición textual se conservan.
+- La salida queda más reproducible entre entornos; no se infiere alcance semántico ni se promueven coincidencias léxicas a predicados.
+- Commits: operador `4c612b63139f2d37ee8811a610f0ad6ca94dcff7`; puente verbal `80e8afbaefe74ecc061232f70a506387b74eb6e7`. CI y pruebas del nuevo HEAD pendientes; no se declara validación.
+
+
+## 2026-12-03 — orden canónico de identificadores sin enlace en puente verbal
+
+- Los enlaces ya se ordenaban por posición y por identificadores, pero las listas de candidatos y anotaciones sin enlace conservaban el orden de entrada. Dos ejecuciones con las mismas evidencias y distinto orden de anotaciones podían producir informes estructuralmente distintos.
+- Se ordenan ambas listas de identificadores con comparación ordinal explícita, sin alterar detección, alineación ni criterios lingüísticos.
+- Se añade regresión que invierte el orden de anotaciones y exige listas de no enlazados idénticas y canónicas.
+- La corrección mejora reproducibilidad del informe; no valida predicados ni aporta evidencia lingüística humana. Prueba añadida, pero no ejecutada; CI pendiente.
+
+
+## 2026-12-03 — orden canónico de candidatos en fusión pronominal
+
+- La fusión contextual preservaba el orden recibido por la lista upstream de candidatos. Como ese orden no tiene contrato de ranking, podía alterar la representación del informe entre entradas equivalentes.
+- Se normaliza el orden de IDs de candidatos con comparación ordinal antes de construir las señales fusionadas. Las pertenencias a continuidad, eventos y diálogo siguen validándose contra el conjunto original, sin añadir ni eliminar candidatos.
+- Se añade regresión que invierte simultáneamente el orden de candidatos de referencia y continuidad y exige resultados fusionados idénticos.
+- Esto aporta reproducibilidad, no resuelve correferencia ni confirma identidades. Prueba añadida pero no ejecutada; CI pendiente.
+
+## 2026-12-03 — orden canónico de hallazgos en fusión pronominal
+
+- Se detectó que el informe conservaba el orden recibido de las referencias, aunque no existe contrato de ranking para esos hallazgos. La misma evidencia podía producir el mismo contenido en distinto orden según el upstream.
+- La fusión ahora valida las referencias y procesa una copia ordenada ordinalmente por `findingId`; no muta las entradas ni cambia candidatos, señales o estados de resolución.
+- Se añadió una prueba de regresión que permuta conjuntamente referencias e informes contextuales y exige informes idénticos, con orden canónico de hallazgos.
+- Limitación: esto mejora reproducibilidad del informe; no resuelve correferencia ni confirma identidades. Las señales siguen dependiendo de anotaciones upstream.
+
+## 2026-12-03 — desempate ordinal en enlaces de pistas proposicionales
+
+- Se eliminó la dependencia de `localeCompare` en el orden final de enlaces proposicionales: los desempates usan comparación ordinal explícita de propositionId, kind y linkId, además del inicio y fin de evidencia.
+- Se añadió una regresión que invierte el orden de alcances solapados y exige el mismo informe de combinaciones y conteos.
+- Esto solo estabiliza la serialización; no convierte la coincidencia geométrica en alcance sintáctico o semántico.
+
+## 2026-12-03 — orden reproducible en puentes de contexto pronominal
+
+- Se canonicalizó el orden de referencias por `findingId` y de candidatos por `entityId` en los puentes pronominales de eventos y diálogo.
+- Los identificadores de eventos y turnos asociados también se emiten en orden ordinal estable, sin depender del orden de llegada de los informes upstream.
+- Se añadieron pruebas de permutación de referencias, candidatos, eventos y enlaces para comprobar informes idénticos.
+- La normalización solo afecta al orden de salida: no cambia señales, no infiere roles y no confirma correferencia.
+
+
+
+## 2026-12-03 — orden canónico de participantes en el puente verbal
+
+- La auditoría detectó que el puente verbal copiaba los participantes de cada anotación en el orden recibido. Como el contrato no define ese orden como ranking, entradas equivalentes podían generar enlaces serializados distintos.
+- Ahora se ordenan copias de los participantes por `participantId` antes de construir cada enlace; las anotaciones de entrada no se mutan y se mantienen intactos roles, estados y evidencias.
+- Se añadió una regresión que invierte el orden de participantes, exige enlaces idénticos y comprueba que el array original permanece sin cambios.
+- La modificación estabiliza la salida y no valida la corrección lingüística de los roles. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — orden canónico en auditoría de marcos predicativos
+
+- La auditoría de marcos predicativos conservaba el orden de llegada tanto de las anotaciones como de los participantes. Entradas equivalentes podían producir informes diferentes aunque los IDs, spans y etiquetas fueran idénticos.
+- Ahora se ordenan copias de participantes por `participantId` y los hallazgos por `annotationId`; no se mutan las anotaciones recibidas ni se altera el conteo de roles.
+- Se añadió una regresión que permuta anotaciones y participantes, compara los informes completos y verifica que los arrays de entrada mantienen su orden original.
+- Es una mejora de reproducibilidad del auditor estructural, no una validación de que los roles asignados sean lingüísticamente correctos. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — bloqueo de métricas con gold todavía pendiente
+
+- La auditoría del evaluador detectó un caso de contaminación de métricas: una unidad podía estar marcada como analizada mientras su revisión gold seguía pendiente, y aun así aceptar predicciones. Al no existir gold adjudicado para esa unidad, las predicciones positivas podían contarse falsamente como falsos positivos.
+- El evaluador ahora rechaza cualquier predicción asociada a una unidad cuyo `goldReviewStatus` no sea `adjudicated`, antes de acumular métricas. Las unidades pendientes sin predicciones siguen apareciendo como pendientes y no se puntúan.
+- Se añadió una regresión que intenta puntuar una predicción contra gold pendiente y exige rechazo explícito.
+- Esta protección evita métricas prematuras; no valida hashes, revisores ni calidad lingüística. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — evaluación protegida frente a gold pendiente y locale del servidor
+
+- Se cerró un error de validez: el evaluador ya no puntúa hallazgos contra unidades cuya revisión gold sigue pendiente, evitando convertir ausencia temporal de gold en falsos positivos.
+- En la misma auditoría se eliminó `localeCompare` del orden final de métricas por idioma y fenómeno. El informe usa comparación ordinal explícita, por lo que el orden no depende del locale del servidor.
+- Se añadieron regresiones para rechazar predicciones con gold pendiente y para exigir informes idénticos al permutar registros y unidades, además del orden ordinal esperado.
+- Estas protecciones no autentican la revisión ni amplían la cobertura lingüística. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.
+
+
+
+## 2026-12-03 — vinculación de anotaciones gold con sus revisores adjudicadores
+
+- La auditoría del evaluador detectó que una anotación gold podía declarar dos revisores distintos de los revisores adjudicadores declarados por su unidad. El evaluador aceptaba ambos conjuntos por separado y podía puntuar gold cuya atribución de revisión no correspondía a la unidad evaluada.
+- Ahora cada anotación gold debe declarar exactamente el mismo conjunto de revisores que su unidad adjudicada; el orden de las referencias no afecta la comparación.
+- Se actualizaron los fixtures para usar referencias coherentes y se añadieron regresiones para rechazar revisores ajenos y aceptar el mismo conjunto en orden invertido.
+- Esta validación asegura consistencia entre declaraciones; no autentica identidades ni sustituye un ledger de revisión verificable. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.
+
+## 2026-12-03 — rechazo de referencias de revisor duplicadas
+
+- La validación anterior comprobaba que cada unidad y anotación gold incluyera al menos dos revisores distintos, pero permitía repetir una misma referencia dentro del array (por ejemplo, `[A, A, B]`). Aunque el conjunto tenía dos miembros, la lista declarada no era una representación íntegra y limpia de las adjudicaciones.
+- Ahora ambas listas exigen simultáneamente un mínimo de dos referencias distintas y unicidad de todos sus elementos. La comprobación de coincidencia entre gold y unidad se mantiene sin depender del orden.
+- Se añadieron regresiones independientes para duplicados en la unidad y en la anotación gold.
+- Las pruebas se añadieron al repositorio, pero no se ejecutaron en este entorno. Esta corrección refuerza la integridad de metadatos; no autentica revisores ni valida la calidad lingüística del gold.
+
+## 2026-12-03 — rechazo de estados de predicción desconocidos
+
+- Se detectó que la interfaz TypeScript limitaba `status` a cuatro valores, pero el evaluador no repetía esa validación en tiempo de ejecución. Un consumidor JavaScript o un dato externo malformado podía enviar otro literal; el hallazgo atravesaba la validación y no entraba en ninguna rama de conteo, desapareciendo silenciosamente del informe.
+- El evaluador ahora acepta explícitamente solo `supported`, `candidate`, `ambiguous` e `insufficient-evidence`; cualquier otro estado se rechaza como predicción inválida.
+- Se añadió una regresión que inyecta un estado desconocido y exige rechazo, en vez de permitir una omisión silenciosa.
+- Prueba añadida pero no ejecutada localmente. La corrección valida el contrato de entrada; no prueba calidad semántica ni desempeño del sistema.
+
+## 2026-12-03 — validación defensiva de entradas de anotación
+
+- La auditoría detectó que los bucles de anotaciones gold y predicciones accedían a propiedades antes de comprobar que cada elemento fuera un objeto. Un `null` o valor primitivo podía provocar un error de acceso accidental en lugar del rechazo controlado del contrato.
+- Ahora ambos recorridos verifican explícitamente la forma del elemento antes de leer sus campos y emiten errores de validación propios para gold y predicciones malformados.
+- Se añadieron dos regresiones: entrada gold nula y predicción nula.
+- Pruebas añadidas pero no ejecutadas localmente. Es una mejora de robustez de entrada, no una validación de interpretación lingüística.
+
+## 2026-12-03 — límite explícito para unidades de evaluación
+
+- El evaluador ya limitaba documentos y anotaciones, pero no el número de unidades. Una entrada podía contener una cantidad arbitraria de unidades y forzar recorrido, almacenamiento y agregación sin respetar los límites de tamaño del contrato.
+- Se añadió `MAX_MULTILINGUAL_EVALUATION_UNITS = 500_000` y el rechazo ocurre en la validación inicial, antes de iterar las unidades.
+- Se añadió una regresión con una lista por encima del límite.
+- La prueba está añadida, no ejecutada localmente; la protección limita el tamaño de entrada y no acredita calidad lingüística.
+
+## 2026-12-03 — validación de tipo en hashes del manifiesto
+
+- La revisión del readiness detectó que las expresiones regulares de SHA-256 recibían directamente valores externos. En JavaScript, un valor no textual como `Symbol` puede lanzar una excepción al coercionarse, interrumpiendo el informe completo en vez de marcar el registro como inválido.
+- Se centralizó la comprobación en `validHash`, que exige primero un string y después valida el formato hexadecimal de 64 caracteres. Se aplica tanto a la validación individual como a las comprobaciones de duplicados entre idiomas y documentos.
+- Se añadió una regresión con `Symbol`, número, `null` y objeto como digest.
+- La prueba está añadida pero no ejecutada localmente. Esta protección mejora la robustez del manifiesto; no verifica que los hashes declarados correspondan a archivos reales.
+
+## 2026-12-03 — límite de tamaño en el adaptador JSONL de Área 1
+
+- El readiness rechazaba manifiestos con más de 30.000 registros, pero el adaptador de lotes JSONL construía primero una copia de todos los documentos. Un lote excesivo podía consumir memoria y trabajo antes de llegar al límite downstream.
+- Se añadió `MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS = 30_000` y la comprobación ocurre antes del `map` que materializa los registros.
+- Se añadió una regresión que entrega un lote sobredimensionado y exige rechazo temprano.
+- Prueba añadida, no ejecutada localmente. El límite alinea la entrada del adaptador con el readiness; no valida la autenticidad del corpus.
+
+## 2026-12-03 — tolerancia a metadatos malformados durante agrupación
+
+- La auditoría del readiness encontró que el agrupador compartido `unique` ordenaba valores sin filtrar tipos inesperados. Un `Symbol` en un campo de partición podía lanzar una excepción al ejecutar `sort`, antes de que el informe terminara de registrar el motivo `partition-invalid`.
+- Ahora el agrupador solo ordena valores de tipo string; la validación del registro conserva la responsabilidad de rechazar el metadato inválido.
+- Se añadió una regresión con una partición `Symbol` dentro de un grupo de documentos compartidos.
+- Prueba añadida, no ejecutada localmente. El cambio mejora el manejo de manifiestos malformados y no autentica evidencia externa.
+
+
+
+## 2026-12-03 — bloqueo explícito de abstenciones primarias
+
+- La auditoría del flujo de revisión encontró un estado imposible: con dos roles primarios ya ocupados, una abstención devolvía `awaiting-second-review`, aunque el contrato no admite un tercer revisor primario ni permite adjudicar una abstención. El resultado sugería una continuación que la API no podía representar.
+- Ahora la abstención primaria queda bloqueada con una razón explícita que exige una revisión sustitutiva. Si se adjunta un adjudicador, también se bloquea: la adjudicación solo resuelve desacuerdos entre decisiones primarias válidas.
+- Se añadieron regresiones para ambos casos y se aclaró el protocolo en `docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md`.
+- Pruebas añadidas, no ejecutadas localmente. El cambio corrige el estado del flujo; no autentica revisores ni acredita calidad lingüística humana.
+
+
+## 2026-12-03 — salida determinista del puente evento-participante
+
+- La auditoría del puente `multilingual-event-participant-bridge` encontró ordenamientos dependientes de `localeCompare` y de la procedencia recibida en los arrays de entrada. Esto podía producir salidas distintas ante permutaciones equivalentes de los informes upstream.
+- Se incorporó comparación ordinal explícita para ordenar los enlaces por `eventId` y `dependencyRelationId`; la procedencia combinada se deduplica y ordena de forma canónica.
+- Se añadió una regresión que permuta eventos y dependencias y compara las salidas, además de verificar el orden de procedencias.
+- La prueba se añadió al repositorio, pero no se afirma que se haya ejecutado localmente. La canonicalización mejora reproducibilidad; no valida los roles ni acredita comprensión lingüística humana.
+
+
+## 2026-12-03 — canonicalización de puentes de evento y concordancia de marcos
+
+- Se extendió la auditoría de determinismo a dos salidas conectadas: `multilingual-event-participant-bridge` y `multilingual-event-frame-concordance`.
+- Ambos módulos usan comparación ordinal explícita para sus claves de orden, en vez de depender de la configuración regional del entorno. Las procedencias combinadas se deduplican y ordenan canónicamente.
+- Se agregaron regresiones de permutación de entradas para comprobar que las concordancias y los enlaces resultantes conservan el mismo orden y la misma procedencia.
+- Pruebas incorporadas, no ejecutadas localmente. Estas garantías mejoran reproducibilidad de informes; no demuestran que las anotaciones sintácticas o semánticas sean correctas.
+
+
+## 2026-12-03 — orden canónico en auditoría de dependencias e integración proposicional
+
+- La revisión de dos módulos adicionales detectó que los hallazgos de relaciones sintácticas y las proposiciones integradas conservaban el orden accidental de sus anotaciones de entrada.
+- Se añadió orden ordinal explícito de hallazgos por `propositionId`, `participantId` y `relationId`; las proposiciones integradas ahora se ordenan por `propositionId`.
+- Se añadieron pruebas de permutación que comparan los informes completos para las mismas anotaciones en distinto orden.
+- Pruebas añadidas, no ejecutadas localmente. El cambio mejora reproducibilidad y no convierte las anotaciones explícitas en análisis lingüístico automático ni en evidencia humana validada.
+
+
+## 2026-12-03 — exclusión conservadora de pistas modales ambiguas
+
+- La auditoría de operadores trataba cualquier candidato modal como evidencia de modalidad para formar coocurrencias. En español, por ejemplo, `puede` puede pertenecer a posibilidad o permiso; elegir una categoría por orden de inventario podía generar una combinación engañosa con negación.
+- Ahora solo se incluyen candidatos de categoría léxica única y sin marca de posible homógrafo no modal. Las pistas ambiguas siguen visibles en el enlazador para revisión, pero no se elevan a combinaciones de operadores.
+- Se añadió una regresión para `Ana no puede venir` y se ajustaron fixtures de integración a una pista de obligación de categoría única.
+- Pruebas añadidas/actualizadas, no ejecutadas localmente. La exclusión reduce falsos positivos de la auditoría superficial; no resuelve la interpretación contextual ni demuestra comprensión lingüística.
+
+
+## 2026-12-03 — validación de metadatos no confiables en detectores léxicos
+
+- La inspección paralela de los detectores de modalidad y negación encontró validaciones que llamaban `.trim()` antes de comprobar que los identificadores fueran cadenas, y comprobaciones de idioma con `in` que aceptaban nombres heredados de `Object.prototype`.
+- Ambos detectores ahora validan el tipo de `projectId` y `documentId` antes de normalizarlos y comprueban los códigos de idioma con `Object.hasOwn`.
+- Se añadieron regresiones para `null`, símbolos, números, objetos y nombres heredados como `toString`, `constructor` y `__proto__`.
+- Pruebas añadidas, no ejecutadas localmente. La corrección evita excepciones accidentales y códigos de idioma falsamente aceptados en entradas runtime no confiables; no amplía la cobertura lingüística.
+
+
+## 2026-12-03 — coherencia mínima entre alcance y proposición
+
+- La auditoría de alcance narrativo validaba que las pistas se solaparan con el alcance, pero aceptaba un alcance completamente separado de la propia evidencia de la proposición si una pista coincidía con él.
+- Ahora exige que el tramo de alcance tenga al menos intersección con la evidencia proposicional, además de pertenecer al mismo snapshot. Se conserva la distinción entre solapamiento y contención completa: el informe sigue indicando explícitamente si el alcance contiene toda la proposición.
+- Se añadió una regresión que presenta una pista dentro de un alcance separado de la proposición y exige rechazo.
+- Prueba añadida, no ejecutada localmente. Esta regla mejora coherencia de anotación; no interpreta automáticamente el alcance sintáctico o semántico.
+
+
+## 2026-12-03 — validación runtime del idioma en auditoría de alcance narrativo
+
+- La auditoría confiaba en el tipo estático de `DocumentSnapshot.language` y aceptaba cualquier cadena si coincidía con el idioma de la anotación. En objetos recibidos en runtime podían entrar nombres heredados como `constructor`, `toString` o `__proto__`, además de códigos desconocidos.
+- Se añadió una allowlist explícita de los 30 idiomas base y `und`; el snapshot se rechaza antes de procesar anotaciones si el idioma no pertenece al contrato.
+- Se añadió una regresión para los tres nombres heredados y un código desconocido.
+- Prueba añadida, no ejecutada localmente. La allowlist valida el código declarado, no la calidad ni la autenticidad lingüística de la anotación.
+
+
+## 2026-12-03 — límites Unicode en evidencias de alcance proposicional
+
+- La auditoría comparaba offsets UTF-16 con el texto exacto, pero podía aceptar un inicio o final situado entre los dos sustitutos que representan un carácter suplementario (por ejemplo, un emoji). El fragmento resultante era una mitad aislada de un carácter.
+- Se añadió una validación de límites para rechazar evidencias cuyo inicio o final divida un par sustituto UTF-16, manteniendo offsets compatibles con JavaScript.
+- Se añadió una regresión que acepta el carácter completo y rechaza el fragmento que contiene solo uno de sus sustitutos.
+- Prueba añadida, no ejecutada localmente. La comprobación protege la integridad de offsets y no aporta interpretación semántica.
+
+
+## 2026-12-03 — orden reproducible y límites Unicode en enlaces de alcance
+
+- La auditoría narrativa de alcance ordenaba documentos e identificadores con `localeCompare`, cuyo resultado puede depender de la configuración regional del entorno. Se sustituyó por comparación ordinal explícita y se añadió una regresión con identificadores no ASCII.
+- El enlazador de candidatos proposicionales verificaba el fragmento exacto, pero no impedía que los offsets del alcance cortaran un par sustituto UTF-16. Ahora rechaza límites que dividen caracteres suplementarios, igual que la auditoría narrativa.
+- Se añadió una regresión que acepta el alcance completo de un emoji y rechaza un alcance cuyo inicio cae dentro del carácter.
+- Pruebas añadidas, no ejecutadas localmente. Estas defensas mejoran reproducibilidad e integridad de offsets; no validan por sí mismas la interpretación lingüística.
+
+ 
+## 2026-12-03 — primera regla ejecutable de interpretación textual (español y portugués)
+
+- Se añadió `multilingual-text-interpreter.ts`, una capa que recibe un `DocumentSnapshot` y produce hallazgos interpretativos con evidencia exacta de oración, negador y predicado.
+- Primera operación semántica implementada: para español y portugués, interpreta como negativa una forma `no/não` inmediatamente anterior a una forma verbal finita de un inventario explícito.
+- Distingue coincidencia apoyada por la regla, posible marcador discursivo inicial y pista sin predicado verificado; no convierte los dos últimos estados en polaridad negativa.
+- No atribuye agente/paciente, no infiere tiempo ni modalidad y no afirma alcance sobre complementos. Los idiomas no implementados se rechazan expresamente.
+- Se añadieron pruebas de escritos completos: español y portugués positivos, texto con varias oraciones y offsets, respuesta discursiva, adverbio interpuesto, oración afirmativa, idioma no cubierto y snapshot inválido.
+- Los fixtures son sintéticos. Esta implementación es una primera vertical ejecutable y no constituye comprensión general, validación humana ni cobertura de 30 idiomas.
+- La suite aún no se ha ejecutado en este entorno; comprobar CI del commit antes de declarar validación.
+
+## 2026-12-03 — interpretación inicial de construcciones modales (español y portugués)
+
+- Se amplió `multilingual-text-interpreter.ts` con reconocimiento de construcciones `puede/pueden + infinitivo`, `debe/deben + infinitivo`, `pode/podem + infinitivo` y `deve/devem + infinitivo`, limitado a una lista explícita de infinitivos.
+- El resultado ahora separa hallazgos de negación y construcciones modales, conservando evidencia de auxiliar, infinitivo y oración completa.
+- No fuerza lecturas semánticas ambiguas: `puede/pode` conserva posibilidad/permiso como alternativas; `debe/deve` conserva obligación/inferencia. El campo `force` permanece `unresolved`.
+- En «Ana no puede venir» se conservan por separado la pista negativa sobre el auxiliar y la construcción modal; el alcance de la negación sobre el infinitivo queda expresamente sin resolver.
+- Se añadieron cinco regresiones para español, portugués, ambigüedad modal, ausencia de infinitivo y coexistencia de negación/modalidad.
+- Las pruebas son fixtures sintéticos; no equivalen a revisión humana. CI/compilación de esta tanda aún pendiente de resultado remoto.
+
+- Revisión de compilación estricta: se reescribió el módulo para mantener accesos indexados seguros bajo `noUncheckedIndexedAccess`, tipar explícitamente los hallazgos modales y evitar inferencias de tipos débiles. La compilación sigue pendiente de CI; no se declara aprobada sin ejecución.
+
+
+## 2026-12-03 — instrucción prioritaria del propietario: trabajar y cerrar hoy
+
+- El propietario ordena que la prioridad sea trabajar directamente en el desarrollo de COMPRENSIÓN-30 y que el objetivo de cierre sea hoy, 3 de diciembre de 2026.
+- La orden quedó incorporada al inicio de `PLAN_DE_TRABAJO.md` como directiva operativa para cada tanda: implementación funcional, pruebas de integración con textos completos, revisión de fallos, documentación y verificación del HEAD/CI.
+- La prioridad es terminar capacidades centrales de interpretación, no acumular tareas cosméticas, planes ni diagnósticos. Cada continuación debe reanudar el trabajo en código y pruebas dentro de Carpeta `3/`.
+- La fecha es un objetivo exigido por el propietario, no una razón para falsear aceptación. El cierre integral requiere implementación, integración, pruebas y evidencia válida para el alcance requerido. Si faltan corpus, revisión humana, entregas de otras áreas o CI, se documentarán como bloqueos reales junto con los entregables comprobados.
+- Se mantienen las fronteras de responsabilidad de Área 3 y la política de desarrollo propio. No se inventarán porcentajes, resultados de pruebas ni cobertura lingüística.
+
+
+## 2026-12-03 — candidatos predicativos finitos integrados al intérprete textual
+
+- Se amplió la vertical ejecutable español/portugués para informar formas verbales finitas reconocidas también en oraciones afirmativas, no solo cuando aparecen bajo negación.
+- Cada candidato conserva evidencia de oración y span exacto, offsets UTF-16, idioma y regla aplicada; se etiqueta como `candidate`, no como predicado semántico confirmado.
+- Cuando una forma modal (`puede/pueden`, `debe/deben`, `pode/podem`, `deve/devem`) precede a un infinitivo reconocido, se clasifica por separado como auxiliar modal candidato para evitar presentarlo como el verbo léxico de la acción. El infinitivo sigue vinculado en el hallazgo modal existente.
+- Se exponen contadores separados de candidatos finitos y auxiliares modales. No se infieren sujetos, agentes, pacientes, objetos, tiempo, aspecto, voz, sentido contextual ni relaciones sintácticas.
+- Se añadieron cuatro regresiones: candidatos afirmativos y negativos en español, separación de auxiliares modales, evidencia portuguesa con carácter suplementario previo y abstención ante formas fuera del inventario.
+- Estas pruebas son sintéticas y añadidas al repositorio; no se declaran ejecutadas. Compilación y CI del HEAD siguen pendientes de resultado verificable.
+
+
+## 2026-12-03 — revisión cruzada de compilabilidad y contrato del intérprete
+
+- La revisión del archivo fuente encontró una secuencia `\\n` literal entre `isWhitespaceAt` y `segments`, en vez de un salto de línea real; se corrigió porque impedía analizar correctamente el módulo TypeScript.
+- Se actualizó la versión pública del intérprete a `0.3.0` por la ampliación del contrato de salida y se alinearon el tipo y el valor del identificador de cobertura con los candidatos predicativos.
+- Se añadieron dos regresiones adicionales para fijar la versión/identificador de cobertura y verificar que la negación de un auxiliar modal no se confunda con resolución de alcance.
+- Revisión estática de contenido completada; no equivale a ejecutar TypeScript, build o suite. No hay resultado de CI confirmado para este HEAD.
+
+
+## 2026-12-03 — composición de candidatos de proposición y enlaces de operadores
+
+- El intérprete ahora agrupa evidencia a nivel de oración y emite `propositionCandidates`: vincula un predicado finito único, o el infinitivo de una construcción modal reconocida, con evidencia de negación y modalidad cuando coinciden en la misma oración.
+- En `Ana no puede venir`, el candidato apunta a `venir`, conserva `no` y `puede` como evidencias separadas, mantiene las lecturas posibilidad/permiso y registra polaridad negativa sin resolver el alcance semántico de la negación sobre la modalidad.
+- Si una oración contiene varios candidatos verbales y la regla no puede separar las cláusulas, el resultado queda `ambiguous` y `predicateKind: unresolved`; no selecciona un encabezado arbitrariamente.
+- Las oraciones sin candidato verbal enumerado no producen una proposición artificial. Los roles sujeto/agente/paciente/objeto permanecen explícitamente sin resolver.
+- Se añadieron cinco regresiones para proposición simple, modalidad negada, múltiples predicados, portugués y abstención. Se actualizó versión del contrato a 0.4.0 y su identificador de cobertura.
+- Los fixtures son sintéticos. No se afirma ejecución de TypeScript, build o tests; falta CI verificable en el HEAD actual.
+
+## 2026-12-03 — reparación de sintaxis y regresión de segmentación por salto de línea
+
+- Se detectó en multilingual-text-interpreter.ts que parte del bloque de composición de candidatos proposicionales había quedado serializada con secuencias \\n literales en vez de saltos de línea TypeScript. Se restauraron los saltos de línea reales en el bloque afectado y la declaración de contrato.
+- Durante la reparación se preservó explícitamente el delimitador \\n como cadena escapada del conjunto de segmentación; no debe convertirse en un salto físico dentro del literal.
+- Se añadió una regresión de texto completo con dos oraciones separadas por salto de línea para verificar segmentación, enlace de negación y offsets de evidencia.
+- El cambio es una reparación estructural y una prueba de integridad de spans; no amplía cobertura lingüística ni valida corpus humano. Build, tests y CI del nuevo HEAD quedan pendientes de ejecución verificable.
+
+## 2026-12-03 — integración del segmentador multilingüe compartido
+
+- `multilingual-text-interpreter.ts` deja de mantener un segmentador local y consume `segmentMultilingualSentenceUnits` como única fuente de límites ortográficos. Los hallazgos de negación, modalidad y candidatos proposicionales comparten ahora los mismos offsets de unidad.
+- Se heredan de forma explícita las reglas ya probadas del segmentador compartido: puntos decimales, puntuación terminal agrupada, cierres de comillas, CRLF y offsets UTF-16. Esto evita divergencias entre módulos sin afirmar que una unidad ortográfica sea una cláusula.
+- Se añadieron dos regresiones de integración al intérprete: decimal dentro de una oración y cierre de comillas antes de la oración siguiente. La prueba previa cubre salto de línea.
+- Se verificó por lectura de código que `src/index.ts` ya exporta tanto el segmentador compartido como el intérprete; no se duplicaron exports.
+- No se ejecutó build ni tests en este entorno: los resultados de CI del HEAD no están disponibles. El cierre técnico de esta tanda requiere ejecutar `npm test` en `3/` y revisar fallos antes de marcarla como validada.
+## 2026-12-03 — indexación por oración para composición de proposiciones
+
+- Se eliminó el filtrado repetido de todos los candidatos predicativos y modales por cada unidad ortográfica. Antes, la composición podía escanear repetidamente los mismos arrays a medida que crecía el documento.
+- Los candidatos, modalidades y negaciones soportadas se agrupan una vez por clave exacta de offsets de oración; la composición consulta esos índices por unidad. Se conserva el orden textual y no se cambia la regla de selección ni la abstención ante ambigüedad.
+- Se añadió una regresión de documento largo con 1.200 oraciones y comprobaciones de cardinalidad, orden y offsets de la última proposición.
+- Es una optimización de agrupación e integración; no constituye una medición de rendimiento ni una prueba ejecutada. La ejecución de `npm test` y CI sigue pendiente.
+## 2026-12-03 — barrido ordenado de candidatos de conectores por unidad
+
+- `multilingual-clause-fragment-candidates.ts` recorría todos los conectores detectados para cada unidad ortográfica, aun cuando la mayoría pertenecía a otras oraciones. Se sustituyó ese producto unidades×conectores por un cursor sobre la lista ya ordenada de candidatos.
+- El barrido descarta conectores anteriores a la unidad actual, detiene la búsqueda al alcanzar el inicio de la siguiente unidad y conserva solo los conectores completamente contenidos en la unidad. Los candidatos que cruzan límites siguen sin promoverse a fragmentos de cláusula.
+- Se añadió una regresión de 1.000 unidades, cada una con un conector causal, que comprueba cantidad, aislamiento por unidad y fragmentos laterales.
+- Se conserva la etiqueta de hipótesis de fragmentación; no se interpreta causalidad ni se construyen cláusulas. La optimización y su prueba están registradas; ejecución de suite y CI aún pendientes.
+
+### 2026-12-03 — Integridad de composición documental y puentes de participantes
+
+- Se endureció el ledger de interpretación documental para rechazar identificadores duplicados de menciones de entidad, enlaces evento-dependencia y relaciones de cláusula antes de componer la salida. Esto evita inflar recuentos y ocultar colisiones de anotación.
+- Se endureció el puente evento-participante para rechazar identificadores de relación de dependencia duplicados antes del emparejamiento exacto por entidad y evidencia.
+- Se añadieron pruebas de regresión para los cuatro casos de duplicación.
+- Límite de verificación: los cambios y pruebas quedaron registrados en la rama; no se obtuvo ejecución de CI para estos commits, por lo que las pruebas no se declaran ejecutadas ni aprobadas. El PR #88 continúa con estado de integración no resuelto.
+
+### 2026-12-03 — Endurecimiento de continuidad de referencias indirectas
+
+- Se acotó la entrada del constructor de continuidad indirecta: máximo 20.000 afirmaciones, 20.000 personajes, 5.000 snapshots y 100.000 bindings.
+- Se validan identificadores canónicos de afirmaciones, entidades, anotaciones, personajes, grupos y bindings; se rechazan auto-relaciones y tipos de relación fuera del contrato.
+- Cada personaje del contexto de obra debe corresponder a un snapshot exacto de su documento y revisión; no se permite construir continuidad con personajes huérfanos de evidencia documental.
+- Se añadieron pruebas para entradas no canónicas, auto-relaciones, tipos no admitidos, límites de lote, snapshots ausentes y grupos con identificadores no canónicos.
+- Verificación pendiente: los cambios están registrados, pero no hay ejecución CI confirmada ni se declara que las pruebas hayan pasado.
+
+### 2026-12-03 — Auditoría profunda del ledger de interpretación
+
+- El ledger ahora contrasta los contadores agregados de entidades, eventos, concordancias y operadores con las anotaciones concretas recibidas; rechaza discrepancias y totales de procedencia imposibles.
+- Se añadieron validaciones anidadas de los marcos predicativos: evidencia exacta del predicado, contención dentro de la proposición, estructura de participantes, unicidad de sus identificadores, roles/estados admitidos y evidencia individual dentro del mismo snapshot.
+- Se incorporaron pruebas para agregados inconsistentes, estado frame-only, evidencia predicativa corrupta y evidencia de participante corrupta.
+- Estas verificaciones protegen la composición frente a informes manipulados o inconsistentes; no convierten anotaciones en interpretación semántica ni sustituyen la auditoría de cada productor upstream.
+- Estado de pruebas: código de regresión añadido, pero sin ejecución CI confirmada para esta tanda.
+
+### 2026-12-03 — Integridad de menciones en el puente evento-participante
+
+- El puente ahora rechaza la repetición exacta de un enlace evento-entidad cuando coinciden evento, entidad, evidencia del evento y evidencia de la mención. Así evita duplicar asociaciones y sobrecontar participantes por duplicación upstream.
+- Se conserva el soporte para múltiples entidades distintas dentro del mismo evento y para reutilizar una relación de dependencia en eventos coocurrentes diferentes.
+- Se añadieron pruebas para la duplicación exacta y para menciones distintas en un mismo evento.
+- No se eleva la coocurrencia a participación semántica confirmada; se mantienen los estados candidate/ambiguous y la procedencia.
+- No hay ejecución CI confirmada para esta tanda; pruebas pendientes de ejecución.
+
+### 2026-12-03 — Límites de expansión y unicidad de identidad narrativa
+
+- En el enlazador de pistas proposicionales se acotaron los snapshots a 2.000.000 de unidades UTF-16, los alcances a 5.000 y el trabajo candidato×alcance a 5.000.000 de comparaciones; también se limita el resultado a 100.000 enlaces.
+- En la auditoría de negación-modalidad se impide materializar más de 100.000 combinaciones cartesianas de coocurrencia. Se mantiene explícito que estas combinaciones no son emparejamientos ni alcance semántico.
+- La integración de marcos predicativos rechaza lotes superiores a 20.000 marcos antes de invocar auditorías posteriores.
+- En continuidad narrativa, los identificadores de grupos y anotaciones deben ser únicos; se evita que grupos distintos compartan identidad accidentalmente o que dos afirmaciones diferentes aparenten provenir de la misma anotación.
+- Se añadieron pruebas de regresión para límites de expansión, tamaño de lotes e identidades duplicadas.
+- No se ha ejecutado el conjunto de pruebas en esta sesión; CI aún debe confirmar la tanda.
+
+### 2026-12-03 — Límites de carga del puente evento-participante
+
+- El puente rechaza informes de eventos-entidades o entidades-dependencias con más de 100.000 registros por colección antes de indexar o validar cada relación.
+- Se añadieron pruebas para ambos límites, garantizando que los lotes sobredimensionados se rechacen en la frontera de entrada.
+- La asociación continúa basada en coincidencia exacta de entidad y evidencia de mención; no se transforma en una inferencia de participación semántica.
+
+### 2026-12-03 — Procedencia y evidencia de participantes en el ledger
+
+- El ledger ahora exige que cada marco integrado preserve el mismo propositionId, documento y revisión del snapshot, además de una procedencia de anotación admitida.
+- Los participantes marcados como expressed deben incluir evidencia textual válida y contenida en la proposición; los estados not-expressed y unknown no pueden llevar evidencia textual inventada.
+- Se añadieron pruebas para ausencia de evidencia expresada, evidencia indebida en participantes no expresados y revisión documental discordante.
+
+### 2026-12-03 — Rendimiento y límites del grafo de cláusulas
+
+- Se acotó la auditoría de relaciones a 20.000 marcos y 100.000 relaciones antes de iniciar el análisis.
+- La búsqueda de alcanzabilidad ahora marca nodos al encolarlos, evitando colas infladas por aristas paralelas.
+- La extracción de aristas internas de componentes cíclicos dejó de volver a recorrer toda la lista de relaciones por cada componente; se indexan por nodo de origen y se recorren solo las aristas pertinentes.
+- Se añadieron pruebas de rechazo para inventarios sobredimensionados.
+
+### 2026-12-03 — ampliación conservadora de negación adverbial en el intérprete textual
+
+- Se amplió la primera regla ejecutable español/portugués para reconocer `nunca`, `jamás` y `jamais` cuando aparecen inmediatamente antes de una forma verbal finita incluida en el inventario existente. La regla original `no/não` se conserva.
+- Los nuevos hallazgos usan `NEGATION_PREVERBAL_ADVERB_V1`, conservan evidencia exacta y offsets UTF-16, y se propagan a la polaridad negativa candidata de la proposición sin asignar roles ni alcance sobre complementos.
+- Si el adverbio no precede inmediatamente a un verbo enumerado, el intérprete mantiene `insufficient-evidence`; no se usa proximidad laxa ni se inventa predicado.
+- Se añadió cobertura de regresión para español `nunca/jamás`, portugués `nunca/jamais`, acentos y offsets, además de abstención ante un verbo no inmediato.
+- Contrato versionado a 0.5.0. Pruebas añadidas; no se declaran ejecutadas en este entorno. La lista verbal sigue siendo parcial y los resultados requieren evaluación con corpus revisado por hablantes.
+
+### 2026-12-03 — identidad no ambigua de enlaces de pistas proposicionales
+
+- El identificador de cada enlace del cue linker concatenaba el ID del candidato y el ID de proposición con dos puntos. Se cambió a serialización de tupla JSON para que los delimitadores que formen parte de un identificador no hagan ambigua la identidad compuesta.
+- Se versionó el contrato del enlazador a 0.2.0 y se añadió una regresión con identificadores de proposición que contienen varios separadores.
+- El cambio protege identidad técnica del enlace; no altera el emparejamiento geométrico ni interpreta el alcance semántico. Prueba añadida, pendiente de ejecución.
+
+### 2026-12-03 — corrección de fixture de ambigüedad modal
+
+- La regresión titulada «does not promote cross-category ambiguous puede» usaba por error `debe`, por lo que no ejercitaba el homógrafo modal/no modal que anunciaba el nombre de la prueba.
+- Se corrigió el texto a `Ana no puede venir.`; las aserciones ahora verifican que la pista de negación permanece sola y que el candidato modal ambiguo no se promueve a combinación.
+- Es una corrección de la calidad de la prueba, no un cambio de interpretación. Ejecución pendiente.
+
+### 2026-12-03 — contención de alcance ante múltiples candidatos predicativos
+
+- Se corrigió la composición de candidatos de proposición: antes bastaba con encontrar un único verbo léxico aunque hubiera además uno o más auxiliares modales en la misma unidad ortográfica. Ahora se exige exactamente un candidato predicativo total.
+- En unidades con varios candidatos, el resultado permanece ambiguo y no se propaga negación ni modalidad al candidato compuesto. Los hallazgos locales de negación y las construcciones modales se conservan por separado para revisión.
+- Se corrigió además la aserción de versión que todavía esperaba 0.4.0 aunque el contrato fuente ya estaba en 0.5.0.
+- Se añadieron regresiones para negación local dentro de unidad multipredicativa y para coexistencia de auxiliar modal con otro predicado. Pruebas añadidas; ejecución pendiente.
+
+### 2026-12-03 — límites y complejidad de los detectores léxicos multilingües
+
+- Los detectores de negación y modalidad recorrían repetidamente prefijos y sufijos completos del documento para obtener el carácter Unicode vecino; además reconstruían los límites de segmento desde cada coincidencia. En documentos con muchas pistas esto podía elevar innecesariamente el coste hacia comportamiento cuadrático.
+- Se sustituyeron las lecturas de vecinos por acceso local compatible con pares sustitutos UTF-16 y se reutiliza una única segmentación ortográfica del documento con búsqueda binaria para recuperar evidencia contextual.
+- Ambos detectores comparten ahora el límite de 2.000.000 unidades UTF-16 aplicado por el segmentador, y sus contratos se versionaron a 0.2.0.
+- Se añadieron pruebas de rechazo de documentos que exceden ese límite. El límite protege memoria y coste de análisis; no representa cobertura semántica. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — integridad Unicode en evidencias de marcos y relaciones de cláusula
+
+- Se alineó la validación de evidencia del auditor de marcos predicativos y del auditor de relaciones de cláusula con el contrato UTF-16 utilizado por el enlazador proposicional.
+- Ambos auditores rechazan ahora offsets que dividen un par sustituto de un carácter Unicode suplementario, incluso cuando el fragmento resultante pudiera coincidir accidentalmente con una porción de texto.
+- Se versionaron ambos contratos a 0.2.0 y se añadieron regresiones con emoji al inicio del snapshot. La validación protege la integridad de offsets, no certifica la calidad de la anotación gramatical. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — negación entre auxiliar modal e infinitivo
+
+- Se amplió el patrón español/portugués para reconocer una pista negativa enumerada situada entre un auxiliar modal enumerado y un infinitivo enumerado, por ejemplo `puede no venir` o `pode nunca chegar`.
+- El hallazgo conserva evidencia separada del auxiliar, la negación y el infinitivo; la polaridad negativa se atribuye al candidato de infinitivo y la fuerza modal continúa unresolved.
+- No se generaliza a cualquier verbo: si el infinitivo no pertenece al inventario explícito, el intérprete conserva insuficiencia de evidencia.
+- Se versionó el intérprete a 0.6.0 y se añadieron pruebas español/portugués y de abstención. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — límites propios e integridad Unicode del ledger documental
+
+- El ledger documental verificaba que los offsets reprodujeran exactamente el fragmento, pero podía aceptar límites UTF-16 situados entre los dos sustitutos de un carácter suplementario. Se alineó su validador con los auditores de marcos y relaciones: ningún extremo de evidencia puede dividir un par sustituto.
+- Se añadió un límite de 2.000.000 unidades UTF-16 al snapshot y límites defensivos de 20.000 proposiciones/marcos y 100.000 relaciones/anotaciones por colección antes de componer el informe.
+- Se versionó el ledger a 0.2.0 y se añadieron regresiones para offsets Unicode partidos, snapshots excesivos y colecciones sobredimensionadas. Las pruebas se añadieron; aún no se han ejecutado en CI.
+
+### 2026-12-03 — ambigüedad explícita para múltiples pistas negativas
+
+- El intérprete agrupaba las negaciones apoyadas por oración en un único valor de mapa; cuando coexistían varias, la última podía reemplazar a la anterior y quedar asociada arbitrariamente al candidato proposicional.
+- Se cambió la agrupación a listas. La proposición solo recibe una evidencia de negación cuando existe exactamente una pista apoyada; con varias, conserva el predicado candidato pero marca la interpretación como ambigua, deja polaridad unresolved y no selecciona una pista.
+- Se añadió una regresión para `Ana no puede no venir`, donde el patrón puede involucrar alcance sobre el modal y negación del infinitivo. La regla no elige una lectura. Prueba añadida, pendiente de ejecución.
+
+### 2026-12-03 — integridad Unicode y presupuesto de snapshots narrativos
+
+- La continuidad de referencias indirectas ya comprobaba documento, revisión y coincidencia literal de ambos extremos, pero permitía límites que dividían pares sustitutos UTF-16.
+- Se añadieron comprobaciones para impedir cortes de caracteres suplementarios en sourceEvidence y targetEvidence, y se limitó cada snapshot narrativo a 2.000.000 unidades UTF-16.
+- Se versionó el contrato a 0.2.0 y se añadieron regresiones para evidencia partida y snapshot excesivo. No se modifica el estado semántico de las relaciones ni se confirma identidad. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — integridad Unicode en puente evento-participante y orden estable del grafo
+
+- El puente evento-participante contrastaba los fragmentos con el snapshot, pero aceptaba extremos UTF-16 dentro de un carácter suplementario. Ahora rechaza esos offsets tanto en la evidencia del evento como en la mención y evidencia de dependencia.
+- Se aplica también el presupuesto común de 2.000.000 unidades UTF-16 al snapshot del puente. Se actualizó su versión a 0.3.1 y se añadieron regresiones para evidencia partida y exceso de tamaño.
+- El grafo de cláusulas ya detectaba componentes fuertemente conexas iterativamente; se eliminó la dependencia de localeCompare al ordenar ciclos, sustituyéndola por orden ordinal determinista, con prueba de regresión.
+- Las pruebas se añadieron; su ejecución remota sigue pendiente.
+
+### 2026-12-03 — endurecimiento de los puentes de entidad y dependencia
+
+- La revisión transversal detectó el mismo defecto Unicode en los puentes proposición-entidad y entidad-dependencia: la coincidencia literal del excerpt no impedía offsets entre sustitutos UTF-16.
+- Ambos puentes rechazan ahora límites que dividen caracteres suplementarios y aplican límites de 2.000.000 unidades UTF-16, 20.000 marcos y 100.000 menciones/relaciones según corresponda.
+- Se versionaron los contratos a 0.1.1 y 0.3.1 respectivamente, y se sincronizó el puente evento-participante para exigir la nueva versión de entidad-dependencia.
+- Se añadieron pruebas de regresión Unicode y de tamaño. Pendiente ejecutar typecheck, build y suite en CI.
+
+### 2026-12-03 — orden canónico y límites de inventario en puentes de entidades
+
+- Se cerró una ruta de entrada no acotada: el puente proposición-entidad ahora valida que el inventario de nodos del grafo sea una lista y no supere 20.000 IDs antes de construir el Set.
+- Se sustituyó localeCompare por orden ordinal estable al ordenar contextos de entidad y enlaces entidad-dependencia, evitando resultados dependientes de la configuración regional del entorno.
+- Se añadieron regresiones para inventarios excesivos y orden reproducible de identificadores. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — límites de entrada en la auditoría de marcos predicativos
+
+- La auditoría base de marcos predicativos no tenía presupuesto explícito para cantidad de snapshots, tamaño de documento, número de marcos ni total de participantes, aunque módulos posteriores sí imponían límites.
+- Se fijaron límites coherentes con el resto de la tubería: 5.000 snapshots, 2.000.000 unidades UTF-16 por documento, 20.000 marcos y 100.000 participantes agregados.
+- Se añadieron pruebas para los cuatro límites. La validación de offsets Unicode ya existente se conserva. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — límites y determinismo en concordancia de marcos y ciclos narrativos
+
+- La concordancia evento-marco volvía a validar fragmentos literales, pero no impedía offsets que dividieran pares sustitutos. Ahora rechaza esos extremos y limita snapshots, eventos, proposiciones y participantes; además exige la versión endurecida 0.3.1 del puente evento-participante.
+- La auditoría de ciclos de referencia podía recorrer colecciones sin presupuesto explícito y usaba ordenación dependiente de localeCompare. Se fijaron máximos de 5.000 contextos y 100.000 afirmaciones, con orden ordinal estable para ciclos y patrones recíprocos.
+- Se añadieron pruebas de límites, integridad Unicode y orden reproducible. Pendiente ejecutar la suite y el chequeo TypeScript.
+
+### 2026-12-03 — presupuesto agregado y complejidad lineal de auditorías
+
+- La concordancia evento-marco ahora limita el total agregado de participantes entre todas las proposiciones, no solo el tamaño individual de cada marco. Se añadió una regresión de dos proposiciones que exceden juntas el presupuesto.
+- La auditoría de ciclos dejó de filtrar todas las aristas por cada componente fuertemente conexo: ahora asigna cada nodo a su componente y distribuye las aristas internas en una sola pasada, reduciendo esa fase de O(V·E) a O(V+E), más ordenaciones.
+- Se añadió una regresión con una cadena acíclica larga para proteger el comportamiento escalable. Pruebas aún pendientes de ejecución.
+
+### 2026-12-03 — indexación de concordancia evento-marco
+
+- La concordancia buscaba los participantes del marco recorriendo el inventario completo de una proposición por cada participante de evento. En el peor caso, esto podía escalar cuadráticamente.
+- Se sustituyó la búsqueda anidada por un índice hash de evidencia exacta y propositionId, construido durante la validación de los marcos. La búsqueda pasa a coste esperado O(F+E), manteniendo colisiones de spans como ambigüedad explícita y sin elegir arbitrariamente.
+- Se añadió una regresión para spans duplicados que deben permanecer sin resolver.
+
+### 2026-12-03 — reconciliación de contratos del ledger documental
+
+- El ledger admitía versiones 0.1.0/0.3.0 de informes que ya habían evolucionado a entidades 0.1.1, participantes de eventos 0.3.1 y concordancia 0.3.1. Se sincronizaron las versiones exigidas con los contratos productores actuales.
+- Se actualizaron fixtures de integración y se agregaron pruebas para rechazar contratos obsoletos.
+- La ordenación de proposiciones y relaciones del ledger dejó de depender de localeCompare y usa comparación ordinal estable; se añadió una regresión con IDs de mayúsculas/minúsculas en offsets idénticos.
+
+### 2026-12-03 — conciliación de contadores semánticos del ledger
+
+- Se endureció la reconciliación de agregados: el ledger ahora contrasta los participantes expresados, las asociaciones ambiguas de eventos y los totales de concordancia por etiqueta de rol y procedencia contra los registros concretos.
+- Se añadieron pruebas que inyectan contadores falsificados para impedir que informes parcialmente inconsistentes se incorporen al ledger.
+
+### 2026-12-03 — integración del análisis real de muestras multilingües
+
+- El ejecutable de 90 borradores ahora agrega auditoría superficial de script/dirección/tokenización para los 30 perfiles y llama al intérprete proposicional existente en español y portugués.
+- Para los otros 28 idiomas el informe registra abstención explícita y la razón; no presenta métricas superficiales como comprensión ni genera predicados ficticios.
+- El JSON conserva los hallazgos, candidatos verbales/proposicionales, modalidad y negación donde existe cobertura implementada, además de los límites por muestra y un resumen global de cobertura.
+- La prueba de integración ahora recorre las 90 muestras, exige auditoría superficial para cada una y verifica tanto la cobertura es/pt como la abstención explícita en las demás lenguas.
+
+### 2026-12-03 — optimización de límites Unicode y orden de pistas léxicas
+
+- El escáner modal calculaba el carácter anterior y posterior convirtiendo repetidamente prefijos completos con Array.from; en textos densos, el coste acumulado podía crecer cuadráticamente. Se reutilizaron los helpers codePointBefore/codePointAt para consultar solo los límites locales en O(1).
+- Se eliminó localeCompare de los desempates de formas y categorías en modalidad y del orden de formas de negación; se usa comparación ordinal por unidades de código para resultados reproducibles entre entornos.
+- Se añadieron regresiones de 12.000 pistas modales y 12.000 negativas, además del orden estable de categorías en spans chinos ambiguos.
+
+### 2026-12-03 — endurecimiento de búsquedas del intérprete proposicional
+
+- Se detectó que los accesos directos al inventario modal podían resolver propiedades heredadas de Object.prototype (por ejemplo, constructor o __proto__) como si fueran auxiliares modales. Se cambiaron ambos puntos de consulta por comprobaciones Object.hasOwn.
+- Se añadieron regresiones para claves heredadas tanto antes de infinitivos como en el contexto de negación posmodal. La entrada del usuario ya no puede convertir propiedades del prototipo en lecturas modales falsas ni provocar expansión de valores no iterables.
+
+
+### 2026-12-03 — primera ejecución remota de typecheck y correcciones
+
+- Se habilitó el workflow de calidad del Área 3 en la rama activa y GitHub Actions ejecutó instalación y typecheck. La primera ejecución falló y expuso errores TS7006/TS2532/TS2322/TS2379, además de una versión obsoleta en el contrato de cadena narrativa.
+- Se corrigieron anotaciones que se habían ensanchado a any tras guardas Array.isArray, accesos indexados bajo noUncheckedIndexedAccess, literales de tuplas en el inventario modal y la sincronización de NarrativeIndirectReferenceContinuityReport 0.2.0 con su consumidor y fixture.
+- La suite completa aún debe ejecutarse después de que typecheck quede verde; no se atribuye éxito anticipado.
+
+### 2026-12-03 — incorporación de integraciones a la suite principal
+
+- La inspección de package.json confirmó que npm test ejecutaba solo tests/*.test.mjs y omitía todas las pruebas en tests/integration, incluida la auditoría de las 90 muestras originales y las integraciones entre áreas.
+- Se amplió npm test para ejecutar las pruebas unitarias y las cinco pruebas de integración; se conserva test:unit como comando separado para diagnóstico rápido.
+- La CI ahora validará el recorrido de integración y no solo los módulos aislados.
+
+### 2026-12-03 — separación de pruebas locales y de integración entre áreas
+
+- La suite ampliada ejecutó 2.474 pruebas: 2.465 pasaron y 9 fallaron. Tres pruebas externas requieren artefactos 1/dist y 2/dist que no produce el build de Área 3; se separan en test:cross-area, mientras npm test mantiene las pruebas unitarias y la integración propia de las 90 muestras.
+- Se reconciliaron los contadores de fixtures del ledger antes de verificar evidencias inválidas y se evita que snapshots compartidos contaminen pruebas posteriores.
+- Los fixtures de abstención ahora reflejan el contrato real: una abstención primaria bloquea la admisión y exige revisión de reemplazo; no se presenta como aceptación ni como revisión pendiente normal.
+- Se amplió la regresión de combinaciones de operadores con dos pistas de modalidad de categoría única, manteniendo alcance semántico sin resolver.
+
+### 2026-12-03 — preparación de integración continua entre áreas
+
+- El workflow del Área 3 ahora compila las áreas 1 y 2 antes de ejecutar test:cross-area; esto satisface las dependencias de los tres tests de integración que importan artefactos upstream en 1/dist e 2/dist.
+- El paquete del Área 2 declara TypeScript como dependencia de desarrollo local para que su build sea reproducible en CI sin depender de herramientas globales.
+
+### 2026-12-03 — reconciliación de inventario DATA-30 en integración 1→2→3
+
+- Las dos fallas restantes de integración cruzada tenían una expectativa obsoleta de 1.940 documentos/20 por tag. El registro real del Área 2 declara DATA-74 con 1.649 documentos, 17 por tag, 510 base y 1.139 regionales.
+- Se actualizó la prueba para contrastar con los valores canónicos del registro y se documentó la tercera carta por tag en DATA-74. No se modificaron textos ni metadatos del corpus para forzar un conteo.
+
+### 2026-12-03 — adaptador canónico de fuente para los 30 idiomas
+
+- La integración 1→2→3 comprobó que Area 1 reconstruía correctamente los 30 documentos, pero el adaptador canónico de Area 2 los rechazaba a partir de zh porque estaba acoplado a EngineLanguage (es/pt/en/und).
+- Se añadió adaptCanonicalSourceDocument, separado del adaptador de operaciones legacy: conserva los 30 códigos de origen y advierte explícitamente que preservar el idioma no habilita interpretación semántica en ese idioma.
+- La ruta 1→2→3 usa ahora el adaptador de fuente, mientras adaptCanonicalTextDocument mantiene intacto su contrato limitado para operaciones legacy. Se agregaron pruebas para los 30 códigos y para rechazar códigos desconocidos.
+
+### 2026-12-03 — ampliación controlada del intérprete proposicional al inglés
+
+- Se amplió el inventario inicial del intérprete de es/pt a en/es/pt con verbos finitos, auxiliares modales, infinitivos y negadores ingleses explícitos.
+- Se añadieron reglas conservadoras para never + verbo finito y para can/could/may/might/must/should + infinitivo, incluida la negación entre modal e infinitivo.
+- Se mantiene la fuerza modal sin resolver y se rechazan los otros 27 idiomas de forma explícita. El análisis de muestras y su prueba de integración ahora ejecutan el intérprete en inglés además de español y portugués.
+- Se incrementó el contrato del intérprete a 0.7.0; esta ampliación no certifica comprensión general del inglés ni cobertura de dialectos.
+
+### 2026-12-03 — ejecución y conservación del informe de 90 muestras
+
+- La CI del Área 3 ejecuta ahora `npm run samples:analyze` sobre los 90 borradores originales y conserva el JSON resultante como artefacto `own-language-sample-analysis` durante siete días.
+- El informe distingue métricas superficiales para los 30 idiomas de candidatos proposicionales reales para en/es/pt y abstención explícita para los otros 27. Incluye hash SHA-256 de la fuente y conteos por muestra/idioma; no se etiqueta como corpus humano, gold ni revisado.
+
+### 2026-12-03 — retroalimentación del corpus de 90 muestras
+
+- El primer informe real produjo 6 candidatos proposicionales en 4 de las 9 muestras de en/es/pt; la inspección de los textos mostró formas finitas frecuentes fuera del inventario inicial (found, led, needs, ocupaba, entraba, encontró, secavam, encontrou).
+- Se ampliaron los inventarios explícitos con esas formas y se añadieron regresiones que las verifican sobre frases de los borradores originales. Se incrementó el intérprete a 0.8.0.
+- El informe ahora separa totalQualityFindings de totalInterpretationFindings, construcciones modales y candidatos verbales, evitando presentar los hallazgos de calidad como resultados de comprensión.
+
+### 2026-12-03 — negación inglesa con auxiliar do-support y control de ambigüedad
+
+- Los textos originales mostraron construcciones como `did not appear` y tiempos compuestos `had stopped`. Se añadió una regla acotada para do/does/did + not + infinitivo, enlazando la evidencia negativa al infinitivo y no al auxiliar.
+- Se añadieron formas participiales/verbales de muestra para stopped, wound y used; al coexistir con had, el candidato proposicional queda ambiguo en vez de seleccionar arbitrariamente el auxiliar.
+- El informe distingue también los candidatos de auxiliar do-support; el intérprete pasa a 0.9.0.

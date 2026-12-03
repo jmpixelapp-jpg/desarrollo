@@ -2,9 +2,11 @@ import type {DocumentSnapshot,EngineLanguage,TextEvidence} from "./contracts.js"
 
 export const MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION="0.1.0" as const;
 export const MAX_VERBAL_FORM_SCAN_UNITS=2_000_000;
+export const MAX_VERBAL_FORM_CANDIDATES=100_000;
+export const MAX_VERBAL_CONTEXT_UNITS=512;
 export type VerbalFormClass="copula"|"auxiliary"|"lexical-verb";
 type Language=Exclude<EngineLanguage,"und">;
-export interface VerbalFormCandidate {readonly candidateId:string;readonly language:Language;readonly formClass:VerbalFormClass;readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;readonly status:"surface-form-candidate-not-predicate";}
+export interface VerbalFormCandidate {readonly candidateId:string;readonly language:Language;readonly formClass:VerbalFormClass;readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;readonly contextEvidenceTruncated:boolean;readonly status:"surface-form-candidate-not-predicate";}
 export interface VerbalFormScanReport {readonly version:typeof MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION;readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:Language;readonly candidates:readonly VerbalFormCandidate[];readonly counts:Readonly<{total:number;copula:number;auxiliary:number;lexicalVerb:number;lexiconForms:number}>;readonly limitations:readonly string[];}
 type Inventory=Readonly<Record<VerbalFormClass,readonly string[]>>;
 const LEXICON:Readonly<Record<Language,Inventory>>={
@@ -41,46 +43,62 @@ ta:{copula:["இரு","உள்ளது","ஆகும்"],auxiliary:["ம�
 };
 const INSIDE=new Set<Language>(["zh","ja","th"]);
 const LETTER=/[\p{L}\p{M}\p{N}_]/u;
-function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
-function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function codePointBefore(text:string,index:number):string|undefined{
  if(index<=0)return undefined;
- let start=index-1;const last=text.charCodeAt(start);
- if(last>=0xdc00&&last<=0xdfff&&start>0){const previous=text.charCodeAt(start-1);if(previous>=0xd800&&previous<=0xdbff)start--;}
- return text.slice(start,index);
+ const last=text.charCodeAt(index-1);
+ if(last>=0xdc00&&last<=0xdfff&&index>=2){const prior=text.charCodeAt(index-2);if(prior>=0xd800&&prior<=0xdbff)return text.slice(index-2,index);}
+ return text.slice(index-1,index);
 }
 function codePointAt(text:string,index:number):string|undefined{
- if(index<0||index>=text.length)return undefined;
+ if(index>=text.length)return undefined;
  const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
 }
-function scanOccurrences(text:string,form:string,language:Language):number[]{
- const re=new RegExp(escaped(form),"giu"),out:number[]=[];let m:RegExpExecArray|null;
+function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
+function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function scanOccurrences(text:string,forms:readonly string[],language:Language,maxResults:number):readonly {start:number;form:string}[]{
+ const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||(a<b?-1:a>b?1:0));
+ if(alternatives.length===0)return [];
+ // One global pass per grammatical class instead of one full-text scan per lexicon entry.
+ // Lookahead preserves overlapping start positions; longest alternative wins at the same start.
+ const re=new RegExp("(?=("+alternatives.map(escaped).join("|")+"))","giu");
+ const out:{start:number;form:string}[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){
-  const start=m.index,end=start+m[0].length;
-  if(INSIDE.has(language)){out.push(start);continue;}
+  const form=m[1]!,start=m.index,end=start+form.length;
+  // A lookahead consumes zero units; advance one full code point to guarantee progress while retaining overlapping starts.
+  re.lastIndex=start+(codePointAt(text,start)?.length??1);
+  if(INSIDE.has(language)){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");continue;}
   const before=codePointBefore(text,start),after=codePointAt(text,end);
-  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push(start);
+  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after))){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");}
  }
  return out;
 }
 /** Finds listed surface forms only; a match is not a grammatical predicate. */
 export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):VerbalFormScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||
-  typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||snapshot.projectId!==snapshot.projectId.trim()||snapshot.projectId.length>256||
-  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||snapshot.documentId!==snapshot.documentId.trim()||snapshot.documentId.length>256||
-  !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot inválido.");
+ if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot inválido.");
  if(snapshot.text.length>MAX_VERBAL_FORM_SCAN_UNITS)throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
- if(typeof snapshot.language!=="string"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
- const language=snapshot.language as Language,inventory=LEXICON[language];
+ const language=snapshot.language as Language,inventory=LEXICON[language];if(!inventory)throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
  const candidates:VerbalFormCandidate[]=[];let lexiconForms=0;
- for(const formClass of ["copula","auxiliary","lexical-verb"] as const)for(const form of new Set(inventory[formClass])){lexiconForms++;
-  for(const start of scanOccurrences(snapshot.text,form,language)){const end=start+form.length;
-   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[right]!))right++;
+ for(const formClass of ["copula","auxiliary","lexical-verb"] as const){
+  const forms=[...new Set(inventory[formClass])];lexiconForms+=forms.length;
+  for(const {start,form} of scanOccurrences(snapshot.text,forms,language,MAX_VERBAL_FORM_CANDIDATES-candidates.length)){const end=start+form.length;
+   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r\u2028\u2029]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r\u2028\u2029]/u.test(snapshot.text[right]!))right++;
    while(left<right&&/\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\s/u.test(snapshot.text[right-1]!))right--;
-   candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),status:"surface-form-candidate-not-predicate"}));
+   const sentenceLeft=left,sentenceRight=right;
+   if(right-left>MAX_VERBAL_CONTEXT_UNITS){
+    left=Math.max(left,start-Math.floor((MAX_VERBAL_CONTEXT_UNITS-(end-start))/2));
+    right=Math.min(right,left+MAX_VERBAL_CONTEXT_UNITS);
+    if(right<end){right=end;left=Math.max(sentenceLeft,right-MAX_VERBAL_CONTEXT_UNITS);}
+    // Exclude a partial code point if a context cap lands inside a surrogate pair.
+    // Moving inward preserves the strict 512 UTF-16-unit bound.
+    if(left>sentenceLeft&&/^[\uDC00-\uDFFF]$/u.test(snapshot.text[left]!))left++;
+    if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
+    if(right-left>MAX_VERBAL_CONTEXT_UNITS)right=left+MAX_VERBAL_CONTEXT_UNITS;
+    if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
+   }
+   candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),contextEvidenceTruncated:left>sentenceLeft||right<sentenceRight,status:"surface-form-candidate-not-predicate"}));
   }
  }
- candidates.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.formClass.localeCompare(b.formClass));
+ candidates.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||(a.formClass<b.formClass?-1:a.formClass>b.formClass?1:0));
  return Object.freeze({version:MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(candidates),
   counts:Object.freeze({total:candidates.length,copula:candidates.filter(c=>c.formClass==="copula").length,auxiliary:candidates.filter(c=>c.formClass==="auxiliary").length,lexicalVerb:candidates.filter(c=>c.formClass==="lexical-verb").length,lexiconForms}),
   limitations:Object.freeze(["Inventario superficial inicial, incompleto y no validado por hablantes ni corpus humanos.",
@@ -89,5 +107,7 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
    "Las etiquetas copula, auxiliary y lexical-verb clasifican entradas del inventario, no el uso contextual de cada coincidencia.",
    "En escrituras sin separación por espacios se buscan subcadenas y pueden aparecer coincidencias dentro de otras unidades.",
    "Los offsets y extractos son UTF-16 y se copian literalmente del snapshot.",
+   "La salida se limita a 100.000 candidatos por análisis para acotar el consumo de memoria.",
+   "Cada fragmento contextual se limita a 512 unidades UTF-16; contextEvidenceTruncated indica si se recortó la oración.",
    "Los 30 inventarios no equivalen a comprensión lingüística validada en 30 idiomas."])});
 }

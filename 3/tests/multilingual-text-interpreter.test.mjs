@@ -1,0 +1,379 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {interpretMultilingualText} from "../dist/multilingual-text-interpreter.js";
+const snap=(text,language="es")=>({projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"});
+test("interprets simple Spanish preverbal negation in a complete sentence",()=>{
+ const text="Ana no viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,1);const f=r.findings[0];
+ assert.equal(f.status,"supported");assert.equal(f.polarity,"negative");assert.equal(f.ruleId,"NEGATION_PREVERBAL_NO_V1");
+ assert.equal(f.negationEvidence.excerpt,"no");assert.equal(f.predicateEvidence.excerpt,"viene");
+ assert.equal(text.slice(f.sentenceEvidence.start,f.sentenceEvidence.end),"Ana no viene");
+});
+test("interprets Portuguese não before a listed finite verb",()=>{
+ const r=interpretMultilingualText(snap("João não chegou ontem.","pt"));
+ assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+});
+test("preserves independent sentence evidence and offsets in multi-sentence text",()=>{
+ const text="Ana viene. Pedro no llega. Marta no trabaja.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,2);assert.equal(r.findings[0].sentenceEvidence.excerpt,"Pedro no llega");
+ assert.equal(r.findings[1].sentenceEvidence.excerpt,"Marta no trabaja");
+ assert.equal(text.slice(r.findings[1].negationEvidence.start,r.findings[1].negationEvidence.end),"no");
+});
+test("does not mistake a sentence-initial discourse response for propositional negation",()=>{
+ const r=interpretMultilingualText(snap("No, Ana viene."));
+ assert.equal(r.findings[0].status,"ambiguous");assert.equal(r.findings[0].polarity,"unresolved");
+});
+test("does not promote a negative cue without an immediately following listed verb",()=>{
+ const r=interpretMultilingualText(snap("Ana no siempre viene."));
+ assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
+});
+test("does not infer negation from a positive sentence",()=>{
+ const r=interpretMultilingualText(snap("Ana viene."));
+ assert.equal(r.findings.length,0);assert.equal(r.counts.negative,0);
+});
+test("rejects unsupported languages rather than claiming multilingual coverage",()=>{
+ assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","fr")),/solo admite inglés.*español.*portugués/u);
+});
+test("rejects malformed document snapshots",()=>{
+ assert.throws(()=>interpretMultilingualText({...snap("Ana no viene."),revision:-1}),/inválido/u);
+});
+
+test("supports an omitted grammatical subject without inventing an agent",()=>{
+ const r=interpretMultilingualText(snap("No viene."));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"viene");
+ assert.ok(!("agent" in r.findings[0]));
+});
+test("keeps UTF-16 source offsets exact when a supplementary character precedes the clause",()=>{
+ const text="😀 Ana no viene.";const r=interpretMultilingualText(snap(text));const f=r.findings[0];
+ assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"no");
+ assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"viene");
+});
+test("distinguishes a discourse no from a later clause-level negative",()=>{
+ const r=interpretMultilingualText(snap("No, Ana no viene."));
+ assert.equal(r.findings.length,2);
+ assert.equal(r.findings[0].status,"ambiguous");
+ assert.equal(r.findings[1].status,"supported");
+ assert.equal(r.counts.negative,1);
+});
+test("interprets a Portuguese sentence with an omitted subject without adding participant roles",()=>{
+ const r=interpretMultilingualText(snap("Não chegou.","pt"));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+ assert.ok(!("participants" in r.findings[0]));
+});
+
+test("recognizes a Spanish modal auxiliary plus infinitive but leaves its force unresolved",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir mañana."));
+ assert.equal(r.modalFindings.length,1);
+ const f=r.modalFindings[0];
+ assert.equal(f.status,"supported");assert.equal(f.force,"unresolved");
+ assert.deepEqual(f.candidateReadings,["possibility","permission"]);
+ assert.equal(f.modalityEvidence.excerpt,"puede");assert.equal(f.predicateEvidence.excerpt,"venir");
+});
+test("recognizes Spanish obligation/inference ambiguity without choosing one reading",()=>{
+ const r=interpretMultilingualText(snap("Ana debe trabajar."));
+ const f=r.modalFindings[0];
+ assert.deepEqual(f.candidateReadings,["obligation","epistemic-inference"]);
+ assert.equal(f.force,"unresolved");
+});
+test("recognizes Portuguese modal construction and preserves original evidence",()=>{
+ const text="João pode chegar cedo.";
+ const r=interpretMultilingualText(snap(text,"pt"));const f=r.modalFindings[0];
+ assert.equal(f.modalityEvidence.excerpt,"pode");assert.equal(f.predicateEvidence.excerpt,"chegar");
+ assert.equal(text.slice(f.sentenceEvidence.start,f.sentenceEvidence.end),"João pode chegar cedo");
+});
+test("does not infer a modal construction when the infinitive is absent or unlisted",()=>{
+ assert.equal(interpretMultilingualText(snap("Ana pode amanhã.")).modalFindings.length,0);
+ assert.equal(interpretMultilingualText(snap("Ana puede rápidamente venir.")).modalFindings.length,0);
+});
+test("keeps negation and modal construction as separate findings without claiming their combined scope",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede venir."));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].force,"unresolved");
+ assert.ok(r.modalFindings[0].limitations.some(x=>x.includes("alcance de negación")));
+});
+
+test("reports finite Spanish verb candidates in affirmative and negative complete sentences",()=>{
+ const text="Ana viene. Pedro no trabaja.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.predicateCandidates.length,2);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["viene","trabaja"]);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.classification),["finite-verb-candidate","finite-verb-candidate"]);
+ assert.equal(r.counts.predicateCandidates,2);
+ assert.equal(r.counts.finiteVerbCandidates,2);
+ assert.equal(r.predicateCandidates[1].sentenceEvidence.excerpt,"Pedro no trabaja");
+});
+test("separates modal auxiliaries from lexical finite predicate candidates",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir y debe trabajar."));
+ assert.equal(r.modalFindings.length,2);
+ assert.equal(r.predicateCandidates.length,2);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.classification),["modal-auxiliary-candidate","modal-auxiliary-candidate"]);
+ assert.equal(r.counts.modalAuxiliaryCandidates,2);
+});
+test("reports Portuguese finite verb candidates with exact UTF-16 source evidence",()=>{
+ const text="😀 João chegou. Maria não trabalha.";
+ const r=interpretMultilingualText(snap(text,"pt"));
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["chegou","trabalha"]);
+ for(const candidate of r.predicateCandidates){
+  assert.equal(text.slice(candidate.predicateEvidence.start,candidate.predicateEvidence.end),candidate.predicateEvidence.excerpt);
+ }
+});
+test("does not invent predicate candidates for unlisted forms or unsupported languages",()=>{
+ assert.equal(interpretMultilingualText(snap("Ana talvez caminhe.")).predicateCandidates.length,0);
+ assert.throws(()=>interpretMultilingualText(snap("Ana walks.","fr")),/solo admite inglés.*portugués/u);
+});
+
+test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
+ const r=interpretMultilingualText(snap("Ana viene."));
+ assert.equal(r.version,"0.9.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
+});
+test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede venir."));
+ assert.equal(r.findings[0].polarity,"negative");
+ assert.equal(r.modalFindings[0].force,"unresolved");
+ assert.equal(r.predicateCandidates[0].classification,"modal-auxiliary-candidate");
+ assert.equal(r.predicateCandidates[0].predicateEvidence.excerpt,"puede");
+});
+
+test("composes a sentence-level proposition candidate from one finite predicate",()=>{
+ const text="Ana viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"candidate");
+ assert.equal(p.predicateEvidence.excerpt,"viene");
+ assert.equal(p.predicateKind,"lexical-finite-candidate");
+ assert.equal(p.polarity,"unresolved");
+ assert.deepEqual(p.unresolvedRoles,["subject","agent","patient","object"]);
+ assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),"Ana viene");
+});
+test("links negation and modal readings to a modal infinitive without resolving force",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede venir."));
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"candidate");
+ assert.equal(p.predicateEvidence.excerpt,"venir");
+ assert.equal(p.predicateKind,"modal-infinitive-candidate");
+ assert.equal(p.polarity,"negative");
+ assert.equal(p.negationEvidence.excerpt,"no");
+ assert.equal(p.modalityEvidence.excerpt,"puede");
+ assert.deepEqual(p.modalReadings,["possibility","permission"]);
+});
+test("marks multi-predicate sentences ambiguous instead of selecting a clause head",()=>{
+ const r=interpretMultilingualText(snap("Ana viene y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+ assert.equal(r.propositionCandidates[0].ruleId,"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1");
+ assert.equal(r.counts.ambiguousPropositions,1);
+});
+test("composes Portuguese proposition candidates and preserves original offsets",()=>{
+ const text="João não trabalha.";const r=interpretMultilingualText(snap(text,"pt"));
+ const p=r.propositionCandidates[0];
+ assert.equal(p.predicateEvidence.excerpt,"trabalha");
+ assert.equal(p.polarity,"negative");
+ assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),"trabalha");
+});
+test("does not create a proposition candidate when no listed predicate is present",()=>{
+ const r=interpretMultilingualText(snap("Ana talvez caminhe."));
+ assert.equal(r.propositionCandidates.length,0);
+});
+
+test("segments complete propositions across line breaks and preserves UTF-16 source spans",()=>{
+ const text="Ana viene\nPedro no llega.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates[1].sentenceEvidence.excerpt,"Pedro no llega");
+ assert.equal(r.propositionCandidates[1].polarity,"negative");
+ assert.equal(text.slice(r.propositionCandidates[1].predicateEvidence.start,r.propositionCandidates[1].predicateEvidence.end),"llega");
+});
+
+test("keeps decimal points inside a sentence while building later proposition candidates",()=>{
+ const text="Ana tiene 3.14 puntos. Ana viene.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana tiene 3.14 puntos");
+ assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"viene");
+});
+
+test("shares closing-quote boundaries with the multilingual segmenter",()=>{
+ const text="«Ana viene.» Pedro llega.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"viene");
+ assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"llega");
+});
+
+test("composes long documents with sentence-indexed evidence without losing proposition order",()=>{
+ const text=Array.from({length:1200},(_,i)=>"Ana viene.").join(" ");
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,1200);
+ assert.equal(r.propositionCandidates.length,1200);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates.at(-1).sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates[1199].id,"es:proposition:"+text.lastIndexOf("Ana")+":"+(text.lastIndexOf("Ana")+"Ana viene".length));
+});
+
+test("interprets Spanish nunca immediately before a listed finite verb",()=>{
+ const text="Ana nunca viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,1);assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+ assert.equal(r.findings[0].negationEvidence.excerpt,"nunca");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"viene");
+ assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),"nunca");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("recognizes accented Spanish jamás and preserves UTF-16 evidence offsets",()=>{
+ const text="Ana jamás llegó.";const r=interpretMultilingualText(snap(text));const f=r.findings[0];
+ assert.equal(f.status,"supported");assert.equal(f.negationEvidence.excerpt,"jamás");
+ assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"jamás");
+ assert.equal(f.predicateEvidence.excerpt,"llegó");
+});
+test("recognizes Portuguese nunca and jamais without conflating the source spans",()=>{
+ for(const cue of ["nunca","jamais"]){
+  const text="João "+cue+" chegou.";const r=interpretMultilingualText(snap(text,"pt"));
+  assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+  assert.equal(r.findings[0].negationEvidence.excerpt,cue);assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+  assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),cue);
+ }
+});
+test("does not promote a negative adverb without an immediately following listed verb",()=>{
+ const r=interpretMultilingualText(snap("Ana nunca quizá viene."));
+ assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
+});
+
+test("does not attach a clause-local negation to an ambiguous multi-predicate sentence",()=>{
+ const r=interpretMultilingualText(snap("Ana no viene y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"ambiguous");assert.equal(p.predicateKind,"unresolved");
+ assert.equal(p.polarity,"unresolved");assert.equal("negationEvidence" in p,false);
+ assert.equal(r.findings[0].status,"supported");
+});
+test("does not hide a modal auxiliary when another lexical predicate occurs in the same orthographic unit",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+ assert.equal("modalityEvidence" in r.propositionCandidates[0],false);
+ assert.equal(r.modalFindings.length,1);
+});
+
+test("recognizes a negative infinitive between a Spanish modal and its predicate",()=>{
+ const text="Ana puede no venir.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].modalityEvidence.excerpt,"puede");
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"no");
+ assert.equal(r.modalFindings[0].predicateEvidence.excerpt,"venir");
+ assert.equal(r.findings[0].ruleId,"NEGATION_POSTMODAL_INFINITIVE_V1");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"venir");
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+ assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
+});
+test("recognizes Portuguese nunca between modal pode and an enumerated infinitive",()=>{
+ const text="João pode nunca chegar.";const r=interpretMultilingualText(snap(text,"pt"));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"nunca");
+ assert.equal(r.modalFindings[0].predicateEvidence.excerpt,"chegar");
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"chegar");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("does not infer post-modal negation when the following infinitive is not enumerated",()=>{
+ const r=interpretMultilingualText(snap("Ana puede no caminar."));
+ assert.equal(r.modalFindings.length,0);
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.propositionCandidates[0].predicateKind,"lexical-finite-candidate");
+});
+
+test("does not choose one negation cue when a modal clause contains multiple supported negative cues",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede no venir."));
+ assert.equal(r.findings.filter(x=>x.status==="supported").length,2);
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"ambiguous");
+ assert.equal(p.predicateKind,"modal-infinitive-candidate");
+ assert.equal(p.polarity,"unresolved");
+ assert.equal("negationEvidence" in p,false);
+ assert.equal(p.ruleId,"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1");
+});
+
+test("does not treat inherited object keys as Spanish modal auxiliaries",()=>{
+ for(const token of ["constructor","__proto__","toString"]){
+  const r=interpretMultilingualText(snap("Ana "+token+" venir."));
+  assert.equal(r.modalFindings.length,0,token);
+ }
+});
+test("does not treat inherited object keys as modal context for post-modal negation",()=>{
+ for(const token of ["constructor","__proto__","toString"]){
+  const r=interpretMultilingualText(snap("Ana "+token+" no venir."));
+  assert.equal(r.modalFindings.length,0,token);
+  assert.equal(r.findings[0].status,"insufficient-evidence",token);
+ }
+});
+
+test("interprets English never before a listed finite verb",()=>{
+ const r=interpretMultilingualText(snap("Ana never comes.","en"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].polarity,"negative");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"comes");
+ assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+});
+test("links English modal negation to an enumerated infinitive without resolving modal force",()=>{
+ const r=interpretMultilingualText(snap("Ana may not go.","en"));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].polarity,"negative");
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"not");
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.deepEqual(r.modalFindings[0].candidateReadings,["possibility","permission"]);
+});
+test("preserves English modal ambiguity for a non-negated clause",()=>{
+ const r=interpretMultilingualText(snap("Ana should go.","en"));
+ assert.equal(r.modalFindings.length,1);
+ assert.deepEqual(r.modalFindings[0].candidateReadings,["obligation"]);
+ assert.equal(r.propositionCandidates.length,1);
+});
+
+test("recognizes finite forms present in the original 90-sample drafts",()=>{
+ const cases=[
+  ["La biblioteca ocupaba la antigua estación.","es","ocupaba"],
+  ["En la sala principal, la luz entraba por los ventanales.","es","entraba"],
+  ["Inés encontró un billete de tranvía.","es","encontró"],
+  ["As redes secavam junto às portas.","pt","secavam"],
+  ["Rita encontrou uma carta dentro de uma caixa.","pt","encontrou"],
+  ["Nora found a folded map inside the library book.","en","found"],
+  ["A pencilled line led from the river to a house.","en","led"],
+  ["The last lamp still needs a new wick.","en","needs"]
+ ];
+ for(const [text,language,expected] of cases){
+  const r=interpretMultilingualText(snap(text,language));
+  assert.ok(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt.toLocaleLowerCase("und")===expected),language+":"+expected);
+ }
+});
+
+test("links English do-support negation to the infinitive rather than the auxiliary",()=>{
+ const r=interpretMultilingualText(snap("A pencilled line did not appear on any plan.","en"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].ruleId,"NEGATION_DO_SUPPORT_NOT_V1");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"appear");
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].predicateKind,"do-support-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"appear");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("abstains when an English auxiliary and lexical predicate create multiple candidates",()=>{
+ const r=interpretMultilingualText(snap("The old station clock had stopped.","en"));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+});

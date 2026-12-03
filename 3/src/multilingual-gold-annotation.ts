@@ -2,7 +2,7 @@ import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-rea
 import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
 import { getMultilingualLocaleReviewProfile } from "./multilingual-locale-review-catalog.js";
 
-export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.0";
+export const MULTILINGUAL_GOLD_ANNOTATION_VERSION = "0.1.1";
 
 export const MULTILINGUAL_GOLD_TASKS = Object.freeze([
   "lexical-sense",
@@ -208,7 +208,15 @@ export function validateMultilingualGoldAdjudication(
 
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
-    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    const byId = new Map<string, MultilingualGoldAnnotation>();
+    for (const annotation of annotations) {
+      if (!annotation || typeof annotation !== "object" || !nonEmpty(annotation.annotationId)) continue;
+      if (byId.has(annotation.annotationId)) {
+        errors.push("adjudication-source-annotation-id-duplicate");
+        continue;
+      }
+      byId.set(annotation.annotationId, annotation);
+    }
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
     const reviewerIds = new Set<string>();

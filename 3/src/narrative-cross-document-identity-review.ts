@@ -35,9 +35,15 @@ export interface NarrativeCrossDocumentIdentityReviewReport {
 function requireId(value: unknown, field: string): asserts value is string {
  if(typeof value!=="string"||!value.trim()||value!==value.trim()||value.length>512) throw new TypeError(field+" debe ser un identificador canónico.");
 }
+function splitsSurrogatePair(text:string,offset:number):boolean {
+ if(offset<=0||offset>=text.length)return false;
+ const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);
+ return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;
+}
 function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: string): void {
  if(!e||e.projectId!==snapshot.projectId||e.documentId!==snapshot.documentId||e.revision!==snapshot.revision||
  !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>snapshot.text.length||
+ splitsSurrogatePair(snapshot.text,e.start)||splitsSurrogatePair(snapshot.text,e.end)||
  typeof e.excerpt!=="string"||snapshot.text.slice(e.start,e.end)!==e.excerpt) throw new RangeError(field+" no coincide con el texto y revisión del documento.");
 }
 /** Registra decisiones humanas interdocumentales; nunca crea una fusión de entidades. */
@@ -49,7 +55,13 @@ export function auditNarrativeCrossDocumentIdentityReviews(input: {
  if(!input?.work||!Array.isArray(input.snapshots)||!Array.isArray(input.decisions)) throw new TypeError("Se requieren contexto de obra, snapshots y decisiones.");
  const projectId=input.work.projectId; requireId(projectId,"projectId");
  const snapshots=new Map<string,DocumentSnapshot>();
- for(const snapshot of input.snapshots){if(!snapshot||snapshot.projectId!==projectId||snapshots.has(snapshot.documentId)) throw new RangeError("Snapshots incompatibles o duplicados."); snapshots.set(snapshot.documentId,snapshot);}
+ for(const [index,snapshot] of input.snapshots.entries()){
+  if(!snapshot||typeof snapshot!=="object"||snapshot.projectId!==projectId)throw new RangeError("Todos los snapshots deben pertenecer al proyecto indicado.");
+  requireId(snapshot.documentId,"snapshots["+index+"].documentId");
+  if(!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||typeof snapshot.text!=="string")throw new TypeError("Cada snapshot debe contener revisión y texto válidos.");
+  if(snapshots.has(snapshot.documentId))throw new RangeError("Snapshots incompatibles o duplicados.");
+  snapshots.set(snapshot.documentId,snapshot);
+ }
  const characters=new Map(input.work.characters.map(c=>[c.scopedCharacterId,c]));
  if(characters.size!==input.work.characters.length) throw new RangeError("El contexto de obra contiene IDs de personaje aislados duplicados.");
  const decisionIds=new Set<string>(); const reviewedPairs=new Set<string>(); const links:NarrativeCrossDocumentIdentityLink[]=[];

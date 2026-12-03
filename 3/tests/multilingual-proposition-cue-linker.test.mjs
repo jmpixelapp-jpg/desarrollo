@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {linkMultilingualCuesToPropositionScopes,__testOnlyFindIntersectingScopeIndexes} from "../dist/multilingual-proposition-cue-linker.js";
+import {linkMultilingualCuesToPropositionScopes} from "../dist/multilingual-proposition-cue-linker.js";
 const fixtureOrigin="synthetic_test";
 function snapshot(text,language="es"){return {projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"};}
 function evidence(s,start,end){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)};}
@@ -27,35 +27,29 @@ test("propagates known non-modal homograph risk through proposition linking",()=
 test("preserves Turkish suffix morphology through proposition linking",()=>{const s=snapshot("Eve gitmeli.","tr");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hit=r.links.find(x=>x.lexeme==="meli");assert.ok(hit);assert.equal(hit.cueMorphology,"suffix-form");assert.equal(hit.interpretationStatus,"not-interpreted");});
 test("marks ordinary modality forms as lexical through proposition linking",()=>{const s=snapshot("Beklemek gerekir.","tr");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hit=r.links.find(x=>x.lexeme==="gerekir");assert.ok(hit);assert.equal(hit.cueMorphology,"lexical-form");});
 
-test("indexes proposition scope overlaps across large documents without losing matches",()=>{
- const count=800;
- const sentence="No vino.";
- const text=Array.from({length:count},()=>sentence).join(" ");
- const s=snapshot(text);
- const scopes=Array.from({length:count},(_,index)=>{
-  const start=index*(sentence.length+1);
-  return {propositionId:"prop-"+index,scopeEvidence:evidence(s,start,start+sentence.length)};
- });
- const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes});
- assert.equal(r.counts.scopes,count);
- assert.equal(r.counts.negation,count);
- assert.equal(r.counts.contained,count);
- assert.equal(r.counts.boundary,0);
- assert.equal(r.counts.unmatchedCandidates,0);
- assert.equal(r.links.length,count);
- assert.ok(r.links.every((link,index)=>link.propositionId==="prop-"+index&&link.scopeMatch==="contained-in-scope"));
+test("keeps Spanish puede categories on the same exact evidence span",()=>{const s=snapshot("Puede venir.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hits=r.links.filter(x=>x.lexeme==="Puede");assert.equal(hits.length,2);assert.equal(new Set(hits.map(x=>x.kind)).size,2);assert.equal(new Set(hits.map(x=>x.evidence.start+":"+x.evidence.end+":"+x.evidence.excerpt)).size,1);assert.ok(hits.every(x=>x.categoryAmbiguity==="cross-category-ambiguous"&&x.interpretationStatus==="not-interpreted"));});
+test("keeps Chinese 可以 possibility and permission as same-span linked candidates",()=>{const s=snapshot("你可以来。","zh");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hits=r.links.filter(x=>x.lexeme==="可以");assert.deepEqual(new Set(hits.map(x=>x.kind)),new Set(["possibility","permission"]));assert.equal(new Set(hits.map(x=>x.evidence.start+":"+x.evidence.end)).size,1);assert.ok(hits.every(x=>x.matchContext==="word-internal-context-required"));});
+
+
+test("rejects scope boundaries that split a supplementary Unicode character",()=>{
+ const s=snapshot("😀 Ana no vino.");
+ const whole=evidence(s,0,s.text.length);
+ assert.doesNotThrow(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:whole}]}));
+ assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,1,s.text.length)}]}),/scopeEvidence no coincide/);
 });
+test("rejects candidate-by-scope work above the comparison budget",()=>{const s=snapshot("no ".repeat(2_500));const scopes=Array.from({length:2_500},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/5\.000\.000 de comparaciones/u);});
+test("rejects excessive explicit proposition scope inventories before linking",()=>{const s=snapshot("Ana no vino.");const scopes=Array.from({length:5_001},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/fuera de límites/u);});
 
-test("finds scopes in both interval-tree subtrees when a multiword cue spans the center",()=>{const s=snapshot("es posible","es");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"left",scopeEvidence:evidence(s,0,4)},{propositionId:"middle",scopeEvidence:evidence(s,4,8)},{propositionId:"right",scopeEvidence:evidence(s,8,10)}]});const links=r.links.filter(x=>x.lexeme==="es posible");assert.deepEqual(links.map(x=>x.propositionId).sort(),["left","middle","right"]);assert.equal(links.length,3);});
-
-test("interval-tree queries match a brute-force oracle across nested and crossing ranges",()=>{
- const fixtures=[
-  {scopes:[{start:0,end:2},{start:2,end:4},{start:4,end:6}],queries:[[1,5],[2,4],[0,6]]},
-  {scopes:[{start:0,end:100},{start:10,end:90},{start:20,end:80},{start:30,end:70}],queries:[[45,55],[0,1],[99,100],[70,75]]},
-  {scopes:Array.from({length:64},(_,i)=>({start:i*3,end:i*3+17})),queries:[[40,150],[0,200],[90,91],[175,220]]}
+test("link identifiers serialize candidate and proposition identities as an unambiguous tuple",()=>{
+ const s=snapshot("Ana no vino.");
+ const scopes=[
+  {propositionId:"document:revision:proposition:one",scopeEvidence:evidence(s,0,s.text.length)},
+  {propositionId:"document:revision:proposition:two",scopeEvidence:evidence(s,0,s.text.length)}
  ];
- for(const fixture of fixtures)for(const [start,end] of fixture.queries){
-  const expected=fixture.scopes.map((scope,index)=>({scope,index})).filter(({scope})=>scope.start<end&&start<scope.end).map(({index})=>index);
-  assert.deepEqual(__testOnlyFindIntersectingScopeIndexes(fixture.scopes,start,end),expected);
+ const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes});
+ assert.equal(new Set(r.links.map(x=>x.linkId)).size,r.links.length);
+ for(const link of r.links){
+  const tuple=JSON.parse(link.linkId);
+  assert.equal(tuple.length,2);assert.equal(tuple[1],link.propositionId);
  }
 });

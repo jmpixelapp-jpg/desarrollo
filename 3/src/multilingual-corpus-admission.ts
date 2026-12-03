@@ -36,12 +36,18 @@ export interface MultilingualCorpusAdmissionAssessment {
 }
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
-const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+const UTC = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/u;
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
 }
 function validUtc(value: unknown): value is string {
-  return typeof value === "string" && UTC.test(value) && Number.isFinite(Date.parse(value));
+  if (typeof value !== "string") return false;
+  const match = UTC.exec(value);
+  if (!match) return false;
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return false;
+  const expected = `${match[1]}.${(match[2] ?? "").padEnd(3, "0")}Z`;
+  return parsed.toISOString() === expected;
 }
 
 /**
@@ -63,6 +69,7 @@ export function assessMultilingualCorpusAdmission(
   if (row.sourceIsThirdPartyMaterial !== false) reasons.push("third-party-material-prohibited");
   if (row.translatedFromSharedSeed !== false) reasons.push("shared-seed-translation-prohibited");
   if (row.privatePayloadIncluded !== false) reasons.push("private-payload-must-remain-outside-ledger");
+  const reviewRows = Array.isArray(row.reviews) ? row.reviews : [];
   const review = assessMultilingualLinguisticReviews(row.reviews, row.authorReference);
   if (review.status !== "two-reviewer-agreement-awaiting-admission" &&
       review.status !== "adjudicated-awaiting-admission") {
@@ -70,6 +77,9 @@ export function assessMultilingualCorpusAdmission(
   }
   if (review.decision !== "accept") reasons.push("linguistic-decision-must-be-accept");
   if (review.responseId !== row.responseId) reasons.push("review-response-id-mismatch");
+  if (reviewRows.some((item: any) =>
+    item?.language !== row.language || item?.variantTag !== row.variantTag
+  )) reasons.push("review-language-or-variant-mismatch");
   const base = {
     version: MULTILINGUAL_CORPUS_ADMISSION_VERSION,
     responseId: validRef(row.responseId) ? row.responseId : null,
@@ -88,12 +98,19 @@ export function assessMultilingualCorpusAdmission(
   const authReasons: string[] = [];
   if (!validRef(auth.authorizationId)) authReasons.push("valid-authorization-id-required");
   if (auth.responseId !== row.responseId) authReasons.push("authorization-response-id-mismatch");
-  if (!validRef(auth.authorizedByReference) || auth.authorizedByReference === row.authorReference ||
-      review.reviewerCount > 0 && review.reviewerCount >= 1 &&
-      [ ...(Array.isArray(row.reviews) ? row.reviews : []) ].some((item: any) => item?.reviewerReference === auth.authorizedByReference)) {
+  const reviewerReferences = reviewRows.map((item: any) => item?.reviewerReference);
+  if (!validRef(auth.authorizedByReference) ||
+      auth.authorizedByReference === row.authorReference ||
+      reviewerReferences.includes(auth.authorizedByReference)) {
     authReasons.push("admission-authorizer-must-be-distinct");
   }
-  if (!validUtc(auth.authorizedAt)) authReasons.push("valid-authorization-timestamp-required");
+  if (!validUtc(auth.authorizedAt)) {
+    authReasons.push("valid-authorization-timestamp-required");
+  } else if (reviewRows.some((item: any) =>
+    !validUtc(item?.reviewedAt) || Date.parse(auth.authorizedAt as string) <= Date.parse(item.reviewedAt)
+  )) {
+    authReasons.push("authorization-must-follow-linguistic-reviews");
+  }
   if (auth.decision !== "admit" && auth.decision !== "deny") authReasons.push("valid-admission-decision-required");
   if (!validRef(auth.rationaleReference)) authReasons.push("rationale-reference-required");
   if (!validRef(auth.policyVersion)) authReasons.push("admission-policy-version-required");

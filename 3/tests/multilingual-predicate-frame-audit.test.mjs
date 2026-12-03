@@ -16,25 +16,39 @@ test("rejects evidence on an unexpressed participant",()=>{const s=snap("Ana com
 test("supports another language without translating",()=>{const s=snap("Ana eats bread.","en");const a={annotationId:"a1",propositionId:"p1",language:"en",propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,8),participants:[{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)}],annotationOrigin:"synthetic-test"};assert.equal(auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}).counts.languages[0],"en");});
 test("rejects duplicate participant identifiers",()=>{const s=snap("Ana come pan.");const a=ann(s);a.participants.push({...a.participants[0]});assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
 test("rejects a language mismatch",()=>{const s=snap("Ana come pan.");const a=ann(s);a.language="en";assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
+test("allows participant IDs to be reused in distinct predicate-frame annotations",()=>{const s=snap("Ana come pan. Ana come pan.");const first=ann(s);first.propositionEvidence=ev(s,0,13);const second={...ann(s),annotationId:"a2",propositionId:"p2",propositionEvidence:ev(s,14,27),predicateEvidence:ev(s,18,22),participants:[{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,14,17)},{participantId:"x2",role:"patient",expressionStatus:"expressed",evidence:ev(s,23,26)}]};const r=auditMultilingualPredicateFrames({snapshots:[s],annotations:[first,second]});assert.equal(r.counts.expressed,4);assert.equal(r.findings.length,2);});
 
-test("counts identical proposition IDs separately across different documents",()=>{
- const first=snap("Ana come pan.");
- const second={...snap("Ana eats bread.","en"),documentId:"d2"};
- const firstAnnotation=ann(first);
- const secondAnnotation={...ann(second),annotationId:"a2",predicateEvidence:ev(second,4,8)};
- const report=auditMultilingualPredicateFrames({
-  snapshots:[first,second],annotations:[firstAnnotation,secondAnnotation]
- });
- assert.equal(report.counts.annotations,2);
- assert.equal(report.counts.propositions,2);
- assert.deepEqual(report.counts.languages,["en","es"]);
+test("canonicalizes finding and participant order without mutating inputs",()=>{
+ const s=snap("Ana come pan. Ana come pan.");
+ const first=ann(s);first.propositionEvidence=ev(s,0,13);first.annotationId="zeta";first.propositionId="pz";
+ const second={...ann(s),annotationId:"alfa",propositionId:"pa",propositionEvidence:ev(s,14,27),predicateEvidence:ev(s,18,22),participants:[{participantId:"x2",role:"patient",expressionStatus:"expressed",evidence:ev(s,23,26)},{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,14,17)}]};
+ const firstInput=[first,second];
+ const forward=auditMultilingualPredicateFrames({snapshots:[s],annotations:firstInput});
+ const reverse=auditMultilingualPredicateFrames({snapshots:[s],annotations:[second,first]});
+ assert.deepEqual(forward,reverse);
+ assert.deepEqual(forward.findings.map(x=>x.annotationId),["alfa","zeta"]);
+ assert.deepEqual(forward.findings[0].participants.map(x=>x.participantId),["x1","x2"]);
+ assert.deepEqual(firstInput.map(x=>x.annotationId),["zeta","alfa"]);
+ assert.deepEqual(second.participants.map(x=>x.participantId),["x2","x1"]);
 });
 
-test("rejects duplicate proposition frames within the same document",()=>{
- const s=snap("Ana come pan.");
- const first=ann(s);
- const duplicate={...ann(s),annotationId:"a2"};
- assert.throws(()=>auditMultilingualPredicateFrames({
-  snapshots:[s],annotations:[first,duplicate]
- }),/marco único/u);
+test("rejects evidence boundaries that split a supplementary Unicode character",()=>{
+ const s=snap("😀Ana come pan.");const a=ann(s);
+ a.propositionEvidence=ev(s,1,s.text.length);
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}),/no coincide exactamente/u);
+});
+
+test("rejects predicate snapshots beyond the shared UTF-16 budget",()=>{
+ const s=snap("x".repeat(2_000_001));
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[]}),/Snapshot inválido/u);
+});
+test("rejects excessive predicate frame and document inventories",()=>{
+ const s=snap("Ana canta.");
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:Array.from({length:5_001},(_,i)=>({...s,documentId:"d"+i})),annotations:[]}),/5\.000 documentos/u);
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:new Array(20_001)}),/20\.000 marcos/u);
+});
+test("caps aggregate participant annotations before mapping",()=>{
+ const s=snap("Ana canta.");
+ const annotation=(id,count)=>({annotationId:id,propositionId:id,language:s.language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,9),participants:Array.from({length:count},(_,i)=>({participantId:"p"+i,role:"agent",expressionStatus:"unknown"})),annotationOrigin:"synthetic-test"});
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[annotation("a",50_000),annotation("b",50_001)]}),/100\.000 registros/u);
 });

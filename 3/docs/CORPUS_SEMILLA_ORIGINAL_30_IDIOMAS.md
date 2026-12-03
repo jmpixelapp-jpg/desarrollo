@@ -81,4 +81,4 @@ Se añadieron 47 piezas originales para las etiquetas que faltaban: `zh-Hans-CN`
 - Cobertura de etiquetas: **97/97**; se dispone de al menos una pieza redactada por cada etiqueta objetivo.
 - Corpus empírico verificado: **0**; readiness: **0/97**.
 
-Las 47 piezas son textos originales redactados por el asistente, no observaciones recopiladas en comunidades ni validación de dialectos. Se mantienen excluidas de los umbrales de adquisición real. Las etiquetas `nb` y `nn` conservan su código de idioma propio; las etiquetas regionales indican el perfil editorial previsto, pendiente de revisión humana independiente.
+Las 47 piezas son textos originales redactados por el asistente, no observaciones recopiladas en comunidades ni validación de dialectos. Se mantienen excluidas de los umbrales de adquisición real. Los tags `nb` y `nn` se conservan íntegros en `variantTag`, pero el campo `language` usa `no`, conforme al catálogo de 30 idiomas que agrupa esas variantes bajo noruego. Las etiquetas regionales indican el perfil editorial previsto, pendiente de revisión humana independiente.

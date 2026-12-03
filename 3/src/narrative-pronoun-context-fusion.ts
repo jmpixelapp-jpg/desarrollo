@@ -72,11 +72,22 @@ export function fuseNarrativePronounContexts(input: {
   const continuityById = indexByFinding(input.continuity.contexts, "continuity.contexts");
   const eventsById = indexByFinding(input.events.items, "events.items");
   const dialogueById = indexByFinding(input.dialogue.matches, "dialogue.matches");
+  const orderedReferences = [...input.references];
+  for (const reference of orderedReferences) {
+    if (!reference || !Array.isArray(reference.candidates) ||
+        reference.resolutionStatus !== "not-confirmed") {
+      throw new TypeError("Referencia inválida: la fusión exige candidatos adaptados y no confirmados.");
+    }
+    canonicalId(reference.findingId, "reference.findingId");
+  }
+  // References have no ranking contract; keep report item order stable across input permutations.
+  orderedReferences.sort((a, b) => a.findingId < b.findingId ? -1 : a.findingId > b.findingId ? 1 : 0);
+
   const seen = new Set<string>();
   let convergentContextCount = 0, partialContextCount = 0;
   let noAgreementCount = 0, ambiguousSourceCount = 0;
 
-  const items = input.references.map(reference => {
+  const items = orderedReferences.map(reference => {
     if (!reference || !Array.isArray(reference.candidates) ||
         reference.resolutionStatus !== "not-confirmed") {
       throw new TypeError("Referencia inválida: la fusión exige candidatos adaptados y no confirmados.");
@@ -107,12 +118,46 @@ export function fuseNarrativePronounContexts(input: {
     if (new Set(candidateIds).size !== candidateIds.length) {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
+    // Candidate lists carry no ranking contract; canonicalize them for reproducible reports.
+    candidateIds.sort((a: string, b: string) => a < b ? -1 : a > b ? 1 : 0);
+
+    const assertCandidateSubset = (ids: readonly string[], label: string): Set<string> => {
+      if (!Array.isArray(ids)) throw new TypeError(label + " debe ser una lista.");
+      const result = new Set<string>();
+      for (const id of ids) {
+        canonicalId(id, label + ".entityId");
+        if (result.has(id)) throw new RangeError(label + " contiene entityId duplicado.");
+        if (!candidateIds.includes(id)) throw new RangeError(label + " introduce un candidato ajeno a la referencia pronominal.");
+        result.add(id);
+      }
+      return result;
+    };
+    const continuityCandidateIds = assertCandidateSubset(
+      continuity.candidates.map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.entityId), "continuity.candidates"
+    );
+    const eventCandidateIds = assertCandidateSubset(event.candidateEntityIds, "event.candidateEntityIds");
+    const eventCoLocatedIds = assertCandidateSubset(event.coLocatedCandidateEntityIds, "event.coLocatedCandidateEntityIds");
+    for (const id of eventCoLocatedIds) {
+      if (!eventCandidateIds.has(id)) throw new RangeError("Un candidato co-localizado no figura en la lista de candidatos del evento.");
+    }
+    const dialogueCandidateIds = assertCandidateSubset(dialogue.candidateEntityIds, "dialogue.candidateEntityIds");
+    if (dialogue.participantCandidateMatch) {
+      canonicalId(dialogue.participantId, "dialogue.participantId");
+      if (!dialogueCandidateIds.has(dialogue.participantId)) {
+        throw new RangeError("El participante de diálogo marcado como candidato no pertenece a la lista de candidatos.");
+      }
+    }
+    if (candidateIds.some((id: string) => !continuityCandidateIds.has(id)) ||
+        candidateIds.some((id: string) => !eventCandidateIds.has(id)) ||
+        candidateIds.some((id: string) => !dialogueCandidateIds.has(id))) {
+      throw new RangeError("Los tres contextos deben conservar todos los candidatos de la referencia.");
+    }
 
     const continuityIds = new Set(continuity.candidates
       .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.continuityOccurrenceVerified &&
         candidate.identityStatus === "upstream-id-unverified")
       .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.entityId));
-    const eventIds = new Set(event.coLocatedCandidateEntityIds);
+    const eventIds = eventCoLocatedIds;
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
     const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous";

@@ -6,6 +6,7 @@ import {
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const AREA1_CORPUS_JSONL_SCHEMA_VERSION = "1.0.0" as const;
+export const MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS = 30_000;
 
 export interface Area1CorpusJsonlBatch {
   readonly schemaVersion: typeof AREA1_CORPUS_JSONL_SCHEMA_VERSION;
@@ -121,8 +122,8 @@ export function adaptArea1CorpusJsonlBatch(
   if (batchTags.some(tag => !fullTagsForLanguage.includes(tag))) {
     throw new TypeError("El lote declara variantes que no pertenecen al manifiesto vigente.");
   }
-  if (!Array.isArray(batchInput.documents)) {
-    throw new TypeError("documents debe ser una lista serializada de evidencia por documento.");
+  if (!Array.isArray(batchInput.documents) || batchInput.documents.length > MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS) {
+    throw new TypeError("documents debe ser una lista serializada de hasta 30.000 evidencias.");
   }
 
   const records = batchInput.documents.map((value, index): MultilingualCorpusRecordEvidence => {
@@ -140,12 +141,16 @@ export function adaptArea1CorpusJsonlBatch(
       sourceReference: value.sourceReference as string,
       language: value.language as CorpusLanguage,
       variantTag: value.variantTag,
-      scripts: value.scripts as readonly string[],
+      scripts: Array.isArray(value.scripts)
+        ? Object.freeze([...value.scripts]) as readonly string[]
+        : value.scripts as readonly string[],
       genre: value.genre as string,
       partition: value.partition as "development" | "validation" | "test",
       sourceOrigin: value.sourceOrigin as "original" | "translated" | "unknown",
       recordKind: value.recordKind as "single-language" | "mixed-language" | "unknown",
-      goldBaseLanguages: value.goldBaseLanguages as readonly CorpusLanguage[],
+      goldBaseLanguages: Array.isArray(value.goldBaseLanguages)
+        ? Object.freeze([...value.goldBaseLanguages]) as readonly CorpusLanguage[]
+        : value.goldBaseLanguages as readonly CorpusLanguage[],
       rightsBasis: value.rightsBasis as MultilingualCorpusRecordEvidence["rightsBasis"],
       dataClassification: value.dataClassification as MultilingualCorpusRecordEvidence["dataClassification"],
       piiDisposition: value.piiDisposition as MultilingualCorpusRecordEvidence["piiDisposition"],
@@ -160,7 +165,9 @@ export function adaptArea1CorpusJsonlBatch(
       privacyStatus: value.privacyStatus as MultilingualCorpusRecordEvidence["privacyStatus"],
       privacyReviewReference: value.privacyReviewReference as string,
       goldReviewStatus: value.goldReviewStatus as MultilingualCorpusRecordEvidence["goldReviewStatus"],
-      goldReviewerReferences: value.goldReviewerReferences as readonly string[],
+      goldReviewerReferences: Array.isArray(value.goldReviewerReferences)
+        ? Object.freeze([...value.goldReviewerReferences]) as readonly string[]
+        : value.goldReviewerReferences as readonly string[],
       goldAdjudicated: value.goldAdjudicated as boolean,
       sourceDigestStatus: value.sourceDigestStatus as MultilingualCorpusRecordEvidence["sourceDigestStatus"],
       canonicalDigestStatus: value.canonicalDigestStatus as MultilingualCorpusRecordEvidence["canonicalDigestStatus"],

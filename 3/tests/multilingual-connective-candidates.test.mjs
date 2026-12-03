@@ -70,6 +70,14 @@ test("classifies English so that as a purpose candidate rather than default caus
 test("does not expose attached Korean and Turkish suffixes as standalone connective tokens",()=>{
  const ko=scanMultilingualConnectiveCandidates(snap("ko","비가 오지만 우리는 간다."));
  const tr=scanMultilingualConnectiveCandidates(snap("tr","Gelirse haber ver."));
- assert.ok(!ko.candidates.some(candidate=>candidate.lexeme.startsWith("-")));
- assert.ok(!tr.candidates.some(candidate=>candidate.lexeme.startsWith("-")));
+ assert.deepEqual(ko.candidates,[],"Korean bound ending must not be reported as a standalone token");
+ assert.deepEqual(tr.candidates,[],"Turkish bound conditional ending must not be reported as a standalone token");
+});
+
+
+test("does not duplicate a connective surface occurrence across distinct labels unless the lexicon explicitly labels it",()=>{
+ const report=scanMultilingualConnectiveCandidates(snap("en","I stayed because it rained."));
+ const matches=report.candidates.filter(candidate=>candidate.lexeme==="because");
+ assert.equal(matches.length,1);
+ assert.equal(matches[0].kind,"causal");
 });

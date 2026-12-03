@@ -1588,3 +1588,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Exportado desde `3/src/index.ts`. Pruebas añadidas para par candidato, conector sin contexto de dos eventos y rechazo de informes de revisiones distintas.
 - Commits: `488c19cad65f09d2a3fcd9d77ea4aa3b2663795c` (módulo), `caca3f4d8aa3db79e99f2ea168854c29d5e86f9b` (pruebas), `b41d97613df1b29e25538d8e9c48b1fb387fa5c0` (export).
 - Los pares son candidatos por proximidad, no hechos causales. Validación humana y CI del HEAD final siguen pendientes.
+
+
+### Corrección de regresión — atribución de diálogo
+
+- La CI #4527 ejecutó 2.545 pruebas: 2.544 pasaron y una falló únicamente porque la aserción esperaba un texto de error distinto del contrato real; el rechazo de evidencia manipulada sí ocurrió.
+- Se corrigió la expectativa para comprobar el error estable de señal inválida. No se ocultó ni se marcó verde el fallo original.
+- El nuevo HEAD requiere una nueva ejecución CI para confirmar el arreglo y todavía debe validar los módulos causales añadidos después del checkout de esa ejecución.

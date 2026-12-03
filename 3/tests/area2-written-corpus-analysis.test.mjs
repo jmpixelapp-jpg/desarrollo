@@ -7,6 +7,9 @@ const manifest = {
   datasetId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   languageCount: 30,
   documentCount: 30,
+  variantCount: 30,
+  documentsPerTag: 1,
+  variantCoverage: { targetVariantCount: 30 },
   languages,
   corpusFiles: ["written-corpus-30.jsonl"],
   provenance: {

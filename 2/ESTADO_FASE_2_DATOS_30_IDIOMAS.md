@@ -3,12 +3,17 @@
 
 DATA-107 está integrado en main. Añade 30 notas originales asistidas por IA sobre infraestructura hídrica, una por cada idioma base, tres párrafos por escrito. CI de la PR #100 confirmó 30/30 completos por `acquireSourceText`, 0 parciales, 0 discrepancias de escritura/dirección, 30 documentos/IDs fuente/textos únicos y deduplicación exacta frente a 2.959 documentos anteriores. Métricas del lote: 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos (zh 163, ja 172, th 321). Son escritos sintéticos originales asistidos por IA; no son humanos certificados ni gold y no cubren las 67 variantes regionales. DATA-30 principal y gates permanecen intactos.
 
-## DATA-109 — minería CJK por palabras completas y auditoría global (rama en validación)
+## DATA-109 — auditoría global y minería CJK v5 (integrado en main, 3 de diciembre de 2026)
 
-Se está integrando la auditoría transversal de inventario, procedencia, unicidad y adquisición junto con una segunda vía para proponer segmentos completos word-like de ICU en chino, japonés y tailandés. Se mantiene independiente de los n-gramas de límites exactos; ambos requieren frecuencia en train y holdout documental, y ninguno inserta vocabulario automáticamente.
+La auditoría global procesó **2.989/2.989 escritos completos**, en 30 archivos JSONL, 16 familias de dataset, 30 idiomas base y 97 tags. Resultado: 0 parciales, 0 discrepancias de escritura y 0 de dirección; 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. Residuos principales: ja 6.746/11.028, th 13.210/17.101 y zh 26.168/36.424; los otros 27 códigos base registraron 0 bajo el clasificador/lexicón vigente. Esto demuestra procesamiento técnico completo, no calidad nativa ni corrección semántica.
 
-La base actual incorpora 415 documentos CJK: zh 283, ja 66 y th 66 (DATA-101/102/103/104/105/107). Las expectativas de pruebas se actualizaron desde 412/282/65/65 para incluir DATA-107. CI de la nueva rama todavía pendiente; las métricas históricas de 412 no se presentan como resultados de la base actual.
+La minería CJK se reejecutó sobre **415 documentos** (zh 283, ja 66, th 66), separados por documento en 337 train y 78 holdout. Detectó 43 candidatos elegibles por el canal de n-gramas y 179 por el canal independiente de palabras completas ICU (los recuentos de canales pueden solaparse). Residuos: 8.888 tramos y 46.124 grafemas. Ningún candidato se inserta automáticamente en el léxico; requiere revisión lingüística/nativa.
 
+CI sobre el commit integrado `434175ff5f34f6bd43c40068c9cb45251dacbd9e`: Área 2→3 [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y transversal [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472), ambos **success**. El primer workflow pasó build y suite de Área 2/3, minería, auditoría QA e integración 2→3; el transversal pasó builds y suites de las tres áreas, auditoría de paquetes, ingesta e integración cruzada.
+
+Informes agregados: [inventario y adquisición](reports/data109-owned-written-corpus-acquisition-ci.json) y [minería CJK](reports/data109-cjk-whole-word-mining-ci.json). Excluyen texto fuente, IDs y hashes. La cola `reports/cjk-residual-candidate-review-queue-2026-12-03.json` contiene 33 muestras n-grama y 50 muestras ICU whole-word con soporte agregado train/holdout, sin pasajes ni IDs.
+
+**Límite:** los suplementos son textos propios asistidos por IA, no escritos humanos certificados ni gold. `G-DATA-30 = 0/30`, `G-EXTRACT-30 = 0/30`; la Fase 2 de interpretación sigue bloqueada. La comprobación transversal de consumidores de borradores sintéticos fue un smoke test técnico, no una evaluación narrativa ni lingüística del producto.
 ## OBS-MIX-01 — validación e integración
 
 La observación de superficie 0.7.2 incluye `mixedScriptUnits` con spans UTF-16 y fragmento literal. PR #103 integrada en main mediante commit `b2689a815629680001abfd3a9dd178a548d801da`; ambos workflows terminaron success, incluyendo suite Área 2, build transversal e integración real 2→3 16/16. No añade corpus ni cambia G-DATA-30/G-EXTRACT-30.

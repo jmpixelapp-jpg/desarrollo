@@ -1,0 +1,666 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA109-CJK-RESIDUAL-CANDIDATE-REVIEW-QUEUE",
+  "createdAt": "2026-12-03",
+  "sourceCommit": "434175ff5f34f6bd43c40068c9cb45251dacbd9e",
+  "sourceWorkflowRunId": 47128926440,
+  "sourceWorkflowUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440",
+  "sourceDocumentCount": 415,
+  "languages": [
+    {
+      "language": "zh",
+      "sourceDocuments": 283,
+      "trainDocuments": 233,
+      "holdoutDocuments": 50,
+      "channels": {
+        "exactBoundaryNgram": {
+          "eligibleCandidateCount": 3,
+          "sampleCount": 3,
+          "samples": [
+            {
+              "surface": "圖書館",
+              "trainDocuments": 7,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 6,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "下一位",
+              "trainDocuments": 6,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "志愿者",
+              "trainDocuments": 5,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 4
+            }
+          ]
+        },
+        "icuWholeWord": {
+          "eligibleCandidateCount": 146,
+          "sampleCount": 20,
+          "samples": [
+            {
+              "surface": "保存",
+              "trainDocuments": 31,
+              "trainOccurrences": 36,
+              "holdoutDocuments": 9,
+              "holdoutOccurrences": 11
+            },
+            {
+              "surface": "仍然",
+              "trainDocuments": 20,
+              "trainOccurrences": 20,
+              "holdoutDocuments": 7,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "时间",
+              "trainDocuments": 26,
+              "trainOccurrences": 29,
+              "holdoutDocuments": 6,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "標示",
+              "trainDocuments": 11,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 6,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "圖書館",
+              "trainDocuments": 7,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 6,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "知道",
+              "trainDocuments": 6,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 6,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "安排",
+              "trainDocuments": 40,
+              "trainOccurrences": 44,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "居民",
+              "trainDocuments": 29,
+              "trainOccurrences": 42,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "留下",
+              "trainDocuments": 24,
+              "trainOccurrences": 26,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "值班",
+              "trainDocuments": 23,
+              "trainOccurrences": 26,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "材料",
+              "trainDocuments": 15,
+              "trainOccurrences": 17,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "可能",
+              "trainDocuments": 15,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "档案",
+              "trainDocuments": 14,
+              "trainOccurrences": 17,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "部分",
+              "trainDocuments": 13,
+              "trainOccurrences": 13,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "更新",
+              "trainDocuments": 11,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "口述",
+              "trainDocuments": 10,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "清楚",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "无法",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "直接",
+              "trainDocuments": 7,
+              "trainOccurrences": 9,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "旁边",
+              "trainDocuments": 7,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 5,
+              "holdoutOccurrences": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "language": "ja",
+      "sourceDocuments": 66,
+      "trainDocuments": 58,
+      "holdoutDocuments": 8,
+      "channels": {
+        "exactBoundaryNgram": {
+          "eligibleCandidateCount": 10,
+          "sampleCount": 10,
+          "samples": [
+            {
+              "surface": "保管",
+              "trainDocuments": 11,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "案内",
+              "trainDocuments": 10,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "整理",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "日付",
+              "trainDocuments": 12,
+              "trainOccurrences": 13,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "点検",
+              "trainDocuments": 11,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "担当",
+              "trainDocuments": 11,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "資料",
+              "trainDocuments": 10,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "位置",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "記入",
+              "trainDocuments": 5,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "交換",
+              "trainDocuments": 4,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            }
+          ]
+        },
+        "icuWholeWord": {
+          "eligibleCandidateCount": 10,
+          "sampleCount": 10,
+          "samples": [
+            {
+              "surface": "保管",
+              "trainDocuments": 11,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "案内",
+              "trainDocuments": 10,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "整理",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "日付",
+              "trainDocuments": 12,
+              "trainOccurrences": 13,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "点検",
+              "trainDocuments": 11,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "担当",
+              "trainDocuments": 11,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "資料",
+              "trainDocuments": 10,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "位置",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "記入",
+              "trainDocuments": 5,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "交換",
+              "trainDocuments": 4,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "language": "th",
+      "sourceDocuments": 66,
+      "trainDocuments": 46,
+      "holdoutDocuments": 20,
+      "channels": {
+        "exactBoundaryNgram": {
+          "eligibleCandidateCount": 30,
+          "sampleCount": 20,
+          "samples": [
+            {
+              "surface": "เปลี่ยน",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 8,
+              "holdoutOccurrences": 10
+            },
+            {
+              "surface": "ผู้ดูแล",
+              "trainDocuments": 7,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 7,
+              "holdoutOccurrences": 10
+            },
+            {
+              "surface": "ถ่ายภาพ",
+              "trainDocuments": 14,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "รายการ",
+              "trainDocuments": 12,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "พบว่า",
+              "trainDocuments": 11,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 5
+            },
+            {
+              "surface": "พร้อม",
+              "trainDocuments": 8,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "หลาย",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "สภาพ",
+              "trainDocuments": 7,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "แสดง",
+              "trainDocuments": 6,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "ทางเดิน",
+              "trainDocuments": 5,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ตำแหน่ง",
+              "trainDocuments": 14,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "ยืนยัน",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ทั้งสอง",
+              "trainDocuments": 9,
+              "trainOccurrences": 11,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "เขียน",
+              "trainDocuments": 9,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "อย่าง",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ตลาด",
+              "trainDocuments": 7,
+              "trainOccurrences": 13,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "ห้องสมุด",
+              "trainDocuments": 7,
+              "trainOccurrences": 9,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "อาคาร",
+              "trainDocuments": 7,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ประชุม",
+              "trainDocuments": 6,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "เครื่อง",
+              "trainDocuments": 5,
+              "trainOccurrences": 19,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 16
+            }
+          ]
+        },
+        "icuWholeWord": {
+          "eligibleCandidateCount": 23,
+          "sampleCount": 20,
+          "samples": [
+            {
+              "surface": "เปลี่ยน",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 8,
+              "holdoutOccurrences": 10
+            },
+            {
+              "surface": "รายการ",
+              "trainDocuments": 12,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "พร้อม",
+              "trainDocuments": 8,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "หลาย",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "สภาพ",
+              "trainDocuments": 7,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "แสดง",
+              "trainDocuments": 6,
+              "trainOccurrences": 7,
+              "holdoutDocuments": 4,
+              "holdoutOccurrences": 6
+            },
+            {
+              "surface": "ตำแหน่ง",
+              "trainDocuments": 14,
+              "trainOccurrences": 14,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "ยืนยัน",
+              "trainDocuments": 10,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "เขียน",
+              "trainDocuments": 9,
+              "trainOccurrences": 10,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "อย่าง",
+              "trainDocuments": 8,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ตลาด",
+              "trainDocuments": 7,
+              "trainOccurrences": 13,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "อาคาร",
+              "trainDocuments": 7,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 4
+            },
+            {
+              "surface": "ประชุม",
+              "trainDocuments": 6,
+              "trainOccurrences": 6,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 7
+            },
+            {
+              "surface": "เครื่อง",
+              "trainDocuments": 5,
+              "trainOccurrences": 19,
+              "holdoutDocuments": 3,
+              "holdoutOccurrences": 16
+            },
+            {
+              "surface": "ความ",
+              "trainDocuments": 10,
+              "trainOccurrences": 15,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "แต่ละ",
+              "trainDocuments": 9,
+              "trainOccurrences": 12,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 3
+            },
+            {
+              "surface": "เทียบ",
+              "trainDocuments": 8,
+              "trainOccurrences": 9,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "อุปกรณ์",
+              "trainDocuments": 7,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "ชัดเจน",
+              "trainDocuments": 6,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            },
+            {
+              "surface": "เพราะ",
+              "trainDocuments": 6,
+              "trainOccurrences": 8,
+              "holdoutDocuments": 2,
+              "holdoutOccurrences": 2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "policy": {
+    "candidateSource": "project-authored AI-assisted written corpus only",
+    "sourcePassagesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "contentHashesIncluded": false,
+    "summariesMayBeCapped": true,
+    "eligibleCandidateCountsAreNotTheSameAsSampleCounts": true,
+    "crossChannelCountsMayOverlap": true,
+    "humanReviewStatus": "pending-native-linguistic-review",
+    "approvedLexiconInsertions": 0,
+    "automaticLexiconInsertion": false,
+    "interpretationPhase": "blocked"
+  }
+}

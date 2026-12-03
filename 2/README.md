@@ -41,14 +41,16 @@
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
+## Estado operativo — adquisición de 30 idiomas y brechas abiertas (3 de diciembre de 2026)
 
 DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
+
+La verificación de DATA-109 sobre el main actual (commit `434175ff5f34f6bd43c40068c9cb45251dacbd9e`) confirmó 2.989/2.989 escritos procesados completos, cobertura de 30 idiomas/97 tags, 0 parciales y 0 discrepancias. Totales: 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. El minero CJK v5 procesó 415 documentos con 337 train/78 holdout y 43 candidatos n-grama + 179 palabras completas ICU en canales separados. CI [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472) success.
 
 La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2 por una expectativa CJK antigua (399 documentos). El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron `success`. La última integración de main comprobada en esta serie fue #47057301468 sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; no extrapolarla a commits posteriores.
 
 **Frentes que siguen abiertos:**
-- Minería CJK: 415 documentos actuales esperados tras DATA-107 (zh 283, ja 66, th 66); minero v5 con n-gramas y palabras ICU completas en canales separados, holdout documental y sin inserción automática. Los resultados nuevos dependen del CI de DATA-109.
+- Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
 - Common Voice v27: el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Aún hay 0 paquetes, 0 archivos locales, 0 frases y 0 modelos. Descarga oficial exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 por locale. Ingestar solo `sentence` desde `validated_sentences.tsv` con `is_used=true` y `clips_count>=1`; excluir audio y metadatos. No intentar identificar hablantes ni re-alojar datos.
 - Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
@@ -153,6 +155,9 @@ Lote independiente de 30 documentos (uno por idioma base), tres párrafos por do
 
 ## DATA-109 — auditoría global y minería CJK con palabras completas
 
+**Resultado confirmado en main:** auditoría de 2.989/2.989 documentos completos en 30 idiomas/97 tags, 0 parciales, 0 discrepancias; 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. Minería CJK sobre 415 documentos con 337 train/78 holdout; 43 candidatos n-grama y 179 candidatos ICU whole-word en canales independientes. CI [Área 2→3 47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y [transversal 47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472) success.
+
+
 - `npm --prefix 2 run audit:owned-written-corpus`: valida integridad JSONL, procedencia, unicidad y cobertura de los 30 idiomas/97 tags.
 - `npm --prefix 2 run audit:owned-written-corpus:acquire`: repite el inventario y ejecuta cada escrito por `acquireSourceText`, agregando métricas por idioma.
 - `npm --prefix 2 run mine:cjk-residual-candidates`: mantiene separados los n-gramas con límites exactos de origen y las palabras completas reconocidas por ICU; ambos canales requieren train y holdout por documento y no insertan vocabulario automáticamente.
@@ -161,4 +166,6 @@ Lote independiente de 30 documentos (uno por idioma base), tres párrafos por do
 
 Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md), [minería CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md), [auditoría CJK](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [cobertura de entrenamiento externo](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
 
-**Límite de contabilización:** los suplementos asistidos por IA son datos sintéticos propios para desarrollo y QA; no son muestras humanas revisadas ni gold. G-DATA-30 y G-EXTRACT-30 no se elevan por estas pruebas.
+Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin pasajes ni IDs): `reports/cjk-residual-candidate-review-queue-2026-12-03.json`. Revisión nativa pendiente; no insertar automáticamente.
+
+Informes medidos: `reports/data109-owned-written-corpus-acquisition-ci.json` y `reports/data109-cjk-whole-word-mining-ci.json`. **Límite:** los suplementos asistidos por IA son datos sintéticos propios para desarrollo y QA; no son muestras humanas revisadas ni gold. Los 2.989/2.989 completos prueban procesamiento técnico, no calidad lingüística. G-DATA-30 y G-EXTRACT-30 siguen 0/30 y la interpretación de producto permanece bloqueada.

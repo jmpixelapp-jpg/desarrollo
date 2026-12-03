@@ -58,14 +58,14 @@ Run transversal: [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/acti
 
 ## V5 — canal separado de palabras completas ICU
 
-El CI Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) validó una segunda fuente de candidatos sobre los mismos 412 documentos. La v5 validó inicialmente 412 documentos (referencia anterior a DATA-107). La rama DATA-109 amplía a 415 (zh 283, ja 66, th 66) y reejecuta el minero. La v5 conserva el canal v4 de n-gramas y añade, por separado, segmentos `word-like` completos de `Intl.Segmenter` que quedan íntegramente dentro de un tramo no resuelto.
+El CI Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) validó una segunda fuente de candidatos sobre los 412 documentos anteriores. DATA-109 incorporó DATA-107 y volvió a ejecutar la v5 sobre la cohorte actual de 415 documentos (zh 283, ja 66, th 66); el resultado final se documenta más abajo. La v5 conserva el canal v4 de n-gramas y añade, por separado, segmentos `word-like` completos de `Intl.Segmenter` que quedan íntegramente dentro de un tramo no resuelto.
 
 Los dos canales aplican la misma separación SHA-256 por documento y los mismos mínimos de recurrencia: al menos 3 documentos/6 apariciones en train y 2 documentos/2 apariciones en holdout. Los segmentos completos no se combinan ni se cortan; las palabras chinas de dos grafemas pueden participar, mientras que tailandés conserva un mínimo de cuatro grafemas. El máximo de longitud de segmento ICU es 24 grafemas. Ningún candidato se añade automáticamente al léxico.
 
 | Idioma | N-gramas v4 | Palabras ICU completas v5 |
 |---|---:|---:|
 | zh | 3 | 146 |
-| ja | 9 | 9 |
+| ja | 10 | 10 |
 | th | 30 | 23 |
 
 Ejemplos de palabras ICU sugeridas:
@@ -73,7 +73,20 @@ Ejemplos de palabras ICU sugeridas:
 - ja: `保管`, `案内`, `整理`, `日付`, `資料`, `点検`, `担当`, `位置`, `記入`
 - th: `เปลี่ยน`, `รายการ`, `หลาย`, `พร้อม`, `แสดง`, `สภาพ`, `ตำแหน่ง`, `ยืนยัน`
 
-**Base de referencia:** los recuentos y ejemplos que siguen corresponden al lote de 412 documentos anterior a DATA-107. La base integrada actual añade DATA-107 y asciende a 415 documentos CJK (zh 283, ja 66, th 66); la reejecución del minero v5 sobre esta base ampliada queda pendiente del CI de la rama `area2/data109-cjk-whole-word-audit-after-data107`. No atribuir las métricas de 412 al inventario de 415.
+**Resultado final de DATA-109 sobre 415 documentos:** CI Área 2→3 [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440), success; la prueba del minero y la suite completa pasaron.
+
+| Idioma | Docs | Train | Holdout | N-gramas elegibles | Palabras ICU completas elegibles |
+|---|---:|---:|---:|---:|---:|
+| zh | 283 | 233 | 50 | 3 | 146 |
+| ja | 66 | 58 | 8 | 10 | 10 |
+| th | 66 | 46 | 20 | 30 | 23 |
+| **Total** | **415** | **337** | **78** | **43** | **179** |
+
+Los conteos de los dos canales son independientes y pueden solaparse; no se presenta una suma combinada de candidatos únicos. El holdout se reserva por documento. Ningún candidato se inserta automáticamente. Informe agregado: `reports/data109-cjk-whole-word-mining-ci.json`.
+
+La cola de revisión `reports/cjk-residual-candidate-review-queue-2026-12-03.json` conserva las superficies devueltas por el resumen de CI y su evidencia agregada por documentos train/holdout: 33 muestras de n-gramas y 50 muestras ICU whole-word. Los totales elegibles (43 y 179) son mayores que algunas listas de muestras porque el resumen limita la cantidad de sugerencias mostradas. La cola no contiene pasajes, IDs ni hashes; todas las superficies siguen en estado pending-native-linguistic-review.
+
+Los ejemplos anteriores sirven solo como superficies candidatas; recurrencia en train y holdout no demuestra corrección semántica, morfológica ni dialectal. Requieren revisión lingüística/nativa.
 
 Estos son candidatos de origen ICU, no palabras certificadas: los límites de ICU pueden ser subóptimos, y la recurrencia en holdout solo acredita repetición en documentos distintos, no corrección semántica o dialectal. Los dos canales se mantienen separados para que una revisión humana/nativa pueda comparar las evidencias sin modificar automáticamente la segmentación de producción.
 

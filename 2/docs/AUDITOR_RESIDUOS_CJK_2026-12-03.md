@@ -40,7 +40,21 @@ CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 | ja | 2.340 | 6.574 | 610,97 | 2.054 (87,8 %) | 894 | 286 |
 | th | 1.402 | 12.889 | 772,54 | 1.177 (84,0 %) | 859 | 225 |
 
-Las métricas de referencia de esta tabla corresponden al lote previo de 412 documentos CJK, anterior a DATA-107. La base integrada actual contiene 415 documentos CJK (zh 283, ja 66, th 66); se debe regenerar el informe con el CI de `area2/data109-cjk-whole-word-audit-after-data107` antes de tratar las tablas como actuales.
+Las métricas de la tabla anterior corresponden al lote histórico de 412 documentos, anterior a DATA-107. La nueva ejecución de CI sobre main confirmó 415 documentos CJK; los resultados actuales se muestran a continuación.
+
+## Resultado actual medido en 415 escritos
+
+CI [Área 2→3 47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440), success. Inventario: zh 283 (233 train / 50 holdout), ja 66 (58 / 8), th 66 (46 / 20). Split por documento, con hash estable.
+
+| Idioma | Documentos | Tramos no resueltos | Grafemas no resueltos | Por 1.000 grafemas | Runs completamente cubiertos por ICU | Parciales | Sin cobertura ICU |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| zh | 283 | 5.048 | 26.168 | 718,43 | 4.277 | 771 | 0 |
+| ja | 66 | 2.404 | 6.746 | 611,72 | 2.113 | 291 | 0 |
+| th | 66 | 1.436 | 13.210 | 772,47 | 1.206 | 230 | 0 |
+
+Total: 8.888 tramos y 46.124 grafemas no resueltos. Los recuentos y tasas se han vuelto a calcular sobre 415, no extrapolados del lote anterior. Informe: `reports/data109-cjk-whole-word-mining-ci.json`.
+
+Esto no valida segmentación morfológica: una secuencia puede quedar cubierta por varias palabras ICU y aun así requerir reglas lingüísticas especializadas. Las superficies no se promueven al léxico sin revisión.
 
 El auditor no encontró tramos sin ninguna palabra ICU solapada (0 uncovered en los tres idiomas). Esto **no** significa que cada palabra ICU sea una unidad morfológica correcta: el resultado solo demuestra que el segmento puede cubrirse con tokens de palabra del segmentador ICU sin perder offsets. La cobertura completa de varios tokens es especialmente frecuente, por lo que el siguiente experimento conserva por separado los segmentos completos y no los interpreta como una sola palabra ni como gold.
 

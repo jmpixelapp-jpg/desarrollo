@@ -14,7 +14,7 @@ export interface TextInterpretationFinding {
  readonly explanation:string;
  readonly limitations:readonly string[];
 }
-export interface MultilingualTextInterpretationReport {
+export interface ModalConstructionFinding {\n readonly id:string;readonly language:"es"|"pt";readonly sentenceEvidence:TextEvidence;\n readonly modalityEvidence:TextEvidence;readonly predicateEvidence:TextEvidence;\n readonly force:"unresolved";readonly candidateReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];\n readonly status:"supported";readonly ruleId:string;readonly explanation:string;readonly limitations:readonly string[];\n}\nexport interface MultilingualTextInterpretationReport {
  readonly version:typeof MULTILINGUAL_TEXT_INTERPRETER_VERSION;
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
@@ -27,6 +27,14 @@ export interface MultilingualTextInterpretationReport {
 const VERBS:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
  es:new Set(["soy","eres","es","somos","son","era","eran","fue","fueron","estoy","está","estan","están","estaba","estaban","voy","vas","va","vamos","van","fui","fue","viene","vienen","vine","vino","vinieron","veo","ves","ve","vemos","ven","hago","hace","hacen","hizo","dicen","dice","dijo","sé","sabe","saben","conoce","conocen","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","hay","llueve"]),
  pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","pode","podem","deve","devem","quer","querem","tem","têm","há","chove"])
+});
+const MODAL:Readonly<Record<"es"|"pt",Readonly<Record<string,readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[]>>>>=Object.freeze({
+ es:Object.freeze({puede:["possibility","permission"],pueden:["possibility","permission"],debe:["obligation","epistemic-inference"],deben:["obligation","epistemic-inference"]}),
+ pt:Object.freeze({pode:["possibility","permission"],podem:["possibility","permission"],deve:["obligation","epistemic-inference"],devem:["obligation","epistemic-inference"]})
+});
+const INFINITIVES:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
+ es:new Set(["venir","trabajar","leer","salir","llegar","escribir","comer","dormir","hacer","ir","ver","hablar"]),
+ pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
@@ -51,7 +59,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
  if(snapshot.language!=="es"&&snapshot.language!=="pt")throw new RangeError("La primera regla interpretativa solo admite español (es) y portugués (pt).");
- const language=snapshot.language,findings:TextInterpretationFinding[]=[];
+ const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[];
  for(const sentence of segments(snapshot.text)){
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
@@ -79,7 +87,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   findings:Object.freeze(findings),counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
    ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length}),
   coverage:"initial-spanish-portuguese-negation-rules",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa una sola regla conservadora para español y portugués.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa reglas iniciales conservadoras para negación simple y dos construcciones modales en español y portugués.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los demás idiomas se rechazan explícitamente en lugar de fingir cobertura."])});

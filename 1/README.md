@@ -237,10 +237,10 @@ Se incorporaron 60 borradores originales asistidos por IA en 30/30 idiomas base:
 
 ## Preparación local privada de corpus externos
 
-Para adquirir y auditar datos externos de entrenamiento sin versionarlos:
+Desde la raíz del repositorio, para adquirir y auditar datos externos de entrenamiento sin versionarlos:
 
 ```bash
-npm run prepare:external-training-data -- --languages=all --max-per-language=2000
+npm run prepare:external-training-data --prefix 1 -- --languages=all --max-per-language=2000
 ```
 
-El destino predeterminado es `data/external-corpus/acquired/`, excluido de Git. El comando ejecuta adquisición, auditoría, manifiesto y lectura streaming verificada; no imprime transcripciones y no entrena el modelo. La guía completa está en [Tatoeba — adquisición y auditoría](docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md#11-preparación-local-privada-en-una-sola-orden--data-131).
+El destino predeterminado es `1/data/external-corpus/acquired/`, excluido de Git. El comando ejecuta adquisición, auditoría, manifiesto y lectura streaming verificada; no imprime transcripciones y no entrena el modelo. La guía completa está en [Tatoeba — adquisición y auditoría](docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md#11-preparación-local-privada-en-una-sola-orden--data-131).

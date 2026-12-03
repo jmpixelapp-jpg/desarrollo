@@ -141,9 +141,17 @@ Ejemplos:
 
 ```bash
 npm run prepare:external-training-data --prefix 1 -- --languages=all --max-per-language=2000 --cc0-only
-npm run prepare:external-training-data --prefix 1 -- --output-root="D:\\MotorLiterario-Corpus" --languages=all --max-per-language=2000
+npm run prepare:external-training-data --prefix 1 -- --output-root="D:\MotorLiterario-Corpus" --languages=all --max-per-language=2000
 ```
 
 El proceso puede reutilizar también un Common Voice ya importado localmente en `common-voice/`; si no hay tal paquete, el manifiesto se prepara con la fuente Tatoeba disponible y declara sus huecos. No descarga Common Voice ni requiere tokens de terceros.
 
 **Límite funcional:** el comando deja datos de entrenamiento externos auditados y preparados; no entrena parámetros, no crea gold, no genera validation/test y no valida naturalidad humana. Los registros CC BY conservan su atribución por fila. La suficiencia del corpus, privacidad contextual y revisión lingüística siguen siendo tareas separadas.
+
+### CI verificada de DATA-131
+
+El workflow Area 1 [#47018277394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018277394) terminó `success` sobre el commit `590dd021f1845911ee99252b6bad64d6346e16ab`: type-check/build PASS, suite completa **1.740/1.740 PASS**, auditoría de los paquetes propios PASS, verificación de muestras base PASS y preflight externo PASS. Los tres tests de la nueva herramienta fueron aprobados como pruebas 1444–1446: pipeline local 30/30, dry-run sin escrituras y bloqueo de rutas versionadas.
+
+La integración cruzada [#47018277384](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018277384) terminó `success`: build/type-check y suites de las tres carpetas PASS; Carpeta 1 **1.740/1.740**, Carpeta 2 **2.243/2.243**, Carpeta 3 **1.078/1.078**, auditoría QA 30/97 PASS e integración real **23/23 PASS**.
+
+Esta CI ejecutó el orquestador con datos simulados aislados en pruebas. No se ha ejecutado todavía el comando de adquisición masiva desde el PC del usuario; los 3.000 registros de DATA-130 fueron un ensayo temporal privado de GitHub Actions. La primera ejecución local real debe realizarse en una carpeta privada excluida de Git y guardar su resumen de auditoría para fijar el volumen persistente disponible.

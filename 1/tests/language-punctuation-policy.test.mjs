@@ -119,6 +119,50 @@ test("rejects unsupported locales, malformed UTF-16, and budget overflow", () =>
   assert.equal(long.error.code,"text-budget-exceeded");
 });
 
+
+test("clasifica separadores decimales y de agrupación según cada idioma", () => {
+  const cases = [
+    ["en-US", "Value 1,234.56."],
+    ["es-ES", "Valor 1.234,56."],
+    ["de-DE", "Betrag 1.234,56."],
+    ["fr-FR", "Montant 1 234,56."],
+    ["tr-TR", "Tutar 1.234,56."],
+    ["ar-EG", "القيمة ١٬٢٣٤٫٥٦."],
+    ["ur-PK", "رقم ۱٬۲۳۴٫۵۶۔"],
+    ["zh-Hans", "数值１，２３４．５６。"]
+  ];
+  for (const [tag, text] of cases) {
+    const result = analyze(tag, text, 120);
+    assert.equal(result.status, "complete", tag);
+    const decimals = result.signals.filter((signal) => signal.kind === "decimal-separator");
+    const groupings = result.signals.filter((signal) => signal.kind === "numeric-group-separator");
+    assert.equal(decimals.length, 1, tag + ": decimal separator");
+    assert.equal(groupings.length, 1, tag + ": grouping separator");
+    assert.equal(decimals[0].sentenceBoundaryCandidate, false);
+    assert.equal(decimals[0].suppressionReason, "decimal-number");
+    assert.equal(groupings[0].sentenceBoundaryCandidate, false);
+    assert.equal(groupings[0].suppressionReason, "numeric-number-format");
+    for (const signal of result.signals) {
+      assert.equal(signal.text, text.slice(signal.startUtf16 - 120, signal.endUtf16 - 120), tag);
+    }
+    const terminal = result.signals.filter((signal) => signal.kind === "sentence-terminal");
+    assert.equal(terminal.length, 1, tag);
+    assert.equal(terminal[0].sentenceBoundaryCandidate, true);
+  }
+});
+
+test("el formato numérico no elimina ni reescribe el texto fuente", () => {
+  const text = "Importe: 1.234,56 €; total.";
+  const result = analyze("es", text);
+  assert.equal(result.status, "complete");
+  assert.equal(text, "Importe: 1.234,56 €; total.");
+  assert.deepEqual(
+    result.signals.filter((signal) => signal.kind === "numeric-group-separator" || signal.kind === "decimal-separator")
+      .map((signal) => signal.text),
+    [".", ","]
+  );
+});
+
 test("does not promote known abbreviations and decimal points to sentence boundaries", () => {
   const english=analyze("en","Dr. Smith measured 3.14 cm. Next.");
   assert.equal(english.status,"complete");

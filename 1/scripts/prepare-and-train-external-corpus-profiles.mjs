@@ -94,7 +94,8 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
   ]);
   const training = await train(trainingOptions, {
     consumeExternalTrainingRecords: dependencies.consumeExternalTrainingRecords,
-    registryPath: dependencies.registryPath
+    registryPath: dependencies.registryPath,
+    onTrainingProgress: dependencies.onTrainingProgress
   });
 
   if (training.status !== "trained" ||
@@ -156,7 +157,8 @@ async function main() {
   }
   const result = await prepareAndTrainExternalCorpusProfiles(options, {
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
-    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
+    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
+    onTrainingProgress: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (!["dry-run", "prepared-and-trained", "prepared-and-trained-requested-languages", "prepared-and-trained-with-coverage-gaps"].includes(result.status)) {

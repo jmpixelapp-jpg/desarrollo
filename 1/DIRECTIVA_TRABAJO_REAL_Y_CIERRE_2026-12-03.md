@@ -466,7 +466,8 @@ La nota anterior de esta directiva indicaba que el matching de lemas utilizaba `
 - Reproducción exacta de tablas Unicode 18.0.0: **success**.
 - Suite completa: **2.132/2.132 PASS**, cero fallos.
 - Benchmarks de lectura streaming y agregación n-grama: **success**; las pruebas de 16 MiB y 64 MiB confirman offsets contiguos y un máximo de un bloque de entrada pendiente.
-- Auditoría de paquetes lingüísticos propios 30/30 y verificación de muestras originales: **success**.
+- Auditoría estructural de paquetes lingüísticos propios y verificación de muestras originales: **success**. El informe detallado distingue presencia del paquete de completitud lingüística: 30/30 paquetes base encontrados; 97 variantes objetivo; 14 familias exigidas por variante (1.358 pares familia-variante esperados); solo 60 pares declarados y 60 con integridad verificada; 0 pares con aprobación de revisores; 1.298 pares ausentes/no verificados.
+- La salida exitosa del auditor **no** significa que los 1.358 pares estén completos o aprobados. La presencia de 30 paquetes tampoco certifica las 97 variantes.
 
 ### Límites que permanecen abiertos
 

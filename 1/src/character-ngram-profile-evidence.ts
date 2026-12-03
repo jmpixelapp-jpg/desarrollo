@@ -221,6 +221,13 @@ interface ValidatedProfile {
   readonly languages: readonly ValidatedLanguage[];
 }
 
+interface PreverifiedProfileJsonDigest {
+  /** UTF-8 byte length from the exact JSON string whose SHA-256 was verified. */
+  readonly byteLength: number;
+  /** SHA-256 of that exact UTF-8 string. */
+  readonly sha256: string;
+}
+
 const fail = (code: string, message: string): CharacterNgramProfileEvidenceFailure =>
   Object.freeze({
     schemaVersion: CHARACTER_NGRAM_EVIDENCE_SCHEMA_VERSION,
@@ -257,7 +264,8 @@ function hasWellFormedUtf16(value: string): boolean {
 function validateProfile(
   value: unknown,
   expectedSha256: unknown,
-  maximumJsonBytes: number
+  maximumJsonBytes: number,
+  preverifiedJson?: PreverifiedProfileJsonDigest
 ): ValidatedProfile | CharacterNgramProfileEvidenceFailure {
   if (!isRecord(value) || !onlyKeys(value, [
     "schemaVersion", "modelType", "modelScope", "normalization", "normalizationRuntime",
@@ -268,15 +276,32 @@ function validateProfile(
   if (!validHash(expectedSha256)) {
     return fail("invalid-profile-digest", "Se requiere el SHA-256 esperado del artefacto privado.");
   }
-  let serialized: string;
-  try { serialized = JSON.stringify(value, null, 2) + "\n"; }
-  catch { return fail("invalid-profile-json", "El perfil no se puede serializar como JSON determinista."); }
-  if (new TextEncoder().encode(serialized).byteLength > maximumJsonBytes) {
-    return fail("profile-size-exceeded", "El perfil supera el presupuesto de bytes admitido.");
-  }
-  const actualSha256 = sha256Utf8(serialized);
-  if (actualSha256 !== expectedSha256) {
-    return fail("profile-digest-mismatch", "El SHA-256 no coincide con el artefacto de perfil suministrado.");
+  let actualSha256: string;
+  if (preverifiedJson !== undefined) {
+    // Only the private JSON factory supplies this metadata, after verifying the
+    // exact raw UTF-8 digest and proving canonical JSON equality. The object API
+    // still serializes and hashes its caller-owned value in this validator.
+    if (!safeInteger(preverifiedJson.byteLength) || preverifiedJson.byteLength < 0) {
+      return fail("invalid-profile-json", "La longitud UTF-8 prevalidada del perfil no es válida.");
+    }
+    if (preverifiedJson.byteLength > maximumJsonBytes) {
+      return fail("profile-size-exceeded", "El perfil supera el presupuesto de bytes admitido.");
+    }
+    if (!validHash(preverifiedJson.sha256) || preverifiedJson.sha256 !== expectedSha256) {
+      return fail("profile-digest-mismatch", "La huella prevalidada no coincide con el digest esperado.");
+    }
+    actualSha256 = preverifiedJson.sha256;
+  } else {
+    let serialized: string;
+    try { serialized = JSON.stringify(value, null, 2) + "\\n"; }
+    catch { return fail("invalid-profile-json", "El perfil no se puede serializar como JSON determinista."); }
+    if (new TextEncoder().encode(serialized).byteLength > maximumJsonBytes) {
+      return fail("profile-size-exceeded", "El perfil supera el presupuesto de bytes admitido.");
+    }
+    actualSha256 = sha256Utf8(serialized);
+    if (actualSha256 !== expectedSha256) {
+      return fail("profile-digest-mismatch", "El SHA-256 no coincide con el artefacto de perfil suministrado.");
+    }
   }
 
   if (value.schemaVersion !== MODEL_SCHEMA || value.modelType !== MODEL_TYPE ||
@@ -688,15 +713,10 @@ function scoreCharacterNgramProfileJsonEvidenceUnchecked(input: unknown): Charac
 }
 
 
-function createCharacterNgramProfileScorerUnchecked(input: unknown): CharacterNgramProfileScorerCreation {
-  if (!isRecord(input) || !onlyKeys(input, ["profile", "profileSha256", "limits"])) {
-    return fail("invalid-input", "La entrada de creación del scorer contiene campos no admitidos.");
-  }
-  const limits = parseLimits(input.limits);
-  if (!limits) return fail("invalid-limits", "Los presupuestos exceden los máximos admitidos.");
-  const validated = validateProfile(input.profile, input.profileSha256, limits.maxProfileJsonBytes);
-  if ("status" in validated) return validated;
-
+function createCharacterNgramProfileSession(
+  validated: ValidatedProfile,
+  limits: NonNullable<ReturnType<typeof parseLimits>>
+): CharacterNgramProfileScorerSession {
   const profileSummary = Object.freeze({
     schemaVersion: MODEL_SCHEMA,
     modelSha256: validated.modelSha256,
@@ -715,6 +735,17 @@ function createCharacterNgramProfileScorerUnchecked(input: unknown): CharacterNg
       }
     }
   });
+}
+
+function createCharacterNgramProfileScorerUnchecked(input: unknown): CharacterNgramProfileScorerCreation {
+  if (!isRecord(input) || !onlyKeys(input, ["profile", "profileSha256", "limits"])) {
+    return fail("invalid-input", "La entrada de creación del scorer contiene campos no admitidos.");
+  }
+  const limits = parseLimits(input.limits);
+  if (!limits) return fail("invalid-limits", "Los presupuestos exceden los máximos admitidos.");
+  const validated = validateProfile(input.profile, input.profileSha256, limits.maxProfileJsonBytes);
+  if ("status" in validated) return validated;
+  return createCharacterNgramProfileSession(validated, limits);
 }
 
 /**
@@ -771,11 +802,17 @@ function createCharacterNgramProfileJsonScorerUnchecked(
   if (canonicalJson !== profileJson) {
     return fail("profile-json-not-canonical", "El perfil JSON debe conservar el formato canónico del entrenador.");
   }
-  return createCharacterNgramProfileScorerUnchecked({
+  // The raw digest and canonical byte representation were already verified
+  // above. Reuse that proof while still validating every schema/privacy/count
+  // invariant; do not stringify and hash the same large model a second time.
+  const validated = validateProfile(
     profile,
-    profileSha256: input.profileSha256,
-    limits
-  });
+    input.profileSha256,
+    limits.maxProfileJsonBytes,
+    { byteLength, sha256: input.profileSha256 }
+  );
+  if ("status" in validated) return validated;
+  return createCharacterNgramProfileSession(validated, limits);
 }
 
 /** Creates a reusable session from a private canonical JSON artifact. */

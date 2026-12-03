@@ -17,6 +17,78 @@ export function analyzeDocumentSnapshotJSON(source) {
   return understandMultilingualDocument(snapshot);
 }
 
+
+export function analyzeDocumentBatchJSON(source) {
+  if (typeof source !== "string") throw new TypeError("La entrada JSON debe ser texto UTF-8.");
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error) {
+    throw new SyntaxError("La entrada no contiene JSON válido: " +
+      (error instanceof Error ? error.message : String(error)));
+  }
+  const isArray = Array.isArray(parsed);
+  const snapshots = isArray ? parsed :
+    parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (Array.isArray(parsed.snapshots) ? parsed.snapshots :
+         Array.isArray(parsed.documents) ? parsed.documents : null)
+      : null;
+  if (snapshots === null) return analyzeDocumentSnapshotJSON(source);
+  if (snapshots.length === 0 || snapshots.length > 10_000) {
+    throw new RangeError("El lote debe contener entre 1 y 10.000 snapshots.");
+  }
+  const seen = new Set();
+  const reports = snapshots.map((snapshot, index) => {
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+      throw new TypeError("El elemento " + index + " del lote no es un snapshot.");
+    }
+    const key = [snapshot.projectId, snapshot.documentId, snapshot.revision].join("\u0000");
+    if (seen.has(key)) throw new TypeError("El lote contiene un snapshot duplicado: " + index + ".");
+    seen.add(key);
+    return understandMultilingualDocument(snapshot);
+  });
+  const byLanguage = Object.create(null);
+  for (const report of reports) {
+    const row = byLanguage[report.language] ??= {
+      documents: 0,
+      utf16Units: 0,
+      sentenceUnits: 0,
+      clauseBoundaryHypotheses: 0,
+      connectiveCandidates: 0,
+      negationCandidates: 0,
+      modalityCandidates: 0,
+      verbalFormCandidates: 0,
+      quotedDialogueCandidates: 0,
+      dialogueAttributionCandidates: 0,
+      pronounReferenceCandidates: 0,
+      eventLikeSentences: 0,
+      integrityFindings: 0
+    };
+    row.documents += 1;
+    row.utf16Units += report.counts.utf16Units;
+    row.sentenceUnits += report.counts.sentences;
+    row.clauseBoundaryHypotheses += report.counts.clauseBoundaryHypotheses;
+    row.connectiveCandidates += report.counts.connectiveCandidates;
+    row.negationCandidates += report.counts.negationCandidates;
+    row.modalityCandidates += report.counts.modalityCandidates;
+    row.verbalFormCandidates += report.counts.verbalFormCandidates;
+    row.quotedDialogueCandidates += report.counts.quotedDialogueCandidates;
+    row.dialogueAttributionCandidates += report.dialogueAttribution.counts.cueCandidates;
+    row.pronounReferenceCandidates += report.counts.pronounReferenceCandidates;
+    row.eventLikeSentences += report.counts.eventLikeSentences;
+    row.integrityFindings += report.counts.integrityFindings;
+  }
+  const languages = Object.keys(byLanguage).sort();
+  return Object.freeze({
+    version: "0.1.0",
+    mode: "document-batch",
+    documentCount: reports.length,
+    languageCount: languages.length,
+    byLanguage: Object.freeze(byLanguage),
+    reports: Object.freeze(reports)
+  });
+}
+
 function parseArguments(args) {
   let inputPath;
   let pretty = false;
@@ -66,7 +138,7 @@ export async function runDocumentUnderstandingCli(args = process.argv.slice(2), 
       for await (const chunk of stdin) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       source = Buffer.concat(chunks).toString("utf8");
     }
-    const report = analyzeDocumentSnapshotJSON(source);
+    const report = analyzeDocumentBatchJSON(source);
     stdout.write(JSON.stringify(report, null, options.pretty ? 2 : 0) + "\n");
     return 0;
   } catch (error) {

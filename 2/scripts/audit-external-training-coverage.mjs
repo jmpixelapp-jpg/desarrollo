@@ -123,8 +123,14 @@ function verifyTatoebaDistribution(report,receipt,coverage,expectedLanguages){
  if(scored!==overall.evaluatedDocuments||correct!==overall.correctTop1||
     Number((correct/scored).toFixed(6))!==overall.top1Accuracy)
   fail("las métricas holdout por idioma no suman al resultado global.");
+ const volumeStatus=Object.fromEntries(expectedLanguages.map(language=>[
+  language,coverage.trained.includes(language)?"trained-provisional":
+   coverage.lowVolume.includes(language)?"low-volume":"absent"
+ ]));
  return {
   sentencesByBaseLanguage:Object.fromEntries(expectedLanguages.map(language=>[language,counts[language]??0])),
+  volumeStatusByBaseLanguage:volumeStatus,
+  trainingEligibilityRule:"trainDocuments >= 10 && trainCodePoints >= 10000",
   acceptedLanguageCount:keys.length,
   trainedLanguageCount:trained.length,
   lowVolumeLanguageCount:low.length,

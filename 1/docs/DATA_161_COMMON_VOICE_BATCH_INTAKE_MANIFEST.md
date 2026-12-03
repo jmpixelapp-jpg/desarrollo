@@ -44,6 +44,22 @@ Para incluir otro de los 27 idiomas, añadir una entrada con el `datasetId` y `l
 - releases/licencias distintas, idiomas repetidos, rutas duplicadas y otras particiones;
 - TSV inexistentes/no regulares antes de empezar a escribir las salidas.
 
+## Generar el manifiesto sin escribir los IDs manualmente
+
+Desde la raíz del repositorio, crear un manifiesto privado para Tamil y Urdu:
+
+```powershell
+node .\\1\\scripts\\create-common-voice-batch-manifest.mjs --output="D:\\CV27\\intake-manifest.json" --languages=ta,ur
+```
+
+Para generar la plantilla completa de los **27 paquetes exactos** del catálogo:
+
+```powershell
+node .\\1\\scripts\\create-common-voice-batch-manifest.mjs --output="D:\\CV27\\intake-manifest.json"
+```
+
+La plantilla completa es solo una lista de disponibilidad: elimina las entradas de idiomas cuyos archivos todavía no descargaste antes de ejecutar la importación. La herramienta bloquea las rutas de salida dentro del repositorio. No descarga paquetes ni lee transcripciones. Para reemplazar un manifiesto que ya existe se debe declarar `--overwrite`.
+
 ## Ejecución desde Windows
 
 Conservar los TSV y el manifiesto en almacenamiento privado. Desde la raíz del repositorio:

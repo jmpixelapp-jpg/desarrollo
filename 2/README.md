@@ -50,6 +50,7 @@
 - [DATA-128: snapshot CI de adquisición DATA-30 por idioma](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md)
 - [DATA-129: desglose CI DATA-30 de los 97 tags](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md#data-129--desglose-completo-por-los-97-tags)
 - [DATA-130: matriz de cobertura de fuentes por idioma y tag](docs/DATA_130_EXTERNAL_SOURCE_COVERAGE_MATRIX_30_97.md)
+- [DATA-132: candidato mC4 en hold por derechos y privacidad](docs/DATA_132_MC4_CANDIDATE_HOLD_RIGHTS_REVIEW.md)
 - [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 
 ## DATA-114 — cola de revisión CJK por tag integrada

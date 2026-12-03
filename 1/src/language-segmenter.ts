@@ -2,7 +2,7 @@
  * Locale-aware segmentation of canonical text. Language is supplied by the caller,
  * never detected here. All output ranges are absolute UTF-16 source offsets.
  */
-import { resolveLanguageTag } from "./language-catalog.js";
+import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
@@ -14,7 +14,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.1" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.2" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -148,7 +148,7 @@ const APPROVED_LEXICON_AUTHORS = new Set([
 ]);
 const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:[-'’ʼ\u200c\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
 const APPROVED_VIETNAMESE_LEXICON_PHRASE = /^[\p{Letter}\p{Mark}]+(?: [\p{Letter}\p{Mark}]+)+$/u;
-const APPROVED_LEXICON_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
+const APPROVED_LEXICON_WORD_BASES = new Set(LANGUAGE_CATALOG.map(entry => entry.tag));
 const APPROVED_LEXICON_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
 function validLexiconLabel(value: unknown, maximum: number): value is string {
@@ -654,7 +654,8 @@ function projectApprovedLexiconWordCandidates(
   graphemeBoundaries: readonly number[],
   numericSeparators: ReadonlySet<string>,
   entries: readonly LanguageLexiconJsonlEntry[],
-  variantTag: string
+  variantTag: string,
+  baseLanguage: string
 ): { readonly candidates: readonly LocalSegmentCandidate[]; readonly hasUnclassifiedLexicalRuns: boolean } {
   const clusters: string[] = [];
   for (let index = 0; index + 1 < graphemeBoundaries.length; index++) {
@@ -709,27 +710,33 @@ function projectApprovedLexiconWordCandidates(
   const boundaryIndices = new Map<number, number>();
   graphemeBoundaries.forEach((offset, index) => boundaryIndices.set(offset, index));
   const candidateByStart = new Map<number, { readonly candidate: LocalSegmentCandidate; readonly after: number }>();
+  const wordCandidateEnds = new Set<number>();
   for (const candidate of baseCandidates) {
     const first = boundaryIndices.get(candidate.start);
     const after = boundaryIndices.get(candidate.end);
-    if (first !== undefined && after !== undefined) candidateByStart.set(first, { candidate, after });
+    if (first !== undefined && after !== undefined) {
+      candidateByStart.set(first, { candidate, after });
+      if (candidate.kind === "word") wordCandidateEnds.add(after);
+    }
   }
 
+  const cjkSubwordMode = baseLanguage === "zh" || baseLanguage === "ja" || baseLanguage === "th";
+  const vietnamesePhraseMode = baseLanguage === "vi";
   const output: LocalSegmentCandidate[] = [];
   let hasUnclassifiedLexicalRuns = false;
   let cursor = 0;
   while (cursor < clusters.length) {
-    if (graphemeClass(clusters[cursor] ?? "") !== "letter") {
-      const located = candidateByStart.get(cursor);
+    const currentClass = graphemeClass(clusters[cursor] ?? "");
+    const located = candidateByStart.get(cursor);
+    if (currentClass !== "letter") {
       if (located !== undefined) {
         output.push(located.candidate);
         cursor = located.after;
       } else {
-        const current = graphemeClass(clusters[cursor] ?? "");
-        const kind: LanguageSegmentKind = current === "whitespace" ? "whitespace" :
-          current === "number" ? "number" :
-          current === "punctuation" ? "punctuation" :
-          current === "symbol" ? "symbol" : "other";
+        const kind: LanguageSegmentKind = currentClass === "whitespace" ? "whitespace" :
+          currentClass === "number" ? "number" :
+          currentClass === "punctuation" ? "punctuation" :
+          currentClass === "symbol" ? "symbol" : "other";
         output.push(Object.freeze({
           start: graphemeBoundaries[cursor]!,
           end: graphemeBoundaries[cursor + 1]!,
@@ -741,8 +748,15 @@ function projectApprovedLexiconWordCandidates(
       continue;
     }
 
-    const matchEnd = findLongestMatch(cursor, clusters.length);
-    if (matchEnd > cursor) {
+    // CJK has no obligatory spaces, so greedy matching starts at each grapheme.
+    // Other scripts accept only complete orthographic tokens, not substrings.
+    const searchEnd = cjkSubwordMode || vietnamesePhraseMode
+      ? clusters.length
+      : located?.after ?? cursor + 1;
+    const matchEnd = findLongestMatch(cursor, searchEnd);
+    const validMatchEnd = cjkSubwordMode ||
+      (matchEnd > cursor && wordCandidateEnds.has(matchEnd));
+    if (matchEnd > cursor && validMatchEnd) {
       output.push(Object.freeze({
         start: graphemeBoundaries[cursor]!,
         end: graphemeBoundaries[matchEnd]!,
@@ -750,6 +764,28 @@ function projectApprovedLexiconWordCandidates(
         isWordLike: true
       }));
       cursor = matchEnd;
+      continue;
+    }
+
+    if (!cjkSubwordMode) {
+      if (located !== undefined && located.candidate.kind === "word") {
+        output.push(Object.freeze({
+          start: located.candidate.start,
+          end: located.candidate.end,
+          kind: "other",
+          isWordLike: false
+        }));
+        cursor = located.after;
+      } else {
+        output.push(Object.freeze({
+          start: graphemeBoundaries[cursor]!,
+          end: graphemeBoundaries[cursor + 1]!,
+          kind: "other",
+          isWordLike: false
+        }));
+        cursor++;
+      }
+      hasUnclassifiedLexicalRuns = true;
       continue;
     }
 
@@ -950,7 +986,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
         if (usesProjectLexiconWordEngine) {
           const dictionaryResult = projectApprovedLexiconWordCandidates(
             slice, localGraphemeBoundaries, numericSeparators,
-            parsed.approvedLexiconEntries ?? [], scope.languageTag
+            parsed.approvedLexiconEntries ?? [], scope.languageTag, resolvedBaseLanguage
           );
           candidates = dictionaryResult.candidates;
           if (dictionaryResult.hasUnclassifiedLexicalRuns) {

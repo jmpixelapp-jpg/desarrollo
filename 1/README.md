@@ -1,12 +1,12 @@
-# Actualización RUNTIME-30 — léxico CJK y vietnamita integrado al procesador de documentos — 3 de diciembre de 2026
+# Actualización RUNTIME-30 — léxico revisado opcional para los 30 idiomas — 3 de diciembre de 2026
 
-El léxico propio con revisión nativa atraviesa el adaptador canónico y la API pública `processLanguageDocument`, además del segmentador de bajo nivel. Para chino, japonés y tailandés habilita coincidencia máxima sin espacios; para vietnamita admite términos multisilábicos con espacios internos (por ejemplo, `sinh viên`). Cada entrada exige dos revisores distintos, evidencia, fecha UTC, procedencia propia y variante exacta del documento. Sin léxico aprobado, vietnamita conserva la separación ortográfica por espacios y las tres lenguas CJK conservan el fallback ICU/CLDR.
+El léxico propio con revisión nativa atraviesa el adaptador canónico y la API pública `processLanguageDocument` para los 30 idiomas base. La coincidencia máxima evita subcadenas accidentales en lenguas con espacios; admite términos multisilábicos con espacios internos para vietnamita y secuencias sin espacios para CJK. Cada entrada exige dos revisores distintos, evidencia, fecha UTC, procedencia propia y variante exacta del documento. Las secuencias no cubiertas se conservan como `other` y se advierten; no se activan borradores pendientes automáticamente.
 
 ---
 
-# Actualización RUNTIME-30 — léxico aprobado CJK y vietnamita — 3 de diciembre de 2026
+# Actualización RUNTIME-30 — extensión del léxico revisado a 30 idiomas — 3 de diciembre de 2026
 
-El segmentador 0.4.1 acepta entradas propias revisadas por dos nativos con evidencia, fecha UTC, variante exacta y procedencia sin corpus de terceros. Para chino, japonés y tailandés aplica coincidencia máxima sobre grafemas Unicode propios; para vietnamita admite lemas multisilábicos con espacios internos. Las secuencias fuera del inventario quedan como `other` y se advierten. Los borradores pendientes no se activan automáticamente. La opción se propaga por el adaptador canónico y `processLanguageDocument`, sin sustituir la revisión lingüística gold.
+El segmentador 0.4.2 permite inventarios aprobados para cualquier idioma base del catálogo. En idiomas con espacios reconoce tokens completos y no fragmentos accidentales; en vietnamita admite entradas con espacios internos, y en CJK mantiene coincidencia máxima sobre grafemas. El adaptador canónico y `processLanguageDocument` exigen variante exacta, dos revisores distintos, evidencia, fecha UTC y procedencia propia. Los términos no incluidos se conservan como `other` y generan advertencia.
 
 ---
 

@@ -130,7 +130,7 @@ for (const sample of samples) {
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
-    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th;vi-multisyllabic-lexicon");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-host-fallback-for-zh-ja-th");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
@@ -812,5 +812,27 @@ test("processLanguageDocument une términos vietnamitas multisilábicos con léx
   assert.equal(result.segmentation.word.segmenter, "project-owned");
   assert.deepEqual(result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
     ["Tôi", "là", "sinh viên"]);
+  assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
+});
+
+test("processLanguageDocument accepts reviewed lexicon for an English regional variant", () => {
+  const text = "The old moon.";
+  const result = processLanguageDocument({
+    projectId: "runtime-english-lexicon",
+    documentId: "en-document",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en-US",
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "The", id: "en-runtime-the" }),
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "old", id: "en-runtime-old" }),
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "en-runtime-moon" })
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.segmentation.word.segmenter, "project-owned");
+  assert.deepEqual(result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["The", "old", "moon"]);
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });

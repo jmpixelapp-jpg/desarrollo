@@ -733,3 +733,18 @@ test("léxico vietnamita aprobado une términos multisilábicos a través de esp
   }
   assert.ok(!result.warnings.some(warning => warning.includes("no cubiertas")));
 });
+
+test("léxico aprobado funciona en idiomas con espacios y no acepta subcadenas", () => {
+  const text = "Theater has a moon.";
+  const entries = [
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "The", id: "en-the" }),
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "en-moon" })
+  ];
+  const result = segmentLanguageText(base({ text, languageTag: "en-US", approvedLexiconEntries: entries }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.deepEqual(result.segments.filter(piece => piece.kind === "word").map(piece => piece.text), ["moon"]);
+  assert.ok(result.segments.some(piece => piece.kind === "other" && piece.text === "Theater"));
+  assert.ok(result.warnings.some(warning => warning.includes("fuera del inventario")));
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+});

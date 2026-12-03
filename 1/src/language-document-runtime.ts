@@ -23,7 +23,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.7" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.8" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -74,7 +74,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "project-owned-uax29-unicode-18.0.0";
-  readonly wordSegmentation: "project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th;vi-multisyllabic-lexicon";
+  readonly wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-host-fallback-for-zh-ja-th";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
@@ -191,7 +191,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "project-owned-uax29-unicode-18.0.0",
-  wordSegmentation: "project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th;vi-multisyllabic-lexicon",
+  wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-host-fallback-for-zh-ja-th",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   automaticLanguageDetection: "not-implemented",
@@ -206,8 +206,8 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
 const LIMITATIONS = Object.freeze([
   "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
   "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
-  "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; chino, japonés y tailandés pueden usar un léxico propio si cada entrada tiene aprobación nativa y evidencia completa; vietnamita puede unir términos multisilábicos con entradas propias aprobadas.",
-  "Sin léxico aprobado, vietnamita se divide por espacios ortográficos, que no siempre representan palabras completas; el motor no infiere compuestos ni analiza morfología, clíticos o lemas. Las reglas candidatas de oración aún requieren revisión competente por idioma/variante.",
+  "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; un léxico propio con revisión nativa puede usarse opcionalmente en cualquiera de las 30 lenguas, con idioma y variante exactos.",
+  "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
@@ -350,10 +350,6 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       "El idioma o variante no está en el catálogo explícito de los 30 idiomas.", "language", parsed.languageTag);
   }
   if (parsed.approvedLexiconEntries !== undefined) {
-    if (!["zh", "ja", "th", "vi"].includes(languageResolution.baseLanguage)) {
-      return failure("rejected", "approved-lexicon-language-not-supported",
-        "El léxico aprobado se usa para chino, japonés, tailandés y términos multisilábicos de vietnamita.", "input", languageResolution.canonicalTag);
-    }
     for (const entry of parsed.approvedLexiconEntries) {
       if (entry === null || typeof entry !== "object" ||
           entry.languageTag !== languageResolution.baseLanguage ||

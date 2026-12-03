@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords, buildExternalTargetCoverage,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -82,6 +82,42 @@ test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenanc
 test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () => {
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tOnly three columns", { datasetVersion: "2026-11-28" }), /cuatro campos TSV/u);
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
+});
+
+test("coverage distinguishes base-language evidence from exact regional-tag evidence", () => {
+  const records = [
+    { baseLanguage: "en", languageTag: "en", languageTagWasExplicit: false },
+    { baseLanguage: "no", languageTag: "no", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt-BR", languageTagWasExplicit: true }
+  ];
+  const coverage = buildExternalTargetCoverage(records, catalog);
+
+  assert.equal(coverage.status, "partial");
+  assert.equal(coverage.requiredLanguageCount, 5);
+  assert.equal(coverage.presentLanguageCount, 3);
+  assert.deepEqual(coverage.presentLanguages, ["en", "no", "pt"]);
+  assert.deepEqual(coverage.missingLanguages, ["bn", "zh"]);
+  assert.equal(coverage.requiredTargetTagCount, 9);
+  assert.equal(coverage.presentTargetTagCount, 4);
+  assert.deepEqual(coverage.presentTargetTags, ["en", "no", "pt", "pt-BR"]);
+  assert.deepEqual(coverage.missingTargetTags, ["bn", "en-US", "nb", "nn", "zh"]);
+  assert.equal(coverage.requiredRegionalVariantCount, 4);
+  assert.equal(coverage.presentRegionalVariantCount, 1);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["pt-BR"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["en-US", "nb", "nn"]);
+  assert.equal(coverage.regionalTagsInferred, false);
+  assert.equal(coverage.baseLanguageCoveragePercent, 60);
+  assert.equal(coverage.targetTagCoveragePercent, 44.44);
+  assert.equal(coverage.regionalVariantCoveragePercent, 25);
+});
+
+test("coverage rejects malformed target catalogs instead of silently miscounting tags", () => {
+  assert.throws(() => buildExternalTargetCoverage([], null), /Catálogo de targets obligatorio/u);
+  assert.throws(() => buildExternalTargetCoverage([], {
+    packages: new Map([["en", {}]]),
+    targets: [{ baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en" }]
+  }), /tag ausente, duplicado/u);
 });
 
 test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {

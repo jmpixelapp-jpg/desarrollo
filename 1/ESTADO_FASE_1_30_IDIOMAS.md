@@ -2,6 +2,14 @@
 
 **Corte:** 2026-12-03. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
 
+## Conectores ortográficos en el recorrido público — 2026-12-03
+
+Se incorporó `tests/runtime-word-connectors.test.mjs`: ejecuta `processLanguageDocument` con ejemplos ingleses, franceses y persas para verificar que los conectores internos declarados por el segmentador conservan candidatos completos (`author's`, `well-known`, `L’homme`, `porte-monnaie`, `کتاب‌ها`, `می‌خوانم`). Se comprueban locale exacto, reconstrucción y todos los spans UTF-16 sobre la fuente, con un prefijo emoji para detectar desplazamientos absolutos.
+
+**CI:** Área 1 [#47160721685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160721685), **1.965/1.965 PASS**. Integración [#47160721620](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160721620), Área 1 **1.965/1.965**, Área 2 **1.142/1.142**, Área 3 **2.303/2.303**, integración **23/23**; total **5.433/5.433 PASS**, cero fallos.
+
+Los conectores se validan como comportamiento del tokenizador ortográfico candidato en estos casos; no se certifica su validez gramatical universal ni se afirma análisis morfológico. Revisión lingüística por hablantes competentes sigue pendiente.
+
 ## Integridad del estado ante indicios lingüísticos incompletos — 2026-12-03
 
 Se corrigió un falso `complete` en la API pública: si cualquier bloque agota el presupuesto de tokens de indicios lingüísticos, omite evidencia o no puede completar esa fase, el estado del documento ahora es `partial`. También se emite una advertencia explícita si la selección provisional falla. Las segmentaciones y la lectura pueden seguir completas; el estado global ya no oculta que una fase auxiliar quedó incompleta. La lengua oficial sigue en `und` dentro del subsistema de indicios y la selección se abstiene con `partial-evidence`.

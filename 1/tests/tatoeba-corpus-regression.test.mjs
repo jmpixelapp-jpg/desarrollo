@@ -288,6 +288,45 @@ test("5xx se reintenta, mientras que un 4xx definitivo no se reintenta", async (
   }
 });
 
+test("emite avance por página con metadatos y nunca incluye el texto de las oraciones", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-page-progress-"));
+  const progress = [];
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const summary = await runAcquisition(options, {
+      capturedAt,
+      onPageComplete: (entry) => progress.push(entry),
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          data: [sample],
+          paging: { has_next: false }
+        })
+      })
+    });
+    assert.equal(summary.status, "acquired");
+    assert.equal(progress.length, 1);
+    assert.equal(progress[0].event, "tatoeba-page-complete");
+    assert.equal(progress[0].languageBase, "en");
+    assert.equal(progress[0].license, "CC0 1.0");
+    assert.equal(progress[0].pageNumber, 1);
+    assert.equal(progress[0].pageRecordCount, 1);
+    assert.equal(progress[0].newlyAcceptedRecords, 1);
+    assert.equal(progress[0].acceptedRecordsInLanguage, 1);
+    assert.equal(progress[0].hasNextPage, false);
+    assert.equal(JSON.stringify(progress).includes(sample.text), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("detiene de forma segura un Retry-After excesivo sin quedar esperando indefinidamente", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-after-bound-"));
   let calls = 0;

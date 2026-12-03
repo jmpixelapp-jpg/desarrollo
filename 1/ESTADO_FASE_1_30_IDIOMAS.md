@@ -392,3 +392,8 @@ Código probado: commit 3e88ad5ede49ce4f4aac7e1cf4250343ca5ec3a3.
 - Los pasos live Tatoeba/Common Voice se omitieron; no se importó corpus externo en estas ejecuciones.
 
 Resultado: la corrección de abreviaturas queda integrada y validada por CI propio y transversal. Sigue siendo política candidata; no equivale a revisión gold ni a validación de variantes.
+
+
+### Control contra falsos positivos por subcadena
+
+La prueba negativa recorre las 156 abreviaturas configuradas en 27 políticas y las coloca en dos contextos incrustados (prefijo alfanumérico y sufijo alfanumérico): **312 contextos de borde**. Ninguno debe activar la supresión known-abbreviation. Se mantienen las comprobaciones de spans UTF-16.

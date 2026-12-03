@@ -350,3 +350,35 @@ test("suppresses every declared first-party abbreviation candidate across the 30
   }
   assert.ok(checkedAbbreviations >= 100, "all declared abbreviation entries were exercised");
 });
+
+
+test("does not recognize declared abbreviations when embedded in a longer word", () => {
+  const policiesWithAbbreviations = LANGUAGE_PUNCTUATION_POLICIES.filter(policy => policy.abbreviations.length > 0);
+  let checkedContexts = 0;
+
+  for (const policy of policiesWithAbbreviations) {
+    for (const abbreviation of policy.abbreviations) {
+      const contexts = [
+        "x" + abbreviation + ". Next.",
+        abbreviation + "x. Next."
+      ];
+      for (const text of contexts) {
+        const result = analyze(policy.baseLanguage, text, 19);
+        assert.equal(result.status, "complete", policy.baseLanguage + "/" + abbreviation);
+        assert.equal(
+          result.signals.some(signal =>
+            signal.kind === "pause-or-abbreviation" && signal.suppressionReason === "known-abbreviation"
+          ),
+          false,
+          policy.baseLanguage + "/" + abbreviation + ": embedded form must not match"
+        );
+        for (const signal of result.signals) {
+          assert.equal(signal.text, text.slice(signal.startUtf16 - 19, signal.endUtf16 - 19),
+            policy.baseLanguage + "/" + abbreviation + ": exact UTF-16 span");
+        }
+        checkedContexts++;
+      }
+    }
+  }
+  assert.ok(checkedContexts >= 300, "both left- and right-embedded contexts are exercised for every abbreviation");
+});

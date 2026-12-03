@@ -253,3 +253,8 @@ Commit probado: [3e88ad5](https://github.com/jmpixelapp-jpg/desarrollo/commit/3e
 - Los pasos live de adquisición Tatoeba/Common Voice se omitieron; esta ejecución no descarga ni añade corpus externos.
 
 El CI confirma ejecución técnica y compatibilidad de integración. No transforma el inventario en corpus gold ni certifica convenciones regionales; la revisión lingüística humana sigue pendiente.
+
+
+### Regresión negativa de límites de token
+
+La suite también prueba cada forma de abreviatura dos veces dentro de una palabra más larga: con un carácter alfanumérico inmediatamente antes y con uno inmediatamente después. En ambos casos se exige que no se emita una supresión por abreviatura. Así se comprueba que la lista explícita no produce coincidencias por subcadena.

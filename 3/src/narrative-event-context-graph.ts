@@ -8,7 +8,7 @@ export interface NarrativeEventContextParticipant {
   readonly entityKind: string;
   readonly cooccurrenceStatus: "candidate" | "ambiguous";
   readonly mentionEvidence: TextEvidence;
-  readonly annotationOrigin: "human-authored" | "synthetic-test";
+  readonly annotationOrigin: "human-authored" | "synthetic-test" | "upstream-extractor";
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventContextNode {
@@ -30,6 +30,7 @@ export interface NarrativeEventContextGraphReport {
   readonly ambiguousEntityCooccurrenceCount: number;
   readonly syntheticEntityCooccurrenceCount: number;
   readonly humanAuthoredEntityCooccurrenceCount: number;
+  readonly upstreamEntityCooccurrenceCount?: number;
   readonly events: readonly NarrativeEventContextNode[];
   readonly limitations: readonly string[];
 }
@@ -136,9 +137,10 @@ export function buildNarrativeEventContextGraph(input: {
   let ambiguousEntityCooccurrenceCount = 0;
   let syntheticEntityCooccurrenceCount = 0;
   let humanAuthoredEntityCooccurrenceCount = 0;
+  let upstreamEntityCooccurrenceCount = 0;
   for (const link of input.entityLinks.links) {
     if (!link || (link.status !== "candidate" && link.status !== "ambiguous") ||
-        (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test") ||
+        (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test" && link.annotationOrigin !== "upstream-extractor") ||
         link.linkBasis !== "same-sentence-cooccurrence" || link.semanticRole !== "not-assessed") {
       throw new TypeError("El enlace de entidad debe conservar procedencia, coaparición y rol semántico no evaluado.");
     }
@@ -159,7 +161,8 @@ export function buildNarrativeEventContextGraph(input: {
     cooccurrenceKeys.add(key);
     if (link.status === "ambiguous") ambiguousEntityCooccurrenceCount += 1;
     if (link.annotationOrigin === "synthetic-test") syntheticEntityCooccurrenceCount += 1;
-    else humanAuthoredEntityCooccurrenceCount += 1;
+    else if (link.annotationOrigin === "human-authored") humanAuthoredEntityCooccurrenceCount += 1;
+    else upstreamEntityCooccurrenceCount += 1;
     event.participants.push(Object.freeze({ entityId: link.entityId, entityKind: link.entityKind,
       cooccurrenceStatus: link.status, mentionEvidence: Object.freeze({ ...link.mentionEvidence }),
       annotationOrigin: link.annotationOrigin,
@@ -181,7 +184,7 @@ export function buildNarrativeEventContextGraph(input: {
     eventCount: nodes.length, temporalRelationCount: input.temporal.relations.length,
     ambiguousTemporalRelationCount, unresolvedTemporalRelationCount,
     entityCooccurrenceCount: input.entityLinks.links.length, ambiguousEntityCooccurrenceCount,
-    syntheticEntityCooccurrenceCount, humanAuthoredEntityCooccurrenceCount,
+    syntheticEntityCooccurrenceCount, humanAuthoredEntityCooccurrenceCount, upstreamEntityCooccurrenceCount,
     events: Object.freeze(nodes), limitations: Object.freeze([
       "Las relaciones temporales son candidatas locales del productor upstream; no forman una cronología absoluta garantizada.",
       "Los candidatos alternativos de referencia se conservan como IDs y no se expanden si no tienen evidencia individual en los informes recibidos.",

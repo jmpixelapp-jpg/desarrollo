@@ -258,6 +258,10 @@ El importador ahora emite progreso seguro al terminar cada página (idioma, lice
 
 Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta, no por respuesta. El ensayo masivo usa 60.000 ms acumulados y 15.000 ms de timeout por petición. Si el proveedor sigue fallando, el circuito corta las consultas posteriores. Guía: [DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). CI de la nueva regresión pendiente.
 
+## DATA-144 — adquisición reanudable por checkpoints privados
+
+Cada página aceptada se conserva en un checkpoint JSONL privado y validado. Tras una interrupción, `--resume` continúa con los mismos idiomas/licencias/límites, revalida cada registro y evita duplicados; los checkpoints parciales bloquean auditoría y entrenamiento. Guía y comandos: [DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). CI pendiente de cierre.
+
 ## DATA-143 — presupuesto total de reintentos y circuito de adquisición
 
 Se comparte un presupuesto de 120.000 ms por ejecución; DATA-138 configura 60.000 ms acumulados y 15.000 ms de timeout por petición. Tras agotar el presupuesto, la adquisición deja de consultar Tatoeba. CI Área 1: **1.761/1.761 PASS**, 0 fallos. Integración cruzada #47026616684 falló únicamente en una aserción de puntuación de Carpeta 3 (test 955); las suites de Carpetas 1 y 2 y la integración real pasaron. [Ficha DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md).

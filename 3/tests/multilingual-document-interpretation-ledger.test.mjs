@@ -146,6 +146,7 @@ test("reconciles submitted evidence while keeping review status pending",()=>{
  assert.equal(submitted.status,"evidence-submitted-awaiting-review");
  assert.equal(submitted.submissionCount,1);
  assert.deepEqual(submitted.annotatorReferences,["reviewer-a"]);
+ assert.deepEqual(submitted.submissions,[{annotationId:"ann-1",annotatorReference:"reviewer-a",evidence:ev(0,3)}]);
  assert.equal(progress.counts.tasksAwaitingReview,1);
  assert.equal(progress.counts.tasksAwaitingAnnotation,4);
 });
@@ -167,4 +168,9 @@ test("rejects submission receipts for unknown tasks and duplicate annotation IDs
   {taskId:task.taskId,annotationId:"ann-1",annotatorReference:"reviewer-a",evidence:ev(0,3)},
   {taskId:task.taskId,annotationId:"ann-1",annotatorReference:"reviewer-b",evidence:ev(4,8)}
  ]),/annotationId duplicado/u);
+ const progress=reconcileMultilingualAnnotationSubmissions(queue,[
+  {taskId:task.taskId,annotationId:"ann-b",annotatorReference:"reviewer-b",evidence:ev(4,8)},
+  {taskId:task.taskId,annotationId:"ann-a",annotatorReference:"reviewer-a",evidence:ev(0,3)}
+ ]);
+ assert.deepEqual(progress.tasks.find(t=>t.taskId===task.taskId).submissions.map(s=>s.annotationId),["ann-a","ann-b"]);
 });

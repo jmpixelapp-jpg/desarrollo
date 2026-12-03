@@ -1657,3 +1657,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Nueva regresión: A [0,10], B [5,14], C [11,20]; los extremos no se solapan, pero las tres menciones deben quedar ambiguas por la cadena que forma B.
 - La corrección solo afecta a conflictos de rangos de menciones; no infiere correferencia, identidad ni roles semánticos.
 - Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — indexación de marcadores temporales narrativos
+
+- Se agruparon las señales temporales por oración en una sola pasada, evitando volver a filtrar la lista global para cada marcador.
+- Se cachea por oración la lista de acontecimientos anteriores y su lista inmutable de IDs candidatos. Varios marcadores de la misma oración comparten esa evidencia local, sin cambiar la regla conservadora que los deja unresolved.
+- Se sustituyó el plegado de mayúsculas dependiente de la configuración regional del entorno por `toLowerCase()` después de normalización NFC, para que la clasificación de marcadores no cambie según el locale del servidor.
+- La regresión de marcadores competidores verifica que ambos resultados siguen ambiguos y comparten una lista de referencias congelada.
+- Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

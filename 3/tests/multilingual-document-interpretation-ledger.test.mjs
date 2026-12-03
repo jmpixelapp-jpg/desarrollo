@@ -59,7 +59,7 @@ test("requires the current entity, event-participant, and concordance bridge con
 });
 test("orders propositions by stable code-unit IDs when spans tie",()=>{
  const x=input();const second={...x.propositionFrames.propositions[0],propositionId:"A",frame:{...x.propositionFrames.propositions[0].frame,propositionId:"A"}};
- x.propositionFrames.propositions.push({...second,propositionId:"a",frame:{...second.frame,propositionId:"a"}});
+ x.propositionFrames.propositions.push(second,{...second,propositionId:"a",frame:{...second.frame,propositionId:"a"}});
  x.clauseGraph.propositionIds=["prop1","A","a"];x.clauseGraph.isolatedPropositionIds=["prop1","A","a"];x.clauseGraph.roots=["prop1","A","a"];
  x.propositionFrames.counts.propositions=3;
  x.propositionFrames.counts.expressedParticipants=x.propositionFrames.propositions.reduce((n,p)=>n+p.frame.participants.filter(x=>x.expressionStatus==="expressed").length,0);

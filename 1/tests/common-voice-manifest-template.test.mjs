@@ -197,7 +197,7 @@ test("bloquea un manifiesto externo si el directorio de salida es un symlink a d
         parseTemplateOptions(["--output=" + outputPath, "--languages=ta"]),
         { catalogPath: CATALOG_PATH }
       ),
-      /ruta física de salida del manifiesto apunta a una carpeta versionable/u
+      /destino físico .* apunta a una carpeta versionada/u
     );
     await assert.rejects(
       lstat(path.join(trackedDocs, "must-not-write.json")),

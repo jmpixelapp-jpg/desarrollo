@@ -1,3 +1,11 @@
+## Inventario acumulado de escritos — 3 de diciembre de 2026
+
+- Total de escritos originales únicos del proyecto entre DATA-30 y DATA-92–DATA-104: **2.862**.
+- DATA-30 principal permanece separado en 1.940; suplementos: 922, sin fusionarse ni elevar gates.
+- Cobertura calculada: los 97 tags tienen entre 29 y 33 escritos propios asistidos por IA.
+- Informe: docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md y reports/owned-written-corpus-inventory-2026-12-03.json.
+
+---
 ## Entregas nuevas — 3 de diciembre de 2026
 
 - DATA-103: treinta escritos propios, uno por idioma base; adquisición 30/30 confirmada en CI. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.

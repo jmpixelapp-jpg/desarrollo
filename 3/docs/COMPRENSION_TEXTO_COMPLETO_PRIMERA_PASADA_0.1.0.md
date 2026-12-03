@@ -28,3 +28,7 @@ Las pruebas cubren los 30 códigos de idioma configurados, offset UTF-16 con car
 ## Límite de aceptación
 
 Este módulo reduce la fragmentación del pipeline y crea una entrada ejecutable desde texto completo; no demuestra todavía comprensión completa ni precisión nativa en 30 idiomas. La aceptación final requiere corpus elegible, evaluación por idioma/fenómeno y resolución semántica validada.
+
+## Integración en el motor snapshot-first
+
+La primera pasada está registrada como operación \`multilingual-document-understanding\` en el dispatcher y en el registro snapshot-first. El host entrega un único \`DocumentSnapshot\`; la operación devuelve el informe integrado, mantiene el idioma/revisión y permite cancelación cooperativa antes del análisis. Esto vuelve invocable la ruta desde el ejecutor del producto sin declarar resueltas las ambigüedades semánticas.

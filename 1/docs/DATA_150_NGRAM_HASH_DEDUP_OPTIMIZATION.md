@@ -21,7 +21,9 @@ Los n-gramas literales existen únicamente en memoria durante el proceso. No se 
 
 ## Prueba
 
-Se añadió una regresión con dos textos superpuestos (`aaa` y `aa`) que comprueba frecuencias exactas de unigrama, bigrama y trigrama después de hashear las formas únicas. También se verifica que el artefacto conserva claves de 64 caracteres hexadecimales.
+Se añadió una regresión con dos textos superpuestos (`aaa` y `aa`) que comprueba frecuencias exactas de unigrama, bigrama y trigrama después de hashear las formas únicas. También se verifica que el acumulador mantiene una sola entrada por forma y que el artefacto conserva claves de 64 caracteres hexadecimales.
+
+El benchmark sintético `bench/character-ngram-aggregation-benchmark.mjs` compara tres ejecuciones de cada método (con calentamiento), verifica igualdad exacta de todas las frecuencias y reporta reducción de operaciones hash y medianas de tiempo. Se ejecuta mediante `npm test`; no usa red ni corpus externo.
 
 ## Límite de la evidencia
 

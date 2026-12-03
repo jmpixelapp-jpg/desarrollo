@@ -14,7 +14,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.3" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.4" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -162,6 +162,18 @@ function isApprovedLexiconLemma(value: string, baseLanguage: unknown): boolean {
 }
 
 /**
+ * Case-insensitive lexical matching with locale-aware casing. Greek final
+ * sigma is folded to ordinary sigma so uppercase/lowercase forms share a key.
+ * Original grapheme slices and UTF-16 offsets are never changed.
+ */
+function normalizeApprovedLexiconMatch(value: string, baseLanguage: string): string {
+  return value.normalize("NFC")
+    .toLocaleLowerCase(baseLanguage)
+    .replace(/\u03C2/gu, "\u03C3")
+    .normalize("NFC");
+}
+
+/**
  * Runtime word splitting only accepts lexical rows with a complete native-review
  * receipt. Draft rows remain useful for authoring, but can never drive production
  * segmentation.
@@ -256,7 +268,7 @@ function parseApprovedLexiconEntries(
         "La fecha de revisión no es una fecha UTC canónica.", granularity);
     }
 
-    const lemmaKey = raw.variantTag + "\u0000" + raw.lemma.normalize("NFC");
+    const lemmaKey = raw.variantTag + "\u0000" + normalizeApprovedLexiconMatch(raw.lemma, expectedBaseLanguage);
     const conceptKey = raw.variantTag + "\u0000" + raw.conceptId;
     if (entryIds.has(raw.entryId) || concepts.has(conceptKey) || lemmas.has(lemmaKey)) {
       return fail("rejected", "approved-lexicon-duplicate-entry",
@@ -678,7 +690,7 @@ function projectApprovedLexiconWordCandidates(
       }
       let node = root;
       for (const cluster of lemmaClusters) {
-        const key = cluster.normalize("NFC");
+        const key = normalizeApprovedLexiconMatch(cluster, baseLanguage);
         let next = node.children.get(key);
         if (next === undefined) {
           next = { children: new Map(), terminal: false };
@@ -692,7 +704,7 @@ function projectApprovedLexiconWordCandidates(
     APPROVED_WORD_TRIE_CACHE.set(entries, triesByVariant);
   }
 
-  const normalizedClusters = clusters.map(cluster => cluster.normalize("NFC"));
+  const normalizedClusters = clusters.map(cluster => normalizeApprovedLexiconMatch(cluster, baseLanguage));
   const findLongestMatch = (start: number, end: number): number => {
     let node = root;
     let best = -1;
@@ -956,7 +968,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       if (usesProjectGraphemeEngine) {
         warnings.push("grapheme: motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR.");
       } else if (usesProjectLexiconWordEngine) {
-        warnings.push("word:" + scope.languageTag + ": coincidencia máxima con léxico propio aprobado; las secuencias fuera del inventario se marcan other y no se adivinan como palabras.");
+        warnings.push("word:" + scope.languageTag + ": coincidencia máxima con léxico propio aprobado, comparación de mayúsculas/minúsculas según el idioma; las secuencias fuera del inventario se marcan other y no se adivinan como palabras.");
       } else if (usesProjectUnclassifiedCjkWordEngine) {
         // Emit the warning only if a lexical run is actually left unclassified below.
       } else if (usesProjectWordEngine) {

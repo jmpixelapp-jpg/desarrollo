@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.0  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.1  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -229,3 +229,15 @@ El runtime emite una advertencia por bloque cuando la selección provisional sup
 - Integración cruzada [#47126900221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900221): **success**; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, auditoría QA y contratos **23/23**, todo sin fallos.
 
 La regresión usa un documento con párrafos españoles e ingleses y comprueba una sola advertencia para el bloque inglés, con etiqueta oficial `und` en ambas selecciones. Es una sugerencia heurística revisable, no un detector lingüístico gold.
+
+
+## Corrección de abreviaturas multilingües — política 0.2.1 / runtime 0.4.1
+
+La detección de abreviaturas ahora compara formas explícitas del catálogo de cada idioma, en vez de asumir que un token solo contiene letras, marcas y puntos. Esto permite reconocer signos internos declarados (por ejemplo, gershayim hebreo) y marcadores numéricos (como el ordinal de «nº»), manteniendo los límites del token y sin alterar el texto original.
+
+- Se recorren todas las entradas de abreviaturas disponibles en las 27 políticas que actualmente las declaran; las otras 3 políticas no tienen una lista de abreviaturas configurada.
+- Se añaden regresiones exhaustivas por entrada a la API de puntuación y una segunda pasada por la API pública de documento para las 27 bases.
+- Cada punto interno o final de la abreviatura se mantiene como pausa suprimida y el terminador final de la frase continúa activo.
+- Se validan reconstrucción literal y spans UTF-16 absolutos.
+
+La lista sigue siendo un inventario candidato, no exhaustivo ni gold. Las convenciones y excepciones editoriales por variante requieren revisión lingüística humana.

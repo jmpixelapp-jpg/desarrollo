@@ -6,7 +6,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.0" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.1" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -317,8 +317,8 @@ function firstIllFormedUtf16(text: string): number | null {
   }
   return null;
 }
-function isLetterMarkOrDot(char: string): boolean {
-  return /^[\p{Letter}\p{Mark}.]$/u.test(char);
+function isAbbreviationWordCodePoint(char: string): boolean {
+  return /^[\p{Letter}\p{Mark}\p{Number}]$/u.test(char);
 }
 function codePointAt(text: string, offset: number): string {
   const value = text.codePointAt(offset);
@@ -345,20 +345,34 @@ function isGroupingSeparator(text: string, offset: number, selected: LanguagePun
 }
 function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
   if (selected.abbreviations.length === 0) return null;
-  let start = offset;
-  while (start > 0) {
-    const previousStart = previousCodePointStart(text, start);
-    if (!isLetterMarkOrDot(text.slice(previousStart, start))) break;
-    start = previousStart;
+
+  // Match only declared abbreviation shapes. This keeps the scan bounded and
+  // supports internal punctuation (e.g. Hebrew gershayim) and numeral markers
+  // (e.g. Spanish/Portuguese "nº") without normalizing or rewriting the source.
+  for (const abbreviation of selected.abbreviations) {
+    const normalized = abbreviation.toLowerCase();
+    const punctuationOffsets: number[] = [];
+    for (let index = 0; index < normalized.length; index++) {
+      if (normalized[index] === ".") punctuationOffsets.push(index);
+    }
+    // A final period may terminate an abbreviation that has no internal dots.
+    punctuationOffsets.push(normalized.length);
+
+    for (const punctuationOffset of punctuationOffsets) {
+      const start = offset - punctuationOffset;
+      const end = start + normalized.length;
+      if (start < 0 || end > text.length) continue;
+      if (text.slice(start, end).toLowerCase() !== normalized) continue;
+
+      if (start > 0) {
+        const previousStart = previousCodePointStart(text, start);
+        if (isAbbreviationWordCodePoint(text.slice(previousStart, start))) continue;
+      }
+      if (end < text.length && isAbbreviationWordCodePoint(codePointAt(text, end))) continue;
+      return abbreviation;
+    }
   }
-  let end = offset + 1;
-  while (end < text.length) {
-    const next = codePointAt(text, end);
-    if (!isLetterMarkOrDot(next)) break;
-    end += next.length;
-  }
-  const token = text.slice(start, end).replace(/\.+$/u, "").toLowerCase();
-  return selected.abbreviations.includes(token) ? token : null;
+  return null;
 }
 function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
   if (isDecimalPoint(text, offset, selected)) return "decimal-separator";

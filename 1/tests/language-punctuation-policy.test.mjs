@@ -309,3 +309,44 @@ test("does not promote a Western period followed immediately by a letter to a bo
   assert.equal(period.suppressionReason,"missing-boundary-spacing");
 });
 
+
+
+test("suppresses every declared first-party abbreviation candidate across the 30 base-language policies", () => {
+  const policiesWithAbbreviations = LANGUAGE_PUNCTUATION_POLICIES.filter(policy => policy.abbreviations.length > 0);
+  assert.ok(policiesWithAbbreviations.length >= 25, "abbreviation data remains available for most base languages");
+
+  let checkedAbbreviations = 0;
+  for (const policy of policiesWithAbbreviations) {
+    for (const abbreviation of policy.abbreviations) {
+      const startUtf16 = 37;
+      const text = abbreviation + ". Next.";
+      const result = analyze(policy.baseLanguage, text, startUtf16);
+      assert.equal(result.status, "complete", policy.baseLanguage + "/" + abbreviation);
+
+      const abbreviationDotCount = [...abbreviation].filter(char => char === ".").length + 1;
+      const suppressed = result.signals.filter(signal =>
+        signal.kind === "pause-or-abbreviation" &&
+        signal.suppressionReason === "known-abbreviation" &&
+        signal.startUtf16 >= startUtf16 &&
+        signal.startUtf16 < startUtf16 + abbreviation.length + 1
+      );
+      assert.equal(suppressed.length, abbreviationDotCount,
+        policy.baseLanguage + "/" + abbreviation + ": every abbreviation dot is suppressed");
+
+      const sentenceEnd = result.signals.find(signal =>
+        signal.kind === "sentence-terminal" &&
+        signal.startUtf16 === startUtf16 + text.length - 1
+      );
+      assert.ok(sentenceEnd, policy.baseLanguage + "/" + abbreviation + ": final sentence terminal");
+      assert.equal(sentenceEnd.sentenceBoundaryCandidate, true,
+        policy.baseLanguage + "/" + abbreviation + ": final sentence terminal remains active");
+
+      for (const signal of result.signals) {
+        assert.equal(signal.text, text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
+          policy.baseLanguage + "/" + abbreviation + ": exact UTF-16 span");
+      }
+      checkedAbbreviations++;
+    }
+  }
+  assert.ok(checkedAbbreviations >= 100, "all declared abbreviation entries were exercised");
+});

@@ -370,3 +370,13 @@ El runtime procesa cada bloque con perfiles de escritura/puntuación, evidencia 
 - Integración cruzada [#47126900221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900221): success; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, contratos **23/23**.
 
 **Límites:** cobertura funcional técnica de muestras/fixtures 30/30, no certificación lingüística gold. La detección automática final, morfología/sintaxis completas, validación por variantes, revisión humana y paridad multiplataforma permanecen pendientes.
+
+
+## Corrección de abreviaturas por idioma — 3 de diciembre de 2026
+
+- Política de puntuación: versión **0.2.1**; runtime público: versión **0.4.1**.
+- Sustituido el escaneo limitado a letras/marcas/puntos por comparación acotada contra las formas de abreviatura realmente declaradas por cada política.
+- La corrección reconoce signos internos como gershayim en abreviaturas hebreas y marcadores numéricos como nº, sin ampliar coincidencias a subcadenas incrustadas en otras palabras.
+- Pruebas unitarias: cada entrada de las 27 listas de abreviaturas configuradas, con verificación de cada punto suprimido, terminador final y offsets UTF-16.
+- Pruebas de integración: API processLanguageDocument en las 27 políticas que tienen abreviaturas.
+- La política es candidata y no gold; las 3 políticas restantes no declaran todavía inventario de abreviaturas. No se afirma cobertura dialectal/variantes ni revisión humana.

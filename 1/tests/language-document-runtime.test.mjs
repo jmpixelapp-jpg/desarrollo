@@ -600,3 +600,52 @@ test("RUNTIME-30 processes decimal, grouping and sentence signals for all 30 loc
     assert.equal(expectedStart, text.length, policy.baseLanguage + ": complete sentence coverage");
   }
 });
+
+
+test("RUNTIME-30 public API suppresses abbreviation periods for every base locale with declared abbreviation data", () => {
+  const policiesWithAbbreviations = LANGUAGE_PUNCTUATION_POLICIES.filter(policy => policy.abbreviations.length > 0);
+  assert.ok(policiesWithAbbreviations.length >= 25);
+
+  for (const policy of policiesWithAbbreviations) {
+    const abbreviation = policy.abbreviations[0];
+    const terminal = policy.sentenceTerminators[0];
+    const text = abbreviation + ". Next" + terminal;
+    const result = processLanguageDocument({
+      projectId: "runtime-30-abbreviation-punctuation",
+      documentId: "document-" + policy.baseLanguage,
+      revision: 1,
+      fileName: "sample.txt",
+      bytes: new TextEncoder().encode(text),
+      languageTag: policy.baseLanguage
+    });
+
+    assert.equal(result.status, "complete",
+      policy.baseLanguage + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": reconstruction");
+    assert.equal(result.document.text, text, policy.baseLanguage + ": source remains literal");
+
+    const analysis = result.punctuationProfiles[0].analysis;
+    assert.equal(analysis.status, "complete", policy.baseLanguage + ": punctuation analysis");
+    const expectedAbbreviationDots = [...abbreviation].filter(char => char === ".").length + 1;
+    const suppressed = analysis.signals.filter(signal =>
+      signal.kind === "pause-or-abbreviation" &&
+      signal.suppressionReason === "known-abbreviation"
+    );
+    assert.equal(suppressed.length, expectedAbbreviationDots,
+      policy.baseLanguage + "/" + abbreviation + ": abbreviation dot suppression");
+    const finalTerminal = analysis.signals.find(signal =>
+      signal.kind === "sentence-terminal" &&
+      signal.startUtf16 === text.length - terminal.length
+    );
+    assert.ok(finalTerminal, policy.baseLanguage + ": final terminal");
+    assert.equal(finalTerminal.sentenceBoundaryCandidate, true, policy.baseLanguage + ": final terminal is active");
+
+    for (const signal of analysis.signals) {
+      assert.equal(text.slice(signal.startUtf16, signal.endUtf16), signal.text,
+        policy.baseLanguage + ": absolute UTF-16 source span");
+    }
+    const sentences = result.segmentation.sentence.segments;
+    assert.equal(sentences.length, 1, policy.baseLanguage + ": abbreviation does not create a false sentence");
+    assert.equal(sentences[0].text, text, policy.baseLanguage + ": sentence reconstruction");
+  }
+});

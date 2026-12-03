@@ -3,7 +3,7 @@
 **Área:** Carpeta 1  
 **Rama:** `main`  
 **Fecha:** 2026-12-02  
-**Estado al publicar:** ejecución disparada; resultado pendiente
+**Estado actual:** dos intentos temporales cerrados; el segundo falló en lector por texto con espacios periféricos
 
 ## Motivo de la reejecución
 
@@ -11,7 +11,7 @@ El primer intento de DATA-138 usó el commit `f9d2b8c1b13c6421b35a24305df5fe130f
 
 ## Estado de ejecuciones
 
-El intento `#47026061185` fue lanzado con el commit `3af0b1b34785ca9e32944df071904f9bf2b9c6e5`, anterior al presupuesto global DATA-143. Sigue reportado `in_progress` sin resultado final recuperable; no se cuentan registros ni modelo de ese runner. La concurrencia exclusiva para live corpus y el presupuesto compartido se incorporaron después. No se iniciará otra adquisición masiva mientras este intento siga activo para evitar duplicar consultas al proveedor.
+El primer intento `#47024043423` terminó `cancelled` al introducir la protección de concurrencia. El segundo, `#47026061185`, terminó `failure`: adquirió temporalmente 115.414 registros, 30/30 idiomas, cero errores de API, pero el lector streaming rechazó un registro árabe (`invalidFields: [text]`) en la línea 3.319 porque el texto tenía espacios periféricos que el importador previo permitía y el lector no. El corpus y el perfil estaban en `RUNNER_TEMP`; no se guardaron en Git/artifacts ni en el equipo del propietario y no se completó entrenamiento. Se incorporó DATA-146 para descartar esos registros en la adquisición y bloquearlos en auditoría.
 
 ## Configuración de la siguiente ejecución
 
@@ -30,7 +30,7 @@ Este commit activa el paso DATA-138 con el marcador `[live-private-external-trai
 
 ## Puertas de aceptación
 
-El resultado solo cuenta como éxito si se completa 30/30 idiomas, la adquisición no tiene errores, la auditoría no presenta incidencias, el manifiesto/lector concuerdan, el entrenador usa todas las filas verificadas y el hash recalculado del modelo coincide. El perfil producido es estadístico y ortográfico, no un LLM ni modelo neuronal.
+El resultado solo cuenta como éxito si se completa 30/30 idiomas, la adquisición no tiene errores de API, la auditoría no presenta incidencias, el manifiesto/lector concuerdan, el entrenador usa todas las filas verificadas y el hash recalculado del modelo coincide. Los descartes de calidad como `surrounding-whitespace` se muestran en contadores y no se persisten como texto. El perfil producido es estadístico y ortográfico, no un LLM ni modelo neuronal.
 
 ## Contabilidad
 

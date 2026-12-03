@@ -8,6 +8,10 @@ import {
 export type SourceTextUnitKind =
   | "whitespace"
   | "punctuation"
+  | "numeric-run"
+  | "symbol-run"
+  | "format-control-run"
+  | "unclassified-run"
   | "orthographic-token-candidate"
   | "eojeol-candidate"
   | "syllable-candidate"
@@ -17,6 +21,7 @@ export type SourceTextUnitKind =
 export type SourceTextUnitBasis =
   | "source-whitespace"
   | "source-punctuation"
+  | "unicode-category-observation"
   | "internal-provisional-lexicon"
   | "unresolved-without-lexicon-match";
 
@@ -38,8 +43,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.9";
-  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12";
+  readonly version: "0.7.0";
+  readonly algorithm: "project-profile-directed-orthographic-eojeol-provisional-lexicon-and-unicode-category-units-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -57,11 +62,19 @@ export interface SourceTextUnitResult {
   readonly wordCandidates: readonly SourceTextUnit[];
   readonly eojeolCandidates: readonly SourceTextUnit[];
   readonly unresolvedRuns: readonly SourceTextUnit[];
+  readonly numericRuns: readonly SourceTextUnit[];
+  readonly symbolRuns: readonly SourceTextUnit[];
+  readonly formatControlRuns: readonly SourceTextUnit[];
+  readonly unclassifiedRuns: readonly SourceTextUnit[];
   readonly counts: {
     readonly units: number;
     readonly wordCandidates: number;
     readonly eojeolCandidates: number;
     readonly unresolvedRuns: number;
+    readonly numericRuns: number;
+    readonly symbolRuns: number;
+    readonly formatControlRuns: number;
+    readonly unclassifiedRuns: number;
     readonly punctuation: number;
     readonly whitespace: number;
   };
@@ -83,7 +96,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.9" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.7.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -215,10 +228,17 @@ function isWhitespaceCluster(cluster: NarrativeGrapheme): boolean {
   return true;
 }
 
+const UNICODE_PUNCTUATION = /^\p{P}$/u;
+const UNICODE_LETTER = /\p{L}/u;
+const UNICODE_NUMBER = /\p{N}/u;
+const UNICODE_SYMBOL = /\p{S}/u;
+const UNICODE_FORMAT_CONTROL = /[\p{Cf}\p{Cc}]/u;
+
 function isPunctuationCodePoint(codePoint: number): boolean {
-  // General Punctuation includes both visible punctuation and invisible
-  // format controls. Exclude the latter before applying the broad range.
+  // Prefer Unicode general category Punctuation; keep the explicit project
+  // ranges below as conservative compatibility coverage for legacy signals.
   if (NON_PUNCTUATION_FORMAT_CONTROLS.has(codePoint)) return false;
+  if (UNICODE_PUNCTUATION.test(String.fromCodePoint(codePoint))) return true;
   return (codePoint >= 0x0021 && codePoint <= 0x002f) ||
     (codePoint >= 0x003a && codePoint <= 0x0040) ||
     (codePoint >= 0x005b && codePoint <= 0x0060) ||
@@ -297,6 +317,53 @@ function isBoundaryPunctuation(
   return isPunctuationCluster(clusters[index]!) &&
     !isInternalConnector(clusters, index, language) &&
     !isLanguageSuffixMarker(clusters, index, language);
+}
+
+function containsLetter(cluster: NarrativeGrapheme | undefined): boolean {
+  return Boolean(cluster && UNICODE_LETTER.test(cluster.surface));
+}
+
+function isInternalFormatConnector(
+  clusters: readonly NarrativeGrapheme[],
+  index: number
+): boolean {
+  const cluster = clusters[index];
+  if (!cluster || !UNICODE_FORMAT_CONTROL.test(cluster.surface)) return false;
+  return containsLetter(clusters[index - 1]) && containsLetter(clusters[index + 1]);
+}
+
+function classifyNonOrthographicRun(
+  clusters: readonly NarrativeGrapheme[],
+  index: number,
+  language: NarrativeLanguageCode,
+  strategy: SourceLanguageTextUnitStrategy
+): Extract<SourceTextUnitKind, "numeric-run" | "symbol-run" | "format-control-run" | "unclassified-run"> | null {
+  const cluster = clusters[index];
+  // Boundary punctuation is emitted before this classifier; any punctuation
+  // that remains here is an internal connector or language suffix and must
+  // stay attached to its orthographic span.
+  if (!cluster || isInternalFormatConnector(clusters, index) ||
+      isPunctuationCluster(cluster)) return null;
+  const surface = cluster.surface;
+  if (UNICODE_LETTER.test(surface)) return null;
+  if (UNICODE_SYMBOL.test(surface)) return "symbol-run";
+  if (UNICODE_FORMAT_CONTROL.test(surface)) return "format-control-run";
+  if (UNICODE_NUMBER.test(surface)) {
+    // CJK text is not whitespace-delimited, so numeric spans must be surfaced
+    // independently even when they touch Han/Kana/Hangul characters. For
+    // whitespace languages, keep alphanumeric identifiers such as Model3D
+    // together as orthographic candidates.
+    if (strategy !== "provisional-longest-match-with-unresolved-runs" &&
+        (containsLetter(clusters[index - 1]) || containsLetter(clusters[index + 1]))) {
+      return null;
+    }
+    return "numeric-run";
+  }
+  // Reserved Tamil U+0BE4/U+0BE5 have an explicit project warning and remain
+  // attached to their source orthographic span rather than being reclassified.
+  const first = firstCodePoint(cluster);
+  if (language === "ta" && (first === 0x0be4 || first === 0x0be5)) return null;
+  return "unclassified-run";
 }
 
 function createTrie(words: readonly string[]): TrieNode {
@@ -409,6 +476,18 @@ function buildUnits(
       continue;
     }
 
+    const nonOrthographicKind = classifyNonOrthographicRun(clusters, index, language, strategy);
+    if (nonOrthographicKind !== null) {
+      const start = index;
+      index += 1;
+      while (index < clusters.length &&
+          classifyNonOrthographicRun(clusters, index, language, strategy) === nonOrthographicKind) {
+        index += 1;
+      }
+      if (!append(nonOrthographicKind, "unicode-category-observation", start, index)) break;
+      continue;
+    }
+
     if (trie) {
       const matchedLength = longestMatch(clusters, index, trie);
       if (matchedLength > 0) {
@@ -427,6 +506,7 @@ function buildUnits(
       while (index < clusters.length &&
           !isWhitespaceCluster(clusters[index]!) &&
           !isBoundaryPunctuation(clusters, index, language) &&
+          classifyNonOrthographicRun(clusters, index, language, strategy) === null &&
           longestMatch(clusters, index, trie) === 0) {
         index += 1;
       }
@@ -438,7 +518,8 @@ function buildUnits(
     index += 1;
     while (index < clusters.length &&
         !isWhitespaceCluster(clusters[index]!) &&
-        !isBoundaryPunctuation(clusters, index, language)) {
+        !isBoundaryPunctuation(clusters, index, language) &&
+        classifyNonOrthographicRun(clusters, index, language, strategy) === null) {
       index += 1;
     }
     const kind: SourceTextUnitKind = strategy === "space-delimited-syllabic"
@@ -526,6 +607,10 @@ export function observeNarrativeTextUnits(
     unit.kind === "eojeol-candidate"));
   const eojeolCandidates = Object.freeze(units.filter(unit => unit.kind === "eojeol-candidate"));
   const unresolvedRuns = Object.freeze(units.filter(unit => unit.kind === "unresolved-script-run"));
+  const numericRuns = Object.freeze(units.filter(unit => unit.kind === "numeric-run"));
+  const symbolRuns = Object.freeze(units.filter(unit => unit.kind === "symbol-run"));
+  const formatControlRuns = Object.freeze(units.filter(unit => unit.kind === "format-control-run"));
+  const unclassifiedRuns = Object.freeze(units.filter(unit => unit.kind === "unclassified-run"));
   const punctuation = units.filter(unit => unit.kind === "punctuation").length;
   const whitespace = units.filter(unit => unit.kind === "whitespace").length;
   const algorithmCoverage: SourceTextUnitResult["algorithmCoverage"] =
@@ -540,7 +625,8 @@ export function observeNarrativeTextUnits(
     "Los segmentos ortográficos no equivalen siempre a palabras lingüísticas; no hay lematización, morfología ni análisis sintáctico.",
     "Las coincidencias del léxico interno son candidatos provisionales, no una validación lexical ni una cobertura suficiente del idioma.",
     "Los tramos sin coincidencia léxica se conservan como unresolved-script-run; no se dividen en palabras inventadas.",
-    "La puntuación se separa mediante rangos internos limitados y puede requerir revisión por escritura y variante."
+    "Los runs numéricos, de símbolos, controles de formato y grafemas no clasificados se separan de los candidatos ortográficos y conservan sus spans literales.",
+    "La puntuación combina la categoría Unicode Punctuation con excepciones internas limitadas y puede requerir revisión por escritura y variante."
   ];
   if (snapshot.language === "vi") {
     warnings.push("En vietnamita, los espacios suelen separar sílabas ortográficas, no necesariamente palabras léxicas.");
@@ -582,7 +668,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12",
+    algorithm: "project-profile-directed-orthographic-eojeol-provisional-lexicon-and-unicode-category-units-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,
@@ -596,11 +682,19 @@ export function observeNarrativeTextUnits(
     wordCandidates,
     eojeolCandidates,
     unresolvedRuns,
+    numericRuns,
+    symbolRuns,
+    formatControlRuns,
+    unclassifiedRuns,
     counts: Object.freeze({
       units: units.length,
       wordCandidates: wordCandidates.length,
       eojeolCandidates: eojeolCandidates.length,
       unresolvedRuns: unresolvedRuns.length,
+      numericRuns: numericRuns.length,
+      symbolRuns: symbolRuns.length,
+      formatControlRuns: formatControlRuns.length,
+      unclassifiedRuns: unclassifiedRuns.length,
       punctuation,
       whitespace
     }),

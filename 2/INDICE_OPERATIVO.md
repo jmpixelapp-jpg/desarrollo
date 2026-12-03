@@ -1,3 +1,7 @@
+## DATA-124 — unidades de texto por categoría Unicode
+
+La versión 0.7.0 de `source-text-units.ts` entrega arrays y contadores separados para números, símbolos, controles de formato y grafemas no clasificados; no los cuenta como candidatos ortográficos. Pruebas para 30 perfiles, preservación de offsets UTF-16 y reconstrucción exacta. Ficha: `docs/DATA_124_UNICODE_CATEGORY_TEXT_UNITS.md`.
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

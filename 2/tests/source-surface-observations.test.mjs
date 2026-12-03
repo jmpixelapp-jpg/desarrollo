@@ -205,6 +205,24 @@ test("integra candidatos numéricos literales en el observador principal", () =>
   assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
 });
 
+
+test("DATA-124 integra números, símbolos y controles de formato como capas separadas",()=>{
+  const text="مرحبا ٢٠٢٦٪ 😀‏";
+  const result=observeNarrativeSourceSurface(snapshot("ar",text));
+  assert.equal(result.status,"complete");
+  assert.deepEqual(result.textUnits.numericRuns.map(unit=>[unit.surface,unit.start,unit.end]),[
+    ["٢٠٢٦",6,10]
+  ]);
+  assert.deepEqual(result.textUnits.symbolRuns.map(unit=>unit.surface),["😀"]);
+  assert.deepEqual(result.textUnits.formatControlRuns.map(unit=>unit.surface),["‏"]);
+  assert.deepEqual(result.textUnits.units.filter(unit=>unit.kind==="punctuation").map(unit=>unit.surface),["٪"]);
+  assert.deepEqual(result.textUnits.wordCandidates.map(unit=>unit.surface),["مرحبا"]);
+  assert.equal(result.textUnits.units.map(unit=>unit.surface).join(""),text);
+  for(const unit of result.textUnits.units){
+    assert.equal(text.slice(unit.start,unit.end),unit.surface);
+  }
+});
+
 test("propaga el límite de candidatos numéricos al estado y rango globales", () => {
   const text = "1 y 2";
   const result = observeNarrativeSourceSurface(snapshot("es", text), { maxNumericCandidates: 1 });

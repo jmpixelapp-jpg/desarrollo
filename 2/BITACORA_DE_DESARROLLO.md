@@ -1,4 +1,8 @@
 
+## 2026-12-03 — DATA-124, clasificación de unidades por categoría Unicode
+
+Se amplía `source-text-units.ts` a 0.7.0. Añadidos `numeric-run`, `symbol-run`, `format-control-run` y `unclassified-run`, con arrays y contadores dedicados; no computan como word candidates. El recorrido mantiene `Model3D` como token ortográfico en idiomas con espacios, separa dígitos al tocar Han en CJK, conserva ZWNJ/ZWJ internos y clasifica controles independientes. Se usa categoría Unicode Punctuation antes del fallback interno. Nuevas pruebas: números/símbolos/control en latín y árabe, CJK con cifras adyacentes, identificadores alfanuméricos, grafemas aislados y ejecución integrada en los 30 perfiles; se verifica slice UTF-16 y reconstrucción literal. Fixtures técnicas propias, no corpus, no gold. Typecheck/build/suite/CI pendientes en esta rama. DATA-30, PROFILE-30, G-DATA-30 y G-EXTRACT-30 no se elevan por esta entrega.
+
 ## 2026-12-03 — DATA-107, OBS-MIX-01 y DATA-109 (integración y CI final)
 
 **DATA-107 integrado:** 30 notas propias asistidas por IA, una por idioma base. CI: 30/30 completas, 0 parciales, 0 discrepancias; 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos. No humano/no gold.

@@ -74,7 +74,7 @@ test("DATA-121 reconoce kana japonés descompuesto mediante comparación NFC sin
   );
   assert.equal(text.slice(result.wordCandidates[0].start, result.wordCandidates[0].end), text);
   assert.equal(result.units.map(unit => unit.surface).join(""), text);
-  assert.equal(result.version, "0.6.9");
+  assert.equal(result.version, "0.7.0");
 });
 
 test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana descompuesto", () => {
@@ -526,6 +526,98 @@ test("rechaza idioma, getters y presupuestos inválidos", () => {
   assert.throws(() => observeNarrativeTextUnits(hostile), /propiedad ausente o ejecutable/);
 });
 
+
+
+test("DATA-124 separa números, símbolos y controles de formato de candidatos ortográficos",()=>{
+  const text="Atlas 2048📚🧪 ‎";
+  const result=observeNarrativeTextUnits(snapshot("en",text));
+  assert.deepEqual(result.units.map(unit=>[unit.kind,unit.surface]),[
+    ["orthographic-token-candidate","Atlas"],
+    ["whitespace"," "],
+    ["numeric-run","2048"],
+    ["symbol-run","📚🧪"],
+    ["whitespace"," "],
+    ["format-control-run","‎"]
+  ]);
+  assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),["Atlas"]);
+  assert.deepEqual(result.numericRuns.map(unit=>unit.surface),["2048"]);
+  assert.deepEqual(result.symbolRuns.map(unit=>unit.surface),["📚🧪"]);
+  assert.deepEqual(result.formatControlRuns.map(unit=>unit.surface),["‎"]);
+  assert.equal(result.counts.numericRuns,1);
+  assert.equal(result.counts.symbolRuns,1);
+  assert.equal(result.counts.formatControlRuns,1);
+  assert.equal(result.units.map(unit=>unit.surface).join(""),text);
+  for(const unit of result.units){
+    assert.equal(text.slice(unit.start,unit.end),unit.surface);
+  }
+});
+
+test("DATA-124 separa cifras y símbolos dentro de texto CJK sin convertir el resto en palabras",()=>{
+  const text="日期2026彗星📚位置";
+  const result=observeNarrativeTextUnits(snapshot("zh",text));
+  assert.deepEqual(result.units.map(unit=>[unit.kind,unit.surface]),[
+    ["lexicon-word-candidate","日期"],
+    ["numeric-run","2026"],
+    ["unresolved-script-run","彗星"],
+    ["symbol-run","📚"],
+    ["lexicon-word-candidate","位置"]
+  ]);
+  assert.deepEqual(result.numericRuns.map(unit=>unit.surface),["2026"]);
+  assert.deepEqual(result.symbolRuns.map(unit=>unit.surface),["📚"]);
+  assert.deepEqual(result.unresolvedRuns.map(unit=>unit.surface),["彗星"]);
+  assert.equal(result.units.map(unit=>unit.surface).join(""),text);
+});
+
+test("DATA-124 no separa números de identificadores alfanuméricos en idiomas con espacios",()=>{
+  for(const language of ["en","es","ar","he","vi"]){
+    const text="Model3D";
+    const result=observeNarrativeTextUnits(snapshot(language,text));
+    assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),[text],language);
+    assert.deepEqual(result.numericRuns,[],language);
+    assert.equal(result.units.map(unit=>unit.surface).join(""),text,language);
+  }
+});
+
+test("DATA-124 conserva signos árabes como puntuación y clasifica emoji/control por separado",()=>{
+  const text="مرحبا ٢٠٢٦٪ 😀‏";
+  const result=observeNarrativeSourceSurface(snapshot("ar",text)).textUnits;
+  assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),["مرحبا"]);
+  assert.deepEqual(result.numericRuns.map(unit=>unit.surface),["٢٠٢٦"]);
+  assert.deepEqual(result.units.filter(unit=>unit.kind==="punctuation").map(unit=>unit.surface),["٪"]);
+  assert.deepEqual(result.symbolRuns.map(unit=>unit.surface),["😀"]);
+  assert.deepEqual(result.formatControlRuns.map(unit=>unit.surface),["‏"]);
+  assert.equal(result.units.map(unit=>unit.surface).join(""),text);
+});
+
+
+test("DATA-124 conserva grafemas aislados no clasificables sin promocionarlos a palabra",()=>{
+  const mark="́";
+  const text=mark;
+  const result=observeNarrativeTextUnits(snapshot("es",text));
+  assert.deepEqual(result.wordCandidates,[]);
+  assert.deepEqual(result.unclassifiedRuns.map(unit=>unit.surface),[mark]);
+  assert.equal(result.counts.unclassifiedRuns,1);
+  assert.equal(result.units.map(unit=>unit.surface).join(""),text);
+  const unit=result.unclassifiedRuns[0];
+  assert.equal(text.slice(unit.start,unit.end),mark);
+});
+
+test("DATA-124 clasifica las cuatro familias no léxicas a través de los 30 perfiles",()=>{
+  for(const [language,baseText] of LANGUAGE_SAMPLES){
+    const text=baseText+" 2026 💡 ‎";
+    const result=observeNarrativeSourceSurface(snapshot(language,text)).textUnits;
+    assert.equal(result.status,"complete",language);
+    assert.deepEqual(result.numericRuns.map(unit=>unit.surface),["2026"],language);
+    assert.deepEqual(result.symbolRuns.map(unit=>unit.surface),["💡"],language);
+    assert.deepEqual(result.formatControlRuns.map(unit=>unit.surface),["‎"],language);
+    assert.equal(result.units.map(unit=>unit.surface).join(""),text,language);
+    assert.ok(result.wordCandidates.every(unit=>
+      !["numeric-run","symbol-run","format-control-run","unclassified-run"].includes(unit.kind)),language);
+    for(const unit of result.units){
+      assert.equal(text.slice(unit.start,unit.end),unit.surface,language);
+    }
+  }
+});
 
 test("las estrategias de segmentación proceden de perfiles ejecutables para los 30 idiomas", () => {
   const expected = new Map([

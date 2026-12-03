@@ -1,3 +1,7 @@
+## DATA-124 — clasificación Unicode de unidades no léxicas (3 de diciembre de 2026)
+
+`source-text-units.ts` 0.7.0 separa `numeric-run`, `symbol-run`, `format-control-run` y `unclassified-run` de los candidatos ortográficos. Los números alfanuméricos contiguos se mantienen unidos en idiomas con espacios; las cifras se separan en las escrituras CJK. Controles de unión internos ZWNJ/ZWJ permanecen en su unidad. Se preservan superficies y offsets UTF-16. Incluye pruebas unitarias, integración y recorrido de los 30 perfiles. No se convierten valores, no se agregan datos/código de terceros y no se elevan PROFILE-30 ni G-EXTRACT-30. CI pendiente sobre la rama de propuesta. Ficha: `docs/DATA_124_UNICODE_CATEGORY_TEXT_UNITS.md`.
+
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)

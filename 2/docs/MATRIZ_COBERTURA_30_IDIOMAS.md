@@ -1,3 +1,9 @@
+## DATA-124 — unidades no léxicas separadas por categoría Unicode (2026-12-03)
+
+`source-text-units.ts` 0.7.0 separa secuencias numéricas, símbolos/emoji, controles Cf/Cc y grafemas no clasificados. Los spans siguen siendo UTF-16 literales; las clases nuevas se integran al observador principal y se prueban a través de los 30 perfiles. Esto evita que contenido que no es texto ortográfico aparezca como candidato de palabra o residuo CJK. El paquete no interpreta valores ni semántica. Las pruebas son fixtures técnicos propios, no datos humanos ni gold. PROFILE-30 permanece 30/30 definido, G-EXTRACT-30 y G-DATA-30 permanecen 0/30; RUNTIME-30 no se eleva por esta prueba por sí sola. CI pendiente.
+
+---
+
 ## DATA-121 / DATA-122 — mejoras de adquisición integradas (2026-12-03)
 
 - **DATA-122 — Hanja numérico coreano:** PR #151, integrada en `main` mediante `3cb3a568a59008467d8062cf119501de3e2face5`. El observador numérico incluye `ko` en la señal literal de numerales ideográficos ya existente para `zh`/`ja`. Regresión con mezcla Hangul/Hanja y control negativo para `en`. No convierte a valores ni interpreta fechas/cantidades. Validación previa a la fusión: Área 2→3 #47187619756 y transversal #47187619710, ambos success.

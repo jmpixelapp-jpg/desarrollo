@@ -1,3 +1,14 @@
+
+## CORTE DE DESARROLLO REAL — 2026-12-03
+
+- **DATA-107 integrado en main:** 30/30 notas originales base adquiridas por `acquireSourceText`, sin parciales ni discrepancias; 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos. Textos asistidos por IA, no humanos/no gold.
+- **OBS-MIX-01 integrado:** `mixedScriptUnits` identifica mezclas dentro de una unidad ortográfica con spans UTF-16 y excerpt literal; CI completo success e integración 2→3 16/16.
+- **DATA-109 en rama de validación:** auditorías del corpus propio y entrenamiento externo más minería CJK v5 con candidatos de palabras completas ICU, en paralelo al canal n-grama. Inventario objetivo para el minero: 415 documentos CJK (zh283/ja66/th66), incluyendo DATA-107; CI aún pendiente.
+- **Common Voice v27:** parser `validated_sentences.tsv` integrado y probado; aún 0 frases importadas hasta que se aporten paquetes locales y recibos CC0 por locale.
+- **Tatoeba CC0:** auditoría de distribución y recibo integrados para entrenamiento privado; no se suma a DATA-30.
+- **Puertas:** G-DATA-30 y G-EXTRACT-30 permanecen 0/30 integralmente acreditados; la interpretación sigue bloqueada.
+
+---
 **OBS-MIX-01 (2026-12-03):** el observador de superficie 0.7.2 ahora localiza unidades ortográficas con mezcla de escrituras y conserva spans UTF-16, fragmento literal, scripts por orden, recuento por script y transiciones. Añade dos regresiones de mezcla interna y separación entre unidades. El código está en la rama `area2/data108-mixed-script-unit-observations`; CI pendiente. No agrega corpus ni eleva ningún gate.
 
 **OBS-MIX-01 (2026-12-03):** el observador de superficie 0.7.2 ahora localiza unidades ortográficas con mezcla de escrituras y conserva spans UTF-16, fragmento literal, scripts por orden, recuento por script y transiciones. Añade dos regresiones de mezcla interna y separación entre unidades. El código está en la rama `area2/data108-mixed-script-unit-observations`; CI pendiente. No agrega corpus ni eleva ningún gate.

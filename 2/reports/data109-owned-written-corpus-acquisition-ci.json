@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA109-OWNED-WRITTEN-CORPUS-ACQUISITION-CI",
+  "createdAt": "2026-12-03",
+  "commit": "434175ff5f34f6bd43c40068c9cb45251dacbd9e",
+  "workflow": {
+    "area2To3": {
+      "runId": 47128926440,
+      "result": "success",
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440"
+    },
+    "crossArea": {
+      "runId": 47128926472,
+      "result": "success",
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472"
+    }
+  },
+  "inventory": {
+    "uniqueDocuments": 2989,
+    "jsonlFiles": 30,
+    "datasetFamilies": 16,
+    "baseLanguages": 30,
+    "targetTags": 97
+  },
+  "acquisition": {
+    "result": "passed",
+    "completeDocuments": 2989,
+    "partialDocuments": 0,
+    "codePoints": 973074,
+    "graphemes": 930195,
+    "textUnits": 329996,
+    "unresolvedGraphemes": 46124,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "unresolvedByBaseLanguage": [
+      {
+        "language": "ar",
+        "unresolvedGraphemes": 0,
+        "graphemes": 44609,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "bn",
+        "unresolvedGraphemes": 0,
+        "graphemes": 18849,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "cs",
+        "unresolvedGraphemes": 0,
+        "graphemes": 20407,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "da",
+        "unresolvedGraphemes": 0,
+        "graphemes": 21931,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "de",
+        "unresolvedGraphemes": 0,
+        "graphemes": 48580,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "el",
+        "unresolvedGraphemes": 0,
+        "graphemes": 32586,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "en",
+        "unresolvedGraphemes": 0,
+        "graphemes": 61450,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "es",
+        "unresolvedGraphemes": 0,
+        "graphemes": 61136,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "fa",
+        "unresolvedGraphemes": 0,
+        "graphemes": 28312,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "fr",
+        "unresolvedGraphemes": 0,
+        "graphemes": 49453,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "he",
+        "unresolvedGraphemes": 0,
+        "graphemes": 17058,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "hi",
+        "unresolvedGraphemes": 0,
+        "graphemes": 13849,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "id",
+        "unresolvedGraphemes": 0,
+        "graphemes": 23818,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "it",
+        "unresolvedGraphemes": 0,
+        "graphemes": 36800,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "ja",
+        "unresolvedGraphemes": 6746,
+        "graphemes": 11028,
+        "unresolvedPer1000Graphemes": 611.72
+      },
+      {
+        "language": "ko",
+        "unresolvedGraphemes": 0,
+        "graphemes": 16341,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "nl",
+        "unresolvedGraphemes": 0,
+        "graphemes": 35468,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "no",
+        "unresolvedGraphemes": 0,
+        "graphemes": 60569,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "pl",
+        "unresolvedGraphemes": 0,
+        "graphemes": 22164,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "pt",
+        "unresolvedGraphemes": 0,
+        "graphemes": 36171,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "ro",
+        "unresolvedGraphemes": 0,
+        "graphemes": 32943,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "ru",
+        "unresolvedGraphemes": 0,
+        "graphemes": 32990,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "sv",
+        "unresolvedGraphemes": 0,
+        "graphemes": 32000,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "ta",
+        "unresolvedGraphemes": 0,
+        "graphemes": 24649,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "th",
+        "unresolvedGraphemes": 13210,
+        "graphemes": 17101,
+        "unresolvedPer1000Graphemes": 772.47
+      },
+      {
+        "language": "tr",
+        "unresolvedGraphemes": 0,
+        "graphemes": 22310,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "uk",
+        "unresolvedGraphemes": 0,
+        "graphemes": 21173,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "ur",
+        "unresolvedGraphemes": 0,
+        "graphemes": 29241,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "vi",
+        "unresolvedGraphemes": 0,
+        "graphemes": 20785,
+        "unresolvedPer1000Graphemes": 0
+      },
+      {
+        "language": "zh",
+        "unresolvedGraphemes": 26168,
+        "graphemes": 36424,
+        "unresolvedPer1000Graphemes": 718.43
+      }
+    ]
+  },
+  "interpretation": "not-started",
+  "provenance": {
+    "originalWrittenSupplementsAreProjectAuthoredAIAssisted": true,
+    "humanCertified": false,
+    "gold": false,
+    "externalCorporaIncluded": false,
+    "data30InventoryEffect": "no change",
+    "gatesChanged": false
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "contentHashesIncluded": false,
+    "personalDataIncluded": false
+  }
+}

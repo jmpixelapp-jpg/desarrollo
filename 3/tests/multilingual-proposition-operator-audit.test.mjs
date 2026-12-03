@@ -39,3 +39,15 @@ test("operator pair identifiers use collision-safe tuple serialization",()=>{
  assert.equal(new Set(r.pairs.map(p=>p.pairId)).size,r.pairs.length);
  assert.ok(r.pairs.every(p=>{const tuple=JSON.parse(p.pairId);return Array.isArray(tuple)&&tuple.length===3&&tuple[0]==="p:1";}));
 });
+
+test("cue links remain stable when overlapping proposition scopes arrive in a different order",()=>{
+ const s=snap("Ana no puede venir.");
+ const scopes=[
+  {propositionId:"wide",scopeEvidence:ev(s,0,s.text.length)},
+  {propositionId:"narrow",scopeEvidence:ev(s,4,s.text.length)}
+ ];
+ const first=auditMultilingualPropositionOperators({snapshot:s,scopes});
+ const second=auditMultilingualPropositionOperators({snapshot:s,scopes:[...scopes].reverse()});
+ assert.deepEqual(second.pairs,first.pairs);
+ assert.deepEqual(second.counts,first.counts);
+});

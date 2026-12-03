@@ -19,6 +19,11 @@ test("runs one integrated pass directly from a complete Spanish text", () => {
   assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "Ella no puede volver porque llueve");
   assert.ok(report.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
   assert.ok(report.pronounReferences.candidates.some(item => item.lexeme === "Ella"));
+  assert.ok(report.narrativeSignals.signals.some(item => item.kind === "speech" && item.value === "dijo"));
+  assert.ok(report.narrativeSignals.signals.some(item => item.kind === "temporal" && item.value === "Después"));
+  assert.ok(report.narrativeSignals.signals.some(item => item.kind === "pronoun" && item.value === "Ella"));
+  assert.ok(report.narrativeSignals.eventCandidates.some(item => item.status === "ambiguous"));
+  assert.ok(report.narrativeSignals.eventCandidates.some(item => item.kind === "action" && item.status === "candidate"));
   assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“Ella no puede volver porque llueve”");
 });
 
@@ -31,7 +36,10 @@ test("preserves evidence offsets against the exact source revision", () => {
     ...report.negation.candidates.map(item => item.evidence),
     ...report.modality.candidates.map(item => item.evidence),
     ...report.verbalForms.candidates.map(item => item.evidence),
-    ...report.dialogues.candidates.flatMap(item => [item.quoteEvidence, item.contentEvidence])
+    ...report.dialogues.candidates.flatMap(item => [item.quoteEvidence, item.contentEvidence]),
+    ...report.narrativeSignals.signals.map(item => item.evidence),
+    ...report.narrativeSignals.sentences.map(item => item.evidence),
+    ...report.narrativeSignals.eventCandidates.map(item => item.evidence)
   ];
   assert.ok(evidences.length > 0);
   for (const item of evidences) {
@@ -48,6 +56,8 @@ test("supports all 30 configured language IDs through the unified entry point", 
     const report = understandMultilingualDocument(snap(language, "Text."));
     assert.equal(report.language, language);
     assert.equal(report.counts.utf16Units, 5);
+    assert.equal(report.narrativeSignals.language, language);
+    assert.equal(report.counts.narrativeSentences, report.narrativeSignals.sentenceCount);
   }
 });
 
@@ -84,4 +94,14 @@ test("rejects undetermined languages and over-budget documents", () => {
 test("keeps quote scanning deterministic and does not emit empty dialogue content", () => {
   const report = understandMultilingualDocument(snap("fr", 'Il a dit «» puis il est parti.'));
   assert.equal(report.dialogues.candidates.length, 0);
+});
+
+
+test("integrates explicit event candidates and keeps conditional predicates hypothetical", () => {
+  const report = understandMultilingualDocument(snap("en","If she went, he would return."));
+  assert.equal(report.narrativeSignals.eventCandidates.length,1);
+  assert.equal(report.narrativeSignals.eventCandidates[0].status,"hypothetical");
+  assert.equal(report.counts.narrativeEventCandidates,1);
+  assert.ok(report.narrativeSignals.eventCandidates[0].predicateSignals.length>0);
+  assert.ok(report.limitations.some(item=>item.includes("no confirman hechos")));
 });

@@ -154,3 +154,14 @@ El caso francés end-to-end usa ahora `1 234,56 €`: un NNBSP para miles y u
 
 
 **Corrección de implementación 0.3.2:** las variantes NBSP/NNBSP se almacenan ahora como los caracteres Unicode reales en la tabla de sufijos, no como barras invertidas literales. El test de runtime mantiene el caso francés `1 234,56 €` como regresión de extremo a extremo.
+
+## Corrección de secuencias de puntuación terminal — 2026-12-03
+
+El segmentador de oraciones agrupa ahora señales terminales consecutivas antes de cerrar el segmento. Esto evita que signos adyacentes como `？！` o `……` en chino/japonés se conviertan en fronteras separadas y dejen el signo siguiente pegado al comienzo de la oración posterior. La misma regla cubre secuencias sin espacio en tailandés.
+
+- Pruebas focalizadas en chino simplificado, japonés, chino con elipsis y tailandés.
+- Se comprueba reconstrucción exacta y offsets UTF-16 absolutos con un carácter astral delante del contenido.
+- No se normaliza ni modifica el texto original.
+- Segmentador de idioma: 0.3.4; adaptador canónico y runtime público: 0.2.1.
+
+La validación CI correspondiente se registra una vez finalizados los workflows. Esta corrección mejora la agrupación de signos candidatos; no certifica las convenciones editoriales o literarias de cada idioma ni convierte las políticas candidatas en reglas gold.

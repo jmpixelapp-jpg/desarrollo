@@ -40,7 +40,7 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
     const source = 'Cafe\u0301 😀';
     const result = run(source);
     assert.equal(result.status, 'complete');
-    assert.equal(result.engineVersion, '0.2.0');
+    assert.equal(result.engineVersion, '0.3.0');
     assert.equal(result.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
     assert.equal(result.normalizedText, 'Café 😀');
     assert.deepEqual(result.sourceBoundariesUtf16, [0, 1, 2, 3, 5, 6, 8]);
@@ -107,7 +107,7 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
     };
     const restored = restoreReversibleNormalizationProjection(serialized, snapshot);
     assert.equal(restored.status, 'complete');
-    assert.equal(restored.projection.engineVersion, '0.2.0');
+    assert.equal(restored.projection.engineVersion, '0.3.0');
     assert.equal(restored.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
 
     const legacySerialized = {
@@ -117,7 +117,7 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
     };
     const restoredLegacy = restoreReversibleNormalizationProjection(legacySerialized, snapshot);
     assert.equal(restoredLegacy.status, 'complete');
-    assert.equal(restoredLegacy.projection.engineVersion, '0.2.0');
+    assert.equal(restoredLegacy.projection.engineVersion, '0.3.0');
     assert.equal(restoredLegacy.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
   } finally {
     Object.defineProperty(Intl, 'Segmenter', segmenterDescriptor);

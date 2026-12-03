@@ -1284,7 +1284,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const sharedEntityIds = new Map<string, {
     entityId: string;
     entityKind: string;
-    mentions: Array<{documentId:string;revision:number;evidence:TextEvidence}>;
+    mentions: Array<{documentId:string;revision:number;evidence:NarrativeEntityMentionsAdapterResult["supportedMentions"][number]["evidence"]}>;
   }>();
 
   for (let index = 0; index < request.documentIds.length; index += 1) {

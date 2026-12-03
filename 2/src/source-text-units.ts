@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.4";
+  readonly version: "0.6.5";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.4" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.5" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -111,6 +111,9 @@ const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly st
     "は", "が", "を", "に", "へ", "で", "と", "の", "も", "から", "まで", "より", "ね", "よ", "か"
   ]),
   th: Object.freeze([
+    // DATA-88: cinco unidades completas recurrentes en escritos th/th-TH;
+    // selección train/holdout interna, no lexicón nativo ni gold.
+    "ตรวจ", "เวลา", "บันทึก", "เอกสาร", "ข้อมูล",
     "ภาษาไทย", "สวัสดี", "ประเทศไทย", "เรื่องราว", "โรงเรียน", "นักเรียน", "อาจารย์",
     "วันนี้", "พรุ่งนี้", "เมื่อวาน", "เพื่อน", "ครอบครัว", "หนังสือ", "ความรัก",
     "ฉัน", "ผม", "คุณ", "เขา", "เธอ", "เรา", "รัก", "แมว", "สุนัข", "บ้าน", "กิน",

@@ -3537,3 +3537,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Minero:** 386 documentos; zh 264 (219 train /45 holdout), ja 61 (53/8), th 61 (42/19). Candidatos elegibles 3/9/78. Los filtros redujeron residuos gramaticales chinos y finales flexivos japoneses. Tailandés aún contiene fragmentos; revisión obligatoria y ninguna inserción automática al léxico.
 - **Informe persistido:** `reports/data101-data102-cjk-acquisition-ci.json`.
 - Procedencia IA asistida, no humana/no gold; ningún gate cambia; interpretación continúa bloqueada.
+
+## 2026-12-03 — DATA-103: 30 escritos originales y adquisición medida
+
+- Rama/PR: area2/data103-balanced-written-acquisition → PR #95.
+- Datos: 30 escritos originales, uno por idioma base, tres párrafos por texto. IDs de documento/fuente únicos y procedencia assistant-generated-original-project-writing.
+- Rutas: data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl, registry.json, README.md; scripts/prepare-original-field-investigation-supplement-30.mjs; tests/original-field-investigation-supplement-30.test.mjs.
+- Comando: npm --prefix 2 run prepare:original-field-investigation-supplement-30.
+- El preparador deduplica contra DATA-30 y DATA-92 a DATA-102 (2.765 escritos previos), comprueba 30 idiomas, estructura, procedencia, script/dirección y ejecuta acquireSourceText en cada texto.
+- CI Área 2→3 #47047072306: success; tests DATA-103 626/627; Área 2 1.104/1.104, Área 3 2.303/2.303, integración 16/16. 30/30 completos, 0 parciales, 0 discrepancias de escritura/dirección.
+- Métricas: 21.026 puntos de código, 20.077 grafemas, 7.058 unidades, 741 grafemas no resueltos. Residuos por idioma: zh 178/257, ja 184/280 y th 379/476; son señales de segmentación provisional.
+- Se extendió scripts/mine-cjk-residual-candidates.mjs para consumir DATA-103. Test nuevo exige 389 documentos CJK (zh 265, ja 62, th 62), partición documental y cero inserción automática. CI posterior al cambio está pendiente.
+- DATA-78.4 registra intake real Tatoeba CC0 (run #47043436964): 41.873.338 bytes, 86.952 aceptados, 475.361 rechazados, 20 idiomas con filas, cinco perfiles entrenados y holdout 8.492/8.658 (98,0827 % top-1). Solo se versionan agregados; los textos externos y modelos siguen en .private-training-corpus/.
+- Procedencia: DATA-103 asistido por IA, no humano/no gold; Tatoeba solo entrenamiento auxiliar CC0. No cambia DATA-30, gates ni interpretación.

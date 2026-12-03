@@ -139,3 +139,11 @@ Workflow [#47041929338](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.
 
 La suite completa se ejecuta en local con `npm run verify:common-voice-import --prefix 1`. El workflow Windows también prueba el parámetro `-CommonVoiceManifest` mediante un `npm` simulado; no descarga paquetes ni guarda transcripciones.
+
+## DATA-172 — recuperación comprobada de una importación batch parcial (2026-12-03)
+
+La suite batch ahora prueba el caso de dos idiomas en el que Tamil importa correctamente y el TSV Urdu tiene una cabecera inválida. El importador deja un recibo explícito `partial`, conserva la salida completa de Tamil y no crea JSONL ni resumen para Urdu. El recibo no incluye transcripciones, identificadores de hablante ni rutas locales.
+
+Después de corregir el TSV Urdu, la misma ejecución se repite de forma explícita con `--overwrite`. La prueba verifica que el recibo final pasa a `acquired`, incluye ambos idiomas y que los dos JSONL contienen una fila íntegra. Así queda cubierto el ciclo de recuperación sin presentar el resultado parcial como éxito completo.
+
+Esta prueba usa fixtures sintéticos y no cambia la contabilidad de Common Voice: los paquetes oficiales y sus transcripciones reales siguen requiriendo descarga e importación privadas por parte del propietario.

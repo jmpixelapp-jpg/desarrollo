@@ -167,3 +167,5 @@ Ejecuta `npm run audit:cjk-residual-patterns` para recorrer los escritos zh/ja/t
 ## Auditoría de cobertura de fuentes externas
 
 Ejecuta `npm run audit:external-training-coverage` para validar el recibo Tatoeba CC0 de 86.952 frases, separar sus 5 idiomas con volumen suficiente, 15 de bajo volumen y 10 ausentes, y no marcar Common Voice v27 como importado hasta que existan frases recibidas. La descarga de Common Voice requiere Mozilla Data Collective; el importador usa solo `sentence`. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+
+El auditor de fuentes externas también contrasta la distribución CC0 Tatoeba por idioma y las métricas holdout del clasificador provisional; el recibo agregado y privado está en `reports/tatoeba-cc0-language-distribution-2026-12-03.json` y su ficha en `docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md`.

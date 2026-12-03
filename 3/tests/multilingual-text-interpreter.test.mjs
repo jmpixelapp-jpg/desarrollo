@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.20.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention");
+ assert.equal(r.version,"0.21.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention-and-spanish-compound-perfect-negation-abstention");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -754,6 +754,23 @@ test("does not split a preposed subordinate pattern when either side lacks a pre
  assert.equal(mainWithoutSubordinate.propositionCandidates[0].clauseRelation,"independent");
 });
 
+test("abstains on Spanish negated haber + listed participle while preserving existential haber",()=>{
+ const compound=interpretMultilingualText(snap("Lucía nunca había llegado.","es"));
+ assert.equal(compound.findings.length,1);
+ assert.equal(compound.findings[0].status,"ambiguous");
+ assert.equal(compound.findings[0].polarity,"unresolved");
+ assert.equal(compound.findings[0].ruleId,"SPANISH_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS");
+ assert.equal("predicateEvidence" in compound.findings[0],false);
+ assert.equal(compound.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="había"),false);
+ assert.equal(compound.propositionCandidates.length,0);
+ const existential=interpretMultilingualText(snap("No había solución.","es"));
+ assert.equal(existential.findings[0].status,"supported");
+ assert.equal(existential.findings[0].predicateEvidence.excerpt,"había");
+ assert.equal(existential.propositionCandidates.length,1);
+ assert.equal(existential.propositionCandidates[0].polarity,"negative");
+ const positive=interpretMultilingualText(snap("Lucía había llegado.","es"));
+ assert.equal(positive.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="había"),false);
+});
 test("recognizes Portuguese haver as a finite lexical predicate unless a listed participle follows",()=>{
  const lexical=interpretMultilingualText(snap("Não havia solução.","pt"));
  assert.equal(lexical.findings.length,1);

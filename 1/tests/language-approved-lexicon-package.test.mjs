@@ -1,0 +1,236 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  loadApprovedLanguageLexiconFromPackage,
+  processLanguageDocument
+} from "../dist/index.js";
+
+const timestamp = "2026-12-03T12:00:00.000Z";
+const utf8 = value => new TextEncoder().encode(value);
+const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+
+function lexiconRows({
+  languageTag = "de",
+  variantTag = "de-DE",
+  prefix = "de-DE-a",
+  firstLemma = "Straße",
+  count = 16,
+  pendingIndex = -1,
+  conceptPrefix = "TERM"
+} = {}) {
+  return Array.from({ length: count }, (_, index) => ({
+    schemaVersion: "1.0.0",
+    entryId: prefix + "-" + String(index + 1).padStart(3, "0"),
+    conceptId: conceptPrefix + "_" + String(index + 1).padStart(3, "0"),
+    languageTag,
+    variantTag,
+    lemma: index === 0 ? firstLemma : "Wort" + (index + 1),
+    partOfSpeech: "noun",
+    glossEs: "término " + (index + 1),
+    definitionEs: "Entrada de prueba " + (index + 1),
+    authorship: "assistant-generated-original-draft",
+    sourcePolicy: "no-third-party-dataset-used",
+    reviewStatus: index === pendingIndex
+      ? "pending-native-speaker-review"
+      : "approved-native-speaker-review",
+    ...(index === pendingIndex ? {} : {
+      reviewerReferences: ["reviewer:test-a", "reviewer:test-b"],
+      reviewEvidenceReference: "test-review:" + prefix + ":" + index,
+      reviewedAt: timestamp
+    })
+  }));
+}
+
+function jsonl(rows) {
+  return utf8(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+}
+
+function resource(variantTag, bytes, overrides = {}) {
+  return {
+    resourceId: "own-de-lexicon-" + variantTag + "-" + (overrides.suffix ?? "01"),
+    family: "lexicon",
+    relativePath: "resources/" + variantTag + "-" + (overrides.suffix ?? "01") + ".jsonl",
+    format: "jsonl",
+    byteLength: bytes.byteLength,
+    sha256: sha256(bytes),
+    languageTag: "de",
+    variantTags: [variantTag],
+    observedScripts: ["Latn"],
+    direction: "ltr",
+    origin: "project-authored",
+    rightsHolderReference: "project",
+    rightsGrantReference: "grant:project-owned:test-fixture",
+    creatorReference: "creator:test-fixture",
+    sourceReference: "project-original:test-fixture",
+    createdAt: timestamp,
+    privacyStatus: "non-personal",
+    review: overrides.review ?? {
+      status: "approved",
+      reviewerReferences: ["reviewer:linguist-a", "reviewer:linguist-b"],
+      evidenceReference: "review-evidence:" + variantTag,
+      reviewedAt: timestamp
+    },
+    ...(overrides.origin === undefined ? {} : { origin: overrides.origin })
+  };
+}
+
+function packageManifest(resources, overrides = {}) {
+  return {
+    schemaVersion: "1.0.0",
+    packageId: "own-de-linguistic-data",
+    packageVersion: "1.0.0",
+    baseLanguage: "de",
+    displayName: "Deutsch — paquete propio de prueba",
+    targetVariantTags: ["de", "de-DE"],
+    createdAt: timestamp,
+    ownerReference: "project",
+    resources,
+    ...overrides
+  };
+}
+
+function input(manifest, assets, languageTag = "de-DE") {
+  return { manifest, assets, languageTag };
+}
+
+test("solo carga el léxico de la variante exacta tras verificar bytes y doble revisión", async () => {
+  const baseBytes = jsonl(lexiconRows({
+    variantTag: "de", prefix: "de-base", firstLemma: "Basiswort"
+  }));
+  const regionalBytes = jsonl(lexiconRows({
+    variantTag: "de-DE", prefix: "de-regional", firstLemma: "Straße"
+  }));
+  const baseResource = resource("de", baseBytes, { suffix: "base" });
+  const regionalResource = resource("de-DE", regionalBytes, { suffix: "regional" });
+  const manifest = packageManifest([baseResource, regionalResource]);
+
+  const result = await loadApprovedLanguageLexiconFromPackage(input(manifest, [
+    { resourceId: regionalResource.resourceId, bytes: regionalBytes }
+  ]));
+
+  assert.equal(result.status, "loaded");
+  assert.equal(result.packageId, manifest.packageId);
+  assert.equal(result.baseLanguage, "de");
+  assert.equal(result.languageTag, "de-DE");
+  assert.equal(result.entryCount, 16);
+  assert.deepEqual(result.resourceIds, [regionalResource.resourceId]);
+  assert.ok(result.entries.every(entry => entry.variantTag === "de-DE"));
+  assert.ok(result.resourceIntegrity.every(item => item.expectedSha256 === item.actualSha256));
+
+  const document = processLanguageDocument({
+    projectId: "approved-lexicon-integration",
+    documentId: "de-street",
+    revision: 1,
+    fileName: "sample.txt",
+    bytes: utf8("STRASSE"),
+    languageTag: "de-DE",
+    approvedLexiconEntries: result.entries
+  });
+  assert.equal(document.status, "complete");
+  assert.deepEqual(document.segmentation.word.segments
+    .filter(piece => piece.kind === "word")
+    .map(piece => piece.text), ["STRASSE"]);
+  assert.equal(document.document.text, "STRASSE");
+});
+
+test("no entrega entradas mientras el recurso del manifiesto está pendiente", async () => {
+  const bytes = jsonl(lexiconRows());
+  const pending = resource("de-DE", bytes, {
+    review: {
+      status: "pending",
+      reviewerReferences: [],
+      evidenceReference: "pending:two-native-reviewers"
+    }
+  });
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([pending]),
+    [{ resourceId: pending.resourceId, bytes }]
+  ));
+  assert.equal(result.status, "pending");
+  assert.equal(result.error.code, "lexicon-resource-review-pending");
+});
+
+test("rechaza contenido alterado aunque conserve el mismo byteLength", async () => {
+  const bytes = jsonl(lexiconRows());
+  const item = resource("de-DE", bytes);
+  const altered = bytes.slice();
+  altered[0] = altered[0] === 0x7b ? 0x5b : 0x7b;
+  assert.equal(altered.byteLength, bytes.byteLength);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: altered }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "lexicon-resource-integrity-failed");
+});
+
+test("no acepta filas pendientes dentro de un recurso marcado aprobado", async () => {
+  const bytes = jsonl(lexiconRows({ pendingIndex: 7 }));
+  const item = resource("de-DE", bytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes }]
+  ));
+  assert.equal(result.status, "pending");
+  assert.equal(result.error.code, "lexicon-row-review-pending");
+});
+
+test("rechaza colecciones con conceptos repetidos entre recursos", async () => {
+  const firstRows = lexiconRows({ prefix: "first", conceptPrefix: "SHARED" });
+  const secondRows = lexiconRows({ prefix: "second", conceptPrefix: "SHARED" });
+  secondRows[0].conceptId = firstRows[0].conceptId;
+  const firstBytes = jsonl(firstRows);
+  const secondBytes = jsonl(secondRows);
+  const first = resource("de-DE", firstBytes, { suffix: "first" });
+  const second = resource("de-DE", secondBytes, { suffix: "second" });
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([first, second]),
+    [
+      { resourceId: first.resourceId, bytes: firstBytes },
+      { resourceId: second.resourceId, bytes: secondBytes }
+    ]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "lexicon-resource-collection-invalid");
+});
+
+test("rechaza bytes que no sean UTF-8 aunque su digest coincida con el manifiesto", async () => {
+  const invalidUtf8 = new Uint8Array([0xff, 0xfe, 0xfd, 0x0a]);
+  const item = resource("de-DE", invalidUtf8);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: invalidUtf8 }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-utf8-lexicon-resource");
+});
+
+test("rechaza un manifiesto que intenta incorporar recursos de terceros", async () => {
+  const bytes = jsonl(lexiconRows());
+  const item = resource("de-DE", bytes, { origin: "authorized-external" });
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-language-package");
+});
+
+test("informa explícitamente una variante sin léxico declarado", async () => {
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([]), []
+  ));
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.error.code, "approved-lexicon-resource-not-found");
+});
+
+test("rechaza la variante solicitada cuando no está en el manifiesto del paquete", async () => {
+  const result = await loadApprovedLanguageLexiconFromPackage({
+    manifest: packageManifest([]),
+    assets: [],
+    languageTag: "de-AT"
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "package-language-variant-mismatch");
+});

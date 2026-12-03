@@ -1682,3 +1682,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se sustituyeron por comparación ordinal explícita de cadenas. La prioridad de mayor longitud y el orden primario por offsets permanecen sin cambios.
 - Esto elimina una fuente de variación entre servidores; no modifica el inventario, no añade reglas lingüísticas y no convierte candidatos superficiales en predicados.
 - Commit de implementación: `2a6afbae8c86c5d114caa981d883b22419973830`. Pruebas y CI aún pendientes de ejecución/confirmación; no se declara validación.
+
+
+## 2026-12-03 — orden estable en auditoría de operadores y puente verbal
+
+- La revisión de los informes de alcance proposicional y alineación verbal encontró desempates con `localeCompare`, que podían variar según la configuración regional del runtime.
+- Se sustituyeron por comparadores ordinales explícitos en la ordenación final de parejas negación-modalidad y enlaces candidato-marco. Los criterios principales por posición textual se conservan.
+- La salida queda más reproducible entre entornos; no se infiere alcance semántico ni se promueven coincidencias léxicas a predicados.
+- Commits: operador `4c612b63139f2d37ee8811a610f0ad6ca94dcff7`; puente verbal `80e8afbaefe74ecc061232f70a506387b74eb6e7`. CI y pruebas del nuevo HEAD pendientes; no se declara validación.

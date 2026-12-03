@@ -48,7 +48,7 @@ Un resultado `complete` contiene:
 - segmentos con offsets UTF-16, etiquetas de locale y cobertura;
 - matriz explícita de capacidades y limitaciones.
 
-Un resultado `partial` conserva las salidas disponibles y las advertencias de límites. Un resultado `rejected`/`unavailable` identifica etapa y código de error, sin fingir procesamiento completo.
+Un resultado `partial` conserva las salidas disponibles y las advertencias de límites. También queda como `partial` cuando la recopilación de indicios lingüísticos por bloque agota el presupuesto, omite evidencia o no puede ejecutarse; la selección provisional se abstiene en esos casos y no se eleva a detección. Un resultado `rejected`/`unavailable` identifica etapa y código de error, sin fingir procesamiento completo.
 
 ## Capacidades reales declaradas
 
@@ -68,6 +68,10 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | UBA visual, transliteración, traducción | No implementadas |
 
 El runtime ejecuta el flujo completo para los 30 idiomas base. Los grafemas siguen host-backed; las palabras usan tokenización ortográfica propia para las 27 bases con separación por espacios y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida para documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold; tampoco garantiza paridad entre Node, navegador, Android WebView y Electron.
+
+## Coherencia del estado ante evidencia lingüística truncada — 2026-12-03
+
+El estado global ahora se degrada a `partial` cuando cualquier bloque no completa la recopilación de indicios lingüísticos o cuando falla la selección provisional. Antes, un bloque podía agotar el presupuesto de tokens, abstenerse por `partial-evidence` y aun así dejar el documento en `complete` si las otras granularidades terminaban correctamente. La regresión `tests/runtime-evidence-budget.test.mjs` fuerza el límite de 16.384 tokens y comprueba que las segmentaciones y puntuación sigan completas mientras el documento se declara `partial`, mantiene `und` y conserva el texto original.
 
 ## Trazabilidad de perfiles regionales — actualización RUNTIME-97
 

@@ -6,6 +6,8 @@
 
 **Secuencia obligatoria:** G-DATA-30 (paquetes lingüísticos reales de Área 1) → G-EXTRACT-30 (datos obtenidos desde textos fuente por Área 2) → interpretación correcta por Área 2. La Fase 2 permanece bloqueada hasta que ambas puertas alcancen 30/30 con evidencia individual por idioma y variante. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
 
+**Evidencia de corpus externo:** el estado histórico de muestras, lote auditado de 58.574 registros, entrenamiento focalizado tamil/urdu y descubrimiento Common Voice está consolidado en [INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md](../1/INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md). Estos datos temporales no cambian G-DATA-30 ni G-EXTRACT-30.
+
 **Estado de puertas G-DATA/G-EXTRACT actualizado al 2026-12-03:**
 - G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
 - G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.

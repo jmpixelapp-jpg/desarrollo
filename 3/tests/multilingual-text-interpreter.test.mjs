@@ -216,5 +216,5 @@ test("composes long documents with sentence-indexed evidence without losing prop
  assert.equal(r.propositionCandidates.length,1200);
  assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene");
  assert.equal(r.propositionCandidates.at(-1).sentenceEvidence.excerpt,"Ana viene");
- assert.equal(r.propositionCandidates[1199].id,"es:proposition:"+text.lastIndexOf("Ana")+":"+text.length);
+ assert.equal(r.propositionCandidates[1199].id,"es:proposition:"+text.lastIndexOf("Ana")+":"+(text.lastIndexOf("Ana")+"Ana viene".length));
 });

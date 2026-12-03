@@ -118,7 +118,7 @@ export interface ScriptProfileComplete {
 
 export interface ScriptProfileFailure {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: "0.2.0";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "rejected" | "unavailable";
   readonly source: null;
@@ -420,7 +420,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
 
   return Object.freeze({
     contractVersion: "1.0.0",
-    engineVersion: "0.1.0",
+    engineVersion: "0.2.0",
     operation: "profile-unicode-script-and-direction",
     status: "complete",
     source: Object.freeze({

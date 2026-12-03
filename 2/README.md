@@ -41,7 +41,7 @@
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
+## Estado operativo — adquisición DATA-105/DATA-106 y Common Voice v27 (3 de diciembre de 2026)
 
 DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
 

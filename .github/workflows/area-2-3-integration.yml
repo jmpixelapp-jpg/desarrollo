@@ -53,6 +53,7 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           npm run prepare:cjk-residual-supplement --prefix 2
+          npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
       - name: Run Folder 2 unit suite

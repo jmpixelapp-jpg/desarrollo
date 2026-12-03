@@ -7,7 +7,7 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(HERE,"../data/original-written-soundscape-supplement-30/written-soundscape-supplement-data106.jsonl");
+const DATA=resolve(HERE,"../data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl");
 const CORPUS=resolve(HERE,"../data/original-written-corpus-30");
 const SHARDS=["written-corpus-30.jsonl",...Array.from({length:14},(_,i)=>"written-corpus-30-data"+(i+64)+".jsonl")];
 const PRIOR=[

@@ -2,13 +2,13 @@
 
 ## Contenido DATA-73: 1.552 escritos únicos
 
-El corpus cubre los **97 tags del catálogo**, con dieciséis escritos por tag:
+El corpus cubre los **97 tags del catálogo**, con diecisiete escritos por tag:
 
-- 30 idiomas base × 16 documentos = 480 documentos.
-- 67 variantes regionales × 16 documentos = 1.072 documentos.
-- Total: **1.552 escritos únicos**.
+- 30 idiomas base × 17 documentos = 510 documentos.
+- 67 variantes regionales × 17 documentos = 1.139 documentos.
+- Total: **1.649 escritos únicos**.
 
-Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, dos cartas, una nota de campo, dos narraciones extensas y dos entradas de diario de dos párrafos. DATA-73 añade el segundo diario independiente para cada tag, redactado directamente en su idioma/variante sin traducir ni reciclar DATA-72.
+Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas y dos entradas de diario de dos párrafos. DATA-73 añade el segundo diario independiente para cada tag, redactado directamente en su idioma/variante sin traducir ni reciclar DATA-72.
 
 ## Preparación
 
@@ -195,3 +195,10 @@ El registro maestro y el preparador declaran 1.552 escritos: 480 base y 1.072 re
 **CI DATA-73:** pendiente de build/typecheck, suite y auditoría QA 30/97 de Carpeta 2.
 
 El paso CI `audit:assistant-corpus` valida un piloto independiente de 291 muestras (tres por tag); no valida el inventario DATA-30 de 1.552 escritos. La evidencia de DATA-30 es el recorrido completo de `prepare-written-corpus-30` y su prueba de adquisición integrada en `written-corpus-30.test.mjs`.
+
+
+## DATA-74 — tercera carta original en los 97 tags
+
+El duodécimo shard `written-corpus-30-data74.jsonl` añade 97 terceras cartas originales: 30 para idiomas base y 67 para variantes regionales. Cada tag dispone ahora de diecisiete escritos independientes, con tres cartas por tag. El registro maestro declara 1.649 documentos: 510 base y 1.139 regionales. Las cartas son originales asistidas por IA, no humanas/no gold y sin material de terceros ni traducciones reutilizadas.
+
+La integración continua del Área 3 construye primero las áreas 1 y 2 y valida la conservación de estos 1.649 documentos a través de la ruta 1 → 2 → 3; las expectativas del test de integración se alinean con el registro real de DATA-74.

@@ -67,6 +67,17 @@ function terminalTextNodes(document) {
     .filter(node => node && node.kind !== "separator" && node.kind !== "list");
 }
 
+function withIntlSegmenterOverride(value, operation) {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor, "Intl.Segmenter descriptor must be restorable");
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value });
+    return operation();
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+}
+
 function mixedLanguageSpans(document, boundary, leftTag = "en", rightTag = "ja-JP") {
   return terminalTextNodes(document).flatMap(node => {
     const startUtf16 = node.sourceRange.startUtf16;
@@ -491,4 +502,75 @@ test("segmentación canónica aplica léxicos distintos a bloques mixed por vari
   for (const piece of result.segments) {
     assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
   }
+});
+
+test("documento mixto de cinco escrituras usa léxicos exactos sin ICU ni contaminación entre variantes", () => {
+  const text = [
+    "Hello moon.",
+    "我喜欢人工智能。",
+    "私は本を読む。",
+    "ภาษาไทยไม่มีช่องว่าง",
+    "Tôi là sinh viên."
+  ].join("\n\n");
+  const document = buildDocument(text);
+  const textBlocks = terminalTextNodes(document);
+  assert.equal(textBlocks.length, 5);
+  const tags = ["en-US", "zh-Hans", "ja-JP", "th-TH", "vi-VN"];
+  const spans = textBlocks.map((node, index) => ({
+    startUtf16: node.sourceRange.startUtf16,
+    endUtf16: node.sourceRange.endUtf16,
+    languageTag: tags[index]
+  }));
+  const approvedLexiconEntries = [
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "Hello", id: "mixed5-en-hello" }),
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "mixed5-en-moon" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "mixed5-zh-wo" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "mixed5-zh-xihuan" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "mixed5-zh-ai" }),
+    approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "私", id: "mixed5-ja-watashi" }),
+    approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "は", id: "mixed5-ja-wa" }),
+    approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "本", id: "mixed5-ja-hon" }),
+    approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "を", id: "mixed5-ja-wo" }),
+    approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "読む", id: "mixed5-ja-yomu" }),
+    approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ภาษาไทย", id: "mixed5-th-phasa" }),
+    approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ไม่มี", id: "mixed5-th-mai" }),
+    approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ช่องว่าง", id: "mixed5-th-chong" }),
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "Tôi", id: "mixed5-vi-toi" }),
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "là", id: "mixed5-vi-la" }),
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "sinh viên", id: "mixed5-vi-sinh-vien" })
+  ];
+  const expectedWords = [
+    ["Hello", "moon"],
+    ["我", "喜欢", "人工智能"],
+    ["私", "は", "本", "を", "読む"],
+    ["ภาษาไทย", "ไม่มี", "ช่องว่าง"],
+    ["Tôi", "là", "sinh viên"]
+  ];
+
+  withIntlSegmenterOverride(undefined, () => {
+    const result = segmentCanonicalDocumentLanguage({
+      document,
+      granularity: "word",
+      languageTag: "mul",
+      languageSpans: spans,
+      approvedLexiconEntries
+    });
+    assert.equal(result.status, "complete", result.error?.message);
+    assert.equal(result.segmenter, "project-owned");
+    for (let index = 0; index < textBlocks.length; index++) {
+      const node = textBlocks[index];
+      const pieces = segmentsForBlock(result, node.id);
+      assert.equal(result.blocks.find(block => block.nodeId === node.id).languageTag, tags[index]);
+      assert.deepEqual(
+        pieces.filter(piece => piece.kind === "word").map(piece => piece.text),
+        expectedWords[index],
+        tags[index]
+      );
+      assert.equal(pieces.map(piece => piece.text).join(""),
+        text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16), tags[index]);
+      for (const piece of pieces) {
+        assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16), tags[index]);
+      }
+    }
+  });
 });

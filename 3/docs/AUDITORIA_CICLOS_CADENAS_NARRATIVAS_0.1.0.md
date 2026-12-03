@@ -30,3 +30,7 @@ La auditoría independiente también exige que la evidencia de cada relación te
 ## Canonicalidad de identificadores
 
 La auditoría rechaza IDs de acontecimientos, relaciones temporales y enlaces causales vacíos, con espacios exteriores o mayores de 256 caracteres. Esto evita que una misma referencia aparente se fragmente en claves distintas por diferencias de formato.
+
+## Complejidad y escalabilidad
+
+El recorrido de componentes y la indexación de aristas entrantes/salientes son iterativos y lineales en nodos y aristas (más la ordenación determinista de resultados). Se evita la recursión para no depender de la profundidad de la pila y se evita volver a recorrer todas las aristas por cada acontecimiento. Una regresión adicional usa una cadena acíclica de 2.500 acontecimientos.

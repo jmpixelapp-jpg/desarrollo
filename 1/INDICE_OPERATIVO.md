@@ -301,7 +301,7 @@ La prueba Windows del lanzador PowerShell también pasó en [workflow #470330105
 [DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md). La adquisición emite `tatoeba-language-started` antes de la primera llamada de cada idioma; el evento incluye solo códigos e índices y se propaga a GitHub Actions y PowerShell.
 
 
-DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.
+DATA-154: evento de inicio por idioma añadido; CI #47035668966 1.782/1.782 PASS; Windows #47034828090 success; integración cruzada #47035852157 success. El lote real DATA-138 está completado: 115.414 filas, 30/30 idiomas; datos temporales en RUNNER_TEMP.
 
 
 ## DATA-138 — adquisición real verificada

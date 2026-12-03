@@ -31,3 +31,9 @@ test("canonicalizes finding and participant order without mutating inputs",()=>{
  assert.deepEqual(firstInput.map(x=>x.annotationId),["zeta","alfa"]);
  assert.deepEqual(second.participants.map(x=>x.participantId),["x2","x1"]);
 });
+
+test("rejects evidence boundaries that split a supplementary Unicode character",()=>{
+ const s=snap("😀Ana come pan.");const a=ann(s);
+ a.propositionEvidence=ev(s,1,s.text.length);
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}),/no coincide exactamente/u);
+});

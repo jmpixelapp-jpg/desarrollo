@@ -77,7 +77,6 @@ import {
   analyzeNarrativeAssertionRecurrence,
   type NarrativeAssertionReferenceInput
 } from "./narrative-propositions.js";
-import type {
 import { auditNarrativeRelationshipLinks, type NarrativeRelationshipAuditReport, type NarrativeRelationshipAuditInput } from "./narrative-relationship-audit.js";
 import { auditNarrativeExposition, type ExpositionBlockInput } from "./narrative-exposition-audit.js";
 import { adaptNarrativeExpositionReportToEditorialFindings } from "./narrative-exposition-finding-adapter.js";

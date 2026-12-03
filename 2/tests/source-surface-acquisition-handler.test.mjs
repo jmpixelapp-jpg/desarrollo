@@ -460,6 +460,18 @@ test("DATA-52 conserva artefacto y rango UTF-16 cuando una observación individu
   assert.equal(result.observation.unprocessedRange.start, 2);
   assert.equal(result.observation.unprocessedRange.end, documents[0].text.length);
   assert.equal(result.observation.observations.map(item => item.surface).join(""), "😀 ");
+  assert.equal(result.observation.orthographicEvidence.processingStatus, "partial");
+  assert.equal(
+    result.observation.orthographicEvidence.processedTextUnits,
+    result.observation.processedTextUnits
+  );
+  assert.equal(result.observation.orthographicEvidence.assessment.status, "no-marker-observed");
+  assert.ok(documents[0].text.slice(
+    result.observation.orthographicEvidence.processedTextUnits
+  ).includes("ñ"));
+  assert.ok(result.observation.warnings.some(warning =>
+    warning.includes("solo cubre el prefijo procesado")
+  ));
   assert.ok(run.omissions.some(item => item.includes("UTF-16 pendiente 2..")));
 });
 

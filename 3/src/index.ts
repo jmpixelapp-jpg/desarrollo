@@ -136,6 +136,7 @@ export * from "./multilingual-corpus-admission.js";
 export * from "./narrative-signal-analysis.js";
 export * from "./narrative-dialogue-attribution-candidates.js";
 export * from "./narrative-causal-cue-link-candidates.js";
+export * from "./narrative-comprehension-candidates.js";
 
 export * from "./narrative-event-entity-linking.js";
 

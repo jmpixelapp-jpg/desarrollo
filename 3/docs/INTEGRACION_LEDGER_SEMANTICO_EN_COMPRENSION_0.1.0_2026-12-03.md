@@ -44,6 +44,16 @@ Las claves de un mapa batch que no correspondan a documentos solicitados se rech
 
 Los fixtures son sintéticos: prueban composición, trazabilidad y contratos, no exactitud lingüística ni adjudicación humana.
 
+## Cola de tareas para completar anotaciones
+
+Cuando existe `interpretationLedger`, el informe del documento añade `annotationCompletionQueue`. La cola se genera exclusivamente desde los canales que el ledger declara ausentes y conserva cada tarea ligada al `projectId`, `documentId`, `revision` y span contextual de su proposición.
+
+Cada tarea usa estado `annotation-needed` y motivo `channel-not-present-in-source-reports`. Sus canales son menciones de entidades, participantes de eventos, relaciones de cláusula, concordancia de participantes, pares de operadores y pistas de operadores. El identificador de tarea es determinista por proposición/canal.
+
+La respuesta de documento añade `counts.annotationCompletionTasks`. El informe de proyecto agrega el total y los totales por canal. El adaptador batch agrega las mismas medidas por idioma en `byLanguage.annotationCompletionTasks` y `byLanguage.annotationTasksByChannel`.
+
+Una tarea solo pide que se revise y anote ese canal; no afirma que el fenómeno exista. El span entregado es contexto de proposición, no evidencia específica de la anotación. La cola no modifica el ledger, no crea etiquetas y no sustituye revisión humana ni un proceso de adjudicación.
+
 ## Límites de interpretación
 
 El ledger es una composición de informes upstream. No descubre entidades, participantes o relaciones, no resuelve correferencia, no determina verdad ni causalidad, y no convierte etiquetas distintas en error. La cobertura incompleta identifica canales pendientes; no es evidencia de ausencia semántica. Recibos y etiquetas de origen no acreditan por sí solos independencia, competencia o aprobación de los anotadores.

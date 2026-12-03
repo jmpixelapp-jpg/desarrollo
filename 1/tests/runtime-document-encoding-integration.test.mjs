@@ -6,6 +6,11 @@ const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
 function expectedDocumentStatus(tag) {
   return DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]) ? "partial" : "complete";
 }
+function expectedSegmentationStatus(granularity, tag) {
+  return granularity === "word" && DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0])
+    ? "partial"
+    : "complete";
+}
 
 function withPrefix(prefix, payload) {
   return new Uint8Array([...prefix, ...payload]);
@@ -128,7 +133,7 @@ for (const sample of cases) {
 
     for (const granularity of ["grapheme", "word", "sentence"]) {
       const segmentation = result.segmentation[granularity];
-      assert.equal(segmentation.status, "complete", sample.id + ": " + granularity);
+      assert.equal(segmentation.status, expectedSegmentationStatus(granularity, sample.languageTag), sample.id + ": " + granularity);
       assert.equal(segmentation.segments.map(piece => piece.text).join(""), sample.text,
         sample.id + ": " + granularity + " exact reconstruction");
 

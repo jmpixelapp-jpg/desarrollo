@@ -699,11 +699,13 @@ export {
 export type {
   LanguageDocumentRuntimeLimits,
   LanguageDocumentRuntimeInput,
+  LanguageDocumentRuntimeBlockLanguageOverride,
   LanguageDocumentRuntimeGranularity,
   LanguageDocumentRuntimeScriptCompatibility,
   LanguageDocumentRuntimeBlockScriptProfile,
   LanguageDocumentRuntimeBlockLanguageEvidence,
   LanguageDocumentRuntimeBlockPunctuationProfile,
+  LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,
   LanguageDocumentRuntimeFailure,

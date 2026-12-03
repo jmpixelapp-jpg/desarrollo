@@ -35,7 +35,7 @@ function renderEntries(name, entries) {
   const rows = [...entries.entries()].sort((a, b) => a[0] - b[0]);
   return "export const " + name + ": readonly (readonly [number, string])[] = Object.freeze([\n" +
     rows.map(([codePoint, mapping]) =>
-      "  Object.freeze([0x" + codePoint.toString(16).toUpperCase() + ", " + JSON.stringify(mapping) + "] as const)"
+      "  [0x" + codePoint.toString(16).toUpperCase() + ", " + JSON.stringify(mapping) + "] as [number, string]"
     ).join(",\n") + "\n]);\n";
 }
 

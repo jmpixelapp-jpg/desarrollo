@@ -40,3 +40,11 @@ Se incorpora `buildMultilingualAnnotationCompletionQueue(ledger)`. La función t
 La cola sirve para dirigir el trabajo de anotación y revisión. No afirma que la entidad, relación, participante u operador exista: únicamente señala que ese canal no aparece en los informes fuente. El span identifica el contexto proposicional, no una evidencia específica ya descubierta para el canal. El anotador debe localizar y registrar esa evidencia antes de dar la tarea por resuelta.
 
 Se añaden pruebas sintéticas para la generación determinista, la cola vacía cuando todos los canales están cubiertos y el rechazo de proposiciones duplicadas.
+
+## Seguimiento de evidencia presentada
+
+Se incorpora `reconcileMultilingualAnnotationSubmissions(queue, receipts)` para vincular recibos de anotación con las tareas generadas por la cobertura. Cada recibo identifica la tarea, un ID de anotación, la referencia del anotador y un span de evidencia. La función comprueba que la tarea exista, que el ID de anotación sea único y que el span coincida literalmente con un fragmento UTF-16 del contexto proposicional.
+
+El resultado distingue tareas `annotation-needed` de tareas `evidence-submitted-awaiting-review`, e informa cuántos recibos y referencias de anotador se han presentado. Una presentación no cierra la tarea ni se considera validada o adjudicada. El informe no persiste datos y no sustituye revisión humana.
+
+Se añaden pruebas sintéticas para recibos válidos, spans fuera del contexto, tareas desconocidas e IDs de anotación duplicados.

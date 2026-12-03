@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * LNG-003F: conservative evidence candidates for a bounded set of regional tags.
  *
@@ -191,7 +192,7 @@ for (const entry of LANGUAGE_CATALOG) {
 }
 
 function normalizeMarker(value: string): string {
-  return value.normalize("NFC").toLowerCase();
+  return foldUnicodeCase(value);
 }
 function buildMarkerIndex(): Map<string, readonly IndexedMarker[]> {
   const mutable = new Map<string, IndexedMarker[]>();

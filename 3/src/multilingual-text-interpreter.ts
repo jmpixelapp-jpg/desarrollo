@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.4.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.5.0" as const;
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
  readonly id:string;
@@ -80,6 +80,10 @@ const INFINITIVES:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze(
  pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
+const NEGATORS:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
+ es:new Set(["no","nunca","jamás"]),
+ pt:new Set(["não","nunca","jamais"])
+});
 const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});
@@ -125,20 +129,22 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
       "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
       "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
    }
-   if(current.value!==(language==="es"?"no":"não"))continue;
+   if(!NEGATORS[language].has(current.value))continue;
    const next=tokens[i+1];
-   let status:TextInterpretationFinding["status"]="insufficient-evidence",polarity:InterpretedPolarity="unresolved",ruleId="NEGATION_NO_VERIFIED_PREDICATE";
-   let explanation="Se detectó una forma negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";
+   let status:TextInterpretationFinding["status"]="insufficient-evidence",polarity:InterpretedPolarity="unresolved",ruleId="NEGATION_CUE_WITHOUT_VERIFIED_PREDICATE";
+   let explanation="Se detectó una pista negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";
    let predicateEvidence:TextEvidence|undefined;
    const discourse=i===0&&snapshot.text.slice(current.end,sentence.end).match(/^\s*[,;:]/u);
    if(discourse){status="ambiguous";ruleId="NEGATION_POSSIBLE_DISCOURSE_MARKER";explanation="La forma inicial seguida de puntuación puede ser una respuesta discursiva y no negar la proposición.";}
    else if(next&&VERBS[language].has(next.value)){
-    predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";ruleId="NEGATION_PREVERBAL_NO_V1";
-    explanation="La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.";
+    predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+    const simpleNo=current.value===(language==="es"?"no":"não");
+    ruleId=simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
+    explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Regla inicial limitada a no/não inmediatamente antes de una forma verbal finita enumerada.",
+    limitations:Object.freeze(["Regla inicial limitada a no/não y a nunca/jamás/jamais inmediatamente antes de una forma verbal finita enumerada.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));

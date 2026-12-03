@@ -752,6 +752,38 @@ test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", (
 });
 
 
+test("RUNTIME-30 preserva documentos zh/ja/th como partial cuando falta ICU y no hay léxico aprobado", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  const samplesWithoutWhitespace = samples.filter(sample => ["zh", "ja", "th"].includes(sample.tag));
+  assert.equal(samplesWithoutWhitespace.length, 3);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    for (const sample of samplesWithoutWhitespace) {
+      const result = run(sample);
+      assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
+      assert.equal(result.source.reconstructionExact, true, sample.tag + ": exact source");
+      assert.equal(result.document.text, sample.text, sample.tag + ": source retained");
+      assert.equal(result.segmentation.grapheme.status, "complete", sample.tag + ": own graphemes complete");
+      assert.equal(result.segmentation.grapheme.segmenter, "project-owned", sample.tag + ": own grapheme engine");
+      assert.equal(result.segmentation.sentence.status, "complete", sample.tag + ": own sentence candidates complete");
+      assert.equal(result.segmentation.sentence.segmenter, "project-owned", sample.tag + ": own sentence engine");
+      assert.equal(result.segmentation.word.status, "partial", sample.tag + ": word result is honestly partial");
+      assert.equal(result.segmentation.word.segmenter, "project-owned", sample.tag + ": no host ICU");
+      assert.ok(result.segmentation.word.segments.some(piece => piece.kind === "other"),
+        sample.tag + ": unknown lexical runs remain visible");
+      assert.equal(result.segmentation.word.segments.some(piece => piece.kind === "word"), false,
+        sample.tag + ": no guessed lexical boundaries");
+      assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), sample.text,
+        sample.tag + ": no text loss");
+      assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),
+        sample.tag + ": missing review/host dependency reported");
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
 function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
   return {
     schemaVersion: "1.0.0",

@@ -262,6 +262,10 @@ Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta,
 
 El ensayo real de 115.414 filas llegó a 30/30, pero el lector detectó un registro árabe con espacios periféricos. El importador ahora lo rechaza sin alterar texto fuente y el auditor aplica el mismo contrato. Área 1 CI: **1.767/1.767 PASS**; versión más reciente del fixture reforzado aún en CI. [Ficha DATA-146](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md).
 
+## DATA-146 — filtro de whitespace en transcripciones Tatoeba
+
+El ensayo de 115.414 registros temporales llegó a 30/30, pero el lector bloqueó un registro árabe con whitespace periférico. El importador ahora lo descarta con `surrounding-whitespace` sin cambiar texto fuente; la auditoría replica el contrato. Área 1 CI: **1.767/1.767 PASS**. La integración cruzada solo falló en test 629 de Carpeta 3. [Ficha DATA-146](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md).
+
 ## DATA-145 — marcador de finalización segura
 
 Antes de producir el archivo final, el estado privado marca el idioma como `finalizing`; un checkpoint y un final simultáneos solo se reconcilian si el marcador existe y ambos snapshots coinciden campo por campo. Si no, la reanudación se bloquea antes de consultar la red. Guía: [DATA-145](docs/DATA_145_FINALIZATION_MARKER_RECOVERY.md). CI pendiente.

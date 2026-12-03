@@ -1,6 +1,6 @@
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
-## Contenido DATA-73: 1.552 escritos únicos
+## Contenido DATA-74: 1.649 escritos únicos
 
 El corpus cubre los **97 tags del catálogo**, con diecisiete escritos por tag:
 
@@ -8,7 +8,7 @@ El corpus cubre los **97 tags del catálogo**, con diecisiete escritos por tag:
 - 67 variantes regionales × 17 documentos = 1.139 documentos.
 - Total: **1.649 escritos únicos**.
 
-Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas y dos entradas de diario de dos párrafos. DATA-73 añade el segundo diario independiente para cada tag, redactado directamente en su idioma/variante sin traducir ni reciclar DATA-72.
+Cada tag dispone de tres narraciones cortas, tres descripciones, tres diálogos, tres cartas, una nota de campo, dos narraciones extensas y dos entradas de diario de dos párrafos. DATA-73 añadió el segundo diario y DATA-74 la tercera carta independiente para cada tag, redactados directamente en su idioma/variante sin traducir ni reciclar textos anteriores.
 
 ## Preparación
 
@@ -17,9 +17,9 @@ Desde la raíz del repositorio:
 `npm --prefix 2 run prepare:written-corpus-30`
 
 El comando:
-- lee el catálogo oficial local de 30 idiomas y 97 tags desde once shards JSONL;
-- exige dieciséis escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
-- valida 1.552 IDs de documento/fuente y 1.552 textos únicos;
+- lee el catálogo oficial local de 30 idiomas y 97 tags desde doce shards JSONL;
+- exige diecisiete escritos para cada código base y cada variante regional, con cobertura de todos los géneros declarados;
+- valida 1.649 IDs de documento/fuente y 1.649 textos únicos;
 - ejecuta cada escrito con el observador integrado y calcula métricas por documento, género, idioma y variante;
 - exige dos narraciones extensas de tres párrafos y dos entradas de diario de dos párrafos por tag;
 - conserva estados parciales y rangos pendientes si se alcanza un límite de procesamiento.
@@ -37,7 +37,7 @@ Run [46830178224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4683
 
 ## Siguiente trabajo
 
-Confirmar CI DATA-71 para los 1.358 escritos y la segunda narración extensa en los 97 tags. Después, ampliar la diversidad de géneros/longitudes con escritos originales independientes y procesarlos con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
+Confirmar CI DATA-74 para los 1.649 escritos y las tres cartas independientes por tag. Después, ampliar la diversidad de géneros/longitudes con escritos originales independientes y procesarlos con el observador integrado. La presencia de muestras y la extracción de superficie no certifican por sí solas cobertura dialectal o comprensión narrativa completa.
 
 
 ## Estructura larga DATA-60

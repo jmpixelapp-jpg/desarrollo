@@ -14,6 +14,7 @@ const REGISTRY_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "s
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "tatoeba");
 const API_HOST = "api.tatoeba.org";
 const API_PATH = "/v1/sentences";
+const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 export const sourceLanguageCode = (language) => language.tatoebaCode ?? language.iso639_3;
 const ALLOWED_LICENSES = Object.freeze(["CC0 1.0", "CC BY 2.0 FR"]);
 export const LICENSE_URLS = Object.freeze({
@@ -171,7 +172,7 @@ async function wait(milliseconds) {
   if (milliseconds > 0) await new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function fetchJson(url, fetchImpl, delayMs) {
+async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) {
   let lastError;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
@@ -179,7 +180,8 @@ async function fetchJson(url, fetchImpl, delayMs) {
         headers: {
           accept: "application/json",
           "user-agent": "MotorLiterario-CorpusIntake/1.0 (owner-authorized training-data acquisition)"
-        }
+        },
+        signal: AbortSignal.timeout(requestTimeoutMs)
       });
       if (response.ok) return await response.json();
       const retryable = response.status === 429 || response.status >= 500;
@@ -198,6 +200,13 @@ async function fetchJson(url, fetchImpl, delayMs) {
       lastError = error;
     } catch (error) {
       lastError = error;
+      if (error?.name === "TimeoutError" || error?.name === "AbortError") {
+        if (attempt >= 1) {
+          throw new Error("Tatoeba API superó el límite de espera de " + requestTimeoutMs + " ms.");
+        }
+        await wait(Math.max(delayMs, 250));
+        continue;
+      }
       const httpPrefix = "Tatoeba API respondió HTTP ";
       const httpMessage = String(error?.message ?? "");
       const httpCodeText = httpMessage.startsWith(httpPrefix) ? httpMessage.slice(httpPrefix.length).replace(/[.]$/u, "") : "";
@@ -252,7 +261,7 @@ async function collectLanguage(language, options, dependencies) {
     let pagesForLicense = 0;
     while (hasMore && accepted.length < options.maxPerLanguage) {
       try {
-        const payload = await fetchJson(pageUrl, fetchImpl, options.delayMs);
+        const payload = await fetchJson(pageUrl, fetchImpl, options.delayMs, dependencies.requestTimeoutMs);
         pageCount++;
         pagesForLicense++;
         if (!Array.isArray(payload?.data) || !payload?.paging || typeof payload.paging.has_next !== "boolean") {
@@ -304,6 +313,10 @@ export async function runAcquisition(options, dependencies = {}) {
       return found;
     });
   const capturedAt = dependencies.capturedAt ?? new Date().toISOString();
+  const requestTimeoutMs = dependencies.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  if (!Number.isInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 120000) {
+    throw new TypeError("requestTimeoutMs debe estar entre 1 y 120000 milisegundos.");
+  }
   if (options.dryRun) {
     return {
       status: "dry-run",
@@ -312,6 +325,7 @@ export async function runAcquisition(options, dependencies = {}) {
       selectedLanguageCount: selectedLanguages.length,
       requestedLicenses: options.licenses,
       maxPerLanguage: options.maxPerLanguage,
+      requestTimeoutMs,
       queries: selectedLanguages.map((language) => ({
         languageBase: language.base,
         sourceLanguageCode: sourceLanguageCode(language),
@@ -346,14 +360,29 @@ export async function runAcquisition(options, dependencies = {}) {
         fileSha256: createHash("sha256").update(jsonl + "\n", "utf8").digest("hex")
       });
     }
-    languageSummaries.push({
+    const languageSummary = {
       languageBase: language.base,
       sourceLanguageCode: sourceLanguageCode(language),
       accepted: result.records.length,
       skipped: result.skipped,
       pages: result.pageCount,
       errors: result.errors.length
-    });
+    };
+    languageSummaries.push(languageSummary);
+    if (typeof dependencies.onLanguageComplete === "function") {
+      await dependencies.onLanguageComplete(Object.freeze({
+        event: "tatoeba-language-complete",
+        languageBase: language.base,
+        sourceLanguageCode: sourceLanguageCode(language),
+        languagesCompleted: languageSummaries.length,
+        targetLanguages: selectedLanguages.length,
+        acceptedRecords: result.records.length,
+        totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
+        pages: result.pageCount,
+        skippedCount: Object.values(result.skipped).reduce((sum, count) => sum + count, 0),
+        acquisitionErrors: result.errors.length
+      }));
+    }
   }
 
   const languagesWithData = languageSummaries.filter((item) => item.accepted > 0);
@@ -414,7 +443,9 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
-  const result = await runAcquisition(options);
+  const result = await runAcquisition(options, {
+    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
+  });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (result.status !== "acquired" && result.status !== "dry-run") process.exitCode = 1;
 }

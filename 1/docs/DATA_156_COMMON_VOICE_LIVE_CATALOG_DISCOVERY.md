@@ -9,6 +9,19 @@
 
 Consultar el catálogo público de Mozilla Data Collective para localizar paquetes oficiales de Common Voice Scripted Speech 27.0 con licencia CC0-1.0, comparando locale exacto con los 30 idiomas base del proyecto.
 
+## Resultado live — 2026-12-03
+
+Workflow [Área 1 #349](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47034515352): **success**. La suite de Área 1, build, typecheck, auditoría de paquetes propios y verificación de muestras también pasaron antes de la consulta.
+
+- Catálogo comunicado y leído: **410 / 410 fichas**.
+- Coincidencias exactas release 27.0 + ASR + CC0-1.0 + locale base: **27 / 30 idiomas**.
+- Idiomas con paquete exacto: `ar, bn, cs, da, de, el, en, es, fa, fr, he, hi, id, it, ja, ko, nl, pl, pt, ro, ru, ta, th, tr, uk, ur, vi`.
+- Candidatos regionales separados: **4** — `sv-SE` para sueco y `zh-CN`, `zh-HK`, `zh-TW` para chino.
+- Sin coincidencia exacta en esta consulta: `no, sv, zh`.
+- Archivos descargados: **0**. Registros adquiridos/importados/auditados/entrenados desde Common Voice: **0**.
+
+El resultado no prueba que no existan paquetes en otras releases o plataformas. En particular, no se convierte `sv-SE` en sueco base ni los tres locales chinos en un paquete `zh` unificado. Tampoco se atribuye al noruego `nb` sin una coincidencia presente y revisión explícita.
+
 ## Alcance de la ejecución
 
 - Leer metadatos públicos del catálogo mediante paginación controlada.

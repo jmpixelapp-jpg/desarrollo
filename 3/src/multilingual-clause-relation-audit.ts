@@ -37,7 +37,14 @@ export function auditMultilingualClauseRelations(input:{
  auditMultilingualPredicateFrames({snapshots:[s],annotations:frames});
  const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
  if(frameMap.size!==frames.length)throw new TypeError("Cada proposición debe tener un marco único.");
- const connectiveCandidates=s.language==="und"?[]:scanMultilingualConnectiveCandidates(s).candidates;
+ const needsConnectiveAudit=relations.some(r=>r?.connectiveEvidence!==undefined);
+ const connectiveCandidates=s.language==="und"||!needsConnectiveAudit?[]:scanMultilingualConnectiveCandidates(s).candidates;
+ const maxConnectiveLength=connectiveCandidates.reduce((max,candidate)=>Math.max(max,candidate.evidence.end-candidate.evidence.start),0);
+ const lowerBoundCandidateStart=(offset:number):number=>{
+  let low=0,high=connectiveCandidates.length;
+  while(low<high){const middle=(low+high)>>>1;if(connectiveCandidates[middle]!.evidence.start<offset)low=middle+1;else high=middle;}
+  return low;
+ };
  const ids=new Set<string>(),findings:ClauseRelationFinding[]=[];
  const counts={coordination:0,subordination:0,relative:0,complement:0,adverbial:0,conditional:0,causal:0,temporal:0,concessive:0,purpose:0,other:0};
  let syntheticRelations=0,humanAuthoredRelations=0;
@@ -57,10 +64,17 @@ export function auditMultilingualClauseRelations(input:{
   const relationType=r.relationType as ClauseRelationType;
   counts[relationType]++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
-  const relatedCandidates=r.connectiveEvidence?connectiveCandidates.filter(candidate=>
-   candidate.evidence.start<r.connectiveEvidence!.end&&candidate.evidence.end>r.connectiveEvidence!.start):[];
-  const exactCandidates=r.connectiveEvidence?relatedCandidates.filter(candidate=>
-   candidate.evidence.start===r.connectiveEvidence!.start&&candidate.evidence.end===r.connectiveEvidence!.end):[];
+  let relatedCandidates:typeof connectiveCandidates=[];
+  let exactCandidates:typeof connectiveCandidates=[];
+  if(r.connectiveEvidence){
+   const start=r.connectiveEvidence.start,end=r.connectiveEvidence.end;
+   const first=lowerBoundCandidateStart(Math.max(0,start-maxConnectiveLength));
+   for(let i=first;i<connectiveCandidates.length&&connectiveCandidates[i]!.evidence.start<end;i++){
+    const candidate=connectiveCandidates[i]!;
+    if(candidate.evidence.end>start)relatedCandidates.push(candidate);
+   }
+   exactCandidates=relatedCandidates.filter(candidate=>candidate.evidence.start===start&&candidate.evidence.end===end);
+  }
   const candidateKinds=[...new Set((exactCandidates.length?exactCandidates:relatedCandidates).map(candidate=>candidate.kind))].sort();
   const connectiveCandidateStatus=!r.connectiveEvidence?"not-supplied":exactCandidates.length?"exact-lexical-candidate":relatedCandidates.length?"overlapping-lexical-candidate":"no-lexical-candidate";
   findings.push(Object.freeze({...r,headPredicateEvidence:Object.freeze({...head.predicateEvidence}),

@@ -1912,3 +1912,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron pruebas de escritos completos: español y portugués positivos, texto con varias oraciones y offsets, respuesta discursiva, adverbio interpuesto, oración afirmativa, idioma no cubierto y snapshot inválido.
 - Los fixtures son sintéticos. Esta implementación es una primera vertical ejecutable y no constituye comprensión general, validación humana ni cobertura de 30 idiomas.
 - La suite aún no se ha ejecutado en este entorno; comprobar CI del commit antes de declarar validación.
+
+## 2026-12-03 — interpretación inicial de construcciones modales (español y portugués)
+
+- Se amplió `multilingual-text-interpreter.ts` con reconocimiento de construcciones `puede/pueden + infinitivo`, `debe/deben + infinitivo`, `pode/podem + infinitivo` y `deve/devem + infinitivo`, limitado a una lista explícita de infinitivos.
+- El resultado ahora separa hallazgos de negación y construcciones modales, conservando evidencia de auxiliar, infinitivo y oración completa.
+- No fuerza lecturas semánticas ambiguas: `puede/pode` conserva posibilidad/permiso como alternativas; `debe/deve` conserva obligación/inferencia. El campo `force` permanece `unresolved`.
+- En «Ana no puede venir» se conservan por separado la pista negativa sobre el auxiliar y la construcción modal; el alcance de la negación sobre el infinitivo queda expresamente sin resolver.
+- Se añadieron cinco regresiones para español, portugués, ambigüedad modal, ausencia de infinitivo y coexistencia de negación/modalidad.
+- Las pruebas son fixtures sintéticos; no equivalen a revisión humana. CI/compilación de esta tanda aún pendiente de resultado remoto.

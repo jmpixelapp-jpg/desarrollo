@@ -2179,3 +2179,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El escáner modal calculaba el carácter anterior y posterior convirtiendo repetidamente prefijos completos con Array.from; en textos densos, el coste acumulado podía crecer cuadráticamente. Se reutilizaron los helpers codePointBefore/codePointAt para consultar solo los límites locales en O(1).
 - Se eliminó localeCompare de los desempates de formas y categorías en modalidad y del orden de formas de negación; se usa comparación ordinal por unidades de código para resultados reproducibles entre entornos.
 - Se añadieron regresiones de 12.000 pistas modales y 12.000 negativas, además del orden estable de categorías en spans chinos ambiguos.
+
+### 2026-12-03 — endurecimiento de búsquedas del intérprete proposicional
+
+- Se detectó que los accesos directos al inventario modal podían resolver propiedades heredadas de Object.prototype (por ejemplo, constructor o __proto__) como si fueran auxiliares modales. Se cambiaron ambos puntos de consulta por comprobaciones Object.hasOwn.
+- Se añadieron regresiones para claves heredadas tanto antes de infinitivos como en el contexto de negación posmodal. La entrada del usuario ya no puede convertir propiedades del prototipo en lecturas modales falsas ni provocar expansión de valores no iterables.

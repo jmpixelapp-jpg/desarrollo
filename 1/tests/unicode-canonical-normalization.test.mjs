@@ -96,6 +96,6 @@ test("los recursos generados se reproducen exactamente desde los UCD versionados
 
 test("la API pública exporta el normalizador canónico propio", () => {
   assert.equal(publicNormalizationVersion, "18.0.0");
-  assert.equal(normalizeFromPublicIndex("e\\u0301", "NFC"), "é");
-  assert.equal(normalizeFromPublicIndex("각", "NFD"), "\\u1100\\u1161\\u11a8");
+  assert.equal(normalizeFromPublicIndex("e" + String.fromCodePoint(0x0301), "NFC"), "é");
+  assert.equal(normalizeFromPublicIndex("각", "NFD"), String.fromCodePoint(0x1100, 0x1161, 0x11a8));
 });

@@ -94,3 +94,14 @@ test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin d
  assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
  assert.ok(report.languages.every(item=>item.eligibleCandidateCount>0));
 });
+
+test("calcula offsets de candidatos CJK en UTF-16 cuando hay caracteres astrales previos",()=>{
+ const text="😀志愿者在图书馆整理资料。";
+ const spans=buildCjkWordBoundaryCandidateSpans("zh",text);
+ const volunteer=spans.find(item=>item.surface==="志愿者");
+ const library=spans.find(item=>item.surface==="图书馆");
+ assert.deepEqual(volunteer,{start:2,end:5,surface:"志愿者"});
+ assert.deepEqual(library,{start:6,end:9,surface:"图书馆"});
+ assert.equal(text.slice(volunteer.start,volunteer.end),volunteer.surface);
+ assert.equal(text.slice(library.start,library.end),library.surface);
+});

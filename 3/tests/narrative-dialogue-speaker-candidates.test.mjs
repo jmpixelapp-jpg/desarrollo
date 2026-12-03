@@ -81,3 +81,12 @@ test("uses existing speech-signal inventories to propose traceable candidates ac
   assert.equal(text.slice(result.candidates[0].utteranceEvidence.start,result.candidates[0].utteranceEvidence.end),"Hello",language);
  }
 });
+
+
+test("accepts the full-document text budget of two million UTF-16 units",()=>{
+ const s=snap("Ana dijo: “Hola”.");
+ s.text="x".repeat(1_000_001);
+ const signalReport=analyzeNarrativeSignals({requestId:"speaker-budget",snapshot:s});
+ const result=proposeNarrativeDialogueSpeakers({snapshot:s,signalReport,entityMentions:[]});
+ assert.equal(result.candidates.length,0);
+});

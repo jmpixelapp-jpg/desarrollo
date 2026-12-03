@@ -1,3 +1,18 @@
+## PRIORIDAD ACTIVA — DATA-102 / VERIFICACIÓN DE SNAPSHOT TATOEBA CC0 (2026-12-03)
+
+El importador externo ahora debe comprobar la versión y el tamaño del export oficial antes de aceptar datos. No se permite confiar solo en la fecha que escribe el operador.
+
+- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
+- Comando recomendado: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version latest`.
+- El importador lee el índice HTTPS oficial, exige una única fila para `sentences_CC0.csv`, deriva la fecha y el byteLength del propio índice, valida longitud HTTP y bytes descargados, y vuelve a consultar el índice al final para detectar cambios semanales durante la transferencia.
+- Una fecha fijada solo se acepta si coincide con la versión observada. El informe guarda la versión efectiva, tamaño, `Last-Modified`, `ETag`, host, SHA-256 y cobertura lingüística comprobada.
+- Se incorpora `buildExternalTargetCoverage`: 30 idiomas base, 97 tags y variantes regionales demostradas por evidencia exacta. Nunca inferir `pt-BR` desde `por`, ni cualquier variante desde un alias del idioma base.
+- El índice oficial consultado el 2026-12-03 mostraba `28-Nov-2026 06:13` y 41.873.338 bytes. **Ese dato es metadato observado, no evidencia de descarga.** Esta sesión no pudo descargar el CSV y no debe reportar registros reales hasta ejecutar el comando con red.
+- Datos/modelo permanecen bajo `2/.private-training-corpus/`, fuera de Git. Solo CC0; sin mezcla con DATA-30, sin subir puertas, sin gold y sin iniciar interpretación.
+- Ficha: `docs/DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-99 / 97 MEMORIAS OBSERVACIONALES ORIGINALES (2026-12-02)
 
 Se creó un lote nuevo de 97 memorias observacionales en primera persona, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada texto tiene tres párrafos, una observación concreta, un procedimiento de comprobación y una reflexión de continuidad; los textos se redactaron individualmente por tag, sin semilla traducida común.

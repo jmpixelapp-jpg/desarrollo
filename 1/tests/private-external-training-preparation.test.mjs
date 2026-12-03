@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  parsePreparationOptions,
+  preparePrivateExternalTrainingData
+} from "../scripts/prepare-private-external-training-data.mjs";
+
+test("prepara localmente 30 idiomas desde Tatoeba hasta auditoría, manifiesto y lector", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-training-"));
+  const requestedCodes = [];
+  let sentenceId = 980000;
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+
+  try {
+    const result = await preparePrivateExternalTrainingData(options, {
+      capturedAt: "2026-12-02T12:00:00.000Z",
+      fetchImpl: async (input) => {
+        const url = new URL(input);
+        const sourceCode = url.searchParams.get("lang");
+        requestedCodes.push(sourceCode);
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: sentenceId++,
+              text: "Private integration fixture for " + sourceCode + ".",
+              lang: sourceCode,
+              license: "CC0 1.0",
+              owner: "test-contributor",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(requestedCodes.length, 30);
+    assert.ok(requestedCodes.includes("pes"));
+    assert.equal(requestedCodes.includes("fas"), false);
+    assert.equal(result.status, "prepared-and-reader-verified");
+    assert.equal(result.acquisition.totalRecords, 30);
+    assert.equal(result.acquisition.languagesWithData, 30);
+    assert.equal(result.acquisition.acquisitionErrors, 0);
+    assert.equal(result.audit.status, "pass");
+    assert.equal(result.audit.totalRecords, 30);
+    assert.equal(result.audit.issueCount, 0);
+    assert.equal(result.manifest.status, "ready");
+    assert.equal(result.manifest.totalRecords, 30);
+    assert.equal(result.manifest.fileCount, 30);
+    assert.equal(result.manifest.languagesWithDataCount, 30);
+    assert.deepEqual(result.manifest.languagesWithoutData, []);
+    assert.equal(result.reader.status, "consumed");
+    assert.equal(result.reader.recordsRead, 30);
+    assert.equal(result.reader.fileCount, 30);
+    assert.deepEqual(result.reader.recordsByLicense, { "CC0 1.0": 30 });
+    assert.equal(Object.keys(result.reader.recordsByLanguage).length, 30);
+    assert.equal(result.reader.recordsByLanguage.fa, 1);
+    assert.equal(result.reader.recordsBySource.tatoeba, 30);
+    assert.equal(result.reader.sha256, result.manifest.sha256);
+    assert.equal(result.storage.repositoryDataGitIgnored, false);
+    assert.equal(result.storage.textPrintedToConsole, false);
+    assert.equal(result.trainingExecuted, false);
+    assert.equal(result.validationOrTestRowsIncluded, false);
+    assert.equal(JSON.stringify(result).includes("Private integration fixture"), false);
+
+    const faFile = await readFile(path.join(outputRoot, "tatoeba", "tatoeba-fa-2026-12-02.training.jsonl"), "utf8");
+    const [faRecord] = faFile.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(faRecord.languageBase, "fa");
+    assert.equal(faRecord.sourceLanguageCode, "pes");
+    assert.equal(faRecord.split, "train");
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("el modo dry-run lista 30 consultas sin escribir corpus ni manifiestos", async () => {
+  const outputRoot = path.join(os.tmpdir(), "private-external-dry-run-" + process.pid);
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--dry-run"
+  ]);
+  const result = await preparePrivateExternalTrainingData(options);
+  assert.equal(result.status, "dry-run");
+  assert.equal(result.queryCount, 30);
+  assert.equal(result.targetLanguages.find((item) => item.languageBase === "fa").sourceLanguageCode, "pes");
+  assert.equal(result.writesFiles, false);
+});
+
+test("rechaza escribir dentro de carpetas versionadas del repositorio", () => {
+  const projectDirectory = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+  const trackedDirectory = path.join(projectDirectory, "data", "own-language-packs", "drafts");
+  assert.throws(
+    () => parsePreparationOptions(["--output-root=" + trackedDirectory]),
+    /excluida de Git|fuera del repositorio/u
+  );
+});

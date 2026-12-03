@@ -67,7 +67,7 @@ test("normaliza mayúsculas con reglas de locale para preservar la ortografía t
   assert.equal(normalizeCharacterModelText("ΟΣ", "el"), "οσ");
   assert.equal(normalizeCharacterModelText("Straße", "de"), "strasse");
   assert.equal(normalizeCharacterModelText("ﬁ", "en"), "fi");
-  assert.equal(normalizeCharacterModelText("Cafe\\u0301", "fr"), "café");
+  assert.equal(normalizeCharacterModelText("Cafe" + String.fromCodePoint(0x0301), "fr"), "café");
   assert.throws(() => normalizeCharacterModelText("Texto", "not-a-language"), /languageBase/u);
 });
 

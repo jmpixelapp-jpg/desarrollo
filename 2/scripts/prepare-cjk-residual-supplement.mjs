@@ -20,7 +20,6 @@ const PRIOR = [
   "../data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl",
   "../data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl",
   "../data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl",
-  "../data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl"
 ].map(path => resolve(HERE,path));
 const REPORT = resolve(HERE, "../reports/data101-original-cjk-residual-acquisition.json");
 const DATASET_ID = "AREA2-DATA101-ORIGINAL-CJK-RESIDUAL-SUPPLEMENT";
@@ -137,7 +136,7 @@ export async function prepareCjkResidualSupplement({writeReport=true,reportPath=
  const languages=expectedLanguages.map(language=>({language,...aggregate(observations.filter(item=>item.language===language))}));
  const report={
   schemaVersion:"1.0.0",
-  reportId:"AREA2-DATA100-ORIGINAL-WRITTEN-BASE-SUPPLEMENT-ACQUISITION",
+  reportId:"AREA2-DATA101-ORIGINAL-CJK-RESIDUAL-SUPPLEMENT-ACQUISITION",
   datasetId:DATASET_ID,
   datasetSha256:sha(bytes),
   datasetBytes:bytes.byteLength,

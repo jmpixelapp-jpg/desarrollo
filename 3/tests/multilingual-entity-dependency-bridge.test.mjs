@@ -6,7 +6,7 @@ function mention(id,entity="e1",start=0,end=3,origin="synthetic-test"){return {m
 function relation(id,start=0,end=3,origin="synthetic-test"){return {relationId:id,propositionId:"p1",participantId:"part1",syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",participantEvidence:{...base,start,end,excerpt:"Ana".slice(start,end)},annotationOrigin:origin};}
 function reports(ms=[mention("m1")],rs=[relation("r1")],overrides={}){return {
  snapshot:{...base,language:"en",text:"Ana",sourceFormat:"txt"},
- entities:{version:"0.1.0",...base,propositionEntityLinks:ms,...overrides.entities},
+ entities:{version:"0.1.1",...base,propositionEntityLinks:ms,...overrides.entities},
  dependencies:{version:"0.1.0",...base,relations:rs,...overrides.dependencies}
 };}
 test("exact proposition and span match creates link",()=>{const r=bridgeMultilingualEntityDependencies(reports());assert.equal(r.counts.links,1);assert.equal(r.links[0].evidenceMatch,"exact-span");});
@@ -32,3 +32,14 @@ test("snapshot revision mismatch is rejected",()=>{const x=reports();x.snapshot.
 test("evidence end beyond snapshot text is rejected",()=>{const m=mention("m1","e1",0,4);assert.throws(()=>bridgeMultilingualEntityDependencies(reports([m],[relation("r1")])));});
 
 test("UTF-16 offsets validate supplementary Unicode characters",()=>{const snapshot={...base,language:"en",text:"😀Ana",sourceFormat:"txt"};const m={...mention("m1","e1",2,5),evidence:{...base,start:2,end:5,excerpt:"Ana"}};const rel={...relation("r1",2,5),participantEvidence:{...base,start:2,end:5,excerpt:"Ana"}};const x=reports([m],[rel]);x.snapshot=snapshot;const out=bridgeMultilingualEntityDependencies(x);assert.equal(out.counts.links,1);});
+
+test("rejects entity and dependency evidence that splits a supplementary Unicode character",()=>{
+ const x=reports();x.snapshot.text="😀Ana";
+ x.entities.propositionEntityLinks[0].evidence={...base,start:1,end:4,excerpt:x.snapshot.text.slice(1,4)};
+ x.dependencies.relations[0].participantEvidence={...base,start:1,end:4,excerpt:x.snapshot.text.slice(1,4)};
+ assert.throws(()=>bridgeMultilingualEntityDependencies(x));
+});
+test("rejects oversized entity dependency snapshots and link collections",()=>{
+ const x=reports();x.snapshot.text="x".repeat(2_000_001);
+ assert.throws(()=>bridgeMultilingualEntityDependencies(x),/informes compatibles/u);
+});

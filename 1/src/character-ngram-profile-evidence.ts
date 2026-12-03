@@ -183,6 +183,22 @@ export type CharacterNgramProfileEvidenceOutcome =
   | CharacterNgramProfileEvidenceSuccess
   | CharacterNgramProfileEvidenceFailure;
 
+export interface CharacterNgramProfileScorerSession {
+  readonly status: "ready";
+  readonly profile: {
+    readonly schemaVersion: string;
+    readonly modelSha256: string;
+    readonly manifestSha256: string;
+    readonly languageCount: number;
+    readonly totalTrainingRecords: number;
+  };
+  /** Scores one source block using the already validated private profile snapshot. */
+  scoreBlock(input: unknown): CharacterNgramProfileEvidenceOutcome;
+}
+export type CharacterNgramProfileScorerCreation =
+  | CharacterNgramProfileScorerSession
+  | CharacterNgramProfileEvidenceFailure;
+
 type UnknownRecord = Record<string, unknown>;
 interface ValidatedOrder {
   readonly order: 1 | 2 | 3;
@@ -467,6 +483,27 @@ function scoreCharacterNgramProfileEvidenceUnchecked(input: unknown): CharacterN
 
   const validated = validateProfile(profile, profileSha256, limits.maxProfileJsonBytes);
   if ("status" in validated) return validated;
+  return scoreValidatedProfileBlock({ projectId, documentId, revision, blockId, startUtf16, text }, validated, limits);
+}
+
+function scoreValidatedProfileBlock(
+  input: unknown,
+  validated: ValidatedProfile,
+  limits: NonNullable<ReturnType<typeof parseLimits>>
+): CharacterNgramProfileEvidenceOutcome {
+  if (!isRecord(input) || !onlyKeys(input, ["projectId", "documentId", "revision", "blockId", "startUtf16", "text"])) {
+    return fail("invalid-input", "La entrada del bloque contiene campos no admitidos o no es un objeto.");
+  }
+  const { projectId, documentId, revision, blockId, startUtf16, text } = input;
+  if (!validId(projectId) || !validId(documentId) || !validId(blockId, 2048) ||
+      !safeInteger(revision) || revision < 0 || !safeInteger(startUtf16) || startUtf16 < 0 ||
+      !Number.isSafeInteger(startUtf16 + (typeof text === "string" ? text.length : 0)) ||
+      typeof text !== "string" || text.length === 0 || !hasWellFormedUtf16(text)) {
+    return fail("invalid-source", "Se requieren identidad, offsets UTF-16 y texto Unicode válido.");
+  }
+  if (text.length > limits.maxTextUnits) {
+    return fail("text-budget-exceeded", "El bloque supera el presupuesto UTF-16 de puntuación n-grama.");
+  }
 
   const preparedByNormalizedText = new Map<string, PreparedText>();
   const candidates: CharacterNgramEvidenceCandidate[] = [];
@@ -646,6 +683,50 @@ function scoreCharacterNgramProfileJsonEvidenceUnchecked(input: unknown): Charac
   });
 }
 
+
+function createCharacterNgramProfileScorerUnchecked(input: unknown): CharacterNgramProfileScorerCreation {
+  if (!isRecord(input) || !onlyKeys(input, ["profile", "profileSha256", "limits"])) {
+    return fail("invalid-input", "La entrada de creación del scorer contiene campos no admitidos.");
+  }
+  const limits = parseLimits(input.limits);
+  if (!limits) return fail("invalid-limits", "Los presupuestos exceden los máximos admitidos.");
+  const validated = validateProfile(input.profile, input.profileSha256, limits.maxProfileJsonBytes);
+  if ("status" in validated) return validated;
+
+  const profileSummary = Object.freeze({
+    schemaVersion: MODEL_SCHEMA,
+    modelSha256: validated.modelSha256,
+    manifestSha256: validated.manifestSha256,
+    languageCount: validated.languageCount,
+    totalTrainingRecords: validated.totalRecords
+  });
+  return Object.freeze({
+    status: "ready" as const,
+    profile: profileSummary,
+    scoreBlock: (blockInput: unknown): CharacterNgramProfileEvidenceOutcome => {
+      try {
+        return scoreValidatedProfileBlock(blockInput, validated, limits);
+      } catch {
+        return fail("invalid-input", "El bloque no pudo inspeccionarse de forma segura.");
+      }
+    }
+  });
+}
+
+/**
+ * Validates a private profile once and returns an in-memory scoring session.
+ * Reuse scoreBlock for incremental editor fragments; the original caller-owned
+ * profile object is never consulted again after this function returns.
+ */
+export function createCharacterNgramProfileScorer(
+  input: unknown
+): CharacterNgramProfileScorerCreation {
+  try {
+    return createCharacterNgramProfileScorerUnchecked(input);
+  } catch {
+    return fail("invalid-input", "El perfil privado no pudo inspeccionarse de forma segura.");
+  }
+}
 
 /** Public object-profile scorer: keep hostile accessors inside the result union. */
 export function scoreCharacterNgramProfileEvidence(

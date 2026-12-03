@@ -47,7 +47,9 @@
     "build:cjk-residual-review-queue": "node scripts/build-cjk-residual-review-queue.mjs",
     "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue",
     "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs",
-    "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs"
+    "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs",
+    "audit:cross-source-owned-overlap": "node scripts/audit-cross-source-owned-overlap.mjs",
+    "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

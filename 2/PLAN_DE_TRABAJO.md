@@ -1,4 +1,4 @@
-# DATA-130 — auditoría de integridad literal de unidades del texto fuente
+# DATA-131 — auditoría de integridad literal de unidades del texto fuente
 
 **Fecha:** 3 de diciembre de 2026  
 **Estado:** implementación en rama aislada; CI pendiente.
@@ -17,7 +17,7 @@
 5. La salida no contiene superficies, IDs documentales/de fuente ni hashes individuales.
 
 ## Límite y secuencia
-DATA-130 mide conservación mecánica del texto; no es una prueba de calidad nativa o comprensión. No altera los gates ni el estado de COMPRENSIÓN-30. DATA-129 ya está integrado y mantiene su desglose de adquisición 97-tag; DATA-130 es una comprobación complementaria, no un reemplazo.
+DATA-131 mide conservación mecánica del texto; no es una prueba de calidad nativa o comprensión. No altera los gates ni el estado de COMPRENSIÓN-30. DATA-129 ya está integrado y mantiene su desglose de adquisición 97-tag; DATA-131 es una comprobación complementaria, no un reemplazo.
 
 ---
 

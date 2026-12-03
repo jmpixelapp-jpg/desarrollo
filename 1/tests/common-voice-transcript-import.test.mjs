@@ -100,7 +100,7 @@ test("conserva el número físico de fila tras descartar líneas sobredimensiona
       header,
       "x".repeat(100_001),
       row("speaker-private", "clip-private.mp3", "Fila válida después del descarte.")
-    ].join("\\n") + "\\n", "utf8");
+    ].join("\n") + "\n", "utf8");
     const result = await importCommonVoice(options);
     assert.equal(result.inputRows, 1);
     assert.equal(result.skipped["line-too-long"], 1);

@@ -10,6 +10,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
 export const MAX_RECORDS = 1000000;
+// Official-source allowlist: auxiliary training only; never merged into DATA-30 or product runtime.
+// The isolated CI artifact persists only the aggregate report and derived n-gram profile; raw sentence files stay in the private runner workspace.
+// CI installs dependencies from package.json with npm install (no package-lock is tracked).
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
@@ -98,17 +101,53 @@ export function normalizeCommonCorpusRows(rows, datasetVersion) {
 }
 
 function parseTsvRow(line) {
+  if (typeof line !== "string") throw new TypeError("TSV row must be a string.");
   const cells = [];
   let cell = "";
   let quoted = false;
+  let closedQuote = false;
   for (let i = 0; i < line.length; i += 1) {
     const ch = line[i];
-    if (ch === '"' && quoted && line[i + 1] === '"') { cell += '"'; i += 1; }
-    else if (ch === '"') quoted = !quoted;
-    else if (ch === "\t" && !quoted) { cells.push(cell); cell = ""; }
-    else cell += ch;
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        quoted = false;
+        closedQuote = true;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (closedQuote) {
+      if (ch !== "\t") {
+        // Some exports use quotation marks as literal sentence punctuation rather than CSV delimiters.
+        // Fall back to tab splitting; the caller still validates the exact number of columns.
+        return line.split("\t");
+      }
+      cells.push(cell);
+      cell = "";
+      closedQuote = false;
+      continue;
+    }
+    if (ch === "\t") {
+      cells.push(cell);
+      cell = "";
+      continue;
+    }
+    // A quote starts a quoted field only at the start of a field.
+    // A quote inside an unquoted field is literal punctuation, not CSV syntax.
+    if (ch === '"' && cell.length === 0) {
+      quoted = true;
+      continue;
+    }
+    cell += ch;
   }
-  if (quoted) throw new Error("Common Voice TSV contiene una celda sin cerrar.");
+  if (quoted) {
+    // Preserve literal speech quotes in non-RFC-quoted sentence fields.
+    return line.split("\t");
+  }
   cells.push(cell);
   return cells;
 }

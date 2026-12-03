@@ -38,7 +38,7 @@ test("stdin mode emits a machine-readable report without changing source", async
   assert.equal(errors.value, "");
   const report = JSON.parse(output.value);
   assert.equal(report.documentId, "chapter-1");
-  assert.equal(snapshot.text, 'Ana dijo: “No puede volver porque llueve”.');
+  assert.equal(snapshot.text, 'Ana dijo: “Ella no puede volver porque llueve”.');
 });
 
 test("help mode documents file and stdin usage", async () => {

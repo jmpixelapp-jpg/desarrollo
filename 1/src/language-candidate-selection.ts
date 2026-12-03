@@ -127,6 +127,37 @@ const isSafeInteger = (value: unknown): value is number =>
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
+function isValidWritingSystem(value: unknown): value is RecordValue {
+  if (!isRecord(value) ||
+      typeof value.status !== "string" ||
+      !WRITING_SYSTEM_STATUSES.has(value.status) ||
+      !Array.isArray(value.scripts) ||
+      !isSafeInteger(value.unclassifiedLetterCount) || value.unclassifiedLetterCount < 0 ||
+      !isSafeInteger(value.letterCount) || value.letterCount < 0) return false;
+
+  const seen = new Set<string>();
+  let classifiedLetterCount = 0;
+  for (const item of value.scripts) {
+    if (!isRecord(item) ||
+        typeof item.code !== "string" || !SCRIPT_CODES.has(item.code) ||
+        !isSafeInteger(item.count) || item.count < 1 ||
+        (item.direction !== "ltr" && item.direction !== "rtl") ||
+        seen.has(item.code)) return false;
+    seen.add(item.code);
+    classifiedLetterCount += item.count;
+    if (!Number.isSafeInteger(classifiedLetterCount)) return false;
+  }
+
+  if (classifiedLetterCount + value.unclassifiedLetterCount !== value.letterCount) return false;
+  const scriptKinds = value.scripts.length + (value.unclassifiedLetterCount > 0 ? 1 : 0);
+  const expectedStatus =
+    value.letterCount === 0 ? "no-letters" :
+    scriptKinds === 0 ? "unclassified" :
+    scriptKinds === 1 && value.unclassifiedLetterCount === 0 ? "single-script" :
+    scriptKinds === 1 ? "unclassified" : "mixed-script";
+  return value.status === expectedStatus;
+}
+
 function reject(
   code: LanguageCandidateSelectionFailure["error"]["code"],
   message: string
@@ -279,19 +310,7 @@ export function selectProvisionalLanguageCandidate(input: unknown): LanguageCand
       !isSafeInteger(source.textLengthUtf16) ||
       source.endUtf16 <= source.startUtf16 ||
       source.endUtf16 - source.startUtf16 !== source.textLengthUtf16 ||
-      !WRITING_SYSTEM_STATUSES.has(String(evidenceResult.writingSystem.status)) ||
-      !Array.isArray(evidenceResult.writingSystem.scripts) ||
-      !evidenceResult.writingSystem.scripts.every((item) =>
-        isRecord(item) &&
-        typeof item.code === "string" && SCRIPT_CODES.has(item.code) &&
-        isSafeInteger(item.count) && item.count > 0 &&
-        (item.direction === "ltr" || item.direction === "rtl")) ||
-      new Set(evidenceResult.writingSystem.scripts.map((item) => (item as RecordValue).code)).size !==
-        evidenceResult.writingSystem.scripts.length ||
-      !isSafeInteger(evidenceResult.writingSystem.unclassifiedLetterCount) ||
-      evidenceResult.writingSystem.unclassifiedLetterCount < 0 ||
-      !isSafeInteger(evidenceResult.writingSystem.letterCount) ||
-      evidenceResult.writingSystem.letterCount < 0 ||
+      !isValidWritingSystem(evidenceResult.writingSystem) ||
       !isSafeInteger(evidenceResult.metrics.tokensExamined) || evidenceResult.metrics.tokensExamined < 0 ||
       !isSafeInteger(evidenceResult.metrics.lexicalMarkerOccurrences) || evidenceResult.metrics.lexicalMarkerOccurrences < 0 ||
       !isSafeInteger(evidenceResult.metrics.substringMarkerOccurrences) || evidenceResult.metrics.substringMarkerOccurrences < 0 ||
@@ -312,6 +331,9 @@ export function selectProvisionalLanguageCandidate(input: unknown): LanguageCand
     }
     seenLanguages.add(candidate.baseLanguage);
     const catalogEntry = LANGUAGE_CATALOG.find((entry) => entry.tag === candidate.baseLanguage)!;
+    if (candidate.nameEs !== catalogEntry.nameEs) {
+      return reject("invalid-candidate", "El nombre del candidato no coincide con el catálogo del proyecto.");
+    }
     const observedScriptCodes = evidenceResult.writingSystem.scripts.map(
       (item) => (item as RecordValue).code as string
     );

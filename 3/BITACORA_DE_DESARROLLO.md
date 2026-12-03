@@ -1885,3 +1885,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una allowlist explícita de los 30 idiomas base y `und`; el snapshot se rechaza antes de procesar anotaciones si el idioma no pertenece al contrato.
 - Se añadió una regresión para los tres nombres heredados y un código desconocido.
 - Prueba añadida, no ejecutada localmente. La allowlist valida el código declarado, no la calidad ni la autenticidad lingüística de la anotación.
+
+
+## 2026-12-03 — límites Unicode en evidencias de alcance proposicional
+
+- La auditoría comparaba offsets UTF-16 con el texto exacto, pero podía aceptar un inicio o final situado entre los dos sustitutos que representan un carácter suplementario (por ejemplo, un emoji). El fragmento resultante era una mitad aislada de un carácter.
+- Se añadió una validación de límites para rechazar evidencias cuyo inicio o final divida un par sustituto UTF-16, manteniendo offsets compatibles con JavaScript.
+- Se añadió una regresión que acepta el carácter completo y rechaza el fragmento que contiene solo uno de sus sustitutos.
+- Prueba añadida, no ejecutada localmente. La comprobación protege la integridad de offsets y no aporta interpretación semántica.

@@ -94,6 +94,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "character-knowledge-audit",
   "character-memory-audit",
   "character-dialogue-audit",
+  "conversation-flow-audit",
+  "dialogue-quality-audit",
   "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
@@ -1762,6 +1764,81 @@ const characterDialogueAuditHandler: LiteraryOperationHandler = (request, contex
   } : data;
 };
 
+
+const conversationFlowAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const turns = request.options?.turns;
+  if (!Array.isArray(turns)) {
+    throw new TypeError("conversation-flow-audit requiere options.turns explícitos.");
+  }
+  const report = auditConversationFlow({
+    requestId: request.requestId, snapshot: document,
+    turns: turns as ConversationFlowTurnInput[],
+    ...(request.options?.expositionRunThreshold === undefined ? {} : {
+      expositionRunThreshold: request.options.expositionRunThreshold as number
+    }),
+    ...(request.options?.nonProgressRunThreshold === undefined ? {} : {
+      nonProgressRunThreshold: request.options.nonProgressRunThreshold as number
+    })
+  });
+  const adapted = adaptConversationFlowReportToEditorialFindings({
+    auditId: ("conversation-flow:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousTurns > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousTurns > 0 ? ["Se excluyeron " + report.excludedAmbiguousTurns + " turnos ambiguos del flujo conversacional."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de flujo conversacional no convertibles."] : [])
+    ]
+  } : data;
+};
+
+const dialogueQualityAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const utterances = request.options?.utterances;
+  if (!Array.isArray(utterances)) {
+    throw new TypeError("dialogue-quality-audit requiere options.utterances explícitas.");
+  }
+  const report = auditDialogueQuality({
+    requestId: request.requestId, snapshot: document,
+    utterances: utterances as DialogueQualityUtteranceInput[],
+    ...(request.options?.monologueWordThreshold === undefined ? {} : {
+      monologueWordThreshold: request.options.monologueWordThreshold as number
+    }),
+    ...(request.options?.voiceSimilarityThreshold === undefined ? {} : {
+      voiceSimilarityThreshold: request.options.voiceSimilarityThreshold as number
+    })
+  });
+  const adapted = adaptDialogueQualityReportToEditorialFindings({
+    auditId: ("dialogue-quality:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousUtterances > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousUtterances > 0 ? ["Se excluyeron " + report.excludedAmbiguousUtterances + " intervenciones ambiguas de calidad de diálogo."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de calidad de diálogo no convertibles."] : [])
+    ]
+  } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -1781,6 +1858,8 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "character-knowledge-audit": characterKnowledgeAuditHandler,
     "character-memory-audit": characterMemoryAuditHandler,
     "character-dialogue-audit": characterDialogueAuditHandler,
+    "conversation-flow-audit": conversationFlowAuditHandler,
+    "dialogue-quality-audit": dialogueQualityAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

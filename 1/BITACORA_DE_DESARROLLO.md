@@ -1,3 +1,14 @@
+## 2026-12-03 — RUNTIME: equivalencia Unicode canónica en abreviaturas
+
+- Se corrigió la clasificación del punto final de abreviaturas como `núm.` cuando el texto fuente usa una secuencia descompuesta equivalente (`nu\u0301m.`).
+- La comparación exacta permanece como ruta rápida; la recuperación NFC solo se activa ante marcas Unicode próximas y está acotada a 64 unidades UTF-16 por lado. Los spans continúan sobre el texto literal, sin modificar el manuscrito.
+- Se incrementó `LANGUAGE_PUNCTUATION_POLICY_VERSION` a **0.2.3**.
+- Regresiones: analizador de puntuación y API pública `processLanguageDocument`, con prefijo emoji, offsets absolutos, límite de oración y reconstrucción exacta.
+- Commits de la serie: implementación `a08c3a58`, pruebas corregidas `f5cf9187` y optimización/guard final `10a4e07b`.
+- Validación final: [Área 1 #47165607279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165607279) **success**; [integración cruzada #47165607387](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165607387) **success**, 19/19 pasos, incluidas las suites de las tres áreas y las pruebas reales 1→2→3.
+- Nota de iteración: el primer intento del filtro de marcas no compiló por el escape de la expresión regular Unicode; se corrigió antes de la validación final. Los dos workflows citados corresponden al commit corregido y terminaron en verde.
+- Alcance: esto mejora una regla candidata en RUNTIME; no aumenta el contador de aceptación integral de idiomas ni sustituye la revisión nativa/regional.
+
 ## 2026-12-02 — DATA-113: evaporación y condensación en 30 idiomas
 
 Se añadieron 60 borradores originales asistidos por IA: 30 eventos de evaporación del agua líquida a vapor y 30 eventos de condensación del vapor en gotas. Cada idioma tiene un ejemplo de cada clase dentro de un mismo marco de observación (charco/camino de piedra y ventana fría). Se publicaron el JSONL, verificador, ocho pruebas y ficha técnica. La prevalidación confirmó 60 registros, 30/30 idiomas, 60 enunciados únicos y coincidencia exacta de los seis spans UTF-16 por registro.

@@ -1,5 +1,21 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
+## Abreviaturas con equivalencia Unicode canónica — 2026-12-03
+
+Se corrigió un falso límite de oración cuando una abreviatura declarada aparece en forma Unicode descompuesta. Por ejemplo, la entrada española `núm` ahora también se reconoce en el manuscrito como `nu\u0301m`, sin cambiar ni normalizar el texto original.
+
+- `LANGUAGE_PUNCTUATION_POLICY_VERSION`: **0.2.3**.
+- La comparación exacta existente sigue siendo la ruta rápida.
+- La recuperación NFC se activa solo si la ventana cercana al signo contiene una marca Unicode (`\p{Mark}`); explora límites de puntos de código con una ventana máxima de 64 unidades UTF-16 hacia cada lado.
+- Los spans de puntuación, offsets y segmentos siguen apuntando al contenido original. No se reescribe ni normaliza el manuscrito.
+- Se añadieron regresiones directas en `tests/language-punctuation-policy.test.mjs` y una prueba de extremo a extremo con `processLanguageDocument` en `tests/runtime-abbreviation-regressions.test.mjs`. La prueba pública antepone un emoji para comprobar offsets absolutos, verifica que `nu\u0301m. 12` permanece en la misma oración y exige reconstrucción exacta.
+
+**Validación final sobre el commit `10a4e07b5218f89b7de31d5bc60c68d321d2f7c9`:**
+- Área 1 [workflow #47165607279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165607279): type-check/build, suite completa, benchmarks, auditoría de los paquetes propios y verificación de muestras: **success**.
+- Integración cruzada [workflow #47165607387](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165607387): builds independientes de las tres áreas, suites de Área 1/2/3, auditorías y pruebas reales de integración: **success**, 19/19 pasos completados.
+
+**Límite:** la mejora cubre equivalencias canónicas de abreviaturas que ya están en la lista del idioma; no detecta abreviaturas desconocidas ni certifica reglas regionales. La revisión lingüística competente y la aceptación integral RUNTIME-30 siguen pendientes.
+
 **Corte:** 2026-12-03. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
 
 ## Conectores ortográficos en el recorrido público — 2026-12-03

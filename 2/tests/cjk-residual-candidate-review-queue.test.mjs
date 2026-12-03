@@ -110,7 +110,7 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
 test("mantiene la cola de revisión separada por tag regional y no mezcla evidencia entre variantes", () => {
   const queue = buildCjkResidualCandidateReviewQueue(fixtureReport());
   assert.equal(queue.byTag.length, 4);
-  assert.equal(queue.summary.tagCount, 3);
+  assert.equal(queue.summary.tagCount, 4);
   assert.equal(queue.byTag.reduce((sum, item) => sum + item.documents, 0), 60);
 
   const simplified = queue.byTag.find(item => item.tag === "zh-Hans");

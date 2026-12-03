@@ -235,6 +235,11 @@ Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 3
 Se incorporaron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 eventos de evaporación y 30 de condensación. Archivo `data/own-language-packs/drafts/own-original-evaporation-condensation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EVAPORATION_CONDENSATION_60.md`; verificador `npm run verify:evaporation-condensation`; ocho pruebas. Se anotan material de origen, transición, estado resultante, tiempo y ubicación con offsets UTF-16. Complementa DATA-112 (congelación/fusión) sin repetir sus procesos. Revisión lingüística competente/nativa, regional, cultural, derechos y privacidad pendiente; no corpus empírico, no gold ni integrado.
 
 
+## DATA-138 — ensayo ampliado de corpus externo (pendiente de resultado)
+
+Se añadió una ejecución temporal auditada de Tatoeba con límite máximo de 4.000 registros por idioma (objetivo máximo teórico: 120.000). La puerta de CI exige 30 idiomas con datos, cero errores de adquisición/auditoría, coincidencia de recuentos y SHA-256 del manifiesto/lector. El paso usa exclusivamente `RUNNER_TEMP`; no guarda textos en Git ni artefactos y no entrena el modelo. Estado y evidencia: [ficha DATA-138](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Hasta que el workflow termine, los totales permanecen pendientes y no se cuentan como adquisición completada.
+
+
 ## Preparación local privada de corpus externos
 
 Desde la raíz del repositorio, para adquirir y auditar datos externos de entrenamiento sin versionarlos:

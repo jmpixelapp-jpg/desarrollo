@@ -91,8 +91,11 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
     if (!SHA256_PATTERN.test(file.outputFileSha256) || !SHA256_PATTERN.test(file.inputFileSha256) ||
         !Number.isSafeInteger(file.recordCount) || file.recordCount < 1 ||
         typeof file.sourceLanguageCode !== "string" || !/^[a-z]{3}$/u.test(file.sourceLanguageCode) ||
-        file.license !== "CC0-1.0" || file.release !== "27.0") {
-      throw new Error("El auditor Common Voice devolvió metadatos incompletos.");
+        file.license !== "CC0-1.0" || file.release !== "27.0" ||
+        (file.sourceDatasetId !== undefined &&
+          (!/^[a-z0-9]{25}$/u.test(file.sourceDatasetId) ||
+           file.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + file.sourceDatasetId))) {
+      throw new Error("El auditor Common Voice devolvió metadatos incompletos o una identidad de paquete inválida.");
     }
     return {
       source: "mozilla-common-voice",
@@ -101,6 +104,10 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
       languageBase: file.languageBase,
       locale: file.locale,
       sourceLanguageCode: file.sourceLanguageCode,
+      ...(file.sourceDatasetId === undefined ? {} : {
+        sourceDatasetId: file.sourceDatasetId,
+        sourceDatasetUrl: file.sourceDatasetUrl
+      }),
       licenses: [file.license],
       split: "train",
       purpose: "model-training-only",

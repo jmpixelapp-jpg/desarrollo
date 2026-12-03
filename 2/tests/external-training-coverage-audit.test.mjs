@@ -93,3 +93,25 @@ test("rechaza un recibo agregado de Tatoeba cuyo recuento por idioma no suma al 
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+
+test("rechaza un recibo agregado que no pertenece al workflow de importación registrado", async () => {
+  const original = JSON.parse(await readFile(
+    resolve("reports/tatoeba-cc0-language-distribution-2026-12-03.json"), "utf8"
+  ));
+  original.workflowRunId += 1;
+  const folder = await mkdtemp(resolve(tmpdir(), "area2-tatoeba-workflow-"));
+  const tampered = resolve(folder, "tatoeba-report.json");
+  try {
+    await writeFile(tampered, JSON.stringify(original), "utf8");
+    await assert.rejects(
+      auditExternalTrainingCoverage({
+        tatoebaDistributionReportPath: tampered,
+        writeReport: false
+      }),
+      /no coincide con versión, workflow y licencia/
+    );
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});

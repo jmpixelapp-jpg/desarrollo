@@ -273,7 +273,7 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
       const row = [
         "private-speaker-" + item.language,
         "clips/private-" + item.language + ".mp3",
-        item.sentence,
+        JSON.stringify(item.sentence),
         "3", "0", "twenties", "female", "regional-accent", item.language
       ].join("\t");
       await writeFile(input, header + "\n" + row + "\n", "utf8");

@@ -520,3 +520,15 @@ test("la sesión JSON valida el artefacto exacto una vez y puntúa fragmentos si
   assert.equal(hostile.status, "rejected");
   assert.equal(hostile.error.code, "invalid-input");
 });
+
+
+test("la fábrica JSON exige canonicalidad aunque la huella del JSON alternativo sea válida", () => {
+  const { profile } = makeFullCoverageProfile();
+  const nonCanonicalJson = JSON.stringify(profile);
+  const result = createCharacterNgramProfileJsonScorer({
+    profileJson: nonCanonicalJson,
+    profileSha256: sha256Utf8(nonCanonicalJson)
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "profile-json-not-canonical");
+});

@@ -397,3 +397,15 @@ Resultado: la corrección de abreviaturas queda integrada y validada por CI prop
 ### Control contra falsos positivos por subcadena
 
 La prueba negativa recorre las 156 abreviaturas configuradas en 27 políticas y las coloca en dos contextos incrustados (prefijo alfanumérico y sufijo alfanumérico): **312 contextos de borde**. Ninguno debe activar la supresión known-abbreviation. Se mantienen las comprobaciones de spans UTF-16.
+
+
+## Corrección de tokens abreviados punteados — 3 de diciembre de 2026
+
+La regresión negativa detectó una colisión real entre la abreviatura rusa punteada т.д. y su fragmento final д. Se endurecieron ambos límites: un punto inmediatamente unido a letras a izquierda y derecha pertenece a la misma forma punteada y no permite resolver una abreviatura más corta dentro de ella.
+
+- Runtime público: **0.4.2**; política de puntuación: **0.2.2**.
+- El reconocimiento positivo de las 156 abreviaturas completas se conserva.
+- Los 312 contextos negativos ahora comprueban ambos lados de cada entrada sin permitir la coincidencia interna.
+- Se mantienen spans UTF-16 y texto fuente inalterado.
+
+La aceptación de esta corrección depende de la nueva ejecución CI; no reutilizar el resultado fallido de ae283f5 como evidencia de aprobación.

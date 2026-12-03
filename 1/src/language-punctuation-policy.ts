@@ -6,7 +6,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.1" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.2" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -320,6 +320,28 @@ function firstIllFormedUtf16(text: string): number | null {
 function isAbbreviationWordCodePoint(char: string): boolean {
   return /^[\p{Letter}\p{Mark}\p{Number}]$/u.test(char);
 }
+function hasAbbreviationBoundaryBefore(text: string, start: number): boolean {
+  if (start === 0) return true;
+  const previousStart = previousCodePointStart(text, start);
+  const previous = text.slice(previousStart, start);
+  if (isAbbreviationWordCodePoint(previous)) return false;
+  // A dot between letters belongs to a dotted token (e.g. "т.д."),
+  // not a boundary that permits matching a shorter suffix abbreviation.
+  if (previous === "." && previousStart > 0) {
+    const beforeDotStart = previousCodePointStart(text, previousStart);
+    if (isAbbreviationWordCodePoint(text.slice(beforeDotStart, previousStart))) return false;
+  }
+  return true;
+}
+function hasAbbreviationBoundaryAfter(text: string, end: number): boolean {
+  if (end >= text.length) return true;
+  const next = codePointAt(text, end);
+  if (isAbbreviationWordCodePoint(next)) return false;
+  // Likewise, a dot followed by a letter continues a dotted token.
+  if (next === "." && end + next.length < text.length &&
+      isAbbreviationWordCodePoint(codePointAt(text, end + next.length))) return false;
+  return true;
+}
 function codePointAt(text: string, offset: number): string {
   const value = text.codePointAt(offset);
   return value === undefined ? "" : String.fromCodePoint(value);
@@ -364,11 +386,8 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
       if (start < 0 || end > text.length) continue;
       if (text.slice(start, end).toLowerCase() !== normalized) continue;
 
-      if (start > 0) {
-        const previousStart = previousCodePointStart(text, start);
-        if (isAbbreviationWordCodePoint(text.slice(previousStart, start))) continue;
-      }
-      if (end < text.length && isAbbreviationWordCodePoint(codePointAt(text, end))) continue;
+      if (!hasAbbreviationBoundaryBefore(text, start)) continue;
+      if (!hasAbbreviationBoundaryAfter(text, end)) continue;
       return abbreviation;
     }
   }

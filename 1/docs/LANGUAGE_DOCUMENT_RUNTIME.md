@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.1  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.2  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -258,3 +258,15 @@ El CI confirma ejecución técnica y compatibilidad de integración. No transfor
 ### Regresión negativa de límites de token
 
 La suite también prueba cada forma de abreviatura dos veces dentro de una palabra más larga: con un carácter alfanumérico inmediatamente antes y con uno inmediatamente después. En ambos casos se exige que no se emita una supresión por abreviatura. Así se comprueba que la lista explícita no produce coincidencias por subcadena.
+
+
+## Corrección de límites en abreviaturas punteadas — política 0.2.2 / runtime 0.4.2
+
+La regresión negativa detectó un caso real de subtoken: en abreviaturas punteadas como la forma rusa «т.д.», la letra final podía coincidir con otra abreviatura más corta a causa del punto interno. La detección ahora considera que un punto unido a letras por ambos lados pertenece al mismo token, y no funciona como límite para reconocer un fragmento.
+
+- Se bloquean coincidencias parciales antes y después de puntos internos.
+- Se conserva el reconocimiento completo de las formas abreviadas declaradas.
+- Los casos de prefijo/sufijo alfanumérico recorren las 156 entradas; se mantiene la verificación de spans UTF-16.
+- Runtime: 0.4.2. Política de puntuación: 0.2.2.
+
+La corrección no amplía el catálogo lingüístico ni convierte sus reglas candidatas en normas gold.

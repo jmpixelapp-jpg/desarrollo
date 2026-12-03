@@ -370,7 +370,7 @@ test("does not recognize declared abbreviations when embedded in a longer word",
             signal.kind === "pause-or-abbreviation" && signal.suppressionReason === "known-abbreviation"
           ),
           false,
-          policy.baseLanguage + "/" + abbreviation + ": embedded form must not match"
+          policy.baseLanguage + "/" + abbreviation + ": " + text + ": embedded form must not match"
         );
         for (const signal of result.signals) {
           assert.equal(signal.text, text.slice(signal.startUtf16 - 19, signal.endUtf16 - 19),

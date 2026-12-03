@@ -868,6 +868,8 @@ test("adds conservative German finite, postverbal negation, modal and clause can
  assert.equal(modal.modalFindings[0].modalityEvidence.excerpt,"kann");
  assert.equal(modal.modalFindings[0].predicateEvidence.excerpt,"kommen");
  assert.equal(modal.propositionCandidates.length,1);
+ assert.equal(modal.predicateCandidates.length,1);
+ assert.equal(modal.predicateCandidates[0].classification,"modal-auxiliary-candidate");
  assert.equal(modal.propositionCandidates[0].predicateEvidence.excerpt,"kommen");
  assert.equal(modal.propositionCandidates[0].polarity,"negative");
  const coordinated=interpretMultilingualText(snap("Mara arbeitet und Lena kommt.","de"));

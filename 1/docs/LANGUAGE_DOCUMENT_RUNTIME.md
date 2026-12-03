@@ -58,12 +58,20 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Grafemas | Host-backed: `Intl.Segmenter` / ICU-CLDR |
 | Palabras | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
 | Oraciones | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
-| Reglas propias de palabras/abreviaturas/puntuación por cada idioma | Pendientes |
+| Reglas propias de palabras/abreviaturas por cada idioma | Pendientes |\n| Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
 | Detección automática de idioma/variante | No implementada |
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
 El runtime ejecuta el flujo completo para los locales base del catálogo, pero la segmentación lingüística está delegada al ICU/CLDR del host. No debe describirse como un algoritmo propio por idioma ni como paridad garantizada entre Node, navegador, Android WebView y Electron. Las capacidades específicas pendientes se mantienen visibles en cada resultado.
+
+## Puntuación candidata por locale — actualización RUNTIME-30
+
+El runtime ahora ejecuta `analyzeLanguagePunctuation` en cada bloque terminal. Hay políticas candidatas explícitas para las 30 lenguas base, con clases de terminación, interrogación, exclamación, delimitadores, separadores de cláusula y algunas señales de pausa/abreviatura. La salida conserva el texto y aporta spans UTF-16 absolutos por señal.
+
+No es un formateador ni un parser completo de oraciones. Las señales son reglas internas candidatas, no normas certificadas; requieren revisión por idioma y variante, sobre todo donde una grafía se usa con funciones distintas o la puntuación depende del registro. La segmentación de oraciones sigue siendo host-backed ICU/CLDR y no se reemplaza por este analizador.
+
+Ver `src/language-punctuation-policy.ts`, prueba `tests/language-punctuation-policy.test.mjs` y comando `npm run verify:language-punctuation`.
 
 ## Límites y seguridad
 

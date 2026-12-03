@@ -36,6 +36,13 @@
 - [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-100 — 30 relatos originales, uno por idioma base](docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md)
+
+## Orden vigente: terminar hoy, 3 de diciembre de 2026
+
+La prioridad es trabajar en código y datos reales de adquisición/preparación, no producir informes sin entregables. Fecha límite operativa: 23:59 America/Sao_Paulo. Consultar `INSTRUCCIONES_IA.md` para los criterios de cierre y la regla de no declarar completado lo que no haya superado pruebas.
+
+**Nuevo lote DATA-100:** 30 relatos originales de tres párrafos, uno en cada idioma base. Ejecutar `npm --prefix 2 run prepare:original-base-supplement-30`; ficha `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
 
 ## Estado DATA-30
 

@@ -3476,3 +3476,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Pruebas agregadas verifican descubrimiento de `validated.tsv` por locale, omisión de carpetas no reconocidas y deduplicación por `languageTag`, preservando la misma frase en idiomas/tags distintos.
 - Estado de datos externos: código y parser validados; no se afirma aún que los paquetes CC0 reales de Common Voice se hayan descargado ni que haya un entrenamiento externo real. El importador requiere que el usuario descargue los archivos v27.0 desde Mozilla Data Collective y los sitúe bajo el directorio local de entrada.
 - Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El informe privado registra cada archivo por hash y recuentos de idiomas/tags presentes y faltantes.
+
+
+## 2026-12-03 — DATA-100: suplemento de 30 relatos originales y orden de cierre de hoy
+
+- **Orden del propietario:** trabajar en el desarrollo real de DATA-30 y terminar hoy, 3 de diciembre de 2026. La fecha límite operativa se fija en las instrucciones y el plan: 23:59, America/Sao_Paulo.
+- **Datos nuevos:** 30 relatos breves de tres párrafos, redactados individualmente en cada uno de los 30 idiomas base. Se incorpora un registro por idioma con ID/source ID propios, script, dirección, género y procedencia.
+- **Rutas:** `data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl`; registro `registry.json`; preparador `scripts/prepare-original-base-supplement-30.mjs`; pruebas `tests/original-base-supplement-30.test.mjs`; ficha `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
+- **Validación implementada:** cobertura exacta de los 30 códigos base, tres párrafos, mínimo 150 puntos de código, IDs/textos únicos, procedencia explícita, verificación de script/dirección, deduplicación frente a DATA-30 y DATA-92–99, y ejecución de los 30 registros por `acquireSourceText`.
+- **Comando:** `npm run prepare:original-base-supplement-30`.
+- **Límite de evidencia:** el recuento inicial se verificó al construir el lote; la adquisición completa y el resultado de CI solo se declararán después de ejecutar las pruebas. Los escritos son originales asistidos por IA, no humanos certificados ni gold. No se elevan gates ni se inicia interpretación.
+- **Orden para la continuidad:** no reemplazar este trabajo con reportes de avance; seguir incorporando escritos y ejecutar la preparación hasta completar los criterios de aceptación de los 30 idiomas, documentando cualquier fallo real.

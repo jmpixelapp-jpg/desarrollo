@@ -1,3 +1,27 @@
+# ORDEN PRIORITARIA DE EJECUCIÓN — CIERRE DE HOY (3 DE DICIEMBRE DE 2026)
+
+**Vence hoy:** 3 de diciembre de 2026, 23:59, zona horaria America/Sao_Paulo.
+
+La tarea principal de esta carpeta es el desarrollo real de DATA-30: obtener, crear cuando sea necesario, incorporar y preparar escritos originales en los 30 idiomas y sus 97 tags. No sustituir trabajo de datos/código por informes repetitivos, resúmenes de progreso o auditorías que no añadan contenido ni capacidad ejecutable.
+
+## Mandato obligatorio de trabajo
+
+1. Trabajar continuamente en `2/` sobre código ejecutable y datos reales almacenados en archivos JSONL/manifiestos.
+2. Producir escritos originales directamente en cada idioma; no traducir una semilla común para fingir cobertura.
+3. Ejecutar cada lote por el preparador real y `acquireSourceText`; registrar métricas por idioma, documentos completos/parciales, unidades y residuos.
+4. Corregir fallos en código, contenido, escritura, dirección, segmentación y preparación. Añadir pruebas de regresión específicas.
+5. Mantener separados DATA-30, suplementos asistidos por IA, fuentes externas de entrenamiento y cualquier corpus gold/revisado. Nunca declarar contenido asistido por IA como humano certificado.
+6. Actualizar esta instrucción, el plan y la bitácora cada vez que haya un cambio significativo, con rutas, comandos, resultados y commit/CI comprobables.
+7. Evitar ampliar interpretación narrativa o áreas ajenas mientras DATA-30 no haya superado sus criterios de adquisición y preparación en los 30 idiomas.
+
+## Condición de cierre de hoy
+
+Antes de finalizar el 3 de diciembre, dejar integrado en `main` todo cambio seguro y verificable que pueda completarse hoy. El cierre debe enumerar por idioma qué escritos se incorporaron, qué validaciones se ejecutaron, qué pruebas/CI pasaron y cuáles son los bloqueos concretos restantes. Si un criterio no está cumplido, declararlo pendiente: está prohibido marcar 30/30, 97/97, 100 % o fase terminada sin evidencia.
+
+**La prioridad no es parecer ocupado ni producir otra planificación: es entregar corpus, preparación funcional, pruebas y evidencia reproducible.**
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-99 / 97 MEMORIAS OBSERVACIONALES ORIGINALES (2026-12-02)
 
 Se creó un lote nuevo de 97 memorias observacionales en primera persona, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada texto tiene tres párrafos, una observación concreta, un procedimiento de comprobación y una reflexión de continuidad; los textos se redactaron individualmente por tag, sin semilla traducida común.

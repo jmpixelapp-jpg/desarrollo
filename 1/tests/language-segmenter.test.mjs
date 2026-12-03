@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
-import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
+import { LANGUAGE_CATALOG, resolveLanguageTag } from "../dist/language-catalog.js";
 import { LANGUAGE_PUNCTUATION_POLICIES } from "../dist/language-punctuation-policy.js";
 const base = (overrides = {}) => ({
   projectId:"project-1", documentId:"document-1", revision:4, blockId:"block-1",

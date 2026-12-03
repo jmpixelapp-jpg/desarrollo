@@ -293,3 +293,4 @@ jobs:
           }
 
           Write-Host "Failed Tatoeba reuse preflight stops the launcher before any Common Voice import."
+          $global:LASTEXITCODE = 0

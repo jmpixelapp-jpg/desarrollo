@@ -62,6 +62,10 @@ Los idiomas que ya tienen un archivo final válido se reutilizan sin volver a de
 - Después, la preparación puede auditar, generar manifiesto y verificar el lector streaming; el pipeline combinado puede crear el perfil estadístico. No se generan validation/test a partir del corpus train.
 - Si el checkpoint no supera validación, el proceso se detiene antes de hacer nuevas consultas. Para descartar expresamente el lote local y empezar desde cero existe `--overwrite`; esta opción es destructiva para los archivos de la fecha/idiomas seleccionados.
 
+## Auditoría de los archivos físicos
+
+La auditoría también inspecciona el directorio privado. La presencia de `tatoeba-resume-state.json` o de un archivo `.partial.jsonl` correspondiente a la fecha auditada bloquea el lote, incluso si los campos `status`, `partialRecords` o `partialFiles` del resumen se alterasen. Así, los checkpoints no pueden hacerse pasar por corpus completo mediante una edición del resumen.
+
 ## Límites
 
 Reanudar conserva registros capturados y validados; no garantiza que Tatoeba mantenga exactamente el mismo orden o conjunto entre consultas. La repetición de páginas anteriores más la deduplicación por ID y hash por idioma evita duplicar registros ya guardados, pero no constituye una instantánea transaccional del proveedor.

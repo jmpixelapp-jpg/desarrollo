@@ -1,4 +1,9 @@
-# CONTINUIDAD VIGENTE DATA-88 — ADQUISICIÓN MEDIBLE Y REFINAMIENTO TAILANDÉS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-89 — ADQUISICIÓN MEDIBLE Y REFINAMIENTO CHINO (2026-12-02)
+
+## DATA-89 — ampliación china validada
+
+Se incorporaron 35 candidatos chinos desde 180 escritos (`zh` y ocho tags regionales), split 148 train / 32 holdout. Código 0.6.6; las tres regresiones pasaron. CI success: Área 2 1.067/1.067, Área 3 2.243/2.243, integración 16/16; adquisición 1.940/1.940 completa. `zh`: desconocidos 15.252→13.486 (−1.766), densidad 817,49→722,84/1.000; tramos 2.288→2.591. Global: 22.432 desconocidos, 4.311 tramos. Ficha `docs/DATA_89_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md`.
+
 
 **Orden del propietario:** crear escritos originales en los 30 idiomas y 97 tags, procesarlos realmente en Área 2 y continuar cerrando brechas funcionales por escritura. Los datos son originales con asistencia de IA; no se anuncian como humanos ni gold.
 

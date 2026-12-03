@@ -2018,3 +2018,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron pruebas para la duplicación exacta y para menciones distintas en un mismo evento.
 - No se eleva la coocurrencia a participación semántica confirmada; se mantienen los estados candidate/ambiguous y la procedencia.
 - No hay ejecución CI confirmada para esta tanda; pruebas pendientes de ejecución.
+
+### 2026-12-03 — Límites de expansión y unicidad de identidad narrativa
+
+- En el enlazador de pistas proposicionales se acotaron los snapshots a 2.000.000 de unidades UTF-16, los alcances a 5.000 y el trabajo candidato×alcance a 5.000.000 de comparaciones; también se limita el resultado a 100.000 enlaces.
+- En la auditoría de negación-modalidad se impide materializar más de 100.000 combinaciones cartesianas de coocurrencia. Se mantiene explícito que estas combinaciones no son emparejamientos ni alcance semántico.
+- La integración de marcos predicativos rechaza lotes superiores a 20.000 marcos antes de invocar auditorías posteriores.
+- En continuidad narrativa, los identificadores de grupos y anotaciones deben ser únicos; se evita que grupos distintos compartan identidad accidentalmente o que dos afirmaciones diferentes aparenten provenir de la misma anotación.
+- Se añadieron pruebas de regresión para límites de expansión, tamaño de lotes e identidades duplicadas.
+- No se ha ejecutado el conjunto de pruebas en esta sesión; CI aún debe confirmar la tanda.

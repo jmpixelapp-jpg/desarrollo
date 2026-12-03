@@ -145,3 +145,13 @@ Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se 
 
 
 **DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).
+
+
+## Auditoría transversal del corpus original (DATA-107)
+
+Para validar conjuntamente los escritos y suplementos almacenados en `data/original-written-*`:
+
+- `npm run audit:owned-written-corpus`: valida JSONL, procedencia declarada, cobertura 30 idiomas/97 tags y unicidad entre lotes.
+- `npm run audit:owned-written-corpus:acquire`: repite la comprobación y ejecuta además cada escrito por `acquireSourceText`, agregando métricas por idioma.
+
+La salida excluye textos, IDs y hashes de contenido. Los escritos asistidos por IA siguen separados de los textos humanos certificados y de los datos gold. Véase [la ficha técnica](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md).

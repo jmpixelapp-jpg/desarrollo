@@ -44,7 +44,10 @@ function assertPrivateInputPath(candidatePath, label) {
 }
 
 
-async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+export async function assertPrivateOutputDirectoryPhysical(
+  candidatePath,
+  privateRootPath = PRIVATE_ACQUIRED_DIRECTORY
+) {
   const resolved = path.resolve(candidatePath);
   if (isPathWithin(REPOSITORY_ROOT, resolved) &&
       !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
@@ -52,10 +55,10 @@ async function assertPrivateOutputDirectoryPhysical(candidatePath) {
   }
   let cursor = resolved;
   const missingSegments = [];
-  const privateRootPath = path.resolve(PRIVATE_ACQUIRED_DIRECTORY);
-  const resolvedPrivateRoot = await realpath(privateRootPath).catch(() => privateRootPath);
+  const resolvedPrivateRootPath = path.resolve(privateRootPath);
+  const resolvedPrivateRoot = await realpath(resolvedPrivateRootPath).catch(() => resolvedPrivateRootPath);
   if (isPathWithin(REPOSITORY_ROOT, resolvedPrivateRoot) &&
-      !isPathWithin(privateRootPath, resolvedPrivateRoot)) {
+      !isPathWithin(resolvedPrivateRootPath, resolvedPrivateRoot)) {
     throw new TypeError("La raíz privada Common Voice apunta físicamente a una carpeta versionable del repositorio.");
   }
   while (true) {

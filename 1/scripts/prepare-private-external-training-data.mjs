@@ -281,7 +281,7 @@ async function main() {
     return;
   }
   const result = await preparePrivateExternalTrainingData(options, {
-    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\\n")
+    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (!["dry-run", "prepared-and-reader-verified"].includes(result.status)) {

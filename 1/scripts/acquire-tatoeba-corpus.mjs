@@ -444,7 +444,7 @@ async function main() {
     return;
   }
   const result = await runAcquisition(options, {
-    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\\n")
+    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (result.status !== "acquired" && result.status !== "dry-run") process.exitCode = 1;

@@ -260,7 +260,7 @@ Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta,
 
 ## DATA-144 — adquisición reanudable por checkpoints privados
 
-Cada página aceptada se conserva en un checkpoint JSONL privado y validado. Tras una interrupción, `--resume` continúa con los mismos idiomas/licencias/límites, revalida cada registro y evita duplicados; los checkpoints parciales bloquean auditoría y entrenamiento. Guía y comandos: [DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Primera implementación: Área 1 **1.765/1.765 PASS**, integración cruzada SUCCESS; la última mejora de compatibilidad está en CI.
+Cada página aceptada se conserva en un checkpoint JSONL privado y validado. Tras una interrupción, `--resume` continúa con los mismos idiomas/licencias/límites, revalida cada registro y evita duplicados; los checkpoints parciales bloquean auditoría y entrenamiento. Guía y comandos: [DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Versión actual: Área 1 **1.765/1.765 PASS**; integración cruzada de la última revisión aún pendiente. [Evidencia y comandos DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md).
 
 ## DATA-143 — presupuesto total de reintentos y circuito de adquisición
 

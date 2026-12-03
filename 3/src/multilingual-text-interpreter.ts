@@ -217,7 +217,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,language==="fr"&&current.value==="n"&&(snapshot.text[current.end]==="\u0027"||snapshot.text[current.end]==="’")?current.end+1:current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Reglas limitadas a inventarios explícitos por idioma: negación preverbal en inglés, español, portugués e italiano; ne...pas francés; nicht posverbal alemán; y negación modal local con infinitivos enumerados.",
+    limitations:Object.freeze(["Reglas limitadas a inventarios explícitos por idioma: negación preverbal en inglés, español, portugués e italiano; ne...pas francés; nicht posverbal alemán; niet posverbal neerlandés; y negación modal local con infinitivos enumerados.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado.",

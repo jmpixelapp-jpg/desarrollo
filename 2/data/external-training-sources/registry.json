@@ -207,9 +207,9 @@
         "no audio, usernames, or demographic metadata",
         "language coverage measured from imported rows; no tag/region inference"
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "imported-and-trained-provisional-2026-11-28",
       "lastImport": {
-        "datasetVersion": "2026-12-03",
+        "datasetVersion": "2026-11-28",
         "acceptedDocuments": 86952,
         "acceptedLanguageCount": 20,
         "trainedBaseLanguages": [
@@ -237,7 +237,7 @@
           "zh"
         ],
         "exportSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
-        "workflowRunId": 47043436964,
+        "workflowRunId": 47058612410,
         "data30InventoryEffect": "none",
         "absentBaseLanguages": [
           "el",
@@ -250,7 +250,25 @@
           "tr",
           "ur",
           "vi"
-        ]
+        ],
+        "rejectedDocuments": 475361,
+        "duplicateTexts": 0,
+        "sourceBytes": 41873338,
+        "holdoutEvaluation": {
+          "status": "evaluated-provisional",
+          "partition": "deterministic-10-percent-holdout",
+          "comparisonLanguageCount": 5,
+          "eligibleHoldoutDocuments": 8976,
+          "evaluatedDocuments": 8921,
+          "correctTop1": 8743,
+          "top1Accuracy": 0.980047,
+          "macroAverageTop1Accuracy": 0.981121,
+          "excluded": {
+            "invalidRecords": 0,
+            "nonHoldoutRecords": 0,
+            "duplicateRecords": 0
+          }
+        }
       },
       "indexUrl": "https://downloads.tatoeba.org/exports/",
       "filename": "sentences_CC0.csv",
@@ -264,7 +282,7 @@
         "date": "2026-11-28",
         "publishedAtText": "28-Nov-2026 06:13",
         "bytes": 41873338,
-        "verifiedInBrowserOn": "2026-12-03"
+        "verifiedInWorkflowRunId": 47058612410
       },
       "regionalCoveragePolicy": "Only an explicit registered regional tag may count as a regional variant; ISO-639-3 base-language aliases never imply a region.",
       "knownCoverageGap": {

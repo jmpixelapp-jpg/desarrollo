@@ -1,0 +1,84 @@
+# RUNTIME-30 — punto de entrada de procesamiento de documentos
+
+**Módulo:** `src/language-document-runtime.ts`  
+**API pública:** `processLanguageDocument(input)`  
+**Versión de contrato:** 1.0.0  
+**Rama:** `main`  
+**Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
+
+## Objetivo
+
+Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cualquiera de los 30 idiomas base o un tag BCP 47 expresamente admitido. Hasta este cambio existían lector, segmentador estructural, modelo canónico, perfil de escritura y segmentador lingüístico como APIs separadas; la aplicación debía ensamblarlas manualmente.
+
+## Flujo ejecutado
+
+1. Valida identidad del proyecto/documento/revisión, bytes, archivo, locale explícito y límites.
+2. Resuelve el tag mediante el catálogo del proyecto; no acepta `und`, `mul`, idiomas externos ni variantes no registradas.
+3. Lee bytes con el lector estricto TXT/Markdown y construye el mapa byte↔UTF-16. No corrige bytes ni sustituye caracteres inválidos.
+4. Segmenta la estructura documental (párrafos, encabezados, listas, bloques y separadores).
+5. Construye el modelo canónico con texto fuente inmutable, orden de lectura, integridad y rangos.
+6. Perfila escritura, señales de dirección y controles bidi por bloque terminal, sin convertir la escritura en una detección de idioma.
+7. Ejecuta segmentación de grafema, palabra y oración en el documento canónico; para palabra/oración pasa el locale explícito a cada bloque y conserva los offsets UTF-16 absolutos.
+8. Devuelve las tres salidas, evidencia de escritura, reconstrucción, advertencias y capacidades/limitaciones en un resultado estructurado.
+
+## Contrato de entrada
+
+```ts
+processLanguageDocument({
+  projectId: "project-1",
+  documentId: "book-1",
+  revision: 1,
+  fileName: "chapter.txt",
+  bytes: new TextEncoder().encode("Texto del documento"),
+  languageTag: "es"
+});
+```
+
+Se admiten `.txt`, `.md` y `.markdown`. `languageTag` debe ser uno de los 30 tags base o una variante incluida en el catálogo. La codificación puede declararse; de lo contrario, el lector aplica su contrato UTF-8/BOM y no adivina codificaciones heredadas.
+
+## Salida y puertas
+
+Un resultado `complete` contiene:
+- documento canónico y estado de reconstrucción exacta;
+- locale solicitado/canónico y base de idioma, marcado como declaración del llamador;
+- perfil de escritura/dirección por bloque;
+- segmentación de grafemas, palabras y oraciones;
+- segmentos con offsets UTF-16, etiquetas de locale y cobertura;
+- matriz explícita de capacidades y limitaciones.
+
+Un resultado `partial` conserva las salidas disponibles y las advertencias de límites. Un resultado `rejected`/`unavailable` identifica etapa y código de error, sin fingir procesamiento completo.
+
+## Capacidades reales declaradas
+
+| Operación | Estado en esta versión |
+|---|---|
+| Lectura TXT/Markdown, decodificación estricta y mapa byte↔UTF-16 | Implementada |
+| Estructura documental y modelo canónico | Implementada |
+| Perfil genérico de scripts y auditoría estructural bidi | Implementada parcialmente |
+| Grafemas | Host-backed: `Intl.Segmenter` / ICU-CLDR |
+| Palabras | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
+| Oraciones | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
+| Reglas propias de palabras/abreviaturas/puntuación por cada idioma | Pendientes |
+| Detección automática de idioma/variante | No implementada |
+| Morfología, sintaxis, cláusulas, diálogo | No implementadas |
+| UBA visual, transliteración, traducción | No implementadas |
+
+El runtime ejecuta el flujo completo para los locales base del catálogo, pero la segmentación lingüística está delegada al ICU/CLDR del host. No debe describirse como un algoritmo propio por idioma ni como paridad garantizada entre Node, navegador, Android WebView y Electron. Las capacidades específicas pendientes se mantienen visibles en cada resultado.
+
+## Límites y seguridad
+
+- No altera ni normaliza el texto fuente.
+- No infiere idioma a partir de scripts; por ejemplo, Arabic no distingue árabe, urdu o persa.
+- Un script ajeno al perfil esperado se reporta como mezcla/evidencia inesperada; no se cambia el locale declarado ni se rechaza automáticamente un nombre extranjero.
+- No implementa Unicode UAX #9 ni reordena el texto visualmente.
+- Límites predeterminados: 8 Mi unidades UTF-16, 100.000 segmentos, 25.000 bloques y 256 Ki unidades por bloque. Los máximos no se pueden elevar desde el llamador.
+- No adquiere corpus, no usa servicios externos y no añade bibliotecas de terceros.
+
+## Pruebas
+
+- Suite: `tests/language-document-runtime.test.mjs`
+- Comando focalizado: `npm run verify:runtime-30-document`
+- Comprueba un documento real de bytes UTF-8 por cada idioma base, las tres granularidades, script esperado, locale exacto, reconstrucción y offsets UTF-16.
+- Incluye rechazo de locales no catalogados, UTF-8 inválido, formato/limites incorrectos, offsets con emoji/combining marks, escritura mixta y Markdown estructurado.
+
+La aceptación integral RUNTIME-30 seguirá pendiente hasta incorporar y validar reglas lingüísticas propias, casos adversos y variantes regionales individualmente, y verificar la operación en los hosts/plataformas objetivo.

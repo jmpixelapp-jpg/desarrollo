@@ -92,3 +92,15 @@ test("does not modify source text or resolve a speaker", () => {
   assert.equal(snapshot.text, text);
   assert.equal(report.candidates[0].status, "speech-attribution-cue-candidate-speaker-unresolved");
 });
+
+
+test("reuses only a sentence report from the exact source revision",()=>{
+ const snapshot=snap("es",'Ana dijo: “Hola”.');
+ const quotes=quoteCandidates("es",snapshot.text);
+ const good=understandMultilingualDocument(snapshot).sentenceUnits;
+ const report=scanMultilingualDialogueAttributionCandidates({snapshot,quotes,sentenceUnits:good});
+ assert.ok(report.candidates.length>0);
+ assert.throws(()=>scanMultilingualDialogueAttributionCandidates({
+  snapshot,quotes,sentenceUnits:{...good,revision:4}
+ }),/snapshot exacto/u);
+});

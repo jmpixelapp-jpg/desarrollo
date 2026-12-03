@@ -250,3 +250,12 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 - Integración cruzada [#47061471261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471261): **success**; build/type-check de las tres áreas, Área 1 1.913/1.913, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23.
 - Alcance: pruebas sintéticas técnicas, no revisión lingüística gold. El runtime de grafemas continúa host-backed (Intl.Segmenter/ICU-CLDR); no se cierran morfología, sintaxis, detección automática, paridad multiplataforma ni aceptación de variantes regionales.
 - Este workflow no ejecutó adquisición Tatoeba ni descarga de paquetes Common Voice; no se incrementan contadores de corpus real ni de importaciones locales.
+
+
+## Validación de tokenización monetaria espaciada — 2026-12-03
+
+- LNG-004A 0.3.2 añade sufijos monetarios/porcentuales tras espacio, NBSP o NNBSP sin alterar la fuente.
+- Pruebas de tokenizador y API pública: importe francés `1 234,56 €`, además de importes con cifras nativas y signos en Tamil, Urdu, árabe e hindi.
+- Área 1 CI [#47065399722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399722): **success**, type-check/build y **1.915/1.915 PASS**, 0 fallos; benchmark y auditorías aprobados.
+- Integración cruzada [#47065399744](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399744): **success**, Área 1 1.915/1.915, Área 2 1.110/1.110, Área 3 2.303/2.303 y contratos 23/23.
+- La prueba valida cableado/segmentos/offsets, no comprensión numérica ni gold lingüístico.

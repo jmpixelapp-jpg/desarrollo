@@ -212,3 +212,23 @@ Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice,
 - Los pasos de adquisición Tatoeba en vivo y Common Voice fueron omitidos en este workflow; no se descargó un nuevo lote real.
 - No se importaron paquetes Common Voice, no se persistió corpus en el equipo del propietario y no se aumentan los contadores de datos externos.
 - La mejora clasifica números; no calcula magnitudes, no interpreta importes y no valida contenido lingüístico gold.
+
+
+## Bitácora adicional — LNG-004A 0.3.2: sufijos monetarios separados por espacio
+
+### Implementación publicada en main
+- Commit: `73e37cd93b73735b73077f5cfe8439c0e5dfd856`.
+- `src/language-segmenter.ts`: versión **0.3.2**. El token numérico mantiene símbolos monetarios y sufijos porcentuales incluso cuando los precede un único espacio ordinario, NBSP (U+00A0) o NNBSP (U+202F); conserva el carácter exacto y el span UTF-16.
+- Pruebas: `tests/language-segmenter.test.mjs` y `tests/language-document-runtime.test.mjs`. El caso francés `1 234,56 €` se ejecuta tanto en el tokenizador como en la API pública `processLanguageDocument`; exige una sola unidad numérica y offsets exactos.
+- Documentación: `docs/LANGUAGE_SEGMENTER.md` y `docs/LANGUAGE_DOCUMENT_RUNTIME.md`.
+
+### CI observada
+- Área 1 [#47065399722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399722): **success**; type-check/build, **1.915/1.915 pruebas**, 0 fallos; benchmarks, auditoría de paquetes propios, verificación de muestras y preflight completados.
+- Integración cruzada [#47065399744](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399744): **success**; builds de Áreas 1/2/3, Área 1 **1.915/1.915**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, auditoría de corpus QA 30 idiomas/97 tags e integración real **23/23**.
+- La prueba pública `RUNTIME-30 public pipeline classifies signed native-script amounts end to end` y la prueba de tokenizador `el motor propio conserva cifras nativas, signos y sufijos monetarios/porcentuales` aparecen PASS en los logs.
+
+### Límites del resultado
+- Esta ejecución no descargó un nuevo lote Tatoeba ni paquetes Common Voice; los pasos de adquisición en vivo fueron omitidos.
+- No se aumentan contadores de corpus externo real ni de persistencia local.
+- La clasificación de importe no calcula magnitudes ni valida semántica monetaria; los datos de test son sintéticos.
+- RUNTIME-30 no se declara completo: quedan las limitaciones documentadas de dependencia ICU/CLDR para grafemas, reglas lingüísticas propias, validación humana y paridad multiplataforma.

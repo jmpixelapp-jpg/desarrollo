@@ -47,6 +47,8 @@
 
 - [DATA-125: distribución de familias y géneros por idioma/tag](docs/DATA_125_PER_TAG_GENRE_COVERAGE.md)
 - [DATA-126/127: evidencia Common Voice v27 y candidatos excluidos](docs/DATA_126_COMMON_VOICE_27_RELEASE_AVAILABILITY.md)
+- [DATA-128: snapshot CI de adquisición DATA-30 por idioma](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md)
+- [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 
 ## DATA-114 — cola de revisión CJK por tag integrada
 

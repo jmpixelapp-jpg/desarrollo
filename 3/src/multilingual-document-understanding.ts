@@ -199,7 +199,8 @@ function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is Docum
  * to resolve syntax, coreference, character identity, event roles, or meaning.
  */
 export function understandMultilingualDocument(
-  snapshot: DocumentSnapshot
+  snapshot: DocumentSnapshot,
+  options: MultilingualDocumentUnderstandingOptions = {}
 ): MultilingualDocumentUnderstandingReport {
   validateSnapshot(snapshot);
 
@@ -223,6 +224,15 @@ export function understandMultilingualDocument(
   const dialogueAttribution = scanMultilingualDialogueAttributionCandidates({
     snapshot,
     quotes: dialogues.candidates
+  });
+  const narrativeSignals = analyzeNarrativeSignals({
+    requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision,
+    snapshot
+  });
+  const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
+  const eventEntityLinks = linkNarrativeEventEntities({ report: narrativeSignals, entityMentions });
+  const eventContextGraph = buildNarrativeEventContextGraph({
+    projectId: snapshot.projectId, temporal: temporalRelations, entityLinks: eventEntityLinks
   });
 
   const eventLikeSentences = sentenceUnits.units.flatMap(unit => {
@@ -261,6 +271,10 @@ export function understandMultilingualDocument(
     verbalForms,
     dialogues,
     dialogueAttribution,
+    narrativeSignals,
+    temporalRelations,
+    eventEntityLinks,
+    eventContextGraph,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),

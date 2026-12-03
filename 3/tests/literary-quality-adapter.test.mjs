@@ -21,7 +21,8 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "editorial-prioritized-report",
     "editorial-analysis-workflow",
     "narrative-global-coherence-audit",
-    "multilingual-document-understanding"
+    "multilingual-document-understanding",
+    "multilingual-document-understanding-batch"
   ]);
   assert.equal(new Set(capabilities).size, capabilities.length);
   assert.ok(Object.isFrozen(capabilities));
@@ -34,7 +35,7 @@ test("validates every advertised operation identifier", () => {
 });
 
 test("distinguishes recognized operation IDs from currently executable built-in capabilities", () => {
-  assert.equal(LITERARY_OPERATION_IDS.length, 33);
+  assert.equal(LITERARY_OPERATION_IDS.length, 34);
   assert.ok(LITERARY_OPERATION_IDS.includes("narrative-causality-audit"));
   assert.ok(!literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request("narrative-causality-audit")));

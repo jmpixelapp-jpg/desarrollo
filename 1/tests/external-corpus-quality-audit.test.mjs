@@ -183,7 +183,7 @@ test("la publicación concurrente sin --overwrite conserva un único informe y n
       .every((item) => /informe ya existe/u.test(item.reason.message)));
     const report = JSON.parse(await readFile(outputPath, "utf8"));
     assert.equal(report.totals.recordsAnalyzed, 1);
-    assert.deepEqual(await readdir(directory), ["quality-report.json", "manifest.json"].sort());
+    assert.deepEqual(await readdir(directory), ["quality-report.json"]);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

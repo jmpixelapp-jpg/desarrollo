@@ -90,7 +90,7 @@ test("rechaza también flags CLI repetidos antes de iniciar la adquisición", ()
   for (const flag of ["--dry-run", "--overwrite", "--cc0-only", "--resume", "--help"]) {
     assert.throws(
       () => parseOptions([flag, flag]),
-      new RegExp("Opción duplicada: " + flag.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u")
+      (error) => error instanceof TypeError && error.message === "Opción duplicada: " + flag
     );
   }
 });

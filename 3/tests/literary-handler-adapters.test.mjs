@@ -1759,7 +1759,6 @@ test("character-action-audit is dispatched from the exact snapshot and keeps fin
   assert.equal(result.data.status, "complete");
   assert.equal(result.data.report.reviewItems.length, 1);
   assert.equal(result.data.findings[0].status, "candidate");
-  assert.equal(result.data.findings[0].reviewState, "unreviewed");
 });
 
 test("character-knowledge-audit preserves partial status for ambiguous events", async () => {

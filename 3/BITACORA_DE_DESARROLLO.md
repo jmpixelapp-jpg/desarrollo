@@ -1829,3 +1829,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora la abstención primaria queda bloqueada con una razón explícita que exige una revisión sustitutiva. Si se adjunta un adjudicador, también se bloquea: la adjudicación solo resuelve desacuerdos entre decisiones primarias válidas.
 - Se añadieron regresiones para ambos casos y se aclaró el protocolo en `docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md`.
 - Pruebas añadidas, no ejecutadas localmente. El cambio corrige el estado del flujo; no autentica revisores ni acredita calidad lingüística humana.
+
+
+## 2026-12-03 — salida determinista del puente evento-participante
+
+- La auditoría del puente `multilingual-event-participant-bridge` encontró ordenamientos dependientes de `localeCompare` y de la procedencia recibida en los arrays de entrada. Esto podía producir salidas distintas ante permutaciones equivalentes de los informes upstream.
+- Se incorporó comparación ordinal explícita para ordenar los enlaces por `eventId` y `dependencyRelationId`; la procedencia combinada se deduplica y ordena de forma canónica.
+- Se añadió una regresión que permuta eventos y dependencias y compara las salidas, además de verificar el orden de procedencias.
+- La prueba se añadió al repositorio, pero no se afirma que se haya ejecutado localmente. La canonicalización mejora reproducibilidad; no valida los roles ni acredita comprensión lingüística humana.

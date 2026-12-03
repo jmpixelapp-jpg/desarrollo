@@ -38,3 +38,16 @@ test("indexes temporal and causal adjacency across a long event chain",()=>{
  assert.equal(middle.incomingCausalEdgeIds.length,1);
  assert.equal(middle.outgoingCausalEdgeIds.length,1);
 });
+
+test("rejects temporal relation evidence outside both endpoint document revisions",()=>{
+ const bad={...storyline,temporalEdges:[{...storyline.temporalEdges[0],evidence:evidence("unrelated-doc","después")}]};
+ assert.throws(()=>run(bad),/evidencia temporal/u);
+ const stale={...storyline,temporalEdges:[{...storyline.temporalEdges[0],evidence:{...storyline.temporalEdges[0].evidence,revision:2}}]};
+ assert.throws(()=>run(stale),/evidencia temporal/u);
+});
+test("rejects causal relation evidence outside both endpoint document revisions",()=>{
+ const bad={...storyline,causalEdges:[{...storyline.causalEdges[0],evidence:evidence("unrelated-doc","causa")}]};
+ assert.throws(()=>run(bad),/evidencia causal/u);
+ const stale={...storyline,causalEdges:[{...storyline.causalEdges[0],evidence:{...storyline.causalEdges[0].evidence,revision:2}}]};
+ assert.throws(()=>run(stale),/evidencia causal/u);
+});

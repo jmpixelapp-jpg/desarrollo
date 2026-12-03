@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.11.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-french-ne-pas-negation");
+ assert.equal(r.version,"0.12.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-expanded-portuguese-modal-inflections-and-french-ne-pas-negation");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -470,4 +470,37 @@ test("abstains when an English auxiliary and lexical predicate create multiple c
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].status,"ambiguous");
  assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+});
+
+test("recognizes expanded Portuguese poder/dever inflections as modal candidates without choosing force",()=>{
+ const cases=[
+  ["podia","possibility","permission"],["podiam","possibility","permission"],
+  ["poderia","possibility","permission"],["poderiam","possibility","permission"],
+  ["poderá","possibility","permission"],["poderão","possibility","permission"],
+  ["devia","obligation","epistemic-inference"],["deviam","obligation","epistemic-inference"],
+  ["deveria","obligation","epistemic-inference"],["deveriam","obligation","epistemic-inference"],
+  ["deverá","obligation","epistemic-inference"],["deverão","obligation","epistemic-inference"]
+ ];
+ for(const [modal,...readings] of cases){
+  const text="João "+modal+" chegar cedo.";
+  const report=interpretMultilingualText(snap(text,"pt"));
+  assert.equal(report.modalFindings.length,1,modal);
+  assert.equal(report.modalFindings[0].modalityEvidence.excerpt,modal);
+  assert.deepEqual(report.modalFindings[0].candidateReadings,readings,modal);
+  assert.equal(report.modalFindings[0].force,"unresolved",modal);
+  assert.equal(report.modalFindings[0].predicateEvidence.excerpt,"chegar",modal);
+ }
+});
+
+test("preserves Portuguese negation evidence separately from expanded modal force",()=>{
+ const text="João não deverá sair.";
+ const report=interpretMultilingualText(snap(text,"pt"));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"supported");
+ assert.equal(report.findings[0].predicateEvidence.excerpt,"deverá");
+ assert.equal(report.modalFindings.length,1);
+ assert.equal(report.modalFindings[0].modalityEvidence.excerpt,"deverá");
+ assert.equal(report.modalFindings[0].predicateEvidence.excerpt,"sair");
+ assert.equal(report.modalFindings[0].force,"unresolved");
+ assert.equal(text.slice(report.findings[0].negationEvidence.start,report.findings[0].negationEvidence.end),"não");
 });

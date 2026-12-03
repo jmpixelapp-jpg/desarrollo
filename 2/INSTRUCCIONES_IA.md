@@ -6,9 +6,10 @@ Se incorporó un suplemento independiente de 97 entrevistas originales: 30 idiom
 - Preparador: `scripts/prepare-original-interview-supplement-30.mjs`; pruebas: `tests/original-interview-supplement-30.test.mjs`.
 - Comando: `npm run prepare:original-interview-supplement-30`.
 - La preparación exige catálogo 30/97, distribución 30/67, dos párrafos/cuatro turnos, IDs y textos únicos, script/dirección exactos, procedencia sintética explícita y deduplicación frente a DATA-30 y DATA-92 a DATA-97 (2.522 escritos previos). Cada registro debe atravesar `acquireSourceText` de forma completa.
-- No declarar procesamiento completo hasta CI. No elevar gates ni iniciar interpretación.
+- **Validación CI confirmada tras integrar DATA-98 en `main`:** las dos pruebas DATA-98 pasaron; 97/97 textos completos, 0 parciales, 97 IDs/textos únicos, deduplicación frente a 2.522 escritos previos y cero discrepancias de escritura/dirección. Área 2: 1.088/1.088 pruebas; auditoría del corpus asistido por IA: aprobada. Integración Área 2→3: 16/16; integración transversal: 23/23. Registros: [run 47026404098](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026404098) y [run 47026404054](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026404054).
+- **Bloqueo externo no atribuible a Área 2:** la suite de Área 3 registró 2.259/2.260; falló `retains the complete sentence context when a modal cue is embedded in a clause`. No modificar Área 3 desde esta tarea ni alterar resultados para aparentar aprobación.
 - Procedencia: original del proyecto asistido por IA; no humano/no gold, sin contenido de terceros ni traducción fuente común. Los tags regionales no certifican dialecto.
-- Ficha: `docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md`.
+- Ficha: `docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md` (incluye métricas por idioma y continuidad).
 
 ---
 

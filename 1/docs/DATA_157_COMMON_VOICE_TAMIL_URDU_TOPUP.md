@@ -82,3 +82,8 @@ Esta prueba confirma la integración técnica de las dos fuentes hasta el perfil
 Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966) terminó `success`: type-check/build, **1.782/1.782 PASS**, auditorías y preflight. Incluye una prueba end-to-end con TSV sintéticos Tamil/Urdu CC0, 30 filas Tatoeba sintéticas, manifiesto de 32 filas, lector de 32, DATA-147 de 32 y perfil de 32; preserva las fuentes por idioma y no serializa las oraciones de fixture. La integración cruzada [#47035852157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035852157) también terminó `success` con builds, auditorías, suites de las tres áreas e integración real.
 
 Esta validación no cambia la contabilidad: los paquetes oficiales siguen sin descargarse y el corpus Common Voice real incorporado permanece en cero hasta la importación local del propietario.
+
+
+## DATA-160 — top-up Common Voice sin re-descargar Tatoeba
+
+Tras una primera adquisición completa 30/30 de Tatoeba en el root privado, se puede importar Tamil/Urdu y reentrenar usando `-ReuseExistingTatoeba`. El lanzador vuelve a auditar los archivos Tatoeba ya guardados y verifica el resumen, 30 conteos y hashes; no llama a la API ni elimina los archivos existentes. Comando: el del apartado DATA-153 con `-ReuseExistingTatoeba` añadido. Si el manifiesto o el perfil del mismo día ya existen, la reutilización reemplaza los artefactos de salida; el corpus Tatoeba permanece intacto. Para reanudar una adquisición parcial, usar `-Resume` por separado y no usar el modo de reutilización.

@@ -1,3 +1,17 @@
+## PRIORIDAD ACTIVA — DATA-94 / 97 FICHAS PROCEDIMENTALES EN 30 IDIOMAS (2026-12-02)
+
+Se incorporaron 97 fichas procedimentales originales de dos párrafos: 30 tags base + 67 variantes regionales. Cada ficha fue redactada directamente para su tag y se mantiene separada de DATA-30, DATA-92 y DATA-93.
+
+- Datos: `data/original-written-procedure-supplement-30/written-procedure-supplement-30-data94.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-original-procedure-supplement-30.mjs`; prueba: `tests/original-procedure-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-procedure-supplement-30`.
+- El preparador verifica catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia y duplicados exactos frente a DATA-30 (1.940 textos), DATA-92 y DATA-93; procesa cada ficha con `acquireSourceText`.
+- Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros, sin traducción fuente común. Los tags regionales no equivalen a certificación dialectal.
+- Estado al crear este bloque: datos y código publicados; validación integral y CI pendientes. No declarar adquisición 97/97 ni elevar gates hasta que la ejecución lo confirme.
+- Ficha: `docs/DATA_94_ORIGINAL_PROCEDURE_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-92 / 97 ESCRITOS ADICIONALES EN 30 IDIOMAS (2026-12-02)
 
 Se crearon **97 diarios originales** en un suplemento independiente: 30 tags base + 67 variantes regionales, un documento de dos párrafos por tag. Los textos se compusieron directamente para cada tag; el lote no usa una fuente común ni una cadena de traducción. Procedencia: asistido por IA, no humano/no gold, sin terceros.

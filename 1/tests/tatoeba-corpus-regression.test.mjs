@@ -578,6 +578,92 @@ test("reanuda desde un checkpoint de página validado sin duplicar registros", a
   }
 });
 
+test("recupera la ventana de renombrado final solo con marcador explícito de finalización", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-resume-finalizing-marker-"));
+  const baseArgs = [
+    "--languages=en",
+    "--max-per-language=3",
+    "--page-size=2",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ];
+  const options = parseOptions(baseArgs);
+  const resumeOptions = parseOptions([...baseArgs, "--resume"]);
+  const second = { ...sample, id: 910102, text: "A second checkpoint sentence." };
+  const nextPage = "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC0%201.0&is_unapproved=no&is_orphan=no&sort=created&limit=2&showtrans=none&after=page-two";
+  let initialCalls = 0;
+  let resumeCalls = 0;
+
+  try {
+    const interrupted = await runAcquisition(options, {
+      capturedAt,
+      retryBudgetMs: 0,
+      fetchImpl: async () => {
+        initialCalls++;
+        if (initialCalls === 1) {
+          return {
+            ok: true,
+            json: async () => ({ data: [sample, second], paging: { has_next: true, next: nextPage } })
+          };
+        }
+        return { ok: false, status: 503, headers: { get: () => null } };
+      }
+    });
+    assert.equal(interrupted.status, "partial-with-errors");
+    assert.equal(interrupted.partialRecords, 2);
+
+    const partialPath = path.join(directory, "tatoeba-en-2026-12-02.partial.jsonl");
+    const finalPath = path.join(directory, "tatoeba-en-2026-12-02.training.jsonl");
+    const statePath = path.join(directory, "tatoeba-resume-state.json");
+    const partial = await readFile(partialPath, "utf8");
+    const state = JSON.parse(await readFile(statePath, "utf8"));
+    await import("node:fs/promises").then(({ writeFile }) => writeFile(finalPath, partial));
+
+    await assert.rejects(
+      runAcquisition(resumeOptions, {
+        capturedAt,
+        retryBudgetMs: 1000,
+        fetchImpl: async () => {
+          resumeCalls++;
+          throw new Error("La validación de estado debe bloquear la red antes de cualquier consulta.");
+        }
+      }),
+      /sin marcador de finalización/u
+    );
+    assert.equal(resumeCalls, 0);
+
+    state.finalizingLanguages = ["en"];
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(statePath, JSON.stringify(state, null, 2) + "\n")
+    );
+    const resumed = await runAcquisition(resumeOptions, {
+      capturedAt,
+      retryBudgetMs: 1000,
+      fetchImpl: async () => {
+        resumeCalls++;
+        throw new Error("Un checkpoint finalizado debe reutilizarse sin descargar otra vez.");
+      }
+    });
+
+    assert.equal(resumeCalls, 0);
+    assert.equal(resumed.status, "acquired");
+    assert.equal(resumed.totalRecords, 2);
+    assert.equal(resumed.partialRecords, 0);
+    assert.deepEqual(resumed.partialFiles, []);
+    assert.equal(resumed.files.length, 1);
+    assert.equal(resumed.files[0].recordCount, 2);
+    await assert.rejects(readFile(partialPath));
+    await assert.rejects(readFile(statePath));
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.totalRecords, 2);
+    assert.equal(audit.issueCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("rechaza combinar --resume con --overwrite", () => {
   assert.throws(
     () => parseOptions(["--resume", "--overwrite"]),

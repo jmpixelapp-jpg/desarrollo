@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs";
@@ -475,6 +475,10 @@ test("importa miles de filas en modo spool y registra los bytes exactos del TSV 
     assert.equal(JSON.stringify(last).includes("clips/2399.mp3"), false);
     assert.equal(result.outputBytes, bytes.length);
     assert.equal(result.outputFileSha256, createHash("sha256").update(bytes).digest("hex"));
+    if (process.platform !== "win32") {
+      const outputStat = await stat(result.outputPath);
+      assert.equal(outputStat.mode & 0o077, 0);
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

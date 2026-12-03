@@ -201,8 +201,9 @@ async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256)
   }
 
   const temporary = outputPath + ".tmp-" + process.pid;
-  const output = createWriteStream(temporary, { encoding: "utf8", flags: "wx" });
+  const output = createWriteStream(temporary, { encoding: "utf8", flags: "wx", mode: 0o600 });
   const outputDone = finished(output);
+  outputDone.catch(() => {});
   const outputHash = createHash("sha256");
   let outputBytes = 0;
   try {
@@ -294,8 +295,9 @@ export async function importCommonVoice(options, dependencies = {}) {
   const skip = (reason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   const spoolDirectory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-spool-"));
   const spoolPath = path.join(spoolDirectory, "accepted-records.jsonl");
-  const spool = createWriteStream(spoolPath, { encoding: "utf8", flags: "wx" });
+  const spool = createWriteStream(spoolPath, { encoding: "utf8", flags: "wx", mode: 0o600 });
   const spoolDone = finished(spool);
+  spoolDone.catch(() => {});
   try {
     try {
     for await (const line of rl) {

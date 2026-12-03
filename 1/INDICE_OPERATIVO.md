@@ -31,7 +31,7 @@ Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTER
 
 ## DATA-144 — adquisición reanudable y checkpoints privados
 
-[Contrato DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Guarda snapshots JSONL tras cada página, valida contenido y licencias al reanudar, reutiliza idiomas completos y bloquea checkpoints parciales en auditoría/entrenamiento.
+[Contrato DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Guarda snapshots JSONL tras cada página, valida contenido y licencias al reanudar, reutiliza idiomas completos y bloquea checkpoints parciales en auditoría/entrenamiento. CI primera versión: 1.765/1.765 PASS e integración cruzada SUCCESS.
 
 ## DATA-143 — presupuesto global de reintentos
 

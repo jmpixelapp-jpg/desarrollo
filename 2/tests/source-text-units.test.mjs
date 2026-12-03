@@ -594,7 +594,7 @@ test("DATA-124 conserva grafemas aislados no clasificables sin promocionarlos a 
   const mark="́";
   const text=mark;
   const result=observeNarrativeTextUnits(snapshot("es",text));
-  assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),["casa"]);
+  assert.deepEqual(result.wordCandidates,[]);
   assert.deepEqual(result.unclassifiedRuns.map(unit=>unit.surface),[mark]);
   assert.equal(result.counts.unclassifiedRuns,1);
   assert.equal(result.units.map(unit=>unit.surface).join(""),text);

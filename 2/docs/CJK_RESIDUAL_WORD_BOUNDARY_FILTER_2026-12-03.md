@@ -2,7 +2,7 @@
 
 **Fecha:** 3 de diciembre de 2026.  
 **Ámbito:** Área 2, idiomas zh/ja/th.  
-**Estado:** implementado en la rama `area2/global-owned-writing-audit-20261203`; CI confirmado inicialmente para la lógica v3 en `f1c5ac4320a41769ca42e684ebfe269a0bf852b6`; v4 y su test de offsets se confirman en el HEAD `9886cd1779991dbcc55616497c7e0ef2f2729fd0`.
+**Estado:** implementado en la rama `area2/global-owned-writing-audit-20261203`; CI confirmado en el HEAD `9886cd1779991dbcc55616497c7e0ef2f2729fd0`; el v4 y su test de offsets pasaron Área 2-3 y la integración transversal.
 
 ## Problema observado
 
@@ -20,7 +20,7 @@ Para cada documento completo:
 3. Conserva el filtro de escritura por idioma y el requisito de que la superficie también aparezca dentro de una secuencia no resuelta.
 4. Alinea offsets absolutos del segmento no resuelto con los offsets UTF-16 exactos del texto completo; no basta con que el mismo fragmento aparezca en otra posición.
 5. Agrega evidencia por documento, manteniendo el holdout documental determinista SHA-256.
-5. Publica sugerencias solo para revisión manual. No añade términos automáticamente al léxico.
+6. Publica sugerencias solo para revisión manual. No añade términos automáticamente al léxico.
 
 El filtro no garantiza que cada segmento sea una unidad semántica correcta en todos los dialectos; elimina fragmentos que no coinciden con límites observados por ICU y reduce falsos positivos evidentes.
 
@@ -46,8 +46,8 @@ La selección tailandesa bajó de 104 a 30 sugerencias, sin dejar ningún idioma
 
 `tests/cjk-residual-candidate-miner.test.mjs` incluye pruebas de límites de palabra en chino, japonés y tailandés, offsets UTF-16 exactos (incluida la indexación japonesa), rechazo de fragmentos tailandeses y minería real sobre 412 documentos sin duplicados.
 
-Run Area 2-3: [47068207307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068207307).  
-Run transversal: [47068207340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068207340).
+Run Area 2-3: [47068977607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977607).  
+Run transversal: [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977699).
 
 ## Límites explícitos
 

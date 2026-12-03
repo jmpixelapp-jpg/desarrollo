@@ -1,3 +1,16 @@
+## PRIORIDAD ACTIVA — DATA-96 / 97 CARTAS ORIGINALES (2026-12-02)
+
+Se incorporó un suplemento de 97 cartas comunitarias originales de dos párrafos: 30 tags base + 67 variantes regionales. Cada texto se redactó individualmente para su tag, sin una fuente común de traducción ni contenido textual de terceros.
+
+- Datos: `data/original-written-letter-supplement-30/written-letter-supplement-30-data96.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-original-letter-supplement-30.mjs`; prueba: `tests/original-letter-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-letter-supplement-30`.
+- El preparador comprueba catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia y duplicados exactos frente a DATA-30, DATA-92, DATA-93, DATA-94 y DATA-95 (2.328 escritos previos); las 97 cartas deben pasar `acquireSourceText`.
+- Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros. Los tags regionales no equivalen a certificación dialectal.
+- Estado inicial: lote y controles automáticos incorporados; CI pendiente. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_96_ORIGINAL_LETTER_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-95 / 97 MICROCRÓNICAS ORIGINALES (2026-12-02)
 
 Se añadió un lote separado de 97 microcrónicas de dos párrafos: 30 tags base + 67 variantes regionales. Cada pieza se redactó individualmente para su tag, sin una fuente común de traducción ni textos de terceros.

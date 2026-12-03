@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA96-ORIGINAL-LETTER-SUPPLEMENT",
+  "createdAt": "2026-12-02",
+  "languageCount": 30,
+  "documentCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "variantCount": 97,
+  "documentsPerTag": 1,
+  "genreFamily": "literary-corpus",
+  "baseGenre": "original-community-letter-1",
+  "regionalGenre": "original-variant-community-letter-1",
+  "composition": "97 independently composed two-paragraph community letters, one for each of 30 base languages and 67 regional variant tags. Each was drafted directly for its target tag, with no shared translation source or external text.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactTagCoverage": true,
+    "twoParagraphsPerDocument": true,
+    "duplicateCheckAgainstData30": true,
+    "duplicateCheckAgainstData92": true,
+    "duplicateCheckAgainstData93": true,
+    "duplicateCheckAgainstData94": true,
+    "duplicateCheckAgainstData95": true,
+    "fullAcquireSourceTextPassRequired": true,
+    "sourceTextAndSurfacesExcludedFromReport": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-letter-supplement-30/written-letter-supplement-30-data96.jsonl"
+  ],
+  "corpusShardCount": 1
+}

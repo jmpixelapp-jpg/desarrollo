@@ -13,6 +13,7 @@ import { PRIVATE_ROOT, mapExternalLanguage } from "./prepare-external-training-c
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const MAX_ARCHIVE_BYTES = 16 * 1024 * 1024 * 1024;
+const MAX_TAR_STREAM_BYTES = 64 * 1024 * 1024 * 1024;
 const MAX_TEXT_BYTES = 512 * 1024 * 1024;
 const TARGET_FILENAME = "validated_sentences.tsv";
 const within = (root, candidate) => {
@@ -130,8 +131,13 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
   try {
     fileHandle = await open(temporaryPath, "wx", 0o600);
     let pending = Buffer.alloc(0);
+    let decompressedBytes = 0;
     const gunzip = createReadStream(inputRealPath).pipe(createGunzip());
     for await (const incoming of gunzip) {
+      decompressedBytes += incoming.byteLength;
+      if (decompressedBytes > MAX_TAR_STREAM_BYTES) {
+        throw new RangeError("El tar.gz supera el límite expandido de 64 GiB.");
+      }
       pending = pending.length ? Buffer.concat([pending, incoming]) : incoming;
       while (true) {
         if (state === "header") {

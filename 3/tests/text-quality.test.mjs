@@ -456,7 +456,8 @@ test("adapter advertises only executable built-in capabilities and validates kno
     "text-quality", "style-metrics", "narrative-entity-recurrence", "narrative-assertion-recurrence",
     "narrative-perspective-audit", "character-motivation-audit", "character-development-audit", "narrative-open-thread-findings", "editorial-prioritized-report", "editorial-analysis-workflow", "narrative-global-coherence-audit", "multilingual-document-understanding", "multilingual-document-understanding-batch"
   ]);
-  assert.ok(!literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
+  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
+  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-motivation-audit"));
   assert.throws(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"
   }), /no está implementada/);

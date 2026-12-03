@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.16.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.17.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -68,7 +68,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -214,7 +214,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
  }
  const conjunctions:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["and","but","or","nor"],es:["y","e","pero","o","ni"],pt:["e","mas","ou","nem"],fr:["et","mais","ou","ni"]};
- const subordinates:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["because","although","if","since"],es:["porque","aunque","si"],pt:["porque","embora","se"],fr:["quand","lorsque","si"]};
+ const subordinates:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["because","although","if","since"],es:["porque","aunque","si"],pt:["porque","embora","se"],fr:["parce que","bien que","quand","lorsque","si"]};
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
   const key=sentenceKey(sentence.start,sentence.end);

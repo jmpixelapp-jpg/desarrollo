@@ -2,7 +2,7 @@
 
 ## DATA-114 — evidencia de revisión por variante regional
 
-El minero v6 de Área 2 conserva los agregados `languages` y añade `byTag` para los 13 tags zh/ja/th. La cola de revisión también conserva `byTag`, con train/holdout y candidatos separados para cada variante; valida las sumas por tag, idioma y total de documentos. La misma superficie presente en `zh-Hans` y `zh-Hant` mantiene evidencias separadas. No se exponen pasajes ni IDs y no existe inserción automática al léxico. Ficha: `DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md`.
+El minero de Área 2, ampliado para mantener métricas por tag conserva los agregados `languages` y añade `byTag` para los 13 tags zh/ja/th. La cola de revisión también conserva `byTag`, con train/holdout y candidatos separados para cada variante; valida las sumas por tag, idioma y total de documentos. La misma superficie presente en `zh-Hans` y `zh-Hant` mantiene evidencias separadas. No se exponen pasajes ni IDs y no existe inserción automática al léxico. Ficha: `DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md`.
 
 
 ## Objetivo
@@ -16,7 +16,7 @@ npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue
 ```
 
 La secuencia:
-1. Construye Área 2 y ejecuta el minero v5 sobre la cohorte integrada.
+1. Construye Área 2 y ejecuta el minero CJK sobre la cohorte integrada; mantiene los agregados por idioma y, además, `byTag` por variante.
 2. Escribe reports/cjk-residual-ngram-candidates.json.
 3. Ejecuta scripts/build-cjk-residual-review-queue.mjs.
 4. Escribe reports/cjk-residual-candidate-review-queue.json.

@@ -2,6 +2,21 @@
 
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
 
+## 2026-12-02 — DATA-88: candidatos léxicos tailandeses derivados del corpus propio
+
+- **Objetivo:** reducir de forma conservadora las unidades tailandesas no reconocidas usando evidencia repetida del corpus DATA-30 y comprobar su paso por la ejecución DAG.
+- **Problema detectado:** el último agregado integral medía 6.177/7.533 grafemas tailandeses no reconocidos (819,99 por 1.000) y 622 tramos sin resolver.
+- **Fuente analizada:** los 1.940 registros del corpus principal y shards DATA-64…DATA-77; 40 documentos con idioma base `th` (20 tag `th`, 20 tag `th-TH`).
+- **Decisión técnica:** split determinista FNV-1a 32 bits sobre `documentId`, módulo 5: 32 documentos de selección y 8 holdout interno. Selección de candidatos con recurrencia en al menos tres documentos de entrenamiento, cuatro apariciones en entrenamiento y presencia en al menos un documento holdout.
+- **Candidatos añadidos:** `ตรวจ` (18 train / 3 holdout), `เวลา` (11 / 2), `บันทึก` (9 / 3), `เอกสาร` (5 / 2) y `ข้อมูล` (5 / 1). Las cinco entradas permanecen etiquetadas como léxico provisional propio; no son gold ni validación por hablantes.
+- **Archivos modificados:** `src/source-text-units.ts` (versión 0.6.5), `tests/source-text-units.test.mjs`, `tests/source-surface-acquisition-handler.test.mjs`; documentación DATA-88, instrucciones, README, índice/matriz y estado.
+- **Pruebas añadidas:** reconocimiento exacto con spans UTF-16, reconstrucción literal, conservación de `ดาวใหม่` como tramo no resuelto y ejecución por `source-surface-acquisition` dentro del DAG.
+- **Resultados reales:** el código y las pruebas se publicaron en commits `bedefcf6`, `16d1a05` y `5b2876d`. La CI y la métrica de 1.940 textos posteriores al cambio todavía están pendientes; no se declara descenso de grafemas desconocidos hasta medirlo.
+- **Límites y riesgos:** corpus asistido por IA, 40 documentos tailandeses y holdout interno del mismo corpus; los candidatos no prueban límites lingüísticos, naturalidad, morfología ni cobertura regional. No modificar DATA-30, no elevar G-DATA-30/G-EXTRACT-30 y no comenzar interpretación.
+- **Siguiente paso:** ejecutar build/typecheck/suite y el preparador integrado; comparar `unresolvedGraphemeCount` y `unresolvedRuns` con el baseline DATA-87 del mismo corpus.
+
+---
+
 ## Registro inicial — 2026-11-29
 
 - **Objetivo:** establecer el espacio de trabajo autónomo de la IA asignada a la carpeta 2.

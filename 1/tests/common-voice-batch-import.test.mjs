@@ -185,6 +185,31 @@ test("rechaza idiomas repetidos y una misma ruta train reutilizada", async () =>
   );
 });
 
+
+test("bloquea escribir corpus Common Voice en rutas versionadas del repositorio", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-output-privacy-"));
+  try {
+    const input = await writeFixture(root, "ta", "ta", "Texto de prueba.");
+    const manifestPath = await writeManifest(root, [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: path.relative(root, input)
+    }]);
+    const options = parseBatchOptions([
+      "--manifest=" + manifestPath,
+      "--output-dir=" + path.join(REPO_ROOT, "do-not-create-private-corpus-here"),
+      "--captured-at=" + CAPTURED_AT
+    ]);
+    await assert.rejects(
+      importCommonVoiceBatch(options, { catalogPath: CATALOG_PATH }),
+      /data\/external-corpus\/acquired/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("valida los argumentos del comando por lotes", () => {
   assert.throws(() => parseBatchOptions([]), /Se requiere --manifest/u);
   assert.throws(() => parseBatchOptions(["--manifest=x", "--max-records=0"]), /entre 1 y 250000/u);

@@ -26,6 +26,12 @@ test("solo propone n-gramas recurrentes que también aparecen en documentos hold
  assert.equal(zh.documents,12);
  assert.ok(zh.candidates.length>0);
  assert.ok(zh.candidates.every(item=>item.trainDocuments>=3&&item.holdoutDocuments>=2));
+ assert.ok(zh.candidates.every(item=>Number.isFinite(item.rankScore)&&item.rankScore>=0));
+ assert.ok(zh.candidates.every(item=>item.trainDocumentSupportRate>0&&item.holdoutDocumentSupportRate>0));
+ assert.ok(zh.candidates.every(item=>item.leftContextDiversity>=1&&item.rightContextDiversity>=1));
+ assert.ok(zh.candidates.every(item=>["recurrent","recurrent-diverse"].includes(item.evidenceTier)));
+ assert.equal(result.policy.contextCountsOnly,true);
+ assert.equal(result.policy.rankingUsesDocumentSupportAndContextDiversity,true);
  assert.equal(result.policy.automaticLexiconInsertion,false);
  assert.equal(result.policy.fullSourceDocumentsIncluded,false);
 });

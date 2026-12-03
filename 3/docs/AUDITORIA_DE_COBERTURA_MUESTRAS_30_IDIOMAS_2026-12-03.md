@@ -68,3 +68,23 @@ El proyecto demuestra hoy análisis superficial de muestras en 30 códigos y can
 El artefacto `own-language-sample-analysis` de la ejecución integral registra 90/90 muestras con análisis de superficie y tres muestras con hallazgos de interpretación. El resumen agrega 92 candidatos léxicos de conectores, 27 candidatos predicativos, 25 candidatos proposicionales (21 independientes, 3 coordinados y 1 subordinado), 12 muestras con análisis proposicional candidato y 11 muestras con al menos un candidato proposicional. No se detectaron subordinadas antepuestas ni conectores subordinantes pluriverbales en estas 90 muestras.
 
 La interpretación proposicional está disponible solo para inglés, español, portugués y francés; los otros 26 idiomas se mantienen en abstención. Los 92 conectores son candidatos superficiales generados por reglas léxicas, no relaciones semánticas confirmadas. Las muestras son borradores sintéticos del proyecto, no textos humanos revisados, no gold y no permiten calcular precisión, recall ni comprensión validada. Ejecución: [GitHub Actions 47156582561](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156582561).
+
+
+## Reejecución de seis idiomas — CI 47162736597
+
+Esta sección sustituye la lectura de cuatro idiomas de los apartados históricos anteriores. El artefacto más reciente fue generado desde el commit `180a9c170aefd62832e1ad01a84256c3420e0207`; la fuente de muestras conserva SHA-256 `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`.
+
+| Idioma | Muestras | Intérprete candidato | Predicados | Proposiciones |
+|---|---:|---|---:|---:|
+| Inglés | 3 | sí | 8 | 7 |
+| Español | 3 | sí | 8 | 7 |
+| Portugués | 3 | sí | 8 | 8 |
+| Francés | 3 | sí | 3 | 3 |
+| Alemán | 3 | sí | 2 | 2 |
+| Italiano | 3 | sí | 3 | 3 |
+| Otros 24 idiomas | 72 | abstención | 0 | 0 |
+| **Total** | **90** | **18 análisis / 72 abstenciones** | **32** | **30** |
+
+El resumen integral registra 90/90 análisis de superficie, 18 muestras con análisis interpretativo candidato, 15 con al menos un candidato proposicional, 32 candidatos predicativos, 30 candidatos proposicionales (26 independientes, 3 coordinados y 1 subordinado), 3 hallazgos de interpretación, 0 construcciones modales y 92 candidatos léxicos de conectores. Los conectores siguen siendo coincidencias superficiales, no relaciones semánticas adjudicadas.
+
+Los borradores son sintéticos, no revisados por hablantes y no gold. Los conteos no miden precisión ni comprensión validada. Ejecución: [GitHub Actions 47162736597](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47162736597).

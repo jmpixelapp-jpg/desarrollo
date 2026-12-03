@@ -3563,3 +3563,26 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Procedencia: asistencia de IA, no autoría humana certificada ni gold; dialecto/variante no validado por hablantes nativos. DATA-104 permanece separado del inventario DATA-30 y no cambia gates.
 
 ---
+
+
+---
+## 2026-12-03 — DATA-105: relatos originales de historia oral en 30 idiomas / 97 tags
+
+- **Datos creados:** 97 textos de tres párrafos, uno por cada tag del catálogo (30 base + 67 regionales), con escenarios propios para cada idioma/locale. Archivo JSONL y registry independientes en `data/original-written-oral-history-supplement-30/`.
+- **Procedencia:** escritos originales asistidos por IA, sin texto de terceros ni semilla de traducción común; no son humanos certificados, no gold y no son elegibles para el producto.
+- **Preparación ejecutable:** nuevo `prepare-original-oral-history-supplement-97.mjs`; valida cobertura exacta 30/97, reparto 30+67, estructura, unicidad, procedencia, deduplicación contra DATA-30 y DATA-92–104, y llama `acquireSourceText` en los 97 escritos.
+- **Pruebas:** nuevo test de contenido, adquisición completa, privacidad y minería CJK. El test requiere 97/97 completos, 0 parciales, 0 mismatch y cobertura exacta; esos son criterios, no resultados declarados todavía.
+- **Frente de minería:** se añadió DATA-105 al listado del minero CJK. La regresión espera 412 documentos CJK (zh 282, ja 65, th 65), partición documental y no auto-inserción. Pendiente de CI.
+- **Paquete:** versión 0.43.0 y comando `prepare:original-oral-history-supplement-97`.
+- **Rama:** `area2/data105-original-oral-history-97`. Cambios limitados a Área 2.
+- **Siguiente:** abrir PR, leer los resultados de CI, corregir cualquier fallo y solo después completar el informe agregado con los valores medidos.
+
+
+### DATA-105 — primer resultado CI y corrección de regresión histórica
+
+Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y CJK 412 (282/65/65) terminaron correctamente. Señales medidas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades y 2.274 grafemas sin resolver (zh 1.366, ja 340, th 568). La suite general encontró una prueba antigua que esperaba 399 documentos CJK; se actualizó esa expectativa y se añadió la verificación explícita de DATA-105. No declarar la suite completa verde hasta el rerun.
+
+
+### DATA-105 — cierre de suites de integración
+
+La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.

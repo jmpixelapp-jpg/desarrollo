@@ -1,0 +1,1076 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA105-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",
+  "status": "data105-acquisition-area2-and-cross-area-suites-passed-latest-doc-update-checks-pending",
+  "contentChecks": {
+    "documents": 97,
+    "baseDocuments": 30,
+    "regionalDocuments": 67,
+    "uniqueTags": 97,
+    "uniqueDocumentIds": 97,
+    "uniqueSourceIds": 97,
+    "uniqueTexts": 97,
+    "allThreeParagraphs": true,
+    "minimumDocumentCodePoints": 183,
+    "maximumDocumentCodePoints": 869,
+    "minimumParagraphCodePoints": 49,
+    "totalCodePoints": 55740,
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold"
+  },
+  "byLanguage": [
+    {
+      "language": "ar",
+      "documents": 5,
+      "codePoints": 2584,
+      "graphemes": 2554,
+      "paragraphs": 15
+    },
+    {
+      "language": "bn",
+      "documents": 3,
+      "codePoints": 1677,
+      "graphemes": 1078,
+      "paragraphs": 9
+    },
+    {
+      "language": "cs",
+      "documents": 2,
+      "codePoints": 1191,
+      "graphemes": 1191,
+      "paragraphs": 6
+    },
+    {
+      "language": "da",
+      "documents": 2,
+      "codePoints": 1302,
+      "graphemes": 1302,
+      "paragraphs": 6
+    },
+    {
+      "language": "de",
+      "documents": 4,
+      "codePoints": 2884,
+      "graphemes": 2884,
+      "paragraphs": 12
+    },
+    {
+      "language": "el",
+      "documents": 3,
+      "codePoints": 1928,
+      "graphemes": 1928,
+      "paragraphs": 9
+    },
+    {
+      "language": "en",
+      "documents": 5,
+      "codePoints": 3440,
+      "graphemes": 3440,
+      "paragraphs": 15
+    },
+    {
+      "language": "es",
+      "documents": 5,
+      "codePoints": 3507,
+      "graphemes": 3507,
+      "paragraphs": 15
+    },
+    {
+      "language": "fa",
+      "documents": 3,
+      "codePoints": 1671,
+      "graphemes": 1637,
+      "paragraphs": 9
+    },
+    {
+      "language": "fr",
+      "documents": 4,
+      "codePoints": 2958,
+      "graphemes": 2958,
+      "paragraphs": 12
+    },
+    {
+      "language": "he",
+      "documents": 2,
+      "codePoints": 977,
+      "graphemes": 977,
+      "paragraphs": 6
+    },
+    {
+      "language": "hi",
+      "documents": 2,
+      "codePoints": 1207,
+      "graphemes": 794,
+      "paragraphs": 6
+    },
+    {
+      "language": "id",
+      "documents": 2,
+      "codePoints": 1344,
+      "graphemes": 1344,
+      "paragraphs": 6
+    },
+    {
+      "language": "it",
+      "documents": 3,
+      "codePoints": 2137,
+      "graphemes": 2137,
+      "paragraphs": 9
+    },
+    {
+      "language": "ja",
+      "documents": 2,
+      "codePoints": 528,
+      "graphemes": 528,
+      "paragraphs": 6
+    },
+    {
+      "language": "ko",
+      "documents": 3,
+      "codePoints": 922,
+      "graphemes": 922,
+      "paragraphs": 9
+    },
+    {
+      "language": "nl",
+      "documents": 3,
+      "codePoints": 2162,
+      "graphemes": 2162,
+      "paragraphs": 9
+    },
+    {
+      "language": "no",
+      "documents": 6,
+      "codePoints": 3501,
+      "graphemes": 3501,
+      "paragraphs": 18
+    },
+    {
+      "language": "pl",
+      "documents": 2,
+      "codePoints": 1291,
+      "graphemes": 1291,
+      "paragraphs": 6
+    },
+    {
+      "language": "pt",
+      "documents": 3,
+      "codePoints": 2111,
+      "graphemes": 2111,
+      "paragraphs": 9
+    },
+    {
+      "language": "ro",
+      "documents": 3,
+      "codePoints": 1851,
+      "graphemes": 1851,
+      "paragraphs": 9
+    },
+    {
+      "language": "ru",
+      "documents": 3,
+      "codePoints": 1926,
+      "graphemes": 1926,
+      "paragraphs": 9
+    },
+    {
+      "language": "sv",
+      "documents": 3,
+      "codePoints": 1889,
+      "graphemes": 1889,
+      "paragraphs": 9
+    },
+    {
+      "language": "ta",
+      "documents": 4,
+      "codePoints": 2577,
+      "graphemes": 1658,
+      "paragraphs": 12
+    },
+    {
+      "language": "th",
+      "documents": 2,
+      "codePoints": 968,
+      "graphemes": 730,
+      "paragraphs": 6
+    },
+    {
+      "language": "tr",
+      "documents": 2,
+      "codePoints": 1272,
+      "graphemes": 1272,
+      "paragraphs": 6
+    },
+    {
+      "language": "uk",
+      "documents": 2,
+      "codePoints": 1223,
+      "graphemes": 1223,
+      "paragraphs": 6
+    },
+    {
+      "language": "ur",
+      "documents": 3,
+      "codePoints": 1723,
+      "graphemes": 1722,
+      "paragraphs": 9
+    },
+    {
+      "language": "vi",
+      "documents": 2,
+      "codePoints": 1176,
+      "graphemes": 1176,
+      "paragraphs": 6
+    },
+    {
+      "language": "zh",
+      "documents": 9,
+      "codePoints": 1813,
+      "graphemes": 1813,
+      "paragraphs": 27
+    }
+  ],
+  "byTag": [
+    {
+      "language": "en",
+      "tag": "en",
+      "documents": 1,
+      "codePoints": 691,
+      "graphemes": 691,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh",
+      "documents": 1,
+      "codePoints": 257,
+      "graphemes": 257,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "tag": "es",
+      "documents": 1,
+      "codePoints": 815,
+      "graphemes": 815,
+      "paragraphs": 3
+    },
+    {
+      "language": "fr",
+      "tag": "fr",
+      "documents": 1,
+      "codePoints": 869,
+      "graphemes": 869,
+      "paragraphs": 3
+    },
+    {
+      "language": "de",
+      "tag": "de",
+      "documents": 1,
+      "codePoints": 804,
+      "graphemes": 804,
+      "paragraphs": 3
+    },
+    {
+      "language": "ru",
+      "tag": "ru",
+      "documents": 1,
+      "codePoints": 732,
+      "graphemes": 732,
+      "paragraphs": 3
+    },
+    {
+      "language": "ja",
+      "tag": "ja",
+      "documents": 1,
+      "codePoints": 275,
+      "graphemes": 275,
+      "paragraphs": 3
+    },
+    {
+      "language": "pt",
+      "tag": "pt",
+      "documents": 1,
+      "codePoints": 755,
+      "graphemes": 755,
+      "paragraphs": 3
+    },
+    {
+      "language": "it",
+      "tag": "it",
+      "documents": 1,
+      "codePoints": 775,
+      "graphemes": 775,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "tag": "ar",
+      "documents": 1,
+      "codePoints": 582,
+      "graphemes": 575,
+      "paragraphs": 3
+    },
+    {
+      "language": "ko",
+      "tag": "ko",
+      "documents": 1,
+      "codePoints": 326,
+      "graphemes": 326,
+      "paragraphs": 3
+    },
+    {
+      "language": "nl",
+      "tag": "nl",
+      "documents": 1,
+      "codePoints": 785,
+      "graphemes": 785,
+      "paragraphs": 3
+    },
+    {
+      "language": "hi",
+      "tag": "hi",
+      "documents": 1,
+      "codePoints": 617,
+      "graphemes": 413,
+      "paragraphs": 3
+    },
+    {
+      "language": "bn",
+      "tag": "bn",
+      "documents": 1,
+      "codePoints": 622,
+      "graphemes": 409,
+      "paragraphs": 3
+    },
+    {
+      "language": "ur",
+      "tag": "ur",
+      "documents": 1,
+      "codePoints": 652,
+      "graphemes": 652,
+      "paragraphs": 3
+    },
+    {
+      "language": "tr",
+      "tag": "tr",
+      "documents": 1,
+      "codePoints": 674,
+      "graphemes": 674,
+      "paragraphs": 3
+    },
+    {
+      "language": "pl",
+      "tag": "pl",
+      "documents": 1,
+      "codePoints": 701,
+      "graphemes": 701,
+      "paragraphs": 3
+    },
+    {
+      "language": "sv",
+      "tag": "sv",
+      "documents": 1,
+      "codePoints": 693,
+      "graphemes": 693,
+      "paragraphs": 3
+    },
+    {
+      "language": "fa",
+      "tag": "fa",
+      "documents": 1,
+      "codePoints": 603,
+      "graphemes": 589,
+      "paragraphs": 3
+    },
+    {
+      "language": "id",
+      "tag": "id",
+      "documents": 1,
+      "codePoints": 719,
+      "graphemes": 719,
+      "paragraphs": 3
+    },
+    {
+      "language": "vi",
+      "tag": "vi",
+      "documents": 1,
+      "codePoints": 623,
+      "graphemes": 623,
+      "paragraphs": 3
+    },
+    {
+      "language": "el",
+      "tag": "el",
+      "documents": 1,
+      "codePoints": 677,
+      "graphemes": 677,
+      "paragraphs": 3
+    },
+    {
+      "language": "he",
+      "tag": "he",
+      "documents": 1,
+      "codePoints": 520,
+      "graphemes": 520,
+      "paragraphs": 3
+    },
+    {
+      "language": "uk",
+      "tag": "uk",
+      "documents": 1,
+      "codePoints": 646,
+      "graphemes": 646,
+      "paragraphs": 3
+    },
+    {
+      "language": "ro",
+      "tag": "ro",
+      "documents": 1,
+      "codePoints": 675,
+      "graphemes": 675,
+      "paragraphs": 3
+    },
+    {
+      "language": "cs",
+      "tag": "cs",
+      "documents": 1,
+      "codePoints": 637,
+      "graphemes": 637,
+      "paragraphs": 3
+    },
+    {
+      "language": "th",
+      "tag": "th",
+      "documents": 1,
+      "codePoints": 494,
+      "graphemes": 370,
+      "paragraphs": 3
+    },
+    {
+      "language": "da",
+      "tag": "da",
+      "documents": 1,
+      "codePoints": 700,
+      "graphemes": 700,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "no",
+      "documents": 1,
+      "codePoints": 649,
+      "graphemes": 649,
+      "paragraphs": 3
+    },
+    {
+      "language": "ta",
+      "tag": "ta",
+      "documents": 1,
+      "codePoints": 708,
+      "graphemes": 459,
+      "paragraphs": 3
+    },
+    {
+      "language": "en",
+      "tag": "en-US",
+      "documents": 1,
+      "codePoints": 661,
+      "graphemes": 661,
+      "paragraphs": 3
+    },
+    {
+      "language": "en",
+      "tag": "en-GB",
+      "documents": 1,
+      "codePoints": 695,
+      "graphemes": 695,
+      "paragraphs": 3
+    },
+    {
+      "language": "en",
+      "tag": "en-CA",
+      "documents": 1,
+      "codePoints": 689,
+      "graphemes": 689,
+      "paragraphs": 3
+    },
+    {
+      "language": "en",
+      "tag": "en-AU",
+      "documents": 1,
+      "codePoints": 704,
+      "graphemes": 704,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-Hans",
+      "documents": 1,
+      "codePoints": 195,
+      "graphemes": 195,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-Hant",
+      "documents": 1,
+      "codePoints": 209,
+      "graphemes": 209,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-Hans-CN",
+      "documents": 1,
+      "codePoints": 198,
+      "graphemes": 198,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-Hant-TW",
+      "documents": 1,
+      "codePoints": 200,
+      "graphemes": 200,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-Hant-HK",
+      "documents": 1,
+      "codePoints": 191,
+      "graphemes": 191,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-CN",
+      "documents": 1,
+      "codePoints": 193,
+      "graphemes": 193,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-TW",
+      "documents": 1,
+      "codePoints": 187,
+      "graphemes": 187,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "tag": "zh-HK",
+      "documents": 1,
+      "codePoints": 183,
+      "graphemes": 183,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "tag": "es-ES",
+      "documents": 1,
+      "codePoints": 667,
+      "graphemes": 667,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "tag": "es-MX",
+      "documents": 1,
+      "codePoints": 693,
+      "graphemes": 693,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "tag": "es-AR",
+      "documents": 1,
+      "codePoints": 644,
+      "graphemes": 644,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "tag": "es-419",
+      "documents": 1,
+      "codePoints": 688,
+      "graphemes": 688,
+      "paragraphs": 3
+    },
+    {
+      "language": "fr",
+      "tag": "fr-FR",
+      "documents": 1,
+      "codePoints": 688,
+      "graphemes": 688,
+      "paragraphs": 3
+    },
+    {
+      "language": "fr",
+      "tag": "fr-CA",
+      "documents": 1,
+      "codePoints": 684,
+      "graphemes": 684,
+      "paragraphs": 3
+    },
+    {
+      "language": "fr",
+      "tag": "fr-BE",
+      "documents": 1,
+      "codePoints": 717,
+      "graphemes": 717,
+      "paragraphs": 3
+    },
+    {
+      "language": "de",
+      "tag": "de-DE",
+      "documents": 1,
+      "codePoints": 694,
+      "graphemes": 694,
+      "paragraphs": 3
+    },
+    {
+      "language": "de",
+      "tag": "de-AT",
+      "documents": 1,
+      "codePoints": 702,
+      "graphemes": 702,
+      "paragraphs": 3
+    },
+    {
+      "language": "de",
+      "tag": "de-CH",
+      "documents": 1,
+      "codePoints": 684,
+      "graphemes": 684,
+      "paragraphs": 3
+    },
+    {
+      "language": "ru",
+      "tag": "ru-RU",
+      "documents": 1,
+      "codePoints": 616,
+      "graphemes": 616,
+      "paragraphs": 3
+    },
+    {
+      "language": "ru",
+      "tag": "ru-UA",
+      "documents": 1,
+      "codePoints": 578,
+      "graphemes": 578,
+      "paragraphs": 3
+    },
+    {
+      "language": "ja",
+      "tag": "ja-JP",
+      "documents": 1,
+      "codePoints": 253,
+      "graphemes": 253,
+      "paragraphs": 3
+    },
+    {
+      "language": "pt",
+      "tag": "pt-BR",
+      "documents": 1,
+      "codePoints": 690,
+      "graphemes": 690,
+      "paragraphs": 3
+    },
+    {
+      "language": "pt",
+      "tag": "pt-PT",
+      "documents": 1,
+      "codePoints": 666,
+      "graphemes": 666,
+      "paragraphs": 3
+    },
+    {
+      "language": "it",
+      "tag": "it-IT",
+      "documents": 1,
+      "codePoints": 660,
+      "graphemes": 660,
+      "paragraphs": 3
+    },
+    {
+      "language": "it",
+      "tag": "it-CH",
+      "documents": 1,
+      "codePoints": 702,
+      "graphemes": 702,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "tag": "ar-EG",
+      "documents": 1,
+      "codePoints": 492,
+      "graphemes": 484,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "tag": "ar-SA",
+      "documents": 1,
+      "codePoints": 511,
+      "graphemes": 505,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "tag": "ar-MA",
+      "documents": 1,
+      "codePoints": 512,
+      "graphemes": 511,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "tag": "ar-AE",
+      "documents": 1,
+      "codePoints": 487,
+      "graphemes": 479,
+      "paragraphs": 3
+    },
+    {
+      "language": "ko",
+      "tag": "ko-KR",
+      "documents": 1,
+      "codePoints": 293,
+      "graphemes": 293,
+      "paragraphs": 3
+    },
+    {
+      "language": "ko",
+      "tag": "ko-KP",
+      "documents": 1,
+      "codePoints": 303,
+      "graphemes": 303,
+      "paragraphs": 3
+    },
+    {
+      "language": "nl",
+      "tag": "nl-NL",
+      "documents": 1,
+      "codePoints": 710,
+      "graphemes": 710,
+      "paragraphs": 3
+    },
+    {
+      "language": "nl",
+      "tag": "nl-BE",
+      "documents": 1,
+      "codePoints": 667,
+      "graphemes": 667,
+      "paragraphs": 3
+    },
+    {
+      "language": "hi",
+      "tag": "hi-IN",
+      "documents": 1,
+      "codePoints": 590,
+      "graphemes": 381,
+      "paragraphs": 3
+    },
+    {
+      "language": "bn",
+      "tag": "bn-BD",
+      "documents": 1,
+      "codePoints": 523,
+      "graphemes": 332,
+      "paragraphs": 3
+    },
+    {
+      "language": "bn",
+      "tag": "bn-IN",
+      "documents": 1,
+      "codePoints": 532,
+      "graphemes": 337,
+      "paragraphs": 3
+    },
+    {
+      "language": "ur",
+      "tag": "ur-PK",
+      "documents": 1,
+      "codePoints": 540,
+      "graphemes": 539,
+      "paragraphs": 3
+    },
+    {
+      "language": "ur",
+      "tag": "ur-IN",
+      "documents": 1,
+      "codePoints": 531,
+      "graphemes": 531,
+      "paragraphs": 3
+    },
+    {
+      "language": "tr",
+      "tag": "tr-TR",
+      "documents": 1,
+      "codePoints": 598,
+      "graphemes": 598,
+      "paragraphs": 3
+    },
+    {
+      "language": "pl",
+      "tag": "pl-PL",
+      "documents": 1,
+      "codePoints": 590,
+      "graphemes": 590,
+      "paragraphs": 3
+    },
+    {
+      "language": "sv",
+      "tag": "sv-SE",
+      "documents": 1,
+      "codePoints": 624,
+      "graphemes": 624,
+      "paragraphs": 3
+    },
+    {
+      "language": "sv",
+      "tag": "sv-FI",
+      "documents": 1,
+      "codePoints": 572,
+      "graphemes": 572,
+      "paragraphs": 3
+    },
+    {
+      "language": "fa",
+      "tag": "fa-IR",
+      "documents": 1,
+      "codePoints": 541,
+      "graphemes": 531,
+      "paragraphs": 3
+    },
+    {
+      "language": "fa",
+      "tag": "fa-AF",
+      "documents": 1,
+      "codePoints": 527,
+      "graphemes": 517,
+      "paragraphs": 3
+    },
+    {
+      "language": "id",
+      "tag": "id-ID",
+      "documents": 1,
+      "codePoints": 625,
+      "graphemes": 625,
+      "paragraphs": 3
+    },
+    {
+      "language": "vi",
+      "tag": "vi-VN",
+      "documents": 1,
+      "codePoints": 553,
+      "graphemes": 553,
+      "paragraphs": 3
+    },
+    {
+      "language": "el",
+      "tag": "el-GR",
+      "documents": 1,
+      "codePoints": 627,
+      "graphemes": 627,
+      "paragraphs": 3
+    },
+    {
+      "language": "el",
+      "tag": "el-CY",
+      "documents": 1,
+      "codePoints": 624,
+      "graphemes": 624,
+      "paragraphs": 3
+    },
+    {
+      "language": "he",
+      "tag": "he-IL",
+      "documents": 1,
+      "codePoints": 457,
+      "graphemes": 457,
+      "paragraphs": 3
+    },
+    {
+      "language": "uk",
+      "tag": "uk-UA",
+      "documents": 1,
+      "codePoints": 577,
+      "graphemes": 577,
+      "paragraphs": 3
+    },
+    {
+      "language": "ro",
+      "tag": "ro-RO",
+      "documents": 1,
+      "codePoints": 596,
+      "graphemes": 596,
+      "paragraphs": 3
+    },
+    {
+      "language": "ro",
+      "tag": "ro-MD",
+      "documents": 1,
+      "codePoints": 580,
+      "graphemes": 580,
+      "paragraphs": 3
+    },
+    {
+      "language": "cs",
+      "tag": "cs-CZ",
+      "documents": 1,
+      "codePoints": 554,
+      "graphemes": 554,
+      "paragraphs": 3
+    },
+    {
+      "language": "th",
+      "tag": "th-TH",
+      "documents": 1,
+      "codePoints": 474,
+      "graphemes": 360,
+      "paragraphs": 3
+    },
+    {
+      "language": "da",
+      "tag": "da-DK",
+      "documents": 1,
+      "codePoints": 602,
+      "graphemes": 602,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "no-NO",
+      "documents": 1,
+      "codePoints": 562,
+      "graphemes": 562,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "nb",
+      "documents": 1,
+      "codePoints": 571,
+      "graphemes": 571,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "nb-NO",
+      "documents": 1,
+      "codePoints": 581,
+      "graphemes": 581,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "nn",
+      "documents": 1,
+      "codePoints": 570,
+      "graphemes": 570,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "tag": "nn-NO",
+      "documents": 1,
+      "codePoints": 568,
+      "graphemes": 568,
+      "paragraphs": 3
+    },
+    {
+      "language": "ta",
+      "tag": "ta-IN",
+      "documents": 1,
+      "codePoints": 650,
+      "graphemes": 424,
+      "paragraphs": 3
+    },
+    {
+      "language": "ta",
+      "tag": "ta-LK",
+      "documents": 1,
+      "codePoints": 626,
+      "graphemes": 397,
+      "paragraphs": 3
+    },
+    {
+      "language": "ta",
+      "tag": "ta-SG",
+      "documents": 1,
+      "codePoints": 593,
+      "graphemes": 378,
+      "paragraphs": 3
+    }
+  ],
+  "acquisition": {
+    "status": "acquireSourceText-validated-in-CI-unit-tests",
+    "workflowRunId": 47051966096,
+    "completeDocuments": 97,
+    "partialDocuments": 0,
+    "priorDocumentsDeduplicated": 2862,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 55740,
+    "graphemes": 53271,
+    "textUnits": 18228,
+    "unresolvedGraphemes": 2274,
+    "unresolvedByLanguage": {
+      "zh": 1366,
+      "ja": 340,
+      "th": 568
+    },
+    "fullArea2Suite": {
+      "status": "success",
+      "workflowRunId": 47052287520,
+      "tests": 1110,
+      "passed": 1110,
+      "failed": 0
+    }
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceIdsIncluded": false,
+    "documentIdsIncluded": false,
+    "textHashesIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "cjkMiner": {
+    "status": "DATA-105-regression-test-passed",
+    "sourceDocuments": 412,
+    "documentsByLanguage": {
+      "zh": 282,
+      "ja": 65,
+      "th": 65
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  },
+  "crossAreaSuite": {
+    "status": "success",
+    "workflowRunId": 47052287547,
+    "areas": [
+      "1",
+      "2",
+      "3"
+    ],
+    "area3Tests": 2303,
+    "area3Passed": 2303,
+    "area3Failed": 0,
+    "crossAreaIntegrationTests": 16,
+    "crossAreaIntegrationPassed": 16
+  },
+  "latestCommitVerification": {
+    "status": "in-progress",
+    "area23RunId": 47052547768,
+    "crossAreaRunId": 47052547685
+  }
+}

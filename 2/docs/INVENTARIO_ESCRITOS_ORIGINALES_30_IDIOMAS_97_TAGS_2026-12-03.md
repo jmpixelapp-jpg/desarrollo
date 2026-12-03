@@ -4,7 +4,7 @@
 
 ## Resultado acumulado
 
-El repositorio contiene **2.862 escritos originales únicos del proyecto** entre DATA-30 y sus suplementos versionados DATA-92 a DATA-104. El inventario principal DATA-30 permanece separado en 1.940 documentos; los 922 documentos suplementarios no se fusionan ni alteran gates.
+El repositorio contiene **2.959 escritos originales únicos del proyecto** entre DATA-30 y sus suplementos versionados DATA-92 a DATA-105. El inventario principal DATA-30 permanece separado en 1.940 documentos; los 1.019 documentos suplementarios no se fusionan ni alteran gates.
 
 | Fuente | Escritos | Cobertura |
 |---|---:|---|
@@ -15,17 +15,18 @@ El repositorio contiene **2.862 escritos originales únicos del proyecto** entre
 | DATA-102 | 10 | ocho tags zh, ja-JP y th-TH |
 | DATA-103 | 30 | uno por idioma base |
 | DATA-104 | 67 | uno por cada tag regional no base |
-| **Total** | **2.862** | **30 idiomas / 97 tags** |
+| DATA-105 | 97 | uno por cada tag objetivo: 30 base + 67 regionales |
+| **Total** | **2.959** | **30 idiomas / 97 tags** |
 
 ## Recuento por tipo de tag
 
 | Clase | Tags | Escritos por tag | Total |
 |---|---:|---:|---:|
-| Base no CJK | 27 | 30 | 810 |
-| Base CJK (zh, ja, th) | 3 | 33 | 99 |
-| Regional no CJK | 57 | 29 | 1.653 |
-| Regional CJK | 10 | 30 | 300 |
-| **Total** | **97** | **29–33** | **2.862** |
+| Base no CJK | 27 | 31 | 837 |
+| Base CJK (zh, ja, th) | 3 | 34 | 102 |
+| Regional no CJK | 57 | 30 | 1.710 |
+| Regional CJK | 10 | 31 | 310 |
+| **Total** | **97** | **30–34** | **2.959** |
 
 ## Alcance y límites
 

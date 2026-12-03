@@ -600,3 +600,33 @@ test("does not split on a coordinator unless listed predicates occur on both sid
  assert.equal(r.propositionCandidates[0].status,"candidate");
  assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene y quizá mañana");
 });
+
+
+test("segments English, Spanish, Portuguese and French adversative coordination",()=>{
+ const cases=[
+  ["Nora works but Omar reads.","en",["Nora works","Omar reads"]],
+  ["Ana viene pero Pedro trabaja.","es",["Ana viene","Pedro trabaja"]],
+  ["João chega mas Maria trabalha.","pt",["João chega","Maria trabalha"]],
+  ["Elle vient mais Marie travaille.","fr",["Elle vient","Marie travaille"]]
+ ];
+ for(const [text,language,expected] of cases){
+  const r=interpretMultilingualText(snap(text,language));
+  assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),expected,text);
+  assert.deepEqual(r.propositionCandidates.map(x=>x.status),expected.map(()=>"candidate"),text);
+  for(const p of r.propositionCandidates){
+   assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),p.sentenceEvidence.excerpt,text);
+   assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),p.predicateEvidence.excerpt,text);
+  }
+ }
+});
+
+test("segments three coordinated clauses in order and preserves clause-local negation",()=>{
+ const text="Ana no viene y Pedro trabaja pero Luis llega.";
+ const r=interpretMultilingualText(snap(text,"es"));
+ assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),["Ana no viene","Pedro trabaja","Luis llega"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.polarity),["negative","unresolved","unresolved"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.predicateEvidence.excerpt),["viene","trabaja","llega"]);
+ assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
+ assert.equal("negationEvidence" in r.propositionCandidates[1],false);
+ assert.equal("negationEvidence" in r.propositionCandidates[2],false);
+});

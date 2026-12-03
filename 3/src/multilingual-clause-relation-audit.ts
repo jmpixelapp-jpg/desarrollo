@@ -1,4 +1,5 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {scanMultilingualConnectiveCandidates,type ConnectiveCandidateKind} from "./multilingual-connective-candidates.js";
 import {auditMultilingualPredicateFrames,type PredicateFrameAnnotation} from "./multilingual-predicate-frame-audit.js";
 
 export const MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION="0.1.0" as const;
@@ -11,6 +12,8 @@ export interface ClauseRelationAnnotation {
 export interface ClauseRelationFinding extends ClauseRelationAnnotation {
  readonly headPredicateEvidence:TextEvidence;readonly dependentPredicateEvidence:TextEvidence;
  readonly connectiveEvidenceStatus:"not-supplied"|"verified";
+ readonly connectiveCandidateStatus:"not-supplied"|"exact-lexical-candidate"|"overlapping-lexical-candidate"|"no-lexical-candidate";
+ readonly connectiveCandidateKinds:readonly ConnectiveCandidateKind[];
 }
 export interface MultilingualClauseRelationReport {
  readonly version:typeof MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION;readonly projectId:string;readonly documentId:string;
@@ -34,6 +37,7 @@ export function auditMultilingualClauseRelations(input:{
  auditMultilingualPredicateFrames({snapshots:[s],annotations:frames});
  const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
  if(frameMap.size!==frames.length)throw new TypeError("Cada proposición debe tener un marco único.");
+ const connectiveCandidates=s.language==="und"?[]:scanMultilingualConnectiveCandidates(s).candidates;
  const ids=new Set<string>(),findings:ClauseRelationFinding[]=[];
  const counts={coordination:0,subordination:0,relative:0,complement:0,adverbial:0,conditional:0,causal:0,temporal:0,concessive:0,purpose:0,other:0};
  let syntheticRelations=0,humanAuthoredRelations=0;
@@ -53,10 +57,17 @@ export function auditMultilingualClauseRelations(input:{
   const relationType=r.relationType as ClauseRelationType;
   counts[relationType]++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
+  const relatedCandidates=r.connectiveEvidence?connectiveCandidates.filter(candidate=>
+   candidate.evidence.start<r.connectiveEvidence!.end&&candidate.evidence.end>r.connectiveEvidence!.start):[];
+  const exactCandidates=r.connectiveEvidence?relatedCandidates.filter(candidate=>
+   candidate.evidence.start===r.connectiveEvidence!.start&&candidate.evidence.end===r.connectiveEvidence!.end):[];
+  const candidateKinds=[...new Set((exactCandidates.length?exactCandidates:relatedCandidates).map(candidate=>candidate.kind))].sort();
+  const connectiveCandidateStatus=!r.connectiveEvidence?"not-supplied":exactCandidates.length?"exact-lexical-candidate":relatedCandidates.length?"overlapping-lexical-candidate":"no-lexical-candidate";
   findings.push(Object.freeze({...r,headPredicateEvidence:Object.freeze({...head.predicateEvidence}),
    dependentPredicateEvidence:Object.freeze({...dependent.predicateEvidence}),
    ...(r.connectiveEvidence?{connectiveEvidence:Object.freeze({...r.connectiveEvidence})}:{}),
-   relationEvidence:Object.freeze({...r.relationEvidence}),connectiveEvidenceStatus:r.connectiveEvidence?"verified":"not-supplied"}));
+   relationEvidence:Object.freeze({...r.relationEvidence}),connectiveEvidenceStatus:r.connectiveEvidence?"verified":"not-supplied",
+   connectiveCandidateStatus,connectiveCandidateKinds:Object.freeze(candidateKinds)}));
  }
  return Object.freeze({version:MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,
   revision:s.revision,language:s.language,relations:Object.freeze(findings),
@@ -65,6 +76,8 @@ export function auditMultilingualClauseRelations(input:{
    "headPropositionId y dependentPropositionId conservan la dirección anotada, sin afirmar jerarquía universal entre idiomas.",
    "Coordinación, subordinación, relativas y relaciones adverbiales se registran como etiquetas; no se infieren por conectores aislados.",
    "La evidencia exacta verifica fragmentos y revisión, no la corrección del análisis gramatical.",
+   "La coincidencia del conector anotado con un candidato léxico solo verifica forma y offsets; no valida la etiqueta de relación ni la lectura contextual.",
+   "Las categorías léxicas ambiguas se conservan en connectiveCandidateKinds; una ausencia del inventario no invalida una anotación humana.",
    "No se deducen causalidad, temporalidad, condición, propósito ni concesión del significado del conector; esas etiquetas requieren anotación.",
    "Este módulo no resuelve alcance, correferencia, elipsis, estructura discursiva ni ciclos entre proposiciones.",
    "Los fixtures sintéticos no son corpus humano ni validación lingüística de los 30 idiomas."])});

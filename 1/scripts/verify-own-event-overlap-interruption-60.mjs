@@ -132,4 +132,4 @@ function main() {
   process.stdout.write("PASS event overlap/interruption: 60 rows; 30/30 languages; 30 simultaneous overlaps; 30 ongoing-event interruptions; UTF-16/provenance checks passed.\n");
 }
 
-if (process.argv[1] && new URL("file://" + process.argv[1]).href === import.meta.url) main();
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) main();

@@ -1100,7 +1100,7 @@ test("RUNTIME-30 rejects invalid, duplicate and out-of-range per-block language 
 });
 
 test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed document", () => {
-  const text = samples.map(sample => sample.text).join("\\n\\n");
+  const text = samples.map(sample => sample.text).join("\n\n");
   const overrides = samples
     .map((sample, blockIndex) => ({ blockIndex, languageTag: sample.tag }))
     .filter(item => item.languageTag !== "en");

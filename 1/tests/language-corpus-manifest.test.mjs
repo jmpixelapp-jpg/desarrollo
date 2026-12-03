@@ -408,3 +408,25 @@ test("rejects C1 Unicode control characters in language corpus manifest labels",
   ]));
   assert.equal(result.status, "rejected");
 });
+
+test("treats identical offsets in different source revisions as separate coordinate spaces",()=>{
+ const revisionOne=record({
+  recordId:"revision-one",
+  sourceRevision:1,
+  sourceStartUtf16:12,
+  textLengthUtf16:20,
+  contentSha256:"a".repeat(64),
+  canonicalTextSha256:"c".repeat(64)
+ });
+ const revisionTwo=record({
+  recordId:"revision-two",
+  sourceRevision:2,
+  sourceStartUtf16:12,
+  textLengthUtf16:20,
+  contentSha256:"b".repeat(64),
+  canonicalTextSha256:"d".repeat(64)
+ });
+ const result=validateLanguageCorpusManifest(manifest([revisionOne,revisionTwo]));
+ assert.equal(result.status,"valid");
+ assert.equal(result.summary.recordCount,2);
+});

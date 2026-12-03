@@ -187,7 +187,12 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
       if (response.ok) return await response.json();
       const retryable = response.status === 429 || response.status >= 500;
       const error = new Error("Tatoeba API respondió HTTP " + response.status + ".");
-      if (!retryable || attempt === 3) throw error;
+      if (!retryable) throw error;
+      if (attempt === 3) {
+        if (retryBudget) retryBudget.blocked = true;
+        error.code = "upstream-retries-exhausted";
+        throw error;
+      }
       const retryAfterHeader = response.headers?.get?.("retry-after");
       const retryAfterSeconds = Number(retryAfterHeader);
       const retryAfterDate = Date.parse(retryAfterHeader ?? "");
@@ -201,7 +206,7 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
       if (retryAfterMs > remainingBudget) {
         if (retryBudget) retryBudget.blocked = true;
         const boundedError = new Error(
-          "Tatoeba indicó una espera de " + retryAfterMs +
+          "Tatoeba indicó Retry-After/espera de " + retryAfterMs +
           " ms, superior al presupuesto total restante de " + remainingBudget +
           " ms (máximo por adquisición: " + MAX_TOTAL_RETRY_DELAY_MS +
           " ms); se detiene la adquisición para respetar el límite del proveedor."
@@ -220,7 +225,10 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
       if (error?.code === "retry-budget-exceeded") throw error;
       if (error?.name === "TimeoutError" || error?.name === "AbortError") {
         if (attempt >= 1) {
-          throw new Error("Tatoeba API superó el límite de espera de " + requestTimeoutMs + " ms.");
+          if (retryBudget) retryBudget.blocked = true;
+          const timeoutError = new Error("Tatoeba API superó el límite de espera de " + requestTimeoutMs + " ms; se detienen nuevas consultas para evitar agotar el tiempo de ejecución.");
+          timeoutError.code = "upstream-timeout";
+          throw timeoutError;
         }
         const retryDelayMs = Math.max(delayMs, 250);
         if (retryDelayMs > (retryBudget?.remainingMs ?? 0)) {
@@ -242,6 +250,7 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
       const httpCode = Number(httpCodeText);
       const nonRetryableClientError = Number.isInteger(httpCode) && httpCode >= 400 && httpCode < 500 && httpCode !== 429;
       if (attempt === 3 || nonRetryableClientError) {
+        if (attempt === 3 && retryBudget) retryBudget.blocked = true;
         throw error;
       }
       const retryDelayMs = Math.max(delayMs, 500 * (attempt + 1));

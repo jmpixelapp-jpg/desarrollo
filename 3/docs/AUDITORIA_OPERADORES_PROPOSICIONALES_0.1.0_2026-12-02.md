@@ -60,3 +60,8 @@ Los detectores de candidatos de negación y modalidad comparten ahora el conjunt
 ### Correcciones del inventario superficial de conectores (COMPRENSIÓN-30)
 
 Se sustituyó en el inventario chino la plantilla literal `在…之后` por formas observables independientes (`之后`, `以后`), porque el escáner busca cadenas literales y no expande puntos suspensivos como comodines. En japonés se retiró una forma árabe accidental del grupo concesivo y se incorporaron formas japonesas (`けれど`, `にもかかわらず`). Las pruebas verifican coincidencias exactas y la categoría de candidato. Estas correcciones mejoran dos entradas concretas; no validan el inventario completo ni asignan relaciones semánticas.
+
+
+### Revisión de categorías y límites morfológicos del inventario
+
+Se reclasificó el conector inglés `so that` como candidato de propósito, en lugar de asignarlo por defecto a causalidad. En determinados contextos puede expresar resultado; la etiqueta sigue siendo una hipótesis léxica y no una decisión semántica. También se retiraron del escáner superficial los sufijos coreanos y turcos escritos con guion (`-면`, `-지만`, `-se`, `-sa`, entre otros): al estar normalmente ligados a la palabra, el patrón de límites léxicos no los detecta correctamente como formas independientes. Su análisis requiere segmentación morfológica y permanece fuera del alcance de este escáner. Se añadieron pruebas para fijar estos límites.

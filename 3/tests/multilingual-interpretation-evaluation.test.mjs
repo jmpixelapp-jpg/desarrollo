@@ -451,3 +451,18 @@ test("rejects duplicate reviewer references inside a gold annotation", () => {
   }), /Gold inválido/u);
 });
 
+test("rejects unknown runtime prediction statuses instead of silently omitting them from metrics", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-unknown-status")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-unknown-status", "es-unknown-status", {
+      status: "not-a-real-status"
+    })],
+    units: [{
+      recordId: "es-unknown-status", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Predicción inválida/u);
+});
+

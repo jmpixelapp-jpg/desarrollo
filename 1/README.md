@@ -1,5 +1,10 @@
 ## Autorización vigente para corpus externos de entrenamiento — 2026-12-02
 
+## DATA-155/156 — adquisición externa de entrenamiento (2026-12-03)
+
+Se activaron dos comprobaciones específicas: [DATA-155, Tatoeba hasta 4.000 registros por idioma](docs/DATA_155_TATOEBA_30X4000_LIVE_RUN.md) y [DATA-156, descubrimiento del catálogo Common Voice 27.0 CC0](docs/DATA_156_COMMON_VOICE_LIVE_CATALOG_DISCOVERY.md). La ejecución Tatoeba usa almacenamiento temporal de CI y no produce una copia persistente local; Common Voice consulta solo metadatos y no descarga archivos. Los contadores se actualizarán únicamente con resultados observados. Ningún candidato de catálogo se cuenta como corpus adquirido, importado, auditado o entrenado.
+
+
 Se permite corpus lingüístico externo exclusivamente para entrenamiento del proyecto, con verificación de fuente/licencia/procedencia y almacenamiento privado. No se permite incorporar código, bibliotecas, pesos preentrenados ni servicios de terceros. Los datasets Common Voice no se descargan/republican desde Git; sus identificadores de hablante, audio, rutas y demografía se descartan. Catálogo de disponibilidad no equivale a descarga ni entrenamiento. Política: [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md). Catálogo y evidencia: [auditoría Common Voice 27.0](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md).
 
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas

@@ -2209,3 +2209,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - El workflow del Área 3 ahora compila las áreas 1 y 2 antes de ejecutar test:cross-area; esto satisface las dependencias de los tres tests de integración que importan artefactos upstream en 1/dist e 2/dist.
 - El paquete del Área 2 declara TypeScript como dependencia de desarrollo local para que su build sea reproducible en CI sin depender de herramientas globales.
+
+### 2026-12-03 — reconciliación de inventario DATA-30 en integración 1→2→3
+
+- Las dos fallas restantes de integración cruzada tenían una expectativa obsoleta de 1.940 documentos/20 por tag. El registro real del Área 2 declara DATA-74 con 1.649 documentos, 17 por tag, 510 base y 1.139 regionales.
+- Se actualizó la prueba para contrastar con los valores canónicos del registro y se documentó la tercera carta por tag en DATA-74. No se modificaron textos ni metadatos del corpus para forzar un conteo.

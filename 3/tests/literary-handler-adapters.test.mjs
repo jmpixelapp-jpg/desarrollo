@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createLiteraryOperationExecutor,
-  createSnapshotLiteraryHandlerRegistry
+  createSnapshotLiteraryHandlerRegistry,
+  getSnapshotLiteraryHandlerCoverage,
+  LITERARY_OPERATION_IDS
 } from "../dist/index.js";
 
 const request = (overrides = {}) => ({
@@ -1653,4 +1655,17 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   );
   assert.equal(rejected.status,"failed");
   assert.match(rejected.error.message,/documentId no solicitado/u);
+});
+
+test("reports implemented and pending handlers against the canonical operation catalog",()=>{
+ const report=getSnapshotLiteraryHandlerCoverage();
+ const registry=createSnapshotLiteraryHandlerRegistry();
+ assert.equal(report.totalOperationCount,LITERARY_OPERATION_IDS.length);
+ assert.equal(report.implementedOperationCount,Object.keys(registry).length);
+ assert.equal(report.pendingOperationCount,report.totalOperationCount-report.implementedOperationCount);
+ assert.deepEqual(report.implementedOperationIds,Object.keys(registry));
+ assert.deepEqual([...report.implementedOperationIds,...report.pendingOperationIds].sort(),[...LITERARY_OPERATION_IDS].sort());
+ assert.ok(Object.isFrozen(report));
+ assert.ok(Object.isFrozen(report.implementedOperationIds));
+ assert.ok(Object.isFrozen(report.pendingOperationIds));
 });

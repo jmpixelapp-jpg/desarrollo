@@ -15,3 +15,13 @@ test("propagates identity conflict from the reference context",()=>{const r=buil
 test("rejects reports from different projects",()=>{assert.throws(()=>buildNarrativeReferenceChainContext({referenceContext:context(),indirectContinuity:indirect([],"other")}),/mismo proyecto/u);});
 test("rejects duplicate claim IDs",()=>{assert.throws(()=>buildNarrativeReferenceChainContext({referenceContext:context(),indirectContinuity:indirect([claim(),claim()])}),/duplicada/u);});
 test("retains endpoint evidence and does not infer additional links",()=>{const r=buildNarrativeReferenceChainContext({referenceContext:context(),indirectContinuity:indirect()});assert.equal(r.items[0].linkedIndirectClaims[0].sourceEvidence.excerpt,"Ana");assert.equal(r.items[0].linkedIndirectClaims[0].targetEvidence.excerpt,"Luis");assert.equal(r.counts.linkedClaims,1);assert.equal(r.items[0].resolutionStatus,"not-confirmed");});
+
+test("indexes a large set of indirect claims across many independent reference contexts",()=>{
+ const size=1200,base=context().items[0];
+ const referenceItems=Array.from({length:size},(_,i)=>({...base,findingId:"finding-"+i,candidateEntityId:"entity-"+i}));
+ const claims=Array.from({length:size},(_,i)=>claim({claimId:"claim-"+i,source:{...claim().source,entityId:"entity-"+i},target:{...claim().target,entityId:"related-"+i}}));
+ const report=buildNarrativeReferenceChainContext({referenceContext:context({items:referenceItems}),indirectContinuity:indirect(claims)});
+ assert.equal(report.counts.referenceContexts,size);
+ assert.equal(report.counts.linkedClaims,size);
+ assert.ok(report.items.every(item=>item.linkedIndirectClaims.length===1));
+});

@@ -24,6 +24,13 @@ function normalize(c:NarrativeReferenceChainLinkedClaim):NormalizedClaim {
  const matchedIsSource=c.matchedEndpoint==="source";
  return {claim:c,sourceId:matchedIsSource?c.matchedEntityId:c.relatedEndpoint.entityId,targetId:matchedIsSource?c.relatedEndpoint.entityId:c.matchedEntityId,sourceDocumentId:matchedIsSource?c.matchedDocumentId:c.relatedEndpoint.documentId,targetDocumentId:matchedIsSource?c.relatedEndpoint.documentId:c.matchedDocumentId,sourceContinuityStatus:matchedIsSource?c.matchedContinuityStatus:c.relatedEndpoint.continuityStatus,targetContinuityStatus:matchedIsSource?c.relatedEndpoint.continuityStatus:c.matchedContinuityStatus};
 }
+function validateLinkedClaim(raw:NarrativeReferenceChainLinkedClaim,projectId:string):void {
+ if(!raw||typeof raw.claimId!=="string"||!raw.claimId.trim()||raw.resolutionStatus!=="not-confirmed"||raw.evidencePairVerified!==true||!["source","target"].includes(raw.matchedEndpoint)||!["supported","ambiguous"].includes(raw.annotationStatus)||!raw.relatedEndpoint||!raw.sourceEvidence||!raw.targetEvidence)throw new TypeError("Afirmación enlazada inválida.");
+ const source=raw.matchedEndpoint==="source"?{id:raw.matchedEntityId,documentId:raw.matchedDocumentId,revision:undefined as number|undefined}:{id:raw.relatedEndpoint.entityId,documentId:raw.relatedEndpoint.documentId,revision:raw.relatedEndpoint.revision};
+ const target=raw.matchedEndpoint==="target"?{id:raw.matchedEntityId,documentId:raw.matchedDocumentId,revision:undefined as number|undefined}:{id:raw.relatedEndpoint.entityId,documentId:raw.relatedEndpoint.documentId,revision:raw.relatedEndpoint.revision};
+ const validEvidence=(e:typeof raw.sourceEvidence,documentId:string,revision?:number)=>e.projectId===projectId&&e.documentId===documentId&&(revision===undefined||e.revision===revision)&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
+ if(!source.id||!target.id||source.id===target.id||!validEvidence(raw.sourceEvidence,source.documentId,source.revision)||!validEvidence(raw.targetEvidence,target.documentId,target.revision)||raw.evidenceDocumentRelation!==(source.documentId===target.documentId?"same-document":"cross-document"))throw new TypeError("La evidencia de extremos no coincide con el proyecto o los documentos declarados.");
+}
 function signature(c:NormalizedClaim):string {
  return JSON.stringify([c.sourceId,c.targetId,c.sourceDocumentId,c.targetDocumentId,c.claim.relationKind,c.claim.annotationStatus,c.sourceContinuityStatus,c.targetContinuityStatus,c.claim.relatedEndpoint.scopedCharacterId,c.claim.relatedEndpoint.continuityGroupId]);
 }
@@ -38,9 +45,9 @@ export function compareNarrativeReferenceRelations(input:{readonly chains:Narrat
  for(const item of report.items){
   if(!item||item.resolutionStatus!=="not-confirmed"||!Array.isArray(item.linkedIndirectClaims))throw new TypeError("Contexto de cadena inválido.");
   for(const raw of item.linkedIndirectClaims){
-   if(!raw||typeof raw.claimId!=="string"||!raw.claimId.trim()||raw.resolutionStatus!=="not-confirmed"||raw.evidencePairVerified!==true||!["source","target"].includes(raw.matchedEndpoint)||!["supported","ambiguous"].includes(raw.annotationStatus))throw new TypeError("Afirmación enlazada inválida.");
+   validateLinkedClaim(raw,report.projectId);
    const current=normalize(raw),previous=unique.get(raw.claimId);
-   if(previous&&signature(previous)!==signature(current))throw new RangeError("Un claimId aparece con anotaciones o extremos incompatibles.");
+   if(previous&&(signature(previous)!==signature(current)||JSON.stringify(previous.claim)!==JSON.stringify(raw)))throw new RangeError("Un claimId aparece con evidencia, anotaciones o extremos incompatibles.");
    unique.set(raw.claimId,current);
   }
  }

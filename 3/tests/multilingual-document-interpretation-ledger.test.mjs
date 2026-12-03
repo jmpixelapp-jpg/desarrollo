@@ -8,8 +8,8 @@ const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{pro
 const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
  entities:{version:"0.1.1",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
  propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[proposition],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
- eventParticipants:{version:"0.3.1",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0}},
- concordance:{version:"0.3.1",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0}}});
+ eventParticipants:{version:"0.3.1",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0,ambiguousLinks:0}},
+ concordance:{version:"0.3.1",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0,syntheticConcordances:0,humanAuthoredConcordances:0}}});
 test("assembles one proposition with its entity mention",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions.length,1);assert.equal(r.propositions[0].entityMentions.length,1);});
 test("preserves clause graph roots and cycles",()=>{const x=input();x.clauseGraph.roots=["prop1"];x.clauseGraph.cycles=[{propositionIds:["prop1"],relationIds:["r1"],status:"structural-cycle-review-only"}];const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.graph.cycles.length,1);});
 test("rejects reports from another revision",()=>{const x=input();x.entities.revision=2;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});

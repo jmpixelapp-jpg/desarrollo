@@ -164,7 +164,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  const sentenceKey=(start:number,end:number)=>start+":"+end;
  const candidatesBySentence=new Map<string,PredicateCandidateFinding[]>();
  const modalsBySentence=new Map<string,ModalConstructionFinding[]>();
- const supportedNegationBySentence=new Map<string,TextInterpretationFinding>();
+ const supportedNegationsBySentence=new Map<string,TextInterpretationFinding[]>();
  for(const candidate of predicateCandidates){
   const key=sentenceKey(candidate.sentenceEvidence.start,candidate.sentenceEvidence.end);
   const group=candidatesBySentence.get(key)??[];group.push(candidate);candidatesBySentence.set(key,group);
@@ -174,7 +174,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const group=modalsBySentence.get(key)??[];group.push(modal);modalsBySentence.set(key,group);
  }
  for(const finding of findings){
-  if(finding.status==="supported")supportedNegationBySentence.set(sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end),finding);
+  if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
  }
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
@@ -188,7 +188,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;
   if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
   const ambiguous=!selected;
-  const linkedNegation=selected?supportedNegationBySentence.get(key):undefined;
+  const sentenceNegations=supportedNegationsBySentence.get(key)??[];
+  const linkedNegation=selected&&sentenceNegations.length===1?sentenceNegations[0]:undefined;
+  const multipleNegations=!!selected&&sentenceNegations.length>1;
   const linkedModal=selected&&sentenceModals.length===1?sentenceModals[0]:undefined;
   const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;
   propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,
@@ -196,9 +198,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    predicateKind:selected?.kind??"unresolved",polarity:linkedNegation?"negative":"unresolved",
    ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),
    ...(linkedModal?{modalityEvidence:linkedModal.modalityEvidence}:{}),
-   modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous?"ambiguous":"candidate",
-   ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
-   explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
+   modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous||multipleNegations?"ambiguous":"candidate",
+   ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
+   explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":multipleNegations?"Se detectaron varias pistas negativas compatibles en la misma oración; podrían tener alcances distintos o formar una construcción de concordancia/doble negación, por lo que no se selecciona una sola evidencia ni se calcula polaridad.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
    unresolvedRoles:Object.freeze(["subject","agent","patient","object"]),
    limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas y homografías pueden requerir análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
  }

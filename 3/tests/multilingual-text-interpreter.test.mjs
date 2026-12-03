@@ -221,7 +221,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.22.0");
+ assert.equal(r.version,"0.23.1");
  assert.equal(r.coverage,"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{

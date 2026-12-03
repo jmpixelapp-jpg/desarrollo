@@ -42,9 +42,9 @@
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
 
-## DATA-112 — auditoría por tag en rama aislada
+## DATA-112 — auditoría de adquisición por tag integrada
 
-La rama `area2/data112-per-tag-acquisition-audit` añade métricas de adquisición por cada uno de los 97 tags al auditor global y una prueba de regresión. Está pendiente de CI y revisión; todavía no forma parte de `main`.
+DATA-112 está integrado en `main` mediante PR #110 (`747cbfa`). El auditor publica una fila para cada uno de los 97 tags, con estados completos/parciales, métricas de texto y discrepancias de escritura/dirección. CI: Área 2→3 #47152544617 y transversal #47152544658, ambos `success`. La prueba utiliza una fixture controlada; queda ejecutar el auditor global sobre el inventario para generar el desglose real por tag.
 
 ## Estado operativo — adquisición de 30 idiomas y brechas abiertas (3 de diciembre de 2026)
 

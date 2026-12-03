@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, stat, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -182,6 +183,22 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(manifestPreparationCalls, 0);
     assert.equal(recordConsumptionCalls, 0);
     assert.equal(acquisitionCalls, callsAfterInitialAcquisition);
+
+    const cliScript = fileURLToPath(new URL(
+      "../scripts/prepare-private-external-training-data.mjs",
+      import.meta.url
+    ));
+    const cliPreflight = spawnSync(process.execPath, [
+      cliScript,
+      "--reuse-existing-tatoeba",
+      "--preflight-reuse-only",
+      "--output-root=" + outputRoot
+    ], { encoding: "utf8" });
+    assert.equal(cliPreflight.status, 0, cliPreflight.stderr);
+    const cliResult = JSON.parse(cliPreflight.stdout);
+    assert.equal(cliResult.status, "reuse-preflight-passed");
+    assert.equal(cliResult.corpusFilesModified, false);
+    assert.equal(cliResult.outputDirectoriesCreated, false);
 
     const reused = await preparePrivateExternalTrainingData(reuseOptions, {
       capturedAt,

@@ -21,3 +21,8 @@ No declarar interpretación completada a partir de código compilado, fixtures n
 ## Directiva vigente del propietario — objetivo de cierre 2026-12-03
 
 El propietario ha ordenado priorizar el desarrollo directo y terminar COMPRENSIÓN-30 hoy. La ejecución debe concentrarse en interpretación funcional de escritos completos, integración y pruebas; no en planes o cambios periféricos. La instrucción operativa completa está al inicio de `PLAN_DE_TRABAJO.md`. Esta fecha objetivo no permite falsear el estado: la aceptación integral requiere evidencia válida, pruebas ejecutadas y cobertura real; los bloqueos externos se reportarán de forma explícita.
+
+
+## Actualización de interpretación textual — 2026-12-03
+
+La vertical inicial español/portugués ahora produce candidatos de proposición a nivel de oración y enlaza evidencia local de predicado, negación y modalidad. Las estructuras con varios candidatos verbales se marcan ambiguas; no se inventan roles semánticos. Esta capacidad es experimental y de inventario limitado, con pruebas sintéticas aún pendientes de ejecución/CI. No representa cobertura completa de los 30 idiomas.

@@ -63,3 +63,36 @@ La inspección del informe y del código detectó que el script de análisis de 
 - El resultado previo (9/90 muestras, 3 idiomas) sigue siendo la evidencia del run anterior, no se presenta como resultado de esta corrección.
 - La nueva cifra de análisis francés queda pendiente de la ejecución CI disparada por este commit y de la inspección de su artefacto.
 - Esta ampliación solo aprovecha las reglas francesas explícitas existentes; no amplía el soporte a los otros 26 idiomas ni convierte las muestras sintéticas en corpus empírico.
+
+
+## Resultado confirmado tras incluir francés — CI run 47071317007
+
+Se inspeccionó el artefacto `own-language-sample-analysis` generado por el commit `62c02751774f3af998f314e0da181110c27f4e69`. Este resultado sustituye las cifras provisionales del run anterior para el análisis actual de borradores:
+
+- 90/90 muestras procesadas superficialmente; 30 idiomas con 3 muestras sintéticas por idioma.
+- 12/90 muestras pasaron por análisis de candidatos en inglés, español, portugués y francés.
+- 30 candidatos predicativos y 21 candidatos de proposición distribuidos en 11 muestras.
+- 3 hallazgos negativos interpretativos; 0 construcciones modales detectadas en este lote.
+- 26 idiomas permanecen en abstención explícita.
+- El lote continúa clasificado como borradores sintéticos no empíricos, no revisados por humanos y sin anotación gold.
+
+Desglose del artefacto por idioma con soporte inicial:
+- Inglés: 10 candidatos predicativos, 6 proposiciones.
+- Español: 9 candidatos predicativos, 6 proposiciones.
+- Portugués: 8 candidatos predicativos, 6 proposiciones.
+- Francés: 3 candidatos predicativos, 3 proposiciones.
+
+## Segunda tanda de implementación — 2026-12-03
+
+Se detectó que `have/has/had` podía contabilizarse como predicado separado delante de participios pasados ingleses inventariados, produciendo ambigüedades espurias en ejemplos como `had stopped` y `had used`. Se añadió una lista cerrada de participios ingleses para evitar duplicar el auxiliar perfecto como candidato léxico, conservando el participio como candidato predicativo y dejando sin resolver el tiempo/aspecto.
+
+- El cambio incrementa el intérprete a versión `0.13.0` y publica un identificador de cobertura actualizado.
+- Se añadieron pruebas para `had stopped`, `had used` y `had a folded map`, para evitar suprimir el uso léxico de `have`.
+- Se actualizó el informe de muestras para que los idiomas soportados y las abstenciones declaradas sean coherentes, y para contabilizar candidatos auxiliares de soporte `do`.
+- La CI de esta tanda está en curso; los commits anteriores que contenían el cambio de motor antes de actualizar la expectativa de una prueba antigua fallaron precisamente por esa expectativa obsoleta. No se declara aprobada la nueva tanda hasta revisar el run del HEAD.
+
+## Integración de corpus y ledger — auditoría de arquitectura
+
+La ruta de admisión de material humano exige referencias de derechos directos, originalidad, privacidad aprobada, verificación independiente de bytes, dos revisiones independientes y autorización registrada en un ledger encadenado con anclaje externo. El adaptador de Área 1 exige el alcance completo de variantes de los 30 idiomas y verifica que el lote incremental no sustituya ese alcance. La importación controlada falla de forma cerrada si faltan bytes, revisiones, autorización o anclaje.
+
+El ledger de interpretación documental de Área 3 compone anotaciones de proposiciones, entidades, participantes y relaciones con evidencia de offsets exactos; explícitamente no genera interpretaciones semánticas ni rellena vacíos. La integración real con corpus empírico requiere superar admisión y producir anotaciones revisadas, no basta con los 90 borradores sintéticos.

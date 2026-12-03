@@ -144,3 +144,31 @@ Se añadió una prueba al pipeline canónico que recorre 30 tags base y sus 67 v
 **CI:** [#46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793), commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`. Typecheck/build de Carpeta 1 **success**; suite completa de Carpeta 1 **success**. El workflow global presenta fallo en typecheck de Carpeta 3; no se declara integración global aprobada.
 
 **Interpretación correcta:** los 97 recorridos prueban resolución técnica exacta de locales en el runtime de CI, no diferencias dialectales ni aceptación lingüística regional. Se emplea una muestra sintética del idioma base para cada tag. RUNTIME-30 sigue abierto; no aumentar aceptación por idioma/variante solo por locale exacto.
+
+## Resultado RUNTIME-30 — API pública y puntuación candidata (2026-12-03)
+
+Se añadió y exportó `processLanguageDocument(input)` desde `src/index.ts`. La operación ejecuta lectura TXT/Markdown con decodificación estricta, mapa byte↔UTF-16, segmentación estructural, modelo canónico, perfil de escritura/dirección por bloque, señales candidatas de puntuación y segmentación de grafema/palabra/oración. El idioma/variante debe declararlo el llamador; no se adivina ni se cambia mediante el script.
+
+**Evidencia Área 1:** [workflow #47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021382), commit probado `0a0298b3a63ee93c3391644cd096205fccea5adb`, **success**.
+- Typecheck/build: PASS.
+- Suite completa de Carpeta 1: **1.852/1.852 PASS**, 0 fallos.
+- Casos del API de documento: 30/30 idiomas base, 90 recorridos de segmentación (30 documentos de fixture × 3 granularidades).
+- Comprobaciones: locale exacto, evidencia de escritura, reconstrucción literal, cobertura, offsets UTF-16, rechazo de locale desconocido, Unicode combinante/emoji, mezcla de scripts, Markdown y tags regionales exactos.
+- Puntuación candidata: 30 políticas de base y 10 pruebas focalizadas; signos específicos chinos/japoneses, árabes/urdu/persas, índicos, griego, español y tailandés, además de spans y límites.
+- Auditoría de los 30 paquetes propios, verificación de muestras y preflight de corpus: PASS.
+
+**Evidencia de integración cruzada:** workflow [#47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369), commit `0a0298b3a63ee93c3391644cd096205fccea5adb`, pendiente de cierre al registrar esta nota; build de las tres áreas y suites 1/2 ya pasaron, la suite 3 sigue activa.
+
+## Interpretación y límites
+
+El resultado anterior significa que el punto de entrada funcional procesa un documento de fixture por cada uno de los 30 idiomas base en CI. Los documentos de CI son sintéticos, no manuscritos humanos aportados por el propietario ni corpus empírico/humano, y no equivalen a aceptación lingüística gold.
+
+Las capas de lectura, estructura, modelo canónico, escritura, offsets y orquestación se ejecutan dentro del código del proyecto. Grafema/palabra/oración siguen dependiendo de `Intl.Segmenter` e ICU/CLDR del host. Las reglas de puntuación son políticas candidatas internas de clasificación de señales, no un parser completo ni normas certificadas. Siguen pendientes reglas propias de separación de palabras y abreviaturas por idioma, cobertura de variantes regionales individual, detección automática, morfología, sintaxis, UBA visual y verificación de paridad Node/navegador/Android WebView/Electron.
+
+**Contadores correctos al corte:**
+- API pública end-to-end probada con fixtures: **30/30 idiomas base**.
+- Recorridos de segmentación comprobados por esa suite: **90/90**.
+- Políticas candidatas de puntuación declaradas/probadas: **30/30 idiomas base**.
+- Suite Área 1: **1.852/1.852 PASS**.
+- Aceptación integral RUNTIME-30: **sigue pendiente**; no convertir el 30/30 de fixtures en 30/30 aceptados.
+

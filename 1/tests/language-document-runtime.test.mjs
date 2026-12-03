@@ -137,6 +137,29 @@ test("RUNTIME-30: conserva separadores numéricos regionales en la API pública"
   }
 });
 
+
+test("RUNTIME-30 variant tags report inherited base-only punctuation rules", () => {
+  for (const sample of [
+    { tag: "de-CH", base: "de", text: "Betrag 1.234,56." },
+    { tag: "fr-CA", base: "fr", text: "Montant 1 234,56." },
+    { tag: "es-MX", base: "es", text: "Total 1.234,56." },
+    { tag: "en-GB", base: "en", text: "Value 1,234.56." },
+    { tag: "pt-BR", base: "pt", text: "Valor 1.234,56." },
+    { tag: "zh-Hant", base: "zh", text: "金額１，２３４．５６。" }
+  ]) {
+    const result = run(sample);
+    assert.equal(result.status, "complete", sample.tag);
+    const punctuation = result.punctuationProfiles[0].analysis;
+    assert.equal(punctuation.language.requestedTag, sample.tag);
+    assert.equal(punctuation.language.baseLanguage, sample.base);
+    assert.equal(punctuation.language.isVariant, true);
+    assert.equal(punctuation.localePolicyScope, "base-language-inherited");
+    assert.equal(punctuation.regionalVariantRulesApplied, false);
+    assert.equal(result.document.text, sample.text);
+    assert.equal(result.source.reconstructionExact, true);
+  }
+});
+
 test("RUNTIME-30 catalog order and public runtime cover precisely all 30 base languages", () => {
   assert.equal(samples.length,30);
   assert.deepEqual(samples.map(s=>s.tag),LANGUAGE_CATALOG.map(item=>item.tag));

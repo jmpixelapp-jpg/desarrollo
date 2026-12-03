@@ -1577,3 +1577,14 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Pruebas nuevas: casos positivo español, ambigüedad inglesa con dos predicados, cita sin atribución, comillas CJK, evidencia manipulada y humo de los 30 perfiles lingüísticos.
 - Commits: módulo inicial `34a790442642aadbf0d2b944fc626f1d46acb5cd`; export y pruebas ampliadas hasta `f192f4f247162f5d21f2a830e722c8d3eff8c54a`.
 - La CI para el HEAD de esta tanda debe consultarse antes de declarar validada la implementación. Los fixtures son sintéticos; no constituyen evaluación humana ni validación lingüística por hablantes.
+
+
+## 2026-12-03 — candidatos de enlace causal entre acontecimientos
+
+- Nuevo módulo `narrative-causal-cue-link-candidates.ts`: recoge conectores marcados como causales por el escáner multilingüe y los relaciona con pares de acontecimientos candidatos textualmente adyacentes.
+- La salida conserva evidencia literal del conector y de ambos eventos. La dirección causal queda explícitamente `not-inferred`; el estado exige revisión semántica.
+- Si no hay dos candidatos de evento en contexto, el conector se conserva como no emparejado; no se fuerza una relación.
+- El módulo exige que snapshot, señales narrativas y conectores coincidan en proyecto, documento, revisión e idioma; valida offsets y fragmentos fuente.
+- Exportado desde `3/src/index.ts`. Pruebas añadidas para par candidato, conector sin contexto de dos eventos y rechazo de informes de revisiones distintas.
+- Commits: `488c19cad65f09d2a3fcd9d77ea4aa3b2663795c` (módulo), `caca3f4d8aa3db79e99f2ea168854c29d5e86f9b` (pruebas), `b41d97613df1b29e25538d8e9c48b1fb387fa5c0` (export).
+- Los pares son candidatos por proximidad, no hechos causales. Validación humana y CI del HEAD final siguen pendientes.

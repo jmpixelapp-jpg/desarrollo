@@ -100,9 +100,10 @@ export async function prepareOriginalFieldStudyCaseNotes30({writeReport=true,rep
      typeof record.text!=="string"||record.text.trim()!==record.text||Array.from(record.text).length<150||
      paragraphs.length!==3||paragraphs.some(paragraph=>paragraph.split(/\r?\n/).length!==1||Array.from(paragraph).length<25))
    fail("esquema, género o estructura de tres párrafos inválida: "+String(record.variantTag));
-  if(typeof record.documentId!=="string"||documentIds.has(record.documentId)||
-     typeof record.sourceId!=="string"||sourceIds.has(record.sourceId))
-   fail("ID ausente o duplicado.");
+  if(typeof record.documentId!=="string"||!record.documentId.trim()||documentIds.has(record.documentId)||
+     typeof record.sourceId!=="string"||!record.sourceId.trim()||sourceIds.has(record.sourceId)||
+     !Number.isSafeInteger(record.revision)||record.revision<1)
+   fail("ID ausente/duplicado o revisión inválida.");
   documentIds.add(record.documentId);sourceIds.add(record.sourceId);
   if(record.authorshipClass!=="assistant-generated-original-project-writing"||
      record.creatorReference!=="assistant:openai-gpt-6"||record.origin!=="project-created"||

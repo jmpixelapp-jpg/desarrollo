@@ -252,7 +252,7 @@ Se incorporó `npm run prepare:and-train:external-profiles --prefix 1 -- --langu
 
 ## DATA-141 — límites de espera del proveedor Tatoeba
 
-Se acotó a 120 segundos el `Retry-After`; una espera superior aborta esa consulta y bloquea manifiesto/entrenamiento, respetando el límite del proveedor sin colgar indefinidamente. Prueba de regresión: `HTTP 429` con `Retry-After: 3600`. Ficha: [DATA-141](docs/DATA_141_TATOEBA_RETRY_AFTER_BOUND.md). CI pendiente.
+Se acotó a 120 segundos el `Retry-After`; una espera superior aborta esa consulta y bloquea manifiesto/entrenamiento, respetando el límite del proveedor sin colgar indefinidamente. Prueba de regresión: `HTTP 429` con `Retry-After: 3600`. Ficha: [DATA-141](docs/DATA_141_TATOEBA_RETRY_AFTER_BOUND.md). CI Área 1 **1.758/1.758 PASS** e integración cruzada **success**.
 
 
 ## Preparación local privada de corpus externos

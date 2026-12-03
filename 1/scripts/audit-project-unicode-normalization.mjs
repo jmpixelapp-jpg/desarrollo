@@ -35,7 +35,7 @@ for (const [index, line] of trainer.split(/\r?\n/u).entries()) {
 }
 if (violations.length) {
   for (const item of violations) process.stderr.write(
-    item.file + ":" + item.line + ": normalización dependiente del host: " + item.text + "\n"
+    item.file + ":" + item.line + ": transformación dependiente del host: " + item.text + "\n"
   );
   process.exitCode = 1;
 } else {

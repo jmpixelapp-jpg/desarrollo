@@ -120,7 +120,7 @@ export interface CanonicalDocumentLanguageSegmentationResult {
     readonly scope: "language-neutral" | "single-locale" | "multiple-locales";
     readonly declaredByCaller: true | false;
   };
-  readonly segmenter: "project-owned" | "ECMAScript Intl.Segmenter" | "project-owned+ECMAScript Intl.Segmenter";
+  readonly segmenter: "project-owned";
   readonly coverage: {
     readonly readingOrderEntries: number;
     readonly terminalTextBlocks: number;
@@ -669,7 +669,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
     })
   );
   const warnings = new Set<string>();
-  const segmenterKinds = new Set<string>();
+  const segmenterKinds = new Set<"project-owned">();
   let processedBlocks = 0;
   let partialBlocks = 0;
   let omittedBlocks = 0;
@@ -792,12 +792,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       omit("segmenter-unavailable", "canonical-language-block-segmenter-unavailable", result.error.code);
       continue;
     }
-    if (result.segmenter === "project-owned+ECMAScript Intl.Segmenter") {
-      segmenterKinds.add("project-owned");
-      segmenterKinds.add("ECMAScript Intl.Segmenter");
-    } else {
-      segmenterKinds.add(result.segmenter);
-    }
+    segmenterKinds.add(result.segmenter);
     const blockWarnings = [...result.warnings];
     for (const warning of blockWarnings) warnings.add(warning);
     for (const piece of result.segments) {
@@ -871,8 +866,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       scope: languageScope,
       declaredByCaller: parsed.languageTag !== undefined || parsed.languageSpans !== undefined
     }),
-    segmenter: segmenterKinds.size > 1 ? "project-owned+ECMAScript Intl.Segmenter" :
-      segmenterKinds.has("project-owned") ? "project-owned" : "ECMAScript Intl.Segmenter",
+    segmenter: "project-owned",
     coverage: Object.freeze({
       readingOrderEntries: parsed.document.readingNodes.length,
       terminalTextBlocks: parsed.document.terminalTextNodes.length,

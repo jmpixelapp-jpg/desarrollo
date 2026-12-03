@@ -138,9 +138,18 @@ export function connectNarrativePronounsToEvents(input: {
     bucket.push(link);
     linksByEvent.set(link.eventId, bucket);
   }
+const compareOrdinal = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
   const findingIds = new Set<string>();
   let eventContextCount = 0, unmatchedCount = 0, ambiguousCount = 0, unresolvedCount = 0;
-  const items = input.references.map((reference: NarrativePronounReference) => {
+  const orderedReferences = [...input.references];
+  for (const reference of orderedReferences) {
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim()) {
+      throw new TypeError("Referencia pronominal duplicada o ajena al snapshot.");
+    }
+    requireCanonicalId(reference.findingId, "reference.findingId");
+  }
+  orderedReferences.sort((a, b) => compareOrdinal(a.findingId, b.findingId));
+  const items = orderedReferences.map((reference: NarrativePronounReference) => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) || reference.resolutionStatus !== "not-confirmed" ||
         !Array.isArray(reference.candidates) ||
@@ -164,6 +173,7 @@ export function connectNarrativePronounsToEvents(input: {
       requireCanonicalId(candidate.entityId, "candidate.entityId");
       return candidate.entityId;
     });
+    candidateEntityIds.sort(compareOrdinal);
     if (new Set(candidateEntityIds).size !== candidateEntityIds.length ||
         (reference.candidateStatus === "single-candidate" && candidateEntityIds.length !== 1) ||
         (reference.candidateStatus === "ambiguous" && candidateEntityIds.length < 2) ||
@@ -206,7 +216,7 @@ export function connectNarrativePronounsToEvents(input: {
     if (status === "ambiguous") ambiguousCount += 1;
     return Object.freeze({ findingId: reference.findingId,
       contextBasis: "same-sentence-cooccurrence" as const,
-      eventIds: Object.freeze(containing.map(event => event.id)),
+      eventIds: Object.freeze(containing.map(event => event.id).sort(compareOrdinal)),
       candidateEntityIds: Object.freeze(candidateEntityIds),
       coLocatedCandidateEntityIds: Object.freeze(coLocated),
       coLocatedAmbiguousCandidateEntityIds: Object.freeze(coLocatedAmbiguous),

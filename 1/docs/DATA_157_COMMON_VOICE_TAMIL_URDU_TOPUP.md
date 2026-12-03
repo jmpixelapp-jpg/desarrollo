@@ -1,0 +1,61 @@
+# DATA-157 — ampliación CC0 de Tamil y Urdu con Common Voice 27.0
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Fecha:** 2026-12-03  
+**Estado:** importación local implementada en el lanzador; paquetes aún no adquiridos/importados por el propietario.
+
+## Punto de partida
+
+El ensayo Tatoeba [DATA-138](DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md) terminó con 115.414 registros y cobertura 30/30. Dos idiomas quedaron por debajo del máximo solicitado:
+
+- Tamil (`ta`): 574 filas Tatoeba.
+- Urdu (`ur`): 2.840 filas Tatoeba.
+
+## Paquetes oficiales identificados
+
+| Idioma | Locale | Dataset ID | Tamaño publicado | Clips de train informados |
+|---|---|---|---:|---:|
+| Tamil | `ta` | `cmu5x7cbc00dqo1071wdidlpf` | 8,58 GB | 46.529 |
+| Urdu | `ur` | `cmu5x1w3400cyo107st8cgsoq` | 5,79 GB | 7.306 |
+
+Fichas del Mozilla Data Collective:
+- [Common Voice Scripted Speech 27.0 — Tamil](https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf)
+- [Common Voice Scripted Speech 27.0 — Urdu](https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq)
+
+Ambas fichas declaran release 27.0, locale exacto, tarea ASR y licencia CC0-1.0. El tamaño publicado corresponde al paquete completo, que incluye audio; el proyecto solo lee el TSV.
+
+## Importación local
+
+1. El propietario debe acceder al portal oficial, aceptar las condiciones y descargar los paquetes exactos.
+2. Extraer únicamente `train.tsv` o `train.tsv.gz` de cada paquete.
+3. Ejecutar desde la raíz del repositorio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -CommonVoiceTamilTrainTsv "D:\CV27\ta\train.tsv" -CommonVoiceUrduTrainTsv "D:\CV27\ur\train.tsv"
+```
+
+También se puede importar un solo idioma. El límite de importación de cada paquete se controla con `-CommonVoiceMaxRecords` (predeterminado 50.000). Si se usa `-OutputRoot`, los datos Common Voice se escriben en la subcarpeta `common-voice` de esa raíz.
+
+El lanzador llama al importador existente, que confirma release 27.0, CC0-1.0 y locale (`ta`/ `ur`), lee solo la partición train, deduplica textos y filtra entradas inseguras. Después, el pipeline de preparación construye un único manifiesto privado con Tatoeba y Common Voice, audita ambas fuentes, verifica recuento/SHA-256 y entrena el perfil combinado.
+
+No pasar rutas TSV junto con `-Resume`: importar cada paquete una vez. Si una ejecución de Tatoeba se interrumpe, reanudar después sin volver a especificar las rutas TSV. `-Overwrite` reemplaza expresamente el JSONL y manifiesto de una importación existente.
+
+## Privacidad y condiciones
+
+- No se importan MP3, audio, `client_id`, rutas de clips, edad, género, acento ni otros datos demográficos.
+- El importador no intenta identificar ni vincular hablantes.
+- No se importan particiones dev/test; el flujo actual acepta solo train.tsv.
+- Los paquetes no deben re-alojarse ni redistribuirse. La descarga no se automatiza ni sortea la autenticación de Mozilla.
+- Common Voice contiene transcripciones de habla leída. No equivale a literatura, narrativa espontánea o gold humano.
+- Los archivos importados, manifiestos e informes permanecen en almacenamiento privado excluido de Git.
+
+## Contabilidad actual
+
+- Common Voice Tamil descargado por el proyecto: 0.
+- Common Voice Urdu descargado por el proyecto: 0.
+- Registros Common Voice importados/auditados/entrenados: 0.
+- El lote Tatoeba DATA-138 sigue contabilizado en su propio resultado: 115.414 filas, 30/30.
+- El contador Common Voice solo aumentará cuando el propietario importe los TSV locales y la auditoría complete sin incidencias.
+
+No se deben usar las cifras de clips o frases de las fichas oficiales como si fueran filas aceptadas por el proyecto. El número final depende de duplicados, filtros de seguridad y el límite configurado.

@@ -559,3 +559,14 @@ Workflow [#46839951774](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - DATA-74: verificador **PASS**, 60 preguntas, 30/30 idiomas, 30 de razón + 30 de manera. SHA-256: `a251cdfa1ca227b0c0039a5914ffe5ddd342e7b9db1e15d8485d09d7292d16ae`.
 
 El workflow global terminó en `failure` exclusivamente en el paso independiente `Type-check and build Folder 3 independently`. Carpeta 1 ya completó build y suite satisfactoriamente; no se modificaron Carpetas 2 o 3. Los datos permanecen como borradores candidatos pendientes de revisión competente, derechos y privacidad, no corpus humano, no gold y no integrados.
+
+
+## Entrega — OWN-BASE-EVENT-OVERLAP-INTERRUPTION-60 (2026-12-03)
+
+Se añadieron **60 borradores originales** en los 30 idiomas base: 30 ejemplos de solapamiento temporal entre dos eventos y 30 ejemplos de interrupción de un evento en curso. El lote incluye dos registros por idioma, IDs únicos y anotaciones de evento de fondo, evento concurrente, evento en curso, evento interruptor y señal temporal. Los spans se almacenan en unidades UTF-16.
+
+Archivo: `data/own-language-packs/drafts/own-original-event-overlap-interruption-60-v0.1.0.jsonl`. Ficha: `docs/OWN_ORIGINAL_EVENT_OVERLAP_INTERRUPTION_60.md`. Verificador: `npm run verify:event-overlap-interruption`; pruebas: `tests/own-event-overlap-interruption-60.test.mjs`.
+
+Prevalidación de publicación: 60 filas JSONL, 30/30 idiomas, 60 IDs únicos, 30 registros por clase. El contenido se conserva como borrador IA `candidate`; revisión nativa, derechos y privacidad pendientes, no corpus humano, no gold y sin integración a paquetes. La CI del commit que incorpora la tanda queda pendiente de resultado observable; no declarar el verificador aprobado antes de ese cierre.
+
+**Siguiente continuación:** ampliar material original en las variantes BCP 47 específicas, con redacción ajustada al locale y sin limitarse a cambiar el tag de los textos base. Mantener separada la revisión competente por variante.

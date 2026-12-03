@@ -59,7 +59,7 @@ function isRecord(value: unknown): value is Obj {
 }
 
 function requireString(value: unknown, label: string, max = 256): asserts value is string {
-  if (typeof value !== "string" || !value.trim() || value.length > max) {
+  if (typeof value !== "string" || !value.trim() || value.length > max || /\p{Cc}/u.test(value)) {
     throw new TypeError(label + " debe ser un texto no vacío de hasta " + max + " unidades.");
   }
 }

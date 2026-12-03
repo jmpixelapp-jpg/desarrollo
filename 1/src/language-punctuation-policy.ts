@@ -6,7 +6,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.4" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.5" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 1024 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 

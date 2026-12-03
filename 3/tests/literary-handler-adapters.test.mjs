@@ -1317,6 +1317,67 @@ test("multilingual-document-understanding runs as an executable snapshot-first o
 });
 
 
+test("batch understanding preserves character IDs and dialogue-reference evidence across explicitly mapped chapters", async () => {
+  const first = snapshot({
+    documentId:"chapter-one",revision:201,language:"en",
+    text:'Mara said: “I will return.” Later, Mara smiled.'
+  });
+  const second = snapshot({
+    documentId:"chapter-two",revision:202,language:"en",
+    text:"Mara entered the hall. Mara stayed."
+  });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-one","chapter-two"],
+      options:{
+        entityMentionDiscoveriesByDocument:{
+          "chapter-one":entityDiscovery(first),
+          "chapter-two":entityDiscovery(second)
+        },
+        pronounAntecedentDiscoveriesByDocument:{
+          "chapter-one":pronounAntecedentDiscovery(first,"complete","I","Mara","mara")
+        }
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([first,second])}
+  );
+  assert.equal(result.status,"completed");
+  const data=result.data.data;
+  assert.equal(data.documentCount,2);
+  assert.equal(data.reports[0].upstreamEntityMentions.supportedMentions.length,2);
+  assert.equal(data.reports[0].upstreamPronounAntecedents.references.length,1);
+  assert.equal(data.reports[0].dialogueSpeakerCandidates.candidateCount,1);
+  assert.equal(data.reports[0].dialogueReferenceContext.items.length,1);
+  const recurrence=data.entityIdRecurrence;
+  assert.equal(recurrence.status,"same-upstream-entity-id-observed-not-identity-adjudicated");
+  assert.equal(recurrence.groups.length,1);
+  assert.equal(recurrence.groups[0].entityId,"mara");
+  assert.equal(recurrence.groups[0].entityKind,"character");
+  assert.equal(recurrence.groups[0].documentCount,2);
+  assert.equal(recurrence.groups[0].occurrenceCount,4);
+  assert.deepEqual(
+    recurrence.groups[0].mentions.map(item=>item.documentId).sort(),
+    ["chapter-one","chapter-one","chapter-two","chapter-two"]
+  );
+});
+
+test("batch understanding rejects entity DTOs for chapters outside the explicit request", async () => {
+  const document=snapshot({documentId:"chapter-only",revision:211,language:"en",text:"Mara entered."});
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-only"],
+      options:{entityMentionDiscoveriesByDocument:{"chapter-not-requested":{findings:[]}}}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"failed");
+  assert.match(result.error.message,/documentId no solicitado/u);
+});
+
 test("multilingual-document-understanding-batch executes explicitly requested chapters in the snapshot-first motor", async () => {
   const documents = [
     snapshot({ documentId:"chapter-es", revision:41, language:"es",

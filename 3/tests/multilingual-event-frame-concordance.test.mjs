@@ -6,7 +6,7 @@ const snapshot={...base,language:"es",text:"Ana abre puerta",sourceFormat:"txt"}
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});
 const event={eventId:"evt1",eventEvidence:ev(0,15,"Ana abre puerta"),entityId:"e1",entityKind:"person",mentionEvidence:ev(0,3,"Ana"),propositionId:"prop1",participantId:"dep-p1",dependencyRelationId:"dep-r1",syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:"candidate",evidenceJoin:"exact-mention-and-entity",annotationOrigins:["human-authored","synthetic-test"]};
 const frameParticipant={participantId:"frame-p1",role:"agent",expressionStatus:"expressed",evidence:ev(0,3,"Ana")};
-function input(e=event,f=frameParticipant,opts={}){return {snapshot:{...snapshot},eventParticipants:{version:"0.3.0",...base,links:[{...e,eventEvidence:{...e.eventEvidence},mentionEvidence:{...e.mentionEvidence}}]},propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[{propositionId:"prop1",propositionEvidence:ev(0,15,"Ana abre puerta"),frame:{propositionId:"prop1",documentId:"d",revision:1,language:"es",annotationOrigin:"synthetic-test",predicateEvidence:ev(4,9,"abre "),participants:[{...f,...(f.evidence?{evidence:{...f.evidence}}:{})}]}}],counts:{expressedParticipants:f.expressionStatus==="expressed"?1:0},...opts}};}
+function input(e=event,f=frameParticipant,opts={}){return {snapshot:{...snapshot},eventParticipants:{version:"0.3.1",...base,links:[{...e,eventEvidence:{...e.eventEvidence},mentionEvidence:{...e.mentionEvidence}}]},propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[{propositionId:"prop1",propositionEvidence:ev(0,15,"Ana abre puerta"),frame:{propositionId:"prop1",documentId:"d",revision:1,language:"es",annotationOrigin:"synthetic-test",predicateEvidence:ev(4,9,"abre "),participants:[{...f,...(f.evidence?{evidence:{...f.evidence}}:{})}]}}],counts:{expressedParticipants:f.expressionStatus==="expressed"?1:0},...opts}};}
 test("joins only same proposition and exact participant span",()=>{const r=compareMultilingualEventFrameParticipants(input());assert.equal(r.counts.concordances,1);assert.equal(r.concordances[0].roleLabelComparison,"same-label");});
 test("records differing role labels without choosing a winner",()=>{const r=compareMultilingualEventFrameParticipants(input(event,{...frameParticipant,role:"patient"}));assert.equal(r.counts.differentRoleLabels,1);assert.equal(r.concordances[0].dependencyRole,"agent");assert.equal(r.concordances[0].frameRole,"patient");});
 test("does not join participant with different span",()=>{const r=compareMultilingualEventFrameParticipants(input(event,{...frameParticipant,evidence:ev(4,9,"abre ")}));assert.equal(r.counts.concordances,0);});
@@ -51,4 +51,17 @@ test("canonicalizes concordance and provenance order under input permutations",(
  assert.deepEqual(reverse.concordances,forward.concordances);
  assert.deepEqual(forward.concordances.map(x=>x.eventId),["evt-a","evt-z"]);
  assert.deepEqual(forward.concordances[0].annotationOrigins,["human-authored","synthetic-test"]);
+});
+
+test("rejects concordance evidence that splits a supplementary Unicode character",()=>{
+ const r=input();r.snapshot.text="😀"+r.snapshot.text;
+ r.eventParticipants.links[0].eventEvidence={...ev(0,17,"😀Ana abre puerta")};
+ r.eventParticipants.links[0].mentionEvidence={...ev(1,4,"Ana")};
+ assert.throws(()=>compareMultilingualEventFrameParticipants(r),/inválida/u);
+});
+test("rejects event-frame concordance snapshots and inventories beyond limits",()=>{
+ const r=input();r.snapshot.text="x".repeat(2_000_001);
+ assert.throws(()=>compareMultilingualEventFrameParticipants(r),/informes compatibles/u);
+ const s=input();s.eventParticipants.links=new Array(100_001).fill(event);
+ assert.throws(()=>compareMultilingualEventFrameParticipants(s),/informes compatibles/u);
 });

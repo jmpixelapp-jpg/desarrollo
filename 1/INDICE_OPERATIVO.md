@@ -294,3 +294,8 @@ Se añadió `scripts/prepare-private-training-data.ps1` para instalar dependenci
 
 
 La prueba Windows del lanzador PowerShell también pasó en [workflow #47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033010559); fue un dry-run seguro, sin adquisición.
+
+
+## DATA-154 — progreso al iniciar idioma
+
+[DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md). La adquisición emite `tatoeba-language-started` antes de la primera llamada de cada idioma; el evento incluye solo códigos e índices y se propaga a GitHub Actions y PowerShell.

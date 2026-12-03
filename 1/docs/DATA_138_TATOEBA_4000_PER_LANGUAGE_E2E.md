@@ -86,3 +86,10 @@ Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y 
 - Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151 incluidos. Carpeta 1 completó type-check/build, suite **1.779/1.779 PASS**, auditoría de paquetes propios, muestras y preflight; el paso live de hasta 4.000 por idioma comenzó a las **04:04:29 UTC** y continúa `in_progress`.
 - En la última consulta, GitHub todavía no publicó logs posteriores al inicio del paso live ni un resumen de adquisición; no hay volumen, auditoría, manifiesto ni perfil que contabilizar aún.
 - El reemplazo mantiene el marcador de concurrencia para no ejecutar dos adquisiciones masivas simultáneas. Los datos solo existen en almacenamiento temporal de runner y no se suben como artifacts.
+
+
+## DATA-154 — progreso visible desde el inicio de cada idioma
+
+Se añadió el evento `tatoeba-language-started` antes de la primera solicitud de cada idioma. El evento contiene únicamente idioma base, código ISO de la fuente, posición/total del idioma y objetivo por idioma. Se propaga desde la adquisición a la consola local y al job live de GitHub Actions; no incluye transcripciones, IDs de oración, autores, hashes ni URLs.
+
+La regresión de adquisición verifica que los dos idiomas comienzan en orden, que los contadores son 1/2 y 2/2, y que no se filtra texto de la muestra. Commit: [DATA-154](https://github.com/jmpixelapp-jpg/desarrollo/commit/3317b355dee74a3133e6e37efbb21119da293a09). CI de este cambio pendiente.

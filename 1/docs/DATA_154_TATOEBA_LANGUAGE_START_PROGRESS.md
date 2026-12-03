@@ -1,0 +1,28 @@
+# DATA-154 — progreso al inicio de cada idioma en la adquisición Tatoeba
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** implementación y pruebas añadidas; CI pendiente.
+
+## Cambio
+
+La adquisición ahora ofrece el callback `onLanguageStart` justo antes de procesar cada idioma. Emite un evento inmutable con:
+
+- `event: tatoeba-language-started`;
+- `languageBase` y `sourceLanguageCode`;
+- `languagesStarted` y `targetLanguages`;
+- `targetRecordsPerLanguage`.
+
+Se propaga por la preparación privada, el pipeline de perfil estadístico, el CLI y el job live de GitHub Actions. Así, el log no queda silencioso mientras espera la primera página de la primera lengua.
+
+## Privacidad
+
+El evento contiene únicamente códigos de idioma y contadores. No incluye textos, IDs Tatoeba, contributor, licencias por oración, URL, hashes de filas ni contenido de manuscritos.
+
+## Prueba
+
+El test de adquisición con dos idiomas comprueba orden, contadores 1/2 y 2/2, objetivo, tipo de evento y ausencia del texto de fixture. La suite completa debe pasar en la siguiente CI.
+
+## Alcance
+
+Este cambio mejora la observabilidad; no cambia orden, licencias, límites, reintentos, datos ni resultados del entrenamiento. La adquisición existente en ejecución antes de este commit no recibe retroactivamente el nuevo callback.

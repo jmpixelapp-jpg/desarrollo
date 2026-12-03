@@ -100,14 +100,93 @@ test("snapshot-first handlers reject multi-document requests instead of choosing
   assert.match(result.error.message, /exactamente un documentId/);
 });
 
-test("an unregistered narrative operation fails closed without a fallback handler", async () => {
+test("narrative-timeline-audit executes against the exact snapshot and reports presentation-order inversions", async () => {
+  const document = snapshot({ text: "Mara regresó. Antes, había partido." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId,
+      documentId: document.documentId,
+      revision: document.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    };
+  };
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-timeline-audit" }),
+    request({
+      operation: "narrative-timeline-audit",
+      options: {
+        events: [
+          { assertionId: "return", timelineId: "main", status: "supported",
+            chronologyOrder: 2, evidence: evidence("Mara regresó.") },
+          { assertionId: "departure", timelineId: "main", status: "supported",
+            chronologyOrder: 1, evidence: evidence("había partido.") }
+        ]
+      }
+    }),
     createSnapshotLiteraryHandlerRegistry(),
-    { documentProvider: providerFor([snapshot()]) }
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.indexedEvents, 2);
+  assert.equal(result.data.report.orderInversions.length, 1);
+  assert.equal(result.data.report.orderInversions[0].interpretation, "nonlinear-order-or-source-review");
+  assert.equal(document.text.slice(
+    result.data.report.orderInversions[0].earlierInNarrative.evidence.start,
+    result.data.report.orderInversions[0].earlierInNarrative.evidence.end
+  ), "Mara regresó.");
+});
+
+test("narrative-timeline-audit preserves partial status when upstream chronology contains ambiguous events", async () => {
+  const document = snapshot({ text: "Mara llegó. Ana salió." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-timeline-audit",
+      options: { events: [
+        { assertionId: "arrival", timelineId: "main", status: "supported",
+          chronologyOrder: 1, evidence: evidence("Mara llegó.") },
+        { assertionId: "departure", timelineId: "main", status: "ambiguous",
+          chronologyOrder: 2, evidence: evidence("Ana salió.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.indexedEvents, 1);
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
+  assert.ok(result.omissions.some(item => item.includes("eventos temporales ambiguos")));
+});
+
+test("narrative-timeline-audit rejects evidence from a different source revision", async () => {
+  const document = snapshot({ text: "Mara llegó." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-timeline-audit",
+      options: { events: [{
+        assertionId: "arrival", timelineId: "main", status: "supported",
+        chronologyOrder: 1,
+        evidence: {
+          projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision + 1, start: 0, end: document.text.length,
+          excerpt: document.text
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
   );
   assert.equal(result.status, "failed");
-  assert.match(result.error.message, /No existe un handler/);
+  assert.match(result.error.message, /snapshot exacto/);
 });
 
 test("text-quality keeps partial status and omissions when its finding limit is reached", async () => {

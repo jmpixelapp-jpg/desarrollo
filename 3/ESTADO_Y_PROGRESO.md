@@ -1620,3 +1620,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La API está exportada desde `3/src/index.ts`; prueba añadida al pipeline de relato completo.
 - Commits: `bc70efa58cf9359d9fac48aac237a6592a7c64cc` (orquestador), `2903224ccea0f448099fccd8f848d76f3dc9c333` (export), `c034bc77265afffe5b08b9f06f28ec15e634b7e6` (prueba).
 - CI #4540 SUCCESS sobre commit `7e7353251272005da98e09485b1530af5014867f`: Área 1, 1.915 pruebas; Área 2, 1.115; Área 3, 2.550; integración transversal, 24; type-check y análisis de 90 muestras aprobados. La CI #4540 no incluye el orquestador público ni su nueva prueba; se requiere una nueva ejecución para validar ese último cambio.
+
+
+### Ampliación del orquestador — referencias pronominales y turnos anotados (2026-12-03)
+
+- El orquestador acepta ahora referencias pronominales y turnos de diálogo anotados como entradas opcionales.
+- Cuando se aportan, calcula contexto del pronombre respecto de eventos y enlaces de entidad, y puentea la referencia con los participantes de diálogo.
+- Conserva `resolutionStatus: not-confirmed` y `semanticRole: not-assessed`; la coincidencia de participante no se convierte en identidad ni correferencia confirmada.
+- Prueba de integración añadida con un pronombre de primera persona, mención de personaje y turno con hablante/destinatario upstream.
+- Commit de implementación: `87fe6806ec313112dc693afef058a34963331739`; prueba: `7c85d572a78435f4f9c30bcc4499ed2eb7cf98af`. Pendiente CI del HEAD ampliado.

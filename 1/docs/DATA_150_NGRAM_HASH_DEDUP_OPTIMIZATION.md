@@ -39,3 +39,8 @@ La optimización reduce el número de operaciones SHA-256 desde una por ventana 
 ## Benchmark medido en CI
 
 [Área 1 #47031984539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031984539): `success`, **1.779/1.779 PASS** y benchmark completo. Sobre 3.600 registros sintéticos (120 por cada uno de los 30 idiomas), el algoritmo anterior realizó 730.710 hashes; la agregación optimizada realizó 18.840 (**97,42% menos**). Medianas: 983,24 ms frente a 140,72 ms; aceleración medida **6,99×**. El benchmark comprobó igualdad exacta de hashes y frecuencias. Estas cifras son sintéticas y no se presentan como tiempo del corpus real.
+
+
+## Repetición de benchmark — CI #47033284770
+
+La siguiente ejecución independiente volvió a pasar **1.779/1.779 pruebas** y midió 730.710 hashes del método anterior frente a 18.840 del optimizado (**97,42% menos**). Medianas: 845,20 ms frente a 127,34 ms; velocidad medida **6,64×**. Igualdad de frecuencias/hash validada; los datos fueron totalmente sintéticos.

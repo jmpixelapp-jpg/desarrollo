@@ -949,3 +949,12 @@ DATA-70 añadió 97 notas de campo (30 base + 67 regionales), no terceras cartas
 El corpus local contiene nueve shards y 1.358 escritos: 420 base + 938 regionales, catorce por tag. DATA-71 añadió 97 segundas narraciones extensas originales, una por cada tag, con tres párrafos cada una. El preparador reconoce `original-long-form-2` y `original-variant-long-form-2`, valida dos narraciones largas y catorce documentos por tag. CI DATA-71 confirmado: run [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), HEAD probado `eef8847560d7e80a9da408b152c2b06443de9255`; Carpeta 2 build/typecheck success, suite 1.031/1.031 pass, auditoría QA 30/97 success. 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades y 0 mismatches; 194 narraciones extensas, dos por tag. La suite independiente de Carpeta 3 falló 40/2.210 pruebas (2170 pass), mientras que la integración real 2→3 pasó 16/16. No modificar 3/.
 
 Todos los nuevos escritos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no iniciar interpretación y no modificar carpetas 1 ni 3.
+
+
+## PRIORIDAD DE DESARROLLO — DATA-101 y minería de residuos CJK (2026-12-03)
+
+Se incorporaron nueve escritos nuevos y originales: tres en chino, tres en japonés y tres en tailandés. Cada escrito tiene tres párrafos y un mínimo de 300 puntos de código. La procedencia se mantiene como proyecto asistido por IA, no humano/no gold. La preparación ejecutable está en `scripts/prepare-cjk-residual-supplement.mjs` y las pruebas en `tests/cjk-residual-supplement.test.mjs`; comando `npm run prepare:cjk-residual-supplement`.
+
+Se añadió además `scripts/mine-cjk-residual-candidates.mjs` y su suite `tests/cjk-residual-candidate-miner.test.mjs`. El minero busca n-gramas de 2–5 grafemas dentro de `unresolved-script-run`, aplica partición determinista por documento, exige recurrencia en train y presencia independiente en holdout y publica candidatos con frecuencias. **No agrega términos automáticamente a `source-text-units.ts`**: cada sugerencia debe revisarse antes de convertirse en cambio del extractor. El comando es `npm run mine:cjk-residual-candidates`.
+
+CI de Área 2→3 ahora ejecuta primero la preparación real DATA-101 y luego la minería sobre DATA-30 y los suplementos DATA-92–DATA-101, antes de la suite completa. Cualquier parcial, duplicado, desajuste o fallo del minero debe corregirse, no ocultarse ni neutralizarse. Los informes quedan agregados y sin documentos completos ni IDs.

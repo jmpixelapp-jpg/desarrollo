@@ -30,7 +30,7 @@ test("DATA-100 contiene 30 relatos originales, tres párrafos y cobertura exacta
  }
 });
 
-test("DATA-100 atraviesa acquireSourceText en los 30 idiomas y se deduplica frente a DATA-30 y DATA-92–99",async()=>{
+test("DATA-100 atraviesa acquireSourceText en los 30 idiomas y se deduplica frente a DATA-30 y DATA-92–99",async(t)=>{
  const report=await prepareOriginalBaseSupplement30({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.documentCount,30);

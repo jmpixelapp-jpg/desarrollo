@@ -3598,3 +3598,15 @@ La corrección del total CJK quedó validada: Area 2-3 narrative integration #47
 - **Pruebas añadidas:** selección de frases validadas, exclusión de retiradas, IDs repetidos/flags inválidos, escaneo de locales y cobertura oficial 27/30 sin reclamar descargas.
 - **Siguiente:** ejecutar tests/CI; luego continuar DATA-106 con 97 textos propios y adquisición por `acquireSourceText`.
 
+
+
+
+## 2026-12-03 — DATA-106: nuevo lote de paisaje sonoro + Common Voice v27 + CJK v3
+
+- **DATA-106:** 97 escritos originales asistidos por IA en 30 idiomas / 97 tags (30 base + 67 regionales). Preflight estructural: 97 tags/IDs/fuentes/textos únicos, tres párrafos por documento, 46.337 codepoints, mínimo 188 por documento y 57 por párrafo.
+- **Archivos:** `data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl`, registry, README; preparador `scripts/prepare-original-soundscape-supplement-97.mjs`; test `tests/original-soundscape-supplement-97.test.mjs`; comando `prepare:original-soundscape-supplement-97`.
+- **Gate DATA-106 pendiente:** 97/97 `acquireSourceText`, deduplicación frente a 2.862 previos, 0 mismatch, CI. No sumar al inventario total hasta verificarlo.
+- **CJK v3:** ranking por soporte documental train/holdout y diversidad contextual; sin exportar contextos, sin inserción automática. DATA-106 suma 13 registros CJK, prueba espera 425 (291/67/67).
+- **Common Voice v27:** catálogo CC0 oficial auditado: 27/30 base, 29 locales; ko/no/th no confirmados. 0 descargas y 0 filas aceptadas. Nuevo parser de `validated_sentences.tsv` importa solo `sentence` activa y con al menos un clip validado; faltan paquetes descargados.
+- **Separación:** DATA-30 intacto, suplementos asistidos por IA aparte y fuentes Common Voice/Tatoeba privadas de entrenamiento.
+

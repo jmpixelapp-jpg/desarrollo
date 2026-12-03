@@ -12,7 +12,7 @@ test("does not report an acyclic chain as a cycle",()=>{const r=audit([claim("ab
 test("keeps ambiguous claims visible inside cycles",()=>{const r=audit([claim("ab","a","b",{annotationStatus:"ambiguous"}),claim("ba","b","a")]);assert.equal(r.counts.ambiguousClaimsInCycles,1);});
 test("counts identity conflict claims inside cycles without resolving them",()=>{const r=audit([claim("ab","a","b",{matchedContinuityStatus:"identity-conflict"}),claim("ba","b","a")]);assert.equal(r.counts.identityConflictClaimsInCycles,1);});
 test("deduplicates the same claim repeated across contexts",()=>{const c=claim("ab","a","b");const base=chains([c]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[c]});const r=auditNarrativeReferenceChainCycles({chains:base});assert.equal(r.counts.uniqueClaims,1);assert.equal(r.counts.contexts,2);});
-test("rejects incompatible endpoints for one claim ID",()=>{const base=chains([claim("ab","a","b")]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("ab","a","z")]});assert.throws(()=>auditNarrativeReferenceChainCycles({chains:base}),/extremos incompatibles/u);});
+test("rejects incompatible endpoints for one claim ID",()=>{const base=chains([claim("ab","a","b")]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("ab","a","z")]});assert.throws(()=>auditNarrativeReferenceChainCycles({chains:base}),/incompatibles/u);});
 test("rejects unresolved or unverified claims",()=>{assert.throws(()=>audit([claim("ab","a","b",{evidencePairVerified:false})]),/inválida/u);assert.throws(()=>audit([claim("ab","a","b",{resolutionStatus:"confirmed"})]),/inválida/u);});
 
 test("rejects endpoint evidence from another project or document",()=>{

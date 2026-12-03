@@ -5,13 +5,13 @@ const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"txt"};
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});
 const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",participants:[]},operatorPairs:[]};
-const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
+const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[],counts:{propositions:1,relations:0,roots:1,unreachable:0,isolated:1,cyclicComponents:0,propositionsInCycles:0}},
  entities:{version:"0.1.0",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
  propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[{...proposition,operatorPairs:[...proposition.operatorPairs]}],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
  eventParticipants:{version:"0.1.0",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0}},
  concordance:{version:"0.1.0",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0}}});
 test("assembles one proposition with its entity mention",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions.length,1);assert.equal(r.propositions[0].entityMentions.length,1);});
-test("preserves clause graph roots and cycles",()=>{const x=input();x.clauseGraph.roots=["prop1"];x.clauseGraph.cycles=[{propositionIds:["prop1"],relationIds:["r1"],status:"structural-cycle-review-only"}];const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.graph.cycles.length,1);});
+test("preserves clause graph roots and cycles",()=>{const x=input();x.clauseGraph.roots=["prop1"];x.clauseGraph.cycles=[{propositionIds:["prop1"],relationIds:["r1"],status:"structural-cycle-review-only"}];x.clauseGraph.counts.cyclicComponents=1;x.clauseGraph.counts.propositionsInCycles=1;const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.graph.cycles.length,1);});
 test("rejects reports from another revision",()=>{const x=input();x.entities.revision=2;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
 test("rejects frame graph inventory mismatch",()=>{const x=input();x.clauseGraph.propositionIds=[];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
 test("rejects entity evidence not matching snapshot",()=>{const x=input();x.entities.propositionEntityLinks[0].evidence={...ev(0,3),excerpt:"ZZZ"};assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
@@ -60,6 +60,7 @@ test("reports explicitly present operator and clause channels",()=>{
  x.propositionFrames.counts.operatorPairs=1;
  x.propositionFrames.counts.propositionsWithOperatorPairs=1;
  x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(0,3)}];
+ x.clauseGraph.counts.relations=1;
  const r=buildMultilingualDocumentInterpretationLedger(x);
  const p=r.propositions[0];
  assert.equal(p.annotationCoverage.operatorPairs,true);
@@ -189,4 +190,19 @@ test("rejects proposition context whose span length disagrees with its excerpt",
  assert.throws(()=>buildMultilingualAnnotationCompletionQueue({...ledger,propositions:[{
   ...proposition,evidence:{...proposition.evidence,end:proposition.evidence.end-1}
  }]}),/evidencia o los canales pendientes/u);
+});
+
+test("rejects clause graph aggregate counters that disagree with source collections",()=>{
+ const x=input();x.clauseGraph.counts.roots=0;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores del grafo de cláusulas/u);
+});
+test("rejects duplicate proposition IDs in the clause graph even when frame cardinality matches",()=>{
+ const x=input();x.clauseGraph.propositionIds=["prop1","prop1"];
+ x.clauseGraph.counts.propositions=2;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/IDs de nodos, raíces y subconjuntos/u);
+});
+test("rejects graph cycle metrics that undercount unique propositions in cycles",()=>{
+ const x=input();x.clauseGraph.cycles=[{propositionIds:["prop1"],relationIds:["r1"],status:"structural-cycle-review-only"}];
+ x.clauseGraph.counts.cyclicComponents=1;x.clauseGraph.counts.propositionsInCycles=0;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores del grafo de cláusulas/u);
 });

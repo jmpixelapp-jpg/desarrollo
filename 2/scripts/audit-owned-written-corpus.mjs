@@ -123,11 +123,31 @@ async function readJsonl(filePath, dataRoot) {
   return { records, byteLength: bytes.byteLength, relativePath, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
+function emptyOrthographicEvidenceMetric() {
+  return {
+    byProcessingStatus: { complete: 0, partial: 0, unavailable: 0 },
+    byEvidenceMode: {
+      projectAuthoredCandidateSet: 0,
+      scriptProfileOnly: 0,
+      unavailable: 0
+    },
+    byAssessmentStatus: {
+      markersObserved: 0,
+      noMarkerObserved: 0,
+      scriptProfileOnly: 0,
+      unavailable: 0
+    },
+    observedMarkerCount: 0,
+    distinctObservedMarkerCount: 0
+  };
+}
+
 function emptyLanguageMetric(language) {
   return {
     language, documents: 0, completeDocuments: 0, partialDocuments: 0,
     codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
-    scriptMismatches: 0, directionMismatches: 0
+    scriptMismatches: 0, directionMismatches: 0,
+    orthographicEvidence: emptyOrthographicEvidenceMetric()
   };
 }
 
@@ -136,6 +156,7 @@ function emptyTagMetric(tag) {
     tag, documents: 0, completeDocuments: 0, partialDocuments: 0,
     codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
     scriptMismatches: 0, directionMismatches: 0,
+    orthographicEvidence: emptyOrthographicEvidenceMetric(),
     variantRuleCoverage: {
       projectAuthoredScriptSpecificRules: 0,
       baseLanguageRulesOnly: 0,
@@ -149,6 +170,37 @@ function emptyTagMetric(tag) {
       observed: 0, matching: 0, contrary: 0, mixedEvidenceDocuments: 0
     }
   };
+}
+
+function addOrthographicEvidenceMetrics(metric, observation) {
+  const counters = metric.orthographicEvidence;
+  const evidence = observation?.signals?.orthographicEvidence;
+  const assessment = evidence?.assessment;
+
+  if (evidence?.processingStatus === "complete") counters.byProcessingStatus.complete += 1;
+  else if (evidence?.processingStatus === "partial") counters.byProcessingStatus.partial += 1;
+  else counters.byProcessingStatus.unavailable += 1;
+
+  if (assessment?.evidenceMode === "project-authored-grapheme-candidate-set") {
+    counters.byEvidenceMode.projectAuthoredCandidateSet += 1;
+  } else if (assessment?.evidenceMode === "script-profile-only") {
+    counters.byEvidenceMode.scriptProfileOnly += 1;
+  } else {
+    counters.byEvidenceMode.unavailable += 1;
+  }
+
+  if (assessment?.status === "markers-observed") counters.byAssessmentStatus.markersObserved += 1;
+  else if (assessment?.status === "no-marker-observed") counters.byAssessmentStatus.noMarkerObserved += 1;
+  else if (assessment?.status === "script-profile-only") counters.byAssessmentStatus.scriptProfileOnly += 1;
+  else counters.byAssessmentStatus.unavailable += 1;
+
+  if (Number.isSafeInteger(assessment?.observedMarkerCount) && assessment.observedMarkerCount >= 0) {
+    counters.observedMarkerCount += assessment.observedMarkerCount;
+  }
+  if (Number.isSafeInteger(assessment?.distinctObservedMarkerCount) &&
+      assessment.distinctObservedMarkerCount >= 0) {
+    counters.distinctObservedMarkerCount += assessment.distinctObservedMarkerCount;
+  }
 }
 
 function addAcquisitionMetrics(metric, observation) {
@@ -278,10 +330,12 @@ export async function auditOwnedWrittenCorpus({
         const metric = languageMetrics.get(record.baseLanguage);
         metric.documents += 1;
         addAcquisitionMetrics(metric, observation);
+        addOrthographicEvidenceMetrics(metric, observation);
         const tagMetric = tagMetrics.get(record.variantTag);
         if (!tagMetric) fail("el tag no tiene una fila de métricas registrada: " + record.variantTag);
         tagMetric.documents += 1;
         addAcquisitionMetrics(tagMetric, observation);
+        addOrthographicEvidenceMetrics(tagMetric, observation);
         const variantAssessment = observation.variantAssessment;
         const variantProfile = variantAssessment?.profile;
         if (variantProfile?.ruleCoverage === "project-authored-script-specific-rules") {

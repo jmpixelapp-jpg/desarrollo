@@ -164,6 +164,11 @@ function summarizeObservation(observation) {
       categories: observation.counts.categories,
       strongDirections: observation.counts.strongDirections
     }),
+    orthographicEvidence: Object.freeze({
+      processingStatus: observation.orthographicEvidence.processingStatus,
+      processedTextUnits: observation.orthographicEvidence.processedTextUnits,
+      assessment: observation.orthographicEvidence.assessment
+    }),
     graphemes: Object.freeze({
       status: graphemes.status,
       clusterCount: graphemes.clusters.length,

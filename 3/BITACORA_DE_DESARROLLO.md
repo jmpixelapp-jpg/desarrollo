@@ -1753,3 +1753,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El evaluador ahora rechaza cualquier predicción asociada a una unidad cuyo `goldReviewStatus` no sea `adjudicated`, antes de acumular métricas. Las unidades pendientes sin predicciones siguen apareciendo como pendientes y no se puntúan.
 - Se añadió una regresión que intenta puntuar una predicción contra gold pendiente y exige rechazo explícito.
 - Esta protección evita métricas prematuras; no valida hashes, revisores ni calidad lingüística. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — evaluación protegida frente a gold pendiente y locale del servidor
+
+- Se cerró un error de validez: el evaluador ya no puntúa hallazgos contra unidades cuya revisión gold sigue pendiente, evitando convertir ausencia temporal de gold en falsos positivos.
+- En la misma auditoría se eliminó `localeCompare` del orden final de métricas por idioma y fenómeno. El informe usa comparación ordinal explícita, por lo que el orden no depende del locale del servidor.
+- Se añadieron regresiones para rechazar predicciones con gold pendiente y para exigir informes idénticos al permutar registros y unidades, además del orden ordinal esperado.
+- Estas protecciones no autentican la revisión ni amplían la cobertura lingüística. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.

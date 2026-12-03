@@ -165,7 +165,7 @@ function isRecord(value: unknown): value is JsonRecord {
 }
 function requiredString(value: unknown, label: string, max = 512): string {
   if (typeof value !== "string" || value.length === 0 || value.length > max ||
-      value.trim() !== value || /[\u0000-\u001f\u007f]/u.test(value)) {
+      value.trim() !== value || /\p{Cc}/u.test(value)) {
     throw new TypeError(label + " no es una cadena válida.");
   }
   return value;

@@ -93,9 +93,8 @@ export function understandMultilingualProject(input: {
     }
     const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
     documents.push(report);
-    if (snapshot.language !== "und") {
-      languageCounts[snapshot.language] = (languageCounts[snapshot.language] ?? 0) + 1;
-    }
+    const language = snapshot.language as SupportedLanguage;
+    languageCounts[language] = (languageCounts[language] ?? 0) + 1;
     continuityInputs.push({
       snapshot,
       entityMentions: mentions.map(mention => ({

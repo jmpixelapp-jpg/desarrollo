@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const matrixUrl = new URL("../data/external-corpus/language-source-signals-2026-12-02.json", import.meta.url);
+const matrixUrl = new URL("../data/external-corpus/language-source-signals-2026-12-03.json", import.meta.url);
 const sourcesUrl = new URL("../data/external-corpus/sources.json", import.meta.url);
 
 async function loadJson(url) {
@@ -101,8 +101,49 @@ test("Common Voice distingue 27 locales exactos de cuatro variantes regionales",
     matrix.languages.filter((item) => item.commonVoice.exactBaseLocalePackage).map((item) => item.languageBase).sort()
   );
   assert.equal(exact.every((item) => item.commonVoice.downloaded === false), true);
+  assert.equal(matrix.evidence.commonVoice.workflowRun, "47051714428");
+  assert.equal(matrix.evidence.commonVoice.reviewedAt, "2026-12-03");
   assert.equal(matrix.evidence.commonVoice.catalogReportedTotal, 410);
   assert.equal(matrix.evidence.commonVoice.apiItemsRead, 410);
+  assert.equal(matrix.evidence.commonVoice.downloadedPackageCount, 0);
+});
+
+test("la matriz del 3 de diciembre registra el top-up Tamil/Urdu sin contar los datos temporales como persistidos", async () => {
+  const matrix = await loadJson(matrixUrl);
+  const topUp = matrix.evidence.tatoeba.focusedTopUp;
+
+  assert.equal(matrix.reviewedAt, "2026-12-03");
+  assert.equal(topUp.workflowRun, "47051331615");
+  assert.equal(topUp.status, "prepared-and-trained-requested-languages");
+  assert.equal(topUp.targetLanguages, 2);
+  assert.equal(topUp.recordsAcquired, 3414);
+  assert.deepEqual(topUp.recordsByLanguage, {ta:574,ur:2840});
+  assert.equal(topUp.languagesWithData, 2);
+  assert.deepEqual(topUp.languagesWithoutData, []);
+  assert.equal(topUp.acquisitionErrors, 0);
+  assert.equal(topUp.auditStatus, "pass-with-coverage-gaps");
+  assert.equal(topUp.auditIssueCount, 0);
+  assert.equal(topUp.auditedRecords, 3414);
+  assert.equal(topUp.readerStatus, "consumed");
+  assert.equal(topUp.recordsRead, 3414);
+  assert.deepEqual(topUp.recordsByLanguageRead, {ta:574,ur:2840});
+  assert.equal(topUp.trainedProfileStatus, "trained");
+  assert.equal(topUp.recordsUsedForProfileTraining, 3414);
+  assert.deepEqual(topUp.recordsByLanguageTrained, {ta:574,ur:2840});
+  assert.match(topUp.profileSha256, /^[a-f0-9]{64}$/u);
+  assert.equal(topUp.neuralModelTrained, false);
+  assert.equal(topUp.retention, "runner-temporary-storage-only");
+  assert.equal(topUp.storedInRepository, false);
+  assert.equal(topUp.uploadedAsArtifact, false);
+  assert.equal(topUp.localPersistenceAchieved, false);
+  for (const [code,count] of Object.entries(topUp.recordsByLanguage)) {
+    const language = matrix.languages.find((item) => item.languageBase === code);
+    assert.equal(language.tatoeba.focusedTopUpRecords, count);
+    assert.equal(language.tatoeba.focusedTopUpPersisted, false);
+  }
+  assert.equal(matrix.training.statisticalProfileTrainingExecuted, true);
+  assert.equal(matrix.training.statisticalProfileTrainingPersisted, false);
+  assert.equal(matrix.training.neuralModelTrained, false);
 });
 
 test("la validación end-to-end consumió 3000 registros verificados sin persistir corpus ni entrenar", async () => {

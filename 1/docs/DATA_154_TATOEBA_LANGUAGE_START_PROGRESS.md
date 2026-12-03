@@ -21,7 +21,7 @@ El evento contiene únicamente códigos de idioma y contadores. No incluye texto
 
 ## Prueba
 
-El test de adquisición con dos idiomas comprueba orden, contadores 1/2 y 2/2, objetivo, tipo de evento y ausencia del texto de fixture. La suite completa debe pasar en la siguiente CI.
+El test de adquisición con dos idiomas comprueba orden, contadores 1/2 y 2/2, objetivo, tipo de evento y ausencia del texto de fixture. CI Área 1 [#47033887530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033887530) pasó con 1.779/1.779; la suite posterior [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966) pasó con 1.782/1.782.
 
 ## Alcance
 

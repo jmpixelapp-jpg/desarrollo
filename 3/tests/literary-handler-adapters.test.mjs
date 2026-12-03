@@ -1363,6 +1363,41 @@ test("batch understanding preserves character IDs and dialogue-reference evidenc
   );
 });
 
+test("batch understanding propagates partial entity and pronoun DTO coverage for the affected chapters", async () => {
+  const first=snapshot({
+    documentId:"chapter-partial",revision:221,language:"en",
+    text:'Mara said: “I will return.” Later, Mara smiled.'
+  });
+  const second=snapshot({
+    documentId:"chapter-complete",revision:222,language:"en",
+    text:"Mara entered the hall. Mara stayed."
+  });
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-partial","chapter-complete"],
+      options:{
+        entityMentionDiscoveriesByDocument:{
+          "chapter-partial":entityDiscovery(first,"partial"),
+          "chapter-complete":entityDiscovery(second)
+        },
+        pronounAntecedentDiscoveriesByDocument:{
+          "chapter-partial":pronounAntecedentDiscovery(first,"partial","I","Mara","mara")
+        }
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([first,second])}
+  );
+  assert.equal(result.status,"partial");
+  assert.equal(result.data.documentCount,2);
+  assert.equal(result.data.reports[0].upstreamEntityMentions.status,"partial");
+  assert.equal(result.data.reports[0].upstreamPronounAntecedents.status,"partial");
+  assert.equal(result.data.reports[1].upstreamEntityMentions.status,"complete");
+  assert.ok(result.omissions.some(item=>item.includes("Menciones posteriores no procesadas")));
+  assert.ok(result.omissions.some(item=>item.includes("Referencias posteriores no procesadas")));
+});
+
 test("batch understanding rejects entity DTOs for chapters outside the explicit request", async () => {
   const document=snapshot({documentId:"chapter-only",revision:211,language:"en",text:"Mara entered."});
   const result=await createLiteraryOperationExecutor().execute(

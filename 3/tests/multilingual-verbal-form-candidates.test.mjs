@@ -90,3 +90,32 @@ test("bounds candidate accumulation on dense no-whitespace text",()=>{
   /100\.000 candidatos verbales/u
  );
 });
+
+
+test("bounds contextual excerpts while preserving exact candidate evidence",()=>{
+ const source="去".repeat(20_000);
+ const snapshot=snap("zh",source);
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ assert.equal(report.counts.total,20_000);
+ assert.ok(report.candidates.every(candidate=>candidate.contextEvidence.excerpt.length<=512));
+ assert.ok(report.candidates.every(candidate=>candidate.contextEvidenceTruncated));
+ for(const candidate of report.candidates){
+  assert.equal(snapshot.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt);
+  assert.ok(candidate.contextEvidence.start<=candidate.evidence.start);
+  assert.ok(candidate.contextEvidence.end>=candidate.evidence.end);
+  assert.equal(snapshot.text.slice(candidate.contextEvidence.start,candidate.contextEvidence.end),candidate.contextEvidence.excerpt);
+ }
+});
+
+test("does not split surrogate pairs when bounding context excerpts",()=>{
+ const snapshot=snap("en","😀".repeat(400)+" is "+"😀".repeat(400));
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const candidate=report.candidates.find(item=>item.lexeme.toLowerCase()==="is");
+ assert.ok(candidate);
+ assert.ok(candidate.contextEvidenceTruncated);
+ const {start,end,excerpt}=candidate.contextEvidence;
+ assert.equal(snapshot.text.slice(start,end),excerpt);
+ assert.ok(!(start>0&&/[\\uDC00-\\uDFFF]/u.test(snapshot.text[start])));
+ assert.ok(!(end<snapshot.text.length&&/[\\uD800-\\uDBFF]/u.test(snapshot.text[end-1])));
+ assert.ok(excerpt.length<=512);
+});

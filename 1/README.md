@@ -260,7 +260,7 @@ Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta,
 
 ## DATA-143 — presupuesto total de reintentos y circuito de adquisición
 
-Se comparte un presupuesto de 120.000 ms por ejecución; DATA-138 configura 60.000 ms acumulados y 15.000 ms de timeout por petición. Tras agotar el presupuesto, la adquisición deja de consultar Tatoeba. CI Área 1: **1.761/1.761 PASS**, 0 fallos. [Ficha DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md).
+Se comparte un presupuesto de 120.000 ms por ejecución; DATA-138 configura 60.000 ms acumulados y 15.000 ms de timeout por petición. Tras agotar el presupuesto, la adquisición deja de consultar Tatoeba. CI Área 1: **1.761/1.761 PASS**, 0 fallos. Integración cruzada #47026616684 falló únicamente en una aserción de puntuación de Carpeta 3 (test 955); las suites de Carpetas 1 y 2 y la integración real pasaron. [Ficha DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md).
 
 ## DATA-141 — límites de espera del proveedor Tatoeba
 

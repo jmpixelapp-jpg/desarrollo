@@ -5,6 +5,14 @@ on:
     branches: [main]
     paths:
       - "1/package.json"
+      - "1/scripts/train-character-ngram-profiles.mjs"
+      - "1/src/character-ngram-profile-evidence.ts"
+      - "1/src/unicode-case-fold.ts"
+      - "1/src/unicode-canonical-normalization.ts"
+      - "1/src/unicode-normalization-data.ts"
+      - "1/scripts/generate-unicode-normalization-data.mjs"
+      - "1/tests/train-character-ngram-profiles.test.mjs"
+      - "1/tests/unicode-canonical-normalization.test.mjs"
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/create-common-voice-batch-manifest.mjs"
@@ -20,6 +28,14 @@ on:
   pull_request:
     paths:
       - "1/package.json"
+      - "1/scripts/train-character-ngram-profiles.mjs"
+      - "1/src/character-ngram-profile-evidence.ts"
+      - "1/src/unicode-case-fold.ts"
+      - "1/src/unicode-canonical-normalization.ts"
+      - "1/src/unicode-normalization-data.ts"
+      - "1/scripts/generate-unicode-normalization-data.mjs"
+      - "1/tests/train-character-ngram-profiles.test.mjs"
+      - "1/tests/unicode-canonical-normalization.test.mjs"
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/create-common-voice-batch-manifest.mjs"
@@ -54,6 +70,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Build own Unicode normalization runtime
+        working-directory: 1
+        run: npm run build
 
       - name: Run Common Voice import regression suites
         working-directory: 1

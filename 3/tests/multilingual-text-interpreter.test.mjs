@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.19.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching");
+ assert.equal(r.version,"0.20.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -334,6 +334,23 @@ test("recognizes Portuguese nunca and jamais without conflating the source spans
   assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
   assert.equal(r.findings[0].negationEvidence.excerpt,cue);assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
   assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),cue);
+ }
+});
+test("abstains on Portuguese nunca + ter + listed participle instead of treating ter as the lexical predicate",()=>{
+ for(const [text,auxiliary,participle] of [
+  ["João nunca tinha chegado.","tinha","chegado"],
+  ["Maria nunca tinha trabalhado.","tinha","trabalhado"],
+  ["Ana nunca terá visto isso.","terá","visto"]
+ ]){
+  const r=interpretMultilingualText(snap(text,"pt"));
+  assert.equal(r.findings.length,1,text);
+  assert.equal(r.findings[0].status,"ambiguous",text);
+  assert.equal(r.findings[0].polarity,"unresolved",text);
+  assert.equal(r.findings[0].ruleId,"PORTUGUESE_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS",text);
+  assert.equal("predicateEvidence" in r.findings[0],false,text);
+  assert.equal(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt===auxiliary),false,text);
+  assert.equal(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt===participle),false,text);
+  assert.equal(r.propositionCandidates.length,0,text);
  }
 });
 test("does not promote a negative adverb without an immediately following listed verb",()=>{

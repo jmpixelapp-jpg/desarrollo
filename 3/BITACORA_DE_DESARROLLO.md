@@ -2220,3 +2220,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La integración 1→2→3 comprobó que Area 1 reconstruía correctamente los 30 documentos, pero el adaptador canónico de Area 2 los rechazaba a partir de zh porque estaba acoplado a EngineLanguage (es/pt/en/und).
 - Se añadió adaptCanonicalSourceDocument, separado del adaptador de operaciones legacy: conserva los 30 códigos de origen y advierte explícitamente que preservar el idioma no habilita interpretación semántica en ese idioma.
 - La ruta 1→2→3 usa ahora el adaptador de fuente, mientras adaptCanonicalTextDocument mantiene intacto su contrato limitado para operaciones legacy. Se agregaron pruebas para los 30 códigos y para rechazar códigos desconocidos.
+
+### 2026-12-03 — ampliación controlada del intérprete proposicional al inglés
+
+- Se amplió el inventario inicial del intérprete de es/pt a en/es/pt con verbos finitos, auxiliares modales, infinitivos y negadores ingleses explícitos.
+- Se añadieron reglas conservadoras para never + verbo finito y para can/could/may/might/must/should + infinitivo, incluida la negación entre modal e infinitivo.
+- Se mantiene la fuerza modal sin resolver y se rechazan los otros 27 idiomas de forma explícita. El análisis de muestras y su prueba de integración ahora ejecutan el intérprete en inglés además de español y portugués.
+- Se incrementó el contrato del intérprete a 0.7.0; esta ampliación no certifica comprensión general del inglés ni cobertura de dialectos.

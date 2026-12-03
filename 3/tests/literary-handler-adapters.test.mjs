@@ -1819,3 +1819,39 @@ test("character-dialogue-audit dispatches explicit speaker and recipient annotat
   assert.equal(result.data.report.excludedAmbiguousUtterances, 1);
   assert.deepEqual(result.data.findings, []);
 });
+
+
+test("conversation-flow-audit dispatches explicit turns and excludes ambiguous turns", async () => {
+  const document = snapshot({ text: "Ana responde a Luis." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "conversation-flow-audit", options: { turns: [{
+      turnId: "turn-1", speakerId: "ana", recipientId: "luis",
+      sceneId: "scene-1", turnOrder: 1, status: "ambiguous",
+      turnFunction: "answer",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousTurns, 1);
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("dialogue-quality-audit preserves ambiguous utterances as partial", async () => {
+  const document = snapshot({ text: "¿Vienes mañana?" });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "dialogue-quality-audit", options: { utterances: [{
+      utteranceId: "u-1", speakerId: "ana", sceneId: "scene-1",
+      turnOrder: 1, status: "ambiguous", kind: "question",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousUtterances, 1);
+  assert.deepEqual(result.data.findings, []);
+});

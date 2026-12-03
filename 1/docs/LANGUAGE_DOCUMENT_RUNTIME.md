@@ -512,3 +512,12 @@ Para RTL/LTR mixto, `controlAudit` informa LRO/RLO y el motor público añade `b
 ## Validación terminal runtime 0.6.4 / bidi 0.2.1 — 2026-12-03
 
 [Área 1 #47208706712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706712) y [integración cruzada #47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693), commit `68e359c0f7c31654a8812d828943b81b0a71f05e`: ambas en **success**. Type-check/build y benchmarks aprobados; Área 1 **2.120/2.120**, Área 2 **1.172/1.172**, Área 3 **2.499/2.499**, contratos reales **23/23**, cero fallos.
+
+
+## Normalización canónica propia — Unicode 18.0.0
+
+El runtime utiliza ahora `normalizeUnicodeCanonical` para las formas NFC/NFD y `foldUnicodeCase` para las claves de comparación. Ambos usan tablas propias UCD 18.0.0, sin delegar esas operaciones a `String.prototype.normalize`, `toLocaleLowerCase`, ICU o CLDR. El normalizador se exporta desde `src/index.ts`; el generador `scripts/generate-unicode-normalization-data.mjs` reproduce descomposiciones, CCC y composiciones y `verify:unicode-normalization` comprueba tablas, build, auditoría estática y tests.
+
+La batería `NormalizationTest.txt` recorre sus 20.171 filas con diez comprobaciones NFC/NFD por fila (**201.710 aserciones normativas**). El motor reversible avanza a **0.3.0** y sus offsets se siguen calculando por grafema. Los mapas históricos 0.1.0/0.2.0 solo se restauran tras cotejar el texto y los límites con el normalizador actual; cualquier discrepancia se rechaza.
+
+El entrenador y el scorer de n-grama comparten el plegado Unicode 18.0.0 y el esquema de perfil **1.1.0**; los artefactos 1.0.0 no se tratan como equivalentes. Esto fija normalización y plegado, no toda la paridad de hosts ni la aceptación lingüística gold.

@@ -133,7 +133,7 @@ export function parseOptions(args) {
   const values = new Map();
   const flags = new Set();
   for (const arg of args) {
-    if (arg === "--dry-run" || arg === "--overwrite" || arg === "--cc0-only" || arg === "--help") {
+    if (arg === "--dry-run" || arg === "--overwrite" || arg === "--cc0-only" || arg === "--resume" || arg === "--help") {
       flags.add(arg);
       continue;
     }
@@ -143,6 +143,9 @@ export function parseOptions(args) {
   }
   const allowed = new Set(["languages", "max-per-language", "page-size", "delay-ms", "output-dir"]);
   for (const key of values.keys()) if (!allowed.has(key)) throw new TypeError("Opción no reconocida: --" + key);
+  if (flags.has("--resume") && flags.has("--overwrite")) {
+    throw new TypeError("--resume y --overwrite son opciones incompatibles.");
+  }
   const languageSelection = values.get("languages") ?? "all";
   const languages = languageSelection === "all"
     ? "all"
@@ -165,6 +168,7 @@ export function parseOptions(args) {
     licenses: flags.has("--cc0-only") ? ["CC0 1.0"] : [...ALLOWED_LICENSES],
     dryRun: flags.has("--dry-run"),
     overwrite: flags.has("--overwrite"),
+    resume: flags.has("--resume"),
     help: flags.has("--help")
   });
 }
@@ -274,28 +278,116 @@ async function atomicWrite(filePath, content, overwrite) {
   if (!overwrite) {
     try {
       await access(filePath);
-      throw new Error("El archivo ya existe; usa --overwrite para sustituirlo: " + filePath);
+      throw new Error("El archivo ya existe; usa --overwrite o --resume: " + filePath);
     } catch (error) {
       if (error?.code !== "ENOENT") throw error;
     }
   }
   const temporaryPath = filePath + ".tmp-" + process.pid;
+  const backupPath = filePath + ".backup-" + process.pid;
   await writeFile(temporaryPath, content, { encoding: "utf8", flag: "w" });
-  if (overwrite) await rm(filePath, { force: true });
   try {
     await rename(temporaryPath, filePath);
   } catch (error) {
-    await rm(temporaryPath, { force: true });
+    if (!overwrite || !["EEXIST", "EPERM", "ENOTEMPTY"].includes(error?.code)) {
+      await rm(temporaryPath, { force: true });
+      throw error;
+    }
+    let movedExisting = false;
+    try {
+      await rename(filePath, backupPath);
+      movedExisting = true;
+      await rename(temporaryPath, filePath);
+      await rm(backupPath, { force: true });
+    } catch (replacementError) {
+      if (movedExisting) await rename(backupPath, filePath).catch(() => {});
+      await rm(temporaryPath, { force: true });
+      throw replacementError;
+    }
+  }
+}
+
+async function readValidatedJsonl(filePath, language, options, kind) {
+  let raw;
+  try {
+    raw = await readFile(filePath);
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
     throw error;
   }
+  let content;
+  try {
+    content = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  } catch {
+    throw new Error("El archivo privado " + kind + " no contiene UTF-8 válido: " + path.basename(filePath));
+  }
+  if (!content.endsWith("\n")) {
+    throw new Error("El archivo privado " + kind + " termina en una línea incompleta: " + path.basename(filePath));
+  }
+  const lines = content.slice(0, -1).split("\n");
+  const records = [];
+  const seenIds = new Set();
+  const seenHashes = new Set();
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (!line) throw new Error("El archivo privado " + kind + " contiene una línea vacía.");
+    let record;
+    try {
+      record = JSON.parse(line);
+    } catch {
+      throw new Error("El archivo privado " + kind + " contiene JSONL inválido en la línea " + (index + 1) + ".");
+    }
+    if (!record || typeof record !== "object" || Array.isArray(record) ||
+        record.languageBase !== language.base ||
+        !options.licenses.includes(record.license)) {
+      throw new Error("El archivo privado " + kind + " contiene un registro de idioma/licencia inesperado.");
+    }
+    const normalized = normalizeTatoebaSentence({
+      id: record.sourceSentenceId,
+      lang: record.sourceLanguageCode,
+      text: record.text,
+      license: record.license,
+      owner: record.contributor,
+      is_unapproved: false
+    }, language, record.capturedAt, record.sourceApiQueryUrl);
+    if (!normalized.record || Object.keys(record).length !== Object.keys(normalized.record).length ||
+        Object.entries(normalized.record).some(([key, value]) => record[key] !== value)) {
+      throw new Error("El archivo privado " + kind + " no supera la validación de procedencia/hash en la línea " + (index + 1) + ".");
+    }
+    if (seenIds.has(record.sourceSentenceId) || seenHashes.has(record.textSha256)) {
+      throw new Error("El archivo privado " + kind + " contiene IDs o textos duplicados.");
+    }
+    seenIds.add(record.sourceSentenceId);
+    seenHashes.add(record.textSha256);
+    records.push(Object.freeze(record));
+  }
+  return records;
+}
+
+function mergeInitialRecords(language, records) {
+  const seenIds = new Set();
+  const seenTextHashes = new Set();
+  const accepted = [];
+  for (const record of records) {
+    if (record.languageBase !== language.base ||
+        seenIds.has(record.sourceSentenceId) ||
+        seenTextHashes.has(record.textSha256)) {
+      throw new Error("Los registros iniciales del idioma " + language.base + " contienen duplicados o datos cruzados.");
+    }
+    seenIds.add(record.sourceSentenceId);
+    seenTextHashes.add(record.textSha256);
+    accepted.push(record);
+  }
+  return { accepted, seenIds, seenTextHashes };
 }
 
 async function collectLanguage(language, options, dependencies) {
   const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
   const capturedAt = dependencies.capturedAt;
-  const accepted = [];
-  const seenIds = new Set();
-  const seenTextHashes = new Set();
+  const initial = mergeInitialRecords(language, dependencies.initialRecords ?? []);
+  const accepted = initial.accepted;
+  const seenIds = initial.seenIds;
+  const seenTextHashes = initial.seenTextHashes;
   const skipped = {};
   const errors = [];
   let pageCount = 0;
@@ -349,6 +441,9 @@ async function collectLanguage(language, options, dependencies) {
           seenTextHashes.add(normalized.record.textSha256);
           accepted.push(normalized.record);
           if (accepted.length >= options.maxPerLanguage) break;
+        }
+        if (typeof dependencies.persistCheckpoint === "function") {
+          await dependencies.persistCheckpoint(accepted);
         }
         if (typeof dependencies.onPageComplete === "function") {
           await dependencies.onPageComplete(Object.freeze({
@@ -529,7 +624,8 @@ export function usageText() {
     "  npm run acquire:tatoeba -- --languages=all --max-per-language=2000",
     "  npm run acquire:tatoeba -- --languages=en,es,pt --cc0-only",
     "Opciones: --languages=all|códigos, --max-per-language=N, --page-size=N,",
-    "          --delay-ms=N, --cc0-only, --output-dir=RUTA, --dry-run, --overwrite"
+    "          --delay-ms=N, --cc0-only, --output-dir=RUTA, --dry-run, --overwrite, --resume",
+    "  Si una ejecución falla conserva checkpoints privados; reanudar con --resume y los mismos parámetros."
   ].join("\n");
 }
 

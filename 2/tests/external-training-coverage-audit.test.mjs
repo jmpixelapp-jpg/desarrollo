@@ -9,28 +9,28 @@ import { dirname, resolve } from "node:path";
 
 async function writeCommonCorpusReceipt(folder){
   const catalog=await loadArea2SourceCorpusTargetCatalog();
-  const representedTags=["en","en-US","pt-BR"];
+  const representedTags=["en","en-US","pt-BR","no","nb","nn"];
   const missingTargetLanguageTags=catalog.targets.map(item=>item.languageTag)
     .filter(tag=>!representedTags.includes(tag)).sort();
   const report={
     datasetId:"pleias-common-corpus",
     datasetVersion:"2026-12-03-test",
     datasetUrl:"https://huggingface.co/datasets/PleIAs/common_corpus",
-    acceptedDocuments:3,
+    acceptedDocuments:6,
     rejectedDocuments:1,
     duplicateTexts:1,
-    inputRecords:5,
-    languageCount:2,
-    languages:{en:2,pt:1},
-    languageTags:{en:1,"en-US":1,"pt-BR":1},
+    inputRecords:8,
+    languageCount:3,
+    languages:{en:2,pt:1,no:3},
+    languageTags:{en:1,"en-US":1,"pt-BR":1,no:1,nb:1,nn:1},
     targetLanguageTagCount:97,
-    representedTargetLanguageTagCount:3,
+    representedTargetLanguageTagCount:6,
     missingTargetLanguageTags,
-    explicitLanguageTagDocuments:2,
-    explicitRegionalVariantDocuments:2,
+    explicitLanguageTagDocuments:5,
+    explicitRegionalVariantDocuments:4,
     baseLanguageFallbackDocuments:1,
-    licenses:{"public-domain":1,"cc0-1.0":1,"cc-by-4.0":1},
-    attributionRequiredDocuments:1,
+    licenses:{"public-domain":1,"cc0-1.0":2,"cc-by-4.0":1,"odc-by-1.0":2},
+    attributionRequiredDocuments:3,
     audioIncluded:false,
     speakerIdentifiersIncluded:false,
     demographicMetadataIncluded:false,
@@ -178,15 +178,18 @@ test("valida un recibo privado de Common Corpus por idioma, tag y licencia", asy
     });
     const pleias=report.sources.find(item=>item.datasetId==="pleias-common-corpus");
     assert.equal(pleias.importStatus,"imported");
-    assert.equal(pleias.acceptedDocuments,3);
-    assert.deepEqual(pleias.representedLanguages,["en","pt"]);
-    assert.deepEqual(pleias.representedTargetTags,["en","en-US","pt-BR"]);
+    assert.equal(pleias.acceptedDocuments,6);
+    assert.deepEqual(pleias.representedLanguages,["en","no","pt"]);
+    assert.deepEqual(pleias.representedTargetTags,["en","en-US","nb","nn","no","pt-BR"]);
     assert.deepEqual(pleias.missingBaseLanguages,["ar","bn","cs","da","de","el","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"]);
     assert.equal(pleias.explicitLanguageTagDocuments,2);
     assert.equal(pleias.explicitRegionalVariantDocuments,2);
     assert.equal(pleias.baseLanguageFallbackDocuments,1);
-    assert.deepEqual(pleias.licenses,{"cc-by-4.0":1,"cc0-1.0":1,"public-domain":1});
-    assert.equal(pleias.attributionRequiredDocuments,1);
+    assert.deepEqual(pleias.licenses,{"cc-by-4.0":1,"cc0-1.0":2,"odc-by-1.0":2,"public-domain":1});
+    assert.equal(pleias.attributionRequiredDocuments,3);
+    assert.equal(pleias.documentsByBaseLanguage.no,3);
+    assert.equal(pleias.documentsByTargetTag.nb,1);
+    assert.equal(pleias.documentsByTargetTag.nn,1);
     assert.equal(pleias.reportPathIsPrivate,true);
     assert.equal(report.combinedCoverage.representedTargetTags.includes("en-US"),true);
     assert.equal(report.combinedCoverage.representedTargetTags.includes("pt-BR"),true);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -238,7 +238,8 @@ test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin
 
   try {
     for (const item of commonVoiceRows) {
-      const input = path.join(outputRoot, item.language + "-train.tsv");
+      const input = path.join(outputRoot, item.language, "train.tsv");
+      await mkdir(path.dirname(input), { recursive: true });
       const header = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale";
       const row = [
         "private-speaker-" + item.language,

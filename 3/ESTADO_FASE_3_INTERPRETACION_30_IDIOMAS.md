@@ -175,3 +175,12 @@ La validación de la revisión 0.17.0 queda pendiente de CI sobre el HEAD actual
 El intérprete ahora reconoce un patrón limitado de subordinación antepuesta en inglés, español, portugués y francés: conector subordinante al inicio de la oración, cláusula con candidato predicativo antes de una coma y cláusula principal con candidato predicativo después de la coma. La cláusula inicial recibe `clauseRelation: "subordinate"`; la posterior, `"independent"`. La evidencia del conector conserva offsets exactos. Se añaden regresiones multilingües y una prueba de alcance local de negación en una subordinada antepuesta española.
 
 No se generaliza esta regla a conectores en posición media, subordinadas sin coma, citas, elipsis, relativas, ni análisis sintáctico completo. El etiquetado sigue siendo una hipótesis léxica/estructural candidata, no una interpretación semántica adjudicada. La validación de 0.18.0 depende de CI sobre el commit final.
+
+
+## Octava tanda de implementación — prioridad de conectores y regresiones negativas (0.19.0)
+
+Se endureció la selección de conectores al construir patrones de segmentación: las alternativas se ordenan por longitud descendente antes de crear las expresiones regulares. Esto prioriza conectores pluriverbales frente a alternativas más cortas cuando sus formas comparten prefijo, tanto en límites de cláusula como en la detección de subordinadas antepuestas. Los inventarios actuales son literales alfabéticos y con espacios; esta modificación no añade nuevos conectores ni amplía idiomas.
+
+Se añadieron regresiones negativas para dos casos que no deben producir una subordinada antepuesta: falta un predicado reconocido después de la coma, o falta uno antes de ella. La integración ahora exige el identificador de cobertura 0.19.0. El analizador de las 90 muestras expone además `preposedMultiwordSubordinateConnectiveCandidateCount`, separando conectores pluriverbales antepuestos del total de conectores pluriverbales.
+
+**Límites:** el orden de alternativas reduce colisiones por prefijo, pero no resuelve homografía ni ambigüedad contextual; tampoco añade gramática productiva. Se mantiene la cobertura interpretativa inicial en cuatro idiomas y la abstención en los otros 26. La ejecución CI del HEAD 0.19.0 y la inspección del nuevo artefacto quedan pendientes; los resultados previos no validan esta tanda.

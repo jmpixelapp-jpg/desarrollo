@@ -25,6 +25,7 @@ export interface MultilingualEventFrameConcordanceReport {
  readonly counts:Readonly<{concordances:number;eventParticipants:number;expressedFrameParticipants:number;unmatchedEventParticipants:number;unmatchedFrameParticipants:number;ambiguousConcordances:number;sameRoleLabels:number;differentRoleLabels:number;syntheticConcordances:number;humanAuthoredConcordances:number}>;
  readonly limitations:readonly string[];
 }
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function exact(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function valid(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
@@ -122,7 +123,7 @@ export function compareMultilingualEventFrameParticipants(input:{
    mentionEvidence:Object.freeze({...e.mentionEvidence}),eventEvidence:Object.freeze({...e.eventEvidence}),
    dependencyParticipantId:e.participantId,dependencyRelationId:e.dependencyRelationId,dependencyRole:e.participantRole,
    syntacticFunction:e.syntacticFunction,voice:e.voice,frameParticipantId:f.participantId,frameRole:f.role,
-   annotationOrigins:Object.freeze([...e.annotationOrigins,p.frame.annotationOrigin]),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
+   annotationOrigins:Object.freeze([...new Set([...e.annotationOrigins,p.frame.annotationOrigin])].sort(compareOrdinal)),associationStatus:e.eventAssociationStatus,roleLabelComparison:comparison}));
  }
  for(const p of frames.propositions)for(const participant of p.frame.participants){
   const participantKey=JSON.stringify([p.propositionId,participant.participantId]);
@@ -131,7 +132,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   }
  }
  unmatchedFrameParticipantIds.sort();unmatchedFrameParticipantKeys.sort();
- concordances.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.propositionId.localeCompare(b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
+ concordances.sort((a,b)=>compareOrdinal(a.eventId,b.eventId)||compareOrdinal(a.propositionId,b.propositionId)||a.mentionEvidence.start-b.mentionEvidence.start);
  const sameRoleLabels=concordances.filter(x=>x.roleLabelComparison==="same-label").length;
  const differentRoleLabels=concordances.filter(x=>x.roleLabelComparison==="different-label").length;
  const syntheticConcordances=concordances.filter(x=>x.annotationOrigins.includes("synthetic-test")).length;

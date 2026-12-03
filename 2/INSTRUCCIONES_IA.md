@@ -1,8 +1,17 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-## DATA-113 — diagnóstico por variante y residuos CJK por tag (3 de diciembre de 2026)
+## DATA-113 — diagnóstico regional y CJK integrado en main (3 de diciembre de 2026)
 
-Trabajo en rama aislada `area2/data113-variant-and-cjk-tag-audits`. El auditor global incorpora, por cada tag, la cobertura real de reglas de variante, el estado de la evaluación ortográfica, los marcadores discriminantes coincidentes/contrarios y la evidencia mixta. El auditor CJK incorpora desglose de residuos y alineación ICU por los 13 tags zh/ja/th. Se mantienen excluidos textos fuente, superficies residuales, IDs y hashes; no hay inserción léxica automática. Pruebas ampliadas para tags ingleses/regionales y chinos simplificado/tradicional, para la suma por tag de los 415 documentos CJK y para la auditoría de adquisición completa de los 2.989 escritos con desglose real de 97 tags en el log CI (sin texto fuente ni IDs). CI pendiente; no atribuir resultados hasta concluir workflows.
+DATA-113 está integrado mediante PR #111, commit `b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5`. La auditoría real de `main` pasó sobre 2.989 escritos y las 97 filas `acquisition.byTag` conciliaron exactamente con el inventario. Resultado: 2.989/2.989 completos, 0 parciales, 0 discrepancias de escritura/dirección; 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos.
+
+- Cobertura de variante: 248 documentos con reglas específicas del proyecto (ocho tags chinos), 2.741 con reglas del idioma base, 0 sin cobertura declarada.
+- Estados agregados: 243 `consistent`, 5 `unverifiable`, 969 `not-applicable`, 1.772 `not-profiled`, 0 `mismatch`, 0 `mixed`, 0 `unavailable`. Las variantes sin reglas regionales propias no se cuentan como errores.
+- En los ocho tags chinos perfilados hubo 1.832 marcadores observados, todos coincidentes y 0 contrarios; cinco documentos no tenían marcadores discriminantes suficientes.
+- CJK: 13 tags, 415 documentos; residuos totales 46.124 (zh 26.168, ja 6.746, th 13.210), con métricas individualizadas por tag y offsets exactos.
+- Área 2→3 #47156935344 y transversal #47156935560: ambos `success`; Área 2 1.142/1.142, Área 3 2.303/2.303, Área 1 1.959/1.959; integraciones 16/16 y 23/23.
+- Informe: `reports/data113-variant-and-cjk-by-tag-ci.json`; ficha técnica: `docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md`.
+
+Privacidad: los informes agregados no incluyen textos, superficies CJK, IDs ni hashes; no hay inserción automática de candidatos al léxico. Los diagnósticos CJK no demuestran errores lingüísticos ni morfología correcta. El corpus propio sigue siendo asistido por IA, no humano certificado ni gold. No cambia las puertas DATA-30.
 
 ## DATA-112 — auditoría de adquisición por tag integrada (3 de diciembre de 2026)
 

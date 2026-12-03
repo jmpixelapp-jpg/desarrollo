@@ -155,6 +155,26 @@ test("Common Voice v27 catalogue distinguishes 29 confirmed base languages from 
   assert.equal(report.data30InventoryEffect, "none");
 });
 
+test("Common Voice live-catalog entries require exact dataset ID, official URL and discovery provenance", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/common-voice-v27-locale-catalog.json");
+  const source = JSON.parse(await readFile(root, "utf8"));
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const valid = auditCommonVoiceV27LocaleCatalog(source, targetCatalog);
+  assert.equal(valid.confirmedCatalogBaseLanguages, 29);
+
+  const missingId = structuredClone(source);
+  missingId.availableLocales.find(item => item.locale === "ko").datasetId = "";
+  assert.throws(() => auditCommonVoiceV27LocaleCatalog(missingId, targetCatalog), /ID de dataset/u);
+
+  const forgedUrl = structuredClone(source);
+  forgedUrl.availableLocales.find(item => item.locale === "th").datasetUrl = "https://example.invalid/th";
+  assert.throws(() => auditCommonVoiceV27LocaleCatalog(forgedUrl, targetCatalog), /URL oficial exacta/u);
+
+  const noDiscovery = structuredClone(source);
+  delete noDiscovery.availableLocales.find(item => item.locale === "ko").catalogDiscoveryWorkflowRunId;
+  assert.throws(() => auditCommonVoiceV27LocaleCatalog(noDiscovery, targetCatalog), /workflow de descubrimiento/u);
+});
+
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {
   const tsv = [
     "1001\teng\tA short sentence from a CC0 contributor.\t2026-11-28",

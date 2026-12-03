@@ -46,7 +46,8 @@
     "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs",
     "build:cjk-residual-review-queue": "node scripts/build-cjk-residual-review-queue.mjs",
     "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue",
-    "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs"
+    "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs",
+    "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

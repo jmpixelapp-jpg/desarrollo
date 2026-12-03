@@ -352,3 +352,41 @@ test("salida determinista, inmutable y aislada por revisión", () => {
     document: different, granularity: "word", languageTag: "en"
   }).source.revision, revision + 1);
 });
+
+
+test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
+  const english = buildDocument("First paragraph. Second sentence.");
+  const ownWord = segmentCanonicalDocumentLanguage({
+    document: english, granularity: "word", languageTag: "en"
+  });
+  const ownSentence = segmentCanonicalDocumentLanguage({
+    document: english, granularity: "sentence", languageTag: "en"
+  });
+  assert.equal(ownWord.segmenter, "project-owned");
+  assert.equal(ownSentence.segmenter, "project-owned");
+
+  const chinese = buildDocument("你好，世界。");
+  const hostWord = segmentCanonicalDocumentLanguage({
+    document: chinese, granularity: "word", languageTag: "zh-Hans"
+  });
+  const ownChineseSentence = segmentCanonicalDocumentLanguage({
+    document: chinese, granularity: "sentence", languageTag: "zh-Hans"
+  });
+  assert.equal(hostWord.segmenter, "ECMAScript Intl.Segmenter");
+  assert.equal(ownChineseSentence.segmenter, "project-owned");
+
+  const mixedText = "Hello世界。";
+  const mixedDocument = buildDocument(mixedText);
+  const mixed = segmentCanonicalDocumentLanguage({
+    document: mixedDocument,
+    granularity: "word",
+    languageTag: "mul",
+    languageSpans: [
+      { startUtf16: 0, endUtf16: 5, languageTag: "en" },
+      { startUtf16: 5, endUtf16: mixedText.length, languageTag: "zh-Hans" }
+    ]
+  });
+  assert.equal(mixed.status, "complete");
+  assert.equal(mixed.segmenter, "project-owned+ECMAScript Intl.Segmenter");
+  assert.equal(mixed.segments.map(piece => piece.text).join(""), mixedText);
+});

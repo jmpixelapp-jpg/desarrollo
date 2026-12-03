@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildMultilingualDocumentInterpretationLedger,buildMultilingualAnnotationCompletionQueue} from "../dist/multilingual-document-interpretation-ledger.js";
+import {buildMultilingualDocumentInterpretationLedger,buildMultilingualAnnotationCompletionQueue,reconcileMultilingualAnnotationSubmissions} from "../dist/multilingual-document-interpretation-ledger.js";
 const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"txt"};
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});

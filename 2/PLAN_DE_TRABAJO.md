@@ -2,7 +2,7 @@
 
 ## DATA-92 — suplemento original de 97 escritos en CI
 
-Se compusieron 97 diarios de dos párrafos, uno directamente para cada tag (30 base + 67 regionales), en un conjunto separado de los 1.940 escritos DATA-30. Se creó `prepare-original-diary-supplement-30.mjs`, que valida esquema, unicidad y duplicados exactos contra DATA-30 y ejecuta `acquireSourceText` en cada texto. Prueba `original-diary-supplement-30.test.mjs`; comando `npm run prepare:original-diary-supplement-30`. CI integral pendiente; no afirmar todavía 97/97 completos ni sumar al inventario DATA-30.
+Se compusieron 97 diarios de dos párrafos, uno directamente para cada tag (30 base + 67 regionales), en un conjunto separado de DATA-30. El preparador comprueba esquema, unicidad y duplicados frente al corpus base, y ejecuta `acquireSourceText` en cada texto. CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, cero parciales, cero discrepancias de escritura/dirección; Área 2 1.075/1.075, Área 3 2.243/2.243, integración 16/16. El suplemento produjo 25.832 puntos de código, 24.649 grafemas y 8.809 unidades; 1.012 grafemas desconocidos y 193 tramos. Se mantiene separado del inventario DATA-30 de 1.940.
 
 Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
 

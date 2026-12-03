@@ -20,6 +20,10 @@ const MODEL_TYPE = "hashed-unicode-character-ngram-frequency-profile";
 const NGRAM_ORDERS = Object.freeze([1, 2, 3]);
 const DEFAULT_ALPHA = 0.1;
 
+function sha256(value) {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
 function isWithin(parent, candidate) {
   const relative = path.relative(path.resolve(parent), path.resolve(candidate));
   return relative === "" ||

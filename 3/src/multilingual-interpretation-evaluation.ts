@@ -211,7 +211,7 @@ export function evaluateMultilingualInterpretation(
         new Set(gold.reviewerReferences).size !== gold.reviewerReferences.length ||
         !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon)) ||
         unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated" ||
-        !gold.reviewerReferences.every((reviewer) =>
+        !gold.reviewerReferences.every((reviewer: string) =>
           unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewerReferences.includes(reviewer))) {
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");
     }

@@ -96,14 +96,28 @@ export function mineCjkResidualNgramCandidates(documents,{
     for(let i=0;i+n<=clusters.length;i+=1){
      const candidate=clusters.slice(i,i+n).join("");
      if(!isCjkNgramCandidateAllowed(document.language,candidate))continue;
-     perDocument.set(candidate,(perDocument.get(candidate)||0)+1);
+     const evidence=perDocument.get(candidate)||{occurrences:0,leftContexts:new Set(),rightContexts:new Set()};
+     evidence.occurrences+=1;
+     evidence.leftContexts.add(clusters[i-1]||"^");
+     evidence.rightContexts.add(clusters[i+n]||"$");
+     perDocument.set(candidate,evidence);
     }
    }
   }
-  for(const [candidate,occurrences] of perDocument){
-   const item=state.candidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
-   if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
-   else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
+  for(const [candidate,evidence] of perDocument){
+   const item=state.candidates.get(candidate)||{
+    trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0,
+    trainLeftContexts:new Set(),trainRightContexts:new Set(),holdoutLeftContexts:new Set(),holdoutRightContexts:new Set()
+   };
+   if(isHoldout){
+    item.holdoutDocuments+=1;item.holdoutOccurrences+=evidence.occurrences;
+    for(const value of evidence.leftContexts)item.holdoutLeftContexts.add(value);
+    for(const value of evidence.rightContexts)item.holdoutRightContexts.add(value);
+   }else{
+    item.trainDocuments+=1;item.trainOccurrences+=evidence.occurrences;
+    for(const value of evidence.leftContexts)item.trainLeftContexts.add(value);
+    for(const value of evidence.rightContexts)item.trainRightContexts.add(value);
+   }
    state.candidates.set(candidate,item);
   }
  }
@@ -112,9 +126,23 @@ export function mineCjkResidualNgramCandidates(documents,{
   const candidates=[...state.candidates.entries()].filter(([,item])=>
    item.trainDocuments>=minTrainDocuments&&item.trainOccurrences>=minTrainOccurrences&&
    item.holdoutDocuments>=minHoldoutDocuments&&item.holdoutOccurrences>=minHoldoutOccurrences
-  ).map(([surface,item])=>({surface,...item}))
-   .sort((a,b)=>b.holdoutDocuments-a.holdoutDocuments||b.trainDocuments-a.trainDocuments||
-    b.trainOccurrences-a.trainOccurrences||a.surface.localeCompare(b.surface))
+  ).map(([surface,item])=>{
+   const trainDocumentSupportRate=Number((item.trainDocuments/Math.max(1,state.trainDocuments)).toFixed(6));
+   const holdoutDocumentSupportRate=Number((item.holdoutDocuments/Math.max(1,state.holdoutDocuments)).toFixed(6));
+   const leftContextDiversity=item.trainLeftContexts.size+item.holdoutLeftContexts.size;
+   const rightContextDiversity=item.trainRightContexts.size+item.holdoutRightContexts.size;
+   const contextDiversity=Math.min(1,(leftContextDiversity+rightContextDiversity)/8);
+   const score=Number((0.35*trainDocumentSupportRate+0.45*holdoutDocumentSupportRate+0.20*contextDiversity).toFixed(6));
+   const evidenceTier=item.trainDocuments>=6&&item.holdoutDocuments>=3&&
+    leftContextDiversity>=3&&rightContextDiversity>=3?"recurrent-diverse":
+    item.trainDocuments>=minTrainDocuments&&item.holdoutDocuments>=minHoldoutDocuments?"recurrent":"exploratory";
+   return {surface,trainDocuments:item.trainDocuments,trainOccurrences:item.trainOccurrences,
+    holdoutDocuments:item.holdoutDocuments,holdoutOccurrences:item.holdoutOccurrences,
+    trainDocumentSupportRate,holdoutDocumentSupportRate,leftContextDiversity,rightContextDiversity,
+    contextDiversityScore:Number(contextDiversity.toFixed(6)),rankScore:score,evidenceTier};
+  })
+   .sort((a,b)=>b.rankScore-a.rankScore||b.holdoutDocuments-a.holdoutDocuments||
+    b.trainDocuments-a.trainDocuments||b.trainOccurrences-a.trainOccurrences||a.surface.localeCompare(b.surface))
    .slice(0,maxCandidatesPerLanguage);
   return {
    language,documents:state.documents,trainDocuments:state.trainDocuments,
@@ -123,13 +151,13 @@ export function mineCjkResidualNgramCandidates(documents,{
   };
  });
  return {
-  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-grapheme-ngram-mining-v2-script-specific-filters",
+  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-grapheme-ngram-mining-v3-context-diversity-ranking",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
   thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
    minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage},
   languages,
   policy:{automaticLexiconInsertion:false,manualReviewRequired:true,partialDocumentsExcluded:true,
-   fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true}
+   fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true,contextCountsOnly:true,rankingUsesDocumentSupportAndContextDiversity:true}
  };
 }
 
@@ -149,7 +177,8 @@ const CORPUS_FILES=[
  "data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl",
  "data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl",
  "data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl",
- "data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"
+ "data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
+ "data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl"
 ];
 
 async function readJsonl(file){

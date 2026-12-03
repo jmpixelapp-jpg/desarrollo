@@ -124,6 +124,11 @@ export interface LanguageDocumentRuntimeComplete {
     readonly canonicalTag: string;
     readonly baseLanguage: string;
     readonly isVariant: boolean;
+    readonly runtimeProfile: {
+      readonly profileId: string;
+      readonly schemaVersion: string;
+      readonly policyInheritance: "base-language-exact" | "inherited-from-base-language";
+    };
     readonly declaration: "caller-explicit";
     readonly detection: "not-performed";
   };
@@ -529,6 +534,13 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       canonicalTag: languageResolution.canonicalTag,
       baseLanguage: languageResolution.baseLanguage,
       isVariant: languageResolution.isVariant,
+      runtimeProfile: Object.freeze({
+        profileId: languageResolution.profile.profileId,
+        schemaVersion: languageResolution.profile.schemaVersion,
+        policyInheritance: languageResolution.isVariant
+          ? "inherited-from-base-language"
+          : "base-language-exact"
+      }),
       declaration: "caller-explicit",
       detection: "not-performed"
     }),

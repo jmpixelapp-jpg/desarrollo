@@ -97,6 +97,8 @@ jobs:
             "--locale=ur",
             "--release=27.0",
             "--license=CC0-1.0",
+            "--dataset-id=cmu5x7cbc00dqo1071wdidlpf",
+            "--dataset-id=cmu5x1w3400cyo107st8cgsoq",
             "run prepare:and-train:external-profiles"
           )) {
             if (-not $allCalls.Contains($required)) {

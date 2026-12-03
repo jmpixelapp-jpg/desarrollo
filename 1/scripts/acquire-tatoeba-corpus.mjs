@@ -4,14 +4,16 @@
  * Uses Node built-ins only. It does not run inside the product runtime.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
+const PRIVATE_ACQUIRED_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired");
 const REGISTRY_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "sources.json");
-const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "tatoeba");
+const DEFAULT_OUTPUT_DIRECTORY = path.join(PRIVATE_ACQUIRED_DIRECTORY, "tatoeba");
 const API_HOST = "api.tatoeba.org";
 const API_PATH = "/v1/sentences";
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
@@ -33,10 +35,26 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
     throw new Error("El registro Tatoeba debe contener exactamente los 30 idiomas del proyecto.");
   }
-  const bases = new Set(tatoeba.languageCodes.map((item) => item.base));
-  const codes = new Set(tatoeba.languageCodes.map((item) => item.iso639_3));
-  if (bases.size !== 30 || codes.size !== 30) {
-    throw new Error("El registro Tatoeba contiene códigos base o ISO 639-3 duplicados.");
+  const bases = new Set();
+  const isoCodes = new Set();
+  const sourceCodes = new Set();
+  for (const item of tatoeba.languageCodes) {
+    if (!item || !/^[a-z]{2,3}$/u.test(item.base ?? "") ||
+        !/^[a-z]{3}$/u.test(item.iso639_3 ?? "")) {
+      throw new Error("El registro Tatoeba contiene un código base o ISO 639-3 inválido.");
+    }
+    const sourceCode = item.tatoebaCode ?? item.iso639_3;
+    if (!/^[a-z]{3,4}$/u.test(sourceCode) ||
+        (item.tatoebaCode && item.tatoebaCode !== item.iso639_3 &&
+          (typeof item.mappingNote !== "string" || item.mappingNote.trim().length === 0))) {
+      throw new Error("El registro Tatoeba contiene un código de fuente o una nota de mapeo inválidos.");
+    }
+    if (bases.has(item.base) || isoCodes.has(item.iso639_3) || sourceCodes.has(sourceCode)) {
+      throw new Error("El registro Tatoeba contiene códigos base, ISO 639-3 o códigos de fuente duplicados.");
+    }
+    bases.add(item.base);
+    isoCodes.add(item.iso639_3);
+    sourceCodes.add(sourceCode);
   }
   return { registry, tatoeba };
 }
@@ -123,6 +141,48 @@ export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
   return { record: Object.freeze(record), reason: null };
 }
 
+function isPathWithin(parentPath, candidatePath) {
+  const relative = path.relative(path.resolve(parentPath), path.resolve(candidatePath));
+  return relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
+
+function assertPrivateOutputDirectory(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+    throw new TypeError(
+      "El directorio Tatoeba debe estar fuera del repositorio o bajo data/external-corpus/acquired/ (excluido de Git)."
+    );
+  }
+  return resolved;
+}
+
+async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+  const resolved = assertPrivateOutputDirectory(candidatePath);
+  let cursor = resolved;
+  const missingSegments = [];
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
+      if (isPathWithin(REPOSITORY_ROOT, physicalCandidate) &&
+          !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, physicalCandidate)) {
+        throw new TypeError(
+          "El destino físico Tatoeba apunta a una carpeta versionada; use data/external-corpus/acquired/ o una ruta privada externa."
+        );
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
 function positiveInteger(value, name, maximum) {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > maximum) {
@@ -141,6 +201,7 @@ export function parseOptions(args) {
     }
     const match = /^--([a-z-]+)=(.*)$/u.exec(arg);
     if (!match) throw new TypeError("Argumento no reconocido: " + arg);
+    if (values.has(match[1])) throw new TypeError("Opción duplicada: --" + match[1]);
     values.set(match[1], match[2]);
   }
   const allowed = new Set(["languages", "max-per-language", "page-size", "delay-ms", "output-dir"]);
@@ -169,7 +230,7 @@ export function parseOptions(args) {
     maxPerLanguage,
     pageSize,
     delayMs,
-    outputDirectory: path.resolve(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY),
+    outputDirectory: assertPrivateOutputDirectory(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY),
     licenses: flags.has("--cc0-only") ? ["CC0 1.0"] : [...ALLOWED_LICENSES],
     dryRun: flags.has("--dry-run"),
     overwrite: flags.has("--overwrite"),
@@ -543,7 +604,9 @@ export async function runAcquisition(options, dependencies = {}) {
     };
   }
 
+  await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   await mkdir(options.outputDirectory, { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const resumeStatePath = path.join(options.outputDirectory, "tatoeba-resume-state.json");
   const acquisitionContract = {
     schemaVersion: "tatoeba-resume-contract/1.0.0",

@@ -26,3 +26,9 @@ El ledger continúa componiendo anotaciones explícitas. No genera interpretacio
 Cada proposición del ledger expone ahora `annotationCoverage` con siete canales independientes: marco predicativo, menciones de entidad, participantes de evento, relaciones de cláusula, concordancias de participantes, pares de operadores y pistas individuales de operadores. `missingAnnotationChannels` enumera los canales ausentes para esa proposición.
 
 La cobertura es descriptiva: un canal ausente significa que no hay una anotación disponible en los informes recibidos, no que el fenómeno no exista en el texto. El ledger no completa automáticamente esos huecos. Se añaden dos pruebas sintéticas para comprobar tanto la ausencia explícita como la presencia de canales.
+
+## Resumen de cobertura documental
+
+Además de la cobertura individual por proposición, el ledger ofrece `coverage`: total de proposiciones, proposiciones con todos los canales presentes, proposiciones con canales pendientes y número de proposiciones cubiertas por cada canal. Los valores son recuentos descriptivos de anotaciones disponibles, no puntuaciones de comprensión ni medidas de corrección semántica.
+
+Una proposición solo se considera completa respecto de estos siete canales cuando los siete contienen anotación. La ausencia se conserva como pendiente de evidencia; no se interpreta como negación del fenómeno. Se añadieron pruebas sintéticas para el resumen agregado y el caso completo.

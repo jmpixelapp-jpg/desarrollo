@@ -45,3 +45,5 @@ test("indexes proposition scope overlaps across large documents without losing m
  assert.equal(r.links.length,count);
  assert.ok(r.links.every((link,index)=>link.propositionId==="prop-"+index&&link.scopeMatch==="contained-in-scope"));
 });
+
+test("finds scopes in both interval-tree subtrees when a multiword cue spans the center",()=>{const s=snapshot("es posible","es");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"left",scopeEvidence:evidence(s,0,4)},{propositionId:"middle",scopeEvidence:evidence(s,4,8)},{propositionId:"right",scopeEvidence:evidence(s,8,10)}]});const links=r.links.filter(x=>x.lexeme==="es posible");assert.deepEqual(links.map(x=>x.propositionId).sort(),["left","middle","right"]);assert.equal(links.length,3);});

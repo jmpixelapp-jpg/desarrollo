@@ -463,14 +463,41 @@
       "baseLanguage": "no",
       "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
       "archiveDownloaded": false,
-      "reason": "The live unfiltered official Mozilla Data Collective catalogue discovery on 2026-12-03 found exact Common Voice Scripted Speech v27.0 package metadata for ko and th. The Norwegian base locale no remains unconfirmed; this is not proof that other locales or releases are unavailable."
+      "reason": "No exact Common Voice v27.0 base locale 'no' was confirmed in the retrieved official catalogue. Do not infer it from Bokmål/Nynorsk or another language."
+    },
+    {
+      "baseLanguage": "sv",
+      "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
+      "archiveDownloaded": false,
+      "regionalLocales": [
+        "sv-SE"
+      ],
+      "reason": "The catalogue confirms the regional locale sv-SE, but not the exact base locale sv. Regional availability does not establish a base-locale package."
+    },
+    {
+      "baseLanguage": "zh",
+      "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
+      "archiveDownloaded": false,
+      "regionalLocales": [
+        "zh-CN",
+        "zh-HK",
+        "zh-TW"
+      ],
+      "reason": "The catalogue confirms zh-CN, zh-HK and zh-TW; it does not confirm an exact base locale zh. Do not collapse distinct regional varieties into one base-locale match."
     }
   ],
   "coverageSummary": {
     "requiredBaseLanguages": 30,
-    "baseLanguagesWithConfirmedCatalogEntries": 29,
+    "baseLanguagesWithConfirmedCatalogEntries": 27,
+    "baseLanguagesWithAnyConfirmedLocale": 29,
+    "baseLanguagesWithRegionalOnlyLocales": [
+      "sv",
+      "zh"
+    ],
     "baseLanguagesNotYetConfirmed": [
-      "no"
+      "no",
+      "sv",
+      "zh"
     ],
     "distinctConfirmedLocales": 31,
     "confirmedExactProjectTags": [
@@ -509,7 +536,7 @@
     "archiveDownloads": 0,
     "acceptedSentences": 0,
     "trainingProfiles": 0,
-    "interpretation": "Official catalog metadata only. Exact base-locale metadata for ko and th was added from the successful live, unfiltered Mozilla Data Collective discovery (workflow 47051714428); no Common Voice archive has been downloaded or imported."
+    "interpretation": "27/30 exact base locales. 29/30 base languages have at least one locale when regional variants are included; sv and zh have only regional locales, and no has no exact base-locale package. There are 31 exact project target tags. No archive has been downloaded or imported."
   },
   "restrictions": [
     "Never attempt to identify speakers.",
@@ -534,9 +561,15 @@
       "th"
     ],
     "stillUnconfirmedTargetBaseLanguages": [
-      "no"
+      "no",
+      "sv",
+      "zh"
     ],
     "archiveDownloaded": false,
-    "notes": "Metadata evidence only. The exact package pages confirm release v27.0, CC0-1.0 and base locales ko and th. Downloads and accepted text rows remain zero."
+    "notes": "Metadata evidence only. The exact package pages confirm release v27.0, CC0-1.0 and base locales ko and th. Downloads and accepted text rows remain zero.",
+    "regionalOnlyBaseLanguages": [
+      "sv",
+      "zh"
+    ]
   }
 }

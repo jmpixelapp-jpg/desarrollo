@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-test("DATA-100 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DATA-92 a DATA-100", async t => {
+test("DATA-106 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DATA-92 a DATA-106", async t => {
   const { stdout } = await execFileAsync(
     process.execPath,
     ["scripts/report-cjk-residual-contexts.mjs"],
@@ -15,7 +15,7 @@ test("DATA-100 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DA
   );
   const summary = JSON.parse(stdout);
   assert.equal(summary.status, "complete");
-  assert.equal(summary.sourceDocuments, 2813);
+  assert.equal(summary.sourceDocuments, 3153);
   assert.equal(summary.partialDocuments, 0);
   assert.equal(summary.languages.length, 3);
   assert.deepEqual(summary.languages.map(item => item.language), ["zh", "ja", "th"]);
@@ -26,7 +26,7 @@ test("DATA-100 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DA
 
   const reportPath = resolve(process.cwd(), "reports/cjk-residual-context-diagnostics-30-97.json");
   const report = JSON.parse(await readFile(reportPath, "utf8"));
-  assert.equal(report.sourceDocumentCount, 2813);
+  assert.equal(report.sourceDocumentCount, 3153);
   assert.equal(report.targetDocumentCount, summary.targetDocuments);
   assert.equal(report.sourceTextIncluded, false);
   assert.equal(report.documentIdentifiersIncluded, false);
@@ -35,9 +35,9 @@ test("DATA-100 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DA
   assert.ok(report.diagnostics.recurringResiduals.every(item =>
     /^[a-f0-9]{64}$/.test(item.fingerprint)));
   const serialized = JSON.stringify(report);
-  assert.equal(serialized.includes("A2-DATA100-zh"), false);
-  assert.equal(serialized.includes("A2-DATA100-ja"), false);
-  assert.equal(serialized.includes("A2-DATA100-th"), false);
+  assert.equal(serialized.includes("A2-DATA106-zh"), false);
+  assert.equal(serialized.includes("A2-DATA106-ja"), false);
+  assert.equal(serialized.includes("A2-DATA106-th"), false);
 
   t.diagnostic(stdout.trim());
 });

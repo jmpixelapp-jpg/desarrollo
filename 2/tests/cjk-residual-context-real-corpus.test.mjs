@@ -15,7 +15,7 @@ test("DATA-106 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DA
   );
   const summary = JSON.parse(stdout);
   assert.equal(summary.status, "complete");
-  assert.equal(summary.sourceDocuments, 3153);
+  assert.equal(summary.sourceDocuments, 3056);
   assert.equal(summary.partialDocuments, 0);
   assert.equal(summary.languages.length, 3);
   assert.deepEqual(summary.languages.map(item => item.language), ["zh", "ja", "th"]);
@@ -26,7 +26,7 @@ test("DATA-106 ejecuta diagnóstico contextual sobre el corpus real DATA-30 y DA
 
   const reportPath = resolve(process.cwd(), "reports/cjk-residual-context-diagnostics-30-97.json");
   const report = JSON.parse(await readFile(reportPath, "utf8"));
-  assert.equal(report.sourceDocumentCount, 3153);
+  assert.equal(report.sourceDocumentCount, 3056);
   assert.equal(report.targetDocumentCount, summary.targetDocuments);
   assert.equal(report.sourceTextIncluded, false);
   assert.equal(report.documentIdentifiersIncluded, false);

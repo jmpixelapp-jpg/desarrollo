@@ -29,3 +29,5 @@ La evaluación de precisión/recall requiere anotaciones gold adjudicadas indepe
 ## Integridad de la revisión gold en Área 2
 
 La puerta de evaluación de Área 2 valida referencias distintas de al menos dos revisores por variante, evidencia y adjudicación registradas, y fecha UTC de revisión con ida y vuelta de calendario. Una fecha imposible que JavaScript pudiera normalizar (por ejemplo, 31 de febrero) se rechaza. Esta validación estructural no demuestra por sí sola que las personas revisoras sean independientes en sentido institucional ni que su adjudicación lingüística sea correcta; esas garantías dependen de la procedencia y de la auditoría humana externa.
+
+La asignación de variantes se contrasta con el registro oficial de objetivos de Área 2, no con una regla de prefijo improvisada. Esto conserva los mapeos explícitos del grupo noruego (incluidos `nb` y `nn`) al idioma base `no`, y exige veinte escritos por cada uno de los 97 tags.

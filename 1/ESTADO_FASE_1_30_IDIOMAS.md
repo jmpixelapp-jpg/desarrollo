@@ -200,3 +200,15 @@ Workflow [Cross-area contract integration #47039021369](https://github.com/jmpix
 - Integración real entre áreas: **23/23**.
 
 Este resultado confirma que la nueva API y su contrato no rompieron las integraciones compartidas. No amplía por sí solo la precisión lingüística de los segmentadores ni cierra RUNTIME-30: se mantienen los límites descritos arriba (fixtures sintéticas, ICU/CLDR host-backed, reglas candidatas, variantes y análisis profundo pendientes).
+
+
+## Validación actualizada de la API de documento — 2026-12-03
+
+- Commit `2e69426a653867a2fb6183788b0e12caa71c8672` en `main`.
+- CI Área 1 [#47056497086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497086): **success**; type-check/build y **1.904/1.904 pruebas**, 0 fallos.
+- API pública probada sobre **97/97 tags catalogados** (30 bases + 67 variantes), con un texto sintético del idioma base reutilizado para cada tag. Tres granularidades por tag = **291 recorridos**; locales exactos en palabra/oración; reconstrucción literal, cobertura y offsets UTF-16 contiguos.
+- La política de puntuación queda declarada explícitamente como propia de la base o heredada; el test no valida dialectos ni reglas regionales específicas.
+- La advertencia documental `unbalanced-bidi-controls:<nodeId>` se prueba con controles RTL equilibrados y un isolate sin cierre en Urdu; la evidencia conserva el offset UTF-16 absoluto.
+- La integración cruzada [#47056497069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497069) seguía en ejecución al registrar esta actualización; no atribuirle éxito hasta su resultado terminal.
+
+**Contadores honestos:** fixture de API pública: 30/30 idiomas base y 97/97 tags ejecutados; reglas regionales propias revisadas: 0/67; aceptación lingüística integral RUNTIME-30: sigue pendiente. Los textos son fixtures sintéticos, no corpus humano ni evaluación gold. Permanecen las limitaciones de ICU/CLDR, detección automática, morfología, sintaxis, bidi visual y paridad entre hosts.

@@ -48,8 +48,12 @@ function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:stri
 export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):MultilingualClauseFragmentCandidateReport{
  const units=segmentMultilingualSentenceUnits(snapshot),connectives=scanMultilingualConnectiveCandidates(snapshot);
  const candidates:ClauseFragmentCandidate[]=[];
+ let connectiveCursor=0;
  for(const unit of units.units){
-  for(const c of connectives.candidates){
+  while(connectiveCursor<connectives.candidates.length&&connectives.candidates[connectiveCursor]!.evidence.end<=unit.evidence.start)connectiveCursor++;
+  for(let ci=connectiveCursor;ci<connectives.candidates.length;ci++){
+   const c=connectives.candidates[ci]!;
+   if(c.evidence.start>=unit.evidence.end)break;
    if(c.evidence.start<unit.evidence.start||c.evidence.end>unit.evidence.end)continue;
    candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,c));
   }

@@ -36,7 +36,7 @@ Crear el archivo fuera del repositorio; por ejemplo `D:\\CV27\\intake-manifest.j
 }
 ```
 
-Las rutas relativas se resuelven desde el directorio del manifiesto. También se aceptan rutas absolutas. Cada idioma solo puede aparecer una vez y cada TSV debe tener un nombre final exacto `train.tsv` o `train.tsv.gz`.
+Las rutas relativas se resuelven desde el directorio del manifiesto. La plantilla asume que los archivos extraídos quedan en `D:\\CV27\\<idioma>\\train.tsv`; crea esas carpetas o edita `trainTsvPath` para apuntar a la ubicación real. También se aceptan rutas absolutas. Cada idioma solo puede aparecer una vez y cada TSV debe tener un nombre final exacto `train.tsv` o `train.tsv.gz`.
 
 Para incluir otro de los 27 idiomas, añadir una entrada con el `datasetId` y `locale` exactos de la lista local vigente y la ruta al TSV extraído. El verificador rechaza:
 - IDs no presentes o alterados respecto del catálogo local;
@@ -93,7 +93,8 @@ El importador crea un JSONL y un resumen auditables por idioma, además de un re
 
 - Solo se importa la partición `train` de Common Voice Scripted Speech 27.0 con licencia CC0-1.0.
 - No se descarga ni almacena audio, IDs de hablante, rutas de clips ni datos demográficos.
-- El manifiesto batch y los TSV pueden contener rutas locales y deben permanecer fuera de Git.
+- El manifiesto batch y los TSV pueden contener rutas locales y deben permanecer fuera de Git; el generador rechaza guardar el manifiesto dentro del repositorio.
+- El importador batch rechaza escribir JSONL de entrenamiento en directorios versionables del repositorio; solo admite la carpeta ignorada `1/data/external-corpus/acquired/` o una raíz privada externa.
 - Los JSONL, manifiestos de entrenamiento y perfiles permanecen en almacenamiento privado excluido del repositorio.
 - El recibo batch contiene conteos, idiomas, IDs oficiales, URLs de fichas y hashes; no contiene frases ni rutas locales.
 - El catálogo de 27 coincidencias significa metadatos encontrados, no paquetes descargados. No confundirlo con datos importados.

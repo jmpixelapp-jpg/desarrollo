@@ -7,6 +7,10 @@ import { scanMultilingualNegationCandidates } from "./multilingual-negation-cand
 import { scanMultilingualModalityCandidates } from "./multilingual-modality-candidates.js";
 import { scanMultilingualVerbalFormCandidates } from "./multilingual-verbal-form-candidates.js";
 import { scanMultilingualDialogueAttributionCandidates, type MultilingualDialogueAttributionReport } from "./multilingual-dialogue-attribution-candidates.js";
+import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative-signal-analysis.js";
+import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
+import { linkNarrativeEventEntities, type NarrativeEventEntityMention, type NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+import { buildNarrativeEventContextGraph, type NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -29,6 +33,11 @@ export interface EventLikeSentenceCandidate {
   readonly status: "verb-bearing-unit-not-confirmed-event";
 }
 
+export interface MultilingualDocumentUnderstandingOptions {
+  /** Menciones ya identificadas por el productor upstream; nunca se descubren ni se fusionan aquí. */
+  readonly entityMentions?: readonly NarrativeEventEntityMention[];
+}
+
 export interface MultilingualDocumentUnderstandingReport {
   readonly version: typeof MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION;
   readonly projectId: string;
@@ -49,6 +58,10 @@ export interface MultilingualDocumentUnderstandingReport {
     unmatchedClosers: number;
   }>;
   readonly dialogueAttribution: MultilingualDialogueAttributionReport;
+  readonly narrativeSignals: NarrativeSignalReport;
+  readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
+  readonly eventEntityLinks: NarrativeEventEntityLinkReport;
+  readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -190,6 +203,12 @@ export function understandMultilingualDocument(
 ): MultilingualDocumentUnderstandingReport {
   validateSnapshot(snapshot);
 
+  if (!options || typeof options !== "object") throw new TypeError("Las opciones de comprensión deben ser un objeto.");
+  const entityMentions = options.entityMentions ?? [];
+  if (!Array.isArray(entityMentions) || entityMentions.length > 10_000) {
+    throw new RangeError("entityMentions debe contener hasta 10.000 menciones upstream.");
+  }
+
   const integrityResult = analyzeMultilingualTextIntegrity({
     ...snapshot,
     requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision
@@ -270,7 +289,9 @@ export function understandMultilingualDocument(
       "Los conectores, negaciones, modalidades y formas verbales son candidatos léxicos; no se resuelve su función contextual ni alcance.",
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
-      "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología, causalidad real, conocimiento ni coherencia de trama.",
+      "La cronología local solo conserva relaciones temporales candidatas del módulo de señales; no establece fechas absolutas ni causalidad.",
+      "Las menciones de entidad se reciben del productor upstream y solo se enlazan por coaparición en la misma oración; el rol semántico permanece sin evaluar.",
+      "El grafo de acontecimientos integra relaciones temporales y coapariciones, pero no resuelve correferencia, identidad de personajes, entidades implícitas, causalidad real, conocimiento ni coherencia de trama.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])

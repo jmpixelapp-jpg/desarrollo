@@ -3,9 +3,9 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.5: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; ICU/CLDR solo para palabras zh, ja y th cuando no se aporta léxico propio aprobado y el host dispone de Intl.Segmenter. Si el host no lo dispone, el motor conserva las secuencias sin clasificar como other y devuelve partial. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Motor LNG-004A 0.4.6: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
-## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.5
+## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
 
 Como el plegado completo puede expandir un grafema (`ß`→`ss`, `ﬃ`→`ffi`), el trie primero pliega el lema completo y segmenta después sus claves. La entrada se pliega por grafema fuente, agrupando todas las claves generadas; una coincidencia solo se confirma al final del grafema original. Los fragmentos emitidos y todos los offsets UTF-16 siguen siendo slices literales de la fuente.
@@ -29,13 +29,13 @@ Separar texto canónico en grafemas, palabras u oraciones, conservando el texto 
 Sin locale para palabra/oración, con und o con mul sin franjas, se devuelve rejected. Nunca se elige el locale del sistema operativo.
 
 ## Salida
-Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. El resultado informa el backend real: project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. En el tokenizador propio, isWordLike marca palabras y números según reglas ortográficas conservadoras; en el fallback se conserva la señal del runtime. Los importes pueden conservar un signo y una divisa iniciales, con un único espacio ordinario, NBSP o NNBSP entre la divisa y la cantidad; también conserva los sufijos monetarios/porcentuales admitidos y el espacio original. Dos espacios consecutivos no se absorben como parte del importe. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
+Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. El resultado informa el backend project-owned; los fallbacks del host están retirados. En el tokenizador propio, isWordLike marca palabras y números según reglas ortográficas conservadoras; en el fallback se conserva la señal del runtime. Los importes pueden conservar un signo y una divisa iniciales, con un único espacio ordinario, NBSP o NNBSP entre la divisa y la cantidad; también conserva los sufijos monetarios/porcentuales admitidos y el espacio original. Dos espacios consecutivos no se absorben como parte del importe. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
 
 Los locales solicitados y resueltos se publican por separado. Si el runtime resuelve una variante a otro locale, el resultado pasa a partial y lo advierte.
 
 ## Presupuestos y fallos
 Texto: 256 Ki UTF-16 por defecto; máximo 1 Mi. Segmentos: 50.000 por defecto; máximo 100.000. Franjas: 64 por defecto; máximo 512.
-UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. Si falta Intl.Segmenter y no hay léxico aprobado para zh/ja/th, el motor propio conserva las corridas léxicas como other, no inventa fronteras y devuelve partial. Si el host sí expone Intl.Segmenter pero supportedLocalesOf/resolvedOptions falla, devuelve respuesta inválida o produce salida discontinua, el fallback sigue devolviendo unavailable con un código explícito; esas excepciones no deben escapar de segmentLanguageText. Al alcanzar maxSegments: partial.
+UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. Si falta un léxico propio aprobado para zh/ja/th, el motor conserva las corridas léxicas como other, no inventa fronteras y devuelve partial. No consulta supportedLocalesOf, resolvedOptions, Intl.Segmenter, ICU ni CLDR; cualquier combinación sin ruta propia devuelve unavailable con un código explícito. Al alcanzar maxSegments: partial.
 
 ## Validación CI terminal — LNG-004A 0.3.9 — 2026-12-03
 
@@ -45,10 +45,10 @@ La implementación y las tres regresiones se integraron en el commit funcional `
 - Integración transversal [workflow #47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443): builds independientes de las tres áreas; Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, integración real **23/23**; workflow success.
 - Las regresiones nuevas aprobaron: fallo de `supportedLocalesOf`, fallo de `resolvedOptions`, lista de locales inválida y locale resuelto vacío.
 - La auditoría de recursos propios del Área 2 continúa como parcial porque 60 recursos léxicos y 30 ortográficos están pendientes de revisión independiente. Las suites aprobadas no los convierten en gold.
-- Cuando no existe léxico aprobado, el fallback de palabras zh/ja/th usa ICU/CLDR si está disponible; si falta, la salida parcial propia conserva secuencias como other sin adivinar palabras. RUNTIME-30 continúa abierto.
+- Cuando no existe léxico propio aprobado, el segmentador zh/ja/th conserva secuencias como other sin adivinar palabras y devuelve partial. RUNTIME-30 continúa abierto.
 
 ## Diferencia entre cobertura y calidad
-Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th usan un léxico revisado cuando se aporta, o el fallback ICU/CLDR del host. Si tampoco hay host, el resultado es partial y las secuencias léxicas no clasificadas se conservan como other. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR de palabras CJK/tailandés puede variar entre Node, navegador, WebView y Electron cuando el host lo proporciona. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
+Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th exigen un léxico propio revisado; sin él, el resultado es partial y las secuencias léxicas no clasificadas se conservan como other, sin fallback del host. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR de palabras CJK/tailandés puede variar entre Node, navegador, WebView y Electron cuando el host lo proporciona. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
 
 El módulo no detecta idioma. Que un locale figure en el catálogo o sea aceptado por el runtime no significa que el texto esté en ese idioma ni que la operación esté validada para los 30 idiomas.
 
@@ -60,7 +60,7 @@ Inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mixed, offse
 
 CI [#46368141247](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46368141247), commit `58571b9960f345f4256a9fb3065d5cae52112140`: typecheck/build de áreas 1/2/3 aprobados; Área 1 528/528; Área 2 485/485; Área 3 875/875; integración cruzada 20/20.
 
-El resultado valida la API y su comportamiento de integración bajo el runtime de CI. No sustituye un corpus gold revisado por lingüistas ni certifica la precisión de segmentación de cada idioma/variante. La segmentación depende de ICU/CLDR del runtime y puede variar entre Node, navegador, WebView y Electron. El idioma no se detecta: el llamador declara locale o franjas.
+El resultado valida la API y su comportamiento de integración bajo el runtime de CI. No sustituye un corpus gold revisado por lingüistas ni certifica la precisión de segmentación de cada idioma/variante. La segmentación usa backend project-owned; no depende de la versión ICU/CLDR de Node, navegador, WebView o Electron. El idioma no se detecta: el llamador declara locale o franjas.
 
 
 ## LNG-004B — integración sobre documento canónico
@@ -81,7 +81,7 @@ Esta integración valida recorrido de orden canónico, listas, separadores, offs
 
 ## Prioridad operativa vigente — RUNTIME-30 (2026-12-01)
 
-Este módulo es un adaptador de segmentación del runtime ECMAScript: usa `Intl.Segmenter` y, por tanto, depende de ICU/CLDR del entorno anfitrión. No es todavía un motor propio de segmentación lingüística ni garantiza paridad entre Node, navegador, Android WebView y Electron.
+La versión actual de este módulo no usa `Intl.Segmenter`: todas las rutas de segmentación expuestas usan componentes project-owned. La precisión lingüística de los inventarios y su validación gold siguen pendientes.
 
 La suite integrada `tests/runtime-30-integration.test.mjs` cubre dos muestras sintéticas originales por idioma base (60 muestras en total) en grafema, palabra y oración (180 recorridos), con offsets UTF-16 y reconstrucción exacta. La ejecución [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) aprobó Área 1 1112/1112 y la integración completa.
 
@@ -103,10 +103,10 @@ El test usa una muestra sintética propia por idioma base repetida para sus tags
 El tokenizador ortográfico conserva como una sola unidad numérica las cifras Unicode de cada escritura, los separadores decimales y de agrupación declarados por el locale, un signo positivo/negativo inicial y un símbolo monetario inicial o final o un sufijo de porcentaje/por mil. La salida conserva literalmente todos los caracteres y los offsets UTF-16. Esto es clasificación ortográfica, no conversión, cálculo, interpretación de magnitud ni validación financiera.
 
 
-- Word: tokenización ortográfica determinista propia para 27/30 idiomas base; zh, ja y th mantienen Intl.Segmenter/ICU-CLDR para sus límites léxicos. En los 30 idiomas, la auditoría de fronteras de grafema necesaria para proteger combinantes, emoji y offsets UTF-16 sigue dependiendo de Intl.Segmenter/ICU-CLDR.
+- Word: tokenización ortográfica propia para 27/30 idiomas base; zh, ja y th quedan en partial hasta que reciban un léxico propio aprobado. Los grafemas y la auditoría de fronteras que protegen combinantes, emoji y offsets UTF-16 usan UAX #29 propio con Unicode 18.0.0.
 - Sentence: límites candidatos propios para las 30 políticas base, usando terminadores, abreviaturas, decimales, separadores numéricos y delimitadores de cierre; su validación de fronteras de grafema también usa el audit host.
-- Grapheme: continúa host-backed con Intl.Segmenter.
-- Texto mixto devuelve el backend híbrido cuando un bloque usa el motor propio y otro requiere ICU/CLDR; el adaptador canónico agrega esa identidad sin perderla.
+- Grapheme: project-owned UAX #29 con tablas Unicode 18.0.0.
+- Texto mixto conserva locales por bloque, pero usa un único backend lingüístico project-owned; las corridas léxicas CJK/Thai no cubiertas se marcan other y pueden dejar el resultado partial.
 - Pruebas nuevas: las 27 tokenizaciones con offsets, escrituras árabes/índicas y ZWNJ, cifras nativas Tamil/Urdu/árabe/hindi, signos y sufijos de moneda/porcentaje, decimales/abreviaturas, oraciones CJK, texto mixto y las 30 políticas de puntuación.
 
 CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0 fallos. Integración cruzada #47059268648: success, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 23/23.

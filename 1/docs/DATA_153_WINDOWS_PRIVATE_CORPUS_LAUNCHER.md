@@ -50,3 +50,8 @@ Los datos de GitHub Actions permanecen temporales. **La copia persistente del pr
 ## Validación Windows
 
 El workflow [#47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033010559) finalizó `success` en `windows-latest`: Node.js 22, instalación y ejecución real del script PowerShell con `-DryRun -MaxPerLanguage 1`. No se descargó corpus ni se ejecutó entrenamiento durante esa prueba. La ejecución persistente del corpus completo debe hacerse en el PC del propietario.
+
+
+## Importación Common Voice opcional
+
+El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los archivos deben ser `train.tsv` o `train.tsv.gz` extraídos de los paquetes exactos CC0-1.0 Scripted Speech 27.0; los parámetros no descargan archivos ni validan una cuenta del portal. Las instrucciones, IDs de paquete y contabilidad inicial están en [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). No usar estos parámetros con `-Resume`: importa el TSV una sola vez y luego reanuda sin repetirlo. `-Overwrite` reemplaza de forma explícita las importaciones previas.

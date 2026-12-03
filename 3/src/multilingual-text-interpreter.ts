@@ -1,8 +1,8 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.21.0" as const;
-type InterpreterLanguage="en"|"es"|"pt"|"fr";
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.22.0" as const;
+type InterpreterLanguage="en"|"es"|"pt"|"fr"|"de"|"it";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
  readonly id:string;
@@ -68,26 +68,32 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention-and-spanish-compound-perfect-negation-abstention";
+ readonly coverage:"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["is","are","am","was","were","becomes","became","has","have","had","goes","went","comes","came","sees","saw","says","said","works","worked","writes","wrote","reads","read","likes","liked","wants","wanted","needs","needed","knows","knew","feels","felt","lives","lived","opens","opened","waits","waited","arrives","arrived","helps","helped","leaves","left","speaks","spoke","asks","asked","gives","gave","takes","took","thinks","thought","sleeps","slept","eats","ate","plays","played","calls","called","answers","answered","walks","walked","runs","ran","stays","stayed","moves","moved","tries","tried","found","led","stopped","wound","used","can","could","may","might","must","should"]),
  es:new Set(["soy","eres","es","somos","son","era","eran","fue","fueron","estoy","está","estan","están","estaba","estaban","voy","vas","va","vamos","van","fui","fue","viene","vienen","vine","vino","vinieron","veo","ves","ve","vemos","ven","hago","hace","hacen","hizo","dicen","dice","dijo","sé","sabe","saben","conoce","conocen","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","ocupaba","entraba","caía","encontró","había","habían","he","has","ha","hemos","han","habrás","habrá","habremos","habrán","habría","habrían","hubo","recordaba","queda","acaba","tendrás","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","hay","llueve"]),
  pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","secavam","misturava","encontrou","tinha","havia","haviam","haverá","haverão","haveria","haveriam","houve","tiveram","terminava","passa","pode","podem","podia","podiam","poderia","poderiam","poderá","poderão","deve","devem","devia","deviam","deveria","deveriam","deverá","deverão","quer","querem","tem","têm","há","chove"]),
- fr:new Set(["suis","es","est","sommes","êtes","sont","étais","était","étions","étaient","fus","fut","serai","sera","ont","ai","a","avons","avez","avait","avaient","vais","va","allons","allez","vont","vient","viennent","venons","venez","vois","voit","voyons","voyez","voient","fais","fait","faisons","faites","font","dit","disent","écrit","écrivent","lit","lisent","mange","mangent","dort","dorment","travaille","travaillent","arrive","arrivent","part","partent","reste","restent","peut","peuvent","pouvait","pouvaient","pourrait","pourraient","doit","doivent","devait","devaient","devrait","devraient","parle","parlent","aime","aiment","joue","jouent","cherche","cherchent","comprend","comprennent","prend","prennent","répond","répondent","écoute","écoutent","finit","finissent","choisit","choisissent"])
+ fr:new Set(["suis","es","est","sommes","êtes","sont","étais","était","étions","étaient","fus","fut","serai","sera","ont","ai","a","avons","avez","avait","avaient","vais","va","allons","allez","vont","vient","viennent","venons","venez","vois","voit","voyons","voyez","voient","fais","fait","faisons","faites","font","dit","disent","écrit","écrivent","lit","lisent","mange","mangent","dort","dorment","travaille","travaillent","arrive","arrivent","part","partent","reste","restent","peut","peuvent","pouvait","pouvaient","pourrait","pourraient","doit","doivent","devait","devaient","devrait","devraient","parle","parlent","aime","aiment","joue","jouent","cherche","cherchent","comprend","comprennent","prend","prennent","répond","répondent","écoute","écoutent","finit","finissent","choisit","choisissent"]),
+ de:new Set(["bin","bist","ist","sind","seid","war","waren","wird","werden","hat","haben","hatte","hatten","arbeitet","arbeiten","arbeitete","kommt","kommen","kam","geht","gehen","ging","bleibt","bleiben","blieb","liest","lesen","las","schreibt","schreiben","schrieb","lernt","lernen","lernte","spricht","sprechen","sprach","hilft","helfen","half","lebt","leben","öffnet","öffnen","wartet","warten"]),
+ it:new Set(["sono","sei","è","siamo","siete","era","erano","fu","sarà","hanno","ho","hai","ha","abbiamo","avete","aveva","avevano","lavora","lavorano","lavorava","viene","vengono","veniva","arriva","arrivano","arrivò","va","vanno","andava","resta","restano","parte","partono","legge","leggono","scrive","scrivono","mangia","mangiano","dorme","dormono","parla","parlano","studia","studiano","vede","vedono","può","possono","deve","devono","vuole","vogliono"])
 });
 const MODAL:Readonly<Record<InterpreterLanguage,Readonly<Record<string,readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[]>>>>=Object.freeze({
  en:Object.freeze({can:["possibility","permission"] as const,could:["possibility"] as const,may:["possibility","permission"] as const,might:["possibility"] as const,must:["obligation","epistemic-inference"] as const,should:["obligation"] as const}),
  es:Object.freeze({puede:["possibility","permission"] as const,pueden:["possibility","permission"] as const,debe:["obligation","epistemic-inference"] as const,deben:["obligation","epistemic-inference"] as const}),
  pt:Object.freeze({pode:["possibility","permission"] as const,podem:["possibility","permission"] as const,podia:["possibility","permission"] as const,podiam:["possibility","permission"] as const,poderia:["possibility","permission"] as const,poderiam:["possibility","permission"] as const,poderá:["possibility","permission"] as const,poderão:["possibility","permission"] as const,deve:["obligation","epistemic-inference"] as const,devem:["obligation","epistemic-inference"] as const,devia:["obligation","epistemic-inference"] as const,deviam:["obligation","epistemic-inference"] as const,deveria:["obligation","epistemic-inference"] as const,deveriam:["obligation","epistemic-inference"] as const,deverá:["obligation","epistemic-inference"] as const,deverão:["obligation","epistemic-inference"] as const}),
- fr:Object.freeze({peut:["possibility","permission"] as const,peuvent:["possibility","permission"] as const,pouvait:["possibility","permission"] as const,pouvaient:["possibility","permission"] as const,pourrait:["possibility","permission"] as const,pourraient:["possibility","permission"] as const,doit:["obligation","epistemic-inference"] as const,doivent:["obligation","epistemic-inference"] as const,devait:["obligation","epistemic-inference"] as const,devaient:["obligation","epistemic-inference"] as const,devrait:["obligation","epistemic-inference"] as const,devraient:["obligation","epistemic-inference"] as const})
+ fr:Object.freeze({peut:["possibility","permission"] as const,peuvent:["possibility","permission"] as const,pouvait:["possibility","permission"] as const,pouvaient:["possibility","permission"] as const,pourrait:["possibility","permission"] as const,pourraient:["possibility","permission"] as const,doit:["obligation","epistemic-inference"] as const,doivent:["obligation","epistemic-inference"] as const,devait:["obligation","epistemic-inference"] as const,devaient:["obligation","epistemic-inference"] as const,devrait:["obligation","epistemic-inference"] as const,devraient:["obligation","epistemic-inference"] as const}),
+ de:Object.freeze({kann:["possibility","permission"] as const,können:["possibility","permission"] as const,konnte:["possibility","permission"] as const,könnte:["possibility","permission"] as const,muss:["obligation","epistemic-inference"] as const,müssen:["obligation","epistemic-inference"] as const,soll:["obligation"] as const,sollen:["obligation"] as const,darf:["possibility","permission"] as const,dürfen:["possibility","permission"] as const}),
+ it:Object.freeze({può:["possibility","permission"] as const,possono:["possibility","permission"] as const,deve:["obligation","epistemic-inference"] as const,devono:["obligation","epistemic-inference"] as const})
 });
 const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["be","have","do","go","come","see","say","appear","work","write","read","like","want","need","know","feel","live","open","wait","arrive","help","leave","make","speak","ask","give","take","think","sleep","eat","play","call","answer","walk","run","stay","move","try"]),
  es:new Set(["venir","trabajar","leer","salir","llegar","escribir","comer","dormir","hacer","ir","ver","hablar"]),
  pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"]),
- fr:new Set(["être","avoir","aller","venir","faire","parler","travailler","arriver","partir","rester","lire","écrire","manger","dormir","prendre","répondre","écouter","finir","choisir","comprendre"])
+ fr:new Set(["être","avoir","aller","venir","faire","parler","travailler","arriver","partir","rester","lire","écrire","manger","dormir","prendre","répondre","écouter","finir","choisir","comprendre"]),
+ de:new Set(["arbeiten","kommen","gehen","bleiben","lesen","schreiben","lernen","sprechen","helfen","leben","öffnen","warten"]),
+ it:new Set(["lavorare","venire","arrivare","andare","restare","partire","leggere","scrivere","mangiare","dormire","parlare","studiare","vedere"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
@@ -100,7 +106,9 @@ const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.
  en:new Set(["not","never"]),
  es:new Set(["no","nunca","jamás"]),
  pt:new Set(["não","nunca","jamais"]),
- fr:new Set(["ne","n"])
+ fr:new Set(["ne","n"]),
+ de:new Set(["nicht","nie","niemals"]),
+ it:new Set(["non","mai"])
 });
 const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
@@ -118,7 +126,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt"&&snapshot.language!=="fr")throw new RangeError("La primera regla interpretativa admite candidatos en inglés (en), español (es), portugués (pt) y negación francesa ne...pas (fr).");
+ if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt"&&snapshot.language!=="fr"&&snapshot.language!=="de"&&snapshot.language!=="it")throw new RangeError("La primera regla interpretativa admite candidatos limitados en inglés, español, portugués, francés, alemán e italiano.");
  const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
  const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
@@ -168,7 +176,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
      ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
      explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo enumerado, inmediato o separado por una única pista negativa admitida. La fuerza exacta permanece sin resolver.",
-     limitations:Object.freeze(["La regla reconoce auxiliares modales enumerados en inglés, español, portugués y francés seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
+     limitations:Object.freeze(["La regla reconoce auxiliares modales enumerados en inglés, español, portugués, francés, alemán e italiano seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
       "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
       "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
    }
@@ -190,7 +198,11 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     explanation=language==="fr"?"La partícula ne precede una forma verbal finita enumerada y va seguida por pas; se reconoce el patrón discontinuo ne...pas sin decidir alcance sobre otros constituyentes.":simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
     }else{
     const previous=tokens[i-1];
-    if(language==="en"&&previous&&DO_SUPPORT.has(previous.value)&&next&&INFINITIVES.en.has(next.value)){
+    if(language==="de"&&previous&&VERBS.de.has(previous.value)){
+      predicateEvidence=evidence(snapshot,previous.start,previous.end);status="supported";polarity="negative";
+      ruleId="GERMAN_POSTVERBAL_NICHT_NEGATION_CANDIDATE_V1";
+      explanation="La partícula nicht aparece inmediatamente después de una forma verbal finita del inventario alemán; se enlaza como candidato de negación local sin resolver alcance ni foco.";
+     }else if(language==="en"&&previous&&DO_SUPPORT.has(previous.value)&&next&&INFINITIVES.en.has(next.value)){
      predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
      ruleId="NEGATION_DO_SUPPORT_NOT_V1";
      explanation="La partícula not aparece entre un auxiliar do/does/did y un infinitivo enumerado; se conserva evidencia negativa sobre el infinitivo sin inferir estructura sintáctica adicional.";
@@ -202,7 +214,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,language==="fr"&&current.value==="n"&&(snapshot.text[current.end]==="\u0027"||snapshot.text[current.end]==="’")?current.end+1:current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Regla inicial limitada a not/never, do-support not + infinitivo, no/não y nunca/jamás/jamais ante formas finitas enumeradas, y al patrón francés discontinuo ne + forma finita enumerada + pas.",
+    limitations:Object.freeze(["Reglas limitadas a inventarios explícitos por idioma: negación preverbal en inglés, español, portugués e italiano; ne...pas francés; nicht posverbal alemán; y negación modal local con infinitivos enumerados.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado.",
@@ -226,8 +238,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  for(const finding of findings){
   if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
  }
- const conjunctions:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["and","but","or","nor"],es:["y","e","pero","o","ni"],pt:["e","mas","ou","nem"],fr:["et","mais","ou","ni"]};
- const subordinates:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["because","although","if","since"],es:["porque","aunque","si"],pt:["porque","embora","se"],fr:["parce que","bien que","quand","lorsque","si"]};
+ const conjunctions:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["and","but","or","nor"],es:["y","e","pero","o","ni"],pt:["e","mas","ou","nem"],fr:["et","mais","ou","ni"],de:["und","aber","oder","noch"],it:["e","ma","o","né"]};
+ const subordinates:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["because","although","if","since"],es:["porque","aunque","si"],pt:["porque","embora","se"],fr:["parce que","bien que","quand","lorsque","si"],de:["weil","obwohl","wenn","dass"],it:["perché","benché","se","che"]};
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
   const key=sentenceKey(sentence.start,sentence.end);
@@ -318,8 +330,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention-and-spanish-compound-perfect-negation-abstention",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; reconoce subordinadas antepuestas solo con conector al inicio, coma y candidatos verbales a ambos lados; no resuelve otros patrones antepuestos ni conectores pluriverbales distintos de parce que/bien que.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos limitados de proposición en inglés, español, portugués, francés, alemán e italiano. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; reconoce subordinadas antepuestas solo con conector al inicio, coma y candidatos verbales a ambos lados; no resuelve otros patrones antepuestos ni conectores pluriverbales distintos de parce que/bien que.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
-   "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene las reglas ne...pas y coordinación enumerada descritas."])});
+   "Los idiomas distintos de inglés, español, portugués, francés, alemán e italiano se rechazan explícitamente en lugar de fingir cobertura. Alemán e italiano solo tienen los inventarios y patrones explícitos de esta versión."])});
 }

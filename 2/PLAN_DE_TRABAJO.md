@@ -1661,3 +1661,12 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [ ] Confirmar typecheck/build, suite, auditoría QA y métricas de adquisición DATA-67 por GitHub Actions.
 
 **Siguiente tarea tras CI:** crear una tercera narración corta original para cada uno de los 97 tags y procesarla. No iniciar interpretación.
+
+
+## DATA-101 — ampliación CJK y herramienta de minería reproducible (2026-12-03)
+
+1. **Datos:** nueve escritos nuevos, tres por idioma en `zh`, `ja`, `th`; tres párrafos y al menos 300 puntos de código; redacción directa y sin semilla traducida.
+2. **Preparación:** `npm run prepare:cjk-residual-supplement` valida catálogo, IDs/textos, procedencia, deduplicación exacta contra DATA-30 y DATA-92–DATA-100, y ejecuta `acquireSourceText` en los nueve documentos.
+3. **Minería paralela:** `npm run mine:cjk-residual-candidates` escanea corpus propio y suplementos DATA-92–DATA-101, recoge secuencias de 2–5 grafemas desde tramos no resueltos, separa train/holdout por SHA-256 de documentId y solo propone unidades que aparecen en documentos independientes de ambas particiones. Nunca inserta vocabulario automáticamente.
+4. **CI:** workflow Área 2→3 incorpora pasos explícitos de preparación DATA-101 y minería CJK antes de la suite de Área 2. Resultado pendiente de la ejecución activada por este commit; registrar aquí números y métricas solamente cuando GitHub confirme success.
+5. **Continuidad:** revisar los candidatos por idioma y añadir solo entradas completas que tengan evidencia contextual suficiente; después volver a ejecutar la medición sobre train y holdout. No forzar segmentación ni interpretar narrativa mientras siga bloqueada la fase de adquisición.

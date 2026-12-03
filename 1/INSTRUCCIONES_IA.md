@@ -1,3 +1,15 @@
+# Mandato operativo del propietario — 3 de diciembre de 2026
+
+Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, no mediante actualizaciones de estado o planificación sin implementación. La instrucción “continúa” significa retomar inmediatamente la última tarea técnica pendiente y producir código, datos, pruebas, integración o documentación verificable.
+
+- Trabajar en `main`, inspeccionando el estado y las modificaciones concurrentes antes de cambiar archivos.
+- Ejecutar el trabajo asignado hasta donde lo permitan las dependencias disponibles hoy, 3 de diciembre de 2026; no declarar terminado un frente que aún dependa de descargas, persistencia local, validación o revisión pendientes.
+- Mantener la separación de responsabilidades y las prioridades maestras; no sobrescribir ni revertir el trabajo de otras áreas.
+- Cada actualización debe referirse a cambios concretos, rutas, commits y pruebas observadas. No presentar fixtures como corpus descargado ni resultados temporales de CI como almacenamiento persistente.
+- Consultar [la directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md) antes de retomar la ejecución.
+
+---
+
 ## Política vigente de corpus lingüístico externo — autorización específica del propietario (2026-12-02)
 
 Se autoriza expresamente el uso de corpus textuales/lingüísticos externos **solo para entrenamiento de perfiles/modelos lingüísticos del proyecto**. Esta excepción queda limitada a datos; no autoriza copiar código fuente, bibliotecas de runtime, pesos de modelos preentrenados, software, servicios externos ni integrarlos en el producto.

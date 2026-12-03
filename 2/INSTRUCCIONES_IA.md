@@ -1,5 +1,18 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-119 — auditoría de calidad del corpus propio integrada en main (3 de diciembre de 2026)
+
+PR #129 está fusionada en `main` mediante commit `35072cd0a796d453c3bc6ddb8297997e482065e4`. El auditor `audit-original-written-quality.mjs` mide estructura, diversidad aproximada y candidatos a casi-duplicado por idioma base, con desglose 30/97, sin modificar escritos ni promocionarlos a gold.
+
+- Inventario inspeccionado: 2.989 documentos; 30/30 idiomas base y 97/97 tags representados.
+- Comparación: 180.300 pares dentro del mismo idioma base; un par supera Jaccard ≥ 0,85 y permanece pendiente de revisión humana.
+- El test del inventario real no publica cuerpo, IDs ni hashes. La similitud es un indicador superficial, no una acusación de plagio, una evaluación semántica o una validación nativa.
+- CI: PR #129 workflows #47178012346 y #47178012429, ambos success; tras la fusión #47178580211 y #47178580390, ambos success.
+- Ejecutar con `npm --prefix 2 run audit:original-writing-quality`; detalle en `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
+
+DATA-119 no cambia el inventario principal DATA-30, `G-DATA-30`, `G-EXTRACT-30`, el estado gold ni el bloqueo de interpretación.
+
+
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
 DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.

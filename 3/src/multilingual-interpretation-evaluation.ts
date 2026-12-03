@@ -234,6 +234,7 @@ export function evaluateMultilingualInterpretation(
     predictionIds.add(finding.findingId);
     const group = unitKey(finding.recordId, finding.language, finding.phenomenon);
     const unit = unitMap.get(group)!;
+    if (unit.goldReviewStatus !== "adjudicated") throw new TypeError("No se pueden puntuar predicciones mientras el gold de la unidad siga pendiente.");
     if (unit.status === "abstained") throw new TypeError("Una unidad abstendida no puede incluir predicciones.");
     const counts = predictionCounts.get(group) ?? {
       supported: 0, candidate: 0, ambiguous: 0, insufficient: 0, truePositive: 0, falsePositive: 0

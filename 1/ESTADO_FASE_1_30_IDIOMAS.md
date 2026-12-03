@@ -172,6 +172,16 @@ Las capas de lectura, estructura, modelo canónico, escritura, offsets y orquest
 - Suite Área 1: **1.852/1.852 PASS**.
 - Aceptación integral RUNTIME-30: **sigue pendiente**; no convertir el 30/30 de fixtures en 30/30 aceptados.
 
+## Nueva validación runtime: puntuación numérica por locale (2026-12-03)
+
+- Política candidata de puntuación: versión **0.2.0**.
+- Separadores decimales y de agrupación: reglas explícitas para **30/30 idiomas base**.
+- Prueba sistemática: cada política genera una señal decimal, una de agrupación y un terminador distinto; todos los spans comprueban UTF-16 absoluto.
+- Integración en `processLanguageDocument`: ejemplos sintéticos completos en inglés, español, alemán, francés, árabe, urdu y chino.
+- CI Área 1 [#47041788208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041788208): **1.872/1.872 PASS**, type-check/build/benchmarks y auditorías previas en success.
+
+Los casos se mantienen como pruebas sintéticas y reglas candidatas; no se convierten en datos gold ni aceptación lingüística humana. El resultado de Área 1 no cierra por sí mismo RUNTIME-30 ni sustituye la comprobación de variantes o la paridad en todos los hosts.
+
 ## Cierre CI cruzado — RUNTIME-30 integrado con Áreas 2/3 (2026-12-03)
 
 Workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369), commit probado `0a0298b3a63ee93c3391644cd096205fccea5adb`: **success**.

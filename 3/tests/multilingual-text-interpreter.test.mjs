@@ -218,3 +218,31 @@ test("composes long documents with sentence-indexed evidence without losing prop
  assert.equal(r.propositionCandidates.at(-1).sentenceEvidence.excerpt,"Ana viene");
  assert.equal(r.propositionCandidates[1199].id,"es:proposition:"+text.lastIndexOf("Ana")+":"+(text.lastIndexOf("Ana")+"Ana viene".length));
 });
+
+test("interprets Spanish nunca immediately before a listed finite verb",()=>{
+ const text="Ana nunca viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,1);assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+ assert.equal(r.findings[0].negationEvidence.excerpt,"nunca");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"viene");
+ assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),"nunca");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("recognizes accented Spanish jamás and preserves UTF-16 evidence offsets",()=>{
+ const text="Ana jamás llegó.";const r=interpretMultilingualText(snap(text));const f=r.findings[0];
+ assert.equal(f.status,"supported");assert.equal(f.negationEvidence.excerpt,"jamás");
+ assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"jamás");
+ assert.equal(f.predicateEvidence.excerpt,"llegó");
+});
+test("recognizes Portuguese nunca and jamais without conflating the source spans",()=>{
+ for(const cue of ["nunca","jamais"]){
+  const text="João "+cue+" chegou.";const r=interpretMultilingualText(snap(text,"pt"));
+  assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+  assert.equal(r.findings[0].negationEvidence.excerpt,cue);assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+  assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),cue);
+ }
+});
+test("does not promote a negative adverb without an immediately following listed verb",()=>{
+ const r=interpretMultilingualText(snap("Ana nunca quizá viene."));
+ assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
+});

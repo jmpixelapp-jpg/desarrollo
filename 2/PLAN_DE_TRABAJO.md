@@ -1,3 +1,26 @@
+# DATA-130 — auditoría de integridad literal de unidades del texto fuente
+
+**Fecha:** 3 de diciembre de 2026  
+**Estado:** implementación en rama aislada; CI pendiente.
+
+## Cambio ejecutable
+- Añadir `audit-source-unit-integrity.mjs` y el comando `audit:source-unit-integrity`.
+- Ejecutar el observador de unidades sobre cada registro `original-written-*.jsonl`.
+- Verificar cobertura exacta del texto mediante spans UTF-16 contiguos, slices literales, reconstrucción, ordinales, contadores y listas derivadas.
+- Publicar resumen agregado por 30 idiomas/97 tags sin incluir texto ni identificadores.
+
+## Criterios de aceptación
+1. Las pruebas sintéticas detectan spans con huecos/solapamientos, superficies alteradas, ordinales incorrectos, contadores erróneos y miembros inconsistentes en listas.
+2. Las 30 muestras de idioma reconstruyen exactamente sus textos.
+3. La auditoría del inventario real representa 30/30 idiomas y 97/97 tags, con cero documentos inválidos.
+4. `npm --prefix 2 test`, typecheck/build y workflows del repositorio terminan en verde antes de integrar.
+5. La salida no contiene superficies, IDs documentales/de fuente ni hashes individuales.
+
+## Límite y secuencia
+DATA-130 mide conservación mecánica del texto; no es una prueba de calidad nativa o comprensión. No altera los gates ni el estado de COMPRENSIÓN-30. DATA-129 ya está integrado y mantiene su desglose de adquisición 97-tag; DATA-130 es una comprobación complementaria, no un reemplazo.
+
+---
+
 # DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
 
 ## Entrega integrada en main

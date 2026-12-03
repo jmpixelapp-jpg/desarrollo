@@ -978,3 +978,41 @@ test("does not infer Dutch postverbal negation across an intervening adverb",()=
  assert.equal(report.findings[0].polarity,"unresolved");
  assert.equal(report.findings[0].predicateEvidence,undefined);
 });
+
+
+test("adds conservative Swedish finite, postverbal inte, modal and clause candidates",()=>{
+ const negativeText="Mara arbetar inte.";
+ const negative=interpretMultilingualText(snap(negativeText,"sv"));
+ assert.equal(negative.findings.length,1);
+ assert.equal(negative.findings[0].status,"supported");
+ assert.equal(negative.findings[0].ruleId,"SWEDISH_POSTVERBAL_INTE_NEGATION_CANDIDATE_V1");
+ assert.equal(negative.findings[0].predicateEvidence.excerpt,"arbetar");
+ assert.equal(negative.propositionCandidates.length,1);
+ assert.equal(negative.propositionCandidates[0].polarity,"negative");
+
+ const modalText="Mara kan inte komma.";
+ const modal=interpretMultilingualText(snap(modalText,"sv"));
+ assert.equal(modal.modalFindings.length,1);
+ assert.equal(modal.modalFindings[0].modalityEvidence.excerpt,"kan");
+ assert.equal(modal.modalFindings[0].predicateEvidence.excerpt,"komma");
+ assert.equal(modal.propositionCandidates.length,1);
+ assert.equal(modal.propositionCandidates[0].predicateEvidence.excerpt,"komma");
+ assert.equal(modal.propositionCandidates[0].polarity,"negative");
+
+ const coordinated=interpretMultilingualText(snap("Mara arbetar och Lena läser.","sv"));
+ assert.equal(coordinated.propositionCandidates.length,2);
+ assert.deepEqual(coordinated.propositionCandidates.map(x=>x.clauseRelation),["independent","coordinated"]);
+ const subordinate=interpretMultilingualText(snap("Mara arbetar eftersom Lena läser.","sv"));
+ assert.deepEqual(subordinate.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"]);
+ assert.equal(subordinate.propositionCandidates[1].connectiveEvidence.excerpt,"eftersom");
+ const preposed=interpretMultilingualText(snap("Eftersom Lena läser, Mara arbetar.","sv"));
+ assert.deepEqual(preposed.propositionCandidates.map(x=>x.clauseRelation),["subordinate","independent"]);
+});
+
+test("does not infer Swedish postverbal negation across an intervening adverb",()=>{
+ const report=interpretMultilingualText(snap("Mara arbetar ofta inte.","sv"));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"insufficient-evidence");
+ assert.equal(report.findings[0].polarity,"unresolved");
+ assert.equal(report.findings[0].predicateEvidence,undefined);
+});

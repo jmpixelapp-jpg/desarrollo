@@ -5,6 +5,7 @@
 import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import {
   analyzeLanguagePunctuation,
@@ -14,7 +15,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.4" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.5" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -162,15 +163,12 @@ function isApprovedLexiconLemma(value: string, baseLanguage: unknown): boolean {
 }
 
 /**
- * Case-insensitive lexical matching with locale-aware casing. Greek final
- * sigma is folded to ordinary sigma so uppercase/lowercase forms share a key.
- * Original grapheme slices and UTF-16 offsets are never changed.
+ * Unicode 18 full case folding for lexical keys, with the official Turkic
+ * overrides for Turkish. Only matching keys are folded; source spelling,
+ * grapheme boundaries and UTF-16 offsets remain attached to the original text.
  */
 function normalizeApprovedLexiconMatch(value: string, baseLanguage: string): string {
-  return value.normalize("NFC")
-    .toLocaleLowerCase(baseLanguage)
-    .replace(/\u03C2/gu, "\u03C3")
-    .normalize("NFC");
+  return foldUnicodeCase(value, baseLanguage === "tr" ? "turkic" : "default");
 }
 
 /**
@@ -679,7 +677,9 @@ function projectApprovedLexiconWordCandidates(
     root = { children: new Map(), terminal: false };
     for (const entry of entries) {
       if (entry.variantTag !== variantTag) continue;
-      const normalized = entry.lemma.normalize("NFC");
+      // Fold the whole lemma before grapheme segmentation: full folding can
+      // expand one source grapheme (for example ß) into multiple letters.
+      const normalized = normalizeApprovedLexiconMatch(entry.lemma, baseLanguage);
       const segmentation = segmentExtendedGraphemes(normalized, 512);
       if (segmentation === null) continue;
       const lemmaClusters: string[] = [];
@@ -689,8 +689,7 @@ function projectApprovedLexiconWordCandidates(
         ));
       }
       let node = root;
-      for (const cluster of lemmaClusters) {
-        const key = normalizeApprovedLexiconMatch(cluster, baseLanguage);
+      for (const key of lemmaClusters) {
         let next = node.children.get(key);
         if (next === undefined) {
           next = { children: new Map(), terminal: false };
@@ -704,14 +703,30 @@ function projectApprovedLexiconWordCandidates(
     APPROVED_WORD_TRIE_CACHE.set(entries, triesByVariant);
   }
 
-  const normalizedClusters = clusters.map(cluster => normalizeApprovedLexiconMatch(cluster, baseLanguage));
+  // A source grapheme may expand to several folded graphemes. Keep those
+  // folded keys grouped by source grapheme and only accept trie terminals at
+  // source-grapheme boundaries, so offsets always refer to untouched text.
+  const normalizedClusters = clusters.map(cluster => {
+    const folded = normalizeApprovedLexiconMatch(cluster, baseLanguage);
+    const foldedSegmentation = segmentExtendedGraphemes(folded, 512);
+    if (foldedSegmentation === null) return Object.freeze([folded]);
+    const keys: string[] = [];
+    for (let index = 0; index + 1 < foldedSegmentation.boundariesUtf16.length; index++) {
+      keys.push(folded.slice(
+        foldedSegmentation.boundariesUtf16[index]!, foldedSegmentation.boundariesUtf16[index + 1]!
+      ));
+    }
+    return Object.freeze(keys);
+  });
   const findLongestMatch = (start: number, end: number): number => {
     let node = root;
     let best = -1;
     for (let cursor = start; cursor < end; cursor++) {
-      const next = node.children.get(normalizedClusters[cursor]!);
-      if (next === undefined) break;
-      node = next;
+      for (const key of normalizedClusters[cursor]!) {
+        const next = node.children.get(key);
+        if (next === undefined) return best;
+        node = next;
+      }
       if (node.terminal) best = cursor + 1;
     }
     return best;

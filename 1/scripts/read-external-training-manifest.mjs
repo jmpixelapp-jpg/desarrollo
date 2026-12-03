@@ -19,6 +19,9 @@ const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
 const DEFAULT_MANIFEST_PATH = path.join(
   PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "training-manifests"
 );
+const DEFAULT_COMMON_VOICE_CATALOG_PATH = path.join(
+  PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json"
+);
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAX_MANIFEST_BYTES = 16 * 1024 * 1024;
 const MAX_RECORD_LINE_BYTES = 256 * 1024;
@@ -194,6 +197,34 @@ export function parseOptions(args) {
   return Object.freeze(options);
 }
 
+async function loadCommonVoicePackageAllowlist(dependencies = {}) {
+  const catalogPath = path.resolve(dependencies.commonVoiceCatalogPath ?? DEFAULT_COMMON_VOICE_CATALOG_PATH);
+  let catalog;
+  try {
+    catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+  } catch {
+    throw fail("common-voice-catalog-unavailable", "No se pudo verificar el catálogo oficial Common Voice local.");
+  }
+  if (!catalog || catalog.schemaVersion !== "common-voice-package-availability/1.0.0" ||
+      catalog.release !== "27.0" || catalog.license !== "CC0-1.0" ||
+      !Array.isArray(catalog.packages) ||
+      catalog.verifiedPackageMatchCount !== catalog.packages.length) {
+    throw fail("common-voice-catalog-invalid", "El catálogo oficial Common Voice local no cumple el contrato de release/licencia.");
+  }
+  const packages = new Map();
+  for (const item of catalog.packages) {
+    if (!item || typeof item.languageBase !== "string" ||
+        typeof item.locale !== "string" ||
+        !/^[a-z0-9]{25}$/u.test(item.datasetId ?? "") ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
+        packages.has(item.languageBase)) {
+      throw fail("common-voice-catalog-invalid", "El catálogo oficial contiene un paquete no verificable o duplicado.");
+    }
+    packages.set(item.languageBase, item);
+  }
+  return packages;
+}
+
 export async function inspectExternalTrainingManifest(options = {}, dependencies = {}) {
   const manifestPath = path.resolve(options.manifestPath ?? "");
   if (!options.manifestPath) throw new TypeError("Debe indicar --manifest=RUTA.");
@@ -208,6 +239,22 @@ export async function inspectExternalTrainingManifest(options = {}, dependencies
   const registeredLanguages = new Set(registry.tatoeba.languageCodes.map((item) => item.base));
   const manifest = JSON.parse(await readFile(manifestRealPath, "utf8"));
   validateManifestShape(manifest, registeredLanguages);
+
+  const commonVoiceEntries = manifest.files.filter((file) =>
+    file.source === "mozilla-common-voice" && file.sourceDatasetId !== undefined
+  );
+  if (commonVoiceEntries.length > 0) {
+    const officialPackages = await loadCommonVoicePackageAllowlist(dependencies);
+    for (const file of commonVoiceEntries) {
+      const approved = officialPackages.get(file.languageBase);
+      if (!approved || approved.locale !== file.locale ||
+          approved.datasetId !== file.sourceDatasetId ||
+          approved.datasetUrl !== file.sourceDatasetUrl) {
+        throw fail("common-voice-package-id-mismatch",
+          "El ID/locale Common Voice del manifiesto no coincide con el catálogo oficial para " + file.languageBase + ".");
+      }
+    }
+  }
 
   const preparedFiles = [];
   let totalVerifiedBytes = 0;
@@ -240,6 +287,10 @@ export async function inspectExternalTrainingManifest(options = {}, dependencies
       licenses: Object.freeze([...fileEntry.licenses]),
       recordCount: fileEntry.recordCount,
       fileSha256: fileEntry.fileSha256,
+      ...(fileEntry.sourceDatasetId === undefined ? {} : {
+        sourceDatasetId: fileEntry.sourceDatasetId,
+        sourceDatasetUrl: fileEntry.sourceDatasetUrl
+      }),
       byteLength
     }))),
     preparedFiles: Object.freeze(preparedFiles)

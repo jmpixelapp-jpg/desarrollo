@@ -1,3 +1,5 @@
+> **DIRECTIVA DEL PROPIETARIO — 2026-12-03:** el trabajo de esta carpeta debe producir cambios reales de código/datos/pruebas directamente en `main`; no basta con planificar ni documentar. Consultar [Directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md). Respetar el reparto de áreas y no declarar terminado lo que no esté validado.
+
 # PRIORIDAD CORREGIDA — FASE 1 / RUNTIME-30
 
 El objetivo prioritario de Carpeta 1 es procesar realmente los 30 idiomas en el runtime principal. La creación de idiomas ficticios, ingesta de corpus y análisis literario no desplazan esta fase. Seguir [plan de Fase 1](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo son evidencia de sus ejecuciones en ese momento; no demuestran RUNTIME-30.

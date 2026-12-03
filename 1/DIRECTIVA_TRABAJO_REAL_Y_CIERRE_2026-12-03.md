@@ -164,3 +164,29 @@ El commit posterior de esta bitácora `ed280a1` solo actualiza documentación op
 ### Estado actualizado
 
 La protección privada de Tatoeba (DATA-170), la matriz de evidencia de disponibilidad y top-up (DATA-171) y la recuperación batch Common Voice (DATA-172) están implementadas y verificadas en CI. Aún no se puede declarar terminado el producto completo: el top-up Tatoeba permanece temporal en Actions, Common Voice real sigue con cero paquetes importados hasta la descarga manual del propietario, y la revisión lingüística humana sigue pendiente. El perfil sigue siendo estadístico de n-gramas, no un LLM ni un modelo neuronal.
+
+## Bitácora adicional — DATA-174: permisos privados hasta manifiesto y perfil
+
+### Cambios reales incorporados a main
+
+- `scripts/acquire-tatoeba-corpus.mjs`: exporta el guardián compartido de rutas físicas privadas.
+- `scripts/prepare-private-external-training-data.mjs`: valida físicamente outputRoot, tatoeba/ y training-manifests/ antes de crear carpetas; crea directorios nuevos con modo POSIX 0700.
+- `scripts/prepare-external-training-manifest.mjs`: valida el destino antes de auditar, crea el directorio en 0700, el manifiesto JSON en 0600, usa temporales exclusivos wx y vuelve a comprobar la ruta antes del rename.
+- `scripts/train-character-ngram-profiles.mjs`: valida la ruta física del perfil antes de consumir registros; crea el directorio en 0700, el archivo de perfil en 0600, usa temporal wx y revalida antes del rename.
+- `tests/external-training-manifest.test.mjs`: comprueba permisos 0700/0600 y rechaza un symlink de salida a docs/ antes de llamar a los auditores.
+- `tests/train-character-ngram-profiles.test.mjs`: comprueba perfil 0600 y rechaza un symlink antes de consumir registros.
+- `tests/private-external-training-preparation.test.mjs`: comprueba los modos de outputRoot, corpus, manifiesto y rechaza un outputRoot externo enlazado a docs/ antes de adquirir datos.
+
+No se cambian permisos de forma recursiva sobre carpetas/archivos ya existentes. En Windows los modos POSIX no sustituyen las ACL: los artefactos heredan los permisos del directorio privado.
+
+### Evidencia CI confirmada
+
+- Área 1 [#47055056584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056584): **success**; type-check/build; **1.902/1.902 pruebas, 0 fallos**; benchmark aprobado; auditorías y preflight de 30 idiomas.
+- Integración de Carpetas 1, 2 y 3 [#47055056627](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056627): **success**; tres builds; auditoría de 30 idiomas; verificación de muestras; ingestión local de Área 2; interpretación de borradores; suites de las tres áreas; auditoría del corpus QA de 30 idiomas/97 variantes; integración real de contratos.
+- Common Voice privado [#47054522085](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054522085): **success**; 28/28 pruebas de importación/privacidad/procedencia y 7/7 de lector. Incluye bloqueo de la raíz acquired/ como symlink hacia carpetas versionadas.
+
+La validación completa de código corresponde al commit `9a2da91`; las actualizaciones de documentación DATA-173/174 posteriores son commits solo de documentación.
+
+### Estado honesto de entrega
+
+Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice, manifiestos y perfiles estadísticos. Esto no significa que se hayan descargado paquetes Common Voice reales ni que los 3.414 registros del ensayo Tatoeba temporal estén guardados en el ordenador del propietario. Los paquetes Common Voice siguen con cero importaciones reales; requieren descarga manual autenticada e importación en la carpeta privada local. Continúan pendientes la revisión lingüística humana y la resolución de locales regionales no equivalentes automáticamente. El perfil sigue siendo estadístico de n-gramas, no LLM ni modelo neuronal.

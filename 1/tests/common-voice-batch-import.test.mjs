@@ -164,6 +164,38 @@ test("bloquea IDs falsos, locale distinto y candidatos regionales no incluidos e
   );
 });
 
+test("el importador batch rechaza variantes regionales incluso si el catálogo local fue alterado", async () => {
+  const catalog = JSON.parse(await readFile(CATALOG_PATH, "utf8"));
+  const manifestPath = path.join(os.tmpdir(), "manifest.json");
+  const valid = {
+    schemaVersion: "common-voice-v27-intake-manifest/1.0.0",
+    release: "27.0",
+    license: "CC0-1.0",
+    datasets: [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: "ta/train.tsv"
+    }]
+  };
+
+  const regionalLocaleCatalog = structuredClone(catalog);
+  regionalLocaleCatalog.packages.find(item => item.languageBase === "ta").locale = "ta-IN";
+  await assert.rejects(
+    validateBatchManifest(valid, manifestPath, regionalLocaleCatalog),
+    /lista local contiene una entrada de paquete inválida/u
+  );
+
+  const regionalBaseCatalog = structuredClone(catalog);
+  const tamil = regionalBaseCatalog.packages.find(item => item.languageBase === "ta");
+  tamil.languageBase = "ta-IN";
+  tamil.locale = "ta-IN";
+  await assert.rejects(
+    validateBatchManifest(valid, manifestPath, regionalBaseCatalog),
+    /lista local contiene una entrada de paquete inválida/u
+  );
+});
+
 test("rechaza idiomas repetidos y una misma ruta train reutilizada", async () => {
   const catalog = JSON.parse(await readFile(CATALOG_PATH, "utf8"));
   const base = {

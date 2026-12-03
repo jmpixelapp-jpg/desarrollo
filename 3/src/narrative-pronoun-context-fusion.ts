@@ -148,8 +148,8 @@ export function fuseNarrativePronounContexts(input: {
       }
     }
     if (candidateIds.some((id: string) => !continuityCandidateIds.has(id)) ||
-        candidateIds.some(id => !eventCandidateIds.has(id)) ||
-        candidateIds.some(id => !dialogueCandidateIds.has(id))) {
+        candidateIds.some((id: string) => !eventCandidateIds.has(id)) ||
+        candidateIds.some((id: string) => !dialogueCandidateIds.has(id))) {
       throw new RangeError("Los tres contextos deben conservar todos los candidatos de la referencia.");
     }
 

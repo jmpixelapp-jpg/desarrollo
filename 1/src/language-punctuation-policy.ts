@@ -232,8 +232,8 @@ const isInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const validId = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0 && value.length <= 2_048;
+const validId = (value: unknown, maxUnits = 2_048): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= maxUnits;
 const onlyKeys = (value: Record<string, unknown>, allowed: readonly string[]): boolean =>
   Object.keys(value).every((key) => allowed.includes(key));
 

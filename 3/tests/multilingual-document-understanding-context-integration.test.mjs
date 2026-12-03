@@ -77,3 +77,18 @@ test("keeps ambiguous character speaker proposals in the ambiguous count",()=>{
  assert.equal(report.dialogueSpeakers.candidates[0].status,"ambiguous");
  assert.equal(report.dialogueSpeakers.candidates[0].resolutionStatus,"not-confirmed");
 });
+
+
+test("preserves Folder 2 extractor provenance in event cooccurrence instead of mislabeling it human-authored",()=>{
+ const text="Mara entered. Mara spoke.";
+ const snapshot=snap("en",text);
+ const mention=(start)=>({entityId:"mara",entityKind:"character",status:"supported",
+  annotationOrigin:"upstream-extractor",
+  evidence:{projectId:"p",documentId:"d",revision:7,start,end:start+4,excerpt:"Mara"}});
+ const report=understandMultilingualDocument(snapshot,{entityMentions:[mention(0),mention(14)]});
+ assert.equal(report.eventEntityLinks.links.length,2);
+ assert.ok(report.eventEntityLinks.links.every(link=>link.annotationOrigin==="upstream-extractor"));
+ assert.equal(report.eventContextGraph.upstreamEntityCooccurrenceCount,2);
+ assert.equal(report.eventContextGraph.humanAuthoredEntityCooccurrenceCount,0);
+ assert.equal(report.eventContextGraph.syntheticEntityCooccurrenceCount,0);
+});

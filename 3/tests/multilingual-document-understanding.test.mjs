@@ -105,3 +105,24 @@ test("integrates explicit event candidates and keeps conditional predicates hypo
   assert.ok(report.narrativeSignals.eventCandidates[0].predicateSignals.length>0);
   assert.ok(report.limitations.some(item=>item.includes("no confirman hechos")));
 });
+
+
+test("proposes local after-relations from explicit temporal cues and prior event candidates", () => {
+  const report = understandMultilingualDocument(snap("en","Mara opened the door. Later, Mara left."));
+  assert.equal(report.temporalRelations.relations.length,1);
+  assert.equal(report.temporalRelations.relations[0].relation,"after");
+  assert.equal(report.temporalRelations.relations[0].status,"candidate");
+  assert.equal(report.temporalRelations.relations[0].referenceSelectionStatus,"unique");
+  assert.equal(report.temporalRelations.relations[0].referenceEventCandidateIds.length,1);
+  assert.equal(report.counts.temporalRelationCandidates,1);
+});
+
+test("preserves ambiguous prior-event references instead of inventing a timeline anchor", () => {
+  const report = understandMultilingualDocument(snap("en","Mara opened the door. Leo closed the window. Later, Mara left."));
+  assert.equal(report.temporalRelations.relations.length,1);
+  assert.equal(report.temporalRelations.relations[0].relation,"after");
+  assert.equal(report.temporalRelations.relations[0].status,"ambiguous");
+  assert.equal(report.temporalRelations.relations[0].referenceSelectionStatus,"ambiguous");
+  assert.equal(report.temporalRelations.relations[0].referenceEventCandidateIds.length,2);
+  assert.equal(report.counts.ambiguousTemporalRelations,1);
+});

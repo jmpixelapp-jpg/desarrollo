@@ -49,7 +49,7 @@ export function auditMultilingualPredicateFrames(input:{
    typeof s.text!=="string"||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado o de otro proyecto.");
   snapshots.set(s.documentId,s);
  }
- const annotationIds=new Set<string>(),participantIds=new Set<string>(),propositionIds=new Set<string>();
+ const annotationIds=new Set<string>(),propositionIds=new Set<string>();
  const findings:PredicateFrameFinding[]=[];
  let participants=0,expressed=0,notExpressed=0,unknown=0,syntheticAnnotations=0,humanAuthoredAnnotations=0;
  const languages=new Set<EngineLanguage>();
@@ -62,7 +62,7 @@ export function auditMultilingualPredicateFrames(input:{
   if(a.language!==s.language)throw new RangeError("El idioma anotado no coincide con el snapshot.");
   validateEvidence(a.propositionEvidence,s,"propositionEvidence");validateEvidence(a.predicateEvidence,s,"predicateEvidence");
   if(!contained(a.predicateEvidence,a.propositionEvidence))throw new RangeError("El predicado debe estar contenido en la evidencia de la proposición.");
-  const mapped=a.participants.map((p:PredicateParticipantAnnotation)=>{
+  const participantIds=new Set<string>();\n  const mapped=a.participants.map((p:PredicateParticipantAnnotation)=>{
    if(!p||!validId(p.participantId)||participantIds.has(p.participantId)||!["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(p.role)||
     !["expressed","not-expressed","unknown"].includes(p.expressionStatus)||
     (p.semanticLabel!==undefined&&(typeof p.semanticLabel!=="string"||!p.semanticLabel.trim()||p.semanticLabel.length>256)))

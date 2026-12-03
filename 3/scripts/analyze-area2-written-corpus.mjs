@@ -79,6 +79,9 @@ export function analyzeArea2WrittenCorpus(records, manifest, variantRegistry) {
   const documentIds = new Set();
   const sourceIds = new Set();
   const byVariant = new Map();
+  const byGenre = new Map();
+  const byFamily = new Map();
+  const byPartition = new Map();
   const byLanguage = new Map(LANGUAGE_CODES.map(language => [language, {
     documents: 0, candidateAnalysisDocuments: 0, abstainedDocuments: 0,
     predicateCandidates: 0, propositionCandidates: 0, negativeFindings: 0,
@@ -148,6 +151,19 @@ export function analyzeArea2WrittenCorpus(records, manifest, variantRegistry) {
       };
       summary.abstainedDocuments += 1;
     }
+    const statusKey = SUPPORTED.has(language) ? "candidateAnalysisDocuments" : "abstainedDocuments";
+    for (const [dimension, value] of [
+      [byGenre, record.genre],
+      [byFamily, record.family],
+      [byPartition, record.partition]
+    ]) {
+      const row = dimension.get(value) ?? {
+        documents: 0, candidateAnalysisDocuments: 0, abstainedDocuments: 0
+      };
+      row.documents += 1;
+      row[statusKey] += 1;
+      dimension.set(value, row);
+    }
     documents.push({
       documentId: record.documentId,
       sourceId: record.sourceId,
@@ -210,6 +226,12 @@ export function analyzeArea2WrittenCorpus(records, manifest, variantRegistry) {
       supportedLanguages: [...SUPPORTED],
       abstainedLanguages: LANGUAGE_CODES.filter(language => !SUPPORTED.has(language)),
       byLanguage: languageRows,
+      byGenre: [...byGenre.entries()].map(([genre, value]) => ({ genre, ...value }))
+        .sort((a, b) => a.genre.localeCompare(b.genre)),
+      byFamily: [...byFamily.entries()].map(([family, value]) => ({ family, ...value }))
+        .sort((a, b) => a.family.localeCompare(b.family)),
+      byPartition: [...byPartition.entries()].map(([partition, value]) => ({ partition, ...value }))
+        .sort((a, b) => a.partition.localeCompare(b.partition)),
       variantCount: variantRows.length,
       documentsPerVariantTag: manifest.documentsPerTag,
       byVariant: variantRows

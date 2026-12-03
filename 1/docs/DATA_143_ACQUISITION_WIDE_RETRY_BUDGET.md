@@ -35,6 +35,10 @@ Las regresiones verifican:
 4. Un `Retry-After: 3600` queda bloqueado sin esperar una hora.
 5. Los reintentos HTTP 429/503 recuperables siguen funcionando cuando hay presupuesto suficiente.
 
+## Concurrencia del workflow
+
+El workflow de Área 1 asigna un grupo de concurrencia dedicado a ejecuciones marcadas como live corpus. Las ejecuciones nuevas del mismo grupo cancelan la anterior, evitando que dos adquisiciones especiales consuman la API al mismo tiempo. El grupo se añadió después del intento `#47026061185`; no se afirma que pueda cancelar retroactivamente esa ejecución.
+
 ## Límites
 
 Un circuito abierto deja la adquisición parcial y bloquea auditoría final/lector/entrenamiento. No se rebajan los requisitos de licencia, atribución, privacidad o QA. Los registros parciales no se cuentan como corpus disponible ni como entrenamiento terminado.

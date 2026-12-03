@@ -250,3 +250,23 @@ Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice,
 
 ### Alcance no cerrado
 Las etapas de adquisición Tatoeba/Common Voice en vivo aparecieron como `skipped` en estos workflows. Esta CI no descargó nuevos paquetes ni escribió una copia persistente en el PC del propietario. La validación gold humana, semántica y la paridad multiplataforma permanecen separadas de estas pruebas técnicas.
+
+
+## Creación privada unificada por nivel — validación completa 2026-12-03
+
+### Implementación
+- Commit funcional: `6ef3aa3190283e7e151e2cc0dc8f967b3ab320c7`.
+- Nuevo helper `ensurePrivateOutputDirectory` en `acquire-tatoeba-corpus.mjs`.
+- Migrados los escritores de Tatoeba, preparación privada, manifiesto de entrenamiento, modelos n-gram y las importaciones Common Voice individual/por lotes.
+- Cada nivel de directorio que no existía se crea individualmente con modo POSIX `0700`; archivos temporales/finales permanecen en `0600`.
+- No se hace chmod a directorios preexistentes. Se mantiene la validación física contra symlinks que redirijan a rutas versionadas. En Windows, los permisos efectivos dependen de ACL heredadas de la carpeta.
+- Una prueba compartida comprueba niveles anidados, conservación del modo existente y bloqueo de symlink hacia `1/docs`.
+
+### Validación terminal
+- Área 1 [#47069944826](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944826): **success**, build/type-check, **1.922/1.922 PASS**, 0 fallos; benchmarks y auditoría de 30 paquetes aprobados.
+- Common Voice [#47069944607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944607): **success**, **35/35 PASS**, 0 fallos; lector de entrenamiento **7/7 PASS**.
+- Lanzador Windows [#47069944508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944508): **success**, dry-run, parámetros Tamil/Urdu, forwarding del manifiesto y rechazo de salida en raíz del repositorio; sin adquisición de red.
+- Integración [#47069944676](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944676): **success**, Área 1 **1.922/1.922**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, auditoría QA 30 idiomas/97 tags y contratos reales **23/23**.
+
+### Pendientes que no se deben sobreinterpretar
+Los pasos de adquisición en vivo Tatoeba/Common Voice fueron omitidos en los workflows. Esta ronda no descargó corpus ni los persistió en el equipo del propietario. La validación lingüística gold humana y la paridad de hosts Windows/Android/macOS/Electron siguen fuera de lo que demuestran estas pruebas.

@@ -55,3 +55,10 @@ La preparación del directorio del manifiesto ya no utiliza una creación recurs
 
 ### Symlink/junction del directorio de manifiesto
 La creación de cada nivel valida primero el ancestro físico resuelto. Una ruta nominal externa que termina dentro del repositorio mediante symlink queda bloqueada antes de crear el manifiesto. La regresión comprueba que el destino versionado permanece intacto.
+
+
+## Helper de permisos compartido — validación 2026-12-03
+
+El helper `ensurePrivateOutputDirectory` centraliza la creación de cada nivel nuevo con modo POSIX `0700`, preservando los permisos de niveles que ya existían y rechazando symlinks físicos hacia rutas versionables. Se migraron Tatoeba, preparación privada, manifiestos y modelos n-gram, además de los importadores Common Voice. Los archivos temporales y finales mantienen `0600`.
+
+La prueba del helper se ejecuta en Common Voice [#47069944607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944607): **35/35 pruebas PASS**; lector 7/7. La integración global [#47069944676](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944676) terminó **success**: 1.922/1.922 Área 1, 1.110/1.110 Área 2, 2.303/2.303 Área 3 y 23/23 contratos.

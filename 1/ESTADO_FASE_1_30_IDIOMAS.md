@@ -270,3 +270,14 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 - Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350239): **32/32 PASS** y lector **7/7 PASS**.
 - Integración cruzada [#47067350314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350314): Área 1 1.919/1.919, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23; resultado **success**.
 - La CI no ejecutó descargas Tatoeba/Common Voice en vivo. No se incrementa el contador de corpus importado localmente.
+
+
+## Validación del helper privado unificado — 2026-12-03
+
+- `ensurePrivateOutputDirectory` crea cada nivel nuevo con `0700`; temporales/manifiestos/modelos se mantienen en `0600`; directorios existentes conservan permisos/ACL.
+- Escritores migrados: Tatoeba, preparación privada, manifiesto externo, perfiles n-gram y Common Voice individual/por lotes.
+- Área 1 [#47069944826](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944826): **1.922/1.922 PASS**.
+- Common Voice [#47069944607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944607): **35/35 PASS**, lector 7/7.
+- Windows launcher [#47069944508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944508): **success**.
+- Integración global [#47069944676](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944676): Área 1 1.922, Área 2 1.110, Área 3 2.303, contratos 23/23; **success**.
+- Sin descarga/importación persistente de corpus en esta ejecución; no aumentar los contadores de datos adquiridos localmente.

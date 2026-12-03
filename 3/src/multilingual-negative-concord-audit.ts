@@ -1,4 +1,4 @@
-import type {DocumentSnapshot,EngineLanguage,TextEvidence} from "./contracts.js";
+import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
 export const MULTILINGUAL_NEGATIVE_CONCORD_VERSION="0.1.0" as const;
@@ -32,8 +32,8 @@ const POSTVERBAL:Readonly<Record<Language,ReadonlySet<string>>>=Object.freeze({
  pt:new Set(["ninguém","ninguem","nada","nenhum","nenhuma","nunca","jamais","tampouco"])
 });
 const FINITE:Readonly<Record<Language,ReadonlySet<string>>>=Object.freeze({
- es:new Set(["soy","es","son","era","fue","está","están","estaba","voy","va","van","viene","vienen","vino","ve","ven","hace","hacen","hizo","dice","dijo","sabe","saben","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","vio","veía","habló","habla","hablan"]),
- pt:new Set(["sou","é","são","era","foi","está","estão","estava","vou","vai","vão","vem","veio","vê","faz","fazem","fez","diz","disse","sabe","sabem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","trabalha","trabalham","pode","podem","deve","devem","quer","querem","tem","têm","viu","falou","fala","falam"])
+ es:new Set(["soy","es","son","era","fue","está","están","estaba","estaban","estuvo","estuvieron","voy","va","van","viene","vienen","vino","vinieron","ve","ven","hace","hacen","hizo","hicieron","dice","dijo","dijeron","sabe","saben","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","tuvo","tuvieron","vio","vieron","veía","habló","hablaron","habla","hablan","he","has","ha","hemos","han","había","habían"]),
+ pt:new Set(["sou","é","são","era","foi","está","estão","estava","estavam","esteve","estiveram","vou","vai","vão","vem","veio","vieram","vê","faz","fazem","fez","fizeram","diz","disse","disseram","sabe","sabem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","trabalha","trabalham","pode","podem","deve","devem","quer","querem","tem","têm","teve","tiveram","viu","viram","falou","falaram","fala","falam","sou","é","são","era","foram","há","havia","haviam","tinha","tinham"])
 });
 const TOKEN=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const normalize=(value:string)=>value.normalize("NFC").toLocaleLowerCase("und");

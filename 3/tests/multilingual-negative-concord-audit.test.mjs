@@ -50,3 +50,30 @@ test("preserves UTF-16 evidence after a supplementary Unicode character",()=>{
 test("rejects unsupported languages instead of implying 30-language interpretation",()=>{
  assert.throws(()=>auditMultilingualNegativeConcord(snap("Ana no vio a nadie.","fr")),/solo admite español y portugués/u);
 });
+
+test("recognizes additional Spanish past-tense predicates without promoting them to certainty",()=>{
+ for(const text of ["Ana no dijeron nada.","Ana no hicieron nada.","Ana no estuvieron nunca."]){
+  const report=auditMultilingualNegativeConcord(snap(text));
+  assert.equal(report.findings.length,1,text);
+  assert.ok(["candidate","ambiguous"].includes(report.findings[0].status));
+  assert.equal(text.slice(report.findings[0].predicateEvidence.start,report.findings[0].predicateEvidence.end),report.findings[0].predicateEvidence.excerpt);
+ }
+});
+
+test("recognizes additional Portuguese past-tense predicates",()=>{
+ for(const text of ["Eles não fizeram nada.","Eles não disseram nada.","Eles não estiveram nunca."]){
+  const report=auditMultilingualNegativeConcord(snap(text,"pt"));
+  assert.equal(report.findings.length,1,text);
+  assert.equal(report.findings[0].preverbalNegatorEvidence.excerpt,"não");
+  assert.ok(["candidate","ambiguous"].includes(report.findings[0].status));
+ }
+});
+
+test("rejects malformed snapshot metadata and oversized text",()=>{
+ for(const snapshot of [
+  {...snap("Ana não viu ninguém."),projectId:" "},
+  {...snap("Ana não viu ninguém."),documentId:" "},
+  {...snap("Ana não viu ninguém."),revision:-1}
+ ]) assert.throws(()=>auditMultilingualNegativeConcord(snapshot),TypeError);
+ assert.throws(()=>auditMultilingualNegativeConcord(snap("x".repeat(2_000_001))),/2\.000\.000/u);
+});

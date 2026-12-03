@@ -256,3 +256,14 @@ test("expone cuando und se resuelve al locale predeterminado del runtime", () =>
     assert.equal(result.segmenter.localeResolution, "language-neutral");
   }
 });
+
+
+test("propaga source-offset-overflow antes de segmentar oraciones o invocar ICU", () => {
+  const result = collectLanguageEvidenceBySentence(makeInput("texto.", {
+    startUtf16: Number.MAX_SAFE_INTEGER
+  }));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "source-offset-overflow");
+  assert.deepEqual(result.sentences, []);
+  assert.deepEqual(result.omissions, []);
+});

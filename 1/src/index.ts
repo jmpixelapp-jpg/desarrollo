@@ -690,7 +690,7 @@ export type {
 
 
 export {
-  createCharacterNgramProfileScorerJson,
+  createCharacterNgramProfileJsonScorer,
   createCharacterNgramProfileScorer,
   scoreCharacterNgramProfileEvidence,
   scoreCharacterNgramProfileJsonEvidence,

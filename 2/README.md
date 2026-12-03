@@ -45,7 +45,7 @@ El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA
 
 ## Siguiente prioridad
 
-**DATA-92 en validación:** 97 diarios nuevos (uno por cada uno de los 97 tags; 30 idiomas, 30 base + 67 regionales), separados del inventario principal. CI integral pendiente; el total DATA-30 sigue en 1.940 hasta validar por separado el suplemento. [Ficha DATA-92](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md).
+**DATA-92 validado por CI:** 97 diarios nuevos, uno por cada tag (30 idiomas; 30 base + 67 regionales), separados del inventario principal. 97/97 completos, 0 parciales; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 desconocidos (41,06/1.000), 193 tramos; 0 discrepancias de escritura/dirección. Área 2 1.075/1.075, Área 3 2.243/2.243 e integración 16/16; runs [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873). El DATA-30 principal se mantiene en 1.940. [Ficha DATA-92](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md).
 
 **DATA-91 validado:** ocho candidatos japoneses añadidos. `ja` bajó de 3.193 a 2.943 grafemas desconocidos (−250; 646,88→596,23/1.000); tramos 1.056→1.045. CI [47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) y [47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281): Área 2 1.073/1.073, Área 3 2.243/2.243, integración 16/16.
 

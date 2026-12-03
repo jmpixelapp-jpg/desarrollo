@@ -81,7 +81,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    // siendo candidatas léxicas y requieren análisis contextual.
    if(language==="fr"&&(form==="n'"||form==="n’")){
     const tail=snapshot.text.slice(end);
-    if(/^importe(?=$|[^\\p{L}\\p{M}\\p{N}])/iu.test(tail))continue;
+    if(/^importe(?=$|[^\p{L}\p{M}\p{N}])/iu.test(tail))continue;
    }
    let overlaps=false;
    for(let i=start;i<end;i++){if(occupied.has(i)){overlaps=true;break;}}

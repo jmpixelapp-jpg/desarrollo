@@ -1,3 +1,21 @@
+# DATA-113 — diagnóstico regional y residuos CJK por tag (3 de diciembre de 2026)
+
+## Entregas en rama aislada
+- Rama: `area2/data113-variant-and-cjk-tag-audits`.
+- Adquisición: agregar en `acquisition.byTag` estados de evaluación ortográfica, cobertura de reglas regionales y conteos de marcadores simplificados/tradicionales.
+- CJK: agregar `byTag` para los 12 tags zh/ja/th con métricas Unicode, offsets, alineación y cobertura ICU, residuos y recurrencia.
+- Regresiones para tags `en`, `en-US`, `es`, `zh-Hans`, `zh-Hant`, y para `zh-Hans` residual sobre fixture con prefijo astral.
+- No añadir superficies, IDs, hashes ni inserción automática al léxico.
+- Estado: implementación en desarrollo; CI y revisión pendientes.
+
+## Criterios de aceptación
+- Mantener idénticos los agregados históricos por idioma base.
+- Por-tag debe conservar las sumas de documentos y residuos de la agregación por idioma.
+- Los tags regionales sin reglas específicas deben reportarse `not-profiled`, no como mismatch.
+- Las métricas CJK por tag deben sumar 415 documentos del corte DATA-109; offsets exactos y sin pérdidas.
+- No elevar `G-DATA-30`, `G-EXTRACT-30`, RUNTIME-30 ni iniciar interpretación.
+
+---
 # DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
 
 ## Implementación integrada en main

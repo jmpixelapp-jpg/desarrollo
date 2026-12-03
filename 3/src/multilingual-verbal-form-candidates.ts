@@ -40,7 +40,17 @@ no:{copula:["er","var","være","blir"],auxiliary:["har","hadde","kan","kunne","s
 ta:{copula:["இரு","உள்ளது","ஆகும்"],auxiliary:["முடியும்","வேண்டும்","கூடும்"],"lexical-verb":["செல்","சென்றார்","வா","வரு","பார்","பார்க்க","செய்","செய்து","சொல்","அறி","எழுது","படி"]}
 };
 const INSIDE=new Set<Language>(["zh","ja","th"]);
-const LETTER=/[\p{L}\p{M}\p{N}_]/u;
+const LETTER=/[\\p{L}\\p{M}\\p{N}_]/u;
+function codePointBefore(text:string,index:number):string|undefined{
+ if(index<=0)return undefined;
+ const last=text.charCodeAt(index-1);
+ if(last>=0xdc00&&last<=0xdfff&&index>=2){const prior=text.charCodeAt(index-2);if(prior>=0xd800&&prior<=0xdbff)return text.slice(index-2,index);}
+ return text.slice(index-1,index);
+}
+function codePointAt(text:string,index:number):string|undefined{
+ if(index>=text.length)return undefined;
+ const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
+}
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function scanOccurrences(text:string,forms:readonly string[],language:Language):readonly {start:number;form:string}[]{
@@ -53,7 +63,7 @@ function scanOccurrences(text:string,forms:readonly string[],language:Language):
  while((m=re.exec(text))!==null){
   const form=m[1]!,start=m.index,end=start+form.length;
   if(INSIDE.has(language)){out.push({start,form});continue;}
-  const before=start?Array.from(text.slice(0,start)).at(-1):undefined,after=Array.from(text.slice(end))[0];
+  const before=codePointBefore(text,start),after=codePointAt(text,end);
   if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push({start,form});
  }
  return out;

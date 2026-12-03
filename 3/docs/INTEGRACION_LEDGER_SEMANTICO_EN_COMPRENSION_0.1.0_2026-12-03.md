@@ -59,3 +59,8 @@ Una tarea solo pide que se revise y anote ese canal; no afirma que el fenómeno 
 El ledger es una composición de informes upstream. No descubre entidades, participantes o relaciones, no resuelve correferencia, no determina verdad ni causalidad, y no convierte etiquetas distintas en error. La cobertura incompleta identifica canales pendientes; no es evidencia de ausencia semántica. Recibos y etiquetas de origen no acreditan por sí solos independencia, competencia o aprobación de los anotadores.
 
 La integración técnica y sus tests no demuestran comprensión humana validada ni aprobación lingüística de los 30 idiomas o de las 97 variantes regionales.
+
+
+## Integridad Unicode de evidencias de anotación
+
+La validación de evidencias del ledger y de los recibos de anotación exige que el texto fuente y cada fragmento sean UTF-16 bien formados. Los offsets de inicio y fin también deben coincidir con límites de puntos de código: no se acepta una anotación que capture únicamente la unidad sustituta alta o baja de un emoji u otro carácter suplementario. Se conserva el convenio UTF-16 del proyecto; esto no impone límites de grafema y no reemplaza la revisión de la evidencia semántica.

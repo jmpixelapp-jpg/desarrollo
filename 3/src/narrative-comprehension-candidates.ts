@@ -83,7 +83,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     ? bridgeNarrativePronounsToDialogue({snapshot,references:pronounReferences,dialogueEvents})
     : undefined;
   const documentContinuity=continuityDocuments!==undefined
-    ? analyzeNarrativeDocumentContinuity({projectId:snapshot.projectId,documents:continuityDocuments.map(item=>({snapshot:item.snapshot,entityMentions:item.entityMentions.map(({entityId,entityKind,status,evidence})=>({entityId,entityKind,status,evidence}))}))})
+    ? analyzeNarrativeDocumentContinuity({projectId:snapshot.projectId,documents:continuityDocuments.map(item=>({snapshot:item.snapshot,entityMentions:item.entityMentions.map(({entityId,entityKind,status,annotationOrigin,evidence})=>({entityId,entityKind,status,annotationOrigin,evidence}))}))})
     : undefined;
   const continuityEventLinks=continuityDocuments!==undefined
     ? Object.freeze(continuityDocuments.map((item,index)=>{

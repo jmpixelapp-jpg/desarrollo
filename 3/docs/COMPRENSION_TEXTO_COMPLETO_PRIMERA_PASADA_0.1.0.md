@@ -61,3 +61,9 @@ El informe integrado publica `narrativeSignals` con señales, oraciones y candid
 
 
 El resultado integrado también incluye `temporalRelations`, construido a partir de eventos candidatos y marcadores temporales explícitos. Propone relaciones locales (`before`, `after`, secuencia no especificada o simultaneidad) y conserva selección de referente `unique`/`ambiguous`; las relaciones siguen siendo candidatas, no cronología absoluta ni causalidad.
+
+## Unión de menciones de entidades de Carpeta 2
+
+La operación snapshot-first de documento completo consume opcionalmente el DTO explícito \`entityMentionDiscovery\` del productor \`narrative-knowledge\` de Carpeta 2. Reutiliza \`adaptNarrativeEntityMentions\` y \`analyzeNarrativeEntityRecurrence\`: no vuelve a descubrir entidades, conserva los IDs de origen, valida cada evidencia contra la revisión exacta del documento y excluye menciones ambiguas de la recurrencia soportada.
+
+La respuesta añade \`upstreamEntityMentions\` cuando el DTO está presente. Si el productor declara estado \`partial\`, el resultado del executor también es parcial y propaga advertencias/omisiones. Si no hay DTO, el análisis superficial sigue funcionando sin inventar identidades.

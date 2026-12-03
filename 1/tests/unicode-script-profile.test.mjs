@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   profileUnicodeScriptAndDirection as profile,
   MAX_SCRIPT_PROFILE_TEXT_UNITS,
-  MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES
+  MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES,
+  MAX_UNICODE_BIDI_CONTROL_ISSUES
 } from '../dist/unicode-script-profile.js';
 
 const run = (text, extra = {}) => profile({
@@ -208,7 +209,7 @@ test("señala LRO/RLO como sobreescrituras direccionales aunque los pares estén
   const source = "archivo.txt " + String.fromCodePoint(0x202e) + "gpj" + String.fromCodePoint(0x202c);
   const result = run(source, { startUtf16: 700 });
   assert.equal(result.status, "complete");
-  assert.equal(result.engineVersion, "0.2.0");
+  assert.equal(result.engineVersion, "0.2.1");
   const audit = result.direction.controlAudit;
   const overrideOffset = 700 + source.indexOf(String.fromCodePoint(0x202e));
   assert.equal(audit.balanced, true, "pair balance and directional safety are separate");
@@ -236,4 +237,21 @@ test("limita las ubicaciones retenidas de overrides bidi sin perder el conteo to
   assert.equal(audit.overrideControlCount, pairs);
   assert.equal(audit.overrideControls.length, MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES);
   assert.equal(audit.omittedOverrideControls, 19);
+});
+
+
+test("acota las ubicaciones de incidencias bidi y conserva el total estructural", () => {
+  const issueTotal = MAX_UNICODE_BIDI_CONTROL_ISSUES + 17;
+  const source = String.fromCodePoint(0x202c).repeat(issueTotal);
+  const result = run(source, { startUtf16: 1_500 });
+  assert.equal(result.status, "complete");
+  const audit = result.direction.controlAudit;
+  assert.equal(audit.balanced, false);
+  assert.equal(audit.unmatchedPdfCount, issueTotal);
+  assert.equal(audit.issueCount, issueTotal);
+  assert.equal(audit.issues.length, MAX_UNICODE_BIDI_CONTROL_ISSUES);
+  assert.equal(audit.omittedIssueCount, 17);
+  assert.ok(audit.issues.every(issue => issue.code === "unmatched-pdf"));
+  assert.equal(audit.issues[0].startUtf16, 1_500);
+  assert.equal(audit.issues.at(-1).startUtf16, 1_500 + MAX_UNICODE_BIDI_CONTROL_ISSUES - 1);
 });

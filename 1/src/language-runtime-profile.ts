@@ -6,7 +6,7 @@ import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import type { CataloguedLanguageCode, LanguageCatalogEntry, LanguageTagResolution } from "./language-catalog.js";
 import type { UnicodeScriptCode, ScriptDirection } from "./unicode-script-profile.js";
 
-export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.1.0" as const;
+export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.2.0" as const;
 export const LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT = 30;
 
 export type LanguageSegmentationNeed =
@@ -41,7 +41,7 @@ export interface LanguageRuntimeProfile {
       readonly module: "structural-segmenter";
       readonly formats: readonly ("txt" | "md")[];
     };
-    readonly words: "project-orthographic-candidate-segmentation" | "host-icu-cldr-word-segmentation";
+    readonly words: "project-orthographic-candidate-segmentation" | "project-owned-unclassified-until-approved-lexicon";
     readonly sentences: "project-punctuation-candidate-segmentation";
     readonly clauses: "not-implemented";
     readonly dialogue: "not-implemented";
@@ -137,7 +137,7 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
         formats: freezeArray(["txt", "md"] as const)
       }),
       words: ["zh", "ja", "th"].includes(entry.tag)
-        ? "host-icu-cldr-word-segmentation"
+        ? "project-owned-unclassified-until-approved-lexicon"
         : "project-orthographic-candidate-segmentation",
       sentences: "project-punctuation-candidate-segmentation",
       clauses: "not-implemented",
@@ -173,7 +173,7 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
     readiness: "technical-candidate-runtime-unvalidated",
     limitations: freezeArray([
       "El perfil registra políticas y brechas; no detecta idioma ni variante a partir del texto.",
-      "Las palabras se delimitan con reglas ortográficas propias para 27 idiomas y con Intl.Segmenter/ICU-CLDR para zh, ja y th; no hay análisis morfológico, de clíticos ni de compuestos.",
+      "Las palabras usan reglas ortográficas propias en 27 idiomas; zh, ja y th requieren léxico propio aprobado y permanecen sin clasificar (partial) hasta que se aporte. No se delega en ICU/CLDR y no hay análisis morfológico, de clíticos ni de compuestos.",
       "Las oraciones se separan mediante límites candidatos propios derivados de puntuación; las reglas todavía requieren validación lingüística por idioma y variante.",
       "Las señales de puntuación usan reglas candidatas por idioma base; la variante regional no se aplica ni se infiere.",
       "Las proyecciones NFC/NFD son derivadas y reversibles; nunca se sustituye el texto fuente.",

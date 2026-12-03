@@ -983,6 +983,13 @@ test("el léxico compara sin distinguir mayúsculas con reglas de cada idioma y 
       lemma: "λόγος",
       expected: "ΛΌΓΟΣ"
     }
+    ,
+    {
+      languageTag: "de-DE",
+      text: "🌙STRASSE",
+      lemma: "Straße",
+      expected: "STRASSE"
+    }
   ];
   for (const sample of cases) {
     const entry = approvedLexiconEntry({

@@ -11,11 +11,11 @@ Los datos externos son auxiliares para entrenamiento de superficie lingüística
 
 ## Common Voice v27.0
 
-El registro aprueba únicamente texto de frases CC0. No contiene un recibo de importación Common Voice, por lo que el auditor informa **0 frases importadas / 30 idiomas pendientes / 97 tags pendientes** hasta que se aporten los archivos reales.
+El registro aprueba únicamente texto de frases CC0. El importador de Common Voice v27 ya está implementado, pero todavía no hay paquetes reales ni recibo de importación; el auditor informa **0 frases importadas / 30 idiomas pendientes / 97 tags pendientes** hasta que se aporten los archivos reales.
 
-La descarga oficial se realiza mediante [Mozilla Data Collective](https://commonvoice.mozilla.org/en/datasets). La [documentación oficial de Common Voice](https://common-voice.github.io/common-voice-docs/en/datasets/) indica que desde Common Voice 23.0 los datasets se descargan exclusivamente desde Data Collective y que las colecciones de idiomas usan licencia CC0. No hay descarga automática anónima en este flujo.
+El parser integrado consume exclusivamente `validated_sentences.tsv`; no se importan clips, audio, identificadores de participantes ni metadatos demográficos. La descarga oficial se realiza mediante [Mozilla Data Collective](https://commonvoice.mozilla.org/en/datasets). La [documentación oficial de Common Voice](https://common-voice.github.io/common-voice-docs/en/datasets/) indica que desde Common Voice 23.0 los datasets se descargan exclusivamente desde Data Collective y que las colecciones de idiomas usan licencia CC0. No hay descarga automática anónima en este flujo.
 
-Después de descargar los locales requeridos, extrae los archivos `validated.tsv` a un directorio privado con la estructura de carpetas por locale y ejecuta:
+Después de descargar los locales requeridos, extrae los archivos `validated_sentences.tsv` a un directorio privado con la estructura de carpetas por locale y ejecuta:
 
 ```bash
 npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root

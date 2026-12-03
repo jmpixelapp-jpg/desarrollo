@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.15.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates");
+ assert.equal(r.version,"0.16.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -629,4 +629,41 @@ test("segments three coordinated clauses in order and preserves clause-local neg
  assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
  assert.equal("negationEvidence" in r.propositionCandidates[1],false);
  assert.equal("negationEvidence" in r.propositionCandidates[2],false);
+});
+
+
+test("segments postposed subordinate clauses and exposes connective evidence in all four supported languages",()=>{
+ const cases=[
+  ["Nora works because Omar reads.","en",["Nora works","Omar reads"],"because"],
+  ["Ana viene porque Pedro trabaja.","es",["Ana viene","Pedro trabaja"],"porque"],
+  ["João chega porque Maria trabalha.","pt",["João chega","Maria trabalha"],"porque"],
+  ["Elle vient lorsque Marie arrive.","fr",["Elle vient","Marie arrive"],"lorsque"]
+ ];
+ for(const [text,language,expected,connector] of cases){
+  const r=interpretMultilingualText(snap(text,language));
+  assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),expected,text);
+  assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"],text);
+  assert.equal(r.propositionCandidates[1].connectiveEvidence.excerpt,connector,text);
+  for(const p of r.propositionCandidates){
+   assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),p.sentenceEvidence.excerpt,text);
+   assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),p.predicateEvidence.excerpt,text);
+  }
+ }
+});
+
+test("keeps negation attached to the subordinate clause rather than the main clause",()=>{
+ const text="Ana trabaja porque Pedro no viene.";
+ const r=interpretMultilingualText(snap(text,"es"));
+ assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.polarity),["unresolved","negative"]);
+ assert.equal(r.propositionCandidates[1].negationEvidence.excerpt,"no");
+ assert.equal("negationEvidence" in r.propositionCandidates[0],false);
+});
+
+test("does not infer a subordinate relation without recognized predicate candidates on both sides",()=>{
+ const text="Ana trabaja porque mañana.";
+ const r=interpretMultilingualText(snap(text,"es"));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].clauseRelation,"independent");
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,text);
 });

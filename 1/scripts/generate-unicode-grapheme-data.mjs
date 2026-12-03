@@ -56,7 +56,7 @@ export function buildUnicodeGraphemeDataModule({ graphemeBreakText, emojiDataTex
     "  L: 9, V: 10, T: 11, LV: 12, LVT: 13", "} as const);",
     "export const INCB = Object.freeze({",
     "  None: 0, Consonant: 1, Extend: 2, Linker: 3",
-    "} as const);", ""
+    "} as const);", "", ""
   ].join("\n");
   return header + formatArray("GRAPHEME_BREAK_RANGES", flatten(gcb, gcbIds), 3) + "\n" +
     formatArray("INDIC_CONJUNCT_BREAK_RANGES", flatten(incb, incbIds), 3) + "\n" +

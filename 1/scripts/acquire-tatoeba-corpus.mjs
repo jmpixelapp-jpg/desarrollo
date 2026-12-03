@@ -351,7 +351,8 @@ async function atomicWrite(filePath, content, overwrite) {
   }
   const temporaryPath = filePath + ".tmp-" + process.pid;
   const backupPath = filePath + ".backup-" + process.pid;
-  await writeFile(temporaryPath, content, { encoding: "utf8", flag: "w" });
+  // Create a fresh owner-only temporary file; never follow a pre-existing symlink.
+  await writeFile(temporaryPath, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
   try {
     await rename(temporaryPath, filePath);
   } catch (error) {

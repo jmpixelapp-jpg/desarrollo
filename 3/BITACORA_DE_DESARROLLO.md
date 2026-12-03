@@ -1499,3 +1499,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La última ejecución de CI de Área 3 que se inspeccionó (workflow `46868073350`, HEAD `c0ee1b8f87689e59eb6d026c28b6dbb4b6deb51c`) aprobó 2.282/2.282 pruebas. Ese SHA es anterior al HEAD actual, por lo que no se atribuye ese resultado a `f8fefbf9`. No se encontraron ejecuciones de workflow asociadas exactamente al HEAD actual durante esta auditoría; su validación queda pendiente.
 - La carpeta 3 no modifica Área 1/2 ni declara que ha adquirido corpus. El siguiente bloqueo operativo está fuera de esta carpeta: designar responsables de encargos, localizar creadores por variante, formalizar derechos y recibir originales en custodia privada mediante el intake de Área 1. Área 3 podrá verificar los DTO/evidencias resultantes cuando existan.
 - No se cambia ningún estado de idioma o variante. Puerta A: ABIERTA; Fase B: BLOQUEADA. Esta entrada registra auditoría y límites, no implementación lingüística nueva.
+
+
+## 2026-12-02 — reducción de recorridos del inventario verbal superficial
+
+- Se optimizó `multilingual-verbal-form-candidates.ts`: en lugar de recorrer el documento una vez por cada forma del inventario, ahora se agrupan las formas por clase (cópula, auxiliar, verbo léxico) y se realiza un barrido regex por clase.
+- La búsqueda usa lookahead para conservar coincidencias que comienzan en posiciones solapadas; mantiene la comprobación de límites de palabra para escrituras segmentadas por espacios y la búsqueda de subcadenas declarada para zh/ja/th.
+- Se sustituyeron copias del prefijo/sufijo completo por lectura puntual de puntos de código Unicode al comprobar límites, evitando trabajo cuadrático accidental en documentos largos con muchas coincidencias.
+- Se añadieron regresiones para formas en mayúsculas con evidencia exacta y para texto largo sin coincidencias.
+- Commits: agrupación de barridos `17d95ca52dafaaf1da7eba2e2a755e4b6a3f94c4`; pruebas `6c84e727af298eee4ce83ee4afb668d9cfa50fb6`; límites Unicode `f14a6cdaf869474a141198a21c86e003a3cee604`.
+- No se ejecutaron pruebas locales en esta sesión; la CI del nuevo HEAD queda pendiente. La optimización no amplía el inventario, no reconoce flexión productiva ni convierte coincidencias superficiales en predicados. La cobertura de comprensión y el gold humano siguen sin acreditarse.

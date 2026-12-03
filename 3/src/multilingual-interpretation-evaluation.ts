@@ -232,6 +232,7 @@ export function evaluateMultilingualInterpretation(
     if (!record || record.language !== finding.language || !validText(finding.phenomenon) ||
         !validText(finding.label) || !validText(finding.findingId) ||
         !validOffset(finding.start, finding.end, record.textLengthUtf16) ||
+        !["supported", "candidate", "ambiguous", "insufficient-evidence"].includes(finding.status) ||
         !unitMap.has(unitKey(finding.recordId, finding.language, finding.phenomenon))) {
       throw new TypeError("Predicción inválida: documento, idioma, fenómeno, unidad u offsets no coinciden.");
     }

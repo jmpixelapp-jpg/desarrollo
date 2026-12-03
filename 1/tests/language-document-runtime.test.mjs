@@ -982,5 +982,119 @@ test("processLanguageDocument accepts reviewed lexicon for an English regional v
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });
 
+test("RUNTIME-30 public API processes explicit mixed-language blocks with per-block rules", () => {
+  const sample = {
+    tag: "en",
+    fileName: "mixed-language.txt",
+    text: [
+      "The lighthouse stayed dark beyond midnight.",
+      "وصل القطار بعد الغروب؟",
+      "La pluie a cessé après minuit."
+    ].join("\\n\\n")
+  };
+  const baseline = run(sample);
+  assert.equal(baseline.status, "complete", baseline.error?.message);
+  const indexContaining = (profiles, fragment) => profiles.findIndex(profile =>
+    baseline.document.text.slice(profile.startUtf16, profile.endUtf16).includes(fragment)
+  );
+  const arabicIndex = indexContaining(baseline.scriptProfiles, "وصل القطار");
+  const frenchIndex = indexContaining(baseline.scriptProfiles, "La pluie");
+  assert.ok(arabicIndex >= 0, "Arabic terminal block must exist");
+  assert.ok(frenchIndex >= 0, "French terminal block must exist");
+  assert.notEqual(arabicIndex, frenchIndex);
 
+  const result = run(sample, {
+    blockLanguageOverrides: [
+      { blockIndex: arabicIndex, languageTag: "ar" },
+      { blockIndex: frenchIndex, languageTag: "fr" }
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.capabilities.mixedLanguageBlocks, "explicit-per-block-locale-overrides");
+  assert.equal(result.language.scope, "multiple-locales");
+  assert.equal(result.language.blockLanguages.length, 3);
 
+  const declarations = new Map(result.language.blockLanguages.map(item => [item.canonicalTag, item]));
+  assert.deepEqual([...declarations.keys()].sort(), ["ar", "en", "fr"]);
+  const arabic = declarations.get("ar");
+  const english = declarations.get("en");
+  const french = declarations.get("fr");
+  assert.ok(arabic && english && french);
+
+  const profileFor = (items, declaration) => items.find(item => item.nodeId === declaration.nodeId);
+  const arabicScript = profileFor(result.scriptProfiles, arabic);
+  const englishScript = profileFor(result.scriptProfiles, english);
+  const frenchScript = profileFor(result.scriptProfiles, french);
+  assert.deepEqual(arabicScript.expectedScripts, ["Arab"]);
+  assert.equal(arabicScript.compatibility, "compatible");
+  assert.equal(arabicScript.profile.direction.flow, "rtl");
+  assert.deepEqual(englishScript.expectedScripts, ["Latn"]);
+  assert.equal(englishScript.compatibility, "compatible");
+  assert.deepEqual(frenchScript.expectedScripts, ["Latn"]);
+  assert.equal(frenchScript.compatibility, "compatible");
+
+  assert.equal(profileFor(result.punctuationProfiles, arabic).analysis.language.baseLanguage, "ar");
+  assert.ok(profileFor(result.punctuationProfiles, arabic).analysis.signals.some(signal =>
+    signal.kind === "question-mark" && signal.text === "؟"
+  ));
+  assert.equal(profileFor(result.punctuationProfiles, french).analysis.language.baseLanguage, "fr");
+
+  for (const granularity of ["grapheme", "word", "sentence"]) {
+    const segmentation = result.segmentation[granularity];
+    assert.equal(segmentation.status, "complete", granularity);
+    assert.equal(segmentation.coverage.omittedBlocks, 0, granularity);
+    assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16, 0, granularity);
+    assert.equal(segmentation.language.scope, granularity === "grapheme" ? "language-neutral" : "multiple-locales");
+    for (const declaration of [english, arabic, french]) {
+      const block = segmentation.blocks.find(item => item.nodeId === declaration.nodeId);
+      assert.ok(block, granularity + ": declared block exists");
+      if (granularity !== "grapheme") {
+        assert.deepEqual(block.locales.map(locale => locale.resolvedTag), [declaration.canonicalTag]);
+      }
+      const pieces = segmentation.segments.filter(piece => piece.blockId === declaration.nodeId);
+      assert.ok(pieces.length > 0, granularity + ": block has output pieces");
+      assert.equal(pieces.map(piece => piece.text).join(""),
+        sample.text.slice(declaration.startUtf16, declaration.endUtf16),
+        granularity + ": block reconstructs exact source");
+      let expectedStart = declaration.startUtf16;
+      for (const piece of pieces) {
+        assert.equal(piece.startUtf16, expectedStart, granularity + ": absolute UTF-16 offsets are contiguous");
+        assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16));
+        expectedStart = piece.endUtf16;
+        assert.equal(piece.languageTag, granularity === "grapheme" ? "und" : declaration.canonicalTag);
+      }
+      assert.equal(expectedStart, declaration.endUtf16, granularity + ": full block coverage");
+    }
+    assert.ok(segmentation.coverage.excludedSeparators > 0, granularity + ": structural separators are explicit");
+  }
+  assert.equal(result.document.text, sample.text);
+  assert.equal(result.source.reconstructionExact, true);
+});
+
+test("RUNTIME-30 rejects invalid, duplicate and out-of-range per-block language declarations", () => {
+  const sample = {
+    tag: "en",
+    fileName: "mixed-invalid.txt",
+    text: "First English paragraph.\\n\\nSecond English paragraph."
+  };
+  const invalidLocale = run(sample, {
+    blockLanguageOverrides: [{ blockIndex: 0, languageTag: "xx" }]
+  });
+  assert.equal(invalidLocale.status, "rejected");
+  assert.equal(invalidLocale.error.code, "unsupported-block-language-tag");
+
+  const duplicate = run(sample, {
+    blockLanguageOverrides: [
+      { blockIndex: 0, languageTag: "es" },
+      { blockIndex: 0, languageTag: "fr" }
+    ]
+  });
+  assert.equal(duplicate.status, "rejected");
+  assert.equal(duplicate.error.code, "duplicate-block-language-override");
+
+  const outOfRange = run(sample, {
+    blockLanguageOverrides: [{ blockIndex: 9, languageTag: "es" }]
+  });
+  assert.equal(outOfRange.status, "rejected");
+  assert.equal(outOfRange.error.code, "unknown-block-language-override-index");
+});

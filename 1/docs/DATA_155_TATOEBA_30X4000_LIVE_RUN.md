@@ -48,3 +48,12 @@ El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 El SHA-256 del perfil `53bb24c6a215679530422d67c2eb3893dc86800041c9fa4d900135a124bb9138` coincidió con el recálculo independiente. Recuento por idioma: 28 idiomas a 4.000; Urdu 2.840; Tamil 574. Mix de licencias: 98.457 CC BY 2.0 FR y 16.957 CC0 1.0; la atribución permanece en el corpus privado.
 
 **Corrección de contabilidad:** esta ejecución es real y se puede contar como adquirida, auditada, leída y entrenada en el entorno temporal. No debe interpretarse como persistencia local: el root fue `RUNNER_TEMP`, no hubo artifacts y los ficheros no se guardaron en Git. Para obtener copia persistente, ejecutar DATA-153 en el PC del propietario. No redistribuir los registros CC BY sin revisar la atribución/licencia.
+
+
+## Resultado final observado — 2026-12-03
+
+El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) terminó `success` y devolvió `prepared-and-trained`. Adquirió 115.414 registros Tatoeba en 30/30 idiomas, con cero errores y cero registros parciales. La auditoría Tatoeba pasó con 0 incidencias; el manifiesto quedó listo (30 archivos); el lector consumió 115.414 filas/128.278.506 bytes; DATA-147 analizó las mismas 115.414 filas con el mismo SHA-256 del manifiesto `7970fe8d84526664875566ef04a05f992b5426969cf347db6e7f762ffbf6d5dc`; el entrenador usó exactamente 115.414 filas en 30 idiomas.
+
+El perfil resultante tiene SHA-256 `53bb24c6a215679530422d67c2eb3893dc86800041c9fa4d900135a124bb9138`, coincidente con el recálculo independiente. Recuento: 28 idiomas con 4.000 registros, Urdu 2.840 y Tamil 574. Licencias verificadas: 98.457 CC BY 2.0 FR y 16.957 CC0 1.0; la atribución permanece en los registros privados. El perfil no guarda frases ni n-gramas literales y no es neuronal/LLM.
+
+**Retención:** corpus, manifiesto, informe y perfil residieron en `RUNNER_TEMP`; no se subieron artifacts y no se guardaron en Git. El ensayo es evidencia real temporal, no persistencia en el PC. Para almacenamiento local, ejecutar DATA-153. No redistribuir el corpus o el perfil sin revisar la licencia CC BY 2.0 FR.

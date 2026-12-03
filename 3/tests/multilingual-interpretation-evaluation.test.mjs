@@ -37,7 +37,7 @@ function gold(annotationId, recordId, overrides = {}) {
     label: "ambiguous-antecedent",
     start: 10,
     end: 20,
-    reviewerReferences: ["gold-reviewer-a", "gold-reviewer-b"],
+    reviewerReferences: ["reviewer-a", "reviewer-b"],
     adjudicated: true,
     ...overrides
   };
@@ -389,4 +389,36 @@ test("keeps metric ordering identical when evaluation units arrive in a differen
   assert.deepEqual(forward.metrics.map(metric => [metric.language, metric.phenomenon]), [
     ["en", "alpha"], ["es", "alpha"], ["es", "zeta"]
   ]);
+});
+
+
+test("rejects gold annotations attributed to reviewers different from the unit adjudicators", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewer-mismatch")],
+    goldAnnotations: [gold("gold-mismatch", "es-reviewer-mismatch", {
+      reviewerReferences: ["unrelated-reviewer-a", "unrelated-reviewer-b"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-reviewer-mismatch", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /deben coincidir exactamente/u);
+});
+
+test("accepts the same adjudicating reviewers regardless of reference order", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-reviewer-order")],
+    goldAnnotations: [gold("gold-reviewer-order", "es-reviewer-order", {
+      reviewerReferences: ["reviewer-b", "reviewer-a"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-reviewer-order", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  });
+  assert.equal(report.metrics[0].goldPositiveCount, 1);
 });

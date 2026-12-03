@@ -254,13 +254,13 @@ test("links negation and modal readings to a modal infinitive without resolving 
  assert.equal(p.modalityEvidence.excerpt,"puede");
  assert.deepEqual(p.modalReadings,["possibility","permission"]);
 });
-test("marks multi-predicate sentences ambiguous instead of selecting a clause head",()=>{
+test("segments coordinated multi-predicate Spanish sentences into clause candidates",()=>{
  const r=interpretMultilingualText(snap("Ana viene y Pedro trabaja."));
- assert.equal(r.propositionCandidates.length,1);
- assert.equal(r.propositionCandidates[0].status,"ambiguous");
- assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
- assert.equal(r.propositionCandidates[0].ruleId,"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1");
- assert.equal(r.counts.ambiguousPropositions,1);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),["Ana viene","Pedro trabaja"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.status),["candidate","candidate"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.predicateEvidence.excerpt),["viene","trabaja"]);
+ assert.equal(r.counts.ambiguousPropositions,0);
 });
 test("composes Portuguese proposition candidates and preserves original offsets",()=>{
  const text="João não trabalha.";const r=interpretMultilingualText(snap(text,"pt"));
@@ -341,20 +341,25 @@ test("does not promote a negative adverb without an immediately following listed
  assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
 });
 
-test("does not attach a clause-local negation to an ambiguous multi-predicate sentence",()=>{
+test("attaches a clause-local negation only to its coordinated clause",()=>{
  const r=interpretMultilingualText(snap("Ana no viene y Pedro trabaja."));
- assert.equal(r.propositionCandidates.length,1);
- const p=r.propositionCandidates[0];
- assert.equal(p.status,"ambiguous");assert.equal(p.predicateKind,"unresolved");
- assert.equal(p.polarity,"unresolved");assert.equal("negationEvidence" in p,false);
+ assert.equal(r.propositionCandidates.length,2);
+ const [first,second]=r.propositionCandidates;
+ assert.equal(first.status,"candidate");assert.equal(first.predicateKind,"lexical-finite-candidate");
+ assert.equal(first.polarity,"negative");assert.equal(first.negationEvidence.excerpt,"no");
+ assert.equal(second.status,"candidate");assert.equal(second.polarity,"unresolved");
+ assert.equal("negationEvidence" in second,false);
  assert.equal(r.findings[0].status,"supported");
 });
-test("does not hide a modal auxiliary when another lexical predicate occurs in the same orthographic unit",()=>{
+test("keeps a modal construction local when a second coordinated clause follows",()=>{
  const r=interpretMultilingualText(snap("Ana puede venir y Pedro trabaja."));
- assert.equal(r.propositionCandidates.length,1);
- assert.equal(r.propositionCandidates[0].status,"ambiguous");
- assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
- assert.equal("modalityEvidence" in r.propositionCandidates[0],false);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"venir");
+ assert.equal(r.propositionCandidates[0].modalityEvidence.excerpt,"puede");
+ assert.equal(r.propositionCandidates[1].predicateKind,"lexical-finite-candidate");
+ assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"trabaja");
+ assert.equal("modalityEvidence" in r.propositionCandidates[1],false);
  assert.equal(r.modalFindings.length,1);
 });
 
@@ -564,7 +569,7 @@ test("segments coordinated Spanish clauses and keeps negation local to the first
  assert.equal(first.predicateEvidence.excerpt,"viene");
  assert.equal(first.polarity,"negative");
  assert.equal(first.negationEvidence.excerpt,"no");
- assert.equal(second.sentenceEvidence.excerpt,"Pedro trabaja.");
+ assert.equal(second.sentenceEvidence.excerpt,"Pedro trabaja");
  assert.equal(second.predicateEvidence.excerpt,"trabaja");
  assert.equal(second.polarity,"unresolved");
  assert.equal("negationEvidence" in second,false);
@@ -577,13 +582,13 @@ test("segments coordinated Portuguese and French clauses with source-exact spans
  assert.equal(pr.propositionCandidates.length,2);
  assert.equal(pr.propositionCandidates[0].sentenceEvidence.excerpt,"João não chegou");
  assert.equal(pr.propositionCandidates[0].polarity,"negative");
- assert.equal(pr.propositionCandidates[1].sentenceEvidence.excerpt,"Maria trabalha.");
+ assert.equal(pr.propositionCandidates[1].sentenceEvidence.excerpt,"Maria trabalha");
  const fr="Elle ne vient pas et Marie travaille.";
  const frReport=interpretMultilingualText(snap(fr,"fr"));
  assert.equal(frReport.propositionCandidates.length,2);
  assert.equal(frReport.propositionCandidates[0].sentenceEvidence.excerpt,"Elle ne vient pas");
  assert.equal(frReport.propositionCandidates[0].polarity,"negative");
- assert.equal(frReport.propositionCandidates[1].sentenceEvidence.excerpt,"Marie travaille.");
+ assert.equal(frReport.propositionCandidates[1].sentenceEvidence.excerpt,"Marie travaille");
  for(const p of [...pr.propositionCandidates,...frReport.propositionCandidates]){
   assert.equal(p.sentenceEvidence.excerpt.length,p.sentenceEvidence.end-p.sentenceEvidence.start);
  }
@@ -593,5 +598,5 @@ test("does not split on a coordinator unless listed predicates occur on both sid
  const r=interpretMultilingualText(snap("Ana viene y quizá mañana."));
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].status,"candidate");
- assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene y canta.");
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene y quizá mañana");
 });

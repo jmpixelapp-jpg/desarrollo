@@ -373,8 +373,16 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
   ];
   const initialOptions = parsePreparationOptions(baseArguments);
   const commonVoiceRows = [
-    { language: "ta", sentence: "இன்று காலை காற்று மெதுவாக வீசியது." },
-    { language: "ur", sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔" }
+    {
+      language: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      sentence: "இன்று காலை காற்று மெதுவாக வீசியது."
+    },
+    {
+      language: "ur",
+      datasetId: "cmu5x1w3400cyo107st8cgsoq",
+      sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔"
+    }
   ];
   let sentenceId = 995000;
   let acquisitionCalls = 0;
@@ -420,6 +428,7 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
       const importOptions = parseCommonVoiceOptions([
         "--input=" + input,
         "--language=" + item.language,
+        "--dataset-id=" + item.datasetId,
         "--locale=" + item.language,
         "--release=27.0",
         "--license=CC0-1.0",
@@ -714,8 +723,16 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
   ];
   const initialOptions = parsePreparationOptions(baseArguments);
   const commonVoiceRows = [
-    { language: "ta", sentence: "இன்று காலை காற்று மெதுவாக வீசியது." },
-    { language: "ur", sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔" }
+    {
+      language: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      sentence: "இன்று காலை காற்று மெதுவாக வீசியது."
+    },
+    {
+      language: "ur",
+      datasetId: "cmu5x1w3400cyo107st8cgsoq",
+      sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔"
+    }
   ];
   let sentenceId = 995000;
   let acquisitionCalls = 0;
@@ -761,6 +778,7 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
       const importOptions = parseCommonVoiceOptions([
         "--input=" + input,
         "--language=" + item.language,
+        "--dataset-id=" + item.datasetId,
         "--locale=" + item.language,
         "--release=27.0",
         "--license=CC0-1.0",

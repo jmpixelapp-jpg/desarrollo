@@ -114,8 +114,8 @@ export async function prepareOriginalWaterInfrastructureFieldnotes30({writeRepor
   newHashes.add(textHash);
  }
  if(seenTags.size!==30||[...expectedTags].some(tag=>!seenTags.has(tag))||
-   documentIds.size!==97||sourceIds.size!==97||newHashes.size!==97)
-  fail("la cobertura no contiene exactamente los 97 tags.");
+   documentIds.size!==30||sourceIds.size!==30||newHashes.size!==30)
+  fail("la cobertura no contiene exactamente los 30 idiomas base.");
  const baseCount=records.filter(record=>record.variantTag===record.baseLanguage).length;
  if(baseCount!==30||records.length-baseCount!==0)fail("el lote debe contener 30 escritos base y ninguna variante regional.");
  const observations=[];
@@ -144,10 +144,10 @@ export async function prepareOriginalWaterInfrastructureFieldnotes30({writeRepor
   language,...aggregate(observations.filter(item=>item.language===language))
  }));
  const report={
-  schemaVersion:"1.0.0",reportId:"AREA2-DATA105-WATER-INFRASTRUCTURE-FIELDNOTES-30-ACQUISITION",
+  schemaVersion:"1.0.0",reportId:"AREA2-DATA107-WATER-INFRASTRUCTURE-FIELDNOTES-30-ACQUISITION",
   datasetId:DATASET_ID,datasetSha256:sha(bytes),datasetBytes:bytes.byteLength,
   languageCount:30,targetTagCount:30,baseDocumentCount:baseCount,
-  regionalVariantDocumentCount:records.length-baseCount,documentCount:97,
+  regionalVariantDocumentCount:records.length-baseCount,documentCount:30,
   completeDocuments:observations.filter(item=>item.status==="complete").length,
   partialDocuments:observations.filter(item=>item.status!=="complete").length,
   uniqueDocumentIds:documentIds.size,uniqueSourceIds:sourceIds.size,uniqueTexts:newHashes.size,

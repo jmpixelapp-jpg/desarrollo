@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {auditMultilingualInterpretationCoverage} from "../dist/multilingual-interpretation-coverage-audit.js";
 const ev=(start,end,excerpt="x")=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt});
-const ledger=(propositions,counts={})=>({version:"0.1.0",projectId:"p",documentId:"d",revision:1,language:"es",propositions,counts:{syntheticEntityMentions:0,humanAuthoredEntityMentions:0,syntheticEventParticipants:0,humanAuthoredEventParticipants:0,...counts}});
+const ledger=(propositions,counts={})=>({version:"0.1.0",projectId:"p",documentId:"d",revision:1,language:"es",propositions,counts:{propositions:propositions.length,entityMentions:propositions.reduce((n,p)=>n+(p.entityMentions?.length??0),0),eventParticipants:propositions.reduce((n,p)=>n+(p.eventParticipants?.length??0),0),participantConcordances:propositions.reduce((n,p)=>n+(p.participantConcordances?.length??0),0),operatorPairs:propositions.reduce((n,p)=>n+(p.frame?.operatorPairs?.length??0),0),propositionsWithOperators:propositions.filter(p=>(p.frame?.operatorPairs?.length??0)>0).length,syntheticEntityMentions:0,humanAuthoredEntityMentions:0,syntheticEventParticipants:0,humanAuthoredEventParticipants:0,...counts}});
 const proposition=(id,overrides={})=>({propositionId:id,evidence:ev(0,1),frame:{frame:null,operatorPairs:[]},entityMentions:[],eventParticipants:[],clauseRelations:[],participantConcordances:[],...overrides});
 test("reports empty channels as missing annotation, not semantic absence",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p1")] )});assert.equal(r.counts.propositionsWithNoChannelAnnotations,1);assert.equal(r.propositions[0].channels["entity-mention"],"no-annotation");assert.ok(r.limitations.some(x=>x.includes("no indica ausencia")));});
 test("counts per-channel annotation coverage independently",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p1",{frame:{frame:{},operatorPairs:[{}]},entityMentions:[{},{}],clauseRelations:[{relationId:"r1"}]})])});assert.equal(r.channels["predicate-frame"].coverageRatio,1);assert.equal(r.channels["entity-mention"].annotationItems,2);assert.equal(r.channels["clause-relation"].annotatedPropositions,1);assert.equal(r.channels["event-participant"].unannotatedPropositions,1);});
@@ -14,3 +14,14 @@ test("handles empty document ledgers without division by zero",()=>{const r=audi
 
 test("reports human and synthetic provenance separately without mixing them",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([], {syntheticEntityMentions:3,humanAuthoredEntityMentions:2,syntheticEventParticipants:4,humanAuthoredEventParticipants:1})});assert.deepEqual(r.provenance.entityMentions,{synthetic:3,humanAuthored:2});assert.deepEqual(r.provenance.eventParticipants,{synthetic:4,humanAuthored:1});});
 test("rejects malformed provenance counters",()=>{assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:ledger([],{syntheticEntityMentions:-1})}));});
+
+test("rejects aggregate counters that disagree with proposition annotations",()=>{
+ const base=ledger([proposition("p1",{entityMentions:[{}]})]);
+ assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:{...base,counts:{...base.counts,entityMentions:0}}}));
+ assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:{...base,counts:{...base.counts,propositions:2}}}));
+});
+test("rejects missing aggregate counters rather than reporting partial integrity",()=>{
+ const base=ledger([]);
+ const {operatorPairs,...counts}=base.counts;
+ assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:{...base,counts}}));
+});

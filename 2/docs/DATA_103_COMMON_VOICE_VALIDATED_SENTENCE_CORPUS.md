@@ -51,6 +51,30 @@ Fuentes originales de las fichas:
 
 **Importante:** esos números son estadísticas publicadas por el catálogo/datasheet, no resultados de ingestión local. No se suman todavía a DATA-30 ni al corpus externo privado. Las páginas de catálogo muestran paquetes comprimidos completos que contienen audio; para este proyecto se debe extraer únicamente `validated_sentences.tsv`, no conservar MP3, `validated.tsv`, IDs de hablantes o demografía. El Data Collective requiere aceptar sus términos de descarga y prohíbe identificar a los hablantes o re-alojar/re-distribuir los datasets.
 
+## Extracción privada sin guardar audio
+
+Para no conservar el archivo completo del paquete de varios GB, se añade un extractor en streaming que lee el tar.gz secuencialmente y escribe únicamente el miembro `validated_sentences.tsv` del locale solicitado. Los miembros de audio y demás archivos se descartan mientras se leen; no se extraen a disco ni se suben al repositorio.
+
+Comando:
+
+```bash
+npm --prefix 2 run extract:common-voice-text -- --archive ./common-voice-ur.tar.gz --language ur --dataset-version v27.0
+```
+
+El TSV resultante queda bajo:
+
+```
+2/.private-training-corpus/mozilla-common-voice/source-v27.0/ur/validated_sentences.tsv
+```
+
+Repite la operación por cada locale exacto que vayas a incorporar. No cambies el nombre del locale para representar una variante regional que el archive no declare. El extractor registra el hash SHA-256 y exige que la entrada tar sea un archivo regular bajo la carpeta del locale; rechaza symlinks/rutas inseguras, archivos duplicados y sobrescrituras. El extractor no descarga paquetes ni evita la aceptación de términos requerida por Mozilla Data Collective.
+
+Después de extraer uno o varios locales, prepara el lote privado:
+
+```bash
+npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir 2/.private-training-corpus/mozilla-common-voice/source-v27.0
+```
+
 ## Procedimiento de importación
 
 Descargar los paquetes v27.0 de los locales que se vayan a incorporar, extraer únicamente el árbol que contiene `<locale>/validated_sentences.tsv` y ejecutar:
@@ -77,3 +101,6 @@ La suite `tests/external-training-corpus.test.mjs` cubre:
 - CC0 solo; los archivos permanecen en el workspace privado `2/.private-training-corpus/`.
 - No re-alojar ni redistribuir el dataset de Mozilla.
 - No elevar G-DATA-30/G-EXTRACT-30, no modificar DATA-30, no iniciar interpretación y no tocar las carpetas 1/ o 3/.
+
+
+El extractor streaming `scripts/extract-common-voice-text-archive.mjs` tiene pruebas en `tests/common-voice-text-archive-extractor.test.mjs`: solo conserva el TSV, descarta un miembro de audio de fixture, rechaza locales equivocados y rechaza path traversal. Los archivos de entrada quedan a cargo del operador y no se copian a Git.

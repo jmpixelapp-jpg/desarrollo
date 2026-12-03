@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * LNG-003B/C: rights-reviewed evaluation harness for candidate retrieval.
  * It measures coverage by language and evidence strata; it never assigns or calibrates a language.
@@ -222,7 +223,7 @@ function lengthBand(textLengthUtf16: number): LanguageCandidateLengthBand {
 }
 
 function normalizeGenre(value: string): string {
-  return value.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+  return foldUnicodeCase(value.trim().replace(/\s+/gu, " "));
 }
 
 function writingSystemStratum(

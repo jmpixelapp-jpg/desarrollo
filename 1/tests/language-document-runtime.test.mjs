@@ -52,7 +52,7 @@ function run(sample, overrides = {}) {
   });
 }
 
-const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 function expectedDocumentStatus(...tags) {
   return tags.some(tag => DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]))
     ? "partial"
@@ -141,7 +141,7 @@ for (const sample of samples) {
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
-    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
@@ -773,7 +773,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial sin depender del ICU 
       const result = run(sample);
       assert.equal(result.engineVersion, "0.6.7", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
-      assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th",
+      assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
         sample.tag + ": declared no-host-fallback capability");
       assert.doesNotMatch(result.capabilities.wordSegmentation, /host|ICU|CLDR/iu);
       assert.equal(result.source.reconstructionExact, true, sample.tag + ": exact source");
@@ -859,6 +859,29 @@ test("processLanguageDocument rechaza léxicos aprobados con variante o idioma a
   assert.equal(result.error.stage, "input");
 });
 
+test("RUNTIME-30 no etiqueta sílabas vietnamitas como palabras sin léxico aprobado", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  const text = "Tôi là sinh viên.";
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    const result = run({ tag: "vi", text });
+    assert.equal(result.status, "partial");
+    assert.equal(result.engineVersion, "0.6.8");
+    assert.equal(result.segmentation.word.status, "partial");
+    assert.equal(result.segmentation.word.segmenter, "project-owned");
+    assert.equal(result.segmentation.word.segments.some(piece => piece.kind === "word"), false);
+    assert.ok(result.segmentation.word.segments.some(piece => piece.kind === "other"));
+    assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
+    for (const piece of result.segmentation.word.segments) {
+      assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+    }
+    assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")));
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
 test("processLanguageDocument une términos vietnamitas multisilábicos con léxico revisado", () => {
   const text = "Tôi là sinh viên.";
   const result = processLanguageDocument({
@@ -881,11 +904,11 @@ test("processLanguageDocument une términos vietnamitas multisilábicos con léx
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });
 
-test("processLanguageDocument usa segmentación léxica propia predeterminada en las 27 bases con espacios sin ICU", () => {
+test("processLanguageDocument usa segmentación léxica propia predeterminada en las 26 bases con espacios sin ICU", () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
   assert.ok(descriptor);
-  const whitespaceBasedSamples = samples.filter(sample => !["zh", "ja", "th"].includes(sample.tag));
-  assert.equal(whitespaceBasedSamples.length, 27);
+  const whitespaceBasedSamples = samples.filter(sample => !["zh", "ja", "th", "vi"].includes(sample.tag));
+  assert.equal(whitespaceBasedSamples.length, 26);
   try {
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of whitespaceBasedSamples) {

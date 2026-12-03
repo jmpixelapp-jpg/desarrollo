@@ -23,7 +23,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.7" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.8" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -80,7 +80,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "project-owned-uax29-unicode-18.0.0";
-  readonly wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th";
+  readonly wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
@@ -212,7 +212,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "project-owned-uax29-unicode-18.0.0",
-  wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th",
+  wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   automaticLanguageDetection: "not-implemented",

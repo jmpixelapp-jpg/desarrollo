@@ -10,7 +10,7 @@ import { LANGUAGE_CATALOG } from '../dist/language-catalog.js';
 
 test('publica un perfil versionado por cada uno de los 30 idiomas base', () => {
   const profiles = listLanguageRuntimeProfiles();
-  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.2.0');
+  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.3.0');
   assert.equal(LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT, 30);
   assert.equal(profiles.length, 30);
   assert.equal(new Set(profiles.map((profile) => profile.baseLanguage)).size, 30);
@@ -58,7 +58,7 @@ test('distingue motores de segmentación candidatos y capacidades lingüísticas
     assert.equal(profile.segmentation.structuralBlocks.state, 'implemented-generic');
     assert.equal(
       profile.segmentation.words,
-      ['zh', 'ja', 'th'].includes(profile.baseLanguage)
+      ['zh', 'ja', 'th', 'vi'].includes(profile.baseLanguage)
         ? 'project-owned-unclassified-until-approved-lexicon'
         : 'project-orthographic-candidate-segmentation'
     );
@@ -70,7 +70,7 @@ test('distingue motores de segmentación candidatos y capacidades lingüísticas
 
 
 test('marca requisitos de segmentación de escrituras sin espacios como pendientes', () => {
-  for (const tag of ['zh', 'ja', 'ko', 'th']) {
+  for (const tag of ['zh', 'ja', 'ko', 'th', 'vi']) {
     const result = resolveLanguageRuntimeProfile(tag);
     assert.equal(result.status, 'resolved');
     assert.ok(result.profile.segmentation.requiredValidation.includes('dictionary-or-statistical-word-segmentation'), tag);

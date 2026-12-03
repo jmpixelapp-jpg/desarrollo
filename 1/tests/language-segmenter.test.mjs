@@ -71,7 +71,7 @@ test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.6");
+      assert.equal(result.engineVersion, "0.4.7");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
@@ -770,6 +770,23 @@ test("el léxico aprobado solo se admite en la granularidad word", () => {
   }));
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "approved-lexicon-requires-word-granularity");
+});
+
+test("sin léxico aprobado, vietnamita conserva sílabas como other y devuelve partial", () => {
+  withIntlSegmenterOverride(undefined, () => {
+    const text = "Tôi là sinh viên.";
+    const result = segmentLanguageText(base({ text, languageTag: "vi-VN" }));
+    assert.equal(result.status, "partial");
+    assert.equal(result.engineVersion, "0.4.7");
+    assert.equal(result.segmenter, "project-owned");
+    assert.equal(result.segments.some(piece => piece.kind === "word"), false);
+    assert.ok(result.segments.some(piece => piece.kind === "other"));
+    assert.equal(result.segments.map(piece => piece.text).join(""), text);
+    for (const piece of result.segments) {
+      assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+    }
+    assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")));
+  });
 });
 
 test("léxico vietnamita aprobado une términos multisilábicos a través de espacios", () => {

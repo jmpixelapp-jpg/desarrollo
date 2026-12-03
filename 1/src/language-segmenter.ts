@@ -16,7 +16,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.6" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.7" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -85,9 +85,9 @@ const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSaf
 const validId = (v: unknown, max = 512): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
-  "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0. Para palabras zh, ja y th se exige un léxico propio íntegramente aprobado; sin él, el motor propio conserva las secuencias como other y devuelve partial, sin delegar en ICU/CLDR ni inventar límites léxicos.",
+  "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0. Para palabras zh, ja y th y para palabras léxicas vietnamitas se exige un léxico propio íntegramente aprobado; sin él, el motor conserva las secuencias como other y devuelve partial, sin delegar en ICU/CLDR ni inventar límites léxicos.",
   "El léxico propio usa coincidencia máxima de entradas revisadas; para vietnamita admite términos multisilábicos con espacios internos. Las secuencias no cubiertas se conservan como other, sin inventar fronteras léxicas.",
-  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; en vietnamita esos límites son sílabas ortográficas, no necesariamente palabras léxicas compuestas. No realiza análisis morfológico, lematización ni separación general de clíticos/compuestos.",
+  "En vietnamita, los espacios delimitan sílabas ortográficas y no garantizan palabras léxicas compuestas. Sin un léxico aprobado el motor se abstiene y devuelve partial; con él, reconoce únicamente términos revisados. No realiza análisis morfológico, lematización ni separación general de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",
   "Segmentar no demuestra calidad lingüística validada ni cobertura operativa."
@@ -441,7 +441,7 @@ const HEBREW_ABBREVIATION_FORMS = new Set(
   LANGUAGE_PUNCTUATION_POLICIES.find((policy) => policy.baseLanguage === "he")?.abbreviations
     .map((value) => foldUnicodeCase(value)) ?? []
 );
-const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 
 function graphemeClass(value: string): GraphemeClass {
   if (WHITESPACE_ONLY.test(value)) return "whitespace";
@@ -949,15 +949,15 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
       hasApprovedLexiconForScope;
     const usesProjectWhitespaceWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && !DICTIONARY_REQUIRED_WORD_BASES.has(resolvedBaseLanguage);
-    // CJK and Thai word boundaries require a genuinely approved first-party dictionary.
+    // CJK, Thai and Vietnamese lexical boundaries require an approved first-party dictionary. Do not label Vietnamese syllables as words.
     // Never delegate to host ICU/CLDR: its version and tokenization differ by platform.
     // Until a reviewed dictionary is supplied, preserve unknown lexical runs as other
-    // and report partial rather than guessing character-by-character word boundaries.
-    const usesProjectUnclassifiedCjkWordEngine = parsed.granularity === "word" &&
+    // and report partial rather than guessing word boundaries.
+    const usesProjectUnclassifiedDictionaryWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && DICTIONARY_REQUIRED_WORD_BASES.has(resolvedBaseLanguage) &&
       !hasApprovedLexiconForScope;
     const usesProjectWordEngine = usesProjectLexiconWordEngine ||
-      usesProjectWhitespaceWordEngine || usesProjectUnclassifiedCjkWordEngine;
+      usesProjectWhitespaceWordEngine || usesProjectUnclassifiedDictionaryWordEngine;
     const usesProjectSentenceEngine = parsed.granularity === "sentence";
     const usesProjectEngine = usesProjectGraphemeEngine || usesProjectWordEngine || usesProjectSentenceEngine;
 
@@ -973,7 +973,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
         warnings.push("grapheme: motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR.");
       } else if (usesProjectLexiconWordEngine) {
         warnings.push("word:" + scope.languageTag + ": coincidencia máxima con léxico propio aprobado, comparación de mayúsculas/minúsculas según el idioma; las secuencias fuera del inventario se marcan other y no se adivinan como palabras.");
-      } else if (usesProjectUnclassifiedCjkWordEngine) {
+      } else if (usesProjectUnclassifiedDictionaryWordEngine) {
         // Emit the warning only if a lexical run is actually left unclassified below.
       } else if (usesProjectWordEngine) {
         warnings.push("word:" + scope.languageTag + ": límites ortográficos propios por espacios y signos; sin análisis morfológico, de clíticos ni compuestos.");
@@ -1007,14 +1007,14 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
         const localGraphemeBoundaries = audit.boundariesUtf16
           .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
           .map((boundary) => boundary - scope.localStart);
-        if (usesProjectLexiconWordEngine || usesProjectUnclassifiedCjkWordEngine) {
+        if (usesProjectLexiconWordEngine || usesProjectUnclassifiedDictionaryWordEngine) {
           const dictionaryResult = projectApprovedLexiconWordCandidates(
             slice, localGraphemeBoundaries, numericSeparators,
             parsed.approvedLexiconEntries ?? [], scope.languageTag, resolvedBaseLanguage
           );
           candidates = dictionaryResult.candidates;
           if (dictionaryResult.hasUnclassifiedLexicalRuns) {
-            if (usesProjectUnclassifiedCjkWordEngine) {
+            if (usesProjectUnclassifiedDictionaryWordEngine) {
               partial = true;
               warnings.push("word:" + scope.languageTag + ": no hay léxico propio aprobado; se conservan las secuencias sin clasificar como other y no se infieren fronteras de palabra.");
             } else {

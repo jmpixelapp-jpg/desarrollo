@@ -6,7 +6,7 @@ import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import type { CataloguedLanguageCode, LanguageCatalogEntry, LanguageTagResolution } from "./language-catalog.js";
 import type { UnicodeScriptCode, ScriptDirection } from "./unicode-script-profile.js";
 
-export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.2.0" as const;
+export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.3.0" as const;
 export const LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT = 30;
 
 export type LanguageSegmentationNeed =
@@ -101,7 +101,7 @@ function requiredSegmentationValidation(entry: LanguageCatalogEntry): readonly L
     "locale-specific-abbreviation-rules",
     "script-specific-punctuation"
   ];
-  if (entry.scripts.some((script) => ["Hani", "Hira", "Kana", "Hang", "Thai"].includes(script))) {
+  if (entry.tag === "vi" || entry.scripts.some((script) => ["Hani", "Hira", "Kana", "Hang", "Thai"].includes(script))) {
     needs.push("dictionary-or-statistical-word-segmentation");
   } else {
     needs.push("whitespace-aware-word-boundaries");
@@ -136,7 +136,7 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
         module: "structural-segmenter",
         formats: freezeArray(["txt", "md"] as const)
       }),
-      words: ["zh", "ja", "th"].includes(entry.tag)
+      words: ["zh", "ja", "th", "vi"].includes(entry.tag)
         ? "project-owned-unclassified-until-approved-lexicon"
         : "project-orthographic-candidate-segmentation",
       sentences: "project-punctuation-candidate-segmentation",

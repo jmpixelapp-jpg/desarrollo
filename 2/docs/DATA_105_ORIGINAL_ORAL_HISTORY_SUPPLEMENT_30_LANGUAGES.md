@@ -20,4 +20,8 @@ El preparador valida el catálogo exacto 30/97, reparto 30+67, tres párrafos, l
 
 Son escritos originales asistidos por IA: no son textos humanos certificados, gold ni muestras dialectales validadas por hablantes nativos. El lote se mantiene separado del DATA-30 principal, de las fuentes externas CC0, de los datos QA y del producto. No modifica gates ni inicia interpretación narrativa.
 
-**Estado al abrir esta entrega:** 97 textos preparados; validación ejecutable pendiente de CI.
+## Preflight de contenido medido
+
+El JSONL contiene 97/97 tags únicos, 30 escritos base y 67 regionales, 97 IDs de documento y fuente únicos, y 97 textos únicos. Los 97 documentos tienen tres párrafos. Total: 55,740 puntos de código; rango de longitud documental: 183–869 puntos de código; mínimo por párrafo: 49. Desglose completo: `reports/data105-original-oral-history-content-preflight.json`.
+
+Este preflight comprueba estructura y unicidad, no la adquisición del extractor. **Adquisición por `acquireSourceText`, deduplicación contra corpus previo y minería CJK: pendientes de CI.**

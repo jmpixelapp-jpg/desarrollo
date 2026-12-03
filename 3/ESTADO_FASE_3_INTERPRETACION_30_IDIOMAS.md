@@ -16,3 +16,8 @@
 5. Publicar una matriz con los 30 idiomas y ejecuciones reales; cero si no existe resultado.
 
 No declarar interpretación completada a partir de código compilado, fixtures ni ejemplos desconectados.
+
+
+## Directiva vigente del propietario — objetivo de cierre 2026-12-03
+
+El propietario ha ordenado priorizar el desarrollo directo y terminar COMPRENSIÓN-30 hoy. La ejecución debe concentrarse en interpretación funcional de escritos completos, integración y pruebas; no en planes o cambios periféricos. La instrucción operativa completa está al inicio de `PLAN_DE_TRABAJO.md`. Esta fecha objetivo no permite falsear el estado: la aceptación integral requiere evidencia válida, pruebas ejecutadas y cobertura real; los bloqueos externos se reportarán de forma explícita.

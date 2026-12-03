@@ -127,3 +127,44 @@ Los seis idiomas con análisis candidato son inglés (100 documentos), español 
 ### Alcance y límites
 
 La salida mide documentos procesados por reglas candidatas, no aciertos. El corpus sigue siendo original generado por el asistente, sin revisión humana y no gold. La expansión no acredita comprensión general de alemán o italiano: solo habilita inventarios cerrados y reglas experimentales con abstenciones donde no hay cobertura. La ejecución y artefactos están publicados en [GitHub Actions 47162736597](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47162736597).
+
+
+## Reejecución validada con cobertura de siete idiomas — CI 47165344237
+
+La ejecución integral del commit `1b7eaf763850f61be7ba742f72f6faed3e20869b` finalizó con `success`. La revisión 0.24.0 añade neerlandés y vuelve a ejecutar el pipeline completo.
+
+| Indicador | Resultado actualizado |
+|---|---:|
+| Documentos procesados | 1.940 |
+| Idiomas base / tags | 30 / 97 |
+| Análisis candidato | 540 |
+| Abstención explícita | 1.400 |
+| Candidatos predicativos | 1.120 |
+| Candidatos proposicionales | 1.028 |
+| Hallazgos negativos candidatos | 37 |
+| Construcciones modales candidatas | 15 |
+| Proposiciones ambiguas | 85 |
+
+Los siete idiomas con análisis candidato son inglés (100 documentos), español (100), francés (80), alemán (80), portugués (60), italiano (60) y neerlandés (60). Los otros 23 idiomas mantienen abstención explícita. Reconciliación: 540 + 1.400 = 1.940.
+
+### Reconciliación por familia y partición
+
+| Familia | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Diálogo | 291 | 81 | 210 |
+| Literario | 1.358 | 378 | 980 |
+| Actas | 97 | 27 | 70 |
+| Avisos públicos | 97 | 27 | 70 |
+| Informes estructurados | 97 | 27 | 70 |
+| **Total** | **1.940** | **540** | **1.400** |
+
+| Partición | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Desarrollo | 450 | 105 | 345 |
+| Prueba | 1.296 | 381 | 915 |
+| Validación | 194 | 54 | 140 |
+| **Total** | **1.940** | **540** | **1.400** |
+
+### Alcance y límites
+
+El neerlandés incorpora reglas candidatas cerradas para negación posverbal, modales e inventarios de conectores. Esto no constituye cobertura gramatical general ni validación humana. El corpus sigue siendo escritura original generada por el asistente, no revisada y no gold. Los 23 idiomas sin intérprete continúan en abstención. Ejecución y artefactos: [GitHub Actions 47165344237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165344237).

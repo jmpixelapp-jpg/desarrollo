@@ -18,14 +18,20 @@ El resultado prueba el recorrido técnico en Node.js 22 CI, no aceptación ling�
 
 ## Resultado adicional verificado — corte 2026-12-03
 
-El test `runtime-30-integration.test.mjs` amplía la comprobación técnica desde los 30 idiomas base a los **97 tags BCP 47 catalogados** (bases + variantes). En cada tag recorre los límites de palabra y oración con la muestra sintética de su idioma base, exige resolución exacta del tag declarado, reconstrucción literal y offsets UTF-16 contiguos sin huecos ni bloques omitidos.
+El test `runtime-30-integration.test.mjs` cubre los **97 tags BCP 47 catalogados**. Primero ejecuta una muestra sintética del idioma base con cada locale exacto. Además, ahora carga y procesa las muestras originales propias de los dos registros de borradores regionales:
+- `word-segmentation-97-v0.1.0/samples.jsonl`: **194 muestras de palabra** (dos por tag).
+- `sentence-segmentation-97-v0.1.0/samples.jsonl`: **194 muestras de oración** (dos por tag).
+- Total: **388 textos de borrador**, cuatro por cada uno de los 97 tags y dos granularidades por cada muestra.
 
-- Tags ejercitados técnicamente: **97/97**.
-- Granularidades para cada tag: **palabra y oración**.
-- Esto prueba que el runtime procesa el tag regional exacto sin fallback silencioso; **no** demuestra que las reglas lingüísticas regionales sean correctas ni sustituye fixtures propios, corpus gold o revisión por variante.
-- En el commit [16ab022c47caad45900da5c5308f11854a0c04f6](https://github.com/jmpixelapp-jpg/desarrollo/commit/16ab022c47caad45900da5c5308f11854a0c04f6), Área 1 pasó type-check/build y **1.957/1.957 pruebas**; la integración cruzada pasó **5.425/5.425 pruebas** (Área 1: 1.957; Área 2: 1.142; Área 3: 2.303; integración: 23). [Área 1](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47153245883) [Integración cruzada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47153245857).
+Para cada entrada, el runtime procesa tanto palabra como oración, exige locale solicitado/resuelto exacto (sin fallback), reconstrucción literal, cobertura completa, spans UTF-16 contiguos y cero bloques omitidos. El test conserva los metadatos de origen y exige `goldStatus: not-gold`, `empiricalCorpusStatus: not-empirical-corpus` y `packageIntegration: false`.
 
-**Contadores:** 30/30 idiomas base y 97/97 tags catalogados tienen smoke test técnico; aceptación integral RUNTIME-30 sigue pendiente (0/30) y aceptación regional completa sigue pendiente (0/97). La comprobación de una muestra de idioma base bajo un tag regional no equivale a validación regional.
+- Tags catalogados procesados técnicamente: **97/97**.
+- Muestras propias regionales ejecutadas: **388/388**.
+- Granularidades procesadas por muestra: palabra y oración.
+- Esto demuestra que el runtime consume esas entradas originales bajo su tag regional exacto; **no** demuestra la naturalidad, frecuencia o corrección lingüística regional. Los borradores siguen pendientes de revisión humana y no son corpus gold.
+- Commit de código [93bc1935e8021fe1855c1a59beecb517d4f535fa](https://github.com/jmpixelapp-jpg/desarrollo/commit/93bc1935e8021fe1855c1a59beecb517d4f535fa) y corrección de esquema [769e90a62ed083a78caf383a63fff256ba275491](https://github.com/jmpixelapp-jpg/desarrollo/commit/769e90a62ed083a78caf383a63fff256ba275491). Área 1: [47155659951](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47155659951), type-check/build y **1.959/1.959 pruebas**, 0 fallos. La integración cruzada de ese snapshot sigue en ejecución: [47155660019](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47155660019).
+
+**Contadores:** smoke test técnico de idiomas base 30/30, tags BCP 47 97/97 y ejecución de borradores regionales 388/388; aceptación integral RUNTIME-30 sigue pendiente (0/30) y aceptación regional completa sigue pendiente (0/97).
 
 ## Matriz individual de ejecución técnica
 

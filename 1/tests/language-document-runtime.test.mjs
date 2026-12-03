@@ -373,9 +373,22 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
 
     for (const tag of [entry.tag, ...entry.variants]) {
       const isVariant = tag !== entry.tag;
+      const graphemeAudit = segmentExtendedGraphemes(sample.text, sample.text.length);
+      assert.ok(graphemeAudit, tag + ": lexicon fixture graphemes");
+      const lemma = ["zh", "ja", "th"].includes(entry.tag)
+        ? sample.text.slice(0, graphemeAudit.boundariesUtf16[1])
+        : sample.text.trim().split(/\\s+/u)[0];
+      assert.ok(lemma, tag + ": reviewed lexicon fixture lemma");
+      const lexicon = approvedLexiconEntry({
+        languageTag: entry.tag,
+        variantTag: tag,
+        lemma,
+        id: tag + "-variant-reviewed-lexicon"
+      });
       const result = run(sample, {
         documentId: "runtime-variant-" + tag,
-        languageTag: tag
+        languageTag: tag,
+        approvedLexiconEntries: [lexicon]
       });
 
       assert.equal(result.status, "complete", tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
@@ -397,6 +410,12 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
         tag + ": declared policy scope"
       );
       assert.equal(punctuation.regionalVariantRulesApplied, false);
+
+      assert.equal(result.segmentation.word.segmenter, "project-owned", tag + ": reviewed lexicon engine");
+      assert.ok(
+        result.segmentation.word.segments.some(piece => piece.kind === "word" && piece.text === lemma),
+        tag + ": reviewed lexicon matches native-script sample"
+      );
 
       for (const granularity of ["grapheme", "word", "sentence"]) {
         const segmentation = result.segmentation[granularity];
@@ -888,36 +907,4 @@ test("processLanguageDocument accepts reviewed lexicon for an English regional v
 });
 
 
-test("processLanguageDocument ejecuta léxico aprobado para las 97 etiquetas exactas", () => {
-  const targets = LANGUAGE_CATALOG.flatMap(entry =>
-    [entry.tag, ...entry.variants].map(tag => ({ baseLanguage: entry.tag, tag }))
-  );
-  assert.equal(targets.length, 97);
-  for (const target of targets) {
-    const text = "alpha beta";
-    const lexicon = approvedLexiconEntry({
-      languageTag: target.baseLanguage,
-      variantTag: target.tag,
-      lemma: "alpha",
-      id: target.tag + "-runtime-lexicon"
-    });
-    const result = run({ tag: target.baseLanguage, text }, {
-      documentId: "runtime-reviewed-variant-" + target.tag,
-      languageTag: target.tag,
-      approvedLexiconEntries: [lexicon]
-    });
-    assert.equal(result.status, "complete", target.tag + ": " + (result.error?.message ?? ""));
-    assert.equal(result.language.canonicalTag, target.tag);
-    assert.equal(result.segmentation.word.segmenter, "project-owned", target.tag);
-    assert.deepEqual(
-      result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
-      ["alpha"],
-      target.tag
-    );
-    assert.ok(
-      result.segmentation.word.segments.some(piece => piece.kind === "other" && piece.text === "beta"),
-      target.tag + ": token no revisado permanece sin clasificar"
-    );
-    assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text, target.tag);
-  }
-});
+

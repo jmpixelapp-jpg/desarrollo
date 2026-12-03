@@ -403,7 +403,7 @@ test("ingiere y cuenta eojeol coreanos como familia independiente por variante",
     baseLanguage:"ko",
     targetVariantTags:["ko"]
   });
-  assert.equal(result.version,"0.3.0");
+  assert.equal(result.version,"0.3.1");
   assert.ok(result.documents.every(item=>item.familyCounts["eojeol-candidate"]===3));
   assert.equal(result.variantResults[0].familyCounts["eojeol-candidate"],9);
   assert.ok(result.documents.every(item=>!item.partialFamilies.includes("eojeol-candidate")));

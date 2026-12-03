@@ -84,3 +84,11 @@ La evaluación posterior debe usar material independiente que no haya aparecido 
 ## Puerta DATA-147 — calidad agregada antes del entrenamiento
 
 El pipeline ejecuta obligatoriamente `audit:external-corpus-quality` con el mismo manifiesto y exige que el informe cubra el mismo número de registros y SHA-256 que la preparación. El informe queda junto a los artefactos privados; no contiene texto de origen ni hashes de oración. Si la auditoría no termina o no coincide, el pipeline devuelve `blocked-before-training` y no ejecuta el entrenador. Detalle: [DATA-147](DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).
+
+## DATA-174 — privacidad de toda la cadena de artefactos (2026-12-03)
+
+La salida privada se valida físicamente antes de auditar/leer y antes de cada escritura/renombrado. Los directorios nuevos de adquisición, preparación, manifiestos y perfiles se crean con modo POSIX `0700`; corpus JSONL, resúmenes, recibos, manifiestos y perfiles se crean con `0600`. Los temporales usan creación exclusiva (`wx`) para no seguir enlaces simbólicos preexistentes. Los destinos que físicamente terminan en carpetas versionadas se rechazan.
+
+En Windows los permisos efectivos dependen de las ACL de la carpeta privada. Los directorios y ficheros que ya existían no se modifican recursivamente; la política se aplica a las nuevas salidas y a la validación de rutas.
+
+Evidencia CI: Área 1 [#47055056584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056584) **success**, 1.902/1.902 pruebas y benchmark aprobado. La integración de las tres áreas [#47055056627](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056627) **success**, con auditorías y contratos cruzados aprobados.

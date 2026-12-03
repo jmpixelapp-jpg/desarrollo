@@ -55,3 +55,38 @@ const evidence = scoreCharacterNgramProfileJsonEvidence({
 ## Normalización determinista Unicode 18.0.0 — esquema 1.1.0
 
 El scorer y el entrenador aplican `foldUnicodeCase` a las claves n-grama: NFC propio UCD 18.0.0 y Full Case Folding C/F, con overrides T para `tr`/`az`. No utilizan `String.prototype.normalize`, `toLocaleLowerCase`, ICU o CLDR para transformar los textos. El cambio incrementa el esquema a 1.1.0; perfiles 1.0.0 no se aceptan silenciosamente porque sus hashes pueden corresponder a reglas de normalización diferentes. Los campos `normalizationRuntime` siguen informando el host de entrenamiento por trazabilidad, no como dependencia funcional.
+
+
+## Sesión reutilizable para análisis incremental — 2026-12-03
+
+La API `createCharacterNgramProfileScorer({ profile, profileSha256, limits? })` permite verificar una sola vez un perfil privado y conservar en memoria la instantánea validada para puntuar múltiples bloques de un manuscrito:
+
+```ts
+const profile = JSON.parse(privateProfileJson);
+const scorer = createCharacterNgramProfileScorer({
+  profile,
+  profileSha256: trainingReceipt.modelSha256
+});
+if (scorer.status !== "ready") {
+  // No se expone un scorer cuando el digest o el contrato no son válidos.
+  return scorer;
+}
+
+const first = scorer.scoreBlock({
+  projectId, documentId, revision, blockId: "paragraph-1",
+  startUtf16: 0, text: firstParagraph
+});
+const next = scorer.scoreBlock({
+  projectId, documentId, revision, blockId: "paragraph-2",
+  startUtf16: secondParagraphStart, text: secondParagraph
+});
+```
+
+- La sesión ejecuta el SHA-256, valida esquema, privacidad, conteos y las tablas de hashes una sola vez al crearse.
+- `scoreBlock` reutiliza la instantánea interna e inmutable. No vuelve a serializar ni recorrer el perfil completo en cada fragmento.
+- La sesión no retiene ni consulta el objeto mutable original después de crear la instantánea; los cambios posteriores que haga el llamador a ese objeto no alteran los resultados.
+- Los límites se fijan al crear la sesión. Cada bloque conserva su identidad y offsets UTF-16 y pasa por el límite normal de texto.
+- Si el perfil no supera digest/contrato, la función devuelve `rejected` y no proporciona un método de puntuación.
+- Mantener la sesión en memoria privada y liberarla al cerrar el proyecto/documento o cuando se descarte el perfil. No serializar ni publicar la sesión, sus salidas o el perfil.
+
+Dos regresiones nuevas verifican puntuación de tres fragmentos con una sesión, aislamiento del snapshot frente a mutaciones del objeto fuente, rechazo de SHA incorrecto y contención de proxies hostiles en `scoreBlock`. Esto es una optimización de reuso del perfil; no introduce detección automática ni modifica la salida `language.tag = "und"`.

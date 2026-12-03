@@ -3558,8 +3558,8 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Preparador: scripts/prepare-original-regional-variant-supplement-67.mjs; prueba: tests/original-regional-variant-supplement-67.test.mjs; comando npm --prefix 2 run prepare:original-regional-variant-supplement-67.
 - Preflight de contenido: 67 tags, 67 IDs de documento y fuente, 67 textos únicos; tres párrafos cada uno; mínimo 246 puntos de código por escrito y 74 por párrafo.
 - El preparador deduplica contra DATA-30 y DATA-92–DATA-103; comprueba perfil de idioma base, tag regional, script/dirección, procedencia y adquisición por acquireSourceText. El informe agrega por variante sin exponer texto fuente, superficies, IDs ni spans.
-- El minero CJK añade DATA-104 junto a DATA-103. El test espera 399 escritos CJK: 273 zh, 63 ja y 63 th; split por documento y sin inserción automática de léxico.
-- CI Area 2→3 #47048625448 y transversal #47048625468: en ejecución al registrar esta entrada. No declarar DATA-104 adquirido hasta que el test 67/67 y la suite final confirmen.
+- El minero CJK incorpora DATA-103/104 y procesa 399 documentos: zh 273 (226 train/47 holdout), ja 63 (55/8), th 63 (44/19). Candidatos elegibles 3/9/80; sin inserción automática, revisión manual requerida.
+- CI Área 2→3 #47048865830: success; tests DATA-104 639 y 640 pasaron; Área 2 1.107/1.107, Área 3 2.303/2.303, integración 2→3 16/16. 67/67 completas, 0 parciales, 0 discrepancias, deduplicación contra 2.795 documentos.
 - Procedencia: asistencia de IA, no autoría humana certificada ni gold; dialecto/variante no validado por hablantes nativos. DATA-104 permanece separado del inventario DATA-30 y no cambia gates.
 
 ---

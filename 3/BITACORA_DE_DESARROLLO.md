@@ -1574,3 +1574,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se corrigió la documentación que afirmaba que `nb` y `nn` eran códigos base propios en este catálogo. La corrección alinea los fixtures con el contrato 30 idiomas / 97 variantes; no valida dialectos ni convierte estos textos asistidos en corpus humano.
 - Resultado de la auditoría estática previa a la corrección: 157 documentos, 157 IDs únicos, 97/97 tags presentes, pero solo 65/67 tags regionales estaban correctamente contados como regionales por el campo base; los dos tags sin guion `nb` y `nn` habían quedado falsamente clasificados como idiomas base. Tras la corrección esperada: 90 documentos base (3 por idioma) y 67 documentos regionales (1 por variante).
 - Pruebas no ejecutadas en esta sesión; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — endurecimiento de la regresión regional completa
+
+- La revisión posterior a la corrección noruega detectó que el bloque de pruebas de `regional-expansion-47.jsonl` todavía infería el idioma base con `variantTag.split("-")[0]`. Esa regla vuelve a fallar para `nb` y `nn`, aunque el bloque de 20 variantes ya consulta el catálogo oficial.
+- Se sustituyó también esa inferencia en el bloque de 47 variantes por `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, evitando una regresión futura del mismo defecto. Se añadió además una aserción explícita de autoría asistida en el bloque regional de 20 textos.
+- No se cambiaron datos en esta tanda. La corrección afecta a la calidad de la prueba y mantiene separadas las etiquetas regionales de la clasificación por idioma base.
+- Pruebas no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

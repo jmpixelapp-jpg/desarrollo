@@ -41,7 +41,8 @@
     "prepare:original-oral-history-supplement-97": "npm run build && node scripts/prepare-original-oral-history-supplement-97.mjs",
     "audit:owned-written-corpus": "npm run build && node scripts/audit-owned-written-corpus.mjs",
     "audit:owned-written-corpus:acquire": "npm run build && node scripts/audit-owned-written-corpus.mjs --acquire",
-    "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs"
+    "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs",
+    "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

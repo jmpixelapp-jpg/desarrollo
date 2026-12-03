@@ -4,7 +4,7 @@
 **Módulo:** `src/source-text-units.ts`  
 **Versión:** 0.6.5  
 **Fecha:** 2026-12-02  
-**Estado:** implementación y regresiones añadidas; CI y medición integral posteriores al cambio pendientes.
+**Estado:** IMPLEMENTADO Y VALIDADO EN CI; adquisición 1.940/1.940 completa y métricas posteriores verificadas.
 
 ## 1. Fuente y alcance
 
@@ -46,16 +46,26 @@ Las cinco entradas se añaden a `PROVISIONAL_WORDS.th` como coincidencias de `in
 
 Las pruebas son fixtures técnicos propios. No se incorporan al corpus, no cuentan como datos humanos/gold y no validan naturalidad.
 
-## 5. Medición pendiente
+## 5. Medición integral confirmada
 
-El baseline anterior a DATA-88, medido sobre los 1.940 escritos completos, indicaba para tailandés 6.177 grafemas no reconocidos de 7.533 (819,99 por 1.000) y 622 tramos sin resolver. No se publica todavía una cifra posterior: debe salir de la ejecución integral del preparador sobre el mismo corpus y commit.
+CI confirmada en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`: [Área 2→3 run 47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y [integración cruzada 47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success. Área 2 **1.064/1.064**, Área 3 **2.243/2.243**, integración 2→3 **16/16**.
 
-Tras CI se actualizará aquí la diferencia de:
-- `unresolvedGraphemeCount` y densidad por 1.000 grafemas;
-- `unresolvedRuns`, que puede subir cuando una nueva coincidencia divide un tramo;
-- unidades totales, documentos completos/parciales y offsets pendientes.
+DATA-30: **1.940/1.940 completos, 0 parciales**, 539.444 puntos de código, 516.411 grafemas, 184.148 unidades, 4.008 tramos sin resolver y 24.198 grafemas desconocidos (46,86/1.000).
 
-No se declarará mejora si solo bajan los tramos sin resolver mientras el contenido desconocido no se reduce. Se conservarán ambas métricas.
+En tailandés: **5.753/7.533** grafemas desconocidos (763,71/1.000), **664** tramos. Frente a DATA-87: −424 grafemas desconocidos (6.177→5.753; −6,9 %; densidad 819,99→763,71/1.000) y +42 tramos (622→664), porque las coincidencias nuevas pueden dividir tramos.
+
+| Métrica tailandesa | DATA-87 antes | DATA-88 después | Diferencia |
+|---|---:|---:|---:|
+| Grafemas desconocidos | 6.177 | 5.753 | −424 (−6,9 %) |
+| Grafemas desconocidos / 1.000 | 819,99 | 763,71 | −56,28 |
+| Tramos sin resolver | 622 | 664 | +42 |
+
+Las tres regresiones DATA-88 pasaron:
+- `DATA-88 procesa candidatos tailandeses por el handler DAG y conserva spans fuente`.
+- `DATA-88 reconoce cinco candidatos tailandeses recurrentes sin perder offsets ni superficie`.
+- `DATA-88 conserva un tramo tailandés desconocido entre candidatos reconocidos`.
+
+La ejecución completa mantuvo 1.940 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección. No implica revisión humana ni cobertura lingüística integral.
 
 ## 6. Límites y siguiente paso
 
@@ -63,4 +73,4 @@ La base es pequeña (40 textos) y generada con asistencia de IA. El holdout pert
 
 La ampliación se limita al idioma base `th`; los veinte textos `th-TH` apoyan la recurrencia interna, pero no crean un perfil regional especializado. No se elevan RUNTIME-30, G-DATA-30 ni G-EXTRACT-30 por este cambio. La interpretación sigue bloqueada por la prioridad P0.
 
-**Siguiente tarea:** ejecutar la preparación integral y contrastar las métricas posteriores a DATA-88; después inspeccionar el mayor residuo tailandés y decidir el siguiente lote con el mismo filtro conservador.
+**Siguiente tarea:** inspeccionar los 5.753 grafemas tailandeses aún no reconocidos, minar el siguiente conjunto de candidatos completos con partición por documento y repetir adquisición/CI; conservar separadas las métricas de grafemas y tramos.

@@ -95,7 +95,7 @@ test("stream extractor rejects archive entries from a different locale", async (
       }),
       /No se encontró validated_sentences.tsv/u
     );
-    assert.equal(await readdir(privateVersionRoot).then(() => true, () => false), false);
+    assert.deepEqual(await readdir(join(privateVersionRoot, "ur")), []);
   } finally {
     await rm(privateVersionRoot, { recursive: true, force: true });
     await rm(root, { recursive: true, force: true });

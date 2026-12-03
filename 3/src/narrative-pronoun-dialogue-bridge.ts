@@ -88,11 +88,21 @@ export function bridgeNarrativePronounsToDialogue(input: {
     utteranceIds.add(event.utteranceId);
     return event;
   });
+const compareOrdinal = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
   const findingIds = new Set<string>();
   let matchedReferenceCount = 0;
   let unmatchedReferenceCount = 0;
   let ambiguousUtteranceReferenceCount = 0;
-  const matches = input.references.map((reference: NarrativePronounReference) => {
+  const orderedEvents = [...events].sort((a, b) => compareOrdinal(a.utteranceId, b.utteranceId));
+  const orderedReferences = [...input.references];
+  for (const reference of orderedReferences) {
+    if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim()) {
+      throw new TypeError("La referencia pronominal está duplicada, mal clasificada o no coincide con el snapshot.");
+    }
+    requireCanonicalId(reference.findingId, "reference.findingId");
+  }
+  orderedReferences.sort((a, b) => compareOrdinal(a.findingId, b.findingId));
+  const matches = orderedReferences.map((reference: NarrativePronounReference) => {
     if (!reference || typeof reference.findingId !== "string" || !reference.findingId.trim() ||
         findingIds.has(reference.findingId) ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
@@ -113,6 +123,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
       requireCanonicalId(candidate.entityId, "candidate.entityId");
       return candidate.entityId;
     });
+    candidateIds.sort(compareOrdinal);
     if (new Set(candidateIds).size !== candidateIds.length ||
         (reference.candidateStatus === "single-candidate" && candidateIds.length !== 1) ||
         (reference.candidateStatus === "ambiguous" && candidateIds.length < 2) ||
@@ -121,7 +132,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
     }
     findingIds.add(reference.findingId);
     const p = reference.pronounEvidence;
-    const containing = events.filter(event =>
+    const containing = orderedEvents.filter(event =>
       p.start >= event.evidence.start && p.end <= event.evidence.end
     );
     if (containing.length === 0) {
@@ -149,7 +160,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
       findingId: reference.findingId,
       matchBasis: "pronoun-contained-in-utterance",
       participantSource: "upstream-dialogue-annotation",
-      utteranceIds: Object.freeze(containing.map(event => event.utteranceId)),
+      utteranceIds: Object.freeze(containing.map(event => event.utteranceId).sort(compareOrdinal)),
       role: reference.role,
       ...(participantId ? { participantId } : {}),
       candidateEntityIds: Object.freeze(candidateIds),

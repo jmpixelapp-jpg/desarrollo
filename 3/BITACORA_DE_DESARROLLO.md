@@ -1877,3 +1877,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora exige que el tramo de alcance tenga al menos intersección con la evidencia proposicional, además de pertenecer al mismo snapshot. Se conserva la distinción entre solapamiento y contención completa: el informe sigue indicando explícitamente si el alcance contiene toda la proposición.
 - Se añadió una regresión que presenta una pista dentro de un alcance separado de la proposición y exige rechazo.
 - Prueba añadida, no ejecutada localmente. Esta regla mejora coherencia de anotación; no interpreta automáticamente el alcance sintáctico o semántico.
+
+
+## 2026-12-03 — validación runtime del idioma en auditoría de alcance narrativo
+
+- La auditoría confiaba en el tipo estático de `DocumentSnapshot.language` y aceptaba cualquier cadena si coincidía con el idioma de la anotación. En objetos recibidos en runtime podían entrar nombres heredados como `constructor`, `toString` o `__proto__`, además de códigos desconocidos.
+- Se añadió una allowlist explícita de los 30 idiomas base y `und`; el snapshot se rechaza antes de procesar anotaciones si el idioma no pertenece al contrato.
+- Se añadió una regresión para los tres nombres heredados y un código desconocido.
+- Prueba añadida, no ejecutada localmente. La allowlist valida el código declarado, no la calidad ni la autenticidad lingüística de la anotación.

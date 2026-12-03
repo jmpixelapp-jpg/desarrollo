@@ -14,7 +14,9 @@
 
 ## Estado conocido
 
-Hay análisis descriptivo y reglas experimentales con pruebas sintéticas. Eso no acredita comprensión lingüística o narrativa completa en los 30 idiomas. COMPRENSIÓN-30 exige resultados integrados, trazables y evaluados por idioma/fenómeno.
+Hay módulos propios que extraen señales narrativas y candidatos de acontecimientos, conectores y relaciones temporales; enlazan menciones de entidades con eventos por coaparición; y mantienen índices de referencias, continuidad, diálogo, causalidad, personajes y contexto entre documentos. El enlace nuevo de diálogo citado conserva el predicado de habla y la cita como evidencia, sin inventar hablante. El enlace causal nuevo propone pares de eventos próximos, pero mantiene la dirección causal sin inferir.
+
+La prueba de integración de un relato completo encadena señales, diálogo, temporalidad, menciones, grafo de eventos y candidatos causales. Las pruebas sintéticas y la presencia de léxicos para 30 perfiles **no acreditan comprensión lingüística o narrativa validada en los 30 idiomas**. Persisten dependencias de anotaciones humanas/upstream para identificar personajes, roles, correferencia, hablantes y causalidad; se requiere corpus auténtico adjudicado por idioma y fenómeno. COMPRENSIÓN-30 exige resultados integrados, trazables y evaluados por idioma/fenómeno.
 
 ## Responsabilidad
 

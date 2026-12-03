@@ -353,3 +353,27 @@ Se cerró la comprobación de locale exacto en las etapas posteriores al importa
 ### Límite de datos
 
 Este cierre valida seguridad de metadatos y procedencia con fixtures. No descargó paquetes Common Voice, no ejecutó adquisición Tatoeba y no guardó nuevos corpus en el equipo del propietario; por tanto, no modifica los contadores de datos reales adquiridos/importados. Los catálogos regionales continúan separados y bloqueados hasta un mapeo explícito revisado.
+
+## Preflight sin escritura para reutilización Tatoeba — 2026-12-03
+
+### Implementación
+
+Se añadió el modo --preflight-reuse-only a prepare-private-external-training-data.mjs. Solo se admite junto con --reuse-existing-tatoeba; no acepta --overwrite. Comprueba las rutas físicas privadas y ejecuta la auditoría completa de Tatoeba antes de crear directorios de salida, manifiestos o perfiles. Su respuesta de éxito declara corpusFilesModified=false y outputDirectoriesCreated=false.
+
+prepare-private-training-data.ps1 ejecuta ese preflight después de instalar dependencias pero **antes** de llamar a los importadores Common Voice individuales o batch. Si el preflight falla, lanza error y no ejecuta ninguna importación Common Voice. La ejecución posterior vuelve a auditar Tatoeba antes de combinar los corpus.
+
+Se incorporaron regresiones para:
+- preflight exitoso sobre un corpus Tatoeba sintético 30/30, sin volver a llamar a la API, preparar manifiestos ni consumir registros;
+- preflight fallido sin crear tatoeba/ ni training-manifests/;
+- ejecución del CLI Node real, con comprobación del código de salida y el JSON de éxito;
+- restricciones de opciones duplicadas, --overwrite e incompatibilidades;
+- PowerShell Windows: verifica que el preflight antecede la importación batch y que un fallo simulado bloquea la importación.
+
+### Evidencia
+
+- Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684): **success**; comprobó forwarding con rutas con espacios, orden preflight/importación y aborto ante un fallo simulado antes de Common Voice.
+- La suite Node/Área 1 y la integración cruzada de la prueba CLI quedaron activadas por los commits de este lote; registrar sus conteos finales cuando terminen sus respectivos workflows.
+
+### Límite de datos
+
+La ejecución Windows usó un npm stub para demostrar la secuencia de comandos; no verificó el corpus privado real del propietario ni descargó datos. La validación real se ejecuta localmente sobre la carpeta Tatoeba que el propietario indique mediante el mismo -OutputRoot.

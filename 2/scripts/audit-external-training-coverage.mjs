@@ -427,11 +427,13 @@ export async function auditExternalTrainingCoverage({
  const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+commonCorpusCoverage.acceptedDocuments;
  const representedBaseLanguages=new Set([
   ...Object.entries(tatoebaCoverage.sentencesByBaseLanguage??{}).filter(([,count])=>count>0).map(([language])=>language),
-  ...(commonVoiceCoverage.representedLanguages??[]),...(commonCorpusCoverage.representedLanguages??[])
+  ...expectedLanguages.filter(language=>!commonVoiceCoverage.missingBaseLanguages.includes(language)),
+  ...(commonCorpusCoverage.representedLanguages??[])
  ]);
  const representedTargetTags=new Set([
   ...expectedLanguages.filter(language=>(tatoebaCoverage.sentencesByBaseLanguage?.[language]??0)>0),
-  ...(commonVoiceCoverage.representedTargetTags??[]),...(commonCorpusCoverage.representedTargetTags??[])
+  ...targetTags.filter(tag=>!commonVoiceCoverage.missingTargetTags.includes(tag)),
+  ...(commonCorpusCoverage.representedTargetTags??[])
  ]);
  const missingCombinedLanguages=expectedLanguages.filter(language=>!representedBaseLanguages.has(language));
  const missingCombinedTags=targetTags.filter(tag=>!representedTargetTags.has(tag));

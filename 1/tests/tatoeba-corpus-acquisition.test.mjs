@@ -10,6 +10,7 @@ import {
   normalizeTatoebaSentence,
   parseOptions,
   runAcquisition,
+  sourceLanguageCode,
   validateNextPageUrl
 } from "../scripts/acquire-tatoeba-corpus.mjs";
 
@@ -206,7 +207,8 @@ test("la adquisición simulada crea JSONL train-only y resumen con hashes sin ll
 test("la fuente Tatoeba usa el código individual pes para el objetivo Persian y conserva el código macro fas", async () => {
   const registry = await loadSourceRegistry();
   const persian = registry.tatoeba.languageCodes.find((item) => item.base === "fa");
-  const query = buildTatoebaSearchUrl({ languageCode: persian.tatoebaCode ?? persian.iso639_3, license: "CC0 1.0", limit: 1 });
+  assert.equal(sourceLanguageCode(persian), "pes");
+  const query = buildTatoebaSearchUrl({ languageCode: sourceLanguageCode(persian), license: "CC0 1.0", limit: 1 });
   assert.equal(query.searchParams.get("lang"), "pes");
   const result = normalizeTatoebaSentence(
     sentence({ lang: "pes" }),

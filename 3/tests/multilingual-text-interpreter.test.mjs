@@ -32,7 +32,7 @@ test("does not infer negation from a positive sentence",()=>{
  assert.equal(r.findings.length,0);assert.equal(r.counts.negative,0);
 });
 test("rejects unsupported languages rather than claiming multilingual coverage",()=>{
- assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","fr")),/solo admite inglés.*español.*portugués/u);
+ assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","zh")),/admite candidatos.*francés/u);
 });
 test("recognizes French discontinuous ne...pas negation with exact source evidence",()=>{
  const text="Ana ne vient pas.";

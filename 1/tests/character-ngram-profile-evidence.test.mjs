@@ -443,3 +443,30 @@ test("la sesión rechaza perfiles antes de exponer el método incremental", () =
   assert.equal(invalid.status, "rejected");
   assert.equal(invalid.error.code, "profile-digest-mismatch");
 });
+
+
+test("la sesión y el scorer de un solo bloque conservan los mismos puntajes default/Turkic", () => {
+  const { profile, profileSha256 } = makeFullCoverageProfile();
+  const text = "I İ ı i İstanbul; naïve straße and 東京.";
+  const startUtf16 = 74;
+  const direct = scoreCharacterNgramProfileEvidence(
+    makeInput(profile, profileSha256, text, { startUtf16 })
+  );
+  const session = createCharacterNgramProfileScorer({ profile, profileSha256 });
+  assert.equal(session.status, "ready");
+  const incremental = session.scoreBlock({
+    projectId: "ngram-evidence-project",
+    documentId: "ngram-evidence-document",
+    revision: 7,
+    blockId: "block-000004",
+    startUtf16,
+    text
+  });
+  assert.equal(direct.status, "complete");
+  assert.equal(incremental.status, "complete");
+  assert.deepEqual(incremental.candidates, direct.candidates);
+  assert.deepEqual(incremental.scoring, direct.scoring);
+  assert.equal(incremental.source.startUtf16, startUtf16);
+  assert.equal(incremental.source.endUtf16, startUtf16 + text.length);
+  assert.equal(incremental.language.tag, "und");
+});

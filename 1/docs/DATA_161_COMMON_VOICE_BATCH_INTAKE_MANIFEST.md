@@ -1,0 +1,89 @@
+# DATA-161 — importación Common Voice 27.0 por manifiesto
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** CLI y validación local implementados; paquetes descargados e importados siguen dependiendo de la obtención manual del propietario.
+
+## Objetivo
+
+Permitir importar más de un idioma Common Voice en una sola ejecución, sin limitar el lanzador de Windows a Tamil y Urdu. El lote se valida contra `data/external-corpus/common-voice-v27-availability.json`, que contiene los 27 paquetes exactos identificados en la consulta pública del catálogo.
+
+La nueva función **no descarga** los paquetes ni evita el portal autenticado. El propietario descarga el archivo oficial, comprueba su ficha y extrae únicamente `train.tsv` o `train.tsv.gz`. El batch importer acepta un manifiesto privado que relaciona cada TSV con el paquete oficial exacto.
+
+## Formato del manifiesto privado
+
+Crear el archivo fuera del repositorio; por ejemplo `D:\\CV27\\intake-manifest.json`. No guardar este manifiesto en Git porque contiene rutas locales:
+
+```json
+{
+  "schemaVersion": "common-voice-v27-intake-manifest/1.0.0",
+  "release": "27.0",
+  "license": "CC0-1.0",
+  "datasets": [
+    {
+      "languageBase": "ta",
+      "locale": "ta",
+      "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+      "trainTsvPath": "ta/train.tsv"
+    },
+    {
+      "languageBase": "ur",
+      "locale": "ur",
+      "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+      "trainTsvPath": "ur/train.tsv"
+    }
+  ]
+}
+```
+
+Las rutas relativas se resuelven desde el directorio del manifiesto. También se aceptan rutas absolutas. Cada idioma solo puede aparecer una vez y cada TSV debe tener un nombre final exacto `train.tsv` o `train.tsv.gz`.
+
+Para incluir otro de los 27 idiomas, añadir una entrada con el `datasetId` y `locale` exactos de la lista local vigente y la ruta al TSV extraído. El verificador rechaza:
+- IDs no presentes o alterados respecto del catálogo local;
+- locales regionales/alias cuando no exista una coincidencia exacta de locale base;
+- releases/licencias distintas, idiomas repetidos, rutas duplicadas y otras particiones;
+- TSV inexistentes/no regulares antes de empezar a escribir las salidas.
+
+## Ejecución desde Windows
+
+Conservar los TSV y el manifiesto en almacenamiento privado. Desde la raíz del repositorio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\1\\scripts\\prepare-private-training-data.ps1 -CommonVoiceManifest "D:\\CV27\\intake-manifest.json" -CommonVoiceMaxRecords 50000
+```
+
+Para combinar paquetes Common Voice con el corpus Tatoeba local previamente adquirido, reauditarlo y evitar una nueva llamada a Tatoeba, añadir `-ReuseExistingTatoeba` y repetir exactamente el `-OutputRoot` utilizado en aquella adquisición:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\1\\scripts\\prepare-private-training-data.ps1 -ReuseExistingTatoeba -OutputRoot "D:\\MotorLiterario-Corpus" -CommonVoiceManifest "D:\\CV27\\intake-manifest.json" -CommonVoiceMaxRecords 50000
+```
+
+El modo `-ReuseExistingTatoeba` requiere que el corpus local ya esté completo y supere las comprobaciones de estado, conteos y SHA-256. No se combina con `-Resume`, `-Cc0Only` ni `-DryRun`. Para comenzar desde cero y persistir Tatoeba junto a Common Voice, omitir `-ReuseExistingTatoeba` y elegir la raíz privada deseada.
+
+Si el lote ya se importó con esa fecha, `-Overwrite` permite reemplazar los JSONL/manifiestos de salida. Úsese solo tras revisar la raíz privada; no modifica los TSV de origen. Una ejecución parcial deja recibo con el estado y los paquetes procesados/fallidos; corregir las entradas indicadas antes de repetir.
+
+## Comandos directos
+
+También se puede ejecutar el importador sin el lanzador de entrenamiento:
+
+```powershell
+npm run import:common-voice-batch --prefix 1 -- --manifest="D:\\CV27\\intake-manifest.json" --output-dir="D:\\MotorLiterario-Corpus\\common-voice" --max-records=50000
+npm run audit:common-voice --prefix 1 -- --input-dir="D:\\MotorLiterario-Corpus\\common-voice"
+```
+
+El importador crea un JSONL y un resumen auditables por idioma, además de un recibo batch agregado. El resumen y los registros individuales preservan `sourceDatasetId` y `sourceDatasetUrl`; el auditor comprueba que coincidan.
+
+## Privacidad, licencias y límites
+
+- Solo se importa la partición `train` de Common Voice Scripted Speech 27.0 con licencia CC0-1.0.
+- No se descarga ni almacena audio, IDs de hablante, rutas de clips ni datos demográficos.
+- El manifiesto batch y los TSV pueden contener rutas locales y deben permanecer fuera de Git.
+- Los JSONL, manifiestos de entrenamiento y perfiles permanecen en almacenamiento privado excluido del repositorio.
+- El recibo batch contiene conteos, idiomas, IDs oficiales, URLs de fichas y hashes; no contiene frases ni rutas locales.
+- El catálogo de 27 coincidencias significa metadatos encontrados, no paquetes descargados. No confundirlo con datos importados.
+- Common Voice Scripted Speech es transcripción de habla leída; no representa por sí sola prosa literaria ni validación nativa del proyecto.
+- La importación y las pruebas técnicas no convierten los datos en `gold` ni elevan DATA-30/RUNTIME-30/COMPRENSIÓN-30 a completos.
+
+## Verificación añadida
+
+`tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.

@@ -221,7 +221,7 @@ export async function importCommonVoice(options, dependencies = {}) {
         continue;
       }
       if (headerMap === undefined) {
-        const headers = parseTsvRow(line.replace(/^\\uFEFF/u, ""));
+        const headers = parseTsvRow(line.replace(/^\uFEFF/u, ""));
         headerMap = new Map(headers.map((header, index) => [header, index]));
         for (const required of ["client_id", "path", "sentence"]) {
           if (!headerMap.has(required)) throw new Error("El TSV no contiene la columna obligatoria " + required + ".");

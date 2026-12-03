@@ -1598,3 +1598,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se corrigió el mapeo para copiar y congelar esas listas cuando son arrays. Los valores malformados no se normalizan ni se convierten en evidencia válida; continúan disponibles para el rechazo del readiness.
 - Se añadió una regresión que modifica las listas originales tras adaptar el lote y comprueba que el DTO consumido permanece estable y que sus listas no admiten mutación.
 - No se alteran estados de derechos, privacidad, gold, origen ni adquisición. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — aislamiento del alcance de manifiestos y contenedores de salida
+
+- Se amplió la regresión de inmutabilidad del adaptador para cubrir el otro límite de confianza: el mapa de 30 idiomas y sus listas de tags se copian desde el manifiesto, y las colecciones de salida quedan congeladas.
+- La prueba muta los arrays de manifiesto después de adaptar el lote y verifica que el alcance consumido por Área 3 no cambia; también comprueba que no se pueden alterar el mapa, sus listas ni la colección de registros devuelta.
+- Esto cierra las referencias mutables retenidas en el adaptador para las estructuras de arrays/objetos de este DTO. No autentica los manifiestos ni verifica hashes/archivos: eso sigue siendo responsabilidad del productor y de la auditoría de bytes.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

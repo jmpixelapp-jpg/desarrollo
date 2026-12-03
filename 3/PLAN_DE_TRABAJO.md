@@ -3142,7 +3142,7 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Devolver un informe único versionado con conteos y límites explícitos, conservando la evidencia de los informes fuente.
 - [x] Permitir menciones de entidad anotadas opcionales sin inventar personajes ni roles.
 - [x] Añadir una prueba de extremo a extremo del orquestador sobre un relato completo.
-- [ ] Confirmar CI del HEAD con el orquestador público y su prueba.
+- [x] CI #4550 SUCCESS: type-check, Área 1 (1.915), Área 2 (1.115), Área 3 (2.552), análisis de 90 muestras e integración transversal (24), cero fallos.
 - [ ] Validar la cadena con DTOs reales y corpus humano adjudicado; la CI sintética no sustituye esa aceptación.
 
 

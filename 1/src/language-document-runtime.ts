@@ -179,7 +179,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -386,7 +386,7 @@ function terminalTextNodes(document: CanonicalTextDocumentModel) {
  * base language or accepted BCP 47 variant. Returns canonical text, block-level
  * writing-system evidence and three segmentation granularities.
  */
-export function processLanguageDocument(input: unknown): LanguageDocumentRuntimeResult {
+function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRuntimeResult {
   const parsed = parseInput(input);
   if ("status" in parsed) return parsed;
 
@@ -681,4 +681,23 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     warnings: Object.freeze([...warnings]),
     limitations: LIMITATIONS
   });
+}
+
+
+/**
+ * Public API boundary: callers may provide proxies or accessors rather than
+ * plain JSON objects. Keep unexpected property-access failures inside the
+ * discriminated result contract and never echo untrusted exception messages.
+ */
+export function processLanguageDocument(input: unknown): LanguageDocumentRuntimeResult {
+  try {
+    return processLanguageDocumentUnchecked(input);
+  } catch {
+    return failure(
+      "rejected",
+      "runtime-processing-failed",
+      "El runtime no pudo leer o procesar de forma segura la entrada proporcionada.",
+      "internal"
+    );
+  }
 }

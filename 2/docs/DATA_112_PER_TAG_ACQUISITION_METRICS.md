@@ -2,7 +2,7 @@
 
 **Fecha:** 3 de diciembre de 2026  
 **Área:** `2/` — adquisición y preparación de escritos  
-**Estado Git:** implementación en `area2/data112-per-tag-acquisition-audit`; pendiente de CI y revisión; todavía no integrado en `main`.
+**Estado Git:** integrado en `main` mediante PR #110 y commit `747cbfa47ba903029b964e9d43fd6a4beb23ffbf`.
 
 ## Brecha que corrige
 
@@ -42,6 +42,18 @@ La prueba forma parte de la suite habitual:
 npm --prefix 2 test
 ```
 
-## Límites
+## Validación CI e integración
 
-Esta ampliación mejora la trazabilidad técnica de los 97 tags. No evalúa naturalidad, corrección semántica, autenticidad humana, adecuación dialectal ni estado gold. No cambia `G-DATA-30`, `G-EXTRACT-30` ni habilita interpretación del producto. El recuento real del corpus y el resultado CI se registrarán solamente después de ejecutar el workflow sobre esta rama.
+- PR #110 fusionada en `main`: https://github.com/jmpixelapp-jpg/desarrollo/pull/110.
+- Commit de integración: `747cbfa47ba903029b964e9d43fd6a4beb23ffbf`.
+- Área 2 → Área 3, workflow #47152544617: `success`; suite de Área 2 1.142/1.142, auditoría QA aprobada, suite de Área 3 2.303/2.303 e integración 2→3 16/16.
+- Integración transversal, workflow #47152544658: `success`; suite de Área 2 1.142/1.142, auditoría QA aprobada, suite de Área 3 2.303/2.303 e integración 1→2→3 23/23.
+- La regresión nueva aparece como test 698 de la suite: `la auditoría de adquisición conserva métricas independientes para cada tag`.
+
+La validación CI acredita compilación, suites e integración del cambio y su test con corpus temporal. No significa que el comando global se haya ejecutado sobre los 2.989 documentos en este workflow. Para obtener la distribución real por cada tag, ejecutar `npm --prefix 2 run audit:owned-written-corpus:acquire` y conservar su informe agregado.
+
+## Estado integrado y límites
+
+DATA-112 está integrado en `main`. La vista `acquisition.byTag` agrega datos separados para cada tag del catálogo, incluidos tags sin documentos. No evalúa naturalidad, corrección semántica, autenticidad humana, adecuación dialectal ni estado gold. No cambia `G-DATA-30`, `G-EXTRACT-30` ni habilita interpretación del producto.
+
+Esta ampliación mejora la trazabilidad técnica de los 97 tags. No evalúa naturalidad, corrección semántica, autenticidad humana, adecuación dialectal ni estado gold. No cambia `G-DATA-30`, `G-EXTRACT-30` ni habilita interpretación del producto. La suite CI confirmó la regresión con corpus temporal; la ejecución global de este auditor sobre los 2.989 documentos de `main` queda como comprobación separada.

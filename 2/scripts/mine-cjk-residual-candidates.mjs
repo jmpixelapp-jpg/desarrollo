@@ -23,6 +23,21 @@ function graphemeClusters(value){
 function isLetterCluster(cluster){
  return /^\p{L}/u.test(cluster);
 }
+const ZH_CONNECTOR_START=new Set(["的","了","在","是","和","与","把","被","为","于","从","向","对","将","而","但","或","如","若","一"]);
+const ZH_CONNECTOR_END=new Set(["的","了","着","过","吗","呢","吧","啊","在","也","就","而","与","和","把","被"]);
+export function isCjkNgramCandidateAllowed(language,candidate){
+ if(!TARGET_LANGUAGES.includes(language)||typeof candidate!=="string"||!candidate)return false;
+ const clusters=graphemeClusters(candidate);
+ if(!clusters.every(isLetterCluster))return false;
+ if(language==="zh"){
+  if(clusters.length<3)return false;
+  if(ZH_CONNECTOR_START.has(clusters[0])||ZH_CONNECTOR_END.has(clusters.at(-1)))return false;
+  if(new Set(["上的","了一","再把","一个","一個"]).has(candidate))return false;
+ }
+ if(language==="ja"&&!/[\p{Script=Han}\p{Script=Katakana}]/u.test(candidate))return false;
+ if(language==="th"&&clusters.length<4)return false;
+ return true;
+}
 
 /**
  * Minería conservadora de secuencias recurrentes en unresolved-script-run.
@@ -30,7 +45,7 @@ function isLetterCluster(cluster){
  * nunca introduce automáticamente los candidatos en el léxico de producción.
  */
 export function mineCjkResidualNgramCandidates(documents,{
- minNgramGraphemes=2,maxNgramGraphemes=5,partitionCount=5,holdoutBucket=0,
+ minNgramGraphemes=2,maxNgramGraphemes=6,partitionCount=5,holdoutBucket=0,
  minTrainDocuments=3,minTrainOccurrences=6,minHoldoutDocuments=2,minHoldoutOccurrences=2,
  maxCandidatesPerLanguage=150
 }={}){
@@ -72,11 +87,12 @@ export function mineCjkResidualNgramCandidates(documents,{
   const perDocument=new Map();
   for(const run of observation.unresolvedRuns){
    const clusters=graphemeClusters(run.surface);
-   for(let n=minNgramGraphemes;n<=maxNgramGraphemes;n+=1){
+   const languageMinimum=language==="th"?Math.max(4,minNgramGraphemes):
+    language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
+   for(let n=languageMinimum;n<=maxNgramGraphemes;n+=1){
     for(let i=0;i+n<=clusters.length;i+=1){
-     const selected=clusters.slice(i,i+n);
-     if(!selected.every(isLetterCluster))continue;
-     const candidate=selected.join("");
+     const candidate=clusters.slice(i,i+n).join("");
+     if(!isCjkNgramCandidateAllowed(document.language,candidate))continue;
      perDocument.set(candidate,(perDocument.get(candidate)||0)+1);
     }
    }
@@ -104,9 +120,9 @@ export function mineCjkResidualNgramCandidates(documents,{
   };
  });
  return {
-  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-grapheme-ngram-mining",
+  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-grapheme-ngram-mining-v2-script-specific-filters",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
-  thresholds:{minNgramGraphemes,maxNgramGraphemes,minTrainDocuments,minTrainOccurrences,
+  thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
    minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage},
   languages,
   policy:{automaticLexiconInsertion:false,manualReviewRequired:true,partialDocumentsExcluded:true,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -52,6 +52,35 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
 });
 
+
+test("conserva offsets UTF-16 exactos para cada candidato alineado con límites de palabra",()=>{
+ const text="志愿者在图书馆整理资料，下一位工作人员负责保管。";
+ const spans=buildCjkWordBoundaryCandidateSpans("zh",text);
+ assert.ok(spans.some(item=>item.surface==="志愿者"&&item.start===0&&item.end===3));
+ assert.ok(spans.some(item=>item.surface==="图书馆"&&item.start===4&&item.end===7));
+ assert.ok(spans.every(item=>text.slice(item.start,item.end)===item.surface));
+ const jaText="図書館の保管担当者は資料を整理して日付を記入する。";
+ const ja=buildCjkWordBoundaryCandidateSpans("ja",jaText);
+ assert.ok(ja.some(item=>item.surface==="担当者"&&item.start===6&&item.end===9));
+});
+test("solo admite superficies CJK alineadas con límites de palabra del texto de origen",()=>{
+ const zh=buildCjkWordBoundaryCandidates("zh","志愿者在图书馆整理资料，下一位工作人员负责保管。");
+ assert.equal(zh.has("志愿者"),true);
+ assert.equal(zh.has("图书馆"),true);
+ assert.equal(zh.has("下一位"),true);
+ assert.equal(zh.has("下一"),false);
+
+ const ja=buildCjkWordBoundaryCandidates("ja","図書館の保管担当者は資料を整理して日付を記入する。");
+ for(const candidate of ["図書館","保管","担当者","資料","整理","日付","記入"])
+  assert.equal(ja.has(candidate),true,candidate);
+
+ const th=buildCjkWordBoundaryCandidates("th","เจ้าหน้าที่เปลี่ยนป้ายประกาศใหม่ ผู้ดูแลระบบตรวจสอบเอกสารทุกวัน ถ่ายภาพสถานที่");
+ for(const candidate of ["เปลี่ยน","ผู้ดูแล","ถ่ายภาพ"])
+  assert.equal(th.has(candidate),true,candidate);
+ for(const fragment of ["เปลี่ย","จ้าหน้า","ยการ","ปลี่ย"])
+  assert.equal(th.has(fragment),false,fragment);
+});
+
 test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,412);
@@ -62,4 +91,17 @@ test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin d
  assert.equal(report.languages.find(item=>item.language==="ja").documents,65);
  assert.equal(report.languages.find(item=>item.language==="th").documents,65);
  assert.equal(report.policy.automaticLexiconInsertion,false);
+ assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
+ assert.ok(report.languages.every(item=>item.eligibleCandidateCount>0));
+});
+
+test("calcula offsets de candidatos CJK en UTF-16 cuando hay caracteres astrales previos",()=>{
+ const text="😀志愿者在图书馆整理资料。";
+ const spans=buildCjkWordBoundaryCandidateSpans("zh",text);
+ const volunteer=spans.find(item=>item.surface==="志愿者");
+ const library=spans.find(item=>item.surface==="图书馆");
+ assert.deepEqual(volunteer,{start:2,end:5,surface:"志愿者"});
+ assert.deepEqual(library,{start:6,end:9,surface:"图书馆"});
+ assert.equal(text.slice(volunteer.start,volunteer.end),volunteer.surface);
+ assert.equal(text.slice(library.start,library.end),library.surface);
 });

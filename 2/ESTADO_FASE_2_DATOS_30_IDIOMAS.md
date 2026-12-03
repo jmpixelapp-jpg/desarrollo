@@ -355,3 +355,18 @@ DATA-76 añade 97 actas originales de dos párrafos: 30 códigos base y 67 varia
 El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por tag. El preparador consume catorce shards, exige diecinueve documentos por tag y añade `meetingMinutesStructure` para 97 actas, una por tag.
 
 **CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success sobre commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. Typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3: success. Las puertas humanas, dialectales y gold no cambian.
+
+
+## DATA-107 — auditoría global transversal del corpus original (3 de diciembre de 2026)
+
+Se incorpora `scripts/audit-owned-written-corpus.mjs`, que descubre los JSONL de todas las carpetas `data/original-written-*` y comprueba integridad UTF-8/JSONL, esquema, procedencia, cobertura del catálogo 30/97 y unicidad global de IDs de documento, IDs de fuente y textos entre lotes. Las huellas SHA-256 de los textos se usan solo en memoria para deduplicar; el informe no contiene texto, IDs ni hashes.
+
+- Comandos: `npm run audit:owned-written-corpus` (estructura/procedencia) y `npm run audit:owned-written-corpus:acquire` (además ejecuta todos los documentos por `acquireSourceText` y agrega métricas por idioma).
+- Pruebas: `tests/audit-owned-written-corpus.test.mjs` cubre inventario real, privacidad, duplicados entre carpetas, procedencia falsa, UTF-8 inválido y discordancias de adquisición.
+- Alcance: únicamente 2/. No cambia DATA-30, no mezcla suplementos con el inventario base, no incorpora fuentes externas, no modifica gates y no inicia interpretación narrativa.
+- **Auditoría global y adquisición integral confirmadas en CI**: la auditoría estructural recorrió 29 JSONL/15 datasets y 2.959 documentos: 30/30 idiomas, 97/97 tags, 2.959 IDs de documento, 2.959 IDs de fuente y 2.959 textos únicos. En el HEAD `9886cd1779991dbcc55616497c7e0ef2f2729fd0`, Area 2-3 run [47068977607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977607) y cross-area run [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977699) terminaron success. El modo integral procesó los 2.959 escritos por `acquireSourceText`: 2.959 completos, cero parciales, cero discrepancias de escritura/dirección; 953.240 puntos de código, 911.289 grafemas, 323.335 unidades y 45.468 grafemas no resueltos.
+- La brecha de segmentación está concentrada en tres idiomas: chino 26.005/36.201 grafemas no resueltos; japonés 6.574/10.760; tailandés 12.889/16.684. Los otros 27 idiomas registran cero grafemas no resueltos en este lote integrado. El procesamiento completo no equivale a resolución lingüística completa.
+- La suite Area 2-3 confirmó además los límites de palabra CJK en el minero v4 y mantuvo la separación train/holdout: 412 documentos (zh 282, ja 65, th 65); candidatos elegibles: chino 3, japonés 9, tailandés 30. Cada candidato queda alineado a offsets UTF-16 exactos del texto fuente y del tramo no resuelto; no hay inserción automática en el léxico.
+- Estado de la propuesta: la auditoría y el filtro CJK están en la PR #99; los dos workflows citados validan el HEAD indicado. La PR permanece separada de #97 y no cambia Área 1, Área 3, gates ni corpus original.
+
+La procedencia de todos los suplementos revisados sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold.

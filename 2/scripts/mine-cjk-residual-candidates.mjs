@@ -23,6 +23,51 @@ function graphemeClusters(value){
 function isLetterCluster(cluster){
  return /^\p{L}/u.test(cluster);
 }
+
+/**
+ * Devuelve secuencias que coinciden con límites de palabras del texto de origen.
+ * Puede unir segmentos consecutivos sin separadores; nunca corta un segmento ICU.
+ */
+function buildCjkWordBoundaryRanges(language,text,{
+ minGraphemes=language==="th"?4:language==="zh"?3:2,
+ maxGraphemes=6
+}={}){
+ if(!TARGET_LANGUAGES.includes(language)||typeof text!=="string")
+  throw new TypeError("language/text no válido para límites CJK.");
+ if(!Number.isSafeInteger(minGraphemes)||minGraphemes<1||
+    !Number.isSafeInteger(maxGraphemes)||maxGraphemes<minGraphemes||maxGraphemes>12)
+  throw new RangeError("rango de grafemas inválido para límites CJK.");
+ const segmenter=new Intl.Segmenter(language,{granularity:"word"});
+ const words=[...segmenter.segment(text)].filter(item=>item.isWordLike).map(item=>({
+  surface:item.segment,start:item.index,end:item.index+item.segment.length
+ }));
+ const ranges=new Set();
+ for(let start=0;start<words.length;start+=1){
+  let surface="";
+  for(let end=start;end<words.length;end+=1){
+   if(end>start&&words[end].start!==words[end-1].end)break;
+   surface+=words[end].surface;
+   const graphemeCount=graphemeClusters(surface).length;
+   if(graphemeCount>maxGraphemes)break;
+   if(graphemeCount>=minGraphemes&&isCjkNgramCandidateAllowed(language,surface))
+    ranges.add(words[start].start+":"+words[end].end);
+  }
+ }
+ return ranges;
+}
+
+export function buildCjkWordBoundaryCandidateSpans(language,text,options={}){
+ const ranges=buildCjkWordBoundaryRanges(language,text,options);
+ return Object.freeze([...ranges].map(key=>{
+  const [start,end]=key.split(":").map(Number);
+  return Object.freeze({start,end,surface:text.slice(start,end)});
+ }));
+}
+
+export function buildCjkWordBoundaryCandidates(language,text,options={}){
+ return new Set(buildCjkWordBoundaryCandidateSpans(language,text,options).map(item=>item.surface));
+}
+
 const ZH_CONNECTOR_START=new Set(["的","了","在","是","和","与","把","被","为","于","从","向","对","将","而","但","或","如","若","一"]);
 const ZH_CONNECTOR_END=new Set(["的","了","着","过","吗","呢","吧","啊","在","也","就","而","与","和","把","被","一"]);
 export function isCjkNgramCandidateAllowed(language,candidate){
@@ -88,14 +133,21 @@ export function mineCjkResidualNgramCandidates(documents,{
   const isHoldout=stableDocumentBucket(document.documentId,partitionCount)===holdoutBucket;
   if(isHoldout)state.holdoutDocuments+=1;else state.trainDocuments+=1;
   const perDocument=new Map();
+  const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
+   document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
+  const wordBoundaryRanges=buildCjkWordBoundaryRanges(document.language,document.text,{
+   minGraphemes:languageMinimum,maxGraphemes:maxNgramGraphemes
+  });
   for(const run of observation.unresolvedRuns){
-   const clusters=graphemeClusters(run.surface);
-   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
-    document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
+   const segments=[...GRAPHEME_SEGMENTER.segment(run.surface)];
+   const clusters=segments.map(item=>item.segment);
    for(let n=languageMinimum;n<=maxNgramGraphemes;n+=1){
     for(let i=0;i+n<=clusters.length;i+=1){
      const candidate=clusters.slice(i,i+n).join("");
-     if(!isCjkNgramCandidateAllowed(document.language,candidate))continue;
+     const start=run.start+segments[i].index;
+     const end=run.start+segments[i+n-1].index+segments[i+n-1].segment.length;
+     if(!isCjkNgramCandidateAllowed(document.language,candidate)||
+        !wordBoundaryRanges.has(start+":"+end))continue;
      perDocument.set(candidate,(perDocument.get(candidate)||0)+1);
     }
    }
@@ -123,13 +175,15 @@ export function mineCjkResidualNgramCandidates(documents,{
   };
  });
  return {
-  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-grapheme-ngram-mining-v2-script-specific-filters",
+  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v4-exact-source-span-word-boundary",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
   thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
    minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage},
   languages,
   policy:{automaticLexiconInsertion:false,manualReviewRequired:true,partialDocumentsExcluded:true,
-   fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true}
+   fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true,
+   candidateMustAlignWithSourceWordBoundaries:true,
+   wordBoundaryMethod:"Intl.Segmenter language word boundaries; adjacent contiguous word-like segments may combine"}
  };
 }
 

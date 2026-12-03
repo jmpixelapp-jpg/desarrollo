@@ -1098,3 +1098,75 @@ test("RUNTIME-30 rejects invalid, duplicate and out-of-range per-block language 
   assert.equal(outOfRange.status, "rejected");
   assert.equal(outOfRange.error.code, "unknown-block-language-override-index");
 });
+
+test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed document", () => {
+  const text = samples.map(sample => sample.text).join("\\n\\n");
+  const overrides = samples
+    .map((sample, blockIndex) => ({ blockIndex, languageTag: sample.tag }))
+    .filter(item => item.languageTag !== "en");
+  const result = processLanguageDocument({
+    projectId: "runtime-30-mixed-document",
+    documentId: "all-thirty-explicit-locales",
+    revision: 1,
+    fileName: "all-thirty-languages.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    blockLanguageOverrides: overrides
+  });
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.language.scope, "multiple-locales");
+  assert.equal(result.language.blockLanguages.length, 30);
+  assert.equal(result.document.text, text);
+  assert.equal(result.source.reconstructionExact, true);
+
+  for (let index = 0; index < samples.length; index++) {
+    const sample = samples[index];
+    const declaration = result.language.blockLanguages.find(item => item.blockIndex === index);
+    assert.ok(declaration, sample.tag + ": explicit block declaration");
+    assert.equal(declaration.canonicalTag, sample.tag);
+    assert.equal(declaration.startUtf16, text.indexOf(sample.text, index === 0 ? 0 : result.language.blockLanguages[index - 1].endUtf16));
+    assert.equal(text.slice(declaration.startUtf16, declaration.endUtf16), sample.text);
+
+    const script = result.scriptProfiles.find(item => item.nodeId === declaration.nodeId);
+    assert.deepEqual(script.expectedScripts, sample.scripts, sample.tag + ": block-specific script policy");
+    assert.deepEqual(script.observedScripts, sample.scripts, sample.tag + ": observed script");
+    assert.equal(script.compatibility, "compatible", sample.tag + ": script compatibility");
+
+    const punctuation = result.punctuationProfiles.find(item => item.nodeId === declaration.nodeId);
+    assert.equal(punctuation.analysis.language.baseLanguage, sample.tag,
+      sample.tag + ": block-specific punctuation policy");
+  }
+
+  for (const granularity of ["grapheme", "word", "sentence"]) {
+    const segmentation = result.segmentation[granularity];
+    assert.equal(segmentation.status, "complete", granularity);
+    assert.equal(segmentation.coverage.terminalTextBlocks, 30, granularity);
+    assert.equal(segmentation.coverage.processedBlocks, 30, granularity);
+    assert.equal(segmentation.coverage.omittedBlocks, 0, granularity);
+    assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16, 0, granularity);
+    assert.ok(segmentation.coverage.excludedSeparators > 0, granularity + ": structural separators retained");
+    assert.equal(segmentation.language.scope, granularity === "grapheme" ? "language-neutral" : "multiple-locales");
+
+    for (const declaration of result.language.blockLanguages) {
+      const block = segmentation.blocks.find(item => item.nodeId === declaration.nodeId);
+      assert.ok(block, granularity + ": block metadata");
+      if (granularity !== "grapheme") {
+        assert.deepEqual(block.locales.map(locale => locale.resolvedTag), [declaration.canonicalTag]);
+        assert.equal(block.locales[0].resolution, "exact");
+      }
+      const pieces = segmentation.segments.filter(item => item.blockId === declaration.nodeId);
+      assert.ok(pieces.length > 0, granularity + ": segment output");
+      assert.equal(pieces.map(item => item.text).join(""),
+        text.slice(declaration.startUtf16, declaration.endUtf16),
+        granularity + ": each locale block reconstructs literally");
+      let offset = declaration.startUtf16;
+      for (const piece of pieces) {
+        assert.equal(piece.startUtf16, offset, granularity + ": contiguous absolute UTF-16 spans");
+        assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+        assert.equal(piece.languageTag, granularity === "grapheme" ? "und" : declaration.canonicalTag);
+        offset = piece.endUtf16;
+      }
+      assert.equal(offset, declaration.endUtf16, granularity + ": full block coverage");
+    }
+  }
+});

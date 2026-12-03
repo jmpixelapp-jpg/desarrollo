@@ -3,6 +3,7 @@ import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js
 import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate} from "./multilingual-connective-candidates.js";
 
 export const MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION="0.1.0" as const;
+export const MAX_CLAUSE_FRAGMENT_CANDIDATES=100_000;
 export interface ClauseFragmentCandidate {
  readonly candidateId:string;readonly unitId:string;readonly triggerId:string;
  readonly triggerKind:"connective"|"punctuation";
@@ -56,8 +57,10 @@ export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):Mu
   let cursor=connectiveIndex;
   while(cursor<connectives.candidates.length&&connectives.candidates[cursor]!.evidence.start<unit.evidence.end){
    const connective=connectives.candidates[cursor]!;
-   if(connective.evidence.start>=unit.evidence.start&&connective.evidence.end<=unit.evidence.end)
+   if(connective.evidence.start>=unit.evidence.start&&connective.evidence.end<=unit.evidence.end){
+    if(candidates.length>=MAX_CLAUSE_FRAGMENT_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 hipótesis de fragmentos.");
     candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,connective));
+   }
    cursor++;
   }
   connectiveIndex=cursor;
@@ -68,6 +71,7 @@ export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):Mu
    if((ch===","||ch===":")&&i>0&&i+1<snapshot.text.length&&
     /\p{N}/u.test(snapshot.text[i-1]!)&&/\p{N}/u.test(snapshot.text[i+1]!))continue;
    const trigger=ev(snapshot,i,i+1),left=trimSpan(snapshot,unit.evidence.start,i),right=trimSpan(snapshot,i+1,unit.evidence.end);
+   if(candidates.length>=MAX_CLAUSE_FRAGMENT_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 hipótesis de fragmentos.");
    candidates.push(Object.freeze({candidateId:"punct:"+snapshot.language+":"+i,unitId:unit.unitId,triggerId:"punct:"+i,
     triggerKind:"punctuation",triggerEvidence:trigger,...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),
     status:"fragment-boundary-hypothesis-not-clause"}));

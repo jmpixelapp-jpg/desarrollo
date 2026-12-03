@@ -118,7 +118,7 @@ Ver `src/language-punctuation-policy.ts`, prueba `tests/language-punctuation-pol
 - No infiere idioma a partir de scripts; por ejemplo, Arabic no distingue árabe, urdu o persa.
 - Un script ajeno al perfil esperado se reporta como mezcla/evidencia inesperada; no se cambia el locale declarado ni se rechaza automáticamente un nombre extranjero.
 - No implementa Unicode UAX #9 ni reordena el texto visualmente.
-- Límites predeterminados: 8 Mi unidades UTF-16, 100.000 segmentos, 25.000 bloques y 256 Ki unidades por bloque. Los máximos no se pueden elevar desde el llamador.
+- Límites predeterminados: 8 Mi unidades UTF-16, 100.000 segmentos, 25.000 bloques y 256 Ki unidades por bloque. El llamador puede elevar `maxTextUnitsPerBlock` hasta 1 Mi unidad UTF-16; el límite máximo por bloque está armonizado con los presupuestos del perfil Unicode, la evidencia lingüística y la puntuación.
 - No adquiere corpus, no usa servicios externos y no añade bibliotecas de terceros.
 
 ## Pruebas

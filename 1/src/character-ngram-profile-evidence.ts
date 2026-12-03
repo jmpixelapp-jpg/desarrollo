@@ -446,7 +446,7 @@ function parseLimits(value: unknown): {
 }
 
 /** Scores one block against a verified private profile without assigning a language. */
-export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgramProfileEvidenceOutcome {
+function scoreCharacterNgramProfileEvidenceUnchecked(input: unknown): CharacterNgramProfileEvidenceOutcome {
   if (!isRecord(input) || !onlyKeys(input, [
     "projectId", "documentId", "revision", "blockId", "startUtf16",
     "text", "profile", "profileSha256", "limits"
@@ -540,7 +540,7 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
     "Los puntajes son log-verosimilitudes ortográficas, no probabilidades, confianza ni detección calibrada.",
     "Los perfiles se entrenan con distribución de caracteres; no aportan análisis semántico, sintáctico ni morfológico.",
     "La selección de idioma y la reasignación del locale no se ejecutan.",
-    "La normalización de mayúsculas/minúsculas usa datos del host; la paridad Node/browser/WebView/Electron no está certificada."
+    "La normalización usa NFC y Full Case Folding propios con datos Unicode 18.0.0; la paridad Node/browser/WebView/Electron sigue pendiente de verificación."
   ];
   if (sampled) warnings.push("Se usó muestreo uniforme determinista de ventanas n-grama; la puntuación es parcial.");
   if (!profileCoversAllCataloguedLanguages) {
@@ -599,7 +599,7 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
  * trainer. It checks the file-content digest before parsing and delegates to
  * the same schema/privacy validator used by the object API.
  */
-export function scoreCharacterNgramProfileJsonEvidence(input: unknown): CharacterNgramProfileEvidenceOutcome {
+function scoreCharacterNgramProfileJsonEvidenceUnchecked(input: unknown): CharacterNgramProfileEvidenceOutcome {
   if (!isRecord(input) || !onlyKeys(input, [
     "projectId", "documentId", "revision", "blockId", "startUtf16",
     "text", "profileJson", "profileSha256", "limits"
@@ -644,4 +644,33 @@ export function scoreCharacterNgramProfileJsonEvidence(input: unknown): Characte
     profileSha256: input.profileSha256,
     ...(input.limits === undefined ? {} : { limits: input.limits })
   });
+}
+
+
+/** Public object-profile scorer: keep hostile accessors inside the result union. */
+export function scoreCharacterNgramProfileEvidence(
+  input: unknown
+): CharacterNgramProfileEvidenceOutcome {
+  try {
+    return scoreCharacterNgramProfileEvidenceUnchecked(input);
+  } catch {
+    return fail(
+      "invalid-input",
+      "La entrada de evidencia estadística no pudo inspeccionarse de forma segura."
+    );
+  }
+}
+
+/** Public JSON-profile scorer: private artifact access must also remain contained. */
+export function scoreCharacterNgramProfileJsonEvidence(
+  input: unknown
+): CharacterNgramProfileEvidenceOutcome {
+  try {
+    return scoreCharacterNgramProfileJsonEvidenceUnchecked(input);
+  } catch {
+    return fail(
+      "invalid-input",
+      "La entrada JSON de evidencia estadística no pudo inspeccionarse de forma segura."
+    );
+  }
 }

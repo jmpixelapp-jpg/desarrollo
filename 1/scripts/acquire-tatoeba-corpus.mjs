@@ -15,7 +15,7 @@ const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-
 const API_HOST = "api.tatoeba.org";
 const API_PATH = "/v1/sentences";
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
-const MAX_RETRY_AFTER_MS = 120_000;
+const MAX_TOTAL_RETRY_DELAY_MS = 120_000;
 export const sourceLanguageCode = (language) => language.tatoebaCode ?? language.iso639_3;
 const ALLOWED_LICENSES = Object.freeze(["CC0 1.0", "CC BY 2.0 FR"]);
 export const LICENSE_URLS = Object.freeze({
@@ -173,7 +173,7 @@ async function wait(milliseconds) {
   if (milliseconds > 0) await new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) {
+async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, retryBudget) {
   let lastError;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
@@ -197,25 +197,43 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
         : Number.isFinite(retryAfterDate)
           ? Math.max(0, retryAfterDate - Date.now())
           : fallbackDelay;
-      if (retryAfterMs > MAX_RETRY_AFTER_MS) {
+      const remainingBudget = retryBudget?.remainingMs ?? 0;
+      if (retryAfterMs > remainingBudget) {
+        if (retryBudget) retryBudget.blocked = true;
         const boundedError = new Error(
-          "Tatoeba indicó Retry-After de " + retryAfterMs +
-          " ms, superior al máximo admitido de " + MAX_RETRY_AFTER_MS +
-          " ms; se detiene esta adquisición para respetar el límite del proveedor."
+          "Tatoeba indicó una espera de " + retryAfterMs +
+          " ms, superior al presupuesto total restante de " + remainingBudget +
+          " ms (máximo por adquisición: " + MAX_TOTAL_RETRY_DELAY_MS +
+          " ms); se detiene la adquisición para respetar el límite del proveedor."
         );
-        boundedError.code = "retry-after-too-long";
+        boundedError.code = "retry-budget-exceeded";
         throw boundedError;
+      }
+      if (retryBudget) {
+        retryBudget.remainingMs -= retryAfterMs;
+        retryBudget.usedMs += retryAfterMs;
       }
       await wait(retryAfterMs);
       lastError = error;
     } catch (error) {
       lastError = error;
-      if (error?.code === "retry-after-too-long") throw error;
+      if (error?.code === "retry-budget-exceeded") throw error;
       if (error?.name === "TimeoutError" || error?.name === "AbortError") {
         if (attempt >= 1) {
           throw new Error("Tatoeba API superó el límite de espera de " + requestTimeoutMs + " ms.");
         }
-        await wait(Math.max(delayMs, 250));
+        const retryDelayMs = Math.max(delayMs, 250);
+        if (retryDelayMs > (retryBudget?.remainingMs ?? 0)) {
+          if (retryBudget) retryBudget.blocked = true;
+          const budgetError = new Error("El presupuesto total de reintentos de Tatoeba se agotó.");
+          budgetError.code = "retry-budget-exceeded";
+          throw budgetError;
+        }
+        if (retryBudget) {
+          retryBudget.remainingMs -= retryDelayMs;
+          retryBudget.usedMs += retryDelayMs;
+        }
+        await wait(retryDelayMs);
         continue;
       }
       const httpPrefix = "Tatoeba API respondió HTTP ";
@@ -226,7 +244,18 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
       if (attempt === 3 || nonRetryableClientError) {
         throw error;
       }
-      await wait(Math.max(delayMs, 500 * (attempt + 1)));
+      const retryDelayMs = Math.max(delayMs, 500 * (attempt + 1));
+      if (retryDelayMs > (retryBudget?.remainingMs ?? 0)) {
+        if (retryBudget) retryBudget.blocked = true;
+        const budgetError = new Error("El presupuesto total de reintentos de Tatoeba se agotó.");
+        budgetError.code = "retry-budget-exceeded";
+        throw budgetError;
+      }
+      if (retryBudget) {
+        retryBudget.remainingMs -= retryDelayMs;
+        retryBudget.usedMs += retryDelayMs;
+      }
+      await wait(retryDelayMs);
     }
   }
   throw lastError ?? new Error("No fue posible consultar Tatoeba.");
@@ -273,7 +302,18 @@ async function collectLanguage(language, options, dependencies) {
     let pagesForLicense = 0;
     while (hasMore && accepted.length < options.maxPerLanguage) {
       try {
-        const payload = await fetchJson(pageUrl, fetchImpl, options.delayMs, dependencies.requestTimeoutMs);
+        if (dependencies.retryBudget?.blocked) {
+          const budgetError = new Error("Se omitió la consulta porque el presupuesto de reintentos de Tatoeba ya está agotado.");
+          budgetError.code = "retry-budget-exhausted";
+          throw budgetError;
+        }
+        const payload = await fetchJson(
+          pageUrl,
+          fetchImpl,
+          options.delayMs,
+          dependencies.requestTimeoutMs,
+          dependencies.retryBudget
+        );
         pageCount++;
         pagesForLicense++;
         if (!Array.isArray(payload?.data) || !payload?.paging || typeof payload.paging.has_next !== "boolean") {
@@ -328,6 +368,7 @@ async function collectLanguage(language, options, dependencies) {
           languageBase: language.base,
           sourceLanguageCode: sourceLanguageCode(language),
           license,
+          code: error?.code ?? null,
           message: String(error?.message ?? error)
         });
         hasMore = false;
@@ -352,6 +393,11 @@ export async function runAcquisition(options, dependencies = {}) {
   if (!Number.isInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 120000) {
     throw new TypeError("requestTimeoutMs debe estar entre 1 y 120000 milisegundos.");
   }
+  const retryBudgetMs = dependencies.retryBudgetMs ?? MAX_TOTAL_RETRY_DELAY_MS;
+  if (!Number.isInteger(retryBudgetMs) || retryBudgetMs < 0 || retryBudgetMs > MAX_TOTAL_RETRY_DELAY_MS) {
+    throw new TypeError("retryBudgetMs debe ser un entero entre 0 y " + MAX_TOTAL_RETRY_DELAY_MS + ".");
+  }
+  const retryBudget = { remainingMs: retryBudgetMs, usedMs: 0, blocked: false };
   if (options.dryRun) {
     return {
       status: "dry-run",
@@ -380,7 +426,7 @@ export async function runAcquisition(options, dependencies = {}) {
   const errors = [];
 
   for (const language of selectedLanguages) {
-    const result = await collectLanguage(language, options, { ...dependencies, capturedAt });
+    const result = await collectLanguage(language, options, { ...dependencies, capturedAt, retryBudget });
     errors.push(...result.errors);
     const filename = "tatoeba-" + language.base + "-" + dateStamp + ".training.jsonl";
     const filePath = path.join(options.outputDirectory, filename);
@@ -453,6 +499,12 @@ export async function runAcquisition(options, dependencies = {}) {
       ? 0
       : Number(((languagesWithData.length / selectedLanguages.length) * 100).toFixed(2)),
     totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
+    retryBudget: {
+      maximumDelayMs: retryBudgetMs,
+      usedDelayMs: retryBudget.usedMs,
+      remainingDelayMs: retryBudget.remainingMs,
+      blocked: retryBudget.blocked
+    },
     files: fileSummaries,
     languages: languageSummaries,
     errors

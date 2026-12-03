@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, parseTatoebaExportIndex, resolveTatoebaDatasetVersion,
+  parseCommonVoiceTsv, parseCommonVoiceValidatedSentencesTsv,
+  parseTatoebaCc0Tsv, parseTatoebaExportIndex, resolveTatoebaDatasetVersion,
   prepareExternalTrainingRecords, buildExternalTargetCoverage,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
@@ -163,14 +164,72 @@ test("Common Voice multi-locale scanner finds only supported validated.tsv files
     const header = "client_id\\tpath\\tsentence\\tage\\tgender\\taccents";
     await writeFile(join(englishDir, "validated.tsv"), header + "\\nspk-1\\tclip.mp3\\tA short sentence for the English corpus.\\tadult\\tunknown\\t\\n");
     await writeFile(join(portugueseDir, "validated.tsv"), header + "\\nspk-2\\tclip.mp3\\tUma frase curta para o corpus em português.\\tadult\\tunknown\\t\\n");
+    const textHeader = "sentence_id\\tsentence\\tvariant\\tsentence_domain\\tsource\\tis_used\\tclips_count";
+    await writeFile(join(portugueseDir, "validated_sentences.tsv"),
+      textHeader + "\\n9001\\tUma frase validada independente do áudio.\\tpt-BR\\tgeneral\\tcommunity\\ttrue\\t2\\n");
     await writeFile(join(ignoredDir, "validated.tsv"), header + "\\nspk-3\\tclip.mp3\\tThis unsupported locale is ignored.\\tadult\\tunknown\\t\\n");
     const found = await findCommonVoiceValidatedTsvFiles(root, catalog);
     assert.equal(found.length, 2);
     assert.deepEqual(found.map(item => item.languageTag), ["en", "pt-BR"]);
-    assert.ok(found.every(item => item.relativePath.endsWith("validated.tsv")));
+    assert.deepEqual(found.map(item => item.fileType), ["validated-clips", "validated-sentences"]);
+    assert.ok(found[0].relativePath.endsWith("validated.tsv"));
+    assert.ok(found[1].relativePath.endsWith("validated_sentences.tsv"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("Common Voice validated_sentences.tsv preserves only exact catalog variants and drops all other metadata", () => {
+  const variantCatalog = {
+    targets: [
+      { baseLanguage: "ur", languageTag: "ur" },
+      { baseLanguage: "ur", languageTag: "ur-PK" },
+      { baseLanguage: "ur", languageTag: "ur-IN" }
+    ],
+    packages: new Map([["ur", { targetVariantTags: ["ur", "ur-PK", "ur-IN"] }]])
+  };
+  const tsv = [
+    "sentence_id\\tsentence\\tvariant\\tsentence_domain\\tsource\\tis_used\\tclips_count",
+    "101\\tیہ جملہ پاکستان کے لیے واضح مثال ہے۔\\tur-PK\\tgeneral\\tcommunity\\ttrue\\t4",
+    "102\\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\\tPakistan Urdu\\tgeneral\\tcommunity\\ttrue\\t2"
+  ].join("\\n");
+  const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
+    language: "ur", datasetVersion: "v27.0", catalog: variantCatalog, sourceNamespace: "cv-corpus-27.0-2026-09-11/ur"
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].sourceRecordId, "cv-v27.0-ur-9cc9fd4e62-sentence-101");
+  assert.equal(rows[0].language, "ur");
+  assert.equal(rows[0].sourceLanguageCode, "ur");
+  assert.equal(rows[0].sourceVariantTag, "ur-PK");
+  assert.equal(rows[1].sourceVariantTag, null);
+  assert.equal(rows[0].text, "یہ جملہ پاکستان کے لیے واضح مثال ہے۔");
+  assert.equal(Object.hasOwn(rows[0], "client_id"), false);
+  assert.equal(Object.hasOwn(rows[0], "path"), false);
+  assert.equal(Object.hasOwn(rows[0], "age"), false);
+  assert.equal(Object.hasOwn(rows[0], "gender"), false);
+
+  const prepared = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog: variantCatalog
+  });
+  assert.deepEqual(prepared.accepted.map(item => item.languageTag), ["ur-PK", "ur"]);
+  assert.deepEqual(prepared.accepted.map(item => item.languageTagWasExplicit), [true, true]);
+  const coverage = buildExternalTargetCoverage(prepared.accepted, variantCatalog);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["ur-PK"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["ur-IN"]);
+  assert.equal(coverage.regionalTagsInferred, false);
+});
+
+test("Common Voice validated sentence parser rejects duplicate sentence IDs", () => {
+  const variantCatalog = {
+    targets: [{ baseLanguage: "ur", languageTag: "ur" }],
+    packages: new Map([["ur", { targetVariantTags: ["ur"] }]])
+  };
+  const header = "sentence_id\\tsentence\\tvariant";
+  const row = "7\\tایک مختصر جملہ\\tur";
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv(
+    [header, row, row].join("\\n"),
+    { language: "ur", datasetVersion: "v27.0", catalog: variantCatalog }
+  ), /sentence_id duplicado/u);
 });
 
 test("Common Voice deduplication remains independent between language tags", () => {

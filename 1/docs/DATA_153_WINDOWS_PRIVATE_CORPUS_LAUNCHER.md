@@ -64,6 +64,8 @@ node .\\1\\scripts\\create-common-voice-batch-manifest.mjs --output="D:\\CV27\\i
 
 Luego completar o eliminar las entradas según los TSV que hayas descargado y ejecutar el lanzador con `-CommonVoiceManifest`. La función no descarga paquetes; importa únicamente `train.tsv`/`train.tsv.gz` cuya identidad y locale se cotejan con el catálogo oficial local.
 
+La ruta individual heredada `-CommonVoiceTamilTrainTsv`/`-CommonVoiceUrduTrainTsv` registra ahora los IDs oficiales conocidos de Tamil (`cmu5x7cbc00dqo1071wdidlpf`) y Urdu (`cmu5x1w3400cyo107st8cgsoq`) en los registros importados. Así el lector del manifiesto combinado puede aplicar la misma verificación de allowlist que en el modo batch. Para cualquier otro idioma, usar `-CommonVoiceManifest`, que coteja la entrada con el catálogo completo.
+
 ## Importación Common Voice opcional
 
 El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los archivos deben ser `train.tsv` o `train.tsv.gz` extraídos de los paquetes exactos CC0-1.0 Scripted Speech 27.0; los parámetros no descargan archivos ni validan una cuenta del portal. Las instrucciones, IDs de paquete y contabilidad inicial están en [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). No usar estos parámetros con `-Resume`: importa el TSV una sola vez y luego reanuda sin repetirlo. `-Overwrite` reemplaza de forma explícita las importaciones previas.

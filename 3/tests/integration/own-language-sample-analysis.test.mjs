@@ -38,6 +38,11 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
     for(const candidate of connectiveReport.candidates){
       assert.equal(row.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt,row.sampleId);
       assert.equal(candidate.status,"lexical-candidate-not-clause-relation",row.sampleId);
+      assert.equal(row.text.slice(candidate.leftContext.start,candidate.leftContext.end),candidate.leftContext.excerpt,row.sampleId);
+      assert.equal(row.text.slice(candidate.rightContext.start,candidate.rightContext.end),candidate.rightContext.excerpt,row.sampleId);
+      assert.ok(candidate.leftContext.end<=candidate.evidence.start,row.sampleId);
+      assert.ok(candidate.rightContext.start>=candidate.evidence.end,row.sampleId);
+      assert.ok(candidate.kind && candidate.lexeme.length>0,row.sampleId);
     }
     totalConnectiveCandidates+=connectiveReport.candidates.length;
     if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"||row.languageCode==="fr"){

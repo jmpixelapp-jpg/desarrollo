@@ -106,3 +106,35 @@ test("rechaza resultados rechazados o con versión desconocida", () => {
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "1.0.0", status: "rejected" }, scope), /JSONL 1.0.0 válido/);
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "2.0.0", status: "valid" }, scope), /JSONL 1.0.0 válido/);
 });
+
+
+test("aísla y congela las listas anidadas para que el productor no pueda mutar evidencia ya adaptada", () => {
+  const scope = createTargetCorpusVariantScope();
+  const scripts = ["Latn"];
+  const goldBaseLanguages = ["es"];
+  const goldReviewerReferences = ["reviewer-a"];
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: [documentEvidence({ scripts, goldBaseLanguages, goldReviewerReferences })]
+  };
+
+  const adapted = adaptArea1CorpusJsonlBatch(batch, scope);
+  const record = adapted.records[0];
+
+  scripts.push("Cyrl");
+  goldBaseLanguages.push("pt");
+  goldReviewerReferences.push("reviewer-b");
+
+  assert.deepEqual(record.scripts, ["Latn"]);
+  assert.deepEqual(record.goldBaseLanguages, ["es"]);
+  assert.deepEqual(record.goldReviewerReferences, ["reviewer-a"]);
+  assert.equal(Object.isFrozen(record.scripts), true);
+  assert.equal(Object.isFrozen(record.goldBaseLanguages), true);
+  assert.equal(Object.isFrozen(record.goldReviewerReferences), true);
+  assert.throws(() => record.scripts.push("Cyrl"), TypeError);
+  assert.throws(() => record.goldBaseLanguages.push("pt"), TypeError);
+  assert.throws(() => record.goldReviewerReferences.push("reviewer-b"), TypeError);
+});

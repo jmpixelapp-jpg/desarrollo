@@ -17,3 +17,10 @@ Los inventarios son pequeños, originales y explícitos. No son exhaustivos, no 
 
 ## Pruebas
 11 pruebas sintéticas originales escritas en `tests/multilingual-verbal-form-candidates.test.mjs`; no ejecutadas.
+
+
+## Regresión de homografía y abstención contextual
+
+La prueba contrasta `saw` en «The saw is sharp» (uso nominal) y «I saw it yesterday» (uso verbal). Ambas ocurrencias se conservan como coincidencias del inventario `lexical-verb` y ambas mantienen el estado `surface-form-candidate-not-predicate`. Esto demuestra deliberadamente que la etiqueta de inventario no desambigua la función de la ocurrencia: el consumidor debe revisar contexto o aportar anotación independiente. No se añade una regla heurística que convierta el sustantivo en verbo ni que confirme el predicado.
+
+La regresión es sintética y solo cubre este contraste inglés; no acredita resolución de homógrafos ni comprensión contextual en los 30 idiomas.

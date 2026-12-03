@@ -37,3 +37,5 @@ test("rejects scope boundaries that split a supplementary Unicode character",()=
  assert.doesNotThrow(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:whole}]}));
  assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,1,s.text.length)}]}),/scopeEvidence no coincide/);
 });
+test("rejects candidate-by-scope work above the comparison budget",()=>{const s=snapshot("no ".repeat(2_500));const scopes=Array.from({length:2_500},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/5\.000\.000 comparaciones/u);});
+test("rejects excessive explicit proposition scope inventories before linking",()=>{const s=snapshot("Ana no vino.");const scopes=Array.from({length:5_001},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/fuera de límites/u);});

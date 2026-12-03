@@ -25,7 +25,7 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
-import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
+import { understandMultilingualDocument, type MultilingualDocumentSemanticAnnotations } from "./multilingual-document-understanding.js";
 import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
 import { auditNarrativeObjectEventBatch, type NarrativeObjectEventBatchEnvelope } from "./narrative-object-event-batch-adapter.js";
@@ -1138,7 +1138,10 @@ const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request,
 const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
-  const report = understandMultilingualDocument(document);
+  const semanticAnnotations = request.options?.semanticAnnotations;
+  const report = understandMultilingualDocument(document, semanticAnnotations === undefined
+    ? {}
+    : { semanticAnnotations: semanticAnnotations as MultilingualDocumentSemanticAnnotations });
   const narrative = handlerContext.narrative;
   let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
   let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
@@ -1253,6 +1256,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const entityDiscoveries = options.entityMentionDiscoveriesByDocument;
   const pronounDiscoveries = options.pronounAntecedentDiscoveriesByDocument;
   const objectEventBatches = options.objectEventBatchesByDocument;
+  const semanticAnnotationBundles = options.semanticAnnotationsByDocument;
   const validateDiscoveryMap = (value: unknown, label: string): Record<string, unknown> => {
     if (value === undefined) return Object.create(null) as Record<string, unknown>;
     if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -1269,6 +1273,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const entityMap = validateDiscoveryMap(entityDiscoveries, "entityMentionDiscoveriesByDocument");
   const pronounMap = validateDiscoveryMap(pronounDiscoveries, "pronounAntecedentDiscoveriesByDocument");
   const objectEventMap = validateDiscoveryMap(objectEventBatches, "objectEventBatchesByDocument");
+  const semanticAnnotationMap = validateDiscoveryMap(semanticAnnotationBundles, "semanticAnnotationsByDocument");
 
   const byLanguage: Record<string, {
     documents: number;
@@ -1290,6 +1295,15 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
     integrityFindings: number;
+    annotatedDocuments: number;
+    annotatedPropositions: number;
+    annotatedEntityMentions: number;
+    annotatedEntities: number;
+    annotatedEventParticipants: number;
+    annotatedParticipantConcordances: number;
+    annotatedOperatorPairs: number;
+    fullyAnnotatedPropositions: number;
+    propositionsWithMissingChannels: number;
     indexedObjectEvents: number;
     indexedObjects: number;
     objectReviewItems: number;
@@ -1318,7 +1332,10 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
         document.documentId !== requestedId || typeof document.text !== "string") {
       throw new RangeError("Cada snapshot debe corresponder exactamente al documentId solicitado y al mismo proyecto.");
     }
-    const report = understandMultilingualDocument(document);
+    const semanticAnnotations = semanticAnnotationMap[requestedId] as MultilingualDocumentSemanticAnnotations | undefined;
+    const report = understandMultilingualDocument(document, semanticAnnotations === undefined
+      ? {}
+      : { semanticAnnotations });
     let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
     let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
     let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
@@ -1398,6 +1415,9 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       narrativeSentences: 0, narrativeSignals: 0, narrativeEventCandidates: 0,
       temporalRelationCandidates: 0, unresolvedTemporalCues: 0, ambiguousTemporalRelations: 0,
       eventLikeSentences: 0, integrityFindings: 0,
+      annotatedDocuments: 0, annotatedPropositions: 0, annotatedEntityMentions: 0,
+      annotatedEntities: 0, annotatedEventParticipants: 0, annotatedParticipantConcordances: 0,
+      annotatedOperatorPairs: 0, fullyAnnotatedPropositions: 0, propositionsWithMissingChannels: 0,
       indexedObjectEvents: 0, indexedObjects: 0, objectReviewItems: 0,
       excludedAmbiguousObjectEvents: 0, excludedUnorderedObjectEvents: 0
     };
@@ -1420,6 +1440,15 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     row.ambiguousTemporalRelations += report.counts.ambiguousTemporalRelations;
     row.eventLikeSentences += report.counts.eventLikeSentences;
     row.integrityFindings += report.counts.integrityFindings;
+    row.annotatedDocuments += report.interpretationLedger === undefined ? 0 : 1;
+    row.annotatedPropositions += report.counts.annotatedPropositions;
+    row.annotatedEntityMentions += report.counts.annotatedEntityMentions;
+    row.annotatedEntities += report.counts.annotatedEntities;
+    row.annotatedEventParticipants += report.counts.annotatedEventParticipants;
+    row.annotatedParticipantConcordances += report.counts.annotatedParticipantConcordances;
+    row.annotatedOperatorPairs += report.counts.annotatedOperatorPairs;
+    row.fullyAnnotatedPropositions += report.counts.fullyAnnotatedPropositions;
+    row.propositionsWithMissingChannels += report.counts.propositionsWithMissingChannels;
     if (upstreamObjectEvents !== undefined) {
       row.indexedObjectEvents += upstreamObjectEvents.indexedEvents;
       row.indexedObjects += upstreamObjectEvents.indexedObjects;
@@ -1466,7 +1495,8 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       "No se fusionan personajes ni antecedentes entre capítulos fuera de IDs upstream explícitos.",
       "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
       "La operación incluye candidatos de eventos y relaciones temporales locales; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa.",
-      "La continuidad de objetos usa únicamente lotes de eventos explícitos, validados contra cada capítulo; los hallazgos son candidatos editoriales y no infieren posesión, ubicación ni causalidad desde el texto."
+      "La continuidad de objetos usa únicamente lotes de eventos explícitos, validados contra cada capítulo; los hallazgos son candidatos editoriales y no infieren posesión, ubicación ni causalidad desde el texto.",
+      "Los ledgers semánticos se consumen solo mediante semanticAnnotations o semanticAnnotationsByDocument explícitos y validados contra cada snapshot; la cobertura incompleta se conserva como hueco, no como dato inferido."
     ])
   });
 

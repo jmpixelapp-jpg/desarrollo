@@ -1578,3 +1578,74 @@ test("batch engine analyzes one explicitly identified document for each target l
     assert.ok(result.data.data.byLanguage[language].narrativeSentences>=0,language);
   }
 });
+
+
+function semanticAnnotationsFor(document) {
+  const base={projectId:document.projectId,documentId:document.documentId,revision:document.revision};
+  const evidence=(start,end)=>({...base,start,end,excerpt:document.text.slice(start,end)});
+  return {
+    clauseGraph:{version:"0.1.0",...base,language:document.language,propositionIds:["prop1"],relations:[],
+      roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[],
+      counts:{propositions:1,relations:0,roots:1,unreachable:0,isolated:1,cyclicComponents:0,propositionsInCycles:0}},
+    entities:{version:"0.1.0",...base,propositionEntityLinks:[{
+      mentionId:"m1",propositionId:"prop1",entityId:"ana",evidence:evidence(0,3),annotationOrigin:"synthetic-test"
+    }],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
+    propositionFrames:{version:"0.1.0",...base,language:document.language,propositions:[{
+      propositionId:"prop1",propositionEvidence:evidence(0,document.text.length),
+      frame:{propositionId:"prop1",participants:[]},operatorPairs:[],operatorCues:[]
+    }],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
+    eventParticipants:{version:"0.1.0",...base,links:[],counts:{
+      links:0,eventEntityLinks:0,entityDependencyLinks:0,unmatchedEventLinks:0,
+      unmatchedDependencyLinks:0,ambiguousLinks:0,syntheticLinks:0,humanAuthoredLinks:0
+    }},
+    concordance:{version:"0.1.0",...base,language:document.language,concordances:[],counts:{
+      concordances:0,eventParticipants:0,expressedFrameParticipants:0,unmatchedEventParticipants:0,
+      unmatchedFrameParticipants:0,ambiguousConcordances:0,sameRoleLabels:0,differentRoleLabels:0,
+      syntheticConcordances:0,humanAuthoredConcordances:0
+    }}
+  };
+}
+
+test("single-document adapter passes explicitly supplied semantic annotations into the interpretation ledger", async () => {
+  const document=snapshot({text:"Ana abre la puerta."});
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{semanticAnnotations:semanticAnnotationsFor(document)}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"completed");
+  assert.equal(result.data.data.interpretationLedger.counts.propositions,1);
+  assert.equal(result.data.data.counts.annotatedEntityMentions,1);
+  assert.equal(result.data.data.interpretationLedger.propositions[0].entityMentions[0].entityId,"ana");
+});
+
+test("batch adapter validates semantic annotation bundles by exact documentId and exposes per-language coverage", async () => {
+  const document=snapshot({documentId:"chapter-semantic",text:"Ana abre la puerta."});
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-semantic"],
+      options:{semanticAnnotationsByDocument:{"chapter-semantic":semanticAnnotationsFor(document)}}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"completed");
+  assert.equal(result.data.data.reports[0].interpretationLedger.counts.propositions,1);
+  assert.equal(result.data.data.byLanguage.es.annotatedDocuments,1);
+  assert.equal(result.data.data.byLanguage.es.annotatedPropositions,1);
+  const rejected=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-semantic"],
+      options:{semanticAnnotationsByDocument:{"unrequested-document":semanticAnnotationsFor(document)}}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(rejected.status,"failed");
+  assert.match(rejected.error.message,/documentId no solicitado/u);
+});

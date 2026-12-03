@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
-import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
+import { understandMultilingualDocument, type MultilingualDocumentUnderstandingOptions, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import { buildNarrativeWorkContext, type NarrativeWorkContextReport } from "./narrative-work-context.js";
 import { auditNarrativeEventChains, type NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
@@ -25,6 +25,7 @@ export interface MultilingualProjectDocumentInput {
   readonly snapshot: DocumentSnapshot;
   readonly entityMentions?: readonly ProjectEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
+  readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
 }
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
@@ -42,6 +43,15 @@ export interface MultilingualProjectUnderstandingReport {
     recurringCharacters: number;
     crossDocumentCharacterOccurrences: number;
     ambiguousMentionsExcludedFromContinuity: number;
+    annotatedDocuments: number;
+    annotatedPropositions: number;
+    annotatedEntityMentions: number;
+    annotatedEntities: number;
+    annotatedEventParticipants: number;
+    annotatedParticipantConcordances: number;
+    annotatedOperatorPairs: number;
+    fullyAnnotatedPropositions: number;
+    propositionsWithMissingChannels: number;
     narrativeEvents: number;
     narrativeTemporalEdges: number;
     narrativeCausalEdges: number;
@@ -127,7 +137,11 @@ export function understandMultilingualProject(input: {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }
-    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
+    const report = understandMultilingualDocument(snapshot, {
+      entityMentions: mentions,
+      pronounAntecedents: item.pronounAntecedents,
+      semanticAnnotations: item.semanticAnnotations
+    });
     documents.push(report);
     const language = snapshot.language as SupportedLanguage;
     languageCounts[language] = (languageCounts[language] ?? 0) + 1;
@@ -208,6 +222,15 @@ export function understandMultilingualProject(input: {
       recurringCharacters: continuity.recurringCharacters.length,
       crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
       ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions,
+      annotatedDocuments: documents.filter(item => !!item.interpretationLedger).length,
+      annotatedPropositions: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.propositions ?? 0), 0),
+      annotatedEntityMentions: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.entityMentions ?? 0), 0),
+      annotatedEntities: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.entities ?? 0), 0),
+      annotatedEventParticipants: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.eventParticipants ?? 0), 0),
+      annotatedParticipantConcordances: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.participantConcordances ?? 0), 0),
+      annotatedOperatorPairs: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.operatorPairs ?? 0), 0),
+      fullyAnnotatedPropositions: documents.reduce((sum, item) => sum + (item.interpretationLedger?.coverage.fullyAnnotatedPropositions ?? 0), 0),
+      propositionsWithMissingChannels: documents.reduce((sum, item) => sum + (item.interpretationLedger?.coverage.propositionsWithMissingChannels ?? 0), 0),
       narrativeEvents: workContext.counts.events,
       narrativeTemporalEdges: workContext.counts.temporalEdges,
       narrativeCausalEdges: workContext.counts.causalEdges,
@@ -232,6 +255,8 @@ export function understandMultilingualProject(input: {
       "Las coapariciones y relaciones temporales siguen siendo candidatos por documento; no se inventan enlaces causales entre capítulos.",
       "Cada evidencia mantiene documentId y revision propios; no se concatenan capítulos ni se fabrican offsets globales.",
       "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
+      "Los ledgers semánticos se incluyen solo para documentos con los cinco informes auditados suministrados; los documentos sin bundle permanecen sin interpretación semántica agregada.",
+      "Los contadores de anotación y la cobertura incompleta se agregan desde los ledgers validados; ningún canal ausente se completa por inferencia.",
       "El workContext consolida solo informes narrativos por documento cuya evidencia coincide con el snapshot exacto; documentos sin informe permanecen inventariados sin inferir ausencia de eventos.",
       "Las relaciones temporales y causales se conservan dentro del documento de origen; no se inventan enlaces entre capítulos ni identidades compartidas.",
       "eventChainAudit orienta solo after/before explícitos, mantiene causalidad separada de correlación y describe topología de aristas, no confirma una trama ni una cronología humana.",

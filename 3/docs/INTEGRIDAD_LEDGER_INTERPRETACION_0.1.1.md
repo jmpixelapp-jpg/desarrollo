@@ -32,3 +32,11 @@ La cobertura es descriptiva: un canal ausente significa que no hay una anotació
 Además de la cobertura individual por proposición, el ledger ofrece `coverage`: total de proposiciones, proposiciones con todos los canales presentes, proposiciones con canales pendientes y número de proposiciones cubiertas por cada canal. Los valores son recuentos descriptivos de anotaciones disponibles, no puntuaciones de comprensión ni medidas de corrección semántica.
 
 Una proposición solo se considera completa respecto de estos siete canales cuando los siete contienen anotación. La ausencia se conserva como pendiente de evidencia; no se interpreta como negación del fenómeno. Se añadieron pruebas sintéticas para el resumen agregado y el caso completo.
+
+## Cola ejecutable de tareas de anotación
+
+Se incorpora `buildMultilingualAnnotationCompletionQueue(ledger)`. La función transforma cada canal pendiente de cada proposición en una tarea determinista con ID estable, proposición, span de contexto, canal solicitado y estado `annotation-needed`. Devuelve totales globales y por canal, y rechaza IDs de proposición vacíos o duplicados y canales desconocidos o repetidos.
+
+La cola sirve para dirigir el trabajo de anotación y revisión. No afirma que la entidad, relación, participante u operador exista: únicamente señala que ese canal no aparece en los informes fuente. El span identifica el contexto proposicional, no una evidencia específica ya descubierta para el canal. El anotador debe localizar y registrar esa evidencia antes de dar la tarea por resuelta.
+
+Se añaden pruebas sintéticas para la generación determinista, la cola vacía cuando todos los canales están cubiertos y el rechazo de proposiciones duplicadas.

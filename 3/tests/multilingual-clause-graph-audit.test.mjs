@@ -37,3 +37,15 @@ test("audits a large acyclic chain without rescanning all edges for every compon
  assert.equal(r.counts.unreachable,0);
  assert.equal(r.counts.cyclicComponents,0);
 });
+
+
+test("carries exact lexical connective candidates through the clause graph audit",()=>{
+ const x=setup();
+ const start=x.s.text.indexOf("que");
+ const relation=x.relation("r1","p1","p2");
+ relation.connectiveEvidence=ev(x.s,start,start+3);
+ const report=auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:[relation]});
+ assert.equal(report.relations[0].connectiveCandidateStatus,"exact-lexical-candidate");
+ assert.deepEqual(report.relations[0].connectiveCandidateKinds,["complement","relative"]);
+ assert.equal(report.relations[0].relationType,"subordination");
+});

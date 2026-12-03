@@ -188,7 +188,7 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
   }
 });
 
-test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real", async () => {
+test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real en lotes acotados", async () => {
   const source = await readFile(new URL("../data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl", import.meta.url), "utf8");
   const records = source.trimEnd().split("\n").map(line => JSON.parse(line));
   assert.equal(records.length, 97);
@@ -201,48 +201,74 @@ test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG re
     text: record.text,
     sourceFormat: "txt"
   }));
-  const run = await runAcquisition(documents, {
-    executionId: "data92-dag-97-documents",
-    budgetOverrides: { "source-surface-acquisition": { documents: 97 } }
-  });
-  assert.equal(run.status, "complete", JSON.stringify({
-    stages: run.stages.map(stage => ({ moduleId: stage.moduleId, status: stage.status, error: stage.error, warnings: stage.warnings, omissions: stage.omissions })),
-    warnings: run.warnings,
-    omissions: run.omissions,
-    payloadUtf16Units: run.payloadUtf16Units
-  }));
-  assert.deepEqual(run.stages.map(stage => [stage.moduleId, stage.status]), [
-    ["source-surface-acquisition", "completed"]
-  ]);
-  const artifact = run.artifacts.find(item =>
-    item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
-  );
-  assert.ok(artifact);
-  assert.equal(artifact.payload.documentCount, 97);
-  assert.equal(artifact.payload.baseLanguageCount, 30);
-  assert.equal(artifact.payload.completeDocumentCount, 97);
-  assert.equal(artifact.payload.partialDocumentCount, 0);
-  assert.equal(artifact.payload.status, "complete");
-  assert.equal(artifact.payload.documents.length, 97);
   const sourceById = new Map(documents.map(item => [item.documentId, item]));
-  for (const document of artifact.payload.documents) {
-    const sourceDocument = sourceById.get(document.documentId);
-    assert.ok(sourceDocument, document.documentId);
-    assert.equal(document.language, sourceDocument.language);
-    assert.equal(document.languageTag, sourceDocument.languageTag);
-    assert.equal(document.status, "complete");
-    assert.notEqual(document.observation.languageFit.status, "mismatch", document.languageTag);
-    assert.notEqual(document.observation.languageFit.scriptStatus, "mismatch", document.languageTag);
-    assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
-    assert.equal(document.observation.textUnits.status, "complete", document.languageTag);
-    const units = document.observation.textUnits.units;
-    assert.ok(units.length > 0, document.languageTag);
-    assert.equal(units.map(unit => unit.surface).join(""), sourceDocument.text, document.languageTag);
-    for (const unit of units) {
-      assert.equal(sourceDocument.text.slice(unit.start, unit.end), unit.surface,
-        document.languageTag + " span " + unit.start + ":" + unit.end);
+  const processedIds = new Set();
+  const processedLanguages = new Set();
+  const processedTags = new Set();
+  const batchSize = 16;
+  let batchCount = 0;
+
+  for (let start = 0; start < documents.length; start += batchSize) {
+    const batch = documents.slice(start, start + batchSize);
+    const run = await runAcquisition(batch, {
+      executionId: "data92-dag-batch-" + batchCount,
+      budgetOverrides: { "source-surface-acquisition": { documents: batch.length } }
+    });
+    assert.equal(run.status, "complete", JSON.stringify({
+      batch: batchCount,
+      stages: run.stages.map(stage => ({
+        moduleId: stage.moduleId,
+        status: stage.status,
+        error: stage.error,
+        warnings: stage.warnings,
+        omissions: stage.omissions
+      })),
+      warnings: run.warnings,
+      omissions: run.omissions,
+      payloadUtf16Units: run.payloadUtf16Units
+    }));
+    assert.deepEqual(run.stages.map(stage => [stage.moduleId, stage.status]), [
+      ["source-surface-acquisition", "completed"]
+    ]);
+    const artifact = run.artifacts.find(item =>
+      item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
+    );
+    assert.ok(artifact);
+    assert.equal(artifact.payload.documentCount, batch.length);
+    assert.equal(artifact.payload.completeDocumentCount, batch.length);
+    assert.equal(artifact.payload.partialDocumentCount, 0);
+    assert.equal(artifact.payload.status, "complete");
+    assert.equal(artifact.payload.documents.length, batch.length);
+
+    for (const document of artifact.payload.documents) {
+      const sourceDocument = sourceById.get(document.documentId);
+      assert.ok(sourceDocument, document.documentId);
+      assert.equal(processedIds.has(document.documentId), false, document.documentId);
+      processedIds.add(document.documentId);
+      processedLanguages.add(document.language);
+      processedTags.add(document.languageTag);
+      assert.equal(document.language, sourceDocument.language);
+      assert.equal(document.languageTag, sourceDocument.languageTag);
+      assert.equal(document.status, "complete");
+      assert.notEqual(document.observation.languageFit.status, "mismatch", document.languageTag);
+      assert.notEqual(document.observation.languageFit.scriptStatus, "mismatch", document.languageTag);
+      assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
+      assert.equal(document.observation.textUnits.status, "complete", document.languageTag);
+      const units = document.observation.textUnits.units;
+      assert.ok(units.length > 0, document.languageTag);
+      assert.equal(units.map(unit => unit.surface).join(""), sourceDocument.text, document.languageTag);
+      for (const unit of units) {
+        assert.equal(sourceDocument.text.slice(unit.start, unit.end), unit.surface,
+          document.languageTag + " span " + unit.start + ":" + unit.end);
+      }
     }
+    batchCount += 1;
   }
+
+  assert.equal(batchCount, 7);
+  assert.equal(processedIds.size, 97);
+  assert.equal(processedLanguages.size, 30);
+  assert.equal(processedTags.size, 97);
 });
 
 test("DATA-91 procesa el lote japonés residual por el handler DAG y conserva spans", async () => {

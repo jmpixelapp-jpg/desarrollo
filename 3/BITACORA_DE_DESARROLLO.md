@@ -1942,3 +1942,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se exponen contadores separados de candidatos finitos y auxiliares modales. No se infieren sujetos, agentes, pacientes, objetos, tiempo, aspecto, voz, sentido contextual ni relaciones sintácticas.
 - Se añadieron cuatro regresiones: candidatos afirmativos y negativos en español, separación de auxiliares modales, evidencia portuguesa con carácter suplementario previo y abstención ante formas fuera del inventario.
 - Estas pruebas son sintéticas y añadidas al repositorio; no se declaran ejecutadas. Compilación y CI del HEAD siguen pendientes de resultado verificable.
+
+
+## 2026-12-03 — revisión cruzada de compilabilidad y contrato del intérprete
+
+- La revisión del archivo fuente encontró una secuencia `\\n` literal entre `isWhitespaceAt` y `segments`, en vez de un salto de línea real; se corrigió porque impedía analizar correctamente el módulo TypeScript.
+- Se actualizó la versión pública del intérprete a `0.3.0` por la ampliación del contrato de salida y se alinearon el tipo y el valor del identificador de cobertura con los candidatos predicativos.
+- Se añadieron dos regresiones adicionales para fijar la versión/identificador de cobertura y verificar que la negación de un auxiliar modal no se confunda con resolución de alcance.
+- Revisión estática de contenido completada; no equivale a ejecutar TypeScript, build o suite. No hay resultado de CI confirmado para este HEAD.

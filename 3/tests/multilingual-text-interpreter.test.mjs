@@ -755,7 +755,7 @@ test("does not split a preposed subordinate pattern when either side lacks a pre
 });
 
 test("recognizes Portuguese haver as a finite lexical predicate unless a listed participle follows",()=>{
- const lexical=interpretMultilingualText(snap("Ana não havia solução.","pt"));
+ const lexical=interpretMultilingualText(snap("Não havia solução.","pt"));
  assert.equal(lexical.findings.length,1);
  assert.equal(lexical.findings[0].status,"supported");
  assert.equal(lexical.findings[0].predicateEvidence.excerpt,"havia");

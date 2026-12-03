@@ -28,6 +28,7 @@ import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
 import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
+import { auditNarrativeObjectEventBatch, type NarrativeObjectEventBatchEnvelope } from "./narrative-object-event-batch-adapter.js";
 import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, type CharacterConflictInteractionInput } from "./character-conflict-interaction-audit.js";
 import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";
 import { auditCharacterDevelopment, type CharacterDevelopmentEventInput } from "./character-development-audit.js";
@@ -1143,6 +1144,7 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
   let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
   let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
+  let upstreamObjectEvents: ReturnType<typeof auditNarrativeObjectEventBatch> | undefined;
   const warnings: string[] = [];
   const omissions: string[] = [];
 
@@ -1185,12 +1187,22 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
     }
   }
 
+  const objectEventBatch = request.options?.narrativeObjectEventBatch;
+  if (objectEventBatch !== undefined) {
+    upstreamObjectEvents = auditNarrativeObjectEventBatch({
+      requestId: request.requestId,
+      snapshot: document,
+      batch: objectEventBatch as NarrativeObjectEventBatchEnvelope
+    });
+  }
+
   const data = Object.freeze({
     ...report,
     ...(upstreamEntityMentions === undefined ? {} : { upstreamEntityMentions }),
     ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents }),
     ...(dialogueSpeakerCandidates === undefined ? {} : { dialogueSpeakerCandidates }),
-    ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext })
+    ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext }),
+    ...(upstreamObjectEvents === undefined ? {} : { upstreamObjectEvents })
   });
   const partial =
     upstreamEntityMentions?.status === "partial" ||
@@ -1240,6 +1252,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const options = (request.options ?? {}) as Record<string, unknown>;
   const entityDiscoveries = options.entityMentionDiscoveriesByDocument;
   const pronounDiscoveries = options.pronounAntecedentDiscoveriesByDocument;
+  const objectEventBatches = options.objectEventBatchesByDocument;
   const validateDiscoveryMap = (value: unknown, label: string): Record<string, unknown> => {
     if (value === undefined) return Object.create(null) as Record<string, unknown>;
     if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -1255,6 +1268,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   };
   const entityMap = validateDiscoveryMap(entityDiscoveries, "entityMentionDiscoveriesByDocument");
   const pronounMap = validateDiscoveryMap(pronounDiscoveries, "pronounAntecedentDiscoveriesByDocument");
+  const objectEventMap = validateDiscoveryMap(objectEventBatches, "objectEventBatchesByDocument");
 
   const byLanguage: Record<string, {
     documents: number;
@@ -1276,6 +1290,11 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
     integrityFindings: number;
+    indexedObjectEvents: number;
+    indexedObjects: number;
+    objectReviewItems: number;
+    excludedAmbiguousObjectEvents: number;
+    excludedUnorderedObjectEvents: number;
   }> = {};
   const reports: Array<Record<string, unknown>> = [];
   const warnings: string[] = [];
@@ -1304,6 +1323,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
     let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
     let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
+    let upstreamObjectEvents: ReturnType<typeof auditNarrativeObjectEventBatch> | undefined;
 
     if (Object.prototype.hasOwnProperty.call(entityMap, requestedId)) {
       upstreamEntityMentions = adaptNarrativeEntityMentions({
@@ -1353,12 +1373,21 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       }
     }
 
+    if (Object.prototype.hasOwnProperty.call(objectEventMap, requestedId)) {
+      upstreamObjectEvents = auditNarrativeObjectEventBatch({
+        requestId: request.requestId + ":" + requestedId,
+        snapshot: document,
+        batch: objectEventMap[requestedId] as NarrativeObjectEventBatchEnvelope
+      });
+    }
+
     reports.push(Object.freeze({
       ...report,
       ...(upstreamEntityMentions === undefined ? {} : { upstreamEntityMentions }),
       ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents }),
       ...(dialogueSpeakerCandidates === undefined ? {} : { dialogueSpeakerCandidates }),
-      ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext })
+      ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext }),
+      ...(upstreamObjectEvents === undefined ? {} : { upstreamObjectEvents })
     }));
 
     const row = byLanguage[report.language] ??= {
@@ -1368,7 +1397,9 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       dialogueAttributionCandidates: 0, pronounReferenceCandidates: 0,
       narrativeSentences: 0, narrativeSignals: 0, narrativeEventCandidates: 0,
       temporalRelationCandidates: 0, unresolvedTemporalCues: 0, ambiguousTemporalRelations: 0,
-      eventLikeSentences: 0, integrityFindings: 0
+      eventLikeSentences: 0, integrityFindings: 0,
+      indexedObjectEvents: 0, indexedObjects: 0, objectReviewItems: 0,
+      excludedAmbiguousObjectEvents: 0, excludedUnorderedObjectEvents: 0
     };
     row.documents += 1;
     row.utf16Units += report.counts.utf16Units;
@@ -1389,6 +1420,13 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     row.ambiguousTemporalRelations += report.counts.ambiguousTemporalRelations;
     row.eventLikeSentences += report.counts.eventLikeSentences;
     row.integrityFindings += report.counts.integrityFindings;
+    if (upstreamObjectEvents !== undefined) {
+      row.indexedObjectEvents += upstreamObjectEvents.indexedEvents;
+      row.indexedObjects += upstreamObjectEvents.indexedObjects;
+      row.objectReviewItems += upstreamObjectEvents.reviewItems.length;
+      row.excludedAmbiguousObjectEvents += upstreamObjectEvents.excludedAmbiguousEvents;
+      row.excludedUnorderedObjectEvents += upstreamObjectEvents.excludedUnorderedEvents;
+    }
   }
 
   handlerContext.throwIfCancelled();
@@ -1427,7 +1465,8 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       "Los totales por idioma son agregados técnicos de candidatos; no acreditan precisión semántica o revisión nativa.",
       "No se fusionan personajes ni antecedentes entre capítulos fuera de IDs upstream explícitos.",
       "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
-      "La operación incluye candidatos de eventos y relaciones temporales locales; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa."
+      "La operación incluye candidatos de eventos y relaciones temporales locales; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa.",
+      "La continuidad de objetos usa únicamente lotes de eventos explícitos, validados contra cada capítulo; los hallazgos son candidatos editoriales y no infieren posesión, ubicación ni causalidad desde el texto."
     ])
   });
 

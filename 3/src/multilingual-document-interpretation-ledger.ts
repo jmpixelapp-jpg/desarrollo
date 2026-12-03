@@ -69,7 +69,9 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  for(const proposition of frames.propositions){
   if(!proposition||typeof proposition.propositionId!=="string"||!proposition.propositionId.trim()||
    !validEvidence(proposition.propositionEvidence,s)||!proposition.frame||
-   !validEvidence(proposition.frame.predicateEvidence,s)||
+   !validEvidence(proposition.frame.predicateEvidence,s)||proposition.frame.propositionId!==proposition.propositionId||
+   proposition.frame.documentId!==s.documentId||proposition.frame.revision!==s.revision||
+   !["human-authored","synthetic-test"].includes(proposition.frame.annotationOrigin)||
    proposition.frame.predicateEvidence.start<proposition.propositionEvidence.start||
    proposition.frame.predicateEvidence.end>proposition.propositionEvidence.end||
    !Array.isArray(proposition.frame.participants)||!Array.isArray(proposition.operatorPairs))
@@ -81,6 +83,10 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
     !["expressed","not-expressed","unknown"].includes(participant.expressionStatus))
     throw new RangeError("Participante predicativo duplicado o con rol/estado no admitido.");
    participantIds.add(participant.participantId);
+   if(participant.expressionStatus==="expressed"&&!participant.evidence)
+    throw new RangeError("Un participante expresado requiere evidencia textual.");
+   if(participant.expressionStatus!=="expressed"&&participant.evidence!==undefined)
+    throw new RangeError("Un participante no expresado o desconocido no puede aportar evidencia textual.");
    if(participant.evidence&&(!validEvidence(participant.evidence,s)||
     participant.evidence.start<proposition.propositionEvidence.start||participant.evidence.end>proposition.propositionEvidence.end))
     throw new RangeError("La evidencia del participante no coincide con su proposición.");

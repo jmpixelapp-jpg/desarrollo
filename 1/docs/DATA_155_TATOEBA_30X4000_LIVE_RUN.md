@@ -39,3 +39,12 @@ powershell -ExecutionPolicy Bypass -File .\\1\\scripts\\prepare-private-training
 ```
 
 La ejecución local debe finalizar como `prepared-and-trained` y verificarse en la carpeta privada excluida de Git. Esta ficha no afirma que esa ejecución local ya se haya realizado.
+
+
+## Resultado final verificado — workflow #47032338129
+
+El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) concluyó **success** el 2026-12-03. La adquisición efectiva terminó con 115.414 filas, 30/30 idiomas con datos, cero errores, cero ficheros parciales y 60.000 ms de presupuesto de reintento sin usar. Auditoría: `pass`, 0 incidencias; manifiesto: `ready`, 30 archivos, 115.414 filas; lector streaming: `consumed`, 115.414 filas y 128.278.506 bytes; DATA-147: `analyzed`, 115.414 filas y mismo SHA-256 del manifiesto `7970fe8d84526664875566ef04a05f992b5426969cf347db6e7f762ffbf6d5dc`; entrenador: `trained`, 30 idiomas y 115.414 filas.
+
+El SHA-256 del perfil `53bb24c6a215679530422d67c2eb3893dc86800041c9fa4d900135a124bb9138` coincidió con el recálculo independiente. Recuento por idioma: 28 idiomas a 4.000; Urdu 2.840; Tamil 574. Mix de licencias: 98.457 CC BY 2.0 FR y 16.957 CC0 1.0; la atribución permanece en el corpus privado.
+
+**Corrección de contabilidad:** esta ejecución es real y se puede contar como adquirida, auditada, leída y entrenada en el entorno temporal. No debe interpretarse como persistencia local: el root fue `RUNNER_TEMP`, no hubo artifacts y los ficheros no se guardaron en Git. Para obtener copia persistente, ejecutar DATA-153 en el PC del propietario. No redistribuir los registros CC BY sin revisar la atribución/licencia.

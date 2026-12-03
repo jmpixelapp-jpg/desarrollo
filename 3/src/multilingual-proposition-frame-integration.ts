@@ -22,6 +22,7 @@ export interface MultilingualPropositionFrameIntegrationReport {
  * candidates only when proposition identity and exact source span agree.
  * It does not interpret operator scope or predicate semantics.
  */
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 export function integrateMultilingualPredicateFrames(input:{
  readonly snapshot:DocumentSnapshot;readonly frames:readonly PredicateFrameAnnotation[];
 }):MultilingualPropositionFrameIntegrationReport{
@@ -51,7 +52,7 @@ export function integrateMultilingualPredicateFrames(input:{
   return Object.freeze({propositionId:annotation.propositionId,frame,operatorPairs,
    operatorStatus:operatorPairs.length?"negation-modality-cooccurrence-present" as const:"no-contained-pair-detected" as const,
    interpretationStatus:"not-interpreted" as const,propositionEvidence:Object.freeze({...annotation.propositionEvidence})});
- });
+ }).sort((a,b)=>compareOrdinal(a.propositionId,b.propositionId));
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_FRAME_INTEGRATION_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,
   revision:snapshot.revision,language:snapshot.language,propositions:Object.freeze(propositions),
   counts:Object.freeze({propositions:propositions.length,participants:frameReport.counts.participants,expressedParticipants:frameReport.counts.expressed,

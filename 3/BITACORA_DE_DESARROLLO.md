@@ -1893,3 +1893,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una validación de límites para rechazar evidencias cuyo inicio o final divida un par sustituto UTF-16, manteniendo offsets compatibles con JavaScript.
 - Se añadió una regresión que acepta el carácter completo y rechaza el fragmento que contiene solo uno de sus sustitutos.
 - Prueba añadida, no ejecutada localmente. La comprobación protege la integridad de offsets y no aporta interpretación semántica.
+
+
+## 2026-12-03 — orden reproducible y límites Unicode en enlaces de alcance
+
+- La auditoría narrativa de alcance ordenaba documentos e identificadores con `localeCompare`, cuyo resultado puede depender de la configuración regional del entorno. Se sustituyó por comparación ordinal explícita y se añadió una regresión con identificadores no ASCII.
+- El enlazador de candidatos proposicionales verificaba el fragmento exacto, pero no impedía que los offsets del alcance cortaran un par sustituto UTF-16. Ahora rechaza límites que dividen caracteres suplementarios, igual que la auditoría narrativa.
+- Se añadió una regresión que acepta el alcance completo de un emoji y rechaza un alcance cuyo inicio cae dentro del carácter.
+- Pruebas añadidas, no ejecutadas localmente. Estas defensas mejoran reproducibilidad e integridad de offsets; no validan por sí mismas la interpretación lingüística.

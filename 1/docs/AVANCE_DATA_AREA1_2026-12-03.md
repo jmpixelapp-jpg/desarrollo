@@ -96,3 +96,21 @@ La validación de este commit debe volver a ejecutar type-check/build, suites de
 El catálogo Common Voice 27.0 mantiene las bases `no`, `sv` y `zh` sin coincidencia exacta. Se registraron cinco opciones HPLT v3 metadata-only: `nob_Latn`, `nno_Latn`, `swe_Latn`, `cmn_Hans` y `cmn_Hant`. Noruego Bokmål/Nynorsk y chino simplificado/tradicional permanecen separados y requieren mapeo explícito; no se fusionan automáticamente en sus códigos base.
 
 La tabla de tamaños, documentos y tokens está en [DATA-164](DATA_164_HPLT_V3_NO_SV_ZH_SOURCE_CANDIDATES.md). Todas las entradas permanecen bloqueadas por derechos del texto fuente, PII, robots/takedown y revisión de correspondencia lingüística. La CC0 indicada por HPLT aplica al empaquetado, no concede por sí sola derechos sobre los textos web extraídos. No se descargó ni importó contenido; las cifras no se cuentan como corpus propio o entrenable.
+
+
+## DATA-163 / DATA-164 — validación observada del corte integrado
+
+El commit de código `2cc7c1aa541637bf5777df404ce5a1334e758dde` pasó:
+- Área 1: **1.883/1.883 pruebas**, type-check/build, auditoría de paquetes propios, muestras originales y preflight.
+- Common Voice batch intake: `success`, incluida la regresión de importación con 2.400 filas.
+- Integración cruzada: `success` en las tres compilaciones y suites; las pruebas de integración real también pasaron.
+
+El commit candidato `0f30e04f81f8f56d5a53b7080ae8229126efc235` tuvo un fallo de suite en una aserción anterior que filtraba todos los registros HPLT v3 y seguía esperando solo Tamil/Urdu. La corrección `2aaa6a03908eb75dcd96f77f580cca613607e561` acotó esa prueba a los dos IDs correspondientes y mantuvo un test separado para los cinco nuevos candidatos. Validación final del commit corregido:
+- [Area 1 runtime and corpus preparation #47047372568](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47047372568): **success**, **1.884/1.884 PASS**, 0 fallos. Los tests HPLT v3 Tamil/Urdu y los cinco candidatos noruego/sueco/chino terminaron `ok`.
+- [Cross-area contract integration #47047372458](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47047372458): **success**, builds de las tres áreas, suites, auditoría QA 30 idiomas/97 variantes e integración real entre áreas.
+
+## Estado del nuevo lote live DATA-163
+
+El workflow [Area 1 runtime and corpus preparation #47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049), activado por `2cc7c1a`, completó type-check/build, suite **1.883/1.883**, auditoría propia, muestras y preflight. Al registrar este corte, la etapa live de adquisición ampliada Tatoeba (hasta 4.000 por idioma) continúa `in_progress`; la API de Actions no ha expuesto todavía el informe final de adquisición, auditoría, manifiesto, lector y perfil. Por tanto, no se añaden registros nuevos a los totales de DATA-155 y no se declara que el lote esté entrenado.
+
+Los corpus/perfiles de esa ejecución están configurados para `RUNNER_TEMP`, no para Git ni para persistencia local. Cuando el job termine, solo se actualizarán contadores a partir de su informe completo y verificaciones SHA-256.

@@ -32,6 +32,7 @@
 - [DATA-88 — candidatos léxicos tailandeses derivados del corpus propio](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md)
 - [DATA-89 — lote chino de 35 candidatos léxicos provisionales](docs/DATA_89_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 - [DATA-90 — doce candidatos chinos del residuo no reconocido](docs/DATA_90_CHINESE_RESIDUAL_LEXICON_CANDIDATES.md)
+- [DATA-91 — ocho candidatos japoneses del residuo no reconocido](docs/DATA_91_JAPANESE_RESIDUAL_LEXICON_CANDIDATES.md)
 
 ## Estado DATA-30
 
@@ -43,11 +44,13 @@ El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA
 
 ## Siguiente prioridad
 
+**DATA-91 validado:** ocho candidatos japoneses añadidos. `ja` bajó de 3.193 a 2.943 grafemas desconocidos (−250; 646,88→596,23/1.000); tramos 1.056→1.045. CI [47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) y [47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281): Área 2 1.073/1.073, Área 3 2.243/2.243, integración 16/16.
+
 **DATA-90 validado por CI:** doce candidatos chinos añadidos a secuencias residuales. `zh` bajó de 13.486 a 13.138 grafemas desconocidos (−348; 722,84→704,19/1.000); tramos 2.591→2.639. CI [47002939018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002939018): Área 2 1.070/1.070, Área 3 2.243/2.243, integración 16/16. DATA-91 añade ocho candidatos japoneses; CI aún pendiente.
 
 **DATA-88 validado por CI:** cinco candidatos léxicos tailandeses incorporados en `source-text-units.ts` 0.6.5 a partir de 40 escritos propios `th`/`th-TH` (32 train / 8 holdout). Los 1.940 escritos se procesaron completos, sin parciales. En `th`, grafemas desconocidos 6.177→5.753 (−424; 819,99→763,71/1.000); tramos 622→664. Área 2 1.064/1.064, Área 3 2.243/2.243 e integración 16/16; runs [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254). Consulta [la ficha DATA-88](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md).
 
-**DATA-30 / DATA-88 — estado medido en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`.** Corpus con 1.940 escritos originales (600 base + 1.340 regionales), veinte por tag, 30 idiomas y 97 tags. Adquisición integrada: 1.940/1.940 completos, 0 parciales; 539.444 puntos de código, 516.411 grafemas, 184.148 unidades. Quedan 22.084 grafemas desconocidos (42,76/1.000) y 4.359 tramos sin resolver. Los residuos léxicos medidos se concentran en `zh` 15.252, `th` 5.753 y `ja` 3.193 grafemas. Los ceros de otros idiomas reflejan unidades por espacios, no validación léxica completa. Área 2→3 [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y cross-area [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success.
+**DATA-30 / DATA-88 — estado medido en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`.** Corpus con 1.940 escritos originales (600 base + 1.340 regionales), veinte por tag, 30 idiomas y 97 tags. Adquisición integrada: 1.940/1.940 completos, 0 parciales; 539.444 puntos de código, 516.411 grafemas, 184.148 unidades. Quedan 21.834 grafemas desconocidos (42,28/1.000) y 4.348 tramos sin resolver. Los residuos léxicos medidos se concentran en `zh` 15.252, `th` 5.753 y `ja` 3.193 grafemas. Los ceros de otros idiomas reflejan unidades por espacios, no validación léxica completa. Área 2→3 [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y cross-area [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success.
 
 CI DATA-69 #46842821685 (commit `b499aa1bfab68cac4936ff9717db1fc7bf113789`) confirmó typecheck/build independiente de Carpeta 2, suite de Carpeta 2 y auditoría QA 30/97 en success. La suite registró 1.029/1.029 pruebas aprobadas, 0 fallos. El observador procesó 1.164/1.164 documentos completos, 0 parciales, 246.838 unidades de texto, 1.164 textos únicos y 0 discrepancias de escritura/dirección. La auditoría independiente del piloto QA informó 291/291 observaciones completas y 0 parciales. El workflow general terminó en failure por el build independiente de Carpeta 3; su suite y la integración real 2→3 se omitieron. El fallo no corresponde a la validación independiente de Carpeta 2.
 

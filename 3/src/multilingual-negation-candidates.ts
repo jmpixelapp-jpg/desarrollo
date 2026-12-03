@@ -94,8 +94,8 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
    const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:bounds.start,end:bounds.end,excerpt:snapshot.text.slice(bounds.start,bounds.end)});
    const afterCue=snapshot.text.slice(end,bounds.end);
    const sentenceInitial=contextEvidence.start===start;
-   const discoursePunctuation=/^\\s*[,;:!?¡¿、，。]/u.test(afterCue);
-   const knownConcessiveConnector=sentenceInitial&&((language==="es"&&form==="no"&&/^\\s+obstante\\b/iu.test(afterCue))||(language==="pt"&&(form==="não"||form==="nao")&&/^\\s+obstante\\b/iu.test(afterCue)));
+   const discoursePunctuation=/^\s*[,;:!?¡¿、，。]/u.test(afterCue);
+   const knownConcessiveConnector=sentenceInitial&&((language==="es"&&form==="no"&&/^\s+obstante\b/iu.test(afterCue))||(language==="pt"&&(form==="não"||form==="nao")&&/^\s+obstante\b/iu.test(afterCue)));
    const contextSignal=sentenceInitial&&(discoursePunctuation||knownConcessiveConnector)?"sentence-initial-discourse-marker-possible" as const:"propositional-context-unresolved" as const;
    const before=codePointBefore(snapshot.text,start),after=codePointAt(snapshot.text,end);
    const isDeclaredPrefix=(language==="cs"&&form==="ne")||(language==="ko"&&form==="않")||(language==="fr"&&(form==="n'"||form==="n’"));

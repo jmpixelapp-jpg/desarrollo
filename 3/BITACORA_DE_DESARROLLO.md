@@ -1869,3 +1869,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ambos detectores ahora validan el tipo de `projectId` y `documentId` antes de normalizarlos y comprueban los códigos de idioma con `Object.hasOwn`.
 - Se añadieron regresiones para `null`, símbolos, números, objetos y nombres heredados como `toString`, `constructor` y `__proto__`.
 - Pruebas añadidas, no ejecutadas localmente. La corrección evita excepciones accidentales y códigos de idioma falsamente aceptados en entradas runtime no confiables; no amplía la cobertura lingüística.
+
+
+## 2026-12-03 — coherencia mínima entre alcance y proposición
+
+- La auditoría de alcance narrativo validaba que las pistas se solaparan con el alcance, pero aceptaba un alcance completamente separado de la propia evidencia de la proposición si una pista coincidía con él.
+- Ahora exige que el tramo de alcance tenga al menos intersección con la evidencia proposicional, además de pertenecer al mismo snapshot. Se conserva la distinción entre solapamiento y contención completa: el informe sigue indicando explícitamente si el alcance contiene toda la proposición.
+- Se añadió una regresión que presenta una pista dentro de un alcance separado de la proposición y exige rechazo.
+- Prueba añadida, no ejecutada localmente. Esta regla mejora coherencia de anotación; no interpreta automáticamente el alcance sintáctico o semántico.

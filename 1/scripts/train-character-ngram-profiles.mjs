@@ -359,6 +359,16 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
       if (typeof record.source === "string") {
         recordsBySource.set(record.source, (recordsBySource.get(record.source) ?? 0) + 1);
       }
+      if (typeof dependencies.onTrainingProgress === "function" &&
+          accumulator.totalRecords % 1000 === 0) {
+        await dependencies.onTrainingProgress(Object.freeze({
+          event: "character-ngram-training-progress",
+          recordsUsed: accumulator.totalRecords,
+          languagesSeen: recordsByLanguage.size,
+          currentLanguage: record.languageBase,
+          recordsForCurrentLanguage: recordsByLanguage.get(record.languageBase) ?? 0
+        }));
+      }
     },
     { registryPath: dependencies.registryPath }
   );

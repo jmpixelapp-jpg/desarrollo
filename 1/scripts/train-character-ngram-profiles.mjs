@@ -109,11 +109,17 @@ export function parseCharacterNgramTrainingOptions(args) {
   });
 }
 
-export function normalizeCharacterModelText(value) {
+export function normalizeCharacterModelText(value, languageBase = null) {
   if (typeof value !== "string") {
     throw new TypeError("El texto de entrenamiento debe ser una cadena.");
   }
-  return value.normalize("NFC").toLowerCase();
+  if (languageBase !== null && !/^[a-z]{2,3}$/u.test(languageBase)) {
+    throw new TypeError("languageBase debe ser un código base de idioma registrado.");
+  }
+  const nfc = value.normalize("NFC");
+  // Locale-aware casing matters for orthographies such as Turkish/Azeri dotted I.
+  // The language base is already validated against the corpus source registry.
+  return languageBase === null ? nfc.toLowerCase() : nfc.toLocaleLowerCase(languageBase);
 }
 
 export function hashCharacterNgram(order, gram) {
@@ -160,7 +166,7 @@ export function addCharacterNgramRecord(accumulator, record) {
 
   const bucket = accumulator.languages.get(record.languageBase) ??
     createLanguageBucket(record.languageBase);
-  const characters = Array.from(normalizeCharacterModelText(record.text));
+  const characters = Array.from(normalizeCharacterModelText(record.text, record.languageBase));
 
   bucket.recordCount++;
   bucket.totalCodePoints += characters.length;
@@ -232,7 +238,12 @@ export function finalizeCharacterNgramModel(accumulator, options = {}) {
     schemaVersion: MODEL_SCHEMA,
     modelType: MODEL_TYPE,
     modelScope: "per-language orthographic character distribution baseline",
-    normalization: "Unicode NFC followed by ECMAScript default lowercase",
+    normalization: "Unicode NFC followed by locale-aware lowercase using the language base tag",
+    normalizationRuntime: {
+      node: process.versions.node,
+      icu: process.versions.icu ?? null,
+      unicode: process.versions.unicode ?? null
+    },
     tokenization: "Unicode code points; no language-specific word tokenizer",
     ngramOrders: [...NGRAM_ORDERS],
     smoothing: { method: "additive", alpha },
@@ -266,7 +277,7 @@ export function scoreTextWithCharacterNgramProfile(model, languageBase, value, o
   const alpha = options.alpha ?? model.smoothing?.alpha ?? DEFAULT_ALPHA;
   if (!Number.isFinite(alpha) || alpha <= 0) throw new RangeError("alpha no válido.");
 
-  const characters = Array.from(normalizeCharacterModelText(value));
+  const characters = Array.from(normalizeCharacterModelText(value, languageBase));
   const weights = { 1: 0.2, 2: 0.3, 3: 0.5 };
   const perOrder = {};
   let weightedTotal = 0;

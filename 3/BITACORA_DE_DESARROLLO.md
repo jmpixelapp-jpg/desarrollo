@@ -1543,3 +1543,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió `MAX_VERBAL_FORM_CANDIDATES = 100_000` al escáner de formas verbales. Cada barrido recibe el presupuesto restante y falla con `RangeError` al excederlo, antes de continuar acumulando resultados densos. El límite de entrada de 2.000.000 unidades UTF-16 se mantiene.
 - Se añadió una regresión de estrés con 100.001 apariciones contiguas del candidato chino `去`; exige fallo explícito y evita truncar resultados silenciosamente. El umbral es protección de recursos, no una medida de calidad lingüística.
 - Commits: implementación `b2b57b8eba6d585bab1790b7bd702ee6f23f1f16`; prueba `1c5ab00f722149a42ab38da734505a205935b44c`; documentación `2e3d15a5178955e193271dee200e51588509b216`. No se ejecutó localmente; CI pendiente.
+## 2026-12-03 — acotación de evidencia contextual del escáner verbal
+
+- Se encontró un riesgo de memoria que no quedaba cubierto por el máximo de 100.000 candidatos: muchas coincidencias podían copiar repetidamente una oración enorme en `contextEvidence`.
+- Cada fragmento contextual queda ahora limitado a 512 unidades UTF-16. `contextEvidenceTruncated` informa si se recortó el contexto; `evidence` conserva la forma exacta sin recortes. Los límites del fragmento se ajustan para no dividir pares sustitutos Unicode.
+- Se añadieron regresiones con 20.000 candidatos en texto chino sin puntuación y con pares sustitutos alrededor de una coincidencia inglesa. Se verifica tamaño máximo, inclusión de la evidencia, reconstrucción literal y límites Unicode.
+- Commits: implementación `a992328fbb707bf24877e95f990b2377225b2d9e`; pruebas `476de5efd6187936f1af6998ec20ca920626112f`; documentación `2d967667635a3a65c0d446e75779440792c74fbb`. CI pendiente; no se declaran pruebas ejecutadas.

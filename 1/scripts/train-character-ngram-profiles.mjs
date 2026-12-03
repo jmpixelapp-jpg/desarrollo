@@ -10,6 +10,7 @@ import { access, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
+import { assertPrivateOutputDirectoryPhysical } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -319,7 +320,9 @@ export function scoreTextWithCharacterNgramProfile(model, languageBase, value, o
 }
 
 async function writeModelAtomically(targetPath, content, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) {
@@ -331,7 +334,8 @@ async function writeModelAtomically(targetPath, content, overwrite) {
 
   const temporaryPath = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporaryPath, content, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporaryPath, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
     await rename(temporaryPath, targetPath);
   } catch (error) {
     await rm(temporaryPath, { force: true });
@@ -343,6 +347,7 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
   if (!options?.manifestPath || !options?.outputPath) {
     throw new TypeError("Debe indicar manifiesto y salida.");
   }
+  await assertPrivateOutputDirectoryPhysical(path.dirname(options.outputPath));
 
   const consume = dependencies.consumeExternalTrainingRecords ?? consumeExternalTrainingRecords;
   const accumulator = createCharacterNgramAccumulator();

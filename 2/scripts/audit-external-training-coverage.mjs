@@ -514,6 +514,114 @@ function verifyCommonVoice(source,expectedLanguages,targetTags,targetCatalog){
  };
 }
 
+function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,commonCorpus) {
+ const localeEvidence=commonVoice.releaseDiscovery?.localeEvidence??[];
+ const localeByTag=new Map(localeEvidence.map(item=>[item.languageTag,item]));
+ const excludedCandidates=commonVoice.releaseDiscovery?.excludedNonEquivalentCandidates??[];
+ const cvImportedLanguages=new Set(Array.isArray(commonVoice.representedLanguages)?commonVoice.representedLanguages:[]);
+ const cvImportedTags=new Set(Array.isArray(commonVoice.representedTargetTags)?commonVoice.representedTargetTags:[]);
+ const byBaseLanguage=[...targetCatalog.packages.keys()].sort().map(baseLanguage=>{
+  const tatoebaDocuments=tatoeba.sentencesByBaseLanguage[baseLanguage]??0;
+  const commonCorpusDocuments=commonCorpus.documentsByBaseLanguage[baseLanguage]??0;
+  const publishedLocales=localeEvidence.filter(item=>item.baseLanguage===baseLanguage);
+  const detailTags=publishedLocales.filter(item=>item.evidenceKind==="dataset-detail").map(item=>item.languageTag).sort();
+  const listingTags=publishedLocales.filter(item=>item.evidenceKind==="catalog-listing").map(item=>item.languageTag).sort();
+  const importedDocumentSources=[];
+  if(tatoebaDocuments>0)importedDocumentSources.push("tatoeba-cc0");
+  if(commonCorpusDocuments>0)importedDocumentSources.push("pleias-common-corpus");
+  return {
+   baseLanguage,
+   tatoeba:{
+    acceptedSentenceDocuments:tatoebaDocuments,
+    volumeStatus:tatoeba.volumeStatusByBaseLanguage[baseLanguage],
+    hasProvisionalTrainingProfile:tatoeba.volumeStatusByBaseLanguage[baseLanguage]==="trained-provisional",
+    tagSpecificCountsAvailable:false
+   },
+   commonVoice:{
+    verifiedPublishedTags:publishedLocales.map(item=>item.languageTag).sort(),
+    individualDatasetPageTags:detailTags,
+    catalogueListingOnlyTags:listingTags,
+    localImportStatus:commonVoice.importStatus,
+    presentInLocalImportReceipt:cvImportedLanguages.has(baseLanguage)
+   },
+   pleiasCommonCorpus:{
+    localImportStatus:commonCorpus.importStatus,
+    acceptedDocuments:commonCorpusDocuments
+   },
+   importedDocumentSources,
+   importedBaseLanguageMembershipSources:[
+    ...(tatoebaDocuments>0?["tatoeba-cc0"]:[]),
+    ...(cvImportedLanguages.has(baseLanguage)?["mozilla-common-voice"]:[]),
+    ...(commonCorpusDocuments>0?["pleias-common-corpus"]:[])
+   ]
+  };
+ });
+ const byTargetTag=targetCatalog.targets.map(target=>{
+  const cvEvidence=localeByTag.get(target.languageTag)??null;
+  const pleiasDocuments=commonCorpus.documentsByTargetTag[target.languageTag]??0;
+  const tatoebaBaseDocuments=tatoeba.sentencesByBaseLanguage[target.baseLanguage]??0;
+  const cvReceiptIncludesTag=cvImportedTags.has(target.languageTag);
+  return {
+   languageTag:target.languageTag,
+   baseLanguage:target.baseLanguage,
+   tatoeba:{
+    baseLanguageSentenceDocuments:tatoebaBaseDocuments,
+    tagSpecificSentenceDocuments:null,
+    tagSpecificCoverage:"not-provided-by-the-base-language-export"
+   },
+   commonVoice:{
+    releaseEvidenceLevel:cvEvidence?.evidenceKind??"not-verified-in-current-snapshot",
+    datasetPageVerified:cvEvidence?.evidenceKind==="dataset-detail",
+    catalogueListingOnly:cvEvidence?.evidenceKind==="catalog-listing",
+    localImportStatus:commonVoice.importStatus,
+    presentInLocalImportReceipt:cvReceiptIncludesTag
+   },
+   pleiasCommonCorpus:{
+    localImportStatus:commonCorpus.importStatus,
+    acceptedDocumentsForExactTag:pleiasDocuments
+   },
+   exactTagDocumentCounts:{
+    tatoeba:null,
+    commonVoice:null,
+    pleiasCommonCorpus:pleiasDocuments
+   },
+   exactTagDocumentCountSources:pleiasDocuments>0?["pleias-common-corpus"]:[],
+   importedTagMembershipSources:[
+    ...(cvReceiptIncludesTag?["mozilla-common-voice"]:[]),
+    ...(pleiasDocuments>0?["pleias-common-corpus"]:[])
+   ],
+   excludedNonEquivalentCandidates:excludedCandidates
+    .filter(item=>item.languageTag===target.languageTag)
+    .map(item=>({title:item.title,datasetVersion:item.datasetVersion,reason:item.reason}))
+  };
+ });
+ const commonVoiceDetailTags=localeEvidence.filter(item=>item.evidenceKind==="dataset-detail").map(item=>item.languageTag);
+ const commonVoiceListingTags=localeEvidence.filter(item=>item.evidenceKind==="catalog-listing").map(item=>item.languageTag);
+ return {
+  semantics:{
+   sourcesAreNotInterchangeable:true,
+   tatoebaCountsAreBaseLanguageOnly:true,
+   commonVoiceCatalogueEvidenceDoesNotMeanDownloadedOrImported:true,
+   pleiasTagCountsRequireAnAttestedPrivatePreparationReport:true,
+   absentMeansAbsentFromThisSourceSnapshotOnly:true
+  },
+  summary:{
+   baseLanguageRows:byBaseLanguage.length,
+   targetTagRows:byTargetTag.length,
+   tatoebaBaseLanguagesWithDocuments:byBaseLanguage.filter(item=>item.tatoeba.acceptedSentenceDocuments>0).length,
+   tatoebaBaseLanguagesWithProvisionalProfiles:tatoeba.trainedLanguageCount,
+   tatoebaBaseLanguagesBelowTrainingVolume:tatoeba.lowVolumeLanguageCount,
+   tatoebaBaseLanguagesAbsentFromTatoeba:tatoeba.absentLanguageCount,
+   commonVoiceIndividualDatasetPageTags:commonVoiceDetailTags.sort(),
+   commonVoiceCatalogueListingOnlyTags:commonVoiceListingTags.sort(),
+   commonVoiceLocallyImportedTags:[...cvImportedTags].sort(),
+   pleiasExactTagDocumentCount:byTargetTag.reduce((sum,item)=>sum+item.pleiasCommonCorpus.acceptedDocumentsForExactTag,0)
+  },
+  byBaseLanguage,
+  byTargetTag
+ };
+}
+
 export async function auditExternalTrainingCoverage({
  registryPath=DEFAULT_EXTERNAL_REGISTRY,
  tatoebaDistributionReportPath=DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT,
@@ -539,6 +647,7 @@ export async function auditExternalTrainingCoverage({
  const commonCorpusReport=commonCorpusPreparationReportPath
   ?await readPrivateCommonCorpusPreparationReport(commonCorpusPreparationReportPath,privateTrainingRoot):null;
  const commonCorpusCoverage=verifyCommonCorpus(pleias,targetCatalog,commonCorpusReport);
+ const sourceCoverageMatrix=buildExternalSourceCoverageMatrix(targetCatalog,tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage);
  const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+commonCorpusCoverage.acceptedDocuments;
  const representedBaseLanguages=new Set([
   ...Object.entries(tatoebaCoverage.sentencesByBaseLanguage??{}).filter(([,count])=>count>0).map(([language])=>language),
@@ -567,6 +676,7 @@ export async function auditExternalTrainingCoverage({
   generatedAt:new Date().toISOString(),
   target:{baseLanguageCount:expectedLanguages.length,targetVariantCount:targetTags.length},
   sources:[tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage],
+  sourceCoverageMatrix,
   combinedCoverage:{
    representedBaseLanguages:[...representedBaseLanguages].sort(),missingBaseLanguages:missingCombinedLanguages,
    representedTargetTags:[...representedTargetTags].sort(),missingTargetTags:missingCombinedTags,

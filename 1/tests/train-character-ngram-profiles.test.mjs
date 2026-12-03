@@ -119,6 +119,43 @@ test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", 
   }
 });
 
+test("emite progreso de entrenamiento solo con contadores sin frases ni n-gramas", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-progress-"));
+  const rows = Array.from({ length: 1000 }, (_, index) =>
+    makeRecord("en", "eng", "Progress fixture sentence " + index + ".")
+  );
+  const progress = [];
+  try {
+    const options = parseCharacterNgramTrainingOptions([
+      "--manifest=" + path.join(outputRoot, "manifest.json"),
+      "--output=" + path.join(outputRoot, "profile.json")
+    ]);
+    const result = await trainCharacterNgramProfiles(options, {
+      onTrainingProgress: (entry) => progress.push(entry),
+      consumeExternalTrainingRecords: async (_manifest, onRecord) => {
+        for (const row of rows) await onRecord(row);
+        return {
+          status: "consumed",
+          fileCount: 1,
+          recordCount: rows.length,
+          totalVerifiedBytes: 12000,
+          manifestSha256
+        };
+      }
+    });
+    assert.equal(result.recordsUsedForTraining, 1000);
+    assert.equal(progress.length, 1);
+    assert.equal(progress[0].event, "character-ngram-training-progress");
+    assert.equal(progress[0].recordsUsed, 1000);
+    assert.equal(progress[0].languagesSeen, 1);
+    assert.equal(progress[0].currentLanguage, "en");
+    assert.equal(progress[0].recordsForCurrentLanguage, 1000);
+    assert.equal(JSON.stringify(progress).includes("Progress fixture sentence"), false);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
 test("el límite por idioma reduce las filas usadas sin omitir la verificación completa del lector", async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-limit-"));
   const rows = [

@@ -5,6 +5,7 @@
 - Adquisición: agregar en `acquisition.byTag` estados de evaluación ortográfica, cobertura de reglas regionales y conteos de marcadores simplificados/tradicionales.
 - CJK: agregar `byTag` para los 13 tags zh/ja/th con métricas Unicode, offsets, alineación y cobertura ICU, residuos y recurrencia.
 - Regresiones para tags `en`, `en-US`, `es`, `zh-Hans`, `zh-Hant`, y para `zh-Hans` residual sobre fixture con prefijo astral.
+- La auditoría real de 2.989 escritos verifica conciliación de las 97 filas `byTag`, integridad de estados de variante y emite un resumen agregado por tag en el log de CI sin textos ni IDs.
 - No añadir superficies, IDs, hashes ni inserción automática al léxico.
 - Estado: implementación en desarrollo; CI y revisión pendientes.
 

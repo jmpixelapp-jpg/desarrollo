@@ -31,3 +31,11 @@ test("retains Unicode closing punctuation in the boundary evidence",()=>{
  assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo"]);
  assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),".\u2e03");
 });
+
+
+test("rejects snapshots with missing identity or invalid revision metadata",()=>{
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{projectId:" "})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{documentId:""})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:-1})),/Snapshot documental inválido/u);
+ assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:1.5})),/Snapshot documental inválido/u);
+});

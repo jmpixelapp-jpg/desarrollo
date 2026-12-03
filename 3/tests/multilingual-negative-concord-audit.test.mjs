@@ -28,6 +28,21 @@ test("detects a Portuguese não plus ninguém configuration with exact offsets",
  }
 });
 
+test("recognizes existential predicates with postverbal negative constituents",()=>{
+ const cases=[
+  ["No hay nadie.","es","hay"],
+  ["No existe nadie.","es","existe"],
+  ["Não existe ninguém.","pt","existe"],
+  ["Não há ninguém.","pt","há"]
+ ];
+ for(const [text,language,predicate] of cases){
+  const report=auditMultilingualNegativeConcord(snap(text,language));
+  assert.equal(report.findings.length,1,text);
+  assert.equal(report.findings[0].predicateEvidence.excerpt,predicate,text);
+  assert.equal(report.findings[0].postverbalNegativeEvidence.excerpt,language==="pt"?"ninguém":"nadie",text);
+ }
+});
+
 test("does not infer negative concord from an isolated negator or an affirmative clause",()=>{
  assert.equal(auditMultilingualNegativeConcord(snap("Ana no viene.")).findings.length,0);
  assert.equal(auditMultilingualNegativeConcord(snap("Ana vio a alguien.")).findings.length,0);

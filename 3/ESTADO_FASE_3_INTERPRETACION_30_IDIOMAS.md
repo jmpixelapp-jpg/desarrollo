@@ -229,3 +229,18 @@ La ejecución `47165344237` del commit `1b7eaf763850f61be7ba742f72f6faed3e20869b
 La cobertura experimental del intérprete proposicional queda en siete de treinta idiomas: inglés, español, portugués, francés, alemán, italiano y neerlandés. En el corpus de Área 2, 540 documentos recibieron análisis candidato y 1.400 quedaron en abstención explícita; los otros 23 idiomas no se interpretan. En las 90 muestras, 21 recibieron análisis candidato y 69 se abstuvieron.
 
 La revisión 0.24.0 añade inventarios cerrados de verbos, modales e infinitivos neerlandeses; negación posverbal con `niet/nooit`; coordinación y subordinación con conectores enumerados; y regresiones para construcciones modales, alcance limitado y abstención ante adverbios intermedios. La CI valida código y regresiones, no comprensión general ni evaluación humana. No debe declararse comprensión de los 30 idiomas.
+
+
+## Validación integral de la revisión 0.25.0 — 2026-12-03
+
+La ejecución GitHub Actions `47226782882`, sobre el commit `fc36f28dcadb261c051d557837c64846b7bbd233`, finalizó con `success`. Se corrigió una aserción de integración que seguía contando siete idiomas interpretables aunque el intérprete ya incluía sueco (`sv`); la corrección actualiza las particiones de muestra admitida/abstenida a ocho idiomas y no modifica el motor ni las carpetas 1/2 en este commit.
+
+**Puertas técnicas superadas en la misma ejecución:** build y pruebas de Área 1; build y pruebas de Área 2; type-check, build y pruebas unitarias/de muestras de Área 3; análisis de las 90 muestras; análisis de los 1.940 escritos; publicación de ambos informes; y pruebas de integración transversal.
+
+**Informe de 90 muestras sintéticas:** 30 idiomas, 3 muestras por idioma; 90/90 análisis superficial; 24/90 con análisis candidato en los ocho idiomas admitidos (en, es, pt, fr, de, it, nl, sv) y 66/90 con abstención explícita. Se registraron 36 candidatos predicativos, 33 candidatos proposicionales y 92 candidatos de conectores. El origen es `1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl`, SHA-256 `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`.
+
+**Informe de corpus escrito de Área 2:** 1.940 documentos en 30 idiomas y 97 tags (20 documentos por tag); 600 documentos con análisis candidato y 1.340 con abstención; 1.289 candidatos predicativos, 1.186 candidatos proposicionales, 40 hallazgos negativos, 19 construcciones modales y 95 proposiciones ambiguas. Los idiomas sin soporte permanecen en abstención explícita.
+
+Artefactos de la ejecución: `own-language-sample-analysis` y `area2-written-corpus-interpretation`, publicados en [GitHub Actions run 47226782882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47226782882).
+
+**Límite de validez:** ambas fuentes se clasifican como textos originales generados para el proyecto, no corpus humano, no revisados por personas y no gold. Los conteos demuestran ejecución reproducible y cobertura candidata limitada; no demuestran comprensión semántica validada ni calidad lingüística general en los 30 idiomas. La aceptación integral del objetivo COMPRENSIÓN-30 continúa pendiente de datos empíricos adecuados y evaluación gold por idioma.

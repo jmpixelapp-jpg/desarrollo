@@ -7,6 +7,7 @@ param(
     [switch]$Resume,
     [switch]$Overwrite,
     [switch]$DryRun,
+    [switch]$ReuseExistingTatoeba,
 
     [string]$OutputRoot = "",
 
@@ -47,6 +48,9 @@ try {
 
     if ($Resume -and $Overwrite) {
         throw "No se pueden combinar -Resume y -Overwrite."
+    }
+    if ($Resume -and $ReuseExistingTatoeba) {
+        throw "-Resume y -ReuseExistingTatoeba son incompatibles: el modo de reutilización requiere una adquisición Tatoeba completa."
     }
 
     Write-Host "Instalando dependencias de desarrollo de Carpeta 1..."
@@ -127,13 +131,22 @@ try {
 
     if ($Cc0Only) { $pipelineArguments += "--cc0-only" }
     if ($Resume) { $pipelineArguments += "--resume" }
+    if ($ReuseExistingTatoeba) { $pipelineArguments += "--reuse-existing-tatoeba" }
     if ($Overwrite) { $pipelineArguments += "--overwrite" }
     if ($DryRun) { $pipelineArguments += "--dry-run" }
     if (-not [string]::IsNullOrWhiteSpace($OutputRoot)) {
         $pipelineArguments += "--output-root=$OutputRoot"
     }
 
-    Write-Host "Iniciando adquisición privada para los 30 idiomas."
+    if ($ReuseExistingTatoeba) {
+        Write-Host "Reutilizando el corpus Tatoeba local ya completo; no se repetirá la descarga."
+        if ($Overwrite) {
+            Write-Host "-Overwrite reemplaza el manifiesto/perfil de salida; no elimina los archivos Tatoeba reutilizados."
+        }
+    }
+    else {
+        Write-Host "Iniciando adquisición privada para los 30 idiomas."
+    }
     Write-Host "El pipeline audita licencias, procedencia, integridad y calidad antes de entrenar."
     Write-Host "No imprime transcripciones y no sube corpus/modelos a GitHub."
 

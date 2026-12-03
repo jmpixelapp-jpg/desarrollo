@@ -71,7 +71,7 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:NegationCandidate[]=[];
  if(snapshot.text.length>2_000_000)throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
  const sentenceUnits=segmentMultilingualSentenceUnits(snapshot).units;
- const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+ const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||(a<b?-1:a>b?1:0));
  const occupied=new Set<number>();
  for(const form of forms){
   for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||form==="n't",(language==="cs"&&form==="ne")||(language==="ko"&&form==="않"))){

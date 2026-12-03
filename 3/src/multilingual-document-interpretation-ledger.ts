@@ -87,6 +87,74 @@ export function buildMultilingualAnnotationCompletionQueue(ledger:MultilingualDo
    "Los spans señalan la proposición de contexto; el anotador debe localizar evidencia específica antes de registrar una anotación.",
    "La cola no autentica identidad, independencia ni competencia de anotadores."])});
 }
+
+export interface MultilingualAnnotationSubmissionReceipt {
+ readonly taskId:string;readonly annotationId:string;readonly annotatorReference:string;readonly evidence:TextEvidence;
+}
+export interface MultilingualAnnotationTaskProgress {
+ readonly taskId:string;readonly propositionId:string;readonly channel:MultilingualAnnotationChannel;
+ readonly status:"annotation-needed"|"evidence-submitted-awaiting-review";
+ readonly submissionCount:number;readonly annotatorReferences:readonly string[];
+}
+export interface MultilingualAnnotationProgressReport {
+ readonly projectId:string;readonly documentId:string;readonly revision:number;
+ readonly tasks:readonly MultilingualAnnotationTaskProgress[];
+ readonly counts:Readonly<{totalTasks:number;tasksAwaitingAnnotation:number;tasksAwaitingReview:number;submissions:number}>;
+ readonly limitations:readonly string[];
+}
+/**
+ * Attaches evidence-submission receipts to queue tasks without treating submission as approval.
+ * Evidence must be an exact UTF-16 substring of the proposition context.
+ */
+export function reconcileMultilingualAnnotationSubmissions(
+ queue:MultilingualAnnotationCompletionQueue,
+ receipts:readonly MultilingualAnnotationSubmissionReceipt[]
+):MultilingualAnnotationProgressReport {
+ if(!queue||!Array.isArray(queue.tasks)||!Array.isArray(receipts)||!queue.projectId||!queue.documentId||
+  !Number.isSafeInteger(queue.revision))throw new TypeError("Se requiere una cola y una lista de recibos válidas.");
+ const taskMap=new Map<string,MultilingualAnnotationCompletionTask>();
+ for(const task of queue.tasks){
+  if(!task||typeof task.taskId!=="string"||!task.taskId||taskMap.has(task.taskId)||
+   !task.evidence||task.evidence.projectId!==queue.projectId||task.evidence.documentId!==queue.documentId||
+   task.evidence.revision!==queue.revision)throw new RangeError("La cola contiene tareas duplicadas o ajenas al documento.");
+  taskMap.set(task.taskId,task);
+ }
+ const annotationIds=new Set<string>(),annotatorByTask=new Map<string,Set<string>>(),submissionsByTask=new Map<string,number>();
+ for(const receipt of receipts){
+  if(!receipt||typeof receipt.annotationId!=="string"||!receipt.annotationId.trim()||receipt.annotationId.trim()!==receipt.annotationId||
+   typeof receipt.annotatorReference!=="string"||!receipt.annotatorReference.trim()||receipt.annotatorReference.trim()!==receipt.annotatorReference||
+   typeof receipt.taskId!=="string"||!taskMap.has(receipt.taskId)||!receipt.evidence)
+   throw new TypeError("Recibo de anotación incompleto o sin tarea correspondiente.");
+  if(annotationIds.has(receipt.annotationId))throw new RangeError("annotationId duplicado en recibos de anotación.");
+  annotationIds.add(receipt.annotationId);
+  const task=taskMap.get(receipt.taskId)!;
+  const evidence=receipt.evidence,context=task.evidence;
+  const relativeStart=evidence.start-context.start,relativeEnd=evidence.end-context.start;
+  if(evidence.projectId!==queue.projectId||evidence.documentId!==queue.documentId||evidence.revision!==queue.revision||
+   !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||relativeStart<0||
+   relativeEnd<=relativeStart||relativeEnd>context.excerpt.length||
+   typeof evidence.excerpt!=="string"||context.excerpt.slice(relativeStart,relativeEnd)!==evidence.excerpt||
+   evidence.end-evidence.start!==evidence.excerpt.length)
+   throw new RangeError("La evidencia del recibo no coincide exactamente con el span contextual de la tarea.");
+  const annotators=annotatorByTask.get(receipt.taskId)??new Set<string>();
+  annotators.add(receipt.annotatorReference);annotatorByTask.set(receipt.taskId,annotators);
+  submissionsByTask.set(receipt.taskId,(submissionsByTask.get(receipt.taskId)??0)+1);
+ }
+ let awaitingAnnotation=0,awaitingReview=0;
+ const tasks=queue.tasks.map(task=>{
+  const submissionCount=submissionsByTask.get(task.taskId)??0;
+  const annotatorReferences=Object.freeze([...(annotatorByTask.get(task.taskId)??[])].sort());
+  const status=submissionCount>0?"evidence-submitted-awaiting-review" as const:"annotation-needed" as const;
+  if(submissionCount>0)awaitingReview++;else awaitingAnnotation++;
+  return Object.freeze({taskId:task.taskId,propositionId:task.propositionId,channel:task.channel,status,submissionCount,annotatorReferences});
+ });
+ return Object.freeze({projectId:queue.projectId,documentId:queue.documentId,revision:queue.revision,tasks:Object.freeze(tasks),
+  counts:Object.freeze({totalTasks:tasks.length,tasksAwaitingAnnotation:awaitingAnnotation,tasksAwaitingReview:awaitingReview,submissions:receipts.length}),
+  limitations:Object.freeze(["Un recibo acredita que se presentó evidencia, no que la anotación sea correcta o esté adjudicada.",
+   "La evidencia debe coincidir literalmente con el span de contexto en offsets UTF-16.",
+   "La revisión, independencia, competencia y autorización de los anotadores requieren controles humanos externos.",
+   "Este informe es una reconciliación en memoria; no persiste recibos ni modifica el ledger de origen."])});
+}
 function nArrayLength(value:unknown):number{return Array.isArray(value)?value.length:0;}
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}

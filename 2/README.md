@@ -196,3 +196,6 @@ Informes medidos: `reports/data109-owned-written-corpus-acquisition-ci.json` y `
 ## DATA-117 — calidad de fuentes externas y tags exactos
 
 El entrenador auxiliar deduplica por idioma base y huella del texto normalizado antes de formar train/holdout, evitando duplicados entre fuentes y fugas de la misma frase entre particiones. Los recibos de preparación separan conteos por tag exacto, fallback al idioma base y tags objetivo faltantes. No se infieren variantes ni se incorpora material externo a DATA-30 o al runtime. Ficha: [DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md).
+
+
+Validación de adquisición real Tatoeba CC0 para DATA-117: [recibo agregado](reports/data117-tatoeba-cross-source-dedup-ci.json). 86.952 frases aceptadas; 11 duplicados normalizados excluidos antes del entrenamiento; 20/30 idiomas base y 20/97 tags objetivo presentes; 0 variantes regionales exactas en ese export. Los perfiles n-grama siguen siendo auxiliares y provisionales.

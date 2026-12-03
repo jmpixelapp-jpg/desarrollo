@@ -79,7 +79,7 @@ export function proposeNarrativeDialogueSpeakers(input: {
       !Array.isArray(report.sentences) || !Array.isArray(report.eventCandidates)) {
     throw new TypeError("Snapshot o informe narrativo inválido.");
   }
-  const mentionsBySentence = new Map<number, DialogueSpeakerEntityMention[]>();
+  const mentionsBySentence = new Map<number, DialogueSpeakerEntityMention[]>();\n  const seenMentions = new Set<string>();\n  const sentenceByIndex = new Map<number, (typeof report.sentences)[number]>();\n  for (const sentence of report.sentences) {\n    if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||\n        sentenceByIndex.has(sentence.index) || !validEvidence(sentence.evidence, s)) {\n      throw new RangeError("El informe contiene índices o evidencias de oración inválidos.");\n    }\n    sentenceByIndex.set(sentence.index, sentence);\n  }
   for (let i = 0; i < input.entityMentions.length; i++) {
     const mention = input.entityMentions[i]!;
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
@@ -115,9 +115,9 @@ export function proposeNarrativeDialogueSpeakers(input: {
     const mentions = mentionsBySentence.get(event.sentenceIndex) ?? [];
     let eventMatches = 0;
     for (const speech of speechSignals) {
-      if (!validEvidence(speech.evidence, s)) throw new RangeError("La evidencia del verbo de habla no coincide con el snapshot.");
+      if (!validEvidence(speech.evidence, s) || speech.evidence.start < sentence.evidence.start ||\n          speech.evidence.end > sentence.evidence.end) throw new RangeError("La evidencia del verbo de habla no coincide con su oración y snapshot.");
       for (const utterance of utterances) {
-        if (!validEvidence(utterance.evidence, s)) throw new RangeError("La evidencia del diálogo no coincide con el snapshot.");
+        if (!validEvidence(utterance.evidence, s) || utterance.evidence.start < sentence.evidence.start ||\n            utterance.evidence.end > sentence.evidence.end) throw new RangeError("La evidencia del diálogo no coincide con su oración y snapshot.");
         for (const mention of mentions) {
           const linearPattern = pattern(mention.evidence, speech.evidence, utterance.evidence);
           if (!linearPattern) continue;

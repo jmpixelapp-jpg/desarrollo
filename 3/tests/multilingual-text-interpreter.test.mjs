@@ -122,13 +122,13 @@ test("reports Portuguese finite verb candidates with exact UTF-16 source evidenc
 });
 test("does not invent predicate candidates for unlisted forms or unsupported languages",()=>{
  assert.equal(interpretMultilingualText(snap("Ana talvez caminhe.")).predicateCandidates.length,0);
- assert.throws(()=>interpretMultilingualText(snap("Ana walks.","en")),/solo admite español/u);
+ assert.throws(()=>interpretMultilingualText(snap("Ana walks.","fr")),/solo admite inglés.*portugués/u);
 });
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.6.0");
- assert.equal(r.coverage,"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
+ assert.equal(r.version,"0.7.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));

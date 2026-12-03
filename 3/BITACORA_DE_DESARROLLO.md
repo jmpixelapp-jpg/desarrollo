@@ -1666,3 +1666,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se sustituyó el plegado de mayúsculas dependiente de la configuración regional del entorno por `toLowerCase()` después de normalización NFC, para que la clasificación de marcadores no cambie según el locale del servidor.
 - La regresión de marcadores competidores verifica que ambos resultados siguen ambiguos y comparten una lista de referencias congelada.
 - Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — extracción literal y barrido lineal de marcadores narrativos
+
+- `findTerms` ahora escapa cada entrada del léxico antes de compilar la expresión regular. Así los términos se interpretan como texto literal y no como sintaxis accidental de regex.
+- La eliminación de marcadores temporales contenidos dejó de comparar cada coincidencia con todas las demás. Como `findTerms` ya ordena por inicio ascendente y longitud descendente, se usa un máximo de fin y el inicio más temprano para detectar contención estricta en un barrido lineal.
+- Se añadieron regresiones para el marcador chino anidado `与此同时`/`同时` (solo se conserva la forma más larga) y 300 ocurrencias temporales inglesas con offsets literales.
+- Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

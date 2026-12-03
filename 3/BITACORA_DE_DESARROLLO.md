@@ -2111,3 +2111,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La continuidad de referencias indirectas ya comprobaba documento, revisión y coincidencia literal de ambos extremos, pero permitía límites que dividían pares sustitutos UTF-16.
 - Se añadieron comprobaciones para impedir cortes de caracteres suplementarios en sourceEvidence y targetEvidence, y se limitó cada snapshot narrativo a 2.000.000 unidades UTF-16.
 - Se versionó el contrato a 0.2.0 y se añadieron regresiones para evidencia partida y snapshot excesivo. No se modifica el estado semántico de las relaciones ni se confirma identidad. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — integridad Unicode en puente evento-participante y orden estable del grafo
+
+- El puente evento-participante contrastaba los fragmentos con el snapshot, pero aceptaba extremos UTF-16 dentro de un carácter suplementario. Ahora rechaza esos offsets tanto en la evidencia del evento como en la mención y evidencia de dependencia.
+- Se aplica también el presupuesto común de 2.000.000 unidades UTF-16 al snapshot del puente. Se actualizó su versión a 0.3.1 y se añadieron regresiones para evidencia partida y exceso de tamaño.
+- El grafo de cláusulas ya detectaba componentes fuertemente conexas iterativamente; se eliminó la dependencia de localeCompare al ordenar ciclos, sustituyéndola por orden ordinal determinista, con prueba de regresión.
+- Las pruebas se añadieron; su ejecución remota sigue pendiente.

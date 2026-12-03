@@ -2294,3 +2294,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se conserva abstención explícita: la regla no decide aspecto ni alcance, no es un analizador morfosintáctico completo y no convierte las muestras sintéticas en validación por hablantes.
 
 - Validaciones sucesivas: CI #4635–#4639 terminaron correctamente; cada ejecución registró 2.572 pruebas del Área 3 y 24 de integración transversal, todas aprobadas. Se sustituyó el ejemplo poco natural `Ana não havia solução` por el existencial portugués `Não havia solução`; su verificación final está en CI #4640.
+
+
+### 2026-12-03 — perfecto compuesto español y cobertura regresiva
+
+- El intérprete pasa a versión 0.21.0. Se incorporaron inventarios cerrados de formas auxiliares de `haber` y participios españoles frecuentes.
+- Se evita adjudicar automáticamente el auxiliar como predicado cuando una pista negativa precede a `haber` + participio reconocido. La salida es ambigua, con polaridad sin resolver y sin proposición inferida.
+- Las regresiones cubren `Lucía nunca había llegado`, `No ha terminado`, `No había solución` y `Lucía había llegado`. El último caso controla que el auxiliar afirmativo tampoco se exponga como predicado léxico.
+- CI #4645 detectó el contrato de cobertura de integración aún desactualizado; CI #4646 detectó que faltaba `llegado` en el inventario de participios. Se actualizaron contrato y lexicón, respectivamente.
+- CI #4647/#4648: 2.573 pruebas de Área 3 aprobadas y 24 pruebas transversales aprobadas; type-check y demás etapas del workflow correctos.
+- Las reglas de español y portugués son heurísticas conservadoras con listas finitas; no validan todas las perífrasis ni determinan aspecto o alcance. La validación empírica con hablantes sigue pendiente.

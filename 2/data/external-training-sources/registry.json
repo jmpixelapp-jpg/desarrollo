@@ -75,7 +75,22 @@
         "no audio, usernames, or demographic metadata",
         "language coverage measured from imported rows; no tag/region inference"
       ],
-      "status": "approved-cc0-only"
+      "status": "approved-cc0-only-release-index-verified-importer",
+      "indexUrl": "https://downloads.tatoeba.org/exports/",
+      "filename": "sentences_CC0.csv",
+      "releaseVersioning": "YYYY-MM-DD derived from the official directory-index row",
+      "releaseMetadataChecks": [
+        "exactly one CC0 export index row",
+        "expected byte length before decoding",
+        "re-fetch official index after transfer to detect concurrent weekly release changes"
+      ],
+      "observedIndexSnapshot": {
+        "date": "2026-11-28",
+        "publishedAtText": "28-Nov-2026 06:13",
+        "bytes": 41873338,
+        "verifiedInBrowserOn": "2026-12-03"
+      },
+      "regionalCoveragePolicy": "Only an explicit registered regional tag may count as a regional variant; ISO-639-3 base-language aliases never imply a region."
     }
   ],
   "storage": {

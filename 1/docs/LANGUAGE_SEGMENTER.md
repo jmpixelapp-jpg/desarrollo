@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor: ECMAScript Intl.Segmenter; sin dependencias externas.
+Motor LNG-004A 0.2.0: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -18,7 +18,7 @@ Separar texto canónico en grafemas, palabras u oraciones, conservando el texto 
 Sin locale para palabra/oración, con und o con mul sin franjas, se devuelve rejected. Nunca se elige el locale del sistema operativo.
 
 ## Salida
-Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. En word se conserva isWordLike del runtime. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
+Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. El resultado informa el backend real: project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. En el tokenizador propio, isWordLike marca palabras y números según reglas ortográficas conservadoras; en el fallback se conserva la señal del runtime. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
 
 Los locales solicitados y resueltos se publican por separado. Si el runtime resuelve una variante a otro locale, el resultado pasa a partial y lo advierte.
 
@@ -27,7 +27,7 @@ Texto: 256 Ki UTF-16 por defecto; máximo 1 Mi. Segmentos: 50.000 por defecto; m
 UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. Ausencia de Intl.Segmenter, locale no soportado o salida discontinua: unavailable. Al alcanzar maxSegments: partial.
 
 ## Diferencia entre cobertura y calidad
-Intl.Segmenter usa ICU/CLDR; sus límites pueden variar entre Node, navegador, WebView y Electron. Los límites de palabra no son análisis morfológico, ni validación humana, ni cobertura lingüística. No segmenta cláusulas, diálogo o unidades literarias.
+Los grafemas siguen usando Intl.Segmenter/ICU-CLDR. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th conservan el fallback ICU/CLDR porque requieren diccionarios o algoritmos de segmentación sin espacios. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR y los grafemas pueden variar entre Node, navegador, WebView y Electron. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
 
 El módulo no detecta idioma. Que un locale figure en el catálogo o sea aceptado por el runtime no significa que el texto esté en ese idioma ni que la operación esté validada para los 30 idiomas.
 
@@ -74,3 +74,16 @@ La suite integrada de Carpeta 1 recorre los 97 tags del catálogo (30 base + 67 
 CI [#46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793), commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`: typecheck/build y suite de Carpeta 1 **success**.
 
 El test usa una muestra sintética propia por idioma base repetida para sus tags regionales. La prueba solo valida el cableado/resolución locale de ICU/CLDR; no es una prueba de diferencias dialectales ni de precisión de segmentación regional. La variante exacta sigue necesitando texto propio y evaluación específica.
+
+
+## Motor propio integrado — 2026-12-03
+
+- Word: tokenización ortográfica determinista propia para 27/30 idiomas base, con offsets calculados desde fronteras de grafema; zh, ja y th mantienen Intl.Segmenter/ICU-CLDR para palabras.
+- Sentence: límites candidatos propios para las 30 políticas base, usando terminadores, abreviaturas, decimales, separadores numéricos y delimitadores de cierre.
+- Grapheme: continúa host-backed con Intl.Segmenter.
+- Texto mixto devuelve el backend híbrido cuando un bloque usa el motor propio y otro requiere ICU/CLDR; el adaptador canónico agrega esa identidad sin perderla.
+- Pruebas nuevas: las 27 tokenizaciones con offsets, escrituras árabes/índicas y ZWNJ, decimales/abreviaturas, oraciones CJK, texto mixto y las 30 políticas de puntuación.
+
+CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0 fallos. Integración cruzada #47059268648: success, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 23/23.
+
+La evidencia son pruebas técnicas del motor y fixtures sintéticos. No acredita precisión lingüística gold, segmentación léxica regional, morfología, sintaxis ni paridad multiplataforma; RUNTIME-30 sigue abierto.

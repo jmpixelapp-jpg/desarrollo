@@ -392,8 +392,8 @@ function projectSentenceCandidates(input: {
     const previous = end > 0 ? input.text[end - 1]! : "";
     const next = end < input.text.length ? codePointAtOffset(input.text, end) : "";
     const isThaiDecimalPoint = baseLanguage === "th" && previous === "." &&
-      /\\p{Number}/u.test(end > 1 ? input.text[end - 2]! : "") &&
-      /\\p{Number}/u.test(next);
+      /\p{Number}/u.test(end > 1 ? input.text[end - 2]! : "") &&
+      /\p{Number}/u.test(next);
     if (!isThaiDecimalPoint) sentenceEnds.add(end);
   }
   // Thai text commonly uses ASCII full stops, exclamation marks and question
@@ -405,7 +405,7 @@ function projectSentenceCandidates(input: {
       if (mark !== "." && mark !== "!" && mark !== "?") continue;
       const previous = offset > 0 ? input.text[offset - 1]! : "";
       const next = offset + 1 < input.text.length ? input.text[offset + 1]! : "";
-      if (mark === "." && /\\p{Number}/u.test(previous) && /\\p{Number}/u.test(next)) continue;
+      if (mark === "." && /\p{Number}/u.test(previous) && /\p{Number}/u.test(next)) continue;
       sentenceEnds.add(offset + 1);
     }
   }
@@ -413,7 +413,7 @@ function projectSentenceCandidates(input: {
     let end = boundary;
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/[\\p{White_Space}\\p{Pe}\\p{Pf}]/u.test(next)) {
+      if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next)) {
         end += next.length;
         continue;
       }

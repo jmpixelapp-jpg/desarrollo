@@ -40,8 +40,9 @@ function validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTe
   if (language && record.sourceLanguageCode !== (language.tatoebaCode ?? language.iso639_3)) {
     add("language-code-mismatch", "Código ISO 639-3 no coincide con el registro maestro.");
   }
-  if (typeof record.text !== "string" || record.text.trim().length === 0 || record.text.length > 20000) {
-    add("text-invalid", "Texto vacío o fuera del límite de longitud.");
+  if (typeof record.text !== "string" || record.text.trim().length === 0 ||
+      record.text.trim() !== record.text || record.text.length > 20000) {
+    add("text-invalid", "Texto vacío, con espacios periféricos o fuera del límite de longitud.");
   } else {
     const actualHash = sha256(record.text);
     if (record.textSha256 !== actualHash) add("text-hash-mismatch", "SHA-256 del texto no coincide.");

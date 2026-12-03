@@ -79,18 +79,24 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
 
   const languagesTrained = Object.keys(training.recordsByLanguage ?? {}).length;
   const targetLanguageCount = preparation.acquisition?.targetLanguages ?? 30;
-  const fullCoverage = languagesTrained === targetLanguageCount &&
-    languagesTrained === 30 &&
+  const requestedCoverageComplete = languagesTrained === targetLanguageCount &&
     Object.values(training.recordsByLanguage).every((count) => count > 0);
+  const full30LanguageCoverage = requestedCoverageComplete && targetLanguageCount === 30;
+  const status = full30LanguageCoverage
+    ? "prepared-and-trained"
+    : requestedCoverageComplete
+      ? "prepared-and-trained-requested-languages"
+      : "prepared-and-trained-with-coverage-gaps";
 
   return Object.freeze({
-    status: fullCoverage ? "prepared-and-trained" : "prepared-and-trained-with-coverage-gaps",
+    status,
     preparation,
     training,
     coverage: {
       targetLanguages: targetLanguageCount,
       languagesTrained,
-      full30LanguageCoverage: fullCoverage,
+      requestedCoverageComplete,
+      full30LanguageCoverage,
       recordsByLanguage: training.recordsByLanguage
     },
     trainingExecuted: true,
@@ -120,7 +126,7 @@ async function main() {
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (!["dry-run", "prepared-and-trained", "prepared-and-trained-with-coverage-gaps"].includes(result.status)) {
+  if (!["dry-run", "prepared-and-trained", "prepared-and-trained-requested-languages", "prepared-and-trained-with-coverage-gaps"].includes(result.status)) {
     process.exitCode = 1;
   }
 }

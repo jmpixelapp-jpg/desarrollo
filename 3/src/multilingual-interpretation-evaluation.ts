@@ -210,7 +210,9 @@ export function evaluateMultilingualInterpretation(
         !gold.reviewerReferences.every(validText) ||
         new Set(gold.reviewerReferences).size !== gold.reviewerReferences.length ||
         !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon)) ||
-        unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated") {
+        unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated" ||
+        !gold.reviewerReferences.every((reviewer) =>
+          unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewerReferences.includes(reviewer))) {
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");
     }
     goldIds.add(gold.annotationId);

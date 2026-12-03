@@ -245,9 +245,20 @@ function requireInteger(value: unknown, label: string, minimum = 0, maximum = Nu
 
 function requireUtcDate(value: unknown, label: string): string {
   const text = requireString(value, label, 40);
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u.test(text) ||
-      !Number.isFinite(Date.parse(text))) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/u.test(text)) {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
+  }
+  const timestamp = Date.parse(text);
+  if (!Number.isFinite(timestamp)) {
+    throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
+  }
+  const fraction = /\\.(\\d{1,3})Z$/u.exec(text)?.[1];
+  const canonical = new Date(timestamp).toISOString().replace(
+    /\\.(\\d{3})Z$/u,
+    fraction === undefined ? (match) => match.replace(".000Z", "Z") : "." + fraction.padEnd(3, "0") + "Z"
+  );
+  if (canonical !== text) {
+    throw new TypeError(label + " contiene una fecha de calendario inexistente o no canónica.");
   }
   return text;
 }

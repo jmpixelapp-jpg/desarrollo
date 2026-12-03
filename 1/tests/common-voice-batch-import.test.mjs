@@ -298,7 +298,9 @@ test("registra importaciones parciales sin archivos del idioma fallido y permite
     assert.equal(partial.packages.find((item) => item.languageBase === "ur").status, "failed");
     assert.equal(partial.packages.find((item) => item.languageBase === "ur").failureType, "import-failed");
     assert.equal(JSON.stringify(partial).includes("speaker-private"), false);
-    assert.equal(JSON.stringify(partial).includes(root), false);
+    const partialReceipt = JSON.parse(await readFile(partial.receiptPath, "utf8"));
+    assert.equal(JSON.stringify(partialReceipt).includes(root), false);
+    assert.equal(JSON.stringify(partialReceipt).includes("speaker-private"), false);
 
     const taOutput = path.join(outputDirectory, "common-voice-ta-27.0-2026-12-03.training.jsonl");
     const taSummary = path.join(outputDirectory, "common-voice-ta-27.0-2026-12-03.summary.json");

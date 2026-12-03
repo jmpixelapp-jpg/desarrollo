@@ -1,3 +1,14 @@
+## DATA-131 — integridad literal de unidades y spans (3 de diciembre de 2026)
+
+- Trabajo en rama limpia desde el main actual: area2/data131-source-unit-integrity-audit-20261203-rebased. Se conserva intacto el trabajo ajeno, incluida DATA-130/#199.
+- Código: scripts/audit-source-unit-integrity.mjs; pruebas: tests/audit-source-unit-integrity.test.mjs; comando: npm run audit:source-unit-integrity; ficha: docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md.
+- Verifica por escrito y tag los spans UTF-16 contiguos, superficies literales, reconstrucción exacta, ordinales, contadores y listas derivadas del observador. No modifica corpus ni léxicos; el informe agregado excluye texto, IDs y hashes.
+- Evidencia de la revisión anterior del mismo código/pruebas: Área 2→3 #47204441539 success (Área 2 1.172/1.172; 30/30 idiomas; 97/97 tags; 0 documentos inválidos; Área 3 2.487/2.487; integración 16/16) y transversal #47204441493 success. Esta rama rebasa el cambio sobre el main actual y debe repetir CI antes de integrarse.
+- El test fixture que falló en la primera revisión se corrigió; última suite anterior DATA-131: 1.172/1.172.
+- Límite: integridad mecánica no prueba naturalidad, gramática, semántica, revisión nativa ni corpus gold. No cambia G-DATA-30/G-EXTRACT-30 ni desbloquea COMPRENSIÓN-30.
+
+---
+
 ## DATA-129 — adquisición desglosada y reconciliada en los 97 tags (3 de diciembre de 2026)
 
 - PR #191 integrada en `main`; commit `9bcd77eba2e78d8146799ddce639e5029ef5a186`.

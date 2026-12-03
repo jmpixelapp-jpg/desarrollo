@@ -191,3 +191,8 @@ Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin 
 **Regeneración reproducible:** `npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue` ejecuta el minero v5 y genera `reports/cjk-residual-candidate-review-queue.json`, uniendo canales por superficie, marcando solapamientos y preservando evidencia train/holdout. Ficha: `docs/CJK_RESIDUAL_REVIEW_QUEUE.md`.
 
 Informes medidos: `reports/data109-owned-written-corpus-acquisition-ci.json` y `reports/data109-cjk-whole-word-mining-ci.json`. **Límite:** los suplementos asistidos por IA son datos sintéticos propios para desarrollo y QA; no son muestras humanas revisadas ni gold. Los 2.989/2.989 completos prueban procesamiento técnico, no calidad lingüística. G-DATA-30 y G-EXTRACT-30 siguen 0/30 y la interpretación de producto permanece bloqueada.
+
+
+## DATA-117 — calidad de fuentes externas y tags exactos
+
+El entrenador auxiliar deduplica por idioma base y huella del texto normalizado antes de formar train/holdout, evitando duplicados entre fuentes y fugas de la misma frase entre particiones. Los recibos de preparación separan conteos por tag exacto, fallback al idioma base y tags objetivo faltantes. No se infieren variantes ni se incorpora material externo a DATA-30 o al runtime. Ficha: [DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md).

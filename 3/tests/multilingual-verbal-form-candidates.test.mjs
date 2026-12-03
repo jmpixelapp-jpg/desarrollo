@@ -113,6 +113,23 @@ test("bounds contextual excerpts while preserving exact candidate evidence",()=>
  }
 });
 
+test("bounds context at real sentence and line boundaries and trims Unicode whitespace",()=>{
+ const snapshot=snap("en","   She is ready.   \\nThey are here.   ");
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const is=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="is");
+ const are=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are");
+ assert.ok(is&&are);
+ assert.equal(is.contextEvidence.excerpt,"She is ready");
+ assert.equal(are.contextEvidence.excerpt,"They are here");
+ assert.equal(is.contextEvidenceTruncated,false);
+ assert.equal(are.contextEvidenceTruncated,false);
+ for(const candidate of [is,are]){
+  assert.equal(snapshot.text.slice(candidate.contextEvidence.start,candidate.contextEvidence.end),candidate.contextEvidence.excerpt);
+  assert.ok(!candidate.contextEvidence.excerpt.includes("\\n"));
+  assert.equal(candidate.contextEvidence.excerpt.trim(),candidate.contextEvidence.excerpt);
+ }
+});
+
 test("does not split surrogate pairs when bounding context excerpts",()=>{
  const snapshot=snap("en","😀".repeat(400)+" is "+"😀".repeat(400));
  const report=scanMultilingualVerbalFormCandidates(snapshot);

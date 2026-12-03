@@ -245,3 +245,5 @@ export * from "./multilingual-dialogue-attribution-candidates.js";
 export * from "./multilingual-pronoun-reference-candidates.js";
 
 export * from "./multilingual-causal-fragment-bridge.js";
+
+export * from "./multilingual-project-understanding.js";

@@ -40,3 +40,19 @@ test("keeps CJK closing quotation marks attached to the terminal boundary",()=>{
  assert.equal(report.units[0].evidence.excerpt,"彼は「行く。」と言った");
  assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),"。");
 });
+
+
+test("keeps German low-opening quotation marks paired across a terminal boundary",()=>{
+ const text="Er sagte: „Hallo“. Danach.";
+ const report=segmentMultilingualSentenceUnits(snap("de",text));
+ assert.equal(report.units.length,2);
+ assert.equal(report.units[0].evidence.excerpt,"Er sagte: „Hallo“");
+ assert.equal(report.units[1].evidence.excerpt,"Danach");
+});
+
+test("recognizes CJK angle quotation pairs without splitting quoted punctuation",()=>{
+ const text="她说：《明天见。》然后离开。";
+ const report=segmentMultilingualSentenceUnits(snap("zh",text));
+ assert.equal(report.units.length,1);
+ assert.equal(report.units[0].evidence.excerpt,text.slice(0,-1));
+});

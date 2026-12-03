@@ -142,3 +142,28 @@ test("excludes French n'importe followed by common indefinite forms",()=>{
   assert.equal(report.candidates.length,0,text);
  }
 });
+
+
+test("flags Spanish no obstante as a possible discourse connector without deciding its meaning",()=>{
+ const text="No obstante, continuaremos.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="No");
+ assert.ok(hit);
+ assert.equal(hit.contextSignal,"sentence-initial-discourse-marker-possible");
+ assert.equal(hit.status,"lexical-candidate");
+});
+test("flags Portuguese não obstante as a possible discourse connector",()=>{
+ const text="Não obstante, seguimos.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="Não");
+ assert.ok(hit);
+ assert.equal(hit.contextSignal,"sentence-initial-discourse-marker-possible");
+ assert.equal(hit.status,"lexical-candidate");
+});
+test("does not flag non-initial Spanish no obstante as sentence-initial discourse use",()=>{
+ const text="Lo intentó, no obstante, falló.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="no");
+ assert.ok(hit);
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+});

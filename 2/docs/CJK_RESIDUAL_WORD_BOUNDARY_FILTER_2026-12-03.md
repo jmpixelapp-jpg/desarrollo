@@ -44,7 +44,7 @@ La selección tailandesa bajó de 104 a 30 sugerencias, sin dejar ningún idioma
 
 ## Pruebas y CI
 
-`tests/cjk-residual-candidate-miner.test.mjs` incluye pruebas de límites de palabra en chino, japonés y tailandés, offsets UTF-16 exactos (incluida la indexación japonesa), rechazo de fragmentos tailandeses y minería real sobre 412 documentos sin duplicados.
+`tests/cjk-residual-candidate-miner.test.mjs` incluye pruebas de límites de palabra en chino, japonés y tailandés, offsets UTF-16 exactos (incluida la indexación japonesa), rechazo de fragmentos tailandeses y minería real sobre el lote previo de 412 documentos; la prueba de DATA-109 actualiza el inventario a 415.
 
 Run Area 2-3: [47068977607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977607).  
 Run transversal: [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977699).
@@ -58,7 +58,7 @@ Run transversal: [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/acti
 
 ## V5 — canal separado de palabras completas ICU
 
-El CI Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) validó una segunda fuente de candidatos sobre los mismos 412 documentos. La v5 conserva el canal v4 de n-gramas y añade, por separado, segmentos `word-like` completos de `Intl.Segmenter` que quedan íntegramente dentro de un tramo no resuelto.
+El CI Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) validó una segunda fuente de candidatos sobre los mismos 412 documentos. La v5 validó inicialmente 412 documentos (referencia anterior a DATA-107). La rama DATA-109 amplía a 415 (zh 283, ja 66, th 66) y reejecuta el minero. La v5 conserva el canal v4 de n-gramas y añade, por separado, segmentos `word-like` completos de `Intl.Segmenter` que quedan íntegramente dentro de un tramo no resuelto.
 
 Los dos canales aplican la misma separación SHA-256 por documento y los mismos mínimos de recurrencia: al menos 3 documentos/6 apariciones en train y 2 documentos/2 apariciones en holdout. Los segmentos completos no se combinan ni se cortan; las palabras chinas de dos grafemas pueden participar, mientras que tailandés conserva un mínimo de cuatro grafemas. El máximo de longitud de segmento ICU es 24 grafemas. Ningún candidato se añade automáticamente al léxico.
 

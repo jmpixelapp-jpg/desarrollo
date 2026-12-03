@@ -64,10 +64,10 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   skip: !existsSync(REAL_CJK_ROOT)
 }, async t => {
   const report = await auditCjkResidualPatterns({ writeReport: false });
-  assert.equal(report.cjkDocumentCount, 415);
-  assert.equal(report.languages.find(item => item.language === "zh").documents, 283);
-  assert.equal(report.languages.find(item => item.language === "ja").documents, 66);
-  assert.equal(report.languages.find(item => item.language === "th").documents, 66);
+  assert.equal(report.cjkDocumentCount, 428);
+  assert.equal(report.languages.find(item => item.language === "zh").documents, 292);
+  assert.equal(report.languages.find(item => item.language === "ja").documents, 68);
+  assert.equal(report.languages.find(item => item.language === "th").documents, 68);
   assert.ok(report.languages.every(item => item.partialDocuments === 0));
   assert.ok(report.languages.every(item => item.sourceOffsets.mismatches === 0));
   assert.ok(report.languages.every(item => item.unresolvedRuns > 0));

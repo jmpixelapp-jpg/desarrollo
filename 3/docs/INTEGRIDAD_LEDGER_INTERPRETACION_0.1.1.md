@@ -54,3 +54,7 @@ Se añaden pruebas sintéticas para recibos válidos, spans fuera del contexto, 
 El informe de progreso conserva ahora, por tarea, cada `annotationId`, la referencia del anotador y el span UTF-16 presentado. Los recibos se ordenan por `annotationId` para que la salida sea determinista. Esto permite rastrear la evidencia presentada en revisiones posteriores sin volver a reconstruirla a partir de contadores agregados.
 
 La conservación del recibo no implica aceptación, independencia entre anotadores, validez semántica ni adjudicación. El estado sigue siendo `evidence-submitted-awaiting-review` hasta que un proceso humano independiente registre una decisión.
+
+### Precisión de offsets
+
+Tanto el span de contexto de la tarea como cada evidencia recibida deben usar offsets UTF-16 enteros seguros, con inicio no negativo, final posterior al inicio y longitud idéntica a la cantidad de unidades UTF-16 del fragmento. Se rechazan offsets fraccionarios y contextos cuyo span no corresponda a la longitud del excerpt. Las pruebas cubren ambos casos.

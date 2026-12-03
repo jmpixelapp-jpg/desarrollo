@@ -101,8 +101,9 @@ test("preserves context-sensitive connective alternatives across five languages"
  ];
  for(const [language,text,cue,kinds] of cases){
   const s={...snap(text),language};
-  const firstEnd=s.text.indexOf(" ");
-  const lastStart=s.text.lastIndexOf(" ")+1;
+  const firstEnd=Math.max(1,s.text.indexOf(" "));
+  const lastSpace=s.text.lastIndexOf(" ");
+  const lastStart=lastSpace>=0?lastSpace+1:s.text.length-1;
   const fs=[
    {annotationId:"a",propositionId:"p1",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,0,firstEnd),participants:[],annotationOrigin:"synthetic-test"},
    {annotationId:"b",propositionId:"p2",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,lastStart,s.text.length),participants:[],annotationOrigin:"synthetic-test"}

@@ -13,6 +13,9 @@ import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRela
 import { linkNarrativeEventEntities, type NarrativeEventEntityMention, type NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
 import { buildNarrativeEventContextGraph, type NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
 import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridgeReport } from "./multilingual-causal-fragment-bridge.js";
+import { proposeNarrativeDialogueSpeakers, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
+import { compareDialogueSpeakerWithPronounCandidates, type NarrativeDialogueReferenceContextReport } from "./narrative-dialogue-reference-context.js";
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -38,6 +41,8 @@ export interface EventLikeSentenceCandidate {
 export interface MultilingualDocumentUnderstandingOptions {
   /** Menciones ya identificadas por el productor upstream; no se descubren ni fusionan aquí. */
   readonly entityMentions?: readonly NarrativeEventEntityMention[];
+  /** Antecedentes de pronombres ya adaptados desde Área 2; nunca se resuelven aquí. */
+  readonly pronounAntecedents?: readonly NarrativePronounReference[];
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -66,6 +71,8 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
+  readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
+  readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -88,6 +95,8 @@ export interface MultilingualDocumentUnderstandingReport {
     temporalRelationCandidates: number;
     causalFragmentCandidates: number;
     eventEntityLinks: number;
+    dialogueSpeakerCandidates: number;
+    dialoguePronounContextMatches: number;
     eventLikeSentences: number;
     integrityFindings: number;
   }>;
@@ -236,6 +245,10 @@ export function understandMultilingualDocument(
     sentenceUnits
   });
   const pronounReferences = scanMultilingualPronounReferenceCandidates(snapshot, sentenceUnits);
+  const pronounAntecedents = options.pronounAntecedents ?? [];
+  if (!Array.isArray(pronounAntecedents) || pronounAntecedents.length > 5_000) {
+    throw new RangeError("pronounAntecedents debe contener hasta 5.000 referencias upstream.");
+  }
   const narrativeSignals = analyzeNarrativeSignals({
     requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision,
     snapshot
@@ -248,6 +261,21 @@ export function understandMultilingualDocument(
     entityLinks: eventEntityLinks
   });
   const causalFragments = bridgeMultilingualCausalFragments(snapshot);
+  const dialogueSpeakers = proposeNarrativeDialogueSpeakers({
+    snapshot,
+    signalReport: narrativeSignals,
+    entityMentions: entityMentions.map(mention => ({
+      entityId: mention.entityId,
+      entityKind: mention.entityKind,
+      status: mention.status,
+      evidence: mention.evidence
+    }))
+  });
+  const dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
+    snapshot,
+    references: pronounAntecedents,
+    speakerReport: dialogueSpeakers
+  });
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -301,6 +329,8 @@ export function understandMultilingualDocument(
     eventEntityLinks,
     eventContextGraph,
     causalFragments,
+    dialogueSpeakers,
+    dialogueReferenceContext,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -323,6 +353,8 @@ export function understandMultilingualDocument(
       temporalRelationCandidates: temporalRelations.relations.length,
       causalFragmentCandidates: causalFragments.candidates.length,
       eventEntityLinks: eventEntityLinks.links.length,
+      dialogueSpeakerCandidates: dialogueSpeakers.candidateCount,
+      dialoguePronounContextMatches: dialogueReferenceContext.matchedReferenceCount,
       eventLikeSentences: eventLikeSentences.length,
       integrityFindings: integrityResult.data.findings.length
     }),

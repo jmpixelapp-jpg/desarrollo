@@ -269,9 +269,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-106 / CJK v3 / Common Voice v27
 
-- DATA-106: 97 escritos, 30 base + 67 regionales; 46.337 codepoints. Preflight estructural aprobado; adquisición CI pendiente.
+- DATA-106: 97/97 adquiridos, 30 base + 67 regionales; deduplicados frente a 2.959 documentos previos; 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 sin resolver.
 - Datos: `data/original-written-soundscape-supplement-30/`; preparador `prepare:original-soundscape-supplement-97`.
-- CJK: DATA-106 amplía el minero a 425 documentos (zh 291, ja 67, th 67); ranking v3 con contexto y holdout, sin auto-inserción.
+- CJK: DATA-106 amplía el minero validado a 425 documentos (zh 291, ja 67, th 67); ranking v3 con contexto y holdout, sin auto-inserción.
 - Common Voice: 27/30 idiomas base / 29 locales verificados en catálogo; 0 archivos/filas importadas. Auditor `audit:common-voice-v27-catalog`; importador `prepare:common-voice-validated-sentences-30`.
-- Estado: integrar PR tras comprobar 97/97 adquisición y todas las suites CI. Inventario propio solo actualizar después de adquisición exitosa.
+- CI: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 2→3 16/16 y transversal 1→2→3 success. Inventario: 3.056 escritos acumulados (1.940 DATA-30 + 1.116 suplementos). Inventario propio solo actualizar después de adquisición exitosa.
 

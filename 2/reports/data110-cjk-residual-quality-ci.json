@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-CJK-RESIDUAL-QUALITY-CI",
+  "createdOn": "2026-12-03",
+  "validatedHead": "400be9ab6705f8ec91c3585e29fdd2076ca20f35",
+  "workflowRunId": 47148550607,
+  "status": "passed",
+  "inventory": {
+    "sourceDocuments": 418,
+    "languages": [
+      {
+        "language": "zh",
+        "documents": 284,
+        "trainDocuments": 234,
+        "holdoutDocuments": 50,
+        "unresolvedRuns": 5082,
+        "unresolvedGraphemes": 26398,
+        "unresolvedPer1000Graphemes": 719.04,
+        "icuUncoveredRuns": 0
+      },
+      {
+        "language": "ja",
+        "documents": 67,
+        "trainDocuments": 58,
+        "holdoutDocuments": 9,
+        "unresolvedRuns": 2482,
+        "unresolvedGraphemes": 6978,
+        "unresolvedPer1000Graphemes": 613.72,
+        "icuUncoveredRuns": 0
+      },
+      {
+        "language": "th",
+        "documents": 67,
+        "trainDocuments": 47,
+        "holdoutDocuments": 20,
+        "unresolvedRuns": 1479,
+        "unresolvedGraphemes": 13648,
+        "unresolvedPer1000Graphemes": 773.13,
+        "icuUncoveredRuns": 0
+      }
+    ],
+    "totalUnresolvedRuns": 9043,
+    "totalUnresolvedGraphemes": 47024,
+    "sourceOffsetMismatches": 0
+  },
+  "candidatesByIndependentChannel": {
+    "exactBoundaryNgram": {
+      "zh": 3,
+      "ja": 12,
+      "th": 32,
+      "total": 47
+    },
+    "icuWholeWord": {
+      "zh": 148,
+      "ja": 12,
+      "th": 25,
+      "total": 185
+    },
+    "countsAreNotUniqueAcrossChannels": true
+  },
+  "policy": {
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true,
+    "candidateSource": "project-authored AI-assisted corpus; not human-certified",
+    "phase2Interpretation": "blocked",
+    "approvedLexiconInsertions": 0,
+    "gateEffect": "none",
+    "interpretation": "not-started"
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourcePassagesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "hashesIncluded": false
+  },
+  "caveats": [
+    "Unresolved graphemes are segmentation signals, not proven linguistic errors.",
+    "ICU coverage does not certify morphological boundaries or native-language correctness.",
+    "Candidate counts are independent channel counts and must not be summed as unique words."
+  ],
+  "reviewQueueGeneration": {
+    "status": "passed",
+    "uniqueCandidates": 194,
+    "crossChannelOverlaps": 38,
+    "automaticLexiconInsertion": false,
+    "approvedLexiconInsertions": 0,
+    "reviewStatus": "pending-native-linguistic-review"
+  },
+  "ciEvidence": {
+    "area2To3": {
+      "runId": 47145556109,
+      "result": "success",
+      "area2Tests": {
+        "passed": 1144,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "crossArea": {
+      "runId": 47145556070,
+      "result": "success",
+      "area1Tests": {
+        "passed": 1950,
+        "failed": 0
+      },
+      "area2Tests": {
+        "passed": 1144,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 23,
+        "failed": 0
+      }
+    }
+  }
+}

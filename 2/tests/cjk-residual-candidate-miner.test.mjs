@@ -61,7 +61,7 @@ test("conserva offsets UTF-16 exactos para cada candidato alineado con límites 
  assert.ok(spans.every(item=>text.slice(item.start,item.end)===item.surface));
  const jaText="図書館の保管担当者は資料を整理して日付を記入する。";
  const ja=buildCjkWordBoundaryCandidateSpans("ja",jaText);
- assert.ok(ja.some(item=>item.surface==="担当者"&&item.start===4&&item.end===9));
+ assert.ok(ja.some(item=>item.surface==="担当者"&&item.start===6&&item.end===9));
 });
 test("solo admite superficies CJK alineadas con límites de palabra del texto de origen",()=>{
  const zh=buildCjkWordBoundaryCandidates("zh","志愿者在图书馆整理资料，下一位工作人员负责保管。");

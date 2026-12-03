@@ -11,6 +11,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE=dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_EXTERNAL_REGISTRY=resolve(HERE,"../data/external-training-sources/registry.json");
 export const DEFAULT_EXTERNAL_COVERAGE_REPORT=resolve(HERE,"../reports/external-training-coverage-readiness.json");
+export const DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT=resolve(HERE,"../reports/tatoeba-cc0-language-distribution-2026-12-03.json");
 
 function fail(message){throw new Error("Auditor de cobertura externa: "+message);}
 function isPlainRecord(value){return typeof value==="object"&&value!==null&&!Array.isArray(value);}
@@ -47,7 +48,117 @@ function partitionLanguageCoverage(receipt,expectedLanguages,label){
  if(receipt.acceptedLanguageCount!==trained.length+low.length)fail(label+" acceptedLanguageCount no coincide con los idiomas con frases.");
  return {trained,lowVolume:low,absent};
 }
-function verifyTatoeba(source,expectedLanguages){
+async function readTatoebaLanguageDistribution(path){
+ const info=await lstat(path);
+ if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>256*1024)
+  fail("el recibo agregado de distribución Tatoeba debe ser un archivo regular de hasta 256 KiB.");
+ const bytes=await readFile(path);
+ let content;
+ try{content=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("el recibo de distribución Tatoeba no es UTF-8 válido.");}
+ if(content.startsWith("\uFEFF"))fail("el recibo de distribución Tatoeba no admite BOM.");
+ let report;
+ try{report=JSON.parse(content);}catch{fail("el recibo de distribución Tatoeba no contiene JSON válido.");}
+ if(!isPlainRecord(report)||report.schemaVersion!=="1.0.0"||
+    report.reportId!=="AREA2-TATOEBA-CC0-LANGUAGE-DISTRIBUTION"||
+    report.datasetId!=="tatoeba-cc0"||report.datasetVersion!=="2026-12-03"||
+    report.workflowRunId!==47043436964||report.sourceExport!=="sentences_CC0.csv"||
+    report.license!=="CC0-1.0"||!isPlainRecord(report.acceptedSentencesByBaseLanguage)||
+    !isPlainRecord(report.holdoutEvaluation)||report.holdoutEvaluation.status!=="evaluated-provisional"||
+    report.provenance?.externalCorpusMergedIntoDATA30!==false||
+    report.provenance?.productRuntimeEnabled!==false||
+    report.privacy?.sourceTextIncluded!==false||
+    report.privacy?.sourceSentenceIdsIncluded!==false||
+    report.privacy?.sourceSha256Included!==false)
+  fail("el recibo agregado Tatoeba no cumple el esquema CC0/provisional esperado.");
+ return report;
+}
+function verifyTatoebaDistribution(report,receipt,coverage,expectedLanguages){
+ const counts=report.acceptedSentencesByBaseLanguage;
+ const keys=Object.keys(counts).sort();
+ const allowed=new Set(expectedLanguages);
+ if(keys.some(language=>!allowed.has(language))||
+    keys.length!==receipt.acceptedLanguageCount||
+    Object.values(counts).some(value=>!Number.isSafeInteger(value)||value<=0)||
+    Object.values(counts).reduce((sum,value)=>sum+value,0)!==receipt.acceptedDocuments||
+    report.acceptedDocuments!==receipt.acceptedDocuments||
+    report.rejectedDocuments!==475361||
+    report.duplicateTexts!==0||
+    report.languageCount!==receipt.acceptedLanguageCount||
+    report.sourceBytes!==41873338)
+  fail("los recuentos Tatoeba por idioma no coinciden con el recibo de importación.");
+ const trained=[...report.trainedBaseLanguages].sort();
+ const low=[...report.lowVolumeBaseLanguages].sort();
+ const absent=[...report.absentBaseLanguages].sort();
+ if(JSON.stringify(trained)!==JSON.stringify(coverage.trained)||
+    JSON.stringify(low)!==JSON.stringify(coverage.lowVolume)||
+    JSON.stringify(absent)!==JSON.stringify(coverage.absent)||
+    keys.length!==trained.length+low.length||
+    expectedLanguages.filter(language=>!Object.hasOwn(counts,language)).sort().join("|")!==absent.join("|"))
+  fail("las categorías por volumen Tatoeba no coinciden con los idiomas que tienen frases.");
+ const holdout=report.holdoutEvaluation;
+ const overall=holdout.overall;
+ if(holdout.partition!=="deterministic-10-percent-holdout"||
+    holdout.comparisonLanguageCount!==trained.length||
+    !Number.isSafeInteger(holdout.eligibleHoldoutDocuments)||
+    !Number.isSafeInteger(overall.evaluatedDocuments)||
+    !Number.isSafeInteger(overall.correctTop1)||
+    !Number.isFinite(overall.top1Accuracy)||overall.top1Accuracy<0||overall.top1Accuracy>1||
+    !Number.isFinite(overall.macroAverageTop1Accuracy)||overall.macroAverageTop1Accuracy<0||
+    overall.macroAverageTop1Accuracy>1||
+    !isPlainRecord(holdout.byLanguage))
+  fail("la evaluación holdout de Tatoeba no cumple el esquema provisional esperado.");
+ const evaluated=[];
+ for(const language of trained){
+  const item=holdout.byLanguage[language];
+  if(!isPlainRecord(item)||item.status!=="evaluated-provisional"||
+     !Number.isSafeInteger(item.holdoutDocuments)||!Number.isSafeInteger(item.scoredDocuments)||
+     item.scoredDocuments<1||!Number.isSafeInteger(item.correctTop1)||
+     item.correctTop1<0||item.correctTop1>item.scoredDocuments||
+     !Number.isFinite(item.top1Accuracy)||item.top1Accuracy<0||item.top1Accuracy>1)
+   fail("falta la evaluación holdout válida para "+language+".");
+  evaluated.push(item);
+ }
+ const scored=evaluated.reduce((sum,item)=>sum+item.scoredDocuments,0);
+ const correct=evaluated.reduce((sum,item)=>sum+item.correctTop1,0);
+ if(scored!==overall.evaluatedDocuments||correct!==overall.correctTop1||
+    Number((correct/scored).toFixed(6))!==overall.top1Accuracy)
+  fail("las métricas holdout por idioma no suman al resultado global.");
+ return {
+  sentencesByBaseLanguage:Object.fromEntries(expectedLanguages.map(language=>[language,counts[language]??0])),
+  acceptedLanguageCount:keys.length,
+  trainedLanguageCount:trained.length,
+  lowVolumeLanguageCount:low.length,
+  absentLanguageCount:absent.length,
+  rejectedDocuments:report.rejectedDocuments,
+  duplicateTexts:report.duplicateTexts,
+  sourceBytes:report.sourceBytes,
+  modelEvaluation:{
+   modelType:"character-ngram-frequency-profile",
+   status:"evaluated-provisional",
+   partition:holdout.partition,
+   comparisonLanguageCount:holdout.comparisonLanguageCount,
+   eligibleHoldoutDocuments:holdout.eligibleHoldoutDocuments,
+   overall:{
+    evaluatedDocuments:overall.evaluatedDocuments,
+    correctTop1:overall.correctTop1,
+    top1Accuracy:overall.top1Accuracy,
+    macroAverageTop1Accuracy:overall.macroAverageTop1Accuracy,
+    meanScoreMargin:overall.meanScoreMargin,
+    meanMatchedNgramRatio:overall.meanMatchedNgramRatio
+   },
+   byLanguage:Object.fromEntries(trained.map(language=>[language,{
+    scoredDocuments:holdout.byLanguage[language].scoredDocuments,
+    correctTop1:holdout.byLanguage[language].correctTop1,
+    top1Accuracy:holdout.byLanguage[language].top1Accuracy
+   }]))
+  },
+  sourceReportId:report.reportId,
+  sourceWorkflowRunId:report.workflowRunId,
+  provisionalOnly:true
+ };
+}
+
+function verifyTatoeba(source,expectedLanguages,distributionReport){
  if(source.license!=="CC0-1.0"||!Array.isArray(source.fields)||
     source.fields.join("|")!=="sentence id|ISO 639-3 language code|sentence text|last modified date"||
     !Array.isArray(source.restrictions)||!source.restrictions.some(value=>String(value).includes("CC0-only"))) {
@@ -60,6 +171,7 @@ function verifyTatoeba(source,expectedLanguages){
     !Number.isSafeInteger(receipt.workflowRunId)||receipt.workflowRunId<1||
     receipt.data30InventoryEffect!=="none")fail("el recibo Tatoeba carece de evidencia de importación verificable.");
  const coverage=partitionLanguageCoverage(receipt,expectedLanguages,"Tatoeba CC0");
+ const distribution=verifyTatoebaDistribution(distributionReport,receipt,coverage,expectedLanguages);
  return {
   datasetId:source.datasetId,datasetVersion:receipt.datasetVersion,
   license:source.license,acceptedDocuments:receipt.acceptedDocuments,
@@ -69,6 +181,7 @@ function verifyTatoeba(source,expectedLanguages){
   lowVolumeBaseLanguages:coverage.lowVolume,lowVolumeLanguageCount:coverage.lowVolume.length,
   absentBaseLanguages:coverage.absent,absentLanguageCount:coverage.absent.length,
   importWorkflowRunId:receipt.workflowRunId,
+  ...distribution,
   trainingStatus:"provisional-only",
   data30InventoryEffect:"none",
   productCorpusEffect:"none"
@@ -122,6 +235,7 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
 
 export async function auditExternalTrainingCoverage({
  registryPath=DEFAULT_EXTERNAL_REGISTRY,
+ tatoebaDistributionReportPath=DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT,
  reportPath=DEFAULT_EXTERNAL_COVERAGE_REPORT,
  writeReport=false,
  catalog=null
@@ -131,11 +245,12 @@ export async function auditExternalTrainingCoverage({
  const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
  if(expectedLanguages.length!==30||targetTags.length!==97)fail("el catálogo debe ser 30/97.");
  const registry=await readRegistry(resolve(registryPath));
+ const tatoebaDistributionReport=await readTatoebaLanguageDistribution(resolve(tatoebaDistributionReportPath));
  const byId=new Map(registry.sources.map(source=>[source.datasetId,source]));
  if(byId.size!==registry.sources.length)fail("el registro contiene datasetId duplicados.");
  const tatoeba=byId.get("tatoeba-cc0"),commonVoice=byId.get("mozilla-common-voice");
  if(!tatoeba||!commonVoice)fail("faltan las fuentes aprobadas Tatoeba CC0 o Mozilla Common Voice.");
- const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages);
+ const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages,tatoebaDistributionReport);
  const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags);
  const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments;
  const commonVoiceComplete=commonVoiceCoverage.importStatus==="imported"&&

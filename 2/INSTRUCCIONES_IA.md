@@ -1,16 +1,37 @@
-# PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
-## Resultado parcial medido de DATA-105 — 3 de diciembre de 2026
+# PRIORIDAD ACTIVA — DATA-105 / adquisición medida en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-El test dedicado del lote pasó en CI #47051966096: 97/97 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, deduplicación frente a 2.862 documentos. Métricas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). El test de minería ampliada también pasó con 412 documentos CJK (282 zh, 65 ja, 65 th). La suite general de Área 2 tuvo una única aserción obsoleta que esperaba 399; se corrigió. Después pasaron 1.110/1.110 pruebas de Área 2, 2.303/2.303 de Área 3 y 16/16 de integración 2→3; el workflow transversal 1→2→3 también concluyó success. Las actualizaciones finales de informe/inventario están en rerun.
+## Estado confirmado de DATA-105
 
+DATA-105 incorpora 97 relatos originales asistidos por IA, uno por tag del catálogo (30 idiomas base + 67 variantes regionales). El lote atraviesa el preparador real y `acquireSourceText`; se mantiene separado de DATA-30, de corpus externos, de QA y del producto.
 
-La rama de trabajo añade DATA-105: 97 relatos originales asistidos por IA de historia oral comunitaria, uno por cada tag base/regional. El JSONL, registry, preparador y pruebas están creados. El comando es `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+- **Adquisición:** 97/97 completos, 0 parciales, 0 discrepancias de script/escritura y 0 de dirección.
+- **Unicidad y deduplicación:** 97 IDs de documento, 97 IDs de fuente y 97 textos únicos; deduplicación exacta frente a 2.862 documentos previos.
+- **Contenido:** 97 escritos de tres párrafos; 55.740 puntos de código, 53.271 grafemas y 18.228 unidades de texto.
+- **Residuos:** 2.274 grafemas no resueltos: zh 1.366, ja 340 y th 568. Son señales de segmentación; no prueban comprensión ni deben forzarse a un léxico.
+- **Minería CJK:** 412 documentos (zh 282, ja 65, th 65), partición documental train/holdout, sin inserción automática; revisión humana requerida.
+- **Comando reproducible:** `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
 
-**Estado honesto:** la cobertura declarativa del lote es 97 tags (30 base + 67 regionales), pero la adquisición completa, deduplicación frente a DATA-30/DATA-92–104 y ejecución del minero CJK están pendientes de validar en CI. No publicar métricas, 97/97 completo ni afirmaciones de finalización hasta leer el log de pruebas. DATA-105 no se incorpora a DATA-30 ni a gold; autoría asistida por IA, no escritura humana certificada.
+## Evidencia CI — distinguir intento fallido de reruns verdes
 
-El minero CJK se amplió para leer DATA-105. Baseline anterior DATA-103/104: 399 documentos (273 zh, 63 ja, 63 th). Con DATA-105 se esperan 412 documentos (282 zh, 65 ja, 65 th); es una expectativa de test, no resultado hasta CI.
+- **Run inicial #47051966096:** conclusión global `failure` en el paso `Run Folder 2 unit suite`. Los checks específicos de DATA-105 y la minería CJK informaron sus resultados, pero el workflow completo no fue verde: la suite conservaba una expectativa histórica de 399 documentos CJK.
+- **Corrección y rerun #47052287520:** `success`; Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 2→3 16/16.
+- **Integración transversal #47052287547:** `success`.
+- **Confirmación posterior del commit DATA-105 #c6eaa6d:** Área 2→3 #47052547768 y transversal #47052547685, ambos `success`.
+- **Última integración de main comprobada en esta reconciliación:** #47057301468, `success`, sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; incluyó typecheck/build de Área 2, auditoría de paquetes de 30 idiomas, verificación de muestras base, ingesta local, suite de Área 2, QA y contratos entre áreas. No atribuir ese resultado a commits posteriores de main sin leer sus propios runs.
 
-Mantener como frentes paralelos: (1) adquisición propia por tag, (2) minería/segmentación CJK sin inserción automática, (3) intake Common Voice CC0 solamente tras recibir paquetes oficiales locales y medir realmente los tags. Common Voice importado en Área 2 sigue sin evidencia; no declarar filas ni perfiles entrenados.
+## Frentes paralelos y bloqueos reales
+
+1. **CJK:** conservar los 2.274 residuos y la separación train/holdout; revisar candidatos manualmente. No insertar palabras automáticamente.
+2. **Common Voice v27:** la PR #97 solo aporta preflight del catálogo (27/30 idiomas base y 29 locales); declara 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. No llamar a esto adquisición de Common Voice.
+3. **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares entrenados; fuente externa privada de entrenamiento, fuera de DATA-30 y del producto.
+
+## Procedencia y orden obligatorio
+
+DATA-105 y los suplementos originales son escritura del proyecto asistida por IA, no escritura humana certificada, no gold y no dialecto revisado por hablantes nativos. La cobertura de adquisición acredita el recorrido técnico, no calidad semántica. Mantener primero adquisición/preparación medible de los 30 idiomas y 97 tags; no adelantar desarrollo de interpretación narrativa ni modificar áreas 1/3 desde esta tarea.
+
+**Cierre de hoy (3 de diciembre de 2026):** integrar solo cambios seguros y comprobados en `2/`; enumerar los resultados por idioma/tag y declarar expresamente cualquier criterio aún pendiente. Está prohibido marcar 100 % o fase terminada sin evidencia.
+ 
+---
 
 # CONTINUIDAD ACTIVA — DATA-103 / DATA-104 / DATA-78.4 (3 de diciembre de 2026)
 
@@ -18,7 +39,7 @@ PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
 Prioridad propietaria: adquisición ejecutable de escritos en 30 idiomas y 97 tags dentro de 2/. No adelantar interpretación narrativa ni modificar otras áreas.
 
 - DATA-103: 30 escritos originales base, 30/30 completos, 0 parciales, 0 mismatch; Área 2 1.104/1.104 y Área 2→3 16/16 en CI #47047072306. Métricas: 21.026 codepoints, 20.077 grafemas, 7.058 unidades, 741 grafemas no resueltos (zh 178, ja 184, th 379).
-- DATA-104: 67 escritos regionales, uno por cada tag no base de los 97; preflight de contenido 67/67 únicos, tres párrafos, 246 codepoints mínimos por escrito. Preparador ejecuta acquireSourceText y deduplica DATA-30 / DATA-92–103. CI de adquisición y su test regional específico pendiente.
+- DATA-104: 67 escritos regionales, uno por cada tag no base. CI #47048865830 success: 67/67 completos, 0 parciales, 0 discrepancias y deduplicación frente a 2.795 documentos previos; 47.615 puntos de código, 45.643 grafemas y 16.025 unidades. Los residuos (2.072) se concentran en zh 1.546, ja 169 y th 357.
 - Minero CJK consume DATA-103 y DATA-104. CI #47048865830 procesó 399 documentos (273 zh, 63 ja, 63 th) con partición documental; 3/9/80 candidatos elegibles. Sin inserción automática al léxico; revisión manual requerida, especialmente para fragmentos tailandeses.
 - DATA-78.4: intake real Tatoeba CC0 con 86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama auxiliares entrenados. Precisión top-1 98,0827 % únicamente en 8.658 ejemplos holdout de esos cinco perfiles; no es exactitud del motor completo.
 

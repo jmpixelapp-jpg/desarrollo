@@ -201,7 +201,10 @@ test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG re
     text: record.text,
     sourceFormat: "txt"
   }));
-  const run = await runAcquisition(documents, { executionId: "data92-dag-97-documents" });
+  const run = await runAcquisition(documents, {
+    executionId: "data92-dag-97-documents",
+    budgetOverrides: { "source-surface-acquisition": { documents: 97 } }
+  });
   assert.equal(run.status, "complete");
   assert.deepEqual(run.stages.map(stage => [stage.moduleId, stage.status]), [
     ["source-surface-acquisition", "completed"]

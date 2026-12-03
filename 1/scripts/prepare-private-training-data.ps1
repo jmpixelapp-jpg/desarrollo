@@ -31,6 +31,49 @@ try {
         throw "No se encontró 1/package.json; ejecute este script desde una copia completa del repositorio."
     }
 
+    # Validate the private destination before npm installation or TSV import.
+    # The exact repository root is protected as well as every tracked subfolder.
+    $pathTrimChars = [char[]]@(
+        [System.IO.Path]::DirectorySeparatorChar,
+        [System.IO.Path]::AltDirectorySeparatorChar
+    )
+    $repositoryFullPath = [System.IO.Path]::GetFullPath($repositoryRoot)
+    $repositoryNormalized = $repositoryFullPath.TrimEnd($pathTrimChars)
+    $defaultPrivateRoot = [System.IO.Path]::GetFullPath(
+        (Join-Path $areaDirectory "data\external-corpus\acquired")
+    )
+    $privateNormalized = $defaultPrivateRoot.TrimEnd($pathTrimChars)
+
+    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+        $resolvedOutputRoot = $defaultPrivateRoot
+    }
+    else {
+        $resolvedOutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
+    }
+    $outputNormalized = $resolvedOutputRoot.TrimEnd($pathTrimChars)
+
+    $repositoryPrefix = $repositoryNormalized + [System.IO.Path]::DirectorySeparatorChar
+    $privatePrefix = $privateNormalized + [System.IO.Path]::DirectorySeparatorChar
+    $insideRepository = $outputNormalized.Equals(
+        $repositoryNormalized,
+        [System.StringComparison]::OrdinalIgnoreCase
+    ) -or $outputNormalized.StartsWith(
+        $repositoryPrefix,
+        [System.StringComparison]::OrdinalIgnoreCase
+    )
+    $insidePrivateRoot = $outputNormalized.Equals(
+        $privateNormalized,
+        [System.StringComparison]::OrdinalIgnoreCase
+    ) -or $outputNormalized.StartsWith(
+        $privatePrefix,
+        [System.StringComparison]::OrdinalIgnoreCase
+    )
+
+    if ($insideRepository -and -not $insidePrivateRoot) {
+        throw "OutputRoot dentro del repositorio debe permanecer bajo 1/data/external-corpus/acquired/ o fuera del repositorio."
+    }
+    $commonVoiceDirectory = Join-Path $resolvedOutputRoot "common-voice"
+
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
         throw "Node.js no está instalado o no está disponible en PATH."
     }
@@ -81,22 +124,6 @@ try {
     }
     if ($Resume -and $hasCommonVoiceInput) {
         throw "No combines -Resume con nuevas importaciones Common Voice. Importa una vez y después reanuda sin repetir las rutas TSV."
-    }
-
-    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
-        $commonVoiceDirectory = Join-Path $areaDirectory "data\external-corpus\acquired\common-voice"
-    }
-    else {
-        $resolvedOutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
-        $defaultPrivateRoot = [System.IO.Path]::GetFullPath((Join-Path $areaDirectory "data\external-corpus\acquired"))
-        $repositoryPrefix = $repositoryRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
-        $privatePrefix = $defaultPrivateRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
-        if ($resolvedOutputRoot.StartsWith($repositoryPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
-            -not $resolvedOutputRoot.StartsWith($privatePrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
-            $resolvedOutputRoot -ne $defaultPrivateRoot) {
-            throw "OutputRoot dentro del repositorio debe permanecer bajo 1/data/external-corpus/acquired/ o fuera del repositorio."
-        }
-        $commonVoiceDirectory = Join-Path $resolvedOutputRoot "common-voice"
     }
 
     function Import-CommonVoiceTrainPartition {
@@ -174,7 +201,7 @@ try {
     if ($Overwrite) { $pipelineArguments += "--overwrite" }
     if ($DryRun) { $pipelineArguments += "--dry-run" }
     if (-not [string]::IsNullOrWhiteSpace($OutputRoot)) {
-        $pipelineArguments += "--output-root=$OutputRoot"
+        $pipelineArguments += "--output-root=$resolvedOutputRoot"
     }
 
     if ($ReuseExistingTatoeba) {

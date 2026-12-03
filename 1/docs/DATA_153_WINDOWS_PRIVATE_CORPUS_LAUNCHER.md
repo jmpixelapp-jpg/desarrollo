@@ -94,3 +94,10 @@ El modo reutiliza el último resumen Tatoeba local, exige que el auditor lo conf
 
 
 Guía específica del modo de reuso con puertas de auditoría y sin red: [DATA-160](DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
+
+
+## Protección adicional de OutputRoot — DATA-168
+
+Se corrigió el lanzador PowerShell para validar la ruta de salida antes de ejecutar `npm install` o importar TSV Common Voice. La comprobación ahora considera también la raíz exacta del repositorio, no solo sus subcarpetas; la única ruta interna admitida sigue siendo `1/data/external-corpus/acquired/`. Las rutas personalizadas externas al repositorio siguen permitidas. El forwarding de `--output-root` usa la ruta absoluta ya validada.
+
+El workflow Windows añade una regresión con `-OutputRoot` igual a la raíz del repositorio y otra en una subcarpeta versionada. Ambas deben fallar antes de que el stub de npm reciba cualquier llamada. La suite JavaScript de preparación privada también verifica la raíz del repositorio y una subcarpeta no privada.

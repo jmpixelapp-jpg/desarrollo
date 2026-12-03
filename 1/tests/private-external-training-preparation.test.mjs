@@ -415,6 +415,8 @@ test("rechaza escribir dentro de cualquier carpeta versionada del repositorio", 
   const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const repositoryRoot = path.resolve(projectDirectory, "..");
   const trackedDirectories = [
+    repositoryRoot,
+    path.join(repositoryRoot, "unsafe-corpus-output"),
     path.join(projectDirectory, "data", "own-language-packs", "drafts"),
     path.join(repositoryRoot, "2", "data")
   ];

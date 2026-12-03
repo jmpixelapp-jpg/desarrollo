@@ -84,3 +84,12 @@ test("rejects evidence boundaries that split a UTF-16 surrogate pair",()=>{
  a.propositionEvidence=unicodeEvidence(1,2);
  assert.throws(()=>auditNarrativePropositionScopes({snapshots:[unicodeSnapshot],annotations:[a]}),/no coincide exactamente/);
 });
+
+
+test("orders scope findings by ordinal document and annotation identifiers",()=>{
+ const later={...snapshot,documentId:"ä-doc"};
+ const earlier={...snapshot,documentId:"z-doc"};
+ const make=(doc,id)=>{const a=annotation();a.annotationId=id;a.propositionEvidence={...a.propositionEvidence,documentId:doc.documentId};a.scopeEvidence={...a.scopeEvidence,documentId:doc.documentId};a.cues=a.cues.map(x=>({...x,evidence:{...x.evidence,documentId:doc.documentId}}));return a;};
+ const report=auditNarrativePropositionScopes({snapshots:[later,earlier],annotations:[make(later,"ä-id"),make(earlier,"z-id")]});
+ assert.deepEqual(report.findings.map(x=>x.documentId),["z-doc","ä-doc"]);
+});

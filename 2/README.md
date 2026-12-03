@@ -119,3 +119,6 @@ Se añadieron nueve escritos originales (3 `zh`, 3 `ja`, 3 `th`), cada uno de tr
 ## DATA-102 — diez escritos regionales CJK
 
 Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se redactó para su variante y tiene tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-regional-supplement`. Ficha: [DATA-102](docs/DATA_102_CJK_REGIONAL_VARIANT_SUPPLEMENT.md). La validación CI integrada incluye después la minería de residuos CJK.
+
+
+**DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).

@@ -31,18 +31,44 @@ function checkpointSignature(values:readonly string[]):string{return JSON.string
  * cambio real del personaje ni presupone identidad semántica de las etiquetas.
  */
 export function compareNarrativeCharacterTimelineLabels(input:{readonly evolution:NarrativeCrossDocumentCharacterEvolutionReport}):NarrativeCharacterTimelineComparisonReport{
- if(!input?.evolution||input.evolution.version!=="0.1.0"||!Array.isArray(input.evolution.groups))throw new TypeError("Se requiere un informe de evolución interdocumental compatible.");
+ if(!input?.evolution||input.evolution.version!=="0.1.0"||typeof input.evolution.projectId!=="string"||
+   !input.evolution.projectId.trim()||!Array.isArray(input.evolution.groups))
+  throw new TypeError("Se requiere un informe de evolución interdocumental compatible.");
  const buckets=new Map<string,{groupId:string;timelineId:string;kind:CrossDocumentCharacterFacet["kind"];facets:CrossDocumentCharacterFacet[]}>();
  let facetsWithoutTimelineId=0;
+ const documentKeys=new Set<string>();
+ const documentOrders=new Map<number,string>();
  for(const group of input.evolution.groups){
+  if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||!Array.isArray(group.documents))
+   throw new TypeError("Grupo de continuidad inválido.");
   for(const doc of group.documents){
+   if(!doc||typeof doc.documentId!=="string"||!doc.documentId.trim()||!Number.isSafeInteger(doc.revision)||doc.revision<0||
+     !Number.isSafeInteger(doc.documentOrder)||doc.documentOrder<0||!Array.isArray(doc.facets))
+    throw new RangeError("Checkpoint documental inválido.");
+   const documentKey=JSON.stringify([doc.documentId,doc.revision]);
+   const priorOrder=documentOrders.get(doc.documentOrder);
+   if(priorOrder!==undefined&&priorOrder!==documentKey)
+    throw new RangeError("El orden editorial debe ser único entre documentos.");
+   documentOrders.set(doc.documentOrder,documentKey);
+   const groupDocumentKey=JSON.stringify([group.continuityGroupId,doc.documentId,doc.revision]);
+   if(documentKeys.has(groupDocumentKey))throw new RangeError("Documento duplicado dentro del mismo grupo de continuidad.");
+   documentKeys.add(groupDocumentKey);
    for(const facet of doc.facets){
+    const e=facet?.evidence;
+    if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
+      !Array.isArray(facet.itemIds)||!facet.itemIds.every(id=>typeof id==="string"&&id.trim())||
+      !Array.isArray(facet.sourceCharacterIds)||!facet.sourceCharacterIds.every(id=>typeof id==="string"&&id.trim())||
+      typeof facet.classification!=="string"||
+      !["knowledge-observation","goal-decision-signal","action-review","character-impact"].includes(facet.kind)||
+      !["supported","ambiguous","review-required"].includes(facet.status))
+     throw new RangeError("La faceta no coincide con los metadatos de su checkpoint.");
+    if(!e||e.projectId!==input.evolution.projectId||e.documentId!==doc.documentId||e.revision!==doc.revision||
+      !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
+      typeof e.excerpt!=="string"||e.end-e.start!==e.excerpt.length)
+     throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");
     if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
-    if(facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
-      !Array.isArray(facet.itemIds)) throw new RangeError("La faceta no coincide con los metadatos de su checkpoint.");
-    if(!facet.evidence||facet.evidence.documentId!==doc.documentId||facet.evidence.revision!==doc.revision||
-      typeof facet.evidence.excerpt!=="string"||facet.evidence.end-facet.evidence.start!==facet.evidence.excerpt.length)
-      throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");
+    if(typeof facet.timelineId!=="string"||!facet.timelineId.trim())
+     throw new RangeError("timelineId debe ser una cadena no vacía.");
     const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.kind]);
     const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,kind:facet.kind,facets:[] as CrossDocumentCharacterFacet[]};
     bucket.facets.push(facet);buckets.set(key,bucket);

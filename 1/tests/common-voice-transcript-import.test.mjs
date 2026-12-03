@@ -1,4 +1,6 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
@@ -230,3 +232,28 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   }
 });
 
+
+
+test("el CLI de auditoría acepta una importación válida de un solo idioma con cobertura parcial", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-cli-audit-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [header, row("speaker-private", "clip-private.mp3", "Una frase sintética de fixture.")].join("\\n") + "\\n", "utf8");
+    await importCommonVoice(options);
+
+    const scriptPath = fileURLToPath(new URL("../scripts/audit-common-voice-corpus.mjs", import.meta.url));
+    const child = spawnSync(process.execPath, [scriptPath, "--input-dir=" + path.join(directory, "out")], {
+      encoding: "utf8",
+      timeout: 30000
+    });
+    assert.equal(child.error, undefined);
+    assert.equal(child.status, 0, child.stderr);
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.status, "pass-with-coverage-gaps");
+    assert.equal(report.totalRecords, 1);
+    assert.equal(report.languagesWithDataCount, 1);
+    assert.equal(report.issueCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

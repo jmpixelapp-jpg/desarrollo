@@ -119,3 +119,21 @@ test("does not split surrogate pairs when bounding context excerpts",()=>{
  assert.ok(!(end<snapshot.text.length&&/[\\uD800-\\uDBFF]/u.test(snapshot.text[end-1])));
  assert.ok(excerpt.length<=512);
 });
+
+
+test("keeps homographic noun uses as unresolved surface candidates",()=>{
+ const nounSnapshot=snap("en","The saw is sharp.");
+ const verbSnapshot=snap("en","I saw it yesterday.");
+ const nounReport=scanMultilingualVerbalFormCandidates(nounSnapshot);
+ const verbReport=scanMultilingualVerbalFormCandidates(verbSnapshot);
+ const nounCandidate=nounReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="saw");
+ const verbCandidate=verbReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="saw");
+ assert.ok(nounCandidate);
+ assert.ok(verbCandidate);
+ assert.equal(nounCandidate.formClass,"lexical-verb");
+ assert.equal(verbCandidate.formClass,"lexical-verb");
+ assert.equal(nounCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(verbCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(nounSnapshot.text.slice(nounCandidate.evidence.start,nounCandidate.evidence.end),nounCandidate.evidence.excerpt);
+ assert.equal(verbSnapshot.text.slice(verbCandidate.evidence.start,verbCandidate.evidence.end),verbCandidate.evidence.excerpt);
+});

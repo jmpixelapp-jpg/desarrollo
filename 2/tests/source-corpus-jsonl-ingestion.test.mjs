@@ -419,3 +419,13 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
     /maxPunctuationMarksPerDocument/
   );
 });
+
+
+test("rejects C1 Unicode control characters in source corpus metadata", () => {
+  const rows = validRows();
+  rows[0].sourceOwnerId = "owner\u0085invalid";
+  assert.throws(
+    () => ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),
+    /sourceOwnerId/u
+  );
+});

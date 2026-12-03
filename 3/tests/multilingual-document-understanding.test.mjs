@@ -190,7 +190,7 @@ test("keeps speaker attribution unresolved when the character mention is ambiguo
       evidence: {projectId:"p",documentId:"d",revision:7,start:0,end:3,excerpt:"Ana"}
     }]
   });
-  assert.equal(report.dialogueSpeakers.candidateCount, 1);
+  assert.equal(report.dialogueSpeakers.ambiguousCount, 1);
   assert.equal(report.dialogueSpeakers.candidates[0].status, "ambiguous");
   assert.equal(report.dialogueSpeakers.candidates[0].resolutionStatus, "not-confirmed");
 });

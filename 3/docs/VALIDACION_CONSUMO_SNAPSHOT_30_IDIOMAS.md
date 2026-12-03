@@ -110,3 +110,18 @@ Por tanto:
 - La prueba acoplada a `1/dist` ya no existe.
 
 **Lectura correcta:** el consumidor Área 3 y los puentes de integración actuales funcionan en este snapshot; la suite unitaria de Área 2 conserva un fallo de expectativa de versión. La adquisición real de Área 1 para los 30 idiomas no queda validada por la suite de Área 3.
+
+## E2E con escritos originales de DATA-30 — 2026-12-02
+
+La auditoría de main encontró un corpus de desarrollo sustancialmente ampliado en Área 2: AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS, registro schema 1.0.0, con **1.940 escritos únicos**, 20 por cada uno de los **97 tags** (600 documentos de tags base y 1.340 de variantes regionales). El registro declara explícitamente assistant-generated-original-project-writing, humanAuthored:false, goldStatus:not-gold y gateEffect:none. Es material original del proyecto útil para integración y regresión, no corpus humano adjudicado ni evidencia de Puerta A superada.
+
+Se añadió tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs. La prueba lee los shards declarados por el registro, selecciona un escrito base de cada uno de los 30 idiomas y ejecuta el recorrido real:
+
+1. Bytes UTF-8 → readTextDocument y segmentTextDocument de Área 1.
+2. buildCanonicalTextDocumentModel v1.0.0, exigiendo reconstrucción exacta y cero unidades sin cubrir.
+3. adaptCanonicalTextDocument de Área 2.
+4. resolveLiteraryDocumentSnapshots de Área 3, verificando proyecto, documento, revisión, código base, texto literal y longitud UTF-16.
+
+La prueba también comprueba que las muestras conservan su clasificación de origen asistido por IA y not-gold; no promueve sus contenidos a evidencia humana. Commit de prueba: 680577e166f0b7d8ee78d34fcc413ec726d99ffb.
+
+**Límites que permanecen:** esta integración consume un documento por cada código base (30/30), no certifica los 20 documentos de cada tag ni ejecuta los 67 tags regionales a través de Área 3. El snapshot local de Área 3 conserva un código base, no un languageTag BCP 47; no se debe descartar ni fingir la identidad regional. La prueba cubre TXT UTF-8 con idioma base suministrado, no detección automática, segmentación lingüística validada, formatos adicionales ni otras codificaciones. La evidencia de corpus del proyecto sigue separada de la revisión de derechos/procedencia y del gold humano. **Puerta A continúa ABIERTA; Fase B continúa BLOQUEADA.** CI de este nuevo test pendiente de ejecución sobre el HEAD que lo incorpora.

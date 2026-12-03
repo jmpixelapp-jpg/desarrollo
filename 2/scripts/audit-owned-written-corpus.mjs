@@ -120,7 +120,7 @@ async function readJsonl(filePath, dataRoot) {
       throw error;
     }
   });
-  return { records, byteLength: bytes.byteLength, relativePath };
+  return { records, byteLength: bytes.byteLength, relativePath, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
 function emptyLanguageMetric(language) {
@@ -208,7 +208,7 @@ export async function auditOwnedWrittenCorpus({
   for (const filePath of discovered.files) {
     const input = await readJsonl(filePath, discovered.root);
     totalBytes += input.byteLength;
-    fileSummaries.push({ path: input.relativePath, documents: input.records.length, bytes: input.byteLength });
+    fileSummaries.push({ path: input.relativePath, documents: input.records.length, bytes: input.byteLength, sha256: input.sha256 });
 
     for (const entry of input.records) {
       const record = entry.value;
@@ -367,6 +367,7 @@ export async function auditOwnedWrittenCorpus({
         .sort((a, b) => a.language.localeCompare(b.language)),
       byTag: [...tagMetrics.values()].sort((a, b) => a.tag.localeCompare(b.tag))
     } : null,
+    fileDigestAlgorithm: "SHA-256",
     files: fileSummaries.sort((a, b) => a.path.localeCompare(b.path)),
     provenance: {
       authorshipClass: PROVENANCE.authorshipClass,

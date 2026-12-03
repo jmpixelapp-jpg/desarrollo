@@ -72,7 +72,7 @@ const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSaf
 const validId = (v: unknown, max = 512): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
-  "Grafemas y palabras de chino, japonés y tailandés usan Intl.Segmenter/ICU-CLDR del runtime anfitrión.",
+  "El audit de fronteras de grafema, usado por todas las granularidades para proteger offsets UTF-16, depende de Intl.Segmenter/ICU-CLDR; zh, ja y th también usan ese runtime para resolver límites de palabra.",
   "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza análisis morfológico, lematización ni separación de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",

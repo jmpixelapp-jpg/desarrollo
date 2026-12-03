@@ -473,10 +473,12 @@ function parseArguments(argv){
  for(let index=0;index<argv.length;index+=1){
   const token=argv[index];
   if(token==="--no-report")options.writeReport=false;
-  else if(token==="--output"){
+  else if(token==="--output"||token==="--common-corpus-report"){
    const value=argv[index+1];
-   if(!value||value.startsWith("--"))throw new Error("Falta el valor para --output.");
-   options.reportPath=resolve(value);index+=1;
+   if(!value||value.startsWith("--"))throw new Error("Falta el valor para "+token+".");
+   if(token==="--output")options.reportPath=resolve(value);
+   else options.commonCorpusPreparationReportPath=resolve(value);
+   index+=1;
   }else if(token==="--help")options.help=true;
   else throw new Error("Opción no admitida: "+token);
  }
@@ -485,12 +487,12 @@ function parseArguments(argv){
 export async function runExternalTrainingCoverageCli(argv=process.argv.slice(2),io=process){
  const options=parseArguments(argv);
  if(options.help){
-  io.stdout.write("Auditor de cobertura externa — Área 2\nUso: node scripts/audit-external-training-coverage.mjs [--output PATH] [--no-report]\n");
+  io.stdout.write("Auditor de cobertura externa — Área 2\nUso: node scripts/audit-external-training-coverage.mjs [--common-corpus-report PATH] [--output PATH] [--no-report]\n");
   return 0;
  }
  const report=await auditExternalTrainingCoverage(options);
  io.stdout.write(JSON.stringify(report,null,2)+"\n");
- return report.summary.all30LanguageExternalCoverage?0:2;
+ return report.summary.all30LanguageExternalCoverage&&report.summary.all97TargetTagExternalCoverage?0:2;
 }
 const invokedPath=process.argv[1]?resolve(process.argv[1]):"";
 if(invokedPath===fileURLToPath(import.meta.url)){

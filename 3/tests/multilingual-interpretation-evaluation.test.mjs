@@ -422,3 +422,32 @@ test("accepts the same adjudicating reviewers regardless of reference order", ()
   });
   assert.equal(report.metrics[0].goldPositiveCount, 1);
 });
+
+test("rejects duplicate reviewer references inside an evaluation unit", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-duplicate-unit-reviewer")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [{
+      recordId: "es-duplicate-unit-reviewer", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending", goldAdjudicated: false
+    }]
+  }), /unidad de evaluación inválida/u);
+});
+
+test("rejects duplicate reviewer references inside a gold annotation", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-duplicate-gold-reviewer")],
+    goldAnnotations: [gold("gold-duplicate-reviewer", "es-duplicate-gold-reviewer", {
+      reviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-duplicate-gold-reviewer", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Gold inválido/u);
+});
+

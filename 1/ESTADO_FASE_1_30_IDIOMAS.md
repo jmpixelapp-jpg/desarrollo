@@ -354,3 +354,8 @@ El test público también procesa los separadores decimal/agrupación y terminad
 - Integración cruzada [#47126218115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126218115): success; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, contratos **23/23**.
 
 **Contadores honestos:** 30/30 idiomas ejecutados técnicamente en muestras/fixtures; 30/30 políticas numéricas/puntuación recorridas por la API pública; candidatos provisionales por bloque con abstención explícita. No equivale a aceptación gold, detección automática calibrada ni comprensión morfosintáctica completa. RUNTIME-30 permanece abierto para revisión lingüística humana, morfología/sintaxis más profundas, variantes regionales y paridad multiplataforma.
+
+
+## Advertencia de discrepancia provisional por bloque — motor 0.4.1
+
+Se añadió `provisional-language-candidate-differs-from-declared-locale:{blockId}:{candidate}` a `warnings` cuando un bloque supera el selector provisional y su candidato difiere del locale declarado. La nueva regresión usa un documento de dos párrafos español/inglés: exige candidato español e inglés por separado, una única advertencia para el párrafo inglés y conserva `language.tag = und` en ambas selecciones. La advertencia no reasigna idioma ni modifica texto.

@@ -521,6 +521,12 @@ test("RUNTIME-30 adds independent language clues for mixed-language paragraphs w
   assert.equal(result.languageEvidenceProfiles[1].selection.provisionalCandidate?.baseLanguage,"en");
   assert.equal(result.languageEvidenceProfiles[0].selection.language.tag,"und");
   assert.equal(result.languageEvidenceProfiles[1].selection.language.tag,"und");
+  const languageMismatchWarnings = result.warnings.filter(warning =>
+    warning.startsWith("provisional-language-candidate-differs-from-declared-locale:")
+  );
+  assert.equal(languageMismatchWarnings.length,1);
+  assert.ok(languageMismatchWarnings[0].endsWith(":en"));
+  assert.ok(languageMismatchWarnings[0].includes(result.languageEvidenceProfiles[1].nodeId));
 
   for (const profile of result.languageEvidenceProfiles) {
     for (const candidate of profile.evidence.candidates) {

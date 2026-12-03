@@ -214,3 +214,8 @@ La suite comprueba que los 30 idiomas devuelven candidato o abstención sin asig
 ### Límites que permanecen abiertos
 
 Estos resultados prueban ejecución técnica con fixtures y muestras sintéticas. No certifican calidad lingüística humana ni gold. La detección automática final del idioma sigue deshabilitada: la API solicita un tag explícito y muestra solo candidatos provisionales o abstenciones. Morfología completa, sintaxis general, dialectos/reglas de variantes, UBA visual y paridad de ICU/CLDR entre navegador, Windows, Android y Electron siguen siendo trabajo pendiente. No se debe declarar RUNTIME-30 gold/lingüísticamente cerrado por el solo hecho de que estas suites pasen.
+
+
+## Aviso de posible cambio de idioma por bloque — motor 0.4.1
+
+Cuando la selección provisional supera sus umbrales y el candidato difiere del tag declarado para el documento, el runtime añade una advertencia estructurada con el ID de bloque y el candidato. La advertencia es una pista para revisar texto multilingüe; no modifica el idioma declarado, no traduce ni altera el manuscrito y no se genera cuando el selector se abstiene.

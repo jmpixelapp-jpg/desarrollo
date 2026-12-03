@@ -438,6 +438,14 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     const languageSelection = selectProvisionalLanguageCandidate({
       evidenceResult: languageEvidence
     });
+    if (languageSelection.status === "candidate" &&
+        languageSelection.provisionalCandidate !== null &&
+        languageSelection.provisionalCandidate.baseLanguage !== languageResolution.baseLanguage) {
+      warnings.add(
+        "provisional-language-candidate-differs-from-declared-locale:" + node.id + ":" +
+        languageSelection.provisionalCandidate.baseLanguage
+      );
+    }
     languageEvidenceProfiles.push(Object.freeze({
       nodeId: node.id,
       kind: node.kind,

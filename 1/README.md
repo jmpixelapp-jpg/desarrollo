@@ -240,6 +240,11 @@ Se incorporaron 60 borradores originales asistidos por IA en 30/30 idiomas base:
 Se añadió una ejecución temporal auditada de Tatoeba con límite máximo de 4.000 registros por idioma (objetivo máximo teórico: 120.000). La puerta de CI exige 30 idiomas con datos, cero errores de adquisición/auditoría, coincidencia de recuentos y SHA-256 del manifiesto/lector. El paso usa exclusivamente `RUNNER_TEMP`; no guarda textos en Git ni artefactos y no entrena el modelo. Estado y evidencia: [ficha DATA-138](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Hasta que el workflow termine, los totales permanecen pendientes y no se cuentan como adquisición completada.
 
 
+## DATA-139 — perfil estadístico Unicode por idioma
+
+Se añadió `scripts/train-character-ngram-profiles.mjs`, que consume manifiestos externos auditados mediante el lector streaming y produce perfiles privados de n-gramas Unicode (órdenes 1–3), con claves SHA-256 y sin persistir transcripciones ni n-gramas literales. La normalización aplica NFC y minúsculas sensibles al locale del idioma (incluye pruebas para turco/azerí/griego). Es un baseline estadístico ortográfico, **no un LLM ni un modelo semántico**. Guía: [entrenamiento de perfiles Unicode](docs/CHARACTER_NGRAM_PROFILE_TRAINING.md). CI de esta corrección en curso; no contabilizar como modelo lingüístico neuronal ni comprensión.
+
+
 ## Preparación local privada de corpus externos
 
 Desde la raíz del repositorio, para adquirir y auditar datos externos de entrenamiento sin versionarlos:

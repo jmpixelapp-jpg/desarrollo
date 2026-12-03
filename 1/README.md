@@ -258,6 +258,10 @@ El importador ahora emite progreso seguro al terminar cada página (idioma, lice
 
 Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta, no por respuesta. El ensayo masivo usa 60.000 ms acumulados y 15.000 ms de timeout por petición. Si el proveedor sigue fallando, el circuito corta las consultas posteriores. Guía: [DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). CI de la nueva regresión pendiente.
 
+## DATA-145 — marcador de finalización segura
+
+Antes de producir el archivo final, el estado privado marca el idioma como `finalizing`; un checkpoint y un final simultáneos solo se reconcilian si el marcador existe y ambos snapshots coinciden campo por campo. Si no, la reanudación se bloquea antes de consultar la red. Guía: [DATA-145](docs/DATA_145_FINALIZATION_MARKER_RECOVERY.md). CI pendiente.
+
 ## DATA-144 — adquisición reanudable por checkpoints privados
 
 Cada página aceptada se conserva en un checkpoint JSONL privado y validado. Tras una interrupción, `--resume` continúa con los mismos idiomas/licencias/límites, revalida cada registro y evita duplicados; los checkpoints parciales bloquean auditoría y entrenamiento. Guía y comandos: [DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Versión actual: Área 1 **1.765/1.765 PASS**; integración cruzada de la última revisión aún pendiente. [Evidencia y comandos DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md).

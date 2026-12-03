@@ -167,6 +167,32 @@ test("procesa coincidencias tailandesas a través de grafemas con marcas combina
   assert.equal(result.unresolvedRuns.length, 0);
 });
 
+test("DATA-88 reconoce cinco candidatos tailandeses recurrentes sin perder offsets ni superficie", () => {
+  const text = "ตรวจเวลา บันทึกเอกสารข้อมูล";
+  const result = observeNarrativeTextUnits(snapshot("th", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [
+    "ตรวจ", "เวลา", "บันทึก", "เอกสาร", "ข้อมูล"
+  ]);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.ok(result.wordCandidates.every(unit =>
+    unit.basis === "internal-provisional-lexicon"));
+  for (const unit of result.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+});
+
+test("DATA-88 conserva un tramo tailandés desconocido entre candidatos reconocidos", () => {
+  const text = "ตรวจดาวใหม่เวลา";
+  const result = observeNarrativeTextUnits(snapshot("th", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "ตรวจ"],
+    ["unresolved-script-run", "ดาวใหม่"],
+    ["lexicon-word-candidate", "เวลา"]
+  ]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+});
+
 test("mantiene los marcadores tailandeses ๆ y ฯ unidos al tramo precedente", () => {
   const repeated = observeNarrativeTextUnits(snapshot("th", "แมวๆ"));
   assert.equal(repeated.units.length, 1);

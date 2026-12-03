@@ -20,7 +20,7 @@ async function readDataset(){
  const bytes=await readFile(DATA);let source;
  try{source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("UTF-8 inválido.");}
  if(source.startsWith("\uFEFF"))fail("BOM UTF-8 no permitido.");
- const lines=source.replace(/\\n+$/u,"").split("\\n");
+ const lines=source.replace(/\n+$/u,"").split("\n");
  if(!lines.length||lines.some(line=>!line.trim()))fail("línea JSONL vacía.");
  const records=lines.map((line,index)=>{try{return JSON.parse(line);}catch{fail("JSON inválido en línea "+(index+1));}});
  return {bytes,records};
@@ -47,7 +47,7 @@ export async function prepareOriginalCommunityServiceStories30({writeReport=true
  const expected=[...catalog.packages.keys()];
  const seenLanguages=new Set(),documentIds=new Set(),sourceIds=new Set(),textHashes=new Set();
  for(const record of records){
-  const language=record?.baseLanguage,paragraphs=typeof record?.text==="string"?record.text.split(/\\r?\\n\\s*\\r?\\n/u):[];
+  const language=record?.baseLanguage,paragraphs=typeof record?.text==="string"?record.text.split(/\r?\n\s*\r?\n/u):[];
   if(!expected.includes(language)||record.variantTag!==language)fail("idioma base no catalogado o tag incorrecto: "+String(language));
   if(seenLanguages.has(language))fail("idioma duplicado: "+language);
   seenLanguages.add(language);
@@ -56,7 +56,7 @@ export async function prepareOriginalCommunityServiceStories30({writeReport=true
      record.partition!=="development"||record.revision!==0||
      typeof record.text!=="string"||record.text.trim()!==record.text||
      Array.from(record.text).length<180||paragraphs.length!==3||
-     paragraphs.some(paragraph=>paragraph.split(/\\r?\\n/u).length!==1||Array.from(paragraph).length<35))
+     paragraphs.some(paragraph=>paragraph.split(/\r?\n/u).length!==1||Array.from(paragraph).length<35))
     fail("esquema, longitud o estructura de tres párrafos inválida para "+language);
   if(typeof record.documentId!=="string"||!record.documentId.trim()||documentIds.has(record.documentId)||
      typeof record.sourceId!=="string"||!record.sourceId.trim()||sourceIds.has(record.sourceId))

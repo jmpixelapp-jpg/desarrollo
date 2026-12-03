@@ -62,7 +62,8 @@ export function auditMultilingualPredicateFrames(input:{
   if(a.language!==s.language)throw new RangeError("El idioma anotado no coincide con el snapshot.");
   validateEvidence(a.propositionEvidence,s,"propositionEvidence");validateEvidence(a.predicateEvidence,s,"predicateEvidence");
   if(!contained(a.predicateEvidence,a.propositionEvidence))throw new RangeError("El predicado debe estar contenido en la evidencia de la proposición.");
-  const participantIds=new Set<string>();\n  const mapped=a.participants.map((p:PredicateParticipantAnnotation)=>{
+  const participantIds=new Set<string>();
+  const mapped=a.participants.map((p:PredicateParticipantAnnotation)=>{
    if(!p||!validId(p.participantId)||participantIds.has(p.participantId)||!["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(p.role)||
     !["expressed","not-expressed","unknown"].includes(p.expressionStatus)||
     (p.semanticLabel!==undefined&&(typeof p.semanticLabel!=="string"||!p.semanticLabel.trim()||p.semanticLabel.length>256)))

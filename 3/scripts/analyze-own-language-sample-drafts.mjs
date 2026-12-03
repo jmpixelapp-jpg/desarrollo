@@ -64,7 +64,7 @@ async function main() {
           limitations: report.limitations
         }; })()
       : {
-          status: "abstained-unsupported-language", supportedLanguages: ["en", "es", "pt"],
+          status: "abstained-unsupported-language", supportedLanguages: ["en", "es", "pt", "fr"],
           reason: "El intérprete proposicional actual no cubre este idioma; no se inventa una interpretación."
         };
     results.push({
@@ -108,6 +108,7 @@ async function main() {
       totalInterpretationFindings: results.reduce((sum, row) => sum + (row.interpretation.findings?.length ?? 0), 0),
       totalModalConstructions: results.reduce((sum, row) => sum + (row.interpretation.modalFindings?.length ?? 0), 0),
       totalPredicateCandidates: results.reduce((sum, row) => sum + (row.interpretation.predicateCandidates?.length ?? 0), 0),
+      totalDoSupportAuxiliaryCandidates: results.reduce((sum, row) => sum + (row.interpretation.counts?.doSupportAuxiliaryCandidates ?? 0), 0),
       surfaceAnalyzedSamples: results.filter(row => row.surface.letterCount > 0).length,
       candidateAnalysisSamples: results.filter(row => row.interpretation.status === "candidate-analysis-available").length,
       samplesWithPropositionCandidates: results.filter(row => (row.interpretation.counts?.propositionCandidates ?? 0) > 0).length,

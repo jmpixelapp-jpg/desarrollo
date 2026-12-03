@@ -56,7 +56,7 @@ La salida debe describirse como **perfil estadístico de caracteres entrenado**,
 
 ## CI — corrección de normalización locale-aware
 
-Commit de pruebas `b470421b6234648f1bac07069de01e1930874a8e`, workflow Área 1 [#47024593724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024593724): type-check/build, suite completa y auditorías de Área 1 finalizaron en `success`. La prueba añadida verifica I/İ en turco y azerí y sigma final griega. La integración cruzada para ese commit fue iniciada y aún no se declara aprobada en esta ficha mientras permanece en ejecución.
+Commit de pruebas `b470421b6234648f1bac07069de01e1930874a8e`, workflow Área 1 [#47024593724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024593724): type-check/build, suite completa y auditorías de Área 1 finalizaron en `success`. Las pruebas verifican I/İ en turco y azerí, sigma final griega y que los 30 locales objetivo pueden normalizarse en Node. La integración cruzada [#47024852920](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024852920) también terminó `success`.
 
 ## Privacidad, atribución y derechos
 

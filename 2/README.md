@@ -50,7 +50,6 @@
 - [DATA-128: snapshot CI de adquisición DATA-30 por idioma](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md)
 - [DATA-129: desglose CI DATA-30 de los 97 tags](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md#data-129--desglose-completo-por-los-97-tags)
 - [DATA-130: matriz de cobertura de fuentes por idioma y tag](docs/DATA_130_EXTERNAL_SOURCE_COVERAGE_MATRIX_30_97.md)
-- [DATA-131: auditoría de integridad literal de unidades y spans 30/97](docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md)
 - [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 
 ## DATA-114 — cola de revisión CJK por tag integrada

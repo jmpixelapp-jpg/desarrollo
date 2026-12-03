@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { prepareOriginalCommunityArchiveRestorationNotes30 } from "../scripts/prepare-original-community-archive-restoration-notes-30.mjs";
+
+test("DATA-136 adquiere 30 escritos originales, uno por cada idioma base, sin omisiones", async () => {
+  const report = await prepareOriginalCommunityArchiveRestorationNotes30({ writeReport: false });
+  assert.equal(report.datasetId, "AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30");
+  assert.equal(report.documentCount, 30);
+  assert.equal(report.representedLanguageCount, 30);
+  assert.equal(report.representedBaseTagCount, 30);
+  assert.deepEqual(report.missingLanguages, []);
+  assert.equal(report.uniqueDocumentIds, 30);
+  assert.equal(report.uniqueSourceIds, 30);
+  assert.equal(report.uniqueTexts, 30);
+  assert.equal(report.acquisition.completeDocuments, 30);
+  assert.equal(report.acquisition.partialDocuments, 0);
+  assert.equal(report.acquisition.byLanguage.length, 30);
+  assert.ok(report.acquisition.byLanguage.every(item => item.status === "complete"));
+  assert.ok(report.acquisition.byLanguage.every(item => item.codePoints > 0 && item.graphemes > 0));
+  assert.equal(report.provenance.humanAuthored, false);
+  assert.equal(report.provenance.goldStatus, "not-gold");
+  assert.equal(report.privacy.sourceTextIncluded, false);
+  assert.equal(report.privacy.sourceSurfacesIncluded, false);
+  assert.equal(report.mainData30Modified, false);
+  assert.equal(report.gateEffect, "none");
+  assert.equal(report.interpretation, "not-started");
+  const serialized = JSON.stringify(report);
+  assert.equal(serialized.includes("A2-DATA136-en-ARCHIVE-001"), false);
+  assert.equal(serialized.includes("When the town library reopened"), false);
+});

@@ -40,6 +40,7 @@
     "prepare:original-regional-variant-supplement-67": "npm run build && node scripts/prepare-original-regional-variant-supplement-67.mjs",
     "prepare:original-oral-history-supplement-97": "npm run build && node scripts/prepare-original-oral-history-supplement-97.mjs",
     "prepare:original-water-infrastructure-fieldnotes-30": "npm run build && node scripts/prepare-original-water-infrastructure-fieldnotes-30.mjs",
+    "prepare:original-community-archive-restoration-notes-30": "npm run build && node scripts/prepare-original-community-archive-restoration-notes-30.mjs",
     "audit:owned-written-corpus": "npm run build && node scripts/audit-owned-written-corpus.mjs",
     "audit:owned-written-corpus:acquire": "npm run build && node scripts/audit-owned-written-corpus.mjs --acquire",
     "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs",

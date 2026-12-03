@@ -153,3 +153,8 @@ Esta prueba usa fixtures sintéticos y no cambia la contabilidad de Common Voice
 Workflow dedicado Common Voice [#47053611697](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611697): **success**. Pasaron las 28 pruebas de importación, batch, manifiesto, privacidad y procedencia, así como las 7 pruebas de lector externo. La nueva prueba fuerza un TSV Urdu con cabecera incompleta después de una importación Tamil válida, confirma recibo parcial sin archivos Urdu incompletos y reejecuta con `--overwrite` después de reparar el TSV; el recibo final queda `acquired` con ambos idiomas.
 
 La suite general de Área 1 en [#47053611689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611689) también terminó **success**: build/type-check y **1.898/1.898 pruebas, 0 fallos**, benchmark aprobado. Son fixtures de integración y recuperación; no incrementan las descargas ni los registros reales de Common Voice.
+
+
+## Normalización de flags duplicados — 2026-12-03
+
+Los tres CLIs de Common Voice (importación individual, importación por lote y creación de manifiesto) ahora rechazan una segunda aparición de `--overwrite`, igual que ya rechazan opciones con valor duplicadas. El reemplazo debe ser una decisión explícita única, no una repetición accidental de flags. Cada CLI tiene una regresión específica para este caso.

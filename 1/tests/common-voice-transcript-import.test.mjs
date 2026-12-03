@@ -213,6 +213,16 @@ test("exige ID oficial del paquete para cualquier importación Common Voice indi
     "--license=CC0-1.0",
     "--dataset-id=invalid"
   ]), /Se requiere --dataset-id/u);
+  assert.throws(() => parseOptions([
+    "--input=/private/train.tsv",
+    "--language=es",
+    "--dataset-id=cmu5kitx700pemi073feoiqqu",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--overwrite",
+    "--overwrite"
+  ]), /Opción duplicada: --overwrite/u);
 });
 
 test("rechaza correos, URLs, controles y texto vacío antes de crear filas de entrenamiento", async () => {

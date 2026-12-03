@@ -140,6 +140,8 @@ test("valida argumentos, códigos repetidos y reemplazo explícito", async () =>
   assert.throws(() => parseTemplateOptions([]), /Se requiere --output/u);
   assert.throws(() => parseTemplateOptions(["--output=x", "--languages=ta,ta"]), /duplicados/u);
   assert.throws(() => parseTemplateOptions(["--output=x", "--unknown=y"]), /no reconocida/u);
+  assert.throws(() => parseTemplateOptions(["--output=x", "--overwrite", "--overwrite"]),
+    /Opción duplicada: --overwrite/u);
 
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-overwrite-"));
   const outputPath = path.join(root, "intake.json");

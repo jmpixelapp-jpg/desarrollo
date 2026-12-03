@@ -20,6 +20,7 @@ export function parseTemplateOptions(args) {
   for (const arg of args) {
     if (arg === "--help") return Object.freeze({ help: true });
     if (arg === "--overwrite") {
+      if (flags.has(arg)) throw new TypeError("Opción duplicada: --overwrite");
       flags.add(arg);
       continue;
     }

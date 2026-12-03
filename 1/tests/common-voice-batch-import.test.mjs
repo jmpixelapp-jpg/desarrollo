@@ -465,4 +465,6 @@ test("valida los argumentos del comando por lotes", () => {
   assert.throws(() => parseBatchOptions(["--manifest=x", "--max-records=0"]), /entre 1 y 250000/u);
   assert.throws(() => parseBatchOptions(["--manifest=x", "--max-records=4", "--max-records=5"]), /Opción duplicada/u);
   assert.throws(() => parseBatchOptions(["--manifest=x", "--unknown=y"]), /no reconocida/u);
+  assert.throws(() => parseBatchOptions(["--manifest=x", "--overwrite", "--overwrite"]),
+    /Opción duplicada: --overwrite/u);
 });

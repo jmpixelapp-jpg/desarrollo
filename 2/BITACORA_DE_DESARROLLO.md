@@ -3517,3 +3517,13 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Comandos:** `npm run prepare:cjk-residual-supplement`; `npm run mine:cjk-residual-candidates`.
 - **CI:** el workflow Área 2→3 se amplió para ejecutar preparación y minería reales antes de la suite de Área 2. Estado pendiente de los workflows nuevos; no afirmar validación hasta consultar el resultado.
 - **Siguiente:** obtener y revisar los candidatos derivados; mejorar primero `zh`, `ja`, `th` mediante evidencia contextual y holdout. Mantener gates sin cambios y no iniciar interpretación.
+
+
+## 2026-12-03 — DATA-102: diez escritos regionales CJK
+
+- Incorporado un JSONL con diez textos originales y únicos, cada uno de tres párrafos y mínimo local de 390 puntos de código.
+- Cobertura: ocho variantes chinas `zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`; japonés `ja-JP`; tailandés `th-TH`.
+- Archivos: `data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl`, `registry.json`, `scripts/prepare-cjk-regional-supplement.mjs`, `tests/cjk-regional-supplement.test.mjs`, `docs/DATA_102_CJK_REGIONAL_VARIANT_SUPPLEMENT.md`.
+- Comando: `npm run prepare:cjk-regional-supplement`. El preparador incluye DATA-101 en deduplicación previa, no incluye DATA-102 consigo mismo, valida cobertura exacta de diez tags y ejecuta `acquireSourceText` en todos los registros.
+- Integración CI modificada para ejecutar DATA-101 + DATA-102 y luego la minería CJK. Resultado final de esa ejecución pendiente de documentar cuando GitHub cierre el workflow.
+- Procedencia: escritura original asistida por IA, no humana/no gold; no cambia gates.

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 const corpusPath = new URL("../data/corpus-original-seed-30/corpus.jsonl", import.meta.url);
 const manifestPath = new URL("../data/corpus-original-seed-30/manifest.json", import.meta.url);
@@ -72,8 +73,11 @@ test("regional expansion contains 20 separately tagged original variant texts", 
   assert.equal(records.length, 20);
   assert.deepEqual(records.map((record) => record.variantTag).sort(), [...expectedTags].sort());
   assert.equal(new Set(records.map((record) => record.documentId)).size, 20);
+  const baseLanguageByTag = new Map(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([baseLanguage, tags]) => tags.map((tag) => [tag, baseLanguage])));
   for (const record of records) {
-    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.equal(baseLanguageByTag.get(record.variantTag), record.language,
+      "variant tag must map to the catalogued base language: " + record.variantTag);
     assert.ok([...record.text].length >= 40, record.variantTag);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.thirdPartySource, false);

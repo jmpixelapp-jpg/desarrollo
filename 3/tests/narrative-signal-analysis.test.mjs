@@ -90,7 +90,7 @@ test("builds traceable event candidates without inventing actors or confirmed ev
 test("rejects unknown language, malformed snapshot and oversized text", () => {
   assert.throws(()=>analyzeNarrativeSignals({...make("es","hola"),snapshot:{...make("es","hola").snapshot,language:"und"}}),/30 idiomas/u);
   assert.throws(()=>analyzeNarrativeSignals({requestId:"x",snapshot:null}),/snapshot/u);
-  assert.throws(()=>analyzeNarrativeSignals(make("es","x".repeat(1_000_001))),/límite/u);
+  assert.throws(()=>analyzeNarrativeSignals(make("es","x".repeat(2_000_001))),/límite/u);
 });
 
 test("keeps speech predicates out of generic action candidates",()=>{

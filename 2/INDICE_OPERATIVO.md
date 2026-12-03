@@ -1,10 +1,10 @@
 ## Entrega activa DATA-105 — 3 de diciembre de 2026
 ### DATA-105 — adquisición medida, suite general en rerun
 
-- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos.
+- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos. Inventario actualizado: 2.959 escritos acumulados (1.940 DATA-30 + 1.019 suplementos DATA-92–105).
 - 55.740 puntos de código; 53.271 grafemas; 18.228 unidades; 2.274 grafemas CJK no resueltos (zh 1.366, ja 340, th 568).
 - Minería CJK: 412 documentos (282 zh, 65 ja, 65 th), sin auto-inserción.
-- Aserción histórica 399→412 corregida; suite completa pendiente de rerun antes de integrar.
+- Aserción histórica 399→412 corregida; Área 2 1.110/1.110, Área 3 2.303/2.303, integración 2→3 16/16 y workflow transversal 1→2→3 aprobados; el último commit de documentación/inventario está en verificación.
 
 
 

@@ -4,7 +4,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  parsePreparationOptions
+  parsePreparationOptions,
+  preparePrivateExternalTrainingData
 } from "../scripts/prepare-private-external-training-data.mjs";
 import {
   prepareAndTrainExternalCorpusProfiles
@@ -219,51 +220,30 @@ test("el modo dry-run no crea ni entrena perfiles", async () => {
   assert.equal(trainingCalls, 0);
 });
 
-test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin perder procedencia", async () => {
-  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-tatoeba-common-voice-"));
+test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil sin volver a descargar", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-tatoeba-common-voice-reuse-"));
   const capturedAt = "2026-12-03T15:00:00.000Z";
-  const options = parsePreparationOptions([
+  const baseArguments = [
     "--output-root=" + outputRoot,
     "--languages=all",
     "--max-per-language=1",
     "--page-size=10",
     "--delay-ms=0",
     "--cc0-only"
-  ]);
+  ];
+  const initialOptions = parsePreparationOptions(baseArguments);
   const commonVoiceRows = [
     { language: "ta", sentence: "இன்று காலை காற்று மெதுவாக வீசியது." },
     { language: "ur", sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔" }
   ];
   let sentenceId = 995000;
+  let acquisitionCalls = 0;
 
   try {
-    for (const item of commonVoiceRows) {
-      const input = path.join(outputRoot, item.language, "train.tsv");
-      await mkdir(path.dirname(input), { recursive: true });
-      const header = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale";
-      const row = [
-        "private-speaker-" + item.language,
-        "clips/private-" + item.language + ".mp3",
-        JSON.stringify(item.sentence),
-        "3", "0", "twenties", "female", "regional-accent", item.language
-      ].join("\t");
-      await writeFile(input, header + "\n" + row + "\n", "utf8");
-      const importOptions = parseCommonVoiceOptions([
-        "--input=" + input,
-        "--language=" + item.language,
-        "--locale=" + item.language,
-        "--release=27.0",
-        "--license=CC0-1.0",
-        "--captured-at=" + capturedAt,
-        "--max-records=10",
-        "--output-dir=" + options.commonVoiceDirectory
-      ]);
-      await importCommonVoice(importOptions);
-    }
-
-    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+    const initial = await preparePrivateExternalTrainingData(initialOptions, {
       capturedAt,
       fetchImpl: async (input) => {
+        acquisitionCalls++;
         const language = new URL(input).searchParams.get("lang");
         const id = sentenceId++;
         return {
@@ -271,7 +251,7 @@ test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin
           json: async () => ({
             data: [{
               id,
-              text: "Tatoeba pipeline fixture " + language + " " + id + ".",
+              text: "Tatoeba reusable fixture " + language + " " + id + ".",
               lang: language,
               license: "CC0 1.0",
               owner: "pipeline-fixture",
@@ -282,10 +262,54 @@ test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin
         };
       }
     });
+    assert.equal(initial.status, "prepared-and-reader-verified");
+    assert.equal(initial.acquisition.totalRecords, 30);
+    assert.equal(acquisitionCalls, 30);
 
+    for (const item of commonVoiceRows) {
+      const input = path.join(outputRoot, item.language, "train.tsv");
+      await mkdir(path.dirname(input), { recursive: true });
+      const header = "client_id\\tpath\\tsentence\\tup_votes\\tdown_votes\\tage\\tgender\\taccents\\tlocale";
+      const row = [
+        "private-speaker-" + item.language,
+        "clips/private-" + item.language + ".mp3",
+        JSON.stringify(item.sentence),
+        "3", "0", "twenties", "female", "regional-accent", item.language
+      ].join("\\t");
+      await writeFile(input, header + "\\n" + row + "\\n", "utf8");
+      const importOptions = parseCommonVoiceOptions([
+        "--input=" + input,
+        "--language=" + item.language,
+        "--locale=" + item.language,
+        "--release=27.0",
+        "--license=CC0-1.0",
+        "--captured-at=" + capturedAt,
+        "--max-records=10",
+        "--output-dir=" + initialOptions.commonVoiceDirectory
+      ]);
+      await importCommonVoice(importOptions);
+    }
+
+    const reuseOptions = parsePreparationOptions([
+      ...baseArguments,
+      "--reuse-existing-tatoeba"
+    ]);
+    assert.equal(reuseOptions.reuseExistingTatoeba, true);
+    const result = await prepareAndTrainExternalCorpusProfiles(reuseOptions, {
+      capturedAt,
+      preparePrivateExternalTrainingData: (options, dependencies) =>
+        preparePrivateExternalTrainingData(options, {
+          ...dependencies,
+          runAcquisition: async () => {
+            throw new Error("reutilizar Tatoeba no debe llamar otra vez a la API");
+          }
+        })
+    });
+
+    assert.equal(acquisitionCalls, 30);
     assert.equal(result.status, "prepared-and-trained");
+    assert.equal(result.preparation.acquisition.reusedExistingTatoeba, true);
     assert.equal(result.preparation.acquisition.totalRecords, 30);
-    assert.equal(result.preparation.acquisition.languagesWithData, 30);
     assert.equal(result.preparation.audit.status, "pass");
     assert.equal(result.preparation.audit.issueCount, 0);
     assert.equal(result.preparation.manifest.status, "ready");
@@ -319,7 +343,7 @@ test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin
     );
     assert.equal(modelText.includes(commonVoiceRows[0].sentence), false);
     assert.equal(modelText.includes(commonVoiceRows[1].sentence), false);
-    assert.equal(modelText.includes("Tatoeba pipeline fixture"), false);
+    assert.equal(modelText.includes("Tatoeba reusable fixture"), false);
 
     const manifestText = await readFile(result.preparation.manifest.path, "utf8");
     assert.equal(manifestText.includes(commonVoiceRows[0].sentence), false);
@@ -328,4 +352,3 @@ test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin
     await rm(outputRoot, { recursive: true, force: true });
   }
 });
-

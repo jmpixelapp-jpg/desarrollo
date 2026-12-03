@@ -16,4 +16,4 @@ Las categorías son índices de búsqueda, no análisis sintácticos. Una forma 
 Hay inventarios iniciales originales para 30 códigos. Son pequeños, incompletos y no validados por hablantes ni corpus humanos. Esta cobertura no se contabiliza como comprensión validada.
 
 ## Pruebas
-10 pruebas sintéticas originales escritas en `tests/multilingual-connective-candidates.test.mjs`; no ejecutadas.
+24 pruebas sintéticas escritas en `tests/multilingual-connective-candidates.test.mjs`; no ejecutadas.

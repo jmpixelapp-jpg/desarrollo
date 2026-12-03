@@ -166,6 +166,61 @@ function narrativeProviderFor(discovery) {
   });
 }
 
+test("full document understanding joins explicit Folder 2 entity mentions without re-extracting identities", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const discovery = entityDiscovery(document);
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "multilingual-document-understanding" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: narrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.data.documentId, document.documentId);
+  assert.equal(result.data.data.upstreamEntityMentions.status, "complete");
+  assert.equal(result.data.data.upstreamEntityMentions.source.extractor, "narrative-intelligence/entity-mentions");
+  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities.length, 1);
+  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].entityId, "mara");
+  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].occurrenceCount, 2);
+  assert.ok(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].evidence.every(item =>
+    document.text.slice(item.start,item.end) === item.excerpt
+  ));
+});
+
+test("full document understanding preserves partial status from the upstream entity extractor", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const discovery = entityDiscovery(document, "partial");
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "multilingual-document-understanding" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: narrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.data.upstreamEntityMentions.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("Menciones posteriores no procesadas")));
+});
+
+test("full document understanding rejects upstream entity spans that do not match the source revision", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const discovery = entityDiscovery(document);
+  discovery.findings[0].evidence[0].revision = document.revision + 1;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "multilingual-document-understanding" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: narrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message,/evidencia exacta|snapshot exacto/u);
+});
+
 test("narrative-entity-recurrence consumes only the explicit Folder 2 mention DTO", async () => {
   const document = snapshot({ text: "Mara entered. Mara spoke." });
   const discovery = entityDiscovery(document);

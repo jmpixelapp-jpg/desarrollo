@@ -55,3 +55,16 @@ test("reports self-loop annotations as review-only cycle components",()=>{
  assert.deepEqual(report.temporalCycleComponents[0].eventIds,["a"]);
  assert.deepEqual(report.temporalCycleComponents[0].edgeIds,["t-self"]);
 });
+
+test("rejects temporal edge evidence from a document outside both event endpoints",()=>{
+ const bad={...storyline,temporalEdges:[
+  {relationId:"orphan-time",fromEventId:"a",toEventId:"b",relation:"after",status:"candidate",referenceEventCandidateIds:["a"],evidence:evidence("unrelated-doc","después")}
+ ]};
+ assert.throws(()=>run(bad),/Arista temporal inválida/u);
+});
+test("rejects causal edge evidence whose revision matches neither endpoint",()=>{
+ const bad={...storyline,causalEdges:[
+  {linkId:"stale-cause",causeEventId:"a",effectEventId:"b",relation:"causes",status:"supported",evidence:{...evidence("doc-1","causa"),revision:7}}
+ ]};
+ assert.throws(()=>run(bad),/Arista causal inválida/u);
+});

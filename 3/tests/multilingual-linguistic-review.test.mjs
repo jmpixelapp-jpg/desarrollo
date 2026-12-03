@@ -99,7 +99,7 @@ test("no permite sustituir una abstención primaria mediante adjudicación", () 
 test("rechaza adjudicación innecesaria cuando hay consenso", () => {
   const result = assessMultilingualLinguisticReviews([
     ...pair(),
-    makeReview("adjudicator", "reviewer:003", "accept")
+    makeReview("adjudicator", "reviewer:003", "accept", { reviewedAt: "2026-12-01T13:01:00Z" })
   ]);
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("adjudication-only-when-primary-reviewers-disagree"));

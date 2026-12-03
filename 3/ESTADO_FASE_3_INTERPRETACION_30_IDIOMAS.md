@@ -199,3 +199,10 @@ Se amplió el intérprete proposicional experimental de cuatro a seis idiomas. S
 Las reglas producen únicamente candidatos. No constituyen cobertura gramatical general, no resuelven alcance semántico, caso, orden libre alemán, clíticos italianos, tiempos compuestos, concordancia, voz, argumentos ni desambiguación contextual. La ausencia de coincidencia no es evidencia de ausencia de predicado. Se añadieron pruebas para negación alemana posverbal, modal alemán negado, negación preverbal italiana, modal italiano, coordinación y conservación exacta de offsets/evidencias con Unicode.
 
 **Estado de validación:** los commits da20a9a, eabf011 y 1963b4c contienen la ampliación y sus regresiones; la ejecución integral del HEAD con las pruebas nuevas debe terminar antes de declarar la versión 0.22.0 validada. Los recuentos del corpus de 1.940 escritos deben recalcularse con ese HEAD: no se deben reutilizar como si fueran de seis idiomas los resultados previos de cuatro idiomas. El soporte interpretativo permanece en seis de treinta idiomas; los otros veinticuatro deben continuar en abstención explícita.
+
+
+## Décima tanda — límites Unicode en conectores italianos (0.23.0)
+
+Se sustituyeron los límites de palabra ASCII de la detección de conectores por límites explícitos de letras y marcas Unicode. La corrección evita perder conectores italianos acentuados al final, como «perché», y aplica la misma frontera en conectores pospuestos y antepuestos. Se incorporan pruebas de subordinación italiana en ambas posiciones, verificación de offsets literales y un caso negativo para impedir coincidencias dentro de palabras mayores.
+
+La ampliación no convierte la regla en un analizador sintáctico italiano general: sigue exigiendo candidatos predicativos reconocidos a ambos lados, puntuación en subordinación antepuesta y conectores del inventario cerrado. La evaluación de esta revisión queda sujeta a la ejecución integral de CI.

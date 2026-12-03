@@ -56,7 +56,7 @@ function codePointAt(text:string,index:number):string|undefined{
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function scanOccurrences(text:string,forms:readonly string[],language:Language,maxResults:number):readonly {start:number;form:string}[]{
- const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+ const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||(a<b?-1:a>b?1:0));
  if(alternatives.length===0)return [];
  // One global pass per grammatical class instead of one full-text scan per lexicon entry.
  // Lookahead preserves overlapping start positions; longest alternative wins at the same start.
@@ -96,7 +96,7 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
    candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),contextEvidenceTruncated:left>sentenceLeft||right<sentenceRight,status:"surface-form-candidate-not-predicate"}));
   }
  }
- candidates.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.formClass.localeCompare(b.formClass));
+ candidates.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||(a.formClass<b.formClass?-1:a.formClass>b.formClass?1:0));
  return Object.freeze({version:MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(candidates),
   counts:Object.freeze({total:candidates.length,copula:candidates.filter(c=>c.formClass==="copula").length,auxiliary:candidates.filter(c=>c.formClass==="auxiliary").length,lexicalVerb:candidates.filter(c=>c.formClass==="lexical-verb").length,lexiconForms}),
   limitations:Object.freeze(["Inventario superficial inicial, incompleto y no validado por hablantes ni corpus humanos.",

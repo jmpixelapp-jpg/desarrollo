@@ -169,6 +169,19 @@ test("marks every identity participating in nested and chained overlapping spans
  assert.equal(result.overlappingIdentityConflictCount,3);
 });
 
+test("marks all mentions in a chained overlap even when the endpoints do not overlap", () => {
+ // A [0,10] and C [11,20] are adjacent; B [5,14] overlaps both.
+ // The middle interval must remain active after its first conflict so C is marked too.
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("entity-a",0,10),
+  mention("entity-b",5,14),
+  mention("entity-c",11,20)
+ ]});
+ assert.equal(result.links.length,3);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.overlappingIdentityConflictCount,3);
+});
+
 test("treats adjacent half-open mention spans as non-overlapping", () => {
  const result=linkNarrativeEventEntities({report,entityMentions:[
   mention("first-entity",0,4),

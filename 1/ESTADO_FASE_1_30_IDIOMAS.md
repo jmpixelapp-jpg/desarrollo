@@ -7,6 +7,7 @@
 - **Multiplataforma:** se expone la versión Node/ICU/Unicode del perfil de entrenamiento y se advierte que `toLocaleLowerCase` depende del host; no se certifica paridad Node/browser/Android WebView/Electron.
 - **Pruebas:** SHA-256, digest y contrato de privacidad, ranking estadístico controlado, muestreo, cobertura parcial y escrituras CJK/japonés/tailandés/tamil/urdu. Fixtures sintéticos; no son gold humano.
 - **CI de Área 1:** [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): type-check/build y suite **2.089/2.089 PASS**, auditoría de paquetes, muestras base y preflight: `success`.
+- **Integración transversal:** [workflow #47199316453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316453): builds de Áreas 1/2/3, auditoría QA 30 idiomas/97 variantes, Área 1 **2.089/2.089**, Área 2 **1.160/1.160**, Área 3 **2.434/2.434** e integración real **23/23**. Total **5.706/5.706 PASS**, cero fallos; workflow `success`.
 - **Adquisición:** no se ejecutó descarga live Tatoeba/Common Voice ni entrenamiento nuevo. Los resultados no incrementan los contadores de corpus externo.
 
 ---

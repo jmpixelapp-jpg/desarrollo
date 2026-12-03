@@ -43,6 +43,9 @@ jobs:
       - name: Build Area 2
         run: npm run build
         working-directory: 2
+      - name: Run Area 2 unit tests
+        run: npm test
+        working-directory: 2
       - name: Install Area 3 dependencies
         run: npm install --no-audit --no-fund
         working-directory: 3

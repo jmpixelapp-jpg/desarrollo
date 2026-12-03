@@ -33,6 +33,11 @@ test("adds the audited proposition/entity/frame ledger to the full-document repo
  assert.equal(report.counts.annotatedEventParticipants,0);
  assert.equal(report.counts.fullyAnnotatedPropositions,0);
  assert.equal(report.counts.propositionsWithMissingChannels,1);
+ assert.equal(report.counts.annotationCompletionTasks,5);
+ assert.equal(report.annotationCompletionQueue.counts.total,5);
+ assert.equal(report.annotationCompletionQueue.counts.byChannel["event-participants"],1);
+ assert.equal(report.annotationCompletionQueue.counts.byChannel["operator-cues"],1);
+ assert.ok(report.annotationCompletionQueue.tasks.every(task=>task.status==="annotation-needed" && task.evidence.documentId==="d" && task.evidence.revision===1));
  assert.ok(report.interpretationLedger.propositions[0].missingAnnotationChannels.includes("event-participants"));
 });
 
@@ -42,6 +47,8 @@ test("does not invent a semantic ledger when no audited annotations are supplied
  assert.equal(report.interpretationStatus,"surface-evidence-collected-semantic-resolution-pending");
  assert.equal(report.counts.annotatedPropositions,0);
  assert.equal(report.counts.propositionsWithMissingChannels,0);
+ assert.equal(report.annotationCompletionQueue,undefined);
+ assert.equal(report.counts.annotationCompletionTasks,0);
 });
 
 test("rejects an annotation ledger from another document revision",()=>{
@@ -62,6 +69,10 @@ test("carries audited semantic ledgers into project-level document results and a
  assert.equal(report.counts.annotatedEntityMentions,1);
  assert.equal(report.counts.annotatedEntities,1);
  assert.equal(report.counts.annotatedEventParticipants,0);
+ assert.equal(report.counts.annotationCompletionTasks,5);
+ assert.equal(report.counts.annotationTasksByChannel["event-participants"],1);
+ assert.equal(report.counts.annotationTasksByChannel["operator-cues"],1);
+ assert.equal(report.documents[0].annotationCompletionQueue.tasks.length,5);
  assert.equal(report.documents[0].interpretationLedger.propositions[0].entityMentions[0].entityId,"ana");
  assert.equal(report.documents[1].interpretationLedger,undefined);
 });

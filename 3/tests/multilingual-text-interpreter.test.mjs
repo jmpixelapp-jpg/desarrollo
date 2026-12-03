@@ -527,4 +527,29 @@ test("keeps have as a lexical predicate candidate when no inventoried participle
 });
 
 
-test("recognizes French pouvoir and devoir modal candidates without choosing force",()=>{\n const cases=[["Elle peut venir.","peut","venir",["possibility","permission"]],["Ils pourraient travailler.","pourraient","travailler",["possibility","permission"]],["Elle doit partir.","doit","partir",["obligation","epistemic-inference"]],["Ils devraient répondre.","devraient","répondre",["obligation","epistemic-inference"]]];\n for(const [text,modal,infinitive,readings] of cases){\n  const r=interpretMultilingualText(snap(text,"fr"));\n  assert.equal(r.modalFindings.length,1,text);\n  const m=r.modalFindings[0];\n  assert.equal(m.modalityEvidence.excerpt,modal,text);\n  assert.equal(m.predicateEvidence.excerpt,infinitive,text);\n  assert.deepEqual(m.candidateReadings,readings,text);\n  assert.equal(m.force,"unresolved",text);\n  assert.equal(r.propositionCandidates.length,1,text);\n  assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate",text);\n  assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,infinitive,text);\n }\n});\n\ntest("recognizes French negation with a modal but leaves modal scope unresolved",()=>{\n const r=interpretMultilingualText(snap("Elle ne peut pas venir.","fr"));\n assert.equal(r.findings.length,1);\n assert.equal(r.findings[0].status,"supported");\n assert.equal(r.modalFindings.length,1);\n assert.equal(r.modalFindings[0].force,"unresolved");\n assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");\n assert.equal(r.propositionCandidates[0].polarity,"negative");\n assert.equal(r.propositionCandidates[0].modalityEvidence.excerpt,"peut");\n});\n
+test("recognizes French pouvoir and devoir modal candidates without choosing force",()=>{
+ const cases=[["Elle peut venir.","peut","venir",["possibility","permission"]],["Ils pourraient travailler.","pourraient","travailler",["possibility","permission"]],["Elle doit partir.","doit","partir",["obligation","epistemic-inference"]],["Ils devraient répondre.","devraient","répondre",["obligation","epistemic-inference"]]];
+ for(const [text,modal,infinitive,readings] of cases){
+  const r=interpretMultilingualText(snap(text,"fr"));
+  assert.equal(r.modalFindings.length,1,text);
+  const m=r.modalFindings[0];
+  assert.equal(m.modalityEvidence.excerpt,modal,text);
+  assert.equal(m.predicateEvidence.excerpt,infinitive,text);
+  assert.deepEqual(m.candidateReadings,readings,text);
+  assert.equal(m.force,"unresolved",text);
+  assert.equal(r.propositionCandidates.length,1,text);
+  assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate",text);
+  assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,infinitive,text);
+ }
+});
+
+test("recognizes French negation with a modal but leaves modal scope unresolved",()=>{
+ const r=interpretMultilingualText(snap("Elle ne peut pas venir.","fr"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].force,"unresolved");
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+ assert.equal(r.propositionCandidates[0].modalityEvidence.excerpt,"peut");
+});

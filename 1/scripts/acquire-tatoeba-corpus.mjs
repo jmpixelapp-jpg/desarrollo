@@ -155,6 +155,9 @@ export function parseOptions(args) {
   if (Array.isArray(languages) && (languages.length === 0 || languages.some((item) => !/^[a-z]{2,3}$/u.test(item)))) {
     throw new TypeError("--languages debe ser all o una lista de códigos base separados por coma.");
   }
+  if (Array.isArray(languages) && new Set(languages).size !== languages.length) {
+    throw new TypeError("--languages no puede contener códigos de idioma duplicados.");
+  }
   const maxPerLanguage = positiveInteger(values.get("max-per-language") ?? "2000", "max-per-language", 100000);
   const pageSize = positiveInteger(values.get("page-size") ?? "500", "page-size", 1000);
   const delayMs = Number(values.get("delay-ms") ?? "120");

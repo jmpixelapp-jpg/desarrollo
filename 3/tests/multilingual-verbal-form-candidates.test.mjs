@@ -82,3 +82,11 @@ test("retains overlapping start positions in scripts without whitespace boundari
  const matches=report.candidates.filter(candidate=>candidate.lexeme==="去");
  assert.deepEqual(matches.map(candidate=>candidate.evidence.start),[0,1]);
 });
+
+
+test("bounds candidate accumulation on dense no-whitespace text",()=>{
+ assert.throws(
+  ()=>scanMultilingualVerbalFormCandidates(snap("zh","去".repeat(100_001))),
+  /100\.000 candidatos verbales/u
+ );
+});

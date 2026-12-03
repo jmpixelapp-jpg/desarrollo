@@ -121,6 +121,17 @@ test("orchestrator composes cross-document character continuity from explicit ed
   assert.equal(report.documentContinuity.recurringCharacters[0].identityStatus,"upstream-id-unverified");
   assert.deepEqual(report.documentContinuity.recurringCharacters[0].observedForms,["viajera","capitana"]);
   assert.equal(report.documentContinuity.excludedAmbiguousMentions,1);
+  assert.equal(report.continuityEventLinks.length,2);
+  assert.equal(report.counts.continuityEventLinks,3);
+  const firstLinks=report.continuityEventLinks[0].report.links;
+  const secondLinks=report.continuityEventLinks[1].report.links;
+  assert.ok(firstLinks.some(link=>link.entityId==="character-7"&&link.status==="candidate"));
+  assert.ok(secondLinks.some(link=>link.entityId==="character-7"&&link.status==="candidate"));
+  assert.ok(secondLinks.some(link=>link.entityId==="unresolved-ambiguous"&&link.status==="ambiguous"));
+  assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>
+    link.eventEvidence.documentId===item.documentId&&link.mentionEvidence.documentId===item.documentId
+  )));
+  assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>link.semanticRole==="not-assessed")));
 });
 
 test("orchestrator rejects cross-document continuity sequences that omit the current snapshot",()=>{

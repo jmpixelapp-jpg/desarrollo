@@ -6,7 +6,7 @@
  */
 export const UNICODE_CASE_FOLD_DATA_VERSION = "18.0.0" as const;
 
-export const DEFAULT_CASE_FOLD_ENTRIES: readonly (readonly [number, string])[] = Object.freeze([
+export const DEFAULT_CASE_FOLD_ENTRIES: readonly (readonly [number, string])[] = Object.freeze<readonly (readonly [number, string])[]>([
   [0x41, "a"] as [number, string],
   [0x42, "b"] as [number, string],
   [0x43, "c"] as [number, string],
@@ -1615,7 +1615,7 @@ export const DEFAULT_CASE_FOLD_ENTRIES: readonly (readonly [number, string])[] =
   [0x1E921, "𞥃"] as [number, string]
 ]);
 
-export const TURKIC_CASE_FOLD_OVERRIDES: readonly (readonly [number, string])[] = Object.freeze([
+export const TURKIC_CASE_FOLD_OVERRIDES: readonly (readonly [number, string])[] = Object.freeze<readonly (readonly [number, string])[]>([
   [0x49, "ı"] as [number, string],
   [0x130, "i"] as [number, string]
 ]);

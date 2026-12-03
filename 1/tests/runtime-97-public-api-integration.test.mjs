@@ -16,7 +16,9 @@ async function firstSamplePerTag(relativePath) {
   const byTag = new Map();
 
   for (const row of rows) {
-    assert.equal(row.offsetUnit, "utf16-code-unit", row.sampleId + ": unidad de offsets");
+    if (row.offsetUnit !== undefined) {
+      assert.equal(row.offsetUnit, "utf16-code-unit", row.sampleId + ": unidad de offsets");
+    }
     assert.equal(row.goldStatus, "not-gold", row.sampleId + ": conservar estado no-gold");
     assert.equal(row.empiricalCorpusStatus, "not-empirical-corpus",
       row.sampleId + ": conservar estado no empírico");

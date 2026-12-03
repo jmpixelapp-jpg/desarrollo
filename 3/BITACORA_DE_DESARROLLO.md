@@ -1744,3 +1744,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora se ordenan copias de participantes por `participantId` y los hallazgos por `annotationId`; no se mutan las anotaciones recibidas ni se altera el conteo de roles.
 - Se añadió una regresión que permuta anotaciones y participantes, compara los informes completos y verifica que los arrays de entrada mantienen su orden original.
 - Es una mejora de reproducibilidad del auditor estructural, no una validación de que los roles asignados sean lingüísticamente correctos. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — bloqueo de métricas con gold todavía pendiente
+
+- La auditoría del evaluador detectó un caso de contaminación de métricas: una unidad podía estar marcada como analizada mientras su revisión gold seguía pendiente, y aun así aceptar predicciones. Al no existir gold adjudicado para esa unidad, las predicciones positivas podían contarse falsamente como falsos positivos.
+- El evaluador ahora rechaza cualquier predicción asociada a una unidad cuyo `goldReviewStatus` no sea `adjudicated`, antes de acumular métricas. Las unidades pendientes sin predicciones siguen apareciendo como pendientes y no se puntúan.
+- Se añadió una regresión que intenta puntuar una predicción contra gold pendiente y exige rechazo explícito.
+- Esta protección evita métricas prematuras; no valida hashes, revisores ni calidad lingüística. Prueba añadida pero no ejecutada localmente; CI pendiente.

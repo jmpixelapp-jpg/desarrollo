@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA101-DATA102-CJK-ACQUISITION-AND-MINING-CI",
+  "generatedAt": "2026-12-03",
+  "workflow": {
+    "id": 47042589219,
+    "name": "Area 2-3 narrative integration",
+    "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219",
+    "conclusion": "success",
+    "area2TypecheckBuild": "success",
+    "area3TypecheckBuild": "success",
+    "area2Tests": {
+      "passed": 1100,
+      "failed": 0
+    },
+    "qaCorpusAudit": "success",
+    "area3Tests": {
+      "passed": 2303,
+      "failed": 0
+    },
+    "integration2to3": {
+      "passed": 16,
+      "failed": 0
+    }
+  },
+  "datasets": {
+    "DATA101": {
+      "datasetId": "AREA2-DATA101-ORIGINAL-CJK-RESIDUAL-SUPPLEMENT",
+      "languages": [
+        "zh",
+        "ja",
+        "th"
+      ],
+      "documents": 9,
+      "documentsPerLanguage": 3,
+      "complete": 9,
+      "partial": 0,
+      "priorDocumentsForDeduplication": 2746,
+      "uniqueTexts": 9,
+      "codePoints": 6299,
+      "graphemes": 5548,
+      "textUnits": 1742,
+      "unresolvedGraphemes": 4073,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    "DATA102": {
+      "datasetId": "AREA2-DATA102-ORIGINAL-CJK-REGIONAL-VARIANT-SUPPLEMENT",
+      "languages": [
+        "zh",
+        "ja",
+        "th"
+      ],
+      "regionalTags": [
+        "zh-Hans",
+        "zh-Hant",
+        "zh-Hans-CN",
+        "zh-Hant-TW",
+        "zh-Hant-HK",
+        "zh-CN",
+        "zh-TW",
+        "zh-HK",
+        "ja-JP",
+        "th-TH"
+      ],
+      "documents": 10,
+      "variants": 10,
+      "complete": 10,
+      "partial": 0,
+      "priorDocumentsForDeduplication": 2755,
+      "uniqueTexts": 10,
+      "codePoints": 4892,
+      "graphemes": 4632,
+      "textUnits": 1411,
+      "unresolvedGraphemes": 3448,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    "combined": {
+      "documents": 19,
+      "complete": 19,
+      "partial": 0,
+      "codePoints": 11191,
+      "graphemes": 10180,
+      "textUnits": 3153,
+      "unresolvedGraphemes": 7521,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    }
+  },
+  "residualMining": {
+    "algorithm": "document-partitioned-unresolved-run-grapheme-ngram-mining-v2-script-specific-filters",
+    "sourceDocuments": 386,
+    "trainingHoldoutPartition": "sha256(documentId) modulo 5; bucket 0 held out",
+    "automaticLexiconInsertion": false,
+    "languages": [
+      {
+        "language": "zh",
+        "documents": 264,
+        "trainDocuments": 219,
+        "holdoutDocuments": 45,
+        "eligibleCandidates": 3,
+        "suggestions": [
+          {
+            "surface": "圖書館",
+            "trainDocuments": 7,
+            "holdoutDocuments": 6
+          },
+          {
+            "surface": "下一位",
+            "trainDocuments": 6,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "志愿者",
+            "trainDocuments": 5,
+            "holdoutDocuments": 2
+          }
+        ],
+        "reviewStatus": "manual-review-required"
+      },
+      {
+        "language": "ja",
+        "documents": 61,
+        "trainDocuments": 53,
+        "holdoutDocuments": 8,
+        "eligibleCandidates": 9,
+        "suggestions": [
+          {
+            "surface": "保管",
+            "trainDocuments": 9,
+            "holdoutDocuments": 5
+          },
+          {
+            "surface": "案内",
+            "trainDocuments": 9,
+            "holdoutDocuments": 3
+          },
+          {
+            "surface": "整理",
+            "trainDocuments": 8,
+            "holdoutDocuments": 3
+          },
+          {
+            "surface": "資料",
+            "trainDocuments": 10,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "担当",
+            "trainDocuments": 10,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "日付",
+            "trainDocuments": 10,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "位置",
+            "trainDocuments": 10,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "点検",
+            "trainDocuments": 8,
+            "holdoutDocuments": 2
+          },
+          {
+            "surface": "記入",
+            "trainDocuments": 5,
+            "holdoutDocuments": 2
+          }
+        ],
+        "reviewStatus": "manual-review-required"
+      },
+      {
+        "language": "th",
+        "documents": 61,
+        "trainDocuments": 42,
+        "holdoutDocuments": 19,
+        "eligibleCandidates": 78,
+        "reviewExamples": [
+          "ผู้ดูแล",
+          "ความ",
+          "อย่าง",
+          "รายการ",
+          "พบว่า",
+          "เดียว",
+          "หลาย"
+        ],
+        "knownNoise": "The candidate pool still contains orthographic fragments and partial strings.",
+        "reviewStatus": "manual-review-required"
+      }
+    ],
+    "caveat": "Train/holdout recurrence is evidence of corpus frequency only. It is not a dictionary judgment, semantic validation, or native-speaker review. Candidate surfaces are suggestions and must not be inserted automatically."
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "gold": false,
+    "productIntakeEligible": false
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "fullSourceDocumentsIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started"
+}

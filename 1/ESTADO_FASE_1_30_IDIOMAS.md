@@ -886,3 +886,38 @@ Regresiones específicas añadidas en las suites de runtime, lector, léxico, se
 ### Alcance que no cambia
 
 La protección de excepciones hace las APIs públicas más resistentes; no añade datos lingüísticos ni altera el estado de aceptación. RUNTIME-30 continúa sin aceptación lingüística integral: **0/30 idiomas** y **0/97 variantes** aprobados nativamente/gold. En la adquisición actual constan 60/1.358 pares familia×variante con integridad estructural, pero 0 pares con revisión aprobada y 0/30 paquetes `READY_OFFLINE`. Se requieren corpus autorizados de origen verificable, revisión humana independiente/adjudicación, calibración y validación de hosts.
+
+
+## Motor público 0.6.5 y scorer n-grama determinista — 3 de diciembre de 2026
+
+### Contrato/runtime
+
+- Se versionó `LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION` a **0.6.5**; el esquema público sigue en **1.0.0**.
+- El incremento identifica el endurecimiento observable del contrato de errores: runtime documental, lector TXT/Markdown, cargador léxico asíncrono, segmentador, analizador de puntuación y scorer n-grama convierten entradas con getters/proxies que lanzan excepciones en respuestas tipadas genéricas, sin reflejar mensajes privados de la excepción.
+- Se actualizaron las regresiones que fijan la versión pública a `0.6.5`.
+- `docs/LANGUAGE_DOCUMENT_RUNTIME.md` actualiza el encabezado del motor y detalla el alcance de las fronteras protegidas. Los registros históricos 0.6.4 se mantienen como historial y no se reescriben.
+
+### Evidencia estadística
+
+- `scoreCharacterNgramProfileEvidence` y `scoreCharacterNgramProfileJsonEvidence` siguen siendo APIs opcionales, separadas de `processLanguageDocument`; no añaden latencia ni asignan el locale declarado por defecto.
+- El scorer usa NFC y Full Case Folding propios con Unicode 18.0.0, mediante `normalizeUnicodeCanonical` y `foldUnicodeCase`. Se corrigió su advertencia pública, que atribuía erróneamente la normalización a datos del host; la advertencia ahora describe la normalización propia y mantiene pendiente la verificación de paridad en Node/browser/WebView/Electron.
+- El scorer devuelve log-verosimilitudes ortográficas agregadas con `language.tag = und`. No devuelve probabilidades, confianza calibrada, asignación lingüística ni validación gold independiente; el perfil y sus resultados deben mantenerse privados.
+- Se añadieron pruebas para getters/proxies hostiles en las entradas de perfil en objeto y JSON, además de pruebas que verifican el disclosure de Unicode 18.0.0 y descartan la afirmación anterior de normalización dependiente del host.
+- Los perfiles n-grama entrenados no se integran automáticamente en el flujo documental: la carga de artefactos privados sigue siendo responsabilidad explícita del consumidor y la operación permanece opcional.
+
+### Commits principales de la entrega
+
+- Corrección del disclosure y protección de ambos scorers: `4713dc2b984fe58c393ef0f31caa5d20e4e9b505`.
+- Pruebas de metadatos y accesores: `a409b8bceb6e2a6bec5d44ad8f3332cd63799915`.
+- Motor 0.6.5: `ba09bbad7243865b4a2065e7d2dbbc8b8fbad3b3`.
+- Regresión de versión pública 0.6.5: `cd4ca5b0983e112cd8a677e43864a74c873fbd0c`.
+- Documentación del contrato 0.6.5: `3f3b23629fa1b9083e2df1282a095b777bd7ebc6`.
+
+### Validación reproducida
+
+- [Área 1 #47222194745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47222194745): **2.165/2.165 PASS**, cero fallos; type-check/build, auditoría de normalización Unicode, tablas generadas, benchmark, auditoría de los 30 paquetes, muestras originales y preflight de corpus en `success`.
+- [Integración transversal #47222194711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47222194711): Área 1 **2.165/2.165**, Área 2 **1.179/1.179**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.866/5.866 PASS**, cero fallos y workflow `success`.
+
+### Límites que permanecen
+
+El scorer no constituye detección automática calibrada. La existencia de la captura de entrenamiento Tatoeba de 115.414 oraciones documentada en DATA-167 no acredita persistencia local: esa ejecución informó que los ficheros estaban en almacenamiento temporal de GitHub Actions, no en el PC del propietario ni en un artefacto descargable. Tampoco convierte ese corpus en evaluación gold ni en aprobación humana. RUNTIME-30 mantiene **0/30 idiomas** y **0/97 variantes** aceptados integralmente hasta revisión nativa/gold independiente y paridad de hosts; los 60/1.358 pares familia×variante estructuralmente verificados siguen con **0 aprobados**.

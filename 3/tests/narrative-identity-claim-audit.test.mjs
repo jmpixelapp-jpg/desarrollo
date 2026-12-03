@@ -106,3 +106,21 @@ test("rejects workloads exceeding the cross-document pair budget before comparis
   assert.ok(total * (total - 1) / 2 > MAX_IDENTITY_CLAIM_PAIRS);
   assert.throws(() => auditNarrativeIdentityClaims({ projectId: "p", snapshots, claims }), /250000 pares interdocumentales/u);
 });
+
+
+test("scales comparison work with cross-document pairs, not same-document combinations", () => {
+  const sameDocument = snapshot("d1", "x");
+  const otherDocument = snapshot("d2", "y");
+  const manySameDocumentClaims = Array.from({ length: 6000 }, (_, index) =>
+    claim("same-" + index, "d1", "x", "shared-value")
+  );
+  const crossDocumentClaim = claim("other", "d2", "y", "shared-value");
+  const result = run(
+    [...manySameDocumentClaims, crossDocumentClaim],
+    [sameDocument, otherDocument]
+  );
+  assert.equal(result.receivedClaimCount, 6001);
+  assert.equal(result.comparedPairCount, 6000);
+  assert.equal(result.equalValuePairCount, 6000);
+  assert.equal(result.conflictCandidates.length, 0);
+});

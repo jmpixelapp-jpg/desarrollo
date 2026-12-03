@@ -1,3 +1,49 @@
+## Entrega activa DATA-105 — 3 de diciembre de 2026
+### DATA-105 — adquisición medida, suite general en rerun
+
+- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos. Inventario actualizado: 2.959 escritos acumulados (1.940 DATA-30 + 1.019 suplementos DATA-92–105).
+- 55.740 puntos de código; 53.271 grafemas; 18.228 unidades; 2.274 grafemas CJK no resueltos (zh 1.366, ja 340, th 568).
+- Minería CJK: 412 documentos (282 zh, 65 ja, 65 th), sin auto-inserción.
+- Aserción histórica 399→412 corregida; Área 2 1.110/1.110, Área 3 2.303/2.303, integración 2→3 16/16 y workflow transversal 1→2→3 aprobados; el último commit de documentación/inventario está en verificación.
+
+
+
+- 97 relatos originales de historia oral: 30 idiomas base + 67 variantes regionales, un documento por tag.
+- JSONL/registry: `data/original-written-oral-history-supplement-30/`.
+- Preparador ejecutable: `scripts/prepare-original-oral-history-supplement-97.mjs`.
+- Pruebas: `tests/original-oral-history-supplement-97.test.mjs`.
+- Comando: `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+- Minero CJK actualizado para incluir DATA-105; test esperado 412 documentos (282 zh, 65 ja, 65 th).
+- Estado: implementación agregada en rama, CI pendiente. No sumar a DATA-30 ni gold; textos asistidos por IA, no certificados como humanos.
+- Próximos bloqueos paralelos: validar cobertura de adquisición de DATA-105 y obtener archivos reales Common Voice v27.0 para el intake CC0 de Área 2.
+
+---
+
+## Inventario acumulado de escritos — 3 de diciembre de 2026
+
+- Total de escritos originales únicos del proyecto entre DATA-30 y DATA-92–DATA-104: **2.862**.
+- DATA-30 principal permanece separado en 1.940; suplementos: 922, sin fusionarse ni elevar gates.
+- Cobertura calculada: los 97 tags tienen entre 29 y 33 escritos propios asistidos por IA.
+- Informe: docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md y reports/owned-written-corpus-inventory-2026-12-03.json.
+
+---
+## Entregas nuevas — 3 de diciembre de 2026
+
+- DATA-103: treinta escritos propios, uno por idioma base; adquisición 30/30 confirmada en CI. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.
+- DATA-104: 67 escritos originales regionales, uno por tag no base; adquisición 67/67 confirmada en CI #47048865830; 0 parciales y 0 mismatch. Ficha: docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md.
+- DATA-78.4: Tatoeba CC0 real, 86.952 registros, 20 idiomas con filas, cinco perfiles entrenados. Ficha: docs/DATA_78_4_TATOEBA_CC0_REAL_INTAKE_2026-12-03.md.
+- Minero CJK: 399 documentos procesados (273 zh, 63 ja, 63 th), candidatos 3/9/80; sin inserción automática.
+- PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95.
+
+---
+## Entregas nuevas de adquisición — 3 de diciembre de 2026
+
+- DATA-103: 30 escritos originales propios, uno por idioma base; 30/30 completos y deduplicados contra DATA-30 y DATA-92 a DATA-102. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.
+- Informe DATA-103: reports/data103-original-field-investigation-acquisition-summary.json.
+- DATA-78.4: intake Tatoeba CC0 real, 86.952 registros, 20 idiomas con datos y cinco perfiles n-grama auxiliares entrenados. Ficha: docs/DATA_78_4_TATOEBA_CC0_REAL_INTAKE_2026-12-03.md.
+- PR: https://github.com/jmpixelapp-jpg/desarrollo/pull/95. Ampliación del minero CJK para incorporar DATA-103: CI pendiente.
+
+---
 # Índice operativo — Carpeta 2
 
 **P0 de Carpeta 2: adquisición propia en 30 idiomas.** El desarrollo y la validación técnica de esta carpeta no esperan a otras áreas.
@@ -33,7 +79,6 @@
 ## Continuidad de adquisición más reciente
 
 - [DATA-98 — 97 entrevistas originales en los 97 tags](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md): nuevo suplemento, cuatro turnos y dos párrafos por tag; CI pendiente hasta validar el commit.
-- [DATA-100 — 97 notas originales de estudio de campo en los 97 tags](docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md): tres párrafos por tag, deduplicación contra DATA-30/DATA-92–DATA-99 y adquisición completa exigida por el preparador; CI final pendiente.
 
 - [DATA-88 — cinco candidatos léxicos tailandeses minados del corpus propio](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md): código 0.6.5; CI success, adquisición 1.940/1.940 completa; `th` 6.177→5.753 grafemas desconocidos y 622→664 tramos.
 - [DATA-89 — lote chino de 35 candidatos léxicos](docs/DATA_89_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md): código 0.6.6; CI success; `zh` 15.252→13.486 grafemas desconocidos, 2.288→2.591 tramos.
@@ -212,6 +257,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-99](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md): 97 memorias independientes de tres párrafos, una por tag; el preparador deduplica contra 2.619 escritos anteriores y exige adquisición íntegra.
 
 
-## DATA-100 — notas originales de estudio de campo
+## DATA-106 — notas originales de estudio de campo
 
-- [DATA-100](docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md): 97 notas en 30 idiomas y 97 tags; deduplicación acumulativa contra DATA-30 y DATA-92–DATA-99; CI pendiente.
+- [DATA-106](docs/DATA_106_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md): 97 notas en 30 idiomas y 97 tags; deduplicación acumulativa contra DATA-30 y DATA-92–DATA-105 (2.959 documentos previos); adquisición completa exigida; textos asistidos por IA, no gold; interpretación aún no iniciada.

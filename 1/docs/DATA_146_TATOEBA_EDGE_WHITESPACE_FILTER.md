@@ -2,7 +2,7 @@
 
 **Área:** Carpeta 1  
 **Rama:** `main`  
-**Estado:** filtro y regresión publicados; CI de Área 1 en ejecución  
+**Estado:** filtro y regresión validados por Área 1 CI; la versión final del fixture reforzado está en ejecución  
 **Fecha:** 2026-12-02
 
 ## Incidente de adquisición real
@@ -25,3 +25,7 @@ La suite de adquisición incluye casos de espacio inicial, espacio final, tabula
 ## Siguiente ensayo
 
 Después de CI, repetir el flujo DATA-138 con el filtro nuevo: adquisición → auditoría → manifiesto → lector streaming → perfil estadístico Unicode. El ensayo solo se acepta si no quedan registros inválidos en ninguna fase y si el total leído coincide con el auditado y adquirido. El resultado seguirá siendo temporal del runner salvo que se ejecute la adquisición en almacenamiento privado local.
+
+## Evidencia CI
+
+Área 1 [#47029409057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029409057): `success`, **1.767/1.767 pruebas PASS**, cero fallos. Ese job verificó el filtro y los cuatro casos de espacio periférico con los fixtures de cadenas escapadas. La versión del fixture que genera tabulación/salto de línea mediante `String.fromCharCode` corre en Área 1 [#47029495409](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495409) y todavía no tiene resultado final.

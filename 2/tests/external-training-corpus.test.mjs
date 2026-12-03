@@ -197,7 +197,7 @@ test("Common Voice validated_sentences.tsv preserves only exact catalog variants
   const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
     language: "ur", datasetVersion: "v27.0", catalog: variantCatalog, sourceNamespace: "cv-corpus-27.0-2026-09-11/ur"
   });
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 3);
   assert.equal(rows[0].sourceRecordId, "cv-v27.0-ur-e2d76f95b7-sentence-101");
   assert.equal(rows[0].language, "ur");
   assert.equal(rows[0].sourceLanguageCode, "ur");

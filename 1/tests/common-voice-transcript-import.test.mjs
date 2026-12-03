@@ -84,6 +84,27 @@ test("el importador individual bloquea destinos versionados y permite carpetas p
   await assert.rejects(importCommonVoice(forgedOptions), /fuera del repositorio|excluido de Git/u);
 });
 
+test("rechaza un TSV cuyo symlink físico apunta a una ruta versionada antes de crear salidas", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-input-symlink-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    await symlink(path.join(repositoryRoot, "README.md"), input, "file");
+
+    await assert.rejects(
+      importCommonVoice(options),
+      /ruta física del TSV Common Voice apunta a datos versionables/u
+    );
+    await assert.rejects(stat(options.outputDirectory), { code: "ENOENT" });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("importa solo transcripciones de train.tsv y descarta speaker, audio y demografía", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-"));
   try {

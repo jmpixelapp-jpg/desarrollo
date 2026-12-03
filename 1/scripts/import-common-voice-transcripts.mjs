@@ -82,6 +82,23 @@ async function assertPrivateOutputDirectoryPhysical(candidatePath) {
 
 
 
+async function resolvePrivateInputFile(candidatePath) {
+  const declaredPath = path.resolve(candidatePath);
+  const physicalPath = await realpath(declaredPath);
+  if (isPathWithin(REPOSITORY_ROOT, physicalPath) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, physicalPath)) {
+    throw new TypeError(
+      "La ruta física del TSV Common Voice apunta a datos versionables del repositorio; " +
+      "use una ubicación privada externa o data/external-corpus/acquired/."
+    );
+  }
+  const info = await stat(physicalPath);
+  if (!info.isFile()) {
+    throw new TypeError("La entrada Common Voice debe resolver a un archivo regular.");
+  }
+  return Object.freeze({ path: physicalPath, info });
+}
+
 export function parseTsvRow(line) {
   const fields = [];
   let field = "";
@@ -322,6 +339,7 @@ async function atomicWrite(targetPath, content, overwrite) {
 
 export async function importCommonVoice(options, dependencies = {}) {
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
+  const privateInput = await resolvePrivateInputFile(options.inputPath);
   const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");
@@ -347,14 +365,13 @@ export async function importCommonVoice(options, dependencies = {}) {
     throw new Error("El ID de paquete Common Voice no coincide con el locale exacto autorizado para " + options.languageBase + ".");
   }
 
-  const fileInfo = await stat(options.inputPath);
-  if (!fileInfo.isFile()) throw new TypeError("La entrada debe ser un archivo regular.");
+  const fileInfo = privateInput.info;
   const startedAt = options.capturedAt ?? new Date().toISOString();
   const dateStamp = startedAt.slice(0, 10);
   const outputName = "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".training.jsonl";
   const outputPath = path.join(options.outputDirectory, outputName);
   const manifestPath = path.join(options.outputDirectory, "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".summary.json");
-  const streamState = streamTsv(options.inputPath);
+  const streamState = streamTsv(privateInput.path);
   const rl = createInterface({ input: streamState.readable, crlfDelay: Infinity });
   const seenHashes = new Set();
   const skipped = {};

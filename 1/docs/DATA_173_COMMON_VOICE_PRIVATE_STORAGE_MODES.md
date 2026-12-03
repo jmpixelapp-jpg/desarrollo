@@ -86,3 +86,10 @@ La protección ya no termina en los dos importadores. El flujo completo de audit
 ### Límite de alcance
 
 Las regresiones usan catálogos/manifiestos/TSV sintéticos. Demuestran el rechazo de variantes en la cadena de confianza, no una descarga Common Voice ni un aumento de transcripciones importadas. El número de paquetes Common Voice realmente importados por el propietario no se incrementa con esta CI.
+
+
+## Protección física del TSV de entrada — 3 de diciembre de 2026
+
+El importador individual Common Voice aplica ahora la misma frontera de privacidad que el importador batch: resuelve el TSV con `realpath` antes de leerlo y rechaza cualquier destino físico dentro de rutas versionadas del repositorio, salvo el espacio privado excluido de Git `1/data/external-corpus/acquired/`. La lectura streaming utiliza la ruta física ya resuelta, no vuelve a abrir el alias simbólico.
+
+La regresión crea un alias `train.tsv` fuera del repositorio que apunta a `README.md` dentro del repositorio. La importación debe fallar antes de crear el directorio de salida. La prueba se omite en Windows cuando el runner no dispone de permisos para crear symlinks; la validación de rutas de entrada en el código sigue activa en todos los hosts.

@@ -200,6 +200,7 @@ export function evaluateMultilingualInterpretation(
   const goldIds = new Set<string>();
   const goldCounts = new Map<string, number>();
   for (const gold of goldAnnotations) {
+    if (!gold || typeof gold !== "object") throw new TypeError("Gold inválido: se esperaba un objeto de anotación.");
     const record = recordMap.get(gold.recordId);
     if (!record || !validText(gold.annotationId) || goldIds.has(gold.annotationId) ||
         record.language !== gold.language || !validText(gold.phenomenon) ||
@@ -228,6 +229,7 @@ export function evaluateMultilingualInterpretation(
   const predictionKeys = new Set<string>();
   const predictionCounts = new Map<string, { supported: number; candidate: number; ambiguous: number; insufficient: number; truePositive: number; falsePositive: number }>();
   for (const finding of systemFindings) {
+    if (!finding || typeof finding !== "object") throw new TypeError("Predicción inválida: se esperaba un objeto de hallazgo.");
     const record = recordMap.get(finding.recordId);
     if (!record || record.language !== finding.language || !validText(finding.phenomenon) ||
         !validText(finding.label) || !validText(finding.findingId) ||

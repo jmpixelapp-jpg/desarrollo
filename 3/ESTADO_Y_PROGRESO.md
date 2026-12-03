@@ -1565,3 +1565,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — integración de comprensión narrativa completa por documento y proyecto
+
+- Se compone en la entrada snapshot-first el análisis de señales narrativas, acontecimientos candidatos, relaciones temporales locales, menciones de entidad upstream, coapariciones, grafo contextual y fragmentos causales con evidencia exacta.
+- Se conectan candidatos de hablante basados en mención de personaje + verbo de habla + cita; los antecedentes pronominales upstream pueden aportar concordancia contextual sin resolver identidad ni correferencia.
+- Se añade `multilingual-project-understanding.ts` para analizar hasta 1.000 snapshots y reutilizar IDs upstream en continuidad de personajes entre capítulos, excluyendo menciones ambiguas.
+- Cada capítulo conserva su propio documentId, revisión y offsets UTF-16; el orden de entrada no se convierte en cronología ni se inventan relaciones causales intercapítulo.
+- Estado: integración implementada y en revisión; se exige CI de Área 3 y de integración Área 2→3. Los resultados siguen siendo candidatos y no equivalen a comprensión humana validada en 30 idiomas.

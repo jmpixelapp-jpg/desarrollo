@@ -29,3 +29,12 @@ test("counts identical proposition IDs separately across different documents",()
  assert.equal(report.counts.propositions,2);
  assert.deepEqual(report.counts.languages,["en","es"]);
 });
+
+test("rejects duplicate proposition frames within the same document",()=>{
+ const s=snap("Ana come pan.");
+ const first=ann(s);
+ const duplicate={...ann(s),annotationId:"a2"};
+ assert.throws(()=>auditMultilingualPredicateFrames({
+  snapshots:[s],annotations:[first,duplicate]
+ }),/marco único/u);
+});

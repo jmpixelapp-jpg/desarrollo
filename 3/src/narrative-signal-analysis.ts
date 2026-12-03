@@ -281,19 +281,14 @@ function escapeRegExpLiteral(value: string): string {
 function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
   const found: Array<{term:string;start:number;end:number}> = [];
   for (const term of terms) {
-    const matcher = new RegExp(term, "giu");");
-}
-function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
-  const found: Array<{term:string;start:number;end:number}> = [];
-  for (const term of terms) {
     const matcher = new RegExp(escapeRegExpLiteral(term), "giu");
     for (const match of text.matchAll(matcher)) {
       const at = match.index ?? 0;
       const before = at === 0 ? "" : text[at - 1] ?? "";
       const after = text[at + match[0].length] ?? "";
-      const boundary = !/[\p{L}\p{M}\p{N}]/u.test(term[0] ?? "") ||
-        (!/[\p{L}\p{M}\p{N}]/u.test(before) && !/[\p{L}\p{M}\p{N}]/u.test(after)) ||
-        /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}]/u.test(term);
+      const boundary = !/[\\p{L}\\p{M}\\p{N}]/u.test(term[0] ?? "") ||
+        (!/[\\p{L}\\p{M}\\p{N}]/u.test(before) && !/[\\p{L}\\p{M}\\p{N}]/u.test(after)) ||
+        /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}\\p{Script=Arabic}\\p{Script=Devanagari}\\p{Script=Bengali}\\p{Script=Tamil}]/u.test(term);
       if (boundary) found.push({term,start:at,end:at+match[0].length});
     }
   }

@@ -3160,4 +3160,4 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 
 - [x] Identificar errores TS en CI #4559: campos de salida pronominales sin variables/calls declaradas.
 - [x] Completar entradas opcionales y ejecución de los puentes pronominales de evento y diálogo.
-- [ ] Confirmar type-check y pruebas completas en CI #4560 o posterior.
+- [x] CI #4560 SUCCESS: type-check, Área 1 (1.915), Área 2 (1.115), Área 3 (2.553), análisis de 90 muestras e integración transversal (24), cero fallos.

@@ -4,7 +4,7 @@
 - **Aislamiento de importadores:** los adaptadores canónicos de texto y PDF mantienen un límite de 256 KiB por bloque/página, ahora declarado de forma independiente del máximo del perfil Unicode. No se amplían los lotes de importación de forma accidental.
 - **Regresión end-to-end:** un bloque de 256 KiB + 1 UTF-16 (un único grafema combinado) atraviesa la API pública; perfil Unicode, evidencia, puntuación y grafema/palabra/oración completan sin huecos y reconstruyen la fuente exacta.
 - **CI de Área 1:** [workflow #47197237256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237256): type-check/build, suite **2.080/2.080 PASS**, auditoría de paquetes y muestras originales aprobadas; `success`.
-- **Integración transversal:** en ejecución al registrar esta actualización; no se declara aprobada hasta completar las suites de Áreas 2/3 y la integración real.
+- **Integración transversal:** [workflow #47197237203](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237203), del mismo cambio: builds de Áreas 1/2/3, auditoría del corpus de QA 30/97, suites de Área 1 **2.080/2.080**, Área 2 **1.160/1.160**, Área 3 **2.434/2.434** e integración real **23/23**. Total **5.697/5.697 PASS**, cero fallos; workflow `success`.
 - **Adquisición:** los pasos live de Tatoeba/Common Voice y top-ups se omitieron; esta tanda no aumenta corpus ni afirma entrenamiento nuevo.
 
 ---

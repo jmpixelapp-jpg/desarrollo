@@ -159,6 +159,29 @@ test("DATA-90 mantiene texto chino no cubierto entre nuevas coincidencias", () =
   ]);
   assert.equal(result.units.map(unit => unit.surface).join(""), text);
 });
+test("DATA-91 reconoce ocho candidatos japoneses minados del residuo con spans exactos", () => {
+  const terms = ["確認","古い","小さな","いる","する","地図","場所","午前"];
+  const text = terms.join(" ");
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), terms);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  for (const unit of result.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+    assert.equal(unit.basis, "internal-provisional-lexicon");
+  }
+});
+
+test("DATA-91 conserva japonés desconocido entre candidatos nuevos", () => {
+  const text = "確認未知語古い";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "確認"],
+    ["unresolved-script-run", "未知語"],
+    ["lexicon-word-candidate", "古い"]
+  ]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+});
 test("reconoce candidatos japoneses provisionales sin confundirlos con interpretación", () => {
   const text = "私は猫です。";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

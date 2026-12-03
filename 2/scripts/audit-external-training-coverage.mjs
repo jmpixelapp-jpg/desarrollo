@@ -413,6 +413,45 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
  const tags = [...seen].sort();
  const expectedTags = targetCatalog.targets.map(item => item.languageTag).sort();
  const baseLanguages = [...new Set(entries.map(item => item.baseLanguage))].sort();
+ const excludedCandidates = source.releaseDiscovery.nonEquivalentCandidates ?? [];
+ if (!Array.isArray(excludedCandidates)) {
+  fail("los candidatos no equivalentes deben ser una lista explícita y separada de las locales v27.");
+ }
+ const excludedKeys = new Set();
+ const excludedCandidateEvidence = excludedCandidates.map((item, index) => {
+  if (!isPlainRecord(item) || typeof item.languageTag !== "string" ||
+      !targetByTag.has(item.languageTag) ||
+      typeof item.title !== "string" || !item.title.trim() ||
+      item.evidenceKind !== "catalog-search-result" ||
+      typeof item.datasetVersion !== "string" || !item.datasetVersion.trim() ||
+      item.datasetVersion === "v27.0" ||
+      item.license !== "CC0-1.0" ||
+      item.excludedFromScriptedSpeechV27 !== true ||
+      typeof item.reason !== "string" || !item.reason.trim()) {
+   fail("el candidato no equivalente " + index + " debe estar excluido explícitamente y ser de otra versión.");
+  }
+  const key = [item.languageTag, item.datasetVersion, item.title].join("|");
+  if (excludedKeys.has(key)) fail("hay candidatos no equivalentes duplicados.");
+  excludedKeys.add(key);
+  let url;
+  try { url = new URL(item.catalogUrl); } catch {
+   fail("la URL del candidato no equivalente " + index + " no es válida.");
+  }
+  if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
+      url.username || url.password || url.pathname !== "/datasets") {
+   fail("la referencia del candidato no equivalente debe ser un listado oficial de Mozilla Data Collective.");
+  }
+  return {
+   languageTag: item.languageTag,
+   title: item.title,
+   evidenceKind: item.evidenceKind,
+   datasetVersion: item.datasetVersion,
+   license: item.license,
+   catalogUrl: url.href,
+   excludedFromScriptedSpeechV27: true,
+   reason: item.reason
+  };
+ });
  return {
   status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: "2026-12-03",
   verifiedPublishedTargetTags: tags, verifiedPublishedTargetTagCount: tags.length,
@@ -421,6 +460,8 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
   detailPageVerifiedTags: entries.filter(item => item.readyForPerLocaleAttestation).map(item => item.languageTag).sort(),
   listingOnlyTags: entries.filter(item => !item.readyForPerLocaleAttestation).map(item => item.languageTag).sort(),
   notYetVerifiedTargetTags: expectedTags.filter(tag => !seen.has(tag)),
+  excludedNonEquivalentCandidateCount: excludedCandidateEvidence.length,
+  excludedNonEquivalentCandidates: excludedCandidateEvidence,
   localeEvidence: entries
  };
 }

@@ -29,7 +29,20 @@ const source = { verifiedRelease: "v27.0", releaseDiscovery: {
  { languageTag: "nn-NO", baseLanguage: "no", title: "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
    evidenceKind: "catalog-listing", datasetId: null, catalogUrl: "https://mozilladatacollective.com/datasets?page=16",
    license: "CC0-1.0", release: "v27.0", verifiedAt: "2026-12-03", packageSize: "38.95 MB", imported: false }
-] } };
+],
+ nonEquivalentCandidates: [
+  {
+   languageTag: "ko",
+   title: "Community CV Korean Test 25.0 - Noise-Augmented (SCAI)",
+   evidenceKind: "catalog-search-result",
+   datasetVersion: "25.0",
+   license: "CC0-1.0",
+   catalogUrl: "https://mozilladatacollective.com/datasets?page=4&q=Common+Voice",
+   excludedFromScriptedSpeechV27: true,
+   reason: "recurso comunitario de prueba de versión distinta; no equivale a Scripted Speech v27.0"
+  }
+ ]
+} };
 
 test("DATA-126 distingue publicación oficial de importación por tag exacto", () => {
  const result = summarizeCommonVoiceReleaseDiscovery(source, catalog);
@@ -42,6 +55,10 @@ test("DATA-126 distingue publicación oficial de importación por tag exacto", (
  assert.deepEqual(result.notYetVerifiedTargetTags, ["en", "ko", "ko-KR", "nb", "nn", "no", "no-NO", "th-TH"]);
  assert.equal(result.localeEvidence.find(item => item.languageTag === "th").validatedSentenceCount, 64491);
  assert.equal(result.localeEvidence.every(item => item.readyForPerLocaleAttestation === (item.evidenceKind === "dataset-detail")), true);
+ assert.equal(result.excludedNonEquivalentCandidateCount, 1);
+ assert.equal(result.excludedNonEquivalentCandidates[0].languageTag, "ko");
+ assert.equal(result.excludedNonEquivalentCandidates[0].datasetVersion, "25.0");
+ assert.equal(result.excludedNonEquivalentCandidates[0].excludedFromScriptedSpeechV27, true);
 });
 
 test("DATA-126 no trata etiquetas publicadas como importadas ni como cobertura completa", () => {
@@ -64,4 +81,16 @@ test("DATA-126 impide convertir un listado de catálogo en una página individua
  const invalid = structuredClone(source);
  invalid.releaseDiscovery.verifiedPublishedLocales[1].datasetId = "pretend-id";
  assert.throws(() => summarizeCommonVoiceReleaseDiscovery(invalid, catalog), /listado, sin fingir una página/u);
+});
+
+test("DATA-127 no permite que un candidato de otra versión se cuele como evidencia v27", () => {
+ const wrongVersion = structuredClone(source);
+ wrongVersion.releaseDiscovery.nonEquivalentCandidates[0].datasetVersion = "v27.0";
+ assert.throws(() => summarizeCommonVoiceReleaseDiscovery(wrongVersion, catalog), /debe estar excluido explícitamente/u);
+ const notExcluded = structuredClone(source);
+ notExcluded.releaseDiscovery.nonEquivalentCandidates[0].excludedFromScriptedSpeechV27 = false;
+ assert.throws(() => summarizeCommonVoiceReleaseDiscovery(notExcluded, catalog), /debe estar excluido explícitamente/u);
+ const badHost = structuredClone(source);
+ badHost.releaseDiscovery.nonEquivalentCandidates[0].catalogUrl = "https://example.org/datasets";
+ assert.throws(() => summarizeCommonVoiceReleaseDiscovery(badHost, catalog), /listado oficial de Mozilla/u);
 });

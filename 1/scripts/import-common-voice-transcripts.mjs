@@ -252,7 +252,9 @@ async function writeWithBackpressure(stream, content) {
 }
 
 async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256) {
-  await mkdir(path.dirname(outputPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
+  await mkdir(path.dirname(outputPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
   try {
     await access(outputPath);
     if (!options.overwrite) {
@@ -285,6 +287,7 @@ async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256)
     }
     output.end();
     await outputDone;
+    await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
     await rename(temporary, outputPath);
   } catch (error) {
     output.destroy();
@@ -296,7 +299,9 @@ async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256)
 }
 
 async function atomicWrite(targetPath, content, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El archivo ya existe; use --overwrite tras verificar su contenido.");
@@ -305,7 +310,8 @@ async function atomicWrite(targetPath, content, overwrite) {
   }
   const temporary = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporary, content, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporary, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
     await rename(temporary, targetPath);
   } catch (error) {
     await rm(temporary, { force: true });

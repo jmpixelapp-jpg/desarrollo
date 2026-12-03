@@ -8,6 +8,7 @@ import {
 } from "../scripts/train-character-ngram-profiles.mjs";
 import {
   createCharacterNgramProfileScorer,
+  createCharacterNgramProfileJsonScorer,
   scoreCharacterNgramProfileEvidence,
   scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8
@@ -469,4 +470,53 @@ test("la sesión y el scorer de un solo bloque conservan los mismos puntajes def
   assert.equal(incremental.source.startUtf16, startUtf16);
   assert.equal(incremental.source.endUtf16, startUtf16 + text.length);
   assert.equal(incremental.language.tag, "und");
+});
+
+
+test("la sesión JSON valida el artefacto exacto una vez y puntúa fragmentos sin reparsear el modelo", () => {
+  const { profileJson, profileSha256 } = makeFullCoverageProfile();
+  const session = createCharacterNgramProfileJsonScorer({ profileJson, profileSha256 });
+  assert.equal(session.status, "ready");
+  assert.equal(session.profile.modelSha256, profileSha256);
+  assert.equal(session.profile.languageCount, 30);
+
+  const text = "I İ ı i İstanbul; la lumière brille dans le jardin.";
+  const first = session.scoreBlock({
+    projectId: "private-json-session",
+    documentId: "chapter-a",
+    revision: 2,
+    blockId: "paragraph-a",
+    startUtf16: 0,
+    text
+  });
+  const second = session.scoreBlock({
+    projectId: "private-json-session",
+    documentId: "chapter-a",
+    revision: 2,
+    blockId: "paragraph-b",
+    startUtf16: text.length + 1,
+    text: "夜の庭に小さな灯りがともった。"
+  });
+  assert.equal(first.status, "complete");
+  assert.equal(second.status, "complete");
+  assert.equal(first.profile.modelSha256, profileSha256);
+  assert.equal(second.profile.languageCount, 30);
+  assert.equal(first.language.tag, "und");
+  assert.equal(second.language.tag, "und");
+
+  const tampered = createCharacterNgramProfileJsonScorer({
+    profileJson: profileJson + " ",
+    profileSha256
+  });
+  assert.equal(tampered.status, "rejected");
+  assert.equal(tampered.error.code, "profile-digest-mismatch");
+
+  const hostile = createCharacterNgramProfileJsonScorer(new Proxy({}, {
+    get(_target, property) {
+      if (property === "profileJson") throw new Error("private JSON getter");
+      return undefined;
+    }
+  }));
+  assert.equal(hostile.status, "rejected");
+  assert.equal(hostile.error.code, "invalid-input");
 });

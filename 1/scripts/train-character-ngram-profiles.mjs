@@ -324,6 +324,71 @@ export function scoreTextWithCharacterNgramProfile(model, languageBase, value, o
 }
 
 /**
+ * Scores every registered profile while reusing hashed n-gram windows whenever
+ * locale-aware normalization produces the same Unicode string. The normalized
+ * text and cache are ephemeral to this call and are never returned or stored.
+ */
+export function scoreTextWithCharacterNgramProfiles(model, value, options = {}) {
+  if (model?.schemaVersion !== MODEL_SCHEMA || model?.modelType !== MODEL_TYPE ||
+      !Array.isArray(model.languages) || !Array.isArray(model.ngramOrders)) {
+    throw new TypeError("Perfil no admitido.");
+  }
+  const alpha = options.alpha ?? model.smoothing?.alpha ?? DEFAULT_ALPHA;
+  if (!Number.isFinite(alpha) || alpha <= 0) throw new RangeError("alpha no válido.");
+
+  const normalizedCache = new Map();
+  const weights = { 1: 0.2, 2: 0.3, 3: 0.5 };
+  const results = [];
+
+  for (const language of model.languages) {
+    const normalized = normalizeCharacterModelText(value, language.languageBase);
+    let prepared = normalizedCache.get(normalized);
+    if (!prepared) {
+      const characters = Array.from(normalized);
+      const hashedByOrder = {};
+      for (const order of model.ngramOrders) {
+        const keys = [];
+        for (let index = 0; index + order <= characters.length; index++) {
+          keys.push(hashCharacterNgram(order, characters.slice(index, index + order).join("")));
+        }
+        hashedByOrder[String(order)] = keys;
+      }
+      prepared = Object.freeze({ codePoints: characters.length, hashedByOrder });
+      normalizedCache.set(normalized, prepared);
+    }
+
+    const perOrder = {};
+    let weightedTotal = 0;
+    let weightTotal = 0;
+    for (const order of model.ngramOrders) {
+      const profile = language.orders[String(order)];
+      const denominator = profile.totalNgrams + alpha * (profile.vocabularySize + 1);
+      const keys = prepared.hashedByOrder[String(order)] ?? [];
+      let logTotal = 0;
+      for (const key of keys) {
+        const count = profile.countsBySha256[key] ?? 0;
+        logTotal += Math.log((count + alpha) / denominator);
+      }
+      if (keys.length > 0) {
+        const average = logTotal / keys.length;
+        perOrder[String(order)] = average;
+        weightedTotal += average * weights[order];
+        weightTotal += weights[order];
+      }
+    }
+    results.push(Object.freeze({
+      languageBase: language.languageBase,
+      score: weightTotal > 0 ? weightedTotal / weightTotal : null,
+      perOrder: Object.freeze(perOrder),
+      codePoints: prepared.codePoints
+    }));
+  }
+
+  return Object.freeze(results);
+}
+
+
+/**
  * Reserves exact-text hashes deterministically. Identical source strings land
  * in the same partition across labels. This is an internal withheld slice of
  * a train-only corpus, not an independently curated validation/gold corpus.
@@ -452,11 +517,7 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
         if (!isCharacterNgramHoldoutRecord(record, holdoutPercent)) return;
 
         recordsEvaluated++;
-        const ranked = model.languages
-          .map((candidate) => ({
-            languageBase: candidate.languageBase,
-            score: scoreTextWithCharacterNgramProfile(model, candidate.languageBase, record.text).score
-          }))
+        const ranked = scoreTextWithCharacterNgramProfiles(model, record.text)
           .filter((candidate) => Number.isFinite(candidate.score))
           .sort((left, right) =>
             right.score - left.score || left.languageBase.localeCompare(right.languageBase)

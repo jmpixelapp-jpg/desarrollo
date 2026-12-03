@@ -13,6 +13,7 @@ import {
   parseCharacterNgramTrainingOptions,
   normalizeCharacterModelText,
   scoreTextWithCharacterNgramProfile,
+  scoreTextWithCharacterNgramProfiles,
   isCharacterNgramHoldoutRecord,
   trainCharacterNgramProfiles
 } from "../scripts/train-character-ngram-profiles.mjs";
@@ -185,6 +186,28 @@ test("emite progreso de entrenamiento solo con contadores sin frases ni n-gramas
   } finally {
     await rm(outputRoot, { recursive: true, force: true });
   }
+});
+
+test("el scorer multilenguaje con caché coincide con el scorer individual", () => {
+  const accumulator = createCharacterNgramAccumulator();
+  const rows = [
+    makeRecord("en", "eng", "The quiet harbour."),
+    makeRecord("es", "spa", "El puerto tranquilo."),
+    makeRecord("tr", "tur", "Işık İSTANBUL kıyısında."),
+    makeRecord("el", "ell", "ΟΣ και η θάλασσα.")
+  ];
+  for (const row of rows) addCharacterNgramRecord(accumulator,row);
+  const model = finalizeCharacterNgramModel(accumulator,{manifestSha256});
+  const sample = "I İ Σ — El puerto tranquilo junto al harbour.";
+  const cached = scoreTextWithCharacterNgramProfiles(model,sample);
+  assert.deepEqual(cached.map(item=>item.languageBase),["el","en","es","tr"]);
+  for (const result of cached) {
+    const reference = scoreTextWithCharacterNgramProfile(model,result.languageBase,sample);
+    assert.equal(result.score,reference.score,result.languageBase+": score");
+    assert.deepEqual(result.perOrder,reference.perOrder,result.languageBase+": per-order scores");
+    assert.equal(result.codePoints,reference.codePoints,result.languageBase+": Unicode code points");
+  }
+  assert.throws(() => scoreTextWithCharacterNgramProfiles({},sample),/Perfil no admitido/u);
 });
 
 test("evalúa un holdout reproducible por hash y no conserva texto de evaluación", async () => {

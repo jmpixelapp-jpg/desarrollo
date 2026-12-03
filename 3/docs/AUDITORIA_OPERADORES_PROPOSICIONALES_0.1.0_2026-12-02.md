@@ -85,3 +85,8 @@ Se ampliaron las etiquetas paralelas de cuatro formas con usos temporales y cont
 ### Límite de expansión de candidatos
 
 Además del límite de 2.000.000 unidades UTF-16 de entrada, el escáner corta el procesamiento al alcanzar 100.000 candidatos. Esta protección evita que textos repetitivos con conectores de una sola palabra generen informes desproporcionados en memoria. El límite es explícito y produce un error, no un informe parcial que pudiera confundirse con un análisis completo. La prueba usa una entrada repetitiva para verificar el corte.
+
+
+### Partículas japonesas y conectores de condición temporal
+
+Se incorporaron categorías candidatas paralelas para japonés `から` (temporal/causal) y `と` (coordinación/condición), sin intentar decidir su función por el carácter aislado. También se añadió una regresión de `siempre que` en español y `desde que` en portugués para fijar sus usos condicionales registrados. Estas pruebas verifican la conservación de etiquetas, no el análisis de partículas ni la relación entre cláusulas.

@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición de señales de texto.  
 **Fecha:** 3 de diciembre de 2026.  
-**Estado:** implementación en rama de trabajo; validación CI pendiente.  
+**Versión del observador:** `0.8.0` (cambio de contrato aditivo). **Estado:** implementación en rama de trabajo; validación CI pendiente.  
 **Alcance:** integrar la evidencia ortográfica ya definida por perfil en el recorrido real de `observeNarrativeSourceSurface()`.
 
 ## Brecha abordada
@@ -41,8 +41,10 @@ La presencia o ausencia de estos marcadores no identifica por sí sola el idioma
 Comando de validación:
 
 ```bash
-npm --prefix 2 test -- --test-name-pattern="orthographic|evidencia ortográfica|marcadores|formas canónicas"
+npm --prefix 2 run build
+node --test --test-name-pattern="orthographic|evidencia ortográfica|marcadores|formas canónicas" 2/tests/source-surface-observations.test.mjs
 npm --prefix 2 run typecheck
+npm --prefix 2 test
 ```
 
 La suite completa y los workflows de integración deben ejecutarse sobre el mismo HEAD antes de marcar la entrega como validada.

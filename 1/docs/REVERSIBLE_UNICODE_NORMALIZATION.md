@@ -67,7 +67,7 @@ La operación trabaja sobre el texto que recibe. Para libros grandes, el anfitri
 
 ## 6. Runtime y reproducibilidad
 
-La normalización NFC/NFD utiliza `normalizeUnicodeCanonical` y tablas propias generadas desde `UnicodeData.txt`, `CompositionExclusions.txt` y `DerivedNormalizationProps.txt` de Unicode 18.0.0. El resultado 0.3.0 registra el motor propio UAX #29 y locale `und`; ya no delega la normalización a `String.prototype.normalize`, ICU ni CLDR. La restauración recalcula ambos lados del mapa contra la instantánea fuente usando el mismo normalizador determinista. Los mapas 0.1.0 históricos pueden restaurarse solo si sus límites coinciden exactamente con el segmentador propio actual; si no coinciden, se rechazan para no desplazar evidencia.
+La normalización NFC/NFD utiliza `normalizeUnicodeCanonical` y tablas propias generadas desde `UnicodeData.txt`, `CompositionExclusions.txt` y `DerivedNormalizationProps.txt` de Unicode 18.0.0. El resultado 0.3.0 registra el motor propio UAX #29 y locale `und`; ya no delega la normalización a `String.prototype.normalize`, ICU ni CLDR. La restauración recalcula ambos lados del mapa contra la instantánea fuente usando el mismo normalizador determinista. Los mapas 0.1.0 y 0.2.0 históricos pueden restaurarse solo si el texto y sus límites coinciden exactamente con el normalizador y segmentador propios actuales; si no coinciden, se rechazan para no desplazar evidencia.
 
 La versión del motor de normalización se elevó a 0.3.0 para reflejar la normalización canónica propia fijada en UCD 18.0.0. Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el descriptor Unicode registrado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
 
@@ -82,7 +82,8 @@ La versión del motor de normalización se elevó a 0.3.0 para reflejar la norma
 - texto vacío, UTF-16 malformado y rechazo de NFKC;
 - límites de fuente/salida/grafemas;
 - mapas corruptos y mapas congelados falsificados, restauración tras JSON y de mapas heredados 0.1.0, identidad, determinismo e inmutabilidad;
-- ejecución y restauración con `Intl.Segmenter` desactivado, demostrando que el camino 0.2.0 usa UAX #29 propio.
+- ejecución y restauración con `Intl.Segmenter` desactivado, demostrando que el camino 0.3.0 usa UAX #29 y normalización canónica propios.
+- conformidad del normalizador propio contra las 20.171 filas de `NormalizationTest.txt` Unicode 18.0.0.
 - pruebas de extremo a extremo de `processLanguageDocument` con `Intl.Segmenter` desactivado: 27 bases con motor ortográfico propio sin léxico añadido y las 30 bases con fixtures de léxico propio controlados; se verifican grafemas/oraciones propias, reconstrucción y spans UTF-16 contiguos. Los fixtures léxicos son contractuales/sintéticos, no gold ni aprobaciones lingüísticas reales.
 
 **Resultado CI verificable (commit `2f954fed7263f1b1e10a8ea66265457f67ab0b81`):** compilación y comprobación de tipos de Área 1 aprobadas; suite completa de Área 1 con **2.072/2.072 pruebas aprobadas y cero fallidas** (workflow [#47190621622](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47190621622)); las 18 pruebas de este módulo y las nuevas pruebas end-to-end están incluidas en esa suite. La auditoría de paquetes lingüísticos, las muestras originales de los 30 idiomas y el preflight de corpus también terminaron correctamente en el workflow de Área 1.

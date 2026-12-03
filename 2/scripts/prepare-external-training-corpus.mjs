@@ -262,6 +262,79 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
   };
 }
 
+/**
+ * Reports source-backed coverage against the configured 30-language / 97-tag
+ * catalog. A base-language alias can establish the base language, but regional
+ * tags require exact tag evidence from the source record.
+ */
+export function buildExternalTargetCoverage(records, catalog) {
+  if (!Array.isArray(records)) throw new TypeError("La cobertura requiere una lista de registros.");
+  if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
+    throw new TypeError("Catálogo de targets obligatorio para calcular cobertura.");
+  }
+  const expectedLanguages = [...catalog.packages.keys()].sort();
+  const targetByTag = new Map();
+  for (const target of catalog.targets) {
+    if (!target || typeof target.languageTag !== "string" ||
+        typeof target.baseLanguage !== "string" || !catalog.packages.has(target.baseLanguage) ||
+        targetByTag.has(target.languageTag)) {
+      throw new Error("El catálogo contiene un tag ausente, duplicado o sin idioma base válido.");
+    }
+    targetByTag.set(target.languageTag, target);
+  }
+
+  const presentLanguages = new Set();
+  const exactRegionalTags = new Set();
+  for (const record of records) {
+    if (!record || typeof record.baseLanguage !== "string" ||
+        !catalog.packages.has(record.baseLanguage)) continue;
+    presentLanguages.add(record.baseLanguage);
+    const target = typeof record.languageTag === "string"
+      ? targetByTag.get(record.languageTag) : undefined;
+    if (target && target.baseLanguage === record.baseLanguage &&
+        target.languageTag !== target.baseLanguage &&
+        record.languageTagWasExplicit === true) {
+      exactRegionalTags.add(target.languageTag);
+    }
+  }
+
+  const presentTargetTags = catalog.targets
+    .filter(target => target.languageTag === target.baseLanguage
+      ? presentLanguages.has(target.baseLanguage)
+      : exactRegionalTags.has(target.languageTag))
+    .map(target => target.languageTag).sort();
+  const expectedTags = catalog.targets.map(target => target.languageTag).sort();
+  const expectedRegionalTags = catalog.targets
+    .filter(target => target.languageTag !== target.baseLanguage)
+    .map(target => target.languageTag).sort();
+  const presentRegionalTags = expectedRegionalTags.filter(tag => exactRegionalTags.has(tag));
+  const missingLanguages = expectedLanguages.filter(language => !presentLanguages.has(language));
+  const missingTags = expectedTags.filter(tag => !presentTargetTags.includes(tag));
+  const missingRegionalTags = expectedRegionalTags.filter(tag => !exactRegionalTags.has(tag));
+  const percent = (count, total) => total ? Number((count * 100 / total).toFixed(2)) : 0;
+
+  return {
+    status: missingLanguages.length || missingTags.length ? "partial" : "complete",
+    requiredLanguageCount: expectedLanguages.length,
+    presentLanguageCount: presentLanguages.size,
+    presentLanguages: [...presentLanguages].sort(),
+    missingLanguages,
+    requiredTargetTagCount: expectedTags.length,
+    presentTargetTagCount: presentTargetTags.length,
+    presentTargetTags,
+    missingTargetTags: missingTags,
+    requiredRegionalVariantCount: expectedRegionalTags.length,
+    presentRegionalVariantCount: presentRegionalTags.length,
+    presentRegionalTargetTags: presentRegionalTags,
+    missingRegionalTargetTags: missingRegionalTags,
+    baseLanguageCoveragePercent: percent(presentLanguages.size, expectedLanguages.length),
+    targetTagCoveragePercent: percent(presentTargetTags.length, expectedTags.length),
+    regionalVariantCoveragePercent: percent(presentRegionalTags.length, expectedRegionalTags.length),
+    regionalTagsInferred: false,
+    evidencePolicy: "Base-language aliases establish only the base language; a regional target tag requires an exact registered tag in the source record."
+  };
+}
+
 export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage = 100000, maxUniqueNgramsPerLanguage = 25000 } = {}) {
   if (!Array.isArray(records)) throw new TypeError("El entrenador requiere una lista de registros.");
   if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 1 ||
@@ -638,6 +711,7 @@ export async function main(argv = process.argv.slice(2)) {
     await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
+      targetCoverage: buildExternalTargetCoverage(result.accepted, catalog),
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: bytes.byteLength,

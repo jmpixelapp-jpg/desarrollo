@@ -5,19 +5,24 @@
  * retain speaker IDs, demographic metadata, clip paths, or raw TSV rows.
  */
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { access, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { once } from "node:events";
+import { createReadStream, createWriteStream } from "node:fs";
+import { access, mkdir, mkdtemp, open, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { Transform } from "node:stream";
-import { finished } from "node:stream/promises";
+import { PassThrough, Transform } from "node:stream";
+import { finished, pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
+const PRIVATE_ACQUIRED_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired");
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "common-voice");
+const DEFAULT_CATALOG_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json");
 const SOURCE_ID = "mozilla-common-voice";
 const RELEASE = "27.0";
 const LICENSE = "CC0-1.0";
@@ -31,6 +36,51 @@ const MAX_TEXT_LENGTH = 10_000;
 const MAX_RECORDS = 250_000;
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+
+function isPathWithin(parentPath, candidatePath) {
+  const relative = path.relative(path.resolve(parentPath), path.resolve(candidatePath));
+  return relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
+
+function assertPrivateOutputDirectory(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+    throw new TypeError(
+      "El directorio de salida debe estar fuera del repositorio o bajo data/external-corpus/acquired/ (excluido de Git)."
+    );
+  }
+  return resolved;
+}
+
+async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+  const resolved = assertPrivateOutputDirectory(candidatePath);
+  let cursor = resolved;
+  const missingSegments = [];
+
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
+      if (isPathWithin(REPOSITORY_ROOT, physicalCandidate) &&
+          !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, physicalCandidate)) {
+        throw new TypeError(
+          "El destino físico Common Voice apunta a una carpeta versionada del repositorio; use data/external-corpus/acquired/ o una ruta privada externa."
+        );
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
+
 
 export function parseTsvRow(line) {
   const fields = [];
@@ -105,7 +155,7 @@ export function parseOptions(args) {
     if (values.has(match[1])) throw new TypeError("Opción duplicada: --" + match[1]);
     values.set(match[1], match[2]);
   }
-  const allowed = new Set(["input", "language", "locale", "release", "license", "max-records", "output-dir", "captured-at"]);
+  const allowed = new Set(["input", "language", "locale", "release", "license", "dataset-id", "max-records", "output-dir", "captured-at"]);
   for (const key of values.keys()) if (!allowed.has(key)) throw new TypeError("Opción no reconocida: --" + key);
 
   const inputPath = values.get("input");
@@ -119,6 +169,10 @@ export function parseOptions(args) {
   const license = values.get("license");
   if (release !== RELEASE) throw new TypeError("Este importador solo admite Common Voice Scripted Speech 27.0.");
   if (license !== LICENSE) throw new TypeError("Solo se admite CC0-1.0 para este flujo de Common Voice.");
+  const datasetId = values.get("dataset-id");
+  if (!datasetId || !/^[a-z0-9]{25}$/u.test(datasetId)) {
+    throw new TypeError("Se requiere --dataset-id con el identificador oficial de 25 caracteres del catálogo.");
+  }
   const locale = validateLocale(languageBase, values.get("locale"));
   const maxRecords = Number(values.get("max-records") ?? "50000");
   if (!Number.isSafeInteger(maxRecords) || maxRecords < 1 || maxRecords > MAX_RECORDS) {
@@ -138,26 +192,44 @@ export function parseOptions(args) {
     locale,
     release,
     license,
+    datasetId,
     maxRecords,
     capturedAt,
     overwrite: flags.has("--overwrite"),
-    outputDirectory: path.resolve(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY)
+    outputDirectory: assertPrivateOutputDirectory(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY)
   });
 }
 
-async function streamTsv(inputPath) {
+function streamTsv(inputPath) {
   const source = createReadStream(inputPath);
   const inputHash = createHash("sha256");
+  let inputBytes = 0;
   const hashingStream = new Transform({
     transform(chunk, encoding, callback) {
       inputHash.update(chunk);
+      inputBytes += chunk.length;
       callback(null, chunk);
     }
   });
-  // Hash the exact downloaded artifact before optional gzip decompression.
-  const hashedInput = source.pipe(hashingStream);
-  const decompressed = inputPath.endsWith(".gz") ? hashedInput.pipe(createGunzip()) : hashedInput;
-  return { source, decompressed, readable: decompressed, inputHash };
+  const decompressed = inputPath.endsWith(".gz") ? createGunzip() : new PassThrough();
+  let pipelineDone;
+  return {
+    source,
+    hashingStream,
+    decompressed,
+    readable: decompressed,
+    inputHash,
+    get inputBytes() { return inputBytes; },
+    get pipelineDone() { return pipelineDone; },
+    start() {
+      if (pipelineDone) throw new Error("El stream TSV ya fue iniciado.");
+      // pipeline() propagates failures from the source, hasher and optional
+      // gzip decoder; start only after readline is attached to avoid losing
+      // the first header line on fast local files.
+      pipelineDone = pipeline(source, hashingStream, decompressed);
+      pipelineDone.catch(() => {});
+    }
+  };
 }
 
 function safeText(text) {
@@ -174,8 +246,62 @@ function stableRecordId(locale, inputSha256, rowNumber) {
   return "common-voice-27:" + locale + ":" + sha256(locale + "|" + inputSha256 + "|" + rowNumber).slice(0, 24);
 }
 
+
+async function writeWithBackpressure(stream, content) {
+  if (!stream.write(content)) await once(stream, "drain");
+}
+
+async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256) {
+  await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
+  await mkdir(path.dirname(outputPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
+  try {
+    await access(outputPath);
+    if (!options.overwrite) {
+      throw new Error("El archivo ya existe; use --overwrite tras verificar su contenido.");
+    }
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+
+  const temporary = outputPath + ".tmp-" + process.pid;
+  const output = createWriteStream(temporary, { encoding: "utf8", flags: "wx", mode: 0o600 });
+  const outputDone = finished(output);
+  outputDone.catch(() => {});
+  const outputHash = createHash("sha256");
+  let outputBytes = 0;
+  try {
+    const spoolReader = createInterface({
+      input: createReadStream(spoolPath),
+      crlfDelay: Infinity
+    });
+    for await (const line of spoolReader) {
+      if (line.length === 0) continue;
+      const record = JSON.parse(line);
+      record.recordId = stableRecordId(options.locale, inputSha256, record.sourceRowNumber);
+      record.sourceFileSha256 = inputSha256;
+      const serialized = JSON.stringify(record) + "\n";
+      await writeWithBackpressure(output, serialized);
+      outputHash.update(serialized, "utf8");
+      outputBytes += Buffer.byteLength(serialized, "utf8");
+    }
+    output.end();
+    await outputDone;
+    await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
+    await rename(temporary, outputPath);
+  } catch (error) {
+    output.destroy();
+    await outputDone.catch(() => {});
+    await rm(temporary, { force: true });
+    throw error;
+  }
+  return { outputFileSha256: outputHash.digest("hex"), outputBytes };
+}
+
 async function atomicWrite(targetPath, content, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El archivo ya existe; use --overwrite tras verificar su contenido.");
@@ -184,7 +310,8 @@ async function atomicWrite(targetPath, content, overwrite) {
   }
   const temporary = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporary, content, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporary, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
     await rename(temporary, targetPath);
   } catch (error) {
     await rm(temporary, { force: true });
@@ -193,9 +320,30 @@ async function atomicWrite(targetPath, content, overwrite) {
 }
 
 export async function importCommonVoice(options, dependencies = {}) {
+  await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");
+
+  let catalog;
+  try {
+    catalog = dependencies.catalog ?? JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));
+  } catch {
+    throw new Error("No se pudo cargar el catálogo oficial Common Voice para comprobar el ID del paquete.");
+  }
+  if (!catalog || catalog.schemaVersion !== "common-voice-package-availability/1.0.0" ||
+      catalog.release !== RELEASE || catalog.license !== LICENSE ||
+      !Array.isArray(catalog.packages) ||
+      catalog.verifiedPackageMatchCount !== catalog.packages.length) {
+    throw new Error("El catálogo local Common Voice no cumple el contrato oficial de release/licencia.");
+  }
+  const approvedPackage = catalog.packages.find((item) => item.languageBase === options.languageBase);
+  if (!approvedPackage || approvedPackage.locale !== options.locale ||
+      approvedPackage.datasetId !== options.datasetId ||
+      approvedPackage.datasetUrl !== "https://mozilladatacollective.com/datasets/" + options.datasetId) {
+    throw new Error("El ID de paquete Common Voice no coincide con el locale exacto autorizado para " + options.languageBase + ".");
+  }
+
   const fileInfo = await stat(options.inputPath);
   if (!fileInfo.isFile()) throw new TypeError("La entrada debe ser un archivo regular.");
   const startedAt = options.capturedAt ?? new Date().toISOString();
@@ -203,28 +351,35 @@ export async function importCommonVoice(options, dependencies = {}) {
   const outputName = "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".training.jsonl";
   const outputPath = path.join(options.outputDirectory, outputName);
   const manifestPath = path.join(options.outputDirectory, "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".summary.json");
-  const streamState = await streamTsv(options.inputPath);
+  const streamState = streamTsv(options.inputPath);
   const rl = createInterface({ input: streamState.readable, crlfDelay: Infinity });
-  const records = [];
   const seenHashes = new Set();
   const skipped = {};
   let headerMap;
   let inputRows = 0;
+  let sourceLineNumber = 0;
   let accepted = 0;
   let rowsAfterLimit = 0;
-  let physicalLineNumber = 0;
 
   const skip = (reason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
+  const spoolDirectory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-spool-"));
+  const spoolPath = path.join(spoolDirectory, "accepted-records.jsonl");
+  const spool = createWriteStream(spoolPath, { encoding: "utf8", flags: "wx", mode: 0o600 });
+  const spoolDone = finished(spool);
+  spoolDone.catch(() => {});
   try {
+    try {
+    streamState.start();
     for await (const line of rl) {
-      physicalLineNumber++;
+      sourceLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
         if (headerMap === undefined) throw new Error("La cabecera TSV supera el límite de longitud.");
         skip("line-too-long");
         continue;
       }
       if (headerMap === undefined) {
-        const headers = parseTsvRow(line.replace(/^\uFEFF/u, ""));
+        const headerLine = line.charCodeAt(0) === 0xFEFF ? line.slice(1) : line;
+        const headers = parseTsvRow(headerLine);
         if (headers.some(header => header.length === 0 || header.trim() !== header)) {
           throw new Error("El TSV contiene un nombre de columna vacío o con espacios externos.");
         }
@@ -244,9 +399,8 @@ export async function importCommonVoice(options, dependencies = {}) {
       const clipPath = get("path");
       const sentence = get("sentence");
       if (!speakerId || !clipPath || !sentence) { skip("required-field-empty"); continue; }
-      // Common Voice train.tsv normally omits locale: it is encoded by the
-      // downloaded locale package and explicitly supplied via --locale.
-      // If a source export includes locale, enforce an exact match.
+      // The official train.tsv package identifies its locale outside the TSV.
+      // If an export includes a locale column, enforce the exact selected locale.
       const rowLocale = headerMap.has("locale") ? get("locale") : undefined;
       if (rowLocale !== undefined && rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
         skip("locale-mismatch");
@@ -262,6 +416,8 @@ export async function importCommonVoice(options, dependencies = {}) {
         recordId: stableRecordId(options.locale, "pending", inputRows),
         source: SOURCE_ID,
         sourceDataset: "Common Voice Scripted Speech",
+        sourceDatasetId: options.datasetId,
+        sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId,
         sourceRelease: options.release,
         languageBase: options.languageBase,
         sourceLocale: options.locale,
@@ -270,7 +426,7 @@ export async function importCommonVoice(options, dependencies = {}) {
         sourceDataPlatformUrl: DATA_COLLECTIVE_URL,
         sourceFileName: path.basename(options.inputPath),
         sourceFileSha256: "pending-until-stream-finished",
-        sourceRowNumber: physicalLineNumber,
+        sourceRowNumber: sourceLineNumber,
         text: sentence,
         license: options.license,
         licenseUrl: LICENSE_URL,
@@ -282,32 +438,39 @@ export async function importCommonVoice(options, dependencies = {}) {
         reviewStatus: "externally-validated-training-partition; not-human-adjudicated-for-project",
         privacyScreen: "speaker-id, clip-path, audio and demographic fields discarded; no re-identification"
       };
-      records.push(record);
+      await writeWithBackpressure(spool, JSON.stringify(record) + "\n");
       accepted++;
     }
-  } catch (error) {
-    rl.close();
-    streamState.source.destroy();
-    streamState.decompressed.destroy();
-    streamState.readable.destroy();
-    throw error;
-  }
-  if (!headerMap) throw new Error("TSV vacío: no se encontró una cabecera.");
-  await finished(streamState.readable);
-  const inputSha256 = streamState.inputHash.digest("hex");
-
-  const jsonl = records.map((record) => {
-    record.recordId = stableRecordId(options.locale, inputSha256, record.sourceRowNumber);
-    record.sourceFileSha256 = inputSha256;
-    return JSON.stringify(record);
-  }).join("\n");
-  const outputContent = jsonl.length > 0 ? jsonl + "\n" : "";
-  const outputSha256 = sha256(outputContent);
-  const summary = {
+    } catch (error) {
+      rl.close();
+      streamState.source.destroy();
+      streamState.hashingStream.destroy();
+      streamState.decompressed.destroy();
+      await streamState.pipelineDone?.catch(() => {});
+      throw error;
+    }
+    if (!headerMap) throw new Error("TSV vacío: no se encontró una cabecera.");
+    spool.end();
+    await spoolDone;
+    await streamState.pipelineDone;
+    if (streamState.inputBytes !== fileInfo.size) {
+      throw new Error("El tamaño del TSV cambió durante la lectura; se cancela la importación para evitar una procedencia inconsistente.");
+    }
+    const inputSha256 = streamState.inputHash.digest("hex");
+    const output = await finalizeSpoolToJsonl(
+      spoolPath,
+      outputPath,
+      { ...options, overwrite: options.overwrite === true || dependencies.overwrite === true },
+      inputSha256
+    );
+    const outputSha256 = output.outputFileSha256;
+    const summary = {
     schemaVersion: "external-corpus-acquisition-summary/1.0.0",
     status: accepted > 0 ? "acquired" : "empty",
     source: SOURCE_ID,
     sourceDataset: "Common Voice Scripted Speech",
+    sourceDatasetId: options.datasetId,
+    sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId,
     sourceRelease: options.release,
     sourceLocale: options.locale,
     languageBase: options.languageBase,
@@ -322,7 +485,7 @@ export async function importCommonVoice(options, dependencies = {}) {
     demographicsImported: false,
     speakerIdentifiersRetained: false,
     inputFileName: path.basename(options.inputPath),
-    inputFileBytes: fileInfo.size,
+    inputFileBytes: streamState.inputBytes,
     inputFileSha256: inputSha256,
     inputRows,
     acceptedRecords: accepted,
@@ -332,20 +495,24 @@ export async function importCommonVoice(options, dependencies = {}) {
     skipped,
     outputFile: outputName,
     outputFileSha256: outputSha256,
-    outputBytes: Buffer.byteLength(outputContent, "utf8"),
+    outputBytes: output.outputBytes,
     capturedAt: startedAt
   };
-  await atomicWrite(outputPath, outputContent, options.overwrite === true || dependencies.overwrite === true);
-  await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite === true || dependencies.overwrite === true);
-  return Object.freeze({ ...summary, outputPath, manifestPath });
+    await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite === true || dependencies.overwrite === true);
+    return Object.freeze({ ...summary, outputPath, manifestPath });
+  } finally {
+    spool.destroy();
+    await spoolDone.catch(() => {});
+    await rm(spoolDirectory, { recursive: true, force: true });
+  }
 }
 
 export function usageText() {
   return [
     "Importador local de Common Voice Scripted Speech 27.0 (transcripciones únicamente):",
-    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv --language=es --locale=es",
-    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv.gz --language=no --locale=nb",
-    "Opciones: --input=RUTA, --language=CODIGO, --locale=BCP47, --release=27.0, --license=CC0-1.0,",
+    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv --language=es --locale=es --dataset-id=ID_OFICIAL",
+    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv.gz --language=ta --locale=ta --dataset-id=ID_OFICIAL",
+    "Opciones: --input=RUTA, --language=CODIGO, --locale=BCP47, --release=27.0, --license=CC0-1.0, --dataset-id=ID,",
     "          --max-records=50000, --output-dir=RUTA, --captured-at=ISO, --overwrite, --help",
     "No ingiere audio, identificadores de hablantes ni metadatos demográficos."
   ].join("\n");

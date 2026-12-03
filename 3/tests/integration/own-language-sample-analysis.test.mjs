@@ -45,10 +45,10 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
       assert.ok(candidate.kind && candidate.lexeme.length>0,row.sampleId);
     }
     totalConnectiveCandidates+=connectiveReport.candidates.length;
-    if(["en","es","pt","fr","de","it","nl"].includes(row.languageCode)){
+    if(["en","es","pt","fr","de","it","nl","sv"].includes(row.languageCode)){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
-      assert.equal(interpretation.coverage,"initial-seven-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-italian-and-dutch-lexicons-and-negation-rules");
+      assert.equal(interpretation.coverage,"initial-eight-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-italian-dutch-and-swedish-lexicons-and-negation-rules");
     }else assert.throws(()=>interpretMultilingualText(snapshot),/admite candidatos limitados/u,row.sampleId);
     assert.ok(result.data.wordCount > 0, row.sampleId);
     byLanguage.set(row.languageCode, (byLanguage.get(row.languageCode) ?? 0) + 1);
@@ -57,7 +57,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
   assert.deepEqual([...byLanguage.keys()].sort(), [...expectedLanguages].sort());
   for (const language of expectedLanguages) assert.equal(byLanguage.get(language), 3, language);
   assert.equal(results.length, 90);
-  assert.equal(results.filter(row => ["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 21);
-  assert.equal(results.filter(row => !["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 69);
+  assert.equal(results.filter(row => ["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 24);
+  assert.equal(results.filter(row => !["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 66);
   assert.ok(totalConnectiveCandidates>0);
 });

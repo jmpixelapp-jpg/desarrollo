@@ -26,6 +26,24 @@ test("segments Hindi sentences at danda and preserves two action evidences", () 
   }
 });
 
+test("keeps the longest nested Chinese temporal marker without emitting its contained alias",()=>{
+ const text="与此同时，故事继续。";
+ const result=analyzeNarrativeSignals(make("zh",text));
+ const temporal=result.signals.filter(signal=>signal.kind==="temporal");
+ assert.deepEqual(temporal.map(signal=>signal.value),["与此同时"]);
+ assert.equal(text.slice(temporal[0].evidence.start,temporal[0].evidence.end),"与此同时");
+});
+
+test("retains dense repeated temporal markers without losing any source occurrence",()=>{
+ const text=Array.from({length:300},()=>"meanwhile").join(", ");
+ const result=analyzeNarrativeSignals(make("en",text));
+ const temporal=result.signals.filter(signal=>signal.kind==="temporal");
+ assert.equal(temporal.length,300);
+ for(const signal of temporal){
+  assert.equal(text.slice(signal.evidence.start,signal.evidence.end),signal.value);
+ }
+});
+
 test("recognizes explicit feminine Tamil action forms", () => {
   const text="அவள் கதவைத் திறந்தாள். அவள் சென்றாள்.";
   const result=analyzeNarrativeSignals(make("ta",text));

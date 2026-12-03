@@ -1593,3 +1593,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - El orquestador de proyecto propaga el paquete por capítulo y agrega documentos/proposiciones anotados.
 - Pruebas añadidas para integración válida, abstención sin anotaciones, rechazo de revisión ajena y propagación al proyecto.
 - Estado: pendiente CI sobre la base actualizada de Área 2; la procedencia humana/sintética permanece separada y la concordancia no equivale a verdad semántica.
+
+
+## 2026-12-03 — consumo directo de DTOs upstream en comprensión
+
+- El handler de comprensión ahora pasa las menciones validadas por el adaptador de Carpeta 2 y los antecedentes pronominales al mismo informe snapshot-first; elimina el cálculo duplicado de candidatos de hablante fuera del reporte principal.
+- Se incorpora la procedencia explícita `upstream-extractor` en enlaces evento-entidad y en el grafo contextual, separada de `human-authored` y `synthetic-test`.
+- Los resultados de pronombres de Carpeta 2 alimentan el cruce contextual con hablantes candidatos; siguen sin resolverse identidad ni correferencia.
+- La continuidad de personajes por proyecto acepta IDs upstream validados, conserva menciones ambiguas fuera de la recurrencia y mantiene la procedencia.
+- Pruebas nuevas cubren propagación handler→evento, conteo de procedencia y recurrencia intercapítulo.
+- Estado: en revisión; pendiente CI completo.

@@ -140,6 +140,66 @@ export function parseCommonVoiceTsv(tsv, { language, datasetVersion, sourceNames
   return rows;
 }
 
+/**
+ * Imports the dedicated Common Voice validated text corpus. Unlike validated.tsv,
+ * this file has one row per validated sentence and may carry an explicit locale
+ * variant. Only exact tags in the project catalog are accepted as regional proof.
+ */
+export function parseCommonVoiceValidatedSentencesTsv(tsv, {
+  language, datasetVersion, catalog, sourceNamespace = ""
+}) {
+  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un locale explícito.");
+  if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
+    throw new TypeError("Catálogo de idiomas obligatorio.");
+  }
+  const base = mapExternalLanguage(language, catalog);
+  if (!base) throw new Error("Locale Common Voice fuera del catálogo de 30 idiomas.");
+  const lines = tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u);
+  const header = parseTsvRow(lines.shift() ?? "");
+  const idIndex = header.indexOf("sentence_id");
+  const sentenceIndex = header.indexOf("sentence");
+  const variantIndex = header.indexOf("variant");
+  if (idIndex < 0 || sentenceIndex < 0) {
+    throw new Error("validated_sentences.tsv requiere sentence_id y sentence.");
+  }
+  const seen = new Set();
+  const rows = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!lines[index]) continue;
+    const cells = parseTsvRow(lines[index]);
+    const rawId = (cells[idIndex] ?? "").trim();
+    const sentence = (cells[sentenceIndex] ?? "").trim();
+    if (!rawId && !sentence) continue;
+    if (!rawId) throw new Error("Common Voice validated_sentences.tsv contiene sentence_id vacío en línea " + (index + 2) + ".");
+    if (seen.has(rawId)) throw new Error("Common Voice validated_sentences.tsv contiene sentence_id duplicado en línea " + (index + 2) + ".");
+    seen.add(rawId);
+    if (!sentence) continue;
+
+    const rawVariant = variantIndex >= 0 ? (cells[variantIndex] ?? "").trim() : "";
+    const mappedVariant = rawVariant ? mapExternalLanguage(rawVariant, catalog) : null;
+    const exactVariantTag = mappedVariant?.exactTag && mappedVariant.baseLanguage === base.baseLanguage
+      ? mappedVariant.languageTag : null;
+    const safeSourceId = safeId(rawId) ? rawId : "id-" + sha256(rawId).slice(0, 32);
+    rows.push({
+      sourceRecordId: "cv-" + datasetVersion + "-" + base.languageTag.replaceAll("_", "-") +
+        (sourceNamespace ? "-" + sha256(sourceNamespace).slice(0, 10) : "") + "-sentence-" + safeSourceId,
+      sourceUrl: DATASET_URLS["mozilla-common-voice"],
+      language: base.languageTag,
+      sourceLanguageCode: language,
+      sourceVariantTag: exactVariantTag,
+      sourceVariantValue: exactVariantTag,
+      license: "CC0-1.0",
+      creator: "Mozilla Common Voice contributors",
+      title: "Common Voice validated sentence " + safeSourceId,
+      text: sentence,
+      collection: "validated-sentences"
+    });
+  }
+  return rows;
+}
+
 export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   const rootCandidate = resolve(inputDirectory);
@@ -153,18 +213,23 @@ export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, 
       if (entry.isSymbolicLink()) continue;
       const candidate = resolve(directory, entry.name);
       if (entry.isDirectory()) { await visit(candidate, depth + 1); continue; }
-      if (!entry.isFile() || entry.name !== "validated.tsv") continue;
+      if (!entry.isFile() || !["validated.tsv", "validated_sentences.tsv"].includes(entry.name)) continue;
       const language = mapExternalLanguage(basename(directory), catalog);
       if (!language) continue;
       const canonical = await realpath(candidate);
       if (!within(root, canonical)) throw new Error("validated.tsv resuelve fuera del directorio indicado.");
       found.push({ path: canonical, languageTag: language.languageTag, baseLanguage: language.baseLanguage,
+        fileType: entry.name === "validated_sentences.tsv" ? "validated-sentences" : "validated-clips",
         relativePath: relative(root, canonical).split(sep).join("/") });
     }
   }
   await visit(root, 0);
-  found.sort((a,b) => a.languageTag.localeCompare(b.languageTag) || a.relativePath.localeCompare(b.relativePath));
-  return found;
+  const localesWithDedicatedText = new Set(found.filter(item => item.fileType === "validated-sentences").map(item => item.languageTag));
+  const selected = found.filter(item => item.fileType === "validated-sentences" || !localesWithDedicatedText.has(item.languageTag));
+  selected.sort((a,b) => a.languageTag.localeCompare(b.languageTag) ||
+    (a.fileType === b.fileType ? 0 : a.fileType === "validated-sentences" ? -1 : 1) ||
+    a.relativePath.localeCompare(b.relativePath));
+  return selected;
 }
 
 const TATOEBA_EXPORT_INDEX_URL = "https://downloads.tatoeba.org/exports/";
@@ -270,8 +335,12 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
-    const lang = mapExternalLanguage(row.language, catalog);
-    if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
+    const baseLang = mapExternalLanguage(row.language, catalog);
+    if (!baseLang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
+    const variantLang = typeof row.sourceVariantTag === "string"
+      ? mapExternalLanguage(row.sourceVariantTag, catalog) : null;
+    const lang = variantLang?.exactTag && variantLang.baseLanguage === baseLang.baseLanguage
+      ? variantLang : baseLang;
     const license = classifyExternalLicense(row.license, { allowAttribution });
     if (["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) && license.licenseId !== "cc0-1.0") {
       rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
@@ -294,7 +363,8 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     accepted.push({
       schemaVersion: "1.0.0", documentId, datasetId, datasetVersion,
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
-      sourceLanguageCode: row.language,
+      sourceLanguageCode: typeof row.sourceLanguageCode === "string" ? row.sourceLanguageCode : row.language,
+      sourceVariantTag: typeof row.sourceVariantTag === "string" ? row.sourceVariantTag : null,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
       textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
       collection: typeof row.collection === "string" ? row.collection : "",
@@ -694,7 +764,7 @@ export async function main(argv = process.argv.slice(2)) {
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
       "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía.",
       "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated.tsv bajo carpetas de locale; conserva solo sentence y mide tags faltantes."
+      "Common Voice prefiere validated_sentences.tsv (sentence_id, sentence, variant exacta); usa validated.tsv solo como fallback por locale."
     ].join("\n") + "\n");
     return 0;
   }
@@ -706,9 +776,16 @@ export async function main(argv = process.argv.slice(2)) {
     const rows = [], sourceFiles = [];
     for (const file of files) {
       const content = await readSafeFile(file.path);
-      const parsed = parseCommonVoiceTsv(content, { language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath });
+      const parsed = file.fileType === "validated-sentences"
+        ? parseCommonVoiceValidatedSentencesTsv(content, {
+          language: file.languageTag, datasetVersion: args.datasetVersion, catalog, sourceNamespace: file.relativePath
+        })
+        : parseCommonVoiceTsv(content, {
+          language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath
+        });
       rows.push(...parsed);
-      sourceFiles.push({ relativePath: file.relativePath, languageTag: file.languageTag, baseLanguage: file.baseLanguage,
+      sourceFiles.push({ relativePath: file.relativePath, fileType: file.fileType,
+        languageTag: file.languageTag, baseLanguage: file.baseLanguage,
         bytes: Buffer.byteLength(content, "utf8"), sha256: sha256(content), sentenceRows: parsed.length });
       if (rows.length > MAX_RECORDS) throw new RangeError("Common Voice supera el límite de " + MAX_RECORDS + " frases; divide el lote.");
     }

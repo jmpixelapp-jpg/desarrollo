@@ -160,7 +160,7 @@
     "generate:unicode-case-fold-data": "node scripts/generate-unicode-case-fold-data.mjs",
     "verify:unicode-case-fold": "node scripts/generate-unicode-case-fold-data.mjs --check && npm run build && node --test tests/unicode-case-fold.test.mjs tests/unicode-case-fold-segmentation.test.mjs",
     "generate:unicode-normalization-data": "node scripts/generate-unicode-normalization-data.mjs",
-    "verify:unicode-normalization": "node scripts/generate-unicode-normalization-data.mjs --check && node scripts/audit-project-unicode-normalization.mjs && npm run build && node --test tests/unicode-canonical-normalization.test.mjs tests/reversible-unicode-normalization.test.mjs tests/unicode-case-fold.test.mjs",
+    "verify:unicode-normalization": "node scripts/generate-unicode-normalization-data.mjs --check && node scripts/audit-project-unicode-normalization.mjs && npm run build && node --test tests/unicode-canonical-normalization.test.mjs tests/reversible-unicode-normalization.test.mjs tests/unicode-case-fold.test.mjs tests/language-segmenter.test.mjs tests/train-character-ngram-profiles.test.mjs tests/character-ngram-profile-evidence.test.mjs tests/language-evidence-candidates.test.mjs tests/language-punctuation-policy.test.mjs",
     "audit:unicode-normalization": "node scripts/audit-project-unicode-normalization.mjs"
   },
   "devDependencies": {

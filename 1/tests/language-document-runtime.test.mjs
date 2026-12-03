@@ -1219,3 +1219,38 @@ test("RUNTIME-30 isolates approved lexicons by each mixed block's exact locale v
     assert.equal(offset, declaration.endUtf16);
   }
 });
+
+test("RUNTIME-30 procesa bloques mayores de 256 KiB hasta el máximo común de 1 MiB", () => {
+  const text = "a" + "\u0301".repeat(256 * 1024);
+  assert.equal(text.length, 256 * 1024 + 1);
+  const result = run({
+    tag: "es",
+    fileName: "large-grapheme-cluster.txt",
+    text
+  }, {
+    limits: { maxTextUnitsPerBlock: 300_000 }
+  });
+
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.source.textLengthUtf16, text.length);
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+  assert.equal(result.scriptProfiles[0].profile.status, "complete");
+  assert.equal(result.languageEvidenceProfiles[0].evidence.status, "complete");
+  assert.equal(result.punctuationProfiles[0].analysis.status, "complete");
+
+  for (const granularity of ["grapheme", "word", "sentence"]) {
+    const segmentation = result.segmentation[granularity];
+    assert.equal(segmentation.status, "complete", granularity);
+    assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16, 0, granularity);
+    assert.equal(segmentation.coverage.omittedBlocks, 0, granularity);
+    assert.equal(segmentation.segments.map(piece => piece.text).join(""), text, granularity);
+    let offset = 0;
+    for (const piece of segmentation.segments) {
+      assert.equal(piece.startUtf16, offset, granularity + ": contiguous UTF-16 offsets");
+      assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+      offset = piece.endUtf16;
+    }
+    assert.equal(offset, text.length, granularity + ": complete source coverage");
+  }
+});

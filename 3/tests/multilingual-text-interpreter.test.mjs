@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.21.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention-and-spanish-compound-perfect-negation-abstention");
+ assert.equal(r.version,"0.22.0");
+ assert.equal(r.coverage,"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -849,5 +849,70 @@ test("validates every emitted evidence span against the immutable source across 
   assert.equal(report.counts.predicateCandidates,report.predicateCandidates.length,language);
   assert.equal(report.counts.propositionCandidates,report.propositionCandidates.length,language);
   assert.equal(report.counts.ambiguousPropositions,report.propositionCandidates.filter(x=>x.status==="ambiguous").length,language);
+ }
+});
+
+
+test("adds conservative German finite, postverbal negation, modal and clause candidates",()=>{
+ const negativeText="Mara arbeitet nicht.";
+ const negative=interpretMultilingualText(snap(negativeText,"de"));
+ assert.equal(negative.findings.length,1);
+ assert.equal(negative.findings[0].status,"supported");
+ assert.equal(negative.findings[0].ruleId,"GERMAN_POSTVERBAL_NICHT_NEGATION_CANDIDATE_V1");
+ assert.equal(negative.findings[0].predicateEvidence.excerpt,"arbeitet");
+ assert.equal(negative.propositionCandidates.length,1);
+ assert.equal(negative.propositionCandidates[0].polarity,"negative");
+ const modalText="Mara kann nicht kommen.";
+ const modal=interpretMultilingualText(snap(modalText,"de"));
+ assert.equal(modal.modalFindings.length,1);
+ assert.equal(modal.modalFindings[0].modalityEvidence.excerpt,"kann");
+ assert.equal(modal.modalFindings[0].predicateEvidence.excerpt,"kommen");
+ assert.equal(modal.propositionCandidates.length,1);
+ assert.equal(modal.propositionCandidates[0].predicateEvidence.excerpt,"kommen");
+ assert.equal(modal.propositionCandidates[0].polarity,"negative");
+ const coordinated=interpretMultilingualText(snap("Mara arbeitet und Lena kommt.","de"));
+ assert.equal(coordinated.propositionCandidates.length,2);
+ assert.deepEqual(coordinated.propositionCandidates.map(x=>x.clauseRelation),["independent","coordinated"]);
+});
+
+test("adds conservative Italian preverbal negation, modal and coordinated proposition candidates",()=>{
+ const negativeText="Luca non lavora.";
+ const negative=interpretMultilingualText(snap(negativeText,"it"));
+ assert.equal(negative.findings.length,1);
+ assert.equal(negative.findings[0].status,"supported");
+ assert.equal(negative.findings[0].predicateEvidence.excerpt,"lavora");
+ assert.equal(negative.propositionCandidates.length,1);
+ assert.equal(negative.propositionCandidates[0].polarity,"negative");
+ const modalText="Luca può venire.";
+ const modal=interpretMultilingualText(snap(modalText,"it"));
+ assert.equal(modal.modalFindings.length,1);
+ assert.equal(modal.modalFindings[0].modalityEvidence.excerpt,"può");
+ assert.equal(modal.modalFindings[0].predicateEvidence.excerpt,"venire");
+ assert.equal(modal.propositionCandidates.length,1);
+ assert.equal(modal.propositionCandidates[0].predicateEvidence.excerpt,"venire");
+ const coordinated=interpretMultilingualText(snap("Luca lavora e Maria viene.","it"));
+ assert.equal(coordinated.propositionCandidates.length,2);
+ assert.deepEqual(coordinated.propositionCandidates.map(x=>x.clauseRelation),["independent","coordinated"]);
+});
+
+test("validates source-exact evidence for German and Italian proposition candidates",()=>{
+ const cases=[
+  ["😀 Mara arbeitet nicht und Lena kommt.","de"],
+  ["😀 Luca non può venire e Maria lavora.","it"]
+ ];
+ for(const [text,language] of cases){
+  const report=interpretMultilingualText(snap(text,language));
+  for(const collection of [report.findings,report.modalFindings,report.predicateCandidates,report.propositionCandidates]){
+   for(const finding of collection){
+    for(const key of ["sentenceEvidence","negationEvidence","predicateEvidence","modalityEvidence","connectiveEvidence"]){
+     const item=finding[key];
+     if(!item)continue;
+     assert.equal(text.slice(item.start,item.end),item.excerpt,language+":"+key);
+     assert.equal(item.projectId,"p",language+":"+key);
+     assert.equal(item.documentId,"d",language+":"+key);
+     assert.equal(item.revision,1,language+":"+key);
+    }
+   }
+  }
  }
 });

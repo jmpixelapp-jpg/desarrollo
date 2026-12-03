@@ -73,6 +73,6 @@ test("auditor rejects a missing tag, duplicated ID and corrupted span", () => {
   const report=auditRegionalPoliteRequests(corrupted,seeds);
   assert.equal(report.ok,false);
   assert.ok(report.errors.some(error=>error.includes("Expected exactly 67")));
-  assert.ok(report.errors.some(error=>error.includes("Duplicate entryId")));
+  assert.ok(report.errors.some(error=>error.includes("Duplicate or missing entryId")));
   assert.ok(report.errors.some(error=>error.includes("Invalid UTF-16 politenessMarker")));
 });

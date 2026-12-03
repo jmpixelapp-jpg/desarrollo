@@ -1674,3 +1674,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La eliminación de marcadores temporales contenidos dejó de comparar cada coincidencia con todas las demás. Como `findTerms` ya ordena por inicio ascendente y longitud descendente, se usa un máximo de fin y el inicio más temprano para detectar contención estricta en un barrido lineal.
 - Se añadieron regresiones para el marcador chino anidado `与此同时`/`同时` (solo se conserva la forma más larga) y 300 ocurrencias temporales inglesas con offsets literales.
 - Pruebas del proyecto no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — orden determinista del inventario verbal independiente del locale
+
+- La auditoría detectó dos desempates con `localeCompare` en el escáner verbal: el orden de alternativas de igual longitud y el orden de clases cuando varias etiquetas comparten el mismo span podían depender del locale del entorno.
+- Se sustituyeron por comparación ordinal explícita de cadenas. La prioridad de mayor longitud y el orden primario por offsets permanecen sin cambios.
+- Esto elimina una fuente de variación entre servidores; no modifica el inventario, no añade reglas lingüísticas y no convierte candidatos superficiales en predicados.
+- Commit de implementación: `2a6afbae8c86c5d114caa981d883b22419973830`. Pruebas y CI aún pendientes de ejecución/confirmación; no se declara validación.

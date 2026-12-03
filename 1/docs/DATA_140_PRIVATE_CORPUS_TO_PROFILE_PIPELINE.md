@@ -58,6 +58,10 @@ Los nombres de archivo incluyen fecha. Si ya existen archivos de ese día, el pr
 
 `--dry-run` solo presenta consultas y no descarga ni entrena. `--cc0-only` restringe la adquisición a CC0 cuando se desea excluir CC BY.
 
+## Evidencia CI del pipeline DATA-140
+
+Commit de pruebas `0608c20eac60b321271f5a033e9a21306382b5a6`: Área 1 [#47024986855](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024986855) finalizó `success`, con suite **1.756/1.756 PASS**. La integración cruzada [#47024986891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024986891) también finalizó `success`. La posterior incorporación del comando npm y su package script pasó en Área 1 [#47024991867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024991867) e integración [#47024991804](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024991804), ambas `success`.
+
 ## Límites de calidad y progreso
 
 Este pipeline no convierte automáticamente los textos externos en corpus humano validado, gold, material literario representativo ni conjunto de evaluación. Los registros siguen siendo datos externos con procedencia y licencia; los borradores propios asistidos por IA siguen en inventario separado. No incrementar DATA-30, RUNTIME-30 o COMPRENSIÓN-30 por preparar datos o crear este perfil.

@@ -90,3 +90,22 @@ Los registros pertenecen a un corpus externo train-only. No se mezclan con los p
 Este paquete es transcripción de habla leída. Aporta vocabulario y formas de lenguaje oral/leído en voz alta, pero no equivale a una colección representativa de novelas, narrativa espontánea, dialectos completos ni corpus equilibrado de géneros. No prueba calidad lingüística humana del motor ni certifica que los 30 idiomas tengan cobertura.
 
 No se afirma que el modelo haya sido entrenado: se entrega una vía de preparación local de datos. El circuito de entrenamiento, tokenizer, arquitectura, checkpoints y evaluación sigue siendo un entregable separado.
+
+
+## DATA-157 — ampliación de tamil y urdu con paquetes oficiales 27.0
+
+El lote Tatoeba del 2026-12-03 tuvo 574 filas para tamil y 2.840 para urdu. Para complementar, el catálogo incluye los paquetes oficiales CC0:
+- Tamil `ta`: [ficha](https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf), ID `cmu5x7cbc00dqo1071wdidlpf`, 8,58 GB publicados, 46.529 clips train declarados en el datasheet.
+- Urdu `ur`: [ficha](https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq), ID `cmu5x1w3400cyo107st8cgsoq`, 5,79 GB publicados, 7.306 clips train declarados.
+
+Después de descargar desde Mozilla Data Collective y extraer `train.tsv` o `train.tsv.gz`, el lanzador PowerShell importa las particiones antes de ejecutar el pipeline combinado:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -CommonVoiceTamilTrainTsv 'D:\CV27\ta\train.tsv' -CommonVoiceUrduTrainTsv 'D:\CV27\ur\train.tsv'
+```
+
+Se puede pasar solo una ruta. `-CommonVoiceMaxRecords` controla el máximo de filas por paquete (predeterminado 50.000); `-Overwrite` reemplaza expresamente importaciones locales existentes. No combinar rutas nuevas TSV con `-Resume`; primero importa los TSV una sola vez y luego reanuda sin repetir rutas. Con `-OutputRoot`, los datos Common Voice se guardan en `<OutputRoot>\common-voice`.
+
+El importador vuelve a validar locale, release y CC0-1.0, aplica deduplicación/filtros y descarta IDs de hablantes, rutas, audio y demografía. El pipeline posterior vuelve a auditar Tatoeba y Common Voice, construye manifiesto combinado, lee todas las filas verificadas y entrena un perfil común. Las cifras publicadas por Mozilla son metadatos del paquete; la cifra real del proyecto solo se actualizará después de una importación local que pase la auditoría.
+
+Los paquetes son grandes (14,37 GB combinados según el tamaño publicado) y requieren espacio y acceso al portal oficial. No se automatiza autenticación. Los datasets no deben ser re-alojados ni redistribuidos. Common Voice es habla leída y no sustituye literatura, corpus equilibrado o gold humano. Hasta importar los TSV, el contador Common Voice del proyecto sigue siendo 0.

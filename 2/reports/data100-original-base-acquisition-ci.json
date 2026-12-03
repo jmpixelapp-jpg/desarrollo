@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA100-ACQUISITION-CI",
+  "generatedAt": "2026-12-03",
+  "datasetId": "AREA2-DATA100-ORIGINAL-WRITTEN-BASE-SUPPLEMENT",
+  "datasetCommit": "8876e765e0bba464ebbfdf44ec5c1213708ff897",
+  "diagnosticTestFixCommit": "0e16eb4c91ab00e682adf6091c2199cee746b63b",
+  "validationCommit": "0e16eb4c91ab00e682adf6091c2199cee746b63b",
+  "workflow": {
+    "area2To3": {
+      "runId": 47039701727,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039701727",
+      "conclusion": "success",
+      "area2Tests": "1092/1092",
+      "area3Tests": "2303/2303",
+      "integrationTests": "16/16",
+      "qaCorpusAudit": "success",
+      "typecheckBuild": "success"
+    },
+    "crossAreaAtDatasetCommit": {
+      "runId": 47039131296,
+      "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296",
+      "conclusion": "success"
+    }
+  },
+  "metrics": {
+    "complete": 30,
+    "partial": 0,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 33453,
+    "graphemes": 31981,
+    "textUnits": 11280,
+    "unresolvedGraphemes": 1137,
+    "languages": [
+      {
+        "language": "en",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1327,
+        "graphemes": 1327,
+        "textUnits": 470,
+        "provisionalLexiconCandidates": 223,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "zh",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 375,
+        "graphemes": 375,
+        "textUnits": 112,
+        "provisionalLexiconCandidates": 35,
+        "unresolvedGraphemes": 289,
+        "unresolvedPer1000": 770.67
+      },
+      {
+        "language": "es",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1340,
+        "graphemes": 1340,
+        "textUnits": 460,
+        "provisionalLexiconCandidates": 218,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "fr",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1381,
+        "graphemes": 1381,
+        "textUnits": 434,
+        "provisionalLexiconCandidates": 206,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "de",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1334,
+        "graphemes": 1334,
+        "textUnits": 409,
+        "provisionalLexiconCandidates": 191,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ru",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1280,
+        "graphemes": 1280,
+        "textUnits": 378,
+        "provisionalLexiconCandidates": 175,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ja",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 484,
+        "graphemes": 484,
+        "textUnits": 264,
+        "provisionalLexiconCandidates": 131,
+        "unresolvedGraphemes": 303,
+        "unresolvedPer1000": 626.03
+      },
+      {
+        "language": "pt",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1375,
+        "graphemes": 1375,
+        "textUnits": 458,
+        "provisionalLexiconCandidates": 218,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "it",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1324,
+        "graphemes": 1324,
+        "textUnits": 430,
+        "provisionalLexiconCandidates": 206,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ar",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 971,
+        "graphemes": 961,
+        "textUnits": 364,
+        "provisionalLexiconCandidates": 170,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ko",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 610,
+        "graphemes": 610,
+        "textUnits": 319,
+        "provisionalLexiconCandidates": 150,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "nl",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1339,
+        "graphemes": 1339,
+        "textUnits": 454,
+        "provisionalLexiconCandidates": 218,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "hi",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1054,
+        "graphemes": 720,
+        "textUnits": 443,
+        "provisionalLexiconCandidates": 214,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "bn",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1041,
+        "graphemes": 683,
+        "textUnits": 374,
+        "provisionalLexiconCandidates": 177,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ur",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1078,
+        "graphemes": 1078,
+        "textUnits": 489,
+        "provisionalLexiconCandidates": 237,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "tr",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1188,
+        "graphemes": 1188,
+        "textUnits": 313,
+        "provisionalLexiconCandidates": 146,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "pl",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1190,
+        "graphemes": 1190,
+        "textUnits": 342,
+        "provisionalLexiconCandidates": 158,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "sv",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1174,
+        "graphemes": 1174,
+        "textUnits": 378,
+        "provisionalLexiconCandidates": 181,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "fa",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1048,
+        "graphemes": 1025,
+        "textUnits": 417,
+        "provisionalLexiconCandidates": 198,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "id",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1277,
+        "graphemes": 1277,
+        "textUnits": 381,
+        "provisionalLexiconCandidates": 182,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "vi",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1144,
+        "graphemes": 1144,
+        "textUnits": 530,
+        "provisionalLexiconCandidates": 253,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "el",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1185,
+        "graphemes": 1185,
+        "textUnits": 383,
+        "provisionalLexiconCandidates": 182,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "he",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 911,
+        "graphemes": 911,
+        "textUnits": 361,
+        "provisionalLexiconCandidates": 169,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "uk",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1174,
+        "graphemes": 1174,
+        "textUnits": 351,
+        "provisionalLexiconCandidates": 163,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ro",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1260,
+        "graphemes": 1260,
+        "textUnits": 419,
+        "provisionalLexiconCandidates": 199,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "cs",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1093,
+        "graphemes": 1093,
+        "textUnits": 341,
+        "provisionalLexiconCandidates": 159,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "th",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 888,
+        "graphemes": 682,
+        "textUnits": 122,
+        "provisionalLexiconCandidates": 50,
+        "unresolvedGraphemes": 545,
+        "unresolvedPer1000": 799.12
+      },
+      {
+        "language": "da",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1250,
+        "graphemes": 1250,
+        "textUnits": 424,
+        "provisionalLexiconCandidates": 197,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "no",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1182,
+        "graphemes": 1182,
+        "textUnits": 402,
+        "provisionalLexiconCandidates": 192,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      },
+      {
+        "language": "ta",
+        "documents": 1,
+        "completeDocuments": 1,
+        "codePoints": 1176,
+        "graphemes": 635,
+        "textUnits": 258,
+        "provisionalLexiconCandidates": 120,
+        "unresolvedGraphemes": 0,
+        "unresolvedPer1000": 0
+      }
+    ]
+  },
+  "interpretation": {
+    "acquisitionCompleteMeans": "acquireSourceText retornó complete sin discrepancia de script/dirección; no equivale a validación semántica o naturalidad nativa.",
+    "mainResidualLanguages": [
+      "zh",
+      "ja",
+      "th"
+    ],
+    "notSemanticallyValidatedLanguages": [
+      "zh",
+      "ja",
+      "th"
+    ],
+    "zeroUnresolvedDoesNotCertifySemantics": true,
+    "aiAssistedWriting": true,
+    "humanAuthorshipCertified": false,
+    "gold": false,
+    "productIntakeEligible": false,
+    "data30GateEffect": "none"
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "hashesIncluded": false
+  }
+}

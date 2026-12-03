@@ -69,6 +69,8 @@ test("runs chapter snapshots as an isolated batch and aggregates by language", (
   assert.equal(result.byLanguage.es.documents,1);
   assert.equal(result.byLanguage.en.documents,1);
   assert.ok(result.byLanguage.es.pronounReferenceCandidates>0);
+  assert.ok(result.byLanguage.es.narrativeEventCandidates>0);
+  assert.ok(result.byLanguage.en.narrativeSentences>0);
   assert.ok(result.reports.every(report=>report.interpretationStatus==="surface-evidence-collected-semantic-resolution-pending"));
 });
 

@@ -110,6 +110,30 @@ jobs:
 
           Write-Host "Common Voice Tamil/Urdu parameter and spaced-path forwarding passed; npm was stubbed and no corpus was downloaded."
 
+          # Invalid subsets must be rejected before npm installation or import.
+          Remove-Item -LiteralPath $logPath -Force -ErrorAction SilentlyContinue
+          foreach ($invalidSelection in @("ta,ta", "ta,zz", " ")) {
+            $invalidArgs = @(
+              "-NoProfile",
+              "-ExecutionPolicy", "Bypass",
+              "-File", ".\1\scripts\prepare-private-training-data.ps1",
+              "-Languages", $invalidSelection,
+              "-OutputRoot", $outputRoot
+            )
+            & pwsh @invalidArgs
+            if ($LASTEXITCODE -eq 0) {
+              throw "PowerShell launcher unexpectedly accepted invalid language selection: '$invalidSelection'"
+            }
+            if (Test-Path -LiteralPath $logPath) {
+              $unexpectedCalls = @(Get-Content -LiteralPath $logPath)
+              if ($unexpectedCalls.Count -gt 0) {
+                throw "PowerShell launcher called npm before rejecting invalid language selection: '$invalidSelection'"
+              }
+            }
+          }
+          Write-Host "Duplicate, unknown and blank language selections were rejected before npm installation."
+          $global:LASTEXITCODE = 0
+
       - name: Verify generic Common Voice manifest forwarding without downloading packages
         shell: pwsh
         run: |

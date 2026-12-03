@@ -84,3 +84,9 @@ test("distinguishes a partial overlap from an exact lexical candidate",()=>{
  assert.equal(result.relations[0].connectiveCandidateStatus,"overlapping-lexical-candidate");
  assert.deepEqual(result.relations[0].connectiveCandidateKinds,["causal"]);
 });
+
+test("caps annotated clause relations without returning a partial audit",()=>{
+ const s=snap("Ana dice que Luis canta.");
+ const relations=Array.from({length:100_001},(_,i)=>relation(s,{relationId:"r"+i}));
+ assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations}),/100\.000 relaciones/u);
+});

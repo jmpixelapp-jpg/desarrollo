@@ -90,7 +90,7 @@ export function understandMultilingualProject(input: {
       if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
           typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
           (mention.status !== "supported" && mention.status !== "ambiguous") ||
-          (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test")) {
+          (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test" && mention.annotationOrigin !== "upstream-extractor")) {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }

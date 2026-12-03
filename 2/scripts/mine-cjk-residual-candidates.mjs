@@ -175,7 +175,7 @@ export function mineCjkResidualNgramCandidates(documents,{
   };
  });
  return {
-  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v3-source-word-boundary-filter",
+  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v4-exact-source-span-word-boundary",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
   thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
    minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage},

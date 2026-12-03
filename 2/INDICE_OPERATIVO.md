@@ -30,6 +30,10 @@
 - [Ingesta de borradores léxicos regionales DATA-35](docs/SOURCE_REGIONAL_LEXICAL_DRAFT_INGESTION_0.1.0.md)
 - [Adquisición numérica CJK DATA-36](docs/SOURCE_NUMERIC_OBSERVATIONS-0.2.0.md)
 
+## Continuidad de adquisición más reciente
+
+- [DATA-88 — cinco candidatos léxicos tailandeses minados del corpus propio](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md): código 0.6.5 y pruebas añadidas; CI y medición integral pendientes.
+
 ## Organización de la carpeta
 - src/source-* y source-acquisition*: adquisición, validación de procedencia, observaciones de fuente y entrada de corpus.
 - data/: datos propios y lotes de QA/corpus con clasificación de procedencia.

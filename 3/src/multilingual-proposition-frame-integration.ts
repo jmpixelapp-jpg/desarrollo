@@ -27,7 +27,8 @@ export function integrateMultilingualPredicateFrames(input:{
  readonly snapshot:DocumentSnapshot;readonly frames:readonly PredicateFrameAnnotation[];
 }):MultilingualPropositionFrameIntegrationReport{
  const snapshot=input?.snapshot,frames=input?.frames;
- if(!snapshot||!Array.isArray(frames))throw new TypeError("Snapshot y marcos son obligatorios.");
+ if(!snapshot||!Array.isArray(frames)||frames.length>20_000)
+  throw new TypeError("Snapshot y marcos son obligatorios y el lote no puede superar 20.000 marcos.");
  const frameReport=auditMultilingualPredicateFrames({snapshots:[snapshot],annotations:frames});
  const seen=new Set<string>();
  const scopes=frames.map(frame=>{

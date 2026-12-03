@@ -107,8 +107,9 @@ export async function prepareOriginalRegionalVariantSupplement67({writeReport=tr
      record.translationSource!==null||record.sharedSeedReference!==null||
      record.goldStatus!=="not-gold"||record.productIntakeEligible!==false)
    fail("procedencia incompleta o alterada para "+language);
-  if(record.scriptTag!==SCRIPT_TAGS[language] && !(record.variantTag.startsWith('zh-Hant')||record.variantTag==='zh-TW'||record.variantTag==='zh-HK'?record.scriptTag==='Hant':record.scriptTag===SCRIPT_TAGS[language])||record.direction!==DIRECTIONS[language])
-   fail("script o dirección no coinciden con el perfil declarado para "+language);
+  const expectedScript=record.variantTag.startsWith("zh-Hant")||record.variantTag==="zh-TW"||record.variantTag==="zh-HK"?"Hant":SCRIPT_TAGS[language];
+  if(record.variantWritingStatus!=="original-variant-specific-draft"||record.scriptTag!==expectedScript||record.direction!==DIRECTIONS[language])
+   fail("estado de variante, script o dirección no coinciden con el perfil declarado para "+record.variantTag);
   const textHash=sha(Buffer.from(record.text,"utf8"));
   if(priorHashes.has(textHash)||newHashes.has(textHash))fail("texto duplicado contra corpus previo o dentro del lote para "+language);
   newHashes.add(textHash);

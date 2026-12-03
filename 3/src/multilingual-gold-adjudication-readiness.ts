@@ -1,3 +1,4 @@
+import {MULTILINGUAL_GOLD_TASKS} from "./multilingual-gold-annotation.js";
 import type {GoldAnnotationAgreementState,MultilingualGoldDisagreementReport} from "./multilingual-gold-disagreement-audit.js";
 
 export const MULTILINGUAL_GOLD_ADJUDICATION_READINESS_VERSION="0.1.0" as const;
@@ -9,6 +10,9 @@ export interface GoldAdjudicationReadinessItem {
  readonly annotationIds:readonly string[];readonly annotatorReferences:readonly string[];readonly observedLabels:readonly string[];
  readonly agreementState:GoldAnnotationAgreementState;readonly nextStep:GoldAdjudicationNextStep;
 }
+function nonEmpty(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.trim()===value;}
+function uniqueNonEmpty(values:unknown):values is string[]{return Array.isArray(values)&&values.every(nonEmpty)&&new Set(values).size===values.length;}
+
 export interface MultilingualGoldAdjudicationReadinessQueue {
  readonly version:typeof MULTILINGUAL_GOLD_ADJUDICATION_READINESS_VERSION;
  readonly items:readonly GoldAdjudicationReadinessItem[];
@@ -22,11 +26,18 @@ export function buildMultilingualGoldAdjudicationReadinessQueue(input:{readonly 
  if(!report||report.version!=="0.1.0"||!Array.isArray(report.reviewUnits))throw new TypeError("Se requiere un informe de desacuerdos gold compatible.");
  const seen=new Set<string>();let collect=0,adjudicate=0,agreement=0,disagreement=0;
  const items=report.reviewUnits.map(unit=>{
-  if(!unit||typeof unit.reviewUnitId!=="string"||!unit.reviewUnitId||typeof unit.recordId!=="string"||
-   !Array.isArray(unit.annotationIds)||!Array.isArray(unit.annotatorReferences)||!Array.isArray(unit.labels)||
+  if(!unit||!nonEmpty(unit.reviewUnitId)||!nonEmpty(unit.recordId)||!nonEmpty(unit.language)||
+   !nonEmpty(unit.variantTag)||!MULTILINGUAL_GOLD_TASKS.includes(unit.task)||
+   !uniqueNonEmpty(unit.annotationIds)||unit.annotationIds.length===0||
+   !uniqueNonEmpty(unit.annotatorReferences)||unit.annotatorReferences.length===0||
+   !uniqueNonEmpty(unit.labels)||unit.labels.length===0||
    !["insufficient-independent-judgments","reviewer-agreement","reviewer-disagreement"].includes(unit.agreementState)||
    !Number.isSafeInteger(unit.spanStartUtf16)||!Number.isSafeInteger(unit.spanEndUtf16)||unit.spanStartUtf16<0||unit.spanEndUtf16<=unit.spanStartUtf16)
    throw new TypeError("Unidad de revisión incompleta o inválida.");
+  if((unit.agreementState==="insufficient-independent-judgments"&&unit.annotatorReferences.length>=2)||
+   (unit.agreementState==="reviewer-agreement"&&(unit.annotatorReferences.length<2||unit.labels.length!==1))||
+   (unit.agreementState==="reviewer-disagreement"&&(unit.annotatorReferences.length<2||unit.labels.length<2)))
+   throw new TypeError("El estado de acuerdo no concuerda con los juicios y etiquetas informados.");
   const key=JSON.stringify([unit.reviewUnitId,unit.recordId,unit.language,unit.variantTag,unit.task,unit.spanStartUtf16,unit.spanEndUtf16]);
   if(seen.has(key))throw new TypeError("Unidad de revisión duplicada en el informe.");
   seen.add(key);

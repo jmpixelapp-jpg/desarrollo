@@ -2002,3 +2002,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Cada personaje del contexto de obra debe corresponder a un snapshot exacto de su documento y revisión; no se permite construir continuidad con personajes huérfanos de evidencia documental.
 - Se añadieron pruebas para entradas no canónicas, auto-relaciones, tipos no admitidos, límites de lote, snapshots ausentes y grupos con identificadores no canónicos.
 - Verificación pendiente: los cambios están registrados, pero no hay ejecución CI confirmada ni se declara que las pruebas hayan pasado.
+
+### 2026-12-03 — Auditoría profunda del ledger de interpretación
+
+- El ledger ahora contrasta los contadores agregados de entidades, eventos, concordancias y operadores con las anotaciones concretas recibidas; rechaza discrepancias y totales de procedencia imposibles.
+- Se añadieron validaciones anidadas de los marcos predicativos: evidencia exacta del predicado, contención dentro de la proposición, estructura de participantes, unicidad de sus identificadores, roles/estados admitidos y evidencia individual dentro del mismo snapshot.
+- Se incorporaron pruebas para agregados inconsistentes, estado frame-only, evidencia predicativa corrupta y evidencia de participante corrupta.
+- Estas verificaciones protegen la composición frente a informes manipulados o inconsistentes; no convierten anotaciones en interpretación semántica ni sustituyen la auditoría de cada productor upstream.
+- Estado de pruebas: código de regresión añadido, pero sin ejecución CI confirmada para esta tanda.

@@ -6,6 +6,7 @@ import { scanMultilingualConnectiveCandidates } from "./multilingual-connective-
 import { scanMultilingualNegationCandidates } from "./multilingual-negation-candidates.js";
 import { scanMultilingualModalityCandidates } from "./multilingual-modality-candidates.js";
 import { scanMultilingualVerbalFormCandidates } from "./multilingual-verbal-form-candidates.js";
+import { scanMultilingualDialogueAttributionCandidates, type MultilingualDialogueAttributionReport } from "./multilingual-dialogue-attribution-candidates.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -47,6 +48,7 @@ export interface MultilingualDocumentUnderstandingReport {
     unmatchedOpeners: number;
     unmatchedClosers: number;
   }>;
+  readonly dialogueAttribution: MultilingualDialogueAttributionReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -199,6 +201,10 @@ export function understandMultilingualDocument(
   const modality = scanMultilingualModalityCandidates(snapshot);
   const verbalForms = scanMultilingualVerbalFormCandidates(snapshot);
   const dialogues = extractQuotedDialogueCandidates(snapshot);
+  const dialogueAttribution = scanMultilingualDialogueAttributionCandidates({
+    snapshot,
+    quotes: dialogues.candidates
+  });
 
   const eventLikeSentences = sentenceUnits.units.flatMap(unit => {
     const cues = verbalForms.candidates
@@ -235,6 +241,7 @@ export function understandMultilingualDocument(
     modality,
     verbalForms,
     dialogues,
+    dialogueAttribution,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),

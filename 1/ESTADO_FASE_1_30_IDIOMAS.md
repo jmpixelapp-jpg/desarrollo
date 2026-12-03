@@ -474,3 +474,13 @@ La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No e
 - Cada caso exige candidato esperado, language.tag = und, revisión independiente, variantes no evaluadas y spans UTF-16 exactos.
 - Son fixtures sintéticos derivados del inventario del propio selector; no demuestran precisión/recall, competencia nativa ni calibración automática.
 - Pendiente: corpus de evaluación independiente y humano/gold por idioma/variante, con holdout documental y métricas de abstención/falsos positivos.
+
+
+## CI terminal — selector provisional de idioma, fixtures 30/30 (3 de diciembre de 2026)
+
+- Commit de pruebas: 966686f86294787bcf39f378196c76ae36d6a87d.
+- Área 1 [#47134565926](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47134565926): **1.948/1.948 PASS**, cero fallos.
+- Integración transversal [#47134565907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47134565907): Área 1 **1.948/1.948**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **23/23**, workflow success.
+- Los 30 fixtures sintéticos seleccionan el idioma de marcador esperado con la separación mínima. En todos, idioma oficial = und, revisión independiente obligatoria, sin detección de variantes y offsets UTF-16 literales.
+- Límite explícito: el test usa marcadores curados por el mismo motor y no es gold ni evaluación lingüística independiente. No hay autorización para asignación automática.
+- Pasos live de Tatoeba/Common Voice omitidos; no hay nueva importación externa en esta ejecución.

@@ -336,3 +336,15 @@ Versión validada en esta línea: runtime público **0.4.3**, segmentador **0.3.
 La suite de selección añade un fixture léxico controlado para cada uno de los 30 idiomas base. Cada fixture presenta cuatro marcadores curados, repite el patrón hasta superar el mínimo de longitud, y exige que el candidato esperado alcance el umbral de marcadores y una ventaja de separación de al menos dos señales. Se comprueba que la etiqueta oficial siga en und, que el resultado requiera revisión independiente, que las variantes sigan como no evaluadas y que los spans UTF-16 correspondan al texto literal.
 
 Límite: estos casos verifican el contrato del selector frente a señales sintéticas construidas con su propio catálogo. No son textos naturales independientes, no miden precisión/recall y no calibran un detector real. La aceptación de producto sigue necesitando corpora externos representativos, holdout por documento, revisión humana nativa y métricas por género/variante.
+
+
+## CI terminal — selección provisional 30/30 en fixtures controlados (3 de diciembre de 2026)
+
+Código de prueba: commit 966686f86294787bcf39f378196c76ae36d6a87d.
+
+- Área 1 [workflow #47134565926](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47134565926): success, build/type-check y **1.948/1.948 pruebas**, cero fallos; auditoría de los 30 paquetes lingüísticos, muestras originales y preflight completados.
+- Integración transversal [workflow #47134565907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47134565907): success; builds de las tres áreas, Área 1 **1.948/1.948**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos compartidos **23/23**, cero fallos.
+- Se añadieron cuatro marcadores controlados por idioma para los 30 idiomas base. Los 30 casos devolvieron el candidato de fixture, cumplieron separación mínima, preservaron language.tag = und, requirieron revisión y mantuvieron las variantes sin evaluar.
+- Se comprueban también spans UTF-16 exactos y que la salida no se transforme en asignación oficial.
+
+Límite: los marcadores de test salen del catálogo que usa el propio selector; son fixtures sintéticos de contrato, no evaluación independiente. No miden precisión/recall, no calibran un detector ni autorizan asignación automática. La evaluación nativa y gold por variante sigue pendiente. En esta ejecución no se descargó corpus Tatoeba/Common Voice (pasos live omitidos).

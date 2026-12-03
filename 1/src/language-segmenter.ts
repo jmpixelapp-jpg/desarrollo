@@ -666,24 +666,21 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     if (typeof Intl.Segmenter !== "function") {
       return fail("unavailable", "intl-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter para esta granularidad.", parsed.granularity, parsed.languageTag);
     }
-    if (parsed.granularity !== "grapheme" &&
-        Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" }).length === 0) {
+    if (Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" }).length === 0) {
       return fail("unavailable", "locale-not-supported-by-runtime", "El runtime no soporta el locale; no se aplicará sustitución silenciosa.", parsed.granularity, scope.languageTag);
     }
     let segmenter: Intl.Segmenter;
     try {
-      segmenter = new Intl.Segmenter(parsed.granularity === "grapheme" ? "und" : scope.languageTag, { granularity: parsed.granularity });
+      segmenter = new Intl.Segmenter(scope.languageTag, { granularity: "word" });
     } catch {
       return fail("unavailable", "segmenter-construction-failed", "No se pudo crear Intl.Segmenter para el locale y granularidad.", parsed.granularity, scope.languageTag);
     }
-    const resolvedTag = parsed.granularity === "grapheme" ? "und" : segmenter.resolvedOptions().locale;
-    const localeResolution = parsed.granularity === "grapheme" || resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
-    if (parsed.granularity !== "grapheme") {
-      localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution: localeResolution }));
-      if (localeResolution === "runtime-fallback") {
-        partial = true;
-        warnings.push("El runtime resolvió " + scope.languageTag + " como " + resolvedTag + "; no garantiza la variante solicitada.");
-      }
+    const resolvedTag = segmenter.resolvedOptions().locale;
+    const localeResolution = resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
+    localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution: localeResolution }));
+    if (localeResolution === "runtime-fallback") {
+      partial = true;
+      warnings.push("El runtime resolvió " + scope.languageTag + " como " + resolvedTag + "; no garantiza la variante solicitada.");
     }
     warnings.push("Intl.Segmenter depende de ICU/CLDR y de la versión del runtime anfitrión.");
     let expected = 0;
@@ -701,7 +698,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
           stop = true;
           break;
         }
-        const wordLike = parsed.granularity === "word" ? part.isWordLike : undefined;
+        const wordLike = part.isWordLike;
         pieces.push(Object.freeze({
           index: pieces.length,
           startUtf16: absoluteStart,

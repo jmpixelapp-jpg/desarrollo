@@ -34,3 +34,4 @@ npm run audit:external-training-coverage -- --no-report
 
 Un informe de cobertura incompleta devuelve código de salida 2 deliberadamente. El catálogo de locales, por sí solo, nunca cuenta como frases adquiridas.
 
+**Auditoría automática confirmada en CI:** Área 2→3 [47074465514](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465514) y transversal [47074465570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465570), ambos success. El test valida 86.952 Tatoeba CC0, la partición exacta 5/15/10 para 30 idiomas y que Common Voice v27 no se marque como importado sin recibo.

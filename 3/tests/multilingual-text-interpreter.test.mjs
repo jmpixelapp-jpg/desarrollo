@@ -665,5 +665,5 @@ test("does not infer a subordinate relation without recognized predicate candida
  const r=interpretMultilingualText(snap(text,"es"));
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].clauseRelation,"independent");
- assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,text);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana trabaja porque mañana");
 });

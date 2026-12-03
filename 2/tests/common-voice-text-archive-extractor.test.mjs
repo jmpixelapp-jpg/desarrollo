@@ -229,3 +229,28 @@ test("stream extractor rejects partial trailing tar headers after the selected m
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("stream extractor rejects tar end padding that is not block-aligned", async () => {
+  const root = await mkdtemp(join(tmpdir(), "area2-cv-unaligned-end-"));
+  const version = "test-unaligned-end-" + Date.now().toString(36);
+  const privateVersionRoot = resolve(PRIVATE_ROOT, "mozilla-common-voice", "source-" + version);
+  try {
+    const archivePath = join(root, "unaligned-end.tar.gz");
+    const entry = makeTarEntry(
+      "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
+      "sentence_id\tsentence\n1\tvalid\n"
+    );
+    await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.alloc(1024), Buffer.from([0])])));
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    await assert.rejects(
+      extractCommonVoiceValidatedSentencesArchive(archivePath, {
+        language: "ur", datasetVersion: version, catalog
+      }),
+      /dos bloques de fin obligatorios completos y alineados/u
+    );
+  } finally {
+    await rm(privateVersionRoot, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});

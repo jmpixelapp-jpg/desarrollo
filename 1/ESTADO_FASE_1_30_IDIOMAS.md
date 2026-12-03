@@ -435,3 +435,14 @@ La corrección preserva texto y offsets; no equivale a detección de diálogo ni
 ### Ajuste de contexto para comillas rectas
 
 La revisión de la primera regresión detectó que una comilla simple precedida por espacio puede abrir, no cerrar, la siguiente cita. El ensamblador ahora procesa en dos fases: primero cierres tipográficos y comillas rectas adyacentes al terminal; después, espacios. Una comilla recta tras espacio queda al inicio del próximo segmento. Las regresiones de inglés cubren los dos contextos.
+
+
+## CI terminal — comillas rectas (3 de diciembre de 2026)
+
+- Commit aceptado: b851d047fbd17445c8c16eeaa0fc27b87536ce6f.
+- Área 1 workflow #47132485917: success, 1.945/1.945 PASS, cero fallos.
+- Integración transversal workflow #47132486105: Área 1 1.945/1.945, Área 2 1.135/1.135, Área 3 2.303/2.303, contratos 23/23, workflow success.
+- La primera iteración a91b7ea falló 2 pruebas por absorber la comilla de apertura tras un espacio; el arreglo de b851d04 pasa las regresiones.
+- Sin nueva adquisición live de corpus externo (pasos omitidos).
+
+Resultado: runtime público 0.4.3 y segmentador 0.3.5 integrados y validados técnicamente. No equivale a evaluación humana gold de oraciones o diálogo.

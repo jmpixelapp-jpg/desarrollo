@@ -298,3 +298,15 @@ La regla no intenta resolver diálogo ni pares tipográficos completos: solo con
 ### Distinción entre comilla recta de cierre y apertura
 
 La comilla recta solo se incorpora a la oración previa si está directamente adyacente al terminal. Si hay espacio entre el terminal y la comilla, el espacio se conserva en la oración anterior y la comilla queda al inicio de la siguiente; así se evita absorber la apertura de una cita.
+
+
+## CI terminal — comillas rectas de cierre/apertura (3 de diciembre de 2026)
+
+Código aceptado: commit b851d04 (https://github.com/jmpixelapp-jpg/desarrollo/commit/b851d047fbd17445c8c16eeaa0fc27b87536ce6f).
+
+- Área 1 workflow #47132485917 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47132485917): success, build/type-check y 1.945/1.945 pruebas, cero fallos; auditoría de paquetes, muestras originales de 30 idiomas y preflight completados.
+- Integración transversal workflow #47132486105 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47132486105): success; builds Áreas 1/2/3, Área 1 1.945/1.945, Área 2 1.135/1.135, Área 3 2.303/2.303, contratos 23/23, auditoría QA y tests de integración completados.
+- La primera iteración a91b7ea falló dos regresiones nuevas porque absorbía una comilla de apertura tras espacio. b851d04 corrigió el orden: cierres rectos adyacentes primero; espacios después. Las mismas regresiones pasan ahora.
+- Los pasos de adquisición externa en vivo quedaron omitidos; este CI no descargó ni importó nuevos registros de corpus.
+
+La corrección aceptada distingue comillas rectas de cierre pegadas al terminal de las comillas de apertura tras espacio. Mantiene reconstrucción literal y offsets UTF-16; no implementa análisis de diálogo.

@@ -321,3 +321,8 @@ DATA-154: evento de inicio por idioma añadido; CI #47035668966 1.782/1.782 PASS
 ## DATA-160 — ampliar corpus local sin volver a adquirir Tatoeba
 
 El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del último lote privado (30/30, sin errores/parciales) y compara los SHA-256 antes de regenerar manifiesto/perfil; no consulta la red ni borra el corpus. Úsalo junto con los TSV Common Voice locales. [Guía DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+
+
+## DATA-160 — reutilización auditada del corpus Tatoeba local
+
+[DATA-160](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md). `-ReuseExistingTatoeba` evita repetir la adquisición y revalida resumen, 30 archivos, conteos y SHA-256 antes de regenerar manifiesto y perfil combinado.

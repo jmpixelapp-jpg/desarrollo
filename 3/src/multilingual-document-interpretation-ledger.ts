@@ -59,17 +59,22 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   throw new TypeError("Los informes deben contener todas sus colecciones como listas.");
  const finiteCounts=(values:unknown[])=>values.every(value=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=0);
  if(!finiteCounts([entities.counts?.mentions,entities.counts?.entities,entities.counts?.syntheticMentions,entities.counts?.humanAuthoredMentions,
-  events.counts?.links,events.counts?.syntheticLinks,events.counts?.humanAuthoredLinks,concordance.counts?.concordances,
-  concordance.counts?.sameRoleLabels,concordance.counts?.differentRoleLabels,frames.counts?.propositions,frames.counts?.operatorPairs,
+  events.counts?.links,events.counts?.syntheticLinks,events.counts?.humanAuthoredLinks,events.counts?.ambiguousLinks,concordance.counts?.concordances,
+  concordance.counts?.sameRoleLabels,concordance.counts?.differentRoleLabels,concordance.counts?.syntheticConcordances,concordance.counts?.humanAuthoredConcordances,frames.counts?.propositions,frames.counts?.expressedParticipants,frames.counts?.operatorPairs,
   frames.counts?.propositionsWithOperatorPairs]))
   throw new TypeError("Los contadores agregados deben ser enteros no negativos.");
  if(entities.counts.mentions!==entities.propositionEntityLinks.length||
   entities.counts.syntheticMentions+entities.counts.humanAuthoredMentions!==entities.counts.mentions||
   events.counts.links!==events.links.length||
   events.counts.syntheticLinks+events.counts.humanAuthoredLinks!==events.counts.links||
+  events.counts.ambiguousLinks!==events.links.filter(e=>e.eventAssociationStatus==="ambiguous").length||
   concordance.counts.concordances!==concordance.concordances.length||
-  concordance.counts.sameRoleLabels+concordance.counts.differentRoleLabels>concordance.counts.concordances||
+  concordance.counts.sameRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length||
+  concordance.counts.differentRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length||
+  concordance.counts.syntheticConcordances!==concordance.concordances.filter(c=>c.annotationOrigins?.includes("synthetic-test")).length||
+  concordance.counts.humanAuthoredConcordances!==concordance.concordances.filter(c=>Array.isArray(c.annotationOrigins)&&c.annotationOrigins.length>0&&c.annotationOrigins.every(o=>o==="human-authored")).length||
   frames.counts.propositions!==frames.propositions.length||
+  frames.counts.expressedParticipants!==frames.propositions.reduce((n,p)=>n+p.frame.participants.filter(x=>x.expressionStatus==="expressed").length,0)||
   frames.counts.operatorPairs!==frames.propositions.reduce((n,p)=>n+(Array.isArray(p.operatorPairs)?p.operatorPairs.length:0),0)||
   frames.counts.propositionsWithOperatorPairs!==frames.propositions.filter(p=>Array.isArray(p.operatorPairs)&&p.operatorPairs.length>0).length)
   throw new RangeError("Los contadores de los informes no coinciden con sus anotaciones concretas.");

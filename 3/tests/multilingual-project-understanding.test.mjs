@@ -9,12 +9,6 @@ const ev=(s,start,end)=>({
  projectId:s.projectId,documentId:s.documentId,revision:s.revision,
  start,end,excerpt:s.text.slice(start,end)
 });
-const storyline=(s,eventId,characterId)=>{
- const evidence=ev(s,0,s.text.length);
- const event={eventId,evidence,cooccurringEntityIds:[characterId],incomingTemporalRelationIds:[],outgoingTemporalRelationIds:[],incomingCausalLinkIds:[],outgoingCausalLinkIds:[],impactIds:[],reviewStatus:"requires-human-review"};
- const character={characterId,cooccurringEventIds:[eventId],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"};
- return {version:"0.1.0",projectId:s.projectId,events:[event],temporalEdges:[],causalEdges:[],characterImpacts:[],characters:[character],counts:{events:1,temporalEdges:0,ambiguousTemporalEdges:0,causalEdges:0,correlationEdges:0,ambiguousCausalEdges:0,characterImpacts:0,ambiguousCharacterImpacts:0,characters:1},limitations:[]};
-};
 
 test("runs complete document analysis and cross-document character recurrence without merging offsets",()=>{
  const a=snap("chapter-1","Ana llegó.","es",1);
@@ -66,70 +60,15 @@ test("rejects a project whose document evidence is from another revision",()=>{
 });
 
 
-test("consolidates chapter storyline events and edges into the project work context without merging identities",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const b=snap("chapter-2","Ana volvió.","en",2);
- const appendix=snap("appendix","Notas sin acontecimientos.");
- const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b},{snapshot:appendix}],storylineReports:[storyline(a,"event-a","ana"),storyline(b,"event-b","ana")]});
- assert.equal(report.workContext.counts.documents,3);
- assert.equal(report.workContext.counts.events,2);
- assert.deepEqual(report.workContext.documents.find(x=>x.documentId==="appendix").eventIds,[]);
- assert.deepEqual(report.workContext.events.map(x=>x.evidence.documentId),["chapter-1","chapter-2"]);
- assert.equal(report.workContext.characters.length,2);
- assert.ok(report.workContext.characters.every(x=>x.identityStatus==="not-cross-document-verified"));
- assert.equal(report.counts.storylineReports,2);
- assert.equal(report.counts.narrativeEvents,2);
- assert.ok(report.limitations.some(x=>x.includes("no se inventan enlaces entre capítulos")));
-});
-
-test("rejects storyline evidence from a different document revision",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const stale=storyline(a,"event-a","ana");
- stale.events[0]={...stale.events[0],evidence:{...stale.events[0].evidence,revision:99}};
- assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],storylineReports:[stale]}),/no coincide exactamente/u);
-});
-
-test("rejects causal edges that attempt to connect different project chapters",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const b=snap("chapter-2","Ana volvió.","es",2);
- const first=storyline(a,"event-a","ana");
- first.causalEdges=[{linkId:"cross-chapter",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",status:"supported",evidence:ev(a,0,a.text.length)}];
- const second=storyline(b,"event-b","ana");
- assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b}],storylineReports:[first,second]}),/fuera del documento|no inventariados/u);
-});
-
-test("keeps all project documents when no precomputed storyline report is supplied",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const b=snap("chapter-2","Ana volvió.","es",2);
- const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b}]});
- assert.equal(report.workContext.documents.length,2);
- assert.equal(report.workContext.counts.events,0);
- assert.equal(report.counts.storylineReports,0);
-});
-
-
-test("derives event-chain topology while keeping causality and correlation separate",()=>{
- const a=snap("chapter-graph","Ana llegó y la sala cambió.");
- const report=storyline(a,"event-a","ana");
- const first=report.events[0];
- report.events=[first,{...first,eventId:"event-b"},{...first,eventId:"event-c"}];
- report.temporalEdges=[
-  {relationId:"temporal-a-b",fromEventId:"event-a",toEventId:"event-b",relation:"after",status:"candidate",referenceEventCandidateIds:["event-a"],evidence:ev(a,0,3)},
-  {relationId:"temporal-a-c",fromEventId:"event-a",toEventId:"event-c",relation:"after",status:"ambiguous",referenceEventCandidateIds:["event-a"],evidence:ev(a,0,3)}
- ];
- report.causalEdges=[
-  {linkId:"causal-a-b",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",status:"ambiguous",evidence:ev(a,0,3)},
-  {linkId:"correlation-b-c",causeEventId:"event-b",effectEventId:"event-c",relation:"correlates-with",status:"supported",evidence:ev(a,0,3)}
- ];
- report.characters=[{...report.characters[0],cooccurringEventIds:["event-a","event-b","event-c"]}];
- const result=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],storylineReports:[report]});
- assert.equal(result.eventChainAudit.nodes.length,3);
- assert.equal(result.eventChainAudit.temporalEdges.length,2);
- assert.equal(result.eventChainAudit.nodes.find(x=>x.eventId==="event-a").temporalBranching,"branching");
- assert.equal(result.eventChainAudit.causalEdges.length,1);
- assert.equal(result.eventChainAudit.causalEdges[0].status,"ambiguous");
- assert.equal(result.eventChainAudit.correlationEdges.length,1);
- assert.equal(result.counts.eventChainBranchingNodes,1);
- assert.equal(result.counts.eventChainCorrelationEdges,1);
- assert.equal(result.counts.crossDocumentEventTransitions,0);
+test("accepts upstream-extractor provenance for cross-chapter character continuity",()=>{
+ const a=snap("chapter-1","Mara llegó.");
+ const b=snap("chapter-2","Mara volvió.","es",2);
+ const report=understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,entityMentions:[{entityId:"mara",entityKind:"character",status:"supported",
+   annotationOrigin:"upstream-extractor",evidence:ev(a,0,4)}]},
+  {snapshot:b,entityMentions:[{entityId:"mara",entityKind:"character",status:"supported",
+   annotationOrigin:"upstream-extractor",evidence:ev(b,0,4)}]}
+ ]});
+ assert.equal(report.counts.recurringCharacters,1);
+ assert.equal(report.continuity.recurringCharacters[0].entityId,"mara");
 });

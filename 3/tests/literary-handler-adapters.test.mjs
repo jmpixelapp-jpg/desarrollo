@@ -1654,3 +1654,87 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   assert.equal(rejected.status,"failed");
   assert.match(rejected.error.message,/documentId no solicitado/u);
 });
+
+test("character-motivation-audit adapts explicit motivation transitions to reviewable findings", async () => {
+  const document = snapshot({ text: "Quiero encontrar a mi hermano. La búsqueda se vuelve peligrosa." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-motivation-audit",
+      options: { references: [
+        { characterId: "ana", motivationId: "find-brother", status: "supported",
+          phase: "initial", evidence: evidence("Quiero encontrar a mi hermano.") },
+        { characterId: "ana", motivationId: "find-brother", status: "supported",
+          phase: "challenged", evidence: evidence("La búsqueda se vuelve peligrosa.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.indexedReferences, 2);
+  assert.equal(result.data.convertedTransitionCount, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+  assert.equal(result.data.findings[0].value.reviewState, "unreviewed");
+});
+
+test("character-motivation-audit preserves partial status for ambiguous source references", async () => {
+  const document = snapshot({ text: "Quiero encontrar a mi hermano." });
+  const start = 0;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-motivation-audit",
+      options: { references: [{
+        characterId: "ana", motivationId: "find-brother", status: "ambiguous",
+        phase: "initial", evidence: {
+          projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start, end: document.text.length,
+          excerpt: document.text
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousReferences, 1);
+  assert.equal(result.data.findings.length, 0);
+});
+
+test("character-development-audit adapts explicit aspect changes and preserves ambiguity omissions", async () => {
+  const document = snapshot({ text: "Mara valora la honestidad. Mara desafía la honestidad." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-development-audit",
+      options: { events: [
+        { eventId: "before", characterId: "mara", aspectId: "honesty",
+          aspectKind: "value", timelineId: "main", chronologyOrder: 1,
+          status: "supported", eventKind: "introduced",
+          evidence: evidence("Mara valora la honestidad.") },
+        { eventId: "after", characterId: "mara", aspectId: "honesty",
+          aspectKind: "value", timelineId: "main", chronologyOrder: 2,
+          status: "supported", eventKind: "challenged",
+          evidence: evidence("Mara desafía la honestidad.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.indexedEvents, 2);
+  assert.equal(result.data.convertedTransitionCount, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+});

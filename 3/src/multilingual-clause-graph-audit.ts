@@ -21,17 +21,16 @@ export function auditMultilingualClauseGraph(input:{
  const validated=auditMultilingualClauseRelations({snapshot:s,frames,relations});
  const nodes=[...new Set(frames.map(f=>f.propositionId))].sort();
  const adjacency=new Map(nodes.map(n=>[n,[] as string[]])),reverse=new Map(nodes.map(n=>[n,[] as string[]]));
- const byEdge=new Map<string,ClauseRelationFinding[]>();
+ const relationsByHead=new Map<string,ClauseRelationFinding[]>();
  for(const edge of validated.relations){
   adjacency.get(edge.headPropositionId)!.push(edge.dependentPropositionId);
   reverse.get(edge.dependentPropositionId)!.push(edge.headPropositionId);
-  const key=JSON.stringify([edge.headPropositionId,edge.dependentPropositionId]);
-  const list=byEdge.get(key)??[];list.push(edge);byEdge.set(key,list);
+  const list=relationsByHead.get(edge.headPropositionId)??[];list.push(edge);relationsByHead.set(edge.headPropositionId,list);
  }
  for(const list of adjacency.values())list.sort();for(const list of reverse.values())list.sort();
  const roots=nodes.filter(n=>(reverse.get(n)?.length??0)===0);
- const reached=new Set<string>(),queue=[...roots];
- for(let i=0;i<queue.length;i++){const n=queue[i];if(reached.has(n))continue;reached.add(n);for(const next of adjacency.get(n)??[])if(!reached.has(next))queue.push(next);}
+ const reached=new Set<string>(roots),queue=[...roots];
+ for(let i=0;i<queue.length;i++){const n=queue[i]!;for(const next of adjacency.get(n)??[])if(!reached.has(next)){reached.add(next);queue.push(next);}}
  const isolated=nodes.filter(n=>(adjacency.get(n)?.length??0)===0&&(reverse.get(n)?.length??0)===0);
  // Iterative Kosaraju avoids recursion limits on long documents.
  const visited=new Set<string>(),finish:string[]=[];
@@ -41,7 +40,7 @@ export function auditMultilingualClauseGraph(input:{
  for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);
   while(stack.length){const n=stack.pop()!;component.push(n);for(const next of reverse.get(n)??[])if(!assigned.has(next)){assigned.add(next);stack.push(next);}}
   component.sort();const members=new Set(component);
-  const internal=validated.relations.filter(e=>members.has(e.headPropositionId)&&members.has(e.dependentPropositionId));
+  const internal=component.flatMap(node=>(relationsByHead.get(node)??[]).filter(edge=>members.has(edge.dependentPropositionId)));
   if(component.length>1||internal.some(e=>e.headPropositionId===e.dependentPropositionId))
    cycles.push(Object.freeze({propositionIds:Object.freeze(component),relationIds:Object.freeze(internal.map(e=>e.relationId).sort()),status:"structural-cycle-review-only"}));
  }

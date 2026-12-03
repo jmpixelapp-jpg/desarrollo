@@ -24,3 +24,52 @@ test("requires relation evidence to span both predicate anchors",()=>{
  const s=snap("Ana dice que Luis canta."),fs=frames(s);
  assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,4,23)})]}),/abarcar las dos proposiciones relacionadas completas/u);
 });
+
+
+test("matches annotated connector to exact lexical candidates without inferring relation type",()=>{
+ const s=snap("Ana se quedó porque llovía.");
+ const start=s.text.indexOf("porque");
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{connectiveEvidence:ev(s,start,start+6),relationType:"other"})
+ ]});
+ const finding=result.relations[0];
+ assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate");
+ assert.deepEqual(finding.connectiveCandidateKinds,["causal"]);
+ assert.equal(finding.relationType,"other");
+ assert.equal(result.counts.causal,0);
+});
+
+test("retains multiple lexical categories for an ambiguous connector annotation",()=>{
+ const s=snap("Ana se quedó mientras llovía.");
+ const start=s.text.indexOf("mientras");
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{connectiveEvidence:ev(s,start,start+8),relationType:"other"})
+ ]});
+ assert.equal(result.relations[0].connectiveCandidateStatus,"exact-lexical-candidate");
+ assert.deepEqual(result.relations[0].connectiveCandidateKinds,["concessive","temporal"]);
+});
+
+test("preserves all lexical labels for the Spanish homograph que",()=>{
+ const s=snap("Ana dice que Luis canta.");
+ const start=s.text.indexOf("que");
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{connectiveEvidence:ev(s,start,start+3)})
+ ]});
+ assert.equal(result.relations[0].connectiveCandidateStatus,"exact-lexical-candidate");
+ assert.deepEqual(result.relations[0].connectiveCandidateKinds,["complement","relative"]);
+});
+
+test("keeps manual connective annotations when no inventory candidate exists",()=>{
+ const s=snap("Ana dice que Luis canta.");
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{connectiveEvidence:ev(s,0,3)})
+ ]});
+ assert.equal(result.relations[0].connectiveCandidateStatus,"no-lexical-candidate");
+ assert.deepEqual(result.relations[0].connectiveCandidateKinds,[]);
+});
+
+test("does not require lexical scanning for undetermined language snapshots",()=>{
+ const s={...snap("Ana dice que Luis canta."),language:"und"};
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[relation(s)]});
+ assert.equal(result.relations[0].connectiveCandidateStatus,"not-supplied");
+});

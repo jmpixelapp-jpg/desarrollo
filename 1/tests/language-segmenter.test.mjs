@@ -53,7 +53,7 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.3");
+      assert.equal(result.engineVersion, "0.4.4");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),
@@ -955,4 +955,75 @@ test("CJK, tailandés y vietnamita usan léxicos aprobados sin ICU y preservan d
       }
     }
   });
+});
+
+test("el léxico compara sin distinguir mayúsculas con reglas de cada idioma y mantiene grafemas originales", () => {
+  const cases = [
+    {
+      languageTag: "en-US",
+      text: "🌙MOON",
+      lemma: "moon",
+      expected: "MOON"
+    },
+    {
+      languageTag: "vi-VN",
+      text: "🌙TÔI",
+      lemma: "Tôi",
+      expected: "TÔI"
+    },
+    {
+      languageTag: "tr-TR",
+      text: "🌙IŞIK",
+      lemma: "ışık",
+      expected: "IŞIK"
+    },
+    {
+      languageTag: "el-GR",
+      text: "🌙ΛΌΓΟΣ",
+      lemma: "λόγος",
+      expected: "ΛΌΓΟΣ"
+    }
+  ];
+  for (const sample of cases) {
+    const entry = approvedLexiconEntry({
+      languageTag: resolveLanguageTag(sample.languageTag).baseLanguage,
+      variantTag: sample.languageTag,
+      lemma: sample.lemma,
+      id: "case-fold-" + sample.languageTag
+    });
+    const startUtf16 = 80;
+    const result = segmentLanguageText(base({
+      text: sample.text,
+      startUtf16,
+      languageTag: sample.languageTag,
+      approvedLexiconEntries: [entry]
+    }));
+    assert.equal(result.status, "complete", sample.languageTag);
+    assert.deepEqual(
+      result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      [sample.expected],
+      sample.languageTag + ": matching is case-insensitive"
+    );
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.languageTag);
+    for (const piece of result.segments) {
+      assert.equal(piece.text, sample.text.slice(
+        piece.startUtf16 - startUtf16,
+        piece.endUtf16 - startUtf16
+      ), sample.languageTag + ": source spelling and UTF-16 range remain exact");
+    }
+  }
+});
+
+test("el léxico rechaza duplicados que solo difieren por mayúsculas/minúsculas", () => {
+  const entries = [
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "Moon", id: "duplicate-case-a" }),
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "duplicate-case-b" })
+  ];
+  const result = segmentLanguageText(base({
+    text: "Moon",
+    languageTag: "en-US",
+    approvedLexiconEntries: entries
+  }));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "approved-lexicon-duplicate-entry");
 });

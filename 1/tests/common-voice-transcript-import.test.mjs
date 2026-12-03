@@ -213,6 +213,9 @@ test("exige ID oficial del paquete para cualquier importación Common Voice indi
     "--license=CC0-1.0",
     "--dataset-id=invalid"
   ]), /Se requiere --dataset-id/u);
+});
+
+test("rechaza una repetición de --overwrite en el importador Common Voice individual", () => {
   assert.throws(() => parseOptions([
     "--input=/private/train.tsv",
     "--language=es",

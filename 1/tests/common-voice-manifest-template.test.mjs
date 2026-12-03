@@ -112,6 +112,11 @@ test("genera por defecto los 27 paquetes exactos del catálogo, sin declarar des
   }
 });
 
+test("rechaza una repetición de --overwrite al generar el manifiesto Common Voice", () => {
+  assert.throws(() => parseTemplateOptions(["--output=x", "--overwrite", "--overwrite"]),
+    /Opción duplicada: --overwrite/u);
+});
+
 test("bloquea las rutas de salida dentro del repositorio y los idiomas sin paquete base exacto", async () => {
   const inRepo = path.join(REPO_ROOT, "common-voice-private-manifest.json");
   const insideOptions = parseTemplateOptions(["--output=" + inRepo, "--languages=ta"]);
@@ -140,8 +145,6 @@ test("valida argumentos, códigos repetidos y reemplazo explícito", async () =>
   assert.throws(() => parseTemplateOptions([]), /Se requiere --output/u);
   assert.throws(() => parseTemplateOptions(["--output=x", "--languages=ta,ta"]), /duplicados/u);
   assert.throws(() => parseTemplateOptions(["--output=x", "--unknown=y"]), /no reconocida/u);
-  assert.throws(() => parseTemplateOptions(["--output=x", "--overwrite", "--overwrite"]),
-    /Opción duplicada: --overwrite/u);
 
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-overwrite-"));
   const outputPath = path.join(root, "intake.json");

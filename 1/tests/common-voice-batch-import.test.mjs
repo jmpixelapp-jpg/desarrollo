@@ -349,6 +349,11 @@ test("registra importaciones parciales sin archivos del idioma fallido y permite
   }
 });
 
+test("rechaza una repetición de --overwrite en el importador Common Voice por lotes", () => {
+  assert.throws(() => parseBatchOptions(["--manifest=x", "--overwrite", "--overwrite"]),
+    /Opción duplicada: --overwrite/u);
+});
+
 test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas versionables", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-symlink-"));
   try {
@@ -465,6 +470,4 @@ test("valida los argumentos del comando por lotes", () => {
   assert.throws(() => parseBatchOptions(["--manifest=x", "--max-records=0"]), /entre 1 y 250000/u);
   assert.throws(() => parseBatchOptions(["--manifest=x", "--max-records=4", "--max-records=5"]), /Opción duplicada/u);
   assert.throws(() => parseBatchOptions(["--manifest=x", "--unknown=y"]), /no reconocida/u);
-  assert.throws(() => parseBatchOptions(["--manifest=x", "--overwrite", "--overwrite"]),
-    /Opción duplicada: --overwrite/u);
 });

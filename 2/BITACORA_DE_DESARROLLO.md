@@ -1,6 +1,17 @@
 # Bitácora de desarrollo — Carpeta 2
 
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
+## 2026-12-02 — DATA-89: ampliación del léxico provisional chino y CI
+
+- **Fuente:** 180 escritos chinos propios asistidos por IA en nueve tags; 148 selección y 32 holdout interno con split FNV-1a por `documentId`.
+- **Selección:** 35 candidatos Han completos, al menos 10 documentos/10 apariciones en train y dos documentos en holdout.
+- **Cambios:** `src/source-text-units.ts` 0.6.6; 35 términos nuevos en `PROVISIONAL_WORDS.zh`; pruebas unitarias de 35 coincidencias, offsets/superficie, un tramo no reconocido y ejecución DAG.
+- **CI:** [Área 2→3 47002401925](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401925) y [cross-area 47002401890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401890), success. Área 2 1.067/1.067; Área 3 2.243/2.243; integración 16/16.
+- **Métricas:** DATA-30 1.940/1.940 completos, 0 parciales. `zh` grafemas desconocidos 15.252→13.486 (−1.766; 817,49→722,84/1.000), tramos 2.288→2.591. Global desconocidos 24.198→22.432; tramos 4.008→4.311.
+- **Límites:** términos provisionales derivados del propio corpus; no gold, no revisión humana. Simplificado/tradicional coexisten en el léxico base `zh`, sin afirmar especialización por locale. Ningún gate cambia.
+- **Siguiente:** inspeccionar los 13.486 grafemas chinos residuales y priorizar el lote siguiente por tag y densidad, manteniendo pruebas de spans y DAG.
+
+---
 
 ## 2026-12-02 — DATA-88: candidatos léxicos tailandeses derivados del corpus propio
 

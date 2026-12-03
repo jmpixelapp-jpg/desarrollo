@@ -1,0 +1,40 @@
+# DATA-173 — permisos privados de almacenamiento Common Voice
+
+**Área:** Carpeta 1  
+**Rama:** main  
+**Fecha:** 2026-12-03  
+**Estado:** implementación y suites de Área 1/ingesta batch aprobadas; integración transversal del commit en ejecución al publicar esta nota.
+
+## Alcance
+
+La protección de permisos aplicada al importador Tatoeba se extendió a los dos caminos Common Voice:
+
+- importación individual: scripts/import-common-voice-transcripts.mjs;
+- importación por manifiesto: scripts/import-common-voice-batch.mjs.
+
+## Cambios
+
+- Los directorios de salida nuevos se crean con modo POSIX 0700.
+- Los JSONL de entrenamiento se crean con modo POSIX 0600.
+- Los resúmenes de importación individual y los recibos agregados del lote se escriben con creación exclusiva (wx) y modo POSIX 0600.
+- Los temporales existentes no se siguen ni se truncan; la creación exclusiva falla si ya existe el nombre temporal.
+- Los dos importadores revalidan la ruta física de salida antes de crear carpetas, escribir metadatos o renombrar temporales, para mantener el bloqueo de symlinks que redirigen a carpetas versionadas.
+- El comportamiento para directorios preexistentes no los cambia de permisos; no se ejecuta chmod recursivo sobre carpetas privadas ya existentes.
+
+En Windows los bits POSIX no expresan ACL completas; los archivos heredan las ACL de la carpeta privada. El propietario debe conservar la raíz de salida en una ubicación con acceso limitado a su usuario.
+
+## Pruebas
+
+- tests/common-voice-transcript-import.test.mjs verifica el modo 0700 de la carpeta nueva y 0600 del JSONL/resumen individual.
+- tests/common-voice-batch-import.test.mjs verifica el modo 0700 de la carpeta nueva, 0600 de cada JSONL/resumen y 0600 del recibo batch.
+- La suite específica Common Voice también conserva las pruebas de symlink físico, allowlist exacta de release/licencia/locale, descarte de speaker IDs/audio/rutas/demografía y recuperación de lote parcial.
+
+## Evidencia CI — 3 de diciembre de 2026
+
+- Área 1 [#47054125479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054125479): success; type-check/build, 1.898/1.898 pruebas, 0 fallos, benchmark aprobado y auditoría/preflight de los 30 idiomas.
+- Common Voice batch [#47054125367](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054125367): success; 28/28 pruebas de importación, privacidad y procedencia, más 7/7 pruebas del lector de entrenamiento.
+- La integración cruzada [#47054125667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054125667) estaba aún en su suite final al registrar esta nota; no se declara éxito hasta la conclusión del workflow.
+
+## Contabilidad y límites
+
+Estas pruebas usan TSV sintéticos. No descargan paquetes Common Voice ni aumentan el número de transcripciones reales importadas. A la fecha de esta nota, el catálogo v27 contiene 27 locales base exactos y cuatro candidatos regionales; el número de paquetes Common Voice descargados/importados de verdad sigue en cero hasta que el propietario obtenga los paquetes y ejecute la importación privada local.

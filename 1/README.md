@@ -334,3 +334,6 @@ La prueba Windows del lanzador PowerShell también pasó en [workflow #470330105
 ## DATA-154 — progreso al iniciar idioma
 
 La adquisición Tatoeba emite ahora un evento seguro antes de consultar cada idioma, mostrando `idioma`, `n/30` y objetivo sin exponer textos. Se transmite al pipeline de preparación/perfil y al log del workflow live. Prueba específica añadida; CI pendiente. [Ficha DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md).
+
+
+DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.

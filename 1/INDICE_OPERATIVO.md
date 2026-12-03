@@ -299,3 +299,6 @@ La prueba Windows del lanzador PowerShell también pasó en [workflow #470330105
 ## DATA-154 — progreso al iniciar idioma
 
 [DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md). La adquisición emite `tatoeba-language-started` antes de la primera llamada de cada idioma; el evento incluye solo códigos e índices y se propaga a GitHub Actions y PowerShell.
+
+
+DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.

@@ -26,3 +26,10 @@ El test de adquisición con dos idiomas comprueba orden, contadores 1/2 y 2/2, o
 ## Alcance
 
 Este cambio mejora la observabilidad; no cambia orden, licencias, límites, reintentos, datos ni resultados del entrenamiento. La adquisición existente en ejecución antes de este commit no recibe retroactivamente el nuevo callback.
+
+
+## Evidencia CI
+
+- Carpeta 1 [#47033887530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033887530): `success`, **1.779/1.779 PASS**, incluida la prueba `emite progreso por idioma con metadatos y sin revelar transcripciones`.
+- Windows PowerShell dry-run [#47033887423](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033887423): `success`.
+- Integración cruzada [#47033481117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033481117): `success`, suites de las tres áreas y pruebas reales de integración.

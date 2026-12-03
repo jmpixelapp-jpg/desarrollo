@@ -44,3 +44,8 @@ La optimización reduce el número de operaciones SHA-256 desde una por ventana 
 ## Repetición de benchmark — CI #47033284770
 
 La siguiente ejecución independiente volvió a pasar **1.779/1.779 pruebas** y midió 730.710 hashes del método anterior frente a 18.840 del optimizado (**97,42% menos**). Medianas: 845,20 ms frente a 127,34 ms; velocidad medida **6,64×**. Igualdad de frecuencias/hash validada; los datos fueron totalmente sintéticos.
+
+
+## Tercera medición en CI — #47033887530
+
+El benchmark sintético volvió a comparar 730.710 hashes del algoritmo anterior con 18.840 del optimizado (**97,42% menos**). Medianas: 565,51 ms frente a 71,75 ms; aceleración medida **7,88×**. Las tres ejecuciones publicadas muestran 6,64×, 6,99× y 7,88×; los tiempos dependen del runner, pero el recorte de operaciones hash se mantuvo idéntico. No se usó corpus externo.

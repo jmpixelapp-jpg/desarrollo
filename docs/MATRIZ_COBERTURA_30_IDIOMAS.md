@@ -6,7 +6,7 @@
 
 **Secuencia obligatoria:** G-DATA-30 (paquetes lingüísticos reales de Área 1) → G-EXTRACT-30 (datos obtenidos desde textos fuente por Área 2) → interpretación correcta por Área 2. La Fase 2 permanece bloqueada hasta que ambas puertas alcancen 30/30 con evidencia individual por idioma y variante. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
 
-**Estado de corte documentado al 2026-11-30:**
+**Estado de puertas G-DATA/G-EXTRACT actualizado al 2026-12-03:**
 - G-DATA-30: **0/30 paquetes completos acreditados**; los recursos candidatos/metadatos no cuentan como adquisición.
 - G-EXTRACT-30: **0/30 idiomas con adquisición integral validada**. Hay prototipos/patrones parciales en inglés, español y portugués, sin validación integral.
 - Interpretación: **BLOQUEADA** hasta que ambas puertas estén aprobadas en 30/30.
@@ -15,45 +15,47 @@
 
 **Orden del propietario:** hacer que el programa trabaje efectivamente con los 30 idiomas, no solo que admita sus códigos. El criterio de inclusión, el orden de implementación y las reglas permanentes están definidos en [PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md](PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md).
 
-**Corte 2026-12-01: RUNTIME-30 = 0/30 aceptados.** Inglés, español y portugués tienen prototipos parciales, pero no cumplen todavía el recorrido integrado y específico necesario para sumar. Los otros 27 están pendientes de demostración funcional integrada. Esta cifra no contradice que los módulos compartidos acepten los 30 códigos: aceptación de tipo no es soporte operativo.
+**Corte 2026-12-03: RUNTIME-30 aceptados = 0/30; smoke test técnico de la API pública = 30/30.** La prueba `1/tests/language-document-runtime.test.mjs` invoca `processLanguageDocument` con una muestra sintética de cada idioma base y comprueba lectura UTF-8, reconstrucción exacta, escritura/dirección, evidencia léxica provisional, señales de puntuación y segmentación de grafemas/palabras/oraciones con offsets UTF-16 contiguos. La prueba integrada `1/tests/runtime-30-integration.test.mjs` añade casos de escritura y Unicode difíciles. Esto corrige el estado anterior: los 30 idiomas sí tienen recorrido técnico público ejercitado; ya no corresponde decir que 27 carecen de recorrido demostrado.
+
+Este smoke test no convierte ningún idioma en VALIDADO: usa muestras sintéticas breves, no corpus gold adjudicados ni revisión lingüística competente; los tokens son candidatos ortográficos, las oraciones son límites candidatos y zh/ja/th dependen de Intl.Segmenter/ICU-CLDR para palabras. No acredita morfología, sintaxis, detección automática, variantes regionales ni calidad por género/dominio. Por eso el contador formal RUNTIME-30 aceptados permanece **0/30** hasta superar todas las puertas de aceptación.
 
 Un idioma suma RUNTIME-30 cuando el programa procesa entrada de ese idioma por el recorrido integrado, ejecuta reglas específicas de escritura/variante, extrae señales concretas, preserva spans/offsets UTF-16, declara omisiones y límites, tiene pruebas individuales y de integración, y pasa build/typecheck/tests en el mismo commit. Una prueba que solo reconstruye el texto o confirma que el código es aceptado no basta.
 
 RUNTIME-30 mide implementación operativa de ingeniería. No sustituye G-DATA-30 (paquetes reales de recursos lingüísticos) ni G-EXTRACT-30 (validación empírica integral con corpus, revisión y métricas). Los tres contadores deben permanecer separados. No actualizar a OPERATIVO por una lista, perfil vacío, fixtures aislados o documentación.
 
 
-| N.º | Idioma | Código base | RUNTIME-30: funcionamiento integrado | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
+| N.º | Idioma | Código base | RUNTIME-30: aceptación formal / smoke técnico | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
 |---:|---|---|---|---|---|---|
-| 1 | Inglés | `en` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 2 | Chino mandarín | `zh` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 3 | Español | `es` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 4 | Francés | `fr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 5 | Alemán | `de` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 6 | Ruso | `ru` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 7 | Japonés | `ja` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 8 | Portugués | `pt` | PROTOTIPO PARCIAL (no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
-| 9 | Italiano | `it` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 10 | Árabe | `ar` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 11 | Coreano | `ko` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 12 | Neerlandés (holandés) | `nl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 13 | Hindi | `hi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 14 | Bengalí | `bn` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 15 | Urdu | `ur` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 16 | Turco | `tr` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 17 | Polaco | `pl` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 18 | Sueco | `sv` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 19 | Persa (farsi) | `fa` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 20 | Indonesio | `id` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 21 | Vietnamita | `vi` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 22 | Griego | `el` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 23 | Hebreo | `he` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 24 | Ucraniano | `uk` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 25 | Rumano | `ro` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 26 | Checo | `cs` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 27 | Tailandés | `th` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 28 | Danés | `da` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 29 | Noruego | `no` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
-| 30 | Tamil | `ta` | PENDIENTE (sin recorrido demostrado) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 1 | Inglés | `en` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 2 | Chino mandarín | `zh` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 3 | Español | `es` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 4 | Francés | `fr` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 5 | Alemán | `de` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 6 | Ruso | `ru` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 7 | Japonés | `ja` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 8 | Portugués | `pt` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PARCIAL (no validado) | BLOQUEADA |
+| 9 | Italiano | `it` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 10 | Árabe | `ar` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 11 | Coreano | `ko` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 12 | Neerlandés (holandés) | `nl` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 13 | Hindi | `hi` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 14 | Bengalí | `bn` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 15 | Urdu | `ur` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 16 | Turco | `tr` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 17 | Polaco | `pl` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 18 | Sueco | `sv` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 19 | Persa (farsi) | `fa` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 20 | Indonesio | `id` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 21 | Vietnamita | `vi` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 22 | Griego | `el` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 23 | Hebreo | `he` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 24 | Ucraniano | `uk` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 25 | Rumano | `ro` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 26 | Checo | `cs` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 27 | Tailandés | `th` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 28 | Danés | `da` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 29 | Noruego | `no` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
+| 30 | Tamil | `ta` | SMOKE TÉCNICO 1/1 (no validado; no suma) | PENDIENTE | PENDIENTE | BLOQUEADA |
 
 **Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
 

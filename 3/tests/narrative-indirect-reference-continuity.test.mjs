@@ -35,5 +35,5 @@ test("rejects indirect endpoint evidence that splits a supplementary Unicode cha
 test("rejects narrative snapshots beyond the shared UTF-16 analysis budget",()=>{
  const oversized={...a,text:"x".repeat(2_000_001)};
  const x={...input(),snapshots:[oversized,b]};
- assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/snapshot inválido/u);
+ assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/Snapshot inválido/u);
 });

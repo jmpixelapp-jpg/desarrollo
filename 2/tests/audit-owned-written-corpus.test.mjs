@@ -130,6 +130,10 @@ test("adquiere los 2.959 escritos del inventario integrado en los 30 idiomas y 9
     report.acquisition.graphemes + " grafemas; " +
     report.acquisition.textUnits + " unidades; " +
     report.acquisition.unresolvedGraphemes + " grafemas no resueltos.");
+  t.diagnostic("Grafemas no resueltos por idioma (sin texto fuente): " +
+    report.acquisition.languages.map(item =>
+      item.language + ":" + item.unresolvedGraphemes + "/" + item.graphemes
+    ).join(", "));
 });
 
 test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni IDs", async () => {

@@ -104,7 +104,7 @@ function validHash(value: unknown): value is string {
 }
 
 function nonEmpty(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.trim() === value && !/[\u0000-\u001f\u007f]/u.test(value);
+  return typeof value === "string" && value.length > 0 && value.trim() === value && !/\p{Cc}/u.test(value);
 }
 
 function validLength(value: unknown, minimum = 1): value is number {

@@ -22,7 +22,7 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 
 export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.4" as const;
+export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.5" as const;
 export const MAX_CANONICAL_APPROVED_LEXICON_ENTRIES = 50_000;
 export const DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 25_000;
 export const MAX_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 100_000;

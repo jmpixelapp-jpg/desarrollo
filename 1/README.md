@@ -2,7 +2,7 @@
 
 Los últimos cambios funcionales en `main` endurecen el selector de idiomas del manifiesto Common Voice (rechazo de elementos vacíos), conservan importes con divisa inicial separada por espacio Unicode en LNG-004A 0.3.3 y amplían las pruebas unitarias y de la API pública. Evidencia y límites: [bitácora de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md).
 
-- Common Voice: [35/35 pruebas de importación, privacidad y procedencia + 7/7 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249335).
+- Common Voice: [36/36 pruebas de importación, privacidad y procedencia + 7/7 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072168415). El importador batch también verifica por sí mismo que el catálogo no sustituya un locale base exacto por una variante regional.
 - Selector Common Voice y contratos de las tres áreas: [integración aprobada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249274).
 - Segmentador LNG-004A: Área 1 [1.924/1.924 pruebas aprobadas](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557472), incluida la prueba de `processLanguageDocument` con Urdu, Hindi y francés.
 - Integración cruzada del segmentador y las pruebas actualizadas: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557533): Área 1 **1.924/1.924**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** y contratos compartidos **23/23**.

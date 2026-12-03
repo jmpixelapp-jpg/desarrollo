@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA93-ORIGINAL-DIALOGUE-SUPPLEMENT",
+  "createdAt": "2026-12-02",
+  "languageCount": 30,
+  "documentCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "variantCount": 97,
+  "documentsPerTag": 1,
+  "genreFamily": "dialogue-corpus",
+  "baseGenre": "original-dialogue-entry-4",
+  "regionalGenre": "original-variant-dialogue-entry-4",
+  "composition": "97 independently composed two-paragraph dialogue scenes across 30 base languages and 67 regional tags, authored directly for each tag.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactTagCoverage": true,
+    "twoParagraphsPerDocument": true,
+    "fullAcquireSourceTextPassRequired": true,
+    "sourceTextAndSurfacesExcludedFromReport": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-dialogue-supplement-30/written-dialogue-supplement-30-data93.jsonl"
+  ],
+  "corpusShardCount": 1
+}

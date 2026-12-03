@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición y preparación de datos  
 **Fecha:** 2026-12-03  
-**Estado:** implementación en rama de trabajo; CI pendiente.  
+**Estado:** descarga y preparación verificadas por CI; artefacto agregado publicado; datos crudos no incorporados al repositorio.  
 **Separación:** entrenamiento auxiliar privado; no modifica DATA-30 ni sus puertas.
 
 ## Brecha corregida
@@ -18,7 +18,7 @@ Tatoeba publica exportaciones semanales. Su página oficial indica que los expor
 - Archivo único autorizado por este flujo: `sentences_CC0.csv`
 - Snapshot observado en el índice el 2026-12-03: `28-Nov-2026 06:13`, 41.873.338 bytes.
 
-La cifra anterior describe el índice consultado, no una descarga completada por esta sesión.
+La descarga estricta del workflow 47058612410 verificó la misma longitud y el SHA-256 del archivo. El CSV crudo permaneció en el workspace privado efímero del runner; el artefacto publicado contiene únicamente el informe agregado y los perfiles auxiliares.
 La misma página oficial enumera los idiomas disponibles bajo CC0. Al contrastar esos nombres con los 30 idiomas base del catálogo del proyecto, Tatoeba aporta una fuente potencial para aproximadamente 20; el listado no presenta coreano (`ko`), urdu (`ur`), turco (`tr`), persa (`fa`), indonesio (`id`), vietnamita (`vi`), griego moderno (`el`), rumano (`ro`), tailandés (`th`) ni tamil (`ta`). Esta comparación se basa en los nombres publicados, y el número final de registros admitidos por idioma debe salir del informe generado tras descargar y filtrar el fichero real. Tatoeba CC0 no puede cerrar por sí solo la adquisición de los 30 idiomas.
 
 ## Fuente complementaria identificada — Common Voice Scripted Speech v27.0
@@ -90,14 +90,17 @@ El segundo comando falla deliberadamente cuando la fecha solicitada ya no coinci
 - Cobertura base y regional sin inferencia de dialecto.
 - Los fixtures verifican el parser y las reglas; no cuentan como descarga de corpus real.
 
-## Estado real al registrar DATA-107
+## Resultado real de adquisición y evaluación provisional
 
-No se pudo descargar el CSV en el entorno de esta sesión. Por tanto:
-- no se afirma que haya frases Tatoeba importadas en `.private-training-corpus`;
-- no se publican cantidades por idioma ni porcentajes observados del CSV;
-- la disponibilidad de los 30 idiomas/97 tags queda pendiente de la ejecución en un entorno con conexión de red;
-- Tatoeba se conserva como fuente auxiliar de frases, no como sustituto del corpus narrativo extenso.
+La ejecución estricta de GitHub Actions **47058612410** completó la descarga, validación y preparación del snapshot oficial **2026-11-28**. El índice oficial registró `sentences_CC0.csv` con 41.873.338 bytes; el archivo descargado coincidió con esa longitud y con el SHA-256 registrado.
 
-## Límites invariables
+- Registros aceptados: **86.952**; rechazados: **475.361**; textos duplicados: **0**.
+- Cobertura observada: **20 idiomas base**; todos los registros admitidos son CC0-1.0.
+- Perfiles entrenados provisionalmente por volumen suficiente: `bn`, `en`, `fr`, `ru`, `uk`.
+- Los otros 15 idiomas con registros se conservan como bajo volumen; no se declara un perfil fiable para ellos.
+- Sin audio, identificadores de hablante ni metadatos demográficos; el informe no contiene texto fuente.
+- Evaluación holdout determinista del 10%: 8.921 documentos puntuados, 8.743 aciertos top-1, exactitud global **98,0047%** y macro-promedio **98,1121%**, solo en los cinco idiomas con perfil evaluable. Resultado provisional, no gold ni prueba de comprensión semántica.
 
-El importador no eleva G-DATA-30 ni G-EXTRACT-30, no mezcla textos externos con los escritos propios DATA-30, no inicia interpretación y no toca las carpetas 1/ o 3/. Los datos solo se usan en el workspace privado local autorizado.
+Artefacto CI publicado: `tatoeba-cc0-auxiliary-model-and-report-2026-11-28` (workflow 47058612410). Incluye solo `preparation-report.json` y `character-ngram-profiles.json`; no contiene el CSV crudo.
+
+El SHA-256 verificado es `57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460`. La adquisición no modifica DATA-30 ni acredita variantes regionales. Tatoeba sigue siendo una fuente auxiliar de frases, no un corpus narrativo ni un sustituto de los escritos propios.

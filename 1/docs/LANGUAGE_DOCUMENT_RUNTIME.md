@@ -164,4 +164,9 @@ El segmentador de oraciones agrupa ahora señales terminales consecutivas antes 
 - No se normaliza ni modifica el texto original.
 - Segmentador de idioma: 0.3.4; adaptador canónico y runtime público: 0.2.1.
 
-La validación CI correspondiente se registra una vez finalizados los workflows. Esta corrección mejora la agrupación de signos candidatos; no certifica las convenciones editoriales o literarias de cada idioma ni convierte las políticas candidatas en reglas gold.
+### Validación CI final — 2026-12-03
+
+- Área 1 [workflow #47083320510](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083320510): type-check/build y **1.937/1.937 pruebas PASS**, 0 fallos; benchmarks y auditoría de paquetes propios aprobados.
+- Integración cruzada [workflow #47083385744](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083385744): **success**, builds de las tres áreas; Área 1 **1.937/1.937**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** e integración real **23/23**.
+
+Esta corrección mejora la agrupación de signos candidatos; no certifica las convenciones editoriales o literarias de cada idioma ni convierte las políticas candidatas en reglas gold. Los pasos live Tatoeba/Common Voice se omitieron: estas ejecuciones no incorporaron ni persistieron nuevos registros en el corpus privado del propietario.

@@ -30,7 +30,7 @@ test("compares event and predicate-frame participants for all 30 language codes"
     const predicate=evidence(snapshot,verbStart,verbStart+verb.length);
     const proposition=evidence(snapshot,0,text.length);
     const eventParticipants={
-      version:"0.3.0",projectId:"p",documentId:snapshot.documentId,revision:4,
+      version:"0.3.1",projectId:"p",documentId:snapshot.documentId,revision:4,
       links:[{eventId:"event-"+language,eventEvidence:proposition,entityId:"entity-"+language,
         propositionId:"prop-"+language,mentionEvidence:mention,participantId:"dep-"+language,
         dependencyRelationId:"rel-"+language,participantRole:"agent",syntacticFunction:"subject",
@@ -69,7 +69,7 @@ test("does not match participants whose source spans differ",()=>{
   const snapshot={projectId:"p",documentId:"span-mismatch",revision:1,language,text,sourceFormat:"txt"};
   const proposition=evidence(snapshot,0,text.length),verbStart=text.indexOf(verb);
   const mention=evidence(snapshot,0,subject.length),wrongMention=evidence(snapshot,1,subject.length);
-  const eventParticipants={version:"0.3.0",projectId:"p",documentId:snapshot.documentId,revision:1,
+  const eventParticipants={version:"0.3.1",projectId:"p",documentId:snapshot.documentId,revision:1,
     links:[{eventId:"e",eventEvidence:proposition,entityId:"x",propositionId:"p1",mentionEvidence:mention,
       participantId:"d",dependencyRelationId:"r",participantRole:"agent",syntacticFunction:"subject",voice:"active",
       participantExpressionStatus:"expressed",eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:"candidate",

@@ -1,3 +1,16 @@
+## PRIORIDAD ACTIVA — DATA-99 / 97 MEMORIAS OBSERVACIONALES ORIGINALES (2026-12-02)
+
+Se creó un lote nuevo de 97 memorias observacionales en primera persona, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada texto tiene tres párrafos, una observación concreta, un procedimiento de comprobación y una reflexión de continuidad; los textos se redactaron individualmente por tag, sin semilla traducida común.
+
+- Datos: `data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-observational-memoir-supplement-30.mjs`; pruebas: `tests/original-observational-memoir-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-observational-memoir-supplement-30`.
+- La preparación exige catálogo 30/97, reparto 30/67, tres párrafos, mínimo de 150 puntos de código, unicidad de IDs/textos, procedencia sintética explícita, coincidencia de script/dirección, deduplicación contra DATA-30 y DATA-92 a DATA-98 (2.619 documentos previos) y adquisición completa mediante `acquireSourceText`.
+- No elevar gates ni iniciar interpretación. Los textos son originales del proyecto asistidos por IA, no escritura humana certificada ni gold; los tags regionales no certifican naturalidad nativa.
+- Ficha: `docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-98 / 97 ENTREVISTAS ORIGINALES EN LOS 97 TAGS (2026-12-02)
 
 Se incorporó un suplemento independiente de 97 entrevistas originales: 30 idiomas base + 67 variantes regionales, una pieza por tag. Cada entrevista tiene cuatro turnos de pregunta y respuesta en dos párrafos, con tema propio para su tag; no procede de una semilla común traducida ni contiene texto de terceros.

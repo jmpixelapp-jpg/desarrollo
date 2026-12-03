@@ -142,7 +142,7 @@ const APPROVED_LEXICON_AUTHORS = new Set([
   "project-original-human-authored",
   "project-commissioned-human-authored"
 ]);
-const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:['’ʼ\u200c\\-\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
+const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:[-'’ʼ\u200c\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
 const APPROVED_LEXICON_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
 function validLexiconLabel(value: unknown, maximum: number): value is string {
@@ -361,7 +361,7 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
     return fail("rejected", "locale-must-be-explicit", "Cada franja word/sentence necesita locale catalogado.", granularity, languageTag);
   }
   const approvedLexiconEntries = parseApprovedLexiconEntries(value.approvedLexiconEntries, scopes, granularity);
-  if (approvedLexiconEntries !== undefined && !Array.isArray(approvedLexiconEntries)) return approvedLexiconEntries;
+  if (approvedLexiconEntries !== undefined && "status" in approvedLexiconEntries) return approvedLexiconEntries;
   return {
     projectId, documentId, revision, blockId, startUtf16, endUtf16,
     ...(docLength === undefined ? {} : { documentTextLengthUtf16: docLength }),

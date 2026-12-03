@@ -83,7 +83,7 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
    const first=fs[0]!;
    return Object.freeze({documentId:first.documentId,revision:first.revision,documentOrder:first.documentOrder,
     facetIds:Object.freeze(stable(fs.flatMap(f=>f.itemIds))),classifications:Object.freeze(stable(fs.map(f=>f.classification))),
-    statuses:Object.freeze(stable(fs.map(f=>f.status))),evidence:Object.freeze(fs.map(f=>f.evidence))});
+    statuses:Object.freeze(stable(fs.map(f=>f.status))),evidence:Object.freeze(fs.map(f=>Object.freeze({...f.evidence})))});
   }).sort((a,b)=>a.documentOrder-b.documentOrder);
   const transitions:CharacterTimelineTransition[]=[];
   for(let i=1;i<checkpoints.length;i++){

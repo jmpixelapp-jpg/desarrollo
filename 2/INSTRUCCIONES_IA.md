@@ -4,7 +4,8 @@
 - Código: `scripts/audit-source-unit-integrity.mjs`; pruebas: `tests/audit-source-unit-integrity.test.mjs`; comando: `npm run audit:source-unit-integrity`.
 - Verifica en `original-written-*` los spans UTF-16 contiguos, superficies literales, reconstrucción, ordinales, contadores y listas derivadas de `observeNarrativeTextUnits`, con métricas por idioma y tag.
 - La suite incluye 30 muestras de idiomas, fallos inyectados y una ejecución condicional sobre el inventario real 30/97. El informe agregado excluye textos, IDs y hashes.
-- Estado actual al abrir la rama: implementación y pruebas escritas; CI remota todavía pendiente. No declarar PASS ni integración hasta recibir ejecución verde.
+- CI Área 2→3 #47204441539: `success`. Build independiente de 2/ aprobada; suite de Área 2: 1.172/1.172; muestras de los 30 idiomas y auditoría del inventario real 30/30 idiomas, 97/97 tags, cero documentos inválidos; suite de 3/: 2.487/2.487; integración 2→3: 16/16.
+- CI transversal #47204441493: aún en ejecución en las pruebas de Área 1. Mantener DATA-131 abierto hasta conocer ese resultado; no tocar Área 1 desde este alcance.
 - La aprobación solo certifica conservación literal y consistencia de spans. No demuestra calidad lingüística, naturalidad, corrección semántica, revisión nativa ni gold; no eleva gates ni desbloquea COMPRENSIÓN-30.
 
 ---

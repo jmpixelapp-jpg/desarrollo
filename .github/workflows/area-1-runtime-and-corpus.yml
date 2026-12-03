@@ -227,7 +227,9 @@ jobs:
             "--max-per-language=2000",
             "--page-size=500"
           ]);
-          const result = await preparePrivateExternalTrainingData(options);
+          const result = await preparePrivateExternalTrainingData(options, {
+            onLanguageComplete: (progress) => console.log(JSON.stringify(progress))
+          });
           const perLanguage = Object.values(result.reader?.recordsByLanguage ?? {});
           const report = {
             source: "tatoeba",

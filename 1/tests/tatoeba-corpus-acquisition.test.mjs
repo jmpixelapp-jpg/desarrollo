@@ -204,6 +204,85 @@ test("la adquisición simulada crea JSONL train-only y resumen con hashes sin ll
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
 });
+test("limita el tiempo de cada petición y no deja una adquisición esperando indefinidamente", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-request-timeout-"));
+  let calls = 0;
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const summary = await runAcquisition(options, {
+      requestTimeoutMs: 5,
+      fetchImpl: async (_input, requestOptions) => {
+        calls++;
+        return await new Promise((_resolve, reject) => {
+          if (requestOptions.signal.aborted) {
+            reject(requestOptions.signal.reason);
+            return;
+          }
+          requestOptions.signal.addEventListener("abort", () => reject(requestOptions.signal.reason), { once: true });
+        });
+      }
+    });
+    assert.equal(calls, 2);
+    assert.equal(summary.status, "partial-with-errors");
+    assert.equal(summary.totalRecords, 0);
+    assert.equal(summary.errors.length, 1);
+    assert.match(summary.errors[0].message, /límite de espera de 5 ms/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("emite progreso por idioma con metadatos y sin revelar transcripciones", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-progress-"));
+  const progress = [];
+  try {
+    const options = parseOptions([
+      "--languages=en,es",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    await runAcquisition(options, {
+      capturedAt,
+      onLanguageComplete: (entry) => progress.push(entry),
+      fetchImpl: async (input) => {
+        const code = new URL(input).searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: code === "eng" ? 930001 : 930002,
+              text: code === "eng" ? "This is an English fixture." : "Esta es una muestra española.",
+              lang: code,
+              license: "CC0 1.0",
+              owner: "progress_fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+    assert.equal(progress.length, 2);
+    assert.deepEqual(progress.map(item => item.languageBase), ["en", "es"]);
+    assert.deepEqual(progress.map(item => item.languagesCompleted), [1, 2]);
+    assert.ok(progress.every(item => item.acceptedRecords === 1));
+    assert.equal(progress[1].totalRecords, 2);
+    assert.equal(progress.some(item => JSON.stringify(item).includes("fixture.")), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("runAcquisition consulta y persiste Persian como fa usando el código individual pes", async () => {
   const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-persian-source-code-"));
   const registry = await loadSourceRegistry();

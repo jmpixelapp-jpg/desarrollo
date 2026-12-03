@@ -1370,3 +1370,81 @@ test("RUNTIME-30 integra full case folding y léxico propio por la API pública 
     Object.defineProperty(Intl, "Segmenter", descriptor);
   }
 });
+
+
+test("RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos exactos sin ICU", () => {
+  const seeds = new Map([
+    ["en", { lemma: "book", text: "BOOK" }],
+    ["zh", { lemma: "人工智能", text: "人工智能" }],
+    ["es", { lemma: "árbol", text: "ÁRBOL" }],
+    ["fr", { lemma: "été", text: "ÉTÉ" }],
+    ["de", { lemma: "straße", text: "STRASSE" }],
+    ["ru", { lemma: "книга", text: "КНИГА" }],
+    ["ja", { lemma: "本", text: "本" }],
+    ["pt", { lemma: "ação", text: "AÇÃO" }],
+    ["it", { lemma: "casa", text: "CASA" }],
+    ["ar", { lemma: "كتاب", text: "كتاب" }],
+    ["ko", { lemma: "책", text: "책" }],
+    ["nl", { lemma: "huis", text: "HUIS" }],
+    ["hi", { lemma: "किताब", text: "किताब" }],
+    ["bn", { lemma: "বই", text: "বই" }],
+    ["ur", { lemma: "کتاب", text: "کتاب" }],
+    ["tr", { lemma: "ışık", text: "IŞIK" }],
+    ["pl", { lemma: "łódź", text: "ŁÓDŹ" }],
+    ["sv", { lemma: "år", text: "ÅR" }],
+    ["fa", { lemma: "کتاب", text: "کتاب" }],
+    ["id", { lemma: "rumah", text: "RUMAH" }],
+    ["vi", { lemma: "đất", text: "ĐẤT" }],
+    ["el", { lemma: "ος", text: "ΟΣ" }],
+    ["he", { lemma: "ספר", text: "ספר" }],
+    ["uk", { lemma: "книга", text: "КНИГА" }],
+    ["ro", { lemma: "școală", text: "ȘCOALĂ" }],
+    ["cs", { lemma: "čas", text: "ČAS" }],
+    ["th", { lemma: "ภาษาไทย", text: "ภาษาไทย" }],
+    ["da", { lemma: "år", text: "ÅR" }],
+    ["no", { lemma: "øl", text: "ØL" }],
+    ["ta", { lemma: "புத்தகம்", text: "புத்தகம்" }]
+  ]);
+  const variants = LANGUAGE_CATALOG.flatMap(language =>
+    language.variants.map(variantTag => ({ language, variantTag }))
+  );
+  assert.equal(variants.length, 67);
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    for (const { language, variantTag } of variants) {
+      const seed = seeds.get(language.tag);
+      assert.ok(seed, language.tag + ": base-language fixture exists");
+      const safeVariant = variantTag.replace(/[^A-Za-z0-9]/gu, "-");
+      const result = run({ tag: variantTag, text: seed.text }, {
+        approvedLexiconEntries: [
+          approvedLexiconEntry({
+            languageTag: language.tag,
+            variantTag,
+            lemma: seed.lemma,
+            id: "variant-fold-" + language.tag + "-" + safeVariant
+          })
+        ]
+      });
+      assert.equal(result.status, "complete",
+        variantTag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+      assert.equal(result.language.canonicalTag, variantTag, variantTag + ": exact locale");
+      assert.equal(result.language.baseLanguage, language.tag, variantTag + ": base language");
+      assert.equal(result.source.reconstructionExact, true, variantTag + ": exact source");
+      const word = result.segmentation.word;
+      assert.equal(word.status, "complete", variantTag + ": word segmentation");
+      assert.equal(word.segmenter, "project-owned", variantTag + ": no host ICU");
+      assert.deepEqual(word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+        [seed.text], variantTag + ": exact-variant lexicon");
+      assert.equal(word.segments.map(piece => piece.text).join(""), seed.text,
+        variantTag + ": source reconstruction");
+      for (const piece of word.segments) {
+        assert.equal(piece.text, seed.text.slice(piece.startUtf16, piece.endUtf16));
+        assert.equal(piece.languageTag, variantTag);
+      }
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});

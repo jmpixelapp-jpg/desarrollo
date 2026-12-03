@@ -147,7 +147,7 @@ test("composes a sentence-level proposition candidate from one finite predicate"
  assert.equal(p.predicateKind,"lexical-finite-candidate");
  assert.equal(p.polarity,"unresolved");
  assert.deepEqual(p.unresolvedRoles,["subject","agent","patient","object"]);
- assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),text);
+ assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),"Ana viene");
 });
 test("links negation and modal readings to a modal infinitive without resolving force",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));

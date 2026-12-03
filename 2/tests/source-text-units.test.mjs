@@ -129,6 +129,109 @@ test("DATA-137 limita el canal ICU al prefijo procesado sin cortar offsets ni ca
   assert.ok(result.omissions.some(item => item.includes("canal auxiliar ICU")));
 });
 
+test("DATA-138 no interrumpe la adquisición primaria si ICU no puede inicializarse", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", {
+      configurable: true,
+      writable: true,
+      value: class {
+        constructor() { throw new RangeError("ICU initialization failure"); }
+      }
+    });
+    const text = "未知!未知!";
+    const result = observeNarrativeTextUnits(snapshot("zh", text));
+    assert.equal(result.status, "complete");
+    assert.equal(result.icuWordSegmentationStatus, "unavailable");
+    assert.deepEqual(result.icuWordSegments, []);
+    assert.deepEqual(result.icuWordCandidates, []);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text);
+    assert.ok(result.warnings.some(warning => warning.includes("no pudo inicializarse")));
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
+test("DATA-138 conserva spans ICU validados y deja la adquisición completa ante fallo de iteración", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", {
+      configurable: true,
+      writable: true,
+      value: class {
+        resolvedOptions() { return { locale: "zh" }; }
+        segment() {
+          return {
+            [Symbol.iterator]() {
+              let first = true;
+              return {
+                next() {
+                  if (first) {
+                    first = false;
+                    return { done: false, value: { index: 0, segment: "未知", isWordLike: true } };
+                  }
+                  throw new Error("ICU iterator failure");
+                }
+              };
+            }
+          };
+        }
+      }
+    });
+    const text = "未知!未知!";
+    const result = observeNarrativeTextUnits(snapshot("zh", text));
+    assert.equal(result.status, "complete");
+    assert.equal(result.icuWordSegmentationStatus, "partial");
+    assert.equal(result.icuWordSegmenterLocale, "zh");
+    assert.deepEqual(result.icuWordSegments.map(item => item.surface), ["未知"]);
+    assert.deepEqual(result.icuWordCandidates.map(item => item.surface), ["未知"]);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text);
+    assert.ok(result.omissions.some(item => item.includes("se interrumpió")));
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
+test("DATA-138 resuelve muchos fragmentos CJK en una pasada ordenada sin perder candidatos", () => {
+  const repetitions = 8_000;
+  const text = "未知!".repeat(repetitions);
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", {
+      configurable: true,
+      writable: true,
+      value: class {
+        resolvedOptions() { return { locale: "zh" }; }
+        segment() {
+          const items = [];
+          for (let index = 0; index < repetitions; index += 1) {
+            const start = index * 3;
+            items.push(
+              { index: start, segment: "未知", isWordLike: true },
+              { index: start + 2, segment: "!", isWordLike: false }
+            );
+          }
+          return items;
+        }
+      }
+    });
+    const result = observeNarrativeTextUnits(snapshot("zh", text));
+    assert.equal(result.status, "complete");
+    assert.equal(result.unresolvedRuns.length, repetitions);
+    assert.equal(result.icuWordSegments.length, repetitions);
+    assert.equal(result.icuWordCandidates.length, repetitions);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text);
+    for (const candidate of result.icuWordCandidates) {
+      assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
 test("crea candidatos ortográficos delimitados por espacios y puntuación", () => {
   const text = "The quick fox, runs!";
   const result = observeNarrativeTextUnits(snapshot("en", text));
@@ -582,5 +685,37 @@ test("las estrategias de segmentación proceden de perfiles ejecutables para los
     assert.match(result.languageProfileId, new RegExp("^" + language + "-"), language);
     assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
     if (language !== "ko") assert.equal(result.eojeolCandidates.length, 0, language);
+  }
+});
+
+test("DATA-138 descarta un span ICU fuera de orden o que no coincide con el texto fuente", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", {
+      configurable: true,
+      writable: true,
+      value: class {
+        resolvedOptions() { return { locale: "zh" }; }
+        segment() {
+          return [
+            { index: 0, segment: "未知", isWordLike: true },
+            { index: 1, segment: "未知", isWordLike: true }
+          ];
+        }
+      }
+    });
+    const text = "未知!未知!";
+    const result = observeNarrativeTextUnits(snapshot("zh", text));
+    assert.equal(result.status, "complete");
+    assert.equal(result.icuWordSegmentationStatus, "partial");
+    assert.deepEqual(result.icuWordSegments.map(item => [item.start, item.end, item.surface]), [
+      [0, 2, "未知"]
+    ]);
+    assert.deepEqual(result.icuWordCandidates.map(item => item.surface), ["未知"]);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text);
+    assert.ok(result.warnings.some(warning => warning.includes("spans validados")));
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
   }
 });

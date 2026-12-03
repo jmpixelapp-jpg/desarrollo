@@ -480,38 +480,88 @@ function buildIcuWordSegments(
   readonly locale: string | null;
   readonly segments: readonly SourceIcuWordSegment[];
   readonly candidates: readonly SourceIcuWordSegment[];
+  readonly issue: "initialization" | "iteration" | "invalid-span" | null;
 } {
+  const empty = (status: "not-applicable" | "unavailable",
+    issue: "initialization" | null = null) => Object.freeze({
+    status,
+    locale: null,
+    segments: Object.freeze([]) as readonly SourceIcuWordSegment[],
+    candidates: Object.freeze([]) as readonly SourceIcuWordSegment[],
+    issue
+  });
   if (language !== "zh" && language !== "ja" && language !== "th") {
-    return Object.freeze({ status: "not-applicable", locale: null, segments: Object.freeze([]), candidates: Object.freeze([]) });
+    return empty("not-applicable");
   }
   if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
-    return Object.freeze({ status: "unavailable", locale: null, segments: Object.freeze([]), candidates: Object.freeze([]) });
+    return empty("unavailable");
   }
 
   const prefix = text.slice(0, processedTextUnits);
-  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
-  const locale = segmenter.resolvedOptions().locale;
+  let segmenter: Intl.Segmenter;
+  let locale: string;
+  try {
+    segmenter = new Intl.Segmenter(language, { granularity: "word" });
+    const resolvedLocale = segmenter.resolvedOptions().locale;
+    if (typeof resolvedLocale !== "string" || resolvedLocale.length === 0) {
+      return empty("unavailable", "initialization");
+    }
+    locale = resolvedLocale;
+  } catch {
+    // ICU is an advisory channel. Its failure must never abort primary acquisition.
+    return empty("unavailable", "initialization");
+  }
+
   const segments: SourceIcuWordSegment[] = [];
   const candidates: SourceIcuWordSegment[] = [];
   let partial = processedTextUnits < text.length;
+  let issue: "iteration" | "invalid-span" | null = null;
+  let unresolvedIndex = 0;
+  let previousSegmentEnd = 0;
 
-  for (const segment of segmenter.segment(prefix)) {
-    if (segment.isWordLike !== true) continue;
-    if (segments.length >= MAX_SOURCE_TEXT_UNITS) { partial = true; break; }
-    const start = segment.index;
-    const end = start + segment.segment.length;
-    if (end <= start || text.slice(start, end) !== segment.segment) {
-      throw new Error("Intl.Segmenter devolvió un span que no coincide con el texto fuente.");
+  try {
+    for (const segment of segmenter.segment(prefix)) {
+      if (segment.isWordLike !== true) continue;
+      if (segments.length >= MAX_SOURCE_TEXT_UNITS) { partial = true; break; }
+
+      const start = segment.index;
+      const end = start + segment.segment.length;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+          end <= start || start < previousSegmentEnd || start < 0 ||
+          end > processedTextUnits || text.slice(start, end) !== segment.segment) {
+        partial = true;
+        issue = "invalid-span";
+        break;
+      }
+
+      previousSegmentEnd = end;
+      const item = Object.freeze({ start, end, surface: segment.segment, ordinal: segments.length });
+      segments.push(item);
+
+      // Both arrays are ordered by source offset. Advance once instead of scanning
+      // every unresolved run for every ICU segment (O(segments + unresolved runs)).
+      while (unresolvedIndex < unresolvedRuns.length &&
+          unresolvedRuns[unresolvedIndex]!.end <= start) {
+        unresolvedIndex += 1;
+      }
+      const unresolved = unresolvedRuns[unresolvedIndex];
+      if (unresolved && start >= unresolved.start && end <= unresolved.end) {
+        candidates.push(item);
+      }
     }
-    const item = Object.freeze({ start, end, surface: segment.segment, ordinal: segments.length });
-    segments.push(item);
-    if (unresolvedRuns.some(run => start >= run.start && end <= run.end)) candidates.push(item);
+  } catch {
+    // Preserve only fully validated spans collected before the runtime failed.
+    partial = true;
+    issue = "iteration";
   }
+
+  const unavailable = issue !== null && segments.length === 0;
   return Object.freeze({
-    status: partial ? "partial" : "complete",
+    status: unavailable ? "unavailable" : partial ? "partial" : "complete",
     locale,
     segments: Object.freeze(segments),
-    candidates: Object.freeze(candidates)
+    candidates: Object.freeze(candidates),
+    issue
   });
 }
 
@@ -614,7 +664,10 @@ export function observeNarrativeTextUnits(
     warnings.push("Intl.Segmenter aporta segmentos word-like solo como canal auxiliar dependiente de ICU; no cambia units/unresolvedRuns ni confirma palabras.");
   }
   if (icu.status === "unavailable") {
-    warnings.push("El runtime no ofrece Intl.Segmenter; el canal auxiliar de candidatos ICU no está disponible y las unidades primarias no cambian.");
+    warnings.push("El canal auxiliar ICU no está disponible o no pudo inicializarse; las unidades primarias no cambian.");
+  }
+  if (icu.issue === "iteration" || icu.issue === "invalid-span") {
+    warnings.push("El canal auxiliar ICU se interrumpió; solo conserva spans validados y la adquisición primaria permanece disponible.");
   }
   if (snapshot.language === "ja") {
     warnings.push("El punto medio japonés ・ entre elementos contiguos se conserva dentro del tramo ortográfico; no confirma que el tramo sea un nombre ni una palabra.");
@@ -644,7 +697,9 @@ export function observeNarrativeTextUnits(
     ? ["La cola del texto no se segmentó por alcanzar maxUnits, maxCodePoints o maxTextUnits; consulte unprocessedRange."]
     : [];
   if (icu.status === "partial") {
-    omissions.push("El canal auxiliar ICU cubre solo el prefijo procesado o alcanzó el límite independiente de segmentos; consulte processedTextUnits.");
+    omissions.push(icu.issue
+      ? "El canal auxiliar ICU se interrumpió tras un fallo del runtime o un span inválido; solo se conservan segmentos validados."
+      : "El canal auxiliar ICU cubre solo el prefijo procesado o alcanzó el límite independiente de segmentos; consulte processedTextUnits.");
   }
 
   return Object.freeze({

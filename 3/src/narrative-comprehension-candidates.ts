@@ -11,6 +11,7 @@ import { bridgeNarrativePronounsToDialogue, type NarrativePronounDialogueBridgeR
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentInput, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
+import { buildNarrativeCharacterEventTrajectories, type NarrativeCharacterEventTrajectory } from "./narrative-character-event-trajectories.js";
 
 export const NARRATIVE_COMPREHENSION_CANDIDATES_VERSION = "0.1.0" as const;
 export interface NarrativeComprehensionCandidatesReport {
@@ -30,6 +31,7 @@ export interface NarrativeComprehensionCandidatesReport {
   readonly pronounDialogueBridge?: NarrativePronounDialogueBridgeReport;
   readonly documentContinuity?: NarrativeDocumentContinuityReport;
   readonly continuityEventLinks?: readonly Readonly<{ documentId:string; revision:number; report:ReturnType<typeof linkNarrativeEventEntities> }>[];
+  readonly characterEventTrajectories?: readonly NarrativeCharacterEventTrajectory[];
   readonly counts: Readonly<{
     sentences:number; signals:number; eventCandidates:number; quotedDialogueSpans:number;
     dialogueAttributionCandidates:number; causalCues:number; causalEventPairCandidates:number;
@@ -105,6 +107,9 @@ export function analyzeNarrativeComprehensionCandidates(input:{
       });
     }))
     : undefined;
+  const characterEventTrajectories=documentContinuity&&continuityEventLinks
+    ? buildNarrativeCharacterEventTrajectories({continuity:documentContinuity,eventLinks:continuityEventLinks})
+    : undefined;
   const counts=Object.freeze({
     sentences:narrative.sentenceCount,signals:narrative.signals.length,eventCandidates:narrative.eventCandidates.length,
     quotedDialogueSpans:dialogueAttribution.counts.dialogueSpans,
@@ -126,6 +131,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     ...(pronounDialogueBridge?{pronounDialogueBridge}:{}),
     ...(documentContinuity?{documentContinuity}:{}),
     ...(continuityEventLinks?{continuityEventLinks}:{}),
+    ...(characterEventTrajectories?{characterEventTrajectories}:{}),
     counts,
     limitations:Object.freeze([
       "Este es un orquestador de candidatos y evidencias; no es una interpretación semántica completa ni una respuesta literaria autónoma.",
@@ -136,6 +142,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
       "Las menciones de entidad solo se integran si las proporciona una fuente upstream; sin ellas el pipeline no descubre personajes.",
       "La continuidad entre documentos solo se calcula cuando se proporciona una secuencia editorial explícita con menciones anotadas; los IDs upstream no se verifican como identidad real.",
       "continuityEventLinks relaciona menciones de personaje con eventos solo por coocurrencia en la oración de cada documento; nunca infiere agente, paciente, intención ni causalidad y mantiene offsets locales por documento.",
+      "characterEventTrajectories agrupa enlaces solo por ID upstream y rango exacto de mención; no confirma identidad, evolución del personaje, causalidad ni cronología entre documentos.",
       "Los informes no afirman que los eventos hipotéticos, modales, negados o interrogativos hayan ocurrido."
     ])
   });

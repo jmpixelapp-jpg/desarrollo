@@ -42,7 +42,7 @@ Se añadió `src/language-document-runtime.ts` y se exporta desde `src/index.ts`
 
 La aceptación se medirá por ejecución en cada idioma, no por la mera existencia del módulo. La nueva suite `tests/language-document-runtime.test.mjs` ejecuta un documento UTF-8 de cada idioma base (30/30), comprueba los tres recorridos, script observado, locale exacto, reconstrucción y spans. Incluye rechazo de tags no catalogados, errores de codificación, mezcla de scripts, Markdown y secuencias Unicode con emoji/diacríticos. CI pendiente de confirmación.
 
-**Capacidad actual:** la lectura/estructura/modelo y la integración son del proyecto; segmentación de grafema/palabra/oración es host-backed (`Intl.Segmenter`/ICU/CLDR). Siguen pendientes reglas lingüísticas propias por idioma, abreviaturas/puntuación locale-específicas, detección automática, morfología, sintaxis, UBA visual y evaluación en Android WebView/Electron. No marcar RUNTIME-30 completo por esta entrega.
+**Capacidad actual (estado actualizado al 2026-12-03):** lectura, estructura y modelo canónico son propios; los grafemas usan UAX #29 propio con datos Unicode 18.0.0; las palabras usan límites ortográficos propios y aceptan léxico propio revisado por locale exacto en las 30 bases (con fallback ICU/CLDR limitado a zh/ja/th cuando no se proporciona léxico); las oraciones usan límites propios como candidatos basados en las 30 políticas de puntuación. Los candidatos de oración aún no son reglas lingüísticas gold. No se marca RUNTIME-30 completo: siguen pendientes revisión nativa/gold, reglas independientes por variante, detección automática calibrada, morfología/sintaxis profundas, UBA visual y paridad verificada en Android WebView/Electron/Windows/macOS.
 
 
 ## Resultado de API pública y reglas candidatas de puntuación — 2026-12-03
@@ -51,7 +51,7 @@ CI Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 
 La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369) aún está ejecutándose al momento de esta actualización; los builds de las tres carpetas y las suites 1/2 ya pasaron.
 
-**No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+**No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; el segmentador de grafemas ya es propio UAX #29/Unicode 18.0.0 (853 casos oficiales); la segmentación ortográfica de palabras es propia y dispone de ruta opcional para léxicos revisados por locale exacto, pero zh/ja/th conservan fallback ICU/CLDR sin léxico; los límites de oración son candidatos propios todavía no adjudicados. Siguen pendientes aceptación humana/gold por idioma y variante, reglas regionales independientes, detección automática calibrada, morfología/sintaxis, UBA visual completo y paridad entre hosts. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
 
 
 ## Validación Área 1 actualizada — CI #47042538608 (2026-12-03)
@@ -68,10 +68,10 @@ La política de puntuación propia se versionó en **0.2.0** e incorpora separad
 
 CI Área 1 [#47041788208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041788208), commit probado `c2b8fb459b61a1bde8c293bf2d086d703da9d2bc`: type-check/build PASS; suite **1.872/1.872 PASS**; benchmarks, auditoría de paquetes propios, verificación de muestras originales y preflight Tatoeba PASS.
 
-Estas reglas siguen siendo candidatas, basadas en el contexto inmediato de dígitos. No interpretan magnitud o semántica, no cubren toda la regionalización, y no tienen adjudicación humana. **RUNTIME-30 permanece en progreso**: todavía dependen de ICU/CLDR los límites de palabra/oración; quedan por verificar variantes, morfología, sintaxis, bidi visual y paridad de los hosts Android/Electron/macOS/Windows.
+Estas reglas siguen siendo candidatas, basadas en el contexto inmediato de dígitos. No interpretan magnitud o semántica, no cubren toda la regionalización y no tienen adjudicación humana. **RUNTIME-30 permanece en progreso**: las palabras usan segmentación ortográfica propia con fallback ICU/CLDR para zh/ja/th sin léxico revisado; las oraciones son límites candidatos propios, no una evaluación gold. Quedan por verificar variantes, morfología, sintaxis, bidi visual y paridad de los hosts Android/Electron/Windows/macOS.
 
 ## Integración cruzada confirmada — 2026-12-03
 
 El commit `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó el workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 **1.852/1.852**, Área 2 **1.090/1.090**, Área 3 **2.303/2.303** e integración real **23/23**, todo en success.
 
-El resultado acredita el contrato técnico integrado del nuevo punto de entrada y señales de puntuación candidatas; no acredita RUNTIME-30 completo ni calidad lingüística humana. Se mantienen las brechas de ICU/CLDR, reglas morfológicas/sintácticas, variantes y evaluación multiplataforma.
+El resultado acredita el contrato técnico integrado del nuevo punto de entrada y señales de puntuación candidatas; no acredita RUNTIME-30 completo ni calidad lingüística humana. El estado actualizado separa el UAX #29 propio, la segmentación ortográfica propia con fallback acotado, y los límites candidatos de oración. Se mantienen las brechas de revisión humana/gold, reglas morfológicas/sintácticas, variantes regionales independientes, bidi visual y evaluación multiplataforma.

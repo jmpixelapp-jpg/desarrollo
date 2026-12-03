@@ -2,6 +2,7 @@ import type {DocumentSnapshot,EngineLanguage,TextEvidence} from "./contracts.js"
 
 export const MULTILINGUAL_CONNECTIVE_CANDIDATES_VERSION="0.1.0" as const;
 export const MAX_CONNECTIVE_SCAN_UNITS=2_000_000;
+export const MAX_CONNECTIVE_CANDIDATES=100_000;
 export type ConnectiveCandidateKind="coordination"|"causal"|"temporal"|"conditional"|"concessive"|"purpose"|"relative"|"complement"|"other";
 type SupportedLanguage=Exclude<EngineLanguage,"und">;
 export interface ConnectiveLexiconEntry {readonly kind:ConnectiveCandidateKind;readonly forms:readonly string[];}
@@ -51,6 +52,7 @@ export function scanMultilingualConnectiveCandidates(snapshot:DocumentSnapshot):
  const candidates:ConnectiveCandidate[]=[];let lexiconForms=0;
  for(const entry of entries)for(const form of new Set(entry.forms)){lexiconForms++;const boundary=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?<![\\p{L}\\p{N}_])";const trailing=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?![\\p{L}\\p{N}_])";const re=new RegExp(boundary+"("+patternFor(form)+")"+trailing,"giu");let match:RegExpExecArray|null;
   while((match=re.exec(snapshot.text))!==null){const start=match.index+match[0].indexOf(match[1]!);const end=start+match[1]!.length;
+   if(candidates.length>=MAX_CONNECTIVE_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 candidatos de conectores.");
    const leftStart=Math.max(0,start-40),rightEnd=Math.min(snapshot.text.length,end+40);
    candidates.push(Object.freeze({candidateId:snapshot.language+":"+start+":"+end+":"+entry.kind,language:snapshot.language as SupportedLanguage,kind:entry.kind,lexeme:snapshot.text.slice(start,end),evidence:evidence(snapshot,start,end),leftContext:evidence(snapshot,leftStart,start),rightContext:evidence(snapshot,end,rightEnd),status:"lexical-candidate-not-clause-relation"}));
   }

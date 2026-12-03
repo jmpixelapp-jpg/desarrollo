@@ -976,3 +976,13 @@ La prueba añadida compara puntuación directa y puntuación de sesión para un 
 - [Integración transversal #47223408070](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408070): builds 1/2/3 completados; suites de áreas y contratos pendientes al registrar esta entrada.
 
 La optimización afecta exclusivamente a preparación de fragmentos. El scoring sigue siendo opcional, privado y no calibrado; no produce probabilidades ni asignación de idioma.
+
+
+## Validación transversal final de optimización n-grama — 3 de diciembre de 2026, 23:05 UTC
+
+La validación que había quedado pendiente al registrar la optimización de plegado Unicode terminó correctamente en el commit `d5cd60ce76eefd538fefe7c8c439cae6dbb41e1d` de `main`.
+
+- [Área 1 #47223631879](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631879): `success`, **2.168/2.168 PASS**, cero fallos; incluye la optimización de dos modalidades y su regresión default/Turkic.
+- [Integración transversal #47223631831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631831): `success`, Área 1 **2.168/2.168**, Área 2 **1.181/1.181**, Área 3 **2.499/2.499**, contratos **23/23**. Total **5.871/5.871 PASS**, cero fallos.
+
+Esto valida el código y las integraciones estructurales en CI. No sustituye la aprobación gold/humana de hablantes nativos ni la paridad de ejecución en todos los hosts; los contadores de aceptación lingüística permanecen sin promover.

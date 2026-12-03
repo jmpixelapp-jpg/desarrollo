@@ -1489,3 +1489,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La mejora optimiza el emparejamiento estructural; no añade análisis gramatical, semántico ni validación lingüística.
 - Commits: implementación cb8c7ed05741a4bac3da20e3abded9041606458f; prueba 9d798688ee2fa6ffa00ae5abec5b485dc3481018.
 - Pruebas locales no ejecutadas; CI remota pendiente de confirmación.
+
+
+## 2026-12-02 — reanudación de auditoría de prioridad y evidencia en HEAD f8fefbf9
+
+- Se releyó el estado del PR #88 y la directriz de prioridad de Área 3. El HEAD actual de la rama es `f8fefbf9f53e9b096d46b7bfc23853912e28332c`; el PR sigue abierto, en borrador y sin integrar.
+- La revisión de `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`, `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md` y `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` confirma que las 97 variantes siguen en `NOT_REQUESTED`: 0 creadores identificados, 0 encargos acreditados, 0 originales recibidos, 0 derechos revisados, 0 hashes verificados y 0 paquetes READY_OFFLINE. El mínimo operativo documentado es 291 documentos originales, todavía 0 recibidos.
+- Por la directriz vigente, la Fase B de interpretación profunda no puede declararse habilitada mientras la Puerta A de adquisición siga abierta. Los módulos de candidatos verbales, marcos, dependencias y continuidad narrativa son infraestructura de análisis/anotación; sus fixtures sintéticos no sustituyen corpus originales ni gold humano.
+- La última ejecución de CI de Área 3 que se inspeccionó (workflow `46868073350`, HEAD `c0ee1b8f87689e59eb6d026c28b6dbb4b6deb51c`) aprobó 2.282/2.282 pruebas. Ese SHA es anterior al HEAD actual, por lo que no se atribuye ese resultado a `f8fefbf9`. No se encontraron ejecuciones de workflow asociadas exactamente al HEAD actual durante esta auditoría; su validación queda pendiente.
+- La carpeta 3 no modifica Área 1/2 ni declara que ha adquirido corpus. El siguiente bloqueo operativo está fuera de esta carpeta: designar responsables de encargos, localizar creadores por variante, formalizar derechos y recibir originales en custodia privada mediante el intake de Área 1. Área 3 podrá verificar los DTO/evidencias resultantes cuando existan.
+- No se cambia ningún estado de idioma o variante. Puerta A: ABIERTA; Fase B: BLOQUEADA. Esta entrada registra auditoría y límites, no implementación lingüística nueva.

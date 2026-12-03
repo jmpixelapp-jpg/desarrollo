@@ -59,3 +59,10 @@ No pasar rutas TSV junto con `-Resume`: importar cada paquete una vez. Si una ej
 - El contador Common Voice solo aumentará cuando el propietario importe los TSV locales y la auditoría complete sin incidencias.
 
 No se deben usar las cifras de clips o frases de las fichas oficiales como si fueran filas aceptadas por el proyecto. El número final depende de duplicados, filtros de seguridad y el límite configurado.
+
+
+## Validación del importador Tamil/Urdu — DATA-158
+
+Workflow [Área 1 #47035344069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035344069): **success** el 2026-12-03. Type-check/build, suite de **1.781/1.781 pruebas**, auditoría de los 30 paquetes propios, verificación de muestras y preflight pasaron. Las pruebas nuevas comprueban los locales exactos `ta`/`ur`, códigos de salida `tam`/`urd`, licencia CC0-1.0, hashes del TSV y descarte de speaker IDs/rutas MP3/demografía; la auditoría conjunta de ambos fixtures devuelve 0 incidencias y no imprime las oraciones.
+
+Esta evidencia es una prueba sintética de importación/auditoría, no una descarga real de los paquetes Mozilla. La contabilidad real sigue siendo cero hasta que el propietario descargue los dos paquetes oficiales, extraiga `train.tsv` y ejecute el lanzador local.

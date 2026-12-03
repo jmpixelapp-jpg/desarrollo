@@ -1814,3 +1814,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión que entrega un lote sobredimensionado y exige rechazo temprano.
 - Prueba añadida, no ejecutada localmente. El límite alinea la entrada del adaptador con el readiness; no valida la autenticidad del corpus.
 
+## 2026-12-03 — tolerancia a metadatos malformados durante agrupación
+
+- La auditoría del readiness encontró que el agrupador compartido `unique` ordenaba valores sin filtrar tipos inesperados. Un `Symbol` en un campo de partición podía lanzar una excepción al ejecutar `sort`, antes de que el informe terminara de registrar el motivo `partition-invalid`.
+- Ahora el agrupador solo ordena valores de tipo string; la validación del registro conserva la responsabilidad de rechazar el metadato inválido.
+- Se añadió una regresión con una partición `Symbol` dentro de un grupo de documentos compartidos.
+- Prueba añadida, no ejecutada localmente. El cambio mejora el manejo de manifiestos malformados y no autentica evidencia externa.
+

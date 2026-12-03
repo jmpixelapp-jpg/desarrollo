@@ -1,3 +1,9 @@
+# Actualización RUNTIME-30 — secuencias de puntuación terminal — 3 de diciembre de 2026
+
+El motor propio de oraciones agrupa signos terminales adyacentes (`？！`, `……`) como una sola frontera en escrituras sin espacios, evitando separar incorrectamente los signos y desplazar el inicio de la oración siguiente. Se añadieron regresiones para chino, japonés y tailandés con comprobación de offsets UTF-16 tras un emoji. Versiones: segmentador 0.3.4; adaptador canónico/runtime público 0.2.1. Workflows de Área 1 e integración cruzada en ejecución al publicar este cambio. Detalle: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+
+---
+
 # Actualización de seguridad de informes y CLI de corpus — 3 de diciembre de 2026
 
 DATA-147 ahora resuelve físicamente la carpeta de salida antes de leer el manifiesto y antes de publicar el informe. Bloquea symlinks que apunten desde una ruta aparentemente externa hacia carpetas versionadas, publica sin sobrescribir informes creados por otra ejecución y conserva permisos POSIX 0600. La adquisición Tatoeba y su auditor también rechazan flags/opciones repetidos.

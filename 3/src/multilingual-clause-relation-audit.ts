@@ -30,7 +30,10 @@ export function auditMultilingualClauseRelations(input:{
  readonly relations:readonly ClauseRelationAnnotation[];
 }):MultilingualClauseRelationReport{
  const s=input?.snapshot,frames=input?.frames,relations=input?.relations;
- if(!s||!Array.isArray(frames)||!Array.isArray(relations))throw new TypeError("Snapshot, marcos y relaciones son obligatorios.");
+ if(!s||!Array.isArray(frames)||!Array.isArray(relations))
+  throw new TypeError("Snapshot, marcos y relaciones son obligatorios.");
+ if(frames.length>20_000||relations.length>100_000)
+  throw new RangeError("El análisis de relaciones supera el límite de 20.000 marcos o 100.000 relaciones.");
  auditMultilingualPredicateFrames({snapshots:[s],annotations:frames});
  const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
  if(frameMap.size!==frames.length)throw new TypeError("Cada proposición debe tener un marco único.");

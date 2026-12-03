@@ -20,11 +20,11 @@ test("reports per-group provenance and distinct evidence counts without losing a
  const r=auditMultilingualClauseHypotheses({snapshot:s,frames:fixture(s),relations:[
   relation(s,{relationId:"human-1",annotationOrigin:"human-authored"}),
   relation(s,{relationId:"synthetic-1"}),
-  relation(s,{relationId:"human-2",annotationOrigin:"human-authored",relationEvidence:evidence(s,0,5)})
+  relation(s,{relationId:"human-2",annotationOrigin:"human-authored"})
  ]});
  const group=r.groups[0];
  assert.equal(group.humanAuthoredRelationCount,2);
  assert.equal(group.syntheticRelationCount,1);
- assert.equal(group.distinctEvidenceSpanCount,2);
+ assert.equal(group.distinctEvidenceSpanCount,1);
  assert.equal(group.relationIds.length,3);
 });

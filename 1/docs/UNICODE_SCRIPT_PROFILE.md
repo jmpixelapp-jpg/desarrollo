@@ -145,3 +145,19 @@ Se amplió el test runtime-30-integration.test.mjs con un recorrido que construy
 **CI:** [Cross-area contract integration #46801614344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46801614344), commit de prueba faeac7968ca93625ef4c60aa913bba55de807785. Typecheck/build de Carpeta 1: **success**. Suite de Carpeta 1: **success**, incluyendo esta prueba integrada y los cuatro casos unitarios de auditoría bidi.
 
 El workflow global volvió a fallar en el typecheck de Carpeta 3; pruebas posteriores de Área 3 e integración entre áreas quedaron omitidas. Esto no cambia el resultado observado de Área 1 ni cierra RUNTIME-30.
+
+
+## Motor bidi 0.2.0 — controles de sobreescritura LRO/RLO
+
+La salida `direction.controlAudit` distingue los controles de sobreescritura explícita de la validez estructural de la pila:
+
+- `overrideControlCount` cuenta todos los LRO (U+202D) y RLO (U+202E).
+- `overrideControls` conserva como máximo `MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES = 256` ubicaciones con tipo y rangos absolutos UTF-16.
+- `omittedOverrideControls` cuenta las ubicaciones no retenidas; el total no se pierde.
+- `balanced` describe solo el emparejamiento de embeddings e isolates. Un LRO/RLO equilibrado sigue siendo una sobreescritura explícita que merece advertencia.
+
+El runtime público propaga `bidi-directional-overrides:<nodeId>` al nivel del documento. No se reordena ni modifica el texto. No implementa UAX #9, niveles, runs, renderizado ni veredicto de intención maliciosa.
+
+También se verifica `source-offset-overflow` antes de producir spans en los analizadores que aceptan offsets absolutos. El perfil base, puntuación, candidatos léxicos y evidencia por oración rechazan rangos que excedan `Number.MAX_SAFE_INTEGER`.
+
+CI: [Área 1 #47207828215](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828215) y [integración #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), `af1e0f65dabc5beee87cec9e3923051a6ef97331`: Área 1 2.119/2.119, Área 2 1.167/1.167, Área 3 2.498/2.498 e integración 23/23; todas las etapas en success.

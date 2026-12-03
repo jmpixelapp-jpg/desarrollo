@@ -48,7 +48,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
     if(["en","es","pt","fr","de","it","nl"].includes(row.languageCode)){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
-      assert.equal(interpretation.coverage,"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules");
+      assert.equal(interpretation.coverage,"initial-seven-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-italian-and-dutch-lexicons-and-negation-rules");
     }else assert.throws(()=>interpretMultilingualText(snapshot),/admite candidatos limitados/u,row.sampleId);
     assert.ok(result.data.wordCount > 0, row.sampleId);
     byLanguage.set(row.languageCode, (byLanguage.get(row.languageCode) ?? 0) + 1);

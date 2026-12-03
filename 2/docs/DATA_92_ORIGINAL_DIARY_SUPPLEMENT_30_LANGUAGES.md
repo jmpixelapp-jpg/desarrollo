@@ -45,7 +45,7 @@ La suite de Área 2 descubrirá la prueba DATA-92 mediante `tests/*.test.mjs`. E
 
 CI [Área 2→3 run 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [integración conjunta 47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): ambos success.
 
-- Suite Área 2 del preparador: **1.075/1.075** pruebas, 0 fallos; suite posterior con DAG 97: **1.076/1.076**, 0 fallos.
+- Suite Área 2 en la ejecución reforzada del DAG: **1.078/1.078** pruebas, 0 fallos (incluye las pruebas concurrentes del repositorio); Área 3 **2.243/2.243**; integración **16/16**.
 - Suite Área 3: **2.243/2.243** pruebas, 0 fallos.
 - Integración 2→3: **16/16**, 0 fallos.
 - Cobertura: 30/30 idiomas y 97/97 tags; 30 textos base + 67 variantes.
@@ -59,9 +59,9 @@ CI [Área 2→3 run 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/ac
 
 Después del preparador, los 97 diarios fueron enviados también al handler real `source-surface-acquisition` desde la prueba `DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real en lotes acotados`. Para respetar el límite de 250.000 nodos JSON por ejecución, se procesaron en **7 lotes** de hasta 16 documentos (16, 16, 16, 16, 16, 16 y 1), sin elevar el límite global.
 
-CI [Área 2→3 run 47005373543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005373543): success. Área 2 **1.076/1.076**, Área 3 **2.243/2.243**, integración real 2→3 **16/16**. La regresión comprueba conjuntamente 97/97 IDs únicos procesados una sola vez, 30/30 idiomas base, 97/97 tags, cada documento completo, cero mismatch de idioma/escritura/dirección, estado de unidades completo y reconstrucción exacta del texto original mediante superficies y offsets UTF-16.
+CI final [Área 2→3 run 47005849456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849456) y [workflow conjunto 47005849381](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849381): ambos success. Área 2 **1.078/1.078**, Área 3 **2.243/2.243**, integración 2→3 **16/16**. La prueba `DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real en lotes acotados` pasó (`ok 961`, 440 ms). La regresión comprueba conjuntamente 97/97 IDs únicos procesados una sola vez, 30/30 idiomas base, 97/97 tags, cada documento completo y cero mismatch de idioma/escritura/dirección. También exige perfil y versión presentes, estados completos de segmentación de grafemas, estructura, unidades, límites de citas, secuencias numéricas y puntuación; valida que los spans de todos esos extractores correspondan al texto original, y que las unidades reconstruyan literalmente cada documento.
 
-Esta prueba demuestra la cobertura del handler para muestras de los 30 idiomas y 97 tags bajo lotes acotados. No cambia por sí sola RUNTIME-30 ni G-EXTRACT-30: estos gates conservan sus criterios propios de cobertura funcional exhaustiva y evidencia lingüística humana.
+Para respetar el límite de 250.000 nodos JSON, se usaron siete lotes de hasta 16 documentos, sin elevar ningún límite. Esta prueba demuestra cobertura por muestras del handler y de sus extractores para los 30 idiomas y 97 tags. No cambia por sí sola RUNTIME-30 ni G-EXTRACT-30: estos gates conservan sus criterios propios de cobertura funcional exhaustiva y evidencia lingüística humana.
 
 Estos valores describen el suplemento DATA-92, no reemplazan ni se suman automáticamente a la medición canónica del corpus base DATA-30 de 1.940 escritos. El estado completo significa que cada carácter de los 97 textos atravesó el extractor; no significa que cada unidad léxica esté reconocida o validada por hablantes.
 

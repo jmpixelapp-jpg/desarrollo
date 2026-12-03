@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {auditMultilingualInterpretationCoverage} from "../dist/multilingual-interpretation-coverage-audit.js";
 const ev=(start,end,excerpt="x")=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt});
-const ledger=(propositions)=>({version:"0.1.0",projectId:"p",documentId:"d",revision:1,language:"es",propositions});
+const ledger=(propositions,counts={})=>({version:"0.1.0",projectId:"p",documentId:"d",revision:1,language:"es",propositions,counts:{syntheticEntityMentions:0,humanAuthoredEntityMentions:0,syntheticEventParticipants:0,humanAuthoredEventParticipants:0,...counts}});
 const proposition=(id,overrides={})=>({propositionId:id,evidence:ev(0,1),frame:{frame:null,operatorPairs:[]},entityMentions:[],eventParticipants:[],clauseRelations:[],participantConcordances:[],...overrides});
 test("reports empty channels as missing annotation, not semantic absence",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p1")] )});assert.equal(r.counts.propositionsWithNoChannelAnnotations,1);assert.equal(r.propositions[0].channels["entity-mention"],"no-annotation");assert.ok(r.limitations.some(x=>x.includes("no indica ausencia")));});
 test("counts per-channel annotation coverage independently",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p1",{frame:{frame:{},operatorPairs:[{}]},entityMentions:[{},{}],clauseRelations:[{relationId:"r1"}]})])});assert.equal(r.channels["predicate-frame"].coverageRatio,1);assert.equal(r.channels["entity-mention"].annotationItems,2);assert.equal(r.channels["clause-relation"].annotatedPropositions,1);assert.equal(r.channels["event-participant"].unannotatedPropositions,1);});
@@ -11,3 +11,6 @@ test("deduplicates exact evidence spans but retains separate proposition coverag
 test("preserves relation IDs in deterministic order",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p1",{clauseRelations:[{relationId:"z"},{relationId:"a"}]})])});assert.deepEqual(r.propositions[0].relationIds,["a","z"]);});
 test("rejects duplicate proposition identifiers",()=>{assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:ledger([proposition("p"),proposition("p")])}));});
 test("handles empty document ledgers without division by zero",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([])});assert.equal(r.counts.propositions,0);assert.equal(r.channels["operator-pair"].coverageRatio,0);});
+
+test("reports human and synthetic provenance separately without mixing them",()=>{const r=auditMultilingualInterpretationCoverage({ledger:ledger([], {syntheticEntityMentions:3,humanAuthoredEntityMentions:2,syntheticEventParticipants:4,humanAuthoredEventParticipants:1})});assert.deepEqual(r.provenance.entityMentions,{synthetic:3,humanAuthored:2});assert.deepEqual(r.provenance.eventParticipants,{synthetic:4,humanAuthored:1});});
+test("rejects malformed provenance counters",()=>{assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:ledger([],{syntheticEntityMentions:-1})}));});

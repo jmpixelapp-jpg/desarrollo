@@ -5,7 +5,7 @@ Los últimos cambios funcionales en `main` endurecen el selector de idiomas del 
 - Common Voice: [35/35 pruebas de importación, privacidad y procedencia + 7/7 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249335).
 - Selector Common Voice y contratos de las tres áreas: [integración aprobada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249274).
 - Segmentador LNG-004A: Área 1 [1.924/1.924 pruebas aprobadas](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557472), incluida la prueba de `processLanguageDocument` con Urdu, Hindi y francés.
-- La integración cruzada del cambio base del segmentador [terminó aprobada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071416765). Las integraciones posteriores a las ampliaciones de pruebas siguen registradas separadamente en la bitácora hasta que su ejecución finalice.
+- Integración cruzada del segmentador y las pruebas actualizadas: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557533): Área 1 **1.924/1.924**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** y contratos compartidos **23/23**.
 - No se afirma nueva descarga/persistencia de corpus ni cierre lingüístico gold. Los perfiles siguen siendo estadísticos y la paridad de plataformas necesita validación específica.
 
 ---

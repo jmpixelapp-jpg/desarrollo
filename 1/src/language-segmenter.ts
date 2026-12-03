@@ -12,7 +12,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.8" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.9" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -666,7 +666,16 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     if (typeof Intl.Segmenter !== "function") {
       return fail("unavailable", "intl-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter para esta granularidad.", parsed.granularity, parsed.languageTag);
     }
-    if (Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" }).length === 0) {
+    let supportedLocales: string[];
+    try {
+      supportedLocales = Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" });
+    } catch {
+      return fail("unavailable", "locale-support-check-failed", "El runtime falló al consultar los locales soportados.", parsed.granularity, scope.languageTag);
+    }
+    if (!Array.isArray(supportedLocales)) {
+      return fail("unavailable", "locale-support-check-invalid", "El runtime devolvió una respuesta inválida al consultar los locales soportados.", parsed.granularity, scope.languageTag);
+    }
+    if (supportedLocales.length === 0) {
       return fail("unavailable", "locale-not-supported-by-runtime", "El runtime no soporta el locale; no se aplicará sustitución silenciosa.", parsed.granularity, scope.languageTag);
     }
     let segmenter: Intl.Segmenter;
@@ -675,7 +684,16 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     } catch {
       return fail("unavailable", "segmenter-construction-failed", "No se pudo crear Intl.Segmenter para el locale y granularidad.", parsed.granularity, scope.languageTag);
     }
-    const resolvedTag = segmenter.resolvedOptions().locale;
+    let resolvedTag: string;
+    try {
+      const resolvedOptions = segmenter.resolvedOptions();
+      if (typeof resolvedOptions.locale !== "string" || resolvedOptions.locale.trim().length === 0) {
+        return fail("unavailable", "segmenter-resolution-invalid", "El runtime devolvió un locale resuelto vacío o inválido.", parsed.granularity, scope.languageTag);
+      }
+      resolvedTag = resolvedOptions.locale;
+    } catch {
+      return fail("unavailable", "segmenter-resolution-failed", "El runtime falló al resolver el locale efectivo.", parsed.granularity, scope.languageTag);
+    }
     const localeResolution = resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
     localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution: localeResolution }));
     if (localeResolution === "runtime-fallback") {

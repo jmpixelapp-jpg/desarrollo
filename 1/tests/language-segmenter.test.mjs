@@ -12,6 +12,16 @@ function assertCoverage(result, original) {
   const text = result.segments.map((p)=>p.text).join("") + result.omissions.map((o)=>original.slice(o.startUtf16-result.source.startUtf16,o.endUtf16-result.source.startUtf16)).join("");
   assert.equal(text, original);
 }
+function withIntlSegmenterOverride(value, operation) {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor, "Intl.Segmenter debe existir para restaurar su descriptor");
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value });
+    return operation();
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+}
 test("inglés conserva texto y offsets absolutos",()=>{
   const text="The moon, and stars.", r=segmentLanguageText(base({text,startUtf16:40,documentTextLengthUtf16:200}));
   assert.equal(r.status,"complete"); assert.equal(r.schemaVersion,LANGUAGE_SEGMENTATION_SCHEMA_VERSION);
@@ -101,6 +111,52 @@ test("expone la dependencia ICU/CLDR y el alcance no morfológico",()=>{
   const r=segmentLanguageText(base({languageTag:"th-TH",text:"ภาษาไทย"}));
   assert.equal(r.status,"complete"); assert.ok(r.warnings.some((w)=>w.includes("ICU/CLDR")));
   assert.ok(r.limitations.some((x)=>x.includes("morfológico"))); assert.equal(DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS,50_000);
+});
+
+test("convierte errores de supportedLocalesOf en unavailable sin lanzar excepciones", () => {
+  class BrokenLocaleSupport {
+    static supportedLocalesOf() { throw new Error("host locale registry unavailable"); }
+  }
+  const result = withIntlSegmenterOverride(BrokenLocaleSupport, () =>
+    segmentLanguageText(base({ text: "你好", languageTag: "zh-Hans" }))
+  );
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.error.code, "locale-support-check-failed");
+  assert.deepEqual(result.segments, []);
+});
+
+test("convierte errores de resolvedOptions en unavailable sin filtrar la excepción", () => {
+  class BrokenLocaleResolution {
+    static supportedLocalesOf(locales) { return locales; }
+    resolvedOptions() { throw new Error("host locale resolution unavailable"); }
+  }
+  const result = withIntlSegmenterOverride(BrokenLocaleResolution, () =>
+    segmentLanguageText(base({ text: "私は本を読む", languageTag: "ja-JP" }))
+  );
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.error.code, "segmenter-resolution-failed");
+  assert.deepEqual(result.segments, []);
+});
+
+test("rechaza respuestas inválidas del registro ICU y del locale resuelto", () => {
+  class InvalidLocaleSupport {
+    static supportedLocalesOf() { return null; }
+  }
+  const supportResult = withIntlSegmenterOverride(InvalidLocaleSupport, () =>
+    segmentLanguageText(base({ text: "ภาษาไทย", languageTag: "th-TH" }))
+  );
+  assert.equal(supportResult.status, "unavailable");
+  assert.equal(supportResult.error.code, "locale-support-check-invalid");
+
+  class InvalidLocaleResolution {
+    static supportedLocalesOf(locales) { return locales; }
+    resolvedOptions() { return { locale: " " }; }
+  }
+  const resolutionResult = withIntlSegmenterOverride(InvalidLocaleResolution, () =>
+    segmentLanguageText(base({ text: "ภาษาไทย", languageTag: "th-TH" }))
+  );
+  assert.equal(resolutionResult.status, "unavailable");
+  assert.equal(resolutionResult.error.code, "segmenter-resolution-invalid");
 });
 
 

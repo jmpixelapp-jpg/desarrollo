@@ -921,3 +921,44 @@ La protección de excepciones hace las APIs públicas más resistentes; no añad
 ### Límites que permanecen
 
 El scorer no constituye detección automática calibrada. La existencia de la captura de entrenamiento Tatoeba de 115.414 oraciones documentada en DATA-167 no acredita persistencia local: esa ejecución informó que los ficheros estaban en almacenamiento temporal de GitHub Actions, no en el PC del propietario ni en un artefacto descargable. Tampoco convierte ese corpus en evaluación gold ni en aprobación humana. RUNTIME-30 mantiene **0/30 idiomas** y **0/97 variantes** aceptados integralmente hasta revisión nativa/gold independiente y paridad de hosts; los 60/1.358 pares familia×variante estructuralmente verificados siguen con **0 aprobados**.
+
+
+## Sesión de scorer reutilizable — puntuación incremental — 3 de diciembre de 2026
+
+### Implementación
+
+Se añadió `createCharacterNgramProfileScorer({ profile, profileSha256, limits? })` a la API pública, exportada desde `src/index.ts`. La operación valida el perfil privado una sola vez (digest SHA-256, esquema, privacidad, metadatos por idioma y tablas hash) y devuelve una sesión en memoria con un método `scoreBlock(input)`.
+
+La sesión:
+- conserva una instantánea interna e inmutable del perfil validado;
+- no vuelve a serializar el objeto original ni recalcular el SHA-256 en cada fragmento;
+- no consulta el objeto mutable del llamador después de crear el snapshot;
+- aplica a cada bloque sus propios IDs, revisión, offset UTF-16, texto y presupuesto;
+- rechaza perfiles no válidos antes de exponer `scoreBlock`;
+- contiene getters/proxies hostiles en la entrada de cada bloque.
+
+Esto reduce trabajo repetido cuando el editor analiza muchos párrafos o revisiones del mismo manuscrito. La sesión permanece opcional: no se integra automáticamente en `processLanguageDocument`, no almacena ni imprime el texto fuente y no asigna un locale. Los resultados siguen indicando `language.tag = und`; los puntajes siguen siendo log-verosimilitudes ortográficas no calibradas, no probabilidades ni detección automática.
+
+### Regresiones
+
+- Tres fragmentos sucesivos puntuados con la misma sesión.
+- El snapshot permanece estable aunque el llamador modifique posteriormente el objeto de perfil original.
+- Digest SHA incorrecto rechazado antes de crear la sesión.
+- Proxy hostil en `scoreBlock` convertido a error tipado genérico.
+
+### Commits
+
+- Refactor del scorer y sesión reutilizable: `db165773f23f5ccfaea3901d15c29e7b34a00be1`.
+- Exportación pública desde el índice: `ecfd84d47524577d50d80cf1a5b056d9e6ab3af7`.
+- Regresiones de sesión: `6efd707b2c0a58134fa0d98423fe96e227000c2f`.
+- Guía de la sesión incremental: `957eca4ed6de659115c30b1328a14b8f37bb0182`.
+- Referencia desde la guía del runtime: `a095a9bb89ee4daa4303c17518bccfaded7e5995`.
+
+### CI reproducida
+
+- [Área 1 #47222838669](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47222838669): **2.167/2.167 PASS**, cero fallos.
+- [Integración transversal #47222838672](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47222838672): Área 1 **2.167/2.167**, Área 2 **1.180/1.180**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.869/5.869 PASS**, workflow `success`.
+
+### Límite de alcance
+
+La sesión resuelve el coste de revalidar el mismo perfil en cada bloque; no entrena un nuevo modelo, no añade un motor neuronal y no sustituye la adquisición persistente ni la validación gold. El perfil real Tatoeba DATA-167 sigue siendo una ejecución temporal de CI según su propio manifiesto; no se afirma que esté guardado localmente. RUNTIME-30 sigue sin aceptación lingüística integral (0/30 idiomas y 0/97 variantes aprobados nativamente/gold).

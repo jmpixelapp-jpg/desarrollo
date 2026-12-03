@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptArea1CorpusJsonlBatch } from "../dist/multilingual-corpus-area1-jsonl-adapter.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
+import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
 
 function documentEvidence(overrides = {}) {
   return {
@@ -167,4 +168,36 @@ test("copia y congela el alcance de variantes de los manifiestos y las coleccion
   assert.equal(Object.isFrozen(adapted.records[0]), true);
   assert.throws(() => adapted.targetVariantTagsByLanguage.es.push("es-XX"), TypeError);
   assert.throws(() => adapted.records.push(documentEvidence()), TypeError);
+});
+
+
+test("conserva evidencia anidada malformada para que readiness la rechace sin normalizarla", () => {
+  const scope = createTargetCorpusVariantScope();
+  const malformedEvidence = documentEvidence({
+    scripts: ["Latn", 42],
+    goldBaseLanguages: ["es", "pt"],
+    goldReviewerReferences: ["reviewer-a", ""]
+  });
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: [malformedEvidence]
+  };
+
+  const adapted = adaptArea1CorpusJsonlBatch(batch, scope);
+  assert.deepEqual(adapted.records[0].scripts, ["Latn", 42]);
+  assert.deepEqual(adapted.records[0].goldBaseLanguages, ["es", "pt"]);
+  assert.deepEqual(adapted.records[0].goldReviewerReferences, ["reviewer-a", ""]);
+  assert.equal(Object.isFrozen(adapted.records[0].scripts), true);
+  assert.equal(Object.isFrozen(adapted.records[0].goldBaseLanguages), true);
+  assert.equal(Object.isFrozen(adapted.records[0].goldReviewerReferences), true);
+
+  const report = assessMultilingualCorpusReadiness(adapted);
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-script-invalid"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-base-language-does-not-match-record-language"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"));
 });

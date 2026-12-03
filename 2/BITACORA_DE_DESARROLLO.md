@@ -3664,3 +3664,12 @@ Pruebas añadidas: duplicado entre fuentes con diferencia de mayúsculas/minúsc
 El workflow de intake [47170587517](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47170587517) terminó success sobre el commit de implementación `31d5c90f1d8aa5796430d0fe9340c52d090f7f07`. Adquirió 86.952 frases CC0 (20/30 idiomas base). Aunque la importación inicial no registró duplicados exactos, el nuevo deduplicador encontró 11 superficies repetidas después de NFC/lowercase y dejó 86.941 textos únicos: 78.226 train y 8.715 holdout. La prueba provisional obtuvo 8.509/8.651 top-1 (98,3586 %) sobre cinco perfiles elegibles.
 
 Cobertura de tags: 20/97, con 86.952 fallbacks al idioma base, cero regionales exactos y 77 tags ausentes. Tatoeba no aporta cobertura regional por inferencia. Recibo sin texto ni IDs: `reports/data117-tatoeba-cross-source-dedup-ci.json`. Este workflow validó el intake real del commit de código; la suite completa de integración del HEAD final de la PR #124 sigue pendiente. DATA-30/gates/runtime no se alteran.
+
+
+## 2026-12-03 — DATA-118: auditoría de recibos privados PleIAs Common Corpus
+
+Se amplió `audit:external-training-coverage` para reconocer la tercera fuente aprobada con filtro de derechos por documento. El auditor acepta un recibo privado explícito bajo `2/.private-training-corpus/`, comprueba conciliación de entradas/aceptadas/rechazadas/duplicadas, subtotales por idioma y tag, distribución de licencias y atribución exigida para CC-BY/ODC. Se usa el catálogo 30/97 para asignar cada tag a su idioma base, sin derivar variantes por prefijo.
+
+La cobertura combinada de Tatoeba, Common Voice y Common Corpus ahora informa de forma independiente si están presentes los 30 idiomas base y los 97 tags objetivo. El recibo Common Corpus no se lee ni se publica cuando falta; en ese caso se marca `awaiting-private-preparation-report`. Se rechazan paths fuera del workspace privado y se conserva la separación de DATA-30/producto.
+
+Las pruebas añadidas cubren recibo válido con CC0/Public Domain/CC-BY, un fallback base, dos tags regionales explícitos, licencia/atribución inconsistente y path fuera del workspace. **La implementación no descargó ni importó el corpus; la adquisición efectiva sigue pendiente del archivo JSONL privado y su recibo real.** CI pendiente del HEAD de la PR.

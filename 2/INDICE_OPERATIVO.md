@@ -271,3 +271,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Las métricas son auxiliares y de preparación; no elevan gates de DATA-30, no infieren variantes y no habilitan interpretación.
 
 - Receipt real Tatoeba CC0: [data117-tatoeba-cross-source-dedup-ci.json](reports/data117-tatoeba-cross-source-dedup-ci.json); workflow 47170587517 success, 86.941 superficies únicas tras excluir 11 duplicados normalizados, 20/97 tags representados.
+
+
+## DATA-118 — recibos privados de PleIAs Common Corpus
+
+- [Ficha DATA-118](docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md): incorpora recibos de preparación de Common Corpus al auditor 30/97 sin exponer textos/IDs, validar licencias por registro y medir tags regionales declarados.
+- Sin recibo local, la fuente permanece en `awaiting-private-preparation-report`; no se contabiliza como importada.

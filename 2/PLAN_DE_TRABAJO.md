@@ -1840,3 +1840,14 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - Informe consolidado: `reports/data101-data102-cjk-acquisition-ci.json`. No cambian gates ni se inicia interpretación.
 
 **Siguiente:** revisión manual de las 3 propuestas zh y 9 ja; inspección de residuos y segmentación th; producir nuevos escritos donde exista evidencia de cobertura insuficiente; continuar las variantes regionales que faltan.
+
+
+---
+
+## DATA-118 — cobertura auditable de PleIAs Common Corpus
+
+- Auditar el recibo privado del importador Common Corpus por documento, idioma, tag y licencia; rechazar discrepancias de conteos y datos fuera del workspace privado.
+- Medir cobertura combinada de Tatoeba, Common Voice y Common Corpus para los 30 idiomas base y 97 tags exactos; no inferir tags regionales desde fallback base.
+- Ejecutar una preparación real únicamente cuando exista un subconjunto JSONL licenciado en `2/.private-training-corpus/`; no descargar el dataset completo ni versionar el texto.
+- El auditor en CI valida fixtures de recibo; la cobertura no se cuenta como adquirida hasta que se presente un recibo real local verificable.
+- No altera DATA-30, G-DATA-30/G-EXTRACT-30 ni habilita interpretación o runtime.

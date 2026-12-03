@@ -3,8 +3,8 @@
  * Resume recibos de corpus externo aprobado y mide brechas frente a 30/97.
  * No lee ni conserva texto fuente, identificadores de frases o hashes exportados.
  */
-import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -12,8 +12,10 @@ const HERE=dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_EXTERNAL_REGISTRY=resolve(HERE,"../data/external-training-sources/registry.json");
 export const DEFAULT_EXTERNAL_COVERAGE_REPORT=resolve(HERE,"../reports/external-training-coverage-readiness.json");
 export const DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT=resolve(HERE,"../reports/tatoeba-cc0-language-distribution-2026-12-03.json");
+export const DEFAULT_PRIVATE_TRAINING_ROOT=resolve(HERE,"../.private-training-corpus");
 
 function fail(message){throw new Error("Auditor de cobertura externa: "+message);}
+function within(root,candidate){const path=relative(root,candidate);return path===""||(path!==".."&&!path.startsWith(".."+sep)&&!isAbsolute(path));}
 function isPlainRecord(value){return typeof value==="object"&&value!==null&&!Array.isArray(value);}
 function uniqueKnown(values,known,label){
  if(!Array.isArray(values)||values.some(value=>typeof value!=="string"||!known.has(value))||
@@ -35,6 +37,160 @@ async function readRegistry(path){
     !Array.isArray(value.sources))fail("el registro externo no cumple el esquema esperado.");
  return value;
 }
+async function readPrivateCommonCorpusPreparationReport(path,privateTrainingRoot){
+ const rootPath=resolve(privateTrainingRoot);
+ const rootInfo=await lstat(rootPath);
+ if(rootInfo.isSymbolicLink()||!rootInfo.isDirectory())fail("la raíz privada de Common Corpus debe ser un directorio regular, no un enlace.");
+ const root=await realpath(rootPath);
+ const candidate=resolve(path);
+ if(!within(rootPath,candidate))fail("el recibo Common Corpus debe permanecer bajo .private-training-corpus/.");
+ const relativePath=relative(rootPath,candidate);
+ let cursor=rootPath;
+ for(const segment of relativePath.split(sep).filter(Boolean)){
+  cursor=resolve(cursor,segment);
+  const component=await lstat(cursor);
+  if(component.isSymbolicLink())fail("la ruta privada de Common Corpus no admite enlaces simbólicos.");
+ }
+ const info=await lstat(candidate);
+ if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>256*1024)
+  fail("el recibo Common Corpus debe ser un archivo regular privado de hasta 256 KiB.");
+ const actual=await realpath(candidate);
+ if(!within(root,actual))fail("el recibo Common Corpus debe permanecer bajo .private-training-corpus/.");
+ const bytes=await readFile(actual);
+ let text;
+ try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("el recibo Common Corpus no es UTF-8 válido.");}
+ if(text.startsWith("\uFEFF"))fail("el recibo Common Corpus no admite BOM.");
+ let report;
+ try{report=JSON.parse(text);}catch{fail("el recibo Common Corpus no contiene JSON válido.");}
+ if(!isPlainRecord(report)||report.datasetId!=="pleias-common-corpus"||
+    typeof report.datasetVersion!=="string"||! /^[a-z0-9][a-z0-9._-]{0,100}$/iu.test(report.datasetVersion))
+  fail("el recibo Common Corpus no identifica un dataset/version admitido.");
+ return report;
+}
+function verifyCommonCorpusReport(report,source,targetCatalog){
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort();
+ const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
+ const allowedLicenses=new Set(["public-domain","cc0-1.0","cc-by-4.0","odc-by-1.0"]);
+ if(source.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
+    source.status!=="approved-with-row-level-license-filter"||
+    source.rightsStrategy!=="per-document-license-filter"||
+    !Array.isArray(source.defaultAllowedLicenses)||
+    [...source.defaultAllowedLicenses].sort().join("|")!=="cc0-1.0|public-domain"||
+    !Array.isArray(source.optionalAttributionLicenses)||
+    [...source.optionalAttributionLicenses].sort().join("|")!=="cc-by-4.0|odc-by-1.0"||
+    !Array.isArray(source.requires)||
+    !["document-license","original-source-url","language","source-record-id","creator-and-title-when-attribution-applies"].every(value=>source.requires.includes(value)))
+  fail("Common Corpus debe conservar filtro de licencia por documento y metadatos de procedencia obligatorios.");
+ const integerFields=["acceptedDocuments","rejectedDocuments","duplicateTexts","inputRecords","languageCount",
+  "targetLanguageTagCount","representedTargetLanguageTagCount","explicitLanguageTagDocuments",
+  "explicitRegionalVariantDocuments","baseLanguageFallbackDocuments","attributionRequiredDocuments"];
+ for(const field of integerFields){
+  if(!Number.isSafeInteger(report[field])||report[field]<0)fail("recibo Common Corpus: "+field+" debe ser entero no negativo.");
+ }
+ if(report.acceptedDocuments<1||report.inputRecords>100000||
+    report.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
+    report.inputRecords!==report.acceptedDocuments+report.rejectedDocuments+report.duplicateTexts||
+    report.languageCount>expectedLanguages.length||
+    report.targetLanguageTagCount!==targetTags.length||
+    report.acceptedDocuments!==report.explicitLanguageTagDocuments+report.baseLanguageFallbackDocuments||
+    report.explicitRegionalVariantDocuments>report.explicitLanguageTagDocuments)
+  fail("los totales agregados Common Corpus no concilian o la preparación no contiene documentos aceptados.");
+ if(report.trainingOnly!==true||report.audioIncluded!==false||
+    report.speakerIdentifiersIncluded!==false||report.demographicMetadataIncluded!==false||
+    report.sourceTextIncludedInReport!==false||report.gateEffect!=="none"||
+    report.data30InventoryEffect!=="none"||report.productCorpusEffect!=="none")
+  fail("el recibo Common Corpus no acredita separación, privacidad y uso exclusivo auxiliar.");
+ if(!isPlainRecord(report.languages)||!isPlainRecord(report.languageTags)||!isPlainRecord(report.licenses))
+  fail("el recibo Common Corpus requiere conteos por idioma, tag y licencia.");
+ const languageKeys=Object.keys(report.languages).sort();
+ const tagKeys=Object.keys(report.languageTags).sort();
+ const licenseKeys=Object.keys(report.licenses).sort();
+ const allowedLanguages=new Set(expectedLanguages),allowedTags=new Set(targetTags);
+ if(languageKeys.some(value=>!allowedLanguages.has(value))||tagKeys.some(value=>!allowedTags.has(value))||
+    licenseKeys.some(value=>!allowedLicenses.has(value)))
+  fail("el recibo Common Corpus contiene un idioma, tag o licencia fuera de las listas autorizadas.");
+ const languageTotal=Object.values(report.languages).reduce((sum,value)=>{
+  if(!Number.isSafeInteger(value)||value<=0)fail("conteo por idioma Common Corpus inválido.");
+  return sum+value;
+ },0);
+ const tagTotal=Object.values(report.languageTags).reduce((sum,value)=>{
+  if(!Number.isSafeInteger(value)||value<=0)fail("conteo por tag Common Corpus inválido.");
+  return sum+value;
+ },0);
+ const licenseTotal=Object.values(report.licenses).reduce((sum,value)=>{
+  if(!Number.isSafeInteger(value)||value<=0)fail("conteo por licencia Common Corpus inválido.");
+  return sum+value;
+ },0);
+ if(languageTotal!==report.acceptedDocuments||tagTotal!==report.acceptedDocuments||
+    licenseTotal!==report.acceptedDocuments||languageKeys.length!==report.languageCount||
+    tagKeys.length!==report.representedTargetLanguageTagCount)
+  fail("los subtotales por idioma, tag y licencia no suman los documentos aceptados.");
+ const baseForTag=new Map(targetCatalog.targets.map(item=>[item.languageTag,item.baseLanguage]));
+ const languageTotalsFromTags={};
+ for(const [tag,count] of Object.entries(report.languageTags)){
+  const base=baseForTag.get(tag);
+  languageTotalsFromTags[base]=(languageTotalsFromTags[base]??0)+count;
+ }
+ for(const language of expectedLanguages){
+  if((report.languages[language]??0)!==(languageTotalsFromTags[language]??0))
+   fail("los conteos Common Corpus por idioma y tag no concilian en "+language+".");
+ }
+ const expectedRegionalCount=targetCatalog.targets
+  .filter(item=>item.languageTag!==item.baseLanguage)
+  .reduce((sum,item)=>sum+(report.languageTags[item.languageTag]??0),0);
+ if(expectedRegionalCount!==report.explicitRegionalVariantDocuments)
+  fail("las variantes regionales Common Corpus deben tener tag exacto explícito.");
+ const missingTags=targetTags.filter(tag=>!Object.hasOwn(report.languageTags,tag));
+ const declaredMissing=uniqueKnown(report.missingTargetLanguageTags??[],allowedTags,"Common Corpus missingTargetLanguageTags");
+ if(declaredMissing.join("|")!==missingTags.join("|"))
+  fail("Common Corpus missingTargetLanguageTags no coincide con los tags no representados.");
+ const requiredAttribution=(report.licenses["cc-by-4.0"]??0)+(report.licenses["odc-by-1.0"]??0);
+ if(report.attributionRequiredDocuments!==requiredAttribution)
+  fail("el recuento de atribución requerido no coincide con CC-BY/ODC-By.");
+ return {
+  datasetId:source.datasetId,datasetVersion:report.datasetVersion,
+  licenseStrategy:"per-document-license-filter",importStatus:"imported",
+  acceptedDocuments:report.acceptedDocuments,rejectedDocuments:report.rejectedDocuments,duplicateTexts:report.duplicateTexts,
+  representedLanguages:languageKeys,representedLanguageCount:languageKeys.length,
+  missingBaseLanguages:expectedLanguages.filter(value=>!languageKeys.includes(value)),
+  missingLanguageCount:expectedLanguages.length-languageKeys.length,
+  documentsByBaseLanguage:Object.fromEntries(expectedLanguages.map(value=>[value,report.languages[value]??0])),
+  representedTargetTags:tagKeys,representedTagCount:tagKeys.length,missingTargetTags:missingTags,missingTagCount:missingTags.length,
+  documentsByTargetTag:Object.fromEntries(targetTags.map(value=>[value,report.languageTags[value]??0])),
+  licenses:Object.fromEntries(licenseKeys.map(value=>[value,report.licenses[value]])),
+  attributionRequiredDocuments:report.attributionRequiredDocuments,
+  explicitLanguageTagDocuments:report.explicitLanguageTagDocuments,
+  explicitRegionalVariantDocuments:report.explicitRegionalVariantDocuments,
+  baseLanguageFallbackDocuments:report.baseLanguageFallbackDocuments,
+  reportPathIsPrivate:true,sourceTextIncluded:false,sourceRecordIdsIncluded:false,sourceHashesIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
+ };
+}
+function verifyCommonCorpus(source,targetCatalog,report=null){
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort();
+ const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
+ if(source.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
+    source.use!=="long-form model training only"||
+    source.rightsStrategy!=="per-document-license-filter"||
+    !Array.isArray(source.defaultAllowedLicenses)||!Array.isArray(source.optionalAttributionLicenses))
+  fail("la definición de PleIAs Common Corpus no conserva la política de licencias por documento.");
+ if(!report){
+  return {
+   datasetId:source.datasetId,importStatus:"awaiting-private-preparation-report",
+   acceptedDocuments:0,rejectedDocuments:0,duplicateTexts:0,
+   representedLanguages:[],representedLanguageCount:0,missingBaseLanguages:expectedLanguages,missingLanguageCount:expectedLanguages.length,
+   documentsByBaseLanguage:Object.fromEntries(expectedLanguages.map(value=>[value,0])),
+   representedTargetTags:[],representedTagCount:0,missingTargetTags:targetTags,missingTagCount:targetTags.length,
+   documentsByTargetTag:Object.fromEntries(targetTags.map(value=>[value,0])),
+   licenses:{},attributionRequiredDocuments:0,explicitLanguageTagDocuments:0,explicitRegionalVariantDocuments:0,
+   baseLanguageFallbackDocuments:0,
+   nextAction:"Importar JSONL prefiltrado con --format common-corpus-jsonl; luego ejecutar el auditor con --common-corpus-report dentro de 2/.private-training-corpus/.",
+   data30InventoryEffect:"none",productCorpusEffect:"none"
+  };
+ }
+ return verifyCommonCorpusReport(report,source,targetCatalog);
+}
+
 function partitionLanguageCoverage(receipt,expectedLanguages,label){
  const expected=new Set(expectedLanguages);
  const trained=uniqueKnown(receipt.trainedBaseLanguages??[],expected,label+" trainedBaseLanguages");
@@ -246,6 +402,8 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
 export async function auditExternalTrainingCoverage({
  registryPath=DEFAULT_EXTERNAL_REGISTRY,
  tatoebaDistributionReportPath=DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT,
+ commonCorpusPreparationReportPath=null,
+ privateTrainingRoot=DEFAULT_PRIVATE_TRAINING_ROOT,
  reportPath=DEFAULT_EXTERNAL_COVERAGE_REPORT,
  writeReport=false,
  catalog=null
@@ -258,32 +416,55 @@ export async function auditExternalTrainingCoverage({
  const tatoebaDistributionReport=await readTatoebaLanguageDistribution(resolve(tatoebaDistributionReportPath));
  const byId=new Map(registry.sources.map(source=>[source.datasetId,source]));
  if(byId.size!==registry.sources.length)fail("el registro contiene datasetId duplicados.");
- const tatoeba=byId.get("tatoeba-cc0"),commonVoice=byId.get("mozilla-common-voice");
- if(!tatoeba||!commonVoice)fail("faltan las fuentes aprobadas Tatoeba CC0 o Mozilla Common Voice.");
+ const tatoeba=byId.get("tatoeba-cc0"),commonVoice=byId.get("mozilla-common-voice"),
+  pleias=byId.get("pleias-common-corpus");
+ if(!tatoeba||!commonVoice||!pleias)fail("faltan las fuentes aprobadas Tatoeba CC0, Mozilla Common Voice o PleIAs Common Corpus.");
  const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages,tatoebaDistributionReport);
  const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags);
- const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments;
+ const commonCorpusReport=commonCorpusPreparationReportPath
+  ?await readPrivateCommonCorpusPreparationReport(commonCorpusPreparationReportPath,privateTrainingRoot):null;
+ const commonCorpusCoverage=verifyCommonCorpus(pleias,targetCatalog,commonCorpusReport);
+ const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+commonCorpusCoverage.acceptedDocuments;
+ const representedBaseLanguages=new Set([
+  ...Object.entries(tatoebaCoverage.sentencesByBaseLanguage??{}).filter(([,count])=>count>0).map(([language])=>language),
+  ...(commonVoiceCoverage.representedLanguages??[]),...(commonCorpusCoverage.representedLanguages??[])
+ ]);
+ const representedTargetTags=new Set([
+  ...expectedLanguages.filter(language=>(tatoebaCoverage.sentencesByBaseLanguage?.[language]??0)>0),
+  ...(commonVoiceCoverage.representedTargetTags??[]),...(commonCorpusCoverage.representedTargetTags??[])
+ ]);
+ const missingCombinedLanguages=expectedLanguages.filter(language=>!representedBaseLanguages.has(language));
+ const missingCombinedTags=targetTags.filter(tag=>!representedTargetTags.has(tag));
  const commonVoiceComplete=commonVoiceCoverage.importStatus==="imported"&&
   commonVoiceCoverage.missingLanguageCount===0&&commonVoiceCoverage.missingTagCount===0;
- const all30LanguageExternalCoverage=commonVoiceComplete||tatoebaCoverage.representedLanguages===expectedLanguages.length;
+ const all30LanguageExternalCoverage=missingCombinedLanguages.length===0;
+ const all97TargetTagExternalCoverage=missingCombinedTags.length===0;
  const sourcesNeedingCoverage=[
   ...(tatoebaCoverage.representedLanguages<expectedLanguages.length?[tatoebaCoverage.datasetId]:[]),
-  ...(!commonVoiceComplete?[commonVoiceCoverage.datasetId]:[])
+  ...(!commonVoiceComplete?[commonVoiceCoverage.datasetId]:[]),
+  ...(commonCorpusCoverage.missingLanguageCount>0||commonCorpusCoverage.missingTagCount>0?[commonCorpusCoverage.datasetId]:[])
  ];
  const report={
   schemaVersion:"1.0.0",
   reportId:"AREA2-EXTERNAL-TRAINING-COVERAGE-READINESS",
   generatedAt:new Date().toISOString(),
   target:{baseLanguageCount:expectedLanguages.length,targetVariantCount:targetTags.length},
-  sources:[tatoebaCoverage,commonVoiceCoverage],
+  sources:[tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage],
+  combinedCoverage:{
+   representedBaseLanguages:[...representedBaseLanguages].sort(),missingBaseLanguages:missingCombinedLanguages,
+   representedTargetTags:[...representedTargetTags].sort(),missingTargetTags:missingCombinedTags,
+   representedBaseLanguageCount:representedBaseLanguages.size,representedTargetTagCount:representedTargetTags.size
+  },
   summary:{
-   approvedExternalSources:2,
-   importedSources:[tatoebaCoverage.datasetId,...(commonVoiceCoverage.importStatus==="imported"?[commonVoiceCoverage.datasetId]:[])],
-   awaitingSources:commonVoiceCoverage.importStatus==="imported"?[]:[commonVoiceCoverage.datasetId],
+   approvedExternalSources:3,
+   importedSources:[tatoebaCoverage.datasetId,...(commonVoiceCoverage.importStatus==="imported"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus==="imported"?[commonCorpusCoverage.datasetId]:[])],
+   awaitingSources:[...(commonVoiceCoverage.importStatus==="awaiting-local-data-collective-download"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus!=="imported"?[commonCorpusCoverage.datasetId]:[])],
    sourcesNeedingCoverage,
-   reportedExternalSentenceDocuments:externalReceiptDocuments,
+   reportedExternalSentenceDocuments:tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments,
+   reportedExternalDocumentCount:externalReceiptDocuments,
    all30LanguageExternalCoverage,
-   readinessStatus:all30LanguageExternalCoverage?"complete":"incomplete"
+   all97TargetTagExternalCoverage,
+   readinessStatus:all30LanguageExternalCoverage&&all97TargetTagExternalCoverage?"complete":all30LanguageExternalCoverage?"base-languages-covered-regional-tags-incomplete":"incomplete"
   },
   policy:{
    externalSourcesTrainingOnly:true,
@@ -312,10 +493,12 @@ function parseArguments(argv){
  for(let index=0;index<argv.length;index+=1){
   const token=argv[index];
   if(token==="--no-report")options.writeReport=false;
-  else if(token==="--output"){
+  else if(token==="--output"||token==="--common-corpus-report"){
    const value=argv[index+1];
-   if(!value||value.startsWith("--"))throw new Error("Falta el valor para --output.");
-   options.reportPath=resolve(value);index+=1;
+   if(!value||value.startsWith("--"))throw new Error("Falta el valor para "+token+".");
+   if(token==="--output")options.reportPath=resolve(value);
+   else options.commonCorpusPreparationReportPath=resolve(value);
+   index+=1;
   }else if(token==="--help")options.help=true;
   else throw new Error("Opción no admitida: "+token);
  }
@@ -324,12 +507,12 @@ function parseArguments(argv){
 export async function runExternalTrainingCoverageCli(argv=process.argv.slice(2),io=process){
  const options=parseArguments(argv);
  if(options.help){
-  io.stdout.write("Auditor de cobertura externa — Área 2\nUso: node scripts/audit-external-training-coverage.mjs [--output PATH] [--no-report]\n");
+  io.stdout.write("Auditor de cobertura externa — Área 2\nUso: node scripts/audit-external-training-coverage.mjs [--common-corpus-report PATH] [--output PATH] [--no-report]\n");
   return 0;
  }
  const report=await auditExternalTrainingCoverage(options);
  io.stdout.write(JSON.stringify(report,null,2)+"\n");
- return report.summary.all30LanguageExternalCoverage?0:2;
+ return report.summary.all30LanguageExternalCoverage&&report.summary.all97TargetTagExternalCoverage?0:2;
 }
 const invokedPath=process.argv[1]?resolve(process.argv[1]):"";
 if(invokedPath===fileURLToPath(import.meta.url)){

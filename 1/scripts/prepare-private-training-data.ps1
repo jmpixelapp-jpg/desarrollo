@@ -13,6 +13,7 @@ param(
 
     [string]$CommonVoiceTamilTrainTsv = "",
     [string]$CommonVoiceUrduTrainTsv = "",
+    [string]$CommonVoiceManifest = "",
 
     [ValidateRange(1, 250000)]
     [int]$CommonVoiceMaxRecords = 50000
@@ -65,9 +66,15 @@ try {
         throw "La instalación de dependencias terminó con código $LASTEXITCODE."
     }
 
-    $hasCommonVoiceInput =
+    $hasIndividualCommonVoiceInput =
         -not [string]::IsNullOrWhiteSpace($CommonVoiceTamilTrainTsv) -or
         -not [string]::IsNullOrWhiteSpace($CommonVoiceUrduTrainTsv)
+    $hasCommonVoiceManifest = -not [string]::IsNullOrWhiteSpace($CommonVoiceManifest)
+    $hasCommonVoiceInput = $hasIndividualCommonVoiceInput -or $hasCommonVoiceManifest
+
+    if ($hasCommonVoiceManifest -and $hasIndividualCommonVoiceInput) {
+        throw "Usa -CommonVoiceManifest o las rutas individuales Tamil/Urdu, no ambos modos en la misma ejecución."
+    }
 
     if ($DryRun -and $hasCommonVoiceInput) {
         throw "-DryRun no admite TSV Common Voice porque no debe escribir archivos."
@@ -120,6 +127,23 @@ try {
         & npm @importArguments
         if ($LASTEXITCODE -ne 0) {
             throw "La importación Common Voice $Language terminó con código $LASTEXITCODE."
+        }
+    }
+
+    if ($hasCommonVoiceManifest) {
+        $resolvedManifest = (Resolve-Path -LiteralPath $CommonVoiceManifest -ErrorAction Stop).Path
+        $batchArguments = @(
+            "run", "import:common-voice-batch", "--prefix", "1", "--",
+            "--manifest=$resolvedManifest",
+            "--output-dir=$commonVoiceDirectory",
+            "--max-records=$CommonVoiceMaxRecords"
+        )
+        if ($Overwrite) { $batchArguments += "--overwrite" }
+
+        Write-Host "Importando paquetes Common Voice 27.0 declarados en el manifiesto y validados contra el catálogo local..."
+        & npm @batchArguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "La importación por lote Common Voice terminó con código $LASTEXITCODE. Revise el recibo privado y corrija las entradas fallidas antes de reintentar."
         }
     }
 

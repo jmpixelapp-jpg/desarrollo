@@ -6,6 +6,8 @@ Se creó un lote nuevo de 97 memorias observacionales en primera persona, una po
 - Preparador: `scripts/prepare-original-observational-memoir-supplement-30.mjs`; pruebas: `tests/original-observational-memoir-supplement-30.test.mjs`.
 - Comando: `npm run prepare:original-observational-memoir-supplement-30`.
 - La preparación exige catálogo 30/97, reparto 30/67, tres párrafos, mínimo de 150 puntos de código, unicidad de IDs/textos, procedencia sintética explícita, coincidencia de script/dirección, deduplicación contra DATA-30 y DATA-92 a DATA-98 (2.619 documentos previos) y adquisición completa mediante `acquireSourceText`.
+- **Validación CI confirmada:** DATA-99 97/97 adquisiciones completas, 0 parciales, 97 IDs/textos únicos, deduplicación frente a 2.619 documentos previos, 0 discrepancias de escritura/dirección. Área 2 1.090/1.090; Área 2→3 16/16; transversal: Área 1 1.765/1.765, Área 2 1.090/1.090, Área 3 2.266/2.266 e integración 23/23. [Área 2→3 #47028471628](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47028471628), [transversal #47028471630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47028471630). PR #90 fusionada en `main` (`a29d93860d02bd789e8ca6bb8498a7a09bb6f75b`).
+- **Residuo provisional DATA-99:** zh 1.158/1.671 (69,30 %); ja 236/421 (56,06 %); th 464/634 (73,19 %). Son señales del extractor, no comprensión semántica. Mantener los residuos; no forzar cortes.
 - No elevar gates ni iniciar interpretación. Los textos son originales del proyecto asistidos por IA, no escritura humana certificada ni gold; los tags regionales no certifican naturalidad nativa.
 - Ficha: `docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md`.
 

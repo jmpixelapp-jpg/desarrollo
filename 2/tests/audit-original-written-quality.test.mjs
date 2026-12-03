@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import {
   analyzeOriginalWrittenCorpusQuality,
@@ -187,4 +189,94 @@ test("audita el inventario real 30/97 y mantiene el resultado agregado y no vinc
     " documentos; " + report.similarity.pairComparisons +
     " pares intralengua; " + report.similarity.nearDuplicatePairs +
     " pares candidatos a similitud alta; sin texto ni IDs en el informe.");
+});
+
+
+test("escribe referencias de revisión únicamente en el workspace privado, sin exponer textos", async () => {
+  const root = await mkdtemp(resolve(tmpdir(), "area2-data120-private-review-"));
+  const dataRoot = resolve(root, "data");
+  const privateRoot = resolve(root, ".private-source-intake");
+  const corpusDir = resolve(dataRoot, "original-written-fixture");
+  const sourceWords = Array.from({ length: 80 }, (_, index) => alphabeticWord(index));
+  const changedWords = [...sourceWords];
+  changedWords[40] = alphabeticWord(500);
+  const first = row({ text: sourceWords.join(" ") });
+  const second = row({
+    documentId: "quality-document-002",
+    sourceId: "quality-source-002",
+    variantTag: "en-US",
+    text: changedWords.join(" ")
+  });
+  const sourceText = first.text;
+  try {
+    await mkdir(corpusDir, { recursive: true });
+    await writeFile(resolve(corpusDir, "fixture.jsonl"),
+      JSON.stringify(first) + "\n" + JSON.stringify(second) + "\n", "utf8");
+    const report = await auditOriginalWrittenCorpusQuality({
+      dataRoot,
+      catalog: fixtureCatalog,
+      requireCompleteCatalog: false,
+      privateFindingsRoot: privateRoot,
+      privateFindingsPath: "reviews/data120-candidates.json",
+      writeReport: false
+    });
+    assert.equal(report.similarity.nearDuplicatePairs, 1);
+    assert.equal(report.privateReviewQueue.status, "written-private-only");
+    assert.equal(report.privateReviewQueue.candidatePairCount, 1);
+    assert.equal(report.privateReviewQueue.relativePath, "reviews/data120-candidates.json");
+    assert.equal(report.privacy.documentIdsIncluded, false);
+    const privateJson = await readFile(
+      resolve(privateRoot, "reviews/data120-candidates.json"),
+      "utf8"
+    );
+    const queue = JSON.parse(privateJson);
+    assert.equal(queue.visibility, "local-private-ignored-by-git");
+    assert.equal(queue.referencesContainText, false);
+    assert.equal(queue.referencesContainTextHashes, false);
+    assert.equal(queue.reviewStatus, "pending-human-review");
+    assert.equal(queue.pairs.length, 1);
+    assert.equal(queue.pairs[0].left.documentId, "quality-document-001");
+    assert.equal(queue.pairs[0].right.documentId, "quality-document-002");
+    assert.equal(queue.pairs[0].left.sourceId, "quality-source-001");
+    assert.equal(queue.pairs[0].right.variantTag, "en-US");
+    assert.equal(privateJson.includes(sourceText), false);
+    assert.equal(privateJson.includes("quality-document-003"), false);
+    await assert.rejects(
+      auditOriginalWrittenCorpusQuality({
+        dataRoot,
+        catalog: fixtureCatalog,
+        requireCompleteCatalog: false,
+        privateFindingsRoot: privateRoot,
+        privateFindingsPath: "reviews/data120-candidates.json",
+        writeReport: false
+      }),
+      /ya existe; no se sobrescribe/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rechaza rutas que intenten sacar la cola privada del workspace ignorado", async () => {
+  const root = await mkdtemp(resolve(tmpdir(), "area2-data120-private-path-"));
+  const privateRoot = resolve(root, ".private-source-intake");
+  const dataRoot = resolve(root, "data");
+  try {
+    const corpusDir = resolve(dataRoot, "original-written-fixture");
+    await mkdir(corpusDir, { recursive: true });
+    await writeFile(resolve(corpusDir, "fixture.jsonl"), JSON.stringify(row()) + "\n", "utf8");
+    await assert.rejects(
+      auditOriginalWrittenCorpusQuality({
+        dataRoot,
+        catalog: fixtureCatalog,
+        requireCompleteCatalog: false,
+        privateFindingsRoot: privateRoot,
+        privateFindingsPath: "../outside.json",
+        writeReport: false
+      }),
+      /rutas JSON relativas/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

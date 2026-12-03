@@ -3,7 +3,7 @@
 **Área:** 2 — obtención y preparación de escritos propios  
 **Fecha:** 2026-12-02 (fecha local de trabajo)  
 **Dataset:** `AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT`  
-**Estado:** escritos creados; preparador y pruebas integrales añadidos; CI en curso.
+**Estado:** ESCRITOS CREADOS Y PROCESADOS; 97/97 completos, CI integral success.
 
 ## Objetivo
 
@@ -41,9 +41,22 @@ El preparador no modifica ni reescribe DATA-30. Comprueba:
 
 La suite de Área 2 descubrirá la prueba DATA-92 mediante `tests/*.test.mjs`. El preparador opcional genera `reports/data92-original-diary-supplement-acquisition.json` con totales y agregados por idioma/tag, sin conservar superficies ni textos.
 
-## Resultado de CI
+## Resultado de CI confirmado
 
-Pendiente al crear esta ficha. Se actualizará con los números exactos de documentos completos/parciales, grafemas, unidades y tramos después de la ejecución real. No se infiere éxito del mero hecho de que existan los 97 JSONL.
+CI [Área 2→3 run 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [integración conjunta 47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): ambos success.
+
+- Suite Área 2: **1.075/1.075** pruebas, 0 fallos.
+- Suite Área 3: **2.243/2.243** pruebas, 0 fallos.
+- Integración 2→3: **16/16**, 0 fallos.
+- Cobertura: 30/30 idiomas y 97/97 tags; 30 textos base + 67 variantes.
+- Adquisición: **97/97 completos**, 0 parciales.
+- Entrada: 25.832 puntos de código y 24.649 grafemas.
+- Salida: 8.809 unidades, 1.012 grafemas desconocidos (41,06/1.000) y 193 tramos sin resolver.
+- Ajuste de escritura y dirección: **0 discrepancias**.
+- Los controles de privacidad verificaron ausencia de texto fuente, superficies e IDs en el informe.
+
+Estos valores describen el suplemento DATA-92, no reemplazan ni se suman automáticamente a la medición canónica del corpus base DATA-30 de 1.940 escritos. El estado completo significa que cada carácter de los 97 textos atravesó el extractor; no significa que cada unidad léxica esté reconocida o validada por hablantes.
+
 
 ## Alcance y gates
 

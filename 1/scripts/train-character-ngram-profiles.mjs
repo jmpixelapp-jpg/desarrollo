@@ -6,11 +6,11 @@
  * to the model file or printed to the console.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { access, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
-import { assertPrivateOutputDirectoryPhysical } from "./acquire-tatoeba-corpus.mjs";
+import { assertPrivateOutputDirectoryPhysical, ensurePrivateOutputDirectory } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -321,7 +321,7 @@ export function scoreTextWithCharacterNgramProfile(model, languageBase, value, o
 
 async function writeModelAtomically(targetPath, content, overwrite) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
-  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(path.dirname(targetPath));
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);

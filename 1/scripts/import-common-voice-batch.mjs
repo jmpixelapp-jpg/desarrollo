@@ -5,10 +5,11 @@
  * Source archives/TSV files remain local; only train transcript text is imported.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { access, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { importCommonVoice, parseOptions } from "./import-common-voice-transcripts.mjs";
+import { ensurePrivateOutputDirectory } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -204,7 +205,7 @@ export async function validateBatchManifest(manifest, manifestPath, catalog) {
 
 async function atomicWrite(targetPath, value, overwrite) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
-  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(path.dirname(targetPath));
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
@@ -243,7 +244,7 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   // Resolve symlinks during preflight so a private-looking symlink cannot
   // redirect writes into a versioned directory or read a tracked input file.
   await assertPrivateOutputDirectoryPhysical(outputDirectory);
-  await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(outputDirectory);
   await assertPrivateOutputDirectoryPhysical(outputDirectory);
   const resolvedAcquiredDirectory = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
   const resolvedOutputDirectory = await realpath(outputDirectory);

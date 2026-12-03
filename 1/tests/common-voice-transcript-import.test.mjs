@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs";
@@ -13,6 +13,7 @@ import {
   parseOptions,
   parseTsvRow
 } from "../scripts/import-common-voice-transcripts.mjs";
+import { ensurePrivateOutputDirectory } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const capturedAt = "2026-12-02T12:30:00.000Z";
 const header = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale";
@@ -596,5 +597,42 @@ test("importa miles de filas en modo spool y registra los bytes exactos del TSV 
     }
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("el creador compartido aplica 0700 por nivel, preserva directorios existentes y bloquea symlinks a rutas versionables", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "private-corpus-directory-helper-"));
+  try {
+    const nested = path.join(root, "nested", "private", "output");
+    await ensurePrivateOutputDirectory(nested);
+    if (process.platform !== "win32") {
+      for (const directory of [path.join(root, "nested"), path.join(root, "nested", "private"), nested]) {
+        assert.equal((await stat(directory)).mode & 0o777, 0o700, directory);
+      }
+    }
+    const existing = path.join(root, "preexisting");
+    await mkdir(existing, { mode: process.platform === "win32" ? 0o700 : 0o755 });
+    const originalMode = (await stat(existing)).mode & 0o777;
+    const child = path.join(existing, "child");
+    await ensurePrivateOutputDirectory(child);
+    assert.equal((await stat(existing)).mode & 0o777, originalMode);
+    if (process.platform !== "win32") assert.equal((await stat(child)).mode & 0o777, 0o700);
+    const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    const trackedDirectory = path.join(repositoryRoot, "1", "docs");
+    const alias = path.join(root, "external-alias");
+    try { await symlink(trackedDirectory, alias, "dir"); }
+    catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error?.code)) {
+        t.skip("El entorno no permite crear symlinks para esta prueba.");
+        return;
+      }
+      throw error;
+    }
+    await assert.rejects(ensurePrivateOutputDirectory(path.join(alias, "must-not-create")),
+      /destino físico Tatoeba apunta a una carpeta versionada/u);
+    await assert.rejects(stat(path.join(trackedDirectory, "must-not-create")), error => error?.code === "ENOENT");
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

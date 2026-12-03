@@ -4,12 +4,12 @@
  * It never copies transcript text and never adds external rows to own/gold data.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { access, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditTatoebaCorpus } from "./audit-tatoeba-corpus.mjs";
 import { auditCommonVoiceCorpus } from "./audit-common-voice-corpus.mjs";
-import { assertPrivateOutputDirectoryPhysical, loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
+import { assertPrivateOutputDirectoryPhysical, ensurePrivateOutputDirectory, loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -122,7 +122,7 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
 
 async function writeManifest(targetPath, contents, overwrite) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
-  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(path.dirname(targetPath));
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);

@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { createReadStream, createWriteStream } from "node:fs";
-import { access, mkdir, mkdtemp, open, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdtemp, open, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { PassThrough, Transform } from "node:stream";
 import { finished, pipeline } from "node:stream/promises";
@@ -15,7 +15,7 @@ import { createGunzip } from "node:zlib";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
+import { ensurePrivateOutputDirectory, loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -254,7 +254,7 @@ async function writeWithBackpressure(stream, content) {
 
 async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
-  await mkdir(path.dirname(outputPath), { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(path.dirname(outputPath));
   await assertPrivateOutputDirectoryPhysical(path.dirname(outputPath));
   try {
     await access(outputPath);
@@ -301,7 +301,7 @@ async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256)
 
 async function atomicWrite(targetPath, content, overwrite) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
-  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(path.dirname(targetPath));
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);

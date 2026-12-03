@@ -4,7 +4,7 @@
  * Uses Node built-ins only. It does not run inside the product runtime.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -181,6 +181,40 @@ export async function assertPrivateOutputDirectoryPhysical(candidatePath) {
       cursor = parent;
     }
   }
+}
+
+/** Crea cada nivel ausente con modo privado y no cambia permisos existentes. */
+export async function ensurePrivateOutputDirectory(directoryPath) {
+  const resolved = await assertPrivateOutputDirectoryPhysical(directoryPath);
+  let cursor = resolved;
+  const missingSegments = [];
+  while (true) {
+    try {
+      const current = await stat(cursor);
+      if (!current.isDirectory()) throw new TypeError("La ruta de salida privada no es un directorio.");
+      break;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+  let createCursor = cursor;
+  for (const segment of missingSegments.reverse()) {
+    createCursor = path.join(createCursor, segment);
+    await assertPrivateOutputDirectoryPhysical(createCursor);
+    try {
+      await mkdir(createCursor, { mode: 0o700 });
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+      if (!(await stat(createCursor)).isDirectory()) throw new TypeError("La ruta de salida privada existente no es un directorio.");
+    }
+    await assertPrivateOutputDirectoryPhysical(createCursor);
+  }
+  await assertPrivateOutputDirectoryPhysical(resolved);
+  return resolved;
 }
 
 function positiveInteger(value, name, maximum) {
@@ -608,7 +642,7 @@ export async function runAcquisition(options, dependencies = {}) {
   }
 
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
-  await mkdir(options.outputDirectory, { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(options.outputDirectory);
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const resumeStatePath = path.join(options.outputDirectory, "tatoeba-resume-state.json");
   const acquisitionContract = {

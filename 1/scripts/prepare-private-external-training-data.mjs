@@ -8,11 +8,12 @@
  * through the verified reader. It never prints sentence text and never trains
  * model parameters.
  */
-import { mkdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   assertPrivateOutputDirectoryPhysical,
+  ensurePrivateOutputDirectory,
   loadSourceRegistry,
   parseOptions as parseTatoebaOptions,
   runAcquisition
@@ -267,12 +268,12 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
   }
 
   await assertPrivateOutputDirectoryPhysical(options.outputRoot);
-  await mkdir(options.outputRoot, { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(options.outputRoot);
   await assertPrivateOutputDirectoryPhysical(options.outputRoot);
   await assertPrivateOutputDirectoryPhysical(options.tatoebaDirectory);
-  await mkdir(options.tatoebaDirectory, { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(options.tatoebaDirectory);
   await assertPrivateOutputDirectoryPhysical(options.manifestDirectory);
-  await mkdir(options.manifestDirectory, { recursive: true, mode: 0o700 });
+  await ensurePrivateOutputDirectory(options.manifestDirectory);
   await assertPrivateOutputDirectoryPhysical(options.manifestDirectory);
   // The Common Voice directory may already contain a locally imported corpus.
   // Its absence is a valid no-corpus-found state and does not block Tatoeba.

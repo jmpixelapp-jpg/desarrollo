@@ -374,3 +374,19 @@ test("does not score predictions against a unit whose gold review is pending", (
     }]
   }), /gold de la unidad siga pendiente/u);
 });
+
+
+test("keeps metric ordering identical when evaluation units arrive in a different order", () => {
+  const records = [record("es-order", "es"), record("en-order", "en")];
+  const units = [
+    { recordId: "es-order", language: "es", phenomenon: "zeta", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false },
+    { recordId: "en-order", language: "en", phenomenon: "alpha", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false },
+    { recordId: "es-order", language: "es", phenomenon: "alpha", status: "abstained", abstentionReason: "not-supported", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false }
+  ];
+  const forward = evaluateMultilingualInterpretation({ records, goldAnnotations: [], systemFindings: [], units });
+  const reverse = evaluateMultilingualInterpretation({ records: [...records].reverse(), goldAnnotations: [], systemFindings: [], units: [...units].reverse() });
+  assert.deepEqual(reverse, forward);
+  assert.deepEqual(forward.metrics.map(metric => [metric.language, metric.phenomenon]), [
+    ["en", "alpha"], ["es", "alpha"], ["es", "zeta"]
+  ]);
+});

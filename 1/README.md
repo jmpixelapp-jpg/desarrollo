@@ -250,6 +250,10 @@ Se añadió `scripts/train-character-ngram-profiles.mjs`, que consume manifiesto
 Se incorporó `npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000`: descarga, auditoría, manifiesto, lector streaming y perfil Unicode estadístico en una sola ejecución local. El resultado distingue cobertura 30/30 de selecciones parciales y bloquea el entrenamiento cuando falla una puerta anterior. Guía: [DATA-140](docs/DATA_140_PRIVATE_CORPUS_TO_PROFILE_PIPELINE.md). El perfil no es un LLM ni comprensión narrativa; corpus y artefactos quedan privados.
 
 
+## DATA-142 — telemetría de adquisición por página
+
+El importador ahora emite progreso seguro al terminar cada página (idioma, licencia, página y contadores); no registra transcripciones, IDs ni URLs de consulta. La telemetría llega al CLI, preparación privada, pipeline completo y job DATA-138. Prueba de privacidad incluida. Guía: [DATA-142](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). CI pendiente.
+
 ## DATA-141 — límites de espera del proveedor Tatoeba
 
 Se acotó a 120 segundos el `Retry-After`; una espera superior aborta esa consulta y bloquea manifiesto/entrenamiento, respetando el límite del proveedor sin colgar indefinidamente. Prueba de regresión: `HTTP 429` con `Retry-After: 3600`. Ficha: [DATA-141](docs/DATA_141_TATOEBA_RETRY_AFTER_BOUND.md). CI Área 1 **1.758/1.758 PASS** e integración cruzada **success**.

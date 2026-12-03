@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA109-CJK-WHOLE-WORD-MINING-CI",
+  "createdAt": "2026-12-03",
+  "commit": "434175ff5f34f6bd43c40068c9cb45251dacbd9e",
+  "workflowRunId": 47128926440,
+  "workflowUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440",
+  "sourceDocumentCount": 415,
+  "partition": {
+    "method": "SHA-256(documentId) with fixed document-level holdout bucket",
+    "holdoutBucket": 0,
+    "partitionCount": 5
+  },
+  "languages": [
+    {
+      "language": "zh",
+      "documents": 283,
+      "trainDocuments": 233,
+      "holdoutDocuments": 50,
+      "unresolvedRuns": 5048,
+      "unresolvedGraphemes": 26168,
+      "unresolvedPer1000Graphemes": 718.43,
+      "eligibleNgramCandidates": 3,
+      "eligibleIcuWholeWordCandidates": 146,
+      "icuWordTiling": {
+        "candidateSegments": 16197,
+        "fullyTiledRuns": 4277,
+        "multiWordTiledRuns": 3190,
+        "partiallyTiledRuns": 771,
+        "uncoveredRuns": 0
+      }
+    },
+    {
+      "language": "ja",
+      "documents": 66,
+      "trainDocuments": 58,
+      "holdoutDocuments": 8,
+      "unresolvedRuns": 2404,
+      "unresolvedGraphemes": 6746,
+      "unresolvedPer1000Graphemes": 611.72,
+      "eligibleNgramCandidates": 10,
+      "eligibleIcuWholeWordCandidates": 10,
+      "icuWordTiling": {
+        "candidateSegments": 3878,
+        "fullyTiledRuns": 2113,
+        "multiWordTiledRuns": 919,
+        "partiallyTiledRuns": 291,
+        "uncoveredRuns": 0
+      }
+    },
+    {
+      "language": "th",
+      "documents": 66,
+      "trainDocuments": 46,
+      "holdoutDocuments": 20,
+      "unresolvedRuns": 1436,
+      "unresolvedGraphemes": 13210,
+      "unresolvedPer1000Graphemes": 772.47,
+      "eligibleNgramCandidates": 30,
+      "eligibleIcuWholeWordCandidates": 23,
+      "icuWordTiling": {
+        "candidateSegments": 4189,
+        "fullyTiledRuns": 1206,
+        "multiWordTiledRuns": 883,
+        "partiallyTiledRuns": 230,
+        "uncoveredRuns": 0
+      }
+    }
+  ],
+  "totals": {
+    "documents": 415,
+    "trainDocuments": 337,
+    "holdoutDocuments": 78,
+    "unresolvedRuns": 8888,
+    "unresolvedGraphemes": 46124,
+    "eligibleNgramCandidatesByChannel": 43,
+    "eligibleIcuWholeWordCandidatesByChannel": 179
+  },
+  "policy": {
+    "ngramAndIcuWordChannelsRemainSeparate": true,
+    "candidateCountsAreNotUniqueAcrossChannels": true,
+    "automaticLexiconInsertion": false,
+    "manualLinguisticReviewRequired": true,
+    "sourceTextIncluded": false,
+    "documentIdsIncluded": false,
+    "contentHashesIncluded": false,
+    "gateEffect": "none",
+    "interpretation": "not-started"
+  }
+}

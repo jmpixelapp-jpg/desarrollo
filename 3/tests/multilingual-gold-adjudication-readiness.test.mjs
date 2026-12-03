@@ -9,3 +9,14 @@ test("routes disagreement to human adjudication and preserves every label",()=>{
 test("does not treat reviewer agreement as gold",()=>{const q=buildMultilingualGoldAdjudicationReadinessQueue({report:report([row("a","r1","agent"),row("b","r2","agent")])});assert.equal(q.items[0].agreementState,"reviewer-agreement");assert.equal(q.items[0].nextStep,"human-adjudication-required");});
 test("returns deterministic empty queue",()=>{const q=buildMultilingualGoldAdjudicationReadinessQueue({report:report([])});assert.equal(q.items.length,0);assert.equal(q.counts.items,0);});
 test("rejects duplicated review units in malformed reports",()=>{const r=report([row("a","r1","agent")]);assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,reviewUnits:[...r.reviewUnits,...r.reviewUnits]}}));});
+
+test("rejects malformed source references and duplicate labels in readiness reports",()=>{
+ const r=report([row("a","r1","agent"),row("b","r2","patient")]);
+ const unit=r.reviewUnits[0];
+ assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,reviewUnits:[{...unit,annotationIds:["a","a"]}]}}));
+ assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,reviewUnits:[{...unit,labels:["agent","agent"]}]}}));
+});
+test("rejects agreement states inconsistent with independent judgments",()=>{
+ const r=report([row("a","r1","agent")]);
+ assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,reviewUnits:[{...r.reviewUnits[0],agreementState:"reviewer-agreement"}]}}));
+});

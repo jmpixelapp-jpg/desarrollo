@@ -12,6 +12,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_QUALITY_DATA_ROOT = resolve(HERE, "../data");
 export const DEFAULT_QUALITY_REPORT_PATH = resolve(HERE, "../reports/original-written-content-quality-audit.json");
+export const DEFAULT_PRIVATE_FINDINGS_ROOT = resolve(HERE, "../.private-source-intake");
 export const DEFAULT_NEAR_DUPLICATE_THRESHOLD = 0.85;
 export const DEFAULT_STRONG_SIMILARITY_THRESHOLD = 0.95;
 export const DEFAULT_MINIMUM_TOKENS_FOR_SIMILARITY = 20;
@@ -45,6 +46,84 @@ function isPlainRecord(value) {
 function within(root, candidate) {
   const path = relative(root, candidate);
   return path === "" || (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path));
+}
+
+function validatePrivateFindingsRelativePath(value) {
+  if (typeof value !== "string" || !value || value.includes("\\") ||
+      value.startsWith("/") || value.includes("\0") || value.includes(":")) {
+    fail("--private-findings requiere una ruta relativa simple dentro de .private-source-intake/.");
+  }
+  const segments = value.split("/");
+  if (segments.some(segment => !segment || segment === "." || segment === "..") ||
+      !value.toLowerCase().endsWith(".json")) {
+    fail("--private-findings solo admite rutas JSON relativas sin segmentos . o .. .");
+  }
+  return segments;
+}
+
+async function writePrivateReviewQueue({
+  privateRoot,
+  relativePath,
+  candidates,
+  settings
+}) {
+  const segments = validatePrivateFindingsRelativePath(relativePath);
+  const root = resolve(privateRoot);
+  await mkdir(root, { recursive: true });
+  const rootInfo = await lstat(root);
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) {
+    fail("la raíz privada de revisión debe ser un directorio regular, no un enlace.");
+  }
+  const realRoot = await realpath(root);
+  const target = resolve(realRoot, ...segments);
+  if (!within(realRoot, target)) {
+    fail("el destino de revisión debe permanecer dentro de .private-source-intake/.");
+  }
+  const parent = dirname(target);
+  await mkdir(parent, { recursive: true });
+  const parentRelative = relative(realRoot, parent);
+  let cursor = realRoot;
+  for (const segment of parentRelative.split(sep).filter(Boolean)) {
+    cursor = resolve(cursor, segment);
+    const info = await lstat(cursor);
+    if (info.isSymbolicLink() || !info.isDirectory()) {
+      fail("la ruta privada de revisión no admite enlaces ni componentes que no sean directorios.");
+    }
+  }
+  try {
+    await lstat(target);
+    fail("el archivo privado de revisión ya existe; no se sobrescribe evidencia anterior.");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+  const payload = {
+    schemaVersion: "1.0.0",
+    reportId: "AREA2-DATA120-PRIVATE-NEAR-DUPLICATE-REVIEW",
+    generatedAt: new Date().toISOString(),
+    visibility: "local-private-ignored-by-git",
+    reviewStatus: "pending-human-review",
+    candidatePairCount: candidates.length,
+    comparison: {
+      method: "same-base-language four-token shingle Jaccard",
+      threshold: settings.similarityThreshold,
+      strongSimilarityThreshold: settings.strongSimilarityThreshold,
+      minimumWordLikeTokensPerDocument: settings.minimumTokensForSimilarity,
+      shingleSize: settings.shingleSize
+    },
+    referencesContainText: false,
+    referencesContainTextHashes: false,
+    pairs: candidates
+  };
+  await writeFile(target, JSON.stringify(payload, null, 2) + "\n", {
+    encoding: "utf8",
+    mode: 0o600,
+    flag: "wx"
+  });
+  return {
+    status: "written-private-only",
+    candidatePairCount: candidates.length,
+    relativePath: segments.join("/")
+  };
 }
 
 function wellFormedUnicode(value) {
@@ -306,6 +385,8 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     addToBucket(languageBuckets.get(record.baseLanguage), metrics, settings.minimumTokensForShortText);
     addToBucket(tagBuckets.get(record.variantTag), metrics, settings.minimumTokensForShortText);
     documentsByLanguage.get(record.baseLanguage).push({
+      documentId: record.documentId,
+      sourceId: record.sourceId,
       baseLanguage: record.baseLanguage,
       variantTag: record.variantTag,
       wordLikeTokenCount: tokens.length,
@@ -319,6 +400,7 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
   let totalStrongSimilarityPairs = 0;
   let totalCrossVariantNearDuplicatePairs = 0;
   const similarityByLanguage = [];
+  const privateReviewCandidates = [];
 
   for (const language of expectedLanguages) {
     const documents = documentsByLanguage.get(language);
@@ -341,6 +423,24 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
         if (similarity >= settings.similarityThreshold) {
           bucket.nearDuplicatePairs += 1;
           if (left.variantTag !== right.variantTag) bucket.crossVariantNearDuplicatePairs += 1;
+          if (options.includePrivateReviewReferences === true) {
+            privateReviewCandidates.push({
+              baseLanguage: language,
+              left: {
+                documentId: left.documentId,
+                sourceId: left.sourceId,
+                variantTag: left.variantTag
+              },
+              right: {
+                documentId: right.documentId,
+                sourceId: right.sourceId,
+                variantTag: right.variantTag
+              },
+              jaccardSimilarity: Number(similarity.toFixed(6)),
+              crossVariantPair: left.variantTag !== right.variantTag,
+              reviewStatus: "pending-human-review"
+            });
+          }
         }
         if (similarity >= settings.strongSimilarityThreshold) bucket.strongSimilarityPairs += 1;
       }
@@ -437,6 +537,7 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     interpretation: "diagnostic-only-not-a-linguistic-quality-or-plagiarism-verdict",
     gateEffect: "none",
     productIntakeEligible: false,
+    ...(options.includePrivateReviewReferences === true ? { privateReviewCandidates } : {}),
     limitations: [
       "La segmentación ICU word-like es una unidad aproximada y no una anotación morfológica.",
       "La similitud n-grama detecta reutilización superficial dentro del mismo idioma base; no detecta traducciones ni paráfrasis semánticas entre idiomas.",
@@ -540,6 +641,7 @@ function parseArguments(argv) {
     minimumTokensForSimilarity: DEFAULT_MINIMUM_TOKENS_FOR_SIMILARITY,
     minimumTokensForShortText: 15,
     shingleSize: DEFAULT_SHINGLE_SIZE,
+    privateFindingsPath: null,
     help: false
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -556,6 +658,7 @@ function parseArguments(argv) {
     if (!value || value.startsWith("--")) throw new Error("Falta un valor para " + option + ".");
     if (option === "--data-root") args.dataRoot = resolve(value);
     else if (option === "--report") args.reportPath = resolve(value);
+    else if (option === "--private-findings") args.privateFindingsPath = value;
     else if (option === "--similarity-threshold") args.similarityThreshold = Number(value);
     else if (option === "--strong-similarity-threshold") args.strongSimilarityThreshold = Number(value);
     else if (option === "--minimum-tokens") args.minimumTokensForSimilarity = Number(value);
@@ -574,6 +677,7 @@ function helpText() {
     "Uso: npm --prefix 2 run audit:original-writing-quality -- [opciones]",
     "Opciones: --write-report, --data-root RUTA, --report RUTA, --similarity-threshold 0.85,",
     "          --strong-similarity-threshold 0.95, --minimum-tokens 20, --shingle-size 4.",
+    "          --private-findings RUTA_RELATIVA guarda referencias documentales en .private-source-intake/ (nunca texto).",
     "Mide forma, diversidad aproximada y similitud por idioma base; no reescribe corpus ni modifica gates.",
     "Los informes agregados excluyen textos, IDs documentales, IDs de fuente y hashes individuales."
   ].join("\n");
@@ -584,6 +688,8 @@ export async function auditOriginalWrittenCorpusQuality({
   reportPath = DEFAULT_QUALITY_REPORT_PATH,
   writeReport = false,
   catalog = null,
+  privateFindingsPath = null,
+  privateFindingsRoot = DEFAULT_PRIVATE_FINDINGS_ROOT,
   ...options
 } = {}) {
   const discovered = await discoverJsonlFiles(dataRoot);
@@ -596,9 +702,20 @@ export async function auditOriginalWrittenCorpusQuality({
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
   const report = analyzeOriginalWrittenCorpusQuality(records, {
     ...options,
-    catalog: targetCatalog
+    catalog: targetCatalog,
+    includePrivateReviewReferences: typeof privateFindingsPath === "string"
   });
   report.fileCount = discovered.files.length;
+  if (typeof privateFindingsPath === "string") {
+    const candidates = report.privateReviewCandidates ?? [];
+    delete report.privateReviewCandidates;
+    report.privateReviewQueue = await writePrivateReviewQueue({
+      privateRoot: privateFindingsRoot,
+      relativePath: privateFindingsPath,
+      candidates,
+      settings: validateOptions(options)
+    });
+  }
   if (writeReport) await writeAggregateReport(reportPath, report);
   return report;
 }

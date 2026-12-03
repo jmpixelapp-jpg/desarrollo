@@ -96,3 +96,18 @@ Se incorporó plegado Unicode completo, propio y determinista para claves léxic
 La revisión `236d54bb3d2341d229c073596f135808999c4cf0` pasó [Área 1 #47205691979](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691979) y [Cross-area #47205691789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691789), ambas en **success**. Área 1: type-check/build y **2.112/2.112 PASS**; Área 2: **1.167/1.167 PASS**; Área 3: **2.487/2.487 PASS**; integración real entre las tres áreas: **23/23 PASS**. Se ejecutó el test `RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos exactos sin ICU`: cada tag regional aceptado atraviesa `processLanguageDocument` con su léxico asociado a la variante exacta e `Intl.Segmenter` desactivado.
 
 Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime propio y la preservación de texto/offsets para los 67 tags catalogados. No valida que esas variantes sean dialectos equivalentes ni constituye revisión nativa/gold, corpus real, ni aprobación lingüística de las muestras. Los paquetes léxicos AI-assisted mantienen su estado `pending-native-speaker-review` y no se promovieron al runtime.
+
+
+## Cierre técnico de offsets y auditoría bidi — 2026-12-03
+
+Se consolidó en `main` la protección de offsets absolutos seguros y la visibilidad de controles direccionales explícitos:
+
+- `src/language-punctuation-policy.ts` rechaza la suma `startUtf16 + text.length` cuando excede `Number.MAX_SAFE_INTEGER` antes de generar cualquier span; la política de puntuación queda en **0.2.5**.
+- `src/unicode-script-profile.ts` queda en motor **0.2.0**: distingue LRO/RLO de los errores de balance, conserva hasta 256 ubicaciones UTF-16 y expone `overrideControlCount`, `overrideControls` y `omittedOverrideControls`.
+- `processLanguageDocument` emite la advertencia `bidi-directional-overrides:<nodeId>` cuando un bloque contiene LRO/RLO; el texto fuente no se modifica y `balanced` sigue significando solo balance estructural, no seguridad visual.
+- Los adaptadores `collectLanguageEvidenceCandidates` y `collectLanguageEvidenceBySentence` heredan `source-offset-overflow` del perfil base y ahora lo tienen probado antes de emitir candidatos, spans u oraciones.
+- Cobertura nueva: overflow en puntuación, perfil Unicode, candidatos y evidencia por oración; LRO y RLO, offsets absolutos, presupuesto de 256 ubicaciones y prueba por la API pública y por integración.
+
+**Validación:** [Área 1 #47207828215](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828215) y [Cross-area #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), revisión `af1e0f65dabc5beee87cec9e3923051a6ef97331`, ambas en **success**. Type-check/build y benchmarks aprobados; Área 1 **2.119/2.119**, Área 2 **1.167/1.167**, Área 3 **2.498/2.498**, integración real **23/23**, cero fallos.
+
+**Límites:** la auditoría bidi no implementa UAX #9 ni decide la disposición visual; un control LRO/RLO se reporta, no se elimina ni se reinterpreta. Las pruebas usan fixtures propias, no son evaluación gold ni aprobación lingüística. RUNTIME-30 sigue abierto para revisión nativa por idioma/variante, detección calibrada, morfología/sintaxis y paridad de los hosts objetivo.

@@ -1,3 +1,35 @@
+# Actualización integrada — contexto de obra y cadenas de acontecimientos (3 de diciembre de 2026)
+
+## Desarrollo incorporado a main
+
+- PR [#155](https://github.com/jmpixelapp-jpg/desarrollo/pull/155) fusionada por squash; commit `cd1442e3c8937322d16fe1679ceaa52db3d6afd8`.
+- `understandMultilingualProject` acepta informes narrativos por documento y compila `workContext`: inventario de capítulos, acontecimientos, relaciones temporales, vínculos causales/correlacionales e impactos.
+- Añade `eventChainAudit`: topología de aristas temporales explícitas `after`/`before`, ramificación y convergencia. Mantiene aparte causalidad y correlación.
+- Las evidencias se validan contra el snapshot y revisión exactos. Los capítulos sin informe permanecen inventariados. No se fusionan identidades por ID coincidente ni se infiere cronología desde el orden de entrada.
+- Pruebas y ficha técnica: `3/tests/multilingual-project-understanding.test.mjs` y `3/docs/INTEGRACION_CONTEXTO_OBRA_PROYECTO_0.1.0_2026-12-03.md`.
+
+## CI verificado
+
+Para el HEAD exacto previo a la fusión (`df50c4e877f25936acdf630cdad8aacf02d83c4a)):
+
+- Área 3 [#47188880864](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47188880864): **2.394/2.394 pruebas PASS**, type-check y build correctos.
+- Integración Área 2→3 [#47188881073](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47188881073): **SUCCESS**, compilaciones, pruebas, auditoría QA e integración real de productores/consumidores.
+- Integración transversal [#47188880719](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47188880719): **SUCCESS**, compilaciones de Áreas 1–3, tres suites y **23/23 pruebas de integración cruzada**.
+
+Después de la fusión, Área 3 volvió a pasar en [#47189376708](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47189376708). Las ejecuciones de integración post-merge de Área 2→3 y transversal estaban en curso al registrar esta nota; no se les atribuye éxito terminal aquí.
+
+## Puertas que permanecen abiertas
+
+- Esta entrega acredita integración de contratos y ejecución técnica; sus fixtures de storyline son sintéticos.
+- No acredita comprensión semántica validada por hablantes ni precisión/recall en corpus independientes.
+- El estado de aceptación publicado por Área 1 continúa en **0/30 idiomas base y 0/97 variantes con aceptación lingüística integral**.
+- La matriz de Área 3 no dispone aún de corpus humano/gold aprobado ni métricas reales completas por idioma/fenómeno. Los paquetes originales asistidos por IA de QA no sustituyen ese requisito.
+- No se eleva ningún idioma, variante, gate de datos ni estado de comprensión por el mero resultado de CI.
+
+Próximo trabajo de aceptación: recibir corpus/snapshots autorizados con procedencia y derechos, separar train/dev/test por obra, obtener anotación doble/adjudicada, y publicar métricas independientes por idioma, variante y fenómeno. Hasta entonces COMPRENSIÓN-30 sigue en desarrollo técnico, no en aceptación lingüística final.
+
+---
+
 ## COMPRENSIÓN-30 — primera pasada documental y ejecución por capítulos (3 de diciembre de 2026)
 
 Se incorporó en `main` una ruta ejecutable desde el escrito original completo:

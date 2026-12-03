@@ -132,7 +132,10 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
     fileHandle = await open(temporaryPath, "wx", 0o600);
     let pending = Buffer.alloc(0);
     let decompressedBytes = 0;
-    const gunzip = createReadStream(inputRealPath).pipe(createGunzip());
+    const archiveDigest = createHash("sha256");
+    const archiveInput = createReadStream(inputRealPath);
+    archiveInput.on("data", chunk => archiveDigest.update(chunk));
+    const gunzip = archiveInput.pipe(createGunzip());
     for await (const incoming of gunzip) {
       decompressedBytes += incoming.byteLength;
       if (decompressedBytes > MAX_TAR_STREAM_BYTES) {
@@ -211,6 +214,8 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
       datasetVersion,
       languageTag: locale,
       baseLanguage: targetLanguage.baseLanguage,
+      sourceArchiveFilename: basename(inputRealPath),
+      sourceArchiveSha256: archiveDigest.digest("hex"),
       archiveBytes: inputInfo.size,
       extractedBytes,
       extractedFile: outputPath,

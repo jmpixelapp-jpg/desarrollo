@@ -1,3 +1,15 @@
+# Actualización de seguridad del top-up — 3 de diciembre de 2026
+
+El modo -ReuseExistingTatoeba ahora valida el Tatoeba local antes de importar Common Voice. La preauditoría exige 30/30, resumen y SHA-256 coherentes; es de solo lectura y no crea carpetas de salida. Si falla, el lanzador se detiene sin importar TSV Common Voice.
+
+- Windows: [workflow de forwarding y bloqueo ante preflight fallido](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) terminó success.
+- La prueba del CLI Node real y de su código de salida está incluida en la suite activa de Área 1.
+- Guía: [DATA-160 — reutilización Tatoeba](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
+
+Esta prueba no descarga ni aumenta los corpus. Sigue siendo necesaria la ejecución local por el propietario con los mismos archivos privados y la misma raíz de salida.
+
+---
+
 # Actualización de implementación — 3 de diciembre de 2026
 
 La comprobación de locales Common Voice ahora cubre importadores, auditoría, manifiesto maestro y lector streaming. Un paquete regional como pt-BR o ta-IN, o un registro sin ID oficial, se rechaza antes de formar parte del flujo de entrenamiento.

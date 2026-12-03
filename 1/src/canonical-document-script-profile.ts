@@ -12,6 +12,7 @@ import type {
 } from "./unicode-script-profile.js";
 
 export const MAX_CANONICAL_SCRIPT_PROFILE_BLOCKS = 100_000;
+export const MAX_CANONICAL_SCRIPT_PROFILE_BLOCK_TEXT_UNITS = 256 * 1024;
 export const DEFAULT_CANONICAL_SCRIPT_PROFILE_BLOCKS = 25_000;
 export const MAX_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS = 16 * 1024 * 1024;
@@ -442,7 +443,7 @@ export function profileCanonicalDocumentScripts(
       continue;
     }
     attemptedBlocks++;
-    if (textUnits > MAX_SCRIPT_PROFILE_TEXT_UNITS) {
+    if (textUnits > MAX_CANONICAL_SCRIPT_PROFILE_BLOCK_TEXT_UNITS) {
       skip(nodeId, textUnits, "block-exceeds-profile-limit");
       continue;
     }

@@ -45,6 +45,8 @@
 - [DATA-114 — cola de revisión CJK por tag](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
 - [DATA-114 — cola de revisión CJK por tag regional](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
 
+- [DATA-125: distribución de familias y géneros por idioma/tag](docs/DATA_125_PER_TAG_GENRE_COVERAGE.md)
+
 ## DATA-114 — cola de revisión CJK por tag integrada
 
 DATA-114 está integrado en `main` mediante PR #113 (`be26e85`). La minería y la cola conservan evidencia train/holdout por los 13 tags CJK y concilian 415 documentos. Con umbrales aplicados por tag hay 16 evidencias n-grama y 21 ICU whole-word; al agrupar por idioma base aparecían 43 y 179, respectivamente. La diferencia identifica candidatos cuya recurrencia depende de mezclar variantes.

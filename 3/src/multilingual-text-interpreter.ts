@@ -185,7 +185,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     }
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
-    negationEvidence:evidence(snapshot,current.start,language==="fr"&&current.value==="n"&&snapshot.text[current.end]==="\u0027"?current.end+1:current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
+    negationEvidence:evidence(snapshot,current.start,language==="fr"&&current.value==="n"&&(snapshot.text[current.end]==="\u0027"||snapshot.text[current.end]==="’")?current.end+1:current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
     limitations:Object.freeze(["Regla inicial limitada a not/never, do-support not + infinitivo, no/não y nunca/jamás/jamais ante formas finitas enumeradas, y al patrón francés discontinuo ne + forma finita enumerada + pas.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",

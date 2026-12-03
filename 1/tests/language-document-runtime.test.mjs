@@ -129,6 +129,7 @@ for (const sample of samples) {
       }
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
+    assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
     assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
@@ -710,5 +711,22 @@ test("RUNTIME-30: las comillas rectas de cierre funcionan en todas las política
           policy.baseLanguage + ": public API absolute UTF-16 span");
       }
     }
+  }
+});
+
+test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, writable: true, value: undefined });
+    const sample = { tag: "hi", text: "क्षि e\u0301 👩‍💻" };
+    const result = run(sample);
+    assert.equal(result.status, "complete", result.error?.message);
+    assert.equal(result.capabilities.graphemeSegmentation, "project-owned-uax29-unicode-18.0.0");
+    assert.equal(result.segmentation.grapheme.status, "complete");
+    assert.equal(result.segmentation.grapheme.segments.map(piece => piece.text).join(""), sample.text);
+    assert.ok(result.segmentation.grapheme.segments.some(piece => piece.text === "क्षि"));
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
   }
 });

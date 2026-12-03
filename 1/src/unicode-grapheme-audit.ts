@@ -1,8 +1,11 @@
 /**
- * Auditoría de límites de grafemas sobre una instantánea textual inmutable.
+ * Auditoría determinista de límites de grafemas sobre una instantánea textual inmutable.
+ * Implementa UAX #29 con tablas Unicode 18.0.0 propias; no depende de ICU/CLDR.
  * Los offsets expuestos son unidades UTF-16 absolutas del texto recibido.
  * No normaliza, translitera ni modifica el contenido fuente.
  */
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+
 export const MAX_GRAPHEME_AUDIT_TEXT_UNITS = 4 * 1024 * 1024;
 export const MAX_GRAPHEME_AUDIT_CLUSTERS = 2_000_000;
 
@@ -10,37 +13,30 @@ export interface GraphemeAuditLimits {
   readonly maxTextUnits?: number;
   readonly maxClusters?: number;
 }
-
 export interface GraphemeAuditSource {
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
   readonly textLengthUtf16: number;
 }
-
 export interface GraphemeAuditComplete {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: "0.2.0";
   readonly operation: "audit-grapheme-boundaries";
   readonly status: "complete";
   readonly source: GraphemeAuditSource;
-  /**
-   * Índices UTF-16 de límites de grafema. Siempre contiene 0 y text.length;
-   * cada par consecutivo [i, i+1] delimita un grafema.
-   */
   readonly boundariesUtf16: readonly number[];
   readonly graphemeCount: number;
   readonly codePointCount: number;
   readonly maxGraphemeLengthUtf16: number;
-  readonly segmenter: "ECMAScript Intl.Segmenter (grapheme)";
+  readonly segmenter: "project-owned UAX #29 (Unicode 18.0.0)";
   readonly locale: "und";
 }
-
 export interface GraphemeAuditRejected {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: "0.2.0";
   readonly operation: "audit-grapheme-boundaries";
-  readonly status: "rejected" | "unavailable";
+  readonly status: "rejected";
   readonly source: null;
   readonly error: {
     readonly code: string;
@@ -48,7 +44,6 @@ export interface GraphemeAuditRejected {
     readonly offsetUtf16?: number;
   };
 }
-
 export type GraphemeAuditResult = GraphemeAuditComplete | GraphemeAuditRejected;
 
 type RecordValue = Record<string, unknown>;
@@ -59,23 +54,14 @@ const safeInteger = (value: unknown): value is number =>
 const validId = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= 512;
 
-function rejected(
-  status: "rejected" | "unavailable",
-  code: string,
-  message: string,
-  offsetUtf16?: number
-): GraphemeAuditRejected {
+function rejected(code: string, message: string, offsetUtf16?: number): GraphemeAuditRejected {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.1.0",
+    engineVersion: "0.2.0",
     operation: "audit-grapheme-boundaries",
-    status,
+    status: "rejected",
     source: null,
-    error: {
-      code,
-      message,
-      ...(offsetUtf16 === undefined ? {} : { offsetUtf16 })
-    }
+    error: { code, message, ...(offsetUtf16 === undefined ? {} : { offsetUtf16 }) }
   };
 }
 
@@ -96,87 +82,54 @@ function findIllFormedUtf16(text: string): { offset: number | null; codePoints: 
   return { offset: null, codePoints };
 }
 
-/** Builds a compact table of grapheme boundaries without changing source text. */
+/** Builds project-owned extended grapheme boundaries for one immutable snapshot. */
 export function auditGraphemeBoundaries(input: unknown): GraphemeAuditResult {
-  if (!isRecord(input)) {
-    return rejected("rejected", "invalid-input", "La solicitud debe ser un objeto.");
-  }
+  if (!isRecord(input)) return rejected("invalid-input", "La solicitud debe ser un objeto.");
 
   const { projectId, documentId, revision, text } = input;
-  if (!validId(projectId) || !validId(documentId) || !safeInteger(revision) || revision < 0 || typeof text !== "string") {
-    return rejected("rejected", "invalid-document-snapshot", "Se requiere proyecto, documento, revisión y texto válidos.");
+  if (!validId(projectId) || !validId(documentId) || !safeInteger(revision) ||
+      revision < 0 || typeof text !== "string") {
+    return rejected("invalid-document-snapshot", "Se requiere proyecto, documento, revisión y texto válidos.");
   }
 
   const rawLimits = input.limits;
   if (rawLimits !== undefined && !isRecord(rawLimits)) {
-    return rejected("rejected", "invalid-grapheme-limits", "Los límites deben ser un objeto.");
+    return rejected("invalid-grapheme-limits", "Los límites deben ser un objeto.");
   }
   const limits = isRecord(rawLimits) ? rawLimits : {};
   const maxTextUnits = limits.maxTextUnits ?? MAX_GRAPHEME_AUDIT_TEXT_UNITS;
   const maxClusters = limits.maxClusters ?? MAX_GRAPHEME_AUDIT_CLUSTERS;
   if (!safeInteger(maxTextUnits) || maxTextUnits < 1 || maxTextUnits > MAX_GRAPHEME_AUDIT_TEXT_UNITS ||
       !safeInteger(maxClusters) || maxClusters < 1 || maxClusters > MAX_GRAPHEME_AUDIT_CLUSTERS) {
-    return rejected("rejected", "invalid-grapheme-limits", "Los límites deben ser enteros positivos y no superar los máximos del módulo.");
+    return rejected("invalid-grapheme-limits", "Los límites deben ser enteros positivos y no superar los máximos del módulo.");
   }
   if (text.length > maxTextUnits) {
-    return rejected("rejected", "text-budget-exceeded", "El texto supera el presupuesto UTF-16 de esta operación.");
+    return rejected("text-budget-exceeded", "El texto supera el presupuesto UTF-16 de esta operación.");
   }
 
   const unicode = findIllFormedUtf16(text);
   if (unicode.offset !== null) {
-    return rejected("rejected", "ill-formed-utf16", "El texto contiene una unidad sustituta UTF-16 aislada.", unicode.offset);
+    return rejected("ill-formed-utf16", "El texto contiene una unidad sustituta UTF-16 aislada.", unicode.offset);
   }
 
-  if (typeof Intl.Segmenter !== "function") {
-    return rejected("unavailable", "grapheme-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter con granularidad de grafemas.");
+  const segmentation = segmentExtendedGraphemes(text, maxClusters);
+  if (!segmentation) {
+    return rejected("grapheme-budget-exceeded", "El documento supera el máximo de grafemas de esta operación.");
   }
 
-  try {
-    const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
-    const boundaries: number[] = [0];
-    let graphemeCount = 0;
-    let maxGraphemeLengthUtf16 = 0;
-    let expectedStart = 0;
-
-    for (const part of segmenter.segment(text)) {
-      if (part.index !== expectedStart || part.segment.length === 0) {
-        return rejected("unavailable", "non-contiguous-segmentation", "El runtime devolvió límites de grafema no contiguos.");
-      }
-      if (graphemeCount >= maxClusters) {
-        return rejected("rejected", "grapheme-budget-exceeded", "El documento supera el máximo de grafemas de esta operación.");
-      }
-      const end = part.index + part.segment.length;
-      boundaries.push(end);
-      maxGraphemeLengthUtf16 = Math.max(maxGraphemeLengthUtf16, part.segment.length);
-      graphemeCount++;
-      expectedStart = end;
-    }
-
-    if (expectedStart !== text.length || boundaries[boundaries.length - 1] !== text.length) {
-      return rejected("unavailable", "incomplete-segmentation", "El runtime no cubrió el texto completo al segmentar grafemas.");
-    }
-
-    return Object.freeze({
-      contractVersion: "1.0.0",
-      engineVersion: "0.1.0",
-      operation: "audit-grapheme-boundaries",
-      status: "complete",
-      source: Object.freeze({
-        projectId,
-        documentId,
-        revision,
-        textLengthUtf16: text.length
-      }),
-      boundariesUtf16: Object.freeze(boundaries),
-      graphemeCount,
-      codePointCount: unicode.codePoints,
-      maxGraphemeLengthUtf16,
-      segmenter: "ECMAScript Intl.Segmenter (grapheme)",
-      locale: "und"
-    });
-  } catch {
-    return rejected("unavailable", "grapheme-segmentation-failed", "El runtime no pudo completar la segmentación de grafemas.");
-  }
+  return Object.freeze({
+    contractVersion: "1.0.0",
+    engineVersion: "0.2.0",
+    operation: "audit-grapheme-boundaries",
+    status: "complete",
+    source: Object.freeze({ projectId, documentId, revision, textLengthUtf16: text.length }),
+    boundariesUtf16: segmentation.boundariesUtf16,
+    graphemeCount: segmentation.graphemeCount,
+    codePointCount: unicode.codePoints,
+    maxGraphemeLengthUtf16: segmentation.maxGraphemeLengthUtf16,
+    segmenter: "project-owned UAX #29 (Unicode 18.0.0)",
+    locale: "und"
+  });
 }
 
 /** True only when offset is an exact grapheme boundary in this audit result. */

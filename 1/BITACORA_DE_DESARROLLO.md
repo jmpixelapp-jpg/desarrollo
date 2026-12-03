@@ -1,3 +1,13 @@
+## 2026-12-03 — LNG-004C: grafemas propios UAX #29 / Unicode 18.0.0
+
+- Sustituida la dependencia del auditor de grafemas respecto de `Intl.Segmenter` por un algoritmo propio con datos Unicode UCD 18.0.0 fijados.
+- Generadas tablas reproducibles desde GraphemeBreakProperty, Extended_Pictographic e Indic_Conjunct_Break: 1.392, 156 y 483 rangos respectivamente.
+- Integrada la ruta propia en `auditGraphemeBoundaries`, `segmentLanguageText(grapheme)` y la capacidad de `processLanguageDocument`; conservados texto literal, offsets UTF-16 y presupuestos.
+- Añadida prueba de conformidad para los 853 casos oficiales, prueba de regeneración determinista y regresiones que deshabilitan `Intl.Segmenter` en auditor, segmentador y runtime público.
+- Añadidos el generador `scripts/generate-unicode-grapheme-data.mjs` y la ficha `docs/UNICODE_GRAPHEME_UAX29.md`. Los datos conservan procedencia UCD/licencia; no se incorpora código de implementación de terceros.
+- Versiones propuestas: segmentador 0.3.8, auditor 0.2.0, runtime 0.4.5.
+- Sigue pendiente la CI terminal; la segmentación de palabra en zh/ja/th permanece host-backed y RUNTIME-30 no está completo.
+
 ## 2026-12-03 — LNG-004A 0.3.7: geresh/gershayim solo en abreviaturas declaradas
 
 - Se restringió la unión de U+05F3 GERESH y U+05F4 GERSHAYIM a prefijos/formas exactas del inventario hebreo del proyecto. Se mantienen `ד״ר` y `גב׳`; una terminación no declarada como `שלום׳` deja el signo como puntuación separada.

@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.4  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.5  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -57,7 +57,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Lectura TXT/Markdown, decodificación estricta y mapa byte↔UTF-16 | Implementada |
 | Estructura documental y modelo canónico | Implementada |
 | Perfil genérico de scripts y auditoría estructural bidi | Implementada parcialmente |
-| Grafemas | Host-backed: `Intl.Segmenter` / ICU-CLDR |
+| Grafemas | Motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR |
 | Palabras | Tokenizador ortográfico propio para 27/30 bases; ICU/CLDR en zh, ja, th |
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
@@ -67,7 +67,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
-El runtime ejecuta el flujo completo para los 30 idiomas base. Los grafemas siguen host-backed; las palabras usan tokenización ortográfica propia para las 27 bases con separación por espacios y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida para documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold; tampoco garantiza paridad entre Node, navegador, Android WebView y Electron.
+El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold, y no cierra la paridad integral entre Node, navegador, Android WebView y Electron.
 
 ## Coherencia del estado ante evidencia lingüística truncada — 2026-12-03
 
@@ -424,3 +424,10 @@ El alcance sigue siendo una regla ortográfica/puntuación candidata para abrevi
 La unión de geresh/gershayim se restringió al inventario explícito de abreviaturas hebreas del proyecto. Formas declaradas como `ד״ר` y `גב׳` permanecen como palabras candidatas; una secuencia final no declarada como `שלום׳` mantiene el geresh como puntuación separada. El cambio evita que una regla ortográfica candidata se aplique por semejanza superficial a cualquier palabra hebrea.
 
 La regresión `runtime-word-connectors.test.mjs` comprueba el caso positivo y negativo por `processLanguageDocument`, con emoji inicial y reconstrucción exacta; `language-segmenter.test.mjs` repite ambos contratos en la API de segmentación. La versión de segmentación es **0.3.7**; el runtime público permanece en **0.4.4**.
+
+
+## Grafemas UAX #29 propios — RUNTIME-30 0.4.5
+
+La capacidad `graphemeSegmentation` cambia a `project-owned-uax29-unicode-18.0.0`. El auditor de límites usa el algoritmo propio `segmentExtendedGraphemes` y tablas UCD 18.0.0; no requiere `Intl.Segmenter`. Se conservan rangos UTF-16 absolutos, reconstrucción literal y rechazos para UTF-16 malformado/presupuestos excedidos.
+
+La suite prueba los 853 casos oficiales de `GraphemeBreakTest.txt`, generación determinista de tablas y operación de la API pública con `Intl.Segmenter` temporalmente deshabilitado. La dependencia de `Intl.Segmenter` solo permanece en la segmentación léxica de chino, japonés y tailandés. El resto de la aceptación lingüística RUNTIME-30 (revisión gold, variantes y análisis morfosintáctico) sigue abierto.

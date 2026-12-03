@@ -1,5 +1,17 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
+## Grafemas propios UAX #29 — LNG-004C 0.1.0 / runtime 0.4.5 — 2026-12-03
+
+Se reemplazó la auditoría de grafemas dependiente de `Intl.Segmenter` por un motor propio con tablas UCD Unicode 18.0.0. El cambio afecta el auditor de fronteras, la granularidad pública `grapheme` y la capacidad declarada por `processLanguageDocument`.
+
+- Datos fijados: 1.392 rangos Grapheme_Cluster_Break, 483 rangos Indic_Conjunct_Break y 156 rangos Extended_Pictographic.
+- Cobertura del algoritmo: CRLF, controles, Hangul, Extend/ZWJ/SpacingMark, Prepend, GB9c índico, secuencias emoji ZWJ, parejas de indicadores regionales y GB999.
+- Prueba con los **853/853 casos oficiales** de `GraphemeBreakTest.txt` Unicode 18.0.0 y prueba de regeneración determinista de tablas.
+- Pruebas de auditor, segmentador público y API `processLanguageDocument` con `Intl.Segmenter` deshabilitado; reconstrucción exacta y offsets UTF-16.
+- Versiones: segmentador **0.3.8**, auditor **0.2.0**, runtime **0.4.5**.
+
+La prueba y el build CI aún deben cerrar antes de declarar esta versión validada. El cambio no elimina ICU/CLDR de la segmentación de palabras en chino, japonés y tailandés; tampoco certifica morfología/sintaxis ni aceptación gold de los 30 idiomas. Véase [LNG-004C](docs/UNICODE_GRAPHEME_UAX29.md).
+
 ## Restricción por inventario para geresh/gershayim — LNG-004A 0.3.7 — 2026-12-03
 
 Se cerró el falso positivo potencial de la regla hebrea: el tokenizador solo une U+05F3/U+05F4 cuando la secuencia actual coincide con una abreviatura declarada del inventario. Las formas `ד״ר` y `גב׳` siguen siendo tokens completos; una secuencia no declarada como `שלום׳` deja el geresh como puntuación separada. La prueba cubre palabra, puntuación, API pública, reconstrucción y spans UTF-16.

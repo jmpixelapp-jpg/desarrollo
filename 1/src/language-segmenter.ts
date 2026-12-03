@@ -12,7 +12,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.7" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.8" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -77,7 +77,7 @@ const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSaf
 const validId = (v: unknown, max = 512): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
-  "El audit de fronteras de grafema, usado por todas las granularidades para proteger offsets UTF-16, depende de Intl.Segmenter/ICU-CLDR; zh, ja y th también usan ese runtime para resolver límites de palabra.",
+  "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0; zh, ja y th aún usan Intl.Segmenter/ICU-CLDR para límites de palabra.",
   "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza análisis morfológico, lematización ni separación de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",
@@ -569,25 +569,37 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       return fail("rejected", "unsupported-language-tag", "El locale dejó de resolver dentro del catálogo.", parsed.granularity, scope.languageTag);
     }
     const resolvedBaseLanguage = resolution?.status === "catalogued" ? resolution.baseLanguage : null;
+    const usesProjectGraphemeEngine = parsed.granularity === "grapheme";
     const usesProjectWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && !HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage);
     const usesProjectSentenceEngine = parsed.granularity === "sentence";
-    const usesProjectEngine = usesProjectWordEngine || usesProjectSentenceEngine;
+    const usesProjectEngine = usesProjectGraphemeEngine || usesProjectWordEngine || usesProjectSentenceEngine;
 
     if (usesProjectEngine) {
       engines.add("project-owned");
-      localeMap.set(scope.languageTag, Object.freeze({
-        requestedTag: scope.languageTag,
-        resolvedTag: scope.languageTag,
-        resolution: "exact"
-      }));
-      if (usesProjectWordEngine) {
+      if (!usesProjectGraphemeEngine) {
+        localeMap.set(scope.languageTag, Object.freeze({
+          requestedTag: scope.languageTag,
+          resolvedTag: scope.languageTag,
+          resolution: "exact"
+        }));
+      }
+      if (usesProjectGraphemeEngine) {
+        warnings.push("grapheme: motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR.");
+      } else if (usesProjectWordEngine) {
         warnings.push("word:" + scope.languageTag + ": límites ortográficos propios por espacios y signos; sin análisis morfológico, de clíticos ni compuestos.");
       } else {
         warnings.push("sentence:" + scope.languageTag + ": límites propios mediante candidatos de puntuación; reglas candidatas pendientes de revisión competente.");
       }
       let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
-      if (usesProjectWordEngine) {
+      if (usesProjectGraphemeEngine) {
+        const localGraphemeBoundaries = audit.boundariesUtf16
+          .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
+          .map((boundary) => boundary - scope.localStart);
+        candidates = Object.freeze(localGraphemeBoundaries.slice(0, -1).map((start, index) => ({
+          start, end: localGraphemeBoundaries[index + 1]!, kind: "grapheme" as const
+        })));
+      } else if (usesProjectWordEngine) {
         if (resolvedBaseLanguage === null) {
           return fail("unavailable", "language-policy-unavailable",
             "No se pudo resolver la política del locale declarado.", parsed.granularity, scope.languageTag);

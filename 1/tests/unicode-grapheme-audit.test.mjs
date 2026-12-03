@@ -113,3 +113,23 @@ test('rechaza solicitudes e identidades inválidas', () => {
   assert.equal(audit({ projectId: '', documentId: 'd', revision: 0, text: '' }).status, 'rejected');
   assert.equal(audit({ projectId: 'p', documentId: 'd', revision: -1, text: '' }).status, 'rejected');
 });
+
+test('el audit funciona sin Intl.Segmenter y aplica las reglas extendidas Unicode', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Segmenter');
+  assert.ok(descriptor, 'Intl.Segmenter descriptor exists');
+  try {
+    Object.defineProperty(Intl, 'Segmenter', { configurable: true, writable: true, value: undefined });
+    const clusters = ['e\u0301', '\r\n', '👩‍👩‍👧‍👦', '🇧🇷', 'क्ष'];
+    const text = clusters.join('');
+    const result = run(text);
+    assert.equal(result.status, 'complete');
+    assert.equal(result.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+    assert.equal(result.graphemeCount, clusters.length);
+    assert.deepEqual(result.boundariesUtf16, clusters.reduce((all, cluster) => {
+      all.push(all[all.length - 1] + cluster.length);
+      return all;
+    }, [0]));
+  } finally {
+    Object.defineProperty(Intl, 'Segmenter', descriptor);
+  }
+});

@@ -21,7 +21,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.4" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.5" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -70,7 +70,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly writingSystemProfile: "implemented-generic";
   readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
-  readonly graphemeSegmentation: "host-backed-icu-cldr";
+  readonly graphemeSegmentation: "project-owned-uax29-unicode-18.0.0";
   readonly wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
@@ -186,7 +186,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   writingSystemProfile: "implemented-generic",
   punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
-  graphemeSegmentation: "host-backed-icu-cldr",
+  graphemeSegmentation: "project-owned-uax29-unicode-18.0.0",
   wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
@@ -202,7 +202,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
 const LIMITATIONS = Object.freeze([
   "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
   "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
-  "Grafemas y palabras de chino, japonés y tailandés dependen de Intl.Segmenter/ICU-CLDR; los demás límites de palabra y los candidatos de oración usan motores propios conservadores.",
+  "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; las palabras de chino, japonés y tailandés siguen dependiendo de Intl.Segmenter/ICU-CLDR.",
   "El tokenizador propio delimita unidades ortográficas, no morfemas, clíticos ni compuestos; las reglas candidatas de oración aún requieren revisión competente por idioma/variante.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",

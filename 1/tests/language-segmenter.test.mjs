@@ -254,13 +254,30 @@ test("texto mixto informa uso híbrido cuando solo CJK necesita ICU/CLDR para pa
   assert.ok(result.segments.some(piece => piece.startUtf16 >= offset + left.length && piece.languageTag === "zh-Hans"));
 });
 
-test("grafemas language-neutral siguen disponibles sin declarar locale", () => {
-  const text = "a👩‍🚀e\\u0301";
+test("grafemas language-neutral siguen disponibles sin declarar locale y usan motor propio", () => {
+  const text = "a👩‍🚀e\u0301";
   const result = segmentLanguageText(base({ text, granularity: "grapheme", languageTag: undefined }));
   assert.equal(result.status, "complete");
   assert.equal(result.languageTag, "und");
-  assert.equal(result.segmenter, "ECMAScript Intl.Segmenter");
+  assert.equal(result.segmenter, "project-owned");
   assert.equal(result.segments.map(piece => piece.text).join(""), text);
+});
+
+test("la segmentación pública de grafemas no requiere Intl.Segmenter", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, writable: true, value: undefined });
+    const text = "क्ष e\u0301 👩‍💻";
+    const result = segmentLanguageText(base({ text, granularity: "grapheme", languageTag: undefined, startUtf16: 91 }));
+    assert.equal(result.status, "complete");
+    assert.equal(result.segmenter, "project-owned");
+    assert.deepEqual(result.segments.map(piece => piece.text), ["क्ष", " ", "e\u0301", " ", "👩‍💻"]);
+    assert.equal(result.segments[0].startUtf16, 91);
+    assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
 });
 
 

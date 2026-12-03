@@ -39,3 +39,14 @@ test("marks Chinese internal 不 in 不但 as requiring lexical context",()=>{co
 test("marks Japanese ない inside 危ない as requiring lexical context",()=>{const text="この道は危ない。";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"ja",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="ない");assert.ok(hit);assert.equal(hit.matchContext,"word-internal-context-required");});
 test("marks Thai internal negation-form matches as requiring lexical context",()=>{const text="เขาไม่มา";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"th",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="ไม่");assert.ok(hit);assert.equal(hit.matchContext,"word-internal-context-required");});
 test("ordinary Spanish token boundary does not require internal-word context",()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Ana no vino.",sourceFormat:"txt"});assert.equal(r.candidates[0].matchContext,"word-boundary-or-prefix");});
+
+
+test("rejects malformed negation snapshot identifiers and inherited language names",()=>{
+ for(const value of [null,Symbol("id"),17,{}]){
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:value,documentId:"d",revision:1,language:"es",text:"No viene.",sourceFormat:"txt"}),TypeError);
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:value,revision:1,language:"es",text:"No viene.",sourceFormat:"txt"}),TypeError);
+ }
+ for(const language of ["toString","constructor","__proto__",null,17]){
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language,text:"No viene.",sourceFormat:"txt"}),RangeError);
+ }
+});

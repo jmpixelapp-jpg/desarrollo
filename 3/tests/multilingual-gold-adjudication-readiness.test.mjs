@@ -34,5 +34,5 @@ test("rejects readiness conflict references that are absent from the annotator p
  const r=report([row("a","r1","agent"),row("b","r2","patient")]);
  assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,
   reviewUnits:[{...r.reviewUnits[0],conflictingAnnotatorReferences:["r3"],hasWithinAnnotatorLabelConflict:true}]
- }}),/./u);
+ }}),/Unidad de revisión incompleta/u);
 });

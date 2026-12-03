@@ -10,6 +10,11 @@ const timestamp = "2026-12-03T12:00:00.000Z";
 const utf8 = value => new TextEncoder().encode(value);
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
+const EXTRA_GERMAN_LEMMAS = Object.freeze([
+  "Apfel", "Baum", "Buch", "Dorf", "Erde", "Fenster", "Garten", "Haus",
+  "Insel", "Junge", "Karte", "Lampe", "Mutter", "Nacht", "Osten"
+]);
+
 function lexiconRows({
   variants = ["de", "de-DE"],
   prefix = "de-DE-a",
@@ -18,13 +23,16 @@ function lexiconRows({
   pendingIndex = -1,
   conceptPrefix = "TERM"
 } = {}) {
+  if (!Number.isSafeInteger(count) || count < 1 || count > EXTRA_GERMAN_LEMMAS.length + 1) {
+    throw new RangeError("count queda fuera del conjunto de lemas del fixture.");
+  }
   return variants.flatMap(variantTag => Array.from({ length: count }, (_, index) => ({
     schemaVersion: "1.0.0",
     entryId: prefix + "-" + variantTag + "-" + String(index + 1).padStart(3, "0"),
     conceptId: conceptPrefix + "_" + String(index + 1).padStart(3, "0"),
     languageTag: "de",
     variantTag,
-    lemma: index === 0 ? (variantTag === "de-DE" ? firstLemma : "Basiswort") : "Wort" + (index + 1),
+    lemma: index === 0 ? (variantTag === "de-DE" ? firstLemma : "Basiswort") : EXTRA_GERMAN_LEMMAS[index - 1]!,
     partOfSpeech: "noun",
     glossEs: "término " + (index + 1),
     definitionEs: "Entrada de prueba " + (index + 1),

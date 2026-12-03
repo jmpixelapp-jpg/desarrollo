@@ -119,8 +119,8 @@ test("RUNTIME-97: la API pública procesa muestras de palabra y oración en los 
     "../data/own-language-packs/drafts/sentence-segmentation-97-v0.1.0/samples.jsonl"
   );
 
+  let processedDocuments = 0;
   withoutHostSegmenter(() => {
-    let processedDocuments = 0;
     for (const [tag, wordRow] of wordRows) {
       const sentenceRow = sentenceRows.get(tag);
       assert.ok(sentenceRow, tag + ": muestra de oración presente");

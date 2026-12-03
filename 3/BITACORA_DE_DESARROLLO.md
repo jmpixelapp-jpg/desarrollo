@@ -2118,3 +2118,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se aplica también el presupuesto común de 2.000.000 unidades UTF-16 al snapshot del puente. Se actualizó su versión a 0.3.1 y se añadieron regresiones para evidencia partida y exceso de tamaño.
 - El grafo de cláusulas ya detectaba componentes fuertemente conexas iterativamente; se eliminó la dependencia de localeCompare al ordenar ciclos, sustituyéndola por orden ordinal determinista, con prueba de regresión.
 - Las pruebas se añadieron; su ejecución remota sigue pendiente.
+
+### 2026-12-03 — endurecimiento de los puentes de entidad y dependencia
+
+- La revisión transversal detectó el mismo defecto Unicode en los puentes proposición-entidad y entidad-dependencia: la coincidencia literal del excerpt no impedía offsets entre sustitutos UTF-16.
+- Ambos puentes rechazan ahora límites que dividen caracteres suplementarios y aplican límites de 2.000.000 unidades UTF-16, 20.000 marcos y 100.000 menciones/relaciones según corresponda.
+- Se versionaron los contratos a 0.1.1 y 0.3.1 respectivamente, y se sincronizó el puente evento-participante para exigir la nueva versión de entidad-dependencia.
+- Se añadieron pruebas de regresión Unicode y de tamaño. Pendiente ejecutar typecheck, build y suite en CI.

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA106-SOUNDSCAPE-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA106-ORIGINAL-SOUNDSCAPE-FIELD-NOTES-30-97",
+  "status": "static-content-preflight-passed-acquisition-pending",
+  "contentChecks": {
+    "documents": 97,
+    "languages": 30,
+    "baseDocuments": 30,
+    "regionalDocuments": 67,
+    "uniqueTags": 97,
+    "uniqueDocumentIds": 97,
+    "uniqueSourceIds": 97,
+    "uniqueTexts": 97,
+    "threeParagraphsPerDocument": true,
+    "minimumDocumentCodePoints": 188,
+    "minimumParagraphCodePoints": 57,
+    "totalCodePoints": 46337,
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold"
+  },
+  "acquisition": {
+    "status": "pending-ci",
+    "completeDocuments": null,
+    "partialDocuments": null,
+    "priorDocumentsDeduplicated": null,
+    "scriptMismatches": null,
+    "directionMismatches": null
+  },
+  "cjkMiner": {
+    "status": "pending-ci",
+    "expectedSourceDocuments": 425,
+    "expectedByLanguage": {
+      "zh": 291,
+      "ja": 67,
+      "th": 67
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceIdsIncluded": false,
+    "documentIdsIncluded": false,
+    "textHashesIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started"
+}

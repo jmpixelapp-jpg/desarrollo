@@ -177,3 +177,6 @@ test("does not flag Spanish no obstante embedded inside a clause",()=>{
  assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));
  assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text.slice(0,-1));
 });
+
+test("uses Unicode sentence terminators to isolate negation context",()=>{const text="前文。No vino！後文。";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="No");assert.ok(hit);assert.equal(hit.contextEvidence.excerpt,"No vino");assert.equal(hit.contextSignal,"propositional-context-unresolved");assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"No vino");});
+test("keeps multiple negation candidates attached to their own sentences",()=>{const text="No, gracias. Ana no vino. Después.";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});const hits=r.candidates.filter(x=>x.lexeme.toLowerCase()==="no");assert.equal(hits.length,2);assert.deepEqual(hits.map(x=>x.contextEvidence.excerpt),["No, gracias","Ana no vino"]);assert.deepEqual(hits.map(x=>x.contextSignal),["sentence-initial-discourse-marker-possible","propositional-context-unresolved"]);});

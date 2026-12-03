@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.3.2: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
+Motor LNG-004A 0.3.3: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -18,7 +18,7 @@ Separar texto canónico en grafemas, palabras u oraciones, conservando el texto 
 Sin locale para palabra/oración, con und o con mul sin franjas, se devuelve rejected. Nunca se elige el locale del sistema operativo.
 
 ## Salida
-Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. El resultado informa el backend real: project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. En el tokenizador propio, isWordLike marca palabras y números según reglas ortográficas conservadoras; en el fallback se conserva la señal del runtime. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
+Cada unidad incluye índice, texto literal, startUtf16 inclusivo, endUtf16 exclusivo, tipo y locale declarado. El resultado informa el backend real: project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. En el tokenizador propio, isWordLike marca palabras y números según reglas ortográficas conservadoras; en el fallback se conserva la señal del runtime. Los importes pueden conservar un signo y una divisa iniciales, con un único espacio ordinario, NBSP o NNBSP entre la divisa y la cantidad; también conserva los sufijos monetarios/porcentuales admitidos y el espacio original. Dos espacios consecutivos no se absorben como parte del importe. En partial, los rangos omitidos y nextStartUtf16 permiten reanudar sin perder texto.
 
 Los locales solicitados y resueltos se publican por separado. Si el runtime resuelve una variante a otro locale, el resultado pasa a partial y lo advierte.
 
@@ -95,3 +95,7 @@ La evidencia son pruebas técnicas del motor y fixtures sintéticos. No acredita
 
 ## Sufijos monetarios con espacio tipográfico — LNG-004A 0.3.2
 El tokenizador mantiene el símbolo monetario o porcentaje final dentro de la unidad `number` aunque vaya precedido por un único espacio ordinario, NBSP (U+00A0) o NNBSP (U+202F). El espacio se conserva literalmente en el span; no se absorbe una separación que no vaya seguida inmediatamente por un sufijo reconocido.
+
+## LNG-004A 0.3.3 — espacio entre divisa inicial y cantidad
+
+El tokenizador numérico conserva como una sola unidad una divisa inicial seguida por un único espacio ordinario (U+0020), NBSP (U+00A0) o NNBSP (U+202F), antes de la cantidad. Se preservan el signo, los dígitos nativos, los separadores de agrupación/decimal, los sufijos porcentuales y los offsets UTF-16. La regla es ortográfica y no interpreta el valor monetario. Las pruebas unitarias y de la API pública ejercitan Urdu, Tamil e idioma francés; los espacios repetidos no se absorben.

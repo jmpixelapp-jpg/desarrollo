@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, mkdir, open, realpath, rename, rm } from "node:fs/promises";
+import { lstat, mkdir, open, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve, sep, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createGunzip } from "node:zlib";
@@ -112,6 +112,7 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
   const outputDirectory = resolve(PRIVATE_ROOT, "mozilla-common-voice", "source-" + datasetVersion, locale);
   await ensurePrivateDirectory(outputDirectory);
   const outputPath = resolve(outputDirectory, TARGET_FILENAME);
+  const reportPath = resolve(outputDirectory, "extraction-report.json");
   const temporaryPath = outputPath + ".partial";
   if (!within(PRIVATE_ROOT, outputPath)) throw new Error("Ruta de salida Common Voice inválida.");
   try {
@@ -127,6 +128,8 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
   let found = false;
   let extractedBytes = 0;
   let extractedEntryPath = null;
+  let outputCreated = false;
+  let reportCreated = false;
   const digest = createHash("sha256");
   try {
     fileHandle = await open(temporaryPath, "wx", 0o600);
@@ -208,10 +211,12 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
     }
     await fileHandle.close();
     fileHandle = null;
-    await rename(temporaryPath, outputPath);
-    return {
+    const report = {
+      schemaVersion: "1.0.0",
       datasetId: "mozilla-common-voice",
       datasetVersion,
+      release: "Scripted Speech " + datasetVersion,
+      license: "CC0-1.0",
       languageTag: locale,
       baseLanguage: targetLanguage.baseLanguage,
       sourceArchiveFilename: basename(inputRealPath),
@@ -221,15 +226,25 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
       extractedFile: outputPath,
       tarEntryPath: extractedEntryPath,
       extractedSha256: digest.digest("hex"),
+      extractionMethod: "streaming-tar-gzip-single-member",
       audioExtracted: false,
       speakerMetadataExtracted: false,
       datasetRehosted: false,
       gateEffect: "none",
       data30InventoryEffect: "none"
     };
+    await rename(temporaryPath, outputPath);
+    outputCreated = true;
+    await writeFile(reportPath, JSON.stringify({ ...report, extractionReportPath: reportPath }, null, 2) + "\n", {
+      encoding: "utf8", flag: "wx", mode: 0o600
+    });
+    reportCreated = true;
+    return { ...report, extractionReportPath: reportPath };
   } catch (error) {
     if (fileHandle) await fileHandle.close().catch(() => {});
     await rm(temporaryPath, { force: true }).catch(() => {});
+    if (outputCreated) await rm(outputPath, { force: true }).catch(() => {});
+    if (reportCreated) await rm(reportPath, { force: true }).catch(() => {});
     throw error;
   }
 }

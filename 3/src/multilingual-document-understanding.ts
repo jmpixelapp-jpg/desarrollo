@@ -8,6 +8,11 @@ import { scanMultilingualModalityCandidates } from "./multilingual-modality-cand
 import { scanMultilingualVerbalFormCandidates } from "./multilingual-verbal-form-candidates.js";
 import { scanMultilingualDialogueAttributionCandidates, type MultilingualDialogueAttributionReport } from "./multilingual-dialogue-attribution-candidates.js";
 import { scanMultilingualPronounReferenceCandidates, type MultilingualPronounReferenceReport } from "./multilingual-pronoun-reference-candidates.js";
+import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative-signal-analysis.js";
+import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
+import { linkNarrativeEventEntities, type NarrativeEventEntityMention, type NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+import { buildNarrativeEventContextGraph, type NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
+import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridgeReport } from "./multilingual-causal-fragment-bridge.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -28,6 +33,11 @@ export interface EventLikeSentenceCandidate {
   readonly sentenceEvidence: TextEvidence;
   readonly verbalCues: readonly TextEvidence[];
   readonly status: "verb-bearing-unit-not-confirmed-event";
+}
+
+export interface MultilingualDocumentUnderstandingOptions {
+  /** Menciones ya identificadas por el productor upstream; no se descubren ni fusionan aquí. */
+  readonly entityMentions?: readonly NarrativeEventEntityMention[];
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -51,6 +61,11 @@ export interface MultilingualDocumentUnderstandingReport {
   }>;
   readonly dialogueAttribution: MultilingualDialogueAttributionReport;
   readonly pronounReferences: MultilingualPronounReferenceReport;
+  readonly narrativeSignals: NarrativeSignalReport;
+  readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
+  readonly eventEntityLinks: NarrativeEventEntityLinkReport;
+  readonly eventContextGraph: NarrativeEventContextGraphReport;
+  readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -191,9 +206,15 @@ function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is Docum
  * to resolve syntax, coreference, character identity, event roles, or meaning.
  */
 export function understandMultilingualDocument(
-  snapshot: DocumentSnapshot
+  snapshot: DocumentSnapshot,
+  options: MultilingualDocumentUnderstandingOptions = {}
 ): MultilingualDocumentUnderstandingReport {
   validateSnapshot(snapshot);
+  if (!options || typeof options !== "object") throw new TypeError("Las opciones de comprensión deben ser un objeto.");
+  const entityMentions = options.entityMentions ?? [];
+  if (!Array.isArray(entityMentions) || entityMentions.length > 10_000) {
+    throw new RangeError("entityMentions debe contener hasta 10.000 menciones upstream.");
+  }
 
   const integrityResult = analyzeMultilingualTextIntegrity({
     ...snapshot,
@@ -212,6 +233,18 @@ export function understandMultilingualDocument(
     sentenceUnits
   });
   const pronounReferences = scanMultilingualPronounReferenceCandidates(snapshot, sentenceUnits);
+  const narrativeSignals = analyzeNarrativeSignals({
+    requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision,
+    snapshot
+  });
+  const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
+  const eventEntityLinks = linkNarrativeEventEntities({ report: narrativeSignals, entityMentions });
+  const eventContextGraph = buildNarrativeEventContextGraph({
+    projectId: snapshot.projectId,
+    temporal: temporalRelations,
+    entityLinks: eventEntityLinks
+  });
+  const causalFragments = bridgeMultilingualCausalFragments(snapshot);
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -260,6 +293,11 @@ export function understandMultilingualDocument(
     dialogues,
     dialogueAttribution,
     pronounReferences,
+    narrativeSignals,
+    temporalRelations,
+    eventEntityLinks,
+    eventContextGraph,
+    causalFragments,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -279,6 +317,9 @@ export function understandMultilingualDocument(
       verbalFormCandidates: verbalForms.candidates.length,
       quotedDialogueCandidates: dialogues.candidates.length,
       pronounReferenceCandidates: pronounReferences.counts.total,
+      temporalRelationCandidates: temporalRelations.relations.length,
+      causalFragmentCandidates: causalFragments.candidates.length,
+      eventEntityLinks: eventEntityLinks.links.length,
       eventLikeSentences: eventLikeSentences.length,
       integrityFindings: integrityResult.data.findings.length
     }),

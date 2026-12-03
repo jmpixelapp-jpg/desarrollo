@@ -48,7 +48,7 @@ test("rejects excessive predicate frame and document inventories",()=>{
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:new Array(20_001)}),/20\.000 marcos/u);
 });
 test("caps aggregate participant annotations before mapping",()=>{
- const s=snapshot("Ana canta.");
+ const s=snap("Ana canta.");
  const annotation=(id,count)=>({annotationId:id,propositionId:id,language:s.language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,9),participants:Array.from({length:count},(_,i)=>({participantId:"p"+i,role:"agent",expressionStatus:"unknown"})),annotationOrigin:"synthetic-test"});
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[annotation("a",50_000),annotation("b",50_001)]}),/100\.000 registros/u);
 });

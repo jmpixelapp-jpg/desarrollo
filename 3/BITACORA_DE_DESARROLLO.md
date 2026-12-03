@@ -1861,3 +1861,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora solo se incluyen candidatos de categoría léxica única y sin marca de posible homógrafo no modal. Las pistas ambiguas siguen visibles en el enlazador para revisión, pero no se elevan a combinaciones de operadores.
 - Se añadió una regresión para `Ana no puede venir` y se ajustaron fixtures de integración a una pista de obligación de categoría única.
 - Pruebas añadidas/actualizadas, no ejecutadas localmente. La exclusión reduce falsos positivos de la auditoría superficial; no resuelve la interpretación contextual ni demuestra comprensión lingüística.
+
+
+## 2026-12-03 — validación de metadatos no confiables en detectores léxicos
+
+- La inspección paralela de los detectores de modalidad y negación encontró validaciones que llamaban `.trim()` antes de comprobar que los identificadores fueran cadenas, y comprobaciones de idioma con `in` que aceptaban nombres heredados de `Object.prototype`.
+- Ambos detectores ahora validan el tipo de `projectId` y `documentId` antes de normalizarlos y comprueban los códigos de idioma con `Object.hasOwn`.
+- Se añadieron regresiones para `null`, símbolos, números, objetos y nombres heredados como `toString`, `constructor` y `__proto__`.
+- Pruebas añadidas, no ejecutadas localmente. La corrección evita excepciones accidentales y códigos de idioma falsamente aceptados en entradas runtime no confiables; no amplía la cobertura lingüística.

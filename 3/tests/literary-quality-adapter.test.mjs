@@ -28,6 +28,7 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "character-consequence-propagation-audit",
     "character-narrative-agency-audit",
     "character-goal-decision-audit",
+    "narrative-context-gap-audit",
     "character-development-audit",
     "narrative-open-thread-findings",
     "editorial-prioritized-report",

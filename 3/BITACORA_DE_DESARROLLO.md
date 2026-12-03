@@ -2073,3 +2073,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - En unidades con varios candidatos, el resultado permanece ambiguo y no se propaga negación ni modalidad al candidato compuesto. Los hallazgos locales de negación y las construcciones modales se conservan por separado para revisión.
 - Se corrigió además la aserción de versión que todavía esperaba 0.4.0 aunque el contrato fuente ya estaba en 0.5.0.
 - Se añadieron regresiones para negación local dentro de unidad multipredicativa y para coexistencia de auxiliar modal con otro predicado. Pruebas añadidas; ejecución pendiente.
+
+### 2026-12-03 — límites y complejidad de los detectores léxicos multilingües
+
+- Los detectores de negación y modalidad recorrían repetidamente prefijos y sufijos completos del documento para obtener el carácter Unicode vecino; además reconstruían los límites de segmento desde cada coincidencia. En documentos con muchas pistas esto podía elevar innecesariamente el coste hacia comportamiento cuadrático.
+- Se sustituyeron las lecturas de vecinos por acceso local compatible con pares sustitutos UTF-16 y se reutiliza una única segmentación ortográfica del documento con búsqueda binaria para recuperar evidencia contextual.
+- Ambos detectores comparten ahora el límite de 2.000.000 unidades UTF-16 aplicado por el segmentador, y sus contratos se versionaron a 0.2.0.
+- Se añadieron pruebas de rechazo de documentos que exceden ese límite. El límite protege memoria y coste de análisis; no representa cobertura semántica. Pruebas añadidas, ejecución pendiente.

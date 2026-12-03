@@ -296,7 +296,7 @@ function firstIllFormedUtf16(text: string): number | null {
   return null;
 }
 function isLetterMarkOrDot(char: string): boolean {
-  return /^[\\p{Letter}\\p{Mark}.]$/u.test(char);
+  return /^[\p{Letter}\p{Mark}.]$/u.test(char);
 }
 function codePointAt(text: string, offset: number): string {
   const value = text.codePointAt(offset);
@@ -311,7 +311,7 @@ function isDecimalPoint(text: string, offset: number): boolean {
   const beforeStart = previousCodePointStart(text, offset);
   const before = text.slice(beforeStart, offset);
   const after = codePointAt(text, offset + 1);
-  return /^\\p{Number}$/u.test(before) && /^\\p{Number}$/u.test(after);
+  return /^\p{Number}$/u.test(before) && /^\p{Number}$/u.test(after);
 }
 function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
   if (selected.abbreviations.length === 0) return null;
@@ -354,7 +354,7 @@ function sentenceBoundaryAllowed(
     if (!selected.closingDelimiters.includes(next)) break;
     nextOffset += next.length;
   }
-  if (nextOffset >= text.length || /^\\p{White_Space}$/u.test(codePointAt(text, nextOffset))) return true;
+  if (nextOffset >= text.length || /^\p{White_Space}$/u.test(codePointAt(text, nextOffset))) return true;
   return selected.sentenceBoundaryWithoutWhitespace;
 }
 

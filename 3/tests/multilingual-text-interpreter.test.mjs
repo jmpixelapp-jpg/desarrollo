@@ -465,11 +465,13 @@ test("links English do-support negation to the infinitive rather than the auxili
  assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"appear");
  assert.equal(r.propositionCandidates[0].polarity,"negative");
 });
-test("abstains when an English auxiliary and lexical predicate create multiple candidates",()=>{
+test("selects the lexical participle candidate rather than duplicating its English perfect auxiliary",()=>{
  const r=interpretMultilingualText(snap("The old station clock had stopped.","en"));
+ assert.equal(r.predicateCandidates.length,1);
+ assert.equal(r.predicateCandidates[0].predicateEvidence.excerpt,"stopped");
  assert.equal(r.propositionCandidates.length,1);
- assert.equal(r.propositionCandidates[0].status,"ambiguous");
- assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+ assert.equal(r.propositionCandidates[0].status,"candidate");
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"stopped");
 });
 
 test("recognizes expanded Portuguese poder/dever inflections as modal candidates without choosing force",()=>{

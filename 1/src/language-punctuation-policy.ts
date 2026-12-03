@@ -19,7 +19,8 @@ export type LanguagePunctuationSignalKind =
   | "clause-separator"
   | "pause-or-abbreviation"
   | "other-punctuation"
-  | "decimal-separator";
+  | "decimal-separator"
+  | "numeric-group-separator";
 
 export interface LanguagePunctuationSignal {
   readonly index: number;
@@ -28,7 +29,7 @@ export interface LanguagePunctuationSignal {
   readonly endUtf16: number;
   readonly kind: LanguagePunctuationSignalKind;
   readonly sentenceBoundaryCandidate: boolean;
-  readonly suppressionReason?: "known-abbreviation" | "decimal-number" | "missing-boundary-spacing";
+  readonly suppressionReason?: "known-abbreviation" | "decimal-number" | "numeric-number-format" | "missing-boundary-spacing";
 }
 export interface LanguagePunctuationAnalysisInput {
   readonly projectId: string;
@@ -86,6 +87,8 @@ export interface LanguagePunctuationPolicy {
   readonly closingDelimiters: readonly string[];
   readonly pauseOrAbbreviation: readonly string[];
   readonly abbreviations: readonly string[];
+  readonly decimalSeparators: readonly string[];
+  readonly groupingSeparators: readonly string[];
   readonly sentenceBoundaryWithoutWhitespace: boolean;
 }
 const COMMON_OPEN = ["(", "[", "{", "«", "“", "‘"];
@@ -124,6 +127,18 @@ const ABBREVIATIONS_BY_BASE: Readonly<Record<string, readonly string[]>> = Objec
   no:["f.eks","bl.a","dr","prof","nr"],
   ta:["டாக்டர்","திரு","திருமதி"]
 });
+const DECIMAL_SEPARATORS_BY_BASE: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  en:["."], zh:[".","．"], es:[","], fr:[","], de:[","], ru:[","], ja:[".","．"],
+  pt:[","], it:[","], ar:["٫"], ko:["."], nl:[","], hi:["."], bn:["."], ur:["٫"],
+  tr:[","], pl:[","], sv:[","], fa:["٫"], id:[","], vi:[","], el:[","], he:["."],
+  uk:[","], ro:[","], cs:[","], th:["."], da:[","], no:[","], ta:["."]
+});
+const GROUPING_SEPARATORS_BY_BASE: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  en:[","], zh:[","], es:["."], fr:[" "," "], de:["."], ru:[" "], ja:[","], pt:["."],
+  it:["."], ar:["٬"], ko:[","], nl:["."], hi:[","], bn:[","], ur:["٬"], tr:["."],
+  pl:[" "], sv:[" "], fa:["٬"], id:["."], vi:["."], el:["."], he:[","], uk:[" "],
+  ro:["."], cs:[" "], th:[","], da:["."], no:[" "], ta:[","]
+});
 const NO_SPACE_SENTENCE_BOUNDARIES = new Set(["zh","ja","th"]);
 
 function policy(
@@ -140,6 +155,8 @@ function policy(
     closingDelimiters: Object.freeze([...(extra.closingDelimiters ?? COMMON_CLOSE)]),
     pauseOrAbbreviation: Object.freeze([...(extra.pauseOrAbbreviation ?? [])]),
     abbreviations: Object.freeze([...(extra.abbreviations ?? ABBREVIATIONS_BY_BASE[baseLanguage] ?? [])]),
+    decimalSeparators: Object.freeze([...(extra.decimalSeparators ?? DECIMAL_SEPARATORS_BY_BASE[baseLanguage] ?? ["."])]),
+    groupingSeparators: Object.freeze([...(extra.groupingSeparators ?? GROUPING_SEPARATORS_BY_BASE[baseLanguage] ?? [","])]),
     sentenceBoundaryWithoutWhitespace: extra.sentenceBoundaryWithoutWhitespace ?? NO_SPACE_SENTENCE_BOUNDARIES.has(baseLanguage)
   });
 }
@@ -257,12 +274,14 @@ const PUNCTUATION = /\p{Punctuation}/u;
 const LIMITATIONS = Object.freeze([
   "Las clases son reglas candidatas internas del proyecto; requieren revisión por idioma y variante.",
   "Una señal de terminación es evidencia de puntuación, no una decisión completa de límite de oración.",
+  "Los separadores numéricos se clasifican como candidatos por locale y contexto de dígitos; no se analiza el valor ni su semántica.",
   "No se reescribe, normaliza, inserta ni elimina ningún signo del texto original.",
   "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua."
 ]);
 const KINDS: readonly LanguagePunctuationSignalKind[] = Object.freeze([
   "sentence-terminal", "question-mark", "exclamation-mark", "opening-delimiter",
-  "closing-delimiter", "clause-separator", "pause-or-abbreviation", "other-punctuation", "decimal-separator"
+  "closing-delimiter", "clause-separator", "pause-or-abbreviation", "other-punctuation",
+  "decimal-separator", "numeric-group-separator"
 ]);
 
 const isInteger = (value: unknown): value is number =>
@@ -306,12 +325,20 @@ function previousCodePointStart(text: string, end: number): number {
   const last = text.charCodeAt(end - 1);
   return last >= 0xdc00 && last <= 0xdfff && end > 1 ? end - 2 : end - 1;
 }
-function isDecimalPoint(text: string, offset: number): boolean {
+function isBetweenNumbers(text: string, offset: number): boolean {
   if (offset <= 0 || offset + 1 >= text.length) return false;
   const beforeStart = previousCodePointStart(text, offset);
   const before = text.slice(beforeStart, offset);
   const after = codePointAt(text, offset + 1);
   return /^\p{Number}$/u.test(before) && /^\p{Number}$/u.test(after);
+}
+function isDecimalPoint(text: string, offset: number, selected: LanguagePunctuationPolicy): boolean {
+  const char = codePointAt(text, offset);
+  return selected.decimalSeparators.includes(char) && isBetweenNumbers(text, offset);
+}
+function isGroupingSeparator(text: string, offset: number, selected: LanguagePunctuationPolicy): boolean {
+  const char = codePointAt(text, offset);
+  return selected.groupingSeparators.includes(char) && isBetweenNumbers(text, offset);
 }
 function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
   if (selected.abbreviations.length === 0) return null;
@@ -331,7 +358,8 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
   return selected.abbreviations.includes(token) ? token : null;
 }
 function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
-  if (char === "." && isDecimalPoint(text, offset)) return "decimal-separator";
+  if (isDecimalPoint(text, offset, selected)) return "decimal-separator";
+  if (isGroupingSeparator(text, offset, selected)) return "numeric-group-separator";
   if (char === "." && abbreviationAt(text, offset, selected) !== null) return "pause-or-abbreviation";
   if (selected.questionMarks.includes(char)) return "question-mark";
   if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
@@ -403,6 +431,8 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
         suppressionReason = "known-abbreviation";
       } else if (kind === "decimal-separator") {
         suppressionReason = "decimal-number";
+      } else if (kind === "numeric-group-separator") {
+        suppressionReason = "numeric-number-format";
       }
       const signal = Object.freeze({
         index: signals.length,

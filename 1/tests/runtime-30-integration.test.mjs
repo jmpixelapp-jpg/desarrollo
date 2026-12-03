@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   buildCanonicalTextDocumentModel,
   LANGUAGE_CATALOG,
@@ -7,6 +10,8 @@ import {
   segmentCanonicalDocumentLanguage,
   segmentTextDocument
 } from "../dist/index.js";
+
+const TEST_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 
 const samples = [
   { tag: "en", name: "inglés", text: "The brass compass rests beside a folded map.", scripts: ["Latn"], direction: "ltr" },
@@ -342,6 +347,80 @@ test("RUNTIME-30 integrado: conserva y audita controles bidi en texto mixto RTL/
   assert.equal(unbalancedProfile.direction.controlAudit.unclosedIsolateCount, 1);
   assert.equal(unbalancedProfile.direction.controlAudit.issues[0].startUtf16, unbalancedText.indexOf("\u2067"));
   assert.equal(unbalancedProfile.source.endUtf16, unbalancedText.length);
+});
+
+test("RUNTIME-97 integrado: ejecuta muestras propias de palabra y oración para cada tag regional", async () => {
+  const draftFiles = [
+    {
+      granularity: "word",
+      path: "../data/own-language-packs/drafts/word-segmentation-97-v0.1.0/samples.jsonl"
+    },
+    {
+      granularity: "sentence",
+      path: "../data/own-language-packs/drafts/sentence-segmentation-97-v0.1.0/samples.jsonl"
+    }
+  ];
+  const expectedTags = new Set(LANGUAGE_CATALOG.flatMap(entry => [entry.tag, ...entry.variants]));
+  let totalRows = 0;
+  const rowsPerTag = new Map();
+
+  for (const draft of draftFiles) {
+    const content = await readFile(resolve(TEST_DIRECTORY, draft.path), "utf8");
+    const rows = content.trimEnd().split(/\r?\n/u).map(line => JSON.parse(line));
+    assert.equal(rows.length, 194, draft.granularity + ": cantidad de muestras del registro");
+
+    for (const row of rows) {
+      const tag = row.variantTag;
+      assert.ok(expectedTags.has(tag), draft.granularity + ": tag explícito admitido " + tag);
+      assert.equal(row.languageTag, tag, draft.granularity + ": tag de muestra coincide");
+      assert.equal(row.goldStatus, "not-gold", draft.granularity + ": no promover borradores a gold");
+      assert.equal(row.empiricalCorpusStatus, "not-empirical-corpus", draft.granularity + ": no declarar corpus empírico");
+      assert.equal(row.packageIntegration, false, draft.granularity + ": borrador no integrado");
+      assert.equal(typeof row.text, "string", draft.granularity + ": texto presente");
+      assert.ok(row.text.length > 0, draft.granularity + ": texto no vacío");
+      rowsPerTag.set(tag, (rowsPerTag.get(tag) ?? 0) + 1);
+      totalRows++;
+
+      const document = buildCanonicalDocument({ tag, text: row.text });
+      for (const granularity of ["word", "sentence"]) {
+        const result = segmentCanonicalDocumentLanguage({
+          document,
+          granularity,
+          languageTag: tag
+        });
+        assert.equal(result.status, "complete", tag + ": " + draft.granularity + " → " + granularity);
+        assert.equal(result.coverage.terminalTextBlocks, 1, tag + ": bloque terminal");
+        assert.equal(result.coverage.processedBlocks, 1, tag + ": bloque procesado");
+        assert.equal(result.coverage.omittedBlocks, 0, tag + ": sin bloques omitidos");
+        assert.equal(result.coverage.uncoveredTextUnitsUtf16, 0, tag + ": sin huecos UTF-16");
+        assert.equal(result.coverage.structuralCoverageComplete, true, tag + ": cobertura íntegra");
+        assert.equal(result.segments.map(segment => segment.text).join(""), row.text,
+          tag + ": reconstrucción literal de " + granularity);
+        assert.equal(result.blocks.length, 1, tag + ": un bloque de idioma");
+        assert.equal(result.blocks[0].locales.length, 1, tag + ": locale único");
+        assert.equal(result.blocks[0].locales[0].requestedTag, tag, tag + ": locale solicitado");
+        assert.equal(result.blocks[0].locales[0].resolvedTag, tag, tag + ": locale resuelto");
+        assert.equal(result.blocks[0].locales[0].resolution, "exact", tag + ": sin fallback");
+
+        let expectedStart = 0;
+        for (const segment of result.segments) {
+          assert.equal(segment.startUtf16, expectedStart, tag + ": offset contiguo " + granularity);
+          assert.equal(segment.endUtf16, segment.startUtf16 + segment.text.length, tag + ": ancho UTF-16");
+          assert.equal(segment.text, row.text.slice(segment.startUtf16, segment.endUtf16),
+            tag + ": tramo literal " + granularity);
+          expectedStart = segment.endUtf16;
+        }
+        assert.equal(expectedStart, row.text.length, tag + ": cobertura final");
+      }
+    }
+  }
+
+  assert.equal(totalRows, 388, "194 muestras de palabra + 194 de oración");
+  assert.equal(rowsPerTag.size, 97, "todos los tags tienen muestras regionales");
+  for (const tag of expectedTags) {
+    assert.equal(rowsPerTag.get(tag), 4, tag + ": dos muestras en cada familia");
+  }
+  assert.equal(LANGUAGE_CATALOG.length, 30);
 });
 
 test("RUNTIME-30 integrado: ejecuta los 97 tags catalogados sin fallback silencioso", () => {

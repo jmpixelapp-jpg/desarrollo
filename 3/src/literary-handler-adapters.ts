@@ -1190,7 +1190,9 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   const objectEventBatch = request.options?.narrativeObjectEventBatch;
   if (objectEventBatch !== undefined) {
     upstreamObjectEvents = auditNarrativeObjectEventBatch({
-      requestId: request.requestId,
+      requestId: typeof request.requestId === "string" && request.requestId.trim()
+        ? request.requestId + ":" + document.documentId
+        : "document-understanding:" + document.projectId + ":" + document.documentId + ":" + document.revision,
       snapshot: document,
       batch: objectEventBatch as NarrativeObjectEventBatchEnvelope
     });

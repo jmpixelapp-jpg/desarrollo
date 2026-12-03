@@ -315,3 +315,12 @@ Estos cambios no descargaron ni persistieron un nuevo corpus Common Voice/Tatoeb
 ### Alcance
 
 No se descargaron paquetes Common Voice ni se cambió el contador de datos reales importados. La mejora valida la integridad del catálogo local y la política de locales exactos; no elimina la necesidad de descargar/importar los TSV oficiales CC0 en la carpeta privada del propietario.
+
+## Extensión de la allowlist al importador individual — 2026-12-03
+
+- La misma defensa de locale exacto se aplicó a `importCommonVoice`, no solo a la vía batch: se verifica que el locale del paquete siga siendo igual a su propio código base y al idioma solicitado antes de leer/procesar la transcripción.
+- Se añadió una regresión que altera en memoria la fila Tamil a `ta-IN`, intenta importar un TSV sintético con ese locale y comprueba que la operación falla antes de crear el archivo JSONL.
+- Implementación individual: `4d72c3f1eddb3dc6a0da8856104143b2595f748f`.
+- Regresión individual y fixture TSV: `c080761631513dc33e94d1e1d9119d32307e75ad`, `63188729c63f36439b28df994b002f34fca5d48b`.
+- Common Voice [#47072448699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448699): **37/37 PASS**, lector **7/7 PASS**, 0 fallos. Los logs muestran PASS de las nuevas pruebas batch e individual sobre catálogos regionales alterados.
+- La validación independiente de typecheck, suite completa de Área 1 e integración cruzada para el último commit queda reflejada en sus propios workflows; no se infiere a partir de la suite Common Voice.

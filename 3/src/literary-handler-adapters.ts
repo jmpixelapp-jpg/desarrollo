@@ -1996,7 +1996,7 @@ const narrativeContextGapAuditHandler: LiteraryOperationHandler = (request, cont
     auditId: ("narrative-context:" + request.requestId).slice(0, 160),
     snapshot: document, report
   });
-  const partial = report.excludedAmbiguousDependencies > 0 || adapted.status === "partial";
+  const partial = report.excludedAmbiguousDependencies > 0 || adapted.skippedSignalCount > 0;
   const data = Object.freeze({
     status: partial ? "partial" as const : "complete" as const,
     report, findings: adapted.findings,

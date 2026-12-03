@@ -16,6 +16,12 @@ import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridg
 import { proposeNarrativeDialogueSpeakers, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates, type NarrativeDialogueReferenceContextReport } from "./narrative-dialogue-reference-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import { buildMultilingualDocumentInterpretationLedger, type MultilingualDocumentInterpretationLedger } from "./multilingual-document-interpretation-ledger.js";
+import type { MultilingualClauseGraphReport } from "./multilingual-clause-graph-audit.js";
+import type { PropositionEntityBridgeReport } from "./multilingual-proposition-entity-bridge.js";
+import type { MultilingualPropositionFrameIntegrationReport } from "./multilingual-proposition-frame-integration.js";
+import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
+import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -38,9 +44,18 @@ export interface EventLikeSentenceCandidate {
   readonly status: "verb-bearing-unit-not-confirmed-event";
 }
 
+export interface MultilingualDocumentSemanticAnnotations {
+  readonly clauseGraph: MultilingualClauseGraphReport;
+  readonly entities: PropositionEntityBridgeReport;
+  readonly propositionFrames: MultilingualPropositionFrameIntegrationReport;
+  readonly eventParticipants: MultilingualEventParticipantBridgeReport;
+  readonly concordance: MultilingualEventFrameConcordanceReport;
+}
+
 export interface MultilingualDocumentUnderstandingOptions {
   readonly entityMentions?: readonly NarrativeEventEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
+  readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -71,6 +86,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
+  readonly interpretationLedger?: MultilingualDocumentInterpretationLedger;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -98,6 +114,14 @@ export interface MultilingualDocumentUnderstandingReport {
     eventEntityLinks: number;
     dialogueSpeakerCandidates: number;
     dialoguePronounContextMatches: number;
+    annotatedPropositions: number;
+    annotatedEntityMentions: number;
+    annotatedEntities: number;
+    annotatedEventParticipants: number;
+    annotatedParticipantConcordances: number;
+    annotatedOperatorPairs: number;
+    fullyAnnotatedPropositions: number;
+    propositionsWithMissingChannels: number;
     unresolvedTemporalCues: number;
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
@@ -269,6 +293,18 @@ export function understandMultilingualDocument(
   const dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
     snapshot, references: pronounAntecedents, speakerReport: dialogueSpeakers
   });
+  // A ledger is composed only when all five upstream reports are explicitly supplied.
+  // Its builder validates every report and evidence span against this exact snapshot.
+  const interpretationLedger = options.semanticAnnotations
+    ? buildMultilingualDocumentInterpretationLedger({
+        snapshot,
+        clauseGraph: options.semanticAnnotations.clauseGraph,
+        entities: options.semanticAnnotations.entities,
+        propositionFrames: options.semanticAnnotations.propositionFrames,
+        eventParticipants: options.semanticAnnotations.eventParticipants,
+        concordance: options.semanticAnnotations.concordance
+      })
+    : undefined;
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -324,6 +360,7 @@ export function understandMultilingualDocument(
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
+    ...(interpretationLedger ? { interpretationLedger } : {}),
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -351,6 +388,14 @@ export function understandMultilingualDocument(
       eventEntityLinks: eventEntityLinks.links.length,
       dialogueSpeakerCandidates: dialogueSpeakers.candidateCount,
       dialoguePronounContextMatches: dialogueReferenceContext.matchedReferenceCount,
+      annotatedPropositions: interpretationLedger?.counts.propositions ?? 0,
+      annotatedEntityMentions: interpretationLedger?.counts.entityMentions ?? 0,
+      annotatedEntities: interpretationLedger?.counts.entities ?? 0,
+      annotatedEventParticipants: interpretationLedger?.counts.eventParticipants ?? 0,
+      annotatedParticipantConcordances: interpretationLedger?.counts.participantConcordances ?? 0,
+      annotatedOperatorPairs: interpretationLedger?.counts.operatorPairs ?? 0,
+      fullyAnnotatedPropositions: interpretationLedger?.coverage.fullyAnnotatedPropositions ?? 0,
+      propositionsWithMissingChannels: interpretationLedger?.coverage.propositionsWithMissingChannels ?? 0,
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,
@@ -371,6 +416,8 @@ export function understandMultilingualDocument(
       "El grafo contextual integra temporalidad y coapariciones sin resolver correferencia, identidad, causalidad real ni coherencia de trama.",
       "La atribución de hablantes usa coaparición, orden lineal y señales de habla; cada hablante permanece como candidato no confirmado.",
       "La concordancia entre hablante y antecedentes pronominales solo aporta contexto; no resuelve correferencia, destinatario ni identidad de personaje.",
+      "El interpretationLedger solo compone los cinco informes semánticos upstream cuando se suministran explícitamente y superan validación de snapshot, spans y contadores; no predice anotaciones.",
+      "La cobertura del ledger informa proposiciones con anotaciones completas o canales pendientes; los huecos permanecen vacíos y no son fallos de extracción ni evidencia de ausencia semántica.",
       "Los marcos narrativos y candidatos de evento de narrativeSignals son indicios léxicos; no confirman hechos, agentes, cronología ni causalidad.",
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",

@@ -1907,3 +1907,16 @@ test("character-goal-decision-audit requires and dispatches explicit complete an
   assert.equal(result.data.status, "complete");
   assert.deepEqual(result.data.findings, []);
 });
+
+
+test("narrative-context-gap-audit dispatches an explicit dependency set", async () => {
+  const document = snapshot({ text: "La puerta se abre." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-context-gap-audit", options: { dependencies: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});

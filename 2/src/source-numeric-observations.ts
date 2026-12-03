@@ -22,7 +22,7 @@ export interface SourceNumericCandidate {
 export interface SourceNumericObservationOptions { readonly maxCandidates?: number; }
 export interface SourceNumericObservationResult {
   readonly extractor: "narrative-intelligence/source-numeric-observations";
-  readonly version: "0.2.0";
+  readonly version: "0.2.1";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -65,7 +65,7 @@ const DIGIT_RANGES: readonly DigitRange[] = Object.freeze([
   { system: "thai", start: 0x0e50, end: 0x0e59 },
   { system: "fullwidth", start: 0xff10, end: 0xff19 }
 ]);
-/** Numeral characters used by Chinese and Japanese writing; no value conversion. */
+/** Numeral characters used by Chinese, Japanese and Korean Hanja writing; no value conversion. */
 const CJK_IDEOGRAPHIC_NUMERALS: ReadonlySet<number> = new Set([
   0x3007, // 〇
   ...Array.from("零一二三四五六七八九十百千万億兆两兩廿卅卌皕壹贰貳叁參三肆伍陸柒捌玖拾佰仟萬亿弐", ch => ch.codePointAt(0)!),
@@ -76,7 +76,7 @@ const NUMERIC_SEPARATORS: ReadonlySet<number> = new Set([
   0x002c, 0x002e, 0x002d, 0x002f, 0x003a, 0x066b, 0x066c, 0x00a0, 0x2009, 0x202f
 ]);
 
-export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.2.0" as const;
+export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.2.1" as const;
 export const DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES = 100_000;
 export const MAX_SOURCE_NUMERIC_CANDIDATES = 250_000;
 export const MAX_SOURCE_NUMERIC_TEXT_UNITS = 2_000_000;
@@ -123,7 +123,7 @@ function readNumericSymbolAt(text:string,offset:number,language:NarrativeLanguag
   const codePoint=text.codePointAt(offset);if(codePoint===undefined)return null;
   for(const range of DIGIT_RANGES)if(codePoint>=range.start&&codePoint<=range.end)
     return {width:codePointWidth(codePoint),system:range.system,kind:"decimal-digit"};
-  if((language==="zh"||language==="ja")&&CJK_IDEOGRAPHIC_NUMERALS.has(codePoint))
+  if((language==="zh"||language==="ja"||language==="ko")&&CJK_IDEOGRAPHIC_NUMERALS.has(codePoint))
     return {width:codePointWidth(codePoint),system:"cjk-ideographic",kind:"ideographic-numeral"};
   return null;
 }
@@ -183,7 +183,7 @@ export function observeNarrativeNumericSequences(
   const warnings=[
     "Las secuencias son candidatos literales; no se interpretan como fechas, horas, importes, cantidades, edades, medidas ni valores.",
     "Los dígitos decimales cubren ocho bloques explícitos, no toda la categoría Unicode Nd.",
-    "Para chino y japonés se reconocen símbolos numéricos ideográficos como secuencias candidatas; no se convierten a valores ni se desambiguan lexicalmente.",
+    "Para chino, japonés y coreano (Hanja) se reconocen símbolos numéricos ideográficos como secuencias candidatas; no se convierten a valores ni se desambiguan lexicalmente.",
     "Los separadores solo se conservan cuando quedan entre dos símbolos numéricos reconocidos; no se añaden signos iniciales ni finales."
   ];
   if(candidates.some(item=>item.mixedDigitSystems))

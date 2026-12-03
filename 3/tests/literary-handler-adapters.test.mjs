@@ -1158,7 +1158,7 @@ test("multilingual-document-understanding-batch rejects mismatched chapter order
   const mismatch = await createLiteraryOperationExecutor().execute(
     request({operation:"multilingual-document-understanding-batch",documentIds:["chapter-b","chapter-a"]}),
     createSnapshotLiteraryHandlerRegistry(),
-    {documentProvider:providerFor(documents)}
+    {documentProvider:() => documents}
   );
   assert.equal(mismatch.status,"failed");
   assert.match(mismatch.error.message,/exactamente al documentId solicitado/u);

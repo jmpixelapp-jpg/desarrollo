@@ -45,9 +45,9 @@ test("acumula frecuencias por forma en memoria y hashea una sola clave por n-gra
 
   const model = finalizeCharacterNgramModel(accumulator, { manifestSha256 });
   const profile = model.languages[0];
-  const unigramKey = createHash("sha256").update("1\\u0000a", "utf8").digest("hex");
-  const bigramKey = createHash("sha256").update("2\\u0000aa", "utf8").digest("hex");
-  const trigramKey = createHash("sha256").update("3\\u0000aaa", "utf8").digest("hex");
+  const unigramKey = createHash("sha256").update("1" + String.fromCharCode(0) + "a", "utf8").digest("hex");
+  const bigramKey = createHash("sha256").update("2" + String.fromCharCode(0) + "aa", "utf8").digest("hex");
+  const trigramKey = createHash("sha256").update("3" + String.fromCharCode(0) + "aaa", "utf8").digest("hex");
 
   assert.equal(profile.orders["1"].countsBySha256[unigramKey], 5);
   assert.equal(profile.orders["2"].countsBySha256[bigramKey], 3);

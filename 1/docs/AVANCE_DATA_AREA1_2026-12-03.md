@@ -89,3 +89,10 @@ Cambios implementados en el commit de este corte:
 - Nuevas regresiones: 2.400 filas Common Voice en modo spool, conteo de bytes del paquete comprimido, y callbacks Tatoeba fallidos en los tres eventos de progreso.
 
 La validación de este commit debe volver a ejecutar type-check/build, suites de Área 1 y la integración cruzada. El workflow live de Tatoeba con límite de 4.000 por idioma se reactiva para este corte y su resultado debe observarse antes de actualizar los totales adquiridos.
+
+
+## DATA-164 — cobertura candidata HPLT v3 para no/sv/zh — 2026-12-03
+
+El catálogo Common Voice 27.0 mantiene las bases `no`, `sv` y `zh` sin coincidencia exacta. Se registraron cinco opciones HPLT v3 metadata-only: `nob_Latn`, `nno_Latn`, `swe_Latn`, `cmn_Hans` y `cmn_Hant`. Noruego Bokmål/Nynorsk y chino simplificado/tradicional permanecen separados y requieren mapeo explícito; no se fusionan automáticamente en sus códigos base.
+
+La tabla de tamaños, documentos y tokens está en [DATA-164](DATA_164_HPLT_V3_NO_SV_ZH_SOURCE_CANDIDATES.md). Todas las entradas permanecen bloqueadas por derechos del texto fuente, PII, robots/takedown y revisión de correspondencia lingüística. La CC0 indicada por HPLT aplica al empaquetado, no concede por sí sola derechos sobre los textos web extraídos. No se descargó ni importó contenido; las cifras no se cuentan como corpus propio o entrenable.

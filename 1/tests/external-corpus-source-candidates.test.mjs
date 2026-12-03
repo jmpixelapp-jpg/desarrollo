@@ -13,7 +13,7 @@ test("los candidatos de fuentes externas permanecen separados de los corpus apro
   assert.equal(registry.schemaVersion, "external-corpus-candidate-review/1.0.0");
   assert.equal(registry.purpose, "training-only");
   assert.equal(registry.status, "candidate-metadata-only-no-acquisition");
-  assert.equal(registry.candidates.length, 10);
+  assert.equal(registry.candidates.length, 15);
 
   const ids = registry.candidates.map((candidate) => candidate.candidateId);
   assert.equal(new Set(ids).size, ids.length);
@@ -88,4 +88,46 @@ test("HPLT v3 registra Tamil y Urdu como candidatos bloqueados por derechos del 
     assert.match(candidate.status, /^blocked-/u);
     assert.ok(candidate.languageMapUrl.startsWith("https://data.hplt-project.org/three/"));
   }
+});
+
+
+test("HPLT v3 amplía los idiomas sin paquete Common Voice exacto y mantiene variedades/scripts separados", async () => {
+  const { candidates } = await loadCandidates();
+  const hplt = candidates.filter((candidate) => [
+    "hplt-v3-no-bokmal",
+    "hplt-v3-no-nynorsk",
+    "hplt-v3-sv",
+    "hplt-v3-zh-hans",
+    "hplt-v3-zh-hant"
+  ].includes(candidate.candidateId));
+  assert.equal(hplt.length, 5);
+  const byId = new Map(hplt.map((candidate) => [candidate.candidateId, candidate]));
+
+  const checks = [
+    ["hplt-v3-no-bokmal", "nob_Latn", 75045286971, 36487123, 51155082868],
+    ["hplt-v3-no-nynorsk", "nno_Latn", 2240496096, 1509659, 1587730934],
+    ["hplt-v3-sv", "swe_Latn", 168795124727, 97717372, 111783273471],
+    ["hplt-v3-zh-hans", "cmn_Hans", 5402586694656, 2213652648, 2972084260448],
+    ["hplt-v3-zh-hant", "cmn_Hant", 245606215268, 113442082, 147201685060]
+  ];
+
+  for (const [id, locale, bytes, documents, tokens] of checks) {
+    const candidate = byId.get(id);
+    assert.ok(candidate, id);
+    assert.equal(candidate.sourceLocale, locale);
+    assert.equal(candidate.sortedArchiveBytes, bytes);
+    assert.equal(candidate.documents, documents);
+    assert.equal(candidate.tokens, tokens);
+    assert.equal(candidate.packageLicense, "CC0-1.0 packaging only");
+    assert.match(candidate.underlyingTextRights, /not granted or warranted/iu);
+    assert.match(candidate.status, /^blocked-/u);
+    assert.equal(candidate.url, "https://hplt-project.org/datasets/v3.0");
+    assert.ok(candidate.languageMapUrl.startsWith("https://data.hplt-project.org/three/sorted/"));
+  }
+
+  assert.notEqual(byId.get("hplt-v3-no-bokmal").sourceLocale, byId.get("hplt-v3-no-nynorsk").sourceLocale);
+  assert.notEqual(byId.get("hplt-v3-zh-hans").sourceLocale, byId.get("hplt-v3-zh-hant").sourceLocale);
+  assert.match(byId.get("hplt-v3-no-nynorsk").matchType, /explicit-variant-mapping/u);
+  assert.match(byId.get("hplt-v3-zh-hans").matchType, /script-mapping/u);
+  assert.match(byId.get("hplt-v3-zh-hant").matchType, /script-mapping/u);
 });

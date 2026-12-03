@@ -8,7 +8,8 @@
     "Do not download or train on HPLT web texts until source-level rights, permitted use, robots/crawl conditions, privacy and takedown status can be filtered and audited.",
     "Do not treat large package size or word count as usable/approved text volume.",
     "Do not put corpus archives, extracts, manifests containing private data, or derived training data in Git.",
-    "HPLT v3.0 is a newer candidate for Tamil and Urdu than v2.0, but its CC0 grant covers packaging only; it does not establish rights to the source texts. Keep both target-language candidates blocked until source-level rights and privacy filters are demonstrated."
+    "HPLT v3.0 is a newer candidate for Tamil and Urdu than v2.0, but its CC0 grant covers packaging only; it does not establish rights to the source texts. Keep both target-language candidates blocked until source-level rights and privacy filters are demonstrated.",
+    "HPLT v3 Norwegian Bokmål, Norwegian Nynorsk, Swedish and separate simplified/traditional Mandarin packages are candidate metadata only; never merge language varieties or script-specific datasets into a base-language package without an explicit reviewed mapping."
   ],
   "candidates": [
     {
@@ -233,6 +234,151 @@
         "HPLT v3.0 is preferable to the superseded v2.0 package for this source candidate.",
         "Reported archive volume and token counts are provider metadata, not records approved or acquired by this project.",
         "Only source documents with defensible rights and privacy screening may proceed to a separate importer."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-no-bokmal",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "no",
+      "sourceLocale": "nob_Latn",
+      "language": "Norwegian Bokmål",
+      "matchType": "candidate-for-registered-norwegian-bokmal-target",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "files": 7,
+      "sortedArchiveBytes": 75045286971,
+      "documents": 36487123,
+      "tokens": 51155082868,
+      "characters": 172131653439,
+      "segments": 888906412,
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/nob_Latn.map",
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "status": "blocked-until-source-rights-pii-robots-and-takedown-audit",
+      "notes": [
+        "Project code 'no' is registered as Norwegian Bokmål for the existing base-language workflow.",
+        "Provider metadata is a candidate inventory only; no shards or text have been downloaded or approved."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-no-nynorsk",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "no",
+      "sourceLocale": "nno_Latn",
+      "language": "Norwegian Nynorsk",
+      "matchType": "regional-or-specific-language-candidate-requires-explicit-variant-mapping",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "files": 6,
+      "sortedArchiveBytes": 2240496096,
+      "documents": 1509659,
+      "tokens": 1587730934,
+      "characters": 4925422943,
+      "segments": 31937133,
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/nno_Latn.map",
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "status": "blocked-until-source-rights-and-no-variant-mapping-review",
+      "notes": [
+        "Nynorsk is kept distinct from the registered Bokmål target; it is not merged into the 'no' base corpus.",
+        "Variant mapping and separate-profile policy require review before it can be counted."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-sv",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "sv",
+      "sourceLocale": "swe_Latn",
+      "language": "Swedish",
+      "matchType": "candidate-for-base-language-with-source-locale-script",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "files": 10,
+      "sortedArchiveBytes": 168795124727,
+      "documents": 97717372,
+      "tokens": 111783273471,
+      "characters": 375114931759,
+      "segments": 2478171005,
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/swe_Latn.map",
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "status": "blocked-until-source-rights-pii-robots-and-takedown-audit",
+      "notes": [
+        "Provider metadata matches Swedish (swe) in Latin script but does not establish underlying web-text reuse rights.",
+        "The Common Voice sv-SE regional candidate is not treated as a base-locale match."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-zh-hans",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "zh",
+      "sourceLocale": "cmn_Hans",
+      "language": "Mandarin Chinese (Simplified script)",
+      "matchType": "script-specific-candidate-requires-explicit-target-script-mapping",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "files": 91,
+      "sortedArchiveBytes": 5402586694656,
+      "documents": 2213652648,
+      "tokens": 2972084260448,
+      "characters": 4138053059105,
+      "segments": 60285124479,
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/cmn_Hans.map",
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "status": "blocked-until-source-rights-pii-robots-and-chinese-script-mapping-review",
+      "notes": [
+        "Mandarin Chinese in simplified script is kept separate from the traditional-script candidate.",
+        "The 5.4 TB provider package is not a practical default download and is not an approved training volume."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-zh-hant",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "zh",
+      "sourceLocale": "cmn_Hant",
+      "language": "Mandarin Chinese (Traditional script)",
+      "matchType": "script-specific-candidate-requires-explicit-target-script-mapping",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "files": 9,
+      "sortedArchiveBytes": 245606215268,
+      "documents": 113442082,
+      "tokens": 147201685060,
+      "characters": 195323431175,
+      "segments": 2370192675,
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/cmn_Hant.map",
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "status": "blocked-until-source-rights-pii-robots-and-chinese-script-mapping-review",
+      "notes": [
+        "Mandarin Chinese in traditional script is kept separate from the simplified-script candidate.",
+        "It is not automatically mapped to zh-HK or zh-TW; regional assignment requires separate evidence."
       ]
     }
   ]

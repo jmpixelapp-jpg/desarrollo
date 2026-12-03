@@ -114,7 +114,7 @@ test("bounds contextual excerpts while preserving exact candidate evidence",()=>
 });
 
 test("bounds context at real sentence and line boundaries and trims Unicode whitespace",()=>{
- const snapshot=snap("en","   She is ready.   \\nThey are here.   ");
+ const snapshot=snap("en","   She is ready.   \nThey are here.   ");
  const report=scanMultilingualVerbalFormCandidates(snapshot);
  const is=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="is");
  const are=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are");

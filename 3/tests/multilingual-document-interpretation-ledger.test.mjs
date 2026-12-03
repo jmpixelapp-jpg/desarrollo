@@ -211,3 +211,15 @@ test("rejects graph roots and subsets that reference absent propositions",()=>{
  const x=input();x.clauseGraph.roots=["missing"];x.clauseGraph.counts.roots=1;
  assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/referirse a proposiciones existentes/u);
 });
+
+
+test("rejects annotation evidence that splits a UTF-16 surrogate pair",()=>{
+ const context={...base,start:0,end:4,excerpt:"A😀B"};
+ const queue={projectId:"p",documentId:"d",revision:1,tasks:[{taskId:"emoji-task",propositionId:"prop-emoji",channel:"entity-mentions",evidence:context,status:"annotation-needed",reason:"channel-not-present-in-source-reports"}]};
+ for(const [start,end,excerpt] of [[1,2,"\uD83D"],[2,3,"\uDE00"]]){
+  assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[{taskId:"emoji-task",annotationId:"bad-"+start,annotatorReference:"reviewer-a",evidence:{...base,start,end,excerpt}}]),/no coincide exactamente/);
+ }
+ const valid=reconcileMultilingualAnnotationSubmissions(queue,[{taskId:"emoji-task",annotationId:"valid-emoji",annotatorReference:"reviewer-a",evidence:{...base,start:1,end:3,excerpt:"😀"}}]);
+ assert.equal(valid.counts.submissions,1);
+ assert.equal(valid.tasks[0].status,"evidence-submitted-awaiting-review");
+});

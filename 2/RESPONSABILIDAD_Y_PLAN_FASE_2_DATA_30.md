@@ -1,3 +1,11 @@
+## DATA-130 — matriz de fuentes externas integrada (3 de diciembre de 2026)
+
+- PR #205 fusionada; commit `8fc8ec35246570558665da8659be1ba37b9eb7c3`.
+- Informe `sourceCoverageMatrix`: 30 idiomas base + 97 tags exactos, con fuente y estado separados para Tatoeba, Common Voice y PleIAs.
+- Anti-inferencia: Tatoeba no provee conteos regionales; Common Voice distingue página/listado/importación; PleIAs requiere recibo privado por tag; candidatos descartados por versión no cuentan como cobertura.
+- CI Área 2→3 #47205392116 y transversal #47205392139, ambas `success`.
+- Se mantiene `all30LanguageExternalCoverage=false` y `all97TargetTagExternalCoverage=false` hasta que los recibos reales acrediten cobertura.
+
 ## DATA-129 — snapshot completo de adquisición por tag (3 de diciembre de 2026)
 
 - PR #191 fusionada; commit `9bcd77eba2e78d8146799ddce639e5029ef5a186`.

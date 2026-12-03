@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -146,6 +146,41 @@ test("rechaza un destino Tatoeba externo cuyo symlink físico apunta a carpetas 
   }
 });
 
+test("atomicWrite no sigue un symlink temporal preexistente ni modifica su destino", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-temp-symlink-"));
+  const sentinelPath = path.join(directory, "sentinel.txt");
+  const temporaryStatePath = path.join(
+    directory,
+    "tatoeba-resume-state.json.tmp-" + process.pid
+  );
+  try {
+    await writeFile(sentinelPath, "do-not-overwrite", "utf8");
+    await symlink(sentinelPath, temporaryStatePath, "file");
+    const options = parseOptions([
+      "--languages=ta",
+      "--max-per-language=1",
+      "--output-dir=" + directory
+    ]);
+    await assert.rejects(
+      runAcquisition(options, {
+        fetchImpl: async () => {
+          throw new Error("La adquisición no debe llegar a la red si falla la creación exclusiva del temporal.");
+        }
+      }),
+      (error) => error?.code === "EEXIST"
+    );
+    assert.equal(await readFile(sentinelPath, "utf8"), "do-not-overwrite");
+    assert.equal((await stat(temporaryStatePath)).isSymbolicLink(), true);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("rechaza elementos vacíos en una selección explícita de idiomas", () => {
   assert.throws(
     () => parseOptions(["--languages=ta,,ur"]),
@@ -224,6 +259,12 @@ test("adquiere solo los idiomas seleccionados Tamil y Urdu y no crea archivos pa
       "tatoeba-ta-2026-12-03.training.jsonl",
       "tatoeba-ur-2026-12-03.training.jsonl"
     ]);
+    if (process.platform !== "win32") {
+      const outputInfo = await stat(path.join(directory, files[0]));
+      assert.equal(outputInfo.mode & 0o777, 0o600, "los archivos de corpus deben ser legibles solo por el propietario");
+      const summaryInfo = await stat(path.join(directory, "tatoeba-2026-12-03.summary.json"));
+      assert.equal(summaryInfo.mode & 0o777, 0o600, "el resumen privado debe ser legible solo por el propietario");
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -91,6 +91,9 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
 
   const trainingOptions = parseCharacterNgramTrainingOptions([
     "--manifest=" + preparation.manifest.path,
+    ...(Number.isSafeInteger(options.evaluationHoldoutPercent) && options.evaluationHoldoutPercent > 0
+      ? ["--holdout-percent=" + options.evaluationHoldoutPercent]
+      : []),
     ...(options.overwrite || options.resume || options.reuseExistingTatoeba ? ["--overwrite"] : [])
   ]);
   const training = await train(trainingOptions, {
@@ -102,7 +105,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
   if (training.status !== "trained" ||
       training.manifestSha256 !== preparation.manifest.sha256 ||
       training.readerRecordsVerified !== preparation.reader.recordsRead ||
-      training.recordsUsedForTraining !== preparation.reader.recordsRead ||
+      training.recordsUsedForTraining + (training.heldOutEvaluation?.recordsEvaluated ?? 0) !== preparation.reader.recordsRead ||
       training.modelSha256 === undefined ||
       !/^[a-f0-9]{64}$/u.test(training.modelSha256) ||
       training.neuralModelTrained !== false) {

@@ -289,7 +289,10 @@ jobs:
             "--max-per-language=4000",
             "--page-size=1000"
           ]);
-          const result = await prepareAndTrainExternalCorpusProfiles(options, {
+          const result = await prepareAndTrainExternalCorpusProfiles({
+            ...options,
+            evaluationHoldoutPercent: 20
+          }, {
             requestTimeoutMs: 15000,
             retryBudgetMs: 60000,
             onLanguageStart: (progress) => console.log(JSON.stringify(progress)),
@@ -327,7 +330,8 @@ jobs:
               outputRelativePath: training.outputPath ? path.relative(root, training.outputPath) : null,
               rawSentencesStored: training.rawSentencesStored ?? null,
               ngramStringsStored: training.ngramStringsStored ?? null,
-              neuralModelTrained: training.neuralModelTrained ?? null
+              neuralModelTrained: training.neuralModelTrained ?? null,
+              heldOutEvaluation: training.heldOutEvaluation ?? null
             },
             coverage: result.coverage,
             retention: {
@@ -363,7 +367,12 @@ jobs:
               result.coverage?.full30LanguageCoverage !== true ||
               training.status !== "trained" ||
               training.readerRecordsVerified !== preparation.reader?.recordsRead ||
-              training.recordsUsedForTraining !== preparation.reader?.recordsRead ||
+              training.recordsUsedForTraining + (training.heldOutEvaluation?.recordsEvaluated ?? 0) !== preparation.reader?.recordsRead ||
+              training.heldOutEvaluation?.status !== "complete" ||
+              training.heldOutEvaluation?.languagesEvaluated !== 30 ||
+              training.heldOutEvaluation?.rawSentencesStored !== false ||
+              training.heldOutEvaluation?.rawSentencesPrinted !== false ||
+              training.heldOutEvaluation?.independentGoldValidation !== false ||
               training.manifestSha256 !== preparation.manifest?.sha256 ||
               !/^[a-f0-9]{64}$/u.test(training.modelSha256 ?? "") ||
               modelSha256 !== training.modelSha256 ||

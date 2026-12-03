@@ -13,6 +13,7 @@ import {
   parseCharacterNgramTrainingOptions,
   normalizeCharacterModelText,
   scoreTextWithCharacterNgramProfile,
+  isCharacterNgramHoldoutRecord,
   trainCharacterNgramProfiles
 } from "../scripts/train-character-ngram-profiles.mjs";
 import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
@@ -26,7 +27,7 @@ function makeRecord(languageBase, sourceLanguageCode, text) {
     languageBase,
     sourceLanguageCode,
     text,
-    textSha256: "b".repeat(64),
+    textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     license: "CC0 1.0",
     trainingPurpose: "model-training-only",
     split: "train"
@@ -183,6 +184,63 @@ test("emite progreso de entrenamiento solo con contadores sin frases ni n-gramas
     assert.equal(JSON.stringify(progress).includes("Progress fixture sentence"), false);
   } finally {
     await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("evalúa un holdout reproducible por hash y no conserva texto de evaluación", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-holdout-"));
+  const outputPath = path.join(outputRoot, "profile.json");
+  const rows = [];
+  for (let index = 0; index < 120; index++) {
+    rows.push(makeRecord("en", "eng", "English held-out evaluation sentence " + index + "."));
+    rows.push(makeRecord("es", "spa", "Frase española de evaluación reservada " + index + "."));
+  }
+  let readerCalls = 0;
+  try {
+    const options = parseCharacterNgramTrainingOptions([
+      "--manifest=" + path.join(outputRoot, "manifest.json"),
+      "--output=" + outputPath,
+      "--holdout-percent=20"
+    ]);
+    const result = await trainCharacterNgramProfiles(options, {
+      consumeExternalTrainingRecords: async (_manifest, onRecord) => {
+        readerCalls++;
+        for (const row of rows) await onRecord(row);
+        return { status:"consumed", fileCount:2, recordCount:rows.length, totalVerifiedBytes:25000, manifestSha256 };
+      }
+    });
+    assert.equal(readerCalls, 2);
+    assert.equal(result.readerRecordsVerified, rows.length);
+    assert.equal(result.evaluationReaderRecordsVerified, rows.length);
+    assert.equal(result.eligibleRecordsInPartition, rows.length);
+    assert.equal(result.recordsUsedForTraining + result.heldOutEvaluation.recordsEvaluated, rows.length);
+    assert.equal(result.heldOutEvaluation.status, "complete");
+    assert.equal(result.heldOutEvaluation.method, "deterministic-exact-text-sha256-holdout");
+    assert.equal(result.heldOutEvaluation.sourcePartition, "train-only-manifest-internal-withheld-slice");
+    assert.equal(result.heldOutEvaluation.languagesExpected, 2);
+    assert.equal(result.heldOutEvaluation.languagesEvaluated, 2);
+    assert.ok(result.heldOutEvaluation.recordsEvaluated > 0);
+    assert.equal(result.heldOutEvaluation.rawSentencesStored, false);
+    assert.equal(result.heldOutEvaluation.rawSentencesPrinted, false);
+    assert.equal(result.heldOutEvaluation.independentGoldValidation, false);
+    assert.equal(result.heldOutEvaluation.languageAssignmentCount, 0);
+    assert.ok(result.heldOutEvaluation.top1Accuracy >= 0 && result.heldOutEvaluation.top1Accuracy <= 1);
+    assert.ok(result.heldOutEvaluation.top3Recall >= 0 && result.heldOutEvaluation.top3Recall <= 1);
+    assert.deepEqual(result.heldOutEvaluation.perLanguage.map((item) => item.languageBase), ["en","es"]);
+    const duplicateEn = makeRecord("en","eng","Identical repeated sample.");
+    const duplicateEs = makeRecord("es","spa","Identical repeated sample.");
+    assert.equal(isCharacterNgramHoldoutRecord(duplicateEn,20),isCharacterNgramHoldoutRecord(duplicateEs,20));
+    assert.throws(() => isCharacterNgramHoldoutRecord(duplicateEn,0),/entre 1 y 50/u);
+    assert.throws(() => parseCharacterNgramTrainingOptions([
+      "--manifest="+path.join(outputRoot,"manifest.json"),"--holdout-percent=51"
+    ]),/holdout-percent/u);
+    const serialized = await readFile(outputPath,"utf8");
+    assert.equal(serialized.includes("English held-out evaluation sentence"),false);
+    assert.equal(serialized.includes("Frase española de evaluación reservada"),false);
+    assert.equal(JSON.stringify(result.heldOutEvaluation).includes("English held-out evaluation sentence"),false);
+    assert.equal(JSON.stringify(result.heldOutEvaluation).includes("Frase española de evaluación reservada"),false);
+  } finally {
+    await rm(outputRoot,{recursive:true,force:true});
   }
 });
 

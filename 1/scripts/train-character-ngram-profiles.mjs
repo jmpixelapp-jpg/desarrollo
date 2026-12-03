@@ -60,7 +60,7 @@ export function parseCharacterNgramTrainingOptions(args) {
       flags.add(arg);
       continue;
     }
-    const match = /^--(manifest|output|max-per-language|alpha)=(.*)$/u.exec(arg);
+    const match = /^--(manifest|output|max-per-language|alpha|holdout-percent)=(.*)$/u.exec(arg);
     if (!match || values.has(match[1])) {
       throw new TypeError("Opción inválida o repetida: " + arg);
     }
@@ -78,6 +78,9 @@ export function parseCharacterNgramTrainingOptions(args) {
     ? parsePositiveInteger(values.get("max-per-language"), "max-per-language")
     : null;
   const alpha = values.has("alpha") ? Number(values.get("alpha")) : DEFAULT_ALPHA;
+  const holdoutPercent = values.has("holdout-percent")
+    ? parsePositiveInteger(values.get("holdout-percent"), "holdout-percent", 50)
+    : 0;
 
   if (!Number.isFinite(alpha) || alpha <= 0 || alpha > 10) {
     throw new TypeError("alpha debe ser mayor que 0 y hasta 10.");
@@ -105,6 +108,7 @@ export function parseCharacterNgramTrainingOptions(args) {
     outputPath,
     maxPerLanguage,
     alpha,
+    holdoutPercent,
     overwrite: flags.has("--overwrite"),
     help: flags.has("--help")
   });
@@ -319,6 +323,29 @@ export function scoreTextWithCharacterNgramProfile(model, languageBase, value, o
   });
 }
 
+/**
+ * Reserves exact-text hashes deterministically. Identical source strings land
+ * in the same partition across labels. This is an internal withheld slice of
+ * a train-only corpus, not an independently curated validation/gold corpus.
+ */
+export function isCharacterNgramHoldoutRecord(record, holdoutPercent) {
+  if (!Number.isSafeInteger(holdoutPercent) || holdoutPercent < 1 || holdoutPercent > 50) {
+    throw new RangeError("holdoutPercent debe estar entre 1 y 50.");
+  }
+  if (typeof record?.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256)) {
+    throw new TypeError("El registro requiere un SHA-256 de texto verificado.");
+  }
+  const bucket = Number.parseInt(
+    sha256("character-ngram-holdout-v1\\u0000" + record.textSha256).slice(0, 8),
+    16
+  ) % 100;
+  return bucket < holdoutPercent;
+}
+
+function ratio(numerator, denominator) {
+  return denominator > 0 ? Number((numerator / denominator).toFixed(6)) : null;
+}
+
 async function writeModelAtomically(targetPath, content, overwrite) {
   await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   await ensurePrivateOutputDirectory(path.dirname(targetPath));
@@ -347,25 +374,31 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
   if (!options?.manifestPath || !options?.outputPath) {
     throw new TypeError("Debe indicar manifiesto y salida.");
   }
+  const holdoutPercent = options.holdoutPercent ?? 0;
+  if (!Number.isSafeInteger(holdoutPercent) || holdoutPercent < 0 || holdoutPercent > 50) {
+    throw new RangeError("holdoutPercent debe ser 0 o un entero entre 1 y 50.");
+  }
   await assertPrivateOutputDirectoryPhysical(path.dirname(options.outputPath));
 
   const consume = dependencies.consumeExternalTrainingRecords ?? consumeExternalTrainingRecords;
   const accumulator = createCharacterNgramAccumulator();
   const recordsByLanguage = new Map();
+  const eligibleRecordsByLanguage = new Map();
   const recordsBySource = new Map();
 
   const reader = await consume(
     { manifestPath: options.manifestPath },
     async (record) => {
-      const current = recordsByLanguage.get(record.languageBase) ?? 0;
+      const eligible = eligibleRecordsByLanguage.get(record.languageBase) ?? 0;
       if (options.maxPerLanguage !== null &&
           options.maxPerLanguage !== undefined &&
-          current >= options.maxPerLanguage) {
-        return;
-      }
+          eligible >= options.maxPerLanguage) return;
+      eligibleRecordsByLanguage.set(record.languageBase, eligible + 1);
+
+      if (holdoutPercent > 0 && isCharacterNgramHoldoutRecord(record, holdoutPercent)) return;
 
       addCharacterNgramRecord(accumulator, record);
-      recordsByLanguage.set(record.languageBase, current + 1);
+      recordsByLanguage.set(record.languageBase, (recordsByLanguage.get(record.languageBase) ?? 0) + 1);
       if (typeof record.source === "string") {
         recordsBySource.set(record.source, (recordsBySource.get(record.source) ?? 0) + 1);
       }
@@ -383,12 +416,14 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
     { registryPath: dependencies.registryPath }
   );
 
-  if (reader.status !== "consumed") {
+  const eligibleRecordCount = [...eligibleRecordsByLanguage.values()]
+    .reduce((sum, count) => sum + count, 0);
+  if (reader.status !== "consumed" ||
+      reader.recordCount < eligibleRecordCount ||
+      reader.recordCount < accumulator.totalRecords) {
     throw new Error("El lector verificado no completó la lectura.");
   }
-  if (reader.recordCount < accumulator.totalRecords) {
-    throw new Error("El lector verificó menos filas de las usadas para entrenar.");
-  }
+  if (accumulator.totalRecords < 1) throw new Error("La partición de entrenamiento quedó vacía.");
 
   const model = finalizeCharacterNgramModel(accumulator, {
     alpha: options.alpha,
@@ -396,6 +431,102 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
   });
   const serialized = JSON.stringify(model, null, 2) + "\n";
   const modelSha256 = sha256(serialized);
+
+  let heldOutEvaluation = null;
+  let evaluationReaderRecordsVerified = 0;
+  if (holdoutPercent > 0) {
+    const perLanguage = new Map();
+    const evaluationSeenByLanguage = new Map();
+    let recordsEvaluated = 0;
+    let scoredRecords = 0;
+    let unscorableRecords = 0;
+
+    const evaluationReader = await consume(
+      { manifestPath: options.manifestPath },
+      async (record) => {
+        const seen = evaluationSeenByLanguage.get(record.languageBase) ?? 0;
+        if (options.maxPerLanguage !== null &&
+            options.maxPerLanguage !== undefined &&
+            seen >= options.maxPerLanguage) return;
+        evaluationSeenByLanguage.set(record.languageBase, seen + 1);
+        if (!isCharacterNgramHoldoutRecord(record, holdoutPercent)) return;
+
+        recordsEvaluated++;
+        const ranked = model.languages
+          .map((candidate) => ({
+            languageBase: candidate.languageBase,
+            score: scoreTextWithCharacterNgramProfile(model, candidate.languageBase, record.text).score
+          }))
+          .filter((candidate) => Number.isFinite(candidate.score))
+          .sort((left, right) =>
+            right.score - left.score || left.languageBase.localeCompare(right.languageBase)
+          );
+
+        if (ranked.length === 0) {
+          unscorableRecords++;
+          return;
+        }
+        scoredRecords++;
+        const metrics = perLanguage.get(record.languageBase) ?? {
+          heldOutRecords: 0, scoredRecords: 0, top1Correct: 0, top3Correct: 0
+        };
+        metrics.heldOutRecords++;
+        metrics.scoredRecords++;
+        if (ranked[0].languageBase === record.languageBase) metrics.top1Correct++;
+        if (ranked.slice(0, 3).some((item) => item.languageBase === record.languageBase)) metrics.top3Correct++;
+        perLanguage.set(record.languageBase, metrics);
+      },
+      { registryPath: dependencies.registryPath }
+    );
+
+    evaluationReaderRecordsVerified = evaluationReader.recordCount;
+    if (evaluationReader.status !== "consumed" ||
+        evaluationReader.recordCount !== reader.recordCount ||
+        evaluationReader.manifestSha256 !== reader.manifestSha256) {
+      throw new Error("La segunda lectura de evaluación no coincide con el manifiesto verificado.");
+    }
+
+    const languageMetrics = [...perLanguage.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([languageBase, metrics]) => ({
+        languageBase,
+        heldOutRecords: metrics.heldOutRecords,
+        scoredRecords: metrics.scoredRecords,
+        top1Correct: metrics.top1Correct,
+        top3Correct: metrics.top3Correct,
+        top1Accuracy: ratio(metrics.top1Correct, metrics.scoredRecords),
+        top3Recall: ratio(metrics.top3Correct, metrics.scoredRecords)
+      }));
+    const macroValues = languageMetrics.map((item) => item.top1Accuracy).filter((value) => value !== null);
+    const expectedLanguageCount = eligibleRecordsByLanguage.size;
+    const languagesEvaluated = languageMetrics.filter((item) => item.scoredRecords > 0).length;
+
+    heldOutEvaluation = Object.freeze({
+      schemaVersion: "character-ngram-heldout-evaluation/1.0.0",
+      status: languagesEvaluated === expectedLanguageCount &&
+        expectedLanguageCount === model.languageCount &&
+        unscorableRecords === 0 ? "complete" : "partial",
+      method: "deterministic-exact-text-sha256-holdout",
+      holdoutPercent,
+      sourcePartition: "train-only-manifest-internal-withheld-slice",
+      recordsEvaluated,
+      scoredRecords,
+      unscorableRecords,
+      languagesExpected: expectedLanguageCount,
+      languagesEvaluated,
+      top1Accuracy: ratio(languageMetrics.reduce((sum, item) => sum + item.top1Correct, 0), scoredRecords),
+      top3Recall: ratio(languageMetrics.reduce((sum, item) => sum + item.top3Correct, 0), scoredRecords),
+      macroTop1Accuracy: macroValues.length > 0
+        ? Number((macroValues.reduce((sum, value) => sum + value, 0) / macroValues.length).toFixed(6))
+        : null,
+      perLanguage: Object.freeze(languageMetrics.map((item) => Object.freeze(item))),
+      rawSentencesStored: false,
+      rawSentencesPrinted: false,
+      independentGoldValidation: false,
+      languageAssignmentCount: 0
+    });
+  }
+
   await writeModelAtomically(options.outputPath, serialized, options.overwrite);
 
   return Object.freeze({
@@ -405,7 +536,10 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
     modelSha256,
     outputPath: options.outputPath,
     readerRecordsVerified: reader.recordCount,
+    evaluationReaderRecordsVerified,
+    eligibleRecordsInPartition: eligibleRecordCount,
     recordsUsedForTraining: accumulator.totalRecords,
+    heldOutEvaluation,
     fileCountVerified: reader.fileCount,
     verifiedBytes: reader.totalVerifiedBytes,
     languagesTrained: model.languageCount,
@@ -423,9 +557,10 @@ export function characterNgramTrainingUsage() {
   return [
     "Entrenamiento estadístico de perfiles de caracteres Unicode (no es un LLM):",
     "  npm run train:character-ngram-profiles --prefix 1 -- --manifest=RUTA/manifest.json",
-    "Opciones: --output=RUTA.json, --max-per-language=N, --alpha=0.1, --overwrite, --help",
+    "Opciones: --output=RUTA.json, --max-per-language=N, --alpha=0.1, --holdout-percent=1..50, --overwrite, --help",
     "Salida predeterminada: data/external-corpus/acquired/trained-models/, excluida de Git.",
-    "Usa el lector verificado; no imprime ni guarda oraciones originales."
+    "Usa el lector verificado; no imprime ni guarda oraciones originales.",
+    "El holdout opcional se deriva por SHA-256 exacto del texto; es interno al corpus y no equivale a gold independiente."
   ].join("\n");
 }
 

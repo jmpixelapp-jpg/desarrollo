@@ -55,6 +55,23 @@ function fixtureReport() {
         eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("เปลี่ยน")]
       }
     ],
+    byTag: [
+      {
+        tag: "zh-Hans", baseLanguage: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
+        eligibleCandidateCount: 1, candidates: [evidence("圖書館")],
+        eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [evidence("圖書館", 5, 10, 3, 4), evidence("保存", 6, 12, 2, 2)]
+      },
+      {
+        tag: "ja-JP", baseLanguage: "ja", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
+        eligibleCandidateCount: 1, candidates: [evidence("保管")],
+        eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("保管", 5, 10, 3, 4)]
+      },
+      {
+        tag: "th-TH", baseLanguage: "th", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
+        eligibleCandidateCount: 0, candidates: [],
+        eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("เปลี่ยน")]
+      }
+    ],
     policy: {
       automaticLexiconInsertion: false,
       manualReviewRequired: true,
@@ -83,6 +100,30 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
     trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 3, holdoutOccurrences: 4
   });
   assert.equal(queue.summary.crossChannelOverlaps, 2);
+});
+
+test("mantiene la cola de revisión separada por tag regional y no mezcla evidencia entre variantes", () => {
+  const queue = buildCjkResidualCandidateReviewQueue(fixtureReport());
+  assert.equal(queue.byTag.length, 3);
+  assert.equal(queue.summary.tagCount, 3);
+  assert.equal(queue.byTag.reduce((sum, item) => sum + item.documents, 0), 60);
+
+  const simplified = queue.byTag.find(item => item.tag === "zh-Hans");
+  assert.ok(simplified);
+  assert.equal(simplified.baseLanguage, "zh");
+  assert.equal(simplified.documents, 20);
+  assert.equal(simplified.candidates.find(item => item.surface === "圖書館").exactBoundaryNgram.holdoutDocuments, 2);
+
+  const japanese = queue.byTag.find(item => item.tag === "ja-JP");
+  assert.equal(japanese.candidates[0].surface, "保管");
+  const thai = queue.byTag.find(item => item.tag === "th-TH");
+  assert.equal(thai.eligibleCandidateCounts.exactBoundaryNgram, 0);
+  assert.equal(thai.eligibleCandidateCounts.icuWholeWord, 1);
+  assert.ok(queue.byTag.every(item => item.candidates.every(candidate =>
+    candidate.reviewStatus === "pending-native-linguistic-review"
+  )));
+  assert.equal(queue.policy.automaticLexiconInsertion, false);
+  assert.equal(queue.policy.approvedLexiconInsertions, 0);
 });
 
 test("conserva evidencia de train/holdout y cuenta cada canal por separado", () => {

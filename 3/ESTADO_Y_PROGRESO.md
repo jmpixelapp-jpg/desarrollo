@@ -1654,3 +1654,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se añadió una regresión con un marco y tres estados de expresión; el fixture es sintético y no se presenta como gold.
 - Implementación commit `b417d05e8b3a307006aceb9c396d50359146f404`; prueba commit `e998a57e7b5d991d1f562e685932f9dc4681c1ac`; corrección de fixture `8db30b37cdb6f4c0c4e1041b169f26356ba612c1`.
 - Documento: `docs/PUENTE_MARCOS_PREDICATIVOS_PARTICIPANTES.md`. Validación CI del HEAD posterior pendiente; no declarar pruebas aprobadas hasta verificarla.
+
+
+## 2026-12-03 — snapshots inmutables y corrección de typecheck
+
+- CI #4609 confirmó Áreas 1 y 2 correctas y 1.115 pruebas de Área 3 correctas en el tramo previo, pero falló el typecheck con TS7006 en `narrative-character-state-synthesis.ts` y `narrative-character-timeline-comparison.ts`.
+- Se tiparon explícitamente como `unknown` los IDs de los callbacks `every` y se añadió copia profunda superficial/inmutabilidad de facetas al snapshot narrativo (arrays y evidencia incluidos).
+- Se añadió regresión que comprueba desacoplamiento e inmutabilidad frente a mutación posterior de la entrada.
+- Commits: `37f55b5`, `bb03cf9`, `075c8b7`, `a41ddcb`. La nueva CI del HEAD no está confirmada todavía.
+- Detalle: `docs/SNAPSHOT_NARRATIVO_INMUTABLE_Y_CI.md`.

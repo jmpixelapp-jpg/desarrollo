@@ -795,3 +795,31 @@ Commit probado `68e359c0f7c31654a8812d828943b81b0a71f05e`:
 - La protección de offsets cubre puntuación y adaptadores de evidencia. El audit bidi diferencia LRO/RLO, limita ubicaciones a 256 y la lista de incidencias a 1.024, manteniendo conteos completos y advertencias del documento.
 
 **Estado global:** validación técnica aprobada, pero RUNTIME-30 sigue abierto hasta completar revisión nativa/gold por idioma y variante, calibración de detección, morfología/sintaxis profundas, UBA visual y paridad Android WebView/Electron/Windows/macOS. No promover borradores IA ni fixtures sintéticas a datos revisados.
+
+
+## Endurecimiento del puente de léxicos aprobados — 3 de diciembre de 2026
+
+Se reforzó `src/language-approved-lexicon-package.ts` para que la copia defensiva de los recursos sea coherente con los bytes realmente entregados:
+
+- El presupuesto de bytes se valida leyendo la longitud mediante el getter intrínseco de `Uint8Array`, antes de reservar la copia. Una propiedad propia `byteLength` no puede falsear el límite.
+- La captura utiliza getters intrínsecos de `buffer`, `byteOffset` y `byteLength`, crea una vista de longitud fija y copia únicamente ese rango. No invoca `.slice()` del objeto suministrado ni confía en métodos sobrescribibles.
+- Se rechazan búferes `SharedArrayBuffer`, cuya memoria puede modificarse concurrentemente, y vistas con el `ArrayBuffer` desconectado.
+- Se conserva la compatibilidad con subrangos válidos de `Uint8Array`; el hash se calcula sobre el contenido exacto de la vista.
+
+Regresiones añadidas en `tests/language-approved-lexicon-package.test.mjs`:
+1. Longitud real sobredimensionada con `byteLength` propio falseado.
+2. Método `.slice()` sobrescrito que intenta suplantar los bytes firmados.
+3. Copia correcta de una vista parcial con prefijo y sufijo ajenos.
+4. Rechazo de memoria compartida.
+5. Rechazo de un `ArrayBuffer` desconectado.
+
+### Validación reproducida
+
+Commit de código y pruebas: `7572be903b64411f0f7889cf455d54e7ab215efc`.
+
+- [Área 1 #47218078432](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47218078432): **2.146/2.146 PASS**, cero fallos; TypeScript/build, normalización Unicode, tablas generadas, auditoría de paquetes lingüísticos, muestras base y benchmark aprobados.
+- [Integración transversal #47218078408](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47218078408): Área 1 **2.146/2.146**, Área 2 **1.179/1.179**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.847/5.847 PASS**, workflow `success`.
+
+### Límite de aceptación
+
+Esto cierra el defecto de captura e integridad de los recursos léxicos, no la aceptación lingüística integral. RUNTIME-30 permanece en **0/30 idiomas aceptados integralmente** y la cobertura regional en **0/97 variantes aceptadas integralmente** hasta disponer de evaluación independiente, revisión nativa/gold, detección calibrada, morfología/sintaxis profundas y paridad verificada en Android WebView, Electron, Windows y macOS. Las pruebas de esta entrega son técnicas y no convierten borradores sintéticos en datos humanos o gold.

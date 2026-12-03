@@ -100,3 +100,18 @@ El workflow [#47001114883](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 La corrección mantiene la distinción entre el código macro ISO `fas` del objetivo y el código individual Tatoeba `pes` para Persian/Western Farsi. No atribuye automáticamente cobertura de Dari ni de todas las variedades persas. La prueba automatizada ejecuta la misma función de selección de código que usa el importador.
 
 El lote fue **temporal y de una muestra por idioma**: no se publicó en Git, no se subió como artefacto y no persistió tras el runner. No constituye corpus suficiente, revisión humana ni entrenamiento ejecutado. El siguiente ensayo acotado `[live-tatoeba-e2e]` comprobará hasta 100 registros por idioma a través de adquisición → auditoría → manifiesto → lector streaming, sin entrenar el modelo.
+
+
+## 10. Validación end-to-end de 3.000 registros — DATA-130
+
+El workflow [#47001787296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001787296) confirmó que la ruta real funciona con `--max-per-language=100`:
+
+- Adquisición: 30 idiomas, 100 registros por idioma, 3.000 en total, sin errores.
+- Auditoría: `pass`, 3.000 registros auditados, cero incidencias.
+- Manifiesto: `ready`, 30 archivos, 3.000 registros, cobertura 30/30.
+- Lectura: streaming `consumed`, 3.000 registros, 30 archivos y 3.272.900 bytes verificados.
+- Integridad: SHA-256 del manifiesto y del lector idénticos: `c4ddb3c766dc4b77bb5b2656ddddcfa2afab7d86774263adc92ac074e1e55a9e`.
+- Licencias recibidas: 956 CC0 1.0 y 2.044 CC BY 2.0 FR.
+- Distribución: exactamente 100 registros para cada uno de los 30 códigos base; `fa` consultado vía `pes`.
+
+La adquisición, auditoría, manifiesto y lectura se ejecutaron en almacenamiento temporal privado; no se publicaron corpus ni artefactos en GitHub Actions. Esto es una validación E2E de preparación de datos, no persistencia final, ni entrenamiento del modelo, ni aprobación humana de los registros. La separación `train-only` se conserva y la evaluación posterior requiere datos independientes.

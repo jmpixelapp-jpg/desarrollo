@@ -204,20 +204,65 @@ test("la adquisición simulada crea JSONL train-only y resumen con hashes sin ll
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
 });
-test("la fuente Tatoeba usa el código individual pes para el objetivo Persian y conserva el código macro fas", async () => {
+test("runAcquisition consulta y persiste Persian como fa usando el código individual pes", async () => {
+  const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-persian-source-code-"));
   const registry = await loadSourceRegistry();
   const persian = registry.tatoeba.languageCodes.find((item) => item.base === "fa");
-  assert.equal(sourceLanguageCode(persian), "pes");
-  const query = buildTatoebaSearchUrl({ languageCode: sourceLanguageCode(persian), license: "CC0 1.0", limit: 1 });
-  assert.equal(query.searchParams.get("lang"), "pes");
-  const result = normalizeTatoebaSentence(
-    sentence({ lang: "pes" }),
-    persian,
-    "2026-12-02T12:00:00.000Z",
-    query
-  );
-  assert.equal(result.reason, null);
-  assert.equal(result.record.languageBase, "fa");
-  assert.equal(result.record.sourceLanguageCode, "pes");
+  const requestedCodes = [];
+  const options = parseOptions([
+    "--languages=fa",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + temporaryDirectory
+  ]);
+
+  try {
+    const summary = await runAcquisition(options, {
+      capturedAt: "2026-12-02T12:00:00.000Z",
+      fetchImpl: async (input) => {
+        const url = new URL(input);
+        requestedCodes.push(url.searchParams.get("lang"));
+        assert.equal(url.searchParams.get("license"), "CC0 1.0");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [sentence({
+              id: 23460,
+              lang: "pes",
+              license: "CC0 1.0",
+              text: "چراغ کوچک کنار پنجره روشن است."
+            })],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(persian.iso639_3, "fas");
+    assert.equal(persian.tatoebaCode, "pes");
+    assert.equal(sourceLanguageCode(persian), "pes");
+    assert.deepEqual(requestedCodes, ["pes"]);
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.languageCountRequested, 1);
+    assert.equal(summary.languagesWithDataCount, 1);
+    assert.equal(summary.totalRecords, 1);
+    assert.equal(summary.errors.length, 0);
+    assert.equal(summary.files[0].languageBase, "fa");
+    assert.equal(summary.files[0].sourceLanguageCode, "pes");
+
+    const jsonl = await readFile(
+      path.join(temporaryDirectory, "tatoeba-fa-2026-12-02.training.jsonl"),
+      "utf8"
+    );
+    const [record] = jsonl.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(record.languageBase, "fa");
+    assert.equal(record.sourceLanguageCode, "pes");
+    assert.equal(record.license, "CC0 1.0");
+    assert.equal(record.text, "چراغ کوچک کنار پنجره روشن است.");
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
 });
 

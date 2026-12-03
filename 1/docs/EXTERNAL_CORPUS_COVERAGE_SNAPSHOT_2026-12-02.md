@@ -62,3 +62,24 @@ Tatoeba aportó una muestra de licencia admitida en **30/30 idiomas** en esta re
 - Manifiesto verificado/lector en streaming no equivale a entrenamiento ejecutado.
 - Corpus externo CC0 o CC BY no equivale a datos originales propios ni a validación lingüística humana.
 - No publicar en Git corpus, audio, TSV, JSONL de entrenamiento, manifiestos privados, claves API ni pesos resultantes.
+
+
+## Validación end-to-end de adquisición y lector — DATA-130
+
+El workflow [#47001787296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001787296), sobre el commit que activó `[live-tatoeba-e2e]`, ejecutó adquisición, auditoría, creación del manifiesto privado y lectura streaming con un máximo de 100 registros por idioma.
+
+| Etapa | Resultado |
+|---|---:|
+| Adquisición Tatoeba | 3.000 registros, 30/30 idiomas, cero errores |
+| Auditoría de corpus | PASS, 3.000 registros, 0 incidencias |
+| Manifiesto externo | `ready`, 30 archivos, 3.000 registros, 30/30 |
+| Lector streaming | `consumed`, 3.000 registros, 30 archivos |
+| Bytes verificados en lectura | 3.272.900 |
+| CC0 1.0 / CC BY 2.0 FR | 956 / 2.044 |
+| Recuento por idioma | 100 registros por cada idioma |
+| SHA-256 manifiesto / lector | `c4ddb3c766dc4b77bb5b2656ddddcfa2afab7d86774263adc92ac074e1e55a9e` en ambos |
+
+La ejecución terminó con workflow Area 1 **success** y cross-area contract integration **success**. El código verificó igualdad entre el total adquirido, auditado, manifestado y leído; rechazó continuar si el lector no consumía los 3.000 registros o si el hash del manifiesto no coincidía.
+
+**Retención y límites:** todo el lote, sus JSONL y el manifiesto se mantuvieron únicamente en almacenamiento temporal privado del runner. `storedInRepository: false`, `uploadedAsArtifact: false`, `runnerTemporaryStorageOnly: true`. No se conserva una copia descargable ni se afirma que este ensayo sea todavía el corpus persistente final. El modelo no fue entrenado (`trainingExecuted: false`). La revisión humana/nativa y la evaluación de representatividad siguen pendientes; 100 registros por idioma es una prueba de volumen y trazabilidad, no un conjunto gold ni una garantía de suficiencia lingüística.
+

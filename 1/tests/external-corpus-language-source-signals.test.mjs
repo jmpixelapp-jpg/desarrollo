@@ -62,10 +62,35 @@ test("Common Voice distingue 27 locales exactos de cuatro variantes regionales",
   assert.equal(matrix.evidence.commonVoice.apiItemsRead, 410);
 });
 
-test("las señales combinadas cubren los 30 objetivos sin declarar corpus persistidos ni entrenamiento", async () => {
+test("la validación end-to-end consumió 3000 registros verificados sin persistir corpus ni entrenar", async () => {
   const matrix = await loadJson(matrixUrl);
-  assert.equal(matrix.aggregates.combinedLanguagesWithSignal, 30);
-  assert.deepEqual(matrix.aggregates.combinedLanguagesWithoutSignal, []);
+  const e2e = matrix.evidence.tatoeba.endToEnd;
+
+  assert.equal(e2e.workflowRun, "47001787296");
+  assert.equal(e2e.status, "end-to-end-reader-verified");
+  assert.equal(e2e.maxPerLanguage, 100);
+  assert.equal(e2e.targetLanguages, 30);
+  assert.equal(e2e.recordsAcquired, 3000);
+  assert.equal(e2e.languagesWithData, 30);
+  assert.deepEqual(e2e.languagesWithoutData, []);
+  assert.equal(e2e.acquisitionErrors, 0);
+  assert.equal(e2e.auditStatus, "pass");
+  assert.equal(e2e.auditIssueCount, 0);
+  assert.equal(e2e.auditedRecords, 3000);
+  assert.equal(e2e.manifestStatus, "ready");
+  assert.equal(e2e.manifestFileCount, 30);
+  assert.equal(e2e.manifestTotalRecords, 3000);
+  assert.equal(e2e.readerStatus, "consumed");
+  assert.equal(e2e.recordsRead, 3000);
+  assert.equal(e2e.readerFileCount, 30);
+  assert.equal(e2e.verifiedBytes, 3272900);
+  assert.equal(e2e.recordsPerLanguage, 100);
+  assert.deepEqual(e2e.recordsByLicense, {"CC0 1.0":956,"CC BY 2.0 FR":2044});
+  assert.equal(e2e.manifestSha256, "c4ddb3c766dc4b77bb5b2656ddddcfa2afab7d86774263adc92ac074e1e55a9e");
+  assert.equal(e2e.retention, "runner-temporary-storage-only");
+  assert.equal(e2e.storedInRepository, false);
+  assert.equal(e2e.uploadedAsArtifact, false);
+  assert.equal(e2e.trainingExecuted, false);
   assert.equal(matrix.training.externalDataPersistedInRepository, false);
   assert.equal(matrix.training.commonVoiceDownloaded, false);
   assert.equal(matrix.training.modelTrainingExecuted, false);

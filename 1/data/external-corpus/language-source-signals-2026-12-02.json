@@ -21,6 +21,36 @@
       "sampleLimitPerLanguage": 1,
       "sourceLanguageCodeOverrides": {
         "fa": "pes"
+      },
+      "endToEnd": {
+        "workflowRun": "47001787296",
+        "status": "end-to-end-reader-verified",
+        "maxPerLanguage": 100,
+        "targetLanguages": 30,
+        "recordsAcquired": 3000,
+        "languagesWithData": 30,
+        "languagesWithoutData": [],
+        "acquisitionErrors": 0,
+        "auditStatus": "pass",
+        "auditIssueCount": 0,
+        "auditedRecords": 3000,
+        "manifestStatus": "ready",
+        "manifestFileCount": 30,
+        "manifestTotalRecords": 3000,
+        "manifestSha256": "c4ddb3c766dc4b77bb5b2656ddddcfa2afab7d86774263adc92ac074e1e55a9e",
+        "readerStatus": "consumed",
+        "recordsRead": 3000,
+        "readerFileCount": 30,
+        "verifiedBytes": 3272900,
+        "recordsPerLanguage": 100,
+        "recordsByLicense": {
+          "CC0 1.0": 956,
+          "CC BY 2.0 FR": 2044
+        },
+        "retention": "runner-temporary-storage-only",
+        "storedInRepository": false,
+        "uploadedAsArtifact": false,
+        "trainingExecuted": false
       }
     },
     "commonVoice": {

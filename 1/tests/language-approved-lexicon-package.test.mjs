@@ -273,3 +273,38 @@ test("no permite que un slice sobrescrito suplante los bytes verificados", async
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "lexicon-resource-integrity-failed");
 });
+
+
+test("copia solo el subrango declarado de una vista Uint8Array", async () => {
+  const signedBytes = jsonl(lexiconRows());
+  const padded = new Uint8Array(signedBytes.byteLength + 6);
+  padded.fill(0x20);
+  padded.set(signedBytes, 3);
+  const view = padded.subarray(3, 3 + signedBytes.byteLength);
+  const item = resource("de-DE", view);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: view }]
+  ));
+  assert.equal(result.status, "loaded");
+  assert.equal(result.entryCount, 16);
+  assert.equal(result.resourceIntegrity[0].actualByteLength, signedBytes.byteLength);
+});
+
+test("rechaza SharedArrayBuffer porque no ofrece una copia coherente garantizada", async t => {
+  if (typeof SharedArrayBuffer === "undefined") {
+    t.skip("SharedArrayBuffer no está disponible en este runtime.");
+    return;
+  }
+  const signedBytes = jsonl(lexiconRows());
+  const shared = new SharedArrayBuffer(signedBytes.byteLength);
+  new Uint8Array(shared).set(signedBytes);
+  const sharedView = new Uint8Array(shared);
+  const item = resource("de-DE", signedBytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: sharedView }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-lexicon-asset-bytes");
+});

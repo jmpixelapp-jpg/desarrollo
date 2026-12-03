@@ -33,8 +33,9 @@ La ubicación predeterminada es `1/data/external-corpus/acquired/`, excluida de 
 3. Audita esquema, licencias, atribución, hashes, duplicados y filtros preventivos.
 4. Prepara un manifiesto de metadatos sin copiar transcripciones.
 5. El lector verifica hashes/conteos y transmite todos los registros train uno por uno.
-6. El entrenador crea n-gramas Unicode de órdenes 1–3 por idioma, con claves SHA-256, sin guardar oraciones o cadenas de n-gramas.
-7. Comprueba que el número de filas entrenadas y el hash del manifiesto coincidan exactamente con la preparación.
+6. DATA-147 vuelve a recorrer el mismo manifiesto verificado y produce un diagnóstico agregado por idioma: volumen, duplicados, fuentes/licencias, longitud, diversidad Unicode y escrituras. Exige que el recuento y el SHA-256 coincidan con la preparación; si no, bloquea entrenamiento.
+7. El entrenador crea n-gramas Unicode de órdenes 1–3 por idioma, con claves SHA-256, sin guardar oraciones o cadenas de n-gramas.
+8. Comprueba que el número de filas entrenadas y el hash del manifiesto coincidan exactamente con la preparación.
 
 El entrenamiento se bloquea automáticamente cuando la adquisición, auditoría, manifiesto o lector no superan sus puertas.
 
@@ -48,6 +49,7 @@ El modelo creado es un **perfil estadístico ortográfico de n-gramas de caracte
 
 - `tatoeba/`: corpus JSONL y resumen por idioma.
 - `training-manifests/`: manifiestos de metadatos, con hashes y conteos.
+- `quality-reports/`: informe agregado DATA-147, sin transcripciones ni IDs individuales.
 - `trained-models/`: perfil JSON hasheado, SHA-256 del modelo y SHA-256 del manifiesto de entrada.
 
 El perfil conserva frecuencias por idioma, fuente, códigos de idioma y licencias; no conserva frases ni n-gramas literales. La atribución requerida para registros CC BY permanece en los datos/manifiesto privados de entrada. Mantenerlos juntos.
@@ -77,3 +79,8 @@ Commit de pruebas `0608c20eac60b321271f5a033e9a21306382b5a6`: Área 1 [#47024986
 Este pipeline no convierte automáticamente los textos externos en corpus humano validado, gold, material literario representativo ni conjunto de evaluación. Los registros siguen siendo datos externos con procedencia y licencia; los borradores propios asistidos por IA siguen en inventario separado. No incrementar DATA-30, RUNTIME-30 o COMPRENSIÓN-30 por preparar datos o crear este perfil.
 
 La evaluación posterior debe usar material independiente que no haya aparecido en entrenamiento, con cobertura y criterios lingüísticos específicos por idioma.
+
+
+## Puerta DATA-147 — calidad agregada antes del entrenamiento
+
+El pipeline ejecuta obligatoriamente `audit:external-corpus-quality` con el mismo manifiesto y exige que el informe cubra el mismo número de registros y SHA-256 que la preparación. El informe queda junto a los artefactos privados; no contiene texto de origen ni hashes de oración. Si la auditoría no termina o no coincide, el pipeline devuelve `blocked-before-training` y no ejecuta el entrenador. Detalle: [DATA-147](DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).

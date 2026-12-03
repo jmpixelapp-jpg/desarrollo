@@ -23,6 +23,7 @@ export interface NarrativeContinuityOccurrence {
   readonly documentId: string;
   readonly documentOrder: number;
   readonly evidence: TextEvidence;
+  readonly annotationOrigin: "human-authored" | "synthetic-test" | "unspecified";
 }
 export interface NarrativeCharacterContinuity {
   readonly entityId: string;
@@ -115,6 +116,9 @@ export function analyzeNarrativeDocumentContinuity(
       if (mention.entityKind !== "character") {
         throw new TypeError("Una identidad no puede cambiar de clase: la continuidad de personajes solo admite menciones de entityKind character.");
       }
+      if (mention.annotationOrigin !== undefined && mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test") {
+        throw new TypeError("La procedencia de la mención no está admitida.");
+      }
       if (mention.status !== "supported" && mention.status !== "ambiguous") {
         throw new TypeError("El estado de la mención no está admitido.");
       }
@@ -156,7 +160,8 @@ export function analyzeNarrativeDocumentContinuity(
       group.occurrences.push(Object.freeze({
         documentId: snapshot.documentId,
         documentOrder,
-        evidence: Object.freeze({ ...evidence })
+        evidence: Object.freeze({ ...evidence }),
+        annotationOrigin: mention.annotationOrigin ?? "unspecified"
       }));
       groups.set(mention.entityId, group);
     }
@@ -195,7 +200,8 @@ export function analyzeNarrativeDocumentContinuity(
       "Una forma distinta es una señal para revisión, no una contradicción semántica ni una prueba de alias; las menciones ambiguas permanecen excluidas del agrupamiento.",
       "Las menciones ambiguas se excluyen y no se usan para unir identidades.",
       "El orden de documentos es exactamente el orden recibido; no se infiere cronología a partir de nombres, fechas o contenido.",
-      "El resultado mide presencia de una entidad en varios documentos; no evalúa evolución psicológica, cambios de rol, continuidad temporal ni coherencia de la trama."
+      "El resultado mide presencia de una entidad en varios documentos; conserva la procedencia declarada de cada mención y marca como unspecified las anotaciones heredadas sin procedencia.",
+      "No evalúa evolución psicológica, cambios de rol, continuidad temporal ni coherencia de la trama."
     ])
   });
 }

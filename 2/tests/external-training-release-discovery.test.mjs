@@ -39,7 +39,7 @@ test("DATA-126 distingue publicación oficial de importación por tag exacto", (
  assert.deepEqual(result.verifiedRegionalTags, ["nb-NO", "nn-NO"]);
  assert.deepEqual(result.detailPageVerifiedTags, ["th"]);
  assert.deepEqual(result.listingOnlyTags, ["nb-NO", "nn-NO"]);
- assert.deepEqual(result.notYetVerifiedTargetTags, ["en", "ko", "ko-KR", "no", "no-NO", "nb", "nn", "th-TH"]);
+ assert.deepEqual(result.notYetVerifiedTargetTags, ["en", "ko", "ko-KR", "nb", "nn", "no", "no-NO", "th-TH"]);
  assert.equal(result.localeEvidence.find(item => item.languageTag === "th").validatedSentenceCount, 64491);
  assert.equal(result.localeEvidence.every(item => item.readyForPerLocaleAttestation === (item.evidenceKind === "dataset-detail")), true);
 });
@@ -54,7 +54,7 @@ test("DATA-126 no trata etiquetas publicadas como importadas ni como cobertura c
 test("DATA-126 rechaza asignaciones base/tag inventadas o URLs fuera del proveedor", () => {
  const wrongBase = structuredClone(source);
  wrongBase.releaseDiscovery.verifiedPublishedLocales[1].baseLanguage = "nb";
- assert.throws(() => summarizeCommonVoiceReleaseDiscovery(wrongBase, catalog), /no catalogada o mal declarada/u);
+ assert.throws(() => summarizeCommonVoiceReleaseDiscovery(wrongBase, catalog), /locale duplicada, ajena al catálogo o mal declarada/u);
  const untrustedUrl = structuredClone(source);
  untrustedUrl.releaseDiscovery.verifiedPublishedLocales[0].datasetUrl = "https://example.org/dataset";
  assert.throws(() => summarizeCommonVoiceReleaseDiscovery(untrustedUrl, catalog), /Mozilla Data Collective/u);

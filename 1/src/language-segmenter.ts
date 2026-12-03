@@ -138,6 +138,7 @@ function resolveLocale(value: unknown): string | LanguageSegmentationFailure {
 
 const MAX_APPROVED_LEXICON_SEGMENTER_ENTRIES = 50_000;
 const APPROVED_LEXICON_VALIDATION_CACHE = new WeakMap<object, Map<string, readonly LanguageLexiconJsonlEntry[]>>();
+const IMMUTABLE_LEXICON_INPUTS = new WeakSet<object>();
 const APPROVED_LEXICON_AUTHORS = new Set([
   "assistant-generated-original-draft",
   "project-original-ai-assisted-draft",
@@ -159,11 +160,14 @@ function validLexiconLabel(value: unknown, maximum: number): value is string {
  * segmentation.
  */
 function isDeeplyFrozenLexiconInput(value: readonly unknown[]): boolean {
-  return Object.isFrozen(value) && value.every(raw =>
+  if (IMMUTABLE_LEXICON_INPUTS.has(value as object)) return true;
+  const deeplyFrozen = Object.isFrozen(value) && value.every(raw =>
     isObj(raw) && Object.isFrozen(raw) &&
     (raw.reviewerReferences === undefined ||
       (Array.isArray(raw.reviewerReferences) && Object.isFrozen(raw.reviewerReferences)))
   );
+  if (deeplyFrozen) IMMUTABLE_LEXICON_INPUTS.add(value as object);
+  return deeplyFrozen;
 }
 
 function parseApprovedLexiconEntries(

@@ -35,7 +35,7 @@ Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTER
 
 ## DATA-143 — presupuesto de reintentos y circuito abierto
 
-[DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). Área 1 CI: 1.761/1.761 PASS; integración cruzada pendiente de cierre.
+[DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). Área 1 CI: 1.761/1.761 PASS; integración cruzada #47026616684 falló solo en el test de puntuación 955 de Carpeta 3.
 
 ## DATA-142 — telemetría de adquisición por página
 

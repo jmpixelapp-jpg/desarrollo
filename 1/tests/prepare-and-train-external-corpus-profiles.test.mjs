@@ -48,6 +48,12 @@ test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guarda
     assert.equal(result.neuralModelTrained, false);
     assert.equal(result.modelKind, "statistical-character-ngram-profile");
     assert.equal(result.coverage.languagesTrained, 30);
+    assert.equal(result.coverage.recordVolume.minimumPerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.medianPerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.maximumPerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.averagePerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.languagesAtLeast100, 0);
+    assert.equal(result.coverage.recordVolume.languagesAtLeast4000, 0);
     assert.equal(result.quality.status, "analyzed");
     assert.equal(result.quality.recordsAnalyzed, 30);
     assert.equal(result.quality.manifestSha256, result.preparation.manifest.sha256);
@@ -110,6 +116,9 @@ test("informa la cobertura de una selección parcial sin llamarla cobertura 30/3
     assert.equal(result.coverage.languagesTrained, 2);
     assert.equal(result.coverage.requestedCoverageComplete, true);
     assert.equal(result.coverage.full30LanguageCoverage, false);
+    assert.equal(result.coverage.recordVolume.minimumPerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.maximumPerLanguage, 1);
+    assert.equal(result.coverage.recordVolume.languagesAtLeast100, 0);
     assert.equal(result.quality.status, "analyzed");
     assert.equal(result.quality.recordsAnalyzed, 2);
   } finally {

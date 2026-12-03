@@ -85,3 +85,64 @@ test("keeps quote scanning deterministic and does not emit empty dialogue conten
   const report = understandMultilingualDocument(snap("fr", 'Il a dit «» puis il est parti.'));
   assert.equal(report.dialogues.candidates.length, 0);
 });
+
+
+test("integrates event candidates, temporal relations and upstream entity cooccurrence in one document pass", () => {
+  const text = "She went. Later she ran.";
+  const mention = {
+    entityId: "character-she", entityKind: "character", status: "supported",
+    annotationOrigin: "synthetic-test",
+    evidence: { projectId: "p", documentId: "d", revision: 7, start: 0, end: 3, excerpt: "She" }
+  };
+  const report = understandMultilingualDocument(snap("en", text), { entityMentions: [mention] });
+  assert.ok(report.narrativeSignals.eventCandidates.length >= 2);
+  assert.ok(report.temporalRelations.relations.length >= 1);
+  assert.ok(report.eventEntityLinks.links.some(link =>
+    link.entityId === "character-she" && link.relation === "co-occurs-in-sentence" &&
+    link.semanticRole === "not-assessed"
+  ));
+  assert.ok(report.eventContextGraph.events.length >= 2);
+  assert.ok(report.eventContextGraph.temporalRelationCount >= 1);
+  assert.equal(report.eventContextGraph.humanAuthoredEntityCooccurrenceCount, 0);
+  assert.ok(report.eventContextGraph.syntheticEntityCooccurrenceCount >= 1);
+});
+
+test("rejects upstream entity mentions whose evidence belongs to another snapshot", () => {
+  const mention = {
+    entityId: "character-1", entityKind: "character", status: "supported",
+    annotationOrigin: "human-authored",
+    evidence: { projectId: "p", documentId: "other", revision: 7, start: 0, end: 3, excerpt: "Ana" }
+  };
+  assert.throws(() => understandMultilingualDocument(snap("es", "Ana salió."), {
+    entityMentions: [mention]
+  }), /snapshot|oración|documental/u);
+});
+
+test("integrates causal connective hypotheses without resolving cause and effect", () => {
+  const report = understandMultilingualDocument(snap("es", "Ana fue porque Luis fue."));
+  assert.ok(report.causalFragments.candidates.length >= 1);
+  assert.ok(report.causalFragments.candidates.every(item =>
+    item.connectiveKind === "causal" && item.orientation === "unresolved"
+  ));
+  assert.ok(report.causalFragments.candidates.some(item => item.connectiveEvidence.excerpt === "porque"));
+  assert.ok(report.counts.causalFragmentCandidates >= 1);
+});
+
+test("keeps temporal relations, causal cues and participant roles as separate evidence layers", () => {
+  const report = understandMultilingualDocument(snap("es", "Ana salió. Después corrió porque llovía."));
+  assert.ok(report.temporalRelations.relations.every(item =>
+    ["after", "before", "sequence-unspecified", "simultaneous", "unresolved"].includes(item.relation)
+  ));
+  assert.ok(report.eventContextGraph.events.every(event =>
+    event.participants.every(participant => participant.semanticRole === "not-assessed")
+  ));
+  assert.equal(report.narrativeCueCounts.causal, 1);
+  assert.ok(report.limitations.some(item => item.includes("no establece fechas absolutas ni causalidad")));
+});
+
+test("closes German low-opening quotation marks before treating the closing glyph as a new opener", () => {
+  const report = understandMultilingualDocument(snap("de", "Er sagte: „Hallo“. Danach."));
+  assert.equal(report.dialogues.candidates.length, 1);
+  assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "Hallo");
+  assert.equal(report.sentenceUnits.units.length, 2);
+});

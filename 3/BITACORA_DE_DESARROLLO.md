@@ -2161,3 +2161,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El ledger admitía versiones 0.1.0/0.3.0 de informes que ya habían evolucionado a entidades 0.1.1, participantes de eventos 0.3.1 y concordancia 0.3.1. Se sincronizaron las versiones exigidas con los contratos productores actuales.
 - Se actualizaron fixtures de integración y se agregaron pruebas para rechazar contratos obsoletos.
 - La ordenación de proposiciones y relaciones del ledger dejó de depender de localeCompare y usa comparación ordinal estable; se añadió una regresión con IDs de mayúsculas/minúsculas en offsets idénticos.
+
+### 2026-12-03 — conciliación de contadores semánticos del ledger
+
+- Se endureció la reconciliación de agregados: el ledger ahora contrasta los participantes expresados, las asociaciones ambiguas de eventos y los totales de concordancia por etiqueta de rol y procedencia contra los registros concretos.
+- Se añadieron pruebas que inyectan contadores falsificados para impedir que informes parcialmente inconsistentes se incorporen al ledger.

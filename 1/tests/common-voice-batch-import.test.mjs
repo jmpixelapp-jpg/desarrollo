@@ -186,6 +186,47 @@ test("rechaza idiomas repetidos y una misma ruta train reutilizada", async () =>
 });
 
 
+
+test("rechaza manifiestos y TSV ubicados en directorios versionables del repositorio", async () => {
+  const catalog = JSON.parse(await readFile(CATALOG_PATH, "utf8"));
+  const baseManifest = {
+    schemaVersion: "common-voice-v27-intake-manifest/1.0.0",
+    release: "27.0",
+    license: "CC0-1.0",
+    datasets: [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: path.join(REPO_ROOT, "tracked-data", "ta", "train.tsv")
+    }]
+  };
+  await assert.rejects(
+    validateBatchManifest(baseManifest, path.join(os.tmpdir(), "private-manifest.json"), catalog),
+    /fuera del repositorio o dentro de data\/external-corpus\/acquired/u
+  );
+
+  const privateManifestPath = path.join(os.tmpdir(), "tracked-manifest.json");
+  const privateTsvRoot = path.join(os.tmpdir(), "tracked-input");
+  const input = await writeFixture(privateTsvRoot, "ta", "ta", "Texto de prueba.");
+  const validManifest = await writeManifest(privateTsvRoot, [{
+    languageBase: "ta",
+    locale: "ta",
+    datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+    trainTsvPath: path.relative(privateTsvRoot, input)
+  }]);
+  const options = parseBatchOptions([
+    "--manifest=" + path.join(REPO_ROOT, "tracked-manifest.json"),
+    "--output-dir=" + path.join(os.tmpdir(), "private-common-voice-output")
+  ]);
+  await assert.rejects(
+    importCommonVoiceBatch(options, { catalogPath: CATALOG_PATH }),
+    /fuera del repositorio o dentro de data\/external-corpus\/acquired/u
+  );
+  await rm(privateTsvRoot, { recursive: true, force: true });
+  await rm(privateManifestPath, { force: true });
+  await rm(validManifest, { force: true });
+});
+
 test("bloquea escribir corpus Common Voice en rutas versionadas del repositorio", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-output-privacy-"));
   try {

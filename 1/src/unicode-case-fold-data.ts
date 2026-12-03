@@ -1611,10 +1611,10 @@ export const DEFAULT_CASE_FOLD_ENTRIES: readonly (readonly [number, string])[] =
   Object.freeze([0x1E91E, "𞥀"] as [number, string]),
   Object.freeze([0x1E91F, "𞥁"] as [number, string]),
   Object.freeze([0x1E920, "𞥂"] as [number, string]),
-  Object.freeze([0x1E921, "𞥃"] as [number, string]
+  Object.freeze([0x1E921, "𞥃"] as [number, string])
 ]);
 
 export const TURKIC_CASE_FOLD_OVERRIDES: readonly (readonly [number, string])[] = Object.freeze([
   Object.freeze([0x49, "ı"] as [number, string]),
-  Object.freeze([0x130, "i"] as [number, string]
+  Object.freeze([0x130, "i"] as [number, string])
 ]);

@@ -214,7 +214,7 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
    missingBaseLanguages:expectedLanguages,missingLanguageCount:expectedLanguages.length,
    representedTargetTags:[],representedTagCount:0,
    missingTargetTags:targetTags,missingTagCount:targetTags.length,
-   nextAction:"Download only the required locale archives from Mozilla Data Collective, extract validated.tsv, then run npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH",
+   nextAction:"Download only the required locale archives from Mozilla Data Collective, extract validated_sentences.tsv, then run npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH",
    data30InventoryEffect:"none",productCorpusEffect:"none"
   };
  }

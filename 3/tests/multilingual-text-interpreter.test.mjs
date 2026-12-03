@@ -127,7 +127,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.5.0");
+ assert.equal(r.version,"0.6.0");
  assert.equal(r.coverage,"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
@@ -262,4 +262,32 @@ test("does not hide a modal auxiliary when another lexical predicate occurs in t
  assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
  assert.equal("modalityEvidence" in r.propositionCandidates[0],false);
  assert.equal(r.modalFindings.length,1);
+});
+
+test("recognizes a negative infinitive between a Spanish modal and its predicate",()=>{
+ const text="Ana puede no venir.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].modalityEvidence.excerpt,"puede");
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"no");
+ assert.equal(r.modalFindings[0].predicateEvidence.excerpt,"venir");
+ assert.equal(r.findings[0].ruleId,"NEGATION_POSTMODAL_INFINITIVE_V1");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"venir");
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+ assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
+});
+test("recognizes Portuguese nunca between modal pode and an enumerated infinitive",()=>{
+ const text="João pode nunca chegar.";const r=interpretMultilingualText(snap(text,"pt"));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"nunca");
+ assert.equal(r.modalFindings[0].predicateEvidence.excerpt,"chegar");
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"chegar");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("does not infer post-modal negation when the following infinitive is not enumerated",()=>{
+ const r=interpretMultilingualText(snap("Ana puede no caminar."));
+ assert.equal(r.modalFindings.length,0);
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.propositionCandidates[0].predicateKind,"lexical-finite-candidate");
 });

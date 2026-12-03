@@ -1,21 +1,14 @@
-## Entrega activa DATA-105 — 3 de diciembre de 2026
-### DATA-105 — adquisición medida, suite general en rerun
+## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
-- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos. Inventario actualizado: 2.959 escritos acumulados (1.940 DATA-30 + 1.019 suplementos DATA-92–105).
-- 55.740 puntos de código; 53.271 grafemas; 18.228 unidades; 2.274 grafemas CJK no resueltos (zh 1.366, ja 340, th 568).
-- Minería CJK: 412 documentos (282 zh, 65 ja, 65 th), sin auto-inserción.
-- Aserción histórica 399→412 corregida; Área 2 1.110/1.110, Área 3 2.303/2.303, integración 2→3 16/16 y workflow transversal 1→2→3 aprobados; el último commit de documentación/inventario está en verificación.
-
-
-
-- 97 relatos originales de historia oral: 30 idiomas base + 67 variantes regionales, un documento por tag.
-- JSONL/registry: `data/original-written-oral-history-supplement-30/`.
-- Preparador ejecutable: `scripts/prepare-original-oral-history-supplement-97.mjs`.
-- Pruebas: `tests/original-oral-history-supplement-97.test.mjs`.
-- Comando: `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
-- Minero CJK actualizado para incluir DATA-105; test esperado 412 documentos (282 zh, 65 ja, 65 th).
-- Estado: implementación agregada en rama, CI pendiente. No sumar a DATA-30 ni gold; textos asistidos por IA, no certificados como humanos.
-- Próximos bloqueos paralelos: validar cobertura de adquisición de DATA-105 y obtener archivos reales Common Voice v27.0 para el intake CC0 de Área 2.
+- 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.
+- 30 idiomas base + 67 variantes regionales; 97 IDs/fuentes/textos únicos y deduplicación frente a 2.862 documentos anteriores.
+- 55.740 puntos de código, 53.271 grafemas, 18.228 unidades; 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568).
+- Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin auto-inserción léxica.
+- Run inicial #47051966096 terminó **failure** en la suite general de Área 2. El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron **success**.
+- Integración de main comprobada: #47057301468 success sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`. Consultar el run del HEAD actual antes de afirmar que commits posteriores siguen verdes.
+- Datos y ejecución: `data/original-written-oral-history-supplement-30/`, `scripts/prepare-original-oral-history-supplement-97.mjs`, `tests/original-oral-history-supplement-97.test.mjs`.
+- **Common Voice no está importado:** el catálogo de la PR #97 indica 27/30 idiomas y 29 locales, pero aún declara 0 paquetes, 0 archivos, 0 frases y 0 modelos. Tatoeba CC0 queda como fuente auxiliar privada, no como corpus propio.
+- Procedencia: asistida por IA; no humana certificada, no gold, no revisión dialectal nativa; DATA-105 sigue fuera de DATA-30 y no cambia gates.
 
 ---
 

@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { createReadStream, createWriteStream } from "node:fs";
-import { access, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, open, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { PassThrough, Transform } from "node:stream";
 import { finished, pipeline } from "node:stream/promises";
@@ -52,6 +52,32 @@ function assertPrivateOutputDirectory(candidatePath) {
     );
   }
   return resolved;
+}
+
+async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+  const resolved = assertPrivateOutputDirectory(candidatePath);
+  let cursor = resolved;
+  const missingSegments = [];
+
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
+      if (isPathWithin(REPOSITORY_ROOT, physicalCandidate) &&
+          !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, physicalCandidate)) {
+        throw new TypeError(
+          "El destino físico Common Voice apunta a una carpeta versionada del repositorio; use data/external-corpus/acquired/ o una ruta privada externa."
+        );
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
 }
 
 
@@ -288,7 +314,7 @@ async function atomicWrite(targetPath, content, overwrite) {
 }
 
 export async function importCommonVoice(options, dependencies = {}) {
-  assertPrivateOutputDirectory(options.outputDirectory);
+  await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs";
@@ -490,6 +490,39 @@ test("acepta BOM UTF-8 y conserva la fila física de origen tras líneas vacías
 });
 
 
+
+
+
+test("rechaza destinos fuera del repositorio cuyo symlink físico apunta a una carpeta versionada", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-output-symlink-"));
+  const alias = path.join(directory, "external-alias");
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const options = parseOptions([
+    "--input=" + path.join(os.tmpdir(), "external-alias", "train.tsv"),
+    "--language=es",
+    "--dataset-id=cmu5kitx700pemi073feoiqqu",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--captured-at=" + capturedAt,
+    "--output-dir=" + alias
+  ]);
+  try {
+    await symlink(repositoryRoot, alias, "dir");
+    await assert.rejects(
+      importCommonVoice(options),
+      /destino físico Common Voice apunta a una carpeta versionada/u
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test("propaga errores de gzip y no deja corpus ni manifiesto parcial", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-gzip-"));

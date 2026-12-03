@@ -129,10 +129,10 @@ test("rejects duplicate regional tags and per-tag quota drift in the official re
     languages: duplicateTags
   }), /tags vacíos o duplicados/u);
 
-  assert.throws(() => analyzeArea2WrittenCorpus(records, {
-    ...manifest,
-    documentsPerTag: 2
-  }, variantRegistry), /cobertura de tags/u);
+  const quotaDrift = records.map((item, index) =>
+    index === 1 ? { ...item, baseLanguage: "en", variantTag: "en" } : item
+  );
+  assert.throws(() => analyzeArea2WrittenCorpus(quotaDrift, manifest, variantRegistry), /cobertura de tags/u);
 });
 
 test("reports exact per-tag coverage and maps each tag to its registered base language", () => {

@@ -244,3 +244,17 @@ Evidencia: workflow Área 1 [#47053024771](https://github.com/jmpixelapp-jpg/des
 La nueva matriz `data/external-corpus/language-source-signals-2026-12-03.json` conserva las capturas históricas separadas y añade el top-up en vivo de Tatoeba para Tamil/Urdu: **574 Tamil + 2.840 Urdu = 3.414 filas**. El informe de auditoría registró cero incidencias, el lector consumió 3.414 filas y el entrenador produjo un perfil estadístico con SHA-256. Es una captura temporal del runner; `localPersistenceAchieved=false`, `storedInRepository=false` y `uploadedAsArtifact=false`.
 
 La misma matriz enlaza el catálogo Common Voice revalidado el 3 de diciembre: 410 entradas leídas, 27 locales exactos y cuatro candidatos regionales. El archivo no altera los contadores de descargas/importaciones Common Voice (siguen en cero). Las nuevas pruebas de `external-corpus-language-source-signals.test.mjs` verifican el desglose dirigido, hashes, estado de perfil, ausencia de persistencia y el resultado actual del catálogo.
+
+## DATA-174 — manifiesto y perfil estadístico con almacenamiento privado (2026-12-03)
+
+La protección de rutas y permisos se extendió desde los importadores hasta la preparación unificada, el manifiesto de entrenamiento y el perfil estadístico:
+
+- `prepare-private-external-training-data.mjs` valida la ruta física de `outputRoot`, `tatoeba/` y `training-manifests/` antes de crear carpetas; las carpetas nuevas usan modo POSIX `0700`.
+- `prepare-external-training-manifest.mjs` valida el destino antes de auditar; crea la carpeta de manifiestos en `0700` y el JSON en `0600`.
+- `train-character-ngram-profiles.mjs` valida la ruta física del perfil antes de leer registros; crea la carpeta de salida en `0700` y el perfil JSON en `0600`.
+- Los temporales se crean con `wx` y modo `0600`; el destino físico se vuelve a comprobar antes del renombrado atómico.
+- La raíz de salida no puede resolverse mediante symlink a carpetas versionadas. No se modifican recursivamente permisos de directorios/archivos que ya existían. En Windows los bits POSIX no sustituyen las ACL del directorio privado.
+
+Evidencia Área 1 [#47055056584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056584): **success**, 1.902/1.902 pruebas, cero fallos, benchmark aprobado. Integración transversal [#47055056627](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056627): **success** para builds, suites, auditorías e integración real de las tres áreas.
+
+La corrección protege la creación de nuevos artefactos; no convierte los ensayos temporales de GitHub Actions en una copia local persistente ni eleva el perfil de n-gramas a un LLM.

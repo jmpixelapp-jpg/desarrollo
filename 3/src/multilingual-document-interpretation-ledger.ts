@@ -14,6 +14,8 @@ export interface DocumentInterpretationProposition {
  readonly clauseRelations:MultilingualClauseGraphReport["relations"];
  readonly participantConcordances:MultilingualEventFrameConcordanceReport["concordances"];
  readonly annotationState:"integrated-annotations-present"|"frame-only"|"entity-only"|"event-only";
+ readonly annotationCoverage:Readonly<{predicateFrame:true;entityMentions:boolean;eventParticipants:boolean;clauseRelations:boolean;participantConcordances:boolean;operatorPairs:boolean;operatorCues:boolean}>;
+ readonly missingAnnotationChannels:readonly ("entity-mentions"|"event-participants"|"clause-relations"|"participant-concordances"|"operator-pairs"|"operator-cues")[];
 }
 export interface MultilingualDocumentInterpretationLedger {
  readonly version:typeof MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION;
@@ -94,10 +96,17 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   const eventLinks=Object.freeze([...(eventBy.get(id)??[])].sort((a,b)=>a.eventEvidence.start-b.eventEvidence.start||a.mentionEvidence.start-b.mentionEvidence.start));
   const links=Object.freeze([...(concordanceBy.get(id)??[])].sort((a,b)=>a.mentionEvidence.start-b.mentionEvidence.start));
   const hasFrame=!!frame.frame,hasEntity=entityMentions.length>0,hasEvent=eventLinks.length>0;
+  const clauseRelations=Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId)));
   const annotationState=hasFrame&&hasEntity&&hasEvent?"integrated-annotations-present":hasFrame&&!hasEntity&&!hasEvent?"frame-only":hasEntity&&!hasFrame?"entity-only":hasEvent&&!hasFrame?"event-only":"integrated-annotations-present";
+  const annotationCoverage=Object.freeze({predicateFrame:true as const,entityMentions:hasEntity,eventParticipants:hasEvent,
+   clauseRelations:clauseRelations.length>0,participantConcordances:links.length>0,operatorPairs:frame.operatorPairs.length>0,
+   operatorCues:frame.operatorCues.length>0});
+  const missingAnnotationChannels=Object.freeze(([
+   ["entityMentions","entity-mentions"],["eventParticipants","event-participants"],["clauseRelations","clause-relations"],
+   ["participantConcordances","participant-concordances"],["operatorPairs","operator-pairs"],["operatorCues","operator-cues"]
+  ] as const).filter(([key])=>!annotationCoverage[key]).map(([,channel])=>channel));
   return Object.freeze({propositionId:id,evidence:Object.freeze({...frame.propositionEvidence}),frame,
-   entityMentions,eventParticipants:eventLinks,clauseRelations:Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId))),
-   participantConcordances:links,annotationState});
+   entityMentions,eventParticipants:eventLinks,clauseRelations,participantConcordances:links,annotationState,annotationCoverage,missingAnnotationChannels});
  }).sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId));
  const operatorPairs=frames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0);
  const sameRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length;

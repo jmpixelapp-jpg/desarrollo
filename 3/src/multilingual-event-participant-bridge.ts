@@ -3,7 +3,7 @@ import type {EntityDependencyBridgeReport} from "./multilingual-entity-dependenc
 import type {NarrativeEventEntityLinkReport} from "./narrative-event-entity-linking.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.3.0" as const;
+export const MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION="0.3.1" as const;
 export interface MultilingualEventParticipantLink {
  readonly eventId:string;readonly eventEvidence:TextEvidence;
  readonly entityId:string;readonly entityKind:string;readonly mentionEvidence:TextEvidence;
@@ -27,7 +27,8 @@ export interface MultilingualEventParticipantBridgeReport {
 }
 function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
-function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
+function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&!splitsSurrogatePair(s.text,e.start)&&!splitsSurrogatePair(s.text,e.end)&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Joins explicit entity-to-dependency links with narrative event co-occurrence
  * links through the exact same mention and entity ID. Co-occurrence remains
@@ -39,7 +40,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
  const snapshot=input?.snapshot,events=input?.eventEntities,deps=input?.entityDependencies;
- if(!snapshot||typeof snapshot.text!=="string"||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  if(events.links.length>100_000||deps.links.length>100_000)
   throw new RangeError("Los informes de enlace superan el límite de 100.000 registros por colección.");

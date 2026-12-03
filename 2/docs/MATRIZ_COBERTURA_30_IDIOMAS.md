@@ -1,3 +1,12 @@
+## DATA-92 — escritos suplementarios por tag (en validación)
+
+- Se compusieron 97 diarios suplementarios: uno para cada tag del catálogo, 30 tags base y 67 variantes.
+- Están en un dataset separado, no se mezclan con DATA-30; preparador y prueba `acquireSourceText` incluidos.
+- CI pendiente; no declarar completitud ni cambiar el conteo de 1.940 del inventario base hasta validación.
+- Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## DATA-91 — estado de adquisición japonesa (2026-12-02)
 
 - 40 escritos propios japoneses (`ja`, `ja-JP`), split 29 train / 11 holdout; ocho candidatos añadidos al léxico provisional.

@@ -118,3 +118,47 @@ test("rejects unsupported locales, malformed UTF-16, and budget overflow", () =>
   assert.equal(long.status,"rejected");
   assert.equal(long.error.code,"text-budget-exceeded");
 });
+
+test("does not promote known abbreviations and decimal points to sentence boundaries", () => {
+  const english=analyze("en","Dr. Smith measured 3.14 cm. Next.");
+  assert.equal(english.status,"complete");
+  const doctor=english.signals.find(s=>s.text==="."&&s.startUtf16===6);
+  assert.ok(doctor);
+  assert.equal(doctor.kind,"pause-or-abbreviation");
+  assert.equal(doctor.sentenceBoundaryCandidate,false);
+  assert.equal(doctor.suppressionReason,"known-abbreviation");
+
+  const decimal=english.signals.find(s=>s.kind==="decimal-separator");
+  assert.ok(decimal);
+  assert.equal(decimal.text,".");
+  assert.equal(decimal.sentenceBoundaryCandidate,false);
+  assert.equal(decimal.suppressionReason,"decimal-number");
+
+  const final=english.signals.filter(s=>s.kind==="sentence-terminal");
+  assert.equal(final.length,2);
+  assert.ok(final.every(s=>s.sentenceBoundaryCandidate===true));
+
+  const german=analyze("de","z.B. im Text. Weiter.");
+  const abbreviationDots=german.signals.filter(s=>s.kind==="pause-or-abbreviation");
+  assert.equal(abbreviationDots.length,2);
+  assert.ok(abbreviationDots.every(s=>s.sentenceBoundaryCandidate===false));
+});
+
+test("CJK sentence-terminal candidates can be adjacent without whitespace", () => {
+  for (const [tag,text] of [["zh-Hans","你好。你来。"],["ja-JP","雨です。帰ります。"]]) {
+    const result=analyze(tag,text);
+    assert.equal(result.status,"complete");
+    const terminals=result.signals.filter(s=>s.kind==="sentence-terminal");
+    assert.equal(terminals.length,2,tag);
+    assert.ok(terminals.every(s=>s.sentenceBoundaryCandidate),tag);
+  }
+});
+
+test("does not promote a Western period followed immediately by a letter to a boundary", () => {
+  const result=analyze("en","version.next");
+  const period=result.signals.find(s=>s.text===".");
+  assert.ok(period);
+  assert.equal(period.sentenceBoundaryCandidate,false);
+  assert.equal(period.suppressionReason,"missing-boundary-spacing");
+});
+

@@ -125,7 +125,7 @@ test("bounds context at real sentence and line boundaries and trims Unicode whit
  assert.equal(are.contextEvidenceTruncated,false);
  for(const candidate of [is,are]){
   assert.equal(snapshot.text.slice(candidate.contextEvidence.start,candidate.contextEvidence.end),candidate.contextEvidence.excerpt);
-  assert.ok(!candidate.contextEvidence.excerpt.includes("\\n"));
+  assert.ok(!candidate.contextEvidence.excerpt.includes("\n"));
   assert.equal(candidate.contextEvidence.excerpt.trim(),candidate.contextEvidence.excerpt);
  }
 });
@@ -138,8 +138,8 @@ test("does not split surrogate pairs when bounding context excerpts",()=>{
  assert.ok(candidate.contextEvidenceTruncated);
  const {start,end,excerpt}=candidate.contextEvidence;
  assert.equal(snapshot.text.slice(start,end),excerpt);
- assert.ok(!(start>0&&/[\\uDC00-\\uDFFF]/u.test(snapshot.text[start])));
- assert.ok(!(end<snapshot.text.length&&/[\\uD800-\\uDBFF]/u.test(snapshot.text[end-1])));
+ assert.ok(!(start>0&&/[\uDC00-\uDFFF]/u.test(snapshot.text[start])));
+ assert.ok(!(end<snapshot.text.length&&/[\uD800-\uDBFF]/u.test(snapshot.text[end-1])));
  assert.ok(excerpt.length<=512);
 });
 

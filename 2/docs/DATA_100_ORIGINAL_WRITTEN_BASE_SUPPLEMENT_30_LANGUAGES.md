@@ -42,3 +42,27 @@ Los escritos son originales del proyecto con asistencia de IA. No son escritura 
 - Las pruebas específicas DATA-100 son las pruebas 610 y 611 de la suite: ambas `ok`. La segunda ejecuta el preparador y `acquireSourceText` en los 30 documentos: **30 completos, 0 parciales**, 30 IDs, 30 source IDs y 30 textos únicos, sin mismatch de script/dirección y sin duplicados frente a DATA-30 y DATA-92–99.
 
 Esta evidencia confirma la adquisición técnica del lote. Los textos son originales asistidos por IA, no escritura humana certificada ni gold; la validación del extractor no certifica naturalidad dialectal ni comprensión semántica. DATA-100 permanece separado del inventario DATA-30 principal y no modifica sus gates.
+
+
+## Informe medido por idioma
+
+Se versiona el resultado completo de la ejecución como `reports/data100-original-base-acquisition-ci.json`.
+
+| Indicador | Resultado |
+|---|---:|
+| Escritos adquiridos completos | 30/30 |
+| Escritos parciales | 0 |
+| Discrepancias de escritura | 0 |
+| Discrepancias de dirección | 0 |
+| Puntos de código | 33.453 |
+| Grafemas | 31.981 |
+| Unidades de texto | 11.280 |
+| Grafemas no resueltos | 1.137 |
+
+**Residuo prioritario:** chino `zh` 289/375 grafemas (770,67/1.000), japonés `ja` 303/484 (626,03/1.000) y tailandés `th` 545/682 (799,12/1.000). Estos tres idiomas necesitan nuevos escritos de entrenamiento interno y refinamiento conservador de segmentación con holdout. No se deben forzar cortes ni incorporar candidatos solo para reducir el contador.
+
+En otros idiomas, que el contador de grafemas no resueltos sea cero refleja principalmente el comportamiento actual de segmentación por espacios; **no significa cobertura léxica, comprensión o calidad nativa certificada**. El informe conserva esta advertencia y no altera gates.
+
+### CI posterior al diagnóstico
+
+La corrección del parámetro de contexto de Node se probó en [Área 2→3 run 47039701727](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039701727): success, Área 2 1.092/1.092, Área 3 2.303/2.303, auditoría QA success e integración 16/16.

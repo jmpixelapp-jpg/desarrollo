@@ -62,6 +62,31 @@ test("acepta los 30 códigos y reconstruye exactamente cada texto", () => {
   }
 });
 
+test("DATA-121 reconoce kana japonés descompuesto mediante comparación NFC sin reescribir la fuente", () => {
+  const text = "か\\u3099";
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [text]);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.deepEqual(
+    [result.wordCandidates[0].start, result.wordCandidates[0].end],
+    [0, text.length]
+  );
+  assert.equal(text.slice(result.wordCandidates[0].start, result.wordCandidates[0].end), text);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.version, "0.6.9");
+});
+
+test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana descompuesto", () => {
+  const text = "😀か\\u3099";
+  const result = observeNarrativeSourceSurface(snapshot("ja", text));
+  const candidate = result.textUnits.wordCandidates[0];
+  assert.equal(candidate.surface, "か\\u3099");
+  assert.deepEqual([candidate.start, candidate.end], [2, 4]);
+  assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
+  assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.textUnits.status, "complete");
+});
+
 test("crea candidatos ortográficos delimitados por espacios y puntuación", () => {
   const text = "The quick fox, runs!";
   const result = observeNarrativeTextUnits(snapshot("en", text));

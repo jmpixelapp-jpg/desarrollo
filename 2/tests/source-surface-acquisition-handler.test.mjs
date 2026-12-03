@@ -187,6 +187,28 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
   }
 });
 
+test("DATA-88 procesa candidatos tailandeses por el handler DAG y conserva spans fuente", async () => {
+  const text = "ตรวจเวลา บันทึกเอกสารข้อมูล";
+  const documents = documentsFromSamples([["th", text]]);
+  const run = await runAcquisition(documents);
+  assert.equal(run.status, "complete");
+  const artifact = run.artifacts.find(item =>
+    item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
+  );
+  assert.ok(artifact);
+  const result = artifact.payload.documents[0];
+  assert.equal(result.status, "complete");
+  assert.equal(result.observation.textUnits.status, "complete");
+  assert.deepEqual(result.observation.textUnits.wordCandidates.map(unit => unit.surface), [
+    "ตรวจ", "เวลา", "บันทึก", "เอกสาร", "ข้อมูล"
+  ]);
+  assert.equal(result.observation.textUnits.units.map(unit => unit.surface).join(""), text);
+  for (const unit of result.observation.textUnits.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+  assert.equal(result.observation.languageFit.status, "consistent");
+});
+
 test("DATA-52 procesa tags BCP 47 declarados sin afirmar reglas regionales no desarrolladas", async () => {
   const documents = [
     {

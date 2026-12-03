@@ -117,10 +117,12 @@ test("bounds context at real sentence and line boundaries and trims Unicode whit
  const snapshot=snap("en","   She is ready.   \nThey are here.   \u2028We are done.   ");
  const report=scanMultilingualVerbalFormCandidates(snapshot);
  const is=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="is");
- const are=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are");
- assert.ok(is&&are);
+ const are=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are"&&candidate.contextEvidence.excerpt==="They are here");
+ const lastAre=report.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="are"&&candidate.contextEvidence.excerpt==="We are done");
+ assert.ok(is&&are&&lastAre);
  assert.equal(is.contextEvidence.excerpt,"She is ready");
  assert.equal(are.contextEvidence.excerpt,"They are here");
+ assert.equal(lastAre.contextEvidence.excerpt,"We are done");
  assert.equal(is.contextEvidenceTruncated,false);
  assert.equal(are.contextEvidenceTruncated,false);
  for(const candidate of [is,are]){

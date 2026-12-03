@@ -16,7 +16,7 @@ export const DEFAULT_CHARACTER_NGRAM_EVIDENCE_WINDOWS_PER_ORDER = 16_384;
 export const MAX_CHARACTER_NGRAM_EVIDENCE_WINDOWS_PER_ORDER = 65_536;
 export const MAX_CHARACTER_NGRAM_PROFILE_JSON_BYTES = 64 * 1024 * 1024;
 
-const MODEL_SCHEMA = "unicode-character-ngram-profile/1.0.0";
+const MODEL_SCHEMA = "unicode-character-ngram-profile/1.1.0";
 const MODEL_TYPE = "hashed-unicode-character-ngram-frequency-profile";
 const MODEL_SCOPE = "per-language orthographic character distribution baseline";
 const MODEL_NORMALIZATION = "Unicode 18.0.0 NFC followed by Unicode Full Case Folding 18.0.0 with Turkic overrides";

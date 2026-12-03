@@ -58,3 +58,9 @@ La conservación del recibo no implica aceptación, independencia entre anotador
 ### Precisión de offsets
 
 Tanto el span de contexto de la tarea como cada evidencia recibida deben usar offsets UTF-16 enteros seguros, con inicio no negativo, final posterior al inicio y longitud idéntica a la cantidad de unidades UTF-16 del fragmento. Se rechazan offsets fraccionarios y contextos cuyo span no corresponda a la longitud del excerpt. Las pruebas cubren ambos casos.
+
+## Integridad de métricas del grafo de cláusulas
+
+La validación del ledger contrasta también los contadores del grafo de cláusulas con las colecciones fuente: proposiciones, relaciones, raíces, nodos inaccesibles, nodos aislados, componentes cíclicos y proposiciones únicas incluidas en ciclos. Se rechazan métricas inconsistentes e IDs duplicados en el inventario de nodos, raíces y subconjuntos. Esta comprobación evita publicar resúmenes estructurales que contradigan las filas del grafo.
+
+Se incorporan tres regresiones sintéticas: contador de raíces inconsistente, IDs de proposición repetidos y subrecuento de proposiciones en ciclos. Estas pruebas verifican integridad de datos, no la corrección lingüística de las relaciones anotadas.

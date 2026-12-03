@@ -1,3 +1,12 @@
+## DATA-89 — estado de adquisición china (2026-12-02)
+
+- Corpus: 180 escritos chinos en nueve tags; split 148 train / 32 holdout determinista.
+- 35 candidatos Han nuevos en el léxico provisional base `zh`; código 0.6.6, pruebas unitarias y DAG validadas.
+- `zh`: 13.486/18.657 grafemas desconocidos (722,84/1.000), 2.591 tramos. DATA-88 baseline: 15.252 y 2.288.
+- CI [47002401925](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401925) / [47002401890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401890): success; 1.940/1.940 completos; Área 2 1.067/1.067; integración 16/16.
+- Los tags simplificados/tradicionales aún comparten el léxico provisional; no es evaluación dialectal ni gold. G-DATA-30/G-EXTRACT-30 no cambian.
+
+---
 ## DATA-88 — estado actualizado de adquisición tailandesa (2026-12-02)
 
 - Corpus: 40 escritos tailandeses originales asistidos por IA, 20 en `th` y 20 en `th-TH`; 32 selección / 8 holdout interno determinista.

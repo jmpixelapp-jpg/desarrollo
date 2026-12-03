@@ -1994,3 +1994,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se endureció el puente evento-participante para rechazar identificadores de relación de dependencia duplicados antes del emparejamiento exacto por entidad y evidencia.
 - Se añadieron pruebas de regresión para los cuatro casos de duplicación.
 - Límite de verificación: los cambios y pruebas quedaron registrados en la rama; no se obtuvo ejecución de CI para estos commits, por lo que las pruebas no se declaran ejecutadas ni aprobadas. El PR #88 continúa con estado de integración no resuelto.
+
+### 2026-12-03 — Endurecimiento de continuidad de referencias indirectas
+
+- Se acotó la entrada del constructor de continuidad indirecta: máximo 20.000 afirmaciones, 20.000 personajes, 5.000 snapshots y 100.000 bindings.
+- Se validan identificadores canónicos de afirmaciones, entidades, anotaciones, personajes, grupos y bindings; se rechazan auto-relaciones y tipos de relación fuera del contrato.
+- Cada personaje del contexto de obra debe corresponder a un snapshot exacto de su documento y revisión; no se permite construir continuidad con personajes huérfanos de evidencia documental.
+- Se añadieron pruebas para entradas no canónicas, auto-relaciones, tipos no admitidos, límites de lote, snapshots ausentes y grupos con identificadores no canónicos.
+- Verificación pendiente: los cambios están registrados, pero no hay ejecución CI confirmada ni se declara que las pruebas hayan pasado.

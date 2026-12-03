@@ -139,6 +139,7 @@ function resolveLocale(value: unknown): string | LanguageSegmentationFailure {
 const MAX_APPROVED_LEXICON_SEGMENTER_ENTRIES = 50_000;
 const APPROVED_LEXICON_VALIDATION_CACHE = new WeakMap<object, Map<string, readonly LanguageLexiconJsonlEntry[]>>();
 const IMMUTABLE_LEXICON_INPUTS = new WeakSet<object>();
+const APPROVED_LEXICON_VARIANTS_CACHE = new WeakMap<readonly LanguageLexiconJsonlEntry[], ReadonlySet<string>>();
 const APPROVED_LEXICON_AUTHORS = new Set([
   "assistant-generated-original-draft",
   "project-original-ai-assisted-draft",
@@ -389,8 +390,14 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
   }
   const approvedLexiconEntries = parseApprovedLexiconEntries(value.approvedLexiconEntries, scopes, granularity);
   if (approvedLexiconEntries !== undefined && "status" in approvedLexiconEntries) return approvedLexiconEntries;
-  const approvedLexiconVariants = approvedLexiconEntries === undefined ? undefined :
-    new Set(approvedLexiconEntries.map(entry => entry.variantTag));
+  let approvedLexiconVariants: ReadonlySet<string> | undefined;
+  if (approvedLexiconEntries !== undefined) {
+    approvedLexiconVariants = APPROVED_LEXICON_VARIANTS_CACHE.get(approvedLexiconEntries);
+    if (approvedLexiconVariants === undefined) {
+      approvedLexiconVariants = new Set(approvedLexiconEntries.map(entry => entry.variantTag));
+      APPROVED_LEXICON_VARIANTS_CACHE.set(approvedLexiconEntries, approvedLexiconVariants);
+    }
+  }
   return {
     projectId, documentId, revision, blockId, startUtf16, endUtf16,
     ...(docLength === undefined ? {} : { documentTextLengthUtf16: docLength }),

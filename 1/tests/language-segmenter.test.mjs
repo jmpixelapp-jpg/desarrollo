@@ -145,6 +145,37 @@ test("motor propio tokeniza por límites ortográficos en los 27 idiomas con esp
   }
 });
 
+test("el motor propio conserva cifras nativas, signos y sufijos monetarios/porcentuales", () => {
+  const cases = [
+    { tag: "ta-IN", text: "−௧,௨௩௪.௫௬%" },
+    { tag: "ur-PK", text: "−۱۲٬۳۴۵٫۶۷٪" },
+    { tag: "ar-EG", text: "−١٬٢٣٤٫٥٦؉" },
+    { tag: "en", text: "-$1,234.56" },
+    { tag: "fr-FR", text: "1 234,56€" },
+    { tag: "hi-IN", text: "+१२,३४५.६७%" }
+  ];
+  for (const sample of cases) {
+    const startUtf16 = 73;
+    const result = segmentLanguageText(base({
+      text: sample.text,
+      languageTag: sample.tag,
+      startUtf16
+    }));
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.segmenter, "project-owned", sample.tag);
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.tag + ": reconstruction");
+    const numbers = result.segments.filter(piece => piece.kind === "number");
+    assert.equal(numbers.length, 1, sample.tag + ": one complete numeric token");
+    assert.equal(numbers[0].text, sample.text, sample.tag + ": sign/digits/separators/suffix");
+    assert.equal(numbers[0].startUtf16, startUtf16, sample.tag + ": absolute start");
+    assert.equal(numbers[0].endUtf16, startUtf16 + sample.text.length, sample.tag + ": absolute end");
+    for (const piece of result.segments) {
+      assert.equal(piece.text, sample.text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16),
+        sample.tag + ": source slice");
+    }
+  }
+});
+
 test("motor propio conserva escrituras complejas, marcas y ZWNJ sin cortar grafemas", () => {
   const cases = [
     { tag: "ar-EG", text: "مَرْحَبًا بِكُمْ" },

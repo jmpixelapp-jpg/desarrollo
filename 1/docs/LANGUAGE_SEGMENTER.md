@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.2.0: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
+Motor LNG-004A 0.3.0: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -78,11 +78,15 @@ El test usa una muestra sintética propia por idioma base repetida para sus tags
 
 ## Motor propio integrado — 2026-12-03
 
+### Actualización numérica 0.3.0
+El tokenizador ortográfico conserva como una sola unidad numérica las cifras Unicode de cada escritura, los separadores decimales y de agrupación declarados por el locale, un signo positivo/negativo inicial y un símbolo monetario inicial o final o un sufijo de porcentaje/por mil. La salida conserva literalmente todos los caracteres y los offsets UTF-16. Esto es clasificación ortográfica, no conversión, cálculo, interpretación de magnitud ni validación financiera.
+
+
 - Word: tokenización ortográfica determinista propia para 27/30 idiomas base; zh, ja y th mantienen Intl.Segmenter/ICU-CLDR para sus límites léxicos. En los 30 idiomas, la auditoría de fronteras de grafema necesaria para proteger combinantes, emoji y offsets UTF-16 sigue dependiendo de Intl.Segmenter/ICU-CLDR.
 - Sentence: límites candidatos propios para las 30 políticas base, usando terminadores, abreviaturas, decimales, separadores numéricos y delimitadores de cierre; su validación de fronteras de grafema también usa el audit host.
 - Grapheme: continúa host-backed con Intl.Segmenter.
 - Texto mixto devuelve el backend híbrido cuando un bloque usa el motor propio y otro requiere ICU/CLDR; el adaptador canónico agrega esa identidad sin perderla.
-- Pruebas nuevas: las 27 tokenizaciones con offsets, escrituras árabes/índicas y ZWNJ, decimales/abreviaturas, oraciones CJK, texto mixto y las 30 políticas de puntuación.
+- Pruebas nuevas: las 27 tokenizaciones con offsets, escrituras árabes/índicas y ZWNJ, cifras nativas Tamil/Urdu/árabe/hindi, signos y sufijos de moneda/porcentaje, decimales/abreviaturas, oraciones CJK, texto mixto y las 30 políticas de puntuación.
 
 CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0 fallos. Integración cruzada #47059268648: success, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 23/23.
 

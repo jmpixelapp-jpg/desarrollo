@@ -7,7 +7,7 @@ import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.0" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -279,6 +279,48 @@ function isNumericConnectorBetween(
     graphemeClass(clusters[index + 1] ?? "") === "number";
 }
 
+const CURRENCY_SYMBOL_ONLY = /^\p{Sc}+$/u;
+const NUMERIC_SIGN_PREFIXES = new Set(["+", "-", "−", "＋", "－"]);
+const NUMERIC_PERCENT_SUFFIXES = new Set(["%", "٪", "‰", "؉"]);
+
+function isNumericTokenBoundaryBefore(clusters: readonly string[], index: number): boolean {
+  if (index === 0) return true;
+  const previous = graphemeClass(clusters[index - 1] ?? "");
+  return previous === "whitespace" || previous === "punctuation" ||
+    previous === "symbol" || previous === "other";
+}
+
+/** Finds a locale-aware number with at most one sign and one currency prefix. */
+function findNumericTokenStart(
+  clusters: readonly string[],
+  index: number
+): { readonly start: number; readonly digitsStart: number } | null {
+  if (graphemeClass(clusters[index] ?? "") === "number") {
+    return { start: index, digitsStart: index };
+  }
+  if (!isNumericTokenBoundaryBefore(clusters, index)) return null;
+
+  let cursor = index;
+  let hasSign = false;
+  let hasCurrency = false;
+  while (cursor < clusters.length) {
+    const cluster = clusters[cursor] ?? "";
+    if (NUMERIC_SIGN_PREFIXES.has(cluster) && !hasSign) {
+      hasSign = true;
+      cursor++;
+      continue;
+    }
+    if (CURRENCY_SYMBOL_ONLY.test(cluster) && !hasCurrency) {
+      hasCurrency = true;
+      cursor++;
+      continue;
+    }
+    break;
+  }
+  if (cursor === index || graphemeClass(clusters[cursor] ?? "") !== "number") return null;
+  return { start: index, digitsStart: cursor };
+}
+
 /**
  * Conservative first-party orthographic tokenization for languages whose
  * writing convention separates lexical units with whitespace. It deliberately
@@ -321,8 +363,9 @@ function projectWhitespaceWordCandidates(
       push(first, cursor, "word", true);
       continue;
     }
-    if (current === "number") {
-      cursor++;
+    const numericStart = findNumericTokenStart(clusters, cursor);
+    if (numericStart) {
+      cursor = numericStart.digitsStart + 1;
       while (cursor < clusters.length) {
         if (graphemeClass(clusters[cursor] ?? "") === "number") {
           cursor++;
@@ -335,7 +378,9 @@ function projectWhitespaceWordCandidates(
         }
         break;
       }
-      push(first, cursor, "number", true);
+      const suffix = clusters[cursor] ?? "";
+      if (NUMERIC_PERCENT_SUFFIXES.has(suffix) || CURRENCY_SYMBOL_ONLY.test(suffix)) cursor++;
+      push(numericStart.start, cursor, "number", true);
       continue;
     }
     if (current === "whitespace" || current === "punctuation" || current === "symbol" || current === "other") {

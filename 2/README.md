@@ -36,6 +36,7 @@
 - [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-103 — Common Voice: corpus textual validado y variantes exactas](docs/DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md)
 - [DATA-102 — fijación verificable de versión para Tatoeba CC0](docs/DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md)
 
 ## Estado DATA-30

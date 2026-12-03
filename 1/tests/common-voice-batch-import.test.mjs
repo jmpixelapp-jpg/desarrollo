@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -246,6 +246,67 @@ test("bloquea escribir corpus Common Voice en rutas versionadas del repositorio"
       importCommonVoiceBatch(options, { catalogPath: CATALOG_PATH }),
       /data\/external-corpus\/acquired/u
     );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+
+test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas versionables", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-symlink-"));
+  try {
+    const externalInputDirectory = path.join(root, "external-input");
+    await mkdir(externalInputDirectory, { recursive: true });
+    const linkedInput = path.join(externalInputDirectory, "train.tsv");
+    try {
+      await symlink(path.join(REPO_ROOT, "1", "package.json"), linkedInput, "file");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error?.code)) {
+        t.skip("El entorno no permite crear enlaces simbólicos para esta prueba.");
+        return;
+      }
+      throw error;
+    }
+
+    const inputManifestPath = await writeManifest(root, [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: path.relative(root, linkedInput)
+    }]);
+    await assert.rejects(
+      importCommonVoiceBatch(
+        parseBatchOptions([
+          "--manifest=" + inputManifestPath,
+          "--output-dir=" + path.join(root, "safe-output"),
+          "--captured-at=" + CAPTURED_AT
+        ]),
+        { catalogPath: CATALOG_PATH }
+      ),
+      /ruta física de un TSV apunta a datos versionables/u
+    );
+
+    const realInput = await writeFixture(root, "ta", "ta", "Texto privado de prueba.");
+    const outputManifestPath = await writeManifest(path.join(root, "output-case"), [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: path.relative(path.join(root, "output-case"), realInput)
+    }]);
+    const linkedOutput = path.join(root, "linked-output");
+    await symlink(REPO_ROOT, linkedOutput, "dir");
+    await assert.rejects(
+      importCommonVoiceBatch(
+        parseBatchOptions([
+          "--manifest=" + outputManifestPath,
+          "--output-dir=" + linkedOutput,
+          "--captured-at=" + CAPTURED_AT
+        ]),
+        { catalogPath: CATALOG_PATH }
+      ),
+      /ruta física de salida apunta a un directorio versionable/u
+    );
+    assert.equal(await readFile(path.join(REPO_ROOT, "1", "package.json"), "utf8").then(() => true), true);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

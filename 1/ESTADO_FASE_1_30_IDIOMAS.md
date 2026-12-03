@@ -823,3 +823,36 @@ Commit de código y pruebas: `7572be903b64411f0f7889cf455d54e7ab215efc`.
 ### Límite de aceptación
 
 Esto cierra el defecto de captura e integridad de los recursos léxicos, no la aceptación lingüística integral. RUNTIME-30 permanece en **0/30 idiomas aceptados integralmente** y la cobertura regional en **0/97 variantes aceptadas integralmente** hasta disponer de evaluación independiente, revisión nativa/gold, detección calibrada, morfología/sintaxis profundas y paridad verificada en Android WebView, Electron, Windows y macOS. Las pruebas de esta entrega son técnicas y no convierten borradores sintéticos en datos humanos o gold.
+
+
+## Captura estable de bytes de entrada y auditoría bidi lineal — 3 de diciembre de 2026
+
+### Implementación
+
+- Se añadió `src/uint8-array-snapshot.ts`, una utilidad común para capturar una vista `Uint8Array` mediante getters intrínsecos de TypedArray. Comprueba la longitud real antes de asignar memoria, copia exactamente el rango `byteOffset/byteLength` y no invoca métodos del objeto recibido como `.slice()` o `.subarray()`.
+- La captura acepta vistas `Uint8Array` válidas de otros realms, pero rechaza `SharedArrayBuffer`, `ArrayBuffer` redimensionables y búferes desconectados, al no poder garantizar una instantánea estable.
+- `src/text-document-reader.ts` ahora decodifica y construye el mapa byte↔UTF-16 únicamente desde esa instantánea. Se evita que propiedades/métodos propios falsificados cambien los bytes procesados o eludan el límite de tamaño.
+- `src/language-approved-lexicon-package.ts` reutiliza el mismo mecanismo; se eliminó la implementación duplicada de copia y se mantuvo el presupuesto agregado antes de cada reserva.
+- `src/language-document-runtime.ts` está cubierto de extremo a extremo para demostrar que `processLanguageDocument` conserva los bytes autoritativos ante un `.subarray()` sobrescrito y aplica el presupuesto a la longitud intrínseca.
+- `src/unicode-script-profile.ts` mantiene un índice paralelo de isolates. El PDI cierra el isolate más reciente sin recorrer todo el stack en cada PDI no emparejado; la auditoría adversaria evita el patrón cuadrático y conserva los límites de incidencias y sus contadores exactos.
+
+### Regresiones añadidas
+
+- Métodos y propiedades `byteLength`/`subarray` falsificados.
+- Presupuesto de bytes validado antes de copiar.
+- Vistas parciales y vistas `Uint8Array` de otro realm.
+- Rechazo de SharedArrayBuffer (incluido otro realm), ArrayBuffer desconectado y ArrayBuffer redimensionable cuando el host lo soporta.
+- Captura de bytes compartida por lector documental, cargador de léxico y API pública del runtime.
+- Auditoría bidi con 50.000 aperturas de embedding y 50.000 PDI sin isolate, comprobando conteos, omisiones y límite de 1.024 incidencias.
+- Aislamientos bidi anidados con embeddings internos, cierre PDI/PDF y offsets/contadores coherentes.
+
+### Validación observada
+
+- Commits de implementación: `e0b42ff` (captura común), `73f12bb` (lector), `ba0beef` (cargador de léxicos), `e4426bd` (auditoría bidi lineal).
+- Commit de pruebas actual: `7b6c9a4e1381b8863e72d94095aa28520d0ac103`.
+- [Área 1 #47219822034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47219822034): type-check/build, tablas y auditorías Unicode, suite y benchmark, auditoría de paquetes propios, muestras originales y preflight completados en **success**. Suite: **2.158/2.158 PASS**, cero fallos; incluye la prueba nueva de anidamiento bidi.
+- [Integración transversal #47219822127](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47219822127): seguía en ejecución al registrar esta nota. No se declara verde hasta observar la conclusión y sus conteos de las tres áreas.
+
+### Límite de aceptación
+
+Este avance cierra riesgos concretos de integridad de entrada y rendimiento del auditor bidi; no completa la aceptación lingüística integral. RUNTIME-30 permanece abierto: los fixtures de QA son técnicos/sintéticos, no gold ni revisión de hablantes nativos; siguen pendientes corpus de evaluación independiente y revisión humana por idioma/variante, calibración de la detección, morfología/sintaxis profundas, implementación de UAX #9 visual y paridad verificada en Android WebView, Electron, Windows y macOS. No se promueve el contador de aceptación lingüística por estas pruebas.

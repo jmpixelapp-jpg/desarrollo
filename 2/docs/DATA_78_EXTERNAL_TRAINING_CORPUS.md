@@ -88,3 +88,10 @@ La descarga ya no acepta una etiqueta de versión sin contrastarla con el índic
 El informe privado incluye tamaño esperado y recibido, hora de la fila del índice, `Last-Modified`, `ETag`, SHA-256 y cobertura fuente demostrada para los 30 idiomas/97 tags. Las variantes regionales solo se cuentan cuando existe un tag exacto y explícito; no se heredan del idioma base.
 
 En la consulta oficial del 2026-12-03, el índice mostraba `28-Nov-2026 06:13` y 41.873.338 bytes para `sentences_CC0.csv`. Es un dato de publicación, no una descarga ejecutada por esta sesión. Los datos importados y el modelo siguen siendo locales en `2/.private-training-corpus/`; no se incluyen en Git. Ficha detallada: [DATA-102](DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md).
+
+
+## DATA-102.1 — complementar los diez idiomas que no aparecen en Tatoeba CC0
+
+El catálogo de Mozilla Data Collective v27.0 publica locales CC0-1.0 para coreano (`ko`), urdu (`ur`), turco (`tr`), persa (`fa`), indonesio (`id`), vietnamita (`vi`), griego (`el`), rumano (`ro`), tailandés (`th`) y tamil (`ta`). Son los diez idiomas base que no aparecen en el listado de frases Tatoeba CC0 cotejado contra los 30 objetivos.
+
+El paquete de audio no se integra. Descarga los locales necesarios, conserva solo `validated.tsv` y ejecuta el comando multidioma ya implementado. El importador retiene solo `sentence`, rechaza/omite filas sin licencia CC0 o idioma admitido, y mide cobertura real. La tabla de locales y tamaños publicados es evidencia de disponibilidad en el catálogo, no de importación completada. Véase [DATA-102](DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md).

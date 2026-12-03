@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {linkMultilingualCuesToPropositionScopes} from "../dist/multilingual-proposition-cue-linker.js";
+import {linkMultilingualCuesToPropositionScopes,__testOnlyFindIntersectingScopeIndexes} from "../dist/multilingual-proposition-cue-linker.js";
 const fixtureOrigin="synthetic_test";
 function snapshot(text,language="es"){return {projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"};}
 function evidence(s,start,end){return {projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)};}
@@ -47,3 +47,15 @@ test("indexes proposition scope overlaps across large documents without losing m
 });
 
 test("finds scopes in both interval-tree subtrees when a multiword cue spans the center",()=>{const s=snapshot("es posible","es");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"left",scopeEvidence:evidence(s,0,4)},{propositionId:"middle",scopeEvidence:evidence(s,4,8)},{propositionId:"right",scopeEvidence:evidence(s,8,10)}]});const links=r.links.filter(x=>x.lexeme==="es posible");assert.deepEqual(links.map(x=>x.propositionId).sort(),["left","middle","right"]);assert.equal(links.length,3);});
+
+test("interval-tree queries match a brute-force oracle across nested and crossing ranges",()=>{
+ const fixtures=[
+  {scopes:[{start:0,end:2},{start:2,end:4},{start:4,end:6}],queries:[[1,5],[2,4],[0,6]]},
+  {scopes:[{start:0,end:100},{start:10,end:90},{start:20,end:80},{start:30,end:70}],queries:[[45,55],[0,1],[99,100],[70,75]]},
+  {scopes:Array.from({length:64},(_,i)=>({start:i*3,end:i*3+17})),queries:[[40,150],[0,200],[90,91],[175,220]]}
+ ];
+ for(const fixture of fixtures)for(const [start,end] of fixture.queries){
+  const expected=fixture.scopes.map((scope,index)=>({scope,index})).filter(({scope})=>scope.start<end&&start<scope.end).map(({index})=>index);
+  assert.deepEqual(__testOnlyFindIntersectingScopeIndexes(fixture.scopes,start,end),expected);
+ }
+});

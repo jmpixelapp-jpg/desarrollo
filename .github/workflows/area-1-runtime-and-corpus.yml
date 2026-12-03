@@ -266,36 +266,54 @@ jobs:
           }
           NODE
 
-      - name: One-time live expanded private external-data preparation (up to 4,000 records per language; runner temporary only)
+      - name: One-time live expanded private external-data preparation and profile training (up to 4,000 records per language; runner temporary only)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-private-external-training-data-4000]')
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
-          import { parsePreparationOptions, preparePrivateExternalTrainingData } from "./1/scripts/prepare-private-external-training-data.mjs";
+          import { readFile } from "node:fs/promises";
+          import { createHash } from "node:crypto";
+          import { parsePreparationOptions } from "./1/scripts/prepare-private-external-training-data.mjs";
+          import { prepareAndTrainExternalCorpusProfiles } from "./1/scripts/prepare-and-train-external-corpus-profiles.mjs";
 
           const root = path.join(process.env.RUNNER_TEMP, "private-external-training-data-4000");
           const options = parsePreparationOptions([
             "--output-root=" + root,
             "--languages=all",
             "--max-per-language=4000",
-            "--page-size=500"
+            "--page-size=1000"
           ]);
-          const result = await preparePrivateExternalTrainingData(options, {
+          const result = await prepareAndTrainExternalCorpusProfiles(options, {
             onLanguageComplete: (progress) => console.log(JSON.stringify(progress))
           });
-          const recordsByLanguage = result.reader?.recordsByLanguage ?? {};
-          const languageCounts = Object.values(recordsByLanguage);
+          const preparation = result.preparation ?? {};
+          const training = result.training ?? {};
+          const modelText = training.outputPath ? await readFile(training.outputPath, "utf8") : "";
+          const modelSha256 = modelText
+            ? createHash("sha256").update(modelText, "utf8").digest("hex")
+            : null;
           const report = {
-            source: "tatoeba",
             status: result.status,
-            target: { languages: 30, maxRecordsPerLanguage: 4000 },
-            acquisition: result.acquisition,
-            audit: result.audit,
-            manifest: result.manifest,
-            verifiedStreamingReader: result.reader,
+            acquisition: preparation.acquisition,
+            audit: preparation.audit,
+            manifest: preparation.manifest,
+            verifiedStreamingReader: preparation.reader,
+            trainedProfile: {
+              status: training.status ?? null,
+              modelType: training.modelType ?? null,
+              languagesTrained: training.languagesTrained ?? 0,
+              recordsUsedForTraining: training.recordsUsedForTraining ?? 0,
+              modelSha256: training.modelSha256 ?? null,
+              independentlyRecomputedModelSha256: modelSha256,
+              outputRelativePath: training.outputPath ? path.relative(root, training.outputPath) : null,
+              rawSentencesStored: training.rawSentencesStored ?? null,
+              ngramStringsStored: training.ngramStringsStored ?? null,
+              neuralModelTrained: training.neuralModelTrained ?? null
+            },
+            coverage: result.coverage,
             retention: {
               runnerTemporaryStorageOnly: true,
-              localRootIsRunnerTemp: result.storage?.root === root,
+              localRootIsRunnerTemp: preparation.storage?.root === root,
               storedInRepository: false,
               uploadedAsArtifact: false
             },
@@ -303,21 +321,35 @@ jobs:
           };
           console.log(JSON.stringify(report, null, 2));
 
-          if (result.status !== "prepared-and-reader-verified" ||
-              result.acquisition?.languagesWithData !== 30 ||
-              result.acquisition?.acquisitionErrors !== 0 ||
-              result.acquisition?.totalRecords < 1 ||
-              !["pass", "pass-with-coverage-gaps"].includes(result.audit?.status) ||
-              result.audit?.issueCount !== 0 ||
-              result.audit?.totalRecords !== result.acquisition?.totalRecords ||
-              !["ready", "ready-with-coverage-gaps"].includes(result.manifest?.status) ||
-              result.manifest?.totalRecords !== result.reader?.recordsRead ||
-              result.reader?.recordsRead !== result.acquisition?.totalRecords ||
-              result.reader?.sha256 !== result.manifest?.sha256 ||
-              Object.keys(recordsByLanguage).length !== 30 ||
-              languageCounts.some((count) => count < 1 || count > 4000) ||
-              result.storage?.root !== root ||
-              result.trainingExecuted !== false) {
+          const modelRelativePath = training.outputPath
+            ? path.relative(path.join(root, "trained-models"), training.outputPath)
+            : "..";
+          if (result.status !== "prepared-and-trained" ||
+              preparation.acquisition?.languagesWithData !== 30 ||
+              preparation.acquisition?.acquisitionErrors !== 0 ||
+              preparation.acquisition?.totalRecords < 1 ||
+              !["pass", "pass-with-coverage-gaps"].includes(preparation.audit?.status) ||
+              preparation.audit?.issueCount !== 0 ||
+              preparation.audit?.totalRecords !== preparation.acquisition?.totalRecords ||
+              !["ready", "ready-with-coverage-gaps"].includes(preparation.manifest?.status) ||
+              preparation.manifest?.totalRecords !== preparation.reader?.recordsRead ||
+              preparation.reader?.recordsRead !== preparation.acquisition?.totalRecords ||
+              preparation.reader?.sha256 !== preparation.manifest?.sha256 ||
+              result.coverage?.full30LanguageCoverage !== true ||
+              training.status !== "trained" ||
+              training.readerRecordsVerified !== preparation.reader?.recordsRead ||
+              training.recordsUsedForTraining !== preparation.reader?.recordsRead ||
+              training.manifestSha256 !== preparation.manifest?.sha256 ||
+              !/^[a-f0-9]{64}$/u.test(training.modelSha256 ?? "") ||
+              modelSha256 !== training.modelSha256 ||
+              modelRelativePath === ".." ||
+              modelRelativePath.startsWith(".." + path.sep) ||
+              training.rawSentencesStored !== false ||
+              training.ngramStringsStored !== false ||
+              training.neuralModelTrained !== false ||
+              preparation.storage?.root !== root ||
+              result.trainingExecuted !== true ||
+              result.neuralModelTrained !== false) {
             process.exitCode = 1;
           }
           NODE

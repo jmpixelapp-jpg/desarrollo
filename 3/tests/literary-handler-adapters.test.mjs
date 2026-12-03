@@ -1784,3 +1784,41 @@ test("character-knowledge-audit preserves partial status for ambiguous events", 
   assert.equal(result.data.data.report.excludedAmbiguousEvents, 1);
   assert.ok(result.omissions.some(item => item.includes("eventos ambiguos")));
 });
+
+
+test("character-memory-audit preserves ambiguity as partial instead of confirming a memory", async () => {
+  const document = snapshot({ text: "Mara recuerda la carta." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-memory-audit", options: { events: [{
+      eventId: "memory", characterId: "mara", memoryId: "letter",
+      timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+      eventKind: "formed", originKind: "personal-experience",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.data.report.excludedAmbiguousEvents, 1);
+  assert.deepEqual(result.data.data.findings, []);
+});
+
+test("character-dialogue-audit dispatches explicit speaker and recipient annotations", async () => {
+  const document = snapshot({ text: "Ana pregunta a Luis por la carta." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-dialogue-audit", options: { events: [{
+      utteranceId: "question", speakerId: "ana", recipientId: "luis",
+      timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+      eventKind: "question", evidence: {
+        projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text
+      }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.data.report.excludedAmbiguousUtterances, 1);
+  assert.deepEqual(result.data.data.findings, []);
+});

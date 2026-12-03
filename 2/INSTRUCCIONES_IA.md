@@ -7,7 +7,7 @@ Se incorporó un suplemento de 97 cartas comunitarias originales de dos párrafo
 - Comando: `npm run prepare:original-letter-supplement-30`.
 - El preparador comprueba catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia y duplicados exactos frente a DATA-30, DATA-92, DATA-93, DATA-94 y DATA-95 (2.328 escritos previos); las 97 cartas deben pasar `acquireSourceText`.
 - Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros. Los tags regionales no equivalen a certificación dialectal.
-- Estado inicial: lote y controles automáticos incorporados; CI pendiente. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_96_ORIGINAL_LETTER_SUPPLEMENT_30_LANGUAGES.md`.
+- Validación CI confirmada: DATA-96 97/97 completas, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a 2.328 documentos previos. [Área 2→3 47020725970](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47020725970): Área 2 1.084/1.084, Área 3 2.243/2.243, integración 16/16. [Cross-area 47020725994](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47020725994): Área 1 1.744/1.744, Área 2 1.084/1.084, Área 3 2.243/2.243, integración 23/23. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_96_ORIGINAL_LETTER_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---
 

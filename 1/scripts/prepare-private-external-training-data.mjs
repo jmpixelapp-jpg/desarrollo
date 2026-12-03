@@ -8,10 +8,10 @@
  * through the verified reader. It never prints sentence text and never trains
  * model parameters.
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseOptions as parseTatoebaOptions, runAcquisition } from "./acquire-tatoeba-corpus.mjs";
+import { loadSourceRegistry, parseOptions as parseTatoebaOptions, runAcquisition } from "./acquire-tatoeba-corpus.mjs";
 import { auditTatoebaCorpus } from "./audit-tatoeba-corpus.mjs";
 import { prepareExternalTrainingManifest } from "./prepare-external-training-manifest.mjs";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
@@ -32,6 +32,8 @@ function isWithin(parent, candidate) {
 
 export function parsePreparationOptions(args) {
   let outputRoot = DEFAULT_OUTPUT_ROOT;
+  let reuseExistingTatoeba = false;
+  let overwrite = false;
   const acquisitionArgs = [];
 
   for (const arg of args) {
@@ -41,13 +43,30 @@ export function parsePreparationOptions(args) {
       outputRoot = path.resolve(value);
       continue;
     }
-    if (["--overwrite", "--resume", "--cc0-only", "--dry-run", "--help"].includes(arg) ||
+    if (arg === "--reuse-existing-tatoeba") {
+      if (reuseExistingTatoeba) throw new TypeError("Opción duplicada: --reuse-existing-tatoeba");
+      reuseExistingTatoeba = true;
+      continue;
+    }
+    if (arg === "--overwrite") {
+      overwrite = true;
+      continue;
+    }
+    if (["--resume", "--cc0-only", "--dry-run", "--help"].includes(arg) ||
         /^--(?:languages|max-per-language|page-size|delay-ms)=/u.test(arg)) {
       acquisitionArgs.push(arg);
       continue;
     }
     throw new TypeError("Argumento no reconocido: " + arg);
   }
+
+  if (reuseExistingTatoeba && acquisitionArgs.includes("--resume")) {
+    throw new TypeError("--reuse-existing-tatoeba es incompatible con --resume; el resumen Tatoeba debe estar completo.");
+  }
+  if (reuseExistingTatoeba && args.includes("--dry-run")) {
+    throw new TypeError("--reuse-existing-tatoeba no se combina con --dry-run.");
+  }
+  if (!reuseExistingTatoeba && overwrite) acquisitionArgs.push("--overwrite");
 
   const resolvedRoot = path.resolve(outputRoot);
   if (isWithin(REPOSITORY_ROOT, resolvedRoot) && !isWithin(DEFAULT_OUTPUT_ROOT, resolvedRoot)) {
@@ -70,10 +89,11 @@ export function parsePreparationOptions(args) {
     tatoebaDirectory,
     commonVoiceDirectory,
     manifestDirectory,
-    overwrite: acquisitionOptions.overwrite,
+    overwrite: overwrite || acquisitionOptions.overwrite,
     resume: acquisitionOptions.resume,
     dryRun: acquisitionOptions.dryRun,
     help: acquisitionOptions.help,
+    reuseExistingTatoeba,
     acquisitionOptions
   });
 }
@@ -99,7 +119,106 @@ function summarizeAcquisition(acquisition) {
     retryBudget: acquisition.retryBudget ?? null,
     maxPerLanguage: acquisition.maxPerLanguage,
     recordsByLanguage: Object.fromEntries(languageSummaries.map((item) => [item.languageBase, item.records])),
-    languages: languageSummaries
+    languages: languageSummaries,
+    ...(acquisition.reusedExistingTatoeba === true ? { reusedExistingTatoeba: true } : {})
+  };
+}
+
+async function loadCompletedTatoebaSummary(options, dependencies, audit) {
+  const auditResult = await audit(
+    { inputDirectory: options.tatoebaDirectory },
+    { registryPath: dependencies.registryPath }
+  );
+  const issueCount = auditResult.issueCount ?? auditResult.issues?.length ?? 0;
+  if (auditResult.status !== "pass" || issueCount !== 0 || !auditResult.summaryFile ||
+      !path.basename(auditResult.summaryFile).endsWith(".summary.json")) {
+    throw new Error("No existe un corpus Tatoeba local completo y aprobado para reutilizar; ejecute primero una adquisición completa.");
+  }
+
+  const summaryPath = path.join(options.tatoebaDirectory, path.basename(auditResult.summaryFile));
+  let summary;
+  try {
+    summary = JSON.parse(await readFile(summaryPath, "utf8"));
+  } catch {
+    throw new Error("No se pudo leer el resumen privado del corpus Tatoeba que se desea reutilizar.");
+  }
+
+  const { tatoeba, registry } = await loadSourceRegistry(dependencies.registryPath);
+  const expectedLanguages = new Set(tatoeba.languageCodes.map((item) => item.base));
+  const languageSummaries = Array.isArray(summary.languages) ? summary.languages : [];
+  const fileSummaries = Array.isArray(summary.files) ? summary.files : [];
+  const seenLanguages = new Set();
+  const seenFiles = new Set();
+  let languageRecordTotal = 0;
+  let fileRecordTotal = 0;
+  let validLanguages = languageSummaries.length === expectedLanguages.size;
+
+  for (const item of languageSummaries) {
+    if (!item || !expectedLanguages.has(item.languageBase) || seenLanguages.has(item.languageBase) ||
+        !Number.isSafeInteger(item.accepted) || item.accepted < 1 ||
+        item.checkpointRecords !== 0 || item.errors !== 0 ||
+        typeof item.sourceLanguageCode !== "string") {
+      validLanguages = false;
+      continue;
+    }
+    seenLanguages.add(item.languageBase);
+    languageRecordTotal += item.accepted;
+  }
+
+  const dateStamp = typeof summary.acquiredAt === "string"
+    ? summary.acquiredAt.slice(0, 10)
+    : "";
+  for (const item of fileSummaries) {
+    if (!item || typeof item.languageBase !== "string" ||
+        !expectedLanguages.has(item.languageBase) || seenFiles.has(item.languageBase) ||
+        item.file !== "tatoeba-" + item.languageBase + "-" + dateStamp + ".training.jsonl" ||
+        !Number.isSafeInteger(item.recordCount) || item.recordCount < 1 ||
+        !/^[a-f0-9]{64}$/u.test(item.fileSha256)) {
+      validLanguages = false;
+      continue;
+    }
+    seenFiles.add(item.languageBase);
+    fileRecordTotal += item.recordCount;
+  }
+
+  if (summary.schemaVersion !== "external-corpus-acquisition-summary/1.0.0" ||
+      summary.status !== "acquired" ||
+      summary.source !== "tatoeba" ||
+      summary.sourceRegistry !== registry.registryId ||
+      summary.purpose !== "model-training-only" ||
+      summary.split !== "train-only" ||
+      !Number.isFinite(Date.parse(summary.acquiredAt)) ||
+      summary.languageCountRequested !== expectedLanguages.size ||
+      summary.languagesWithDataCount !== expectedLanguages.size ||
+      !Array.isArray(summary.languagesWithoutData) || summary.languagesWithoutData.length !== 0 ||
+      !Array.isArray(summary.errors) || summary.errors.length !== 0 ||
+      summary.partialRecords !== 0 ||
+      !Array.isArray(summary.partialFiles) || summary.partialFiles.length !== 0 ||
+      !Number.isSafeInteger(summary.totalRecords) || summary.totalRecords < expectedLanguages.size ||
+      summary.totalRecords !== languageRecordTotal || summary.totalRecords !== fileRecordTotal ||
+      !validLanguages || seenLanguages.size !== expectedLanguages.size ||
+      seenFiles.size !== expectedLanguages.size ||
+      auditResult.totalRecords !== summary.totalRecords ||
+      auditResult.fileCount !== expectedLanguages.size) {
+    throw new Error("El resumen Tatoeba local no coincide con una adquisición completa 30/30; no se reutilizará.");
+  }
+
+  for (const base of expectedLanguages) {
+    const languageSummary = languageSummaries.find((item) => item.languageBase === base);
+    const fileSummary = fileSummaries.find((item) => item.languageBase === base);
+    const auditedFile = auditResult.files?.find((item) => item.languageBase === base);
+    if (!languageSummary || !fileSummary || !auditedFile ||
+        languageSummary.accepted !== fileSummary.recordCount ||
+        auditedFile.recordCount !== fileSummary.recordCount ||
+        auditedFile.file !== fileSummary.file ||
+        auditedFile.fileSha256 !== fileSummary.fileSha256) {
+      throw new Error("Un archivo Tatoeba local no coincide con el resumen verificado; no se reutilizará.");
+    }
+  }
+
+  return {
+    acquisition: { ...summary, reusedExistingTatoeba: true },
+    auditResult
   };
 }
 
@@ -140,16 +259,24 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
   await mkdir(options.manifestDirectory, { recursive: true });
   // The Common Voice directory may already contain a locally imported corpus.
   // Its absence is a valid no-corpus-found state and does not block Tatoeba.
-  const acquisition = await acquire(options.acquisitionOptions, {
-    fetchImpl: dependencies.fetchImpl,
-    capturedAt,
-    registryPath,
-    requestTimeoutMs: dependencies.requestTimeoutMs,
-    retryBudgetMs: dependencies.retryBudgetMs,
-    onLanguageStart: dependencies.onLanguageStart,
-    onPageComplete: dependencies.onPageComplete,
-    onLanguageComplete: dependencies.onLanguageComplete
-  });
+  let acquisition;
+  let auditResult;
+  if (options.reuseExistingTatoeba) {
+    const reused = await loadCompletedTatoebaSummary(options, dependencies, audit);
+    acquisition = reused.acquisition;
+    auditResult = reused.auditResult;
+  } else {
+    acquisition = await acquire(options.acquisitionOptions, {
+      fetchImpl: dependencies.fetchImpl,
+      capturedAt,
+      registryPath,
+      requestTimeoutMs: dependencies.requestTimeoutMs,
+      retryBudgetMs: dependencies.retryBudgetMs,
+      onLanguageStart: dependencies.onLanguageStart,
+      onPageComplete: dependencies.onPageComplete,
+      onLanguageComplete: dependencies.onLanguageComplete
+    });
+  }
   const acquisitionSummary = summarizeAcquisition(acquisition);
 
   if (acquisition.totalRecords < 1 || acquisition.errors.length > 0) {
@@ -163,10 +290,12 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     };
   }
 
-  const auditResult = await audit(
-    { inputDirectory: options.tatoebaDirectory },
-    { registryPath }
-  );
+  if (!auditResult) {
+    auditResult = await audit(
+      { inputDirectory: options.tatoebaDirectory },
+      { registryPath }
+    );
+  }
   const auditIssueCount = auditResult.issueCount ?? auditResult.issues?.length ?? 0;
   if (!ACCEPTED_AUDIT_STATUSES.has(auditResult.status) || auditIssueCount !== 0 ||
       auditResult.totalRecords !== acquisition.totalRecords) {
@@ -194,7 +323,7 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     commonVoiceDirectory: options.commonVoiceDirectory,
     outputDirectory: options.manifestDirectory,
     createdAt: capturedAt,
-    overwrite: options.overwrite || options.resume
+    overwrite: options.overwrite || options.resume || options.reuseExistingTatoeba
   }, { registryPath });
 
   if (!manifestResult.manifestPath ||
@@ -289,9 +418,9 @@ export function usageText() {
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000",
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000 --cc0-only",
     "  npm run prepare:external-training-data -- --output-root=/ruta/privada --languages=all --max-per-language=2000",
-    "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000 --resume",
+    "  npm run prepare:external-training-data -- --languages=all --max-per-language=4000 --reuse-existing-tatoeba --overwrite",
     "Opciones: --languages=all|códigos, --max-per-language=N, --page-size=N, --delay-ms=N,",
-    "          --cc0-only, --overwrite, --resume, --output-root=RUTA, --dry-run, --help",
+    "          --cc0-only, --overwrite, --resume, --reuse-existing-tatoeba, --output-root=RUTA, --dry-run, --help",
     "La salida predeterminada queda en data/external-corpus/acquired/, excluida de Git.",
     "El comando adquiere, audita, crea el manifiesto y comprueba el lector; no imprime textos ni entrena."
   ].join("\n");

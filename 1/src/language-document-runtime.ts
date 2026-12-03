@@ -232,28 +232,32 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
   if (!onlyKeys(raw, ["maxBytes", "maxTextUnits", "maxSegments", "maxBlocks", "maxTextUnitsPerBlock"])) {
     return failure("rejected", "invalid-limits", "limits contiene opciones no admitidas.", "input", languageTag);
   }
-  const limits = {
-    maxBytes: raw.maxBytes ?? 64 * 1024 * 1024,
-    maxTextUnits: raw.maxTextUnits ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS,
-    maxSegments: raw.maxSegments ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS,
-    maxBlocks: raw.maxBlocks ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS,
-    maxTextUnitsPerBlock: raw.maxTextUnitsPerBlock ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
-  };
-  if (!safeInteger(limits.maxBytes) || limits.maxBytes < 1 || limits.maxBytes > 64 * 1024 * 1024 ||
-      !safeInteger(limits.maxTextUnits) || limits.maxTextUnits < 1 || limits.maxTextUnits > MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS ||
-      !safeInteger(limits.maxSegments) || limits.maxSegments < 1 || limits.maxSegments > MAX_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS ||
-      !safeInteger(limits.maxBlocks) || limits.maxBlocks < 1 || limits.maxBlocks > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS ||
-      !safeInteger(limits.maxTextUnitsPerBlock) || limits.maxTextUnitsPerBlock < 1 ||
-      limits.maxTextUnitsPerBlock > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS) {
+  const maxBytes = raw.maxBytes ?? 64 * 1024 * 1024;
+  const maxTextUnits = raw.maxTextUnits ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS;
+  const maxSegments = raw.maxSegments ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS;
+  const maxBlocks = raw.maxBlocks ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS;
+  const maxTextUnitsPerBlock = raw.maxTextUnitsPerBlock ?? DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS;
+  if (!safeInteger(maxBytes) || maxBytes < 1 || maxBytes > 64 * 1024 * 1024 ||
+      !safeInteger(maxTextUnits) || maxTextUnits < 1 || maxTextUnits > MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS ||
+      !safeInteger(maxSegments) || maxSegments < 1 || maxSegments > MAX_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS ||
+      !safeInteger(maxBlocks) || maxBlocks < 1 || maxBlocks > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS ||
+      !safeInteger(maxTextUnitsPerBlock) || maxTextUnitsPerBlock < 1 ||
+      maxTextUnitsPerBlock > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS) {
     return failure("rejected", "invalid-limits", "Uno o más límites exceden los máximos seguros del runtime.", "input", languageTag);
   }
-  if (bytes.byteLength > limits.maxBytes) {
+  if (bytes.byteLength > maxBytes) {
     return failure("rejected", "source-byte-budget-exceeded", "El archivo supera el presupuesto de bytes configurado.", "input", languageTag);
   }
   return {
     projectId, documentId, revision, fileName, bytes, languageTag,
     ...(value.encoding === undefined ? {} : { encoding: value.encoding as LanguageDocumentRuntimeInput["encoding"] }),
-    limits
+    limits: {
+      maxBytes: maxBytes as number,
+      maxTextUnits: maxTextUnits as number,
+      maxSegments: maxSegments as number,
+      maxBlocks: maxBlocks as number,
+      maxTextUnitsPerBlock: maxTextUnitsPerBlock as number
+    }
   };
 }
 
@@ -281,8 +285,8 @@ function terminalTextNodes(document: CanonicalTextDocumentModel) {
   const byId = new Map(document.structure.nodes.map((node) => [node.id, node]));
   return document.structure.readingOrder
     .map((id) => byId.get(id))
-    .filter((node) => node !== undefined &&
-      node.kind !== "document" && node.kind !== "separator" && node.kind !== "list");
+    .filter((node): node is NonNullable<typeof node> =>
+      node !== undefined && node.kind !== "document" && node.kind !== "separator" && node.kind !== "list");
 }
 
 /**

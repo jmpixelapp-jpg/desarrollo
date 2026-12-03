@@ -67,3 +67,19 @@ test("rejects oversized modality scans and inherited language keys",()=>{
 test("rejects noncanonical document identifiers",()=>{
  assert.throws(()=>scanMultilingualModalityCandidates({projectId:" p ",documentId:"d",revision:1,language:"en",text:"must",sourceFormat:"txt"}),/Snapshot documental inválido/u);
 });
+
+
+test("marks Portuguese pode as possibility-permission ambiguity without choosing a reading",()=>{
+ const text="Pode entrar.";
+ const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
+ const hits=report.candidates.filter(x=>x.lexeme.toLowerCase()==="pode");
+ assert.equal(hits.length,2);
+ assert.deepEqual(new Set(hits.map(x=>x.kind)),new Set(["possibility","permission"]));
+ assert.ok(hits.every(x=>x.categoryAmbiguity==="cross-category-ambiguous"));
+ assert.ok(hits.every(x=>x.status==="lexical-candidate"));
+});
+test("keeps Portuguese poder as a verb form distinct from modal pode",()=>{
+ const text="O poder mudou tudo.";
+ const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
+ assert.equal(report.candidates.some(x=>x.lexeme.toLowerCase()==="pode"),false);
+});

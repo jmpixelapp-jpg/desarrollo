@@ -962,3 +962,17 @@ Esto reduce trabajo repetido cuando el editor analiza muchos párrafos o revisio
 ### Límite de alcance
 
 La sesión resuelve el coste de revalidar el mismo perfil en cada bloque; no entrena un nuevo modelo, no añade un motor neuronal y no sustituye la adquisición persistente ni la validación gold. El perfil real Tatoeba DATA-167 sigue siendo una ejecución temporal de CI según su propio manifiesto; no se afirma que esté guardado localmente. RUNTIME-30 sigue sin aceptación lingüística integral (0/30 idiomas y 0/97 variantes aprobados nativamente/gold).
+
+
+## Plegado Unicode limitado a dos modalidades por fragmento — 3 de diciembre de 2026
+
+Se eliminó trabajo redundante del scorer n-grama: antes calculaba Full Case Folding para cada idioma del perfil y solo reutilizaba después el texto preparado. Ahora calcula el texto preparado una vez para la modalidad `default` y, únicamente si el perfil contiene turco, una vez para `turkic`. Los candidatos de cada modalidad comparten las ventanas n-grama preparadas. En un perfil de 30 idiomas esto reduce hasta 30 transformaciones NFC/Case Folding por bloque a un máximo de 2.
+
+La prueba añadida compara puntuación directa y puntuación de sesión para un bloque con `I/İ/ı/i`, ß/diacríticos y caracteres japoneses; exige igualdad exacta de candidatos, puntajes y metadatos. No modifica el modelo, los pesos, el suavizado, las ventanas ni la selección (que continúa desactivada).
+
+- Commit de optimización: `3e351e069147e77cc6bcce9e23d9ad896f4276ca`.
+- Regresión de equivalencia: `aba440c00600e84f03a27308f41e78631f34a3cc`.
+- [Área 1 #47223408133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408133): **2.168/2.168 PASS**, cero fallos; type-check/build y suite completados.
+- [Integración transversal #47223408070](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408070): builds 1/2/3 completados; suites de áreas y contratos pendientes al registrar esta entrada.
+
+La optimización afecta exclusivamente a preparación de fragmentos. El scoring sigue siendo opcional, privado y no calibrado; no produce probabilidades ni asignación de idioma.

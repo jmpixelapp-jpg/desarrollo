@@ -150,7 +150,8 @@
     "discover:common-voice-v27": "node scripts/discover-common-voice-v27.mjs",
     "prepare:external-training-data": "node scripts/prepare-private-external-training-data.mjs",
     "train:character-ngram-profiles": "node scripts/train-character-ngram-profiles.mjs",
-    "prepare:and-train:external-profiles": "node scripts/prepare-and-train-external-corpus-profiles.mjs"
+    "prepare:and-train:external-profiles": "node scripts/prepare-and-train-external-corpus-profiles.mjs",
+    "verify:event-overlap-interruption": "node scripts/verify-own-event-overlap-interruption-60.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -54,6 +54,10 @@ La prueba unitaria cubre:
 
 La salida debe describirse como **perfil estadístico de caracteres entrenado**, no como modelo de lenguaje neuronal ni como comprensión lingüística. La naturalidad, calidad, representatividad, revisión nativa y evaluación independiente siguen pendientes. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por crear este artefacto.
 
+## CI — corrección de normalización locale-aware
+
+Commit de pruebas `b470421b6234648f1bac07069de01e1930874a8e`, workflow Área 1 [#47024593724](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47024593724): type-check/build, suite completa y auditorías de Área 1 finalizaron en `success`. La prueba añadida verifica I/İ en turco y azerí y sigma final griega. La integración cruzada para ese commit fue iniciada y aún no se declara aprobada en esta ficha mientras permanece en ejecución.
+
 ## Privacidad, atribución y derechos
 
 No se guardan ni imprimen transcripciones, n-gramas literales, audio ni identificadores demográficos de hablantes. El perfil conserva metadatos de fuente/licencia/conteo y el hash del manifiesto. Los registros CC BY siguen requiriendo atribución a nivel del manifiesto/datos de origen. El perfil es derivado de corpus externos y debe mantenerse privado; esta protección no elimina por sí sola obligaciones legales o de atribución.

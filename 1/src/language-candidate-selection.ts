@@ -127,7 +127,18 @@ const isSafeInteger = (value: unknown): value is number =>
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
-function isValidWritingSystem(value: unknown): value is RecordValue {
+type ValidWritingSystem = RecordValue & {
+  readonly status: "single-script" | "mixed-script" | "unclassified" | "no-letters";
+  readonly scripts: readonly {
+    readonly code: string;
+    readonly count: number;
+    readonly direction: "ltr" | "rtl";
+  }[];
+  readonly unclassifiedLetterCount: number;
+  readonly letterCount: number;
+};
+
+function isValidWritingSystem(value: unknown): value is ValidWritingSystem {
   if (!isRecord(value) ||
       typeof value.status !== "string" ||
       !WRITING_SYSTEM_STATUSES.has(value.status) ||

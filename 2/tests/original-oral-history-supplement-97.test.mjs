@@ -69,7 +69,7 @@ test("DATA-105 atraviesa acquireSourceText en 97/97, deduplica y no expone manus
  }));
 });
 
-test("la minería CJK incorpora DATA-105 con partición documental y sin auto-inserción léxica",async()=>{
+test("la minería CJK agrega DATA-106, mantiene la partición documental y no auto-inserta léxico",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,425);
  const byLanguage=Object.fromEntries(report.languages.map(item=>[item.language,item]));

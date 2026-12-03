@@ -108,3 +108,16 @@ Los documentos de CI son fixtures sintéticos creados para probar el código; de
 
 El mismo commit del runtime `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 1.852/1.852, Área 2 1.090/1.090, Área 3 2.303/2.303 e integración 23/23; resultado global **success**.
 
+
+
+## Cobertura adicional de tags y auditoría bidi — 2026-12-03
+
+La API pública `processLanguageDocument(input)` se ejecutó con los **97 tags** aceptados por el catálogo (30 bases + 67 variantes): tres granularidades por tag, **291 recorridos** en total. La prueba exige locale exacto en palabra/oración, cero bloques omitidos, cero huecos, reconstrucción literal, spans UTF-16 contiguos y política de puntuación identificada como nativa para base o heredada para variante.
+
+**Límite de la cobertura regional:** para cada variante se reutiliza el texto de QA sintético del idioma base. La prueba acredita que el pipeline público acepta el tag exacto y mantiene trazabilidad; no acredita dialecto, gramática, léxico ni puntuación regional. Las variantes siguen heredando la política candidata de la lengua base (`regionalVariantRulesApplied=false`).
+
+El runtime propaga ahora la advertencia `unbalanced-bidi-controls:<nodeId>` al nivel del documento cuando la auditoría estructural encuentra controles bidi sin pareja. La prueba pública comprueba en Urdu un par LRI/PDI equilibrado y un RLI no cerrado, conservando el offset UTF-16 absoluto después de un emoji.
+
+**CI Área 1:** [workflow #47056497086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497086), commit `2e69426a653867a2fb6183788b0e12caa71c8672`: **success**, type-check/build PASS y **1.904/1.904 pruebas PASS**, 0 fallos. Incluye los tests 699 (97 tags) y 700 (bidi).
+
+Esta mejora no cierra RUNTIME-30. La segmentación sigue host-backed ICU/CLDR; detección automática, reglas propias de palabra/oración/abreviaturas, morfología, sintaxis, UAX #9 visual, validación regional competente y paridad Android WebView/Electron/macOS/Windows continúan pendientes.

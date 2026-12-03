@@ -1,7 +1,7 @@
 /**
  * Project-owned Unicode canonical normalization (NFC/NFD), pinned to UCD 18.0.0.
  * It never mutates source text and does not delegate normalization to ICU/CLDR
- * or String.prototype.normalize.
+ * or platform-provided normalization engines.
  */
 import {
   CANONICAL_COMPOSITION_ENTRIES,

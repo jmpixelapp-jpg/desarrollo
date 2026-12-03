@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * Normaliza y valida la salida de un motor OCR ejecutado localmente.
  * Este módulo NO rasteriza PDF ni reconoce imágenes: recibe el resultado del
@@ -314,7 +315,7 @@ function stableId(parts: readonly (string | number)[]): string {
 
 function normalizedLines(text: string): Set<string> {
   return new Set(text.split(/\r\n|\r|\n/u)
-    .map(line => line.normalize("NFC").replace(/\s+/gu, " ").trim().toLowerCase())
+    .map(line => foldUnicodeCase(line.replace(/\s+/gu, " ").trim()))
     .filter(Boolean));
 }
 
@@ -528,7 +529,7 @@ export function buildLocalOcrPageEvidence(input: unknown): LocalOcrEvidenceBuild
       if (line.needsReview !== undefined && typeof line.needsReview !== "boolean") {
         return rejected("invalid-line-review-flag", "La marca de revisión de una línea no es booleana.");
       }
-      const normalizedLine = line.text.normalize("NFC").replace(/\s+/gu, " ").trim().toLowerCase();
+      const normalizedLine = foldUnicodeCase(line.text.replace(/\s+/gu, " ").trim());
       const digitalTextMatch = digitalLineSet === undefined ? "not-compared" as const :
         digitalLineSet.has(normalizedLine) ? "exact-line-match" as const : "no-exact-line-match" as const;
       if (digitalTextMatch === "exact-line-match") possibleDigitalDuplicates += 1;

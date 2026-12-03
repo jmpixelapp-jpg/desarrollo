@@ -42,12 +42,15 @@ function tarEntryPath(header) {
   const name = tarString(header, 0, 100);
   const prefix = tarString(header, 345, 155);
   const combined = prefix ? prefix + "/" + name : name;
-  const normalized = combined.replace(/^\.\//u, "");
-  const parts = normalized.split("/");
-  if (!normalized || normalized.startsWith("/") || normalized.includes("\\") ||
-      parts.some(part => part === ".." || part === "." || !part)) {
+  if (!combined || combined.startsWith("/") || combined.includes("\\")) {
     throw new Error("El archivo tar contiene una ruta insegura.");
   }
+  const parts = combined.split("/");
+  if (parts.some(part => part === "..")) {
+    throw new Error("El archivo tar contiene una ruta insegura.");
+  }
+  const normalized = parts.filter(part => part && part !== ".").join("/");
+  if (!normalized) throw new Error("El archivo tar contiene una ruta vacía.");
   return normalized;
 }
 
@@ -73,6 +76,7 @@ async function writeAll(handle, chunk) {
 async function ensurePrivateDirectory(directory) {
   const absolute = resolve(directory);
   if (!within(PRIVATE_ROOT, absolute)) throw new Error("La extracción debe permanecer en 2/.private-training-corpus.");
+  await mkdir(PRIVATE_ROOT, { recursive: true, mode: 0o700 });
   const rootInfo = await lstat(PRIVATE_ROOT);
   if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("Workspace privado inseguro.");
   const relativePath = relative(PRIVATE_ROOT, absolute);

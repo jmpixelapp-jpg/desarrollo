@@ -7,6 +7,7 @@ El importador externo ahora debe comprobar la versión y el tamaño del export o
 - El importador lee el índice HTTPS oficial, exige una única fila para `sentences_CC0.csv`, deriva la fecha y el byteLength del propio índice, valida longitud HTTP y bytes descargados, y vuelve a consultar el índice al final para detectar cambios semanales durante la transferencia.
 - Una fecha fijada solo se acepta si coincide con la versión observada. El informe guarda la versión efectiva, tamaño, `Last-Modified`, `ETag`, host, SHA-256 y cobertura lingüística comprobada.
 - Se incorpora `buildExternalTargetCoverage`: 30 idiomas base, 97 tags y variantes regionales demostradas por evidencia exacta. Nunca inferir `pt-BR` desde `por`, ni cualquier variante desde un alias del idioma base.
+- El listado oficial de Tatoeba CC0 solo enumera aproximadamente 20 de los 30 idiomas base objetivo; no enumera ko/ur/tr/fa/id/vi/el moderno/ro/th/ta. Tatoeba es complementario, no suficiente. Los 67 tags regionales no quedan demostrados por códigos ISO 639-3.
 - El índice oficial consultado el 2026-12-03 mostraba `28-Nov-2026 06:13` y 41.873.338 bytes. **Ese dato es metadato observado, no evidencia de descarga.** Esta sesión no pudo descargar el CSV y no debe reportar registros reales hasta ejecutar el comando con red.
 - Datos/modelo permanecen bajo `2/.private-training-corpus/`, fuera de Git. Solo CC0; sin mezcla con DATA-30, sin subir puertas, sin gold y sin iniciar interpretación.
 - Ficha: `docs/DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md`.

@@ -3,7 +3,7 @@
 **Área:** 2 — obtención y preparación de escritos propios  
 **Fecha:** 2026-12-02 (fecha local de trabajo)  
 **Dataset:** `AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT`  
-**Estado:** ESCRITOS CREADOS Y PROCESADOS; 97/97 completos, CI integral success.
+**Estado:** ESCRITOS CREADOS Y PROCESADOS; 97/97 completos por `acquireSourceText` y por el handler DAG real, CI success.
 
 ## Objetivo
 
@@ -45,7 +45,7 @@ La suite de Área 2 descubrirá la prueba DATA-92 mediante `tests/*.test.mjs`. E
 
 CI [Área 2→3 run 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [integración conjunta 47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): ambos success.
 
-- Suite Área 2: **1.075/1.075** pruebas, 0 fallos.
+- Suite Área 2 del preparador: **1.075/1.075** pruebas, 0 fallos; suite posterior con DAG 97: **1.076/1.076**, 0 fallos.
 - Suite Área 3: **2.243/2.243** pruebas, 0 fallos.
 - Integración 2→3: **16/16**, 0 fallos.
 - Cobertura: 30/30 idiomas y 97/97 tags; 30 textos base + 67 variantes.
@@ -54,6 +54,14 @@ CI [Área 2→3 run 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/ac
 - Salida: 8.809 unidades, 1.012 grafemas desconocidos (41,06/1.000) y 193 tramos sin resolver.
 - Ajuste de escritura y dirección: **0 discrepancias**.
 - Los controles de privacidad verificaron ausencia de texto fuente, superficies e IDs en el informe.
+
+### Paso adicional por el DAG real de adquisición
+
+Después del preparador, los 97 diarios fueron enviados también al handler real `source-surface-acquisition` desde la prueba `DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real en lotes acotados`. Para respetar el límite de 250.000 nodos JSON por ejecución, se procesaron en **7 lotes** de hasta 16 documentos (16, 16, 16, 16, 16, 16 y 1), sin elevar el límite global.
+
+CI [Área 2→3 run 47005373543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005373543): success. Área 2 **1.076/1.076**, Área 3 **2.243/2.243**, integración real 2→3 **16/16**. La regresión comprueba conjuntamente 97/97 IDs únicos procesados una sola vez, 30/30 idiomas base, 97/97 tags, cada documento completo, cero mismatch de idioma/escritura/dirección, estado de unidades completo y reconstrucción exacta del texto original mediante superficies y offsets UTF-16.
+
+Esta prueba demuestra la cobertura del handler para muestras de los 30 idiomas y 97 tags bajo lotes acotados. No cambia por sí sola RUNTIME-30 ni G-EXTRACT-30: estos gates conservan sus criterios propios de cobertura funcional exhaustiva y evidencia lingüística humana.
 
 Estos valores describen el suplemento DATA-92, no reemplazan ni se suman automáticamente a la medición canónica del corpus base DATA-30 de 1.940 escritos. El estado completo significa que cada carácter de los 97 textos atravesó el extractor; no significa que cada unidad léxica esté reconocida o validada por hablantes.
 

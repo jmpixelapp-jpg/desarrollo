@@ -6,6 +6,8 @@ export const MULTILINGUAL_PROPOSITION_FRAME_INTEGRATION_VERSION="0.1.0" as const
 export interface IntegratedPropositionFrame {
  readonly propositionId:string;readonly frame:PredicateFrameFinding;
  readonly operatorPairs:readonly PropositionOperatorPair[];
+ readonly operatorCues:readonly import("./multilingual-proposition-cue-linker.js").PropositionCueLink[];
+ readonly operatorCueStatus:"negation-and-modality-cues-present"|"negation-cue-only"|"modality-cue-only"|"no-contained-cues";
  readonly operatorStatus:"negation-modality-cooccurrence-present"|"no-contained-pair-detected";
  readonly interpretationStatus:"not-interpreted";
  readonly propositionEvidence:TextEvidence;
@@ -40,6 +42,11 @@ export function integrateMultilingualPredicateFrames(input:{
   const list=pairsByProposition.get(pair.propositionId)??[];
   list.push(pair);pairsByProposition.set(pair.propositionId,list);
  }
+ const cuesByProposition=new Map<string,typeof operatorReport.cueLinks[number][]>();
+ for(const cue of operatorReport.cueLinks){
+  const list=cuesByProposition.get(cue.propositionId)??[];
+  list.push(cue);cuesByProposition.set(cue.propositionId,list);
+ }
  const frameById=new Map(frameReport.findings.map(frame=>[frame.propositionId,frame]));
  const propositions=frames.map(annotation=>{
   const frame=frameById.get(annotation.propositionId);
@@ -48,7 +55,13 @@ export function integrateMultilingualPredicateFrames(input:{
    frame.predicateEvidence.excerpt!==annotation.predicateEvidence.excerpt)
    throw new RangeError("No se pudo verificar la correspondencia exacta del marco predicativo.");
   const operatorPairs=Object.freeze([...(pairsByProposition.get(annotation.propositionId)??[])]);
-  return Object.freeze({propositionId:annotation.propositionId,frame,operatorPairs,
+  const operatorCues=Object.freeze([...(cuesByProposition.get(annotation.propositionId)??[])]);
+  const containedCues=operatorCues.filter(cue=>cue.scopeMatch==="contained-in-scope");
+  const hasNegation=containedCues.some(cue=>cue.kind==="negation");
+  const hasModality=containedCues.some(cue=>cue.kind!=="negation");
+  const operatorCueStatus=hasNegation&&hasModality?"negation-and-modality-cues-present" as const:
+   hasNegation?"negation-cue-only" as const:hasModality?"modality-cue-only" as const:"no-contained-cues" as const;
+  return Object.freeze({propositionId:annotation.propositionId,frame,operatorPairs,operatorCues,operatorCueStatus,
    operatorStatus:operatorPairs.length?"negation-modality-cooccurrence-present" as const:"no-contained-pair-detected" as const,
    interpretationStatus:"not-interpreted" as const,propositionEvidence:Object.freeze({...annotation.propositionEvidence})});
  });
@@ -57,10 +70,12 @@ export function integrateMultilingualPredicateFrames(input:{
   counts:Object.freeze({propositions:propositions.length,participants:frameReport.counts.participants,expressedParticipants:frameReport.counts.expressed,
    unexpressedParticipants:frameReport.counts.notExpressed,unknownParticipants:frameReport.counts.unknown,operatorPairs:operatorReport.pairs.length,
    propositionsWithOperatorPairs:propositions.filter(p=>p.operatorPairs.length>0).length,
+   propositionsWithOperatorCues:propositions.filter(p=>p.operatorCues.some(cue=>cue.scopeMatch==="contained-in-scope")).length,
    syntheticFrames:frameReport.counts.syntheticAnnotations,humanAuthoredFrames:frameReport.counts.humanAuthoredAnnotations}),
   limitations:Object.freeze(["Los marcos predicativos y sus roles proceden de anotaciones explícitas; no se extraen automáticamente.",
    "Las pistas de negación y modalidad proceden de inventarios léxicos iniciales y solo se consideran cuando quedan contenidas en la evidencia proposicional.",
    "La integración exige coincidencia de propositionId y de proyecto, documento, revisión y fragmento textual verificado.",
+   "Las pistas individuales se conservan aunque no formen combinaciones negación-modalidad; operatorCueStatus solo resume su presencia geométrica dentro del tramo anotado.",
    "La presencia conjunta de predicado, participantes y operadores no demuestra relaciones sintácticas, alcance semántico ni causalidad.",
    "El estado no-contained-pair-detected no demuestra ausencia de negación o modalidad: los inventarios no son exhaustivos.",
    "No se infieren identidad, correferencia, polaridad, verdad, intención, agencia semántica ni interpretación del predicado.",

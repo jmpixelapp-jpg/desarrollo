@@ -442,3 +442,34 @@ Se extendió el matching del trie de lemas aprobados: ahora compara con reglas d
 La operación usa toLocaleLowerCase, no un CaseFolding Unicode completo; no debe anunciarse como igualdad ortográfica de todas las equivalencias (por ejemplo, ß/ss). La equivalencia puede depender de ICU/CLDR del host.
 
 Validación final: [Área 1 #47201617927](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201617927) — **2.097/2.097 PASS**; [integración #47201618145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201618145) — Área 1 **2.097**, Área 2 **1.167**, Área 3 **2.453**, integración **23**; **5.740/5.740 PASS**, cero fallos. Los pasos live de adquisición externa se omitieron y no se añadieron corpus ni perfiles entrenados.
+
+
+## Continuidad RUNTIME-30 — cierre técnico Unicode 18.0.0 — 2026-12-03
+
+### Cambios incorporados a `main`
+
+- `scripts/audit-project-unicode-normalization.mjs` analiza el AST de TypeScript para detectar accesos ejecutables a `normalize` y `toLocaleLowerCase`; ignora comentarios y literales y detecta notación de punto e indexada.
+- `tests/unicode-normalization-audit.test.mjs` añade regresiones para falsos positivos y accesos ejecutables.
+- `src/unicode-case-fold.ts` valida en runtime los dos modos permitidos (`default` y `turkic`) y rechaza otros valores con `RangeError`.
+- `tests/unicode-case-fold.test.mjs` demuestra que Full Case Folding sigue funcionando aunque `String.prototype.normalize` no esté disponible.
+- La normalización canónica NFC/NFD mantiene las tablas UCD 18.0.0 congeladas. El generador y el archivo versionado vuelven a reproducirse exactamente; CI dispone de un paso independiente para comprobarlo antes de ejecutar toda la suite.
+
+### Corrección de la nota LNG-004B anterior
+
+La nota anterior de esta directiva indicaba que el matching de lemas utilizaba `toLocaleLowerCase`. Ese dato quedó obsoleto: `language-segmenter.ts` usa ahora `foldUnicodeCase` para las claves del léxico aprobado y aplica el override Turkic cuando la lengua base es `tr`. El plegado afecta únicamente a claves de comparación; no reescribe el texto original ni desplaza los límites de grafemas y offsets UTF-16. No debe describirse como transliteración, normalización de compatibilidad ni validación semántica.
+
+### Validación terminal observada
+
+- Área 1, workflow [#47213221846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47213221846), commit `656b044302b8062f667bff0559f9bbac54702342`: **success**.
+- TypeScript type-check/build: **success**.
+- Auditor AST de normalización dependiente del host: **success**.
+- Reproducción exacta de tablas Unicode 18.0.0: **success**.
+- Suite completa: **2.132/2.132 PASS**, cero fallos.
+- Benchmarks de lectura streaming y agregación n-grama: **success**; las pruebas de 16 MiB y 64 MiB confirman offsets contiguos y un máximo de un bloque de entrada pendiente.
+- Auditoría de paquetes lingüísticos propios 30/30 y verificación de muestras originales: **success**.
+
+### Límites que permanecen abiertos
+
+En ese workflow, las etapas de adquisición live de Tatoeba y Common Voice, el smoke test de entrada externa y el entrenamiento privado se omitieron explícitamente. El preflight de consultas no equivale a descargar, importar o persistir corpus. Por tanto, esta validación no añade registros reales ni perfiles nuevos al almacenamiento privado del propietario.
+
+La cobertura técnica del catálogo y los fixtures originales no equivale a revisión nativa ni a un corpus gold independiente de 30 idiomas. Siguen pendientes la adquisición autorizada y persistencia privada de los corpus, la revisión lingüística humana por idioma/variante y las pruebas reales de paridad en Windows, Android/WebView, macOS y Electron. **RUNTIME-30 pasa la validación técnica de esta ejecución, pero no queda declarado lingüísticamente aceptado ni cerrado para producción multiplataforma.**

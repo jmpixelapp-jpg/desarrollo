@@ -46,3 +46,11 @@ La operación ahora incluye también:
 El comando \`npm run document:understand --\` recibe un snapshot, un array de snapshots o un objeto \`snapshots\`/\`documents\`. La salida conserva los informes individuales y no mezcla entidades ni coreferencias entre capítulos.
 
 Estas ampliaciones siguen siendo **candidatos de superficie**. Los inventarios léxicos, fixtures sintéticos y éxitos de build/CI no equivalen a interpretación semántica validada ni a calidad nativa en 30 idiomas.
+
+## Operación snapshot-first por capítulos
+
+La operación pública \`multilingual-document-understanding-batch\` conecta el análisis de varios capítulos al ejecutor del producto. El host debe solicitar una lista explícita y ordenada de \`documentIds\`; el handler exige el mismo número y orden de snapshots resueltos, un único proyecto y revisión de identidad por documento. Rechaza IDs repetidos, documentos no solicitados o contextos incompletos.
+
+La respuesta conserva cada informe individual y agrega métricas por idioma. Comprueba cancelación entre documentos. La agregación no une personajes, referencias, eventos ni antecedentes entre capítulos; la continuidad interdocumental necesita su workflow y evidencia propios.
+
+Las pruebas del motor cubren dos capítulos de idiomas diferentes, orden y duplicados, y una ejecución de un documento por cada uno de los 30 códigos base. Esto verifica la ruta técnica del motor y no acredita semántica nativa ni evaluación gold.

@@ -43,6 +43,25 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
  if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
+ if(!Array.isArray(g.propositionIds)||!Array.isArray(g.relations)||!Array.isArray(g.roots)||!Array.isArray(g.unreachablePropositionIds)||!Array.isArray(g.isolatedPropositionIds)||!Array.isArray(g.cycles)||
+  !Array.isArray(entities.propositionEntityLinks)||!Array.isArray(frames.propositions)||!Array.isArray(events.links)||!Array.isArray(concordance.concordances))
+  throw new TypeError("Los informes deben contener todas sus colecciones como listas.");
+ const finiteCounts=(values:unknown[])=>values.every(value=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=0);
+ if(!finiteCounts([entities.counts?.mentions,entities.counts?.entities,entities.counts?.syntheticMentions,entities.counts?.humanAuthoredMentions,
+  events.counts?.links,events.counts?.syntheticLinks,events.counts?.humanAuthoredLinks,concordance.counts?.concordances,
+  concordance.counts?.sameRoleLabels,concordance.counts?.differentRoleLabels,frames.counts?.propositions,frames.counts?.operatorPairs,
+  frames.counts?.propositionsWithOperatorPairs]))
+  throw new TypeError("Los contadores agregados deben ser enteros no negativos.");
+ if(entities.counts.mentions!==entities.propositionEntityLinks.length||
+  entities.counts.syntheticMentions+entities.counts.humanAuthoredMentions!==entities.counts.mentions||
+  events.counts.links!==events.links.length||
+  events.counts.syntheticLinks+events.counts.humanAuthoredLinks!==events.counts.links||
+  concordance.counts.concordances!==concordance.concordances.length||
+  concordance.counts.sameRoleLabels+concordance.counts.differentRoleLabels>concordance.counts.concordances||
+  frames.counts.propositions!==frames.propositions.length||
+  frames.counts.operatorPairs!==frames.propositions.reduce((n,p)=>n+(Array.isArray(p.operatorPairs)?p.operatorPairs.length:0),0)||
+  frames.counts.propositionsWithOperatorPairs!==frames.propositions.filter(p=>Array.isArray(p.operatorPairs)&&p.operatorPairs.length>0).length)
+  throw new RangeError("Los contadores de los informes no coinciden con sus anotaciones concretas.");
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))

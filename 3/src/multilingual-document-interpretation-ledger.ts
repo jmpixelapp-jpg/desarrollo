@@ -66,6 +66,26 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))
   throw new RangeError("Los marcos y nodos del grafo deben cubrir las mismas proposiciones sin duplicados.");
+ for(const proposition of frames.propositions){
+  if(!proposition||typeof proposition.propositionId!=="string"||!proposition.propositionId.trim()||
+   !validEvidence(proposition.propositionEvidence,s)||!proposition.frame||
+   !validEvidence(proposition.frame.predicateEvidence,s)||
+   proposition.frame.predicateEvidence.start<proposition.propositionEvidence.start||
+   proposition.frame.predicateEvidence.end>proposition.propositionEvidence.end||
+   !Array.isArray(proposition.frame.participants)||!Array.isArray(proposition.operatorPairs))
+   throw new RangeError("El marco integrado debe contener evidencia proposicional y predicativa verificable.");
+  const participantIds=new Set<string>();
+  for(const participant of proposition.frame.participants){
+   if(!participant||typeof participant.participantId!=="string"||!participant.participantId.trim()||
+    participantIds.has(participant.participantId)||!["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(participant.role)||
+    !["expressed","not-expressed","unknown"].includes(participant.expressionStatus))
+    throw new RangeError("Participante predicativo duplicado o con rol/estado no admitido.");
+   participantIds.add(participant.participantId);
+   if(participant.evidence&&(!validEvidence(participant.evidence,s)||
+    participant.evidence.start<proposition.propositionEvidence.start||participant.evidence.end>proposition.propositionEvidence.end))
+    throw new RangeError("La evidencia del participante no coincide con su proposición.");
+  }
+ }
  const entityMentionIds=new Set<string>();
  for(const mention of entities.propositionEntityLinks){
   if(!mention||typeof mention.mentionId!=="string"||!mention.mentionId.trim()||entityMentionIds.has(mention.mentionId))

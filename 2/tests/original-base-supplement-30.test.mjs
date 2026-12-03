@@ -47,4 +47,21 @@ test("DATA-100 atraviesa acquireSourceText en los 30 idiomas y se deduplica fren
  assert.equal(report.privacy.documentIdsIncluded,false);
  assert.equal(report.gateEffect,"none");
  assert.equal(report.interpretation,"not-started");
+ const perLanguage=report.languages.map(item=>({
+  language:item.language,documents:item.documents,complete:item.completeDocuments,
+  codePoints:item.codePoints,graphemes:item.graphemeClusters,textUnits:item.textUnits,
+  provisionalLexiconCandidates:item.provisionalLexiconCandidates,
+  unresolvedGraphemes:item.unresolvedGraphemes,
+  unresolvedPer1000:item.unresolvedGraphemesPer1000Graphemes
+ }));
+ t.diagnostic("DATA-100 por idioma (métricas del observador; no certifican naturalidad nativa): "+JSON.stringify({
+  complete:report.completeDocuments,partial:report.partialDocuments,
+  scriptMismatches:report.acquisitionSignals.scriptMismatches,
+  directionMismatches:report.acquisitionSignals.directionMismatches,
+  codePoints:report.acquisitionSignals.codePoints,
+  graphemes:report.acquisitionSignals.graphemeClusters,
+  textUnits:report.acquisitionSignals.textUnits,
+  unresolvedGraphemes:report.acquisitionSignals.unresolvedGraphemes,
+  languages:perLanguage
+ }));
 });

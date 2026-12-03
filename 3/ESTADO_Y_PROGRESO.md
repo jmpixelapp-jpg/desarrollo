@@ -1707,3 +1707,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - No se declara validación lingüística humana ni cobertura de interpretación proposicional en los 30 idiomas: las reglas activas siguen siendo iniciales y de inventario cerrado.
 
 - Seguimiento posterior: CI #4635, #4636, #4637, #4638 y #4639 completadas con éxito. Cada una verificó 2.572/2.572 pruebas de Área 3 y 24/24 transversales, con type-check y jobs previos aprobados. El fixture existencial se refinó a `Não havia solução.`; CI #4640 está verificando ese último cambio.
+
+
+## 2026-12-03 — versión 0.21.0: abstención ante perfecto compuesto español
+
+- Se amplió `multilingual-text-interpreter.ts` a versión 0.21.0 con inventario inicial de auxiliares `haber` y participios frecuentes.
+- En pistas negativas seguidas de una forma enumerada de `haber` y un participio reconocido, la regla `SPANISH_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS` devuelve ambigüedad y polaridad no resuelta; no atribuye automáticamente `había/ha` como predicado léxico ni genera proposición.
+- El inventario incluye `llegado` y `terminado` entre otras formas. Se añadieron pruebas para `Lucía nunca había llegado`, `No ha terminado`, el uso existencial `No había solución` y el auxiliar afirmativo `Lucía había llegado`.
+- Las primeras ejecuciones #4645/#4646 detectaron dos omisiones de contrato/prueba: la expectativa de cobertura en la integración y la ausencia de `llegado` en la lista de participios. Se corrigieron ambas.
+- CI #4647 y #4648 completadas: Área 3 2.573/2.573, integración transversal 24/24, type-check correcto y jobs previos aprobados.
+- El soporte sigue siendo conservador, cerrado a inventarios y sin resolver aspecto, estructura verbal completa ni alcance de negación. No equivale a validación humana ni a comprensión general del español.

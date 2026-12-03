@@ -26,6 +26,55 @@ export interface MultilingualDocumentInterpretationLedger {
  readonly coverage:Readonly<{propositions:number;fullyAnnotatedPropositions:number;propositionsWithMissingChannels:number;channels:Readonly<{predicateFrame:number;entityMentions:number;eventParticipants:number;clauseRelations:number;participantConcordances:number;operatorPairs:number;operatorCues:number}>}>;
  readonly limitations:readonly string[];
 }
+
+export type MultilingualAnnotationChannel="entity-mentions"|"event-participants"|"clause-relations"|"participant-concordances"|"operator-pairs"|"operator-cues";
+export interface MultilingualAnnotationCompletionTask {
+ readonly taskId:string;readonly propositionId:string;readonly evidence:TextEvidence;
+ readonly channel:MultilingualAnnotationChannel;readonly status:"annotation-needed";
+ readonly reason:"channel-not-present-in-source-reports";
+}
+export interface MultilingualAnnotationCompletionQueue {
+ readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:DocumentSnapshot["language"];
+ readonly tasks:readonly MultilingualAnnotationCompletionTask[];
+ readonly counts:Readonly<{total:number;byChannel:Readonly<Record<MultilingualAnnotationChannel,number>>}>;
+ readonly limitations:readonly string[];
+}
+/**
+ * Turns explicit ledger gaps into deterministic annotation work items.
+ * Tasks request evidence collection; they never assert that a phenomenon exists.
+ */
+export function buildMultilingualAnnotationCompletionQueue(ledger:MultilingualDocumentInterpretationLedger):MultilingualAnnotationCompletionQueue {
+ if(!ledger||!Array.isArray(ledger.propositions)||!ledger.projectId||!ledger.documentId||!Number.isSafeInteger(ledger.revision))
+  throw new TypeError("Se requiere un ledger de interpretación válido.");
+ const channels:readonly MultilingualAnnotationChannel[]=["entity-mentions","event-participants","clause-relations","participant-concordances","operator-pairs","operator-cues"];
+ const channelSet=new Set<string>(channels),seen=new Set<string>();
+ const byChannel:Record<MultilingualAnnotationChannel,number>={"entity-mentions":0,"event-participants":0,"clause-relations":0,"participant-concordances":0,"operator-pairs":0,"operator-cues":0};
+ const tasks:MultilingualAnnotationCompletionTask[]=[];
+ for(const proposition of ledger.propositions){
+  if(!proposition||typeof proposition.propositionId!=="string"||!proposition.propositionId.trim()||seen.has(proposition.propositionId))
+   throw new RangeError("El ledger contiene IDs de proposición vacíos o duplicados.");
+  seen.add(proposition.propositionId);
+  if(!Array.isArray(proposition.missingAnnotationChannels)||!proposition.evidence||
+   proposition.evidence.projectId!==ledger.projectId||proposition.evidence.documentId!==ledger.documentId||proposition.evidence.revision!==ledger.revision)
+   throw new TypeError("La evidencia o los canales pendientes no pertenecen al ledger.");
+  const missing=new Set<string>();
+  for(const channel of proposition.missingAnnotationChannels){
+   if(!channelSet.has(channel)||missing.has(channel))throw new RangeError("Canal pendiente desconocido o duplicado.");
+   missing.add(channel);
+   const typed=channel as MultilingualAnnotationChannel;
+   byChannel[typed]++;
+   tasks.push(Object.freeze({taskId:JSON.stringify([proposition.propositionId,typed]),propositionId:proposition.propositionId,
+    evidence:Object.freeze({...proposition.evidence}),channel:typed,status:"annotation-needed",reason:"channel-not-present-in-source-reports"}));
+  }
+ }
+ tasks.sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId)||a.channel.localeCompare(b.channel));
+ return Object.freeze({projectId:ledger.projectId,documentId:ledger.documentId,revision:ledger.revision,language:ledger.language,
+  tasks:Object.freeze(tasks),counts:Object.freeze({total:tasks.length,byChannel:Object.freeze(byChannel)}),
+  limitations:Object.freeze(["Cada tarea solicita revisar un canal ausente; no afirma que el fenómeno exista en el texto.",
+   "La cola se deriva exclusivamente de los huecos declarados por el ledger y no crea anotaciones ni etiquetas.",
+   "Los spans señalan la proposición de contexto; el anotador debe localizar evidencia específica antes de registrar una anotación.",
+   "La cola no autentica identidad, independencia ni competencia de anotadores."])});
+}
 function nArrayLength(value:unknown):number{return Array.isArray(value)?value.length:0;}
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}

@@ -13,7 +13,7 @@ import {
 
 const TEST_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 
-const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 function expectedSegmentationStatus(tag, granularity) {
   return granularity === "word" && DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0])
     ? "partial"

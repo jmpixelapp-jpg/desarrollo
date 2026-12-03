@@ -762,16 +762,16 @@ test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", (
 });
 
 
-test("RUNTIME-30 preserva documentos zh/ja/th como partial sin depender del ICU del host", () => {
+test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del ICU del host", () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
   assert.ok(descriptor);
-  const samplesWithoutWhitespace = samples.filter(sample => ["zh", "ja", "th"].includes(sample.tag));
-  assert.equal(samplesWithoutWhitespace.length, 3);
+  const samplesWithoutWhitespace = samples.filter(sample => ["zh", "ja", "th", "vi"].includes(sample.tag));
+  assert.equal(samplesWithoutWhitespace.length, 4);
   try {
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.7", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.8", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
         sample.tag + ": declared no-host-fallback capability");

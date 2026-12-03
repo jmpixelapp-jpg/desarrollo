@@ -1,7 +1,14 @@
+import type { TextEvidence } from "./contracts.js";
 import type { NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import type { NarrativeEventEntityLink, NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
 
 function isReadonlyArray<T>(value:unknown):value is readonly T[]{ return Array.isArray(value); }
+function validEvidence(evidence:TextEvidence,projectId:string,documentId:string,revision:number):boolean{
+  return !!evidence&&evidence.projectId===projectId&&evidence.documentId===documentId&&
+    evidence.revision===revision&&Number.isSafeInteger(evidence.start)&&Number.isSafeInteger(evidence.end)&&
+    evidence.start>=0&&evidence.end>evidence.start&&typeof evidence.excerpt==="string"&&
+    evidence.excerpt.length===evidence.end-evidence.start;
+}
 
 export interface NarrativeCharacterEventTrajectoryDocument {
   readonly documentId:string;
@@ -46,11 +53,8 @@ export function buildNarrativeCharacterEventTrajectories(input:{
         (link.status!=="candidate"&&link.status!=="ambiguous")||
         link.semanticRole!=="not-assessed"||
         !["human-authored","synthetic-test","unspecified"].includes(link.annotationOrigin)||
-        !link.eventEvidence||!link.mentionEvidence||
-        link.eventEvidence.projectId!==continuity.projectId||
-        link.eventEvidence.documentId!==item.documentId||link.eventEvidence.revision!==item.revision||
-        link.mentionEvidence.projectId!==continuity.projectId||
-        link.mentionEvidence.documentId!==item.documentId||link.mentionEvidence.revision!==item.revision)
+        !validEvidence(link.eventEvidence,continuity.projectId,item.documentId,item.revision)||
+        !validEvidence(link.mentionEvidence,continuity.projectId,item.documentId,item.revision))
         throw new RangeError("Un enlace contiene evidencia fuera del proyecto, documento o revisión declarados.");
     }
     byDocument.set(item.documentId,item.report);
@@ -63,8 +67,7 @@ export function buildNarrativeCharacterEventTrajectories(input:{
     entityIds.add(character.entityId);
     const documentOccurrences=Object.freeze(character.occurrences.map(occurrence=>{
       if(!occurrence||typeof occurrence.documentId!=="string"||!Number.isSafeInteger(occurrence.documentOrder)||
-        occurrence.documentOrder<0||!occurrence.evidence||occurrence.evidence.projectId!==continuity.projectId||
-        occurrence.evidence.documentId!==occurrence.documentId||
+        occurrence.documentOrder<0||!validEvidence(occurrence.evidence,continuity.projectId,occurrence.documentId,occurrence.evidence?.revision)||
         !["human-authored","synthetic-test","unspecified"].includes(occurrence.annotationOrigin))
         throw new RangeError("La aparición del personaje no contiene evidencia documental y procedencia coherentes.");
       const report=byDocument.get(occurrence.documentId);

@@ -2,7 +2,7 @@
 
 - Se compusieron 97 diarios suplementarios: uno para cada tag del catálogo, 30 tags base y 67 variantes.
 - Están en un dataset separado, no se mezclan con DATA-30; preparador y prueba `acquireSourceText` incluidos.
-- CI pendiente; no declarar completitud ni cambiar el conteo de 1.940 del inventario base hasta validación.
+- CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, 0 parciales; 0 discrepancias de escritura/dirección. El inventario DATA-30 se mantiene separado y en 1.940.
 - Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---

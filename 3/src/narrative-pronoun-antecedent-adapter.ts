@@ -203,7 +203,7 @@ function adaptFinding(
   // cuando un pronombre tiene muchos candidatos nominales.
   seenMentionRanges.sort((a, b) => a.start - b.start || a.end - b.end);
   for (let rangeIndex = 1; rangeIndex < seenMentionRanges.length; rangeIndex += 1) {
-    if (seenMentionRanges[rangeIndex].start < seenMentionRanges[rangeIndex - 1].end) {
+    if (seenMentionRanges[rangeIndex]!.start < seenMentionRanges[rangeIndex - 1]!.end) {
       throw new RangeError("Dos identidades candidatas reclaman la misma aparición textual o rangos de aparición textual solapados.");
     }
   }

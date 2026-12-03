@@ -3124,7 +3124,7 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 
 - [x] Añadir prueba de coincidencia literal para un conector causal por cada perfil lingüístico objetivo.
 - [x] Verificar que los spans coinciden con el texto original y siguen marcados como candidatos léxicos.
-- [ ] Confirmar ejecución CI del HEAD que incluye las pruebas de diálogo y causalidad.
+- [x] CI #4540 SUCCESS: Área 1 (1.915 pruebas), Área 2 (1.115), Área 3 (2.550) e integración transversal (24); type-check y análisis de 90 muestras aprobados.
 
 
 ## Integración de interpretación sobre escrito completo (2026-12-03)
@@ -3132,7 +3132,7 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Encadenar señales narrativas, diálogo citado, conectores, eventos, relaciones temporales, menciones de entidades y grafo de eventos en una prueba de relato completo.
 - [x] Verificar que la coaparición de entidad no se promueva a rol semántico.
 - [x] Mantener la dirección causal sin inferir cuando solo existe una señal léxica.
-- [ ] Ejecutar CI con la prueba de relato completo y la regresión causal de 30 perfiles incluidas.
+- [x] CI #4540 SUCCESS incluyó la prueba de relato completo y la regresión causal de 30 perfiles.
 - [ ] Extender el pipeline de prueba con corpus auténtico anotado, atribución de hablantes y adjudicación de causalidad.
 
 

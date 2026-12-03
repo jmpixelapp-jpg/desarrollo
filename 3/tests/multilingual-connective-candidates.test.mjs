@@ -59,3 +59,17 @@ test("replaces malformed Japanese and placeholder Chinese lexicon entries with u
  assert.ok(jaReport.candidates.some(candidate=>candidate.lexeme==="にもかかわらず"&&candidate.kind==="concessive"));
  assert.ok(!jaReport.candidates.some(candidate=>candidate.lexeme==="\u0644\u0631\u063a\u0645"));
 });
+
+
+test("classifies English so that as a purpose candidate rather than default causal",()=>{
+ const report=scanMultilingualConnectiveCandidates(snap("en","I left early so that I could rest."));
+ assert.ok(report.candidates.some(candidate=>candidate.lexeme==="so that"&&candidate.kind==="purpose"));
+ assert.ok(!report.candidates.some(candidate=>candidate.lexeme==="so that"&&candidate.kind==="causal"));
+});
+
+test("does not expose attached Korean and Turkish suffixes as standalone connective tokens",()=>{
+ const ko=scanMultilingualConnectiveCandidates(snap("ko","비가 오지만 우리는 간다."));
+ const tr=scanMultilingualConnectiveCandidates(snap("tr","Gelirse haber ver."));
+ assert.ok(!ko.candidates.some(candidate=>candidate.lexeme.startsWith("-")));
+ assert.ok(!tr.candidates.some(candidate=>candidate.lexeme.startsWith("-")));
+});

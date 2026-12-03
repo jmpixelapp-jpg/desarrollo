@@ -79,23 +79,28 @@
       "dataset": "DATA-105",
       "documents": 97,
       "scope": "one per target tag; 30 base + 67 regional; acquisition validated in CI"
+    },
+    {
+      "dataset": "DATA-107",
+      "documents": 30,
+      "scope": "one per base language; 30/30 acquired in CI; PR #100 open, not merged"
     }
   ],
   "totals": {
     "mainCorpusDocuments": 1940,
-    "separatelyVersionedOriginalSupplements": 1019,
-    "totalUniqueProjectAuthoredWritings": 2959,
+    "separatelyVersionedOriginalSupplements": 1049,
+    "totalUniqueProjectAuthoredWritings": 2989,
     "tagCount": 97,
     "baseLanguageCount": 30,
     "regionalVariantCount": 67,
     "minDocumentsPerTag": 30,
-    "maxDocumentsPerTag": 34
+    "maxDocumentsPerTag": 35
   },
   "distribution": {
     "baseNonCjkTags": {
       "tagCount": 27,
-      "documentsPerTag": 31,
-      "totalDocuments": 837
+      "documentsPerTag": 32,
+      "totalDocuments": 864
     },
     "baseCjkTags": {
       "tags": [
@@ -104,8 +109,8 @@
         "th"
       ],
       "tagCount": 3,
-      "documentsPerTag": 34,
-      "totalDocuments": 102
+      "documentsPerTag": 35,
+      "totalDocuments": 105
     },
     "regionalNonCjkTags": {
       "tagCount": 57,
@@ -130,11 +135,14 @@
     "supplementsMergedIntoDATA30": false,
     "externalTrainingIncluded": false,
     "productIntakeEligible": false,
-    "gateEffect": "none"
+    "gateEffect": "none",
+    "DATA107Status": "acquisition-complete-in-CI-on-PR-100; not merged into main"
   },
   "limitations": [
     "Los escritos son originales del proyecto asistidos por IA, no textos humanos certificados ni gold.",
     "Los tags regionales son unidades de adquisición objetivo; el volumen de muestras no certifica naturalidad dialectal.",
-    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-105; no combina los datos externos CC0."
+    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-105; no combina los datos externos CC0.",
+    "DATA-107: 30/30 base-language documents complete through acquireSourceText; 0 partial; 656 unresolved grapheme signals (zh 163, ja 172, th 321) remain for manual analysis.",
+    "DATA-107 is on open PR #100; main still contains 2,959 owned writings until the PR is reviewed and merged. AI-assisted, not human/native-speaker certified."
   ]
 }

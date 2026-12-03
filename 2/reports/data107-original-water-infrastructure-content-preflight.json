@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA107-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA107-ORIGINAL-WATER-INFRASTRUCTURE-FIELDNOTES-30",
+  "asOf": "2026-12-03",
+  "scope": {
+    "baseLanguages": 30,
+    "baseLanguageTags": 30,
+    "regionalVariantTags": 0,
+    "documents": 30,
+    "gitState": {
+      "branch": "area2/data107-water-infrastructure-fieldnotes-30",
+      "pr": 100,
+      "merged": false,
+      "mainContainsData107": false
+    }
+  },
+  "checks": {
+    "records": 30,
+    "uniqueDocumentIds": 30,
+    "uniqueSourceIds": 30,
+    "uniqueTexts": 30,
+    "threeParagraphDocuments": 30,
+    "minimumCodePointsPerDocument": 223,
+    "minimumCodePointsPerParagraph": 66,
+    "baseTagsExactly30": true
+  },
+  "totals": {
+    "codePoints": 19834
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false
+  },
+  "status": "content-preflight-passed-acquisition-ci-validated",
+  "acquisitionThroughAcquireSourceText": "completed-30-of-30-in-ci",
+  "interpretation": "not-started",
+  "gateEffect": "none",
+  "acquisitionEvidence": {
+    "completeDocuments": 30,
+    "partialDocuments": 0,
+    "priorDocumentCount": 2959,
+    "uniqueDocumentIds": 30,
+    "uniqueSourceIds": 30,
+    "uniqueTexts": 30,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "graphemeClusters": 18906,
+    "textUnits": 6661,
+    "unresolvedGraphemes": 656,
+    "unresolvedByLanguage": {
+      "zh": 163,
+      "ja": 172,
+      "th": 321
+    },
+    "ci": {
+      "area2To3RunId": 47081647060,
+      "crossAreaRunId": 47081647017,
+      "headCommit": "bb12bc43d602ba702c54e189e2726a7ee265fad0",
+      "area2To3Conclusion": "success",
+      "crossAreaConclusion": "success"
+    }
+  }
+}

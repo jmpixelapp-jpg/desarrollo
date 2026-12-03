@@ -1528,3 +1528,7 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se confirmó el límite del contrato: el modelo canónico v1.0.0 no declara idioma/tag; el adaptador de Área 2 recibe un `language` base aportado por quien llama; el `DocumentSnapshot` de Área 3 solo expone `language`. No se inventa `languageTag` ni se infiere desde script o texto. El paso regional requiere un campo explícito y versionado en el DTO productor/adaptador, fuera del alcance de modificación de esta carpeta.
 - Documentación de límite actualizada en `docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md`. Commits: prueba `2112d15df8e18bb1410308addbf5feda58c5f0c3`; documento `06cb3927b2b4e1c65a5fc00b15d7ff5624eac604`.
 - La prueba no se ejecutó localmente. CI de este HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+### Conciliación de DATA-30 con el registro objetivo 30/97
+
+- La regresión de inventario ahora lee también `2/data/source-corpus-intake/target-registry.json`: exige 97 tags objetivo únicos, igualdad exacta entre tags objetivo y tags del corpus, y correspondencia de cada `variantTag` con el `baseLanguage` autorizado para ese tag. Se verificó que el registro está presente también en la rama del PR.
+- Commit de prueba: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`; registro documental: `74c3a40c223bf0c4b4d1bbc300ff8ab0d1fdff48`. La suite no se ejecutó localmente; CI del HEAD final pendiente.

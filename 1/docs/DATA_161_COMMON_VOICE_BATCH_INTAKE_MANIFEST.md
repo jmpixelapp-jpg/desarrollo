@@ -101,6 +101,12 @@ El importador crea un JSONL y un resumen auditables por idioma, además de un re
 - Common Voice Scripted Speech es transcripción de habla leída; no representa por sí sola prosa literaria ni validación nativa del proyecto.
 - La importación y las pruebas técnicas no convierten los datos en `gold` ni elevan DATA-30/RUNTIME-30/COMPRENSIÓN-30 a completos.
 
+## Integración con el entrenamiento privado
+
+La identidad `sourceDatasetId`/`sourceDatasetUrl` se conserva en cada registro importado y en el resumen auditado. Al construir el manifiesto combinado Tatoeba + Common Voice, esos dos campos se trasladan a la entrada Common Voice. El lector streaming los compara con cada registro, junto con release, locale, licencia y SHA-256 del TSV original. Un ID divergente bloquea la lectura antes de entrenar.
+
+La prueba `tests/common-voice-batch-training-integration.test.mjs` ejecuta el recorrido con fixtures: adquiere y audita Tatoeba para los 30 idiomas, importa Tamil y Urdu por lote, reutiliza el corpus Tatoeba local sin una segunda llamada de red, crea el manifiesto combinado, verifica los 32 registros por streaming y entrena el perfil estadístico. Comprueba que el modelo no almacena frases ni cadenas de n-gramas y que la procedencia de los paquetes queda registrada en el manifiesto. Las frases de esta prueba son fixtures; no incrementan el contador de descargas/paquetes Common Voice reales.
+
 ## Verificación añadida
 
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.

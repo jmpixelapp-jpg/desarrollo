@@ -43,9 +43,11 @@
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
 - [DATA-113 — diagnóstico ortográfico regional y residuos CJK por tag](docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md)
 
-## DATA-113 — diagnóstico regional y CJK por tag en desarrollo
+## DATA-113 — diagnóstico regional y CJK por tag integrado
 
-La rama `area2/data113-variant-and-cjk-tag-audits` añade señales de evaluación de variante por tag y desglose residual CJK para los 13 tags zh/ja/th. Está pendiente de CI y no se cuenta aún como integrada. La prueba del inventario real también emitirá los estados de variante de los 97 tags en el log CI, sin textos ni IDs.
+DATA-113 está integrado en `main` mediante PR #111 (`b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5`). Auditoría real: 2.989/2.989 documentos completos, 97 tags conciliados; 248 documentos con reglas regionales específicas, 2.741 con reglas del idioma base. La evaluación registró 243 consistentes, 5 no verificables y 1.772 tags-documentos regionales sin perfil propio, sin mismatch. CJK: 13 tags/415 documentos y 46.124 residuos medidos por tag. CI Área 2→3 #47156935344 y transversal #47156935560, ambos `success`.
+
+Informe agregado sin texto fuente ni IDs: `reports/data113-variant-and-cjk-by-tag-ci.json`. Los residuos y las reglas regionales limitadas no certifican calidad nativa ni morfología; no hay inserción automática de léxico.
 
 ## DATA-112 — auditoría de adquisición por tag integrada
 

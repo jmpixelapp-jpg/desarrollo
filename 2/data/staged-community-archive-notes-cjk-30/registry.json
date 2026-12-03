@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA115-ORIGINAL-COMMUNITY-ARCHIVE-NOTES-30",
+  "datasetTitle": "DATA-115 CJK — tres escritos base pendientes de registro del minero compartido",
+  "createdAt": "2026-12-03",
+  "status": "staged-pending-cjk-miner-source-registration",
+  "languageCount": 3,
+  "targetTagCount": 3,
+  "baseDocumentCount": 3,
+  "regionalVariantDocumentCount": 0,
+  "documentCount": 3,
+  "documentsPerBaseLanguage": 1,
+  "genreFamily": "literary-corpus",
+  "genre": "original-community-archive-stewardship-note-115",
+  "targetTags": [
+    "zh",
+    "ja",
+    "th"
+  ],
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "translationSource": null,
+    "sharedSeedReference": null,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false,
+    "productIntakeEligible": false
+  },
+  "separation": {
+    "globalOwnedWrittenInventoryIncluded": false,
+    "originalWrittenDirectoryPrefixUsed": false,
+    "cjkResidualMinerRegistered": false,
+    "reviewQueueRegistered": false,
+    "automaticLexiconInsertion": false,
+    "productIntakeEligible": false,
+    "gateEffect": "none",
+    "stagingReason": "Avoid divergence between dynamic CJK auditor discovery and explicit shared miner source list until coordinated integration."
+  },
+  "corpusFiles": [
+    "community-archive-notes-cjk-data115-pending.jsonl"
+  ],
+  "acquisition": {
+    "testStatus": "passed",
+    "workflowRunId": 47166529817,
+    "documentsAcquired": 3,
+    "documentsIntegrated": 0,
+    "documentsStaged": 3
+  }
+}

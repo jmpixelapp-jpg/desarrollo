@@ -9,6 +9,8 @@ import { prepareOriginalCommunityArchiveNotes30 } from "../scripts/prepare-origi
 const DIR=dirname(fileURLToPath(import.meta.url));
 const INTEGRATED=resolve(DIR,"../data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl");
 const STAGED_CJK=resolve(DIR,"../data/staged-community-archive-notes-cjk-30/community-archive-notes-cjk-data115-pending.jsonl");
+const INTEGRATED_REGISTRY=resolve(DIR,"../data/original-written-community-archive-notes-30/registry.json");
+const STAGED_REGISTRY=resolve(DIR,"../data/staged-community-archive-notes-cjk-30/registry.json");
 const EXPECTED_SCRIPT=Object.freeze({
  en:"Latn",zh:"Hans",es:"Latn",fr:"Latn",de:"Latn",ru:"Cyrl",ja:"Jpan",
  pt:"Latn",it:"Latn",ar:"Arab",ko:"Kore",nl:"Latn",hi:"Deva",bn:"Beng",
@@ -26,6 +28,8 @@ async function readRows(path){
 test("DATA-115 separa 27 textos integrables de tres CJK pendientes sin simular variantes",async()=>{
  const integrated=await readRows(INTEGRATED);
  const staged=await readRows(STAGED_CJK);
+ const integratedRegistry=JSON.parse(await readFile(INTEGRATED_REGISTRY,"utf8"));
+ const stagedRegistry=JSON.parse(await readFile(STAGED_REGISTRY,"utf8"));
  const rows=[...integrated,...staged];
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const expected=[...catalog.packages.keys()].sort();
@@ -39,6 +43,19 @@ test("DATA-115 separa 27 textos integrables de tres CJK pendientes sin simular v
  assert.deepEqual(rows.map(row=>row.variantTag).sort(),expected);
  assert.deepEqual(staged.map(row=>row.baseLanguage).sort(),CJK);
  assert.ok(integrated.every(row=>!CJK.includes(row.baseLanguage)));
+ assert.equal(integratedRegistry.datasetId,"AREA2-DATA115-ORIGINAL-COMMUNITY-ARCHIVE-NOTES-30");
+ assert.equal(integratedRegistry.documentCount,27);
+ assert.equal(integratedRegistry.languageCount,27);
+ assert.equal(integratedRegistry.provenance.humanAuthored,false);
+ assert.equal(integratedRegistry.provenance.productIntakeEligible,false);
+ assert.equal(integratedRegistry.separation.cjkDocumentsStaged,3);
+ assert.equal(integratedRegistry.acquisition.documentsAcquired,30);
+ assert.equal(stagedRegistry.documentCount,3);
+ assert.deepEqual(stagedRegistry.targetTags,["zh","ja","th"]);
+ assert.equal(stagedRegistry.status,"staged-pending-cjk-miner-source-registration");
+ assert.equal(stagedRegistry.separation.globalOwnedWrittenInventoryIncluded,false);
+ assert.equal(stagedRegistry.separation.cjkResidualMinerRegistered,false);
+ assert.equal(stagedRegistry.provenance.humanAuthored,false);
  for(const row of rows){
   assert.equal(row.baseLanguage,row.variantTag);
   assert.equal(row.scriptTag,EXPECTED_SCRIPT[row.baseLanguage]);

@@ -55,3 +55,14 @@ test("indexes exact mention joins across a larger batch without cross-linking en
  assert.equal(r.counts.unmatchedDependencyLinks,0);
  assert.equal(new Set(r.links.map(x=>x.dependencyRelationId)).size,400);
 });
+
+
+test("canonicalizes link and provenance ordering independently of input permutations",()=>{
+ const events=[eventLink({eventId:"evt-z",annotationOrigin:"human-authored"}),eventLink({eventId:"evt-a",entityId:"e2",annotationOrigin:"synthetic-test"})];
+ const deps=[depLink({annotationOrigins:["synthetic-test","human-authored"]}),depLink({entityId:"e2",participantId:"part2",dependencyRelationId:"rel2",annotationOrigins:["human-authored","synthetic-test"]})];
+ const forward=bridgeMultilingualEventsToParticipants(input(events,deps));
+ const reverse=bridgeMultilingualEventsToParticipants(input([...events].reverse(),[...deps].reverse()));
+ assert.deepEqual(reverse.links,forward.links);
+ assert.deepEqual(forward.links.map(x=>x.eventId),["evt-a","evt-z"]);
+ assert.deepEqual(forward.links[0].annotationOrigins,["human-authored","synthetic-test"]);
+});

@@ -120,7 +120,11 @@ function parseTsvRow(line) {
       continue;
     }
     if (closedQuote) {
-      if (ch !== "\t") throw new Error("TSV contiene caracteres después de una celda entrecomillada.");
+      if (ch !== "\t") {
+        // Some exports use quotation marks as literal sentence punctuation rather than CSV delimiters.
+        // Fall back to tab splitting; the caller still validates the exact number of columns.
+        return line.split("\t");
+      }
       cells.push(cell);
       cell = "";
       closedQuote = false;
@@ -139,7 +143,10 @@ function parseTsvRow(line) {
     }
     cell += ch;
   }
-  if (quoted) throw new Error("TSV contiene una celda entrecomillada sin cerrar.");
+  if (quoted) {
+    // Preserve literal speech quotes in non-RFC-quoted sentence fields.
+    return line.split("\t");
+  }
   cells.push(cell);
   return cells;
 }

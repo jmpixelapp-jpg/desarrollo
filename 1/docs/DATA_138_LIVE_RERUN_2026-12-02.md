@@ -3,7 +3,7 @@
 **Área:** Carpeta 1  
 **Rama:** `main`  
 **Fecha:** 2026-12-02  
-**Estado actual:** dos intentos temporales cerrados; el segundo falló en lector por texto con espacios periféricos
+**Estado actual:** dos intentos temporales cerrados; DATA-146 validado por CI; reejecución masiva pendiente
 
 ## Motivo de la reejecución
 
@@ -35,3 +35,8 @@ El resultado solo cuenta como éxito si se completa 30/30 idiomas, la adquisici�
 ## Contabilidad
 
 No se suman los registros del intento anterior al nuevo lote. No se suman registros del nuevo intento hasta que el workflow informe de un resultado completo y verificable. El nuevo ensayo no equivale a persistencia local en el equipo del propietario ni a revisión humana, datos gold o evaluación independiente.
+
+
+## Corrección de whitespace — DATA-146
+
+El importador ahora descarta registros cuyo `text.trim()` cambia el texto original, con motivo `surrounding-whitespace`; no reescribe el contenido. El auditor Tatoeba aplica la misma condición. CI Área 1 #47029495409: success, 1.767/1.767; el ensayo grande se repetirá cuando esta revisión esté en `main` y todos los jobs de Área 1 finalicen.

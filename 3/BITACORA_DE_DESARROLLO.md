@@ -2197,3 +2197,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La inspección de package.json confirmó que npm test ejecutaba solo tests/*.test.mjs y omitía todas las pruebas en tests/integration, incluida la auditoría de las 90 muestras originales y las integraciones entre áreas.
 - Se amplió npm test para ejecutar las pruebas unitarias y las cinco pruebas de integración; se conserva test:unit como comando separado para diagnóstico rápido.
 - La CI ahora validará el recorrido de integración y no solo los módulos aislados.
+
+### 2026-12-03 — separación de pruebas locales y de integración entre áreas
+
+- La suite ampliada ejecutó 2.474 pruebas: 2.465 pasaron y 9 fallaron. Tres pruebas externas requieren artefactos 1/dist y 2/dist que no produce el build de Área 3; se separan en test:cross-area, mientras npm test mantiene las pruebas unitarias y la integración propia de las 90 muestras.
+- Se reconciliaron los contadores de fixtures del ledger antes de verificar evidencias inválidas y se evita que snapshots compartidos contaminen pruebas posteriores.
+- Los fixtures de abstención ahora reflejan el contrato real: una abstención primaria bloquea la admisión y exige revisión de reemplazo; no se presenta como aceptación ni como revisión pendiente normal.
+- Se amplió la regresión de combinaciones de operadores con dos pistas de modalidad de categoría única, manteniendo alcance semántico sin resolver.

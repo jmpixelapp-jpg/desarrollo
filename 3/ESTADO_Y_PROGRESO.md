@@ -1678,3 +1678,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Artefacto de análisis retenido 7 días: `own-language-sample-analysis`, ID `15748850256`, URL https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147444266/artifacts/15748850256.
 - Advertencias deprecación Node en acciones CI no afectaron el resultado.
 - La aprobación aplica al commit indicado; cualquier cambio posterior requiere nueva validación.
+
+- Auditoría posterior del artefacto CI #4616: `docs/AUDITORIA_DE_COBERTURA_MUESTRAS_30_IDIOMAS_2026-12-03.md`. Desglosa por idioma los 90 borradores, identifica cuatro idiomas con candidatos proposicionales y registra la abstención de los otros 26; también aísla los tres hallazgos interpretativos para revisión.

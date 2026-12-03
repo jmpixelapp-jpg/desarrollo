@@ -68,7 +68,9 @@ export function linkMultilingualCuesToPropositionScopes(input:{
    scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,categoryAmbiguity:candidate.categoryAmbiguity,cueMorphology:candidate.cueMorphology,lexicalContextRisk:candidate.lexicalContextRisk,contextSignal:candidate.contextSignal,matchContext:candidate.matchContext,interpretationStatus:"not-interpreted",
    warning:"La coincidencia geométrica no determina el alcance sintáctico, la polaridad ni la interpretación de la proposición."}));
  }
- links.sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId)||a.kind.localeCompare(b.kind));
+ const compareOrdinal=(a:string,b:string)=>a<b?-1:a>b?1:0;
+ links.sort((a,b)=>a.evidence.start-b.evidence.start||compareOrdinal(a.propositionId,b.propositionId)||
+  compareOrdinal(a.kind,b.kind)||a.evidence.end-b.evidence.end||compareOrdinal(a.linkId,b.linkId));
  const count=(kind:LinkedCueKind)=>links.filter(x=>x.kind===kind).length;
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
  links:Object.freeze(links),counts:Object.freeze({scopes:scopes.length,negation:count("negation"),possibility:count("possibility"),obligation:count("obligation"),permission:count("permission"),

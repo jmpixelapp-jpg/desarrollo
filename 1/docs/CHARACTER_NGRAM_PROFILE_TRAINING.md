@@ -15,7 +15,7 @@ El entrenador consume datos solo a través de `consumeExternalTrainingRecords`, 
 
 - Entrada: manifiesto externo privado Tatoeba/Common Voice admitido por el lector.
 - Partición: train exclusivamente.
-- Normalización: Unicode NFC y minúsculas sensibles al locale del idioma base.
+- Normalización: NFC propio Unicode 18.0.0 + Full Case Folding 18.0.0; usa los overrides Turkic oficiales para tr/az.
 - Unidad de caracteres: puntos de código Unicode, no unidades UTF-16 ni bytes.
 - Órdenes: unigramas, bigramas y trigramas de caracteres.
 - Persistencia: solo contadores cuyas claves son hashes SHA-256 de orden + NUL + n-grama; no se serializan cadenas de n-gramas ni oraciones.
@@ -24,9 +24,9 @@ El entrenador consume datos solo a través de `consumeExternalTrainingRecords`, 
 
 ## Normalización sensible al idioma
 
-La conversión genérica a minúsculas puede destruir contrastes ortográficos en algunas lenguas. El entrenador usa el código base registrado como locale en `toLocaleLowerCase(languageBase)`. Por ejemplo, el turco y el azerí distinguen la conversión de `I` y `İ`; usar el mapeo inglés/default no es correcto para sus perfiles.
+El entrenador usa `foldUnicodeCase` con las tablas UCD 18.0.0 del propio proyecto. El modo Turkic aplica los overrides oficiales T para distinguir `I/ı` e `İ/i` en turco y azerí. El plegado completo también unifica expansiones como `ß/ss` y sigma final/normal para claves comparables, además de usar NFC propio sin delegar en ICU/CLDR.
 
-El modelo registra las versiones de Node.js, ICU y Unicode para ayudar a reproducir la normalización. Un cambio de versión de ICU/Unicode puede modificar las transformaciones disponibles y exige reconstrucción controlada del perfil.
+El modelo registra las versiones de Node.js, ICU y Unicode como metadatos del entorno que ejecutó el entrenamiento; no controlan ya la normalización, que queda fijada a UCD 18.0.0. El esquema del artefacto es `unicode-character-ngram-profile/1.1.0` para impedir que modelos con claves derivadas de reglas anteriores se acepten como equivalentes.
 
 ## Ejecución
 
@@ -61,7 +61,7 @@ La prueba unitaria cubre:
 - órdenes 1–3 y hashes SHA-256;
 - ausencia de frases y cadenas n-grama en el artefacto;
 - puntuación relativa de secuencias conocidas/no vistas;
-- equivalencia numérica entre scorer individual y scorer multilenguaje con caché, incluidas normalizaciones turca y griega;
+- equivalencia numérica entre scorer individual y scorer multilenguaje con caché, incluidas normalizaciones Turkic y el plegado de sigma griega;
 - particionado holdout reproducible por hash exacto, separación train/evaluación, segunda lectura verificada y ausencia de texto en artefacto/reporte;
 - límite opcional de filas por idioma manteniendo la verificación completa del lector;
 - reproducibilidad para entrada/configuración idénticas;

@@ -389,3 +389,14 @@ La cobertura externa se mantiene estrictamente fuera de DATA-30, sin IDs de habl
 **CI de auditoría externa confirmado:** Área 2→3 [47074465514](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465514) y transversal [47074465570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465570), ambos success. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
 
 La procedencia del corpus narrativo sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold; DATA-30 y sus puertas de salida permanecen sin cambios.
+
+
+## DATA-110 — distribución exacta Tatoeba CC0 y evaluación de perfiles (3 de diciembre de 2026)
+
+Se preserva el recibo agregado redacted de la importación Tatoeba `sentences_CC0.csv` CC0-1.0, generado por el workflow [47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964). Se aceptaron 86.952 frases, se rechazaron 475.361 y no hubo duplicados. La distribución exacta está guardada en `reports/tatoeba-cc0-language-distribution-2026-12-03.json` sin texto, IDs ni hash de export.
+
+Cinco idiomas alcanzaron el umbral provisional de entrenamiento del prototipo (al menos 10 documentos y 10.000 puntos de código): bn 7.151 frases, en 41.514, fr 14.202, ru 23.126 y uk 393. Quince idiomas quedan en volumen bajo: ar 2, cs 4, da 34, de 46, es 37, he 27, hi 57, it 19, ja 2, nl 50, no 5, pl 57, pt 17, sv 208 y zh 1. Diez no aparecen: el, fa, id, ko, ro, ta, th, tr, ur y vi.
+
+La evaluación holdout determinista del clasificador provisional de perfiles de n-gramas de caracteres evaluó 8.658/8.717 documentos comparables, con 8.492 top-1 correctos (98,0827 %) y media macro 98,5904 %. Por perfil: bn 740/740; en 4.076/4.080; fr 1.463/1.463; ru 2.169/2.331; uk 44/44. La confusión principal fue ruso→ucraniano (162 casos). Es solo un baseline de superficie de caracteres, no un modelo semántico ni evidencia sobre los otros 25 idiomas.
+
+El auditor `audit:external-training-coverage` valida la distribución exacta y la evaluación holdout frente al recibo de importación. Common Voice v27 sigue sin recibo local, por lo que no se incrementa la cobertura externa por ese catálogo. Las fuentes externas siguen aisladas del corpus original DATA-30 y del runtime.

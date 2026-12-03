@@ -107,21 +107,22 @@ test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente e
  }
 });
 
-test("el minero integra DATA-103/104/105/107 y conserva los 428 documentos CJK tras DATA-133 sin duplicarlos",async()=>{
+test("el minero integra DATA-103/104/105/107/133 y concilia 428 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,428);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl"),true);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl"),true);
  assert.equal(report.languages.find(item=>item.language==="zh").documents,292);
  assert.equal(report.languages.find(item=>item.language==="ja").documents,68);
  assert.equal(report.languages.find(item=>item.language==="th").documents,68);
  assert.equal(report.byTag.length,13);
- assert.equal(report.byTag.reduce((sum,item)=>sum+item.documents,0),415);
+ assert.equal(report.byTag.reduce((sum,item)=>sum+item.documents,0),428);
  assert.deepEqual(report.byTag.filter(item=>item.baseLanguage==="ja").map(item=>[item.tag,item.documents]),[["ja",36],["ja-JP",32]]);
  assert.deepEqual(report.byTag.filter(item=>item.baseLanguage==="th").map(item=>[item.tag,item.documents]),[["th",36],["th-TH",32]]);
- assert.equal(report.byTag.find(item=>item.tag==="zh-Hans").documents,31);
+ assert.equal(report.byTag.find(item=>item.tag==="zh-Hans").documents,32);
  assert.ok(report.byTag.every(item=>item.trainDocuments+item.holdoutDocuments+item.partialDocuments===item.documents));
  assert.ok(report.byTag.every(item=>item.candidates.every(candidate=>candidate.trainDocuments>=3&&candidate.holdoutDocuments>=2)));
  assert.ok(report.byTag.every(item=>item.wholeWordCandidates.every(candidate=>candidate.trainDocuments>=3&&candidate.holdoutDocuments>=2)));

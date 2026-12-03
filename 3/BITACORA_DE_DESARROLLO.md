@@ -1960,3 +1960,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Las oraciones sin candidato verbal enumerado no producen una proposición artificial. Los roles sujeto/agente/paciente/objeto permanecen explícitamente sin resolver.
 - Se añadieron cinco regresiones para proposición simple, modalidad negada, múltiples predicados, portugués y abstención. Se actualizó versión del contrato a 0.4.0 y su identificador de cobertura.
 - Los fixtures son sintéticos. No se afirma ejecución de TypeScript, build o tests; falta CI verificable en el HEAD actual.
+
+## 2026-12-03 — reparación de sintaxis y regresión de segmentación por salto de línea
+
+- Se detectó en multilingual-text-interpreter.ts que parte del bloque de composición de candidatos proposicionales había quedado serializada con secuencias \\n literales en vez de saltos de línea TypeScript. Se restauraron los saltos de línea reales en el bloque afectado y la declaración de contrato.
+- Durante la reparación se preservó explícitamente el delimitador \\n como cadena escapada del conjunto de segmentación; no debe convertirse en un salto físico dentro del literal.
+- Se añadió una regresión de texto completo con dos oraciones separadas por salto de línea para verificar segmentación, enlace de negación y offsets de evidencia.
+- El cambio es una reparación estructural y una prueba de integridad de spans; no amplía cobertura lingüística ni valida corpus humano. Build, tests y CI del nuevo HEAD quedan pendientes de ejecución verificable.

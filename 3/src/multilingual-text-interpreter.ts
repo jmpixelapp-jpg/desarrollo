@@ -123,7 +123,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",
      ruleId:modalConstruction?"FINITE_MODAL_AUXILIARY_CANDIDATE_V1":"FINITE_VERB_LEXICON_CANDIDATE_V1",
      explanation:modalConstruction?"La forma finita coincide con un auxiliar modal reconocido y seguido por un infinitivo enumerado; se conserva como auxiliar candidato, no como predicado léxico de la acción.":"La forma coincide con una entrada del inventario verbal finito inicial; se informa como candidato predicativo, sin atribuir estructura argumental ni significado contextual.",
-     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial y solo cubre español y portugués; no detectar una forma no demuestra que no exista predicado."])}));
+     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial y solo cubre inglés, español y portugués; no detectar una forma no demuestra que no exista predicado."])}));
    }
    if(modalConstruction){
     modalFindings.push(Object.freeze({id:language+":modal:"+current.start+":"+current.end,language,
@@ -160,7 +160,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Regla inicial limitada a no/não y a nunca/jamás/jamais ante una forma verbal finita enumerada o entre un auxiliar modal reconocido y un infinitivo enumerado.",
+    limitations:Object.freeze(["Regla inicial limitada a not/never, no/não y nunca/jamás/jamais ante una forma verbal finita enumerada o entre un auxiliar modal reconocido y un infinitivo enumerado.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));

@@ -1,0 +1,2550 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA113-VARIANT-AND-CJK-BY-TAG-CI",
+  "createdAt": "2026-12-03",
+  "sourceCommit": "8b5c12e069972959a062fc6f66519235fc800197",
+  "pullRequest": 111,
+  "mergeCommit": "b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5",
+  "validation": {
+    "area2To3": {
+      "workflowRunId": 47156935344,
+      "result": "success",
+      "area2Tests": {
+        "total": 1142,
+        "passed": 1142,
+        "failed": 0
+      },
+      "area3Tests": {
+        "total": 2303,
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "crossArea": {
+      "workflowRunId": 47156935560,
+      "result": "success",
+      "area1Tests": {
+        "total": 1959,
+        "passed": 1959,
+        "failed": 0
+      },
+      "area2Tests": {
+        "total": 1142,
+        "passed": 1142,
+        "failed": 0
+      },
+      "area3Tests": {
+        "total": 2303,
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "total": 23,
+        "passed": 23,
+        "failed": 0
+      }
+    }
+  },
+  "ownedWrittenCorpus": {
+    "documents": 2989,
+    "baseLanguages": 30,
+    "targetTags": 97,
+    "acquisition": {
+      "status": "passed",
+      "completeDocuments": 2989,
+      "partialDocuments": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0,
+      "codePoints": 973074,
+      "graphemes": 930195,
+      "textUnits": 329996,
+      "unresolvedGraphemes": 46124
+    },
+    "variantRuleCoverage": {
+      "projectAuthoredScriptSpecificRulesDocuments": 248,
+      "baseLanguageRulesOnlyDocuments": 2741,
+      "unavailableDocuments": 0
+    },
+    "variantAssessmentStatusTotals": {
+      "consistent": 243,
+      "mismatch": 0,
+      "mixed": 0,
+      "unverifiable": 5,
+      "notApplicable": 969,
+      "notProfiled": 1772,
+      "unavailable": 0
+    },
+    "byTag": [
+      {
+        "tag": "ar",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ar-AE",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ar-EG",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ar-MA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ar-SA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "bn",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "bn-BD",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "bn-IN",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "cs",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "cs-CZ",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "da",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "da-DK",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "de",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "de-AT",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "de-CH",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "de-DE",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "el",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "el-CY",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "el-GR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "en",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "en-AU",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "en-CA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "en-GB",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "en-US",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "es",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "es-419",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "es-AR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "es-ES",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "es-MX",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fa",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fa-AF",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fa-IR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fr",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fr-BE",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fr-CA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "fr-FR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "he",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "he-IL",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "hi",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "hi-IN",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "id",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "id-ID",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "it",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "it-CH",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "it-IT",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ja",
+        "documents": 35,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 35,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 35,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ja-JP",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 31,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 31,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ko",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ko-KP",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ko-KR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nb",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nb-NO",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nl",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nl-BE",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nl-NL",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nn",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "nn-NO",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "no",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "no-NO",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "pl",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "pl-PL",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "pt",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "pt-BR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "pt-PT",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ro",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ro-MD",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ro-RO",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ru",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ru-RU",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ru-UA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "sv",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "sv-FI",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "sv-SE",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ta",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ta-IN",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ta-LK",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ta-SG",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "th",
+        "documents": 35,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 35,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 35,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "th-TH",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 31,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 31,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "tr",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "tr-TR",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "uk",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "uk-UA",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ur",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ur-IN",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "ur-PK",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "vi",
+        "documents": 32,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 32,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 32,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "vi-VN",
+        "documents": 30,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 30,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 30,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh",
+        "documents": 35,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 0,
+          "baseLanguageRulesOnly": 35,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 0,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 35,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 0,
+          "matching": 0,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-CN",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 30,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 1,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 245,
+          "matching": 245,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-Hans",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 31,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 247,
+          "matching": 247,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-Hans-CN",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 30,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 1,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 248,
+          "matching": 248,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-Hant",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 31,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 199,
+          "matching": 199,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-Hant-HK",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 30,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 1,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 207,
+          "matching": 207,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-Hant-TW",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 30,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 1,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 253,
+          "matching": 253,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-HK",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 30,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 1,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 225,
+          "matching": 225,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      },
+      {
+        "tag": "zh-TW",
+        "documents": 31,
+        "variantRuleCoverage": {
+          "projectAuthoredScriptSpecificRules": 31,
+          "baseLanguageRulesOnly": 0,
+          "unavailable": 0
+        },
+        "variantAssessmentStatuses": {
+          "consistent": 31,
+          "mismatch": 0,
+          "mixed": 0,
+          "unverifiable": 0,
+          "notApplicable": 0,
+          "notProfiled": 0,
+          "unavailable": 0
+        },
+        "variantMarkers": {
+          "observed": 208,
+          "matching": 208,
+          "contrary": 0,
+          "mixedEvidenceDocuments": 0
+        }
+      }
+    ]
+  },
+  "cjkResiduals": {
+    "documents": 415,
+    "baseLanguageDocuments": {
+      "zh": 283,
+      "ja": 66,
+      "th": 66
+    },
+    "tagCount": 13,
+    "unresolvedGraphemes": 46124,
+    "byTag": [
+      {
+        "tag": "ja",
+        "documents": 35,
+        "unresolvedRuns": 1413,
+        "unresolvedGraphemes": 3974,
+        "unresolvedPer1000Graphemes": 615.17,
+        "repeatedResidualShapes": 174
+      },
+      {
+        "tag": "ja-JP",
+        "documents": 31,
+        "unresolvedRuns": 991,
+        "unresolvedGraphemes": 2772,
+        "unresolvedPer1000Graphemes": 606.83,
+        "repeatedResidualShapes": 122
+      },
+      {
+        "tag": "th",
+        "documents": 35,
+        "unresolvedRuns": 853,
+        "unresolvedGraphemes": 7904,
+        "unresolvedPer1000Graphemes": 773.46,
+        "repeatedResidualShapes": 72
+      },
+      {
+        "tag": "th-TH",
+        "documents": 31,
+        "unresolvedRuns": 583,
+        "unresolvedGraphemes": 5306,
+        "unresolvedPer1000Graphemes": 771,
+        "repeatedResidualShapes": 36
+      },
+      {
+        "tag": "zh",
+        "documents": 35,
+        "unresolvedRuns": 783,
+        "unresolvedGraphemes": 3975,
+        "unresolvedPer1000Graphemes": 717.38,
+        "repeatedResidualShapes": 34
+      },
+      {
+        "tag": "zh-CN",
+        "documents": 31,
+        "unresolvedRuns": 543,
+        "unresolvedGraphemes": 2653,
+        "unresolvedPer1000Graphemes": 686.24,
+        "repeatedResidualShapes": 15
+      },
+      {
+        "tag": "zh-Hans",
+        "documents": 31,
+        "unresolvedRuns": 547,
+        "unresolvedGraphemes": 2848,
+        "unresolvedPer1000Graphemes": 711.47,
+        "repeatedResidualShapes": 19
+      },
+      {
+        "tag": "zh-Hans-CN",
+        "documents": 31,
+        "unresolvedRuns": 522,
+        "unresolvedGraphemes": 2807,
+        "unresolvedPer1000Graphemes": 720.3,
+        "repeatedResidualShapes": 13
+      },
+      {
+        "tag": "zh-Hant",
+        "documents": 31,
+        "unresolvedRuns": 535,
+        "unresolvedGraphemes": 2796,
+        "unresolvedPer1000Graphemes": 724.92,
+        "repeatedResidualShapes": 18
+      },
+      {
+        "tag": "zh-Hant-HK",
+        "documents": 31,
+        "unresolvedRuns": 532,
+        "unresolvedGraphemes": 2812,
+        "unresolvedPer1000Graphemes": 736.13,
+        "repeatedResidualShapes": 19
+      },
+      {
+        "tag": "zh-Hant-TW",
+        "documents": 31,
+        "unresolvedRuns": 540,
+        "unresolvedGraphemes": 2763,
+        "unresolvedPer1000Graphemes": 721.79,
+        "repeatedResidualShapes": 21
+      },
+      {
+        "tag": "zh-HK",
+        "documents": 31,
+        "unresolvedRuns": 506,
+        "unresolvedGraphemes": 2807,
+        "unresolvedPer1000Graphemes": 737.13,
+        "repeatedResidualShapes": 19
+      },
+      {
+        "tag": "zh-TW",
+        "documents": 31,
+        "unresolvedRuns": 540,
+        "unresolvedGraphemes": 2707,
+        "unresolvedPer1000Graphemes": 711.62,
+        "repeatedResidualShapes": 15
+      }
+    ],
+    "automaticLexiconInsertion": false,
+    "manualLinguisticReviewRequired": true
+  },
+  "interpretationLimits": {
+    "assistantAuthoredTextsAreHumanCertified": false,
+    "corpusIsGold": false,
+    "nativeRegionalReviewAuthenticated": false,
+    "cjkUnresolvedGraphemesAreNotProvenLinguisticErrors": true,
+    "icuWordCoverageDoesNotProveMorphologicalSegmentation": true,
+    "gateEffect": "none",
+    "gData30": "0/30",
+    "gExtract30": "0/30",
+    "interpretation": "not-started"
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "residualSurfacesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "textHashesIncluded": false,
+    "residualShapeHashesIncluded": false
+  }
+}

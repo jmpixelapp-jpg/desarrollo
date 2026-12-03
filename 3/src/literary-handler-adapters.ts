@@ -1237,6 +1237,25 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     throw new RangeError("La cantidad de snapshots resueltos no coincide con los documentIds solicitados.");
   }
 
+  const options = (request.options ?? {}) as Record<string, unknown>;
+  const entityDiscoveries = options.entityMentionDiscoveriesByDocument;
+  const pronounDiscoveries = options.pronounAntecedentDiscoveriesByDocument;
+  const validateDiscoveryMap = (value: unknown, label: string): Record<string, unknown> => {
+    if (value === undefined) return Object.create(null) as Record<string, unknown>;
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new TypeError(label + " debe ser un objeto indexado por documentId.");
+    }
+    const map = value as Record<string, unknown>;
+    for (const documentId of Object.keys(map)) {
+      if (!request.documentIds.includes(documentId)) {
+        throw new RangeError(label + " contiene un documentId no solicitado: " + documentId);
+      }
+    }
+    return map;
+  };
+  const entityMap = validateDiscoveryMap(entityDiscoveries, "entityMentionDiscoveriesByDocument");
+  const pronounMap = validateDiscoveryMap(pronounDiscoveries, "pronounAntecedentDiscoveriesByDocument");
+
   const byLanguage: Record<string, {
     documents: number;
     utf16Units: number;
@@ -1258,7 +1277,15 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     eventLikeSentences: number;
     integrityFindings: number;
   }> = {};
-  const reports = [];
+  const reports: Array<Record<string, unknown>> = [];
+  const warnings: string[] = [];
+  const omissions: string[] = [];
+  let partial = false;
+  const sharedEntityIds = new Map<string, {
+    entityId: string;
+    entityKind: string;
+    mentions: Array<{documentId:string;revision:number;evidence:TextEvidence}>;
+  }>();
 
   for (let index = 0; index < request.documentIds.length; index += 1) {
     handlerContext.throwIfCancelled();
@@ -1273,7 +1300,67 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       throw new RangeError("Cada snapshot debe corresponder exactamente al documentId solicitado y al mismo proyecto.");
     }
     const report = understandMultilingualDocument(document);
-    reports.push(report);
+    let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
+    let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
+    let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
+    let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
+
+    if (Object.prototype.hasOwnProperty.call(entityMap, requestedId)) {
+      upstreamEntityMentions = adaptNarrativeEntityMentions({
+        requestId: request.requestId + ":" + requestedId,
+        snapshot: document,
+        discovery: entityMap[requestedId],
+        ...(options.minOccurrences === undefined ? {} : { minOccurrences: options.minOccurrences as number })
+      });
+      warnings.push(...upstreamEntityMentions.warnings);
+      omissions.push(...upstreamEntityMentions.omissions);
+      partial ||= upstreamEntityMentions.status === "partial";
+      dialogueSpeakerCandidates = proposeNarrativeDialogueSpeakers({
+        snapshot: document,
+        signalReport: report.narrativeSignals,
+        entityMentions: upstreamEntityMentions.supportedMentions
+      });
+      for (const mention of upstreamEntityMentions.supportedMentions) {
+        const key = JSON.stringify([mention.entityKind, mention.entityId]);
+        const group = sharedEntityIds.get(key) ?? {
+          entityId: mention.entityId,
+          entityKind: mention.entityKind,
+          mentions: []
+        };
+        group.mentions.push({
+          documentId: document.documentId,
+          revision: document.revision,
+          evidence: mention.evidence
+        });
+        sharedEntityIds.set(key, group);
+      }
+    }
+
+    if (Object.prototype.hasOwnProperty.call(pronounMap, requestedId)) {
+      upstreamPronounAntecedents = adaptNarrativePronounAntecedents({
+        snapshot: document,
+        discovery: pronounMap[requestedId]
+      });
+      warnings.push(...upstreamPronounAntecedents.source.warnings);
+      omissions.push(...upstreamPronounAntecedents.source.omissions);
+      partial ||= upstreamPronounAntecedents.status === "partial";
+      if (dialogueSpeakerCandidates !== undefined) {
+        dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
+          snapshot: document,
+          references: upstreamPronounAntecedents.references,
+          speakerReport: dialogueSpeakerCandidates
+        });
+      }
+    }
+
+    reports.push(Object.freeze({
+      ...report,
+      ...(upstreamEntityMentions === undefined ? {} : { upstreamEntityMentions }),
+      ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents }),
+      ...(dialogueSpeakerCandidates === undefined ? {} : { dialogueSpeakerCandidates }),
+      ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext })
+    }));
+
     const row = byLanguage[report.language] ??= {
       documents: 0, utf16Units: 0, sentences: 0, clauseBoundaryHypotheses: 0,
       connectiveCandidates: 0, negationCandidates: 0, modalityCandidates: 0,
@@ -1306,6 +1393,16 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
 
   handlerContext.throwIfCancelled();
   const languages = Object.keys(byLanguage).sort();
+  const entityIdRecurrenceGroups = [...sharedEntityIds.values()]
+    .filter(group => new Set(group.mentions.map(mention => mention.documentId)).size > 1)
+    .map(group => Object.freeze({
+      entityId: group.entityId,
+      entityKind: group.entityKind,
+      documentCount: new Set(group.mentions.map(mention => mention.documentId)).size,
+      occurrenceCount: group.mentions.length,
+      mentions: Object.freeze(group.mentions.map(mention => Object.freeze(mention)))
+    }))
+    .sort((left,right) => left.entityKind.localeCompare(right.entityKind) || left.entityId.localeCompare(right.entityId));
   const data = Object.freeze({
     mode: "document-batch" as const,
     documentCount: reports.length,
@@ -1313,25 +1410,40 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     languages: Object.freeze(languages),
     byLanguage: Object.freeze(byLanguage),
     reports: Object.freeze(reports),
+    entityIdRecurrence: Object.freeze({
+      status: "same-upstream-entity-id-observed-not-identity-adjudicated" as const,
+      groups: Object.freeze(entityIdRecurrenceGroups),
+      limitations: Object.freeze([
+        "Solo se agrupan IDs de entidad admitidos explícitamente por el productor y suministrados para los capítulos solicitados.",
+        "La repetición del mismo ID de origen es continuidad de referencia del productor, no adjudicación independiente de identidad narrativa.",
+        "No se fusionan entidades por semejanza nominal, pronombres, nombres de superficie ni proximidad textual.",
+        "Menciones ambiguas y rechazadas quedan excluidas de los grupos de continuidad."
+      ])
+    }),
+    warnings: Object.freeze(warnings),
+    omissions: Object.freeze(omissions),
     limitations: Object.freeze([
       "Cada documento se analiza de forma independiente y conserva su propio projectId, documentId, revision e idioma.",
       "Los totales por idioma son agregados técnicos de candidatos; no acreditan precisión semántica o revisión nativa.",
-      "No se fusionan entidades, personajes, pronombres ni antecedentes entre capítulos.",
+      "No se fusionan personajes ni antecedentes entre capítulos fuera de IDs upstream explícitos.",
       "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
-      "La operación incluye candidatos de eventos y relaciones temporales locales del analizador narrativo de 30 idiomas; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa."
+      "La operación incluye candidatos de eventos y relaciones temporales locales; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa."
     ])
   });
-  return Object.freeze({
-    requestId: request.requestId,
-    projectId: request.projectId,
-    operation: request.operation,
-    status: "complete" as const,
-    data,
-    warnings: Object.freeze([] as string[]),
-    omissions: Object.freeze([] as string[]),
-    engineVersion: "0.1.0",
-    contractVersion: "1.0.0" as const
-  });
+
+  return partial
+    ? { executionStatus: "partial" as const, data, warnings, omissions }
+    : Object.freeze({
+        requestId: request.requestId,
+        projectId: request.projectId,
+        operation: request.operation,
+        status: "complete" as const,
+        data,
+        warnings: Object.freeze(warnings),
+        omissions: Object.freeze(omissions),
+        engineVersion: "0.1.0",
+        contractVersion: "1.0.0" as const
+      });
 };
 
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {

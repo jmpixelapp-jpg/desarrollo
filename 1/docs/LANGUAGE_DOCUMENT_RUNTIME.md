@@ -42,6 +42,7 @@ Se admiten `.txt`, `.md` y `.markdown`. `languageTag` debe ser uno de los 30 tag
 Un resultado `complete` contiene:
 - documento canónico y estado de reconstrucción exacta;
 - locale solicitado/canónico y base de idioma, marcado como declaración del llamador;
+- identidad del perfil runtime aplicado (profileId y versión), con indicador explícito de si la variante usa el perfil exacto base o hereda las políticas del idioma base;
 - perfil de escritura/dirección por bloque;
 - segmentación de grafemas, palabras y oraciones;
 - segmentos con offsets UTF-16, etiquetas de locale y cobertura;
@@ -67,6 +68,12 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | UBA visual, transliteración, traducción | No implementadas |
 
 El runtime ejecuta el flujo completo para los 30 idiomas base. Los grafemas siguen host-backed; las palabras usan tokenización ortográfica propia para las 27 bases con separación por espacios y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida para documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold; tampoco garantiza paridad entre Node, navegador, Android WebView y Electron.
+
+## Trazabilidad de perfiles regionales — actualización RUNTIME-97
+
+La API pública incluye en `language.runtimeProfile` el identificador estable del perfil y su versión. Para un tag base informa `policyInheritance: "base-language-exact"`; para una variante catalogada informa `"inherited-from-base-language"`. Esto hace visible que una variante como `pt-BR` conserva el tag solicitado/resuelto, pero todavía ejecuta el perfil base `pt`: no se inventan reglas regionales que aún no existen.
+
+La integración de regresión `tests/runtime-97-public-api-integration.test.mjs` procesa por la API pública una muestra de palabra y otra de oración para cada uno de los 97 tags catalogados (194 documentos), y comprueba la identidad del perfil, herencia, locale exacto, reconstrucción y cobertura de spans UTF-16. Los textos regionales siguen siendo borradores originales sintéticos pendientes de revisión humana; esta prueba demuestra recorrido técnico, no calidad regional, corpus empírico ni aceptación de las 97 variantes.
 
 ## Puntuación candidata por locale — actualización RUNTIME-30
 

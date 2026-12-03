@@ -28,7 +28,7 @@ export function bridgeMultilingualVerbalCandidatesToFrames(input:{readonly snaps
    links.push(Object.freeze({linkId:annotation.annotationId+":"+candidate.candidateId,candidateId:candidate.candidateId,candidateEvidence:Object.freeze({...candidate.evidence}),
     formClass:candidate.formClass,lexeme:candidate.lexeme,annotationId:annotation.annotationId,propositionId:annotation.propositionId,
     predicateEvidence:Object.freeze({...annotation.predicateEvidence}),match:classify(candidate.evidence,annotation.predicateEvidence),
-    participants:Object.freeze(annotation.participants.map((p:PredicateParticipantAnnotation)=>Object.freeze({participantId:p.participantId,role:p.role,expressionStatus:p.expressionStatus,
+    participants:Object.freeze([...annotation.participants].sort((a,b)=>a.participantId<b.participantId?-1:a.participantId>b.participantId?1:0).map((p:PredicateParticipantAnnotation)=>Object.freeze({participantId:p.participantId,role:p.role,expressionStatus:p.expressionStatus,
      ...(p.evidence?{evidence:Object.freeze({...p.evidence})}:{})}))),
     annotationOrigin:annotation.annotationOrigin,status:"annotation-alignment-only-not-predicate-validation"}));
   }

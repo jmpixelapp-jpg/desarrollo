@@ -307,6 +307,14 @@ jobs:
             audit: preparation.audit,
             manifest: preparation.manifest,
             verifiedStreamingReader: preparation.reader,
+            qualityAudit: result.quality ? {
+              status: result.quality.status,
+              recordsAnalyzed: result.quality.recordsAnalyzed,
+              manifestSha256: result.quality.manifestSha256,
+              rawTextStored: result.quality.rawTextStored,
+              rawTextPrinted: result.quality.rawTextPrinted,
+              trainingExecutedByAudit: result.quality.trainingExecuted
+            } : null,
             trainedProfile: {
               status: training.status ?? null,
               modelType: training.modelType ?? null,
@@ -344,6 +352,12 @@ jobs:
               preparation.manifest?.totalRecords !== preparation.reader?.recordsRead ||
               preparation.reader?.recordsRead !== preparation.acquisition?.totalRecords ||
               preparation.reader?.sha256 !== preparation.manifest?.sha256 ||
+              result.quality?.status !== "analyzed" ||
+              result.quality?.recordsAnalyzed !== preparation.reader?.recordsRead ||
+              result.quality?.manifestSha256 !== preparation.manifest?.sha256 ||
+              result.quality?.rawTextStored !== false ||
+              result.quality?.rawTextPrinted !== false ||
+              result.quality?.trainingExecuted !== false ||
               result.coverage?.full30LanguageCoverage !== true ||
               training.status !== "trained" ||
               training.readerRecordsVerified !== preparation.reader?.recordsRead ||

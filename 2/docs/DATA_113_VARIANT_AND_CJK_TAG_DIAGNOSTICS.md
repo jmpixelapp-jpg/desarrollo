@@ -2,31 +2,51 @@
 
 **Fecha:** 3 de diciembre de 2026  
 **Área:** `2/` — adquisición, preparación y diagnóstico del corpus  
-**Estado:** implementación en rama aislada; pendiente de CI y revisión.
+**Estado:** integrado en `main` mediante [PR #111](https://github.com/jmpixelapp-jpg/desarrollo/pull/111) (`b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5`).
 
-## Frente 1 — cobertura de reglas de variante por tag
+## Entrega 1 — cobertura de reglas de variante por tag
 
-El auditor global ahora conserva, junto a las métricas técnicas DATA-112, el resultado devuelto por `assessSourceLanguageVariant` para cada documento. `acquisition.byTag` agrega:
+`audit-owned-written-corpus.mjs` incorpora en `acquisition.byTag` la salida de `assessSourceLanguageVariant` por documento: cobertura de reglas específicas del proyecto frente a reglas del idioma base, estado de evaluación y marcadores simplificados/tradicionales observados, coincidentes, contrarios y mixtos.
 
-- cobertura por documento de reglas específicas del proyecto frente a reglas del idioma base;
-- estados `consistent`, `mismatch`, `mixed`, `unverifiable`, `not-applicable` y `not-profiled`;
-- señales discriminantes observadas, coincidentes y contrarias;
-- documentos que presentan evidencia simplificada/tradicional mixta.
+### Resultado sobre el inventario real
 
-Esto permite distinguir tags con una señal regional implementada de los que siguen usando reglas del idioma base. No interpreta variantes no perfiladas como errores: se informan separadamente como `not-profiled`.
+- Inventario verificado: **2.989/2.989** escritos completos; 30 idiomas y 97 tags, sin parciales ni discrepancias de escritura/dirección.
+- La vista `byTag` contiene **97 filas** y suma exactamente **2.989 documentos**.
+- Cobertura de reglas: **248 documentos** con reglas ortográficas específicas del proyecto; **2.741** evaluados solo con reglas del idioma base; **0** sin cobertura declarada.
+- Estados de evaluación: **243 consistent**, **5 unverifiable**, **969 not-applicable** (tags base), **1.772 not-profiled** (variantes sin reglas propias), **0 mismatch**, **0 mixed**, **0 unavailable**.
+- Las reglas específicas del proyecto se aplicaron a ocho tags chinos: `zh-CN`, `zh-Hans`, `zh-Hans-CN`, `zh-Hant`, `zh-Hant-HK`, `zh-Hant-TW`, `zh-HK` y `zh-TW`. Sumaron 1.832 marcadores observados, todos coincidentes con la ortografía objetivo; 0 marcadores contrarios. Cinco documentos quedaron `unverifiable` porque no aportaban marcadores discriminantes; los otros 243 fueron `consistent`.
+- Las 89 tags regionales restantes sin reglas propias siguen separadas como `not-profiled`; no se etiquetan falsamente como errores.
 
-## Frente 2 — diagnóstico CJK a nivel de tag
+## Entrega 2 — residuos CJK por tag
 
-`audit-cjk-residual-patterns.mjs` mantiene el agregado por idioma base y agrega `byTag` para los 13 tags chinos, japoneses y tailandeses del registro. Cada fila presenta documentos completos/parciales, puntos de código, grafemas, tramos y grafemas no resueltos, densidad por mil grafemas, distribución Unicode, alineación con límites de palabra ICU, cobertura ICU y recurrencia de formas residuales.
+`audit-cjk-residual-patterns.mjs` mantiene las métricas históricas por idioma base y agrega `byTag` para los 13 tags chinos, japoneses y tailandeses. Cada fila incluye documentos, residuos, densidad por mil grafemas, distribución Unicode, límites de palabra ICU, cobertura ICU, offsets y recurrencia de formas residuales.
 
-Las formas e identificadores de origen siguen excluidos. No se agregan superficies residuales, IDs, source IDs ni hashes a la salida por tag. La recurrencia y el solapamiento ICU son señales de diagnóstico, no decisiones morfológicas ni aprobación de léxico.
+| Tag | Documentos | Grafemas no resueltos | Por 1.000 grafemas |
+|---|---:|---:|---:|
+| `ja` | 35 | 3.974 | 615,17 |
+| `ja-JP` | 31 | 2.772 | 606,83 |
+| `th` | 35 | 7.904 | 773,46 |
+| `th-TH` | 31 | 5.306 | 771,00 |
+| `zh` | 35 | 3.975 | 717,38 |
+| `zh-CN` | 31 | 2.653 | 686,24 |
+| `zh-Hans` | 31 | 2.848 | 711,47 |
+| `zh-Hans-CN` | 31 | 2.807 | 720,30 |
+| `zh-Hant` | 31 | 2.796 | 724,92 |
+| `zh-Hant-HK` | 31 | 2.812 | 736,13 |
+| `zh-Hant-TW` | 31 | 2.763 | 721,79 |
+| `zh-HK` | 31 | 2.807 | 737,13 |
+| `zh-TW` | 31 | 2.707 | 711,62 |
 
-## Pruebas
+Los 13 tags suman **415 documentos** y **46.124 grafemas no resueltos**: zh 26.168, ja 6.746 y th 13.210. Los residuos son señales del segmentador, no errores lingüísticos demostrados. La cobertura de tokens ICU tampoco equivale a segmentación morfológica correcta.
 
-- `owned-written-corpus-by-tag.test.mjs`: verifica tags `en`, `en-US`, `es`, `zh-Hans` y `zh-Hant`; comprueba estados regionales, cobertura de reglas, marcadores coincidentes/contrarios, métricas de adquisición y privacidad.
-- La prueba de inventario real `adquiere los 2.989 escritos...` ahora exige 97 filas, concilia el total de documentos, comprueba que todos los resultados de variante sean contabilizados y emite un diagnóstico agregado por tag sin texto fuente ni IDs. Ese diagnóstico se lee del log CI y no se persiste en Git.
-- `cjk-residual-pattern-audit.test.mjs`: comprueba que el fixture chino aparezca bajo `zh-Hans`, que offsets y residuos por tag concuerden con el agregado de idioma y que la salida no publique texto ni IDs.
-- La misma prueba real del inventario exigirá 415 documentos CJK, 13 filas por tag, suma de documentos 415 y offsets exactos.
+Las superficies residuales, IDs, source IDs, texto fuente y hashes siguen excluidos del informe. No se promueve léxico automáticamente.
+
+## Validación CI
+
+- Área 2 → Área 3 [workflow #47156935344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156935344): `success`; Área 2 **1.142/1.142**, Área 3 **2.303/2.303**, integración **16/16**.
+- Integración transversal [workflow #47156935560](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156935560): `success`; Área 1 **1.959/1.959**, Área 2 **1.142/1.142**, Área 3 **2.303/2.303**, integración **23/23**.
+- La prueba de auditoría global comprobó la conciliación de 97 filas/2.989 documentos, y la de CJK comprobó 13 filas/415 documentos, offsets exactos y privacidad.
+- Informe agregado reproducible y sin material fuente: `reports/data113-variant-and-cjk-by-tag-ci.json`.
 
 ## Ejecución
 
@@ -36,6 +56,6 @@ npm --prefix 2 run audit:cjk-residual-patterns
 npm --prefix 2 test
 ```
 
-## Límites
+## Límites y continuidad
 
-DATA-113 no agrega textos ni altera DATA-30, los lexicones, los datos externos o los gates. La señal simplificado/tradicional usa el conjunto interno limitado que ya declara su advertencia; no certifica adecuación regional completa. Los 89 perfiles regionales que solo tienen reglas del idioma base siguen explícitamente `not-profiled`. Los residuos CJK no se insertan automáticamente al léxico y requieren revisión lingüística competente.
+DATA-113 no agrega textos ni altera DATA-30, los lexicones, datos externos ni puertas de aceptación. El conjunto simplificado/tradicional sigue siendo limitado y no certifica adecuación regional completa. El corpus asistido por IA no es escritura humana certificada ni gold. `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; la interpretación de producto permanece bloqueada hasta completar las puertas y la revisión lingüística competente.

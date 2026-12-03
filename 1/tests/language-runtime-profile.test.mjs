@@ -10,7 +10,7 @@ import { LANGUAGE_CATALOG } from '../dist/language-catalog.js';
 
 test('publica un perfil versionado por cada uno de los 30 idiomas base', () => {
   const profiles = listLanguageRuntimeProfiles();
-  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.0.0');
+  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.1.0');
   assert.equal(LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT, 30);
   assert.equal(profiles.length, 30);
   assert.equal(new Set(profiles.map((profile) => profile.baseLanguage)).size, 30);
@@ -51,13 +51,18 @@ test('la política de normalización preserva siempre la fuente', () => {
 });
 
 
-test('separa segmentación estructural disponible de segmentación lingüística pendiente', () => {
+test('distingue motores de segmentación candidatos y capacidades lingüísticas pendientes', () => {
   for (const profile of listLanguageRuntimeProfiles()) {
     assert.deepEqual(profile.segmentation.structuralBlocks.formats, ['txt', 'md']);
     assert.equal(profile.segmentation.structuralBlocks.module, 'structural-segmenter');
     assert.equal(profile.segmentation.structuralBlocks.state, 'implemented-generic');
-    assert.equal(profile.segmentation.words, 'not-implemented');
-    assert.equal(profile.segmentation.sentences, 'not-implemented');
+    assert.equal(
+      profile.segmentation.words,
+      ['zh', 'ja', 'th'].includes(profile.baseLanguage)
+        ? 'host-icu-cldr-word-segmentation'
+        : 'project-orthographic-candidate-segmentation'
+    );
+    assert.equal(profile.segmentation.sentences, 'project-punctuation-candidate-segmentation');
     assert.equal(profile.segmentation.clauses, 'not-implemented');
     assert.equal(profile.segmentation.dialogue, 'not-implemented');
   }
@@ -86,9 +91,9 @@ test('marca el requisito de orden lógico bidi para idiomas RTL', () => {
 
 test('puntuación se preserva sin reescritura por locale', () => {
   for (const profile of listLanguageRuntimeProfiles()) {
-    assert.equal(profile.punctuation.state, 'preserve-only');
+    assert.equal(profile.punctuation.state, 'candidate-rules-preserve-source');
     assert.equal(profile.punctuation.sourceMutation, 'never');
-    assert.equal(profile.punctuation.localeRules, 'not-assigned');
+    assert.equal(profile.punctuation.localeRules, 'base-language-candidate-rules');
     assert.equal(profile.punctuation.normalization, 'no-substitution');
   }
 });
@@ -196,7 +201,7 @@ test('todas las variantes catalogadas apuntan al mismo perfil base sin mutarlo',
 
 test('ningún perfil se marca como capacidad lingüística completa', () => {
   for (const profile of listLanguageRuntimeProfiles()) {
-    assert.equal(profile.readiness, 'metadata-only');
+    assert.equal(profile.readiness, 'technical-candidate-runtime-unvalidated');
     assert.ok(profile.limitations.length > 0);
     assert.ok(profile.segmentation.requiredValidation.length > 0);
   }

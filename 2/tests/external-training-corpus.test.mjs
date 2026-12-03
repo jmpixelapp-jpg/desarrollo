@@ -128,16 +128,18 @@ test("Common Voice scanner finds validated_sentences.tsv by exact supported loca
 });
 
 
-test("Common Voice v27 catalogue distinguishes 29 confirmed base languages from 1 not yet verified and never claims archives", async () => {
+test("Common Voice v27 catalogue distinguishes 27 exact base locales and 29 languages with any locale, with 3 base locales not confirmed and never claims archives", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/common-voice-v27-locale-catalog.json");
   const catalog = JSON.parse(await readFile(root, "utf8"));
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
   const report = auditCommonVoiceV27LocaleCatalog(catalog, targetCatalog);
   assert.equal(report.release, "v27.0");
   assert.equal(report.requiredBaseLanguageCount, 30);
-  assert.equal(report.confirmedCatalogBaseLanguages, 29);
-  assert.equal(report.notYetConfirmedBaseLanguages, 1);
-  assert.deepEqual(report.notYetConfirmedLanguages, ["no"]);
+  assert.equal(report.confirmedCatalogBaseLanguages, 27);
+  assert.equal(report.notYetConfirmedBaseLanguages, 3);
+  assert.deepEqual(report.notYetConfirmedLanguages, ["no", "sv", "zh"]);
+  assert.equal(report.languagesWithAnyConfirmedLocale, 29);
+  assert.deepEqual(report.baseLanguagesWithRegionalOnlyLocales, ["sv", "zh"]);
   assert.equal(report.confirmedLocales, 31);
   assert.equal(report.archivesDownloaded, 0);
   assert.equal(report.acceptedSentenceRows, 0);
@@ -160,7 +162,9 @@ test("Common Voice live-catalog entries require exact dataset ID, official URL a
   const source = JSON.parse(await readFile(root, "utf8"));
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
   const valid = auditCommonVoiceV27LocaleCatalog(source, targetCatalog);
-  assert.equal(valid.confirmedCatalogBaseLanguages, 29);
+  assert.equal(valid.confirmedCatalogBaseLanguages, 27);
+  assert.equal(valid.languagesWithAnyConfirmedLocale, 29);
+  assert.deepEqual(valid.notYetConfirmedLanguages, ["no", "sv", "zh"]);
 
   const missingId = structuredClone(source);
   missingId.availableLocales.find(item => item.locale === "ko").datasetId = "";

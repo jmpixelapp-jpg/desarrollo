@@ -385,3 +385,20 @@ Código probado: commit fffbdda0c30ad5e07c68673455b332cd583394bb.
 - Live Tatoeba/Common Voice y preparación externa quedaron omitidos; no se añadió corpus en esta ejecución.
 
 Límite: los casos negativos son sintéticos. No acreditan una tasa de error para mezcla natural ni una detección automática calibrada; la etiqueta oficial sigue sin asignarse.
+
+
+## CI terminal — puntuación base 30/30, variantes 67/67 y seis codificaciones públicas — 3 de diciembre de 2026
+
+Se cerró una tanda de regresiones ejecutadas mediante `processLanguageDocument`, no solo desde módulos aislados:
+
+- `tests/runtime-30-punctuation-integration.test.mjs`: recorre las 30 políticas base; verifica señal de puntuación terminal cuando la muestra la contiene, segmentación de oración, reconstrucción literal y spans UTF-16. El tailandés conserva deliberadamente una muestra sin signo terminal final; no se inventa puntuación.
+- `tests/runtime-abbreviation-regressions.test.mjs`: las 27 políticas con abreviaturas declaradas se prueban en el runtime público; el punto de abreviatura se registra como `pause-or-abbreviation`/`known-abbreviation` y no divide falsamente la oración.
+- `tests/regional-punctuation-runtime-coverage.test.mjs`: recorre las 67 etiquetas regionales no-base registradas y confirma que la política heredada del idioma base se declara explícitamente (`base-language-inherited`, `regionalVariantRulesApplied=false`), con spans numéricos UTF-16 exactos. No afirma reglas regionales propias.
+- `tests/runtime-document-encoding-integration.test.mjs`: procesa UTF-8, UTF-16LE/BE, UTF-32LE/BE y Windows-1252 por la API pública; comprueba BOM/codificación, bytes, longitud UTF-16, reconstrucción y los tres recorridos de segmentación. Las muestras UTF-32 incluyen caracteres suplementarios.
+- `tests/runtime-word-connectors.test.mjs`: amplía el caso francés para comprobar el guion de no separación U+2011 (`arc‑en‑ciel`) como conector interno, además de apóstrofos y ZWNJ en los otros ejemplos.
+
+**Defecto real corregido:** el lector binario y el mapa byte↔UTF-16 ya aceptaban UTF-32, pero el modelo canónico rechazaba sus snapshots: la validación calculaba un BOM de dos bytes y omitía UTF-32LE/BE de las listas permitidas de codificación y BOM. `src/canonical-document-model.ts` ahora reconoce ambos encodings, sus BOM de cuatro bytes y el tamaño esperado del mapa. No se relajó la validación de bytes, puntos de código ni offsets.
+
+**CI final sobre `main`**: Área 1 [#47163141895](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141895) — build/type-check y **2.031/2.031 pruebas**, 0 fallos. Integración transversal [#47163141152](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141152) — Área 1 **2.031/2.031**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, contratos reales **23/23**; total **5.500/5.500**, `success`.
+
+Los casos nuevos validan recorridos técnicos y contratos de candidatos. No equivalen a revisión lingüística nativa, evaluación gold, normas tipográficas aprobadas ni reglas propias para cada variante. La detección automática calibrada, morfología, sintaxis y paridad Android/Electron/macOS/Windows siguen pendientes.

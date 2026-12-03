@@ -2033,3 +2033,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El puente rechaza informes de eventos-entidades o entidades-dependencias con más de 100.000 registros por colección antes de indexar o validar cada relación.
 - Se añadieron pruebas para ambos límites, garantizando que los lotes sobredimensionados se rechacen en la frontera de entrada.
 - La asociación continúa basada en coincidencia exacta de entidad y evidencia de mención; no se transforma en una inferencia de participación semántica.
+
+### 2026-12-03 — Procedencia y evidencia de participantes en el ledger
+
+- El ledger ahora exige que cada marco integrado preserve el mismo propositionId, documento y revisión del snapshot, además de una procedencia de anotación admitida.
+- Los participantes marcados como expressed deben incluir evidencia textual válida y contenida en la proposición; los estados not-expressed y unknown no pueden llevar evidencia textual inventada.
+- Se añadieron pruebas para ausencia de evidencia expresada, evidencia indebida en participantes no expresados y revisión documental discordante.

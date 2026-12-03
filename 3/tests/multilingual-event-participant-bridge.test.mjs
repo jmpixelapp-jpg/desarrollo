@@ -6,7 +6,7 @@ const snapshot={...base,language:"es",text:"Ana abre la puerta",sourceFormat:"tx
 const ev=(start,end,excerpt)=>({...base,start,end,excerpt});
 function eventLink(overrides={}){return {eventId:"evt1",annotationOrigin:"synthetic-test",eventEvidence:ev(0,18,"Ana abre la puerta"),entityId:"e1",entityKind:"person",mentionEvidence:ev(0,3,"Ana"),status:"candidate",relation:"co-occurs-in-sentence",linkBasis:"same-sentence-cooccurrence",semanticRole:"not-assessed",...overrides};}
 function depLink(overrides={}){return {mentionId:"m1",entityId:"e1",propositionId:"p1",participantId:"part1",dependencyRelationId:"rel1",mentionEvidence:ev(0,3,"Ana"),syntacticFunction:"subject",voice:"active",participantRole:"agent",participantExpressionStatus:"expressed",evidenceMatch:"exact-span",annotationOrigins:["synthetic-test"],...overrides};}
-function input(es=[eventLink()],ds=[depLink()],overrides={}){return {snapshot:{...snapshot},eventEntities:{version:"0.3.0",...base,links:es},entityDependencies:{version:"0.3.0",...base,links:ds,...overrides}};}
+function input(es=[eventLink()],ds=[depLink()],overrides={}){return {snapshot:{...snapshot},eventEntities:{version:"0.3.0",...base,links:es},entityDependencies:{version:"0.3.1",...base,links:ds,...overrides}};}
 test("joins cooccurring entity with explicit dependency annotation",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.counts.links,1);assert.equal(r.links[0].participantId,"part1");});
 test("preserves cooccurrence as candidate rather than semantic certainty",()=>{const r=bridgeMultilingualEventsToParticipants(input([eventLink({status:"ambiguous"})]));assert.equal(r.links[0].eventAssociationStatus,"ambiguous");});
 test("keeps syntactic function and semantic role separate",()=>{const r=bridgeMultilingualEventsToParticipants(input());assert.equal(r.links[0].syntacticFunction,"subject");assert.equal(r.links[0].participantRole,"agent");});
@@ -49,7 +49,7 @@ test("indexes exact mention joins across a larger batch without cross-linking en
   events.push(eventLink({eventId:"evt"+i,eventEvidence:full,entityId:"entity"+i,mentionEvidence:mention}));
   deps.push(depLink({mentionId:"m"+i,entityId:"entity"+i,propositionId:"p"+i,participantId:"part"+i,dependencyRelationId:"rel"+i,mentionEvidence:mention}));
  }
- const r=bridgeMultilingualEventsToParticipants({snapshot:s,eventEntities:{version:"0.3.0",...base,links:events},entityDependencies:{version:"0.3.0",...base,links:deps}});
+ const r=bridgeMultilingualEventsToParticipants({snapshot:s,eventEntities:{version:"0.3.0",...base,links:events},entityDependencies:{version:"0.3.1",...base,links:deps}});
  assert.equal(r.counts.links,400);
  assert.equal(r.counts.unmatchedEventLinks,0);
  assert.equal(r.counts.unmatchedDependencyLinks,0);

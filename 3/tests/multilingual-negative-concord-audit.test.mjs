@@ -52,7 +52,7 @@ test("rejects unsupported languages instead of implying 30-language interpretati
 });
 
 test("recognizes additional Spanish past-tense predicates without promoting them to certainty",()=>{
- for(const text of ["Ana no dijeron nada.","Ana no hicieron nada.","Ana no estuvieron nunca."]){
+ for(const text of ["Ellos no dijeron nada.","Ellos no hicieron nada.","Ellos no estuvieron nunca."]){
   const report=auditMultilingualNegativeConcord(snap(text));
   assert.equal(report.findings.length,1,text);
   assert.ok(["candidate","ambiguous"].includes(report.findings[0].status));

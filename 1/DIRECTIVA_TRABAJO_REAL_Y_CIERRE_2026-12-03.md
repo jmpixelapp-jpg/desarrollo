@@ -270,3 +270,32 @@ Las etapas de adquisición Tatoeba/Common Voice en vivo aparecieron como `skippe
 
 ### Pendientes que no se deben sobreinterpretar
 Los pasos de adquisición en vivo Tatoeba/Common Voice fueron omitidos en los workflows. Esta ronda no descargó corpus ni los persistió en el equipo del propietario. La validación lingüística gold humana y la paridad de hosts Windows/Android/macOS/Electron siguen fuera de lo que demuestran estas pruebas.
+
+## Bitácora adicional — endurecimiento de intake y segmentación de importes Unicode — 2026-12-03
+
+### Frente de seguridad y adquisición Common Voice
+
+- El helper compartido `ensurePrivateOutputDirectory` se reutiliza en el generador del manifiesto Common Voice.
+- La regresión de la prueba de symlink se corrigió para afirmar el contrato real: el destino físico dentro de una carpeta versionada debe rechazarse, sin acoplar el test al texto interno del componente que produce el error.
+- El selector `--languages` del manifiesto Common Voice ya no descarta elementos vacíos. Entradas como `ta,,ur`, `,ta`, `ta,`, `ta, ,ur` y una lista vacía se rechazan; `ta, ur` sigue siendo válida.
+- Código del selector: `3ff98627c08b31f8fe11fdf0774cc90648e33209`.
+- Regresiones del selector y del contrato del guardián: `5a20000907a6398d6b33246d321a711f54f520ff`, `6b264a698ec8c9267b0bd42ae0d2dcbfaf603d25`.
+- Área 1 [#47071249503](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249503): **success**.
+- Common Voice [#47071249335](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249335): **35/35 PASS**, lector **7/7 PASS**.
+- Integración cruzada [#47071249274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249274): **success**. La ejecución anterior que reportó el rechazo físico también concluyó correctamente en [#47070924843](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47070924843).
+
+### LNG-004A 0.3.3 — espacio de divisa inicial
+
+- `src/language-segmenter.ts` avanza a `0.3.3` y conserva una divisa inicial separada de la cantidad por exactamente un espacio ordinario, NBSP (U+00A0) o NNBSP (U+202F).
+- El token completo conserva el texto original, los dígitos nativos, los separadores numéricos y los offsets UTF-16. Los espacios repetidos no se incorporan como una única cantidad.
+- Pruebas unitarias en `tests/language-segmenter.test.mjs`: Urdu, Tamil y francés; además se comprueba que dos espacios no se absorben.
+- Prueba integrada en `tests/language-document-runtime.test.mjs`: la API pública procesa cantidades con divisa inicial y NBSP/NNBSP, manteniendo la reconstrucción literal, las señales numéricas y los spans absolutos.
+- Documentación actualizada en `docs/LANGUAGE_SEGMENTER.md`.
+- Commit funcional: `08f993f386446aaa05c044923ea8b8811c73b1c7`; pruebas unitarias e integración documental: `1bca4811a99e7d0b20f11b0d01e1fb8ad7ade73d`, `0d1a79c0a0468df358ec37202b13f9f2e66bdebd`; documentación: `baf7b7c7735af2825bc23aa4e34d6b648cf5ec6f`.
+- Área 1 [#47071540729](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071540729): **success**, **1.924/1.924 PASS**, 0 fallos; el log incluye la regresión de espacios repetidos.
+- Área 1 [#47071557472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557472): **success**, **1.924/1.924 PASS**, 0 fallos; incluye la regresión de la API pública `processLanguageDocument`.
+- Integración cruzada del cambio funcional base [#47071416765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071416765): **success**, builds de las tres áreas y contratos compartidos aprobados. Las ejecuciones de integración cruzada posteriores a las dos ampliaciones de pruebas aún deben comprobarse en su estado terminal antes de atribuirles ese mismo resultado.
+
+### Límites que siguen vigentes
+
+Estos cambios no descargaron ni persistieron un nuevo corpus Common Voice/Tatoeba. No alteran los conteos de registros reales ni su disponibilidad local. La nueva regla clasifica la forma ortográfica de una cantidad: no calcula su magnitud ni interpreta el importe. RUNTIME-30 continúa en progreso; revisión humana, corpus gold, reglas morfosintácticas propias y paridad de los hosts objetivo permanecen pendientes.

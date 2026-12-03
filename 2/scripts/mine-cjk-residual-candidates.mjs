@@ -142,7 +142,8 @@ const CORPUS_FILES=[
  "data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl",
  "data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl",
  "data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl",
- "data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl"
+ "data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl",
+ "data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl"
 ];
 
 async function readJsonl(file){

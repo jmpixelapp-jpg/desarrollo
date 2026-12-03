@@ -119,3 +119,10 @@ Cuando se usa -ReuseExistingTatoeba, el lanzador ejecuta primero el verificador 
 Solo si la comprobación termina en success se importan los TSV Common Voice. Si el corpus falta, está parcial o su integridad no coincide, el lanzador termina antes de importar los TSV. Usa exactamente el mismo -OutputRoot de la adquisición previa.
 
 El workflow Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) validó ambos órdenes: ruta aprobada y rechazo simulado. El importador Common Voice no se ejecutó cuando el stub de preflight devolvió un código de error. Esta prueba no descarga datos reales.
+
+
+## Integración con runtime multilingüe
+
+Después de completar la adquisición/entrenamiento privado en el equipo local, el perfil estadístico puede cargarse en el scorer incremental de RUNTIME-30 sin introducir librerías ni servicios externos. La ruta predeterminada del JSON y la forma de validarlo por SHA-256 están documentadas en [LNG-003B — evidencia estadística opcional](CHARACTER_NGRAM_PROFILE_EVIDENCE.md). Allí también se describe cómo mantener una sesión reutilizable por manuscrito y puntuar fragmentos sin parsear repetidamente el modelo.
+
+Esta conexión es opcional: no activa asignación automática de idioma ni convierte el perfil en gold. La validación del perfil y sus resultados siguen siendo privados.

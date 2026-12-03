@@ -260,7 +260,7 @@ test("emite progreso por idioma con metadatos y sin revelar transcripciones", as
       "--output-dir=" + directory
     ]);
     await runAcquisition(options, {
-      capturedAt,
+      capturedAt: "2026-12-02T12:00:00.000Z",
       onLanguageComplete: (entry) => progress.push(entry),
       fetchImpl: async (input) => {
         const code = new URL(input).searchParams.get("lang");

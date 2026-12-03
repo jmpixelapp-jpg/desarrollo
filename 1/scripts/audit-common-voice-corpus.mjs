@@ -88,6 +88,9 @@ export async function auditCommonVoiceCorpus(options = {}) {
         summary?.source !== "mozilla-common-voice" ||
         summary?.sourceDataset !== "Common Voice Scripted Speech" ||
         summary?.sourceRelease !== "27.0" ||
+        (summary?.sourceDatasetId !== undefined &&
+          (!/^[a-z0-9]{25}$/u.test(summary.sourceDatasetId) ||
+           summary.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + summary.sourceDatasetId)) ||
         summary?.license !== "CC0-1.0" ||
         summary?.licenseUrl !== LICENSE_URL ||
         summary?.purpose !== "model-training-only" ||
@@ -140,6 +143,9 @@ export async function auditCommonVoiceCorpus(options = {}) {
       const invalid = record.schemaVersion !== "external-training-record/1.0.0" ||
         record.source !== "mozilla-common-voice" ||
         record.sourceDataset !== "Common Voice Scripted Speech" ||
+        (summary.sourceDatasetId !== undefined &&
+          (record.sourceDatasetId !== summary.sourceDatasetId ||
+           record.sourceDatasetUrl !== summary.sourceDatasetUrl)) ||
         record.sourceRelease !== "27.0" ||
         record.languageBase !== base ||
         record.sourceLocale !== summary.sourceLocale ||
@@ -176,6 +182,10 @@ export async function auditCommonVoiceCorpus(options = {}) {
       outputFile,
       languageBase: base,
       sourceLanguageCode: summary.sourceLanguageCode,
+      ...(summary.sourceDatasetId ? {
+        sourceDatasetId: summary.sourceDatasetId,
+        sourceDatasetUrl: summary.sourceDatasetUrl
+      } : {}),
       locale: summary.sourceLocale,
       release: summary.sourceRelease,
       license: summary.license,

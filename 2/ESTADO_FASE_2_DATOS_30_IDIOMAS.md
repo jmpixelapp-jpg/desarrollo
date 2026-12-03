@@ -355,3 +355,48 @@ DATA-76 añade 97 actas originales de dos párrafos: 30 códigos base y 67 varia
 El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por tag. El preparador consume catorce shards, exige diecinueve documentos por tag y añade `meetingMinutesStructure` para 97 actas, una por tag.
 
 **CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success sobre commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. Typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3: success. Las puertas humanas, dialectales y gold no cambian.
+
+
+## DATA-107 — auditoría global transversal del corpus original (3 de diciembre de 2026)
+
+Se incorpora `scripts/audit-owned-written-corpus.mjs`, que descubre los JSONL de todas las carpetas `data/original-written-*` y comprueba integridad UTF-8/JSONL, esquema, procedencia, cobertura del catálogo 30/97 y unicidad global de IDs de documento, IDs de fuente y textos entre lotes. Las huellas SHA-256 de los textos se usan solo en memoria para deduplicar; el informe no contiene texto, IDs ni hashes.
+
+- Comandos: `npm run audit:owned-written-corpus` (estructura/procedencia) y `npm run audit:owned-written-corpus:acquire` (además ejecuta todos los documentos por `acquireSourceText` y agrega métricas por idioma).
+- Pruebas: `tests/audit-owned-written-corpus.test.mjs` cubre inventario real, privacidad, duplicados entre carpetas, procedencia falsa, UTF-8 inválido y discordancias de adquisición.
+- Alcance: únicamente 2/. No cambia DATA-30, no mezcla suplementos con el inventario base, no incorpora fuentes externas, no modifica gates y no inicia interpretación narrativa.
+- **Auditoría global y adquisición integral confirmadas en CI**: la auditoría estructural recorrió 29 JSONL/15 datasets y 2.959 documentos: 30/30 idiomas, 97/97 tags, 2.959 IDs de documento, 2.959 IDs de fuente y 2.959 textos únicos. En el HEAD `9886cd1779991dbcc55616497c7e0ef2f2729fd0`, Area 2-3 run [47068977607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977607) y cross-area run [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47068977699) terminaron success. El modo integral procesó los 2.959 escritos por `acquireSourceText`: 2.959 completos, cero parciales, cero discrepancias de escritura/dirección; 953.240 puntos de código, 911.289 grafemas, 323.335 unidades y 45.468 grafemas no resueltos.
+- La brecha de segmentación está concentrada en tres idiomas: chino 26.005/36.201 grafemas no resueltos; japonés 6.574/10.760; tailandés 12.889/16.684. Los otros 27 idiomas registran cero grafemas no resueltos en este lote integrado. El procesamiento completo no equivale a resolución lingüística completa.
+- La auditoría de patrones CJK (412 escritos) midió 5.017 residuos zh, 2.340 ja y 1.402 th; ICU pudo cubrir completamente 4.251/5.017, 2.054/2.340 y 1.177/1.402 respectivamente con palabras completas o secuencias contiguas. No hubo offsets inconsistentes ni tramos sin ningún token ICU solapado. La cobertura ICU es evidencia de límites, no validación morfológica. CI: [Área 2→3 47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358), [transversal 47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363).
+- La suite Area 2-3 confirmó el minero CJK v5 en 412 documentos (zh 282, ja 65, th 65), con train/holdout 232/50, 57/8 y 45/20. Los canales siguen separados: n-gramas de límites exactos 3/9/30 (zh/ja/th) y segmentos word-like completos de ICU 146/9/23. Ambos exigen recurrencia en train y holdout documental; se excluyen de inserción automática y requieren revisión.
+- Estado de la propuesta: la auditoría y el filtro CJK están en la PR #99; los dos workflows citados validan el HEAD indicado. La PR permanece separada de #97 y no cambia Área 1, Área 3, gates ni corpus original.
+
+La procedencia de todos los suplementos revisados sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold.
+
+## DATA-108 — auditoría de residuos CJK y canal provisional de palabras ICU (3 de diciembre de 2026)
+
+El auditor `scripts/audit-cjk-residual-patterns.mjs` recorre 412 escritos CJK (282 zh, 65 ja y 65 th), verifica offsets de origen y agrupa residuos por longitud y script sin publicar texto, IDs ni hashes. La auditoría encontró 5.017 tramos zh, 2.340 ja y 1.402 th. Segmentos completos o secuencias contiguas de palabras ICU cubren completamente 4.251/5.017, 2.054/2.340 y 1.177/1.402; el resto está parcialmente cubierto, con cero tramos sin ningún solapamiento ICU. Esto es evidencia de cobertura por límites, no segmentación morfológica certificada.
+
+El minero CJK v5 mantiene separados dos canales validados con holdout documental SHA-256: n-gramas con offsets exactos (3 zh, 9 ja, 30 th) y segmentos `word-like` ICU completos (146 zh, 9 ja, 23 th). Ambos exigen recurrencia en documentos de entrenamiento y reserva. No modifican el léxico automáticamente y quedan sujetos a revisión humana/nativa antes de aceptarse.
+
+**CI v5 confirmado:** Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) y transversal [47076373208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373208), ambos success sobre el HEAD de código `c333ef733dbb5e0dbf0069d3882c71497e3e6bfb`. La auditoría CJK de patrones pasó sobre [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358) y su integración transversal [47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363), ambos success. Véase [la ficha de residuos](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [el minero CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+
+## DATA-109 — auditoría de cobertura de fuentes externas (3 de diciembre de 2026)
+
+El auditor `scripts/audit-external-training-coverage.mjs` valida recibos externos frente al catálogo 30/97. Tatoeba `sentences_CC0` declara 86.952 frases CC0 en 20/30 idiomas: cinco con volumen suficiente para perfiles provisionales, quince con volumen bajo y diez ausentes. Common Voice v27.0 está registrado como fuente de texto CC0, pero Área 2 no contiene recibo de importación: el auditor informa cero frases recibidas, 30 idiomas y 97 tags pendientes. Un catálogo de locales no cuenta como corpus descargado.
+
+La cobertura externa se mantiene estrictamente fuera de DATA-30, sin IDs de hablantes, audio ni datos demográficos. El reporte devuelve estado `incomplete` y código de salida 2 mientras no exista evidencia de cobertura completa. El siguiente paso de Common Voice requiere descargar los paquetes desde Mozilla Data Collective, extraer `validated.tsv` y ejecutar el preparador multi-locale con el directorio local.
+
+**CI de auditoría externa confirmado:** Área 2→3 [47074465514](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465514) y transversal [47074465570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465570), ambos success. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+
+La procedencia del corpus narrativo sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold; DATA-30 y sus puertas de salida permanecen sin cambios.
+
+
+## DATA-110 — distribución exacta Tatoeba CC0 y evaluación de perfiles (3 de diciembre de 2026)
+
+Se preserva el recibo agregado redacted de la importación Tatoeba `sentences_CC0.csv` CC0-1.0, generado por el workflow [47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964). Se aceptaron 86.952 frases, se rechazaron 475.361 y no hubo duplicados. La distribución exacta está guardada en `reports/tatoeba-cc0-language-distribution-2026-12-03.json` sin texto, IDs ni hash de export.
+
+Cinco idiomas alcanzaron el umbral provisional de entrenamiento del prototipo (al menos 10 documentos y 10.000 puntos de código): bn 7.151 frases, en 41.514, fr 14.202, ru 23.126 y uk 393. Quince idiomas quedan en volumen bajo: ar 2, cs 4, da 34, de 46, es 37, he 27, hi 57, it 19, ja 2, nl 50, no 5, pl 57, pt 17, sv 208 y zh 1. Diez no aparecen: el, fa, id, ko, ro, ta, th, tr, ur y vi.
+
+La evaluación holdout determinista del clasificador provisional de perfiles de n-gramas de caracteres evaluó 8.658/8.717 documentos comparables, con 8.492 top-1 correctos (98,0827 %) y media macro 98,5904 %. Por perfil: bn 740/740; en 4.076/4.080; fr 1.463/1.463; ru 2.169/2.331; uk 44/44. La confusión principal fue ruso→ucraniano (162 casos). Es solo un baseline de superficie de caracteres, no un modelo semántico ni evidencia sobre los otros 25 idiomas.
+
+El auditor `audit:external-training-coverage` valida la distribución exacta y la evaluación holdout frente al recibo de importación. Common Voice v27 sigue sin recibo local, por lo que no se incrementa la cobertura externa por ese catálogo. Las fuentes externas siguen aisladas del corpus original DATA-30 y del runtime.

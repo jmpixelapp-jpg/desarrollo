@@ -2184,3 +2184,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - Se detectó que los accesos directos al inventario modal podían resolver propiedades heredadas de Object.prototype (por ejemplo, constructor o __proto__) como si fueran auxiliares modales. Se cambiaron ambos puntos de consulta por comprobaciones Object.hasOwn.
 - Se añadieron regresiones para claves heredadas tanto antes de infinitivos como en el contexto de negación posmodal. La entrada del usuario ya no puede convertir propiedades del prototipo en lecturas modales falsas ni provocar expansión de valores no iterables.
+
+
+### 2026-12-03 — primera ejecución remota de typecheck y correcciones
+
+- Se habilitó el workflow de calidad del Área 3 en la rama activa y GitHub Actions ejecutó instalación y typecheck. La primera ejecución falló y expuso errores TS7006/TS2532/TS2322/TS2379, además de una versión obsoleta en el contrato de cadena narrativa.
+- Se corrigieron anotaciones que se habían ensanchado a any tras guardas Array.isArray, accesos indexados bajo noUncheckedIndexedAccess, literales de tuplas en el inventario modal y la sincronización de NarrativeIndirectReferenceContinuityReport 0.2.0 con su consumidor y fixture.
+- La suite completa aún debe ejecutarse después de que typecheck quede verde; no se atribuye éxito anticipado.

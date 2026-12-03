@@ -819,3 +819,35 @@ test("retains French ne evidence on a negated modal construction and links it to
  assert.equal(proposition.polarity,"negative");
  assert.equal(proposition.negationEvidence?.excerpt,"ne");
 });
+
+
+test("validates every emitted evidence span against the immutable source across all four implemented languages",()=>{
+ const cases=[
+  ["😀 Nora does not work because Omar reads.","en"],
+  ["😀 Ana no viene y Pedro trabaja.","es"],
+  ["😀 João não pode sair porque Maria trabalha.","pt"],
+  ["😀 Elle ne peut pas venir parce que Marie travaille.","fr"]
+ ];
+ for(const [text,language] of cases){
+  const report=interpretMultilingualText(snap(text,language));
+  for(const collection of [report.findings,report.modalFindings,report.predicateCandidates,report.propositionCandidates]){
+   for(const finding of collection){
+    for(const key of ["sentenceEvidence","negationEvidence","predicateEvidence","modalityEvidence","connectiveEvidence"]){
+     const item=finding[key];
+     if(!item)continue;
+     assert.ok(Number.isSafeInteger(item.start),language+":"+key);
+     assert.ok(Number.isSafeInteger(item.end),language+":"+key);
+     assert.ok(item.start>=0&&item.end>item.start&&item.end<=text.length,language+":"+key);
+     assert.equal(text.slice(item.start,item.end),item.excerpt,language+":"+key);
+     assert.equal(item.projectId,"p",language+":"+key);
+     assert.equal(item.documentId,"d",language+":"+key);
+     assert.equal(item.revision,1,language+":"+key);
+    }
+   }
+  }
+  assert.equal(report.counts.modalConstructions,report.modalFindings.length,language);
+  assert.equal(report.counts.predicateCandidates,report.predicateCandidates.length,language);
+  assert.equal(report.counts.propositionCandidates,report.propositionCandidates.length,language);
+  assert.equal(report.counts.ambiguousPropositions,report.propositionCandidates.filter(x=>x.status==="ambiguous").length,language);
+ }
+});

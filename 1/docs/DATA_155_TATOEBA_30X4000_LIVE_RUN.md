@@ -56,4 +56,41 @@ El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 
 El perfil resultante tiene SHA-256 `53bb24c6a215679530422d67c2eb3893dc86800041c9fa4d900135a124bb9138`, coincidente con el recálculo independiente. Recuento: 28 idiomas con 4.000 registros, Urdu 2.840 y Tamil 574. Licencias verificadas: 98.457 CC BY 2.0 FR y 16.957 CC0 1.0; la atribución permanece en los registros privados. El perfil no guarda frases ni n-gramas literales y no es neuronal/LLM.
 
+## Recuento exacto por idioma del lote Tatoeba
+
+| Código | Idioma | Registros aceptados |
+|---|---|---:|
+| `en` | Inglés | 4.000 |
+| `zh` | Chino mandarín | 4.000 |
+| `es` | Español | 4.000 |
+| `fr` | Francés | 4.000 |
+| `de` | Alemán | 4.000 |
+| `ru` | Ruso | 4.000 |
+| `ja` | Japonés | 4.000 |
+| `pt` | Portugués | 4.000 |
+| `it` | Italiano | 4.000 |
+| `ar` | Árabe | 4.000 |
+| `ko` | Coreano | 4.000 |
+| `nl` | Neerlandés | 4.000 |
+| `hi` | Hindi | 4.000 |
+| `bn` | Bengalí | 4.000 |
+| `ur` | Urdu | 2.840 |
+| `tr` | Turco | 4.000 |
+| `pl` | Polaco | 4.000 |
+| `sv` | Sueco | 4.000 |
+| `fa` | Persa occidental (Farsi) | 4.000 |
+| `id` | Indonesio | 4.000 |
+| `vi` | Vietnamita | 4.000 |
+| `el` | Griego | 4.000 |
+| `he` | Hebreo | 4.000 |
+| `uk` | Ucraniano | 4.000 |
+| `ro` | Rumano | 4.000 |
+| `cs` | Checo | 4.000 |
+| `th` | Tailandés | 4.000 |
+| `da` | Danés | 4.000 |
+| `no` | Noruego Bokmål | 4.000 |
+| `ta` | Tamil | 574 |
+
+El déficit respecto al objetivo de 4.000 es **Tamil: 3.426** y **Urdu: 1.160**. Los otros 28 idiomas alcanzaron el límite en esta captura. El número refleja la adquisición observada del 2026-12-03 y puede variar en una nueva descarga por disponibilidad, deduplicación y filtros.
+
 **Retención:** corpus, manifiesto, informe y perfil residieron en `RUNNER_TEMP`; no se subieron artifacts y no se guardaron en Git. El ensayo es evidencia real temporal, no persistencia en el PC. Para almacenamiento local, ejecutar DATA-153. No redistribuir el corpus o el perfil sin revisar la licencia CC BY 2.0 FR.

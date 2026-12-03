@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   LANGUAGE_CATALOG,
+  LANGUAGE_PUNCTUATION_POLICIES,
   processLanguageDocument
 } from "../dist/index.js";
 
@@ -517,3 +518,66 @@ test("RUNTIME-30 adds independent language clues for mixed-language paragraphs w
   }
 });
 
+
+
+test("RUNTIME-30 processes decimal, grouping and sentence signals for all 30 locales end to end", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  assert.deepEqual(
+    LANGUAGE_PUNCTUATION_POLICIES.map(policy => policy.baseLanguage),
+    LANGUAGE_CATALOG.map(language => language.tag)
+  );
+
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const decimal = policy.decimalSeparators[0];
+    const grouping = policy.groupingSeparators[0];
+    const terminal = policy.sentenceTerminators[0];
+    assert.ok(decimal, policy.baseLanguage + ": decimal policy");
+    assert.ok(grouping, policy.baseLanguage + ": grouping policy");
+    assert.ok(terminal, policy.baseLanguage + ": sentence terminator policy");
+
+    const number = "1" + grouping + "234" + decimal + "56";
+    const text = "🧭 Amount " + number + terminal + " Next" + terminal;
+    const result = processLanguageDocument({
+      projectId: "runtime-30-numeric-punctuation",
+      documentId: "document-" + policy.baseLanguage,
+      revision: 1,
+      fileName: "sample.txt",
+      bytes: new TextEncoder().encode(text),
+      languageTag: policy.baseLanguage
+    });
+
+    assert.equal(result.status, "complete", policy.baseLanguage + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": source reconstruction");
+    assert.equal(result.document.text, text, policy.baseLanguage + ": source remains unchanged");
+
+    const analysis = result.punctuationProfiles[0].analysis;
+    assert.equal(analysis.status, "complete", policy.baseLanguage + ": punctuation analysis");
+    assert.ok(analysis.signals.some(signal =>
+      signal.kind === "decimal-separator" && signal.text === decimal
+    ), policy.baseLanguage + ": decimal separator");
+    assert.ok(analysis.signals.some(signal =>
+      signal.kind === "numeric-group-separator" && signal.text === grouping
+    ), policy.baseLanguage + ": grouping separator");
+    assert.ok(analysis.signals.some(signal =>
+      signal.kind === "sentence-terminal" && signal.text === terminal && signal.sentenceBoundaryCandidate
+    ), policy.baseLanguage + ": active sentence terminal");
+
+    for (const signal of analysis.signals) {
+      assert.equal(text.slice(signal.startUtf16, signal.endUtf16), signal.text,
+        policy.baseLanguage + ": absolute UTF-16 punctuation span");
+    }
+
+    const sentences = result.segmentation.sentence.segments;
+    assert.equal(sentences.length, 2, policy.baseLanguage + ": two sentence candidates");
+    assert.equal(sentences.map(part => part.text).join(""), text,
+      policy.baseLanguage + ": sentence reconstruction");
+    let expectedStart = 0;
+    for (const part of sentences) {
+      assert.equal(part.startUtf16, expectedStart, policy.baseLanguage + ": contiguous sentence offset");
+      assert.equal(part.text, text.slice(part.startUtf16, part.endUtf16),
+        policy.baseLanguage + ": literal sentence slice");
+      expectedStart = part.endUtf16;
+    }
+    assert.equal(expectedStart, text.length, policy.baseLanguage + ": complete sentence coverage");
+  }
+});

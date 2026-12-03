@@ -1619,6 +1619,8 @@ test("single-document adapter passes explicitly supplied semantic annotations in
   assert.equal(result.status,"completed");
   assert.equal(result.data.data.interpretationLedger.counts.propositions,1);
   assert.equal(result.data.data.counts.annotatedEntityMentions,1);
+  assert.equal(result.data.data.counts.annotationCompletionTasks,5);
+  assert.equal(result.data.data.annotationCompletionQueue.tasks.length,5);
   assert.equal(result.data.data.interpretationLedger.propositions[0].entityMentions[0].entityId,"ana");
 });
 
@@ -1637,6 +1639,9 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   assert.equal(result.data.data.reports[0].interpretationLedger.counts.propositions,1);
   assert.equal(result.data.data.byLanguage.es.annotatedDocuments,1);
   assert.equal(result.data.data.byLanguage.es.annotatedPropositions,1);
+  assert.equal(result.data.data.byLanguage.es.annotationCompletionTasks,5);
+  assert.equal(result.data.data.byLanguage.es.annotationTasksByChannel["event-participants"],1);
+  assert.equal(result.data.data.reports[0].annotationCompletionQueue.tasks.length,5);
   const rejected=await createLiteraryOperationExecutor().execute(
     request({
       operation:"multilingual-document-understanding-batch",

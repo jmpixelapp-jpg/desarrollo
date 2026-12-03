@@ -25,6 +25,7 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 import { understandMultilingualDocument, type MultilingualDocumentSemanticAnnotations } from "./multilingual-document-understanding.js";
 import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
@@ -1304,6 +1305,8 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     annotatedOperatorPairs: number;
     fullyAnnotatedPropositions: number;
     propositionsWithMissingChannels: number;
+    annotationCompletionTasks: number;
+    annotationTasksByChannel: Record<MultilingualAnnotationChannel, number>;
     indexedObjectEvents: number;
     indexedObjects: number;
     objectReviewItems: number;
@@ -1418,6 +1421,9 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       annotatedDocuments: 0, annotatedPropositions: 0, annotatedEntityMentions: 0,
       annotatedEntities: 0, annotatedEventParticipants: 0, annotatedParticipantConcordances: 0,
       annotatedOperatorPairs: 0, fullyAnnotatedPropositions: 0, propositionsWithMissingChannels: 0,
+      annotationCompletionTasks: 0,
+      annotationTasksByChannel: { "entity-mentions": 0, "event-participants": 0, "clause-relations": 0,
+        "participant-concordances": 0, "operator-pairs": 0, "operator-cues": 0 },
       indexedObjectEvents: 0, indexedObjects: 0, objectReviewItems: 0,
       excludedAmbiguousObjectEvents: 0, excludedUnorderedObjectEvents: 0
     };
@@ -1449,6 +1455,12 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     row.annotatedOperatorPairs += report.counts.annotatedOperatorPairs;
     row.fullyAnnotatedPropositions += report.counts.fullyAnnotatedPropositions;
     row.propositionsWithMissingChannels += report.counts.propositionsWithMissingChannels;
+    if (report.annotationCompletionQueue !== undefined) {
+      row.annotationCompletionTasks += report.annotationCompletionQueue.counts.total;
+      for (const channel of ["entity-mentions", "event-participants", "clause-relations", "participant-concordances", "operator-pairs", "operator-cues"] as const) {
+        row.annotationTasksByChannel[channel] += report.annotationCompletionQueue.counts.byChannel[channel];
+      }
+    }
     if (upstreamObjectEvents !== undefined) {
       row.indexedObjectEvents += upstreamObjectEvents.indexedEvents;
       row.indexedObjects += upstreamObjectEvents.indexedObjects;
@@ -1496,7 +1508,8 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
       "La operación incluye candidatos de eventos y relaciones temporales locales; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa.",
       "La continuidad de objetos usa únicamente lotes de eventos explícitos, validados contra cada capítulo; los hallazgos son candidatos editoriales y no infieren posesión, ubicación ni causalidad desde el texto.",
-      "Los ledgers semánticos se consumen solo mediante semanticAnnotations o semanticAnnotationsByDocument explícitos y validados contra cada snapshot; la cobertura incompleta se conserva como hueco, no como dato inferido."
+      "Los ledgers semánticos se consumen solo mediante semanticAnnotations o semanticAnnotationsByDocument explícitos y validados contra cada snapshot; la cobertura incompleta se conserva como hueco, no como dato inferido.",
+      "Las tareas de anotación que aparecen en byLanguage proceden de la cola por documento; no confirman que los fenómenos solicitados existan en el texto."
     ])
   });
 

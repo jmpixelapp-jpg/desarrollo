@@ -8,6 +8,7 @@ import type { NarrativeReferenceRelationComparisonReport } from "./narrative-ref
 import type { NarrativeReferenceChainCycleAuditReport } from "./narrative-reference-chain-cycle-audit.js";
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -52,6 +53,8 @@ export interface MultilingualProjectUnderstandingReport {
     annotatedOperatorPairs: number;
     fullyAnnotatedPropositions: number;
     propositionsWithMissingChannels: number;
+    annotationCompletionTasks: number;
+    annotationTasksByChannel: Readonly<Record<MultilingualAnnotationChannel, number>>;
     narrativeEvents: number;
     narrativeTemporalEdges: number;
     narrativeCausalEdges: number;
@@ -209,6 +212,15 @@ export function understandMultilingualProject(input: {
   const convergingNodes = eventChainAudit.nodes.filter(node =>
     convergingKinds.has(node.temporalBranching) || convergingKinds.has(node.causalBranching)
   ).length;
+  const annotationTasksByChannel: Readonly<Record<MultilingualAnnotationChannel, number>> = Object.freeze({
+    "entity-mentions": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["entity-mentions"] ?? 0), 0),
+    "event-participants": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["event-participants"] ?? 0), 0),
+    "clause-relations": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["clause-relations"] ?? 0), 0),
+    "participant-concordances": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["participant-concordances"] ?? 0), 0),
+    "operator-pairs": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["operator-pairs"] ?? 0), 0),
+    "operator-cues": documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.byChannel["operator-cues"] ?? 0), 0)
+  });
+  const annotationCompletionTasks = documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.total ?? 0), 0);
   const languages = Object.keys(languageCounts) as SupportedLanguage[];
   return Object.freeze({
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
@@ -235,6 +247,8 @@ export function understandMultilingualProject(input: {
       annotatedOperatorPairs: documents.reduce((sum, item) => sum + (item.interpretationLedger?.counts.operatorPairs ?? 0), 0),
       fullyAnnotatedPropositions: documents.reduce((sum, item) => sum + (item.interpretationLedger?.coverage.fullyAnnotatedPropositions ?? 0), 0),
       propositionsWithMissingChannels: documents.reduce((sum, item) => sum + (item.interpretationLedger?.coverage.propositionsWithMissingChannels ?? 0), 0),
+      annotationCompletionTasks,
+      annotationTasksByChannel,
       narrativeEvents: workContext.counts.events,
       narrativeTemporalEdges: workContext.counts.temporalEdges,
       narrativeCausalEdges: workContext.counts.causalEdges,
@@ -265,6 +279,7 @@ export function understandMultilingualProject(input: {
       "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
       "Los ledgers semánticos se incluyen solo para documentos con los cinco informes auditados suministrados; los documentos sin bundle permanecen sin interpretación semántica agregada.",
       "Los contadores de anotación y la cobertura incompleta se agregan desde los ledgers validados; ningún canal ausente se completa por inferencia.",
+      "Las tareas de anotación se agregan desde annotationCompletionQueue por capítulo y canal; indican trabajo pendiente, no presencia confirmada del fenómeno.",
       "El workContext consolida solo informes narrativos por documento cuya evidencia coincide con el snapshot exacto; documentos sin informe permanecen inventariados sin inferir ausencia de eventos.",
       "Las relaciones temporales y causales se conservan dentro del documento de origen; no se inventan enlaces entre capítulos ni identidades compartidas.",
       "eventChainAudit orienta solo after/before explícitos, mantiene causalidad separada de correlación y describe topología de aristas, no confirma una trama ni una cronología humana.",

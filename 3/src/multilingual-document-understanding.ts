@@ -16,7 +16,7 @@ import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridg
 import { proposeNarrativeDialogueSpeakers, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates, type NarrativeDialogueReferenceContextReport } from "./narrative-dialogue-reference-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
-import { buildMultilingualDocumentInterpretationLedger, type MultilingualDocumentInterpretationLedger } from "./multilingual-document-interpretation-ledger.js";
+import { buildMultilingualAnnotationCompletionQueue, buildMultilingualDocumentInterpretationLedger, type MultilingualAnnotationCompletionQueue, type MultilingualDocumentInterpretationLedger } from "./multilingual-document-interpretation-ledger.js";
 import type { MultilingualClauseGraphReport } from "./multilingual-clause-graph-audit.js";
 import type { PropositionEntityBridgeReport } from "./multilingual-proposition-entity-bridge.js";
 import type { MultilingualPropositionFrameIntegrationReport } from "./multilingual-proposition-frame-integration.js";
@@ -87,6 +87,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
   readonly interpretationLedger?: MultilingualDocumentInterpretationLedger;
+  readonly annotationCompletionQueue?: MultilingualAnnotationCompletionQueue;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -122,6 +123,7 @@ export interface MultilingualDocumentUnderstandingReport {
     annotatedOperatorPairs: number;
     fullyAnnotatedPropositions: number;
     propositionsWithMissingChannels: number;
+    annotationCompletionTasks: number;
     unresolvedTemporalCues: number;
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
@@ -305,6 +307,9 @@ export function understandMultilingualDocument(
         eventParticipants: options.semanticAnnotations.eventParticipants,
         concordance: options.semanticAnnotations.concordance
       });
+  const annotationCompletionQueue = interpretationLedger
+    ? buildMultilingualAnnotationCompletionQueue(interpretationLedger)
+    : undefined;
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -360,7 +365,7 @@ export function understandMultilingualDocument(
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
-    ...(interpretationLedger ? { interpretationLedger } : {}),
+    ...(interpretationLedger !== undefined && annotationCompletionQueue !== undefined ? { interpretationLedger, annotationCompletionQueue } : {}),
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -396,6 +401,7 @@ export function understandMultilingualDocument(
       annotatedOperatorPairs: interpretationLedger?.counts.operatorPairs ?? 0,
       fullyAnnotatedPropositions: interpretationLedger?.coverage.fullyAnnotatedPropositions ?? 0,
       propositionsWithMissingChannels: interpretationLedger?.coverage.propositionsWithMissingChannels ?? 0,
+      annotationCompletionTasks: annotationCompletionQueue?.counts.total ?? 0,
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,
@@ -420,6 +426,7 @@ export function understandMultilingualDocument(
       "La concordancia entre hablante y antecedentes pronominales solo aporta contexto; no resuelve correferencia, destinatario ni identidad de personaje.",
       "El interpretationLedger solo compone los cinco informes semánticos upstream cuando se suministran explícitamente y superan validación de snapshot, spans y contadores; no predice anotaciones.",
       "La cobertura del ledger informa proposiciones con anotaciones completas o canales pendientes; los huecos permanecen vacíos y no son fallos de extracción ni evidencia de ausencia semántica.",
+      "annotationCompletionQueue convierte canales ausentes en tareas de revisión con evidencia contextual; una tarea no afirma que el fenómeno exista y no añade anotaciones al ledger.",
       "Los marcos narrativos y candidatos de evento de narrativeSignals son indicios léxicos; no confirman hechos, agentes, cronología ni causalidad.",
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",

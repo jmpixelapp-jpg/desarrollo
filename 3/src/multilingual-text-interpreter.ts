@@ -232,9 +232,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   let clauseStart=sentence.start;
   for(let i=0;i<boundaries.length;i+=2){
    let leftEnd=boundaries[i]!;
-   while(leftEnd>clauseStart&&/\\s/u.test(snapshot.text[leftEnd-1]!))leftEnd--;
+   while(leftEnd>clauseStart&&/\s/u.test(snapshot.text[leftEnd-1]!))leftEnd--;
    let rightStart=boundaries[i+1]!;
-   while(rightStart<sentence.end&&/\\s/u.test(snapshot.text[rightStart]!))rightStart++;
+   while(rightStart<sentence.end&&/\s/u.test(snapshot.text[rightStart]!))rightStart++;
    if(leftEnd>clauseStart&&rightStart<sentence.end){clauses.push({start:clauseStart,end:leftEnd});clauseStart=rightStart;}
   }
   if(clauseStart<sentence.end)clauses.push({start:clauseStart,end:sentence.end});

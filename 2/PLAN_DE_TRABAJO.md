@@ -34,7 +34,7 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 - **Adquisición original:** DATA-105 ya está medido. Continuar con nuevos lotes solo cuando sumen textos reales en los idiomas/tags y no dupliquen los abiertos.
 - **CJK:** mantener 2.274 grafemas no resueltos como deuda explícita; evaluar candidatos con train/holdout documental y revisión manual.
-- **Common Voice v27:** catálogo preflight de 27/30 idiomas y 29 locales; aún 0 paquetes/archivos/frases/modelos importados. La descarga de los paquetes oficiales sigue siendo bloqueo.
+- **Common Voice v27:** catálogo live 29/30 idiomas base y 31 tags exactos; solo `no` sigue sin confirmación exacta. Descargas, TSV locales, frases y modelos continúan en 0; la importación real sigue pendiente.
 - **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; uso privado de entrenamiento, separado de DATA-30 y del producto.
 
 ## Procedencia

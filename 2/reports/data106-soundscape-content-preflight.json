@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA106-SOUNDSCAPE-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA106-ORIGINAL-SOUNDSCAPE-FIELD-NOTES-30-97",
+  "status": "static-content-preflight-and-full-source-text-acquisition-passed",
+  "contentChecks": {
+    "documents": 97,
+    "languages": 30,
+    "baseDocuments": 30,
+    "regionalDocuments": 67,
+    "uniqueTags": 97,
+    "uniqueDocumentIds": 97,
+    "uniqueSourceIds": 97,
+    "uniqueTexts": 97,
+    "threeParagraphsPerDocument": true,
+    "minimumDocumentCodePoints": 188,
+    "minimumParagraphCodePoints": 57,
+    "totalCodePoints": 46337,
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold"
+  },
+  "acquisition": {
+    "status": "acquireSourceText-validated-in-CI",
+    "workflowRunId": 47055885876,
+    "completeDocuments": 97,
+    "partialDocuments": 0,
+    "priorDocumentsDeduplicated": 2959,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 46337,
+    "graphemes": 44254,
+    "textUnits": 14854,
+    "unresolvedGraphemes": 2011,
+    "unresolvedByLanguage": {
+      "zh": 1214,
+      "ja": 244,
+      "th": 553
+    }
+  },
+  "cjkMiner": {
+    "status": "passed",
+    "sourceDocuments": 425,
+    "documentsByLanguage": {
+      "zh": 291,
+      "ja": 67,
+      "th": 67
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceIdsIncluded": false,
+    "documentIdsIncluded": false,
+    "textHashesIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "workflows": {
+    "area23": 47055885876,
+    "crossArea": 47055885927,
+    "area2Tests": 1117,
+    "area2Passed": 1117,
+    "area3Tests": 2303,
+    "area3Passed": 2303,
+    "area2To3IntegrationTests": 16,
+    "area2To3IntegrationPassed": 16,
+    "crossArea1To2To3": "success"
+  }
+}

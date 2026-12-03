@@ -1738,3 +1738,49 @@ test("character-development-audit adapts explicit aspect changes and preserves a
   assert.equal(result.data.convertedTransitionCount, 1);
   assert.equal(result.data.findings[0].status, "candidate");
 });
+
+
+test("character-action-audit is dispatched from the exact snapshot and keeps findings reviewable", async () => {
+  const document = snapshot({ text: "Ana entrega el mapa al enemigo." });
+  const start = 0;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-action-audit",
+      options: { references: [{
+        characterId: "ana", actionId: "give-map", motivationId: "protect-city",
+        status: "supported", motivationRelation: "conflicts",
+        evidence: { projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start, end: document.text.length, excerpt: document.text }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.data.status, "complete");
+  assert.equal(result.data.data.report.reviewItems.length, 1);
+  assert.equal(result.data.data.findings[0].status, "candidate");
+  assert.equal(result.data.data.findings[0].reviewState, "unreviewed");
+});
+
+test("character-knowledge-audit preserves partial status for ambiguous events", async () => {
+  const document = snapshot({ text: "Mara oye un rumor." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-knowledge-audit",
+      options: { events: [{
+        eventId: "rumor", characterId: "mara", knowledgeId: "secret",
+        timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+        eventKind: "acquired", epistemicKind: "rumor",
+        evidence: { projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.data.status, "partial");
+  assert.equal(result.data.data.report.excludedAmbiguousEvents, 1);
+  assert.ok(result.omissions.some(item => item.includes("eventos ambiguos")));
+});

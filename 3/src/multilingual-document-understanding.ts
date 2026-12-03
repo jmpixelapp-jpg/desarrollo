@@ -8,6 +8,7 @@ import { scanMultilingualModalityCandidates } from "./multilingual-modality-cand
 import { scanMultilingualVerbalFormCandidates } from "./multilingual-verbal-form-candidates.js";
 import { scanMultilingualDialogueAttributionCandidates, type MultilingualDialogueAttributionReport } from "./multilingual-dialogue-attribution-candidates.js";
 import { scanMultilingualPronounReferenceCandidates, type MultilingualPronounReferenceReport } from "./multilingual-pronoun-reference-candidates.js";
+import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative-signal-analysis.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -51,6 +52,7 @@ export interface MultilingualDocumentUnderstandingReport {
   }>;
   readonly dialogueAttribution: MultilingualDialogueAttributionReport;
   readonly pronounReferences: MultilingualPronounReferenceReport;
+  readonly narrativeSignals: NarrativeSignalReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -70,6 +72,9 @@ export interface MultilingualDocumentUnderstandingReport {
     verbalFormCandidates: number;
     quotedDialogueCandidates: number;
     pronounReferenceCandidates: number;
+    narrativeSentences: number;
+    narrativeSignals: number;
+    narrativeEventCandidates: number;
     eventLikeSentences: number;
     integrityFindings: number;
   }>;
@@ -212,6 +217,7 @@ export function understandMultilingualDocument(
     sentenceUnits
   });
   const pronounReferences = scanMultilingualPronounReferenceCandidates(snapshot, sentenceUnits);
+  const narrativeSignals = analyzeNarrativeSignals({ requestId: snapshot.documentId, snapshot });
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -260,6 +266,7 @@ export function understandMultilingualDocument(
     dialogues,
     dialogueAttribution,
     pronounReferences,
+    narrativeSignals,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -279,6 +286,9 @@ export function understandMultilingualDocument(
       verbalFormCandidates: verbalForms.candidates.length,
       quotedDialogueCandidates: dialogues.candidates.length,
       pronounReferenceCandidates: pronounReferences.counts.total,
+      narrativeSentences: narrativeSignals.sentenceCount,
+      narrativeSignals: narrativeSignals.signals.length,
+      narrativeEventCandidates: narrativeSignals.eventCandidates.length,
       eventLikeSentences: eventLikeSentences.length,
       integrityFindings: integrityResult.data.findings.length
     }),
@@ -291,6 +301,7 @@ export function understandMultilingualDocument(
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología, causalidad real, conocimiento ni coherencia de trama.",
       "Las señales pronominales son candidatos léxicos; no se determina antecedente ni identidad referencial.",
+      "Los marcos narrativos y candidatos de evento de narrativeSignals son indicios léxicos; no confirman hechos, agentes, cronología ni causalidad.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])

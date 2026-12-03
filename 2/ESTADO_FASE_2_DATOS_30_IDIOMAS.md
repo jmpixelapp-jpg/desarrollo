@@ -371,3 +371,21 @@ Se incorpora `scripts/audit-owned-written-corpus.mjs`, que descubre los JSONL de
 - Estado de la propuesta: la auditoría y el filtro CJK están en la PR #99; los dos workflows citados validan el HEAD indicado. La PR permanece separada de #97 y no cambia Área 1, Área 3, gates ni corpus original.
 
 La procedencia de todos los suplementos revisados sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold.
+
+## DATA-108 — auditoría de residuos CJK y canal provisional de palabras ICU (3 de diciembre de 2026)
+
+El auditor `scripts/audit-cjk-residual-patterns.mjs` recorre 412 escritos CJK (282 zh, 65 ja y 65 th), verifica offsets de origen y agrupa residuos por longitud y script sin publicar texto, IDs ni hashes. La auditoría encontró 5.017 tramos zh, 2.340 ja y 1.402 th. Segmentos completos o secuencias contiguas de palabras ICU cubren completamente 4.251/5.017, 2.054/2.340 y 1.177/1.402; el resto está parcialmente cubierto, con cero tramos sin ningún solapamiento ICU. Esto es evidencia de cobertura por límites, no segmentación morfológica certificada.
+
+El minero CJK v5 mantiene separados dos canales validados con holdout documental SHA-256: n-gramas con offsets exactos (3 zh, 9 ja, 30 th) y segmentos `word-like` ICU completos (146 zh, 9 ja, 23 th). Ambos exigen recurrencia en documentos de entrenamiento y reserva. No modifican el léxico automáticamente y quedan sujetos a revisión humana/nativa antes de aceptarse.
+
+**CI v5 confirmado:** Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) y transversal [47076373208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373208), ambos success sobre el HEAD de código `c333ef733dbb5e0dbf0069d3882c71497e3e6bfb`. La auditoría CJK de patrones pasó sobre [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358) y su integración transversal [47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363), ambos success. Véase [la ficha de residuos](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [el minero CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+
+## DATA-109 — auditoría de cobertura de fuentes externas (3 de diciembre de 2026)
+
+El auditor `scripts/audit-external-training-coverage.mjs` valida recibos externos frente al catálogo 30/97. Tatoeba `sentences_CC0` declara 86.952 frases CC0 en 20/30 idiomas: cinco con volumen suficiente para perfiles provisionales, quince con volumen bajo y diez ausentes. Common Voice v27.0 está registrado como fuente de texto CC0, pero Área 2 no contiene recibo de importación: el auditor informa cero frases recibidas, 30 idiomas y 97 tags pendientes. Un catálogo de locales no cuenta como corpus descargado.
+
+La cobertura externa se mantiene estrictamente fuera de DATA-30, sin IDs de hablantes, audio ni datos demográficos. El reporte devuelve estado `incomplete` y código de salida 2 mientras no exista evidencia de cobertura completa. El siguiente paso de Common Voice requiere descargar los paquetes desde Mozilla Data Collective, extraer `validated.tsv` y ejecutar el preparador multi-locale con el directorio local.
+
+**CI de auditoría externa confirmado:** Área 2→3 [47074465514](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465514) y transversal [47074465570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074465570), ambos success. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+
+La procedencia del corpus narrativo sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold; DATA-30 y sus puertas de salida permanecen sin cambios.

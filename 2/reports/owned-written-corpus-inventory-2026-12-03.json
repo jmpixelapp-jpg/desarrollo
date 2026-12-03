@@ -74,23 +74,28 @@
       "dataset": "DATA-104",
       "documents": 67,
       "scope": "one per regional tag"
+    },
+    {
+      "dataset": "DATA-105",
+      "documents": 97,
+      "scope": "one per target tag; 30 base + 67 regional; acquisition validated in CI"
     }
   ],
   "totals": {
     "mainCorpusDocuments": 1940,
-    "separatelyVersionedOriginalSupplements": 922,
-    "totalUniqueProjectAuthoredWritings": 2862,
+    "separatelyVersionedOriginalSupplements": 1019,
+    "totalUniqueProjectAuthoredWritings": 2959,
     "tagCount": 97,
     "baseLanguageCount": 30,
     "regionalVariantCount": 67,
-    "minDocumentsPerTag": 29,
-    "maxDocumentsPerTag": 33
+    "minDocumentsPerTag": 30,
+    "maxDocumentsPerTag": 34
   },
   "distribution": {
     "baseNonCjkTags": {
       "tagCount": 27,
-      "documentsPerTag": 30,
-      "totalDocuments": 810
+      "documentsPerTag": 31,
+      "totalDocuments": 837
     },
     "baseCjkTags": {
       "tags": [
@@ -99,18 +104,18 @@
         "th"
       ],
       "tagCount": 3,
-      "documentsPerTag": 33,
-      "totalDocuments": 99
+      "documentsPerTag": 34,
+      "totalDocuments": 102
     },
     "regionalNonCjkTags": {
       "tagCount": 57,
-      "documentsPerTag": 29,
-      "totalDocuments": 1653
+      "documentsPerTag": 30,
+      "totalDocuments": 1710
     },
     "regionalCjkTags": {
       "tagCount": 10,
-      "documentsPerTag": 30,
-      "totalDocuments": 300
+      "documentsPerTag": 31,
+      "totalDocuments": 310
     }
   },
   "provenance": {
@@ -130,6 +135,6 @@
   "limitations": [
     "Los escritos son originales del proyecto asistidos por IA, no textos humanos certificados ni gold.",
     "Los tags regionales son unidades de adquisición objetivo; el volumen de muestras no certifica naturalidad dialectal.",
-    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-104; no combina los datos externos CC0."
+    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-105; no combina los datos externos CC0."
   ]
 }

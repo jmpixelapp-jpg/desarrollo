@@ -47,6 +47,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
     return Object.freeze({
       status: "dry-run",
       preparation,
+      quality: null,
       training: null,
       trainingExecuted: false
     });
@@ -141,7 +142,8 @@ export function usageText() {
     "  npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000",
     "Opciones de adquisición: --languages=all|códigos, --max-per-language=N, --page-size=N,",
     "  --delay-ms=N, --cc0-only, --overwrite, --resume, --output-root=RUTA, --dry-run, --help",
-    "Corpus, manifiesto y perfil quedan en almacenamiento privado excluido de Git o fuera del repositorio.",
+    "La auditoría de calidad por idioma es obligatoria antes de entrenar.",
+    "Corpus, manifiesto, informe y perfil quedan en almacenamiento privado excluido de Git o fuera del repositorio.",
     "No imprime transcripciones; entrena solo perfiles estadísticos de n-gramas de caracteres."
   ].join("\n");
 }

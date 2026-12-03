@@ -25,3 +25,7 @@ El script lee `2/data/original-written-corpus-30/registry.json` y todos los shar
 El corpus de entrada contiene escritura original del proyecto asistida por IA; no es escritura humana certificada, no está revisado por hablantes y no es gold. Los resultados son candidatos producidos por reglas explícitas, no comprensión semántica validada. La cifra de documentos procesados no debe confundirse con cobertura lingüística: 26 idiomas se abstienen mientras no exista un intérprete específico y pruebas representativas para ellos.
 
 La evaluación de precisión/recall requiere anotaciones gold adjudicadas independientes por idioma y fenómeno. Este informe no modifica ni sustituye las puertas de admisión de corpus ni la evaluación gold.
+
+## Integridad de la revisión gold en Área 2
+
+La puerta de evaluación de Área 2 valida referencias distintas de al menos dos revisores por variante, evidencia y adjudicación registradas, y fecha UTC de revisión con ida y vuelta de calendario. Una fecha imposible que JavaScript pudiera normalizar (por ejemplo, 31 de febrero) se rechaza. Esta validación estructural no demuestra por sí sola que las personas revisoras sean independientes en sentido institucional ni que su adjudicación lingüística sea correcta; esas garantías dependen de la procedencia y de la auditoría humana externa.

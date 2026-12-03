@@ -307,3 +307,15 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 ### Contadores y límites
 
 No se descargaron ni persistieron nuevos paquetes Common Voice/Tatoeba en el equipo del propietario; no se incrementa el volumen real de corpus adquirido/importado. La prueba de importes es técnica y sintética, no una evaluación de interpretación monetaria. RUNTIME-30 sigue abierto por revisión humana/gold, reglas morfosintácticas, locales regionales, detección automática y paridad multiplataforma. El 30/30 de fixtures sigue siendo cobertura de ejecución, no aceptación lingüística gold.
+
+## Validación final del lote de seguridad Common Voice — 2026-12-03
+
+El control de paquete base exacto se aplica ahora desde importación hasta lectura streaming:
+
+- Auditor Common Voice: el resumen y sus registros deben coincidir con la fila de catálogo oficial; sourceLocale debe ser igual a languageBase; ID y URL oficiales obligatorios.
+- Manifiesto maestro: rechaza locales regionales o metadatos de paquete ausentes.
+- Lector streaming: valida todos los paquetes Common Voice contra el catálogo local (incluidas las filas de catálogo), verifica hashes antes de exponer registros y exige que el registro mantenga la identidad declarada.
+
+**CI terminal:** Área 1 [#47073617274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274) **success**, type-check/build, **1.930/1.930** pruebas y benchmarks; Common Voice [#47073617357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357) **success**, **38/38** pruebas de importación/auditoría y **9/9** del lector; integración cruzada [#47073617305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305) **success**, Área 1 1.930/1.930, Área 2 1.110/1.110, Área 3 2.303/2.303 y contratos 23/23.
+
+**Contadores honestos:** no hay nueva descarga ni persistencia de corpus Common Voice/Tatoeba en esta ejecución. RUNTIME-30 sigue sin aceptación lingüística gold; 30/30 de fixtures no implica calidad humana validada ni equivalencia entre variantes. También siguen pendientes la revisión lingüística, la morfología/sintaxis avanzada, la detección automática y la paridad multiplataforma.

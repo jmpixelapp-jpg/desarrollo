@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, realpath, mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { observeNarrativeTextUnits } from "../dist/index.js";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
@@ -147,7 +148,8 @@ export function isCjkWholeWordCandidateAllowed(language,candidate){
 export function mineCjkResidualNgramCandidates(documents,{
  minNgramGraphemes=2,maxNgramGraphemes=6,partitionCount=5,holdoutBucket=0,
  minTrainDocuments=3,minTrainOccurrences=6,minHoldoutDocuments=2,minHoldoutOccurrences=2,
- maxCandidatesPerLanguage=150,maxIcuWordCandidateGraphemes=24
+ maxCandidatesPerLanguage=150,maxIcuWordCandidateGraphemes=24,
+ maxCandidatesPerTag=maxCandidatesPerLanguage,targetTagsByLanguage=null
 }={}){
  if(!Array.isArray(documents))throw new TypeError("documents debe ser una lista.");
  for(const [name,value,min,max] of [
@@ -159,22 +161,41 @@ export function mineCjkResidualNgramCandidates(documents,{
   ["minHoldoutDocuments",minHoldoutDocuments,1,1000000],
   ["minHoldoutOccurrences",minHoldoutOccurrences,1,1000000],
   ["maxCandidatesPerLanguage",maxCandidatesPerLanguage,1,10000],
+  ["maxCandidatesPerTag",maxCandidatesPerTag,1,10000],
   ["maxIcuWordCandidateGraphemes",maxIcuWordCandidateGraphemes,4,64]
  ])if(!Number.isSafeInteger(value)||value<min||value>max)throw new RangeError(name+" fuera de rango.");
  if(minNgramGraphemes>maxNgramGraphemes)throw new RangeError("rango n-grama invertido.");
  if(!Number.isSafeInteger(holdoutBucket)||holdoutBucket<0||holdoutBucket>=partitionCount)throw new RangeError("holdoutBucket inválido.");
  const seenIds=new Set();
- const states=new Map(TARGET_LANGUAGES.map(language=>[language,{
+ const createState=()=>({
   documents:0,trainDocuments:0,holdoutDocuments:0,candidates:new Map(),
   wholeWordCandidates:new Map(),partialDocuments:0
- }]));
+ });
+ const tagLists=new Map(TARGET_LANGUAGES.map(language=>{
+  const configured=targetTagsByLanguage===null?null:targetTagsByLanguage?.[language];
+  if(targetTagsByLanguage!==null&&(!Array.isArray(configured)||configured.length===0||
+     configured.some(tag=>typeof tag!=="string"||!tag.trim()||
+      (tag!==language&&!tag.startsWith(language+"-")))||
+     new Set(configured).size!==configured.length)){
+   throw new TypeError("El registro de tags CJK no es válido para "+language+".");
+  }
+  return [language,configured??[language]];
+ }));
+ const states=new Map(TARGET_LANGUAGES.map(language=>[language,createState()]));
+ const statesByTag=new Map([...tagLists.entries()].flatMap(([language,tags])=>
+  tags.map(tag=>[tag,{...createState(),tag,baseLanguage:language}])
+ ));
  for(const document of documents){
   if(!document||typeof document!=="object"||!TARGET_LANGUAGES.includes(document.language)||
      typeof document.documentId!=="string"||!document.documentId.trim()||
      typeof document.text!=="string"||!document.text.trim())throw new TypeError("Documento CJK inválido.");
   if(seenIds.has(document.documentId))throw new Error("documentId duplicado: "+document.documentId);
   seenIds.add(document.documentId);
+  const variantTag=document.variantTag??document.language;
+  if(typeof variantTag!=="string"||!tagLists.get(document.language).includes(variantTag))
+   throw new TypeError("variantTag CJK ausente o no registrado para "+document.language+".");
   const state=states.get(document.language);
+  const tagState=statesByTag.get(variantTag);
   const observation=observeNarrativeTextUnits({
    projectId:"AREA2-CJK-RESIDUAL-NGRAM-MINER",
    documentId:document.documentId,
@@ -183,9 +204,20 @@ export function mineCjkResidualNgramCandidates(documents,{
    text:document.text
   });
   state.documents+=1;
-  if(observation.status!=="complete"){state.partialDocuments+=1;continue;}
+  tagState.documents+=1;
+  if(observation.status!=="complete"){
+   state.partialDocuments+=1;
+   tagState.partialDocuments+=1;
+   continue;
+  }
   const isHoldout=stableDocumentBucket(document.documentId,partitionCount)===holdoutBucket;
-  if(isHoldout)state.holdoutDocuments+=1;else state.trainDocuments+=1;
+  if(isHoldout){
+   state.holdoutDocuments+=1;
+   tagState.holdoutDocuments+=1;
+  }else{
+   state.trainDocuments+=1;
+   tagState.trainDocuments+=1;
+  }
   const perDocument=new Map();
   const perDocumentWholeWords=new Map();
   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
@@ -213,43 +245,50 @@ export function mineCjkResidualNgramCandidates(documents,{
     }
    }
   }
-  for(const [candidate,occurrences] of perDocument){
-   const item=state.candidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
-   if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
-   else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
-   state.candidates.set(candidate,item);
-  }
-  for(const [candidate,occurrences] of perDocumentWholeWords){
-   const item=state.wholeWordCandidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
-   if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
-   else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
-   state.wholeWordCandidates.set(candidate,item);
+  for(const candidateState of [state,tagState]){
+   for(const [candidate,occurrences] of perDocument){
+    const item=candidateState.candidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
+    if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
+    else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
+    candidateState.candidates.set(candidate,item);
+   }
+   for(const [candidate,occurrences] of perDocumentWholeWords){
+    const item=candidateState.wholeWordCandidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
+    if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
+    else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
+    candidateState.wholeWordCandidates.set(candidate,item);
+   }
   }
  }
- const languages=TARGET_LANGUAGES.map(language=>{
-  const state=states.get(language);
+ const formatState=(state,limit)=>{
   const eligible=(source)=>[...source.entries()].filter(([,item])=>
    item.trainDocuments>=minTrainDocuments&&item.trainOccurrences>=minTrainOccurrences&&
    item.holdoutDocuments>=minHoldoutDocuments&&item.holdoutOccurrences>=minHoldoutOccurrences
   ).map(([surface,item])=>({surface,...item}))
    .sort((a,b)=>b.holdoutDocuments-a.holdoutDocuments||b.trainDocuments-a.trainDocuments||
     b.trainOccurrences-a.trainOccurrences||a.surface.localeCompare(b.surface))
-   .slice(0,maxCandidatesPerLanguage);
+   .slice(0,limit);
   const candidates=eligible(state.candidates);
   const wholeWordCandidates=eligible(state.wholeWordCandidates);
   return {
-   language,documents:state.documents,trainDocuments:state.trainDocuments,
+   documents:state.documents,trainDocuments:state.trainDocuments,
    holdoutDocuments:state.holdoutDocuments,partialDocuments:state.partialDocuments,
    eligibleCandidateCount:candidates.length,candidates,
    eligibleWholeWordCandidateCount:wholeWordCandidates.length,wholeWordCandidates
   };
- });
+ };
+ const languages=TARGET_LANGUAGES.map(language=>({
+  language,...formatState(states.get(language),maxCandidatesPerLanguage)
+ }));
+ const byTag=[...statesByTag.values()].sort((a,b)=>a.tag.localeCompare(b.tag)).map(state=>({
+  tag:state.tag,baseLanguage:state.baseLanguage,...formatState(state,maxCandidatesPerTag)
+ }));
  return {
   schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v5-icu-wordlike-whole-segments-plus-v4-exact-source-span-ngram",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
   thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
-   minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage,maxIcuWordCandidateGraphemes},
-  languages,
+   minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage,maxCandidatesPerTag,maxIcuWordCandidateGraphemes},
+  languages,byTag,
   policy:{automaticLexiconInsertion:false,manualReviewRequired:true,partialDocumentsExcluded:true,
    fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true,
    candidateMustAlignWithSourceWordBoundaries:true,wholeWordCandidatesRequireExactIcuWordlikeSegments:true,
@@ -293,6 +332,10 @@ async function readJsonl(file){
 
 export async function runCjkResidualMiner({writeReport=true,reportPath=REPORT}={}){
  const documents=[],seen=new Set(),sourceFiles=[];
+ const catalog=await loadArea2SourceCorpusTargetCatalog();
+ const targetTagsByLanguage=Object.fromEntries(TARGET_LANGUAGES.map(language=>[
+  language,[...catalog.packages.get(language).targetVariantTags]
+ ]));
  for(const file of CORPUS_FILES){
   const records=await readJsonl(file);
   sourceFiles.push({path:file,records:records.length});
@@ -300,10 +343,13 @@ export async function runCjkResidualMiner({writeReport=true,reportPath=REPORT}={
    if(!TARGET_LANGUAGES.includes(record?.baseLanguage))continue;
    if(seen.has(record.documentId))fail("documentId duplicado en corpus: "+record.documentId);
    seen.add(record.documentId);
-   documents.push({language:record.baseLanguage,documentId:record.documentId,revision:record.revision,text:record.text});
+   const validTags=targetTagsByLanguage[record.baseLanguage];
+   const variantTag=record.variantTag??record.baseLanguage;
+   if(!validTags.includes(variantTag))fail("variantTag CJK no registrado para "+record.baseLanguage+": "+variantTag);
+   documents.push({language:record.baseLanguage,variantTag,documentId:record.documentId,revision:record.revision,text:record.text});
   }
  }
- const result=mineCjkResidualNgramCandidates(documents);
+ const result=mineCjkResidualNgramCandidates(documents,{targetTagsByLanguage});
  const report={
   ...result,
   reportId:"AREA2-CJK-RESIDUAL-NGRAM-CANDIDATES",
@@ -326,6 +372,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
    suggestions:item.candidates.slice(0,20),
    eligibleWholeWordCandidates:item.eligibleWholeWordCandidateCount,
    wholeWordSuggestions:item.wholeWordCandidates.slice(0,20)})),
+  byTag:report.byTag.map(item=>({tag:item.tag,documents:item.documents,train:item.trainDocuments,
+   holdout:item.holdoutDocuments,eligibleCandidates:item.eligibleCandidateCount,
+   eligibleWholeWordCandidates:item.eligibleWholeWordCandidateCount})),
   report:REPORT,automaticLexiconInsertion:false
  })+"\n")).catch(error=>{
   process.stderr.write((error instanceof Error?error.message:String(error))+"\n");

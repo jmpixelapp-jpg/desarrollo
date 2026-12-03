@@ -1,5 +1,9 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-114 — cola CJK con evidencia independiente por tag (3 de diciembre de 2026)
+
+Trabajo en `area2/data114-cjk-review-by-tag`. El minero conserva el agregado por idioma y añade `byTag` para cada tag CJK registrado. La cola de revisión conserva candidatos y evidencia train/holdout por variante; comprueba sumas tag→idioma→total. Se mantiene el mismo split documental SHA-256, la separación de canales n-grama/ICU y la prohibición de inserción automática. Pruebas específicas para la misma superficie en `zh-Hans` y `zh-Hant` con evidencias distintas. CI pendiente; no contar como integrado hasta que finalicen Área 2→3 y transversal.
+
 ## DATA-113 — diagnóstico regional y CJK integrado en main (3 de diciembre de 2026)
 
 DATA-113 está integrado mediante PR #111, commit `b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5`. La auditoría real de `main` pasó sobre 2.989 escritos y las 97 filas `acquisition.byTag` conciliaron exactamente con el inventario. Resultado: 2.989/2.989 completos, 0 parciales, 0 discrepancias de escritura/dirección; 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos.

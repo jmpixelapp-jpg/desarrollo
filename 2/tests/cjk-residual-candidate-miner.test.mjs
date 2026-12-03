@@ -117,10 +117,24 @@ test("el minero integra DATA-103/104/105/107 y conserva los 415 documentos CJK s
  assert.equal(report.languages.find(item=>item.language==="zh").documents,283);
  assert.equal(report.languages.find(item=>item.language==="ja").documents,66);
  assert.equal(report.languages.find(item=>item.language==="th").documents,66);
+ assert.equal(report.byTag.length,13);
+ assert.equal(report.byTag.reduce((sum,item)=>sum+item.documents,0),415);
+ assert.deepEqual(report.byTag.filter(item=>item.baseLanguage==="ja").map(item=>[item.tag,item.documents]),[["ja",35],["ja-JP",31]]);
+ assert.deepEqual(report.byTag.filter(item=>item.baseLanguage==="th").map(item=>[item.tag,item.documents]),[["th",35],["th-TH",31]]);
+ assert.equal(report.byTag.find(item=>item.tag==="zh-Hans").documents,31);
+ assert.ok(report.byTag.every(item=>item.trainDocuments+item.holdoutDocuments+item.partialDocuments===item.documents));
+ assert.ok(report.byTag.every(item=>item.candidates.every(candidate=>candidate.trainDocuments>=3&&candidate.holdoutDocuments>=2)));
+ assert.ok(report.byTag.every(item=>item.wholeWordCandidates.every(candidate=>candidate.trainDocuments>=3&&candidate.holdoutDocuments>=2)));
  assert.equal(report.policy.automaticLexiconInsertion,false);
  assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
  const queue=buildCjkResidualCandidateReviewQueue(report);
  assert.equal(queue.sourceDocumentCount,415);
+ assert.equal(queue.byTag.length,13);
+ assert.equal(queue.byTag.reduce((sum,item)=>sum+item.documents,0),415);
+ assert.deepEqual(queue.byTag.filter(item=>item.baseLanguage==="zh").map(item=>[item.tag,item.documents]),
+  [["zh",35],["zh-CN",31],["zh-Hans",31],["zh-Hans-CN",31],["zh-Hant",31],["zh-Hant-HK",31],["zh-Hant-TW",31],["zh-HK",31],["zh-TW",31]]);
+ assert.ok(queue.byTag.every(item=>item.trainDocuments+item.holdoutDocuments+item.partialDocuments===item.documents));
+ assert.equal(queue.summary.tagCount,13);
  assert.equal(queue.summary.eligibleNgramCandidatesByChannel,43);
  assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel,179);
  assert.ok(queue.summary.crossChannelOverlaps>0);

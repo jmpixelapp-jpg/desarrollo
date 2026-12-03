@@ -8,7 +8,7 @@
 
 ## Propósito
 
-Adapta LNG-004A al documento canónico completo. Valida el árbol, sus rangos y las métricas de integridad; recorre structure.readingOrder; segmenta cada nodo terminal en su posición editorial; y compone una salida plana con procedencia por bloque. El backend puede ser propio, ICU/CLDR o híbrido; la salida declara cuál se usó. No vuelve a leer el archivo ni modifica el manuscrito.
+Adapta LNG-004A al documento canónico completo. Valida el árbol, sus rangos y las métricas de integridad; recorre structure.readingOrder; segmenta cada nodo terminal en su posición editorial; y compone una salida plana con procedencia por bloque. El backend es project-owned en todas las rutas actuales; las palabras zh/ja/th requieren léxico aprobado y devuelven partial cuando falta. No vuelve a leer el archivo ni modifica el manuscrito.
 
 Los offsets son UTF-16 absolutos sobre `document.text`. Se conserva el contenido literal.
 
@@ -46,7 +46,7 @@ Los presupuestos globales de texto y segmentos son compartidos. Un bloque que su
 Se valida identidad, UTF-16, raíz, IDs, orden preorden, referencias padre/hijo, rangos, extractos literales, continuidad de listas, `readingOrder` y métricas recalculadas. Una entrada estructural inválida rechaza la operación completa.
 
 - `complete`: modelo completo y todos los bloques procesados sin omisiones ni fallback de locale.
-- `partial`: modelo parcial, omisión, presupuesto agotado o fallback de locale no exacto. Usar ICU/CLDR como backend previsto para zh/ja/th no convierte el resultado en partial.
+- `partial`: modelo parcial, omisión, presupuesto agotado o secuencias CJK/Thai sin léxico propio aprobado. No existe fallback ICU/CLDR.
 - `rejected`: identidad, estructura, franjas, locale o entrada incompatibles.
 - La indisponibilidad del motor se registra como omisión por bloque.
 
@@ -54,7 +54,7 @@ La salida es inmutable. Persistencia, caché e invalidación corresponden al anf
 
 ## Límites
 
-No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. La auditoría de fronteras de grafema usada por todas las granularidades depende de Intl.Segmenter/ICU-CLDR; las palabras de zh/ja/th también usan ese runtime para sus límites léxicos. Puede variar entre Node, navegador, WebView y Electron. El tokenizador propio es ortográfico y el segmentador de oración usa candidatos de puntuación no gold. No certifica los 30 idiomas ni los 870 pares direccionales.
+No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. La auditoría de fronteras de grafema usa UAX #29 propio y los límites léxicos se resuelven con componentes project-owned. No depende de Intl.Segmenter/ICU/CLDR de Node, navegador, WebView o Electron. El tokenizador propio es ortográfico y el segmentador de oración usa candidatos de puntuación no gold. No certifica los 30 idiomas ni los 870 pares direccionales.
 
 ## Pruebas
 
@@ -76,6 +76,6 @@ La regresión de solapamiento de la fixture se corrigió sin relajar validacione
 
 ## Identidad del backend y validación — 2026-12-03
 
-El resultado canónico expone segmenter como project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. El agregado descompone la etiqueta híbrida al combinar bloques, para que no se pierda cuando un documento contiene franjas propias y bloques CJK con fallback. La prueba canónica incluye word inglés propio, word chino host-backed, sentence chino propio y documento mixed híbrido.
+El resultado canónico expone segmenter como project-owned. Los documentos mixtos conservan el locale de cada bloque; los bloques CJK/Thai sin léxico aprobado quedan como other y producen partial, sin fallback del host.
 
 CI Área 1 #47059268628: success, 1.912/1.912. Integración cruzada #47059268648: success, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 23/23.

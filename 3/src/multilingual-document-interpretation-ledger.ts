@@ -95,6 +95,7 @@ export interface MultilingualAnnotationTaskProgress {
  readonly taskId:string;readonly propositionId:string;readonly channel:MultilingualAnnotationChannel;
  readonly status:"annotation-needed"|"evidence-submitted-awaiting-review";
  readonly submissionCount:number;readonly annotatorReferences:readonly string[];
+ readonly submissions:readonly Readonly<{annotationId:string;annotatorReference:string;evidence:TextEvidence}>[];
 }
 export interface MultilingualAnnotationProgressReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;
@@ -120,6 +121,7 @@ export function reconcileMultilingualAnnotationSubmissions(
   taskMap.set(task.taskId,task);
  }
  const annotationIds=new Set<string>(),annotatorByTask=new Map<string,Set<string>>(),submissionsByTask=new Map<string,number>();
+ const receiptsByTask=new Map<string,MultilingualAnnotationSubmissionReceipt[]>();
  for(const receipt of receipts){
   if(!receipt||typeof receipt.annotationId!=="string"||!receipt.annotationId.trim()||receipt.annotationId.trim()!==receipt.annotationId||
    typeof receipt.annotatorReference!=="string"||!receipt.annotatorReference.trim()||receipt.annotatorReference.trim()!==receipt.annotatorReference||
@@ -138,6 +140,8 @@ export function reconcileMultilingualAnnotationSubmissions(
    throw new RangeError("La evidencia del recibo no coincide exactamente con el span contextual de la tarea.");
   const annotators=annotatorByTask.get(receipt.taskId)??new Set<string>();
   annotators.add(receipt.annotatorReference);annotatorByTask.set(receipt.taskId,annotators);
+  const taskReceipts=receiptsByTask.get(receipt.taskId)??[];
+  taskReceipts.push(receipt);receiptsByTask.set(receipt.taskId,taskReceipts);
   submissionsByTask.set(receipt.taskId,(submissionsByTask.get(receipt.taskId)??0)+1);
  }
  let awaitingAnnotation=0,awaitingReview=0;
@@ -146,7 +150,11 @@ export function reconcileMultilingualAnnotationSubmissions(
   const annotatorReferences=Object.freeze([...(annotatorByTask.get(task.taskId)??[])].sort());
   const status=submissionCount>0?"evidence-submitted-awaiting-review" as const:"annotation-needed" as const;
   if(submissionCount>0)awaitingReview++;else awaitingAnnotation++;
-  return Object.freeze({taskId:task.taskId,propositionId:task.propositionId,channel:task.channel,status,submissionCount,annotatorReferences});
+  const submissions=Object.freeze([...(receiptsByTask.get(task.taskId)??[])]
+   .sort((a,b)=>a.annotationId.localeCompare(b.annotationId))
+   .map(receipt=>Object.freeze({annotationId:receipt.annotationId,annotatorReference:receipt.annotatorReference,
+    evidence:Object.freeze({...receipt.evidence}))));
+  return Object.freeze({taskId:task.taskId,propositionId:task.propositionId,channel:task.channel,status,submissionCount,annotatorReferences,submissions});
  });
  return Object.freeze({projectId:queue.projectId,documentId:queue.documentId,revision:queue.revision,tasks:Object.freeze(tasks),
   counts:Object.freeze({totalTasks:tasks.length,tasksAwaitingAnnotation:awaitingAnnotation,tasksAwaitingReview:awaitingReview,submissions:receipts.length}),

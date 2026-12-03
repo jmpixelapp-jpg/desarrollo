@@ -227,3 +227,15 @@ El workflow [Cross-area contract integration #47056497069](https://github.com/jm
 - El commit posterior de documentación `0ae242253cf5c3124446015fb381c52fb43b9797` también pasó Área 1 [workflow #47056714667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056714667): **1.904/1.904**, build/type-check y auditorías en success. La integración cruzada correspondiente a ese commit estaba todavía en ejecución al actualizar esta bitácora.
 
 La evidencia confirma que los contratos entre carpetas se mantienen compatibles; no promueve DATA-30 ni COMPRENSIÓN-30, y tampoco transforma las pruebas de fixtures de RUNTIME-30 en validación lingüística humana.
+
+
+## Motor propio de palabra/oración — validación 2026-12-03
+
+- Word: tokenización ortográfica propia para 27/30 idiomas base; chino (zh), japonés (ja) y tailandés (th) conservan fallback ICU/CLDR para palabras.
+- Sentence: separación propia por candidatos para 30/30 políticas base, comprobada con dos unidades por política, reconstrucción literal y offsets UTF-16 contiguos.
+- Grapheme: sigue host-backed con Intl.Segmenter.
+- El adaptador canónico distingue backend propio, host e híbrido y la prueba verifica que no pierde la identidad al combinar bloques de idiomas distintos.
+- CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0 fallos.
+- Integración cruzada #47059268648: success; build/type-check 1/2/3, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23.
+
+**Limitaciones que no se promueven:** el tokenizador no analiza morfología, clíticos ni compuestos y los espacios vietnamitas no siempre equivalen a palabras léxicas; los límites de oración son candidatos no certificados. Las 67 variantes heredan el perfil base. No se ha validado detección automática, sintaxis, semántica, bidi visual, gold humano ni paridad multiplataforma. **RUNTIME-30 sigue abierto**.

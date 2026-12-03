@@ -80,7 +80,7 @@ test("rejects oversized dependency collections before validating individual link
 test("rejects event mention evidence that splits a supplementary Unicode character",()=>{
  const s={...snapshot,text:"😀Ana abre la puerta"};
  const e=eventLink({eventEvidence:{...ev(0,s.text.length,s.text),excerpt:s.text},mentionEvidence:{...ev(1,4,s.text.slice(1,4))}});
- const d=depLink({mentionEvidence:{...ev(1,4,s.text.slice(1,4))}});
+ const d=depLink({mentionEvidence:ev(2,5,"Ana")});
  const x=input([e],[d]);x.snapshot=s;
  assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/snapshot|evidencia/u);
 });

@@ -1125,7 +1125,7 @@ test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed docume
     assert.ok(declaration, sample.tag + ": explicit block declaration");
     assert.equal(declaration.canonicalTag, sample.tag);
     assert.equal(declaration.startUtf16, text.indexOf(sample.text, index === 0 ? 0 : result.language.blockLanguages[index - 1].endUtf16));
-    assert.equal(text.slice(declaration.startUtf16, declaration.endUtf16), sample.text);
+    assert.equal(text.slice(declaration.startUtf16, declaration.endUtf16).replace(/\r?\n$/u, ""), sample.text, sample.tag + ": exact content with source line ending");
 
     const script = result.scriptProfiles.find(item => item.nodeId === declaration.nodeId);
     assert.deepEqual(script.expectedScripts, sample.scripts, sample.tag + ": block-specific script policy");

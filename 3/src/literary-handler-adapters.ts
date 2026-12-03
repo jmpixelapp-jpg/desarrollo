@@ -90,6 +90,7 @@ import { auditNarrativeConflicts, type NarrativeConflictEventInput } from "./nar
 import { adaptNarrativeConflictReportToEditorialFindings } from "./narrative-conflict-finding-adapter.js";
 import { auditNarrativeThreadImpacts, type NarrativeThreadImpactEventInput, type NarrativeThreadImpactLinkInput } from "./narrative-thread-impact-audit.js";
 import { adaptNarrativeThreadImpactReportToEditorialFindings } from "./narrative-thread-impact-finding-adapter.js";
+import type {
   LiteraryOperationHandler,
   LiteraryOperationHandlerRegistry
 } from "./literary-operation-dispatcher.js";

@@ -6,7 +6,7 @@
 
 Se añadieron cinco candidatos tailandeses derivados de los 40 escritos propios `th`/`th-TH`: `ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร` y `ข้อมูล`. La selección separó 32 documentos de entrenamiento y 8 de holdout interno mediante FNV-1a sobre `documentId`. El módulo `source-text-units.ts` pasa a 0.6.5; hay pruebas unitarias y una regresión del handler DAG con preservación de spans UTF-16 y tramos no resueltos.
 
-**CI y métricas del corpus completo tras el cambio están pendientes.** El baseline previo para `th` es 6.177/7.533 grafemas sin coincidencia (819,99/1.000) y 622 tramos sin resolver. La modificación no acredita revisión humana, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea interpretación. Ficha: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
+CI confirmada en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`: Área 2→3 [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y cross-area [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success; Área 2 1.064/1.064, Área 3 2.243/2.243, integración 16/16. DATA-30: 1.940/1.940 completos, 0 parciales. `th`: 5.753/7.533 grafemas desconocidos (763,71/1.000) y 664 tramos; antes 6.177 y 622. Global: 24.198 desconocidos, 4.008 tramos. Esto no acredita revisión humana, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea interpretación. Ficha: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
 
 ## Avance técnico DATA-45 / DATA-46 (2026-12-02)
 

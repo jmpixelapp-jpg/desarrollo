@@ -339,7 +339,11 @@ function classifyNonOrthographicRun(
   strategy: SourceLanguageTextUnitStrategy
 ): Extract<SourceTextUnitKind, "numeric-run" | "symbol-run" | "format-control-run" | "unclassified-run"> | null {
   const cluster = clusters[index];
-  if (!cluster || isInternalFormatConnector(clusters, index)) return null;
+  // Boundary punctuation is emitted before this classifier; any punctuation
+  // that remains here is an internal connector or language suffix and must
+  // stay attached to its orthographic span.
+  if (!cluster || isInternalFormatConnector(clusters, index) ||
+      isPunctuationCluster(cluster)) return null;
   const surface = cluster.surface;
   if (UNICODE_LETTER.test(surface)) return null;
   if (UNICODE_SYMBOL.test(surface)) return "symbol-run";

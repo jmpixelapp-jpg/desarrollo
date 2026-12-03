@@ -556,6 +556,10 @@ export async function runAcquisition(options, dependencies = {}) {
     } catch {
       throw new Error("El estado privado de reanudación no contiene JSON válido.");
     }
+    if (Array.isArray(resumeState.completedLanguages) &&
+        !Array.isArray(resumeState.completedEmptyLanguages)) {
+      resumeState.completedEmptyLanguages = [];
+    }
     if (resumeState?.schemaVersion !== "tatoeba-acquisition-resume/1.0.0" ||
         resumeState?.status !== "in-progress" ||
         JSON.stringify(resumeState.contract) !== JSON.stringify(acquisitionContract) ||
@@ -636,8 +640,8 @@ export async function runAcquisition(options, dependencies = {}) {
     if (existingFinal && existingPartial) {
       const sameSnapshot = existingFinal.length === existingPartial.length &&
         existingFinal.every((record, index) =>
-          record.sourceSentenceId === existingPartial[index].sourceSentenceId &&
-          record.textSha256 === existingPartial[index].textSha256
+          Object.keys(record).length === Object.keys(existingPartial[index]).length &&
+          Object.entries(record).every(([key, value]) => existingPartial[index][key] === value)
         );
       if (!sameSnapshot) {
         throw new Error("Hay un archivo final y un checkpoint distinto para " + language.base + "; no se reanudará un estado ambiguo.");

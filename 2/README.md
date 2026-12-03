@@ -45,7 +45,7 @@
 
 ## DATA-113 — diagnóstico regional y CJK por tag en desarrollo
 
-La rama `area2/data113-variant-and-cjk-tag-audits` añade señales de evaluación de variante por tag y desglose residual CJK para los 13 tags zh/ja/th. Está pendiente de CI y no se cuenta aún como integrada.
+La rama `area2/data113-variant-and-cjk-tag-audits` añade señales de evaluación de variante por tag y desglose residual CJK para los 13 tags zh/ja/th. Está pendiente de CI y no se cuenta aún como integrada. La prueba del inventario real también emitirá los estados de variante de los 97 tags en el log CI, sin textos ni IDs.
 
 ## DATA-112 — auditoría de adquisición por tag integrada
 

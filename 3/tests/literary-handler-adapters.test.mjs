@@ -1098,3 +1098,25 @@ test("narrative-global-coherence-audit exposes transport provenance", async () =
   assert.equal(result.data.transport.contractVersion, "1.0.0");
   assert.equal(result.data.transport.producerId, "host-editorial-review");
 });
+
+
+test("multilingual-document-understanding runs as an executable snapshot-first operation", async () => {
+  const document = snapshot({
+    language: "es",
+    text: 'Ana dijo: “No puede volver porque llueve”.',
+    revision: 31,
+    sourceFormat: "txt"
+  });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({operation: "multilingual-document-understanding"}),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider: providerFor([document])}
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.operation, "multilingual-document-understanding");
+  assert.equal(result.data.data.language, "es");
+  assert.ok(result.data.data.counts.sentences > 0);
+  assert.ok(result.data.data.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
+  assert.equal(result.data.data.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
+  assert.equal(document.text, 'Ana dijo: “No puede volver porque llueve”.');
+});

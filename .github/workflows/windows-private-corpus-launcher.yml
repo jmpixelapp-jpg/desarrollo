@@ -250,3 +250,46 @@ jobs:
 
           Write-Host "Repository root and non-private subdirectory were rejected before npm installation or Common Voice import."
           $global:LASTEXITCODE = 0
+
+      - name: Stop Common Voice import when Tatoeba reuse preflight fails
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-preflight-failure"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "private preflight failure"
+          $manifestPath = Join-Path $env:RUNNER_TEMP "preflight failure manifest.json"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-preflight-failure.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          Set-Content -LiteralPath $manifestPath -Value '{"schemaVersion":"fixture-only"}' -Encoding utf8
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          echo %* | findstr /C:"--preflight-reuse-only" >nul
+          if not errorlevel 1 exit /b 45
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          $launcherArgs = @(
+            "-NoProfile",
+            "-ExecutionPolicy", "Bypass",
+            "-File", ".\1\scripts\prepare-private-training-data.ps1",
+            "-ReuseExistingTatoeba",
+            "-OutputRoot", $outputRoot,
+            "-CommonVoiceManifest", $manifestPath
+          )
+          & pwsh @launcherArgs
+          if ($LASTEXITCODE -eq 0) {
+            throw "PowerShell launcher unexpectedly continued after a failed Tatoeba reuse preflight."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 2 -or -not $calls[1].Contains("--preflight-reuse-only")) {
+            throw "Expected npm install and failed reuse preflight only; observed $($calls.Count) calls."
+          }
+          if ($calls -match "import:common-voice-batch") {
+            throw "Common Voice import ran despite a failed Tatoeba reuse preflight."
+          }
+
+          Write-Host "Failed Tatoeba reuse preflight stops the launcher before any Common Voice import."

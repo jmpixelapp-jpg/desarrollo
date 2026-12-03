@@ -90,7 +90,24 @@
         "bytes": 41873338,
         "verifiedInBrowserOn": "2026-12-03"
       },
-      "regionalCoveragePolicy": "Only an explicit registered regional tag may count as a regional variant; ISO-639-3 base-language aliases never imply a region."
+      "regionalCoveragePolicy": "Only an explicit registered regional tag may count as a regional variant; ISO-639-3 base-language aliases never imply a region.",
+      "knownCoverageGap": {
+        "sourceListingComparison": "approximately-20-of-30-base-languages-by-published-language-names",
+        "notListedTargetLanguages": [
+          "ko",
+          "ur",
+          "tr",
+          "fa",
+          "id",
+          "vi",
+          "el",
+          "ro",
+          "th",
+          "ta"
+        ],
+        "regionalVariants": "not-demonstrated-by-ISO-639-3-language-field",
+        "finalCoverageAuthority": "accepted-record-counts-in-private-preparation-report"
+      }
     }
   ],
   "storage": {

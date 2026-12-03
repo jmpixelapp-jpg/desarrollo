@@ -1,0 +1,28 @@
+# DATA-150 — agregación de n-gramas antes del hash
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** implementación y regresión publicadas; CI de esta revisión en ejecución.
+
+## Problema
+
+El entrenador anterior calculaba SHA-256 para cada ventana de carácter de órdenes 1, 2 y 3. En un corpus grande, la misma secuencia vuelve a aparecer muchas veces y provocaba cálculos criptográficos repetidos que no cambiaban la frecuencia acumulada.
+
+## Cambio
+
+- Durante el streaming verificado, cada idioma acumula las frecuencias usando el n-grama literal como clave de un `Map` en memoria.
+- Cuando termina el recorrido, `finalizeOrder` calcula SHA-256 una sola vez por forma distinta y combina las frecuencias bajo la clave resultante.
+- El perfil publicado mantiene las mismas claves SHA-256, frecuencias, órdenes 1–3, smoothing, metadatos y hash del manifiesto.
+- No se cambia la selección de filas, la normalización Unicode ni el orden de adquisición.
+
+## Privacidad
+
+Los n-gramas literales existen únicamente en memoria durante el proceso. No se escriben en el modelo, no se imprimen, no se incorporan al manifiesto ni se suben a Git/artifacts. Las frases completas siguen procesándose en streaming y tampoco se persisten en el perfil.
+
+## Prueba
+
+Se añadió una regresión con dos textos superpuestos (`aaa` y `aa`) que comprueba frecuencias exactas de unigrama, bigrama y trigrama después de hashear las formas únicas. También se verifica que el artefacto conserva claves de 64 caracteres hexadecimales.
+
+## Límite de la evidencia
+
+La optimización reduce el número de operaciones SHA-256 desde una por ventana a una por n-grama distinto por idioma. No se publica un porcentaje de mejora de tiempo sin comparar benchmarks equivalentes sobre un corpus real y el mismo hardware. El ensayo real DATA-138 debe comprobar el tiempo final de perfilado y que el hash de salida se recalcule correctamente.

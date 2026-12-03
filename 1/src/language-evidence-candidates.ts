@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * LNG-003A: conservative, evidence-only language candidate preclassification.
  * This module never assigns a language or a confidence value.
@@ -232,7 +233,7 @@ const LIMITATIONS = Object.freeze([
 ]);
 
 function normalizeMarker(value: string): string {
-  return value.normalize("NFC").toLowerCase();
+  return foldUnicodeCase(value);
 }
 
 interface NormalizedSourceRange {
@@ -304,7 +305,7 @@ const MARKER_INDEX = buildMarkerIndex(ALL_LANGUAGE_MARKERS);
 // literal source span. Do not fold marks for Vietnamese or Indic languages.
 const OPTIONAL_DIACRITIC_LANGUAGES = new Set<CataloguedLanguageCode>(["ar", "ur", "fa", "he"]);
 function normalizeWithoutOptionalMarks(value: string): string {
-  return value.normalize("NFC").toLowerCase().replace(/\p{Mark}/gu, "");
+  return foldUnicodeCase(value).replace(/\p{Mark}/gu, "");
 }
 function buildOptionalDiacriticMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
   const mutable = new Map<string, CataloguedLanguageCode[]>();

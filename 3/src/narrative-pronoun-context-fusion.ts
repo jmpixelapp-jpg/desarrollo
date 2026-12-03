@@ -119,7 +119,7 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
     // Candidate lists carry no ranking contract; canonicalize them for reproducible reports.
-    candidateIds.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+    candidateIds.sort((a: string, b: string) => a < b ? -1 : a > b ? 1 : 0);
 
     const assertCandidateSubset = (ids: readonly string[], label: string): Set<string> => {
       if (!Array.isArray(ids)) throw new TypeError(label + " debe ser una lista.");
@@ -133,7 +133,7 @@ export function fuseNarrativePronounContexts(input: {
       return result;
     };
     const continuityCandidateIds = assertCandidateSubset(
-      continuity.candidates.map(candidate => candidate.entityId), "continuity.candidates"
+      continuity.candidates.map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.entityId), "continuity.candidates"
     );
     const eventCandidateIds = assertCandidateSubset(event.candidateEntityIds, "event.candidateEntityIds");
     const eventCoLocatedIds = assertCandidateSubset(event.coLocatedCandidateEntityIds, "event.coLocatedCandidateEntityIds");
@@ -147,7 +147,7 @@ export function fuseNarrativePronounContexts(input: {
         throw new RangeError("El participante de diálogo marcado como candidato no pertenece a la lista de candidatos.");
       }
     }
-    if (candidateIds.some(id => !continuityCandidateIds.has(id)) ||
+    if (candidateIds.some((id: string) => !continuityCandidateIds.has(id)) ||
         candidateIds.some(id => !eventCandidateIds.has(id)) ||
         candidateIds.some(id => !dialogueCandidateIds.has(id))) {
       throw new RangeError("Los tres contextos deben conservar todos los candidatos de la referencia.");

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -173,6 +173,34 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(reused.trainingExecuted, false);
   } finally {
     await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("rechaza una raíz de preparación externa cuyo symlink físico apunta a carpetas versionadas", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+  const root = await mkdtemp(path.join(os.tmpdir(), "private-training-root-symlink-"));
+  const alias = path.join(root, "external-output-root");
+  const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  let fetchCalls = 0;
+  try {
+    await symlink(path.join(repositoryRoot, "1", "docs"), alias, "dir");
+    const options = parsePreparationOptions(["--output-root=" + alias, "--languages=ta,ur"]);
+    await assert.rejects(
+      preparePrivateExternalTrainingData(options, {
+        fetchImpl: async () => { fetchCalls++; throw new Error("No debe iniciar adquisición."); }
+      }),
+      /destino físico Tatoeba apunta a una carpeta versionada/u
+    );
+    assert.equal(fetchCalls, 0);
+    await assert.rejects(
+      readdir(path.join(repositoryRoot, "1", "docs", "tatoeba")),
+      { code: "ENOENT" }
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

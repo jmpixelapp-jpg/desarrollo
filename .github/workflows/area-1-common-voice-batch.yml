@@ -1,0 +1,52 @@
+name: Area 1 Common Voice batch intake
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "1/scripts/import-common-voice-transcripts.mjs"
+      - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/audit-common-voice-corpus.mjs"
+      - "1/tests/common-voice-transcript-import.test.mjs"
+      - "1/tests/common-voice-batch-import.test.mjs"
+      - ".github/workflows/area-1-common-voice-batch.yml"
+  pull_request:
+    paths:
+      - "1/scripts/import-common-voice-transcripts.mjs"
+      - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/audit-common-voice-corpus.mjs"
+      - "1/tests/common-voice-transcript-import.test.mjs"
+      - "1/tests/common-voice-batch-import.test.mjs"
+      - ".github/workflows/area-1-common-voice-batch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: common-voice-batch-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  intake-tests:
+    name: Common Voice import, privacy and provenance tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Common Voice import regression suites
+        working-directory: 1
+        run: node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs
+
+      - name: Check both importer CLIs
+        working-directory: 1
+        run: |
+          node scripts/import-common-voice-transcripts.mjs --help
+          node scripts/import-common-voice-batch.mjs --help

@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
-import { segmentMultilingualSentenceUnits } from "./multilingual-sentence-units.js";
+import { segmentMultilingualSentenceUnits, type MultilingualSentenceSegmentationReport } from "./multilingual-sentence-units.js";
 
 export const MULTILINGUAL_DIALOGUE_ATTRIBUTION_VERSION = "0.1.0" as const;
 export const MAX_DIALOGUE_ATTRIBUTION_CANDIDATES = 100_000;
@@ -117,6 +117,7 @@ function containsQuoteEvidence(evidence: TextEvidence, quote: QuotedTextCandidat
 export function scanMultilingualDialogueAttributionCandidates(input: {
   readonly snapshot: DocumentSnapshot;
   readonly quotes: readonly QuotedTextCandidate[];
+  readonly sentenceUnits?: MultilingualSentenceSegmentationReport;
 }): MultilingualDialogueAttributionReport {
   const snapshot = input?.snapshot;
   const quotes = input?.quotes;
@@ -126,7 +127,12 @@ export function scanMultilingualDialogueAttributionCandidates(input: {
   if (!CUES[snapshot.language as Language]) throw new RangeError("Se requiere uno de los 30 idiomas objetivo.");
   if (snapshot.text.length > 2_000_000) throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
 
-  const units = segmentMultilingualSentenceUnits(snapshot).units;
+  const unitReport = input.sentenceUnits ?? segmentMultilingualSentenceUnits(snapshot);
+  if (unitReport.projectId !== snapshot.projectId || unitReport.documentId !== snapshot.documentId ||
+      unitReport.revision !== snapshot.revision || unitReport.language !== snapshot.language) {
+    throw new RangeError("La segmentación preparada debe pertenecer al snapshot exacto.");
+  }
+  const units = unitReport.units;
   const quoteIds = new Set<string>();
   for (const quote of quotes) {
     if (!quote || typeof quote.candidateId !== "string" || !quote.candidateId.trim() || quoteIds.has(quote.candidateId)) {

@@ -48,3 +48,9 @@ El perfil creado sí es un artefacto estadístico entrenado, pero **no** es un L
 ## Estado
 
 **Preparado para la próxima ejecución en CI; resultado pendiente.** El paso ahora encadena adquisición, lector y perfil estadístico. La ejecución anterior `47024043423` se inició antes de este cambio y usa el paso de adquisición-only; sigue sin resultado final visible. El nuevo intento debe activarse con `[live-private-external-training-data-4000]` en un commit posterior. No se contabilizarán registros ni entrenamiento como completados hasta leer el resultado y confirmar todas las puertas anteriores.
+
+
+## Validación de configuración del paso de entrenamiento
+
+El cambio del workflow que conecta la adquisición ampliada con DATA-140 se publicó en el commit `b0122b4024929b7a3f27244cf07a0aecd3e732cd`. La validación ordinaria de Área 1 [#47025392939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025392939) terminó `success`; ese push no contenía el marcador de adquisición, por lo que valida sintaxis/configuración del workflow pero **no ejecuta** la descarga real ni el entrenamiento. La ejecución especial ampliada sigue pendiente de resultado.
+

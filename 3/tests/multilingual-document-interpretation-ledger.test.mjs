@@ -135,3 +135,35 @@ test("rejects completion queues with incomplete channel coverage maps",()=>{
  const altered={...ledger,propositions:[{...p,annotationCoverage:coverage}]};
  assert.throws(()=>buildMultilingualAnnotationCompletionQueue(altered),/valores booleanos/);
 });
+
+test("reconciles submitted evidence while keeping review status pending",()=>{
+ const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(input()));
+ const task=queue.tasks[0];
+ const progress=reconcileMultilingualAnnotationSubmissions(queue,[{
+  taskId:task.taskId,annotationId:"ann-1",annotatorReference:"reviewer-a",evidence:ev(0,3)
+ }]);
+ const submitted=progress.tasks.find(t=>t.taskId===task.taskId);
+ assert.equal(submitted.status,"evidence-submitted-awaiting-review");
+ assert.equal(submitted.submissionCount,1);
+ assert.deepEqual(submitted.annotatorReferences,["reviewer-a"]);
+ assert.equal(progress.counts.tasksAwaitingReview,1);
+ assert.equal(progress.counts.tasksAwaitingAnnotation,4);
+});
+test("rejects annotation evidence outside its proposition context",()=>{
+ const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(input()));
+ const task=queue.tasks[0];
+ assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[{
+  taskId:task.taskId,annotationId:"ann-outside",annotatorReference:"reviewer-a",evidence:ev(0,19)
+ }]),/no coincide exactamente/u);
+});
+test("rejects submission receipts for unknown tasks and duplicate annotation IDs",()=>{
+ const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(input()));
+ const task=queue.tasks[0];
+ assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[{
+  taskId:"unknown",annotationId:"ann-1",annotatorReference:"reviewer-a",evidence:ev(0,3)
+ }]),/sin tarea correspondiente/u);
+ assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[
+  {taskId:task.taskId,annotationId:"ann-1",annotatorReference:"reviewer-a",evidence:ev(0,3)},
+  {taskId:task.taskId,annotationId:"ann-1",annotatorReference:"reviewer-b",evidence:ev(4,8)}
+ ]),/annotationId duplicado/u);
+});

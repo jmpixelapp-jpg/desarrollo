@@ -204,7 +204,7 @@ test("Common Voice TSV imports only sentence and drops speaker/audio/demographic
   assert.deepEqual(coverage.presentLanguages, ["en"]);
   assert.deepEqual(coverage.presentTargetTags, ["en", "en-US"]);
   assert.deepEqual(coverage.presentRegionalTargetTags, ["en-US"]);
-  assert.deepEqual(coverage.missingRegionalTargetTags, []);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["nb", "nn", "pt-BR"]);
   assert.equal(coverage.regionalTagsInferred, false);
 });
 

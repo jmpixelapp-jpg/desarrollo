@@ -5,7 +5,7 @@
 - Se agregaron tres regresiones que cubren cuatro rutas: excepción al consultar soporte, excepción al resolver locale, respuesta no-array del host y locale resuelto vacío. Cada prueba restaura el descriptor original de `Intl.Segmenter`.
 - La iteración de segmentos ya tenía manejo de excepciones; este cambio completa la protección de las fases previas del fallback zh/ja/th.
 - Commit funcional: `8359e1fba0bc869f06046323455c63b6d47c8d09`. Versión del segmentador: **0.3.9**.
-- La dependencia ICU/CLDR para palabra zh/ja/th permanece; no se afirma sustitución léxica ni cierre de RUNTIME-30. CI del commit en curso.
+- La dependencia ICU/CLDR para palabra zh/ja/th permanece; no se afirma sustitución léxica ni cierre de RUNTIME-30. CI terminal aprobada: Área 1 [#47175937314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937314), **2.047/2.047 PASS**; integración [#47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443): Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, contratos reales **23/23**, todos success.
 
 ## 2026-12-03 — LNG-004C 0.1.1: grafemas propios UAX #29 / Unicode 18.0.0
 

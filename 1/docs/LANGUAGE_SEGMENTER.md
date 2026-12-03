@@ -26,6 +26,16 @@ Los locales solicitados y resueltos se publican por separado. Si el runtime resu
 Texto: 256 Ki UTF-16 por defecto; máximo 1 Mi. Segmentos: 50.000 por defecto; máximo 100.000. Franjas: 64 por defecto; máximo 512.
 UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. La ausencia de Intl.Segmenter, un locale no soportado, una excepción en supportedLocalesOf/resolvedOptions, una respuesta inválida del host o una salida discontinua solo afecta el fallback de palabras zh/ja/th y devuelve unavailable con un código explícito; esas excepciones no deben escapar de segmentLanguageText. Al alcanzar maxSegments: partial.
 
+## Validación CI terminal — LNG-004A 0.3.9 — 2026-12-03
+
+La implementación y las tres regresiones se integraron en el commit funcional `8359e1fba0bc869f06046323455c63b6d47c8d09`.
+
+- Área 1 [workflow #47175937314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937314): type-check/build, suite completa **2.047/2.047 PASS**, benchmarks, auditoría de paquetes y verificaciones de QA: success.
+- Integración transversal [workflow #47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443): builds independientes de las tres áreas; Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, integración real **23/23**; workflow success.
+- Las regresiones nuevas aprobaron: fallo de `supportedLocalesOf`, fallo de `resolvedOptions`, lista de locales inválida y locale resuelto vacío.
+- La auditoría de recursos propios del Área 2 continúa como parcial porque 60 recursos léxicos y 30 ortográficos están pendientes de revisión independiente. Las suites aprobadas no los convierten en gold.
+- La segmentación de palabras zh/ja/th sigue dependiendo de ICU/CLDR; no se declara cerrado RUNTIME-30.
+
 ## Diferencia entre cobertura y calidad
 Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th conservan el fallback ICU/CLDR porque requieren diccionarios o algoritmos de segmentación sin espacios. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR permanece en las palabras CJK/tailandés y puede variar entre Node, navegador, WebView y Electron. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
 

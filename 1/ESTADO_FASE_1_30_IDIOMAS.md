@@ -2,7 +2,7 @@
 
 El fallback de palabras zh/ja/th ahora convierte fallos de `Intl.Segmenter.supportedLocalesOf()` y `resolvedOptions()` en resultados estructurados `unavailable`. También rechaza respuestas inválidas del host (lista de locales no-array o locale resuelto vacío), sin permitir que esas excepciones interrumpan `segmentLanguageText`.
 
-Regresiones añadidas para las cuatro rutas de error. La iteración del segmenter ya estaba protegida y mantiene su código de error específico. Commit de código: `8359e1fba0bc869f06046323455c63b6d47c8d09`. CI pendiente/al correr. El cambio no sustituye ICU/CLDR, no introduce tokens léxicos inventados y no cierra RUNTIME-30.
+Regresiones añadidas para las cuatro rutas de error. La iteración del segmenter ya estaba protegida y mantiene su código de error específico. Commit de código: `8359e1fba0bc869f06046323455c63b6d47c8d09`. **CI terminal aprobada:** Área 1 **2.047/2.047** (workflow [#47175937314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937314)); integración transversal Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303** y contratos **23/23** (workflow [#47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443)). El cambio no sustituye ICU/CLDR, no introduce tokens léxicos inventados y no cierra RUNTIME-30.
 
 # Estado de Fase 1 — runtime de los 30 idiomas
 

@@ -31,7 +31,7 @@ test("retains individual modality cues when no negation-modality pair exists",()
 });
 test("preserves individual negation and modality alternatives alongside cooccurrence pairs",()=>{
  const s=snap("Ela não pode sair.","pt");
- const f=frame(s);f.predicateEvidence=ev(s,9,13);
+ const f=frame(s);f.predicateEvidence=ev(s,13,17);
  const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[f]});
  const proposition=r.propositions[0];
  assert.equal(proposition.operatorCueStatus,"negation-and-modality-cues-present");

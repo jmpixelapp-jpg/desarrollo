@@ -321,7 +321,8 @@ export function evaluateMultilingualInterpretation(
       recall,
       f1: f1(precision, recall)
     });
-  }).sort((left, right) => left.language.localeCompare(right.language) || left.phenomenon.localeCompare(right.phenomenon));
+  }).sort((left, right) => (left.language < right.language ? -1 : left.language > right.language ? 1 : 0) ||
+    (left.phenomenon < right.phenomenon ? -1 : left.phenomenon > right.phenomenon ? 1 : 0));
 
   const languageCoverage: InterpretationLanguageCoverage[] = TARGET_CORPUS_LANGUAGES.map((language) => {
     const languageMetrics = metrics.filter((metric) => metric.language === language);

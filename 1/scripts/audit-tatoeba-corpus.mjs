@@ -149,6 +149,11 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
   if (summary?.status === "partial-with-errors" ||
       (Array.isArray(summary?.partialFiles) && summary.partialFiles.length > 0) ||
       (Number.isInteger(summary?.partialRecords) && summary.partialRecords > 0)) {
+    issues.push(issue("incomplete-acquisition", summaryName, 0, "El lote conserva checkpoints parciales y no puede aceptarse como corpus completo."));
+  }
+  if (summary?.status === "partial-with-errors" ||
+      (Array.isArray(summary?.partialFiles) && summary.partialFiles.length > 0) ||
+      (Number.isInteger(summary?.partialRecords) && summary.partialRecords > 0)) {
     issues.push(issue("incomplete-acquisition", summaryName, 0, "El lote contiene checkpoints parciales y no puede auditarse como corpus completo."));
   }
   if (!Array.isArray(summary.files)) {

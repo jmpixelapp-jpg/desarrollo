@@ -257,3 +257,79 @@ test("el CLI de auditoría acepta una importación válida de un solo idioma con
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos del hablante", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-ta-ur-"));
+  const outputDirectory = path.join(directory, "out");
+  const cases = [
+    {
+      language: "ta",
+      languageCode: "tam",
+      sentence: "இன்று காலை மழை மெதுவாக பெய்தது."
+    },
+    {
+      language: "ur",
+      languageCode: "urd",
+      sentence: "آج صبح ہلکی بارش ہوئی۔"
+    }
+  ];
+
+  try {
+    for (const item of cases) {
+      const input = path.join(directory, item.language, "train.tsv");
+      await (await import("node:fs/promises")).mkdir(path.dirname(input), { recursive: true });
+      await writeFile(input, [
+        header,
+        row("private-speaker-" + item.language, "clips/private-" + item.language + ".mp3", item.sentence, item.language)
+      ].join("\\n") + "\\n", "utf8");
+
+      const options = parseOptions([
+        "--input=" + input,
+        "--language=" + item.language,
+        "--locale=" + item.language,
+        "--release=27.0",
+        "--license=CC0-1.0",
+        "--captured-at=" + capturedAt,
+        "--max-records=10",
+        "--output-dir=" + outputDirectory
+      ]);
+      const result = await importCommonVoice(options);
+      assert.equal(result.status, "acquired");
+      assert.equal(result.acceptedRecords, 1);
+      assert.equal(result.languageBase, item.language);
+      assert.equal(result.sourceLocale, item.language);
+      assert.equal(result.license, "CC0-1.0");
+      assert.equal(result.split, "train-only");
+      assert.equal(result.speakerIdentifiersRetained, false);
+      assert.equal(result.mediaImported, false);
+      assert.equal(result.demographicsImported, false);
+
+      const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+      assert.equal(records.length, 1);
+      assert.equal(records[0].languageBase, item.language);
+      assert.equal(records[0].sourceLocale, item.language);
+      assert.equal(records[0].sourceLanguageCode, item.languageCode);
+      assert.equal(records[0].text, item.sentence);
+      assert.equal(records[0].license, "CC0-1.0");
+      assert.equal(records[0].split, "train");
+      assert.match(records[0].sourceFileSha256, /^[a-f0-9]{64}$/u);
+      assert.equal(JSON.stringify(records[0]).includes("private-speaker-"), false);
+      assert.equal(JSON.stringify(records[0]).includes("private-" + item.language + ".mp3"), false);
+    }
+
+    const audit = await auditCommonVoiceCorpus({ inputDirectory: outputDirectory });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.issueCount, 0);
+    assert.equal(audit.totalRecords, 2);
+    assert.equal(audit.languagesWithDataCount, 2);
+    assert.deepEqual(audit.languagesWithData, ["ta", "ur"]);
+    assert.equal(audit.recordsByLanguage.ta, 1);
+    assert.equal(audit.recordsByLanguage.ur, 1);
+    const serializedAudit = JSON.stringify(audit);
+    assert.equal(serializedAudit.includes(cases[0].sentence), false);
+    assert.equal(serializedAudit.includes(cases[1].sentence), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+

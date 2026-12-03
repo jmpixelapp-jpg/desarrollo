@@ -111,7 +111,7 @@ test("rechaza nombres de columna vacíos o con espacios externos", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-header-name-"));
   try {
     const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, "client_id\\tpath\\tsentence\\t\\nspeaker\\tclip.mp3\\tTexto válido.\\textra\\n", "utf8");
+    await writeFile(input, "client_id\tpath\tsentence\t\nspeaker\tclip.mp3\tTexto válido.\textra\n", "utf8");
     await assert.rejects(importCommonVoice(options), /nombre de columna vacío/u);
   } finally {
     await rm(directory, { recursive: true, force: true });

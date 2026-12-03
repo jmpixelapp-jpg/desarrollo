@@ -387,6 +387,6 @@ test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
     ]
   });
   assert.equal(mixed.status, "complete");
-  assert.equal(mixed.segmenter, "project-owned+ECMAScript Intl.Segmenter");
+  assert.equal(mixed.segmenter, "project-owned+ECMAScript Intl.Segmenter", JSON.stringify({ blocks: mixed.blocks.map(block => ({ startUtf16: block.startUtf16, endUtf16: block.endUtf16, languageTag: block.languageTag, locales: block.locales })), warnings: mixed.warnings, segments: mixed.segments.map(piece => ({ text: piece.text, languageTag: piece.languageTag })) }));
   assert.equal(mixed.segments.map(piece => piece.text).join(""), mixedText);
 });

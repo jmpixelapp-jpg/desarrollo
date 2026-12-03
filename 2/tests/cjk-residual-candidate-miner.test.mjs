@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket} from "../scripts/mine-cjk-residual-candidates.mjs";
+
+test("la partición documental SHA-256 es determinista",()=>{
+ assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
+ assert.notEqual(stableDocumentBucket("doc-cjk-17",7),-1);
+});
+
+test("solo propone n-gramas recurrentes que también aparecen en documentos holdout",()=>{
+ const documents=[];
+ let train=0,holdout=0,index=0;
+ while(train<8||holdout<4){
+  const documentId="zh-fixture-"+index++;
+  const isHoldout=stableDocumentBucket(documentId)===0;
+  if(isHoldout&&holdout>=4)continue;
+  if(!isHoldout&&train>=8)continue;
+  documents.push({language:"zh",documentId,text:"龘靐齉爩龘靐齉爩，龘靐齉爩。"});
+  if(isHoldout)holdout+=1;else train+=1;
+ }
+ const result=mineCjkResidualNgramCandidates(documents,{
+  minTrainDocuments:3,minTrainOccurrences:3,minHoldoutDocuments:2,minHoldoutOccurrences:2,
+  maxCandidatesPerLanguage:50
+ });
+ const zh=result.languages.find(item=>item.language==="zh");
+ assert.equal(zh.documents,12);
+ assert.ok(zh.candidates.length>0);
+ assert.ok(zh.candidates.every(item=>item.trainDocuments>=3&&item.holdoutDocuments>=2));
+ assert.equal(result.policy.automaticLexiconInsertion,false);
+ assert.equal(result.policy.fullSourceDocumentsIncluded,false);
+});
+
+test("rechaza IDs duplicados y no convierte train sin holdout en candidato",()=>{
+ const docs=[
+  {language:"ja",documentId:"same-id",text:"龘靐齉爩龘靐齉爩"},
+  {language:"ja",documentId:"same-id",text:"龘靐齉爩龘靐齉爩"}
+ ];
+ assert.throws(()=>mineCjkResidualNgramCandidates(docs),/duplicado/u);
+ const one=[{language:"th",documentId:"only-train",text:"龘靐齉爩龘靐齉爩"}];
+ const result=mineCjkResidualNgramCandidates(one,{minTrainDocuments:1,minTrainOccurrences:1,minHoldoutDocuments:1,minHoldoutOccurrences:1});
+ assert.equal(result.languages.find(item=>item.language==="th").candidates.length,0);
+});

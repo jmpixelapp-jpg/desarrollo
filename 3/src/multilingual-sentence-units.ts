@@ -51,9 +51,9 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
+  if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}
   const pairedCloser=QUOTE_PAIRS.get(ch);
   if(pairedCloser){quoteStack.push(pairedCloser);i++;continue;}
-  if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}
   if(ch==="\r"||ch==="\n"){
    let breakEnd=i+1;if(ch==="\r"&&text[breakEnd]==="\n")breakEnd++;
    emit(cursor,i,i,breakEnd,"line-break");cursor=breakEnd;i=breakEnd;continue;

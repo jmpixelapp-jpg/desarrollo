@@ -1,3 +1,12 @@
+## Prioridad operativa actualizada — Common Voice v27 y CJK (3 de diciembre de 2026)
+
+- Common Voice v27: el catálogo oficial confirma 27/30 idiomas base y 29 locales concretos en este snapshot. `ko`, `no`, `th` no están confirmados por la evidencia recuperada; no declararlos ausentes.
+- **No se han descargado paquetes Common Voice:** 0 archivos, 0 frases aceptadas, 0 modelos. La presencia en el catálogo no equivale a intake.
+- Nuevo importador preferido: `validated_sentences.tsv`; aceptar solo `is_used=true`, `clips_count>=1`; extraer únicamente `sentence`. Comando `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Nuevo auditor de catálogo: `npm --prefix 2 run audit:common-voice-v27-catalog`; manifiesto en `data/external-training-sources/common-voice-v27-locale-catalog.json`.
+- Minería CJK v3 agrega tasas train/holdout y diversidad de contexto lateral; no auto-inserta vocabulario.
+- DATA-106: nuevo lote de escritos originales 30/97 en preparación, pendiente de crear y pasar por el preparador real. Mantener DATA-30 intacto.
+
 # PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
 ## Resultado parcial medido de DATA-105 — 3 de diciembre de 2026
 

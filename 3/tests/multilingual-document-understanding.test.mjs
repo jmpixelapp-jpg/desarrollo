@@ -146,3 +146,51 @@ test("closes German low-opening quotation marks before treating the closing glyp
   assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "Hallo");
   assert.equal(report.sentenceUnits.units.length, 2);
 });
+
+
+test("integrates dialogue speaker candidates with upstream pronoun antecedents as contextual evidence only", () => {
+  const text = "Ana dijo: “Yo volveré”.";
+  const snapshot = snap("es", text);
+  const evidence = (start, end) => ({
+    projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
+    start, end, excerpt: text.slice(start, end)
+  });
+  const reference = {
+    findingId: "pronoun-1", role: "speaker", pronoun: "Yo",
+    pronounEvidence: evidence(11, 13),
+    candidates: [{
+      entityId: "ana", entityKind: "character", matchedForm: "Ana",
+      matchType: "canonical-name", matchTypeVerification: "upstream-unverified",
+      mentionEvidence: evidence(0, 3), distanceInUtf16: 8,
+      grammaticalCompatibility: "not-assessed"
+    }],
+    candidateStatus: "single-candidate", resolutionStatus: "not-confirmed", reviewStatus: "candidate"
+  };
+  const report = understandMultilingualDocument(snapshot, {
+    entityMentions: [{
+      entityId: "ana", entityKind: "character", status: "supported",
+      annotationOrigin: "human-authored", evidence: evidence(0, 3)
+    }],
+    pronounAntecedents: [reference]
+  });
+  assert.equal(report.dialogueSpeakers.candidateCount, 1);
+  assert.equal(report.dialogueSpeakers.candidates[0].speakerEntityId, "ana");
+  assert.equal(report.dialogueReferenceContext.agreeingContextCount, 1);
+  assert.equal(report.dialogueReferenceContext.items[0].resolutionStatus, "not-confirmed");
+  assert.equal(report.counts.dialoguePronounContextMatches, 1);
+});
+
+test("keeps speaker attribution unresolved when the character mention is ambiguous", () => {
+  const text = "Ana dijo: “Hola”.";
+  const snapshot = snap("es", text);
+  const report = understandMultilingualDocument(snapshot, {
+    entityMentions: [{
+      entityId: "ana-candidate", entityKind: "character", status: "ambiguous",
+      annotationOrigin: "synthetic-test",
+      evidence: {projectId:"p",documentId:"d",revision:7,start:0,end:3,excerpt:"Ana"}
+    }]
+  });
+  assert.equal(report.dialogueSpeakers.candidateCount, 1);
+  assert.equal(report.dialogueSpeakers.candidates[0].status, "ambiguous");
+  assert.equal(report.dialogueSpeakers.candidates[0].resolutionStatus, "not-confirmed");
+});

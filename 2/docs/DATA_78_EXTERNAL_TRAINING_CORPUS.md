@@ -95,3 +95,8 @@ En la consulta oficial del 2026-12-03, el índice mostraba `28-Nov-2026 06:13` y
 El catálogo de Mozilla Data Collective v27.0 publica locales CC0-1.0 para coreano (`ko`), urdu (`ur`), turco (`tr`), persa (`fa`), indonesio (`id`), vietnamita (`vi`), griego (`el`), rumano (`ro`), tailandés (`th`) y tamil (`ta`). Son los diez idiomas base que no aparecen en el listado de frases Tatoeba CC0 cotejado contra los 30 objetivos.
 
 El paquete de audio no se integra. Descarga los locales necesarios, conserva solo `validated.tsv` y ejecuta el comando multidioma ya implementado. El importador retiene solo `sentence`, rechaza/omite filas sin licencia CC0 o idioma admitido, y mide cobertura real. La tabla de locales y tamaños publicados es evidencia de disponibilidad en el catálogo, no de importación completada. Véase [DATA-102](DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md).
+
+
+## DATA-103 — corpus textual validado y variantes exactas Common Voice
+
+El importador ahora reconoce `validated_sentences.tsv`, que contiene una fila por frase validada con los campos `sentence_id`, `sentence` y `variant`. Por locale, prefiere este fichero textual y omite el `validated.tsv` de clips; solo usa el segundo como fallback cuando no existe el primero. Una variante se acredita solo si su valor coincide exactamente con un tag del catálogo y con el idioma base del locale. La ficha [DATA-103](DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md) registra las cifras publicadas por cinco datasheets (ur/ta/fa/th/el), separadas explícitamente de cualquier conteo ingerido localmente.

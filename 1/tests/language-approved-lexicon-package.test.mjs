@@ -32,7 +32,7 @@ function lexiconRows({
     conceptId: conceptPrefix + "_" + String(index + 1).padStart(3, "0"),
     languageTag: "de",
     variantTag,
-    lemma: index === 0 ? (variantTag === "de-DE" ? firstLemma : "Basiswort") : EXTRA_GERMAN_LEMMAS[index - 1]!,
+    lemma: index === 0 ? (variantTag === "de-DE" ? firstLemma : "Basiswort") : EXTRA_GERMAN_LEMMAS[index - 1],
     partOfSpeech: "noun",
     glossEs: "término " + (index + 1),
     definitionEs: "Entrada de prueba " + (index + 1),

@@ -2,6 +2,12 @@
 
 **Corte actualizado:** 2026-12-02. **Estado:** adquisición técnica de Área 2 ejecutable de forma autónoma; adquisición empírica humana todavía pendiente.
 
+## DATA-88 — mejora funcional provisional de unidades tailandesas (2026-12-02)
+
+Se añadieron cinco candidatos tailandeses derivados de los 40 escritos propios `th`/`th-TH`: `ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร` y `ข้อมูล`. La selección separó 32 documentos de entrenamiento y 8 de holdout interno mediante FNV-1a sobre `documentId`. El módulo `source-text-units.ts` pasa a 0.6.5; hay pruebas unitarias y una regresión del handler DAG con preservación de spans UTF-16 y tramos no resueltos.
+
+**CI y métricas del corpus completo tras el cambio están pendientes.** El baseline previo para `th` es 6.177/7.533 grafemas sin coincidencia (819,99/1.000) y 622 tramos sin resolver. La modificación no acredita revisión humana, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea interpretación. Ficha: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
+
 ## Avance técnico DATA-45 / DATA-46 (2026-12-02)
 
 - DATA-45: el staging de 30 idiomas / 97 variantes se prepara localmente en Área 2, con 194 slots vacíos para corpus literario y dialogal; no depende de leer el catálogo de otra carpeta.

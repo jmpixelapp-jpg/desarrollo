@@ -20,7 +20,7 @@ const LANGUAGES=new Set<SupportedLanguage>(["en","zh","es","fr","de","ru","ja","
 const TERMINAL=new Set([".","!","?","。","！","？","؟","۔","।","॥","…"]);
 const CLOSERS=new Set(["»","”","’","'",'"',")","]","}","】","》","」","』","〉","〕"]);
 function isClosingDelimiter(value:string):boolean{
- return CLOSERS.has(value)||/[\\p{Pe}\\p{Pf}]/u.test(value);
+ return CLOSERS.has(value)||/[\p{Pe}\p{Pf}]/u.test(value);
 }
 function evidence(snapshot:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)});

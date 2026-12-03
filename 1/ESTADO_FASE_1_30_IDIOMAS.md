@@ -856,3 +856,33 @@ Esto cierra el defecto de captura e integridad de los recursos léxicos, no la a
 ### Límite de aceptación
 
 Este avance cierra riesgos concretos de integridad de entrada y rendimiento del auditor bidi; no completa la aceptación lingüística integral. RUNTIME-30 permanece abierto: los fixtures de QA son técnicos/sintéticos, no gold ni revisión de hablantes nativos; siguen pendientes corpus de evaluación independiente y revisión humana por idioma/variante, calibración de la detección, morfología/sintaxis profundas, implementación de UAX #9 visual y paridad verificada en Android WebView, Electron, Windows y macOS. No se promueve el contador de aceptación lingüística por estas pruebas.
+
+
+## Contención de excepciones en las cinco fronteras públicas — 3 de diciembre de 2026
+
+Se añadió una capa de protección a las entradas externas para que un objeto con getters, proxies o accesores que lanzan excepciones no rompa el contrato de resultados:
+
+1. `processLanguageDocument`: el límite público contiene excepciones inesperadas y devuelve `status: rejected`, `code: runtime-processing-failed`, `stage: internal`, con mensaje genérico que no revela el error original.
+2. `readTextDocument`: el lector captura excepciones de acceso y devuelve un rechazo tipado `invalid-input`.
+3. `loadApprovedLanguageLexiconFromPackage`: el cargador asíncrono captura getters/proxies y devuelve el estado `rejected`; no deja una promesa rechazada sin el contrato de dominio.
+4. `segmentLanguageText`: el segmentador devuelve una falla tipada si no puede inspeccionar la entrada.
+5. `analyzeLanguagePunctuation`: el analizador de puntuación devuelve una falla tipada y no expone el mensaje privado de una excepción.
+
+Regresiones específicas añadidas en las suites de runtime, lector, léxico, segmentador y puntuación. Todas fuerzan un getter o proxy a lanzar y comprueban tanto el estado/código de retorno como la ausencia de filtración del texto interno.
+
+### Commits
+
+- Runtime público: implementación `8e65413e21e560683493d177dc7879fff0651ceb`; regresiones `5327d27d492776fd5275e8b4f9a7b9b1477ed91e`.
+- Lector documental: implementación `15bf54ee932953f7de2326a67fae445bdbf0a267`; regresiones/corrección de proxy `281ad010f170eb0bb8e7cb84e78a845b75c28d65`, `bde43fd89e3d0b7d8a3c9e6350d7e92c5ba7666c`.
+- Cargador léxico asíncrono: implementación `686b9fdf0297f078a8329462a3d9de4d0caed8ab`; regresiones `6c37c10a66b054ffca0e8c36b3bce9394c647f19`.
+- Segmentador público: implementación `20b2a78256a2c2d13c99e3c4c0932e70ff8df5fb`; regresiones `8de3d60542ee3ffa23551d784458fd24576c1820`.
+- Analizador de puntuación: implementación `8188ac10c9a717d1622906abe75652d26977d872`; regresiones `55a12c8a0738d18a4d9a6d1f14676c26ddbd0555`.
+
+### Validación CI observada en `main`
+
+- [Área 1 #47221167567](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47221167567): **2.164/2.164 PASS**, cero fallos; type-check/build, tablas Unicode, benchmarks, auditoría de paquetes propios, muestras originales y preflight de corpus aprobados.
+- [Integración transversal #47221167777](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47221167777): Área 1 **2.164/2.164**, Área 2 **1.179/1.179**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.865/5.865 PASS**, workflow `success`.
+
+### Alcance que no cambia
+
+La protección de excepciones hace las APIs públicas más resistentes; no añade datos lingüísticos ni altera el estado de aceptación. RUNTIME-30 continúa sin aceptación lingüística integral: **0/30 idiomas** y **0/97 variantes** aprobados nativamente/gold. En la adquisición actual constan 60/1.358 pares familia×variante con integridad estructural, pero 0 pares con revisión aprobada y 0/30 paquetes `READY_OFFLINE`. Se requieren corpus autorizados de origen verificable, revisión humana independiente/adjudicación, calibración y validación de hosts.

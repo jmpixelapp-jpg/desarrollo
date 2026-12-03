@@ -65,3 +65,18 @@ test("orders propositions by stable code-unit IDs when spans tie",()=>{
  const r=buildMultilingualDocumentInterpretationLedger(x);
  assert.deepEqual(r.propositions.map(p=>p.propositionId),["A","a","prop1"]);
 });
+
+test("rejects forged event ambiguity totals",()=>{
+ const x=input();x.eventParticipants.counts.ambiguousLinks=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);
+});
+test("rejects forged frame expressed-participant totals",()=>{
+ const x=input();x.propositionFrames.counts.expressedParticipants=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);
+});
+test("rejects forged concordance role and provenance aggregates",()=>{
+ const x=input();x.concordance.counts.sameRoleLabels=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);
+ const y=input();y.concordance.counts.syntheticConcordances=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(y),/contadores.*no coinciden/u);
+});

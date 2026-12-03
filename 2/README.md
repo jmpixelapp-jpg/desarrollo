@@ -109,3 +109,8 @@ Para preparar Common Voice en varios idiomas de una sola vez, descarga los paque
 
 
 DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16, typecheck/build y QA success. Código de importación multi-locale validado; datos externos reales pendientes de descarga a la carpeta local indicada.
+
+
+## DATA-101 — escritos CJK y minería conservadora
+
+Se añadieron nueve escritos originales (3 `zh`, 3 `ja`, 3 `th`), cada uno de tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-residual-supplement`. El minero separado usa train/holdout por documento y propone n-gramas residuales sin modificar automáticamente el léxico: `npm --prefix 2 run mine:cjk-residual-candidates`. Ficha: [DATA-101](docs/DATA_101_ORIGINAL_CJK_RESIDUAL_SUPPLEMENT.md).

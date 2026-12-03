@@ -21,3 +21,17 @@ test("9. rechaza evidencia de otro proyecto",()=>{const x=input();x.evolution.gr
 test("10. rechaza offsets negativos y excerpts de longitud incorrecta",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].evidence.start=-1;assert.throws(()=>compareNarrativeCharacterTimelineLabels(x));const y=input();y.evolution.groups[0].documents[0].facets[0].evidence.excerpt="long";assert.throws(()=>compareNarrativeCharacterTimelineLabels(y));});
 test("11. rechaza un orden editorial duplicado entre documentos distintos",()=>{const x=input();x.evolution.groups[0].documents[1].documentOrder=0;x.evolution.groups[0].documents[1].facets[0].documentOrder=0;assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/orden editorial/);});
 test("12. rechaza timelineId vacío explícito",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].timelineId="";assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/timelineId/);});
+
+test("13. devuelve evidencia como snapshot inmutable y desacoplado de la entrada",()=>{
+ const x=input();
+ const original=x.evolution.groups[0].documents[0].facets[0].evidence;
+ const r=compareNarrativeCharacterTimelineLabels(x);
+ const returned=r.tracks[0].checkpoints[0].evidence[0];
+ assert.notEqual(returned,original);
+ assert.ok(Object.isFrozen(returned));
+ assert.ok(Object.isFrozen(r.tracks[0].checkpoints[0].evidence));
+ original.excerpt="mutated";
+ original.start=99;
+ assert.equal(returned.excerpt,"x");
+ assert.equal(returned.start,0);
+});

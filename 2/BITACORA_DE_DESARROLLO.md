@@ -3496,3 +3496,13 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - DATA-100 subtests 610 y 611 pasaron. El test de adquisición recorrió 30/30 textos y confirmó 30 completos, 0 parciales, unicidad de IDs/source IDs/textos, deduplicación contra corpus previo y cero discrepancias de script/dirección.
 - Se añade diagnóstico automático por idioma de puntos de código, grafemas, unidades y residuos, sin imprimir texto, IDs, URLs ni spans. Esto aportará métricas para la siguiente ejecución, sin presentarlas como evaluación humana o semántica.
 - La entrega permanece como suplemento separado de DATA-30; gates sin cambios y sin inicio de interpretación.
+
+
+## 2026-12-03 — DATA-100: métricas CI por idioma y corrección del diagnóstico
+
+- El segundo ciclo reveló que el nuevo `t.diagnostic` no tenía acceso al contexto `t`. Error reproducido: `ReferenceError: t is not defined` (prueba DATA-100 número 611). Se corrigió la firma del callback para recibir `async (t) =>`; no se debilitó ni eliminó ninguna aserción.
+- La repetición [Área 2→3 run 47039701727](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039701727) terminó en success: Área 2 **1.092/1.092**, Área 3 **2.303/2.303**, integración **16/16**, auditoría QA success y compilaciones success.
+- DATA-100 adquirió 30/30 documentos completos, 0 parciales, 0 discrepancias de script/dirección. Agregado: **33.453 puntos de código**, **31.981 grafemas**, **11.280 unidades**, **1.137 grafemas no resueltos**.
+- Por idioma, el mayor residuo está en `zh`: 289/375 (770,67/1.000); `ja`: 303/484 (626,03/1.000); `th`: 545/682 (799,12/1.000). Se conserva como brecha de adquisición/segmentación. Ceros en otros idiomas no equivalen a validación léxica ni semántica.
+- Informe persistido: `reports/data100-original-base-acquisition-ci.json`; ficha actualizada `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
+- Procedencia asistida por IA, no humana/no gold; gates DATA-30 sin cambios e interpretación sigue bloqueada.

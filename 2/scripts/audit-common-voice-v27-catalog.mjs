@@ -16,7 +16,7 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
   throw new TypeError("Catálogo de targets 30/97 inválido.");
  const requiredLanguages=[...targetCatalog.packages.keys()].sort();
  if(requiredLanguages.length!==30||targetCatalog.targets.length!==97)throw new Error("El catálogo objetivo debe contener 30 idiomas y 97 tags.");
- const localesSeen=new Set(),verifiedBases=new Set(),verifiedTargetTags=new Set();
+ const localesSeen=new Set(),matchedBases=new Set(),verifiedBases=new Set(),verifiedTargetTags=new Set();
  const localeRows=catalog.availableLocales.map(item=>{
   if(item.license!=="CC0-1.0"||!["confirmed-in-official-index","confirmed-in-live-unfiltered-official-catalog"].includes(item.catalogEntryStatus)||
      typeof item.locale!=="string"||!item.locale.trim()||typeof item.baseLanguage!=="string"||
@@ -31,7 +31,8 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
     }
   }
   if(localesSeen.has(item.locale))throw new Error("Locale Common Voice duplicado: "+item.locale);
-  localesSeen.add(item.locale);verifiedBases.add(item.baseLanguage);
+  localesSeen.add(item.locale);matchedBases.add(item.baseLanguage);
+  if(item.locale.toLowerCase()===item.baseLanguage.toLowerCase())verifiedBases.add(item.baseLanguage);
   const exactTarget=targetCatalog.targets.find(target=>target.languageTag.toLowerCase()===item.locale.toLowerCase());
   if(exactTarget&&exactTarget.baseLanguage!==item.baseLanguage)throw new Error("Locale asociado a idioma base incorrecto: "+item.locale);
   if(exactTarget)verifiedTargetTags.add(exactTarget.languageTag);
@@ -59,6 +60,8 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
   schemaVersion:"1.0.0",reportId:"AREA2-COMMON-VOICE-V27-CATALOG-COVERAGE",
   release:catalog.release,verifiedAt:catalog.verifiedAt,
   requiredBaseLanguageCount:30,confirmedCatalogBaseLanguages:verifiedBases.size,
+  languagesWithAnyConfirmedLocale:matchedBases.size,
+  baseLanguagesWithRegionalOnlyLocales:[...matchedBases].filter(language=>!verifiedBases.has(language)).sort(),
   notYetConfirmedBaseLanguages:unverified.length,confirmedLocales:localeRows.length,
   exactProjectTargetTagsWithLocale: [...verifiedTargetTags].sort(),
   exactTargetTagCount:verifiedTargetTags.size,

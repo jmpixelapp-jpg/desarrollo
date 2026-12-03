@@ -40,7 +40,7 @@ test("rejects ledger evidence that splits a supplementary Unicode character",()=
  x.propositionFrames.propositions[0].propositionEvidence=shifted(2,21);
  x.propositionFrames.propositions[0].frame.predicateEvidence=shifted(6,10);
  x.entities.propositionEntityLinks[0].evidence=shifted(1,3);
- assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/no coincide con el snapshot/u);
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/fuera de la proposición o snapshot/u);
 });
 test("rejects snapshots beyond the ledger UTF-16 budget",()=>{
  const x=input();x.snapshot.text="x".repeat(2_000_001);

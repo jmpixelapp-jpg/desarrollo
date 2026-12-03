@@ -299,3 +299,19 @@ Los pasos de adquisición en vivo Tatoeba/Common Voice fueron omitidos en los wo
 ### Límites que siguen vigentes
 
 Estos cambios no descargaron ni persistieron un nuevo corpus Common Voice/Tatoeba. No alteran los conteos de registros reales ni su disponibilidad local. La nueva regla clasifica la forma ortográfica de una cantidad: no calcula su magnitud ni interpreta el importe. RUNTIME-30 continúa en progreso; revisión humana, corpus gold, reglas morfosintácticas propias y paridad de los hosts objetivo permanecen pendientes.
+
+## Bitácora adicional — allowlist de locales exactos en importación batch Common Voice — 2026-12-03
+
+### Cambio funcional
+
+- `scripts/import-common-voice-batch.mjs` valida ahora por sí mismo que cada fila del catálogo de confianza tenga un `languageBase` válido de dos o tres letras y que `locale === languageBase`.
+- Se cierra la diferencia entre el generador del manifiesto —que ya exigía locale base exacto— y el importador batch, que antes podía confiar en un catálogo local alterado que declarase `ta` como `ta-IN`.
+- Las pruebas nuevas modifican catálogos fixture en memoria para intentar introducir tanto `locale: ta-IN` como `languageBase: ta-IN`; ambas alteraciones se rechazan.
+- Implementación: `f68523b0c5863892c13211889d4ff48d781609f4`.
+- Regresión: `05afd84869bc7d83f206f07e07673547088920fc`.
+- Common Voice [#47072168415](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072168415): **36/36 PASS**, 0 fallos; lector de entrenamiento **7/7 PASS**.
+- Área 1 y la integración cruzada del commit de regresión todavía estaban ejecutándose al registrar esta nota; se actualizarán únicamente con sus resultados terminales.
+
+### Alcance
+
+No se descargaron paquetes Common Voice ni se cambió el contador de datos reales importados. La mejora valida la integridad del catálogo local y la política de locales exactos; no elimina la necesidad de descargar/importar los TSV oficiales CC0 en la carpeta privada del propietario.

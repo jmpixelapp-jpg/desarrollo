@@ -110,13 +110,13 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
  const sentenceUnits=segmentMultilingualSentenceUnits(snapshot).units;
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:Omit<ModalityCandidate,"categoryAmbiguity"|"lexicalContextRisk">[]=[];
  for(const kind of ["possibility","obligation","permission"] as const){
-  const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+  const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||(a<b?-1:a>b?1:0));
   for(const form of forms)for(const start of occurrences(snapshot.text,form,language)){
    const matchedForm=form.startsWith("-")?form.slice(1):form;
    const end=start+matchedForm.length,excerpt=snapshot.text.slice(start,end);
    if(normalize(excerpt)!==normalize(matchedForm))continue;
-   const before=start>0?Array.from(snapshot.text.slice(0,start)).at(-1):undefined;
-   const after=Array.from(snapshot.text.slice(end))[0];
+   const before=codePointBefore(snapshot.text,start);
+   const after=codePointAt(snapshot.text,end);
    const matchContext=(form.startsWith("-")&&language==="tr")||(!wordLike(before)&&!wordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
    const segment=contextBounds(sentenceUnits,start,end);
@@ -133,7 +133,7 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
   (other.evidence.start<candidate.evidence.start||other.evidence.end>candidate.evidence.end)
  ));
  found.length=0;found.push(...longestFirst);
- found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.kind.localeCompare(b.kind));
+ found.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||(a.kind<b.kind?-1:a.kind>b.kind?1:0));
  const classified=found.map(candidate=>{const sameSpan=found.filter(other=>other.evidence.start===candidate.evidence.start&&other.evidence.end===candidate.evidence.end);const kinds=new Set(sameSpan.map(x=>x.kind));return Object.freeze({...candidate,categoryAmbiguity:kinds.size>1?"cross-category-ambiguous" as const:"single-category-lexical-cue" as const,lexicalContextRisk:(NON_MODAL_HOMOGRAPH_RISK[language]?.has(candidate.normalizedLexeme)??false)?"known-nonmodal-homograph-possible" as const:"no-specific-homograph-flag" as const});});
  const counts=Object.freeze({candidates:classified.length,possibility:classified.filter(x=>x.kind==="possibility").length,obligation:classified.filter(x=>x.kind==="obligation").length,permission:classified.filter(x=>x.kind==="permission").length});
  return Object.freeze({version:MULTILINGUAL_MODALITY_CANDIDATES_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,candidates:Object.freeze(classified),counts,

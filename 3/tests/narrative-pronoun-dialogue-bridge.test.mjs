@@ -131,3 +131,14 @@ test("exposes the literal dialogue match basis and upstream participant provenan
   assert.equal(result.matches[0].status, "unmatched");
   assert.equal(result.version, "0.2.0");
 });
+
+test("canonicalizes dialogue bridge reference, candidate, and utterance ordering",()=>{
+ const secondReference=reference({findingId:"f2",candidates:[{entityId:"zoe",entityKind:"character"},{entityId:"ana",entityKind:"character"}],candidateStatus:"ambiguous"});
+ const secondEvent=event({utteranceId:"u2"});
+ const first=run([reference(),secondReference],[event(),secondEvent]);
+ const second=run([secondReference,reference()],[secondEvent,event()]);
+ assert.deepEqual(second,first);
+ assert.deepEqual(first.matches.map(match=>match.findingId),["f1","f2"]);
+ assert.deepEqual(first.matches[1].candidateEntityIds,["ana","zoe"]);
+ assert.deepEqual(first.matches[0].utteranceIds,["u1","u2"]);
+});

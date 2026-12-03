@@ -212,3 +212,18 @@ Este resultado confirma que la nueva API y su contrato no rompieron las integrac
 - La integración cruzada [#47056497069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497069) seguía en ejecución al registrar esta actualización; no atribuirle éxito hasta su resultado terminal.
 
 **Contadores honestos:** fixture de API pública: 30/30 idiomas base y 97/97 tags ejecutados; reglas regionales propias revisadas: 0/67; aceptación lingüística integral RUNTIME-30: sigue pendiente. Los textos son fixtures sintéticos, no corpus humano ni evaluación gold. Permanecen las limitaciones de ICU/CLDR, detección automática, morfología, sintaxis, bidi visual y paridad entre hosts.
+
+
+## Cierre de integración cruzada — RUNTIME-30 (2026-12-03)
+
+El workflow [Cross-area contract integration #47056497069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497069), sobre el commit de código `2e69426a653867a2fb6183788b0e12caa71c8672`, terminó **success**.
+
+- Build/type-check de Carpetas 1, 2 y 3: PASS.
+- Área 1: **1.904/1.904 pruebas PASS**.
+- Área 2: **1.110/1.110 pruebas PASS**.
+- Área 3: **2.303/2.303 pruebas PASS**.
+- Integración real de contratos: **23/23 PASS**.
+- La ingesta de recursos en Área 2 se marcó como parcial con brechas explícitas; no equivale a aceptación DATA-30.
+- El commit posterior de documentación `0ae242253cf5c3124446015fb381c52fb43b9797` también pasó Área 1 [workflow #47056714667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056714667): **1.904/1.904**, build/type-check y auditorías en success. La integración cruzada correspondiente a ese commit estaba todavía en ejecución al actualizar esta bitácora.
+
+La evidencia confirma que los contratos entre carpetas se mantienen compatibles; no promueve DATA-30 ni COMPRENSIÓN-30, y tampoco transforma las pruebas de fixtures de RUNTIME-30 en validación lingüística humana.

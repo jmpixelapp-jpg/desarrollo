@@ -1,3 +1,15 @@
+
+## 2026-12-03 — DATA-107, OBS-MIX-01 y DATA-109
+
+**DATA-107 integrado:** lote separado de 30 notas originales de infraestructura hídrica, una por idioma base, tres párrafos por documento. Preparador ejecutable, deduplicación y adquisición real probados en CI: 30/30 completos; métricas 19.834 puntos de código, 18.906 grafemas, 6.661 unidades, 656 grafemas no resueltos. Procedencia IA, no humano/no gold.
+
+**OBS-MIX-01 integrado:** observador 0.7.2 añade localización de mezcla de escrituras por unidad, con excerpt literal, spans UTF-16, scripts y recuentos. Dos regresiones específicas; ambos workflows success e integración 2→3 16/16. Commit main `b2689a815629680001abfd3a9dd178a548d801da`.
+
+**DATA-109 en validación:** auditoría global JSONL/procedencia/unicidad/cobertura, auditoría Unicode CJK, cobertura de entrenamiento externo y minero v5 que mantiene separado el canal n-grama del canal de palabras completas ICU. La fuente contiene 415 documentos CJK después de DATA-107; las pruebas esperan 283 zh, 66 ja y 66 th. Las métricas nuevas no se declaran hasta finalizar CI de la rama `area2/data109-cjk-whole-word-audit-after-data107`.
+
+**Privacidad y puertas:** los informes agregados excluyen texto fuente, IDs y hashes; Tatoeba/Common Voice quedan solo para entrenamiento auxiliar privado. No se insertan candidatos léxicos automáticamente ni se modifica el estado de interpretación o las puertas G-DATA-30/G-EXTRACT-30 (0/30).
+
+---
 # Bitácora de desarrollo — Carpeta 2
 
 ## 2026-12-03 — OBS-MIX-01: detección local de mezcla de escrituras

@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-TATOEBA-CC0-LANGUAGE-DISTRIBUTION",
+  "datasetId": "tatoeba-cc0",
+  "datasetVersion": "2026-12-03",
+  "workflowRunId": 47084507789,
+  "sourceExport": "sentences_CC0.csv",
+  "license": "CC0-1.0",
+  "acceptedDocuments": 86952,
+  "rejectedDocuments": 475361,
+  "duplicateTexts": 0,
+  "sourceBytes": 41873338,
+  "languageCount": 20,
+  "acceptedSentencesByBaseLanguage": {
+    "en": 41514,
+    "fr": 14202,
+    "uk": 393,
+    "es": 37,
+    "ru": 23126,
+    "pl": 57,
+    "cs": 4,
+    "nl": 50,
+    "de": 46,
+    "pt": 17,
+    "da": 34,
+    "it": 19,
+    "ar": 2,
+    "no": 5,
+    "he": 27,
+    "sv": 208,
+    "ja": 2,
+    "zh": 1,
+    "bn": 7151,
+    "hi": 57
+  },
+  "trainedBaseLanguages": [
+    "bn",
+    "en",
+    "fr",
+    "ru",
+    "uk"
+  ],
+  "lowVolumeBaseLanguages": [
+    "ar",
+    "cs",
+    "da",
+    "de",
+    "es",
+    "he",
+    "hi",
+    "it",
+    "ja",
+    "nl",
+    "no",
+    "pl",
+    "pt",
+    "sv",
+    "zh"
+  ],
+  "absentBaseLanguages": [
+    "el",
+    "fa",
+    "id",
+    "ko",
+    "ro",
+    "ta",
+    "th",
+    "tr",
+    "ur",
+    "vi"
+  ],
+  "holdoutEvaluation": {
+    "schemaVersion": "1.0.0",
+    "status": "evaluated-provisional",
+    "partition": "deterministic-10-percent-holdout",
+    "comparisonLanguageCount": 5,
+    "eligibleHoldoutDocuments": 8717,
+    "excluded": {
+      "invalidRecords": 0,
+      "nonHoldoutRecords": 0,
+      "duplicateRecords": 0
+    },
+    "overall": {
+      "evaluatedDocuments": 8658,
+      "correctTop1": 8492,
+      "top1Accuracy": 0.980827,
+      "macroAverageTop1Accuracy": 0.985904,
+      "meanExpectedScore": -8.709157,
+      "meanBestCompetitorScore": -10.754953,
+      "meanScoreMargin": 2.045796,
+      "meanMatchedNgramRatio": 0.94782
+    },
+    "byLanguage": {
+      "bn": {
+        "status": "evaluated-provisional",
+        "holdoutDocuments": 740,
+        "scoredDocuments": 740,
+        "correctTop1": 740,
+        "top1Accuracy": 1,
+        "meanExpectedScore": -9.067808,
+        "meanBestCompetitorScore": -12.831037,
+        "meanScoreMargin": 3.763229,
+        "meanMatchedNgramRatio": 0.908888
+      },
+      "da": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 4,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "de": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 4,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "en": {
+        "status": "evaluated-provisional",
+        "holdoutDocuments": 4080,
+        "scoredDocuments": 4080,
+        "correctTop1": 4076,
+        "top1Accuracy": 0.99902,
+        "meanExpectedScore": -8.592291,
+        "meanBestCompetitorScore": -10.936567,
+        "meanScoreMargin": 2.344276,
+        "meanMatchedNgramRatio": 0.95963
+      },
+      "es": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 6,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "fr": {
+        "status": "evaluated-provisional",
+        "holdoutDocuments": 1463,
+        "scoredDocuments": 1463,
+        "correctTop1": 1463,
+        "top1Accuracy": 1,
+        "meanExpectedScore": -8.324037,
+        "meanBestCompetitorScore": -10.552888,
+        "meanScoreMargin": 2.228851,
+        "meanMatchedNgramRatio": 0.966788
+      },
+      "he": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 4,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "hi": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 5,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "it": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 1,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "nl": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 6,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "pl": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 6,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "ru": {
+        "status": "evaluated-provisional",
+        "holdoutDocuments": 2331,
+        "scoredDocuments": 2331,
+        "correctTop1": 2169,
+        "top1Accuracy": 0.930502,
+        "meanExpectedScore": -9.04278,
+        "meanBestCompetitorScore": -9.90136,
+        "meanScoreMargin": 0.85858,
+        "meanMatchedNgramRatio": 0.929321
+      },
+      "sv": {
+        "status": "insufficient-training-profile",
+        "holdoutDocuments": 23,
+        "scoredDocuments": 0,
+        "correctTop1": 0,
+        "top1Accuracy": null,
+        "meanExpectedScore": null,
+        "meanBestCompetitorScore": null,
+        "meanScoreMargin": null,
+        "meanMatchedNgramRatio": null
+      },
+      "uk": {
+        "status": "evaluated-provisional",
+        "holdoutDocuments": 44,
+        "scoredDocuments": 44,
+        "correctTop1": 44,
+        "top1Accuracy": 1,
+        "meanExpectedScore": -8.644816,
+        "meanBestCompetitorScore": -10.938087,
+        "meanScoreMargin": 2.293271,
+        "meanMatchedNgramRatio": 0.856788
+      }
+    },
+    "confusionMatrix": {
+      "en": {
+        "en": 4076,
+        "uk": 1,
+        "fr": 3
+      },
+      "fr": {
+        "fr": 1463
+      },
+      "uk": {
+        "uk": 44
+      },
+      "ru": {
+        "ru": 2169,
+        "uk": 162
+      },
+      "bn": {
+        "bn": 740
+      }
+    },
+    "privacy": {
+      "sourceTextIncluded": false,
+      "documentIdsIncluded": false,
+      "sourceHashesIncluded": false
+    }
+  },
+  "provenance": {
+    "sourceOwnedBy": "Tatoeba",
+    "use": "auxiliary-character-ngram-training-only",
+    "externalCorpusMergedIntoDATA30": false,
+    "productRuntimeEnabled": false,
+    "receiptRegistryWorkflowRunId": 47084507789,
+    "previousWorkflowRunIds": [
+      47043436964
+    ]
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSentenceIdsIncluded": false,
+    "speakerIdentifiersIncluded": false,
+    "demographicMetadataIncluded": false,
+    "sourceSha256Included": false
+  }
+}

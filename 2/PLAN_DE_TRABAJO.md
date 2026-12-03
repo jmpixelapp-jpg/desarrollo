@@ -1,3 +1,21 @@
+
+# DATA-109 — auditoría de inventario y minería CJK v5 (3 de diciembre de 2026)
+
+## Entrega en validación
+- Auditor estructural global para JSONL originales: UTF-8 estricto, estructura, procedencia, tags, unicidad de IDs/fuentes/texto y cobertura 30/97.
+- Modo adicional de adquisición global: ejecuta cada escrito por `acquireSourceText` y agrega métricas por idioma sin exponer texto ni IDs.
+- Auditor Unicode de residuos CJK y auditor de cobertura de fuentes externas.
+- Minería CJK con dos canales independientes: n-gramas alineados a límites exactos del texto y palabras completas word-like de ICU contenidas en tramos no resueltos.
+- Train/holdout se separan por ID de documento; no hay inserción automática en el léxico.
+- La lista de fuentes incluye DATA-107; el test de integración exige 415 documentos CJK, repartidos zh 283, ja 66, th 66.
+
+## Estado
+- Rama: `area2/data109-cjk-whole-word-audit-after-data107`.
+- Los comandos están registrados en `package.json`; las pruebas y docs han sido portadas.
+- Debe ejecutarse CI sobre el HEAD final y actualizar los informes históricos de 412 documentos solo con los valores devueltos por esa ejecución.
+- No elevar G-DATA-30/G-EXTRACT-30 ni iniciar interpretación; todos los suplementos propios siguen claramente marcados como IA/no humanos/no gold.
+
+---
 # OBS-MIX-01 — extracción de mezcla de escrituras por unidad (3 de diciembre de 2026)
 
 ## Entrega técnica

@@ -1,0 +1,52 @@
+# Auditoría de residuos CJK — Área 2
+
+**Fecha:** 3 de diciembre de 2026.  
+**Idiomas:** chino (zh), japonés (ja) y tailandés (th).  
+**Comando:** `npm run audit:cjk-residual-patterns`.
+
+## Qué mide
+
+El auditor recorre todos los JSONL bajo `data/original-written-*`, filtra los documentos zh/ja/th y vuelve a ejecutar `observeNarrativeTextUnits` sobre cada escrito. El informe agregado mide:
+
+- documentos completos/parciales, puntos de código, grafemas y cantidad de tramos no resueltos;
+- distribución de longitudes de los tramos, categorías Unicode y scripts presentes;
+- marcas combinantes, cambios al normalizar a NFC y controles de formato invisibles;
+- alineación de inicio/final de cada tramo con los límites de palabra observados por ICU;
+- offsets UTF-16 exactos del texto original y recurrencia de formas entre documentos.
+
+Las recurrencias se identifican internamente mediante SHA-256; el informe publica solo cantidades. No incorpora superficies, IDs ni hashes de los escritos.
+
+## Uso
+
+```bash
+npm run audit:cjk-residual-patterns
+npm run audit:cjk-residual-patterns -- --no-report
+npm run audit:cjk-residual-patterns -- --output ./reports/cjk-residual-audit.json
+```
+
+El test de integración recorre los documentos CJK reales del repositorio y exige cero offsets inconsistentes y cero documentos parciales. Una prueba adicional comprueba prefijos astrales para verificar la indexación UTF-16.
+
+## Límites
+
+Este auditor no añade palabras al léxico, no reescribe textos, no marca documentos como gold y no declara validación nativa/dialectal. Los límites de palabra de ICU son señales para investigación, no segmentación morfológica certificada. La interpretación narrativa sigue separada de la adquisición.
+
+## Resultado histórico medido en 412 escritos (antes de DATA-107)
+
+CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358) y transversal [47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363), ambos success. La prueba recorrió 282 documentos zh, 65 ja y 65 th; no hubo documentos parciales ni offsets fuente inconsistentes.
+
+| Idioma | Tramos no resueltos | Grafemas no resueltos | Por 1.000 grafemas | Tramos completamente cubiertos por palabras ICU | Cubiertos por más de una palabra | Parcialmente cubiertos |
+|---|---:|---:|---:|---:|---:|---:|
+| zh | 5.017 | 26.005 | 718,35 | 4.251 (84,7 %) | 3.169 | 766 |
+| ja | 2.340 | 6.574 | 610,97 | 2.054 (87,8 %) | 894 | 286 |
+| th | 1.402 | 12.889 | 772,54 | 1.177 (84,0 %) | 859 | 225 |
+
+Las métricas de referencia de esta tabla corresponden al lote previo de 412 documentos CJK, anterior a DATA-107. La base integrada actual contiene 415 documentos CJK (zh 283, ja 66, th 66); se debe regenerar el informe con el CI de `area2/data109-cjk-whole-word-audit-after-data107` antes de tratar las tablas como actuales.
+
+El auditor no encontró tramos sin ninguna palabra ICU solapada (0 uncovered en los tres idiomas). Esto **no** significa que cada palabra ICU sea una unidad morfológica correcta: el resultado solo demuestra que el segmento puede cubrirse con tokens de palabra del segmentador ICU sin perder offsets. La cobertura completa de varios tokens es especialmente frecuente, por lo que el siguiente experimento conserva por separado los segmentos completos y no los interpreta como una sola palabra ni como gold.
+
+Distribución de longitudes:
+- zh: 631 tramos de 1 grafema; 940 de 2; 1.086 de 3–4; 1.443 de 5–8; 869 de 9–16; 48 de 17 o más.
+- ja: 471 de 1; 795 de 2; 750 de 3–4; 304 de 5–8; 20 de 9–16; ninguno de 17 o más.
+- th: 49 de 1; 132 de 2; 224 de 3–4; 384 de 5–8; 434 de 9–16; 179 de 17 o más.
+
+Los informes y diagnósticos excluyen superficies fuente, IDs y hashes. Las cantidades anteriores son reproducibles en la suite del repositorio.

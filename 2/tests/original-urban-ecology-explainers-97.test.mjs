@@ -8,10 +8,10 @@ import { prepareOriginalUrbanEcologyExplainersSupplement97 } from "../scripts/pr
 import { runCjkResidualMiner } from "../scripts/mine-cjk-residual-candidates.mjs";
 
 const DIR=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(DIR,"../data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl");
-const DATASET_ID="AREA2-DATA133-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
+const DATA=resolve(DIR,"../data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data134.jsonl");
+const DATASET_ID="AREA2-DATA134-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
 
-test("DATA-133 contiene 97 explicadores originales únicos con cobertura exacta 30/97",async()=>{
+test("DATA-134 contiene 97 explicadores originales únicos con cobertura exacta 30/97",async()=>{
  const records=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const expected=new Map(catalog.targets.map(item=>[item.languageTag,item.baseLanguage]));
@@ -32,7 +32,7 @@ test("DATA-133 contiene 97 explicadores originales únicos con cobertura exacta 
   assert.equal(item.schemaVersion,"1.0.0",item.variantTag);
   assert.equal(item.datasetId,DATASET_ID,item.variantTag);
   assert.equal(item.family,"literary-corpus",item.variantTag);
-  assert.equal(item.genre,"original-urban-ecology-explainer-133",item.variantTag);
+  assert.equal(item.genre,"original-urban-ecology-explainer-134",item.variantTag);
   assert.equal(paragraphs.length,3,item.variantTag);
   assert.ok(Array.from(item.text).length>=150,item.variantTag);
   assert.ok(paragraphs.every(paragraph=>Array.from(paragraph).length>=35),item.variantTag);
@@ -48,7 +48,7 @@ test("DATA-133 contiene 97 explicadores originales únicos con cobertura exacta 
  }
 });
 
-test("DATA-133 atraviesa acquireSourceText en 97/97, deduplica contra DATA-30 y DATA-92–107, y no publica superficies",async t=>{
+test("DATA-134 atraviesa acquireSourceText en 97/97, deduplica contra DATA-30 y DATA-92–107, y no publica superficies",async t=>{
  const report=await prepareOriginalUrbanEcologyExplainersSupplement97({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.targetTagCount,97);
@@ -74,7 +74,7 @@ test("DATA-133 atraviesa acquireSourceText en 97/97, deduplica contra DATA-30 y 
  assert.equal(report.provenance.goldStatus,"not-gold");
  assert.equal(report.gateEffect,"none");
  assert.equal(report.interpretation,"not-started");
- t.diagnostic("DATA-133 acquisition: "+JSON.stringify({
+ t.diagnostic("DATA-134 acquisition: "+JSON.stringify({
   complete:report.completeDocuments,
   partial:report.partialDocuments,
   prior:report.priorDocumentCount,
@@ -96,14 +96,14 @@ test("DATA-133 atraviesa acquireSourceText en 97/97, deduplica contra DATA-30 y 
  }));
 });
 
-test("DATA-133 integra sus trece escritos CJK en la minería train/holdout sin auto-inserción léxica",async()=>{
+test("DATA-134 integra sus trece escritos CJK en la minería train/holdout sin auto-inserción léxica",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,428);
  const byLanguage=Object.fromEntries(report.languages.map(item=>[item.language,item]));
  assert.equal(byLanguage.zh.documents,292);
  assert.equal(byLanguage.ja.documents,68);
  assert.equal(byLanguage.th.documents,68);
- assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl"),true);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data134.jsonl"),true);
  assert.equal(report.policy.automaticLexiconInsertion,false);
  assert.equal(report.policy.manualReviewRequired,true);
  assert.equal(report.privacy.fullSourceTextIncluded,false);

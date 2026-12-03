@@ -123,3 +123,9 @@ test("preserves context-dependent temporal and concessive readings as parallel c
  assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="enquanto"&&c.kind==="temporal"));
  assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="enquanto"&&c.kind==="concessive"));
 });
+
+
+test("caps candidate expansion on repetitive input instead of allocating an unbounded report",()=>{
+ const repeated="and ".repeat(100_001);
+ assert.throws(()=>scanMultilingualConnectiveCandidates(snap("en",repeated)),/100\.000 candidatos/u);
+});

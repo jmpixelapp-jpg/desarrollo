@@ -128,3 +128,17 @@ test("keeps French negative ne elisions as lexical candidates",()=>{
   assert.ok(report.candidates.some(x=>x.lexeme==="n'"||x.lexeme==="n’"),text);
  }
 });
+
+test("limits French n'importe exclusion to indefinite constructions, preserving verbal negation",()=>{
+ const text="Il n'importe pas.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="n'");
+ assert.ok(hit);
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n'");
+});
+test("excludes French n'importe followed by common indefinite forms",()=>{
+ for(const text of ["N'importe quoi arrive.","N’importe lequel convient.","N'importe où il va."]){
+  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+  assert.equal(report.candidates.length,0,text);
+ }
+});

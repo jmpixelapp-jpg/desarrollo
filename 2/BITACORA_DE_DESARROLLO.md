@@ -27,6 +27,16 @@
 **Rama:** `area2/data108-mixed-script-unit-observations`.
 
 
+## 2026-12-03 — DATA-111: generador reproducible de cola CJK
+
+- Se añade `scripts/build-cjk-residual-review-queue.mjs` para consumir el reporte completo de `mine-cjk-residual-candidates`.
+- Une por superficie las propuestas del canal n-grama y del canal ICU whole-word, conserva evidencias separadas train/holdout y señala coincidencias entre canales.
+- La salida omite `sourceFiles`, rutas, IDs, hashes y pasajes. No inserta automáticamente en el léxico, no aprueba candidatos y mantiene la interpretación bloqueada.
+- CLI soporta `--input`, `--output`, `--no-write` y `--help`; escritura temporal seguida de rename.
+- Añade pruebas para solapamientos, evidencia, privacidad, política, datos inválidos y ejecución CLI.
+- Comando agregado: `npm run mine:cjk-residual-candidates:with-review-queue`. CI pendiente en esta entrada.
+- Ficha: `docs/CJK_RESIDUAL_REVIEW_QUEUE.md`.
+
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
 ## 2026-12-02 — DATA-92: suplemento de 97 diarios originales en 30 idiomas y 97 tags
 

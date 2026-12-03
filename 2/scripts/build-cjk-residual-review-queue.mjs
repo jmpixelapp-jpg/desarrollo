@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+/**
+ * Convierte el reporte completo del minero CJK v5 en una cola de revisión.
+ * Une canales por superficie, conserva métricas de train/holdout y omite
+ * cualquier ruta/ID/hash/pasaje del corpus de origen.
+ */
+import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const DEFAULT_MINER_REPORT = resolve(HERE, "../reports/cjk-residual-ngram-candidates.json");
+export const DEFAULT_REVIEW_QUEUE = resolve(HERE, "../reports/cjk-residual-candidate-review-queue.json");
+const LANGUAGES = Object.freeze(["zh", "ja", "th"]);
+const CHANNELS = Object.freeze([
+  ["exactBoundaryNgram", "candidates", "eligibleCandidateCount"],
+  ["icuWholeWord", "wholeWordCandidates", "eligibleWholeWordCandidateCount"]
+]);
+
+function fail(message) {
+  throw new Error("CJK review queue: " + message);
+}
+
+function isPlainRecord(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function count(value, name, { minimum = 0 } = {}) {
+  if (!Number.isSafeInteger(value) || value < minimum) fail(name + " debe ser un entero >= " + minimum + ".");
+  return value;
+}
+
+function validateEvidence(item, language, channel, thresholds) {
+  if (!isPlainRecord(item)) fail(language + "/" + channel + ": candidato no es un objeto plano.");
+  if (typeof item.surface !== "string" || !item.surface.trim() ||
+      item.surface !== item.surface.trim() || Array.from(item.surface).length > 64 ||
+      /\s/u.test(item.surface) || /[\u0000-\u001F\u007F]/u.test(item.surface)) {
+    fail(language + "/" + channel + ": superficie vacía, excesiva o con espacios/controles.");
+  }
+  const evidence = {
+    trainDocuments: count(item.trainDocuments, "trainDocuments", { minimum: thresholds.minTrainDocuments }),
+    trainOccurrences: count(item.trainOccurrences, "trainOccurrences", { minimum: thresholds.minTrainOccurrences }),
+    holdoutDocuments: count(item.holdoutDocuments, "holdoutDocuments", { minimum: thresholds.minHoldoutDocuments }),
+    holdoutOccurrences: count(item.holdoutOccurrences, "holdoutOccurrences", { minimum: thresholds.minHoldoutOccurrences })
+  };
+  if (evidence.trainOccurrences < evidence.trainDocuments ||
+      evidence.holdoutOccurrences < evidence.holdoutDocuments) {
+    fail(language + "/" + channel + ": occurrences deben ser >= documentos con evidencia.");
+  }
+  return { surface: item.surface, evidence };
+}
+
+function validateThresholds(report) {
+  const source = report.thresholds;
+  if (!isPlainRecord(source)) fail("falta el bloque thresholds.");
+  const result = {};
+  for (const name of ["minTrainDocuments", "minTrainOccurrences", "minHoldoutDocuments", "minHoldoutOccurrences"]) {
+    result[name] = count(source[name], "thresholds." + name, { minimum: 1 });
+  }
+  return result;
+}
+
+/**
+ * Construye una salida determinista para una entrada fija del minero v5.
+ * No copia sourceFiles, documentId, sourceId, texto ni hashes.
+ */
+export function buildCjkResidualCandidateReviewQueue(minerReport) {
+  if (!isPlainRecord(minerReport)) fail("el informe del minero debe ser un objeto plano.");
+  if (minerReport.schemaVersion !== "1.0.0") fail("schemaVersion no compatible.");
+  if (typeof minerReport.algorithm !== "string" || !minerReport.algorithm.includes("v5") ||
+      !minerReport.algorithm.includes("icu-wordlike-whole-segments")) {
+    fail("se requiere el algoritmo de minería CJK v5 con segmentos ICU completos.");
+  }
+  const sourceDocumentCount = count(minerReport.sourceDocumentCount, "sourceDocumentCount", { minimum: 1 });
+  if (!isPlainRecord(minerReport.partition) ||
+      typeof minerReport.partition.method !== "string" ||
+      !Number.isSafeInteger(minerReport.partition.partitionCount) ||
+      minerReport.partition.partitionCount < 2 ||
+      !Number.isSafeInteger(minerReport.partition.holdoutBucket) ||
+      minerReport.partition.holdoutBucket < 0 ||
+      minerReport.partition.holdoutBucket >= minerReport.partition.partitionCount) {
+    fail("partición documental inválida.");
+  }
+  if (!isPlainRecord(minerReport.policy) ||
+      minerReport.policy.automaticLexiconInsertion !== false ||
+      minerReport.policy.manualReviewRequired !== true ||
+      minerReport.policy.partialDocumentsExcluded !== true ||
+      minerReport.policy.fullSourceDocumentsIncluded !== false ||
+      minerReport.policy.candidateSurfacesAreSourceDerived !== true ||
+      minerReport.policy.wholeWordCandidatesRequireExactIcuWordlikeSegments !== true) {
+    fail("la política del minero no satisface los requisitos de revisión manual/privacidad.");
+  }
+
+  const thresholds = validateThresholds(minerReport);
+  if (!Array.isArray(minerReport.languages) || minerReport.languages.length !== LANGUAGES.length) {
+    fail("se requieren exactamente zh, ja y th.");
+  }
+
+  const byLanguage = new Map();
+  for (const languageReport of minerReport.languages) {
+    if (!isPlainRecord(languageReport) || !LANGUAGES.includes(languageReport.language) ||
+        byLanguage.has(languageReport.language)) {
+      fail("idioma ausente, duplicado o no admitido.");
+    }
+    const documents = count(languageReport.documents, languageReport.language + ".documents");
+    const trainDocuments = count(languageReport.trainDocuments, languageReport.language + ".trainDocuments");
+    const holdoutDocuments = count(languageReport.holdoutDocuments, languageReport.language + ".holdoutDocuments");
+    const partialDocuments = count(languageReport.partialDocuments, languageReport.language + ".partialDocuments");
+    if (trainDocuments + holdoutDocuments + partialDocuments !== documents) {
+      fail(languageReport.language + ": los documentos no cuadran con train/holdout/parciales.");
+    }
+
+    const channels = {};
+    const eligibleCounts = {};
+    for (const [channelName, candidateKey, countKey] of CHANNELS) {
+      const list = languageReport[candidateKey];
+      if (!Array.isArray(list)) fail(languageReport.language + ": falta " + candidateKey + ".");
+      const declared = count(languageReport[countKey], languageReport.language + "." + countKey);
+      if (declared !== list.length) fail(languageReport.language + ": " + countKey + " no coincide con su lista completa.");
+      const candidates = new Map();
+      for (const rawCandidate of list) {
+        const parsed = validateEvidence(rawCandidate, languageReport.language, channelName, thresholds);
+        if (parsed.evidence.trainDocuments > trainDocuments ||
+            parsed.evidence.holdoutDocuments > holdoutDocuments) {
+          fail(languageReport.language + "/" + channelName + ": la evidencia excede los documentos disponibles.");
+        }
+        if (candidates.has(parsed.surface)) fail(languageReport.language + ": candidato duplicado en " + channelName + ".");
+        candidates.set(parsed.surface, parsed.evidence);
+      }
+      channels[channelName] = candidates;
+      eligibleCounts[channelName] = declared;
+    }
+    byLanguage.set(languageReport.language, {
+      documents, trainDocuments, holdoutDocuments, partialDocuments, channels, eligibleCounts
+    });
+  }
+  if (LANGUAGES.some(language => !byLanguage.has(language))) fail("falta uno de los idiomas CJK.");
+  const summedDocuments = [...byLanguage.values()].reduce((sum, item) => sum + item.documents, 0);
+  if (summedDocuments !== sourceDocumentCount) fail("sourceDocumentCount no coincide con zh+ja+th.");
+
+  const languages = LANGUAGES.map(language => {
+    const state = byLanguage.get(language);
+    const surfaces = new Set([
+      ...state.channels.exactBoundaryNgram.keys(),
+      ...state.channels.icuWholeWord.keys()
+    ]);
+    const candidates = [...surfaces].sort((a, b) => a < b ? -1 : a > b ? 1 : 0).map(surface => {
+      const ngram = state.channels.exactBoundaryNgram.get(surface) ?? null;
+      const wholeWord = state.channels.icuWholeWord.get(surface) ?? null;
+      const channels = [];
+      if (ngram) channels.push("exactBoundaryNgram");
+      if (wholeWord) channels.push("icuWholeWord");
+      return {
+        surface,
+        channels,
+        channelOverlap: channels.length === 2,
+        exactBoundaryNgram: ngram,
+        icuWholeWord: wholeWord,
+        reviewStatus: "pending-native-linguistic-review"
+      };
+    });
+    return {
+      language,
+      documents: state.documents,
+      trainDocuments: state.trainDocuments,
+      holdoutDocuments: state.holdoutDocuments,
+      partialDocuments: state.partialDocuments,
+      eligibleCandidateCounts: state.eligibleCounts,
+      uniqueCandidateCount: candidates.length,
+      overlapCandidateCount: candidates.filter(item => item.channelOverlap).length,
+      candidates
+    };
+  });
+
+  const totalNgrams = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.exactBoundaryNgram, 0);
+  const totalWholeWords = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.icuWholeWord, 0);
+  const uniqueCandidates = languages.reduce((sum, item) => sum + item.uniqueCandidateCount, 0);
+  const overlaps = languages.reduce((sum, item) => sum + item.overlapCandidateCount, 0);
+
+  return {
+    schemaVersion: "1.0.0",
+    reportId: "AREA2-CJK-RESIDUAL-CANDIDATE-REVIEW-QUEUE",
+    sourceReportId: typeof minerReport.reportId === "string" ? minerReport.reportId : null,
+    sourceAlgorithm: minerReport.algorithm,
+    sourceGeneratedAt: typeof minerReport.generatedAt === "string" ? minerReport.generatedAt : null,
+    sourceDocumentCount,
+    partition: {
+      method: minerReport.partition.method,
+      partitionCount: minerReport.partition.partitionCount,
+      holdoutBucket: minerReport.partition.holdoutBucket
+    },
+    thresholds,
+    summary: {
+      languageCount: languages.length,
+      uniqueCandidatesAcrossLanguages: uniqueCandidates,
+      eligibleNgramCandidatesByChannel: totalNgrams,
+      eligibleIcuWholeWordCandidatesByChannel: totalWholeWords,
+      crossChannelOverlaps: overlaps,
+      automaticLexiconInsertions: 0
+    },
+    languages,
+    privacy: {
+      sourcePassagesIncluded: false,
+      sourceTextIncluded: false,
+      documentIdsIncluded: false,
+      sourceIdsIncluded: false,
+      sourceFilePathsIncluded: false,
+      contentHashesIncluded: false,
+      candidateSurfacesAreSourceDerived: true
+    },
+    policy: {
+      candidateSource: "project-authored AI-assisted corpus; not human-certified",
+      humanReviewStatus: "pending-native-linguistic-review",
+      automaticLexiconInsertion: false,
+      approvedLexiconInsertions: 0,
+      phase2Interpretation: "blocked",
+      gates: { gData30: "0/30", gExtract30: "0/30" }
+    }
+  };
+}
+
+function parseArguments(argv) {
+  const options = { input: DEFAULT_MINER_REPORT, output: DEFAULT_REVIEW_QUEUE, write: true, help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token === "--input" || token === "--output") {
+      const value = argv[index + 1];
+      if (!value || value.startsWith("--")) throw new Error("Falta la ruta para " + token + ".");
+      options[token === "--input" ? "input" : "output"] = resolve(value);
+      index += 1;
+    } else if (token === "--no-write") {
+      options.write = false;
+    } else if (token === "--help") {
+      options.help = true;
+    } else {
+      throw new Error("Opción no admitida: " + token);
+    }
+  }
+  return options;
+}
+
+export async function runCjkResidualReviewQueueCli(argv = process.argv.slice(2), io = process) {
+  const options = parseArguments(argv);
+  if (options.help) {
+    io.stdout.write(
+      "Cola reproducible de revisión de candidatos CJK\n" +
+      "Uso: node scripts/build-cjk-residual-review-queue.mjs [--input PATH] [--output PATH] [--no-write]\n\n" +
+      "Une las propuestas n-grama e ICU whole-word por superficie y conserva train/holdout.\n" +
+      "No incluye pasajes, IDs, rutas de corpus ni hashes. No inserta candidatos al léxico.\n"
+    );
+    return 0;
+  }
+  const parsed = JSON.parse(await readFile(options.input, "utf8"));
+  const queue = buildCjkResidualCandidateReviewQueue(parsed);
+  if (options.write) {
+    await mkdir(dirname(options.output), { recursive: true });
+    const temporary = options.output + ".tmp";
+    await writeFile(temporary, JSON.stringify(queue, null, 2) + "\n", "utf8");
+    await rename(temporary, options.output);
+  }
+  io.stdout.write(JSON.stringify({
+    reportId: queue.reportId,
+    sourceDocumentCount: queue.sourceDocumentCount,
+    uniqueCandidates: queue.summary.uniqueCandidatesAcrossLanguages,
+    channelOverlap: queue.summary.crossChannelOverlaps,
+    output: options.write ? options.output : null,
+    automaticLexiconInsertion: false
+  }) + "\n");
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runCjkResidualReviewQueueCli().then(code => { process.exitCode = code; }).catch(error => {
+    const message = error instanceof Error ? error.message : "Error desconocido al construir cola CJK.";
+    process.stderr.write(JSON.stringify({ error: message }) + "\n");
+    process.exitCode = 2;
+  });
+}

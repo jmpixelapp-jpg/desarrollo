@@ -659,3 +659,11 @@ Estos resultados acreditan ejecución técnica de los contratos y fixtures citad
 
 Estos resultados prueban contratos y ejecución técnica en CI, no la aceptación lingüística integral. Se mantienen **0/30 idiomas aceptados integralmente y 0/97 variantes aceptadas integralmente** hasta disponer de revisión nativa, corpus independiente/gold y evidencia por idioma/variante. Siguen pendientes la evaluación de precisión/recall, reglas regionales independientes, detección automática calibrada, morfología/sintaxis profundas, UBA visual completa y paridad comprobada en Node, navegador, Android WebView, Electron, Windows y macOS.
 
+## Integración transversal completa — CI 47187333290 (3 de diciembre de 2026)
+
+- Commit validado: `d0c2a9e603fc7daf63c2f6439c4dc7ed622db372`.
+- [Cross-area contract integration #47187333290](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47187333290): builds independientes de Áreas 1, 2 y 3; auditoría de los 30 paquetes propios; verificación de muestras base; ingestión local en Área 2; auditoría del corpus QA; tres suites y pruebas de integración real, todo en `success`.
+- Resultados: Área 1 **2.068/2.068**, Área 2 **1.156/1.156**, Área 3 **2.384/2.384**, integración real **23/23**; total **5.631/5.631**, cero fallos.
+- La verificación de corpus QA cubre borradores sintéticos propios (30 idiomas/97 variantes) y no los transforma en evaluación humana gold. No se ejecutó una descarga live adicional de Tatoeba/Common Voice en la suite de Área 1.
+- Esta validación acredita el contrato técnico compartido de ese commit. Se mantiene el límite de aceptación RUNTIME-30 indicado arriba: **0/30 idiomas con aceptación lingüística integral y 0/97 variantes con aceptación lingüística integral** hasta completar revisión nativa e independiente.
+

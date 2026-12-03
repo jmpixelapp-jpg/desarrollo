@@ -54,6 +54,10 @@ La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-
 **No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
 
 
+## Validación Área 1 posterior — CI #47042102847 (2026-12-03)
+
+El commit `e5e3d4874083e05d7b008b5fc97b7aaf5b954842` pasó [Área 1 runtime and corpus preparation #47042102847](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042102847): type-check/build, suite **1.874/1.874**, benchmarks, auditoría de datos propios 30/30, verificación de muestras originales y preflight Tatoeba. No se ejecutaron descargas Common Voice reales. El flujo cruzado con Áreas 2/3 estaba aún en ejecución al documentar este resultado.
+
 ## Actualización runtime — puntuación numérica por locale (2026-12-03)
 
 La política de puntuación propia se versionó en **0.2.0** e incorpora separadores decimales y de agrupación base para 30/30 idiomas. La prueba unitaria construye una notación numérica a partir de cada política, comprueba clasificación separada de decimal/agrupación/terminador y valida offsets UTF-16. También se integra en la API pública `processLanguageDocument` con documentos de siete locales representativos.

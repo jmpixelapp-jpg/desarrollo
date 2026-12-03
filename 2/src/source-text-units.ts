@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.7";
+  readonly version: "0.6.8";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.7" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.8" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -111,6 +111,9 @@ const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly st
     "我", "你", "他", "她", "它", "爱", "猫", "狗", "书", "家", "人", "好", "是", "不", "在", "有"
   ]),
   ja: Object.freeze([
+    // DATA-91: candidatos japoneses extraídos de tramos residuales con split por documento.
+    // Son coincidencias provisionales propias, no anotaciones morfológicas ni gold.
+    "確認", "古い", "小さな", "いる", "する", "地図", "場所", "午前",
     // DATA-84 / DATA-85: candidatos repetidos en documentos originales independientes;
     // coincidencias provisionales, no un diccionario humano/gold.
     "担当者", "写真", "記録", "番号", "名前",

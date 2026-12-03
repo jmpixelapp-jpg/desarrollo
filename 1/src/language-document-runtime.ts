@@ -508,6 +508,9 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     if (profile.status === "complete" && !profile.direction.controlAudit.balanced) {
       warnings.add("unbalanced-bidi-controls:" + node.id);
     }
+    if (profile.status === "complete" && profile.direction.controlAudit.overrideControlCount > 0) {
+      warnings.add("bidi-directional-overrides:" + node.id);
+    }
     if (compatibility.compatibility === "mixed-or-unexpected-script") {
       warnings.add("mixed-or-unexpected-script:" + node.id);
     } else if (compatibility.compatibility === "unavailable") {

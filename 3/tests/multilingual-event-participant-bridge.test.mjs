@@ -76,3 +76,24 @@ test("rejects duplicate event-entity annotations with identical source evidence"
 test("allows one event to contain distinct entity mentions without conflating them",()=>{const second=eventLink({entityId:"e2",mentionEvidence:ev(12,17,"puert")});const r=bridgeMultilingualEventsToParticipants(input([eventLink(),second],[depLink(),depLink({entityId:"e2",mentionId:"m2",dependencyRelationId:"rel2",participantId:"part2",mentionEvidence:ev(10,15,"puert")})]));assert.equal(r.counts.links,2);});
 test("rejects oversized event and dependency collections before building indexes",()=>{const x=input();x.eventEntities.links=new Array(100_001);assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/límite de 100\.000 registros/u);});
 test("rejects oversized dependency collections before validating individual links",()=>{const x=input();x.entityDependencies.links=new Array(100_001);assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/límite de 100\.000 registros/u);});
+
+test("rejects event mention evidence that splits a supplementary Unicode character",()=>{
+ const s={...snapshot,text:"😀Ana abre la puerta"};
+ const e=eventLink({eventEvidence:{...ev(0,s.text.length,s.text),excerpt:s.text},mentionEvidence:{...ev(1,4,s.text.slice(1,4))}});
+ const d=depLink({mentionEvidence:{...ev(1,4,s.text.slice(1,4))}});
+ const x=input([e],[d]);x.snapshot=s;
+ assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/snapshot|evidencia/u);
+});
+test("rejects dependency evidence that splits a supplementary Unicode character",()=>{
+ const s={...snapshot,text:"😀Ana abre la puerta"};
+ const mention={...ev(2,5,"Ana")};
+ const e=eventLink({eventEvidence:ev(0,s.text.length,s.text),mentionEvidence:mention});
+ const d=depLink({mentionEvidence:{...ev(1,4,s.text.slice(1,4))}});
+ const x=input([e],[d]);x.snapshot=s;
+ assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/campos o evidencia inválidos/u);
+});
+test("rejects event-participant snapshots beyond the shared UTF-16 budget",()=>{
+ const s={...snapshot,text:"x".repeat(2_000_001)};
+ const x=input([],[]);x.snapshot=s;
+ assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/informes compatibles/u);
+});

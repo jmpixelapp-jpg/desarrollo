@@ -8,7 +8,7 @@ export interface NarrativeEventContextParticipant {
   readonly entityKind: string;
   readonly cooccurrenceStatus: "candidate" | "ambiguous";
   readonly mentionEvidence: TextEvidence;
-  readonly annotationOrigin: "human-authored" | "synthetic-test";
+  readonly annotationOrigin: "human-authored" | "synthetic-test" | "unspecified";
   readonly semanticRole: "not-assessed";
 }
 export interface NarrativeEventContextNode {
@@ -30,6 +30,7 @@ export interface NarrativeEventContextGraphReport {
   readonly ambiguousEntityCooccurrenceCount: number;
   readonly syntheticEntityCooccurrenceCount: number;
   readonly humanAuthoredEntityCooccurrenceCount: number;
+  readonly unspecifiedEntityCooccurrenceCount: number;
   readonly events: readonly NarrativeEventContextNode[];
   readonly limitations: readonly string[];
 }
@@ -136,9 +137,10 @@ export function buildNarrativeEventContextGraph(input: {
   let ambiguousEntityCooccurrenceCount = 0;
   let syntheticEntityCooccurrenceCount = 0;
   let humanAuthoredEntityCooccurrenceCount = 0;
+  let unspecifiedEntityCooccurrenceCount = 0;
   for (const link of input.entityLinks.links) {
     if (!link || (link.status !== "candidate" && link.status !== "ambiguous") ||
-        (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test") ||
+        (link.annotationOrigin !== "human-authored" && link.annotationOrigin !== "synthetic-test" && link.annotationOrigin !== "unspecified") ||
         link.linkBasis !== "same-sentence-cooccurrence" || link.semanticRole !== "not-assessed") {
       throw new TypeError("El enlace de entidad debe conservar procedencia, coaparición y rol semántico no evaluado.");
     }
@@ -159,7 +161,8 @@ export function buildNarrativeEventContextGraph(input: {
     cooccurrenceKeys.add(key);
     if (link.status === "ambiguous") ambiguousEntityCooccurrenceCount += 1;
     if (link.annotationOrigin === "synthetic-test") syntheticEntityCooccurrenceCount += 1;
-    else humanAuthoredEntityCooccurrenceCount += 1;
+    else if (link.annotationOrigin === "human-authored") humanAuthoredEntityCooccurrenceCount += 1;
+    else unspecifiedEntityCooccurrenceCount += 1;
     event.participants.push(Object.freeze({ entityId: link.entityId, entityKind: link.entityKind,
       cooccurrenceStatus: link.status, mentionEvidence: Object.freeze({ ...link.mentionEvidence }),
       annotationOrigin: link.annotationOrigin,
@@ -181,7 +184,7 @@ export function buildNarrativeEventContextGraph(input: {
     eventCount: nodes.length, temporalRelationCount: input.temporal.relations.length,
     ambiguousTemporalRelationCount, unresolvedTemporalRelationCount,
     entityCooccurrenceCount: input.entityLinks.links.length, ambiguousEntityCooccurrenceCount,
-    syntheticEntityCooccurrenceCount, humanAuthoredEntityCooccurrenceCount,
+    syntheticEntityCooccurrenceCount, humanAuthoredEntityCooccurrenceCount, unspecifiedEntityCooccurrenceCount,
     events: Object.freeze(nodes), limitations: Object.freeze([
       "Las relaciones temporales son candidatas locales del productor upstream; no forman una cronología absoluta garantizada.",
       "Los candidatos alternativos de referencia se conservan como IDs y no se expanden si no tienen evidencia individual en los informes recibidos.",
@@ -189,7 +192,8 @@ export function buildNarrativeEventContextGraph(input: {
       "No se infieren agente, paciente, hablante, destinatario, causalidad, intención ni propagación de consecuencias.",
       "Un enlace temporal ambiguo o no resuelto no se transforma en secuencia confirmada.",
       "La ausencia de un nodo, enlace o entidad no demuestra ausencia narrativa.",
-      "La integración conserva los IDs y la procedencia declarada upstream; no verifica identidad, correferencia ni quién creó realmente las anotaciones.",
+      "La integración conserva los IDs y la procedencia declarada upstream; las anotaciones unspecified se contabilizan aparte y no se atribuyen a autoría humana ni sintética.",
+      "No verifica identidad, correferencia ni quién creó realmente las anotaciones.",
       "La salida requiere revisión humana y no constituye comprensión semántica validada en los 30 idiomas."
     ]) });
 }

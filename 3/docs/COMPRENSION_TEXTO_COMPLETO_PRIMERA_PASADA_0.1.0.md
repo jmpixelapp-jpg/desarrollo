@@ -88,3 +88,9 @@ La operación \`multilingual-document-understanding-batch\` acepta opcionalmente
 El handler rechaza claves que no correspondan a documentos solicitados, valida cada DTO contra el snapshot exacto, propaga estado parcial, y añade en el informe de cada capítulo recurrencias, candidatos de hablante y contexto pronominal cuando existe evidencia suficiente. Las menciones ambiguas no se usan para atribución de hablante.
 
 El agregado \`entityIdRecurrence\` agrupa únicamente menciones \`supported\` con idéntico \`entityKind/entityId\` upstream observadas en más de un documento. Cada grupo conserva documento, revisión y evidencia literal. La etiqueta \`same-upstream-entity-id-observed-not-identity-adjudicated\` es deliberada: confirma que el productor repitió un ID, no que el sistema haya adjudicado de manera independiente identidad narrativa. Nunca se fusiona por parecido de nombres, pronombres o proximidad textual.
+
+## Continuidad explícita de objetos por capítulo
+
+El análisis snapshot-first y el batch aceptan opcionalmente \`narrativeObjectEventBatch\` / \`objectEventBatchesByDocument\` del productor de Área 2. Cada sobre debe coincidir exactamente con proyecto, documento, revisión y contrato \`0.1.0\`. Se ejecuta el auditor de continuidad de objetos ya existente en Área 3, sin volver a descubrir eventos desde el texto.
+
+Se publican eventos indexados, objetos indexados, hallazgos de revisión y exclusiones de eventos ambiguos o sin orden. Un caso como “objeto usado mientras estaba perdido” se conserva como hallazgo editorial candidato con las evidencias recibidas. No se infiere posesión, ubicación, pérdida, recuperación ni causalidad a partir de una coincidencia léxica; el lote upstream debe declarar los eventos y su orden.

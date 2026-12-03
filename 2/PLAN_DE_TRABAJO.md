@@ -2,8 +2,8 @@
 
 1. Mantener adquisición real de escritos en 30 idiomas y 97 tags, en 2/.
 2. DATA-103 ya validado en CI: 30/30 completos, 0 parciales, 0 mismatch; 21.026 codepoints, 20.077 grafemas, 7.058 unidades.
-3. DATA-104 agrega un escrito original por cada uno de los 67 tags regionales; preflight 67/67 únicos, tres párrafos. Ejecutar el preparador y validar todos los tags con acquireSourceText.
-4. Validar el minero con DATA-103 y DATA-104: 399 documentos CJK (273 zh, 63 ja, 63 th); holdout por documento y ninguna inserción automática al léxico.
+3. DATA-104 completado en CI: 67/67 tags regionales completos, 0 parciales, 0 mismatch, 2.795 documentos previos deduplicados; 47.615 codepoints, 45.643 grafemas, 16.025 unidades.
+4. Minero CJK con DATA-103/104 validado: 399 documentos (273 zh, 63 ja, 63 th); candidatos 3/9/80. Mantener holdout documental y revisión manual, sin auto-inserción.
 5. Mantener Tatoeba CC0 separado: 86.952 registros, 20 idiomas con datos, cinco perfiles con volumen suficiente; Common Voice requiere archivos CC0 locales de MCD.
 6. No declarar fin de fase ni elevar gates por textos asistidos por IA o métricas de adquisición de superficie.
 

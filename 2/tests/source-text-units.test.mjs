@@ -589,6 +589,19 @@ test("DATA-124 conserva signos árabes como puntuación y clasifica emoji/contro
   assert.equal(result.units.map(unit=>unit.surface).join(""),text);
 });
 
+
+test("DATA-124 conserva grafemas aislados no clasificables sin promocionarlos a palabra",()=>{
+  const mark="́";
+  const text="casa "+mark;
+  const result=observeNarrativeTextUnits(snapshot("es",text));
+  assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),["casa"]);
+  assert.deepEqual(result.unclassifiedRuns.map(unit=>unit.surface),[mark]);
+  assert.equal(result.counts.unclassifiedRuns,1);
+  assert.equal(result.units.map(unit=>unit.surface).join(""),text);
+  const unit=result.unclassifiedRuns[0];
+  assert.equal(text.slice(unit.start,unit.end),mark);
+});
+
 test("DATA-124 clasifica las cuatro familias no léxicas a través de los 30 perfiles",()=>{
   for(const [language,baseText] of LANGUAGE_SAMPLES){
     const text=baseText+" 2026 💡 ‎";

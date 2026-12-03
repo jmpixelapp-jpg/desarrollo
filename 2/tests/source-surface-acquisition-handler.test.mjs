@@ -152,6 +152,14 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
     assert.equal(document.observation.observations.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.textUnits.units.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.processedTextUnits, source.text.length);
+    assert.equal(document.observation.version, "0.8.0");
+    assert.equal(document.observation.orthographicEvidence.processingStatus, "complete");
+    assert.equal(document.observation.orthographicEvidence.processedTextUnits, source.text.length);
+    assert.equal(document.observation.orthographicEvidence.assessment.language, source.language);
+    assert.ok(
+      document.observation.orthographicEvidence.assessment.profileId.startsWith(source.language + "-"),
+      source.language + ": identidad del perfil ortográfico integrado"
+    );
     const languageProfile = getSourceLanguageAcquisitionProfile(source.language);
     assert.equal(document.observation.languageFit.profileId, languageProfile.profileId);
     assert.equal(document.observation.languageFit.status, "consistent", source.language);
@@ -255,6 +263,22 @@ test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG re
       assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
       const observation = document.observation;
       assert.ok(observation.languageFit.profileId.length > 0, document.languageTag);
+      assert.equal(observation.version, "0.8.0", document.languageTag);
+      assert.equal(observation.orthographicEvidence.processingStatus, "complete", document.languageTag);
+      assert.equal(
+        observation.orthographicEvidence.processedTextUnits,
+        sourceDocument.text.length,
+        document.languageTag
+      );
+      assert.equal(
+        observation.orthographicEvidence.assessment.language,
+        document.language,
+        document.languageTag
+      );
+      assert.ok(
+        observation.orthographicEvidence.assessment.profileId.startsWith(document.language + "-"),
+        document.languageTag
+      );
       assert.ok(observation.languageProfileVersion.length > 0, document.languageTag);
       assert.equal(observation.textUnits.languageProfileId, observation.languageFit.profileId, document.languageTag);
       assert.equal(observation.textUnits.languageProfileVersion, observation.languageProfileVersion, document.languageTag);
@@ -436,6 +460,18 @@ test("DATA-52 conserva artefacto y rango UTF-16 cuando una observación individu
   assert.equal(result.observation.unprocessedRange.start, 2);
   assert.equal(result.observation.unprocessedRange.end, documents[0].text.length);
   assert.equal(result.observation.observations.map(item => item.surface).join(""), "😀 ");
+  assert.equal(result.observation.orthographicEvidence.processingStatus, "partial");
+  assert.equal(
+    result.observation.orthographicEvidence.processedTextUnits,
+    result.observation.processedTextUnits
+  );
+  assert.equal(result.observation.orthographicEvidence.assessment.status, "no-marker-observed");
+  assert.ok(documents[0].text.slice(
+    result.observation.orthographicEvidence.processedTextUnits
+  ).includes("ñ"));
+  assert.ok(result.observation.warnings.some(warning =>
+    warning.includes("solo cubre el prefijo procesado")
+  ));
   assert.ok(run.omissions.some(item => item.includes("UTF-16 pendiente 2..")));
 });
 

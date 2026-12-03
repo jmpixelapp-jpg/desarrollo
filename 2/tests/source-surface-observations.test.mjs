@@ -72,6 +72,91 @@ test("acepta los 30 códigos declarados y observa la escritura correspondiente",
   }
 });
 
+test("integra evidencia ortográfica de los 30 perfiles en el observador de adquisición", () => {
+  const scriptOnly = new Set(["en", "zh", "ja", "it", "ar", "ko", "nl", "hi", "bn", "id", "el", "he", "th", "ta"]);
+  for (const [language, text] of LANGUAGE_SAMPLES) {
+    const result = observeNarrativeSourceSurface(snapshot(language, text));
+    const integrated = result.orthographicEvidence;
+    assert.equal(integrated.processingStatus, "complete", language);
+    assert.equal(integrated.processedTextUnits, text.length, language);
+    assert.equal(integrated.assessment.language, language, language);
+    assert.ok(integrated.assessment.profileId.startsWith(language + "-"), language);
+    assert.ok(integrated.assessment.caution.length > 0, language);
+    if (scriptOnly.has(language)) {
+      assert.equal(integrated.assessment.evidenceMode, "script-profile-only", language);
+      assert.equal(integrated.assessment.status, "script-profile-only", language);
+    } else {
+      assert.equal(integrated.assessment.evidenceMode, "project-authored-grapheme-candidate-set", language);
+    }
+  }
+});
+
+test("el observador integrado expone marcadores positivos de las 16 lenguas con perfil candidato", () => {
+  const samples = [
+    ["es", "El niño llegó. ¡Qué alegría!"],
+    ["fr", "Le cœur est lié à l’œuvre."],
+    ["de", "Die Straße ist groß."],
+    ["ru", "Ёж живёт здесь."],
+    ["pt", "A maçã não está só."],
+    ["ur", "یہ ٹرین تیزی سے چلی۔"],
+    ["tr", "Işık büyük, güzel ve açık."],
+    ["pl", "Łódź, żółć, śnieg i łąka."],
+    ["sv", "Åsa såg älgen över sjön."],
+    ["fa", "چرا ژاله گفت گلاب؟"],
+    ["vi", "Đường phố có tiếng nói."],
+    ["uk", "Її ґанок біля Києва."],
+    ["ro", "Ștefan ține o pâine."],
+    ["cs", "Příliš žluťoučký kůň."],
+    ["da", "Ærlig øvelse på åben ø."],
+    ["no", "Øyvind går på blå ås."]
+  ];
+  assert.equal(samples.length, 16);
+  for (const [language, text] of samples) {
+    const result = observeNarrativeSourceSurface(snapshot(language, text));
+    const evidence = result.orthographicEvidence.assessment;
+    assert.equal(result.orthographicEvidence.processingStatus, "complete", language);
+    assert.equal(evidence.status, "markers-observed", language);
+    assert.ok(evidence.observedMarkerCount > 0, language);
+    assert.ok(evidence.distinctObservedMarkerCount > 0, language);
+    assert.ok(evidence.matchedMarkerCodePoints.length > 0, language);
+  }
+});
+
+test("la evidencia ortográfica respeta el prefijo realmente procesado y no examina la cola", () => {
+  const text = "Casa niño.";
+  const result = observeNarrativeSourceSurface(snapshot("es", text), { maxCodePoints: 4 });
+  const integrated = result.orthographicEvidence;
+  assert.equal(result.status, "partial");
+  assert.equal(integrated.processingStatus, "partial");
+  assert.ok(integrated.processedTextUnits > 0);
+  assert.ok(integrated.processedTextUnits < text.length);
+  assert.ok(integrated.processedTextUnits <= 4);
+  const processedPrefix = text.slice(0, integrated.processedTextUnits);
+  const unprocessedSuffix = text.slice(integrated.processedTextUnits);
+  assert.equal(processedPrefix.includes("ñ"), false);
+  assert.ok(unprocessedSuffix.includes("ñ"));
+  assert.equal(integrated.assessment.status, "no-marker-observed");
+  assert.ok(result.warnings.some(warning => warning.includes("solo cubre el prefijo procesado")));
+});
+
+test("el observador integrado reconoce formas canónicas sin modificar el texto descompuesto", () => {
+  const text = "nin\u0303o";
+  const result = observeNarrativeSourceSurface(snapshot("es", text));
+  const evidence = result.orthographicEvidence.assessment;
+  assert.equal(result.orthographicEvidence.processingStatus, "complete");
+  assert.equal(evidence.status, "markers-observed");
+  assert.deepEqual(evidence.matchedMarkerCodePoints, [0x00f1]);
+  assert.equal(text, "nin\u0303o");
+  assert.equal(result.observations.map(item => item.surface).join(""), text);
+});
+
+test("la ausencia de marcadores queda como señal limitada y nunca como mismatch", () => {
+  const result = observeNarrativeSourceSurface(snapshot("es", "El libro está aquí."));
+  assert.equal(result.languageFit.status, "consistent");
+  assert.equal(result.orthographicEvidence.assessment.status, "no-marker-observed");
+  assert.ok(result.warnings.some(warning => warning.includes("no demuestra incompatibilidad")));
+});
+
 test("clasifica los signos calendáricos y contables tamiles como símbolos, no como puntuación", () => {
   const text = "௳௴௵௶௷௸௹௺";
   const result = observeNarrativeSourceSurface(snapshot("ta", text));
@@ -172,7 +257,7 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
 test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
   const text = "«Dijo: “hola”.»";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
-  assert.equal(result.version, "0.7.2");
+  assert.equal(result.version, "0.8.0");
   assert.equal(result.quoteBoundaries.status, "complete");
   assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
   assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
@@ -198,7 +283,7 @@ test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
 test("integra candidatos numéricos literales en el observador principal", () => {
   const text = "En ٢٠٢٦/١٢/٠١ hubo una nota.";
   const result = observeNarrativeSourceSurface(snapshot("ar", text));
-  assert.equal(result.version, "0.7.2");
+  assert.equal(result.version, "0.8.0");
   assert.equal(result.numericSequences.status, "complete");
   assert.deepEqual(result.numericSequences.candidates.map(item => item.surface), ["٢٠٢٦/١٢/٠١"]);
   const candidate = result.numericSequences.candidates[0];

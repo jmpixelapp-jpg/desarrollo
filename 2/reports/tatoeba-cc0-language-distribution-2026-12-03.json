@@ -3,7 +3,7 @@
   "reportId": "AREA2-TATOEBA-CC0-LANGUAGE-DISTRIBUTION",
   "datasetId": "tatoeba-cc0",
   "datasetVersion": "2026-12-03",
-  "workflowRunId": 47043436964,
+  "workflowRunId": 47084507789,
   "sourceExport": "sentences_CC0.csv",
   "license": "CC0-1.0",
   "acceptedDocuments": 86952,
@@ -276,7 +276,11 @@
     "sourceOwnedBy": "Tatoeba",
     "use": "auxiliary-character-ngram-training-only",
     "externalCorpusMergedIntoDATA30": false,
-    "productRuntimeEnabled": false
+    "productRuntimeEnabled": false,
+    "receiptRegistryWorkflowRunId": 47084507789,
+    "previousWorkflowRunIds": [
+      47043436964
+    ]
   },
   "privacy": {
     "sourceTextIncluded": false,

@@ -51,8 +51,8 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
     entities.counts.syntheticMentions!==actualSyntheticEntities||entities.counts.humanAuthoredMentions!==actualHumanEntities)
   throw new RangeError("Contador inconsistente en menciones de entidad.");
  const actualEventLinks=events.links.length;
- const actualSyntheticEvents=events.links.filter(item=>item.annotationOrigin==="synthetic-test").length;
- const actualHumanEvents=events.links.filter(item=>item.annotationOrigin==="human-authored").length;
+ const actualSyntheticEvents=events.links.filter(item=>item.annotationOrigins.includes("synthetic-test")).length;
+ const actualHumanEvents=events.links.filter(item=>item.annotationOrigins.includes("human-authored")).length;
  if(events.counts.links!==actualEventLinks||events.counts.syntheticLinks!==actualSyntheticEvents||
     events.counts.humanAuthoredLinks!==actualHumanEvents)
   throw new RangeError("Contador inconsistente en participantes de evento.");

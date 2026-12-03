@@ -92,6 +92,26 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
   }
 });
 
+test("conserva el número físico de fila tras descartar líneas sobredimensionadas", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-physical-row-number-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      "x".repeat(100_001),
+      row("speaker-private", "clip-private.mp3", "Fila válida después del descarte.")
+    ].join("\\n") + "\\n", "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.inputRows, 1);
+    assert.equal(result.skipped["line-too-long"], 1);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].sourceRowNumber, 3);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila como cabecera", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-oversized-header-"));
   try {

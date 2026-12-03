@@ -1,3 +1,9 @@
+## DATA-100 — evidencia CI confirmada (3 de diciembre de 2026)
+
+[Área 2→3 #47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259) y [transversal 1→2→3 #47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): ambos success. Área 2 1.092/1.092; Área 3 2.303/2.303; integración 2→3 16/16. Verificación de muestras base, ingesta y suites de áreas transversales también success. DATA-100 pasa 30/30 adquisición, 0 parciales. Suplemento asistido por IA, no gold ni texto humano certificado; no cambia DATA-30 ni gates.
+
+---
+
 # ORDEN PRIORITARIA DE EJECUCIÓN — CIERRE DE HOY (3 DE DICIEMBRE DE 2026)
 
 **Vence hoy:** 3 de diciembre de 2026, 23:59, zona horaria America/Sao_Paulo.

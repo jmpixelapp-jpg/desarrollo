@@ -16,3 +16,27 @@ test("rejects participant evidence from another snapshot",()=>{const s=snap("Ana
 test("rejects predicate evidence outside the proposition",()=>{const s=snap("Ana no puede venir.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>integrateMultilingualPredicateFrames({snapshot:s,frames:[f]}));});
 test("retains explicit unexpressed participants",()=>{const s=snap("Ana no puede venir.");const f=frame(s);f.participants.push({participantId:"patient1",role:"patient",expressionStatus:"not-expressed"});const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[f]});assert.equal(r.counts.unexpressedParticipants,1);});
 test("does not label synthetic frames as human authored",()=>{const s=snap("Ana no puede venir.");const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[frame(s)]});assert.equal(r.counts.syntheticFrames,1);assert.equal(r.counts.humanAuthoredFrames,0);});
+
+test("retains individual modality cues when no negation-modality pair exists",()=>{
+ const s=snap("Ela pode entrar.","pt");
+ const f=frame(s);f.predicateEvidence=ev(s,9,14);
+ const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[f]});
+ const proposition=r.propositions[0];
+ assert.equal(proposition.operatorPairs.length,0);
+ assert.equal(proposition.operatorCueStatus,"modality-cue-only");
+ const sameSpan=proposition.operatorCues.filter(cue=>cue.evidence.excerpt==="pode");
+ assert.deepEqual(new Set(sameSpan.map(cue=>cue.kind)),new Set(["possibility","permission"]));
+ assert.ok(sameSpan.every(cue=>cue.categoryAmbiguity==="cross-category-ambiguous"));
+ assert.equal(r.counts.propositionsWithOperatorCues,1);
+});
+test("preserves individual negation and modality alternatives alongside cooccurrence pairs",()=>{
+ const s=snap("Ela não pode sair.","pt");
+ const f=frame(s);f.predicateEvidence=ev(s,9,13);
+ const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[f]});
+ const proposition=r.propositions[0];
+ assert.equal(proposition.operatorCueStatus,"negation-and-modality-cues-present");
+ assert.ok(proposition.operatorCues.some(cue=>cue.kind==="negation"));
+ assert.deepEqual(new Set(proposition.operatorCues.filter(cue=>cue.evidence.excerpt==="pode").map(cue=>cue.kind)),new Set(["possibility","permission"]));
+ assert.equal(proposition.operatorPairs.length,2);
+ assert.ok(proposition.operatorPairs.every(pair=>pair.semanticScope==="unresolved"));
+});

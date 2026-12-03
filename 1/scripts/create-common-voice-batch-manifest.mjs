@@ -81,8 +81,47 @@ function isInsideRepository(candidatePath) {
     (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
 }
 
+async function createPrivateOutputDirectory(directoryPath) {
+  const resolved = path.resolve(directoryPath);
+  let cursor = resolved;
+  const missingSegments = [];
+
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const missingInOrder = missingSegments.slice().reverse();
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingInOrder);
+      if (isInsideRepository(physicalCandidate)) {
+        throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
+      }
+
+      let createCursor = cursor;
+      for (const segment of missingInOrder) {
+        createCursor = path.join(createCursor, segment);
+        try {
+          await mkdir(createCursor, { mode: 0o700 });
+        } catch (error) {
+          if (error?.code !== "EEXIST") throw error;
+        }
+      }
+
+      const physicalDirectory = await realpath(resolved);
+      if (isInsideRepository(physicalDirectory)) {
+        throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
 async function atomicWrite(targetPath, content, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await createPrivateOutputDirectory(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El manifiesto ya existe; use --overwrite solo para reemplazarlo expresamente.");
@@ -106,11 +145,7 @@ export async function createCommonVoiceBatchManifest(options, dependencies = {})
   if (isInsideRepository(options.outputPath)) {
     throw new TypeError("El manifiesto contiene rutas locales y debe guardarse fuera del repositorio.");
   }
-  await mkdir(path.dirname(options.outputPath), { recursive: true });
-  const physicalOutputDirectory = await realpath(path.dirname(options.outputPath));
-  if (isInsideRepository(physicalOutputDirectory)) {
-    throw new TypeError("La ruta física de salida del manifiesto apunta al repositorio; elige un directorio privado externo.");
-  }
+  await createPrivateOutputDirectory(path.dirname(options.outputPath));
   const catalogPath = path.resolve(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH);
   const catalog = dependencies.catalog ??
     JSON.parse(await readFile(catalogPath, "utf8"));

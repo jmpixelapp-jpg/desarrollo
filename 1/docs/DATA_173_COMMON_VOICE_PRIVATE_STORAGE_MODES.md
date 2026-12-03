@@ -47,3 +47,7 @@ La integración [#47054522367](https://github.com/jmpixelapp-jpg/desarrollo/acti
 ## Extensión al generador del manifiesto local — 2026-12-03
 
 El manifiesto local Common Voice (que contiene rutas de TSV privados) ahora se crea con directorio nuevo `0700` y archivo temporal/final `0600` en POSIX. La escritura mantiene creación exclusiva y rename atómico. No se ejecuta chmod sobre directorios existentes. En Windows se depende de ACL heredadas de la carpeta privada; esto queda documentado y no se afirma que los bits POSIX equivalgan a ACL.
+
+
+### Comprobación de permisos por nivel
+La preparación del directorio del manifiesto ya no utiliza una creación recursiva única (cuyo modo no se aplica necesariamente igual a todos los niveles). Recorre los componentes ausentes y crea cada uno por separado con `0700`; el archivo temporal/final se mantiene en `0600`. Los directorios preexistentes conservan sus permisos y ACL.

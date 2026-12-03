@@ -175,3 +175,7 @@ CI Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/acti
 ## Permisos del manifiesto de entrada — 2026-12-03
 
 El generador crea cada directorio nuevo del manifiesto con modo POSIX `0700` y escribe el manifiesto/temporal con modo `0600`. No cambia los permisos de directorios preexistentes. En Windows, los bits POSIX no representan las ACL completas: el archivo hereda las ACL de su carpeta, que el propietario debe mantener limitada a su usuario. La prueba verifica estos modos en POSIX y se omite explícitamente en Windows.
+
+
+### Refinamiento de creación de directorios
+La creación privada se hace ahora nivel a nivel: cada componente nuevo recibe `0700`; los componentes que ya existían no se chmod-ean. Antes de crear se resuelve el ancestro físico y se rechaza una ruta que vaya a terminar dentro del repositorio; después se vuelve a comprobar el destino físico. La prueba cubre ambos niveles anidados y conserva exactamente el modo de una carpeta preexistente.

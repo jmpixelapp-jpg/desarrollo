@@ -154,8 +154,23 @@ test("crea el directorio del manifiesto con modo 0700 y el archivo con modo 0600
       parseTemplateOptions(["--output=" + outputPath, "--languages=ta,ur"]),
       { catalogPath: CATALOG_PATH }
     );
-    assert.equal((await stat(privateDirectory)).mode & 0o777, 0o700);
+    assert.equal((await stat(path.dirname(privateDirectory))).mode & 0o777, 0o700,
+      "primer directorio nuevo también debe quedar privado");
+    assert.equal((await stat(privateDirectory)).mode & 0o777, 0o700,
+      "directorio de salida más profundo debe quedar privado");
     assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
+
+    const preexistingDirectory = path.join(root, "preexisting");
+    await mkdir(preexistingDirectory, { mode: 0o755 });
+    const existingMode = (await stat(preexistingDirectory)).mode & 0o777;
+    const existingOutput = path.join(preexistingDirectory, "existing-manifest.json");
+    await createCommonVoiceBatchManifest(
+      parseTemplateOptions(["--output=" + existingOutput, "--languages=ta"]),
+      { catalogPath: CATALOG_PATH }
+    );
+    assert.equal((await stat(preexistingDirectory)).mode & 0o777, existingMode,
+      "no se deben cambiar permisos de directorios preexistentes");
+    assert.equal((await stat(existingOutput)).mode & 0o777, 0o600);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

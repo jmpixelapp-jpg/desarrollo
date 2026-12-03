@@ -1975,3 +1975,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron dos regresiones de integración al intérprete: decimal dentro de una oración y cierre de comillas antes de la oración siguiente. La prueba previa cubre salto de línea.
 - Se verificó por lectura de código que `src/index.ts` ya exporta tanto el segmentador compartido como el intérprete; no se duplicaron exports.
 - No se ejecutó build ni tests en este entorno: los resultados de CI del HEAD no están disponibles. El cierre técnico de esta tanda requiere ejecutar `npm test` en `3/` y revisar fallos antes de marcarla como validada.
+## 2026-12-03 — indexación por oración para composición de proposiciones
+
+- Se eliminó el filtrado repetido de todos los candidatos predicativos y modales por cada unidad ortográfica. Antes, la composición podía escanear repetidamente los mismos arrays a medida que crecía el documento.
+- Los candidatos, modalidades y negaciones soportadas se agrupan una vez por clave exacta de offsets de oración; la composición consulta esos índices por unidad. Se conserva el orden textual y no se cambia la regla de selección ni la abstención ante ambigüedad.
+- Se añadió una regresión de documento largo con 1.200 oraciones y comprobaciones de cardinalidad, orden y offsets de la última proposición.
+- Es una optimización de agrupación e integración; no constituye una medición de rendimiento ni una prueba ejecutada. La ejecución de `npm test` y CI sigue pendiente.

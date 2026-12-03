@@ -327,7 +327,7 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
     if (!isLetterMarkOrDot(next)) break;
     end += next.length;
   }
-  const token = text.slice(start, end).replace(/\\.+$/u, "").toLowerCase();
+  const token = text.slice(start, end).replace(/\.+$/u, "").toLowerCase();
   return selected.abbreviations.includes(token) ? token : null;
 }
 function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {

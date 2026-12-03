@@ -5,7 +5,7 @@ El último trabajo de adquisición dentro de `2/` es DATA-88. Sobre los **1.940 
 - Código: `src/source-text-units.ts`, versión **0.6.5**.
 - Regresiones: reconocimiento de los cinco candidatos, offsets UTF-16 y superficie literal; conservación de un tramo desconocido; prueba adicional por el handler DAG `source-surface-acquisition`.
 - Ficha: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
-- **CI y medición integral posteriores al cambio: pendientes.** El baseline anterior DATA-87 para tailandés era 6.177/7.533 grafemas no reconocidos y 622 tramos; no afirmar reducción hasta que el preparador mida el mismo corpus tras DATA-88.
+- CI confirmada en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`: Área 2→3 [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089) y cross-area [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success. Área 2 1.064/1.064; Área 3 2.243/2.243; integración 16/16. Corpus DATA-30: 1.940/1.940 completos, 0 parciales. En `th`, grafemas desconocidos 6.177→5.753 (−424; 819,99→763,71/1.000), tramos 622→664; global 24.622→24.198 desconocidos. Las tres regresiones DATA-88 pasan. No se cambia ningún gate ni se abre interpretación.
 - Este cambio no eleva ni modifica RUNTIME-30, G-DATA-30, G-EXTRACT-30 ni gold. Los textos siguen siendo originales asistidos por IA, no humanos/no gold. No iniciar interpretación.
 
 ---

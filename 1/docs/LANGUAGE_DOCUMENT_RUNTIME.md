@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.5.0
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.0
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -16,15 +16,15 @@ Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cu
 
 ## Flujo ejecutado
 
-1. Valida identidad del proyecto/documento/revisión, bytes, archivo, locale explícito y límites.
-2. Resuelve el tag mediante el catálogo del proyecto; no acepta `und`, `mul`, idiomas externos ni variantes no registradas.
+1. Valida identidad del proyecto/documento/revisión, bytes, archivo, locale predeterminado explícito, overrides por bloque y límites.
+2. Resuelve el locale predeterminado y cada override mediante el catálogo del proyecto; no acepta `und`, `mul`, idiomas externos ni variantes no registradas como declaraciones directas.
 3. Lee bytes con el lector estricto TXT/Markdown y construye el mapa byte↔UTF-16. No corrige bytes ni sustituye caracteres inválidos.
 4. Segmenta la estructura documental (párrafos, encabezados, listas, bloques y separadores).
 5. Construye el modelo canónico con texto fuente inmutable, orden de lectura, integridad y rangos.
-6. Perfila escritura, señales de dirección y controles bidi por bloque terminal.
+6. Perfila escritura, señales de dirección y controles bidi por bloque terminal con el locale declarado para ese bloque.
 7. Recopila por separado indicios léxicos y de escritura entre los 30 idiomas para cada bloque terminal. Es evidencia revisable; no asigna un idioma ni cambia el locale declarado.
-8. Ejecuta segmentación de grafema, palabra y oración en el documento canónico; para palabra/oración pasa el locale explícito a cada bloque y conserva los offsets UTF-16 absolutos.
-9. Devuelve las tres segmentaciones, perfiles de escritura/puntuación, indicios multilingües por bloque, reconstrucción, advertencias y límites.
+8. Ejecuta segmentación de grafema, palabra y oración; en documentos mixtos entrega franjas completas por bloque al segmentador canónico y conserva los offsets UTF-16 absolutos.
+9. Devuelve las tres segmentaciones, perfiles de escritura/puntuación, mapa de locales por bloque, indicios multilingües, reconstrucción, advertencias y límites.
 
 ## Contrato de entrada
 
@@ -35,18 +35,23 @@ processLanguageDocument({
   revision: 1,
   fileName: "chapter.txt",
   bytes: new TextEncoder().encode("Texto del documento"),
-  languageTag: "es"
-  // approvedLexiconEntries: [ ... entradas nativas aprobadas de la variante exacta en cualquiera de los 30 idiomas ... ]
+  languageTag: "es",
+  // blockLanguageOverrides: [
+  //   { blockIndex: 1, languageTag: "ar" },
+  //   { blockIndex: 2, languageTag: "fr" }
+  // ],
+  // approvedLexiconEntries: [ ... entradas nativas aprobadas de las variantes declaradas ... ]
 });
 ```
 
-Se admiten `.txt`, `.md` y `.markdown`. `languageTag` debe ser uno de los 30 tags base o una variante incluida en el catálogo. La codificación puede declararse; de lo contrario, el lector aplica su contrato UTF-8/BOM y no adivina codificaciones heredadas.
+Se admiten `.txt`, `.md` y `.markdown`. `languageTag` declara el locale predeterminado para los bloques sin override. `blockLanguageOverrides` es opcional: cada elemento contiene un `blockIndex` entero, base cero, sobre los bloques terminales de texto en orden de lectura, y un `languageTag` catalogado. Los bloques no incluidos heredan el locale predeterminado. Índices inexistentes, tags no admitidos e índices repetidos se rechazan; no se infiere el idioma desde el texto. La codificación puede declararse; de lo contrario, el lector aplica su contrato UTF-8/BOM y no adivina codificaciones heredadas.
 
 ## Salida y puertas
 
 Un resultado `complete` contiene:
 - documento canónico y estado de reconstrucción exacta;
-- locale solicitado/canónico y base de idioma, marcado como declaración del llamador;
+- locale predeterminado solicitado/canónico y base de idioma, marcado como declaración del llamador;
+- `language.scope` (`single-locale` o `multiple-locales`) y `language.blockLanguages[]`, con el tag canónico y el rango UTF-16 absoluto de cada bloque terminal;
 - identidad del perfil runtime aplicado (profileId y versión), con indicador explícito de si la variante usa el perfil exacto base o hereda las políticas del idioma base;
 - perfil de escritura/dirección por bloque;
 - segmentación de grafemas, palabras y oraciones;
@@ -65,6 +70,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Grafemas | Motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR |
 | Palabras | Tokenizador propio por espacios en 27/30 bases; zh/ja/th usan léxico aprobado o ICU/CLDR del host; sin ambos, el motor conserva secuencias como other y devuelve partial; léxico revisado opcional en las 30 bases, con términos multisilábicos para vi |
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
+| Documento con varios idiomas | Overrides explícitos por bloque, perfiles/puntuación por locale y franjas lingüísticas completas para palabra/oración |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
 | Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
 | Indicios de idioma por bloque (léxico + escritura, 30 bases) | Implementados como candidatos no calibrados; siempre conservan `und` |

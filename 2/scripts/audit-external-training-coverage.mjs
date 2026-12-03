@@ -72,9 +72,13 @@ async function readTatoebaLanguageDistribution(path){
   fail("el recibo agregado Tatoeba no cumple el esquema CC0/provisional esperado.");
  return report;
 }
-function verifyTatoebaDistribution(report,receipt,coverage,expectedLanguages){
+function verifyTatoebaDistribution(report,receipt,source,coverage,expectedLanguages){
  const counts=report.acceptedSentencesByBaseLanguage;
  const keys=Object.keys(counts).sort();
+ if(report.datasetVersion!==receipt.datasetVersion||
+    report.workflowRunId!==receipt.workflowRunId||
+    report.license!==source.license)
+  fail("el recibo de distribución Tatoeba no coincide con versión, workflow y licencia del registro.");
  const allowed=new Set(expectedLanguages);
  if(keys.some(language=>!allowed.has(language))||
     keys.length!==receipt.acceptedLanguageCount||
@@ -177,7 +181,7 @@ function verifyTatoeba(source,expectedLanguages,distributionReport){
     !Number.isSafeInteger(receipt.workflowRunId)||receipt.workflowRunId<1||
     receipt.data30InventoryEffect!=="none")fail("el recibo Tatoeba carece de evidencia de importación verificable.");
  const coverage=partitionLanguageCoverage(receipt,expectedLanguages,"Tatoeba CC0");
- const distribution=verifyTatoebaDistribution(distributionReport,receipt,coverage,expectedLanguages);
+ const distribution=verifyTatoebaDistribution(distributionReport,receipt,source,coverage,expectedLanguages);
  return {
   datasetId:source.datasetId,datasetVersion:receipt.datasetVersion,
   license:source.license,acceptedDocuments:receipt.acceptedDocuments,

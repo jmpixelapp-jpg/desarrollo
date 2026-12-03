@@ -73,6 +73,30 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
   });
 });
 
+test("sin ICU, la puntuación CJK/Thai aislada no fuerza un falso estado partial", () => {
+  const samples = [
+    { languageTag: "zh-Hans", text: "。！？" },
+    { languageTag: "ja-JP", text: "、。！" },
+    { languageTag: "th-TH", text: "ฯๆ" }
+  ];
+  withIntlSegmenterOverride(undefined, () => {
+    for (const sample of samples) {
+      const result = segmentLanguageText(base({
+        blockId: sample.languageTag + "-punctuation",
+        text: sample.text,
+        languageTag: sample.languageTag,
+        granularity: "word"
+      }));
+      assert.equal(result.status, "complete", sample.languageTag + ": no unknown lexical run");
+      assert.equal(result.segmenter, "project-owned");
+      assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
+      assert.equal(result.segments.some(piece => piece.kind === "word" || piece.kind === "other"), false,
+        sample.languageTag + ": punctuation is not an unknown word");
+      assert.equal(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")), false);
+    }
+  });
+});
+
 test("tailandés se segmenta sin asumir separadores ASCII",()=>{
   const text="ภาษาไทยไม่มีช่องว่าง",r=segmentLanguageText(base({text,languageTag:"th-TH"}));
   assert.equal(r.status,"complete"); assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);

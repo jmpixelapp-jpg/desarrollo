@@ -63,3 +63,11 @@ test("rejects unsupported language and oversized documents",()=>{
  assert.throws(()=>scanMultilingualPronounReferenceCandidates(snap("und","Text.")),/30 idiomas/u);
  assert.throws(()=>scanMultilingualPronounReferenceCandidates(snap("es","x".repeat(2_000_001))),/2.000.000/u);
 });
+
+
+test("marks Korean pronoun+particle matches as context-dependent",()=>{
+ const report=scanMultilingualPronounReferenceCandidates(snap("ko","그녀가 돌아왔다."));
+ const item=report.candidates.find(candidate=>candidate.lexeme==="그녀");
+ assert.ok(item);
+ assert.equal(item.matchContext,"word-internal-context-required");
+});

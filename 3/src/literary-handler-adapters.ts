@@ -1539,18 +1539,6 @@ const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   return analyzeStyleMetrics(input);
 };
 
-/**
- * Registro parcial explícito: solo conecta auditorías que ya tienen un
- * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
- * ausentes y el dispatcher las rechaza sin fallback.
- */
-export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandlerRegistry {
-  return Object.freeze({
-    "text-quality": textQualityHandler,
-    "style-metrics": styleMetricsHandler,
-    "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
-    "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
-
 const characterMotivationAuditHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
@@ -1636,6 +1624,18 @@ const characterDevelopmentAuditHandler: LiteraryOperationHandler = (request, con
     ]
   } : data;
 };
+
+/**
+ * Registro parcial explícito: solo conecta auditorías que ya tienen un
+ * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
+ * ausentes y el dispatcher las rechaza sin fallback.
+ */
+export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandlerRegistry {
+  return Object.freeze({
+    "text-quality": textQualityHandler,
+    "style-metrics": styleMetricsHandler,
+    "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
+    "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
 
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
     "character-motivation-audit": characterMotivationAuditHandler,

@@ -68,6 +68,11 @@ export async function auditCommonVoiceCorpus(options = {}) {
 
   const { tatoeba } = await loadSourceRegistry();
   const registeredLanguages = new Set(tatoeba.languageCodes.map((item) => item.base));
+  const officialCatalog = JSON.parse(await readFile(
+    path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json"),
+    "utf8"
+  ));
+  const officialPackages = new Map((officialCatalog.packages ?? []).map((item) => [item.languageBase, item]));
   const seenTextHashes = new Set();
   const recordsByLanguage = new Map();
   const summaries = [];
@@ -90,7 +95,9 @@ export async function auditCommonVoiceCorpus(options = {}) {
         summary?.sourceRelease !== "27.0" ||
         (summary?.sourceDatasetId !== undefined &&
           (!/^[a-z0-9]{25}$/u.test(summary.sourceDatasetId) ||
-           summary.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + summary.sourceDatasetId)) ||
+           summary.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + summary.sourceDatasetId ||
+           officialPackages.get(base)?.datasetId !== summary.sourceDatasetId ||
+           officialPackages.get(base)?.locale !== summary.sourceLocale)) ||
         summary?.license !== "CC0-1.0" ||
         summary?.licenseUrl !== LICENSE_URL ||
         summary?.purpose !== "model-training-only" ||

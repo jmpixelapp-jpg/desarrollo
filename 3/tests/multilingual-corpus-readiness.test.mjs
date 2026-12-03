@@ -767,3 +767,14 @@ test("rejects malformed or duplicated gold reviewer references in corpus evidenc
     assert.ok(spanish.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"));
   }
 });
+
+test("rejects non-string digest values without throwing regex coercion errors", () => {
+  for (const digest of [Symbol("digest"), 42, null, {}]) {
+    const report = assessMultilingualCorpusReadiness({
+      records: [record("es", 0, { sourceSha256: digest })]
+    });
+    const spanish = report.languages.find(item => item.language === "es");
+    assert.ok(spanish.rejectedRecords[0].reasons.includes("source-sha256-invalid"));
+  }
+});
+

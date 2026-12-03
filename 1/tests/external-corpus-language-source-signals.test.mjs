@@ -21,19 +21,25 @@ test("la matriz de evidencia externa contiene exactamente los 30 idiomas objetiv
   assert.deepEqual(matrixCodes, targetCodes);
 });
 
-test("la matriz separa muestras temporales Tatoeba por licencia y conserva la brecha fas", async () => {
+test("la nueva muestra temporal de Tatoeba cubre 30/30 con licencias auditadas y sin persistencia", async () => {
   const matrix = await loadJson(matrixUrl);
   const sampled = matrix.languages.filter((item) => item.tatoeba.sampleRecords === 1);
   const cc0 = sampled.filter((item) => item.tatoeba.license === "CC0 1.0");
   const by = sampled.filter((item) => item.tatoeba.license === "CC BY 2.0 FR");
   const persian = matrix.languages.find((item) => item.languageBase === "fa");
 
-  assert.equal(sampled.length, 29);
+  assert.equal(matrix.evidence.tatoeba.workflowRun, "47001114883");
+  assert.equal(matrix.evidence.tatoeba.sampleLimitPerLanguage, 1);
+  assert.equal(matrix.evidence.tatoeba.languagesWithSamples, 30);
+  assert.deepEqual(matrix.evidence.tatoeba.languagesWithoutRecords, []);
+  assert.equal(sampled.length, 30);
   assert.equal(cc0.length, 20);
-  assert.equal(by.length, 9);
-  assert.equal(persian.tatoeba.sampleRecords, 0);
-  assert.match(persian.tatoeba.acquisitionNote, /HTTP 400/u);
-  assert.equal(matrix.evidence.tatoeba.auditStatus, "pass-with-coverage-gaps");
+  assert.equal(by.length, 10);
+  assert.equal(persian.tatoeba.sampleRecords, 1);
+  assert.equal(persian.tatoeba.sourceLanguageCode, "pes");
+  assert.equal(persian.tatoeba.license, "CC BY 2.0 FR");
+  assert.equal(matrix.evidence.tatoeba.acquisitionErrorCount, 0);
+  assert.equal(matrix.evidence.tatoeba.auditStatus, "pass");
   assert.equal(matrix.evidence.tatoeba.auditIssueCount, 0);
   assert.equal(matrix.evidence.tatoeba.retention, "runner-temp-only");
   assert.equal(sampled.every((item) => item.tatoeba.persisted === false), true);

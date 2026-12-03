@@ -91,3 +91,12 @@ El siguiente paso de entrenamiento requiere definir e implementar ese circuito d
 6. Ausencia del texto original en el informe de auditoría.
 
 La suite completa de Área 1 y su workflow independiente deben aprobarse antes de considerar aceptada la integración técnica.
+
+
+## 9. Revalidación de disponibilidad — DATA-129 (2026-12-02)
+
+El workflow [#47001114883](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001114883) consultó una muestra por cada idioma objetivo, utilizando CC0 1.0 y CC BY 2.0 FR. Resultado: **30/30 idiomas, 30 registros temporales, cero errores, auditoría `pass` y cero incidencias**. La distribución fue 20 registros CC0 y 10 CC BY; persa (`fa`) llegó por el código individual `pes` con licencia CC BY 2.0 FR.
+
+La corrección mantiene la distinción entre el código macro ISO `fas` del objetivo y el código individual Tatoeba `pes` para Persian/Western Farsi. No atribuye automáticamente cobertura de Dari ni de todas las variedades persas. La prueba automatizada ejecuta la misma función de selección de código que usa el importador.
+
+El lote fue **temporal y de una muestra por idioma**: no se publicó en Git, no se subió como artefacto y no persistió tras el runner. No constituye corpus suficiente, revisión humana ni entrenamiento ejecutado. El siguiente ensayo acotado `[live-tatoeba-e2e]` comprobará hasta 100 registros por idioma a través de adquisición → auditoría → manifiesto → lector streaming, sin entrenar el modelo.

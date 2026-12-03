@@ -5,20 +5,23 @@
   "signalDefinition": "At least one temporary Tatoeba record or one exact Common Voice metadata package or a separately tagged regional candidate. This is availability evidence only, not persistent acquisition or model readiness.",
   "evidence": {
     "tatoeba": {
-      "workflowRun": "46880416161",
+      "workflowRun": "47001114883",
       "targetLanguages": 30,
-      "records": 29,
-      "languagesWithSamples": 29,
+      "records": 30,
+      "languagesWithSamples": 30,
       "licenses": {
         "CC0 1.0": 20,
-        "CC BY 2.0 FR": 9
+        "CC BY 2.0 FR": 10
       },
-      "languagesWithoutRecords": [
-        "fa"
-      ],
-      "auditStatus": "pass-with-coverage-gaps",
+      "languagesWithoutRecords": [],
+      "auditStatus": "pass",
       "auditIssueCount": 0,
-      "retention": "runner-temp-only"
+      "retention": "runner-temp-only",
+      "acquisitionErrorCount": 0,
+      "sampleLimitPerLanguage": 1,
+      "sourceLanguageCodeOverrides": {
+        "fa": "pes"
+      }
     },
     "commonVoice": {
       "workflowRun": "46880906879",
@@ -36,7 +39,7 @@
     }
   },
   "aggregates": {
-    "tatoebaLanguagesWithSamples": 29,
+    "tatoebaLanguagesWithSamples": 30,
     "commonVoiceExactBaseLocales": 27,
     "commonVoiceRegionalCandidates": 4,
     "combinedLanguagesWithSignal": 30,
@@ -57,7 +60,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ara"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -78,7 +82,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ben"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -99,7 +104,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ces"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -120,7 +126,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "dan"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -141,7 +148,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "deu"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -162,7 +170,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ell"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -183,7 +192,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "eng"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -204,7 +214,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "spa"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -221,11 +232,12 @@
       "language": "Persian",
       "iso639_3": "fas",
       "tatoeba": {
-        "sampleRecords": 0,
-        "sampleStatus": "no-record-returned",
-        "license": null,
+        "sampleRecords": 1,
+        "sampleStatus": "temporary-sample-audited",
+        "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": "HTTP 400 for source code fas with both permitted license queries; mapping review required."
+        "acquisitionNote": null,
+        "sourceLanguageCode": "pes"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -246,7 +258,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "fra"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -267,7 +280,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "heb"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -288,7 +302,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "hin"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -309,7 +324,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ind"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -330,7 +346,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ita"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -351,7 +368,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "jpn"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -372,7 +390,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "kor"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -393,7 +412,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "nld"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -414,7 +434,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "nob"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,
@@ -435,7 +456,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "pol"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -456,7 +478,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "por"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -477,7 +500,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ron"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -498,7 +522,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "rus"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -519,7 +544,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "swe"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,
@@ -546,7 +572,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "tam"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -567,7 +594,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "tha"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -588,7 +616,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "tur"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -609,7 +638,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "ukr"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -630,7 +660,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "urd"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -651,7 +682,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC BY 2.0 FR",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "vie"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -672,7 +704,8 @@
         "sampleStatus": "temporary-sample-audited",
         "license": "CC0 1.0",
         "persisted": false,
-        "acquisitionNote": null
+        "acquisitionNote": null,
+        "sourceLanguageCode": "cmn"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,

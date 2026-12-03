@@ -6,29 +6,31 @@
 
 | Evidencia | Resultado | Qué significa |
 |---|---:|---|
-| Tatoeba, adquisición temporal real, límite de 1 registro por idioma | 29 de 30 idiomas con una muestra | 29 frases recibidas en el runner temporal; no es corpus completo ni entrenamiento |
+| Tatoeba, muestra temporal real, límite de 1 registro por idioma | **30 de 30 idiomas** | 30 frases recibidas y auditadas en el runner temporal; no es corpus completo ni entrenamiento |
 | Common Voice Scripted Speech 27.0 | 27 de 30 locales base exactos | 410 entradas públicas examinadas; son fichas de metadatos, no descargas |
 | Common Voice, variantes regionales | 4 (`sv-SE`, `zh-CN`, `zh-HK`, `zh-TW`) | Candidatos separados; no se suman a las coincidencias base exactas |
-| Señal positiva combinada | 30 de 30 idiomas objetivo | Unión de 29 muestras Tatoeba y 27 fichas Common Voice exactas; cada idioma tiene al menos una señal de fuente en esta revisión |
+| Señal positiva combinada | **30 de 30 idiomas objetivo** | Tatoeba ya tiene una muestra por idioma; Common Voice añade metadatos para 27 locales base exactos |
 | Common Voice descargado / importado | 0 / 0 | El catálogo se consultó sin descargar archivos |
 | Entrenamiento de modelo ejecutado | 0 | Se preparan y verifican datos; todavía no se han entrenado parámetros |
 
-**Importante:** 30/30 significa señal de disponibilidad entre dos fuentes, no 30 corpus completos, ni cobertura equilibrada, ni datos persistidos listos para entrenar. En particular, Tatoeba aportó una muestra de una frase por idioma respondido y el resultado de Common Voice es solo metadatos.
+**Importante:** 30/30 en Tatoeba significa exactamente una muestra aceptada por idioma en esta prueba. No significa 30 corpus completos, equilibrados, persistidos ni revisados por hablantes nativos. Los contadores de descarga, importación y entrenamiento siguen separados.
 
-## Resultado real de Tatoeba
+## Resultado real de Tatoeba — revalidación DATA-129
 
-El workflow de GitHub Actions consultó los 30 idiomas con `--max-per-language=1` y las licencias admitidas CC0 1.0 y CC BY 2.0 FR. Obtuvo **29 registros temporales en 29 idiomas**. El único idioma sin registro fue `fa` (persa).
+El workflow de GitHub Actions [#47001114883](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001114883) consultó los 30 idiomas con `--max-per-language=1` y las licencias admitidas CC0 1.0 y CC BY 2.0 FR. Obtuvo **30 registros temporales en 30 idiomas**, sin errores de adquisición.
 
 Distribución de licencias:
 
-- CC0 1.0: 20 muestras.
-- CC BY 2.0 FR: 9 muestras. La adquisición conserva los campos de colaborador y atribución exigidos por esta licencia.
+- CC0 1.0: **20 muestras**.
+- CC BY 2.0 FR: **10 muestras**. La adquisición conserva los campos de colaborador y atribución exigidos por esta licencia.
 
-En ambos casos, Tatoeba devolvió HTTP 400 al consultar `fa` con el código `fas`: un error por cada licencia. No convertir automáticamente `fas` a `pes` ni `prs`; primero debe decidirse qué variedad persa representa el objetivo del proyecto.
+La muestra de persa (`fa`) se consultó con el código individual de Tatoeba `pes` (Persian/Western Farsi), no con `fas`, que es el código macro ISO del registro del proyecto. En esta ejecución `fa` aportó una muestra con licencia CC BY 2.0 FR. La correspondencia `fa → pes` es específica de Persian/Farsi occidental; no debe presentarse como cobertura automática de Dari u otras variedades persas. El catálogo oficial de Tatoeba lista `pes` como Persian ([estadística por idioma](https://tatoeba.org/en/stats/sentences_by_language)); su guía de incorporación exige códigos ISO de idiomas individuales ([requisitos de idioma](https://en.wiki.tatoeba.org/articles/show/new-language-request)).
 
-La auditoría de las 29 muestras temporales devolvió `pass-with-coverage-gaps` y **0 problemas de integridad**. Esto confirma que los registros recibidos superaron comprobaciones estructurales, de licencia, procedencia e integridad; no confirma revisión humana, calidad nativa, representatividad ni suficiencia estadística.
+El workflow anterior [#46880416161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46880416161) utilizó el código macro `fas` y obtuvo HTTP 400 para las dos consultas. DATA-129 corrigió el selector de código del importador para que use el campo `tatoebaCode` cuando está declarado y añadió una regresión que comprueba la función de producción, no una copia de la expresión.
 
-**Retención:** los 29 registros y manifiestos existieron solo en almacenamiento temporal del runner. El workflow registró `storedInRepository: false`, `uploadedAsArtifact: false` y `runnerTempOnly: true`. No se subió texto de Tatoeba a Git y no quedó persistido tras terminar el runner.
+La auditoría de la muestra actual devolvió `pass` y **0 problemas de integridad**. Esto comprueba estructura, licencia, procedencia, atribución e integridad de los 30 registros; no confirma revisión humana, calidad nativa, representatividad ni suficiencia estadística.
+
+**Retención:** los 30 registros y manifiestos existieron solo en almacenamiento temporal del runner. El workflow registró `storedInRepository: false`, `uploadedAsArtifact: false` y `runnerTempOnly: true`. No se subió texto de Tatoeba a Git y el runner eliminó su almacenamiento temporal al finalizar.
 
 ## Resultado real de Common Voice Scripted Speech 27.0
 
@@ -42,16 +44,15 @@ También encontró cuatro variantes regionales que se conservan por separado: `s
 
 ## Cobertura combinada de los 30 objetivos
 
-La muestra Tatoeba cubre 29 idiomas y le falta `fa`. La lista de 27 paquetes Common Voice exactos sí incluye `fa`. Por tanto, la unión entre ambas fuentes ofrece al menos una señal positiva para los **30/30 idiomas objetivo** en este corte. Esta unión no eleva los contadores de descargas, importación o entrenamiento y no valida las variantes regionales.
+Tatoeba aportó una muestra de licencia admitida en **30/30 idiomas** en esta revalidación. Common Voice añade 27 coincidencias exactas de locale base y cuatro candidatos regionales mantenidos separados. Esto es evidencia de disponibilidad de al menos un registro Tatoeba por idioma en este corte, no un corpus suficiente ni persistido. No eleva los contadores de descargas, importación o entrenamiento, y no valida las variantes regionales.
 
 ## Siguiente trabajo prioritario
 
-1. Resolver la correspondencia de `fa` y los HTTP 400 de `fas` sin asumir que `pes` o `prs` son equivalentes.
-2. Ejecutar la prueba end-to-end acotada en CI (`[live-tatoeba-e2e]`): hasta 100 registros por idioma en almacenamiento temporal, auditoría, manifiesto privado y lectura streaming verificada; no publicar corpus ni entrenar el modelo.
-3. Descargar Common Voice únicamente desde una cuenta autorizada y en almacenamiento privado; verificar cada TSV, hash, release, tarea, locale y licencia antes de importar.
-4. Decidir explícitamente si se admiten las variantes `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`, conservando su etiqueta regional.
-5. Ejecutar `prepare-external-training-manifest.mjs` y `read-external-training-manifest.mjs` sobre datos privados reales para verificar la unión adquisición → auditoría → manifiesto → lectura en streaming. Esto todavía no entrena un modelo.
-6. Mantener HPLT v2 y MaCoCu-Genre bloqueados hasta revisar derechos del texto subyacente por documento; una licencia CC0 del empaquetado no autoriza automáticamente cada texto web.
+1. Ejecutar la prueba end-to-end acotada en CI (`[live-tatoeba-e2e]`): hasta 100 registros por idioma en almacenamiento temporal, auditoría, manifiesto privado y lectura streaming verificada; no publicar corpus ni entrenar el modelo.
+2. Descargar Common Voice únicamente desde una cuenta autorizada y en almacenamiento privado; verificar cada TSV, hash, release, tarea, locale y licencia antes de importar.
+3. Decidir explícitamente si se admiten las variantes `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`, conservando su etiqueta regional.
+4. Implementar y probar el circuito de entrenamiento propio una vez que exista una cantidad suficiente de datos auditados. La adquisición y el lector actuales no entrenan parámetros.
+5. Mantener HPLT v2 y MaCoCu-Genre bloqueados hasta revisar derechos del texto subyacente por documento; una licencia CC0 del empaquetado no autoriza automáticamente cada texto web.
 
 ## Reglas de conteo
 

@@ -17,6 +17,7 @@ test("runs one integrated pass directly from a complete Spanish text", () => {
   assert.ok(report.counts.connectiveCandidates > 0);
   assert.equal(report.dialogues.candidates.length, 1);
   assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "No puede volver porque llueve");
+  assert.ok(report.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
   assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“No puede volver porque llueve”");
 });
 

@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.13.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.14.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -66,7 +66,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -79,13 +79,13 @@ const MODAL:Readonly<Record<InterpreterLanguage,Readonly<Record<string,readonly 
  en:Object.freeze({can:["possibility","permission"] as const,could:["possibility"] as const,may:["possibility","permission"] as const,might:["possibility"] as const,must:["obligation","epistemic-inference"] as const,should:["obligation"] as const}),
  es:Object.freeze({puede:["possibility","permission"] as const,pueden:["possibility","permission"] as const,debe:["obligation","epistemic-inference"] as const,deben:["obligation","epistemic-inference"] as const}),
  pt:Object.freeze({pode:["possibility","permission"] as const,podem:["possibility","permission"] as const,podia:["possibility","permission"] as const,podiam:["possibility","permission"] as const,poderia:["possibility","permission"] as const,poderiam:["possibility","permission"] as const,poderá:["possibility","permission"] as const,poderão:["possibility","permission"] as const,deve:["obligation","epistemic-inference"] as const,devem:["obligation","epistemic-inference"] as const,devia:["obligation","epistemic-inference"] as const,deviam:["obligation","epistemic-inference"] as const,deveria:["obligation","epistemic-inference"] as const,deveriam:["obligation","epistemic-inference"] as const,deverá:["obligation","epistemic-inference"] as const,deverão:["obligation","epistemic-inference"] as const}),
- fr:Object.freeze({})
+ fr:Object.freeze({peut:["possibility","permission"] as const,peuvent:["possibility","permission"] as const,pouvait:["possibility","permission"] as const,pouvaient:["possibility","permission"] as const,pourrait:["possibility","permission"] as const,pourraient:["possibility","permission"] as const,doit:["obligation","epistemic-inference"] as const,doivent:["obligation","epistemic-inference"] as const,devait:["obligation","epistemic-inference"] as const,devaient:["obligation","epistemic-inference"] as const,devrait:["obligation","epistemic-inference"] as const,devraient:["obligation","epistemic-inference"] as const})
 });
 const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["be","have","do","go","come","see","say","appear","work","write","read","like","want","need","know","feel","live","open","wait","arrive","help","leave","make","speak","ask","give","take","think","sleep","eat","play","call","answer","walk","run","stay","move","try"]),
  es:new Set(["venir","trabajar","leer","salir","llegar","escribir","comer","dormir","hacer","ir","ver","hablar"]),
  pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"]),
- fr:new Set([])
+ fr:new Set(["être","avoir","aller","venir","faire","parler","travailler","arriver","partir","rester","lire","écrire","manger","dormir","prendre","répondre","écouter","finir","choisir","comprendre"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
@@ -158,7 +158,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
      ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
      explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo enumerado, inmediato o separado por una única pista negativa admitida. La fuerza exacta permanece sin resolver.",
-     limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
+     limitations:Object.freeze(["La regla reconoce auxiliares modales enumerados en inglés, español, portugués y francés seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
       "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
       "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
    }
@@ -249,7 +249,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a un inventario verbal finito inicial y a la negación ne...pas.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene la regla ne...pas descrita."])});

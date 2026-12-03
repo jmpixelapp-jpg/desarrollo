@@ -1,18 +1,36 @@
-# DATA-105 — lote de historia oral y frentes de adquisición paralelos (3 de diciembre de 2026)
-## Actualización tras CI inicial DATA-105 (3 de diciembre de 2026)
+# DATA-105 — adquisición medida y frentes paralelos (3 de diciembre de 2026)
 
-- El test dedicado de DATA-105 ha pasado: 97/97 completos, 0 parciales, 0 mismatch; deduplicados frente a 2.862 escritos previos.
-- Señales: 55.740 codepoints, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568).
-- Minería CJK test DATA-105: 412 documentos (zh 282, ja 65, th 65), sin auto-inserción.
-- Primer CI general identificó una aserción antigua que fijaba CJK en 399. La expectativa del test se actualizó a 412; después pasaron las suites 1.110/1.110 Área 2, 2.303/2.303 Área 3 y 16/16 integración 2→3, además del workflow transversal 1→2→3. El último commit documental está en rerun.
+## Resultado verificable
 
+- 97 escritos originales separados: 30 tags base + 67 regionales; tres párrafos por escrito.
+- El preparador ejecutó `acquireSourceText` en 97/97; 0 parciales, 0 discrepancias de script/escritura y 0 de dirección.
+- Deduplicación exacta frente a 2.862 documentos anteriores; 97 IDs de documento, 97 IDs de fuente y 97 textos únicos.
+- Señales: 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568).
+- Minería CJK: 412 documentos (zh 282, ja 65, th 65); holdout por documento y sin inserción automática.
 
-- **Datos creados:** 97 relatos originales de tres párrafos, uno por tag (30 base + 67 regionales), almacenados en `data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl`.
-- **Código creado:** `scripts/prepare-original-oral-history-supplement-97.mjs`; comando `npm --prefix 2 run prepare:original-oral-history-supplement-97`; test `tests/original-oral-history-supplement-97.test.mjs`.
-- **Controles implementados:** catálogo 30/97 exacto, procedencia, tres párrafos, IDs/textos únicos, deduplicación contra DATA-30 y DATA-92–DATA-104, adquisición completa con `acquireSourceText`, métricas por idioma/tag y privacidad agregada.
-- **Minería CJK:** `mine-cjk-residual-candidates.mjs` incorpora DATA-105. Test espera 412 documentos (zh 282, ja 65, th 65), holdout por documento y ninguna inserción automática. Resultado pendiente de CI.
-- **Common Voice:** la integración de directorio ya existe; falta recibir/descargar los `validated.tsv` oficiales y correr intake real en Área 2. No simular ni importar datos de otras áreas.
-- **Estado actual:** implementación y documentación en rama `area2/data105-original-oral-history-97`; validación CI pendiente. No marcar 30/30, 97/97 adquirido ni fase concluida hasta confirmar cada test y sus logs.
+## Historial de CI — estado sin ambigüedades
+
+- #47051966096: **failure global** en la suite de Área 2; la expectativa histórica de 399 documentos CJK quedó obsoleta al incorporarse DATA-105.
+- #47052287520: **success**, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 2→3 16/16.
+- #47052287547: **success**, integración transversal.
+- #47052547768 y #47052547685: **success**, confirmación posterior del commit DATA-105.
+- #47057301468: **success** en la integración de main sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`; este resultado no se extiende automáticamente a commits posteriores.
+
+## Frentes simultáneos y sus límites
+
+- **Adquisición original:** DATA-105 ya está medido. Continuar con nuevos lotes solo cuando sumen textos reales en los idiomas/tags y no dupliquen los abiertos.
+- **CJK:** mantener 2.274 grafemas no resueltos como deuda explícita; evaluar candidatos con train/holdout documental y revisión manual.
+- **Common Voice v27:** catálogo preflight de 27/30 idiomas y 29 locales; aún 0 paquetes/archivos/frases/modelos importados. La descarga de los paquetes oficiales sigue siendo bloqueo.
+- **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; uso privado de entrenamiento, separado de DATA-30 y del producto.
+
+## Procedencia
+
+Todo escrito DATA-105 es original del proyecto asistido por IA: no humano certificado, no gold y no dialecto revisado por hablantes nativos. La adquisición completa solo valida el procesamiento técnico; no demuestra comprensión semántica. No elevar gates ni comenzar una nueva fase de interpretación por este resultado.
+
+Comando: `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+Ficha: `docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md`.
+ 
+---
 
 # Prioridad operativa — DATA-30, DATA-103 y DATA-104 (3 de diciembre de 2026)
 

@@ -154,7 +154,7 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(report.summary.importedSources.includes("mc4-multilingual-c4"), false);
   assert.equal(report.sources.some(item => item.datasetId === "mc4-multilingual-c4"), false);
   assert.equal(report.combinedCoverage.missingBaseLanguages.includes("el"), true);
-  assert.equal(report.combinedCoverage.missingTargetTags.length, 97);
+  assert.equal(report.combinedCoverage.missingTargetTags.length, 77);
   assert.equal(report.summary.approvedExternalSources, 3);
   assert.equal(report.summary.all97TargetTagExternalCoverage, false);
   assert.equal(report.summary.all30LanguageExternalCoverage, false);

@@ -59,6 +59,17 @@ La auditoría expone `balanced`, cantidad de controles, marcas, parejas y contad
 
 **Límite:** esta auditoría no implementa las reglas completas UAX #9, no calcula niveles bidi, no resuelve runs, no reordena texto y no certifica renderizado. No usarla para presentación visual ni normalización. Se mantiene `method=first-strong-script-heuristic` y su limitación original.
 
+#### Detección adicional de sobreescrituras — motor 0.2.0
+
+El perfil identifica de forma separada los controles `LRO` (U+202D) y `RLO` (U+202E), que fuerzan una sobreescritura direccional explícita:
+
+- `overrideControlCount`: cantidad total de LRO/RLO encontrados.
+- `overrideControls`: hasta 256 ubicaciones absolutas UTF-16, con el tipo de sobreescritura.
+- `omittedOverrideControls`: ubicaciones adicionales no retenidas para acotar la salida; el conteo total no se pierde.
+
+`balanced` sigue indicando únicamente si los embeddings/overrides e isolates tienen cierres estructurales. Un par LRO/RLO balanceado puede seguir siendo un riesgo de presentación o suplantación, por lo que los overrides se informan por separado y no convierten automáticamente `balanced` en falso. Esta señal no ejecuta UBA, no decide si el contenido es malicioso y no modifica el manuscrito.
+
+
 
 Cada letra de Arabic/Hebrew contribuye a RTL; las otras escrituras reconocidas contribuyen a LTR. Se informa:
 - \`flow\`: \`ltr\`, \`rtl\`, \`mixed\` o \`neutral\`;

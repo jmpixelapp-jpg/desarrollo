@@ -1,3 +1,15 @@
+## DATA-133 — 97 escritos originales de ecología urbana (3 de diciembre de 2026)
+
+- Lote creado en `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl`: 97 documentos, 30 idiomas base y 67 tags regionales, un texto por tag, tres párrafos, sin semilla común traducida.
+- Registro: `data/original-written-urban-ecology-explainers-97/registry.json`; IDs de documento/fuente y textos únicos; procedencia IA explícita, no humano/no gold/no terceros.
+- Preparador: `scripts/prepare-original-urban-ecology-explainers-97.mjs`; pruebas: `tests/original-urban-ecology-explainers-97.test.mjs`; comando: `npm run prepare:original-urban-ecology-explainers-97`.
+- El preparador deduplica frente a DATA-30 y DATA-92–107, ejecuta `acquireSourceText` en 97/97 y genera métricas por idioma/tag sin incluir texto fuente, superficies, IDs ni hashes individuales.
+- Integración CJK: 13 registros adicionales (9 zh, 2 ja, 2 th) quedan incluidos en el minero y auditor de residuos; total esperado 428 (zh 292, ja 68, th 68). Inserción automática al léxico desactivada; revisión manual pendiente.
+- Preflight de contenido: 97/97 tags únicos, 97 IDs de documento, 97 IDs de fuente, 97 textos únicos, 50.116 puntos de código, tres párrafos por texto. **CI y adquisición técnica pendientes al abrir esta sección.**
+- Ficha: `docs/DATA_133_ORIGINAL_URBAN_ECOLOGY_EXPLAINERS_97.md`. El lote no modifica DATA-30 principal, corpus externo, QA/gold, gates ni fase de interpretación.
+
+---
+
 ## DATA-130 — matriz de cobertura externa 30/97 integrada (3 de diciembre de 2026)
 
 - PR #205 fusionada en `main`, commit `8fc8ec35246570558665da8659be1ba37b9eb7c3`.

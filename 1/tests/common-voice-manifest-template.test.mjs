@@ -211,6 +211,17 @@ test("bloquea un manifiesto externo si el directorio de salida es un symlink a d
 test("valida argumentos, códigos repetidos y reemplazo explícito", async () => {
   assert.throws(() => parseTemplateOptions([]), /Se requiere --output/u);
   assert.throws(() => parseTemplateOptions(["--output=x", "--languages=ta,ta"]), /duplicados/u);
+  for (const selection of ["ta,,ur", ",ta", "ta,", "ta, ,ur", ""]) {
+    assert.throws(
+      () => parseTemplateOptions(["--output=x", "--languages=" + selection]),
+      /sin elementos vacíos/u,
+      "debe rechazar el selector con huecos: " + JSON.stringify(selection)
+    );
+  }
+  assert.deepEqual(
+    parseTemplateOptions(["--output=x", "--languages=ta, ur"]).languages,
+    ["ta", "ur"]
+  );
   assert.throws(() => parseTemplateOptions(["--output=x", "--unknown=y"]), /no reconocida/u);
 
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-overwrite-"));

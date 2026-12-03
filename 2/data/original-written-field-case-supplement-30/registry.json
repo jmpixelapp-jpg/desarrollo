@@ -28,7 +28,7 @@
     "exactTagCoverage": true,
     "threeParagraphsPerDocument": true,
     "minimumLengthCodePoints": 150,
-    "duplicateCheckAgainstData30AndData92ToData99": true,
+    "duplicateCheckAgainstData30AndData92ToData105": true,
     "fullAcquireSourceTextPassRequired": true,
     "sourceTextAndSurfacesExcludedFromReport": true
   },

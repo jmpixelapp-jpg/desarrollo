@@ -1,0 +1,23 @@
+# Integridad de composición del ledger de interpretación (0.1.1)
+
+Área: COMPRENSIÓN-30 (`3/`). Fecha: 2026-12-03.
+
+## Cambio ejecutable
+
+`buildMultilingualDocumentInterpretationLedger` ahora contrasta los informes de entrada con sus colecciones fuente antes de ensamblar el documento:
+
+- menciones de entidad: total, entidades distintas, procedencia humana/sintética e IDs de mención únicos;
+- marcos proposicionales: número de proposiciones, pares de operadores y proposiciones con operadores;
+- participantes de eventos: total y procedencia humana/sintética;
+- concordancias: total, etiquetas coincidentes y etiquetas diferentes;
+- grafo de cláusulas: IDs de relación únicos.
+
+Los contadores faltantes, negativos, no enteros o inconsistentes invalidan la composición. Los IDs repetidos de menciones y relaciones tampoco pasan al ledger.
+
+## Pruebas
+
+Se añaden seis pruebas sintéticas de rechazo para discrepancias de contadores, duplicación de menciones, contadores de operadores, participantes, concordancias e IDs de relaciones. Las pruebas verifican la frontera del ledger; no demuestran interpretación lingüística ni calidad del corpus.
+
+## Límites
+
+El ledger continúa componiendo anotaciones explícitas. No genera interpretaciones, no rellena huecos, no infiere correferencia, causalidad, agencia o alcance semántico. Los fixtures sintéticos no equivalen a evaluación humana ni a validación de los 30 idiomas.

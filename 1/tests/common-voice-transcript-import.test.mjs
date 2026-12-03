@@ -455,7 +455,9 @@ test("importa miles de filas en modo spool y registra los bytes exactos del TSV 
         "Sentence " + index + " contains a distinct training phrase."));
     }
     const tsv = rows.join("\n") + "\n";
+    assert.equal(parseTsvRow(header)[0], "client_id");
     await writeFile(input, tsv, "utf8");
+    assert.equal(await readFile(input, "utf8"), tsv);
     const result = await importCommonVoice(options);
     assert.equal(result.status, "acquired");
     assert.equal(result.inputRows, count);

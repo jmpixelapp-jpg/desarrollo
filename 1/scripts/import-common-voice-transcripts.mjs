@@ -9,7 +9,7 @@ import { once } from "node:events";
 import { createReadStream, createWriteStream } from "node:fs";
 import { access, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { Transform } from "node:stream";
+import { PassThrough, Transform } from "node:stream";
 import { finished } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import os from "node:os";
@@ -153,7 +153,7 @@ export function parseOptions(args) {
   });
 }
 
-async function streamTsv(inputPath) {
+function streamTsv(inputPath) {
   const source = createReadStream(inputPath);
   const inputHash = createHash("sha256");
   let inputBytes = 0;
@@ -164,10 +164,23 @@ async function streamTsv(inputPath) {
       callback(null, chunk);
     }
   });
-  // Hash the exact downloaded artifact before optional gzip decompression.
-  const hashedInput = source.pipe(hashingStream);
-  const decompressed = inputPath.endsWith(".gz") ? hashedInput.pipe(createGunzip()) : hashedInput;
-  return { source, decompressed, readable: decompressed, inputHash, get inputBytes() { return inputBytes; } };
+  const decompressed = inputPath.endsWith(".gz") ? createGunzip() : new PassThrough();
+  let started = false;
+  return {
+    source,
+    hashingStream,
+    decompressed,
+    readable: decompressed,
+    inputHash,
+    get inputBytes() { return inputBytes; },
+    start() {
+      if (started) throw new Error("El stream TSV ya fue iniciado.");
+      started = true;
+      // Start only after readline and its async iterator are ready to consume
+      // the first header line; this prevents a fast source from losing rows.
+      source.pipe(hashingStream).pipe(decompressed);
+    }
+  };
 }
 
 function safeText(text) {
@@ -282,7 +295,7 @@ export async function importCommonVoice(options, dependencies = {}) {
   const outputName = "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".training.jsonl";
   const outputPath = path.join(options.outputDirectory, outputName);
   const manifestPath = path.join(options.outputDirectory, "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".summary.json");
-  const streamState = await streamTsv(options.inputPath);
+  const streamState = streamTsv(options.inputPath);
   const rl = createInterface({ input: streamState.readable, crlfDelay: Infinity });
   const seenHashes = new Set();
   const skipped = {};
@@ -300,6 +313,7 @@ export async function importCommonVoice(options, dependencies = {}) {
   spoolDone.catch(() => {});
   try {
     try {
+    streamState.start();
     for await (const line of rl) {
       sourceLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
@@ -372,6 +386,7 @@ export async function importCommonVoice(options, dependencies = {}) {
     } catch (error) {
       rl.close();
       streamState.source.destroy();
+      streamState.hashingStream.destroy();
       streamState.decompressed.destroy();
       streamState.readable.destroy();
       throw error;

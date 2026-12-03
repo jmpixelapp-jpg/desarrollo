@@ -3,8 +3,9 @@
  * exacto entre límites de grafema de ambos textos. La fuente nunca se muta.
  */
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 
-const NORMALIZATION_ENGINE_VERSION = "0.2.0" as const;
+const NORMALIZATION_ENGINE_VERSION = "0.3.0" as const;
 const NORMALIZATION_SEGMENTER = "project-owned UAX #29 (Unicode 18.0.0)" as const;
 const LEGACY_NORMALIZATION_SEGMENTER = "ECMAScript Intl.Segmenter (grapheme)" as const;
 export const MAX_NORMALIZATION_SOURCE_UNITS = 1024 * 1024;
@@ -221,7 +222,7 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
     for (let index = 0; index < sourceSegmentation.graphemeCount; index++) {
       const start = sourceBoundaries[index]!;
       const end = sourceBoundaries[index + 1]!;
-      const normalizedPiece = text.slice(start, end).normalize(form);
+      const normalizedPiece = normalizeUnicodeCanonical(text.slice(start, end), form);
       if (normalizedLength + normalizedPiece.length > maxOutputUnits) {
         return failure("rejected", "normalized-text-budget-exceeded", "El texto normalizado supera el presupuesto UTF-16.");
       }
@@ -231,7 +232,7 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
     }
 
     const normalizedText = pieces.join("");
-    if (normalizedText.length !== normalizedLength || normalizedText !== text.normalize(form)) {
+    if (normalizedText.length !== normalizedLength || normalizedText !== normalizeUnicodeCanonical(text, form)) {
       return failure(
         "unavailable",
         "normalization-boundary-mismatch",
@@ -355,7 +356,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
     }
 
     if (firstIllFormedUtf16(normalizedText) !== null ||
-        normalizedText.normalize(input.form) !== normalizedText) {
+        normalizeUnicodeCanonical(normalizedText, input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
     }
 
@@ -369,11 +370,11 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
     for (let index = 0; index < sourceSegmentation.graphemeCount; index++) {
       const start = expectedSourceBoundaries[index]!;
       const end = expectedSourceBoundaries[index + 1]!;
-      expectedNormalizedOffset += sourceSnapshot.text.slice(start, end).normalize(input.form).length;
+      expectedNormalizedOffset += normalizeUnicodeCanonical(sourceSnapshot.text.slice(start, end), input.form).length;
       expectedNormalizedBoundaries.push(expectedNormalizedOffset);
     }
     if (expectedNormalizedOffset !== normalizedTextLength ||
-        sourceSnapshot.text.normalize(input.form) !== normalizedText) {
+        normalizeUnicodeCanonical(sourceSnapshot.text, input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "source-normalization-mismatch", message: "El texto normalizado no coincide con la instantánea fuente y la forma declarada." } };
     }
 

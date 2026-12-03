@@ -116,7 +116,7 @@ for (const sample of samples) {
 
     for (const granularity of ["grapheme","word","sentence"]) {
       const segmentation = result.segmentation[granularity];
-      assert.equal(segmentation.status,"complete",sample.tag + ": " + granularity);
+      assert.equal(segmentation.status,expectedSegmentationStatus(granularity,sample.tag),sample.tag + ": " + granularity);
       assert.equal(segmentation.coverage.terminalTextBlocks,1);
       assert.equal(segmentation.coverage.processedBlocks,1);
       assert.equal(segmentation.coverage.omittedBlocks,0);

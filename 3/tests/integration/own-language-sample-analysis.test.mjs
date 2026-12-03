@@ -36,7 +36,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
       assert.equal(interpretation.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
-    }else assert.throws(()=>interpretMultilingualText(snapshot),/solo admite español \(es\) y portugués \(pt\)/u,row.sampleId);
+    }else assert.throws(()=>interpretMultilingualText(snapshot),/solo admite inglés \(en\), español \(es\) y portugués \(pt\)/u,row.sampleId);
     assert.ok(result.data.wordCount > 0, row.sampleId);
     byLanguage.set(row.languageCode, (byLanguage.get(row.languageCode) ?? 0) + 1);
     results.push({ sampleId: row.sampleId, language: row.languageCode, wordCount: result.data.wordCount });

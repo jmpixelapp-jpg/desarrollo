@@ -37,6 +37,40 @@ test("chino y japonés se segmentan sin espacios ASCII",()=>{
     assert.equal(r.segmenter,"ECMAScript Intl.Segmenter");
   }
 });
+test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y devuelven partial", () => {
+  const samples = [
+    { languageTag: "zh-Hans", text: "你好，世界。" },
+    { languageTag: "ja-JP", text: "私はAIを使います。" },
+    { languageTag: "th-TH", text: "ภาษาไทยไม่มีช่องว่าง" }
+  ];
+
+  withIntlSegmenterOverride(undefined, () => {
+    for (const sample of samples) {
+      const result = segmentLanguageText(base({
+        blockId: sample.languageTag,
+        text: sample.text,
+        languageTag: sample.languageTag,
+        granularity: "word"
+      }));
+      assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
+      assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
+      assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),
+        sample.languageTag + ": explicit limitation warning");
+      assert.ok(result.segments.some(piece => piece.kind === "other"),
+        sample.languageTag + ": unknown lexical sequence preserved as other");
+      assert.equal(result.segments.some(piece => piece.kind === "word"), false,
+        sample.languageTag + ": no fabricated word tokens");
+      assert.equal(result.segments.map(piece => piece.text).join(""), sample.text,
+        sample.languageTag + ": exact reconstruction");
+      assert.equal(result.omissions.length, 0, sample.languageTag + ": no hidden omissions");
+      for (const piece of result.segments) {
+        assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16),
+          sample.languageTag + ": absolute UTF-16 offsets");
+      }
+    }
+  });
+});
+
 test("tailandés se segmenta sin asumir separadores ASCII",()=>{
   const text="ภาษาไทยไม่มีช่องว่าง",r=segmentLanguageText(base({text,languageTag:"th-TH"}));
   assert.equal(r.status,"complete"); assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);

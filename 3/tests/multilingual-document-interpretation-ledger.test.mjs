@@ -206,3 +206,8 @@ test("rejects graph cycle metrics that undercount unique propositions in cycles"
  x.clauseGraph.counts.cyclicComponents=1;x.clauseGraph.counts.propositionsInCycles=0;
  assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores del grafo de cláusulas/u);
 });
+
+test("rejects graph roots and subsets that reference absent propositions",()=>{
+ const x=input();x.clauseGraph.roots=["missing"];x.clauseGraph.counts.roots=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/referirse a proposiciones existentes/u);
+});

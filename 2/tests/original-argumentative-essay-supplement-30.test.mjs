@@ -20,7 +20,7 @@ test("DATA-97 contiene 97 ensayos argumentativos de dos párrafos para 30 idioma
   assert.equal(r.humanAuthored,false);assert.equal(r.thirdPartyContentUsed,false);assert.equal(r.goldStatus,"not-gold");
   assert.equal(r.productIntakeEligible,false);assert.equal(r.translationSource,null);assert.equal(r.sharedSeedReference,null);}
 });
-test("DATA-97 se adquiere en los 97 tags y se deduplica contra todos los inventarios anteriores",async()=>{
+test("DATA-97 se adquiere en los 97 tags y se deduplica contra todos los inventarios anteriores",async t=>{
  const r=await prepareOriginalArgumentativeEssaySupplement30({writeReport:false});
  assert.equal(r.languageCount,30);assert.equal(r.variantCount,97);assert.equal(r.documentCount,97);
  assert.equal(r.baseDocumentCount,30);assert.equal(r.regionalVariantDocumentCount,67);assert.equal(r.uniqueTextCount,97);
@@ -30,5 +30,16 @@ test("DATA-97 se adquiere en los 97 tags y se deduplica contra todos los inventa
  assert.equal(r.acquisitionSignals.scriptMismatches,0);assert.equal(r.acquisitionSignals.directionMismatches,0);
  assert.equal(r.privacy.sourceTextIncluded,false);assert.equal(r.privacy.sourceSurfacesIncluded,false);assert.equal(r.privacy.documentIdsIncluded,false);
  assert.equal(r.gateEffect,"none");assert.equal(r.interpretation,"not-started");
+ const lexicalDiagnostics=["zh","ja","th"].map(language=>{
+  const item=r.languages.find(entry=>entry.language===language);
+  assert.ok(item, "Falta diagnóstico para "+language);
+  assert.ok(Number.isFinite(item.provisionalLexiconCandidates));
+  assert.ok(Number.isFinite(item.unresolvedGraphemes));
+  assert.ok(Number.isFinite(item.unresolvedGraphemesPercent));
+  return {language,documents:item.documents,provisionalLexiconCandidates:item.provisionalLexiconCandidates,
+   graphemeClusters:item.graphemeClusters,unresolvedGraphemes:item.unresolvedGraphemes,
+   unresolvedGraphemesPercent:item.unresolvedGraphemesPercent};
+ });
+ t.diagnostic("Segmentación provisional (no equivale a reconocimiento semántico): "+JSON.stringify(lexicalDiagnostics));
  const json=JSON.stringify(r);for(const field of ['"documentId"','"sourceId"','"surface"','"sourceText"','"text"'])assert.equal(json.includes(field),false);
 });

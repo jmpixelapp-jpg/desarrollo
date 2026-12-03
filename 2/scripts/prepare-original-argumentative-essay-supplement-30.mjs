@@ -38,7 +38,9 @@ const aggregate=items=>{
  const graphemes=sum(x=>x.signals.graphemes.clusterCount),unknown=sum(x=>x.signals.textUnits.unresolvedGraphemeCount);
  return {documents:items.length,completeDocuments:items.filter(x=>x.status==="complete").length,partialDocuments:items.filter(x=>x.status!=="complete").length,
  codePoints:sum(x=>x.signals.source.codePoints),graphemeClusters:graphemes,textUnits:sum(x=>x.signals.textUnits.units),
+ provisionalLexiconCandidates:sum(x=>x.signals.textUnits.wordCandidates),
  unresolvedGraphemes:unknown,unresolvedGraphemesPer1000Graphemes:graphemes?Number((unknown*1000/graphemes).toFixed(2)):0,
+ unresolvedGraphemesPercent:graphemes?Number((unknown*100/graphemes).toFixed(2)):0,
  unresolvedRuns:sum(x=>x.signals.textUnits.unresolvedRuns),scriptMismatches:items.filter(x=>x.scriptFit==="mismatch").length,
  directionMismatches:items.filter(x=>x.directionFit==="mismatch").length};
 };

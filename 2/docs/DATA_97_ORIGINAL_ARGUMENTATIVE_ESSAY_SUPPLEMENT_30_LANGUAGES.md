@@ -34,6 +34,12 @@ El preparador comprueba UTF-8, catálogo 30/97, reparto 30/67, unicidad de IDs/t
 - [Integración transversal, ejecución 47021440184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021440184): `success`. Área 1: **1.745/1.745**; Área 2: **1.086/1.086**; Área 3: **2.243/2.243**; integración transversal: **23/23**.
 - Los ocho archivos de DATA-97 permanecen en el HEAD de `main` que ejecutó ambos workflows.
 
+## Diagnóstico de segmentación provisional
+
+El estado `complete` certifica que el documento fue recorrido sin truncamiento y que pasó los controles declarados de escritura/dirección; **no** significa que cada palabra haya sido segmentada o reconocida. En `zh`, `ja` y `th`, el motor actual utiliza coincidencias de un léxico interno provisional y mantiene como residuos no resueltos las secuencias que no encuentra. No fuerza cortes para aparentar cobertura.
+
+El resultado agregado por idioma informa `provisionalLexiconCandidates`, `unresolvedGraphemes`, `unresolvedGraphemesPer1000Graphemes` y `unresolvedGraphemesPercent`. Estos valores miden el comportamiento del extractor, no validan que un candidato sea una palabra correcta ni prueban comprensión lingüística. La prueba diagnóstica imprime los valores de `zh`, `ja` y `th` en el log de CI para priorizar futuras mejoras de adquisición/preparación.
+
 ## Estado de fase
 
 DATA-97 no modifica gates ni inicia interpretación. La adquisición técnica significa que el extractor pudo recorrer los documentos; no equivale a comprensión semántica total, calidad nativa ni certificación humana. La CI confirmó 97/97 documentos completos, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a los 2.425 documentos anteriores. La adquisición técnica no equivale a comprensión semántica total, calidad nativa ni certificación humana.

@@ -160,7 +160,10 @@ test("el lector contiene getters y proxies que lanzan excepciones", () => {
   assert.equal(getterResult.error.message.includes("private property exception"), false);
 
   const proxy = new Proxy({}, {
-    ownKeys() { throw new Error("proxy trap"); }
+    get(_target, property) {
+      if (property === "fileName") throw new Error("proxy property trap");
+      return undefined;
+    }
   });
   const proxyResult = read(proxy);
   assert.equal(proxyResult.status, "rejected");

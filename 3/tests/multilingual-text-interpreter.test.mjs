@@ -179,3 +179,14 @@ test("does not create a proposition candidate when no listed predicate is presen
  const r=interpretMultilingualText(snap("Ana talvez caminhe."));
  assert.equal(r.propositionCandidates.length,0);
 });
+
+test("segments complete propositions across line breaks and preserves UTF-16 source spans",()=>{
+ const text="Ana viene\\nPedro no llega.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates[1].sentenceEvidence.excerpt,"Pedro no llega");
+ assert.equal(r.propositionCandidates[1].polarity,"negative");
+ assert.equal(text.slice(r.propositionCandidates[1].predicateEvidence.start,r.propositionCandidates[1].predicateEvidence.end),"llega");
+});

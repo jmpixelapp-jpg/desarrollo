@@ -71,7 +71,7 @@ const LEXICON: Readonly<Record<Language, readonly {kind:PronounReferenceKind;for
   ta: profile("நான்,என்னை,நாம்,நாங்கள்,நீ,நீங்கள்,அவன்,அவள்,அவர்,அது,அவர்கள்,இவர்,இவர்கள்","இது,அது,இவை,அவை,இந்த,அந்த","யார்,எது,எவை,எந்த","என்,எனது,உன்,உனது,அவனது,அவளது,எங்கள்,உங்கள்","தான்,தன்னை,தமக்கு","யார்,என்ன,எது,எந்த,எவ்வளவு","யாரோ,ஏதோ,எல்லோரும்,ஒவ்வொருவரும்")
 });
 
-const NO_SPACE_BOUNDARIES = new Set<Language>(["zh","ja","th"]);
+const NO_SPACE_BOUNDARIES = new Set<Language>(["zh","ja","ko","th"]);
 const LETTER_MARK_NUMBER = /[\p{L}\p{M}\p{N}]/u;
 function escapeRegex(value:string):string {
   let out="";

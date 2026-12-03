@@ -127,7 +127,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.4.0");
+ assert.equal(r.version,"0.5.0");
  assert.equal(r.coverage,"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
@@ -245,4 +245,21 @@ test("recognizes Portuguese nunca and jamais without conflating the source spans
 test("does not promote a negative adverb without an immediately following listed verb",()=>{
  const r=interpretMultilingualText(snap("Ana nunca quizá viene."));
  assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
+});
+
+test("does not attach a clause-local negation to an ambiguous multi-predicate sentence",()=>{
+ const r=interpretMultilingualText(snap("Ana no viene y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"ambiguous");assert.equal(p.predicateKind,"unresolved");
+ assert.equal(p.polarity,"unresolved");assert.equal("negationEvidence" in p,false);
+ assert.equal(r.findings[0].status,"supported");
+});
+test("does not hide a modal auxiliary when another lexical predicate occurs in the same orthographic unit",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
+ assert.equal("modalityEvidence" in r.propositionCandidates[0],false);
+ assert.equal(r.modalFindings.length,1);
 });

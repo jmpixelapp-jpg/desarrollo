@@ -67,10 +67,12 @@ test("preserves explicit speaker and addressee participant links for all 30 lang
     ];
     const result = bridgeNarrativePronounsToDialogue({ snapshot, references, dialogueEvents });
     assert.equal(result.matches.length, 2, language);
-    assert.equal(result.matches[0].participantId, "speaker-" + language, language);
-    assert.equal(result.matches[0].participantCandidateMatch, true, language);
-    assert.equal(result.matches[1].participantId, "recipient-" + language, language);
-    assert.equal(result.matches[1].participantCandidateMatch, true, language);
+    const speakerMatch=result.matches.find(item=>item.findingId==="speaker-ref-"+language);
+    const addresseeMatch=result.matches.find(item=>item.findingId==="addressee-ref-"+language);
+    assert.equal(speakerMatch.participantId, "speaker-" + language, language);
+    assert.equal(speakerMatch.participantCandidateMatch, true, language);
+    assert.equal(addresseeMatch.participantId, "recipient-" + language, language);
+    assert.equal(addresseeMatch.participantCandidateMatch, true, language);
     assert.ok(result.matches.every(item => item.status === "candidate" &&
       item.resolutionStatus === "not-confirmed"), language);
   }

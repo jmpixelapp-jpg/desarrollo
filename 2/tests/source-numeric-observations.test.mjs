@@ -46,9 +46,46 @@ test("no declara parcialidad si no existe otra secuencia tras el presupuesto",()
   assert.equal(result.status,"complete");assert.equal(result.unprocessedRange,null);assert.equal(result.processedTextUnits,text.length);
 });
 test("no incorpora separadores iniciales ni finales huérfanos",()=>{
-  const result=observeNarrativeNumericSequences(snapshot("en","-12, x /34 56."));
+  const result=observeNarrativeNumericSequences(snapshot("en","− 12, x /34 56."));
   assert.deepEqual(result.candidates.map(x=>x.surface),["12","34","56"]);
 });
+
+test("preserva signo inicial y porcentaje/per-mil como sufijos literales en los cuatro idiomas RTL",()=>{
+  const samples=[
+    ["ar","😀−١٢٫٥٪","−","٪",2],
+    ["ur","−۱۲۳٪","−","٪",0],
+    ["fa","+۱۲٬۳۴۵٫۶۷‰","+","‰",0],
+    ["he","−12.5%","−","%",0]
+  ];
+  for(const [language,text,sign,marker,prefix] of samples){
+    const result=observeNarrativeNumericSequences(snapshot(language,text));
+    assert.equal(result.status,"complete",language);
+    assert.equal(result.candidates.length,1,language);
+    const candidate=result.candidates[0];
+    assert.equal(candidate.leadingSign,sign,language);
+    assert.equal(candidate.trailingScaleMarker,marker,language);
+    assert.equal(candidate.surface,text.slice(prefix),language);
+    assert.equal(text.slice(candidate.start,candidate.end),candidate.surface,language);
+    assert.equal(candidate.start,prefix,language);
+  }
+});
+
+test("no absorbe signos de palabras, marcadores aislados ni signos separados",()=>{
+  const result=observeNarrativeNumericSequences(snapshot("en","A-12 − 13 + ‰ %"));
+  assert.deepEqual(result.candidates.map(item=>item.surface),["12","13"]);
+  assert.equal(result.candidates[0].leadingSign,null);
+  assert.equal(result.candidates[1].leadingSign,null);
+  assert.equal(result.candidates[0].trailingScaleMarker,null);
+});
+
+test("el presupuesto de candidatos empieza en el signo de la secuencia pendiente",()=>{
+  const text="−١٢ note +٣٤";
+  const result=observeNarrativeNumericSequences(snapshot("ar",text),{maxCandidates:1});
+  assert.deepEqual(result.candidates.map(item=>item.surface),["−١٢"]);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.unprocessedRange,{start:text.indexOf("+"),end:text.length});
+});
+
 test("acepta los 30 códigos declarados con la misma muestra ASCII sintética",()=>{
   const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
   for(const language of languages){const r=observeNarrativeNumericSequences(snapshot(language,"2026"));assert.equal(r.declaredLanguage,language);assert.equal(r.candidates[0].surface,"2026");}

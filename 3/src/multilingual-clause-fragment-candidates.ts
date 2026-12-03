@@ -66,10 +66,9 @@ export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):Mu
   connectiveIndex=cursor;
   for(let i=unit.evidence.start;i<unit.evidence.end;i++){
    const ch=snapshot.text[i]!;
-   if(ch!==","&&ch!==";"&&ch!==":")continue;
+   if(!FRAGMENT_SEPARATORS.has(ch))continue;
    // Numeric separators (decimal/thousands commas and clock/time colons) are not clause cues.
-   if((ch===","||ch===":")&&i>0&&i+1<snapshot.text.length&&
-    /\p{N}/u.test(snapshot.text[i-1]!)&&/\p{N}/u.test(snapshot.text[i+1]!))continue;
+   if(isNumericSeparator(snapshot.text,i))continue;
    const trigger=ev(snapshot,i,i+1),left=trimSpan(snapshot,unit.evidence.start,i),right=trimSpan(snapshot,i+1,unit.evidence.end);
    if(candidates.length>=MAX_CLAUSE_FRAGMENT_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 hipótesis de fragmentos.");
    candidates.push(Object.freeze({candidateId:"punct:"+snapshot.language+":"+i,unitId:unit.unitId,triggerId:"punct:"+i,

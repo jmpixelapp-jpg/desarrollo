@@ -102,12 +102,11 @@ test("snapshot-first handlers reject multi-document requests instead of choosing
 
 test("an unregistered narrative operation fails closed without a fallback handler", async () => {
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-timeline-audit" }),
+    request({ operation: "unregistered-narrative-audit" }),
     createSnapshotLiteraryHandlerRegistry(),
     { documentProvider: providerFor([snapshot()]) }
   );
-  assert.equal(result.status, "failed");
-  assert.match(result.error.message, /No existe un handler/);
+  assert.equal(result.status, "rejected");
 });
 
 test("text-quality keeps partial status and omissions when its finding limit is reached", async () => {
@@ -1653,4 +1652,327 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   );
   assert.equal(rejected.status,"failed");
   assert.match(rejected.error.message,/documentId no solicitado/u);
+});
+
+test("character-motivation-audit adapts explicit motivation transitions to reviewable findings", async () => {
+  const document = snapshot({ text: "Quiero encontrar a mi hermano. La búsqueda se vuelve peligrosa." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-motivation-audit",
+      options: { references: [
+        { characterId: "ana", motivationId: "find-brother", status: "supported",
+          phase: "initial", evidence: evidence("Quiero encontrar a mi hermano.") },
+        { characterId: "ana", motivationId: "find-brother", status: "supported",
+          phase: "challenged", evidence: evidence("La búsqueda se vuelve peligrosa.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.indexedReferences, 2);
+  assert.equal(result.data.convertedTransitionCount, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+  assert.equal(result.data.findings[0].value.reviewState, "unreviewed");
+});
+
+test("character-motivation-audit preserves partial status for ambiguous source references", async () => {
+  const document = snapshot({ text: "Quiero encontrar a mi hermano." });
+  const start = 0;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-motivation-audit",
+      options: { references: [{
+        characterId: "ana", motivationId: "find-brother", status: "ambiguous",
+        phase: "initial", evidence: {
+          projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start, end: document.text.length,
+          excerpt: document.text
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousReferences, 1);
+  assert.equal(result.data.findings.length, 0);
+});
+
+test("character-development-audit adapts explicit aspect changes and preserves ambiguity omissions", async () => {
+  const document = snapshot({ text: "Mara valora la honestidad. Mara desafía la honestidad." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-development-audit",
+      options: { events: [
+        { eventId: "before", characterId: "mara", aspectId: "honesty",
+          aspectKind: "value", timelineId: "main", chronologyOrder: 1,
+          status: "supported", eventKind: "introduced",
+          evidence: evidence("Mara valora la honestidad.") },
+        { eventId: "after", characterId: "mara", aspectId: "honesty",
+          aspectKind: "value", timelineId: "main", chronologyOrder: 2,
+          status: "supported", eventKind: "challenged",
+          evidence: evidence("Mara desafía la honestidad.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.indexedEvents, 2);
+  assert.equal(result.data.convertedTransitionCount, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+});
+
+test("character-action-audit is dispatched from the exact snapshot and keeps findings reviewable", async () => {
+  const document = snapshot({ text: "Ana entrega el mapa al enemigo." });
+  const start = 0;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-action-audit",
+      options: { references: [{
+        characterId: "ana", actionId: "give-map", motivationId: "protect-city",
+        status: "supported", motivationRelation: "conflicts",
+        evidence: { projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start, end: document.text.length, excerpt: document.text }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.reviewItems.length, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+});
+
+test("character-knowledge-audit preserves partial status for ambiguous events", async () => {
+  const document = snapshot({ text: "Mara oye un rumor." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "character-knowledge-audit",
+      options: { events: [{
+        eventId: "rumor", characterId: "mara", knowledgeId: "secret",
+        timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+        eventKind: "acquired", epistemicKind: "rumor",
+        evidence: { projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
+  assert.ok(result.omissions.some(item => item.includes("eventos ambiguos")));
+});
+
+test("character-memory-audit preserves ambiguity as partial instead of confirming a memory", async () => {
+  const document = snapshot({ text: "Mara recuerda la carta." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-memory-audit", options: { events: [{
+      eventId: "memory", characterId: "mara", memoryId: "letter",
+      timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+      eventKind: "formed", originKind: "personal-experience",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-dialogue-audit dispatches explicit speaker and recipient annotations", async () => {
+  const document = snapshot({ text: "Ana pregunta a Luis por la carta." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-dialogue-audit", options: { events: [{
+      utteranceId: "question", speakerId: "ana", recipientId: "luis",
+      timelineId: "main", chronologyOrder: 1, status: "ambiguous",
+      eventKind: "question", evidence: {
+        projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text
+      }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousUtterances, 1);
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("conversation-flow-audit dispatches explicit turns and excludes ambiguous turns", async () => {
+  const document = snapshot({ text: "Ana responde a Luis." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "conversation-flow-audit", options: { turns: [{
+      turnId: "turn-1", speakerId: "ana", recipientId: "luis",
+      sceneId: "scene-1", turnOrder: 1, status: "ambiguous",
+      turnFunction: "answer",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousTurns, 1);
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("dialogue-quality-audit preserves ambiguous utterances as partial", async () => {
+  const document = snapshot({ text: "¿Vienes mañana?" });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "dialogue-quality-audit", options: { utterances: [{
+      utteranceId: "u-1", speakerId: "ana", sceneId: "scene-1",
+      turnOrder: 1, status: "ambiguous", kind: "question",
+      evidence: { projectId: document.projectId, documentId: document.documentId,
+        revision: document.revision, start: 0, end: document.text.length, excerpt: document.text }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousUtterances, 1);
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-conflict-interaction-audit dispatches explicit annotation collections", async () => {
+  const document = snapshot({ text: "Ana discute con Luis." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-conflict-interaction-audit",
+      options: { conflictEvents: [], interactions: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-consequence-propagation-audit dispatches explicit impact collection", async () => {
+  const document = snapshot({ text: "La decisión cambia la ciudad." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-consequence-propagation-audit", options: { impacts: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-narrative-agency-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "Ana decide marcharse." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-narrative-agency-audit",
+      options: { coverage: "partial", events: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("cobertura parcial")));
+});
+
+test("character-goal-decision-audit requires and dispatches explicit complete annotation sets", async () => {
+  const document = snapshot({ text: "Ana decide marcharse." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-goal-decision-audit",
+      options: { coverage: "complete-document", goals: [], decisions: [], consequences: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-context-gap-audit dispatches an explicit dependency set", async () => {
+  const document = snapshot({ text: "La puerta se abre." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-context-gap-audit", options: { dependencies: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-exposition-audit dispatches explicit block annotations", async () => {
+  const document = snapshot({ text: "Ana habla." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-exposition-audit", options: { blocks: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-preparation-audit dispatches explicit beats", async () => {
+  const document = snapshot({ text: "Ana vuelve." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-preparation-audit", options: { beats: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-subplot-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "La historia continúa." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-subplot-audit", options: { coverage: "partial", events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "partial"); assert.equal(result.data.status, "partial");
+});
+
+test("narrative-rhythm-audit dispatches explicit scene annotations", async () => {
+  const document = snapshot({ text: "La noche cae." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-rhythm-audit", options: { scenes: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-conflict-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "El conflicto sigue." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-conflict-audit", options: { coverage: "partial", events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "partial"); assert.equal(result.data.status, "partial");
+});
+
+test("narrative-thread-impact-audit dispatches explicit event and link annotations", async () => {
+  const document = snapshot({ text: "Dos tramas se cruzan." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-thread-impact-audit", options: { events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-relationship-audit dispatches explicit reference annotations", async () => {
+  const document = snapshot({ text: "Ana decide quedarse." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-relationship-audit", options: { references: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-timeline-audit dispatches explicit temporal events", async () => {
+  const document = snapshot({ text: "Ana llegó." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-timeline-audit", options: { events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete");
+});
+
+test("character-relationship-audit dispatches explicit relationship events", async () => {
+  const document = snapshot({ text: "Ana confía en Luis." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "character-relationship-audit", options: { events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+
+test("narrative-causality-audit dispatches explicit causal events and links", async () => {
+  const document = snapshot({ text: "Ana se marcha." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-causality-audit", options: { coverage: "complete-document", events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
 });

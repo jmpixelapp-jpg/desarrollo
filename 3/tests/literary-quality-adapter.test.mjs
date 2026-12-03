@@ -17,6 +17,29 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "narrative-entity-recurrence",
     "narrative-assertion-recurrence",
     "narrative-perspective-audit",
+    "narrative-relationship-audit",
+    "narrative-timeline-audit",
+    "character-motivation-audit",
+    "character-action-audit",
+    "character-knowledge-audit",
+    "character-memory-audit",
+    "character-relationship-audit",
+    "character-dialogue-audit",
+    "conversation-flow-audit",
+    "dialogue-quality-audit",
+    "character-conflict-interaction-audit",
+    "character-consequence-propagation-audit",
+    "character-narrative-agency-audit",
+    "character-goal-decision-audit",
+    "narrative-context-gap-audit",
+    "narrative-exposition-audit",
+    "narrative-preparation-audit",
+    "narrative-subplot-audit",
+    "narrative-causality-audit",
+    "narrative-rhythm-audit",
+    "narrative-conflict-audit",
+    "narrative-thread-impact-audit",
+    "character-development-audit",
     "narrative-open-thread-findings",
     "editorial-prioritized-report",
     "editorial-analysis-workflow",
@@ -37,7 +60,7 @@ test("validates every advertised operation identifier", () => {
 test("distinguishes recognized operation IDs from currently executable built-in capabilities", () => {
   assert.equal(LITERARY_OPERATION_IDS.length, 34);
   assert.ok(LITERARY_OPERATION_IDS.includes("narrative-causality-audit"));
-  assert.ok(!literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
+  assert.ok(literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request("narrative-causality-audit")));
 });
 

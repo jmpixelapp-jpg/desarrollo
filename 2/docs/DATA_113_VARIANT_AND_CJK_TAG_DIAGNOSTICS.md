@@ -24,6 +24,7 @@ Las formas e identificadores de origen siguen excluidos. No se agregan superfici
 ## Pruebas
 
 - `owned-written-corpus-by-tag.test.mjs`: verifica tags `en`, `en-US`, `es`, `zh-Hans` y `zh-Hant`; comprueba estados regionales, cobertura de reglas, marcadores coincidentes/contrarios, métricas de adquisición y privacidad.
+- La prueba de inventario real `adquiere los 2.989 escritos...` ahora exige 97 filas, concilia el total de documentos, comprueba que todos los resultados de variante sean contabilizados y emite un diagnóstico agregado por tag sin texto fuente ni IDs. Ese diagnóstico se lee del log CI y no se persiste en Git.
 - `cjk-residual-pattern-audit.test.mjs`: comprueba que el fixture chino aparezca bajo `zh-Hans`, que offsets y residuos por tag concuerden con el agregado de idioma y que la salida no publique texto ni IDs.
 - La misma prueba real del inventario exigirá 415 documentos CJK, 13 filas por tag, suma de documentos 415 y offsets exactos.
 

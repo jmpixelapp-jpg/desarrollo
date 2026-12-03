@@ -281,7 +281,7 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
       await writeFile(input, [
         header,
         row("private-speaker-" + item.language, "clips/private-" + item.language + ".mp3", item.sentence, item.language)
-      ].join("\\n") + "\\n", "utf8");
+      ].join("\n") + "\n", "utf8");
 
       const options = parseOptions([
         "--input=" + input,
@@ -304,7 +304,7 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
       assert.equal(result.mediaImported, false);
       assert.equal(result.demographicsImported, false);
 
-      const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+      const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
       assert.equal(records.length, 1);
       assert.equal(records[0].languageBase, item.language);
       assert.equal(records[0].sourceLocale, item.language);

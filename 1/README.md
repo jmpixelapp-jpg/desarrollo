@@ -16,6 +16,15 @@ Se permite corpus lingüístico externo exclusivamente para entrenamiento del pr
 
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 
+## Evidencia de ejecución RUNTIME-30 — 2026-12-03
+
+- API pública `processLanguageDocument` en `src/language-document-runtime.ts`: lectura TXT/Markdown, modelo canónico, perfil de escritura, puntuación candidata y segmentación de grafema/palabra/oración.
+- CI Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021382): typecheck/build PASS; **1.852/1.852 pruebas PASS**; procesamiento de fixtures para 30/30 idiomas y 90 recorridos de segmentación.
+- Políticas candidatas de puntuación: 30/30 lenguas base, con 10 pruebas focalizadas.
+- Las fixtures son sintéticas; las reglas de palabra/oración continúan host-backed ICU/CLDR. RUNTIME-30 sigue abierto hasta cerrar reglas propias, variantes, análisis morfológico/sintáctico y paridad entre hosts.
+
+Ver [ficha del runtime](docs/LANGUAGE_DOCUMENT_RUNTIME.md) y [estado de Fase 1](ESTADO_FASE_1_30_IDIOMAS.md).
+
 ## Prioridad vigente restablecida: RUNTIME-30 — 2026-12-03
 
 Por instrucción directa del propietario, el trabajo activo vuelve a **procesamiento funcional integrado de los 30 idiomas**. No confundir CONTENIDO-30, DATA-30 ni perfiles declarativos con RUNTIME-30.

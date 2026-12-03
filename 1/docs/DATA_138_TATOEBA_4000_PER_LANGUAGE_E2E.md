@@ -30,6 +30,10 @@ Invoca `prepareAndTrainExternalCorpusProfiles`, que llama al orquestador privado
 - SHA-256 del archivo del perfil recalculado independientemente antes de aceptar la ejecución.
 - Eventos de progreso seguros tras cada página y cada idioma, sin transcripciones.
 
+## Reanudación local
+
+La nueva ingesta cuenta con checkpoints privados por página. Si una descarga se interrumpe, no sumar los registros parciales al volumen aceptado; usar `--resume` con el mismo contrato de idiomas, licencias, límite y tamaño de página. La siguiente ejecución revalida los registros y completa el lote antes de generar manifiesto/perfil. Guía: [DATA-144](DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md).
+
 ## Puertas de aceptación
 
 El ensayo solo pasa si:

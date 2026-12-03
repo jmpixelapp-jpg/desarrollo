@@ -2,7 +2,7 @@
 
 **Área:** Carpeta 1  
 **Rama:** `main`  
-**Estado:** implementación publicada; CI de regresión y casos de recuperación en curso  
+**Estado:** flujo de reanudación y pruebas funcionales aprobados; última compatibilidad del estado guardado en CI  
 **Fecha:** 2026-12-02
 
 ## Objetivo
@@ -67,3 +67,11 @@ Los idiomas que ya tienen un archivo final válido se reutilizan sin volver a de
 Reanudar conserva registros capturados y validados; no garantiza que Tatoeba mantenga exactamente el mismo orden o conjunto entre consultas. La repetición de páginas anteriores más la deduplicación por ID y hash por idioma evita duplicar registros ya guardados, pero no constituye una instantánea transaccional del proveedor.
 
 Los checkpoints siguen siendo datos parciales, no corpus aprobado ni entrenamiento. No aumentan DATA-30/RUNTIME-30/COMPRENSIÓN-30. El perfil de n-gramas que pueda producir DATA-140 es una referencia estadística ortográfica, no un LLM ni un modelo neuronal.
+
+## Evidencia CI
+
+La primera versión completa del flujo y la recuperación de estados intermedios terminó en éxito:
+- Área 1 [#47027984386](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47027984386): **1.765/1.765 pruebas PASS**, 0 fallos.
+- Integración cruzada [#47027984368](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47027984368): `success`.
+
+La prueba dedicada de interrupción/reanudación también pasó en Área 1 [#47027783614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47027783614): 1.763/1.763, 0 fallos. Después se añadió una salvaguarda adicional para recuperar el caso de archivo final y checkpoint idénticos si el proceso se interrumpe entre ambos cambios. Una última mejora de compatibilidad con estados previos está en la CI actual; no se considera aprobada hasta que finalice.

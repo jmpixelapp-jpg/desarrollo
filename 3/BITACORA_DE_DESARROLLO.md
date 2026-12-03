@@ -1853,3 +1853,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió orden ordinal explícito de hallazgos por `propositionId`, `participantId` y `relationId`; las proposiciones integradas ahora se ordenan por `propositionId`.
 - Se añadieron pruebas de permutación que comparan los informes completos para las mismas anotaciones en distinto orden.
 - Pruebas añadidas, no ejecutadas localmente. El cambio mejora reproducibilidad y no convierte las anotaciones explícitas en análisis lingüístico automático ni en evidencia humana validada.
+
+
+## 2026-12-03 — exclusión conservadora de pistas modales ambiguas
+
+- La auditoría de operadores trataba cualquier candidato modal como evidencia de modalidad para formar coocurrencias. En español, por ejemplo, `puede` puede pertenecer a posibilidad o permiso; elegir una categoría por orden de inventario podía generar una combinación engañosa con negación.
+- Ahora solo se incluyen candidatos de categoría léxica única y sin marca de posible homógrafo no modal. Las pistas ambiguas siguen visibles en el enlazador para revisión, pero no se elevan a combinaciones de operadores.
+- Se añadió una regresión para `Ana no puede venir` y se ajustaron fixtures de integración a una pista de obligación de categoría única.
+- Pruebas añadidas/actualizadas, no ejecutadas localmente. La exclusión reduce falsos positivos de la auditoría superficial; no resuelve la interpretación contextual ni demuestra comprensión lingüística.

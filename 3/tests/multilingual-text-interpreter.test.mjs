@@ -208,3 +208,13 @@ test("shares closing-quote boundaries with the multilingual segmenter",()=>{
  assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"viene");
  assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"llega");
 });
+
+test("composes long documents with sentence-indexed evidence without losing proposition order",()=>{
+ const text=Array.from({length:1200},(_,i)=>"Ana viene.").join(" ");
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,1200);
+ assert.equal(r.propositionCandidates.length,1200);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates.at(-1).sentenceEvidence.excerpt,"Ana viene");
+ assert.equal(r.propositionCandidates[1199].id,"es:proposition:"+text.lastIndexOf("Ana")+":"+text.length);
+});

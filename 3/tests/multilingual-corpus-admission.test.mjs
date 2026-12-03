@@ -116,3 +116,13 @@ test("rechaza fechas de autorización imposibles aunque Date.parse las normalice
     assert.ok(result.reasons.includes("valid-authorization-timestamp-required"));
   }
 });
+
+
+test("exige que la autorización sea posterior a todas las revisiones lingüísticas", () => {
+  for (const authorizedAt of ["2026-12-01T12:59:59Z", "2026-12-01T13:00:00Z"]) {
+    const result = assessMultilingualCorpusAdmission(evidence(), authorization({ authorizedAt }));
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("authorization-must-follow-linguistic-reviews"));
+    assert.equal(result.admittedToCorpus, false);
+  }
+});

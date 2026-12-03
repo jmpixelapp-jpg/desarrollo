@@ -74,7 +74,7 @@ test("orders same-span cross-category cues by stable code-unit order",()=>{
  assert.deepEqual(hits.map(x=>x.kind),["permission","possibility"]);
 });
 test("scans dense modality cues using local code-point boundaries",()=>{
- const text=Array.from({length:12_000},()=>"You may wait.").join(" ");
+ const text=Array.from({length:12_000},()=>"You must wait.").join(" ");
  const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
  assert.equal(r.counts.candidates,12_000);
  assert.ok(r.candidates.every(x=>x.matchContext==="word-boundary-or-prefix"));

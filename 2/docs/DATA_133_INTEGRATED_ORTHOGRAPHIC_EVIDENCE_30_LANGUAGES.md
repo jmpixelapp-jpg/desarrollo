@@ -49,6 +49,10 @@ npm --prefix 2 test
 
 La suite completa y los workflows de integración deben ejecutarse sobre el mismo HEAD antes de marcar la entrega como validada.
 
+## Integración en el handler DAG
+
+La prueba de `source-surface-acquisition-handler` también verifica que la salida del observador llega al artefacto del ejecutor: en las muestras de 30 idiomas base y en los lotes de 97 tags, comprueba `orthographicEvidence.processingStatus`, el prefijo procesado, la identidad del perfil base y la versión `0.8.0`. Así se prueba la nueva señal en el recorrido integrado, no solo mediante una llamada unitaria.
+
 ## Separación de estados
 
 DATA-133 integra una señal en el flujo ejecutable; no añade corpus, no crea anotaciones humanas, no promueve léxicos y no modifica DATA-30, PROFILE-30, G-DATA-30 ni G-EXTRACT-30. Los 30 perfiles ya definidos siguen sin equivaler a 30 idiomas empíricamente validados. La ausencia de marcadores candidatos tampoco se cuenta como fallo del idioma.

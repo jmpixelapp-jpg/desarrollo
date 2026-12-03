@@ -83,7 +83,7 @@ const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSaf
 const validId = (v: unknown, max = 512): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
-  "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0; zh, ja y th usan ICU/CLDR salvo que el llamador aporte un léxico propio íntegramente aprobado.",
+  "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0. Para palabras zh, ja y th se usa un léxico propio íntegramente aprobado cuando se aporta; si no, se intenta ICU/CLDR del host y, cuando tampoco está disponible, se devuelve partial conservando las secuencias como other sin inventar límites léxicos.",
   "El léxico propio usa coincidencia máxima de entradas revisadas; para vietnamita admite términos multisilábicos con espacios internos. Las secuencias no cubiertas se conservan como other, sin inventar fronteras léxicas.",
   "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; en vietnamita esos límites son sílabas ortográficas, no necesariamente palabras léxicas compuestas. No realiza análisis morfológico, lematización ni separación general de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
@@ -933,7 +933,14 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       hasApprovedLexiconForScope;
     const usesProjectWhitespaceWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && !HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage);
-    const usesProjectWordEngine = usesProjectLexiconWordEngine || usesProjectWhitespaceWordEngine;
+    // When ICU is absent and no genuinely approved CJK/Thai dictionary is supplied,
+    // preserve unknown lexical runs as other and report partial instead of guessing
+    // character-by-character word boundaries or failing the entire document.
+    const usesProjectUnclassifiedCjkWordEngine = parsed.granularity === "word" &&
+      resolvedBaseLanguage !== null && HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage) &&
+      !hasApprovedLexiconForScope && typeof Intl.Segmenter !== "function";
+    const usesProjectWordEngine = usesProjectLexiconWordEngine ||
+      usesProjectWhitespaceWordEngine || usesProjectUnclassifiedCjkWordEngine;
     const usesProjectSentenceEngine = parsed.granularity === "sentence";
     const usesProjectEngine = usesProjectGraphemeEngine || usesProjectWordEngine || usesProjectSentenceEngine;
 
@@ -950,6 +957,8 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
         warnings.push("grapheme: motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR.");
       } else if (usesProjectLexiconWordEngine) {
         warnings.push("word:" + scope.languageTag + ": coincidencia máxima con léxico propio aprobado; las secuencias fuera del inventario se marcan other y no se adivinan como palabras.");
+      } else if (usesProjectUnclassifiedCjkWordEngine) {
+        warnings.push("word:" + scope.languageTag + ": no hay ICU/CLDR ni léxico nativo aprobado; se conservan las secuencias sin clasificar como other y no se infieren fronteras de palabra.");
       } else if (usesProjectWordEngine) {
         warnings.push("word:" + scope.languageTag + ": límites ortográficos propios por espacios y signos; sin análisis morfológico, de clíticos ni compuestos.");
       } else {
@@ -982,7 +991,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
         const localGraphemeBoundaries = audit.boundariesUtf16
           .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
           .map((boundary) => boundary - scope.localStart);
-        if (usesProjectLexiconWordEngine) {
+        if (usesProjectLexiconWordEngine || usesProjectUnclassifiedCjkWordEngine) {
           const dictionaryResult = projectApprovedLexiconWordCandidates(
             slice, localGraphemeBoundaries, numericSeparators,
             parsed.approvedLexiconEntries ?? [], scope.languageTag, resolvedBaseLanguage
@@ -991,6 +1000,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
           if (dictionaryResult.hasUnclassifiedLexicalRuns) {
             warnings.push("word:" + scope.languageTag + ": hay secuencias léxicas no cubiertas por el inventario aprobado; se conservaron sin clasificarlas como palabras.");
           }
+          if (usesProjectUnclassifiedCjkWordEngine) partial = true;
         } else {
           candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries, numericSeparators);
         }

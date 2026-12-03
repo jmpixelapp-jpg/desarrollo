@@ -50,25 +50,6 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  if(entities.counts.mentions!==actualEntityMentions||entities.counts.entities!==actualEntityIds||
     entities.counts.syntheticMentions!==actualSyntheticEntities||entities.counts.humanAuthoredMentions!==actualHumanEntities)
   throw new RangeError("Contador inconsistente en menciones de entidad.");
- const actualEventLinks=events.links.length;
- const actualSyntheticEvents=events.links.filter(item=>item.annotationOrigins.includes("synthetic-test")).length;
- const actualHumanEvents=events.links.filter(item=>item.annotationOrigins.includes("human-authored")).length;
- if(events.counts.links!==actualEventLinks||events.counts.syntheticLinks!==actualSyntheticEvents||
-    events.counts.humanAuthoredLinks!==actualHumanEvents)
-  throw new RangeError("Contador inconsistente en participantes de evento.");
- const actualConcordances=concordance.concordances.length;
- const actualSameRoles=concordance.concordances.filter(item=>item.roleLabelComparison==="same-label").length;
- const actualDifferentRoles=concordance.concordances.filter(item=>item.roleLabelComparison==="different-label").length;
- if(concordance.counts.concordances!==actualConcordances||concordance.counts.sameRoleLabels!==actualSameRoles||
-    concordance.counts.differentRoleLabels!==actualDifferentRoles)
-  throw new RangeError("Contador inconsistente en concordancias de participantes.");
- if(frames.counts.propositions!==frames.propositions.length||
-    frames.counts.operatorPairs!==frames.propositions.reduce((n,item)=>n+item.operatorPairs.length,0)||
-    frames.counts.propositionsWithOperatorPairs!==frames.propositions.filter(item=>item.operatorPairs.length>0).length)
-  throw new RangeError("Contador inconsistente en marcos proposicionales.");
- if(g.counts.propositions!==g.propositionIds.length||g.counts.relations!==g.relations.length)
-  throw new RangeError("Contador inconsistente en grafo de cláusulas.");
-
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))

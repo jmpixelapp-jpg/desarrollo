@@ -32,6 +32,7 @@ export interface NarrativePropositionScopeAuditReport {
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 const ENGINE_LANGUAGES=new Set(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta","und"]);
 function sameDocument(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision;}
 function validateEvidence(e:TextEvidence,s:DocumentSnapshot,label:string):void{
@@ -97,7 +98,7 @@ export function auditNarrativePropositionScopes(input:{
    propositionEvidence:Object.freeze({...e}),scopeEvidence:Object.freeze({...a.scopeEvidence}),scopeContainsProposition:a.scopeEvidence.start<=e.start&&a.scopeEvidence.end>=e.end,
    cues:Object.freeze(cues),readings:Object.freeze(readings),status,annotationOrigin:a.annotationOrigin}));
  }
- findings.sort((a,b)=>a.documentId.localeCompare(b.documentId)||a.propositionEvidence.start-b.propositionEvidence.start||a.annotationId.localeCompare(b.annotationId));
+ findings.sort((a,b)=>compareOrdinal(a.documentId,b.documentId)||a.propositionEvidence.start-b.propositionEvidence.start||compareOrdinal(a.annotationId,b.annotationId));
  const readings=findings.flatMap(f=>f.readings),cues=findings.flatMap(f=>f.cues);
  return Object.freeze({version:NARRATIVE_PROPOSITION_SCOPE_AUDIT_VERSION,projectId,findings:Object.freeze(findings),
   counts:Object.freeze({documents:snapshots.size,annotations:findings.length,propositions:new Set(findings.map(f=>f.propositionId)).size,cues:cues.length,readings:readings.length,

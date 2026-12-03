@@ -149,7 +149,7 @@ test("franjas globales mixed se recortan por bloque sin reducir ni inventar loca
     languageTag: "mul",
     languageSpans: mixedLanguageSpans(document, boundary)
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "partial");
   assert.equal(result.language.tag, "mul");
   assert.equal(result.language.scope, "multiple-locales");
   const paragraph = result.blocks.find(block => block.kind === "paragraph");
@@ -365,7 +365,7 @@ test("salida determinista, inmutable y aislada por revisión", () => {
 });
 
 
-test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
+test("expone el motor propio determinista por bloque", () => {
   const english = buildDocument("First paragraph. Second sentence.");
   const ownWord = segmentCanonicalDocumentLanguage({
     document: english, granularity: "word", languageTag: "en"
@@ -383,7 +383,8 @@ test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
   const ownChineseSentence = segmentCanonicalDocumentLanguage({
     document: chinese, granularity: "sentence", languageTag: "zh-Hans"
   });
-  assert.equal(hostWord.segmenter, "ECMAScript Intl.Segmenter");
+  assert.equal(hostWord.status, "partial");
+  assert.equal(hostWord.segmenter, "project-owned");
   assert.equal(ownChineseSentence.segmenter, "project-owned");
 
   const mixedText = "Hello世界。";
@@ -397,8 +398,9 @@ test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
       { startUtf16: 5, endUtf16: mixedText.length, languageTag: "zh-Hans" }
     ]
   });
-  assert.equal(mixed.status, "complete");
-  assert.equal(mixed.segmenter, "project-owned+ECMAScript Intl.Segmenter", JSON.stringify({ blocks: mixed.blocks.map(block => ({ startUtf16: block.startUtf16, endUtf16: block.endUtf16, languageTag: block.languageTag, locales: block.locales })), warnings: mixed.warnings, segments: mixed.segments.map(piece => ({ text: piece.text, languageTag: piece.languageTag })) }));
+  assert.equal(mixed.status, "partial");
+  assert.equal(mixed.segmenter, "project-owned");
+  assert.ok(mixed.warnings.some(warning => warning.includes("no hay léxico propio aprobado")));
   assert.equal(mixed.segments.map(piece => piece.text).join(""), mixedText);
 });
 

@@ -49,6 +49,8 @@ export function buildNarrativeReferenceChainContext(input:{
  const claimIds=new Set<string>();
  for(const claim of input.indirectContinuity.items){if(!claim||typeof claim.claimId!=="string"||!claim.claimId.trim()||claimIds.has(claim.claimId))throw new RangeError("Afirmación indirecta ausente o duplicada.");claimIds.add(claim.claimId);}
  const findingIds=new Set<string>();let contextsWithLinkedClaims=0,ambiguousLinkedClaims=0,identityConflictContexts=0,linkedClaims=0;
+ const claimsByEntity=new Map<string,NarrativeIndirectReferenceContinuityReport["items"][number][]>();
+ for(const claim of input.indirectContinuity.items){for(const entityId of new Set([claim.source.entityId,claim.target.entityId])){const bucket=claimsByEntity.get(entityId)??[];bucket.push(claim);claimsByEntity.set(entityId,bucket);}}
  const items=input.referenceContext.items.map(context=>{
   if(!context||typeof context.findingId!=="string"||!context.findingId.trim()||findingIds.has(context.findingId)||context.contextResolutionStatus!=="not-confirmed"||typeof context.candidateEntityId!=="string"||!context.candidateEntityId.trim()||!Array.isArray(context.descriptiveOccurrences)||!Array.isArray(context.pronounOccurrences))throw new TypeError("Contexto de referencia inválido o duplicado.");
   findingIds.add(context.findingId);
@@ -56,7 +58,7 @@ export function buildNarrativeReferenceChainContext(input:{
   const candidateContextDocuments=[...new Set(documentOrder)];
   const docSet=new Set(candidateContextDocuments);
   const linked:NarrativeReferenceChainLinkedClaim[]=[];
-  for(const claim of input.indirectContinuity.items){
+  for(const claim of claimsByEntity.get(context.candidateEntityId)??[]){
    const endpoint=claim.source.entityId===context.candidateEntityId?"source":claim.target.entityId===context.candidateEntityId?"target":undefined;
    if(!endpoint)continue;
    const matched=endpoint==="source"?claim.source:claim.target;
@@ -75,5 +77,5 @@ export function buildNarrativeReferenceChainContext(input:{
   const status=conflict?"identity-conflict-context" as const:ambiguous?"ambiguous-indirect-claims" as const:linked.length?"linked-indirect-claims" as const:"no-linked-indirect-claims" as const;
   return Object.freeze({findingId:context.findingId,pronounDocumentId:context.pronounDocumentId,candidateEntityId:context.candidateEntityId,candidateContextDocuments:Object.freeze(candidateContextDocuments),linkedIndirectClaims:Object.freeze(linked),relatedDocumentIds:Object.freeze(relatedDocumentIds),chainContextStatus:status,resolutionStatus:"not-confirmed" as const});
  });
- return Object.freeze({version:NARRATIVE_REFERENCE_CHAIN_CONTEXT_VERSION,projectId,items:Object.freeze(items),counts:Object.freeze({referenceContexts:items.length,contextsWithLinkedClaims,contextsWithoutLinkedClaims:items.length-contextsWithLinkedClaims,ambiguousLinkedClaims,identityConflictContexts,linkedClaims}),limitations:Object.freeze(["El enlace exige igualdad exacta de entityId y coincidencia del documento del extremo con el contexto pronominal o descriptivo.", "Las relaciones se consumen desde anotaciones indirectas upstream; esta capa no descubre ni crea relaciones.", "Cada relación conserva annotationStatus y resolutionStatus not-confirmed; supported no equivale a verdad semántica.", "Los documentos relacionados indican alcance documental de una anotación, no una cadena causal, temporal, posesiva ni de correferencia demostrada.", "Los conflictos de identidad se propagan como advertencia contextual y nunca se resuelven automáticamente.", "No se fusionan entidades, personajes ni grupos de continuidad."])});
+ return Object.freeze({version:NARRATIVE_REFERENCE_CHAIN_CONTEXT_VERSION,projectId,items:Object.freeze(items),counts:Object.freeze({referenceContexts:items.length,contextsWithLinkedClaims,contextsWithoutLinkedClaims:items.length-contextsWithLinkedClaims,ambiguousLinkedClaims,identityConflictContexts,linkedClaims}),limitations:Object.freeze(["El enlace exige igualdad exacta de entityId y coincidencia del documento del extremo con el contexto pronominal o descriptivo.", "Las relaciones se consumen desde anotaciones indirectas upstream; esta capa no descubre ni crea relaciones.", "Cada relación conserva annotationStatus y resolutionStatus not-confirmed; supported no equivale a verdad semántica.", "Los documentos relacionados indican alcance documental de una anotación, no una cadena causal, temporal, posesiva ni de correferencia demostrada.", "Los conflictos de identidad se propagan como advertencia contextual y nunca se resuelven automáticamente.", "Los claims se indexan una sola vez por entityId para evitar volver a recorrer todas las anotaciones por cada contexto.", "No se fusionan entidades, personajes ni grupos de continuidad."])});
 }

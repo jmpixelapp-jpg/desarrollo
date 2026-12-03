@@ -67,6 +67,19 @@ function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextE
     revision: snapshot.revision, start, end, excerpt: snapshot.text.slice(start, end) });
 }
 function isWordCharacter(value: string): boolean { return /[\p{L}\p{M}\p{N}]/u.test(value); }
+function escapeRegExp(value: string): string {
+  const special = "\\\\^$.*+?()[]{}|";
+  return Array.from(value, character => special.includes(character) ? "\\\\" + character : character).join("");
+}
+function isNoSpaceScript(value: string): boolean {
+  return Array.from(value).some(character => {
+    const point = character.codePointAt(0) ?? 0;
+    return (point >= 0x3040 && point <= 0x30ff) ||
+      (point >= 0x3400 && point <= 0x9fff) ||
+      (point >= 0xac00 && point <= 0xd7af) ||
+      (point >= 0x0e00 && point <= 0x0e7f);
+  });
+}
 function trimRange(text: string, start: number, end: number): { start: number; end: number } | undefined {
   while (start < end && /[\s,;:()[\]{}«»“”"'—–-]/u.test(text[start] ?? "")) start++;
   while (end > start && /[\s,;:()[\]{}«»“”"'—–-]/u.test(text[end - 1] ?? "")) end--;
@@ -112,7 +125,7 @@ export function analyzeNarrativeCausalConnectives(input: {
         const after = Array.from(sentenceText.slice(at + match[0].length))[0] ?? "";
         const boundary = !isWordCharacter(match[0][0] ?? "") ||
           ((!isWordCharacter(before) && !isWordCharacter(after)) ||
-           /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}]/u.test(match[0]));
+           isNoSpaceScript(match[0]));
         if (boundary) hits.push({ marker, start: at, end: at + match[0].length });
       }
     }

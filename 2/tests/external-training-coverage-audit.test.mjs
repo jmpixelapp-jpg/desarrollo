@@ -4,7 +4,7 @@ import { auditExternalTrainingCoverage } from "../scripts/audit-external-trainin
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 
 async function writeCommonCorpusReceipt(folder){
@@ -42,11 +42,10 @@ async function writeCommonCorpusReceipt(folder){
   };
   const privateRoot=resolve(folder,".private-training-corpus");
   const reportPath=resolve(privateRoot,"pleias-common-corpus",report.datasetVersion,"preparation-report.json");
-  await mkdir(dirnameForTest(reportPath),{recursive:true});
+  await mkdir(dirname(reportPath),{recursive:true});
   await writeFile(reportPath,JSON.stringify(report,null,2),"utf8");
   return {privateRoot,reportPath,report};
 }
-function dirnameForTest(path){return path.slice(0,path.lastIndexOf("/"));}
 
 test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97", async () => {
   const report = await auditExternalTrainingCoverage({ writeReport: false });

@@ -1,5 +1,9 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-113 — diagnóstico por variante y residuos CJK por tag (3 de diciembre de 2026)
+
+Trabajo en rama aislada `area2/data113-variant-and-cjk-tag-audits`. El auditor global incorpora, por cada tag, la cobertura real de reglas de variante, el estado de la evaluación ortográfica, los marcadores discriminantes coincidentes/contrarios y la evidencia mixta. El auditor CJK incorpora desglose de residuos y alineación ICU por los 12 tags zh/ja/th. Se mantienen excluidos textos fuente, superficies residuales, IDs y hashes; no hay inserción léxica automática. Pruebas ampliadas para tags ingleses/regionales y chinos simplificado/tradicional, y para la suma por tag de los 415 documentos CJK. CI pendiente; no atribuir resultados hasta concluir workflows.
+
 ## DATA-112 — auditoría de adquisición por tag integrada (3 de diciembre de 2026)
 
 DATA-112 amplía `audit-owned-written-corpus.mjs` con `acquisition.byTag`: una fila por cada uno de los 97 tags, incluidos los que no tienen documentos, con documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección. La prueba `owned-written-corpus-by-tag.test.mjs` separa `en`, `en-US` y `es`, verifica agregación, estados parciales y privacidad.

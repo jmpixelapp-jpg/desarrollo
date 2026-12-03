@@ -264,7 +264,7 @@ El ensayo real de 115.414 filas llegó a 30/30, pero el lector detectó un regis
 
 ## DATA-146 — filtro de whitespace en transcripciones Tatoeba
 
-El ensayo de 115.414 registros temporales llegó a 30/30, pero el lector bloqueó un registro árabe con whitespace periférico. El importador ahora lo descarta con `surrounding-whitespace` sin cambiar texto fuente; la auditoría replica el contrato. Área 1 CI: **1.767/1.767 PASS**. La integración cruzada solo falló en test 629 de Carpeta 3. [Ficha DATA-146](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md).
+El ensayo de 115.414 registros temporales llegó a 30/30, pero el lector bloqueó un registro árabe con whitespace periférico. El importador ahora lo descarta con `surrounding-whitespace` sin cambiar texto fuente; la auditoría replica el contrato. Área 1 CI: **1.769/1.769 PASS**, incluyendo auditoría contra cambios con hashes recalculados. Integración cruzada pendiente de cierre. [Ficha DATA-146](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md).
 
 ## DATA-145 — marcador de finalización segura
 

@@ -1951,3 +1951,24 @@ test("narrative-thread-impact-audit dispatches explicit event and link annotatio
   const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-thread-impact-audit", options: { events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
 });
+
+test("narrative-relationship-audit dispatches explicit reference annotations", async () => {
+  const document = snapshot({ text: "Ana decide quedarse." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-relationship-audit", options: { references: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+test("narrative-timeline-audit dispatches explicit temporal events", async () => {
+  const document = snapshot({ text: "Ana llegó." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-timeline-audit", options: { events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete");
+});
+test("character-relationship-audit dispatches explicit relationship events", async () => {
+  const document = snapshot({ text: "Ana confía en Luis." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "character-relationship-audit", options: { events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+test("narrative-causality-audit dispatches explicit causal events and links", async () => {
+  const document = snapshot({ text: "Ana se marcha." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-causality-audit", options: { coverage: "complete-document", events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});

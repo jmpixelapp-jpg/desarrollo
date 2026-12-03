@@ -1,0 +1,40 @@
+# DATA-143 — presupuesto global de reintentos y circuito de adquisición
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** implementación publicada; CI de la regresión del circuito en curso  
+**Fecha:** 2026-12-02
+
+## Problema corregido
+
+DATA-141 limitaba una espera de `Retry-After` por respuesta, pero una secuencia de varios `429` en distintas páginas/licencias podía consumir múltiples periodos de espera. Los fallos por timeout o HTTP 5xx también podían repetirse a través de los 30 idiomas sin un presupuesto compartido.
+
+## Contrato nuevo
+
+- La adquisición completa comparte un solo presupuesto de espera, predeterminado en **120.000 ms**.
+- Se descuentan de ese presupuesto los `Retry-After`, los backoffs de HTTP transitorio y la pausa de reintento por timeout.
+- Cuando una espera solicitada supera el tiempo restante, se registra `retry-budget-exceeded` y se abre el circuito.
+- Dos timeouts consecutivos dentro de una consulta abren el circuito como `upstream-timeout`.
+- Tras abrirse el circuito, las demás lenguas se registran como no consultadas por `retry-budget-exhausted`; no se siguen enviando peticiones al origen.
+- Los informes contienen presupuesto máximo/usado/restante y estado de bloqueo, no texto de oraciones.
+
+## Configuración de DATA-138
+
+El ensayo ampliado utiliza:
+- timeout por petición: **15.000 ms**;
+- presupuesto acumulado de espera: **60.000 ms** para toda la ingesta de los 30 idiomas;
+- páginas de hasta 1.000 registros;
+- progreso seguro por página e idioma.
+
+## Pruebas
+
+Las regresiones verifican:
+1. Una respuesta `HTTP 503` no supera el presupuesto total.
+2. Al agotar el presupuesto, no se consultan las demás lenguas.
+3. Dos timeouts consecutivos abren el circuito y evitan consultas repetidas.
+4. Un `Retry-After: 3600` queda bloqueado sin esperar una hora.
+5. Los reintentos HTTP 429/503 recuperables siguen funcionando cuando hay presupuesto suficiente.
+
+## Límites
+
+Un circuito abierto deja la adquisición parcial y bloquea auditoría final/lector/entrenamiento. No se rebajan los requisitos de licencia, atribución, privacidad o QA. Los registros parciales no se cuentan como corpus disponible ni como entrenamiento terminado.

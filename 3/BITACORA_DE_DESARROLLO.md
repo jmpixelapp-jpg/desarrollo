@@ -1901,3 +1901,14 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El enlazador de candidatos proposicionales verificaba el fragmento exacto, pero no impedía que los offsets del alcance cortaran un par sustituto UTF-16. Ahora rechaza límites que dividen caracteres suplementarios, igual que la auditoría narrativa.
 - Se añadió una regresión que acepta el alcance completo de un emoji y rechaza un alcance cuyo inicio cae dentro del carácter.
 - Pruebas añadidas, no ejecutadas localmente. Estas defensas mejoran reproducibilidad e integridad de offsets; no validan por sí mismas la interpretación lingüística.
+
+ 
+## 2026-12-03 — primera regla ejecutable de interpretación textual (español y portugués)
+
+- Se añadió `multilingual-text-interpreter.ts`, una capa que recibe un `DocumentSnapshot` y produce hallazgos interpretativos con evidencia exacta de oración, negador y predicado.
+- Primera operación semántica implementada: para español y portugués, interpreta como negativa una forma `no/não` inmediatamente anterior a una forma verbal finita de un inventario explícito.
+- Distingue coincidencia apoyada por la regla, posible marcador discursivo inicial y pista sin predicado verificado; no convierte los dos últimos estados en polaridad negativa.
+- No atribuye agente/paciente, no infiere tiempo ni modalidad y no afirma alcance sobre complementos. Los idiomas no implementados se rechazan expresamente.
+- Se añadieron pruebas de escritos completos: español y portugués positivos, texto con varias oraciones y offsets, respuesta discursiva, adverbio interpuesto, oración afirmativa, idioma no cubierto y snapshot inválido.
+- Los fixtures son sintéticos. Esta implementación es una primera vertical ejecutable y no constituye comprensión general, validación humana ni cobertura de 30 idiomas.
+- La suite aún no se ha ejecutado en este entorno; comprobar CI del commit antes de declarar validación.

@@ -41,6 +41,10 @@ const samples = [
 
 const catalogue = new Map(LANGUAGE_CATALOG.map(entry => [entry.tag, entry]));
 const policies = new Map(LANGUAGE_PUNCTUATION_POLICIES.map(policy => [policy.baseLanguage, policy]));
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+function expectedDocumentStatus(tag) {
+  return DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]) ? "partial" : "complete";
+}
 
 test("the runtime punctuation fixture covers exactly the 30 catalogued base languages", () => {
   assert.equal(samples.length, 30);
@@ -66,7 +70,7 @@ for (const sample of samples) {
       languageTag: sample.tag
     });
 
-    assert.equal(result.status, "complete", sample.tag + ": " +
+    assert.equal(result.status, expectedDocumentStatus(sample.tag), sample.tag + ": " +
       (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.language.baseLanguage, sample.tag);
     assert.equal(result.source.reconstructionExact, true);

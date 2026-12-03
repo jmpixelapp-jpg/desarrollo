@@ -2,6 +2,18 @@
 
 **Corte:** 2026-12-03. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
 
+## RUNTIME-97 por API pública y procedencia del perfil — 2026-12-03
+
+Se amplió la prueba regional para ejecutar la API pública `processLanguageDocument(input)`, no solo el segmentador aislado. `tests/runtime-97-public-api-integration.test.mjs` procesa **194 documentos**: una muestra de palabra y una de oración para cada uno de los **97 tags BCP 47 catalogados**. Comprueba locale solicitado/canónico exacto, ausencia de fallback, reconstrucción íntegra, cobertura estructural y spans UTF-16 contiguos ligados al texto fuente. También verifica el rechazo temprano de cuatro tags no admitidos, sin sustituirlos por el idioma base.
+
+La respuesta pública incorpora `language.runtimeProfile` con `profileId`, `schemaVersion` y `policyInheritance`. Los tags base informan `base-language-exact`; las variantes informan `inherited-from-base-language`. Por ejemplo, `pt-BR` conserva el tag regional, pero declara que todavía aplica el perfil base `pt`; no se simula que existan reglas regionales especializadas.
+
+**Validación CI:** Área 1 [workflow #47157965508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47157965508) terminó `success`: type-check/build y **1.961/1.961 pruebas**, 0 fallos. La integración completa [workflow #47157965480](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47157965480) terminó `success`: Área 1 **1.961/1.961**, Área 2 **1.142/1.142**, Área 3 **2.303/2.303** e integración real **23/23**; total **5.429/5.429**, sin fallos.
+
+Commits de esta mejora en `main`: runtime y metadatos de perfil [`ad1a1c9`](https://github.com/jmpixelapp-jpg/desarrollo/commit/ad1a1c997b3782664d1cce3c9949fb2e7199e109), prueba corregida [`53896ec`](https://github.com/jmpixelapp-jpg/desarrollo/commit/53896ec591b1192a51996bb3428edc611d39d79a), y guía técnica [`8c60fe8`](https://github.com/jmpixelapp-jpg/desarrollo/commit/8c60fe80c9075da7cc319ee489ca10e391f26b5c).
+
+**Límite que permanece:** las muestras regionales son borradores originales sintéticos, no corpus empírico ni gold, y están pendientes de revisión humana. Esta CI acredita el recorrido técnico y los contratos de integración, no precisión lingüística ni aceptación integral de los 30 idiomas/97 variantes. `RUNTIME-30` sigue en progreso; las variantes todavía heredan políticas del idioma base.
+
 ## Resultado nuevo verificado
 
 La suite pública `tests/runtime-30-integration.test.mjs` cubre **dos muestras originales de QA por cada uno de los 30 idiomas base**: una frase ordinaria y una frase/caso Unicode más exigente. Cada una recorre `segmentTextDocument` → `buildCanonicalTextDocumentModel` → perfil Unicode de escritura/dirección → `segmentCanonicalDocumentLanguage` en grafema, palabra y oración.

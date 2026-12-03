@@ -3118,3 +3118,10 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Añadir pruebas positivas, negativas y de incompatibilidad de snapshot.
 - [ ] Confirmar CI del HEAD que incluye diálogo y causalidad.
 - [ ] Sustituir los candidatos léxicos por anotaciones de cláusula/causalidad adjudicadas y corpus humano.
+
+
+### Regresión multilingüe de conectores causales
+
+- [x] Añadir prueba de coincidencia literal para un conector causal por cada perfil lingüístico objetivo.
+- [x] Verificar que los spans coinciden con el texto original y siguen marcados como candidatos léxicos.
+- [ ] Confirmar ejecución CI del HEAD que incluye las pruebas de diálogo y causalidad.

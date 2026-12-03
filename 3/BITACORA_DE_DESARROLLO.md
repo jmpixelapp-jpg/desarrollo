@@ -2105,3 +2105,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El intérprete agrupaba las negaciones apoyadas por oración en un único valor de mapa; cuando coexistían varias, la última podía reemplazar a la anterior y quedar asociada arbitrariamente al candidato proposicional.
 - Se cambió la agrupación a listas. La proposición solo recibe una evidencia de negación cuando existe exactamente una pista apoyada; con varias, conserva el predicado candidato pero marca la interpretación como ambigua, deja polaridad unresolved y no selecciona una pista.
 - Se añadió una regresión para `Ana no puede no venir`, donde el patrón puede involucrar alcance sobre el modal y negación del infinitivo. La regla no elige una lectura. Prueba añadida, pendiente de ejecución.
+
+### 2026-12-03 — integridad Unicode y presupuesto de snapshots narrativos
+
+- La continuidad de referencias indirectas ya comprobaba documento, revisión y coincidencia literal de ambos extremos, pero permitía límites que dividían pares sustitutos UTF-16.
+- Se añadieron comprobaciones para impedir cortes de caracteres suplementarios en sourceEvidence y targetEvidence, y se limitó cada snapshot narrativo a 2.000.000 unidades UTF-16.
+- Se versionó el contrato a 0.2.0 y se añadieron regresiones para evidencia partida y snapshot excesivo. No se modifica el estado semántico de las relaciones ni se confirma identidad. Pruebas añadidas, pendientes de ejecución.

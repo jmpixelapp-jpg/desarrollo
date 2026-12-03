@@ -16,4 +16,7 @@ Solo se afirma que existe un disparador superficial y una partición geométrica
 La puntuación no equivale a límites sintácticos. Los conectores pueden ser ambiguos, homógrafos o no conectivos. Los inventarios léxicos son iniciales y desiguales. Las hipótesis pueden solaparse y no se elige una partición ganadora.
 
 ## Pruebas
-11 pruebas sintéticas originales escritas en `tests/multilingual-clause-fragment-candidates.test.mjs`; no ejecutadas.
+21 pruebas sintéticas originales en `tests/multilingual-clause-fragment-candidates.test.mjs`; CI remota de Área 3 ejecuta esta suite junto con el resto de pruebas del área.
+
+## Protección de recursos
+El informe admite como máximo 100.000 hipótesis combinadas de conector y puntuación. Al superar el límite se lanza un error explícito; no se devuelve una lista parcial como si fuera completa. La prueba de regresión utiliza puntuación repetitiva para ejercitar la ruta de disparadores ortográficos.

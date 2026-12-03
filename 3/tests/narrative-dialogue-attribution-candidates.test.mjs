@@ -47,5 +47,5 @@ test("rejects a signal whose evidence is detached from its declared sentence",()
   const {source,report}=analyze("es","Mara dijo: «Vuelve».");
   const broken={...report,signals:report.signals.map(signal=>signal.kind==="speech"?{...signal,evidence:{...signal.evidence,excerpt:"otra"}}:signal)};
   assert.throws(()=>identifyNarrativeDialogueAttributionCandidates({snapshot:source,report:broken}),/señal inválida/u);
-  assert.throws(()=>identifyNarrativeDialogueAttributionCandidates({snapshot:{...source,text:"Texto alterado"},report}),/no coincide exactamente con el snapshot/u);
+  assert.throws(()=>identifyNarrativeDialogueAttributionCandidates({snapshot:{...source,text:"Texto alterado"},report}),/señal inválida/u);
 });

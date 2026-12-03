@@ -3144,3 +3144,13 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Añadir una prueba de extremo a extremo del orquestador sobre un relato completo.
 - [ ] Confirmar CI del HEAD con el orquestador público y su prueba.
 - [ ] Validar la cadena con DTOs reales y corpus humano adjudicado; la CI sintética no sustituye esa aceptación.
+
+
+### Referencias pronominales y turnos de diálogo dentro del orquestador
+
+- [x] Aceptar referencias pronominales anotadas como entrada opcional.
+- [x] Conectar candidatos pronominales con eventos y menciones de entidad del mismo snapshot.
+- [x] Enlazar referencias con participantes de turnos de diálogo anotados.
+- [x] Mantener correferencia e identidad sin confirmar y roles semánticos sin evaluar.
+- [x] Añadir prueba de integración de pronombre, personaje y participante de diálogo.
+- [ ] Confirmar CI del HEAD que contiene esta ampliación.

@@ -296,6 +296,8 @@ test("full document understanding consumes explicit upstream pronoun antecedents
   assert.equal(upstream.references[0].reviewStatus,"candidate");
   assert.equal(upstream.references[0].candidates[0].entityId,"ana");
   assert.equal(upstream.references[0].pronounEvidence.excerpt,"Ella");
+  assert.equal(result.data.data.dialogueReferenceContext.unmatchedReferenceCount,1);
+  assert.equal(result.data.data.counts.dialoguePronounContextMatches,0);
   assert.equal(document.text.slice(
     upstream.references[0].pronounEvidence.start,
     upstream.references[0].pronounEvidence.end

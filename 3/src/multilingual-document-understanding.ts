@@ -85,6 +85,9 @@ export interface MultilingualDocumentUnderstandingReport {
     verbalFormCandidates: number;
     quotedDialogueCandidates: number;
     pronounReferenceCandidates: number;
+    temporalRelationCandidates: number;
+    causalFragmentCandidates: number;
+    eventEntityLinks: number;
     eventLikeSentences: number;
     integrityFindings: number;
   }>;

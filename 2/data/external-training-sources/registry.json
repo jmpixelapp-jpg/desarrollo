@@ -40,6 +40,12 @@
         "sentence"
       ],
       "excludedFields": [
+        "sentence_id",
+        "variant",
+        "sentence_domain",
+        "source",
+        "is_used",
+        "clips_count",
         "client_id",
         "path",
         "age",
@@ -49,7 +55,13 @@
       ],
       "restriction": "Never attempt to identify speakers.",
       "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag"
+      "discovery": "recursive validated_sentences.tsv under parent folder matching exact 30-language catalog tag",
+      "requiredFilters": {
+        "is_used": true,
+        "clips_count": ">=1",
+        "nonEmptySentence": true
+      },
+      "requiresPerLocaleDatasetManifest": true
     },
     {
       "datasetId": "huggingface-fineweb-2",
@@ -105,7 +117,7 @@
           "zh"
         ],
         "exportSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
-        "workflowRunId": 47043436964,
+        "workflowRunId": 47084507789,
         "data30InventoryEffect": "none",
         "absentBaseLanguages": [
           "el",
@@ -118,7 +130,38 @@
           "tr",
           "ur",
           "vi"
-        ]
+        ],
+        "workflowConclusion": "success",
+        "previousWorkflowRunIds": [
+          47043436964
+        ],
+        "artifactId": 15707972492,
+        "artifactName": "tatoeba-cc0-auxiliary-model-and-report-2026-12-03",
+        "artifactSha256": "bd16db90e8bff306b8ceb8dde5065a79142ef3e5007e9b960a1020d9572b52d0",
+        "sourceBytes": 41873338,
+        "rejectedDocuments": 475361,
+        "duplicateTexts": 0,
+        "evaluation": {
+          "comparisonLanguageCount": 5,
+          "eligibleHoldoutDocuments": 8717,
+          "evaluatedDocuments": 8658,
+          "correctTop1": 8492,
+          "top1Accuracy": 0.980827,
+          "macroAverageTop1Accuracy": 0.985904,
+          "ruToUkConfusions": 162
+        },
+        "rejectedReasons": {
+          "languageOutsideThirtyLanguageCatalog": 475350,
+          "possibleEmailOrPhone": 7,
+          "textEmptyOrTooShort": 4
+        },
+        "audioIncluded": false,
+        "speakerIdentifiersIncluded": false,
+        "demographicMetadataIncluded": false,
+        "sourceTextIncludedInReport": false,
+        "trainingOnly": true,
+        "originalCorpusEffect": "none",
+        "productCorpusEffect": "none"
       }
     }
   ],

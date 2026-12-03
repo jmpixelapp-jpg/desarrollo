@@ -140,3 +140,12 @@ La auditoría `auditGraphemeBoundaries` ya no usa `Intl.Segmenter` ni ICU/CLDR. 
 `tests/unicode-grapheme-uax29-conformance.test.mjs` recorre los 853 casos oficiales de `auxiliary/GraphemeBreakTest.txt`. Una prueba adicional vuelve temporalmente no disponible `Intl.Segmenter` y exige que el auditor y el segmentador público continúen funcionando. Esta sustitución elimina dependencia de host para grafemas, pero no para límites de palabra de chino, japonés y tailandés.
 
 La procedencia, límites y reglas están en `docs/UNICODE_GRAPHEME_UAX29.md`.
+
+## LNG-004A 0.4.3 — fallback léxico parcial CJK/Thai sin ICU — CI 2026-12-03
+
+Cuando no existe `Intl.Segmenter` y el llamador no aporta un inventario aprobado para la variante exacta zh/ja/th, el motor propio conserva las corridas léxicas desconocidas como `other`, respeta el texto y los offsets UTF-16 y devuelve `partial`. No inventa límites ni transforma cada grafema en una palabra. La advertencia de falta de ICU se emite solo si hay realmente una corrida léxica desconocida; una entrada compuesta solo por puntuación o números reconocidos no se degrada innecesariamente.
+
+CI [#47192672607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672607): type-check/build y **2.075/2.075 pruebas PASS**. Integración transversal [#47192672503](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672503): Área 1 **2.075/2.075**, Área 2 **1.160/1.160**, Área 3 **2.425/2.425**, integración **23/23**; **5.683/5.683** en total, cero fallos. Los builds de las tres áreas y la auditoría de 30 idiomas/97 variantes pasaron.
+
+Este fallback permite continuidad del documento, pero no certifica segmentación léxica gold. Los inventarios propios revisados no están disponibles aún para producción: las 80 entradas candidatas observadas en cada uno de zh/ja/th permanecen en `pending-native-speaker-review`.
+

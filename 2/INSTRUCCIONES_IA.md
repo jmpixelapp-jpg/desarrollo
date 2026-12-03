@@ -1,3 +1,14 @@
+## DATA-131 — integridad literal de unidades y spans (3 de diciembre de 2026)
+
+- Rama basada directamente en main para evitar conflictos de README con la matriz externa DATA-130/#199: area2/data131-source-unit-integrity-audit-20261203-mainline.
+- Código: scripts/audit-source-unit-integrity.mjs; pruebas: tests/audit-source-unit-integrity.test.mjs; comando: npm run audit:source-unit-integrity; ficha: docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md.
+- Verifica spans UTF-16 contiguos, superficies literales, reconstrucción exacta, ordinales, contadores y listas derivadas del observador en los escritos originales. No modifica corpus ni léxicos; el informe agregado excluye texto, IDs y hashes.
+- La revisión anterior del mismo código/pruebas pasó Área 2→3 #47205421433 (Área 2 1.172/1.172; inventario 30/30 idiomas y 97/97 tags; 0 documentos inválidos; Área 3 2.487/2.487; integración 16/16) y transversal #47205421613 (Área 1 2.111/2.111, Área 2 1.172/1.172, Área 3 2.487/2.487, integración 23/23). Esta rama limpia debe repetir los workflows antes de integrar.
+- Se mantiene fuera del README para no interferir con la edición paralela DATA-130. Esta ficha se referencia aquí y en PLAN_DE_TRABAJO.md.
+- Límite: integridad mecánica no certifica naturalidad, gramática, semántica, revisión nativa ni corpus gold. No cambia G-DATA-30/G-EXTRACT-30 ni desbloquea COMPRENSIÓN-30.
+
+---
+
 ## DATA-130 — matriz de cobertura externa 30/97 integrada (3 de diciembre de 2026)
 
 - PR #205 fusionada en `main`, commit `8fc8ec35246570558665da8659be1ba37b9eb7c3`.

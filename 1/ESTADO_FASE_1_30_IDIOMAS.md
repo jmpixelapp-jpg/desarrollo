@@ -1,3 +1,9 @@
+## Validación CI Área 1 — 2026-12-03
+
+Workflow [#47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348), revisión `990fc8f722459631a569df8959a294bb2896f930`: **type-check/build correctos; 2.108/2.108 pruebas PASS; benchmarks completados; auditoría de recursos propios y verificación de muestras originales ejecutadas**. La batería incorpora la conformidad de 1.606 mapeos completos Unicode C/F y dos overrides Turkic T, junto con regresiones de trie y documento mixto. La calidad lingüística gold y la revisión independiente de paquetes continúan siendo puertas separadas.
+
+---
+
 ## LNG-004B 0.4.5 / RUNTIME-30 0.6.3 — Unicode Full Case Folding — 2026-12-03
 
 - **Implementación:** `src/unicode-case-fold.ts` aplica el plegado completo Unicode 18.0.0, con los mapeos C/F y los overrides Turkic T. Las tablas `src/unicode-case-fold-data.ts` se generan desde el UCD `CaseFolding.txt` ya versionado dentro del proyecto.

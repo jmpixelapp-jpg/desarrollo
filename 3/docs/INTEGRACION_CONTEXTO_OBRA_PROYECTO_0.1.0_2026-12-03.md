@@ -37,6 +37,17 @@ La salida añade:
 - No se deriva orden cronológico del orden de entrada de los capítulos.
 - No se modifica el manuscrito ni el canon.
 
+## Trazabilidad de relaciones interdocumentales
+
+La API admite opcionalmente el par de informes `referenceRelationComparison` y `referenceChainCycleAudit`. Deben suministrarse juntos y pertenecer al mismo proyecto. Cuando están presentes, la salida añade `crossDocumentEventTrace`:
+
+- Enlaza las variaciones de relación anotadas y los ciclos estructurales con los acontecimientos/impactos que contienen exactamente los mismos IDs upstream.
+- Conserva claims, documentos de origen, señales, eventos compartidos y dirección source/target de impactos.
+- Mantiene las interpretaciones como revisión requerida; no eleva diferencias a contradicciones, ciclos a conflictos semánticos ni coaparición a causalidad.
+- Cuenta por separado trazas con contexto y ciclos con contexto. Sin los dos informes, no se calcula esta vista y los contadores permanecen en cero.
+
+Regresiones añadidas para el enlace de dos capítulos, el requisito de suministrar ambos informes y el rechazo de informes de otro proyecto. Los fixtures son sintéticos.
+
 ## Regresiones añadidas
 
 - Consolida informes de dos capítulos y conserva un capítulo sin eventos.

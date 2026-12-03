@@ -1352,6 +1352,7 @@ test("full document understanding consumes explicit object event batches and sur
   });
   const result=await createLiteraryOperationExecutor().execute(
     request({
+      documentIds:["object-chapter"],
       operation:"multilingual-document-understanding",
       options:{narrativeObjectEventBatch:objectEventBatchFor(document)}
     }),

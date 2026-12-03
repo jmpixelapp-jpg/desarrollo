@@ -181,7 +181,7 @@ test("valida un recibo privado de Common Corpus por idioma, tag y licencia", asy
     assert.equal(pleias.acceptedDocuments,6);
     assert.deepEqual(pleias.representedLanguages,["en","no","pt"]);
     assert.deepEqual(pleias.representedTargetTags,["en","en-US","nb","nn","no","pt-BR"]);
-    assert.deepEqual(pleias.missingBaseLanguages,["ar","bn","cs","da","de","el","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"]);
+    assert.deepEqual(pleias.missingBaseLanguages,["ar","bn","cs","da","de","el","es","fa","fr","he","hi","id","it","ja","ko","nl","pl","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"]);
     assert.equal(pleias.explicitLanguageTagDocuments,2);
     assert.equal(pleias.explicitRegionalVariantDocuments,2);
     assert.equal(pleias.baseLanguageFallbackDocuments,1);

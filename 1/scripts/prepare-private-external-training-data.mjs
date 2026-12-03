@@ -78,6 +78,14 @@ export function parsePreparationOptions(args) {
 }
 
 function summarizeAcquisition(acquisition) {
+  const languageSummaries = (acquisition.languages ?? []).map((item) => ({
+    languageBase: item.languageBase,
+    sourceLanguageCode: item.sourceLanguageCode,
+    records: item.accepted,
+    pages: item.pages,
+    skippedByReason: item.skipped,
+    acquisitionErrors: item.errors
+  }));
   return {
     status: acquisition.status,
     targetLanguages: acquisition.languageCountRequested,
@@ -85,7 +93,9 @@ function summarizeAcquisition(acquisition) {
     languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
     totalRecords: acquisition.totalRecords,
     acquisitionErrors: acquisition.errors.length,
-    maxPerLanguage: acquisition.maxPerLanguage
+    maxPerLanguage: acquisition.maxPerLanguage,
+    recordsByLanguage: Object.fromEntries(languageSummaries.map((item) => [item.languageBase, item.records])),
+    languages: languageSummaries
   };
 }
 

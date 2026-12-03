@@ -53,6 +53,9 @@ test("prepara localmente 30 idiomas desde Tatoeba hasta auditoría, manifiesto y
     assert.equal(result.acquisition.totalRecords, 30);
     assert.equal(result.acquisition.languagesWithData, 30);
     assert.equal(result.acquisition.acquisitionErrors, 0);
+    assert.equal(result.acquisition.languages.length, 30);
+    assert.equal(result.acquisition.recordsByLanguage.fa, 1);
+    assert.equal(result.acquisition.languages.find((item) => item.languageBase === "fa").sourceLanguageCode, "pes");
     assert.equal(result.audit.status, "pass");
     assert.equal(result.audit.totalRecords, 30);
     assert.equal(result.audit.issueCount, 0);

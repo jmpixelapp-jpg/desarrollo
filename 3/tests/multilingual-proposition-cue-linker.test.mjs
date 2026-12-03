@@ -39,3 +39,17 @@ test("rejects scope boundaries that split a supplementary Unicode character",()=
 });
 test("rejects candidate-by-scope work above the comparison budget",()=>{const s=snapshot("no ".repeat(2_500));const scopes=Array.from({length:2_500},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/5\.000\.000 comparaciones/u);});
 test("rejects excessive explicit proposition scope inventories before linking",()=>{const s=snapshot("Ana no vino.");const scopes=Array.from({length:5_001},(_,i)=>({propositionId:"p"+i,scopeEvidence:evidence(s,0,s.text.length)}));assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes}),/fuera de límites/u);});
+
+test("link identifiers serialize candidate and proposition identities as an unambiguous tuple",()=>{
+ const s=snapshot("Ana no vino.");
+ const scopes=[
+  {propositionId:"document:revision:proposition:one",scopeEvidence:evidence(s,0,s.text.length)},
+  {propositionId:"document:revision:proposition:two",scopeEvidence:evidence(s,0,s.text.length)}
+ ];
+ const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes});
+ assert.equal(new Set(r.links.map(x=>x.linkId)).size,r.links.length);
+ for(const link of r.links){
+  const tuple=JSON.parse(link.linkId);
+  assert.equal(tuple.length,2);assert.equal(tuple[1],link.propositionId);
+ }
+});

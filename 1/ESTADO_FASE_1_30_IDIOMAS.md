@@ -380,3 +380,15 @@ El runtime procesa cada bloque con perfiles de escritura/puntuación, evidencia 
 - Pruebas unitarias: cada entrada de las 27 listas de abreviaturas configuradas, con verificación de cada punto suprimido, terminador final y offsets UTF-16.
 - Pruebas de integración: API processLanguageDocument en las 27 políticas que tienen abreviaturas.
 - La política es candidata y no gold; las 3 políticas restantes no declaran todavía inventario de abreviaturas. No se afirma cobertura dialectal/variantes ni revisión humana.
+
+
+## Cierre CI — corrección de abreviaturas multilingües (3 de diciembre de 2026)
+
+Código probado: commit 3e88ad5ede49ce4f4aac7e1cf4250343ca5ec3a3.
+
+- Área 1 [#47129372539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47129372539): success; build/type-check y **1.942/1.942 pruebas**, 0 fallos; auditoría de los 30 paquetes propios, muestras originales y preflight aprobados.
+- Integración cruzada [#47129372576](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47129372576): success; Área 1 **1.942/1.942**, Área 2 **1.135/1.135**, Área 3 **2.303/2.303**, contratos **23/23**, builds y auditoría QA completados.
+- Cobertura de abreviaturas: **156/156 entradas** en las 27 políticas que contienen una lista; 3 políticas aún no tienen abreviaturas configuradas.
+- Los pasos live Tatoeba/Common Voice se omitieron; no se importó corpus externo en estas ejecuciones.
+
+Resultado: la corrección de abreviaturas queda integrada y validada por CI propio y transversal. Sigue siendo política candidata; no equivale a revisión gold ni a validación de variantes.

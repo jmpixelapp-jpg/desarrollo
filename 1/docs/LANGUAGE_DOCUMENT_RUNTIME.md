@@ -241,3 +241,15 @@ La detección de abreviaturas ahora compara formas explícitas del catálogo de 
 - Se validan reconstrucción literal y spans UTF-16 absolutos.
 
 La lista sigue siendo un inventario candidato, no exhaustivo ni gold. Las convenciones y excepciones editoriales por variante requieren revisión lingüística humana.
+
+
+## CI terminal — corrección multilingüe de abreviaturas (3 de diciembre de 2026)
+
+Commit probado: [3e88ad5](https://github.com/jmpixelapp-jpg/desarrollo/commit/3e88ad5ede49ce4f4aac7e1cf4250343ca5ec3a3).
+
+- Área 1 [workflow #47129372539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47129372539): **success**, build/type-check y **1.942/1.942 pruebas**, cero fallos; auditoría de los 30 paquetes lingüísticos, muestras originales y preflight completados.
+- Integración transversal [workflow #47129372576](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47129372576): **success**; builds de Áreas 1/2/3, suites Área 1 **1.942/1.942**, Área 2 **1.135/1.135**, Área 3 **2.303/2.303** y contratos **23/23**, todo PASS.
+- La suite prueba las 156 entradas de abreviaturas distribuidas en 27 políticas. Las tres políticas restantes aún no declaran inventario.
+- Los pasos live de adquisición Tatoeba/Common Voice se omitieron; esta ejecución no descarga ni añade corpus externos.
+
+El CI confirma ejecución técnica y compatibilidad de integración. No transforma el inventario en corpus gold ni certifica convenciones regionales; la revisión lingüística humana sigue pendiente.

@@ -236,16 +236,16 @@ test("acepta el train.tsv estándar de Common Voice cuando el locale viene del p
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-standard-tsv-"));
   try {
     const { input, options } = await createOptions(directory, "train.tsv");
-    const standardHeader = "client_id\\tpath\\tsentence\\up_votes\\tdown_votes\\tage\\tgender\\taccents\\tvariant\\tsegment";
+    const standardHeader = "client_id\tpath\tsentence\\up_votes\tdown_votes\tage\tgender\taccents\tvariant\tsegment";
     const standardRow = [
       "speaker-private", "clips/clip-private.mp3", JSON.stringify("Una frase estándar."),
       "2", "0", "twenties", "female", "regional", "standard", ""
-    ].join("\\t");
-    await writeFile(input, standardHeader + "\\n" + standardRow + "\\n", "utf8");
+    ].join("\t");
+    await writeFile(input, standardHeader + "\n" + standardRow + "\n", "utf8");
     const result = await importCommonVoice(options);
     assert.equal(result.status, "acquired");
     assert.equal(result.acceptedRecords, 1);
-    const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
     assert.equal(records[0].sourceLocale, "es");
     assert.equal(records[0].text, "Una frase estándar.");
     assert.equal(Object.hasOwn(records[0], "client_id"), false);

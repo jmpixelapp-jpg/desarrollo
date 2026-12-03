@@ -15,7 +15,8 @@ export interface MultilingualInterpretationCoverageReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:MultilingualDocumentInterpretationLedger["language"];
  readonly propositions:readonly PropositionCoverage[];
  readonly channels:Readonly<Record<InterpretationCoverageChannel,Readonly<{annotatedPropositions:number;unannotatedPropositions:number;coverageRatio:number;annotationItems:number}>>>;
- readonly counts:Readonly<{propositions:number;propositionsWithAllChannelsAnnotated:number;propositionsWithNoChannelAnnotations:number;propositionsWithPartialChannelAnnotations:number;annotationItems:number;distinctEvidenceSpans:number}>;\n readonly provenance:Readonly<{entityMentions:Readonly<{synthetic:number;humanAuthored:number}>;eventParticipants:Readonly<{synthetic:number;humanAuthored:number}>}>;
+ readonly counts:Readonly<{propositions:number;propositionsWithAllChannelsAnnotated:number;propositionsWithNoChannelAnnotations:number;propositionsWithPartialChannelAnnotations:number;annotationItems:number;distinctEvidenceSpans:number}>;
+ readonly provenance:Readonly<{entityMentions:Readonly<{synthetic:number;humanAuthored:number}>;eventParticipants:Readonly<{synthetic:number;humanAuthored:number}>}>;
  readonly limitations:readonly string[];
 }
 const CHANNELS:readonly InterpretationCoverageChannel[]=["predicate-frame","entity-mention","event-participant","clause-relation","participant-concordance","operator-pair"];
@@ -30,7 +31,10 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
  const ledger=input?.ledger;
  if(!ledger||ledger.version!=="0.1.0"||!Array.isArray(ledger.propositions)||!ledger.projectId||!ledger.documentId||
   !Number.isSafeInteger(ledger.revision)||ledger.revision<0)throw new TypeError("Se requiere un ledger documental compatible.");
- const provenanceCounts=ledger.counts;\n const provenanceValues=[provenanceCounts?.syntheticEntityMentions,provenanceCounts?.humanAuthoredEntityMentions,provenanceCounts?.syntheticEventParticipants,provenanceCounts?.humanAuthoredEventParticipants];\n if(!provenanceValues.every(n=>Number.isSafeInteger(n)&&n>=0))throw new TypeError("El ledger contiene conteos de procedencia inválidos.");\n const seen=new Set<string>();
+ const provenanceCounts=ledger.counts;
+ const provenanceValues=[provenanceCounts?.syntheticEntityMentions,provenanceCounts?.humanAuthoredEntityMentions,provenanceCounts?.syntheticEventParticipants,provenanceCounts?.humanAuthoredEventParticipants];
+ if(!provenanceValues.every(n=>Number.isSafeInteger(n)&&n>=0))throw new TypeError("El ledger contiene conteos de procedencia inválidos.");
+ const seen=new Set<string>();
  const channelCounts=Object.fromEntries(CHANNELS.map(c=>[c,{annotatedPropositions:0,unannotatedPropositions:0,annotationItems:0}])) as Record<InterpretationCoverageChannel,{annotatedPropositions:number;unannotatedPropositions:number;annotationItems:number}>;
  const spans=new Set<string>(),propositions:PropositionCoverage[]=[];
  let all=0,none=0,partial=0,totalItems=0;
@@ -63,7 +67,9 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
  return Object.freeze({version:MULTILINGUAL_INTERPRETATION_COVERAGE_AUDIT_VERSION,projectId:ledger.projectId,documentId:ledger.documentId,
   revision:ledger.revision,language:ledger.language,propositions:Object.freeze(propositions),channels:Object.freeze(channels),
   counts:Object.freeze({propositions:propositions.length,propositionsWithAllChannelsAnnotated:all,propositionsWithNoChannelAnnotations:none,
-   propositionsWithPartialChannelAnnotations:partial,annotationItems:totalItems,distinctEvidenceSpans:spans.size}),\n  provenance:Object.freeze({entityMentions:Object.freeze({synthetic:provenanceCounts.syntheticEntityMentions,humanAuthored:provenanceCounts.humanAuthoredEntityMentions}),\n   eventParticipants:Object.freeze({synthetic:provenanceCounts.syntheticEventParticipants,humanAuthored:provenanceCounts.humanAuthoredEventParticipants})}),
+   propositionsWithPartialChannelAnnotations:partial,annotationItems:totalItems,distinctEvidenceSpans:spans.size}),
+  provenance:Object.freeze({entityMentions:Object.freeze({synthetic:provenanceCounts.syntheticEntityMentions,humanAuthored:provenanceCounts.humanAuthoredEntityMentions}),
+   eventParticipants:Object.freeze({synthetic:provenanceCounts.syntheticEventParticipants,humanAuthored:provenanceCounts.humanAuthoredEventParticipants})}),
   limitations:Object.freeze(["Este informe mide presencia de anotaciones en un ledger ya construido; no analiza el texto fuente ni crea interpretaciones.",
    "Un canal sin anotaciones indica falta de anotación en la entrada, no ausencia del fenómeno lingüístico o semántico.",
    "La cobertura de todos los canales no implica que las etiquetas sean correctas, completas o adjudicadas.",

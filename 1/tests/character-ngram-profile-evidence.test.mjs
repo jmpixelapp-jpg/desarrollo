@@ -205,7 +205,7 @@ test("rechaza límites excesivos y bloques fuera del presupuesto", () => {
   assert.equal(oversized.error.code, "text-budget-exceeded");
 });
 
-test("puntúa escrituras CJK, tailandesa, tamil y urdu sin normalizar ni asignar el idioma", () => {
+test("puntúa escrituras CJK, tailandesa, tamil y urdu sin asignar idioma ni devolver texto", () => {
   const { profile, profileSha256 } = makeProfile();
   const samples = [
     ["zh", "夜晚的花园里亮起了一盏小灯。"],

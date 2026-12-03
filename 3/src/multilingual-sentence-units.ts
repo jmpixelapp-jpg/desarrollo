@@ -18,8 +18,8 @@ export interface MultilingualSentenceSegmentationReport {
 }
 const LANGUAGES=new Set<SupportedLanguage>(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
 const TERMINAL=new Set([".","!","?","。","！","？","؟","۔","।","॥","…"]);
-const CLOSERS=new Set(["»","”","’","'",'"',")","]","}","】","》","」","』","〉","〕"]);
-const QUOTE_PAIRS=new Map([["「","」"],["『","』"],["“","”"],["‘","’"],["«","»"]]);
+const CLOSERS=new Set(["»","”","’","“","‘","›","》","〉","'",'"',")","]","}","】","」","』","〕"]);
+const QUOTE_PAIRS=new Map([["「","」"],["『","』"],["“","”"],["‘","’"],["«","»"],["„","“"],["‚","‘"],["《","》"],["〈","〉"],["‹","›"]]);
 function evidence(snapshot:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)});
 }

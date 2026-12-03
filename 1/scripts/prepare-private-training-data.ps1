@@ -82,7 +82,7 @@ try {
     }
     if ($languageSelection -ne "all") {
         $languageCodes = @($languageSelection.Split(",") | ForEach-Object { $_.Trim() })
-        $invalidLanguageCodes = @($languageCodes | Where-Object { $_ -notmatch '^[a-z]{2,3}[$]' })
+        $invalidLanguageCodes = @($languageCodes | Where-Object { $_ -notmatch '^[a-z]{2,3}$' })
         if ($languageCodes.Count -eq 0 -or $invalidLanguageCodes.Count -gt 0) {
             throw "Languages debe contener códigos base de 2 o 3 letras separados por coma."
         }

@@ -327,6 +327,39 @@ test("emite avance por página con metadatos y nunca incluye el texto de las ora
   }
 });
 
+test("comparte un presupuesto total de reintentos y corta la red al agotarlo", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-total-retry-budget-"));
+  let calls = 0;
+  try {
+    const options = parseOptions([
+      "--languages=en,es",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const result = await runAcquisition(options, {
+      capturedAt,
+      retryBudgetMs: 0,
+      fetchImpl: async () => {
+        calls++;
+        return { ok: false, status: 503, headers: { get: () => null } };
+      }
+    });
+    assert.equal(calls, 1);
+    assert.equal(result.status, "partial-with-errors");
+    assert.equal(result.totalRecords, 0);
+    assert.equal(result.retryBudget.maximumDelayMs, 0);
+    assert.equal(result.retryBudget.usedDelayMs, 0);
+    assert.equal(result.retryBudget.remainingDelayMs, 0);
+    assert.equal(result.retryBudget.blocked, true);
+    assert.ok(result.errors.every((error) => error.code === "retry-budget-exceeded" || error.code === "retry-budget-exhausted"));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("detiene de forma segura un Retry-After excesivo sin quedar esperando indefinidamente", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-after-bound-"));
   let calls = 0;

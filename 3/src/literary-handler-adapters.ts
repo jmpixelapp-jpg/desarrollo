@@ -24,6 +24,7 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
 import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, type CharacterConflictInteractionInput } from "./character-conflict-interaction-audit.js";
 import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";
 import { auditCharacterDevelopment, type CharacterDevelopmentEventInput } from "./character-development-audit.js";
@@ -86,7 +87,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
   "editorial-analysis-workflow",
-  "narrative-global-coherence-audit"
+  "narrative-global-coherence-audit",
+  "multilingual-document-understanding"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -1128,6 +1130,12 @@ const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request,
   } : data;
 };
 
+const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  return understandMultilingualDocument(document);
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -1152,6 +1160,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,
-    "narrative-global-coherence-audit": narrativeGlobalCoherenceAuditHandler
+    "narrative-global-coherence-audit": narrativeGlobalCoherenceAuditHandler,
+    "multilingual-document-understanding": multilingualDocumentUnderstandingHandler
   });
 }

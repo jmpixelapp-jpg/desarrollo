@@ -69,9 +69,9 @@ test("rejects duplicate or malformed speaker candidate IDs",()=>{
  assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:missingEntity}),/Candidato de hablante inválido/u);
 });
 test("rejects candidate evidence outside the exact sentence and forged speaker counts",()=>{
- const s=snap("Ana dijo: “Yo volveré”.");
+ const s=snap("Ana dijo: “Yo volveré”. Fin.");
  const report=speakerReport(s);
- const outside={...report,candidates:report.candidates.map(item=>({...item,reportingVerbEvidence:ev(s,0,3)}))};
+ const outside={...report,candidates:report.candidates.map(item=>({...item,reportingVerbEvidence:ev(s,s.text.lastIndexOf("Fin."),s.text.length)}))};
  assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:outside}),/Candidato de hablante inválido/u);
  const forged={...report,candidateCount:report.candidateCount+1};
  assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:forged}),/contadores del informe/u);

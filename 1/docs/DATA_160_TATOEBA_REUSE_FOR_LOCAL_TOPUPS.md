@@ -43,3 +43,18 @@ El modo no copia archivos Tatoeba ni imprime oraciones. El manifiesto solo regis
 ## Evidencia
 
 La prueba de integración en `prepare-and-train-external-corpus-profiles.test.mjs` crea 30 filas Tatoeba sintéticas, realiza una primera preparación, importa dos filas Common Voice sintéticas y luego ejecuta el perfil combinado con `reuse-existing-tatoeba`. Verifica que no se vuelve a llamar a la adquisición, que el manifiesto/lector/DATA-147/modelo contienen 32 registros y que el perfil conserva ambos orígenes en Tamil/Urdu sin almacenar las frases.
+
+## Preauditoría obligatoria antes de importar Common Voice — 2026-12-03
+
+El lanzador PowerShell ya no importa TSV Common Voice primero y verifica Tatoeba después. Cuando se usa -ReuseExistingTatoeba, ejecuta una fase previa mediante --reuse-existing-tatoeba --preflight-reuse-only --output-root=RUTA antes de cualquier importación Common Voice.
+
+La fase de preflight:
+- vuelve a auditar el corpus Tatoeba existente;
+- exige estado completo 30/30, cero incidencias, resumen íntegro, conteos por idioma/archivo y SHA-256 coincidentes;
+- valida físicamente la raíz privada;
+- no crea carpetas de salida, manifiestos ni perfiles y no modifica los archivos Tatoeba;
+- devuelve un resultado de solo lectura y código de salida distinto de cero si el corpus no es reutilizable.
+
+Solo después de que el preflight termine correctamente el lanzador permite ejecutar el importador Common Voice. Si la preauditoría falla, se detiene y no importa TSV ni crea un top-up parcial.
+
+La prueba Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) terminó success: comprobó el orden preflight → importación batch → pipeline, y simuló una preauditoría fallida para confirmar que Common Voice no se inicia. El npm de esa regresión fue un stub; no descargó corpus ni sustituyó la validación real del Tatoeba del propietario. La prueba Node del CLI real y del código de salida queda cubierta en la suite de Área 1.

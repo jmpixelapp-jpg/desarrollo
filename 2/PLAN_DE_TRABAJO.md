@@ -1,4 +1,4 @@
-# DATA-133 — adquisición de 97 explicadores originales de ecología urbana
+# DATA-134 — adquisición de 97 explicadores originales de ecología urbana
 
 **Fecha:** 3 de diciembre de 2026.  
 **Área:** 2/ — corpus, adquisición, calidad y trazabilidad.  
@@ -11,7 +11,7 @@
 - Procedencia IA declarada, no humano/no gold/no terceros; sin semilla común traducida.
 
 ## Código y procesamiento
-- Datos: `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl`.
+- Datos: `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data134.jsonl`.
 - Preparador: `scripts/prepare-original-urban-ecology-explainers-97.mjs`.
 - Suite: `tests/original-urban-ecology-explainers-97.test.mjs`.
 - Comando: `npm --prefix 2 run prepare:original-urban-ecology-explainers-97`.

@@ -29,6 +29,12 @@ Se configuraron entradas específicas para los 30 idiomas base del catálogo. Al
 
 La tabla de código incluye además los otros idiomas: ruso, portugués, italiano, neerlandés, hindi, bengalí, polaco, sueco, persa, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, tailandés, danés, noruego y tamil.
 
+## Cobertura de pruebas ampliada — 2026-12-03
+
+La política se versionó como **0.2.0** al introducir separadores decimales y de agrupación. Además de los ocho formatos regionales representativos, una prueba recorre las **30 políticas base**, toma sus separadores declarados y verifica que el separador decimal, el agrupador y el terminador de oración producen señales distintas con offsets UTF-16 exactos.
+
+La API pública `processLanguageDocument` también tiene casos integrados de documentos para inglés, español, alemán, francés, árabe, urdu y chino, comprobando que las señales numéricas se exponen en el perfil de puntuación sin alterar la fuente. El build/CI de esta nueva tanda está en curso; no atribuir PASS hasta que concluya.
+
 ## Verificación añadida
 
 Las pruebas cubren:

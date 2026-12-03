@@ -1807,3 +1807,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión con `Symbol`, número, `null` y objeto como digest.
 - La prueba está añadida pero no ejecutada localmente. Esta protección mejora la robustez del manifiesto; no verifica que los hashes declarados correspondan a archivos reales.
 
+## 2026-12-03 — límite de tamaño en el adaptador JSONL de Área 1
+
+- El readiness rechazaba manifiestos con más de 30.000 registros, pero el adaptador de lotes JSONL construía primero una copia de todos los documentos. Un lote excesivo podía consumir memoria y trabajo antes de llegar al límite downstream.
+- Se añadió `MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS = 30_000` y la comprobación ocurre antes del `map` que materializa los registros.
+- Se añadió una regresión que entrega un lote sobredimensionado y exige rechazo temprano.
+- Prueba añadida, no ejecutada localmente. El límite alinea la entrada del adaptador con el readiness; no valida la autenticidad del corpus.
+

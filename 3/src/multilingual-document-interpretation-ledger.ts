@@ -201,6 +201,9 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   throw new RangeError("Los contadores del grafo de cláusulas no coinciden con sus colecciones.");
  if(!unique(g.propositionIds)||!unique(g.roots)||!unique(g.unreachablePropositionIds)||!unique(g.isolatedPropositionIds))
   throw new RangeError("Los IDs de nodos, raíces y subconjuntos del grafo deben ser únicos.");
+ const graphNodeIds=new Set(g.propositionIds);
+ if([...g.roots,...g.unreachablePropositionIds,...g.isolatedPropositionIds].some(id=>!graphNodeIds.has(id)))
+  throw new RangeError("Las raíces y subconjuntos del grafo deben referirse a proposiciones existentes.");
  if(!entities.counts||!integerCount(entities.counts.mentions)||!integerCount(entities.counts.entities)||
   !integerCount(entities.counts.syntheticMentions)||!integerCount(entities.counts.humanAuthoredMentions)||
   entities.counts.mentions!==entities.propositionEntityLinks.length||

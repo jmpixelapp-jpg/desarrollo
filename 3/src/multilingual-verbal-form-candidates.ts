@@ -57,7 +57,7 @@ function scanOccurrences(text:string,forms:readonly string[],language:Language):
  const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  if(alternatives.length===0)return [];
  // One global pass per grammatical class instead of one full-text scan per lexicon entry.
- // Lookahead preserves overlapping starts when listed forms share prefixes.
+ // Lookahead preserves overlapping start positions; longest alternative wins at the same start.
  const re=new RegExp("(?=("+alternatives.map(escaped).join("|")+"))","giu");
  const out:{start:number;form:string}[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){

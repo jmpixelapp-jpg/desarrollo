@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   DOCUMENT_LANGUAGE_CODES,
   getSourceLanguageAcquisitionProfile,
@@ -184,6 +185,55 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
     assert.ok(Array.isArray(document.observation.quoteBoundaries.quotedSpans));
     assert.ok(Array.isArray(document.observation.numericSequences.candidates));
     assert.ok(Array.isArray(document.observation.punctuation.marks));
+  }
+});
+
+test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG real", async () => {
+  const source = await readFile(new URL("../data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl", import.meta.url), "utf8");
+  const records = source.trimEnd().split("\n").map(line => JSON.parse(line));
+  assert.equal(records.length, 97);
+  const documents = records.map(record => ({
+    projectId: PROJECT_ID,
+    documentId: record.documentId,
+    revision: record.revision,
+    language: record.baseLanguage,
+    languageTag: record.variantTag,
+    text: record.text,
+    sourceFormat: "txt"
+  }));
+  const run = await runAcquisition(documents, { executionId: "data92-dag-97-documents" });
+  assert.equal(run.status, "complete");
+  assert.deepEqual(run.stages.map(stage => [stage.moduleId, stage.status]), [
+    ["source-surface-acquisition", "completed"]
+  ]);
+  const artifact = run.artifacts.find(item =>
+    item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
+  );
+  assert.ok(artifact);
+  assert.equal(artifact.payload.documentCount, 97);
+  assert.equal(artifact.payload.baseLanguageCount, 30);
+  assert.equal(artifact.payload.completeDocumentCount, 97);
+  assert.equal(artifact.payload.partialDocumentCount, 0);
+  assert.equal(artifact.payload.status, "complete");
+  assert.equal(artifact.payload.documents.length, 97);
+  const sourceById = new Map(documents.map(item => [item.documentId, item]));
+  for (const document of artifact.payload.documents) {
+    const sourceDocument = sourceById.get(document.documentId);
+    assert.ok(sourceDocument, document.documentId);
+    assert.equal(document.language, sourceDocument.language);
+    assert.equal(document.languageTag, sourceDocument.languageTag);
+    assert.equal(document.status, "complete");
+    assert.notEqual(document.observation.languageFit.status, "mismatch", document.languageTag);
+    assert.notEqual(document.observation.languageFit.scriptStatus, "mismatch", document.languageTag);
+    assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
+    assert.equal(document.observation.textUnits.status, "complete", document.languageTag);
+    const units = document.observation.textUnits.units;
+    assert.ok(units.length > 0, document.languageTag);
+    assert.equal(units.map(unit => unit.surface).join(""), sourceDocument.text, document.languageTag);
+    for (const unit of units) {
+      assert.equal(sourceDocument.text.slice(unit.start, unit.end), unit.surface,
+        document.languageTag + " span " + unit.start + ":" + unit.end);
+    }
   }
 });
 

@@ -84,3 +84,5 @@ test("keeps Portuguese poder as a verb form distinct from modal pode",()=>{
  const report=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
  assert.equal(report.candidates.some(x=>x.lexeme.toLowerCase()==="pode"),false);
 });
+
+test("uses Unicode sentence terminators to isolate modal context",()=>{const text="前文。You must wait！後文。";const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="must");assert.ok(hit);assert.equal(hit.contextEvidence.excerpt,"You must wait");assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"You must wait");});

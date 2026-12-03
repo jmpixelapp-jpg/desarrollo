@@ -506,7 +506,7 @@ test("segmentación canónica aplica léxicos distintos a bloques mixed por vari
 
 test("documento mixto de cinco escrituras usa léxicos exactos sin ICU ni contaminación entre variantes", () => {
   const text = [
-    "Hello moon.",
+    "HELLO MOON.",
     "我喜欢人工智能。",
     "私は本を読む。",
     "ภาษาไทยไม่มีช่องว่าง",
@@ -540,7 +540,7 @@ test("documento mixto de cinco escrituras usa léxicos exactos sin ICU ni contam
     approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "sinh viên", id: "mixed5-vi-sinh-vien" })
   ];
   const expectedWords = [
-    ["Hello", "moon"],
+    ["HELLO", "MOON"],
     ["我", "喜欢", "人工智能"],
     ["私", "は", "本", "を", "読む"],
     ["ภาษาไทย", "ไม่มี", "ช่องว่าง"],

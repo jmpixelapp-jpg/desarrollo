@@ -400,3 +400,29 @@ Commits de código en main: 003148c86150ce605cb66f78c8335bf7c83a626a, 69e3f785b1
 ### Límite de datos y cierre
 
 Los pasos de adquisición Tatoeba y descarga/importación Common Voice se omitieron en estos workflows. No se incorporaron registros nuevos al corpus real y no se persistió material en el PC del propietario. La auditoría de 30/30 valida los paquetes propios del proyecto, no una revisión gold humana de cada idioma. Continúan pendientes la revisión lingüística humana y la validación de paridad en hosts Windows, Android, macOS y Electron. El perfil de entrenamiento documentado continúa siendo estadístico de n-gramas; estos cambios no lo convierten en LLM ni modelo neuronal.
+
+## Continuidad ejecutada — LNG-003B y RUNTIME-30 — 2026-12-03
+
+### Código añadido
+
+- `src/character-ngram-profile-evidence.ts`: API opcional `scoreCharacterNgramProfileEvidence` para puntuar un bloque contra un perfil privado `unicode-character-ngram-profile/1.0.0`. Comprueba el SHA-256 del artefacto, la consistencia de los órdenes/conteos, los idiomas del catálogo y el contrato de privacidad. Usa SHA-256 JavaScript propio y no añade paquetes externos.
+- `src/index.ts`: exporta la operación, sus tipos y límites.
+- `tests/character-ngram-profile-evidence.test.mjs`: cubre SHA-256, puntuación estadística, digest incorrecto, perfil con flags privados alterados, códigos desconocidos, muestreo uniforme determinista, offsets UTF-16 y ejemplos de chino, japonés, tailandés, tamil y urdu.
+- `docs/CHARACTER_NGRAM_PROFILE_EVIDENCE.md`: guía del contrato privado, entrada, salida, límites, muestreo y restricción multiplataforma.
+
+### Guardas de seguridad y alcance
+
+- La operación es optativa y separada de `processLanguageDocument`; no añade latencia obligatoria al editor.
+- El idioma oficial permanece `und`. Los scores son log-verosimilitudes ortográficas, no probabilidades ni confianza; no se asigna ni se cambia el locale.
+- La salida no contiene texto fuente, texto normalizado ni n-gramas literales. Los perfiles incompletos (menos de 30 idiomas) y las puntuaciones muestreadas devuelven `partial`.
+- Se exponen los metadatos Node/ICU/Unicode con los que se entrenó el perfil. La normalización de mayúsculas/minúsculas depende del host; no se afirma paridad Node/browser/Android WebView/Electron.
+- Los perfiles reales siguen siendo datos privados. Los fixtures de estas pruebas son sintéticos y no son gold humano.
+
+### Validación terminal observada
+
+- Área 1 [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): type-check/build, **2.089/2.089 PASS**, cero fallos; auditoría de paquetes, muestras de idioma y preflight completados.
+- Integración de Áreas 1/2/3 [workflow #47199316453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316453): **2.089/2.089** Área 1, **1.160/1.160** Área 2, **2.434/2.434** Área 3 e integración real **23/23**; **5.706/5.706 PASS**, cero fallos, workflow `success`.
+
+### Límites que no se deben convertir en cierres falsos
+
+Los pasos live de Tatoeba/Common Voice quedaron omitidos en esas ejecuciones; esta tanda no descargó/importó corpus ni entrenó perfiles nuevos. Los resultados de n-gramas anteriores proceden de ejecuciones temporales y no acreditan persistencia local. Siguen pendientes la evaluación gold independiente, revisión nativa por idioma/variante y la paridad real de los hosts objetivo. RUNTIME-30 no debe marcarse lingüísticamente aceptado por superar esta CI.

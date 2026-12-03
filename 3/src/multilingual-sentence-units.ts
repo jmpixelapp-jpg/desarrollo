@@ -19,6 +19,7 @@ export interface MultilingualSentenceSegmentationReport {
 const LANGUAGES=new Set<SupportedLanguage>(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
 const TERMINAL=new Set([".","!","?","。","！","？","؟","۔","।","॥","…"]);
 const CLOSERS=new Set(["»","”","’","'",'"',")","]","}","】","》","」","』","〉","〕"]);
+const QUOTE_PAIRS=new Map([["「","」"],["『","』"],["“","”"],["‘","’"],["«","»"]]);
 function evidence(snapshot:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)});
 }
@@ -37,6 +38,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  if(snapshot.text.length>MAX_MULTILINGUAL_SENTENCE_UNITS)throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
  const text=snapshot.text,units:MultilingualSentenceUnit[]=[];
  let cursor=0,ordinal=0,terminalCount=0,lineCount=0,endCount=0;
+ const quoteStack:string[]=[];
  const emit=(rawStart:number,rawEnd:number,boundaryStart:number,boundaryEnd:number,kind:MultilingualSentenceUnit["boundaryKind"])=>{
   let start=rawStart,end=rawEnd;
   while(start<end&&/\s/u.test(text[start]!))start++;
@@ -49,11 +51,14 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
+  const pairedCloser=QUOTE_PAIRS.get(ch);
+  if(pairedCloser){quoteStack.push(pairedCloser);i++;continue;}
+  if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}
   if(ch==="\r"||ch==="\n"){
    let breakEnd=i+1;if(ch==="\r"&&text[breakEnd]==="\n")breakEnd++;
    emit(cursor,i,i,breakEnd,"line-break");cursor=breakEnd;i=breakEnd;continue;
   }
-  if(TERMINAL.has(ch)&&!isDecimalPoint(text,i)){
+  if(TERMINAL.has(ch)&&quoteStack.length===0&&!isDecimalPoint(text,i)){
    let boundaryEnd=i+1;
    while(boundaryEnd<text.length&&TERMINAL.has(text[boundaryEnd]!))boundaryEnd++;
    while(boundaryEnd<text.length&&CLOSERS.has(text[boundaryEnd]!))boundaryEnd++;

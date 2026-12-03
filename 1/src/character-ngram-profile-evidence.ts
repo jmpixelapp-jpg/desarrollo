@@ -138,6 +138,7 @@ export interface CharacterNgramProfileEvidenceSuccess {
     readonly manifestSha256: string;
     readonly languageCount: number;
     readonly totalTrainingRecords: number;
+    readonly trainingRuntime: { readonly node: string; readonly icu: string | null; readonly unicode: string | null };
   };
   readonly scoring: {
     readonly method: "hashed-character-ngram-log-likelihood";
@@ -198,6 +199,7 @@ interface ValidatedProfile {
   readonly languageCount: number;
   readonly totalRecords: number;
   readonly alpha: number;
+  readonly trainingRuntime: { readonly node: string; readonly icu: string | null; readonly unicode: string | null };
   readonly languages: readonly ValidatedLanguage[];
 }
 
@@ -375,6 +377,11 @@ function validateProfile(
     languageCount: value.languageCount,
     totalRecords: value.totalRecords,
     alpha: value.smoothing.alpha,
+    trainingRuntime: Object.freeze({
+      node: value.normalizationRuntime.node,
+      icu: value.normalizationRuntime.icu,
+      unicode: value.normalizationRuntime.unicode
+    }),
     languages: Object.freeze(languages)
   });
 }
@@ -528,7 +535,8 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
   const warnings = [
     "Los puntajes son log-verosimilitudes ortográficas, no probabilidades, confianza ni detección calibrada.",
     "Los perfiles se entrenan con distribución de caracteres; no aportan análisis semántico, sintáctico ni morfológico.",
-    "La selección de idioma y la reasignación del locale no se ejecutan."
+    "La selección de idioma y la reasignación del locale no se ejecutan.",
+    "La normalización de mayúsculas/minúsculas usa datos del host; la paridad Node/browser/WebView/Electron no está certificada."
   ];
   if (sampled) warnings.push("Se usó muestreo uniforme determinista de ventanas n-grama; la puntuación es parcial.");
   return Object.freeze({
@@ -550,7 +558,8 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
       modelSha256: validated.modelSha256,
       manifestSha256: validated.manifestSha256,
       languageCount: validated.languageCount,
-      totalTrainingRecords: validated.totalRecords
+      totalTrainingRecords: validated.totalRecords,
+      trainingRuntime: validated.trainingRuntime
     }),
     scoring: Object.freeze({
       method: "hashed-character-ngram-log-likelihood",

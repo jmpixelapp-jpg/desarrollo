@@ -184,7 +184,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   graphemeSegmentation: "host-backed-icu-cldr",
   wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
-  languageCandidateEvidence: "implemented-per-block-evidence-only-not-calibrated",
+  languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   automaticLanguageDetection: "not-implemented",
   morphology: "not-implemented",
   syntax: "not-implemented",

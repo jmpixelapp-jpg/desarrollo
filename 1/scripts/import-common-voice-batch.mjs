@@ -43,6 +43,35 @@ function assertPrivateInputPath(candidatePath, label) {
   return resolved;
 }
 
+
+async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+    throw new TypeError("La salida Common Voice debe estar fuera del repositorio o bajo data/external-corpus/acquired/.");
+  }
+  let cursor = resolved;
+  const missingSegments = [];
+  const resolvedPrivateRoot = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
+      if (isPathWithin(REPOSITORY_ROOT, physicalCandidate) &&
+          !isPathWithin(resolvedPrivateRoot, physicalCandidate)) {
+        throw new TypeError("La ruta física Common Voice apunta a una carpeta versionable del repositorio.");
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
 export function parseBatchOptions(args) {
   const values = new Map();
   const flags = new Set();
@@ -164,7 +193,9 @@ export async function validateBatchManifest(manifest, manifestPath, catalog) {
 }
 
 async function atomicWrite(targetPath, value, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El recibo de lote ya existe; use --overwrite para reemplazarlo.");
@@ -173,7 +204,8 @@ async function atomicWrite(targetPath, value, overwrite) {
   }
   const temporary = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporary, value, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporary, value, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
     await rename(temporary, targetPath);
   } catch (error) {
     await rm(temporary, { force: true });
@@ -200,8 +232,10 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
 
   // Resolve symlinks during preflight so a private-looking symlink cannot
   // redirect writes into a versioned directory or read a tracked input file.
+  await assertPrivateOutputDirectoryPhysical(outputDirectory);
+  await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(outputDirectory);
   const resolvedAcquiredDirectory = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
-  await mkdir(outputDirectory, { recursive: true });
   const resolvedOutputDirectory = await realpath(outputDirectory);
   if (isPathWithin(REPOSITORY_ROOT, resolvedOutputDirectory) &&
       !isPathWithin(resolvedAcquiredDirectory, resolvedOutputDirectory)) {

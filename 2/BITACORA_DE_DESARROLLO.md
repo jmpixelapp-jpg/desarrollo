@@ -3611,3 +3611,8 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 ---
 
+
+
+### DATA-106 — reconciliación de catálogos Common Voice (3 de diciembre de 2026)
+
+La búsqueda live sin filtros del catálogo público de Mozilla Data Collective (workflow [47051714428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051714428)) confirmó además las fichas exactas de Korean (`ko`) y Thai (`th`): [Korean — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf), [Thai — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5). Sus páginas publican release Scripted Speech v27.0, locale exacto, CC0-1.0 y `validated_sentences.tsv`. Con ello el catálogo pasa a 29/30 idiomas base y 31 tags exactos; solo `no` permanece sin confirmación exacta. Ningún archivo se descargó: archivos locales, filas importadas y perfiles siguen en cero. La presencia catalográfica no acredita adquisición de frases.

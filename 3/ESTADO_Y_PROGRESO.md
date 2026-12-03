@@ -1645,3 +1645,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Error observado: referencias a `pronounEventContext` y `pronounDialogueBridge` fuera de ámbito, además de incompatibilidad del tipo de retorno.
 - Se completó la implementación: entradas `pronounReferences` y `dialogueEvents`, validación de dependencia, llamadas a los puentes de evento y diálogo, y conteos correspondientes.
 - Corrección incorporada en commit `ce4f38895d83e4e0e3b72995d308c033ead7edff`; CI #4560 terminó SUCCESS: Área 1, 1.915 pruebas; Área 2, 1.115; Área 3, 2.553; integración transversal, 24; cero fallos. Type-check, análisis de 90 muestras y todas las etapas del workflow aprobados. El fallo anterior de #4559 queda corregido en este HEAD.
+
+
+## 2026-12-03 — contadores auditados de participantes en puente predicativo
+
+- El puente `multilingual-verb-frame-bridge.ts` ahora expone totales de participantes anotados, expresados, no expresados y desconocidos, tomados del auditor estructural.
+- Los contadores se computan por marco, no por enlace candidato-marco, para evitar inflación cuando hay solapamientos múltiples.
+- Se añadió una regresión con un marco y tres estados de expresión; el fixture es sintético y no se presenta como gold.
+- Implementación commit `b417d05e8b3a307006aceb9c396d50359146f404`; prueba commit `e998a57e7b5d991d1f562e685932f9dc4681c1ac`; corrección de fixture `8db30b37cdb6f4c0c4e1041b169f26356ba612c1`.
+- Documento: `docs/PUENTE_MARCOS_PREDICATIVOS_PARTICIPANTES.md`. Validación CI del HEAD posterior pendiente; no declarar pruebas aprobadas hasta verificarla.

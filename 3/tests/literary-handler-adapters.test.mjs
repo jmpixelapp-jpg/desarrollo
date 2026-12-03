@@ -1127,7 +1127,7 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
     snapshot({ documentId:"chapter-es", revision:41, language:"es",
       text:'Ana dijo: “Ella no puede volver porque llueve”.' }),
     snapshot({ documentId:"chapter-en", revision:42, language:"en",
-      text:'She returned because the storm ended.' })
+      text:'Mara opened the door. Later, Mara left.' })
   ];
   const result = await createLiteraryOperationExecutor().execute(
     request({
@@ -1148,6 +1148,7 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
   assert.ok(result.data.data.byLanguage.es.pronounReferenceCandidates>0);
   assert.ok(result.data.data.byLanguage.es.narrativeEventCandidates>0);
   assert.ok(result.data.data.byLanguage.en.narrativeSentences>0);
+  assert.ok(result.data.data.byLanguage.en.temporalRelationCandidates>0);
   assert.ok(result.data.data.byLanguage.en.connectiveCandidates>0);
   assert.equal(documents[0].text,'Ana dijo: “Ella no puede volver porque llueve”.');
 });

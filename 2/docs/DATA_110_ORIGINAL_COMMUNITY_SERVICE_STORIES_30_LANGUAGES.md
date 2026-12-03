@@ -38,7 +38,7 @@ Estos controles prueban estructura e integridad; no demuestran naturalidad nativ
 - 30/30 idiomas base, 30 IDs de documento, 30 IDs de fuente y 30 textos únicos.
 - 0 discrepancias de escritura/script y 0 discrepancias de dirección.
 - Señales agregadas: 24.854 puntos de código, 23.706 grafemas, 8.074 unidades de texto y 900 grafemas no resueltos.
-- Los 900 grafemas no resueltos se distribuyen en zh 230, ja 232 y th 438; los otros 27 idiomas registran 0 en esta señal. Son residuos del segmentador y no errores lingüísticos demostrados.
+- Los 900 grafemas no resueltos se distribuyen en zh 230, ja 232 y th 438; los otros 27 idiomas registran 0 en esta señal. Son residuos del segmentador y no errores lingüísticos demostrados. DATA-110 también se incorpora a la minería conservadora de candidatos CJK, con partición documental y revisión manual obligatoria.
 - Auditoría global estructural/procedencia: `success`; inventario antes/después del lote: 2.989 → 3.019 documentos.
 - SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`; tamaño: 59.670 bytes.
 - Pruebas CI del HEAD: Área 2 **1.137/1.137**, Área 3 **2.303/2.303**, integración real 2→3 **16/16**; workflow Área 2→3 #47131191671 `success`.

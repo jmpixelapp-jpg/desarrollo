@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
-import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
+import { understandMultilingualDocument, type MultilingualDocumentUnderstandingOptions, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 
@@ -19,6 +19,7 @@ export interface MultilingualProjectDocumentInput {
   readonly snapshot: DocumentSnapshot;
   readonly entityMentions?: readonly ProjectEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
+  readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
 }
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
@@ -33,6 +34,8 @@ export interface MultilingualProjectUnderstandingReport {
     recurringCharacters: number;
     crossDocumentCharacterOccurrences: number;
     ambiguousMentionsExcludedFromContinuity: number;
+    annotatedDocuments: number;
+    annotatedPropositions: number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -91,7 +94,7 @@ export function understandMultilingualProject(input: {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }
-    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
+    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents, semanticAnnotations: item.semanticAnnotations });
     documents.push(report);
     const language = snapshot.language as SupportedLanguage;
     languageCounts[language] = (languageCounts[language] ?? 0) + 1;
@@ -122,7 +125,9 @@ export function understandMultilingualProject(input: {
       entityMentions: mentionCount,
       recurringCharacters: continuity.recurringCharacters.length,
       crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
-      ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions
+      ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions,
+      annotatedDocuments: documents.filter(item => !!item.interpretationLedger).length,
+      annotatedPropositions: documents.reduce((sum,item) => sum + (item.interpretationLedger?.counts.propositions ?? 0),0)
     }),
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId previamente suministrados; el agregador no descubre ni reconcilia identidades.",

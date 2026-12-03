@@ -96,6 +96,10 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "character-dialogue-audit",
   "conversation-flow-audit",
   "dialogue-quality-audit",
+  "character-conflict-interaction-audit",
+  "character-consequence-propagation-audit",
+  "character-narrative-agency-audit",
+  "character-goal-decision-audit",
   "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
@@ -1839,6 +1843,142 @@ const dialogueQualityAuditHandler: LiteraryOperationHandler = (request, context)
   } : data;
 };
 
+
+const characterConflictInteractionAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const conflictEvents = request.options?.conflictEvents;
+  const interactions = request.options?.interactions;
+  if (!Array.isArray(conflictEvents) || !Array.isArray(interactions)) {
+    throw new TypeError("character-conflict-interaction-audit requiere options.conflictEvents y options.interactions explícitos.");
+  }
+  const report = auditCharacterConflictInteractions({
+    requestId: request.requestId, snapshot: document,
+    conflictEvents: conflictEvents as CharacterConflictRecordInput[],
+    interactions: interactions as CharacterConflictInteractionInput[]
+  });
+  const adapted = adaptCharacterConflictInteractionReportToEditorialFindings({
+    auditId: ("character-conflict:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousItems > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousItems > 0 ? ["Se excluyeron " + report.excludedAmbiguousItems + " anotaciones ambiguas de conflicto o interacción."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de conflicto no convertibles."] : [])
+    ]
+  } : data;
+};
+
+const characterConsequencePropagationAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const impacts = request.options?.impacts;
+  if (!Array.isArray(impacts)) {
+    throw new TypeError("character-consequence-propagation-audit requiere options.impacts explícitos.");
+  }
+  const report = auditCharacterConsequencePropagation({
+    requestId: request.requestId, snapshot: document,
+    impacts: impacts as CharacterConsequenceImpactInput[]
+  });
+  const adapted = adaptCharacterConsequenceReportToEditorialFindings({
+    auditId: ("character-consequence:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousImpacts > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousImpacts > 0 ? ["Se excluyeron " + report.excludedAmbiguousImpacts + " impactos ambiguos."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de repercusión no convertibles."] : [])
+    ]
+  } : data;
+};
+
+const characterNarrativeAgencyAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  const coverage = request.options?.coverage;
+  if (!Array.isArray(events) || (coverage !== "complete-document" && coverage !== "partial")) {
+    throw new TypeError("character-narrative-agency-audit requiere options.events y coverage explícitos.");
+  }
+  const report = auditCharacterNarrativeAgency({
+    requestId: request.requestId, snapshot: document,
+    coverage, events: events as CharacterAgencyEventInput[]
+  });
+  const adapted = adaptCharacterNarrativeAgencyReportToEditorialFindings({
+    auditId: ("character-agency:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = coverage === "partial" || report.excludedAmbiguousEvents > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(coverage === "partial" ? ["La auditoría de agencia recibió cobertura parcial del documento."] : []),
+      ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de agencia."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de agencia no convertibles."] : [])
+    ]
+  } : data;
+};
+
+const characterGoalDecisionAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const coverage = request.options?.coverage;
+  const goals = request.options?.goals;
+  const decisions = request.options?.decisions;
+  const consequences = request.options?.consequences;
+  if ((coverage !== "complete-document" && coverage !== "partial") ||
+      !Array.isArray(goals) || !Array.isArray(decisions) || !Array.isArray(consequences)) {
+    throw new TypeError("character-goal-decision-audit requiere options.coverage, goals, decisions y consequences explícitos.");
+  }
+  const report = auditCharacterGoalsDecisionsAndConsequences({
+    requestId: request.requestId, snapshot: document, coverage,
+    goals: goals as CharacterGoalInput[],
+    decisions: decisions as CharacterDecisionInput[],
+    consequences: consequences as CharacterConsequenceInput[]
+  });
+  const adapted = adaptCharacterGoalDecisionReportToEditorialFindings({
+    auditId: ("character-goals:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = coverage === "partial" || report.excludedAmbiguousItems > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(coverage === "partial" ? ["La auditoría de objetivos recibió cobertura parcial del documento."] : []),
+      ...(report.excludedAmbiguousItems > 0 ? ["Se excluyeron " + report.excludedAmbiguousItems + " elementos ambiguos de objetivos, decisiones o consecuencias."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de objetivos no convertibles."] : [])
+    ]
+  } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -1860,6 +2000,10 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "character-dialogue-audit": characterDialogueAuditHandler,
     "conversation-flow-audit": conversationFlowAuditHandler,
     "dialogue-quality-audit": dialogueQualityAuditHandler,
+    "character-conflict-interaction-audit": characterConflictInteractionAuditHandler,
+    "character-consequence-propagation-audit": characterConsequencePropagationAuditHandler,
+    "character-narrative-agency-audit": characterNarrativeAgencyAuditHandler,
+    "character-goal-decision-audit": characterGoalDecisionAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

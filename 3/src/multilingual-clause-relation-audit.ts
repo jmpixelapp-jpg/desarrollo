@@ -3,6 +3,7 @@ import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate,type Conne
 import {auditMultilingualPredicateFrames,type PredicateFrameAnnotation} from "./multilingual-predicate-frame-audit.js";
 
 export const MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION="0.1.0" as const;
+export const MAX_MULTILINGUAL_CLAUSE_RELATIONS=100_000;
 export type ClauseRelationType="coordination"|"subordination"|"relative"|"complement"|"adverbial"|"conditional"|"causal"|"temporal"|"concessive"|"purpose"|"other";
 export interface ClauseRelationAnnotation {
  readonly relationId:string;readonly headPropositionId:string;readonly dependentPropositionId:string;
@@ -49,6 +50,7 @@ export function auditMultilingualClauseRelations(input:{
  const counts={coordination:0,subordination:0,relative:0,complement:0,adverbial:0,conditional:0,causal:0,temporal:0,concessive:0,purpose:0,other:0};
  let syntheticRelations=0,humanAuthoredRelations=0;
  for(const r of relations){
+  if(findings.length>=MAX_MULTILINGUAL_CLAUSE_RELATIONS)throw new RangeError("La auditoría supera el límite de 100.000 relaciones entre cláusulas.");
   if(!r||!validId(r.relationId)||ids.has(r.relationId)||!validId(r.headPropositionId)||!validId(r.dependentPropositionId)||
    r.headPropositionId===r.dependentPropositionId||!Object.hasOwn(counts,r.relationType)||
    !["human-authored","synthetic-test"].includes(r.annotationOrigin))throw new TypeError("Relación entre cláusulas inválida.");

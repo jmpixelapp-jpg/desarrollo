@@ -9,7 +9,7 @@ import { runCjkResidualMiner } from "../scripts/mine-cjk-residual-candidates.mjs
 
 const DIR=dirname(fileURLToPath(import.meta.url));
 const DATA=resolve(DIR,"../data/original-written-urban-cooling-route-fieldnotes-97/urban-cooling-route-fieldnotes-data135.jsonl");
-const DATASET_ID="AREA2-DATA135-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
+const DATASET_ID="AREA2-DATA135-URBAN-COOLING-ROUTE-FIELDNOTES-97";
 
 test("DATA-135 contiene 97 explicadores originales únicos con cobertura exacta 30/97",async()=>{
  const records=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);

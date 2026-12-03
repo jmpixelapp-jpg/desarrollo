@@ -38,3 +38,64 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "PowerShell launcher dry-run failed with exit code $LASTEXITCODE."
           }
+
+      - name: Verify Common Voice Tamil Urdu arguments without downloading packages
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "private-corpus-topup-test"
+          $inputTamil = Join-Path $env:RUNNER_TEMP "ta\train.tsv"
+          $inputUrdu = Join-Path $env:RUNNER_TEMP "ur\train.tsv"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-arguments.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          New-Item -ItemType Directory -Force -Path (Split-Path -Parent $inputTamil) | Out-Null
+          New-Item -ItemType Directory -Force -Path (Split-Path -Parent $inputUrdu) | Out-Null
+          $headers = [string]::Join([char]9, @("client_id", "path", "sentence", "up_votes", "down_votes", "age", "gender", "accents", "locale"))
+          Set-Content -LiteralPath $inputTamil -Value $headers -Encoding utf8
+          Set-Content -LiteralPath $inputUrdu -Value $headers -Encoding utf8
+
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          $launcherArgs = @(
+            "-NoProfile",
+            "-ExecutionPolicy", "Bypass",
+            "-File", ".\1\scripts\prepare-private-training-data.ps1",
+            "-MaxPerLanguage", "1",
+            "-OutputRoot", $outputRoot,
+            "-CommonVoiceTamilTrainTsv", $inputTamil,
+            "-CommonVoiceUrduTrainTsv", $inputUrdu
+          )
+          & pwsh @launcherArgs
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "PowerShell Common Voice argument validation failed with exit code $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 4) {
+            throw "Expected npm install + two Common Voice imports + one pipeline call; observed $($calls.Count)."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @(
+            "run import:common-voice",
+            "--language=ta",
+            "--locale=ta",
+            "--language=ur",
+            "--locale=ur",
+            "--release=27.0",
+            "--license=CC0-1.0",
+            "run prepare:and-train:external-profiles"
+          )) {
+            if (-not $allCalls.Contains($required)) {
+              throw "PowerShell launcher did not forward expected argument: $required"
+            }
+          }
+
+          Write-Host "Common Voice Tamil/Urdu parameter forwarding passed; npm was stubbed and no corpus was downloaded."

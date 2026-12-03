@@ -27,7 +27,7 @@ const PRIOR=[
  "../data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"
 ].map(path=>resolve(HERE,path));
 const REPORT=resolve(HERE,"../reports/data106-original-soundscape-acquisition-summary.json");
-const DATASET_ID="AREA2-DATA105-ORIGINAL-SOUNDSCAPE-SUPPLEMENT-30-97";
+const DATASET_ID="AREA2-DATA106-ORIGINAL-SOUNDSCAPE-FIELD-NOTES-30-97";
 const sha=value=>createHash("sha256").update(value).digest("hex");
 const fail=message=>{throw new Error("DATA-106: "+message);};
 const within=(root,path)=>{const value=relative(root,path);return value===""||(value!==".."&&!value.startsWith(".."+sep)&&!isAbsolute(value));};
@@ -89,7 +89,7 @@ export async function prepareOriginalSoundscapeSupplement97({writeReport=true,re
   seenTags.add(tag);
   const isBase=tag===language;
   if(record.schemaVersion!=="1.0.0"||record.datasetId!==DATASET_ID||
-    record.family!=="literary-corpus"||record.genre!=="original-soundscape-105"||
+    record.family!=="literary-corpus"||record.genre!=="original-community-soundscape-field-notes-106"||
     typeof record.text!=="string"||record.text.trim()!==record.text||
     Array.from(record.text).length<150||paragraphs.length!==3||
     paragraphs.some(paragraph=>paragraph.split(/\r?\n/u).length!==1||Array.from(paragraph).length<35))
@@ -143,7 +143,7 @@ export async function prepareOriginalSoundscapeSupplement97({writeReport=true,re
   language,...aggregate(observations.filter(item=>item.language===language))
  }));
  const report={
-  schemaVersion:"1.0.0",reportId:"AREA2-DATA105-SOUNDSCAPE-97-ACQUISITION",
+  schemaVersion:"1.0.0",reportId:"AREA2-DATA106-SOUNDSCAPE-97-ACQUISITION",
   datasetId:DATASET_ID,datasetSha256:sha(bytes),datasetBytes:bytes.byteLength,
   languageCount:30,targetTagCount:97,baseDocumentCount:baseCount,
   regionalVariantDocumentCount:records.length-baseCount,documentCount:97,

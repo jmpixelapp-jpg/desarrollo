@@ -97,7 +97,7 @@ testRunner("rechaza huecos, solapamientos, superficies alteradas y offsets incon
   assert.equal(inspectSourceTextUnitObservation(text, observation).valid, true);
 
   const unitsWithGap = observation.units.map((unit, index) =>
-    index === 1 ? { ...unit, start: unit.start + 1 } : unit
+    index === 1 ? { ...unit, start: unit.start + 1, end: unit.end + 1 } : unit
   );
   const withGap = inspectSourceTextUnitObservation(text, { ...observation, units: unitsWithGap });
   assert.equal(withGap.valid, false);

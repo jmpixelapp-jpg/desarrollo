@@ -172,6 +172,10 @@ Las capas de lectura, estructura, modelo canónico, escritura, offsets y orquest
 - Suite Área 1: **1.852/1.852 PASS**.
 - Aceptación integral RUNTIME-30: **sigue pendiente**; no convertir el 30/30 de fixtures en 30/30 aceptados.
 
+## Última validación Área 1 — CI #47042538608
+
+Workflow [#47042538608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042538608), commit `2299cd4dc11a147a94dcc0c392e10eb2f02b50b4`: type-check/build y **1.876/1.876 pruebas PASS**, benchmark, auditoría de los paquetes propios, verificación de muestras originales y preflight Tatoeba completados en success. Esta ejecución incluye el requisito de ID oficial en el importador Common Voice individual y sus fixtures actualizados. No representa descarga real de Common Voice ni cierre lingüístico humano de RUNTIME-30.
+
 ## Validación posterior de Área 1 — CI #47042102847
 
 El workflow [#47042102847](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042102847), commit `e5e3d4874083e05d7b008b5fc97b7aaf5b954842`, completó type-check/build y **1.874/1.874 pruebas** de Área 1, benchmarks, auditoría de paquetes propios, verificación de muestras y preflight Tatoeba en success. Esta evidencia cubre la suite del área, no aceptación lingüística humana ni cierre RUNTIME-30. No descargó paquetes Common Voice.

@@ -43,13 +43,18 @@ const INSIDE=new Set<Language>(["zh","ja","th"]);
 const LETTER=/[\p{L}\p{M}\p{N}_]/u;
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
-function scanOccurrences(text:string,form:string,language:Language):number[]{
- const re=new RegExp(escaped(form),"giu"),out:number[]=[];let m:RegExpExecArray|null;
+function scanOccurrences(text:string,forms:readonly string[],language:Language):readonly {start:number;form:string}[]{
+ const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||a.localeCompare(b));
+ if(alternatives.length===0)return [];
+ // One global pass per grammatical class instead of one full-text scan per lexicon entry.
+ // Lookahead preserves overlapping starts when listed forms share prefixes.
+ const re=new RegExp("(?=("+alternatives.map(escaped).join("|")+"))","giu");
+ const out:{start:number;form:string}[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){
-  const start=m.index,end=start+m[0].length;
-  if(INSIDE.has(language)){out.push(start);continue;}
+  const form=m[1]!,start=m.index,end=start+form.length;
+  if(INSIDE.has(language)){out.push({start,form});continue;}
   const before=start?Array.from(text.slice(0,start)).at(-1):undefined,after=Array.from(text.slice(end))[0];
-  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push(start);
+  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push({start,form});
  }
  return out;
 }
@@ -59,10 +64,11 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
  if(snapshot.text.length>MAX_VERBAL_FORM_SCAN_UNITS)throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
  const language=snapshot.language as Language,inventory=LEXICON[language];if(!inventory)throw new RangeError("Idioma no incluido en el inventario de 30 códigos.");
  const candidates:VerbalFormCandidate[]=[];let lexiconForms=0;
- for(const formClass of ["copula","auxiliary","lexical-verb"] as const)for(const form of new Set(inventory[formClass])){lexiconForms++;
-  for(const start of scanOccurrences(snapshot.text,form,language)){const end=start+form.length;
-   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[right]!))right++;
-   while(left<right&&/\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\s/u.test(snapshot.text[right-1]!))right--;
+ for(const formClass of ["copula","auxiliary","lexical-verb"] as const){
+  const forms=[...new Set(inventory[formClass])];lexiconForms+=forms.length;
+  for(const {start,form} of scanOccurrences(snapshot.text,forms,language)){const end=start+form.length;
+   let left=start,right=end;while(left>0&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[right]!))right++;
+   while(left<right&&/\\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\\s/u.test(snapshot.text[right-1]!))right--;
    candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),status:"surface-form-candidate-not-predicate"}));
   }
  }

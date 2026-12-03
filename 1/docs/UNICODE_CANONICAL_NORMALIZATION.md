@@ -15,9 +15,9 @@ El runtime no debe delegar la equivalencia canónica en `String.prototype.normal
 
 - `data/reference/ucd/18.0.0/UnicodeData.txt`: 2.081 descomposiciones canónicas y 1.002 clases combinantes no nulas.
 - `CompositionExclusions.txt` y `DerivedNormalizationProps.txt`: exclusiones de composición.
-- 961 pares de composición canónica se generan para la composición; Hangul se resuelve algorítmicamente.
+- 961 pares de composición canónica se generan para la composición; Hangul se resuelve algorítmicamente. Las filas y las tablas exteriores se congelan en runtime para proteger el orden y los mapeos frente a mutaciones de consumidores.
 
-La tabla generada es reproducible y se comprueba con `npm run verify:unicode-normalization`. El comando ejecuta el generador en modo `--check`, audita que no reaparezca `String.normalize` en TypeScript de producción o entrenamiento n-grama, compila y ejecuta las suites focalizadas.
+Las 2.081 filas de descomposición, 1.002 de CCC y 961 de composición, además de las tablas exteriores, son inmutables en runtime y se prueban con `Object.isFrozen`. La tabla generada es reproducible y se comprueba con `npm run verify:unicode-normalization`. El comando ejecuta el generador en modo `--check`, audita que no reaparezca `String.normalize` en TypeScript de producción o entrenamiento n-grama, compila y ejecuta las suites focalizadas.
 
 ## Algoritmo
 

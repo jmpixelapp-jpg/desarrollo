@@ -141,7 +141,7 @@ test("stream extractor rejects a target nested below the locale directory", asyn
   try {
     const archivePath = join(root, "ur.tar.gz");
     await writeFile(archivePath, makeTarGz([
-      { name: "cv-corpus-27.0-2026-09-11/ur/backup/validated_sentences.tsv", content: "sentence_id\\tsentence\\n1\\tunsafe\\n" }
+      { name: "cv-corpus-27.0-2026-09-11/ur/backup/validated_sentences.tsv", content: "sentence_id\tsentence\n1\tunsafe\n" }
     ]));
     const catalog = await loadArea2SourceCorpusTargetCatalog();
     await assert.rejects(
@@ -164,7 +164,7 @@ test("stream extractor rejects tar headers without a checksum", async () => {
     const archivePath = join(root, "ur-no-checksum.tar.gz");
     const entry = makeTarEntry(
       "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
-      "sentence_id\\tsentence\\n1\\tunsafe\\n"
+      "sentence_id\tsentence\n1\tunsafe\n"
     );
     entry.fill(0, 148, 156);
     await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.alloc(1024)])));
@@ -190,7 +190,7 @@ test("stream extractor rejects a tar archive missing its second end block", asyn
     const archivePath = join(root, "short-end.tar.gz");
     const entry = makeTarEntry(
       "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
-      "sentence_id\\tsentence\\n1\\tvalid\\n"
+      "sentence_id\tsentence\n1\tvalid\n"
     );
     await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.alloc(512)])));
     const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -214,7 +214,7 @@ test("stream extractor rejects partial trailing tar headers after the selected m
     const archivePath = join(root, "partial-header.tar.gz");
     const entry = makeTarEntry(
       "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
-      "sentence_id\\tsentence\\n1\\tvalid\\n"
+      "sentence_id\tsentence\n1\tvalid\n"
     );
     await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.from([1, 2, 3])])));
     const catalog = await loadArea2SourceCorpusTargetCatalog();

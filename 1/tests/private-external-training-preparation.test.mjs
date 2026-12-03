@@ -177,7 +177,8 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(preflight.audit.status, "pass");
     assert.equal(preflight.audit.fileCount, 30);
     assert.equal(preflight.commonVoiceImportAllowed, true);
-    assert.equal(preflight.corpusMutationPerformed, false);
+    assert.equal(preflight.corpusFilesModified, false);
+    assert.equal(preflight.outputDirectoriesCreated, false);
     assert.equal(manifestPreparationCalls, 0);
     assert.equal(recordConsumptionCalls, 0);
     assert.equal(acquisitionCalls, callsAfterInitialAcquisition);
@@ -232,6 +233,26 @@ test("rechaza una raíz de preparación externa cuyo symlink físico apunta a ca
     );
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("la preauditoría de reutilización fallida no crea carpetas de salida", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-reuse-preflight-readonly-"));
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--reuse-existing-tatoeba",
+    "--preflight-reuse-only"
+  ]);
+  try {
+    await assert.rejects(
+      preparePrivateExternalTrainingData(options),
+      /No existe un corpus Tatoeba local completo y aprobado para reutilizar/u
+    );
+    await assert.rejects(readdir(options.tatoebaDirectory), { code: "ENOENT" });
+    await assert.rejects(readdir(options.manifestDirectory), { code: "ENOENT" });
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
   }
 });
 

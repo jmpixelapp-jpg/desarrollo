@@ -7,7 +7,7 @@ const snap = (language, text, overrides = {}) => ({
 });
 
 test("runs one integrated pass directly from a complete Spanish text", () => {
-  const text = 'Ana dijo: “No puede volver porque llueve”. Después salió.';
+  const text = 'Ana dijo: “Ella no puede volver porque llueve”. Después salió.';
   const report = understandMultilingualDocument(snap("es", text));
   assert.equal(report.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
   assert.equal(report.language, "es");
@@ -16,9 +16,10 @@ test("runs one integrated pass directly from a complete Spanish text", () => {
   assert.ok(report.counts.modalityCandidates > 0);
   assert.ok(report.counts.connectiveCandidates > 0);
   assert.equal(report.dialogues.candidates.length, 1);
-  assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "No puede volver porque llueve");
+  assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "Ella no puede volver porque llueve");
   assert.ok(report.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
-  assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“No puede volver porque llueve”");
+  assert.ok(report.pronounReferences.candidates.some(item => item.lexeme === "Ella"));
+  assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“Ella no puede volver porque llueve”");
 });
 
 test("preserves evidence offsets against the exact source revision", () => {

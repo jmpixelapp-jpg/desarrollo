@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA110-ORIGINAL-COMMUNITY-SERVICE-STORIES-30",
+  "documentCount": 30,
+  "uniqueDocumentIds": 30,
+  "uniqueSourceIds": 30,
+  "uniqueTexts": 30,
+  "paragraphCountPerDocument": 3,
+  "totalCodePoints": 24854,
+  "minCodePointsPerDocument": 289,
+  "minCodePointsPerParagraph": 90,
+  "languageCoverage": [
+    {
+      "language": "en",
+      "codePoints": 950,
+      "paragraphs": 3
+    },
+    {
+      "language": "zh",
+      "codePoints": 289,
+      "paragraphs": 3
+    },
+    {
+      "language": "es",
+      "codePoints": 1021,
+      "paragraphs": 3
+    },
+    {
+      "language": "fr",
+      "codePoints": 970,
+      "paragraphs": 3
+    },
+    {
+      "language": "de",
+      "codePoints": 941,
+      "paragraphs": 3
+    },
+    {
+      "language": "ru",
+      "codePoints": 927,
+      "paragraphs": 3
+    },
+    {
+      "language": "ja",
+      "codePoints": 342,
+      "paragraphs": 3
+    },
+    {
+      "language": "pt",
+      "codePoints": 1040,
+      "paragraphs": 3
+    },
+    {
+      "language": "it",
+      "codePoints": 994,
+      "paragraphs": 3
+    },
+    {
+      "language": "ar",
+      "codePoints": 802,
+      "paragraphs": 3
+    },
+    {
+      "language": "ko",
+      "codePoints": 425,
+      "paragraphs": 3
+    },
+    {
+      "language": "nl",
+      "codePoints": 944,
+      "paragraphs": 3
+    },
+    {
+      "language": "hi",
+      "codePoints": 787,
+      "paragraphs": 3
+    },
+    {
+      "language": "bn",
+      "codePoints": 780,
+      "paragraphs": 3
+    },
+    {
+      "language": "ur",
+      "codePoints": 792,
+      "paragraphs": 3
+    },
+    {
+      "language": "tr",
+      "codePoints": 887,
+      "paragraphs": 3
+    },
+    {
+      "language": "pl",
+      "codePoints": 874,
+      "paragraphs": 3
+    },
+    {
+      "language": "sv",
+      "codePoints": 887,
+      "paragraphs": 3
+    },
+    {
+      "language": "fa",
+      "codePoints": 764,
+      "paragraphs": 3
+    },
+    {
+      "language": "id",
+      "codePoints": 991,
+      "paragraphs": 3
+    },
+    {
+      "language": "vi",
+      "codePoints": 837,
+      "paragraphs": 3
+    },
+    {
+      "language": "el",
+      "codePoints": 862,
+      "paragraphs": 3
+    },
+    {
+      "language": "he",
+      "codePoints": 666,
+      "paragraphs": 3
+    },
+    {
+      "language": "uk",
+      "codePoints": 877,
+      "paragraphs": 3
+    },
+    {
+      "language": "ro",
+      "codePoints": 978,
+      "paragraphs": 3
+    },
+    {
+      "language": "cs",
+      "codePoints": 773,
+      "paragraphs": 3
+    },
+    {
+      "language": "th",
+      "codePoints": 710,
+      "paragraphs": 3
+    },
+    {
+      "language": "da",
+      "codePoints": 923,
+      "paragraphs": 3
+    },
+    {
+      "language": "no",
+      "codePoints": 854,
+      "paragraphs": 3
+    },
+    {
+      "language": "ta",
+      "codePoints": 967,
+      "paragraphs": 3
+    }
+  ],
+  "provenance": {
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "translationSource": null,
+    "sharedSeedReference": null,
+    "goldStatus": "not-gold"
+  },
+  "note": "Structural preflight only. Language quality and native review are not inferred."
+}

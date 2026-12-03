@@ -43,7 +43,8 @@
     "audit:owned-written-corpus": "npm run build && node scripts/audit-owned-written-corpus.mjs",
     "audit:owned-written-corpus:acquire": "npm run build && node scripts/audit-owned-written-corpus.mjs --acquire",
     "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs",
-    "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs"
+    "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs",
+    "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

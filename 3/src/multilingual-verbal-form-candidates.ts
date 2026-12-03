@@ -2,6 +2,7 @@ import type {DocumentSnapshot,EngineLanguage,TextEvidence} from "./contracts.js"
 
 export const MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION="0.1.0" as const;
 export const MAX_VERBAL_FORM_SCAN_UNITS=2_000_000;
+export const MAX_VERBAL_FORM_CANDIDATES=100_000;
 export type VerbalFormClass="copula"|"auxiliary"|"lexical-verb";
 type Language=Exclude<EngineLanguage,"und">;
 export interface VerbalFormCandidate {readonly candidateId:string;readonly language:Language;readonly formClass:VerbalFormClass;readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;readonly status:"surface-form-candidate-not-predicate";}
@@ -53,7 +54,7 @@ function codePointAt(text:string,index:number):string|undefined{
 }
 function ev(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
 function escaped(v:string):string{return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
-function scanOccurrences(text:string,forms:readonly string[],language:Language):readonly {start:number;form:string}[]{
+function scanOccurrences(text:string,forms:readonly string[],language:Language,maxResults:number):readonly {start:number;form:string}[]{
  const alternatives=[...new Set(forms)].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  if(alternatives.length===0)return [];
  // One global pass per grammatical class instead of one full-text scan per lexicon entry.
@@ -62,9 +63,9 @@ function scanOccurrences(text:string,forms:readonly string[],language:Language):
  const out:{start:number;form:string}[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){
   const form=m[1]!,start=m.index,end=start+form.length;
-  if(INSIDE.has(language)){out.push({start,form});continue;}
+  if(INSIDE.has(language)){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");continue;}
   const before=codePointBefore(text,start),after=codePointAt(text,end);
-  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after)))out.push({start,form});
+  if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after))){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");}
  }
  return out;
 }
@@ -76,7 +77,7 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
  const candidates:VerbalFormCandidate[]=[];let lexiconForms=0;
  for(const formClass of ["copula","auxiliary","lexical-verb"] as const){
   const forms=[...new Set(inventory[formClass])];lexiconForms+=forms.length;
-  for(const {start,form} of scanOccurrences(snapshot.text,forms,language)){const end=start+form.length;
+  for(const {start,form} of scanOccurrences(snapshot.text,forms,language,MAX_VERBAL_FORM_CANDIDATES-candidates.length)){const end=start+form.length;
    let left=start,right=end;while(left>0&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[right]!))right++;
    while(left<right&&/\\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\\s/u.test(snapshot.text[right-1]!))right--;
    candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),status:"surface-form-candidate-not-predicate"}));
@@ -91,5 +92,6 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
    "Las etiquetas copula, auxiliary y lexical-verb clasifican entradas del inventario, no el uso contextual de cada coincidencia.",
    "En escrituras sin separación por espacios se buscan subcadenas y pueden aparecer coincidencias dentro de otras unidades.",
    "Los offsets y extractos son UTF-16 y se copian literalmente del snapshot.",
+   "La salida se limita a 100.000 candidatos por análisis para acotar el consumo de memoria.",
    "Los 30 inventarios no equivalen a comprensión lingüística validada en 30 idiomas."])});
 }

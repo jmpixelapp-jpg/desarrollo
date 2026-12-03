@@ -228,3 +228,19 @@ La ejecución en vivo de GitHub Actions [#47051331615](https://github.com/jmpixe
 No hubo errores de API ni registros descartados por los filtros de esa captura. La auditoría terminó `pass-with-coverage-gaps` con cero incidencias; el manifiesto quedó `ready-with-coverage-gaps`, porque esta ejecución deliberadamente cubrió solo dos de los 30 idiomas. El lector verificó los 3.414 registros y sus bytes. El entrenador de perfiles Unicode confirmó 3.414 registros, cobertura solicitada 2/2 y un SHA-256 de perfil; `neuralModelTrained=false`.
 
 Esta ejecución es evidencia de disponibilidad real de Tatoeba y de que el flujo focalizado completa adquisición, auditoría, manifiesto, lectura y perfil. **No es una copia persistente del corpus**: archivos, manifiesto y perfil se conservaron solo en el almacenamiento temporal del runner, no se subieron como artefactos ni se escribieron en el repositorio. Tampoco incorpora Common Voice: sus paquetes siguen necesitando descarga local verificada por el propietario.
+
+## DATA-170 — cierre privado del importador Tatoeba (2026-12-03)
+
+El comando directo `acquire:tatoeba` valida ahora las rutas de salida antes de crear archivos y vuelve a comprobar la ruta física justo antes de cada escritura atómica. Solo permite una ruta fuera del repositorio o dentro de `data/external-corpus/acquired/`, excluida de Git. Resuelve el ancestro existente para rechazar symlinks cuyo destino físico esté dentro de carpetas versionadas.
+
+Los temporales se crean de forma exclusiva (`wx`) para que un nombre preexistente —incluido un symlink— no sea seguido ni truncado. En POSIX, los temporales y los ficheros de corpus/resumen quedan en modo `0600`; las carpetas nuevas usan `0700`. En Windows, el modo POSIX no sustituye la configuración ACL heredada de la carpeta privada.
+
+El registro de fuentes también valida la unicidad de los códigos base, ISO 639-3 y códigos reales de consulta Tatoeba, y exige una nota explícita cuando un código de fuente difiere del ISO, como `fa/fas → pes`. El parser rechaza parámetros repetidos como `--languages=ta --languages=ur`.
+
+Evidencia: workflow Área 1 [#47053024771](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053024771) terminó **success** con 1.896/1.896 pruebas, cero fallos y benchmark aprobado. Los controles se ejecutan antes de la consulta HTTP y antes de cada escritura.
+
+## DATA-171 — matriz de disponibilidad y top-up dirigida (2026-12-03)
+
+La nueva matriz `data/external-corpus/language-source-signals-2026-12-03.json` conserva las capturas históricas separadas y añade el top-up en vivo de Tatoeba para Tamil/Urdu: **574 Tamil + 2.840 Urdu = 3.414 filas**. El informe de auditoría registró cero incidencias, el lector consumió 3.414 filas y el entrenador produjo un perfil estadístico con SHA-256. Es una captura temporal del runner; `localPersistenceAchieved=false`, `storedInRepository=false` y `uploadedAsArtifact=false`.
+
+La misma matriz enlaza el catálogo Common Voice revalidado el 3 de diciembre: 410 entradas leídas, 27 locales exactos y cuatro candidatos regionales. El archivo no altera los contadores de descargas/importaciones Common Voice (siguen en cero). Las nuevas pruebas de `external-corpus-language-source-signals.test.mjs` verifican el desglose dirigido, hashes, estado de perfil, ausencia de persistencia y el resultado actual del catálogo.

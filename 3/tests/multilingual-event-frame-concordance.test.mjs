@@ -39,3 +39,16 @@ test("counts synthetic dependency provenance even when frame provenance is human
 test("counts a concordance as human-authored only when both sources are human",()=>{const r=input({...event,annotationOrigins:["human-authored"]},{...frameParticipant});r.propositionFrames.propositions[0].frame.annotationOrigin="human-authored";const out=compareMultilingualEventFrameParticipants(r);assert.equal(out.counts.syntheticConcordances,0);assert.equal(out.counts.humanAuthoredConcordances,1);});
 test("one frame participant can concord with distinct events in the same proposition",()=>{const r=input();const second={...event,eventId:"evt2",eventEvidence:ev(0,15,"Ana abre puerta")};r.eventParticipants.links.push(second);const out=compareMultilingualEventFrameParticipants(r);assert.equal(out.counts.concordances,2);assert.deepEqual(out.concordances.map(x=>x.eventId),["evt1","evt2"]);assert.equal(out.counts.unmatchedFrameParticipants,0);});
 test("duplicate participant link for the same event is not counted twice",()=>{const r=input();r.eventParticipants.links.push({...event});const out=compareMultilingualEventFrameParticipants(r);assert.equal(out.counts.concordances,1);assert.deepEqual(out.unmatchedEventParticipantIndexes,[1]);assert.deepEqual(out.ambiguousEventIds,["evt1"]);});
+
+
+test("canonicalizes concordance and provenance order under input permutations",()=>{
+ const r=input();
+ const second={...event,eventId:"evt-a"};
+ r.eventParticipants.links=[{...event,eventId:"evt-z"},{...second}];
+ const forward=compareMultilingualEventFrameParticipants(r);
+ r.eventParticipants.links.reverse();
+ const reverse=compareMultilingualEventFrameParticipants(r);
+ assert.deepEqual(reverse.concordances,forward.concordances);
+ assert.deepEqual(forward.concordances.map(x=>x.eventId),["evt-a","evt-z"]);
+ assert.deepEqual(forward.concordances[0].annotationOrigins,["human-authored","synthetic-test"]);
+});

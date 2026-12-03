@@ -3581,3 +3581,8 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 ### DATA-105 — primer resultado CI y corrección de regresión histórica
 
 Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y CJK 412 (282/65/65) terminaron correctamente. Señales medidas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades y 2.274 grafemas sin resolver (zh 1.366, ja 340, th 568). La suite general encontró una prueba antigua que esperaba 399 documentos CJK; se actualizó esa expectativa y se añadió la verificación explícita de DATA-105. No declarar la suite completa verde hasta el rerun.
+
+
+### DATA-105 — cierre de suites de integración
+
+La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.

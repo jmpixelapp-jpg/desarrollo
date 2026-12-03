@@ -1,7 +1,7 @@
 # DATA-116 — huellas SHA-256 por shard del corpus
 
 **Área:** 2 — adquisición y preparación de datos  
-**Estado:** implementación en rama de trabajo; pendiente de CI de Pull Request.  
+**Estado:** CI aprobada en la PR #123; se registran las ejecuciones del HEAD de código `90c28ed803cdea5601a21b0f6a91d358a8c8b2ee`.  
 **Alcance:** exclusivamente el auditor global de escritos originales.
 
 ## Objetivo
@@ -30,6 +30,14 @@ npm --prefix 2 run audit:owned-written-corpus -- --acquire --no-report
 ```
 
 La última orden vuelve a ejecutar la adquisición de todos los archivos `original-written-*` encontrados bajo `2/data`, sin guardar un informe nuevo. Para conservar el recibo agregado en su ruta predeterminada, omitir `--no-report`.
+
+## CI confirmada
+
+La implementación de código y su prueba se validaron en el HEAD indicado arriba:
+
+- Área 2→3, workflow [47168403594](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168403594): **success**; Área 2 **1.144/1.144**, Área 3 **2.303/2.303**, integración **16/16**.
+- Transversal 1→2→3, workflow [47168403645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168403645): **success**; las tres compilaciones, suites, auditorías y la integración transversal finalizaron en success.
+- El nuevo caso de DATA-116 forma parte de la suite de Área 2 aprobada.
 
 ## Criterios de aceptación
 

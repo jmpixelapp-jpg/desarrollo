@@ -2,6 +2,7 @@ import type {DocumentSnapshot} from "./contracts.js";
 import {linkMultilingualCuesToPropositionScopes,type ExplicitPropositionScope,type PropositionCueLink} from "./multilingual-proposition-cue-linker.js";
 
 export const MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION="0.1.0" as const;
+export const MAX_PROPOSITION_OPERATOR_PAIRS=100_000;
 export type OperatorTextOrder="negation-before-modality"|"modality-before-negation"|"same-start";
 export interface PropositionOperatorPair {
  readonly pairId:string;readonly propositionId:string;
@@ -50,6 +51,7 @@ export function auditMultilingualPropositionOperators(input:{
   for(const negation of negations)for(const modality of modalities){
    const textOrder:OperatorTextOrder=negation.evidence.start<modality.evidence.start?"negation-before-modality":
     negation.evidence.start>modality.evidence.start?"modality-before-negation":"same-start";
+   if(pairs.length>=MAX_PROPOSITION_OPERATOR_PAIRS)throw new RangeError("La auditoría supera el límite de 100.000 combinaciones de coocurrencia.");
    pairs.push(Object.freeze({pairId:scope.propositionId+":"+negation.linkId+":"+modality.linkId,
     propositionId:scope.propositionId,negation,modality,textOrder,
     pairingBasis:"cartesian-cooccurrence-not-operator-pairing",relationStatus:"co-occurrence-only-not-semantic-scope",semanticScope:"unresolved",

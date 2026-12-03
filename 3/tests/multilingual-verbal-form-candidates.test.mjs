@@ -137,3 +137,21 @@ test("keeps homographic noun uses as unresolved surface candidates",()=>{
  assert.equal(nounSnapshot.text.slice(nounCandidate.evidence.start,nounCandidate.evidence.end),nounCandidate.evidence.excerpt);
  assert.equal(verbSnapshot.text.slice(verbCandidate.evidence.start,verbCandidate.evidence.end),verbCandidate.evidence.excerpt);
 });
+
+
+test("keeps nominal and modal uses of can unresolved",()=>{
+ const nounSnapshot=snap("en","The can is empty.");
+ const modalSnapshot=snap("en","I can swim.");
+ const nounReport=scanMultilingualVerbalFormCandidates(nounSnapshot);
+ const modalReport=scanMultilingualVerbalFormCandidates(modalSnapshot);
+ const nounCandidate=nounReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="can");
+ const modalCandidate=modalReport.candidates.find(candidate=>candidate.lexeme.toLowerCase()==="can");
+ assert.ok(nounCandidate);
+ assert.ok(modalCandidate);
+ assert.equal(nounCandidate.formClass,"auxiliary");
+ assert.equal(modalCandidate.formClass,"auxiliary");
+ assert.equal(nounCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(modalCandidate.status,"surface-form-candidate-not-predicate");
+ assert.equal(nounSnapshot.text.slice(nounCandidate.evidence.start,nounCandidate.evidence.end),nounCandidate.evidence.excerpt);
+ assert.equal(modalSnapshot.text.slice(modalCandidate.evidence.start,modalCandidate.evidence.end),modalCandidate.evidence.excerpt);
+});

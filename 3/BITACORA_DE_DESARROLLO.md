@@ -1582,3 +1582,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se sustituyó también esa inferencia en el bloque de 47 variantes por `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, evitando una regresión futura del mismo defecto. Se añadió además una aserción explícita de autoría asistida en el bloque regional de 20 textos.
 - No se cambiaron datos en esta tanda. La corrección afecta a la calidad de la prueba y mantiene separadas las etiquetas regionales de la clasificación por idioma base.
 - Pruebas no ejecutadas; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — regresión transversal de los cuatro conjuntos de textos
+
+- La auditoría conjunta de `corpus.jsonl`, `expansion-60.jsonl`, `regional-expansion-20.jsonl` y `regional-expansion-47.jsonl` confirmó 157 registros, 157 IDs únicos, 30 idiomas base con tres textos cada uno, 67 tags regionales distintos y presencia de los 97 tags del catálogo.
+- Se añadió una prueba transversal que verifica esos invariantes en conjunto: unicidad global de IDs, recuento 90/67, tres textos por idioma base, exactamente un fixture por tag regional, correspondencia con el catálogo oficial, y que ningún registro se promocione a corpus real ni se atribuya a terceros o a traducción de otra semilla.
+- La prueba complementa, no reemplaza, las pruebas individuales de cada conjunto. Los textos siguen siendo material redactado y no revisado; este control no demuestra autenticidad dialectal, adquisición real ni comprensión lingüística.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

@@ -42,3 +42,11 @@ test("exposes standalone cue links even when no negation-modality pair exists",(
  assert.ok(modal.every(link=>link.scopeMatch==="contained-in-scope"));
  assert.ok(modal.every(link=>link.interpretationStatus==="not-interpreted"));
 });
+
+test("caps Cartesian cooccurrence expansion instead of returning a truncated audit",()=>{
+ const text=Array.from({length:450},()=>"No puede.").join(" ");
+ const s=snap(text);
+ assert.throws(()=>auditMultilingualPropositionOperators({snapshot:s,scopes:[
+  {propositionId:"p1",scopeEvidence:ev(s,0,s.text.length)}
+ ]}),/100\.000 combinaciones/u);
+});

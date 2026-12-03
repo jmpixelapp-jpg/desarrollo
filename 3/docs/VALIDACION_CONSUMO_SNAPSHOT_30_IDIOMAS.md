@@ -144,3 +144,8 @@ Commit de esta ampliación: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`. Pendient
 Se aclaró el comportamiento real del barrido regex: el lookahead conserva coincidencias que comienzan en posiciones solapadas diferentes; cuando varias entradas de la misma clase comienzan exactamente en la misma posición, el orden descendente por longitud hace que se emita solo la forma más larga. Esto evita fragmentar formas flexionadas incluidas junto a formas más cortas (por ejemplo, `es`/`estar`, `fue`/`fueron`), pero no equivale a desambiguación morfológica ni contextual.
 
 Se añadieron regresiones para la selección de formas españolas con prefijo compartido y para dos coincidencias adyacentes chinas en posiciones distintas (`去去`). El comportamiento conserva offsets y evidencia literal. Commits: comentario `851822a4c09a0c04f6e710dd4fef14d408e43305`; pruebas `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`. CI pendiente.
+## Límite de acumulación de candidatos verbales — 2026-12-03
+
+El escáner verbal ahora limita cada análisis a 100.000 candidatos acumulados, además del límite de entrada de 2.000.000 unidades UTF-16. El control se aplica durante cada barrido por clase gramatical, antes de continuar acumulando coincidencias excesivas; al superar el umbral se lanza `RangeError` en lugar de construir una salida potencialmente desproporcionada. Se añadió una regresión con 100.001 coincidencias chinas contiguas.
+
+Este límite protege recursos y no es un umbral lingüístico ni un recorte silencioso: el análisis falla explícitamente si lo supera. Los límites y la semántica superficial del escáner siguen documentados. Commits: implementación `b2b57b8eba6d585bab1790b7bd702ee6f23f1f16`; prueba `1c5ab00f722149a42ab38da734505a205935b44c`. CI pendiente.

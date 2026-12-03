@@ -57,7 +57,7 @@ export function auditMultilingualPropositionOperators(input:{
     warning:"El orden lineal y la coocurrencia no determinan qué operador tiene alcance sobre el otro; requiere análisis sintáctico y revisión."}));
   }
  }
- pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||a.propositionId.localeCompare(b.propositionId));
+ pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||(a.propositionId<b.propositionId?-1:a.propositionId>b.propositionId?1:0));
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION,projectId:linked.projectId,documentId:linked.documentId,revision:linked.revision,language:linked.language,
  pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,cooccurrenceCombinations:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
  boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates,

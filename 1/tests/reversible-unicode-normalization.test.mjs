@@ -110,6 +110,16 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
     assert.equal(restored.projection.engineVersion, '0.3.0');
     assert.equal(restored.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
 
+    const previousProjectSerialized = {
+      ...serialized,
+      engineVersion: '0.2.0',
+      segmenter: 'project-owned UAX #29 (Unicode 18.0.0)'
+    };
+    const restoredPreviousProject = restoreReversibleNormalizationProjection(previousProjectSerialized, snapshot);
+    assert.equal(restoredPreviousProject.status, 'complete');
+    assert.equal(restoredPreviousProject.projection.engineVersion, '0.3.0');
+    assert.equal(restoredPreviousProject.projection.normalizedText, result.normalizedText);
+
     const legacySerialized = {
       ...serialized,
       engineVersion: '0.1.0',

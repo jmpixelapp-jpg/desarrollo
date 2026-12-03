@@ -387,9 +387,33 @@ function projectSentenceCandidates(input: {
 
   const output: LocalSegmentCandidate[] = [];
   let cursor = 0;
+  const baseLanguage = input.languageTag.split("-")[0]?.toLowerCase();
+  const sentenceEnds = new Set<number>();
   for (const signal of analysis.signals) {
     if (!signal.sentenceBoundaryCandidate) continue;
-    let end = signal.endUtf16 - input.startUtf16;
+    const end = signal.endUtf16 - input.startUtf16;
+    const previous = end > 0 ? input.text[end - 1]! : "";
+    const next = end < input.text.length ? codePointAtOffset(input.text, end) : "";
+    const isThaiDecimalPoint = baseLanguage === "th" && previous === "." &&
+      /\p{Number}/u.test(end > 1 ? input.text[end - 2]! : "") &&
+      /\p{Number}/u.test(next);
+    if (!isThaiDecimalPoint) sentenceEnds.add(end);
+  }
+  // Thai text commonly uses ASCII full stops, exclamation marks and question
+  // marks without spaces. Add conservative sentence boundaries when the
+  // language punctuation profile does not emit a candidate for those marks.
+  if (baseLanguage === "th") {
+    for (let offset = 0; offset < input.text.length; offset++) {
+      const mark = input.text[offset]!;
+      if (mark !== "." && mark !== "!" && mark !== "?") continue;
+      const previous = offset > 0 ? input.text[offset - 1]! : "";
+      const next = offset + 1 < input.text.length ? input.text[offset + 1]! : "";
+      if (mark === "." && /\p{Number}/u.test(previous) && /\p{Number}/u.test(next)) continue;
+      sentenceEnds.add(offset + 1);
+    }
+  }
+  for (const boundary of [...sentenceEnds].sort((left, right) => left - right)) {
+    let end = boundary;
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
       if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next)) {

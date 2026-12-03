@@ -40,6 +40,8 @@
 - [DATA-103 — 30 escritos originales base](docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-107 — verificación de versión del export Tatoeba CC0](docs/DATA_107_TATOEBA_CC0_RELEASE_VERIFICATION.md)
+- [DATA-108 — extracción textual Common Voice validada](docs/DATA_108_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md)
 
 ## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
 

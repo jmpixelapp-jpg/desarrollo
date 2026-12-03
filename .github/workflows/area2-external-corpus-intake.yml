@@ -1,0 +1,50 @@
+name: Area 2 external CC0 corpus intake
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: "Version label for the official Tatoeba CC0 snapshot"
+        required: true
+        type: string
+        default: "2026-12-03"
+  push:
+    paths:
+      - ".github/workflows/area2-external-corpus-intake.yml"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-tatoeba-cc0:
+    name: Download and prepare official Tatoeba CC0 text for auxiliary training
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-03' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: 2/package-lock.json
+
+      - name: Install Area 2 dependencies
+        run: npm ci --prefix 2
+
+      - name: Download official CC0-only export and prepare auxiliary profiles
+        run: npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION"
+
+      - name: Publish aggregate acquisition report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: tatoeba-cc0-acquisition-report-${{ env.DATASET_VERSION }}
+          path: 2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+          if-no-files-found: error
+          retention-days: 30

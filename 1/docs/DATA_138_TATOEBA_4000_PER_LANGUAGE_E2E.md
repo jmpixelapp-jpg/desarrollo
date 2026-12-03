@@ -94,3 +94,33 @@ Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y 
 Se añadió el evento `tatoeba-language-started` antes de la primera solicitud de cada idioma. El evento contiene únicamente idioma base, código ISO de la fuente, posición/total del idioma y objetivo por idioma. Se propaga desde la adquisición a la consola local y al job live de GitHub Actions; no incluye transcripciones, IDs de oración, autores, hashes ni URLs.
 
 La regresión de adquisición verifica que los dos idiomas comienzan en orden, que los contadores son 1/2 y 2/2, y que no se filtra texto de la muestra. Commit: [DATA-154](https://github.com/jmpixelapp-jpg/desarrollo/commit/3317b355dee74a3133e6e37efbb21119da293a09). CI de este cambio pendiente.
+
+
+## Resultado definitivo del workflow #47032338129 — 2026-12-03
+
+El ensayo live terminó **success** con `prepared-and-trained`. Se adquirieron **115.414 registros** Tatoeba en **30/30 idiomas**, sin errores ni archivos parciales. El auditor de Tatoeba devolvió `pass` con **0 incidencias**; el manifiesto quedó `ready` con 30 archivos. El lector consumió 115.414 filas y 128.278.506 bytes, confirmando el mismo SHA-256 del manifiesto que DATA-147 analizó: `7970fe8d84526664875566ef04a05f992b5426969cf347db6e7f762ffbf6d5dc`.
+
+### Distribución aceptada por idioma
+
+| Código | Registros | Código | Registros | Código | Registros |
+|---|---:|---|---:|---|---:|
+| ar | 4.000 | bn | 4.000 | cs | 4.000 |
+| da | 4.000 | de | 4.000 | el | 4.000 |
+| en | 4.000 | es | 4.000 | fa | 4.000 |
+| fr | 4.000 | he | 4.000 | hi | 4.000 |
+| id | 4.000 | it | 4.000 | ja | 4.000 |
+| ko | 4.000 | nl | 4.000 | no | 4.000 |
+| pl | 4.000 | pt | 4.000 | ro | 4.000 |
+| ru | 4.000 | sv | 4.000 | ta | 574 |
+| th | 4.000 | tr | 4.000 | uk | 4.000 |
+| ur | 2.840 | vi | 4.000 | zh | 4.000 |
+
+28 idiomas llegaron al límite de 4.000; urdu quedó en 2.840 y tamil en 574. DATA-151 informó mínimo 574, mediana 4.000, máximo 4.000 y promedio 3.847,13 registros por idioma; 30 idiomas alcanzaron 100, 29 alcanzaron 1.000, 29 alcanzaron 2.000 y 28 alcanzaron 4.000.
+
+### Licencias y perfil
+
+El lector identificó **98.457 filas CC BY 2.0 FR** y **16.957 filas CC0 1.0**. La procedencia y atribución por registro permanecen en el corpus privado. No redistribuir el corpus ni el perfil sin revisar las obligaciones aplicables de CC BY 2.0 FR. El entrenador utilizó exactamente 115.414 filas y 30 idiomas. El perfil estadístico Unicode de n-gramas (no LLM ni red neuronal) tiene SHA-256 `53bb24c6a215679530422d67c2eb3893dc86800041c9fa4d900135a124bb9138`, coincidente con el recálculo independiente. No almacena frases ni n-gramas literales.
+
+### Retención y alcance
+
+El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) mantuvo corpus, manifiesto, informe y perfil bajo `RUNNER_TEMP`; no se subieron artifacts ni se versionaron archivos. Es evidencia de adquisición real y entrenamiento temporal verificados, **no** una copia persistente en el PC del propietario. La persistencia local se obtiene ejecutando DATA-153 en Windows. El contenido es texto de oraciones Tatoeba; no equivale a literatura equilibrada, gold humano, comprensión semántica ni aceptación LANG/RUNTIME/COMPRENSIÓN.

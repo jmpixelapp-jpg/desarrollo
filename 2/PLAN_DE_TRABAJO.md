@@ -1,3 +1,21 @@
+# DATA-115 — cola de prioridad diagnóstica CJK por tag — EN DESARROLLO (3 de diciembre de 2026)
+
+## Entrega en rama aislada
+- Rama: `area2/data115-cjk-diagnostic-priority`.
+- Generador: `scripts/build-cjk-tag-diagnostic-priority.mjs` une DATA-113 (residuos por tag) con DATA-114 (candidatos elegibles por tag).
+- Regla transparente: densidad de residuos por 1.000 grafemas descendente; desempate por menor recuento de menciones elegibles n-grama + ICU; después tag.
+- Valida 13 tags, 415 documentos, 337 train/78 holdout, 0 parciales y sumas por idioma (zh 283, ja 66, th 66).
+- El informe no incluye superficies, texto, IDs, rutas ni hashes; no eleva gates ni inserta léxico.
+- Pruebas: `cjk-tag-diagnostic-priority.test.mjs`, incluida conciliación, orden, desempate, entradas inconsistentes y privacidad.
+- Estado: código, comando y ficha creados; CI pendiente.
+
+## Ejecución
+```bash
+npm --prefix 2 run report:cjk-tag-diagnostic-priority
+npm --prefix 2 run report:cjk-tag-diagnostic-priority -- --no-write
+```
+
+---
 # DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
 
 ## Entrega integrada en main

@@ -85,31 +85,12 @@ async function createPrivateOutputDirectory(directoryPath) {
   const resolved = path.resolve(directoryPath);
   let cursor = resolved;
   const missingSegments = [];
+  let physicalAncestor;
 
   while (true) {
     try {
-      const physicalAncestor = await realpath(cursor);
-      const missingInOrder = missingSegments.slice().reverse();
-      const physicalCandidate = path.resolve(physicalAncestor, ...missingInOrder);
-      if (isInsideRepository(physicalCandidate)) {
-        throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
-      }
-
-      let createCursor = cursor;
-      for (const segment of missingInOrder) {
-        createCursor = path.join(createCursor, segment);
-        try {
-          await mkdir(createCursor, { mode: 0o700 });
-        } catch (error) {
-          if (error?.code !== "EEXIST") throw error;
-        }
-      }
-
-      const physicalDirectory = await realpath(resolved);
-      if (isInsideRepository(physicalDirectory)) {
-        throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
-      }
-      return resolved;
+      physicalAncestor = await realpath(cursor);
+      break;
     } catch (error) {
       if (error?.code !== "ENOENT") throw error;
       const parent = path.dirname(cursor);
@@ -118,6 +99,28 @@ async function createPrivateOutputDirectory(directoryPath) {
       cursor = parent;
     }
   }
+
+  const missingInOrder = missingSegments.slice().reverse();
+  const physicalCandidate = path.resolve(physicalAncestor, ...missingInOrder);
+  if (isInsideRepository(physicalCandidate)) {
+    throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
+  }
+
+  let createCursor = cursor;
+  for (const segment of missingInOrder) {
+    createCursor = path.join(createCursor, segment);
+    try {
+      await mkdir(createCursor, { mode: 0o700 });
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+    }
+  }
+
+  const physicalDirectory = await realpath(resolved);
+  if (isInsideRepository(physicalDirectory)) {
+    throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
+  }
+  return resolved;
 }
 
 async function atomicWrite(targetPath, content, overwrite) {

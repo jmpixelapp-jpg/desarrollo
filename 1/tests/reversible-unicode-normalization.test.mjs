@@ -37,7 +37,7 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
       value: undefined
     });
 
-    const source = 'Cafe\\u0301 😀';
+    const source = 'Cafe\u0301 😀';
     const result = run(source);
     assert.equal(result.status, 'complete');
     assert.equal(result.engineVersion, '0.2.0');
@@ -45,6 +45,12 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
     assert.equal(result.normalizedText, 'Café 😀');
     assert.deepEqual(result.sourceBoundariesUtf16, [0, 1, 2, 3, 5, 6, 8]);
     assert.deepEqual(result.normalizedBoundariesUtf16, [0, 1, 2, 3, 4, 5, 7]);
+
+    const nfd = run('é', { form: 'NFD' });
+    assert.equal(nfd.status, 'complete');
+    assert.equal(nfd.normalizedText, 'é'.normalize('NFD'));
+    assert.deepEqual(nfd.sourceBoundariesUtf16, [0, 1]);
+    assert.deepEqual(nfd.normalizedBoundariesUtf16, [0, 2]);
 
     const serialized = JSON.parse(JSON.stringify(result));
     const snapshot = {

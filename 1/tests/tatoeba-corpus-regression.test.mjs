@@ -360,6 +360,45 @@ test("comparte un presupuesto total de reintentos y corta la red al agotarlo", a
   }
 });
 
+test("abre el circuito tras dos timeouts y evita consultar los 29 idiomas restantes", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-timeout-circuit-"));
+  let calls = 0;
+  try {
+    const options = parseOptions([
+      "--languages=en,es,pt,fr,de,ru,ja,zh",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const result = await runAcquisition(options, {
+      capturedAt,
+      requestTimeoutMs: 5,
+      fetchImpl: async (_input, requestOptions) => {
+        calls++;
+        return await new Promise((_resolve, reject) => {
+          const signal = requestOptions.signal;
+          if (signal.aborted) {
+            reject(signal.reason);
+            return;
+          }
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      }
+    });
+    assert.equal(calls, 2);
+    assert.equal(result.status, "partial-with-errors");
+    assert.equal(result.totalRecords, 0);
+    assert.equal(result.retryBudget.blocked, true);
+    assert.equal(result.languages.length, 8);
+    assert.ok(result.errors.some((error) => error.code === "upstream-timeout"));
+    assert.ok(result.errors.some((error) => error.code === "retry-budget-exhausted"));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("detiene de forma segura un Retry-After excesivo sin quedar esperando indefinidamente", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-after-bound-"));
   let calls = 0;

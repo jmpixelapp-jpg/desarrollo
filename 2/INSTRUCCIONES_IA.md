@@ -958,3 +958,16 @@ Se incorporaron nueve escritos nuevos y originales: tres en chino, tres en japon
 Se añadió además `scripts/mine-cjk-residual-candidates.mjs` y su suite `tests/cjk-residual-candidate-miner.test.mjs`. El minero busca n-gramas de 2–5 grafemas dentro de `unresolved-script-run`, aplica partición determinista por documento, exige recurrencia en train y presencia independiente en holdout y publica candidatos con frecuencias. **No agrega términos automáticamente a `source-text-units.ts`**: cada sugerencia debe revisarse antes de convertirse en cambio del extractor. El comando es `npm run mine:cjk-residual-candidates`.
 
 CI de Área 2→3 ahora ejecuta primero la preparación real DATA-101 y luego la minería sobre DATA-30 y los suplementos DATA-92–DATA-101, antes de la suite completa. Cualquier parcial, duplicado, desajuste o fallo del minero debe corregirse, no ocultarse ni neutralizarse. Los informes quedan agregados y sin documentos completos ni IDs.
+
+
+## DATA-102 — diez escritos regionales CJK incorporados (2026-12-03)
+
+Se añadieron diez escritos originales, de tres párrafos cada uno, para ocho tags chinos (`zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`), japonés `ja-JP` y tailandés `th-TH`. Cada pieza se compuso para su tag; no se duplicó el escrito base ni se tradujo una semilla común.
+
+- Datos: `data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-cjk-regional-supplement.mjs`; pruebas `tests/cjk-regional-supplement.test.mjs`.
+- Comando: `npm run prepare:cjk-regional-supplement`.
+- El control compara con DATA-30 y DATA-92 a DATA-101, valida los diez tags del catálogo, script/dirección, procedencia, estructura y adquisición `acquireSourceText`.
+- El workflow Área 2→3 ejecuta la preparación de DATA-101, la de DATA-102 y después la minería CJK sobre ambos lotes y el corpus previo. Registrar el resultado de CI antes de marcar DATA-102 como adquisición completa.
+
+Los textos son originales asistidos por IA, no humanos certificados ni gold; los tags regionales no certifican por sí solos naturalidad nativa. No elevar gates ni iniciar interpretación.

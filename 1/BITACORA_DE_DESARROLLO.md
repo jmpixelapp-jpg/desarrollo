@@ -7,7 +7,9 @@
 - Añadidos el generador `scripts/generate-unicode-grapheme-data.mjs` y la ficha `docs/UNICODE_GRAPHEME_UAX29.md`. Los datos conservan procedencia UCD/licencia; no se incorpora código de implementación de terceros.
 - GB9c se actualizó a la regla UAX #29 revisión 49: InCB=Linker InCB=Extend* × InCB=Consonant; se añadió el caso oficial de conjunción sin consonante anterior.
 - Versiones propuestas: segmentador 0.3.8, auditor 0.2.0, algoritmo 0.1.1, runtime 0.4.5.
-- Sigue pendiente la CI terminal; la segmentación de palabra en zh/ja/th permanece host-backed y RUNTIME-30 no está completo.
+- CI final aprobada en `f469c68fa07009270f022d58ac2967ef89b4b08d`: [Área 1 #47173153119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153119), **2.044/2.044 PASS**; [integración transversal #47173153195](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153195), Área 1 **2.044/2.044**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, integración **23/23**, todos los builds/tests y auditorías: success.
+- Benchmark CI: lector ASCII 16/64 MiB 18,89/20,60 MiB/s; UTF-8 mixto 16 MiB 78,21 MiB/s; consumidor lento 1 MiB 11,77 MiB/s; un chunk pendiente máximo. Agregación hash/n-gram sintética: 97,42% menos operaciones y 7,19× speedup, hashes/frecuencias idénticos.
+- Sigue pendiente la segmentación morfológica y la revisión gold/native; palabra zh/ja/th permanece host-backed. RUNTIME-30 no está completo.
 
 ## 2026-12-03 — LNG-004A 0.3.7: geresh/gershayim solo en abreviaturas declaradas
 

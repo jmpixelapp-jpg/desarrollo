@@ -44,3 +44,11 @@ Las propiedades se consultan mediante búsqueda binaria; los offsets de inicio d
 ## Alcance que no debe confundirse
 
 Esta entrega elimina el runtime anfitrión de los límites de **grafema**. No implementa segmentación morfológica, lematización ni análisis de cláusulas. Las palabras de chino, japonés y tailandés continúan usando el fallback host `Intl.Segmenter`; para las otras 27 bases se mantienen las reglas ortográficas propias. La segmentación de oraciones sigue siendo candidata y requiere revisión lingüística competente por idioma/variante. La conformidad UAX #29 de grafemas no equivale a validación lingüística gold ni cierra RUNTIME-30.
+
+
+## Evidencia CI final — commit `f469c68fa07009270f022d58ac2967ef89b4b08d`
+
+- [Área 1 #47173153119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153119): TypeScript check/build y suite completa **2.044/2.044 PASS**, benchmarks y auditoría de paquetes: success.
+- [Integración #47173153195](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153195): builds separados de áreas 1/2/3, auditorías de paquetes y muestras originales, suites **2.044 + 1.146 + 2.303 PASS**, integración **23/23 PASS**.
+
+La conformidad automatizada de límites de grafema no certifica precisión léxica, morfológica, sintáctica ni aceptación gold por idioma/variante. La dependencia host queda acotada a palabras de zh/ja/th; RUNTIME-30 continúa abierto.

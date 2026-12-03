@@ -10,7 +10,11 @@ Se reemplazó la auditoría de grafemas dependiente de `Intl.Segmenter` por un m
 - Pruebas de auditor, segmentador público y API `processLanguageDocument` con `Intl.Segmenter` deshabilitado; reconstrucción exacta y offsets UTF-16.
 - Versiones: segmentador **0.3.8**, auditor **0.2.0**, runtime **0.4.5**.
 
-La prueba y el build CI aún deben cerrar antes de declarar esta versión validada. El cambio no elimina ICU/CLDR de la segmentación de palabras en chino, japonés y tailandés; tampoco certifica morfología/sintaxis ni aceptación gold de los 30 idiomas. Véase [LNG-004C](docs/UNICODE_GRAPHEME_UAX29.md).
+**CI terminal aprobada en el commit `f469c68fa07009270f022d58ac2967ef89b4b08d`:** Área 1 [workflow #47173153119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153119): type-check/build, **2.044/2.044 pruebas PASS**, benchmarks y auditoría del paquete lingüístico: success. Integración transversal [workflow #47173153195](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47173153195): builds de áreas 1/2/3, auditoría de paquetes base, verificación de 30 muestras originales y QA de 97 variantes; Área 1 **2.044/2.044**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, integración real **23/23**: success.
+
+Benchmarks CI (runner alojado, no promesa de rendimiento en cada dispositivo): lector ASCII 16 MiB **18,89 MiB/s**, ASCII 64 MiB **20,60 MiB/s**, UTF-8 mixto 16 MiB **78,21 MiB/s**, consumidor lento 1 MiB **11,77 MiB/s**; máximo observado de chunks de entrada pendientes: **1**. Agregación hash/n-gram sintética, 3.600 registros/30 idiomas: reducción de operaciones hash **97,42%** y speedup medido **7,19×**, con frecuencias y hashes idénticos.
+
+La validación CI confirma conformidad UAX #29 automatizada y comportamiento técnico del runtime; no certifica morfología/sintaxis, variantes regionales gold ni aceptación humana. El cambio no elimina ICU/CLDR de la segmentación de palabras en chino, japonés y tailandés; RUNTIME-30 sigue abierto para esas puertas. Véase [LNG-004C](docs/UNICODE_GRAPHEME_UAX29.md). El cambio no elimina ICU/CLDR de la segmentación de palabras en chino, japonés y tailandés; tampoco certifica morfología/sintaxis ni aceptación gold de los 30 idiomas. Véase [LNG-004C](docs/UNICODE_GRAPHEME_UAX29.md).
 
 ## Restricción por inventario para geresh/gershayim — LNG-004A 0.3.7 — 2026-12-03
 

@@ -170,6 +170,26 @@ try {
         throw "No combines -Resume con nuevas importaciones Common Voice. Importa una vez y después reanuda sin repetir las rutas TSV."
     }
 
+    # A reused Tatoeba corpus must pass its full 30-language audit and file-hash
+    # checks before any Common Voice TSV is imported into the private output.
+    if ($ReuseExistingTatoeba) {
+        $preflightArguments = @(
+            "run",
+            "prepare:and-train:external-profiles",
+            "--prefix",
+            "1",
+            "--",
+            "--reuse-existing-tatoeba",
+            "--preflight-reuse-only",
+            "--output-root=$resolvedOutputRoot"
+        )
+        Write-Host "Verificando Tatoeba existente (30/30, resumen, conteos y SHA-256) antes de importar Common Voice..."
+        & npm @preflightArguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "La preauditoría de Tatoeba no aprobó la reutilización. No se importó ningún TSV Common Voice."
+        }
+    }
+
     function Import-CommonVoiceTrainPartition {
         param(
             [Parameter(Mandatory = $true)][string]$InputPath,

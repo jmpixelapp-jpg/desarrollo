@@ -784,7 +784,8 @@ function createCharacterNgramProfileJsonScorerUnchecked(
   if (byteLength > limits.maxProfileJsonBytes) {
     return fail("profile-size-exceeded", "El artefacto JSON supera el presupuesto privado de bytes.");
   }
-  if (!validHash(input.profileSha256) || sha256Utf8(profileJson) !== input.profileSha256) {
+  const profileSha256 = input.profileSha256;
+  if (!validHash(profileSha256) || sha256Utf8(profileJson) !== profileSha256) {
     return fail("profile-digest-mismatch", "La huella SHA-256 no coincide con el JSON privado exacto.");
   }
   let profile: unknown;
@@ -807,9 +808,9 @@ function createCharacterNgramProfileJsonScorerUnchecked(
   // invariant; do not stringify and hash the same large model a second time.
   const validated = validateProfile(
     profile,
-    input.profileSha256,
+    profileSha256,
     limits.maxProfileJsonBytes,
-    { byteLength, sha256: input.profileSha256 }
+    { byteLength, sha256: profileSha256 }
   );
   if ("status" in validated) return validated;
   return createCharacterNgramProfileSession(validated, limits);

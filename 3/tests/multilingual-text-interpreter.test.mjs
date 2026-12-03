@@ -340,7 +340,8 @@ test("abstains on Portuguese nunca + ter + listed participle instead of treating
  for(const [text,auxiliary,participle] of [
   ["João nunca tinha chegado.","tinha","chegado"],
   ["Maria nunca tinha trabalhado.","tinha","trabalhado"],
-  ["Ana nunca terá visto isso.","terá","visto"]
+  ["Ana nunca terá visto isso.","terá","visto"],
+  ["Ana nunca havia chegado.","havia","chegado"]
  ]){
   const r=interpretMultilingualText(snap(text,"pt"));
   assert.equal(r.findings.length,1,text);
@@ -753,6 +754,17 @@ test("does not split a preposed subordinate pattern when either side lacks a pre
  assert.equal(mainWithoutSubordinate.propositionCandidates[0].clauseRelation,"independent");
 });
 
+test("recognizes Portuguese haver as a finite lexical predicate unless a listed participle follows",()=>{
+ const lexical=interpretMultilingualText(snap("Ana não havia solução.","pt"));
+ assert.equal(lexical.findings.length,1);
+ assert.equal(lexical.findings[0].status,"supported");
+ assert.equal(lexical.findings[0].predicateEvidence.excerpt,"havia");
+ assert.equal(lexical.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="havia"),true);
+ assert.equal(lexical.propositionCandidates.length,1);
+ assert.equal(lexical.propositionCandidates[0].polarity,"negative");
+ const auxiliary=interpretMultilingualText(snap("Ana havia chegado.","pt"));
+ assert.equal(auxiliary.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="havia"),false);
+});
 test("does not suppress Portuguese lexical tinha when no listed participle follows",()=>{
  const text="João não tinha medo.";
  const r=interpretMultilingualText(snap(text,"pt"));

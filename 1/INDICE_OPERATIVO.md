@@ -311,3 +311,8 @@ DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS
 ## DATA-157 — ampliación Common Voice Tamil/Urdu
 
 [DATA-157](docs/COMMON_VOICE_TRANSCRIPT_IMPORT.md): el lanzador importa TSV train CC0 locales de Tamil y Urdu antes del pipeline combinado. La descarga la realiza el propietario en Mozilla Data Collective; a fecha de esta actualización no hay filas Common Voice reales incorporadas.
+
+
+## DATA-157 — top-up Tamil/Urdu Common Voice
+
+[DATA-157](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). Se añadieron opciones PowerShell para importar `train.tsv`/`train.tsv.gz` CC0 locales y luego combinar las filas con Tatoeba. Requiere descarga manual en Mozilla Data Collective; sin TSV no hay filas Common Voice nuevas que contar.

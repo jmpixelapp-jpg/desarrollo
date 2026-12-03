@@ -212,6 +212,9 @@ interface OpenBidiControl {
  */
 function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBidiControlAudit {
   const stack: OpenBidiControl[] = [];
+  // Keep isolate positions separately so an unmatched PDI never scans the
+  // entire embedding stack; hostile embedding/PDI sequences stay linear-time.
+  const isolateStack: number[] = [];
   const issues: UnicodeBidiControlIssue[] = [];
   let controlCount = 0;
   let directionalMarkCount = 0;
@@ -266,22 +269,17 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
       }
     } else if (codePoint === 0x2066 || codePoint === 0x2067 || codePoint === 0x2068) {
       controlCount++;
+      isolateStack.push(stack.length);
       stack.push(Object.freeze({ kind: "isolate", startUtf16, endUtf16 }));
     } else if (codePoint === 0x2069) {
       controlCount++;
-      let isolateIndex = -1;
-      for (let index = stack.length - 1; index >= 0; index--) {
-        if (stack[index]?.kind === "isolate") {
-          isolateIndex = index;
-          break;
-        }
-      }
-
+      const isolateIndex = isolateStack.pop() ?? -1;
       if (isolateIndex < 0) {
         unmatchedPdiCount++;
         addIssue("unmatched-pdi", startUtf16, endUtf16);
       } else {
-        // PDI terminates the isolate and any nested embeddings above it.
+        // The most recent isolate is the matching one; splice closes its nested
+        // embeddings in one pass and each stack entry is removed at most once.
         stack.splice(isolateIndex);
         matchedPairCount++;
       }

@@ -251,3 +251,115 @@ test("accepts exact regional tags without replacing them with a base-language fa
   assert.equal(result.segmentation.word.blocks[0].locales[0].resolution,"exact");
   assert.equal(result.segmentation.sentence.blocks[0].locales[0].resolvedTag,"en-GB");
 });
+
+
+test("RUNTIME-30 public document processor executes all 97 catalogued tags without silent locale fallback", () => {
+  const targets = LANGUAGE_CATALOG.flatMap(entry =>
+    [entry.tag, ...entry.variants].map(tag => ({ baseLanguage: entry.tag, tag }))
+  );
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  assert.equal(targets.length, 97);
+  assert.equal(new Set(targets.map(item => item.tag.toLowerCase())).size, 97);
+
+  for (const entry of LANGUAGE_CATALOG) {
+    const sample = samples.find(item => item.tag === entry.tag);
+    assert.ok(sample, entry.tag + ": base-language sample");
+
+    for (const tag of [entry.tag, ...entry.variants]) {
+      const isVariant = tag !== entry.tag;
+      const result = run(sample, {
+        documentId: "runtime-variant-" + tag,
+        languageTag: tag
+      });
+
+      assert.equal(result.status, "complete", tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+      assert.equal(result.language.requestedTag, tag);
+      assert.equal(result.language.canonicalTag, tag);
+      assert.equal(result.language.baseLanguage, entry.tag);
+      assert.equal(result.language.isVariant, isVariant);
+      assert.equal(result.source.reconstructionExact, true);
+      assert.equal(result.document.text, sample.text);
+      assert.equal(result.scriptProfiles.length, 1);
+      assert.equal(result.scriptProfiles[0].compatibility, "compatible");
+
+      const punctuation = result.punctuationProfiles[0].analysis;
+      assert.equal(punctuation.status, "complete", tag + ": punctuation");
+      assert.equal(punctuation.language.requestedTag, tag);
+      assert.equal(
+        punctuation.localePolicyScope,
+        isVariant ? "base-language-inherited" : "base-language-native",
+        tag + ": declared policy scope"
+      );
+      assert.equal(punctuation.regionalVariantRulesApplied, false);
+
+      for (const granularity of ["grapheme", "word", "sentence"]) {
+        const segmentation = result.segmentation[granularity];
+        assert.equal(segmentation.status, "complete", tag + ": " + granularity);
+        assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16, 0, tag + ": " + granularity + " coverage");
+        assert.equal(segmentation.coverage.omittedBlocks, 0, tag + ": " + granularity + " omissions");
+        assert.equal(segmentation.segments.map(part => part.text).join(""), sample.text,
+          tag + ": " + granularity + " reconstruction");
+
+        let expectedStart = 0;
+        for (const part of segmentation.segments) {
+          assert.equal(part.startUtf16, expectedStart, tag + ": " + granularity + " contiguous offsets");
+          assert.equal(part.endUtf16, part.startUtf16 + part.text.length, tag + ": " + granularity + " UTF-16 width");
+          assert.equal(part.text, sample.text.slice(part.startUtf16, part.endUtf16),
+            tag + ": " + granularity + " literal slice");
+          expectedStart = part.endUtf16;
+        }
+        assert.equal(expectedStart, sample.text.length, tag + ": " + granularity + " final offset");
+
+        if (granularity !== "grapheme") {
+          assert.equal(segmentation.blocks[0].locales.length, 1, tag + ": " + granularity + " locale count");
+          assert.equal(segmentation.blocks[0].locales[0].requestedTag, tag);
+          assert.equal(segmentation.blocks[0].locales[0].resolvedTag, tag);
+          assert.equal(segmentation.blocks[0].locales[0].resolution, "exact");
+        }
+      }
+    }
+  }
+});
+
+test("RUNTIME-30 public processor surfaces unbalanced bidi controls with absolute UTF-16 evidence", () => {
+  const balancedText = "# باب\\n\\n🧭 قیمت \\u2066USD\\u2069 ابھی باقی ہے۔\\n";
+  const balanced = processLanguageDocument({
+    projectId: "p", documentId: "rtl-balanced", revision: 1,
+    fileName: "book.md", bytes: new TextEncoder().encode(balancedText), languageTag: "ur"
+  });
+  assert.equal(balanced.status, "complete");
+  assert.equal(balanced.source.reconstructionExact, true);
+  assert.equal(balanced.document.text, balancedText);
+  const balancedBlock = balanced.scriptProfiles.find(item =>
+    item.profile.status === "complete" && item.profile.direction.controlAudit.controlCount > 0
+  );
+  assert.ok(balancedBlock);
+  assert.equal(balancedBlock.profile.direction.firstStrong, "rtl");
+  assert.equal(balancedBlock.profile.direction.controlAudit.balanced, true);
+  assert.equal(balancedBlock.profile.direction.controlAudit.controlCount, 2);
+  assert.equal(balancedBlock.profile.direction.controlAudit.matchedPairCount, 1);
+  assert.equal(
+    balanced.warnings.some(warning => warning.startsWith("unbalanced-bidi-controls:")),
+    false
+  );
+
+  const unbalancedText = "# باب\\n\\n🧭 قیمت \\u2067USD ابھی باقی ہے۔\\n";
+  const unbalanced = processLanguageDocument({
+    projectId: "p", documentId: "rtl-unbalanced", revision: 2,
+    fileName: "book.md", bytes: new TextEncoder().encode(unbalancedText), languageTag: "ur"
+  });
+  assert.equal(unbalanced.status, "complete");
+  assert.equal(unbalanced.source.reconstructionExact, true);
+  assert.equal(unbalanced.document.text, unbalancedText);
+  const unbalancedBlock = unbalanced.scriptProfiles.find(item =>
+    item.profile.status === "complete" && !item.profile.direction.controlAudit.balanced
+  );
+  assert.ok(unbalancedBlock);
+  const audit = unbalancedBlock.profile.direction.controlAudit;
+  assert.equal(audit.unclosedIsolateCount, 1);
+  assert.equal(audit.issues.length, 1);
+  assert.equal(audit.issues[0].code, "unclosed-isolate");
+  assert.equal(audit.issues[0].startUtf16, unbalancedText.indexOf("\\u2067"));
+  assert.equal(audit.issues[0].endUtf16, unbalancedText.indexOf("\\u2067") + 1);
+  assert.ok(unbalanced.warnings.includes("unbalanced-bidi-controls:" + unbalancedBlock.nodeId));
+});

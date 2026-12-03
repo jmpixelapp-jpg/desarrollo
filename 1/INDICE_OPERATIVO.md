@@ -260,7 +260,7 @@ Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*)
 
 ## DATA-148 — progreso seguro del perfil Unicode
 
-[DATA-148](docs/DATA_148_SAFE_TRAINING_PROGRESS.md). Área 1 CI: 1.778/1.778 PASS; prueba de privacidad del evento cada 1.000 registros aprobada. La integración cruzada de esa revisión está pendiente.
+[DATA-148](docs/DATA_148_SAFE_TRAINING_PROGRESS.md). Área 1 CI: 1.778/1.778 PASS; prueba de privacidad del evento cada 1.000 registros aprobada. Integración cruzada #47030806198: success.
 
 
 

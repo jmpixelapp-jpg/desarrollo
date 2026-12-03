@@ -180,3 +180,52 @@ test("stream extractor rejects tar headers without a checksum", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("stream extractor rejects a tar archive missing its second end block", async () => {
+  const root = await mkdtemp(join(tmpdir(), "area2-cv-short-end-"));
+  const version = "test-short-end-" + Date.now().toString(36);
+  const privateVersionRoot = resolve(PRIVATE_ROOT, "mozilla-common-voice", "source-" + version);
+  try {
+    const archivePath = join(root, "short-end.tar.gz");
+    const entry = makeTarEntry(
+      "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
+      "sentence_id\\tsentence\\n1\\tvalid\\n"
+    );
+    await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.alloc(512)])));
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    await assert.rejects(
+      extractCommonVoiceValidatedSentencesArchive(archivePath, {
+        language: "ur", datasetVersion: version, catalog
+      }),
+      /dos bloques de fin obligatorios/u
+    );
+  } finally {
+    await rm(privateVersionRoot, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("stream extractor rejects partial trailing tar headers after the selected member", async () => {
+  const root = await mkdtemp(join(tmpdir(), "area2-cv-partial-header-"));
+  const version = "test-partial-header-" + Date.now().toString(36);
+  const privateVersionRoot = resolve(PRIVATE_ROOT, "mozilla-common-voice", "source-" + version);
+  try {
+    const archivePath = join(root, "partial-header.tar.gz");
+    const entry = makeTarEntry(
+      "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv",
+      "sentence_id\\tsentence\\n1\\tvalid\\n"
+    );
+    await writeFile(archivePath, gzipSync(Buffer.concat([entry, Buffer.from([1, 2, 3])])));
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    await assert.rejects(
+      extractCommonVoiceValidatedSentencesArchive(archivePath, {
+        language: "ur", datasetVersion: version, catalog
+      }),
+      /truncado/u
+    );
+  } finally {
+    await rm(privateVersionRoot, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
+  }
+});

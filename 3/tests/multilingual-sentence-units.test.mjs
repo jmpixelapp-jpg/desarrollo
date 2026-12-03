@@ -13,3 +13,13 @@ test("returns no units for empty or whitespace-only documents",()=>{assert.equal
 test("labels outputs as orthographic units, never propositions",()=>{const r=segmentMultilingualSentenceUnits(snap("en","A sentence."));assert.equal(r.units[0].status,"orthographic-unit-not-proposition");});
 test("preserves unpunctuated final text",()=>{const r=segmentMultilingualSentenceUnits(snap("pt","Texto sem ponto"));assert.equal(r.units[0].boundaryKind,"document-end");assert.equal(r.units[0].evidence.excerpt,"Texto sem ponto");});
 test("rejects unsupported language and oversized text",()=>{assert.throws(()=>segmentMultilingualSentenceUnits(snap("und","Text")));assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","x".repeat(2_000_001))),/límite/u);});
+
+
+test("treats Unicode line and paragraph separators as orthographic boundaries",()=>{
+ const text="Primero\u2028Segundo\u2029Tercero";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo","Tercero"]);
+ assert.deepEqual(report.units.map(unit=>unit.boundaryKind),["line-break","line-break","document-end"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),"\u2028");
+ assert.equal(text.slice(report.units[1].boundaryAfter.start,report.units[1].boundaryAfter.end),"\u2029");
+});

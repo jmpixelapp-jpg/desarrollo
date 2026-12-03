@@ -314,8 +314,36 @@
   "ciEvidence": {
     "headSha": "900ebfdebafa59a15108ccde5eae3a38e5c0087d",
     "area2To3Run": {
-      "id": 47131191671,
+      "id": 47132440063,
       "status": "success",
+      "headSha": "fe10b9045e146987930c42727eb880880c240012",
+      "area2Tests": {
+        "passed": 1137,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "cjkMining": {
+        "status": "success",
+        "sourceDocuments": 418
+      },
+      "globalAssistantCorpusAudit": "success",
+      "integrationTests": {
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "globalAssistantCorpusAudit": "success",
+    "crossAreaRun": {
+      "id": 47132440305,
+      "status": "failure",
+      "headSha": "fe10b9045e146987930c42727eb880880c240012",
+      "area1Tests": {
+        "passed": 1943,
+        "failed": 2
+      },
       "area2Tests": {
         "passed": 1137,
         "failed": 0
@@ -325,11 +353,15 @@
         "failed": 0
       },
       "integrationTests": {
-        "passed": 16,
+        "passed": 23,
         "failed": 0
-      }
-    },
-    "globalAssistantCorpusAudit": "success"
+      },
+      "failures": [
+        "Area 1: RUNTIME-30 API keeps straight closing quotes with the sentence terminal",
+        "Area 1: la segmentación de oración incluye comillas ASCII simples y dobles después del terminal"
+      ],
+      "interpretation": "the two failing assertions are in Area 1 sentence-quote segmentation; Area 2/3 builds, tests, audit and integration passed"
+    }
   },
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
@@ -355,5 +387,50 @@
     "Adquisición técnica completa no demuestra naturalidad o corrección lingüística nativa.",
     "Los residuos CJK requieren tratamiento de segmentación y revisión; no se clasifican automáticamente como errores.",
     "El lote cubre 30 tags base; no añade ni valida las 67 variantes regionales."
-  ]
+  ],
+  "cjkCandidateMining": {
+    "status": "passed",
+    "sourceDocumentCount": 418,
+    "documentsByLanguage": {
+      "zh": 284,
+      "ja": 67,
+      "th": 67
+    },
+    "partition": {
+      "method": "sha256(documentId) first-32-bits modulo 5; holdout bucket 0",
+      "languages": {
+        "zh": {
+          "trainDocuments": 234,
+          "holdoutDocuments": 50
+        },
+        "ja": {
+          "trainDocuments": 58,
+          "holdoutDocuments": 9
+        },
+        "th": {
+          "trainDocuments": 47,
+          "holdoutDocuments": 20
+        }
+      }
+    },
+    "eligibleCandidates": {
+      "zh": 3,
+      "ja": 12,
+      "th": 32
+    },
+    "eligibleWholeWordCandidates": {
+      "zh": 148,
+      "ja": 12,
+      "th": 25
+    },
+    "policy": {
+      "automaticLexiconInsertion": false,
+      "manualReviewRequired": true,
+      "candidateMustAlignWithSourceWordBoundaries": true,
+      "wholeWordCandidatesRequireExactIcuWordlikeSegments": true,
+      "partialDocumentsExcluded": true
+    },
+    "interpretation": "not-started",
+    "gateEffect": "none"
+  }
 }

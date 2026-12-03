@@ -1030,3 +1030,13 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+## Prioridad más reciente — DATA-106 + Common Voice v27 + CJK v3 (3 de diciembre de 2026)
+
+- DATA-106 ya tiene 97 textos y archivos: 30 tags base + 67 regionales; preflight estático 97/97 únicos, 46.337 puntos de código y tres párrafos por texto. **La adquisición real por `acquireSourceText` y la deduplicación aún requieren CI.**
+- Preparador: `npm --prefix 2 run prepare:original-soundscape-supplement-97`. No sumar a DATA-30 ni gold.
+- Minero CJK incorpora DATA-106 y su regresión exige 425 documentos (zh 291, ja 67, th 67). Minería v3 clasifica candidatos con train/holdout y diversidad de contexto; cero auto-inserción.
+- Common Voice v27: catálogo verificado en 27/30 idiomas base y 29 locales; ko/no/th no confirmados por evidencia recuperada. 0 archivos descargados, 0 frases aceptadas, 0 modelos. Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
+- Importación preferida: `validated_sentences.tsv`, solo `is_used=true`, `clips_count>=1`, extrae únicamente `sentence`; comando `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Ejecutar CI completo y corregir fallos antes de fusionar. No declarar Common Voice incorporado hasta que se descarguen archivos oficiales y el informe mida filas aceptadas por idioma.
+

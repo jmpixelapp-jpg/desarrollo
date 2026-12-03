@@ -186,6 +186,12 @@ function summarizeObservation(observation) {
       algorithmCoverage: textUnits.algorithmCoverage,
       ...textUnits.counts,
       unresolvedRuns: textUnits.unresolvedRuns.length,
+      icuSegmentation: Object.freeze({
+        status: textUnits.icuWordSegmentationStatus,
+        locale: textUnits.icuWordSegmenterLocale,
+        wordLikeSegments: textUnits.icuWordSegments.length,
+        unresolvedRunCandidates: textUnits.icuWordCandidates.length
+      }),
       unresolvedGraphemeCount,
       unresolvedCodePointCount,
       unprocessedRange: textUnits.unprocessedRange

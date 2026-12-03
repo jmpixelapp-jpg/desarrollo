@@ -30,6 +30,13 @@ export interface SourceTextUnit {
   readonly candidate: boolean;
 }
 
+export interface SourceIcuWordSegment {
+  readonly start: number;
+  readonly end: number;
+  readonly surface: string;
+  readonly ordinal: number;
+}
+
 export interface SourceTextUnitOptions {
   readonly maxUnits?: number;
   readonly maxCodePoints?: number;
@@ -38,8 +45,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.9";
-  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12";
+  readonly version: "0.7.0";
+  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-plus-icu-advisory-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -57,11 +64,19 @@ export interface SourceTextUnitResult {
   readonly wordCandidates: readonly SourceTextUnit[];
   readonly eojeolCandidates: readonly SourceTextUnit[];
   readonly unresolvedRuns: readonly SourceTextUnit[];
+  /** Runtime ICU output is advisory and never changes the primary units/unresolved runs. */
+  readonly icuWordSegmentationStatus: "not-applicable" | "complete" | "partial" | "unavailable";
+  readonly icuWordSegmenterLocale: string | null;
+  readonly icuWordSegments: readonly SourceIcuWordSegment[];
+  /** Word-like ICU segments wholly contained in unresolved runs; still unapproved candidates. */
+  readonly icuWordCandidates: readonly SourceIcuWordSegment[];
   readonly counts: {
     readonly units: number;
     readonly wordCandidates: number;
     readonly eojeolCandidates: number;
     readonly unresolvedRuns: number;
+    readonly icuWordSegments: number;
+    readonly icuWordCandidates: number;
     readonly punctuation: number;
     readonly whitespace: number;
   };
@@ -83,7 +98,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.9" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.7.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -455,6 +470,51 @@ function buildUnits(
   });
 }
 
+function buildIcuWordSegments(
+  text: string,
+  language: NarrativeLanguageCode,
+  processedTextUnits: number,
+  unresolvedRuns: readonly SourceTextUnit[]
+): {
+  readonly status: "not-applicable" | "complete" | "partial" | "unavailable";
+  readonly locale: string | null;
+  readonly segments: readonly SourceIcuWordSegment[];
+  readonly candidates: readonly SourceIcuWordSegment[];
+} {
+  if (language !== "zh" && language !== "ja" && language !== "th") {
+    return Object.freeze({ status: "not-applicable", locale: null, segments: Object.freeze([]), candidates: Object.freeze([]) });
+  }
+  if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
+    return Object.freeze({ status: "unavailable", locale: null, segments: Object.freeze([]), candidates: Object.freeze([]) });
+  }
+
+  const prefix = text.slice(0, processedTextUnits);
+  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
+  const locale = segmenter.resolvedOptions().locale;
+  const segments: SourceIcuWordSegment[] = [];
+  const candidates: SourceIcuWordSegment[] = [];
+  let partial = processedTextUnits < text.length;
+
+  for (const segment of segmenter.segment(prefix)) {
+    if (segment.isWordLike !== true) continue;
+    if (segments.length >= MAX_SOURCE_TEXT_UNITS) { partial = true; break; }
+    const start = segment.index;
+    const end = start + segment.segment.length;
+    if (end <= start || text.slice(start, end) !== segment.segment) {
+      throw new Error("Intl.Segmenter devolvió un span que no coincide con el texto fuente.");
+    }
+    const item = Object.freeze({ start, end, surface: segment.segment, ordinal: segments.length });
+    segments.push(item);
+    if (unresolvedRuns.some(run => start >= run.start && end <= run.end)) candidates.push(item);
+  }
+  return Object.freeze({
+    status: partial ? "partial" : "complete",
+    locale,
+    segments: Object.freeze(segments),
+    candidates: Object.freeze(candidates)
+  });
+}
+
 /**
  * Extrae unidades ortográficas candidatas desde el texto fuente.
  *
@@ -526,6 +586,7 @@ export function observeNarrativeTextUnits(
     unit.kind === "eojeol-candidate"));
   const eojeolCandidates = Object.freeze(units.filter(unit => unit.kind === "eojeol-candidate"));
   const unresolvedRuns = Object.freeze(units.filter(unit => unit.kind === "unresolved-script-run"));
+  const icu = buildIcuWordSegments(snapshot.text, snapshot.language, processedTextUnits, unresolvedRuns);
   const punctuation = units.filter(unit => unit.kind === "punctuation").length;
   const whitespace = units.filter(unit => unit.kind === "whitespace").length;
   const algorithmCoverage: SourceTextUnitResult["algorithmCoverage"] =
@@ -550,6 +611,10 @@ export function observeNarrativeTextUnits(
   }
   if (snapshot.language === "zh" || snapshot.language === "ja" || snapshot.language === "th") {
     warnings.push("El léxico interno es una semilla pequeña creada para esta implementación; no sustituye recursos completos ni revisión lingüística.");
+    warnings.push("Intl.Segmenter aporta segmentos word-like solo como canal auxiliar dependiente de ICU; no cambia units/unresolvedRuns ni confirma palabras.");
+  }
+  if (icu.status === "unavailable") {
+    warnings.push("El runtime no ofrece Intl.Segmenter; el canal auxiliar de candidatos ICU no está disponible y las unidades primarias no cambian.");
   }
   if (snapshot.language === "ja") {
     warnings.push("El punto medio japonés ・ entre elementos contiguos se conserva dentro del tramo ortográfico; no confirma que el tramo sea un nombre ni una palabra.");
@@ -578,11 +643,14 @@ export function observeNarrativeTextUnits(
   const omissions = partial
     ? ["La cola del texto no se segmentó por alcanzar maxUnits, maxCodePoints o maxTextUnits; consulte unprocessedRange."]
     : [];
+  if (icu.status === "partial") {
+    omissions.push("El canal auxiliar ICU cubre solo el prefijo procesado o alcanzó el límite independiente de segmentos; consulte processedTextUnits.");
+  }
 
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12",
+    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-plus-icu-advisory-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,
@@ -596,11 +664,17 @@ export function observeNarrativeTextUnits(
     wordCandidates,
     eojeolCandidates,
     unresolvedRuns,
+    icuWordSegmentationStatus: icu.status,
+    icuWordSegmenterLocale: icu.locale,
+    icuWordSegments: icu.segments,
+    icuWordCandidates: icu.candidates,
     counts: Object.freeze({
       units: units.length,
       wordCandidates: wordCandidates.length,
       eojeolCandidates: eojeolCandidates.length,
       unresolvedRuns: unresolvedRuns.length,
+      icuWordSegments: icu.segments.length,
+      icuWordCandidates: icu.candidates.length,
       punctuation,
       whitespace
     }),

@@ -300,10 +300,11 @@ export async function auditCjkResidualPatterns({
         tagStats.partialDocuments += 1;
       }
 
-      const wordSegmenter = new Intl.Segmenter(language, { granularity: "word" });
-      const wordSegments = [...wordSegmenter.segment(record.text)]
-        .filter(item => item.isWordLike)
-        .map(item => ({ start: item.index, end: item.index + item.segment.length }));
+      const wordSegments = Array.isArray(observation.icuWordSegments)
+        ? observation.icuWordSegments.map(item => ({ start: item.start, end: item.end }))
+        : [...new Intl.Segmenter(language, { granularity: "word" }).segment(record.text)]
+          .filter(item => item.isWordLike)
+          .map(item => ({ start: item.index, end: item.index + item.segment.length }));
       for (const run of observation.unresolvedRuns) {
         aggregateWordBoundaryMetrics(stats, run, wordSegments);
         aggregateWordBoundaryMetrics(tagStats, run, wordSegments);
@@ -347,7 +348,7 @@ export async function auditCjkResidualPatterns({
     schemaVersion: "1.0.0",
     reportId: "AREA2-CJK-RESIDUAL-PATTERN-AUDIT",
     generatedAt: new Date().toISOString(),
-    algorithm: "source-text-units-v0.6.8-plus-icu-word-boundary-and-unicode-shape-audit",
+    algorithm: "source-text-units-v0.7.0-plus-acquisition-icu-advisory-spans-and-unicode-shape-audit",
     sourceFileCount: discovered.files.length,
     sourceDocumentCount: sourceDocuments,
     cjkDocumentCount: cjkDocuments,

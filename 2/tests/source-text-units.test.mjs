@@ -74,7 +74,7 @@ test("DATA-121 reconoce kana japonés descompuesto mediante comparación NFC sin
   );
   assert.equal(text.slice(result.wordCandidates[0].start, result.wordCandidates[0].end), text);
   assert.equal(result.units.map(unit => unit.surface).join(""), text);
-  assert.equal(result.version, "0.6.9");
+  assert.equal(result.version, "0.7.0");
 });
 
 test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana descompuesto", () => {
@@ -87,6 +87,46 @@ test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana de
   assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
   assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
   assert.equal(result.textUnits.status, "complete");
+});
+
+test("DATA-137 expone candidatos ICU como canal paralelo sin alterar units ni unresolvedRuns", () => {
+  const cases = [
+    ["zh", "😀圖書館"],
+    ["ja", "😀山中の物語"],
+    ["th", "😀ดาวใหม่ในเมือง"]
+  ];
+  for (const [language, text] of cases) {
+    const result = observeNarrativeTextUnits(snapshot(language, text));
+    assert.equal(result.icuWordSegmentationStatus, "complete", language);
+    assert.ok(result.icuWordSegmenterLocale, language);
+    assert.ok(result.icuWordSegments.length > 0, language);
+    assert.ok(result.icuWordCandidates.length > 0, language);
+    assert.equal(result.units.map(unit => unit.surface).join(""), text, language);
+    assert.ok(result.icuWordSegments.every(segment => {
+      assert.equal(text.slice(segment.start, segment.end), segment.surface, language);
+      return segment.end > segment.start;
+    }), language);
+    assert.ok(result.icuWordCandidates.every(candidate =>
+      result.unresolvedRuns.some(run =>
+        candidate.start >= run.start && candidate.end <= run.end
+      )
+    ), language);
+    assert.equal(result.wordCandidates.some(candidate =>
+      result.icuWordCandidates.some(icu => icu.start === candidate.start && icu.end === candidate.end)
+    ), false, language);
+    assert.ok(result.warnings.some(warning => warning.includes("dependiente de ICU")), language);
+  }
+});
+
+test("DATA-137 limita el canal ICU al prefijo procesado sin cortar offsets ni cambiar estado principal", () => {
+  const text = "😀圖書館整理資料";
+  const result = observeNarrativeTextUnits(snapshot("zh", text), { maxTextUnits: 5 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.icuWordSegmentationStatus, "partial");
+  assert.ok(result.icuWordSegments.every(segment => segment.end <= result.processedTextUnits));
+  assert.ok(result.icuWordCandidates.every(candidate => candidate.end <= result.processedTextUnits));
+  assert.equal(result.units.map(unit => unit.surface).join(""), text.slice(0, result.processedTextUnits));
+  assert.ok(result.omissions.some(item => item.includes("canal auxiliar ICU")));
 });
 
 test("crea candidatos ortográficos delimitados por espacios y puntuación", () => {

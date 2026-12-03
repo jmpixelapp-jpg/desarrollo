@@ -42,6 +42,24 @@ test("rechaza IDs duplicados y no convierte train sin holdout en candidato",()=>
  assert.equal(result.languages.find(item=>item.language==="th").candidates.length,0);
 });
 
+test("DATA-137 permite al minero reutilizar segmentos ICU validados de la adquisición", () => {
+ const text="😀圖書館";
+ const unresolvedRuns=[{start:2,end:text.length,surface:"圖書館"}];
+ const segments=[{start:2,end:5,surface:"圖書館",ordinal:0}];
+ const candidates=buildCjkResidualWholeWordCandidates("zh",text,unresolvedRuns,{
+  maxGraphemes:24,
+  icuWordSegments:segments
+ });
+ assert.equal(candidates.length,1);
+ assert.deepEqual(candidates[0],{
+  start:2,end:5,surface:"圖書館",graphemes:3,source:"icu-wordlike-whole-segment"
+ });
+ assert.throws(()=>buildCjkResidualWholeWordCandidates("zh",text,unresolvedRuns,{
+  maxGraphemes:24,
+  icuWordSegments:[{start:1,end:5,surface:"圖書館"}]
+ }),/no coinciden con el texto fuente/u);
+});
+
 test("aplica filtros específicos para conectores chinos, kana gramaticales y fragmentos tailandeses",()=>{
  assert.equal(isCjkNgramCandidateAllowed("zh","上的"),false);
  assert.equal(isCjkNgramCandidateAllowed("zh","多了一"),false);

@@ -69,6 +69,16 @@ test("el recorrido directo integrado produce señales específicas para los 30 i
     assert.ok(report.signals.structure.lines > 0, language);
     assert.ok(report.signals.textUnits.units > 0, language);
     assert.ok(report.signals.punctuation.markCount > 0, language);
+    const icu = report.signals.textUnits.icuSegmentation;
+    if (["zh", "ja", "th"].includes(language)) {
+      assert.equal(icu.status, "complete", language);
+      assert.ok(icu.locale, language);
+      assert.ok(icu.wordLikeSegments > 0, language);
+      assert.equal(JSON.stringify(icu).includes(text), false, language);
+    } else {
+      assert.equal(icu.status, "not-applicable", language);
+      assert.equal(icu.wordLikeSegments, 0, language);
+    }
     const orthographic = report.signals.orthographicEvidence;
     assert.equal(orthographic.processingStatus, "complete", language);
     assert.equal(orthographic.processedTextUnits, text.length, language);

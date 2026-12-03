@@ -43,3 +43,12 @@ Se añadió `src/language-document-runtime.ts` y se exporta desde `src/index.ts`
 La aceptación se medirá por ejecución en cada idioma, no por la mera existencia del módulo. La nueva suite `tests/language-document-runtime.test.mjs` ejecuta un documento UTF-8 de cada idioma base (30/30), comprueba los tres recorridos, script observado, locale exacto, reconstrucción y spans. Incluye rechazo de tags no catalogados, errores de codificación, mezcla de scripts, Markdown y secuencias Unicode con emoji/diacríticos. CI pendiente de confirmación.
 
 **Capacidad actual:** la lectura/estructura/modelo y la integración son del proyecto; segmentación de grafema/palabra/oración es host-backed (`Intl.Segmenter`/ICU/CLDR). Siguen pendientes reglas lingüísticas propias por idioma, abreviaturas/puntuación locale-específicas, detección automática, morfología, sintaxis, UBA visual y evaluación en Android WebView/Electron. No marcar RUNTIME-30 completo por esta entrega.
+
+
+## Resultado de API pública y reglas candidatas de puntuación — 2026-12-03
+
+CI Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021382): typecheck/build PASS y suite **1.852/1.852 PASS**. La API `processLanguageDocument(input)` ejecuta un documento sintético por cada idioma base (30/30), con tres recorridos por documento (grafema, palabra, oración), perfiles de escritura, offsets UTF-16 y reconstrucción exacta. Se integró además un clasificador candidato de puntuación por bloque con 30 políticas base y 10 pruebas específicas.
+
+La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369) aún está ejecutándose al momento de esta actualización; los builds de las tres carpetas y las suites 1/2 ya pasaron.
+
+**No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).

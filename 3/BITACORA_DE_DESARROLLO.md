@@ -2046,3 +2046,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La búsqueda de alcanzabilidad ahora marca nodos al encolarlos, evitando colas infladas por aristas paralelas.
 - La extracción de aristas internas de componentes cíclicos dejó de volver a recorrer toda la lista de relaciones por cada componente; se indexan por nodo de origen y se recorren solo las aristas pertinentes.
 - Se añadieron pruebas de rechazo para inventarios sobredimensionados.
+
+### 2026-12-03 — ampliación conservadora de negación adverbial en el intérprete textual
+
+- Se amplió la primera regla ejecutable español/portugués para reconocer `nunca`, `jamás` y `jamais` cuando aparecen inmediatamente antes de una forma verbal finita incluida en el inventario existente. La regla original `no/não` se conserva.
+- Los nuevos hallazgos usan `NEGATION_PREVERBAL_ADVERB_V1`, conservan evidencia exacta y offsets UTF-16, y se propagan a la polaridad negativa candidata de la proposición sin asignar roles ni alcance sobre complementos.
+- Si el adverbio no precede inmediatamente a un verbo enumerado, el intérprete mantiene `insufficient-evidence`; no se usa proximidad laxa ni se inventa predicado.
+- Se añadió cobertura de regresión para español `nunca/jamás`, portugués `nunca/jamais`, acentos y offsets, además de abstención ante un verbo no inmediato.
+- Contrato versionado a 0.5.0. Pruebas añadidas; no se declaran ejecutadas en este entorno. La lista verbal sigue siendo parcial y los resultados requieren evaluación con corpus revisado por hablantes.

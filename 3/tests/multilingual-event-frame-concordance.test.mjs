@@ -57,11 +57,21 @@ test("rejects concordance evidence that splits a supplementary Unicode character
  const r=input();r.snapshot.text="😀"+r.snapshot.text;
  r.eventParticipants.links[0].eventEvidence={...ev(0,17,"😀Ana abre puerta")};
  r.eventParticipants.links[0].mentionEvidence={...ev(1,4,"Ana")};
- assert.throws(()=>compareMultilingualEventFrameParticipants(r),/inválida/u);
+ r.propositionFrames.propositions[0].propositionEvidence=ev(2,17,"Ana abre puerta");
+ r.propositionFrames.propositions[0].frame.predicateEvidence=ev(6,11,"abre ");
+ r.propositionFrames.propositions[0].frame.participants[0].evidence=ev(2,5,"Ana");
+ assert.throws(()=>compareMultilingualEventFrameParticipants(r),/Participante de evento con evidencia inválida/u);
 });
 test("rejects event-frame concordance snapshots and inventories beyond limits",()=>{
  const r=input();r.snapshot.text="x".repeat(2_000_001);
  assert.throws(()=>compareMultilingualEventFrameParticipants(r),/informes compatibles/u);
  const s=input();s.eventParticipants.links=new Array(100_001).fill(event);
  assert.throws(()=>compareMultilingualEventFrameParticipants(s),/informes compatibles/u);
+});
+
+test("caps aggregate frame participants across propositions",()=>{
+ const r=input();const base=r.propositionFrames.propositions[0];
+ r.propositionFrames.propositions=Array.from({length:2},(_,i)=>({...base,propositionId:"prop"+i,frame:{...base.frame,propositionId:"prop"+i,participants:new Array(50_001).fill(null).map((_,j)=>({participantId:"p"+i+"-"+j,role:"agent",expressionStatus:"not-expressed"}))}}));
+ r.propositionFrames.counts.expressedParticipants=0;
+ assert.throws(()=>compareMultilingualEventFrameParticipants(r),/agregado de participantes/u);
 });

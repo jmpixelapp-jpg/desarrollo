@@ -111,7 +111,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt")throw new RangeError("La primera regla interpretativa solo admite inglés (en), español (es) y portugués (pt).");
+ if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt"&&snapshot.language!=="fr")throw new RangeError("La primera regla interpretativa admite candidatos en inglés (en), español (es), portugués (pt) y negación francesa ne...pas (fr).");
  const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
  const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
@@ -243,5 +243,5 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y negación francesa ne...pas con inventario verbal inicial.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
-   "Los idiomas distintos de inglés, español y portugués se rechazan explícitamente en lugar de fingir cobertura."])});
+   "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene la regla ne...pas descrita."])});
 }

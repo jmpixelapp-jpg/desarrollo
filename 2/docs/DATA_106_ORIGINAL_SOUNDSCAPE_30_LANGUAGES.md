@@ -29,7 +29,15 @@ El preparador exige cobertura exacta 30/97, validación de procedencia, IDs/text
 
 El minero ahora incorpora DATA-106. Tras añadir los 13 escritos CJK del lote, la regresión espera **425 documentos**: 291 zh, 67 ja y 67 th. El algoritmo v3 ordena candidatos por soporte documental train/holdout y diversidad de contexto lateral, exponiendo solo recuentos. El vocabulario no se inserta automáticamente; requiere revisión manual.
 
-**Estado honesto:** el preflight del contenido estático ha pasado. La adquisición completa DATA-106, la deduplicación y el resultado del minero quedan pendientes de CI.
+## Adquisición y CI medidos
+
+DATA-106 pasó el preparador y el CI: **97/97 completos**, 0 parciales, 0 discrepancias de escritura/dirección. Deduplicó contra 2.959 documentos previos. Métricas: 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas sin resolver (zh 1.214, ja 244, th 553).
+
+El minero CJK aprobó con 425 documentos (zh 291, ja 67, th 67), partición documental train/holdout y sin auto-inserción léxica.
+
+Suites del run Área 2→3 #47055885876: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 16/16. El workflow transversal 1→2→3 #47055885927 también terminó en success.
+
+Informe agregado: `reports/data106-original-soundscape-acquisition-summary.json`. La adquisición técnica no certifica naturalidad regional ni comprensión semántica.
 
 ## Separación
 

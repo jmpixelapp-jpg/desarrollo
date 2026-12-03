@@ -32,3 +32,7 @@ El detector conserva como candidatos léxicos, sin elevarlos a negación proposi
 - Francés: `Il ne fait que parler.` — `ne...que` expresa una construcción restrictiva y no se reduce sin más a negación proposicional ordinaria.
 
 Estas pruebas verifican la conservación del estado `lexical-candidate` y de la advertencia de contexto no resuelto. No constituyen un analizador de construcciones ni una validación de corpus real.
+
+- Francés: `n'importe` / `n’importe` — la secuencia elidida no es el clítico negativo `ne`; el detector excluye esta construcción ortográfica concreta para reducir falsos positivos, mientras conserva `n'` y `n’` en otras formas como candidatos léxicos pendientes de contexto.
+
+La exclusión de `n'importe` es deliberadamente acotada: no equivale a un análisis morfológico general del francés ni resuelve otros homógrafos.

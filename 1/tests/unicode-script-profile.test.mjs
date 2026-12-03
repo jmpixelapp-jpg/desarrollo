@@ -255,3 +255,20 @@ test("acota las ubicaciones de incidencias bidi y conserva el total estructural"
   assert.equal(audit.issues[0].startUtf16, 1_500);
   assert.equal(audit.issues.at(-1).startUtf16, 1_500 + MAX_UNICODE_BIDI_CONTROL_ISSUES - 1);
 });
+
+
+test('la auditoría bidi no escanea el stack completo por cada PDI sin isolate', () => {
+  const nesting = 50_000;
+  const text = '\u202a'.repeat(nesting) + '\u2069'.repeat(nesting);
+  const result = run(text);
+  assert.equal(result.status, 'complete');
+  const audit = result.direction.controlAudit;
+  assert.equal(audit.controlCount, nesting * 2);
+  assert.equal(audit.unmatchedPdiCount, nesting);
+  assert.equal(audit.unclosedEmbeddingCount, nesting);
+  assert.equal(audit.matchedPairCount, 0);
+  assert.equal(audit.issueCount, nesting * 2);
+  assert.equal(audit.issues.length, MAX_UNICODE_BIDI_CONTROL_ISSUES);
+  assert.equal(audit.omittedIssueCount, nesting * 2 - MAX_UNICODE_BIDI_CONTROL_ISSUES);
+  assert.equal(audit.balanced, false);
+});

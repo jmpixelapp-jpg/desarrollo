@@ -3,7 +3,7 @@
 **Área:** 2 — obtención y preparación de datos propios  
 **Dataset:** `AREA2-DATA97-ORIGINAL-ARGUMENTATIVE-ESSAY-SUPPLEMENT`  
 **Fecha de creación:** 2026-12-02  
-**Estado inicial:** lote creado; CI pendiente de ejecución.
+**Estado:** 97/97 ensayos adquiridos técnicamente; CI de Área 2 y las integraciones confirmadas.
 
 ## Cobertura y diseño
 
@@ -28,6 +28,12 @@ Contenido original del proyecto asistido por IA: `humanAuthored:false`, `thirdPa
 
 El preparador comprueba UTF-8, catálogo 30/97, reparto 30/67, unicidad de IDs/textos, dos párrafos, procedencia y ausencia de duplicados exactos contra DATA-30 (1.940 escritos) y DATA-92 a DATA-96 (97 escritos cada uno; total previo esperado: 2.425). Las 97 piezas deben atravesar `acquireSourceText` con estado completo y sin discrepancias de escritura/dirección. El informe agregado no contiene texto fuente, superficies ni IDs.
 
+## Resultados de validación CI
+
+- [Área 2→3, ejecución 47021440310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021440310): `success`. Área 2: **1.086/1.086**; Área 3: **2.243/2.243**; integración 2→3: **16/16**. Las pruebas DATA-97 608 y 609 pasaron; la segunda ejecuta el preparador para los 97 tags y comprueba 97/97 completas, cero parciales, deduplicación contra 2.425 documentos previos y ausencia de discrepancias de escritura/dirección.
+- [Integración transversal, ejecución 47021440184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021440184): `success`. Área 1: **1.745/1.745**; Área 2: **1.086/1.086**; Área 3: **2.243/2.243**; integración transversal: **23/23**.
+- Los ocho archivos de DATA-97 permanecen en el HEAD de `main` que ejecutó ambos workflows.
+
 ## Estado de fase
 
-DATA-97 no modifica gates ni inicia interpretación. La adquisición técnica significa que el extractor pudo recorrer los documentos; no equivale a comprensión semántica total, calidad nativa ni certificación humana. Los resultados se añadirán después de CI.
+DATA-97 no modifica gates ni inicia interpretación. La adquisición técnica significa que el extractor pudo recorrer los documentos; no equivale a comprensión semántica total, calidad nativa ni certificación humana. La CI confirmó 97/97 documentos completos, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a los 2.425 documentos anteriores. La adquisición técnica no equivale a comprensión semántica total, calidad nativa ni certificación humana.

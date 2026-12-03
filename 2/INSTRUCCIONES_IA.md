@@ -7,7 +7,7 @@ Se incorporó un suplemento de 97 ensayos argumentativos de dos párrafos: 30 ta
 - Comando: `npm run prepare:original-argumentative-essay-supplement-30`.
 - El preparador exige catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia, deduplicación exacta contra DATA-30 y DATA-92 a DATA-96 (2.425 documentos previos) y adquisición completa de los 97 tags con `acquireSourceText`.
 - Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros. No certifica naturalidad nativa ni dialectal.
-- Estado inicial: lote y controles automáticos incorporados; CI pendiente. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_97_ORIGINAL_ARGUMENTATIVE_ESSAY_SUPPLEMENT_30_LANGUAGES.md`.
+- Validación CI confirmada: DATA-97 97/97 completas, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a 2.425 documentos previos. [Área 2→3 47021440310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021440310): Área 2 1.086/1.086, Área 3 2.243/2.243, integración 16/16. [Cross-area 47021440184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021440184): Área 1 1.745/1.745, Área 2 1.086/1.086, Área 3 2.243/2.243, integración 23/23. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_97_ORIGINAL_ARGUMENTATIVE_ESSAY_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---
 

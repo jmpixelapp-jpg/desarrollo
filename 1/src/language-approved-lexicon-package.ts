@@ -23,6 +23,36 @@ export const LANGUAGE_APPROVED_LEXICON_PACKAGE_SCHEMA_VERSION = "1.0.0" as const
 export const MAX_APPROVED_LEXICON_PACKAGE_BYTES = 32 * 1024 * 1024;
 export const MAX_APPROVED_LEXICON_ASSET_CHUNK_BYTES = 1024 * 1024;
 
+const TYPED_ARRAY_INTRINSICS = Object.getPrototypeOf(Uint8Array.prototype);
+const GET_TYPED_ARRAY_BUFFER = Object.getOwnPropertyDescriptor(TYPED_ARRAY_INTRINSICS, "buffer")?.get;
+const GET_TYPED_ARRAY_BYTE_OFFSET = Object.getOwnPropertyDescriptor(TYPED_ARRAY_INTRINSICS, "byteOffset")?.get;
+const GET_TYPED_ARRAY_BYTE_LENGTH = Object.getOwnPropertyDescriptor(TYPED_ARRAY_INTRINSICS, "byteLength")?.get;
+
+function intrinsicByteLength(bytes: Uint8Array): number {
+  if (GET_TYPED_ARRAY_BYTE_LENGTH === undefined) {
+    throw new TypeError("No está disponible el lector intrínseco de longitud typed-array.");
+  }
+  return Reflect.apply(GET_TYPED_ARRAY_BYTE_LENGTH, bytes, []) as number;
+}
+
+function snapshotUint8Array(bytes: Uint8Array, expectedByteLength: number): Uint8Array {
+  if (GET_TYPED_ARRAY_BUFFER === undefined || GET_TYPED_ARRAY_BYTE_OFFSET === undefined ||
+      GET_TYPED_ARRAY_BYTE_LENGTH === undefined) {
+    throw new TypeError("No están disponibles los lectores intrínsecos de Uint8Array.");
+  }
+  const buffer = Reflect.apply(GET_TYPED_ARRAY_BUFFER, bytes, []) as ArrayBufferLike;
+  const byteOffset = Reflect.apply(GET_TYPED_ARRAY_BYTE_OFFSET, bytes, []) as number;
+  const byteLength = Reflect.apply(GET_TYPED_ARRAY_BYTE_LENGTH, bytes, []) as number;
+  if (byteLength !== expectedByteLength) {
+    throw new RangeError("El tamaño del asset cambió durante la captura.");
+  }
+  // A fixed-length view prevents a growable backing buffer from expanding the copy.
+  const source = new Uint8Array(buffer, byteOffset, expectedByteLength);
+  const snapshot = new Uint8Array(expectedByteLength);
+  snapshot.set(source);
+  return snapshot;
+}
+
 export interface ApprovedLanguageLexiconPackageAsset {
   readonly resourceId: string;
   readonly bytes: Uint8Array;
@@ -194,16 +224,30 @@ export async function loadApprovedLanguageLexiconFromPackage(
         "Asset léxico desconocido, duplicado o sin Uint8Array.",
         resolved.canonicalTag, manifest.packageId, manifest.baseLanguage);
     }
-    // Check the declared typed-array length before allocating a defensive copy.
-    // Keep the post-copy check as a guard against unusual resizable-buffer changes.
-    if (rawAsset.bytes.byteLength > MAX_APPROVED_LEXICON_PACKAGE_BYTES - totalBytes) {
+    let sourceByteLength: number;
+    try {
+      // Read the actual typed-array length, bypassing an own byteLength property.
+      sourceByteLength = intrinsicByteLength(rawAsset.bytes);
+    } catch {
+      return blocked("rejected", "invalid-lexicon-asset-bytes",
+        "No se pudo leer de forma segura la vista Uint8Array del recurso.",
+        resolved.canonicalTag, manifest.packageId, manifest.baseLanguage, rawAsset.resourceId);
+    }
+    if (sourceByteLength > MAX_APPROVED_LEXICON_PACKAGE_BYTES - totalBytes) {
       return blocked("rejected", "lexicon-package-byte-budget-exceeded",
         "Los recursos léxicos exceden el presupuesto seguro de carga.",
         resolved.canonicalTag, manifest.packageId, manifest.baseLanguage);
     }
-    // Copy through the intrinsic typed-array constructor, not an overridable
-    // instance .slice() method supplied by a Uint8Array subclass or own property.
-    const snapshot = new Uint8Array(rawAsset.bytes);
+    let snapshot: Uint8Array;
+    try {
+      // Copy the exact fixed view through intrinsic buffer/offset/length accessors.
+      // This avoids overridden .slice(), .byteLength and growable-view length changes.
+      snapshot = snapshotUint8Array(rawAsset.bytes, sourceByteLength);
+    } catch {
+      return blocked("rejected", "invalid-lexicon-asset-bytes",
+        "No se pudo capturar una copia estable del recurso léxico.",
+        resolved.canonicalTag, manifest.packageId, manifest.baseLanguage, rawAsset.resourceId);
+    }
     totalBytes += snapshot.byteLength;
     if (totalBytes > MAX_APPROVED_LEXICON_PACKAGE_BYTES) {
       return blocked("rejected", "lexicon-package-byte-budget-exceeded",

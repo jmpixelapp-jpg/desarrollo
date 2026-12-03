@@ -16,7 +16,7 @@ export interface MultilingualPropositionFrameIntegrationReport {
  readonly version:typeof MULTILINGUAL_PROPOSITION_FRAME_INTEGRATION_VERSION;
  readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:DocumentSnapshot["language"];
  readonly propositions:readonly IntegratedPropositionFrame[];
- readonly counts:Readonly<{propositions:number;participants:number;expressedParticipants:number;unexpressedParticipants:number;unknownParticipants:number;operatorPairs:number;propositionsWithOperatorPairs:number;syntheticFrames:number;humanAuthoredFrames:number}>;
+ readonly counts:Readonly<{propositions:number;participants:number;expressedParticipants:number;unexpressedParticipants:number;unknownParticipants:number;operatorPairs:number;propositionsWithOperatorPairs:number;propositionsWithOperatorCues:number;syntheticFrames:number;humanAuthoredFrames:number}>;
  readonly limitations:readonly string[];
 }
 /**

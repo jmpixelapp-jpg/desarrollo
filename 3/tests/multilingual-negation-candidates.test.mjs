@@ -115,3 +115,16 @@ test("does not promote restrictive French ne...que to a verified negative readin
  assert.equal(hit.contextSignal,"propositional-context-unresolved");
  assert.ok(report.limitations.some(x=>x.includes("doble negación")));
 });
+
+test("does not misclassify French n'importe as the negative ne clitic",()=>{
+ for(const text of ["N'importe quoi arrive.","N’importe lequel convient."]){
+  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+  assert.equal(report.candidates.length,0,text);
+ }
+});
+test("keeps French negative ne elisions as lexical candidates",()=>{
+ for(const text of ["Il n'arrive pas.","Il n’est pas venu."]){
+  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+  assert.ok(report.candidates.some(x=>x.lexeme==="n'"||x.lexeme==="n’"),text);
+ }
+});

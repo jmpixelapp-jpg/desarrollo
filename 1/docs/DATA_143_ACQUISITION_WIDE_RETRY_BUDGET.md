@@ -46,3 +46,7 @@ Un circuito abierto deja la adquisición parcial y bloquea auditoría final/lect
 ## Evidencia CI
 
 Workflow Área 1 [#47026616652](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616652): `success`, type-check/build y suite **1.761/1.761 PASS**, 0 fallos y 0 cancelaciones. La integración cruzada [#47026616684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616684) seguía en ejecución al documentar este estado; no se declara aprobada todavía.
+
+## Resultado de integración cruzada
+
+La suite de Área 1 pasó en [#47026616652](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616652): 1.761/1.761, 0 fallos. El workflow cruzado [#47026616684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616684) terminó `failure` únicamente en la suite unitaria de Carpeta 3: `3/tests/multilingual-modality-candidates.test.mjs`, test 955, que espera un punto final en la oración completa (`The rule says you must wait and leave.`) pero recibe el texto sin ese punto. Las suites de Carpetas 1 y 2 y la prueba de integración real entre áreas terminaron `success`. No se modificó Carpeta 3 desde este frente.

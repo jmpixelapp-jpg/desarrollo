@@ -43,9 +43,9 @@ export interface NarrativeCrossDocumentEventTraceReport {
 function validEvidence(e:TextEvidence,projectId:string):boolean {
  return !!e&&e.projectId===projectId&&typeof e.documentId==="string"&&!!e.documentId.trim()&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
 }
-function contextFor(entityId:string,events:readonly StorylineEventNode[],impacts:readonly StorylineCharacterImpact[]):NarrativeCrossDocumentEntityEventContext {
- const matchingEvents=events.filter(e=>e.cooccurringEntityIds.includes(entityId));
- const matchingImpacts=impacts.filter(i=>i.sourceCharacterId===entityId||i.targetCharacterId===entityId);
+function contextFor(entityId:string,eventIndex:ReadonlyMap<string,readonly StorylineEventNode[]>,impactIndex:ReadonlyMap<string,readonly StorylineCharacterImpact[]>):NarrativeCrossDocumentEntityEventContext {
+ const matchingEvents=eventIndex.get(entityId)??[];
+ const matchingImpacts=impactIndex.get(entityId)??[];
  return Object.freeze({entityId,eventIds:Object.freeze([...new Set([...matchingEvents.map(e=>e.eventId),...matchingImpacts.map(i=>i.eventId)])].sort()),
   eventEvidence:Object.freeze(matchingEvents.map(e=>Object.freeze({...e.evidence}))),
   impactIds:Object.freeze(matchingImpacts.map(i=>i.impactId).sort()),
@@ -68,17 +68,21 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  const eventIds=new Set<string>();
  for(const e of story.events){if(!e||!e.eventId||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!Array.isArray(e.cooccurringEntityIds))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
  const impactIds=new Set<string>();
+ const eventsByEntity=new Map<string,StorylineEventNode[]>();
+ for(const event of story.events)for(const entityId of new Set(event.cooccurringEntityIds)){const bucket=eventsByEntity.get(entityId)??[];bucket.push(event);eventsByEntity.set(entityId,bucket);}
+ const impactsByEntity=new Map<string,StorylineCharacterImpact[]>();
+ for(const impact of story.characterImpacts)for(const entityId of new Set([impact.sourceCharacterId,impact.targetCharacterId])){const bucket=impactsByEntity.get(entityId)??[];bucket.push(impact);impactsByEntity.set(entityId,bucket);}
  for(const i of story.characterImpacts){if(!i||!i.impactId||impactIds.has(i.impactId)||!eventIds.has(i.eventId)||!validEvidence(i.evidence,story.projectId))throw new TypeError("Impacto storyline inválido o duplicado.");impactIds.add(i.impactId);}
  const relationTraces:NarrativeCrossDocumentRelationEventTrace[]=relations.comparisons.map((item,index)=>{
   if(!item||!Array.isArray(item.entityPair)||item.entityPair.length!==2||!Array.isArray(item.claimIds)||!Array.isArray(item.documentIds)||!Array.isArray(item.signals))throw new TypeError("Comparación de relación mal formada.");
-  const leftContext=contextFor(item.entityPair[0],story.events,story.characterImpacts),rightContext=contextFor(item.entityPair[1],story.events,story.characterImpacts);
+  const leftContext=contextFor(item.entityPair[0],eventsByEntity,impactsByEntity),rightContext=contextFor(item.entityPair[1],eventsByEntity,impactsByEntity);
   const sharedEventIds=leftContext.eventIds.filter(id=>rightContext.eventIds.includes(id));
   const hasContext=leftContext.eventIds.length+rightContext.eventIds.length>0;
   return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
  });
  const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
   if(!cycle||!Array.isArray(cycle.entityIds)||!Array.isArray(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
-  const contexts=cycle.entityIds.map((id:string)=>contextFor(id,story.events,story.characterImpacts));
+  const contexts=cycle.entityIds.map((id:string)=>contextFor(id,eventsByEntity,impactsByEntity));
   const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
   const evidence=story.events.filter(e=>eventIdsForCycle.includes(e.eventId)).map(e=>Object.freeze({...e.evidence}));
   return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});

@@ -9,7 +9,13 @@
 
 El primer intento de DATA-138 usó el commit `f9d2b8c1b13c6421b35a24305df5fe130ff98206`, anterior al límite de `Retry-After` agregado en DATA-141 y a la telemetría por página de DATA-142. El workflow asociado `#47024043423` continúa reportado como `in_progress`, pero los registros recuperables no avanzan más allá del inicio del proceso de ingesta. No se declara su causa exacta ni se cuentan datos de ese runner.
 
-## Configuración de la nueva ejecución
+## Estado de ejecuciones
+
+El intento `#47026061185` fue lanzado con el commit `3af0b1b34785ca9e32944df071904f9bf2b9c6e5`, anterior al presupuesto global DATA-143. Sigue reportado `in_progress` sin resultado final recuperable; no se cuentan registros ni modelo de ese runner. La concurrencia exclusiva para live corpus y el presupuesto compartido se incorporaron después. No se iniciará otra adquisición masiva mientras este intento siga activo para evitar duplicar consultas al proveedor.
+
+## Configuración de la siguiente ejecución
+
+La próxima activación del marcador usará el código actual: 15 s de timeout por petición, 60 s de espera/reintentos acumulados y circuito abierto al agotarse el presupuesto.
 
 Este commit activa el paso DATA-138 con el marcador `[live-private-external-training-data-4000]` y utiliza el código actual de `main`:
 

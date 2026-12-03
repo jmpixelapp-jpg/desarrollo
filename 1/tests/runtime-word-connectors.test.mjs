@@ -10,8 +10,8 @@ const cases = [
   },
   {
     tag: "fr",
-    text: "L’homme écrit un porte-monnaie dans le carnet.",
-    expectedWords: ["L’homme", "écrit", "un", "porte-monnaie", "dans", "le", "carnet"]
+    text: "L’homme a noté un arc‑en‑ciel dans le carnet.",
+    expectedWords: ["L’homme", "a", "noté", "un", "arc‑en‑ciel", "dans", "le", "carnet"]
   },
   {
     tag: "fa",

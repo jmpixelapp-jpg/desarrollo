@@ -229,31 +229,28 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const absoluteStart=sentence.start+(match.index??0);
    const absoluteEnd=absoluteStart+match[0].length;
    const connector=connectors.find(x=>x.value===match[0].toLocaleLowerCase("und"));
-   if(connector&&!(clauses.length>0&&clauses[0]!.connective?.start===absoluteStart)&&ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
+   if(connector&&ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
     boundaries.push({start:absoluteStart,end:absoluteEnd,relation:connector.relation});
    }
   }
   const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
-  const leadingPattern=new RegExp("^\\\\s*(?:"+subordinates[language].map(value=>value.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
-  let clauseStart=sentence.start;
-  let nextRelation:"independent"|"coordinated"|"subordinate"="independent";
-  let connective:{start:number;end:number}|undefined;")).join("|")+")\\\\b","iu");
+  const leadingPattern=new RegExp("^\\s*("+subordinates[language].join("|")+")\\b","iu");
   const leadingMatch=snapshot.text.slice(sentence.start,sentence.end).match(leadingPattern);
   let clauseStart=sentence.start;
   let nextRelation:"independent"|"coordinated"|"subordinate"="independent";
   let connective:{start:number;end:number}|undefined;
   if(leadingMatch){
-   const leadingConnectorStart=sentence.start+leadingMatch[0].search(/\\\\S/u);
+   const leadingConnectorStart=sentence.start+leadingMatch[0].search(/\S/u);
    const leadingConnectorEnd=sentence.start+leadingMatch[0].length;
    const comma=snapshot.text.indexOf(",",leadingConnectorEnd);
    if(comma>=leadingConnectorEnd&&comma<sentence.end&&
       ordered.some(x=>x.predicateEvidence.start>=leadingConnectorEnd&&x.predicateEvidence.end<=comma)&&
       ordered.some(x=>x.predicateEvidence.start>comma)){
     let subordinateEnd=comma;
-    while(subordinateEnd>sentence.start&&/\\\\s/u.test(snapshot.text[subordinateEnd-1]!))subordinateEnd--;
+    while(subordinateEnd>sentence.start&&/\s/u.test(snapshot.text[subordinateEnd-1]!))subordinateEnd--;
     clauses.push({start:sentence.start,end:subordinateEnd,relation:"subordinate",connective:{start:leadingConnectorStart,end:leadingConnectorEnd}});
     clauseStart=comma+1;
-    while(clauseStart<sentence.end&&/\\\\s/u.test(snapshot.text[clauseStart]!))clauseStart++;
+    while(clauseStart<sentence.end&&/\s/u.test(snapshot.text[clauseStart]!))clauseStart++;
    }
   }
   for(const boundary of boundaries){

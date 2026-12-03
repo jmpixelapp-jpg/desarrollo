@@ -438,8 +438,9 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     if (parsed.granularity !== "grapheme" && resolution?.status !== "catalogued") {
       return fail("rejected", "unsupported-language-tag", "El locale dejó de resolver dentro del catálogo.", parsed.granularity, scope.languageTag);
     }
+    const resolvedBaseLanguage = resolution?.status === "catalogued" ? resolution.baseLanguage : null;
     const usesProjectWordEngine = parsed.granularity === "word" &&
-      resolution?.status === "catalogued" && !HOST_WORD_SEGMENTATION_BASES.has(resolution.baseLanguage);
+      resolvedBaseLanguage !== null && !HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage);
     const usesProjectSentenceEngine = parsed.granularity === "sentence";
     const usesProjectEngine = usesProjectWordEngine || usesProjectSentenceEngine;
 
@@ -457,8 +458,12 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       }
       let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
       if (usesProjectWordEngine) {
+        if (resolvedBaseLanguage === null) {
+          return fail("unavailable", "language-policy-unavailable",
+            "No se pudo resolver la política del locale declarado.", parsed.granularity, scope.languageTag);
+        }
         const punctuationPolicy = LANGUAGE_PUNCTUATION_POLICIES.find(
-          (item) => item.baseLanguage === resolution.baseLanguage
+          (item) => item.baseLanguage === resolvedBaseLanguage
         );
         if (!punctuationPolicy) {
           return fail("unavailable", "missing-language-punctuation-policy",

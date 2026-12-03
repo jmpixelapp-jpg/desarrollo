@@ -55,3 +55,10 @@ test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=
  const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
  assert.throws(()=>scanMultilingualNegationCandidates(s),/2\.000\.000/u);
 });
+
+test("scans dense negation cues with stable offsets",()=>{
+ const text=Array.from({length:12_000},()=>"no").join(" ");
+ const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
+ assert.equal(r.counts.candidates,12_000);
+ assert.deepEqual(r.candidates.slice(0,3).map(x=>x.evidence.start),[0,3,6]);
+});

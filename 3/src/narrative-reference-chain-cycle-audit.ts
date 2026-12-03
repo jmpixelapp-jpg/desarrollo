@@ -36,8 +36,8 @@ export function auditNarrativeReferenceChainCycles(input:{readonly chains:Narrat
  for(const item of report.items){
   if(!item||item.resolutionStatus!=="not-confirmed"||!Array.isArray(item.linkedIndirectClaims))throw new TypeError("Contexto de cadena inválido.");
   for(const claim of item.linkedIndirectClaims){
-   if(claims.size>=100_000&&!claims.has(claim.claimId))throw new RangeError("El grafo de referencias supera el límite de 100.000 afirmaciones.");
    if(!claim||typeof claim.claimId!=="string"||!claim.claimId.trim()||claim.resolutionStatus!=="not-confirmed"||!claim.evidencePairVerified)throw new TypeError("Relación enlazada inválida o sin evidencia verificada.");
+   if(claims.size>=100_000&&!claims.has(claim.claimId))throw new RangeError("El grafo de referencias supera el límite de 100.000 afirmaciones.");
    const previous=claims.get(claim.claimId);
    if(previous&&(previous.matchedEntityId!==claim.matchedEntityId||previous.relatedEndpoint.entityId!==claim.relatedEndpoint.entityId||previous.matchedEndpoint!==claim.matchedEndpoint))throw new RangeError("Una misma afirmación aparece con extremos incompatibles.");
    claims.set(claim.claimId,claim);
@@ -57,8 +57,12 @@ export function auditNarrativeReferenceChainCycles(input:{readonly chains:Narrat
  }
  const assigned=new Set<string>(),components:string[][]=[];
  for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);while(stack.length){const node=stack.pop()!;component.push(node);for(const next of reverse.get(node)??[]){if(!assigned.has(next)){assigned.add(next);stack.push(next);}}}component.sort();components.push(component);}
+ const componentByNode=new Map<string,number>();
+ for(let i=0;i<components.length;i++)for(const node of components[i]!)componentByNode.set(node,i);
+ const internalEdges=Array.from({length:components.length},()=>[] as Edge[]);
+ for(const edge of edges){const component=componentByNode.get(edge.source);if(component!==undefined&&component===componentByNode.get(edge.target))internalEdges[component]!.push(edge);}
  const cycles:NarrativeReferenceChainCycle[]=[];
- for(const component of components){const members=new Set(component);const internal=edges.filter(e=>members.has(e.source)&&members.has(e.target));if(component.length>1||internal.some(e=>e.source===e.target)){cycles.push(Object.freeze({entityIds:Object.freeze(component),claimIds:Object.freeze(internal.map(e=>e.claim.claimId).sort()),cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}));}}
+ for(let i=0;i<components.length;i++){const component=components[i]!,internal=internalEdges[i]!;if(component.length>1||internal.some(e=>e.source===e.target)){cycles.push(Object.freeze({entityIds:Object.freeze(component),claimIds:Object.freeze(internal.map(e=>e.claim.claimId).sort()),cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}));}}
  cycles.sort((a,b)=>a.entityIds[0]!<b.entityIds[0]!?-1:a.entityIds[0]!>b.entityIds[0]!?1:0);
  const pairMap=new Map<string,{low:string;high:string;forward:string[];reverse:string[];kinds:Set<string>}>();
  for(const e of edges){const low=e.source<e.target?e.source:e.target,high=e.source<e.target?e.target:e.source,key=JSON.stringify([low,high]);let p=pairMap.get(key);if(!p){p={low,high,forward:[],reverse:[],kinds:new Set()};pairMap.set(key,p);}if(e.source===low)p.forward.push(e.claim.claimId);else p.reverse.push(e.claim.claimId);p.kinds.add(e.claim.relationKind);}

@@ -70,6 +70,26 @@ test("el normalizador conserva texto, autoría, licencia, procedencia y hash", (
   assert.equal(result.record.sourceSentenceUrl, "https://tatoeba.org/en/sentences/show/12345");
 });
 
+test("descarta espacios periféricos sin modificar el texto fuente", () => {
+  for (const text of [" The room is quiet.", "The room is quiet. ", "\\tThe room is quiet.", "The room is quiet.\\n"]) {
+    const result = normalizeTatoebaSentence(
+      sentence({ text }),
+      language,
+      "2026-12-02T12:00:00.000Z",
+      "https://api.tatoeba.org/v1/sentences"
+    );
+    assert.equal(result.record, null);
+    assert.equal(result.reason, "surrounding-whitespace");
+  }
+  const preserved = normalizeTatoebaSentence(
+    sentence({ text: "The room is quiet." }),
+    language,
+    "2026-12-02T12:00:00.000Z",
+    "https://api.tatoeba.org/v1/sentences"
+  );
+  assert.equal(preserved.record.text, "The room is quiet.");
+});
+
 test("CC0 se registra sin eliminar la atribución de procedencia", () => {
   const result = normalizeTatoebaSentence(
     sentence({ license: "CC0 1.0" }),

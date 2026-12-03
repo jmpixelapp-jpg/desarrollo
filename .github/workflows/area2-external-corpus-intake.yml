@@ -7,7 +7,7 @@ on:
         description: "Version label for the official Tatoeba CC0 snapshot"
         required: true
         type: string
-        default: "2026-12-03"
+        default: "2026-11-28"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-03' }}
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-11-28' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

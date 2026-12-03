@@ -373,14 +373,18 @@ export async function importCommonVoice(options, dependencies = {}) {
     for await (const line of rl) {
       sourceLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
+        if (headerMap === undefined) throw new Error("La cabecera TSV supera el límite de longitud.");
         skip("line-too-long");
         continue;
       }
       if (headerMap === undefined) {
         const headerLine = line.charCodeAt(0) === 0xFEFF ? line.slice(1) : line;
         const headers = parseTsvRow(headerLine);
+        if (headers.some(header => header.length === 0 || header.trim() !== header)) {
+          throw new Error("El TSV contiene un nombre de columna vacío o con espacios externos.");
+        }
         headerMap = new Map(headers.map((header, index) => [header, index]));
-        for (const required of ["client_id", "path", "sentence", "locale"]) {
+        for (const required of ["client_id", "path", "sentence"]) {
           if (!headerMap.has(required)) throw new Error("El TSV no contiene la columna obligatoria " + required + ".");
         }
         if (new Set(headers).size !== headers.length) throw new Error("El TSV contiene encabezados duplicados.");
@@ -395,12 +399,10 @@ export async function importCommonVoice(options, dependencies = {}) {
       const clipPath = get("path");
       const sentence = get("sentence");
       if (!speakerId || !clipPath || !sentence) { skip("required-field-empty"); continue; }
-      const rowLocale = get("locale");
-      if (!rowLocale) {
-        skip("locale-missing");
-        continue;
-      }
-      if (rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
+      // The official train.tsv package identifies its locale outside the TSV.
+      // If an export includes a locale column, enforce the exact selected locale.
+      const rowLocale = headerMap.has("locale") ? get("locale") : undefined;
+      if (rowLocale !== undefined && rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
         skip("locale-mismatch");
         continue;
       }

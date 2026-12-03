@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  parseCommonVoiceTsv, parseCommonVoiceValidatedSentencesTsv,
+  parseTatoebaCc0Tsv, parseTatoebaExportIndex, resolveTatoebaDatasetVersion,
+  prepareExternalTrainingRecords, buildExternalTargetCoverage,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -103,7 +105,75 @@ test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () =
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
 });
 
-test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {
+test("official Tatoeba index pins the CC0 release date and exact byte length", () => {
+  const row = '<a href="sentences_CC0.csv">sentences_CC0.csv</a> 28-Nov-2026 06:13 41873338';
+  const html = ["<html><body>", row, "</body></html>"].join("\n");
+  const release = parseTatoebaExportIndex(html);
+
+  assert.equal(release.filename, "sentences_CC0.csv");
+  assert.equal(release.datasetVersion, "2026-11-28");
+  assert.equal(release.publishedAtText, "28-Nov-2026 06:13");
+  assert.equal(release.expectedBytes, 41873338);
+  assert.equal(release.indexUrl, "https://downloads.tatoeba.org/exports/");
+});
+
+test("Tatoeba index rejects missing, duplicate, malformed and oversized entries", () => {
+  const row = '<a href="sentences_CC0.csv">sentences_CC0.csv</a> 28-Nov-2026 06:13 41873338';
+  assert.throws(() => parseTatoebaExportIndex(""), /HTML no vacío/u);
+  assert.throws(() => parseTatoebaExportIndex("<html>no export</html>"), /exactamente una entrada/u);
+  assert.throws(() => parseTatoebaExportIndex(row + row), /exactamente una entrada/u);
+  assert.throws(() => parseTatoebaExportIndex(row.replace("28-Nov-2026", "31-Feb-2026")), /fecha o el tamaño/u);
+  assert.throws(() => parseTatoebaExportIndex(row.replace("41873338", "9999999999")), /fecha o el tamaño/u);
+});
+
+test("Tatoeba snapshot labels must match the release date observed in the official index", () => {
+  const release = {
+    datasetVersion: "2026-11-28",
+    expectedBytes: 41873338
+  };
+  assert.equal(resolveTatoebaDatasetVersion("latest", release), "2026-11-28");
+  assert.equal(resolveTatoebaDatasetVersion("2026-11-28", release), "2026-11-28");
+  assert.throws(() => resolveTatoebaDatasetVersion("2026-11-21", release), /no coincide con el export oficial/u);
+  assert.throws(() => resolveTatoebaDatasetVersion("latest", null), /metadato verificado/u);
+});
+
+test("coverage distinguishes base-language evidence from exact regional-tag evidence", () => {
+  const records = [
+    { baseLanguage: "en", languageTag: "en", languageTagWasExplicit: false },
+    { baseLanguage: "no", languageTag: "no", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt-BR", languageTagWasExplicit: true }
+  ];
+  const coverage = buildExternalTargetCoverage(records, catalog);
+
+  assert.equal(coverage.status, "partial");
+  assert.equal(coverage.requiredLanguageCount, 5);
+  assert.equal(coverage.presentLanguageCount, 3);
+  assert.deepEqual(coverage.presentLanguages, ["en", "no", "pt"]);
+  assert.deepEqual(coverage.missingLanguages, ["bn", "zh"]);
+  assert.equal(coverage.requiredTargetTagCount, 9);
+  assert.equal(coverage.presentTargetTagCount, 4);
+  assert.deepEqual(coverage.presentTargetTags, ["en", "no", "pt", "pt-BR"]);
+  assert.deepEqual(coverage.missingTargetTags, ["bn", "en-US", "nb", "nn", "zh"]);
+  assert.equal(coverage.requiredRegionalVariantCount, 4);
+  assert.equal(coverage.presentRegionalVariantCount, 1);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["pt-BR"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["en-US", "nb", "nn"]);
+  assert.equal(coverage.regionalTagsInferred, false);
+  assert.equal(coverage.baseLanguageCoveragePercent, 60);
+  assert.equal(coverage.targetTagCoveragePercent, 44.44);
+  assert.equal(coverage.regionalVariantCoveragePercent, 25);
+});
+
+test("coverage rejects malformed target catalogs instead of silently miscounting tags", () => {
+  assert.throws(() => buildExternalTargetCoverage([], null), /Catálogo de targets obligatorio/u);
+  assert.throws(() => buildExternalTargetCoverage([], {
+    packages: new Map([["en", {}]]),
+    targets: [{ baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en" }]
+  }), /tag ausente, duplicado/u);
+});
+
+test("Common Voice multi-locale scanner prefers validated sentence corpora and falls back by locale", async () => {
   const root = await mkdtemp(join(tmpdir(), "area2-commonvoice-"));
   try {
     const englishDir = join(root, "cv-corpus-27.0-2026-09-05", "en");
@@ -113,14 +183,74 @@ test("Common Voice multi-locale scanner finds only supported validated.tsv files
     const header = "client_id\\tpath\\tsentence\\tage\\tgender\\taccents";
     await writeFile(join(englishDir, "validated.tsv"), header + "\\nspk-1\\tclip.mp3\\tA short sentence for the English corpus.\\tadult\\tunknown\\t\\n");
     await writeFile(join(portugueseDir, "validated.tsv"), header + "\\nspk-2\\tclip.mp3\\tUma frase curta para o corpus em português.\\tadult\\tunknown\\t\\n");
+    const textHeader = "sentence_id\\tsentence\\tvariant\\tsentence_domain\\tsource\\tis_used\\tclips_count";
+    await writeFile(join(portugueseDir, "validated_sentences.tsv"),
+      textHeader + "\\n9001\\tUma frase validada independente do áudio.\\tpt-BR\\tgeneral\\tcommunity\\ttrue\\t2\\n");
     await writeFile(join(ignoredDir, "validated.tsv"), header + "\\nspk-3\\tclip.mp3\\tThis unsupported locale is ignored.\\tadult\\tunknown\\t\\n");
     const found = await findCommonVoiceValidatedTsvFiles(root, catalog);
     assert.equal(found.length, 2);
     assert.deepEqual(found.map(item => item.languageTag), ["en", "pt-BR"]);
-    assert.ok(found.every(item => item.relativePath.endsWith("validated.tsv")));
+    assert.deepEqual(found.map(item => item.fileType), ["validated-clips", "validated-sentences"]);
+    assert.ok(found[0].relativePath.endsWith("validated.tsv"));
+    assert.ok(found[1].relativePath.endsWith("validated_sentences.tsv"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("Common Voice validated_sentences.tsv preserves only exact catalog variants and drops all other metadata", () => {
+  const variantCatalog = {
+    targets: [
+      { baseLanguage: "ur", languageTag: "ur" },
+      { baseLanguage: "ur", languageTag: "ur-PK" },
+      { baseLanguage: "ur", languageTag: "ur-IN" }
+    ],
+    packages: new Map([["ur", { targetVariantTags: ["ur", "ur-PK", "ur-IN"] }]])
+  };
+  const tsv = [
+    "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count",
+    "101\tیہ جملہ پاکستان کے لیے واضح مثال ہے۔\tur-PK\tgeneral\tcommunity\ttrue\t4",
+    "102\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\tPakistan Urdu\tgeneral\tcommunity\ttrue\t2",
+    "103\tاین جمله با tag زبان دیگر نباید منطقه را اثبات کند۔\tpt-BR\tgeneral\tcommunity\ttrue\t1"
+  ].join("\n");
+  const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
+    language: "ur", datasetVersion: "v27.0", catalog: variantCatalog, sourceNamespace: "cv-corpus-27.0-2026-09-11/ur"
+  });
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].sourceRecordId, "cv-v27.0-ur-e2d76f95b7-sentence-101");
+  assert.equal(rows[0].language, "ur");
+  assert.equal(rows[0].sourceLanguageCode, "ur");
+  assert.equal(rows[0].sourceVariantTag, "ur-PK");
+  assert.equal(rows[1].sourceVariantTag, null);
+  assert.equal(rows[2].sourceVariantTag, null);
+  assert.equal(rows[0].text, "یہ جملہ پاکستان کے لیے واضح مثال ہے۔");
+  assert.equal(Object.hasOwn(rows[0], "client_id"), false);
+  assert.equal(Object.hasOwn(rows[0], "path"), false);
+  assert.equal(Object.hasOwn(rows[0], "age"), false);
+  assert.equal(Object.hasOwn(rows[0], "gender"), false);
+
+  const prepared = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog: variantCatalog
+  });
+  assert.deepEqual(prepared.accepted.map(item => item.languageTag), ["ur-PK", "ur", "ur"]);
+  assert.deepEqual(prepared.accepted.map(item => item.languageTagWasExplicit), [true, true, true]);
+  const coverage = buildExternalTargetCoverage(prepared.accepted, variantCatalog);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["ur-PK"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["ur-IN"]);
+  assert.equal(coverage.regionalTagsInferred, false);
+});
+
+test("Common Voice validated sentence parser rejects duplicate sentence IDs", () => {
+  const variantCatalog = {
+    targets: [{ baseLanguage: "ur", languageTag: "ur" }],
+    packages: new Map([["ur", { targetVariantTags: ["ur"] }]])
+  };
+  const header = "sentence_id\tsentence\tvariant";
+  const row = "7\tایک مختصر جملہ\tur";
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv(
+    [header, row, row].join("\n"),
+    { language: "ur", datasetVersion: "v27.0", catalog: variantCatalog }
+  ), /sentence_id duplicado/u);
 });
 
 test("Common Voice deduplication remains independent between language tags", () => {
@@ -147,6 +277,15 @@ test("Common Voice TSV imports only sentence and drops speaker/audio/demographic
   assert.equal(Object.hasOwn(rows[0], "client_id"), false);
   assert.equal(Object.hasOwn(rows[0], "path"), false);
   assert.equal(Object.hasOwn(rows[0], "age"), false);
+  const prepared = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog
+  });
+  const coverage = buildExternalTargetCoverage(prepared.accepted, catalog);
+  assert.deepEqual(coverage.presentLanguages, ["en"]);
+  assert.deepEqual(coverage.presentTargetTags, ["en", "en-US"]);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["en-US"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["nb", "nn", "pt-BR"]);
+  assert.equal(coverage.regionalTagsInferred, false);
 });
 
 test("rejects unknown rights, missing source URL and likely direct identifiers", () => {

@@ -53,9 +53,10 @@ function findMatches(text:string,form:string,allowInsideWord=false,allowWordPref
 }
 /** Encuentra formas de negación escritas; cada resultado es candidato léxico, no interpretación. */
 export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):MultilingualNegationScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
+ if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ if(typeof snapshot.language!=="string"||snapshot.language==="und"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:NegationCandidate[]=[];
  const forms=[...LEXICON[language]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
  const occupied=new Set<number>();

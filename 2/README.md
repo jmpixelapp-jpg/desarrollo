@@ -102,3 +102,9 @@ Para preparar Common Voice en varios idiomas de una sola vez, descarga los paque
 
 
 DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16, typecheck/build y QA success. Código de importación multi-locale validado; datos externos reales pendientes de descarga a la carpeta local indicada.
+
+
+- [DATA-100 — 97 notas originales de estudio de campo en 30 idiomas](docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md)
+
+
+Diagnóstico de contexto de residuos zh/ja/th: `npm --prefix 2 run report:cjk-residual-contexts`. El informe agrega recurrencia documental y tipo de contexto mediante huellas; no publica texto fuente ni IDs.

@@ -1,6 +1,6 @@
 {
   "name": "motor-literario-narrative-intelligence",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "description": "Paquete autónomo de inteligencia narrativa para Motor Literario",
@@ -31,7 +31,9 @@
     "prepare:original-letter-supplement-30": "npm run build && node scripts/prepare-original-letter-supplement-30.mjs",
     "prepare:original-argumentative-essay-supplement-30": "npm run build && node scripts/prepare-original-argumentative-essay-supplement-30.mjs",
     "prepare:original-interview-supplement-30": "npm run build && node scripts/prepare-original-interview-supplement-30.mjs",
-    "prepare:original-observational-memoir-supplement-30": "npm run build && node scripts/prepare-original-observational-memoir-supplement-30.mjs"
+    "prepare:original-observational-memoir-supplement-30": "npm run build && node scripts/prepare-original-observational-memoir-supplement-30.mjs",
+    "prepare:original-field-study-case-notes-30": "npm run build && node scripts/prepare-original-field-study-case-notes-30.mjs",
+    "report:cjk-residual-contexts": "npm run build && node scripts/report-cjk-residual-contexts.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

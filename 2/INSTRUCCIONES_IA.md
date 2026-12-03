@@ -1,3 +1,24 @@
+## PRIORIDAD ACTIVA — DATA-100 / 97 NOTAS ORIGINALES DE ESTUDIO DE CAMPO (2026-12-02)
+
+Se añadió un conjunto de 97 notas de estudio de campo, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada nota presenta una pregunta concreta, un método de observación repetible y un resultado limitado por sus condiciones; los textos se compusieron individualmente por tag, sin semilla traducida común.
+
+- Datos: `data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-field-study-case-notes-30.mjs`; pruebas: `tests/original-field-study-case-notes-30.test.mjs`.
+- Comando: `npm run prepare:original-field-study-case-notes-30`.
+- Precontrol manual: 97/97 textos únicos, 30 idiomas base y 67 variantes. Cuatro duplicados detectados contra DATA-99 fueron reemplazados; comparación exacta posterior contra DATA-30 y DATA-92 a DATA-99: cero duplicados en los 2.716 registros anteriores.
+- El preparador exige 97/97 adquisiciones completas mediante `acquireSourceText`, tres párrafos, mínimo de 25 puntos de código por párrafo y 150 por nota, IDs/textos únicos, procedencia sintética explícita, script/dirección coincidentes y deduplicación acumulativa contra 2.716 documentos anteriores.
+- Procedencia: originales del proyecto asistidos por IA; `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`. No son escritura humana certificada ni gold.
+- La suite inicial detectó una importación de prueba desactualizada; ya fue corregida. La nueva ejecución CI se debe comprobar antes de dar DATA-100 por adquirido.
+- Ficha: `docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md`.
+
+## FRENTE PARALELO — diagnóstico de contexto zh/ja/th
+
+Se incorpora `diagnoseCjkResidualContexts` y el comando `npm run report:cjk-residual-contexts`. Recorre los escritos del corpus base y DATA-92 a DATA-100, mide recurrencia documental, longitud y clases de unidades vecinas para los residuos sin coincidencia. El informe guarda solo huellas SHA-256 y métricas agregadas; no publica superficies de texto ni IDs. La recurrencia sirve para priorizar revisión, no demuestra por sí sola que un tramo sea una palabra.
+
+**Regla bloqueante:** continuar adquiriendo datos completos en los 30 idiomas/97 tags. No iniciar interpretación ni elevar gates hasta cumplir los criterios de adquisición. No dividir secuencias CJK desconocidas solo para reducir contadores.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-99 / 97 MEMORIAS OBSERVACIONALES ORIGINALES (2026-12-02)
 
 Se creó un lote nuevo de 97 memorias observacionales en primera persona, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada texto tiene tres párrafos, una observación concreta, un procedimiento de comprobación y una reflexión de continuidad; los textos se redactaron individualmente por tag, sin semilla traducida común.

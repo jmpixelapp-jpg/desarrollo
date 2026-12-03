@@ -6,6 +6,7 @@ import {
   UNICODE_NORMALIZATION_DATA_VERSION
 } from "../dist/unicode-canonical-normalization.js";
 import { buildUnicodeNormalizationDataModule } from "../scripts/generate-unicode-normalization-data.mjs";
+import { CANONICAL_DECOMPOSITION_ENTRIES, COMBINING_CLASS_ENTRIES, CANONICAL_COMPOSITION_ENTRIES } from "../dist/unicode-normalization-data.js";
 import { normalizeUnicodeCanonical as normalizeFromPublicIndex, UNICODE_NORMALIZATION_DATA_VERSION as publicNormalizationVersion } from "../dist/index.js";
 
 const root = new URL("../data/reference/ucd/18.0.0/", import.meta.url);
@@ -37,6 +38,15 @@ function conformanceRows(source) {
     }];
   });
 }
+
+
+test("todas las tablas NFC/NFD y sus filas son inmutables en runtime", () => {
+  for (const table of [CANONICAL_DECOMPOSITION_ENTRIES, COMBINING_CLASS_ENTRIES, CANONICAL_COMPOSITION_ENTRIES]) {
+    assert.equal(Object.isFrozen(table), true);
+    assert.ok(table.every(entry => Object.isFrozen(entry)));
+  }
+  assert.ok(CANONICAL_DECOMPOSITION_ENTRIES.every(entry => Object.isFrozen(entry[1])));
+});
 
 test("el normalizador canónico propio está fijado a Unicode 18.0.0", () => {
   assert.equal(UNICODE_NORMALIZATION_DATA_VERSION, "18.0.0");

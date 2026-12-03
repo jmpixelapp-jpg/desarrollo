@@ -3550,3 +3550,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Se extendió scripts/mine-cjk-residual-candidates.mjs para consumir DATA-103. Test nuevo exige 389 documentos CJK (zh 265, ja 62, th 62), partición documental y cero inserción automática. CI posterior al cambio está pendiente.
 - DATA-78.4 registra intake real Tatoeba CC0 (run #47043436964): 41.873.338 bytes, 86.952 aceptados, 475.361 rechazados, 20 idiomas con filas, cinco perfiles entrenados y holdout 8.492/8.658 (98,0827 % top-1). Solo se versionan agregados; los textos externos y modelos siguen en .private-training-corpus/.
 - Procedencia: DATA-103 asistido por IA, no humano/no gold; Tatoeba solo entrenamiento auxiliar CC0. No cambia DATA-30, gates ni interpretación.
+
+## 2026-12-03 — DATA-104: 67 escritos originales regionales
+
+- Se incorporan 67 escritos originales, uno por cada tag no base del registro oficial 30/97, sin reetiquetar ni traducir textos base. Cada uno tiene tres párrafos y contexto local independiente.
+- Datos: data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl; registro y README en el mismo directorio.
+- Preparador: scripts/prepare-original-regional-variant-supplement-67.mjs; prueba: tests/original-regional-variant-supplement-67.test.mjs; comando npm --prefix 2 run prepare:original-regional-variant-supplement-67.
+- Preflight de contenido: 67 tags, 67 IDs de documento y fuente, 67 textos únicos; tres párrafos cada uno; mínimo 246 puntos de código por escrito y 74 por párrafo.
+- El preparador deduplica contra DATA-30 y DATA-92–DATA-103; comprueba perfil de idioma base, tag regional, script/dirección, procedencia y adquisición por acquireSourceText. El informe agrega por variante sin exponer texto fuente, superficies, IDs ni spans.
+- El minero CJK añade DATA-104 junto a DATA-103. El test espera 399 escritos CJK: 273 zh, 63 ja y 63 th; split por documento y sin inserción automática de léxico.
+- CI Area 2→3 #47048625448 y transversal #47048625468: en ejecución al registrar esta entrada. No declarar DATA-104 adquirido hasta que el test 67/67 y la suite final confirmen.
+- Procedencia: asistencia de IA, no autoría humana certificada ni gold; dialecto/variante no validado por hablantes nativos. DATA-104 permanece separado del inventario DATA-30 y no cambia gates.
+
+---

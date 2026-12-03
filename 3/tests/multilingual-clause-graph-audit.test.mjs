@@ -80,3 +80,30 @@ test("separates multiple cyclic components from an independent rooted component"
  assert.equal(report.counts.unreachable,4);
  assert.deepEqual(report.unreachablePropositionIds,["p3","p4","p5","p6"]);
 });
+
+test("audits a large cyclic component iteratively without recursion limits",()=>{
+ const count=1200,s=snap("A"),e=ev(s,0,1);
+ const frames=Array.from({length:count},(_,i)=>({annotationId:"c"+i,propositionId:"c"+i,language:"es",
+  propositionEvidence:e,predicateEvidence:e,participants:[],annotationOrigin:"synthetic-test"}));
+ const relations=Array.from({length:count},(_,i)=>({relationId:"edge"+i,
+  headPropositionId:"c"+i,dependentPropositionId:"c"+((i+1)%count),
+  relationType:"subordination",relationEvidence:e,annotationOrigin:"synthetic-test"}));
+ const report=auditMultilingualClauseGraph({snapshot:s,frames,relations});
+ assert.equal(report.counts.propositions,count);
+ assert.equal(report.counts.relations,count);
+ assert.equal(report.counts.roots,0);
+ assert.equal(report.counts.unreachable,count);
+ assert.equal(report.counts.cyclicComponents,1);
+ assert.equal(report.counts.propositionsInCycles,count);
+ assert.equal(report.cycles[0].propositionIds.length,count);
+ assert.equal(report.cycles[0].relationIds.length,count);
+});
+test("cycle inventory is stable when relation input order changes",()=>{
+ const x=setup();
+ const edges=[x.relation("r1","p1","p2"),x.relation("r2","p2","p1")];
+ const forward=auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:edges});
+ const reverse=auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:[...edges].reverse()});
+ assert.deepEqual(reverse.cycles,forward.cycles);
+ assert.deepEqual(reverse.roots,forward.roots);
+ assert.deepEqual(reverse.unreachablePropositionIds,forward.unreachablePropositionIds);
+});

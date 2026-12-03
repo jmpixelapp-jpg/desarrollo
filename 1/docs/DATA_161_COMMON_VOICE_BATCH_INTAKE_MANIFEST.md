@@ -104,3 +104,5 @@ El importador crea un JSONL y un resumen auditables por idioma, además de un re
 ## Verificación añadida
 
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.
+
+La suite completa se ejecuta en local con `npm run verify:common-voice-import --prefix 1`. El workflow Windows también prueba el parámetro `-CommonVoiceManifest` mediante un `npm` simulado; no descarga paquetes ni guarda transcripciones.

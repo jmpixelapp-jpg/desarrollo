@@ -161,7 +161,9 @@ function hasUnpairedSurrogate(text: string): boolean {
 
 function validateOffsetMap(value: unknown, document: TextDocumentSnapshot): value is ByteUtf16OffsetMap {
   if (!isRecord(value)) return false;
-  const expectedBom = document.bom === "none" ? 0 : document.bom === "utf-8" ? 3 : 2;
+  const expectedBom = document.bom === "none" ? 0 :
+    document.bom === "utf-8" ? 3 :
+    document.bom === "utf-32le" || document.bom === "utf-32be" ? 4 : 2;
   if ((document.bom !== "none" && document.encoding !== document.bom) ||
       value.version !== 1 || value.encoding !== document.encoding || value.bomLength !== expectedBom ||
       value.byteLength !== document.byteLength || value.textLengthUtf16 !== document.text.length ||

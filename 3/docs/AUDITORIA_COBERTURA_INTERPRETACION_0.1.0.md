@@ -21,6 +21,9 @@ La ausencia de anotación no equivale a ausencia del fenómeno. Los canales tamp
 
 ## Pruebas
 
-Nueve pruebas cubren ausencia de anotación, métricas por canal, tres niveles de cobertura, deduplicación de spans, orden de IDs, rechazo de proposiciones duplicadas, ledger vacío y separación/validación de contadores de procedencia.
+Once pruebas cubren ausencia de anotación, métricas por canal, tres niveles de cobertura, deduplicación de spans, orden de IDs, rechazo de proposiciones duplicadas, ledger vacío y separación/validación de contadores de procedencia y coherencia de los contadores agregados con las anotaciones del ledger.
 
 Ejecutar en `3/` con Node.js >=22.13.0: `npm run typecheck` y `npm test`. No declarar PASS hasta que CI confirme el HEAD de la rama.
+
+
+La auditoría también contrasta los totales declarados por el ledger (proposiciones, menciones, participantes, concordancias y operadores) con los elementos observables. Si los contadores no coinciden o faltan, rechaza el informe en lugar de producir métricas aparentemente válidas.

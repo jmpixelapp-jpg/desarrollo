@@ -1,3 +1,16 @@
+## Estado actualizado RUNTIME-30 — 2026-12-03
+
+**Corte de implementación en `main`:** el motor de segmentación público queda en **0.4.6**, el runtime de documento en **0.6.6** y el perfil lingüístico declarativo en **1.2.0**. El backend publicado es `project-owned`; se retiró la ruta de respaldo `Intl.Segmenter`/ICU/CLDR. Si una lengua necesita diccionario propio y no existe una variante aprobada, especialmente zh/ja/th, el motor conserva las secuencias desconocidas como `other` y declara `partial`; no inventa fronteras léxicas.
+
+- **Cobertura regional reforzada:** `tests/runtime-97-public-api-integration.test.mjs` ejecuta las muestras de palabra y oración para los 97 tags exactos con `Intl.Segmenter` deshabilitado y exige backend `project-owned`, reconstrucción completa y offsets UTF-16 contiguos.
+- **CI de Área 1:** [workflow #47230606407](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47230606407), revisión `59ac5350983ff8204a8f111e337e123498d5a742`: type-check/build y **2.169/2.169 PASS**, cero fallos; benchmark de agregación aprobado; auditoría de 30 paquetes propios, verificación de 90 muestras y preflight de fuentes completados.
+- **Node.js 26:** Ubuntu y Windows aprobaron **291/291** pruebas focalizadas cada uno, incluida reproducción exacta de tablas Unicode 18.0.0. macOS estaba en cola en el último sondeo y no se cuenta como aprobado para esta revisión.
+- **Integración 1/2/3:** [workflow #47230606352](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47230606352), misma revisión de código, terminó en **success** tras builds y suites de las tres áreas e integración de contratos compartidos.
+
+**Puertas aún abiertas:** las 90 muestras originales de los 30 idiomas siguen pendientes de revisión nativa independiente; el auditor informó `allNativeReviewsPending: true`. Los paquetes propios no tienen todavía cobertura completa, íntegra y aprobada de las 14 familias por variante. El corpus empírico integrado en esos paquetes sigue en cero; adquisiciones temporales de entrenamiento no se cuentan como persistidas ni como corpus gold. Morfología/sintaxis profundas, detección automática calibrada, reglas regionales gold, UBA visual y evaluación humana siguen pendientes. **RUNTIME-30 no se declara terminado lingüísticamente ni listo para producción gold por pasar CI.**
+
+---
+
 ## Validación CI Área 1 — 2026-12-03
 
 La validación posterior [Área 1 #47205257401](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205257401), commit `a1a918b5b583396f7e18db50bd258a3069651b11`, confirmó type-check/build y **2.111/2.111 PASS**. Treinta casos recorren `processLanguageDocument` con léxico aprobado de prueba e `Intl.Segmenter` desactivado; incluye comprobación de inmutabilidad de las tablas. No acredita aceptación gold ni variantes regionales.

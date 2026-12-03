@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const DATA_URL = new URL("../data/own-language-packs/drafts/own-original-event-overlap-interruption-60-v0.1.0.jsonl", import.meta.url);
 const BATCH_ID = "OWN-BASE-EVENT-OVERLAP-INTERRUPTION-60-2026-12-03";

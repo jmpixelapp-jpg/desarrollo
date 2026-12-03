@@ -254,6 +254,10 @@ Se incorporó `npm run prepare:and-train:external-profiles --prefix 1 -- --langu
 
 El importador ahora emite progreso seguro al terminar cada página (idioma, licencia, página y contadores); no registra transcripciones, IDs ni URLs de consulta. La telemetría llega al CLI, preparación privada, pipeline completo y job DATA-138. Prueba de privacidad incluida. Guía: [DATA-142](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). CI Área 1: **1.759/1.759 PASS**, 0 fallos.
 
+## DATA-143 — presupuesto global y circuito de adquisición
+
+Se corrigió el presupuesto de espera: ahora es compartido para toda la ingesta, no por respuesta. El ensayo masivo usa 60.000 ms acumulados y 15.000 ms de timeout por petición. Si el proveedor sigue fallando, el circuito corta las consultas posteriores. Guía: [DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). CI de la nueva regresión pendiente.
+
 ## DATA-141 — límites de espera del proveedor Tatoeba
 
 Se acotó a 120 segundos el `Retry-After`; una espera superior aborta esa consulta y bloquea manifiesto/entrenamiento, respetando el límite del proveedor sin colgar indefinidamente. Prueba de regresión: `HTTP 429` con `Retry-After: 3600`. Ficha: [DATA-141](docs/DATA_141_TATOEBA_RETRY_AFTER_BOUND.md). CI Área 1 **1.758/1.758 PASS** e integración cruzada **success**.

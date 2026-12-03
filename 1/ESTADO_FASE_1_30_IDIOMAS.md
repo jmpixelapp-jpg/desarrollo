@@ -761,3 +761,10 @@ Estos resultados prueban contratos y ejecución técnica en CI, no la aceptació
 - La verificación de corpus QA cubre borradores sintéticos propios (30 idiomas/97 variantes) y no los transforma en evaluación humana gold. No se ejecutó una descarga live adicional de Tatoeba/Common Voice en la suite de Área 1.
 - Esta validación acredita el contrato técnico compartido de ese commit. Se mantiene el límite de aceptación RUNTIME-30 indicado arriba: **0/30 idiomas con aceptación lingüística integral y 0/97 variantes con aceptación lingüística integral** hasta completar revisión nativa e independiente.
 
+
+
+## Validación 30 bases + 67 variantes — CI cruzada, 2026-12-03
+
+La revisión `236d54bb3d2341d229c073596f135808999c4cf0` pasó [Área 1 #47205691979](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691979) y [Cross-area #47205691789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691789), ambas en **success**. Área 1: type-check/build y **2.112/2.112 PASS**; Área 2: **1.167/1.167 PASS**; Área 3: **2.487/2.487 PASS**; integración real entre las tres áreas: **23/23 PASS**. Se ejecutó el test `RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos exactos sin ICU`: cada tag regional aceptado atraviesa `processLanguageDocument` con su léxico asociado a la variante exacta e `Intl.Segmenter` desactivado.
+
+Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime propio y la preservación de texto/offsets para los 67 tags catalogados. No valida que esas variantes sean dialectos equivalentes ni constituye revisión nativa/gold, corpus real, ni aprobación lingüística de las muestras. Los paquetes léxicos AI-assisted mantienen su estado `pending-native-speaker-review` y no se promovieron al runtime.

@@ -1,5 +1,26 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-119 — auditoría de calidad integrada (3 de diciembre de 2026)
+
+PR #129 fusionada a `main` mediante commit `35072cd0a796d453c3bc6ddb8297997e482065e4`. El auditor `scripts/audit-original-written-quality.mjs` mide forma, diversidad aproximada y candidatos a casi-duplicado por idioma base, con desglose para 30 idiomas y 97 tags; no modifica textos ni promociona borradores a gold.
+
+- Resultado sobre inventario original suplementario: 2.989 documentos; 30/30 idiomas y 97/97 tags representados; 180.300 pares intralengua; un par candidato con Jaccard ≥ 0,85, pendiente de revisión. La señal no prueba plagio ni baja calidad.
+- El test integral de Área 2 y los workflows de Área 2→3/transversal pasaron en la validación de PR y en la verificación posterior a la fusión. Informe y límites: `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
+- Comando: `npm --prefix 2 run audit:original-writing-quality`.
+
+## DATA-120 — referencias privadas para revisar similitud (propuesta)
+
+DATA-120 extiende el auditor con salida opt-in `--private-findings RUTA.json`: escribe pares y sus IDs internos, tags e índice Jaccard en `2/.private-source-intake/`, fuera de Git. No incluye texto, fragmentos ni hashes, no sobrescribe recibos y rechaza rutas fuera de la raíz y enlaces simbólicos. Solo prepara referencias para revisión humana; no elimina, fusiona ni etiqueta como plagio.
+
+## Adquisición externa auxiliar — cobertura real, no inferida
+
+- Tatoeba CC0: el recibo técnico DATA-117 acredita 86.952 filas aceptadas en 20/30 idiomas base; 86.941 textos únicos tras excluir 11 duplicados, 78.226 train y 8.715 holdout. Solo 20/97 tags presentes; los 77 tags restantes no se infieren desde el idioma base. Dataset privado de entrenamiento auxiliar, no parte de DATA-30 ni del corpus QA.
+- Common Voice v27: hay adaptador para `validated_sentences.tsv` y filtro `is_used=true` + `clips_count>=1`, con attestation CC0 por locale; todavía 0 paquetes descargados, 0 archivos locales y 0 frases importadas en el workspace del proyecto.
+- PleIAs Common Corpus: DATA-118 tiene registro y auditor de recibos, pero no se ha recibido ni validado un subset JSONL real ni su recibo; por tanto 0 documentos acreditados. Preparación privada solo con licencia por documento verificada.
+
+El material externo se mantiene en `.private-training-corpus/`; no se mezcla con DATA-30, QA, gold ni con textos humanos recibidos.
+
+
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
 DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.

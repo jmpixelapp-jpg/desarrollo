@@ -94,7 +94,7 @@ export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns
   if(!unresolvedRuns.some(run=>start>=run.start&&end<=run.end))continue;
   const length=graphemeClusters(segment.segment).length;
   if(length<minGraphemes||length>maxGraphemes||
-     !isCjkNgramCandidateAllowed(language,segment.segment))continue;
+     !isCjkWholeWordCandidateAllowed(language,segment.segment))continue;
   result.push(Object.freeze({start,end,surface:segment.segment,graphemes:length,source:"icu-wordlike-whole-segment"}));
  }
  return Object.freeze(result);
@@ -112,6 +112,26 @@ export function isCjkNgramCandidateAllowed(language,candidate){
   if(new Set(["上的","了一","再把","一个","一個"]).has(candidate))return false;
  }
  if(language==="ja"){
+  const lexicalCluster=cluster=>/[\p{Script=Han}\p{Script=Katakana}]/u.test(cluster);
+  if(!lexicalCluster(clusters[0])||!lexicalCluster(clusters.at(-1)))return false;
+ }
+ if(language==="th"&&clusters.length<4)return false;
+ return true;
+}
+
+/** Filtro de segmentos ICU completos; permite palabras chinas de dos grafemas,
+ * que la política de n-gramas residuales v4 excluye deliberadamente. */
+export function isCjkWholeWordCandidateAllowed(language,candidate){
+ if(!TARGET_LANGUAGES.includes(language)||typeof candidate!=="string"||!candidate)return false;
+ const clusters=graphemeClusters(candidate);
+ if(!clusters.every(isLetterCluster))return false;
+ if(language==="zh"){
+  if(clusters.length<2)return false;
+  if(ZH_CONNECTOR_START.has(clusters[0])||ZH_CONNECTOR_END.has(clusters.at(-1)))return false;
+  if(new Set(["一个","一個","一些","以上","以下"]).has(candidate))return false;
+ }
+ if(language==="ja"){
+  if(clusters.length<2)return false;
   const lexicalCluster=cluster=>/[\p{Script=Han}\p{Script=Katakana}]/u.test(cluster);
   if(!lexicalCluster(clusters[0])||!lexicalCluster(clusters.at(-1)))return false;
  }

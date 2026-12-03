@@ -1550,3 +1550,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones con 20.000 candidatos en texto chino sin puntuación y con pares sustitutos alrededor de una coincidencia inglesa. Se verifica tamaño máximo, inclusión de la evidencia, reconstrucción literal y límites Unicode.
 - Commits: implementación `a992328fbb707bf24877e95f990b2377225b2d9e`; pruebas `476de5efd6187936f1af6998ec20ca920626112f`; documentación `2d967667635a3a65c0d446e75779440792c74fbb`. CI pendiente; no se declaran pruebas ejecutadas.
 - Revisión adicional del recorte: se corrigió el ajuste de fronteras UTF-16 para que evitar un par sustituto partido nunca amplíe el contexto por encima de 512 unidades. Las fronteras se desplazan hacia dentro y se vuelve a verificar el máximo. Commit correctivo `1fc6f9a27f68870e656b18561bba0e40a75e7128`; aclaración documental `596a3398bf1c66c3659a0478948fe9276d7e3047`.
+
+## 2026-12-03 — regresión de homografía nominal/verbal sin promoción a predicado
+
+- Se contrastaron dos usos de la misma forma inglesa `saw`: sustantivo en «The saw is sharp» y verbo en «I saw it yesterday».
+- Ambos permanecen como coincidencias del inventario `lexical-verb` con estado `surface-form-candidate-not-predicate`. La clase del inventario no se presenta como función gramatical contextual y no se incorpora una heurística que desambigüe sin evidencia.
+- Se añadió una regresión sintética que verifica ambos contextos y la literalidad de sus spans UTF-16. La documentación explicita que esto prueba abstención del detector, no desambiguación lingüística ni cobertura multilingüe.
+- No se ejecutaron pruebas localmente. CI del nuevo HEAD pendiente; Puerta A ABIERTA y Fase B BLOQUEADA.

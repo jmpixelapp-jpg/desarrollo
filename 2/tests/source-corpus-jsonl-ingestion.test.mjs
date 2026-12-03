@@ -70,7 +70,7 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.ok(variant.familyCounts["unicode-scalar"]>0);
   assert.ok(variant.familyCounts["text-unit"]>0);
   assert.ok(variant.familyCounts["punctuation-mark"]>0);
-  assert.equal(result.version,"0.3.0");
+  assert.equal(result.version,"0.3.1");
   assert.equal(result.documents[0].textSha256,sha256Utf8(rows[0].text));
   assert.equal(result.gateEffect,"none");
   const output=JSON.stringify(result);

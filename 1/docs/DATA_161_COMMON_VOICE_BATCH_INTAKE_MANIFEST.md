@@ -107,6 +107,12 @@ La identidad `sourceDatasetId`/`sourceDatasetUrl` se conserva en cada registro i
 
 La prueba `tests/common-voice-batch-training-integration.test.mjs` ejecuta el recorrido con fixtures: adquiere y audita Tatoeba para los 30 idiomas, importa Tamil y Urdu por lote, reutiliza el corpus Tatoeba local sin una segunda llamada de red, crea el manifiesto combinado, verifica los 32 registros por streaming y entrena el perfil estadístico. Comprueba que el modelo no almacena frases ni cadenas de n-gramas y que la procedencia de los paquetes queda registrada en el manifiesto. Las frases de esta prueba son fixtures; no incrementan el contador de descargas/paquetes Common Voice reales.
 
+## Protección de rutas privadas y enlaces simbólicos
+
+La ingesta valida tanto la ruta declarada como su ruta física resuelta (`realpath`). Un manifiesto o TSV debe quedar fuera del repositorio o bajo `1/data/external-corpus/acquired/`; una ruta externa que sea un enlace simbólico hacia un archivo versionable se rechaza. La salida se resuelve físicamente antes de crear los JSONL y también se rechaza si apunta a una carpeta versionable. El generador de plantillas aplica la misma barrera a la carpeta de destino.
+
+La prueba de seguridad en `tests/common-voice-batch-import.test.mjs` cubre un TSV enlazado a `1/package.json` y una carpeta de salida enlazada a la raíz versionable. Si el sistema de archivos de un host no permite crear symlinks, esa prueba se marca como omitida con la causa; las demás pruebas de bloqueo de rutas siguen ejecutándose.
+
 ## Verificación añadida
 
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.

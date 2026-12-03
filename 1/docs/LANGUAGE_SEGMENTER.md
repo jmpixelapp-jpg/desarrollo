@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.3.6: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
+Motor LNG-004A 0.3.7: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -110,3 +110,14 @@ La política de puntuación **0.2.4** inspecciona los marcadores que realmente f
 La optimización precomputa los marcadores por idioma para que el analizador no recorra inventarios de abreviaturas en comas u otros signos que no se utilizan en sus formas declaradas.
 
 Pruebas: `language-segmenter.test.mjs`, `language-punctuation-policy.test.mjs`, `runtime-word-connectors.test.mjs`, `runtime-abbreviation-regressions.test.mjs` y la regresión completa de `language-document-runtime.test.mjs`. Esto verifica formas candidatas y spans en CI; no implementa morfología ni equivale a revisión lingüística gold.
+
+
+## LNG-004A 0.3.7 — limitar geresh/gershayim a abreviaturas declaradas
+
+La unión ortográfica de U+05F3 GERESH (`׳`) y U+05F4 GERSHAYIM (`״`) ahora se permite solo cuando la secuencia literal coincide con una forma hebrea del inventario de abreviaturas. El prefijo de una forma declarada se mantiene unido durante la lectura del token; una marca final solo se incorpora cuando completa exactamente una forma conocida.
+
+Una terminación no declarada como `שלום׳` no se absorbe dentro de la palabra: el geresh conserva su clasificación de puntuación y los offsets siguen describiendo el texto original. Se evita así extender la regla hebrea a cualquier palabra que casualmente termine en uno de esos signos.
+
+Las pruebas negativas y positivas se ejecutan tanto en el segmentador como en la API pública `processLanguageDocument`, con reconstrucción literal, cobertura completa y offsets UTF-16 absolutos. Esta restricción no determina la función lingüística de todo uso histórico, numeral o editorial de esos signos; el inventario sigue siendo candidato y requiere revisión competente.
+
+Versión del segmentador: **0.3.7**.

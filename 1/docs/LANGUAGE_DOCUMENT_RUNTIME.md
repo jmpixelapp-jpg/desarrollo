@@ -417,3 +417,10 @@ Validación final en el commit `940d90196f31508beb96e5d1c5a58fbb703ae24a`:
 - Integración cruzada [#47167599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599466): builds y suites Área 1 **2.037/2.037**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**; workflow **success**.
 
 El alcance sigue siendo una regla ortográfica/puntuación candidata para abreviaturas conocidas. No se certifica toda la ortografía hebrea, no se añade análisis morfológico y RUNTIME-30 continúa abierto a revisión competente y cobertura de los otros casos/variantes.
+
+
+## Límites estrictos de abreviaturas hebreas — 2026-12-03
+
+La unión de geresh/gershayim se restringió al inventario explícito de abreviaturas hebreas del proyecto. Formas declaradas como `ד״ר` y `גב׳` permanecen como palabras candidatas; una secuencia final no declarada como `שלום׳` mantiene el geresh como puntuación separada. El cambio evita que una regla ortográfica candidata se aplique por semejanza superficial a cualquier palabra hebrea.
+
+La regresión `runtime-word-connectors.test.mjs` comprueba el caso positivo y negativo por `processLanguageDocument`, con emoji inicial y reconstrucción exacta; `language-segmenter.test.mjs` repite ambos contratos en la API de segmentación. La versión de segmentación es **0.3.7**; el runtime público permanece en **0.4.4**.

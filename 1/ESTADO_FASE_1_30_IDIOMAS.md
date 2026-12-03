@@ -1,5 +1,17 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
+## Restricción por inventario para geresh/gershayim — LNG-004A 0.3.7 — 2026-12-03
+
+Se cerró el falso positivo potencial de la regla hebrea: el tokenizador solo une U+05F3/U+05F4 cuando la secuencia actual coincide con una abreviatura declarada del inventario. Las formas `ד״ר` y `גב׳` siguen siendo tokens completos; una secuencia no declarada como `שלום׳` deja el geresh como puntuación separada. La prueba cubre palabra, puntuación, API pública, reconstrucción y spans UTF-16.
+
+Versiones: segmentación **0.3.7**, puntuación **0.2.4**, runtime **0.4.4**.
+
+**Validación sobre el commit `3cf4390fe76ac0f9a4462f7337e6605f5ae23cae`:**
+- Área 1 [workflow #47168404760](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168404760): type-check/build, **2.039/2.039 pruebas PASS**, benchmarks y auditorías: success.
+- Integración cruzada [workflow #47168404759](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168404759): Área 1 **2.039/2.039**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**; success.
+
+Esta restricción reduce falsos positivos, pero no convierte el inventario en una gramática hebrea completa ni en una norma gold. La revisión nativa/regional sigue pendiente; no aumenta el contador de aceptación integral RUNTIME-30.
+
 ## Abreviaturas hebreas: geresh/gershayim en tokenización y puntuación — 2026-12-03
 
 Se cerró una subcapacidad en tres capas del runtime:

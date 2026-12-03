@@ -1,3 +1,13 @@
+## 2026-12-03 — LNG-004A 0.3.7: geresh/gershayim solo en abreviaturas declaradas
+
+- Se restringió la unión de U+05F3 GERESH y U+05F4 GERSHAYIM a prefijos/formas exactas del inventario hebreo del proyecto. Se mantienen `ד״ר` y `גב׳`; una terminación no declarada como `שלום׳` deja el signo como puntuación separada.
+- Se añadió una regresión unitaria de segmentador y otra por la API pública para el caso negativo, además de conservar las pruebas positivas.
+- La comparación de inventario solo se ejecuta ante esos marcadores; no modifica el texto fuente y conserva cobertura/offsets UTF-16.
+- Versión del segmentador: **0.3.7**; puntuación **0.2.4**; runtime **0.4.4**.
+- CI Área 1 [#47168404760](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168404760): **2.039/2.039 PASS**, build/typecheck y benchmarks.
+- Integración cruzada [#47168404759](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47168404759): Área 1 **2.039/2.039**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**; success.
+- Alcance: evita absorber marcas no inventariadas; no certifica todos los usos lingüísticos hebreos ni completa RUNTIME-30.
+
 ## 2026-12-03 — RUNTIME: abreviaturas hebreas con geresh/gershayim
 
 - Se extendió el tokenizador ortográfico para conservar U+05F3 GERESH (`׳`) y U+05F4 GERSHAYIM (`״`) dentro de abreviaturas hebreas declaradas (`גב׳`, `עמ׳`, `ד״ר`).

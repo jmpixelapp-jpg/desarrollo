@@ -1648,3 +1648,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se reforzó la regresión de chino para comprobar dos formas contiguas y el mismo caso precedido por un carácter suplementario.
 - La corrección elimina un bloqueo de ejecución del detector; no amplía su léxico ni convierte coincidencias superficiales en predicados.
 - Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — solapamientos encadenados de menciones de entidad
+
+- La auditoría del barrido de intervalos detectó que, al hallar el primer conflicto, el algoritmo retiraba del conjunto activo las menciones ya marcadas y omitía insertar la mención actual. En una cadena A–B–C, donde B solapa con A y C pero A y C no se solapan, C podía quedar falsamente como enlace candidato.
+- Se corrigió el barrido para conservar todos los intervalos activos hasta su expiración y marcar las menciones no resueltas una sola vez. La detección mantiene coste acotado por el número de menciones, sin comparar todos los pares.
+- Nueva regresión: A [0,10], B [5,14], C [11,20]; los extremos no se solapan, pero las tres menciones deben quedar ambiguas por la cadena que forma B.
+- La corrección solo afecta a conflictos de rangos de menciones; no infiere correferencia, identidad ni roles semánticos.
+- Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

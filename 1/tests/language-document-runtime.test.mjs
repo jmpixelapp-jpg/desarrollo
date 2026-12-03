@@ -626,13 +626,13 @@ test("RUNTIME-30 public API suppresses abbreviation periods for every base local
 
     const analysis = result.punctuationProfiles[0].analysis;
     assert.equal(analysis.status, "complete", policy.baseLanguage + ": punctuation analysis");
-    const expectedAbbreviationDots = [...abbreviation].filter(char => char === ".").length + 1;
+    const expectedAbbreviationMarkers = [...abbreviation].filter(char => /\p{Punctuation}/u.test(char)).length + 1;
     const suppressed = analysis.signals.filter(signal =>
       signal.kind === "pause-or-abbreviation" &&
       signal.suppressionReason === "known-abbreviation"
     );
-    assert.equal(suppressed.length, expectedAbbreviationDots,
-      policy.baseLanguage + "/" + abbreviation + ": abbreviation dot suppression");
+    assert.equal(suppressed.length, expectedAbbreviationMarkers,
+      policy.baseLanguage + "/" + abbreviation + ": abbreviation marker suppression");
     const finalTerminal = analysis.signals.find(signal =>
       signal.kind === "sentence-terminal" &&
       signal.startUtf16 === text.length - terminal.length

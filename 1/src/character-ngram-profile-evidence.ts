@@ -732,6 +732,63 @@ export function createCharacterNgramProfileScorer(
   }
 }
 
+/**
+ * Creates a reusable scorer directly from the exact private JSON artifact.
+ * The raw UTF-8 digest and canonical serialization are checked before a
+ * validated in-memory snapshot is created.
+ */
+function createCharacterNgramProfileJsonScorerUnchecked(
+  input: unknown
+): CharacterNgramProfileScorerCreation {
+  if (!isRecord(input) || !onlyKeys(input, ["profileJson", "profileSha256", "limits"])) {
+    return fail("invalid-input", "La entrada JSON de creación del scorer contiene campos no admitidos.");
+  }
+  const profileJson = input.profileJson;
+  if (typeof profileJson !== "string" || !hasWellFormedUtf16(profileJson)) {
+    return fail("invalid-profile-json", "El artefacto debe ser una cadena JSON UTF-16 válida.");
+  }
+  const limits = parseLimits(input.limits);
+  if (!limits) return fail("invalid-limits", "Los presupuestos exceden los máximos admitidos.");
+  const byteLength = new TextEncoder().encode(profileJson).byteLength;
+  if (byteLength > limits.maxProfileJsonBytes) {
+    return fail("profile-size-exceeded", "El artefacto JSON supera el presupuesto privado de bytes.");
+  }
+  if (!validHash(input.profileSha256) || sha256Utf8(profileJson) !== input.profileSha256) {
+    return fail("profile-digest-mismatch", "La huella SHA-256 no coincide con el JSON privado exacto.");
+  }
+  let profile: unknown;
+  try {
+    profile = JSON.parse(profileJson) as unknown;
+  } catch {
+    return fail("invalid-profile-json", "El artefacto privado no contiene JSON válido.");
+  }
+  let canonicalJson: string;
+  try {
+    canonicalJson = JSON.stringify(profile, null, 2) + "\n";
+  } catch {
+    return fail("invalid-profile-json", "El perfil JSON no se puede validar como artefacto canónico.");
+  }
+  if (canonicalJson !== profileJson) {
+    return fail("profile-json-not-canonical", "El perfil JSON debe conservar el formato canónico del entrenador.");
+  }
+  return createCharacterNgramProfileScorerUnchecked({
+    profile,
+    profileSha256: input.profileSha256,
+    limits
+  });
+}
+
+/** Creates a reusable session from a private canonical JSON artifact. */
+export function createCharacterNgramProfileJsonScorer(
+  input: unknown
+): CharacterNgramProfileScorerCreation {
+  try {
+    return createCharacterNgramProfileJsonScorerUnchecked(input);
+  } catch {
+    return fail("invalid-input", "El JSON privado no pudo inspeccionarse de forma segura.");
+  }
+}
+
 /** Public object-profile scorer: keep hostile accessors inside the result union. */
 export function scoreCharacterNgramProfileEvidence(
   input: unknown

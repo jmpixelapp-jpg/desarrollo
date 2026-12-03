@@ -1606,3 +1606,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La prueba muta los arrays de manifiesto después de adaptar el lote y verifica que el alcance consumido por Área 3 no cambia; también comprueba que no se pueden alterar el mapa, sus listas ni la colección de registros devuelta.
 - Esto cierra las referencias mutables retenidas en el adaptador para las estructuras de arrays/objetos de este DTO. No autentica los manifiestos ni verifica hashes/archivos: eso sigue siendo responsabilidad del productor y de la auditoría de bytes.
 - Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — regresión de rechazo de evidencia anidada malformada
+
+- Se verificó el contrato entre adaptador y readiness con listas anidadas que contienen tipos y valores inválidos. El adaptador las copia y congela sin corregirlas ni descartarlas; el evaluador posterior debe rechazarlas con motivos específicos de escritura, idioma base y revisores gold.
+- La prueba comprueba el flujo completo: el DTO malformado no se convierte en evidencia válida por el mapeo tipado, y el registro aporta cero documentos aceptados.
+- No se añadió verificación criptográfica en Área 3: el contrato vigente reserva la apertura de originales y la comprobación de bytes al productor/inspección independiente, sin duplicar RUNTIME/DATA ni alterar otras áreas.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

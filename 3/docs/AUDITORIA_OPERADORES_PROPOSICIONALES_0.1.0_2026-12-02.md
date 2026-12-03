@@ -55,3 +55,8 @@ La delimitación actual reconoce terminadores ASCII (`., !, ?`), signos árabes 
 ### Coherencia de terminadores Unicode en candidatos de operadores
 
 Los detectores de candidatos de negación y modalidad comparten ahora el conjunto de terminadores de contexto del segmentador ortográfico para los signos de punto árabe (`۔`), danda/devanagari (`।` y `॥`) y puntos suspensivos (`…`), además de los terminadores ya cubiertos. Esto solo alinea el recorte del fragmento contextual; no transforma una unidad ortográfica en proposición ni determina alcance semántico. Las pruebas comprueban que los offsets recuperan exactamente la unidad entre ambos signos.
+
+
+### Correcciones del inventario superficial de conectores (COMPRENSIÓN-30)
+
+Se sustituyó en el inventario chino la plantilla literal `在…之后` por formas observables independientes (`之后`, `以后`), porque el escáner busca cadenas literales y no expande puntos suspensivos como comodines. En japonés se retiró una forma árabe accidental del grupo concesivo y se incorporaron formas japonesas (`けれど`, `にもかかわらず`). Las pruebas verifican coincidencias exactas y la categoría de candidato. Estas correcciones mejoran dos entradas concretas; no validan el inventario completo ni asignan relaciones semánticas.

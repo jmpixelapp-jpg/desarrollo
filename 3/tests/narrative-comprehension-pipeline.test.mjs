@@ -8,7 +8,8 @@ import {
   identifyNarrativeCausalCueLinkCandidates,
   identifyNarrativeTemporalRelationCandidates,
   linkNarrativeEventEntities,
-  buildNarrativeEventContextGraph
+  buildNarrativeEventContextGraph,
+  buildNarrativeCharacterEventTrajectories
 } from "../dist/index.js";
 
 function evidence(snapshot,needle,from=0){
@@ -142,6 +143,11 @@ test("orchestrator composes cross-document character continuity from explicit ed
   assert.equal(trajectory.documentsWithoutEventLink,0);
   assert.deepEqual(trajectory.documentOccurrences.map(item=>item.annotationOrigin),["unspecified","unspecified"]);
   assert.ok(trajectory.documentOccurrences.every(item=>item.eventLinks.every(link=>link.semanticRole==="not-assessed")));
+  const incompleteTrajectory=buildNarrativeCharacterEventTrajectories({continuity:report.documentContinuity,eventLinks:[report.continuityEventLinks[1]]})[0];
+  assert.equal(incompleteTrajectory.documentsWithoutEventLink,1);
+  assert.equal(incompleteTrajectory.eventLinkCount,1);
+  assert.throws(()=>buildNarrativeCharacterEventTrajectories({continuity:report.documentContinuity,eventLinks:[report.continuityEventLinks[0],report.continuityEventLinks[0]]}),/único/);
+  assert.throws(()=>buildNarrativeCharacterEventTrajectories({continuity:report.documentContinuity,eventLinks:[{...report.continuityEventLinks[0],revision:2}]}),/revisión/);
   const firstLinks=report.continuityEventLinks[0].report.links;
   const secondLinks=report.continuityEventLinks[1].report.links;
   assert.ok(firstLinks.some(link=>link.entityId==="character-7"&&link.status==="candidate"));

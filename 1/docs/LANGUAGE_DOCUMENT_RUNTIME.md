@@ -121,3 +121,12 @@ El runtime propaga ahora la advertencia `unbalanced-bidi-controls:<nodeId>` al n
 **CI Área 1:** [workflow #47056497086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497086), commit `2e69426a653867a2fb6183788b0e12caa71c8672`: **success**, type-check/build PASS y **1.904/1.904 pruebas PASS**, 0 fallos. Incluye los tests 699 (97 tags) y 700 (bidi).
 
 Esta mejora no cierra RUNTIME-30. La segmentación sigue host-backed ICU/CLDR; detección automática, reglas propias de palabra/oración/abreviaturas, morfología, sintaxis, UAX #9 visual, validación regional competente y paridad Android WebView/Electron/macOS/Windows continúan pendientes.
+
+
+## Extensión de auditoría bidi a las cuatro lenguas RTL — 2026-12-03
+
+La prueba pública ahora recorre las cuatro lenguas base RTL del catálogo: **árabe (`ar`), urdu (`ur`), persa (`fa`) y hebreo (`he`)**. Para cada una, ejecuta un documento Markdown con un encabezado y un bloque posterior; comprueba un par LRI/PDI equilibrado y un RLI sin cierre, no muta el documento, preserva la reconstrucción y verifica el span UTF-16 absoluto del control después del encabezado. El documento sigue siendo analizable y expone `unbalanced-bidi-controls:<nodeId>` solo en el caso desequilibrado.
+
+CI Área 1 [#47057126630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47057126630), commit `a88825eca1a6d51821f0db5e0dc64dcd6512f510`: build/type-check PASS; prueba 700 PASS; suite completa **1.904/1.904**, 0 fallos.
+
+Esto valida únicamente la auditoría estructural de controles explícitos. No implementa ni certifica UAX #9, dirección visual, selección de idioma a partir de escritura, renderizado RTL ni paridad tipográfica entre plataformas.

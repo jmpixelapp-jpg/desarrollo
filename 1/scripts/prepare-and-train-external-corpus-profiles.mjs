@@ -13,6 +13,10 @@ import {
   parseCharacterNgramTrainingOptions,
   trainCharacterNgramProfiles
 } from "./train-character-ngram-profiles.mjs";
+import {
+  parseExternalCorpusQualityOptions,
+  auditExternalCorpusQuality
+} from "./audit-external-corpus-quality.mjs";
 
 export async function prepareAndTrainExternalCorpusProfiles(options, dependencies = {}) {
   const prepare = dependencies.preparePrivateExternalTrainingData ?? preparePrivateExternalTrainingData;
@@ -33,6 +37,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
       status: "help",
       usage: usageText(),
       preparation,
+      quality: null,
       training: null,
       trainingExecuted: false
     });
@@ -55,6 +60,28 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
     return Object.freeze({
       status: "blocked-before-training",
       preparation,
+      quality: null,
+      training: null,
+      trainingExecuted: false
+    });
+  }
+
+  const qualityOptions = parseExternalCorpusQualityOptions([
+    "--manifest=" + preparation.manifest.path,
+    ...(options.overwrite || options.resume ? ["--overwrite"] : [])
+  ]);
+  const runQualityAudit = dependencies.auditExternalCorpusQuality ?? auditExternalCorpusQuality;
+  const quality = await runQualityAudit(qualityOptions, {
+    registryPath: dependencies.registryPath
+  });
+
+  if (quality.status !== "analyzed" ||
+      quality.recordsAnalyzed !== preparation.reader.recordsRead ||
+      quality.manifestSha256 !== preparation.manifest.sha256) {
+    return Object.freeze({
+      status: "blocked-before-training",
+      preparation,
+      quality,
       training: null,
       trainingExecuted: false
     });
@@ -93,6 +120,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
   return Object.freeze({
     status,
     preparation,
+    quality,
     training,
     coverage: {
       targetLanguages: targetLanguageCount,

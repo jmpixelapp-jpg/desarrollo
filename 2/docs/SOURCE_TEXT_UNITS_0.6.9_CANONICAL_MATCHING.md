@@ -16,6 +16,7 @@ La normalización se utiliza **solo para comparar claves**. No modifica el snaps
 - La superficie emitida debe conservar la forma descompuesta original.
 - Tras un emoji (dos unidades UTF-16), la unidad japonesa debe conservar el span `[2, 4)`.
 - El flujo integrado `observeNarrativeSourceSurface` debe reconstruir exactamente el texto original y terminar completo.
+- El separador tailandés U+200B debe permanecer como unidad de espacio entre dos candidatos léxicos, sin perderse en la reconstrucción.
 
 ## Alcance y límites
 

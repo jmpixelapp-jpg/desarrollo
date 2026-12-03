@@ -67,3 +67,7 @@ El resultado integrado también incluye `temporalRelations`, construido a partir
 La operación snapshot-first de documento completo consume opcionalmente el DTO explícito \`entityMentionDiscovery\` del productor \`narrative-knowledge\` de Carpeta 2. Reutiliza \`adaptNarrativeEntityMentions\` y \`analyzeNarrativeEntityRecurrence\`: no vuelve a descubrir entidades, conserva los IDs de origen, valida cada evidencia contra la revisión exacta del documento y excluye menciones ambiguas de la recurrencia soportada.
 
 La respuesta añade \`upstreamEntityMentions\` cuando el DTO está presente. Si el productor declara estado \`partial\`, el resultado del executor también es parcial y propaga advertencias/omisiones. Si no hay DTO, el análisis superficial sigue funcionando sin inventar identidades.
+
+## Antecedentes pronominales explícitos de Carpeta 2
+
+La operación snapshot-first también acepta el DTO de Área 2 mediante \`options.pronounAntecedentDiscovery\` y lo normaliza con \`adaptNarrativePronounAntecedents\`. Conserva el rol (hablante/destinatario), forma pronominal, entidades candidatas y evidencia exacta; mantiene los estados single-candidate, ambiguous y unresolved como candidatos y siempre \`resolutionStatus=not-confirmed\`. Evidencia con proyecto/documento/revisión incorrectos se rechaza. Si el productor declara cobertura parcial, la ejecución completa también se devuelve como partial con sus warnings y omissions.

@@ -1458,6 +1458,7 @@ test("RUNTIME-30 publica riesgos LRO/RLO del bloque RTL sin afirmar UBA visual",
   const expectedStart = text.indexOf("\u202E");
   assert.equal(audit.balanced, true);
   assert.equal(audit.overrideControlCount, 1);
+  assert.ok(result.warnings.includes("bidi-directional-overrides:" + result.scriptProfiles[0].nodeId));
   assert.deepEqual(audit.overrideControls, [{
     kind: "right-to-left-override",
     startUtf16: expectedStart,

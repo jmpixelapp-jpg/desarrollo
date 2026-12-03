@@ -65,7 +65,7 @@ const NON_MODAL_HOMOGRAPH_RISK:Readonly<Record<string,ReadonlySet<string>>>=Obje
 function wordLike(value:string|undefined):boolean{return !!value&&LETTER_OR_MARK.test(value);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
 function bounds(text:string,start:number,end:number):{start:number;end:number}{
- const stops=new Set([".","!","?","。","！","？","؟","؛","\n","\r"]);
+ const stops=new Set([".","!","?","。","！","？","؟","؛","۔","।","॥","…","\n","\r"]);
  let left=0,right=text.length;
  for(let i=start-1;i>=0;i--){if(stops.has(text.charAt(i))){left=i+1;break;}}
  for(let i=end;i<text.length;i++){if(stops.has(text.charAt(i))){right=i;break;}}

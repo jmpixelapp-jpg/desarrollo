@@ -24,6 +24,7 @@ const semanticAnnotations=()=>({
 test("adds the audited proposition/entity/frame ledger to the full-document report when supplied",()=>{
  const report=understandMultilingualDocument(snapshot,{semanticAnnotations:semanticAnnotations()});
  assert.ok(report.interpretationLedger);
+ assert.equal(report.interpretationStatus,"audited-annotation-ledger-composed-review-pending");
  assert.equal(report.interpretationLedger.propositions.length,1);
  assert.equal(report.interpretationLedger.propositions[0].entityMentions.length,1);
  assert.equal(report.interpretationLedger.counts.syntheticEntityMentions,1);
@@ -38,6 +39,7 @@ test("adds the audited proposition/entity/frame ledger to the full-document repo
 test("does not invent a semantic ledger when no audited annotations are supplied",()=>{
  const report=understandMultilingualDocument(snapshot);
  assert.equal(report.interpretationLedger,undefined);
+ assert.equal(report.interpretationStatus,"surface-evidence-collected-semantic-resolution-pending");
  assert.equal(report.counts.annotatedPropositions,0);
  assert.equal(report.counts.propositionsWithMissingChannels,0);
 });

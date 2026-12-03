@@ -78,8 +78,8 @@ El test usa una muestra sintética propia por idioma base repetida para sus tags
 
 ## Motor propio integrado — 2026-12-03
 
-- Word: tokenización ortográfica determinista propia para 27/30 idiomas base, con offsets calculados desde fronteras de grafema; zh, ja y th mantienen Intl.Segmenter/ICU-CLDR para palabras.
-- Sentence: límites candidatos propios para las 30 políticas base, usando terminadores, abreviaturas, decimales, separadores numéricos y delimitadores de cierre.
+- Word: tokenización ortográfica determinista propia para 27/30 idiomas base; zh, ja y th mantienen Intl.Segmenter/ICU-CLDR para sus límites léxicos. En los 30 idiomas, la auditoría de fronteras de grafema necesaria para proteger combinantes, emoji y offsets UTF-16 sigue dependiendo de Intl.Segmenter/ICU-CLDR.
+- Sentence: límites candidatos propios para las 30 políticas base, usando terminadores, abreviaturas, decimales, separadores numéricos y delimitadores de cierre; su validación de fronteras de grafema también usa el audit host.
 - Grapheme: continúa host-backed con Intl.Segmenter.
 - Texto mixto devuelve el backend híbrido cuando un bloque usa el motor propio y otro requiere ICU/CLDR; el adaptador canónico agrega esa identidad sin perderla.
 - Pruebas nuevas: las 27 tokenizaciones con offsets, escrituras árabes/índicas y ZWNJ, decimales/abreviaturas, oraciones CJK, texto mixto y las 30 políticas de puntuación.

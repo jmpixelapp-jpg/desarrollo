@@ -89,3 +89,10 @@ Se incorporó plegado Unicode completo, propio y determinista para claves léxic
 **CI Área 1:** [workflow #47205257401](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205257401), commit `a1a918b5b583396f7e18db50bd258a3069651b11`: type-check/build success, **2.111/2.111 pruebas**, benchmarks y auditoría/preflight de Área 1 success. La integración cruzada de este mismo commit se valida por separado.
 
 **Alcance:** esto cierra una brecha de comparación/case folding, no RUNTIME-30. Los 30 casos de esta regresión son fixtures de prueba con lexicón explícito; no demuestran adquisición de textos reales, revisión nativa/gold, cobertura de 97 variantes, morfología/sintaxis, detección automática calibrada, bidi visual ni paridad Android WebView/Electron/Windows/macOS.
+
+
+## Validación 30 bases + 67 variantes — CI cruzada, 2026-12-03
+
+La revisión `236d54bb3d2341d229c073596f135808999c4cf0` pasó [Área 1 #47205691979](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691979) y [Cross-area #47205691789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691789), ambas en **success**. Área 1: type-check/build y **2.112/2.112 PASS**; Área 2: **1.167/1.167 PASS**; Área 3: **2.487/2.487 PASS**; integración real entre las tres áreas: **23/23 PASS**. Se ejecutó el test `RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos exactos sin ICU`: cada tag regional aceptado atraviesa `processLanguageDocument` con su léxico asociado a la variante exacta e `Intl.Segmenter` desactivado.
+
+Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime propio y la preservación de texto/offsets para los 67 tags catalogados. No valida que esas variantes sean dialectos equivalentes ni constituye revisión nativa/gold, corpus real, ni aprobación lingüística de las muestras. Los paquetes léxicos AI-assisted mantienen su estado `pending-native-speaker-review` y no se promovieron al runtime.

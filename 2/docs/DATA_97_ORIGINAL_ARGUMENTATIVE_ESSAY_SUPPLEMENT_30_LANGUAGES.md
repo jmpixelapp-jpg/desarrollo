@@ -40,6 +40,18 @@ El estado `complete` certifica que el documento fue recorrido sin truncamiento y
 
 El resultado agregado por idioma informa `provisionalLexiconCandidates`, `unresolvedGraphemes`, `unresolvedGraphemesPer1000Graphemes` y `unresolvedGraphemesPercent`. Estos valores miden el comportamiento del extractor, no validan que un candidato sea una palabra correcta ni prueban comprensión lingüística. La prueba diagnóstica imprime los valores de `zh`, `ja` y `th` en el log de CI para priorizar futuras mejoras de adquisición/preparación.
 
+## Diagnóstico medido de segmentación provisional en DATA-97
+
+La prueba de diagnóstico imprimió estos valores por idioma en el workflow [Área 2→3, ejecución 47021999264](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47021999264). La suite de Área 2 terminó en **1.086/1.086**, sin fallos ni cancelaciones:
+
+| Idioma | Documentos del lote | Candidatos del léxico provisional | Grafemas | Grafemas no resueltos | Porcentaje no resuelto |
+|---|---:|---:|---:|---:|---:|
+| Chino (zh) | 9 | 86 | 1.162 | 923 | 79,43 % |
+| Japonés (ja) | 2 | 57 | 288 | 203 | 70,49 % |
+| Tailandés (th) | 2 | 31 | 459 | 370 | 80,61 % |
+
+Estos números describen únicamente el lote DATA-97 y el extractor vigente. Los candidatos son coincidencias internas provisionales; no equivalen a palabras verificadas. Los grafemas no resueltos permanecen visibles y no se fuerzan cortes. Esta es una deuda concreta de preparación léxica para esos tres idiomas; no se debe confundir con la cobertura de adquisición documental 97/97 ni con comprensión semántica.
+
 ## Estado de fase
 
 DATA-97 no modifica gates ni inicia interpretación. La adquisición técnica significa que el extractor pudo recorrer los documentos; no equivale a comprensión semántica total, calidad nativa ni certificación humana. La CI confirmó 97/97 documentos completos, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a los 2.425 documentos anteriores. La adquisición técnica no equivale a comprensión semántica total, calidad nativa ni certificación humana.

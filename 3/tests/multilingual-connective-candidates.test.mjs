@@ -7,7 +7,14 @@ test("provides a lexicon for all 30 target language codes",()=>{for(const l of l
 test("finds Spanish causal and temporal connective candidates with exact evidence",()=>{const s=snap("es","No vino porque llovía. Llegó cuando terminó.");const r=scanMultilingualConnectiveCandidates(s);assert.ok(r.candidates.some(c=>c.lexeme==="porque"&&c.kind==="causal"&&s.text.slice(c.evidence.start,c.evidence.end)==="porque"));assert.ok(r.candidates.some(c=>c.lexeme==="cuando"&&c.kind==="temporal"));});
 test("finds multiword English conditional markers",()=>{const r=scanMultilingualConnectiveCandidates(snap("en","We will go provided that the road is open."));assert.ok(r.candidates.some(c=>c.lexeme==="provided that"&&c.kind==="conditional"));});
 test("preserves UTF-16 offsets after supplementary characters",()=>{const s=snap("en","😀I stayed because it rained.");const r=scanMultilingualConnectiveCandidates(s);const c=r.candidates.find(x=>x.lexeme==="because");assert.equal(s.text.slice(c.evidence.start,c.evidence.end),"because");assert.equal(c.evidence.start,11);});
-test("retains ambiguous homographs as lexical candidates",()=>{const r=scanMultilingualConnectiveCandidates(snap("en","That book is old. I know that you came."));assert.equal(r.candidates.filter(c=>c.lexeme.toLowerCase()==="that").length,2);});
+test("retains both relative and complement readings of English that without a local-verb guess",()=>{
+ const r=scanMultilingualConnectiveCandidates(snap("en","That book is old. I know that you came."));
+ const that=r.candidates.filter(c=>c.lexeme.toLowerCase()==="that");
+ assert.equal(that.length,4);
+ assert.equal(that.filter(c=>c.kind==="relative").length,2);
+ assert.equal(that.filter(c=>c.kind==="complement").length,2);
+ assert.ok(that.every(c=>c.status==="lexical-candidate-not-clause-relation"));
+});
 test("does not match a connective inside a larger word",()=>{const r=scanMultilingualConnectiveCandidates(snap("es","porque porqueísmo"));assert.equal(r.candidates.length,1);});
 test("reports overlapping functional labels without choosing one",()=>{const r=scanMultilingualConnectiveCandidates(snap("es","Si vienes, si"));assert.ok(r.candidates.some(c=>c.kind==="conditional"));assert.ok(r.candidates.some(c=>c.kind==="complement"));});
 test("keeps source text immutable and evidence revision-bound",()=>{const s=snap("fr","Il vient parce que tu appelles.");const original=s.text;const r=scanMultilingualConnectiveCandidates(s);assert.equal(s.text,original);for(const c of r.candidates){assert.equal(c.evidence.revision,1);assert.equal(s.text.slice(c.evidence.start,c.evidence.end),c.evidence.excerpt);}});
@@ -80,4 +87,24 @@ test("does not duplicate a connective surface occurrence across distinct labels 
  const matches=report.candidates.filter(candidate=>candidate.lexeme==="because");
  assert.equal(matches.length,1);
  assert.equal(matches[0].kind,"causal");
+});
+
+
+test("preserves cross-category ambiguity for Spanish que and Portuguese se",()=>{
+ const es=scanMultilingualConnectiveCandidates(snap("es","Dijo que vendría. La persona que llamó."));
+ const esQue=es.candidates.filter(c=>c.lexeme==="que");
+ assert.ok(esQue.some(c=>c.kind==="complement"));
+ assert.ok(esQue.some(c=>c.kind==="relative"));
+ const pt=scanMultilingualConnectiveCandidates(snap("pt","Se chover, fico. Não sei se virá."));
+ const ptSe=pt.candidates.filter(c=>c.lexeme.toLowerCase()==="se");
+ assert.ok(ptSe.some(c=>c.kind==="conditional"));
+ assert.ok(ptSe.some(c=>c.kind==="complement"));
+});
+
+test("preserves French donc as an ambiguous lexical candidate instead of selecting a single discourse function",()=>{
+ const report=scanMultilingualConnectiveCandidates(snap("fr","Il pleut donc je reste."));
+ const donc=report.candidates.filter(c=>c.lexeme==="donc");
+ assert.ok(donc.some(c=>c.kind==="coordination"));
+ assert.ok(donc.some(c=>c.kind==="causal"));
+ assert.ok(donc.every(c=>c.status==="lexical-candidate-not-clause-relation"));
 });

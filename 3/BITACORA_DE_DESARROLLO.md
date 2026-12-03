@@ -1706,3 +1706,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se normaliza el orden de IDs de candidatos con comparación ordinal antes de construir las señales fusionadas. Las pertenencias a continuidad, eventos y diálogo siguen validándose contra el conjunto original, sin añadir ni eliminar candidatos.
 - Se añade regresión que invierte simultáneamente el orden de candidatos de referencia y continuidad y exige resultados fusionados idénticos.
 - Esto aporta reproducibilidad, no resuelve correferencia ni confirma identidades. Prueba añadida pero no ejecutada; CI pendiente.
+
+## 2026-12-03 — orden canónico de hallazgos en fusión pronominal
+
+- Se detectó que el informe conservaba el orden recibido de las referencias, aunque no existe contrato de ranking para esos hallazgos. La misma evidencia podía producir el mismo contenido en distinto orden según el upstream.
+- La fusión ahora valida las referencias y procesa una copia ordenada ordinalmente por `findingId`; no muta las entradas ni cambia candidatos, señales o estados de resolución.
+- Se añadió una prueba de regresión que permuta conjuntamente referencias e informes contextuales y exige informes idénticos, con orden canónico de hallazgos.
+- Limitación: esto mejora reproducibilidad del informe; no resuelve correferencia ni confirma identidades. Las señales siguen dependiendo de anotaciones upstream.

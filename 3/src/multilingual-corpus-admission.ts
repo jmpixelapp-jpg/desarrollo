@@ -70,6 +70,10 @@ export function assessMultilingualCorpusAdmission(
   }
   if (review.decision !== "accept") reasons.push("linguistic-decision-must-be-accept");
   if (review.responseId !== row.responseId) reasons.push("review-response-id-mismatch");
+  const reviewRows = Array.isArray(row.reviews) ? row.reviews : [];
+  if (reviewRows.some((item: any) =>
+    item?.language !== row.language || item?.variantTag !== row.variantTag
+  )) reasons.push("review-language-or-variant-mismatch");
   const base = {
     version: MULTILINGUAL_CORPUS_ADMISSION_VERSION,
     responseId: validRef(row.responseId) ? row.responseId : null,

@@ -527,6 +527,9 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
     return fail("invalid-limits", "Los límites superan el presupuesto admitido.");
   }
   if (text.length > maxTextUnits) return fail("text-budget-exceeded", "El bloque supera el presupuesto UTF-16.");
+  if (startUtf16 > Number.MAX_SAFE_INTEGER - text.length) {
+    return fail("source-offset-overflow", "El rango UTF-16 absoluto supera el entero seguro.");
+  }
   const malformed = firstIllFormedUtf16(text);
   if (malformed !== null) return fail("ill-formed-utf16", "El texto contiene una unidad sustituta aislada.", startUtf16 + malformed);
   const resolution = resolveLanguageTag(languageTag);

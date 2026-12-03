@@ -763,6 +763,10 @@ test("abstains on Spanish negated haber + listed participle while preserving exi
  assert.equal("predicateEvidence" in compound.findings[0],false);
  assert.equal(compound.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="había"),false);
  assert.equal(compound.propositionCandidates.length,0);
+ const presentPerfect=interpretMultilingualText(snap("No ha terminado.","es"));
+ assert.equal(presentPerfect.findings[0].status,"ambiguous");
+ assert.equal(presentPerfect.findings[0].ruleId,"SPANISH_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS");
+ assert.equal(presentPerfect.propositionCandidates.length,0);
  const existential=interpretMultilingualText(snap("No había solución.","es"));
  assert.equal(existential.findings[0].status,"supported");
  assert.equal(existential.findings[0].predicateEvidence.excerpt,"había");

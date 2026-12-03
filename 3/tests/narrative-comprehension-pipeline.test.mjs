@@ -131,6 +131,17 @@ test("orchestrator composes cross-document character continuity from explicit ed
   assert.equal(report.documentContinuity.excludedAmbiguousMentions,1);
   assert.equal(report.continuityEventLinks.length,2);
   assert.equal(report.counts.continuityEventLinks,3);
+  assert.equal(report.characterEventTrajectories.length,1);
+  const trajectory=report.characterEventTrajectories[0];
+  assert.equal(trajectory.entityId,"character-7");
+  assert.equal(trajectory.identityStatus,"upstream-id-unverified");
+  assert.equal(trajectory.documentOccurrences.length,2);
+  assert.equal(trajectory.eventLinkCount,2);
+  assert.equal(trajectory.candidateEventLinkCount,2);
+  assert.equal(trajectory.ambiguousEventLinkCount,0);
+  assert.equal(trajectory.documentsWithoutEventLink,0);
+  assert.deepEqual(trajectory.documentOccurrences.map(item=>item.annotationOrigin),["unspecified","unspecified"]);
+  assert.ok(trajectory.documentOccurrences.every(item=>item.eventLinks.every(link=>link.semanticRole==="not-assessed")));
   const firstLinks=report.continuityEventLinks[0].report.links;
   const secondLinks=report.continuityEventLinks[1].report.links;
   assert.ok(firstLinks.some(link=>link.entityId==="character-7"&&link.status==="candidate"));

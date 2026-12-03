@@ -360,3 +360,8 @@ El lanzador admite `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv` para
 ## DATA-157 — importación local Common Voice Tamil/Urdu
 
 El lanzador Windows admite TSV train locales para Tamil (`ta`) y Urdu (`ur`) de Common Voice Scripted Speech 27.0 CC0, los combina con Tatoeba y vuelve a auditar el manifiesto/perfil. No se han descargado aún esos paquetes; contador Common Voice importado = 0. [Ficha DATA-157](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md).
+
+
+## DATA-160 — ampliar corpus local sin volver a adquirir Tatoeba
+
+El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del último lote privado (30/30, sin errores/parciales) y compara los SHA-256 antes de regenerar manifiesto/perfil; no consulta la red ni borra el corpus. Úsalo junto con los TSV Common Voice locales. [Guía DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).

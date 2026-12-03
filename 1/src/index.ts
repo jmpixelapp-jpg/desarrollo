@@ -963,6 +963,20 @@ export type {
 } from "./language-lexicon-jsonl.js";
 
 export {
+  loadApprovedLanguageLexiconFromPackage,
+  LANGUAGE_APPROVED_LEXICON_PACKAGE_SCHEMA_VERSION,
+  MAX_APPROVED_LEXICON_PACKAGE_BYTES,
+  MAX_APPROVED_LEXICON_ASSET_CHUNK_BYTES
+} from "./language-approved-lexicon-package.js";
+export type {
+  ApprovedLanguageLexiconPackageAsset,
+  LoadApprovedLanguageLexiconPackageInput,
+  ApprovedLanguageLexiconPackageLoaded,
+  ApprovedLanguageLexiconPackageBlocked,
+  ApprovedLanguageLexiconPackageResult
+} from "./language-approved-lexicon-package.js";
+
+export {
   validateLanguageOrthographyJsonl,
   validateLanguageOrthographyCollection,
   LANGUAGE_ORTHOGRAPHY_JSONL_SCHEMA_VERSION,

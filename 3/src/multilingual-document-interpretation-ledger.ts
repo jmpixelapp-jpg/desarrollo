@@ -23,6 +23,7 @@ export interface MultilingualDocumentInterpretationLedger {
  readonly counts:Readonly<{propositions:number;entityMentions:number;entities:number;eventParticipants:number;participantConcordances:number;sameRoleLabels:number;differentRoleLabels:number;operatorPairs:number;propositionsWithOperators:number;syntheticEntityMentions:number;humanAuthoredEntityMentions:number;syntheticEventParticipants:number;humanAuthoredEventParticipants:number}>;
  readonly limitations:readonly string[];
 }
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function splitsSurrogatePair(text:string,offset:number):boolean{
  if(offset<=0||offset>=text.length)return false;
@@ -51,7 +52,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   throw new RangeError("El ledger supera los límites de 20.000 proposiciones/marcos o 100.000 relaciones/anotaciones.");
  const reports=[g,entities,frames,events,concordance];
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
- if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");
+ if(g.version!=="0.1.0"||entities.version!=="0.1.1"||frames.version!=="0.1.0"||events.version!=="0.3.1"||concordance.version!=="0.3.1")throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
  if(!Array.isArray(g.propositionIds)||!Array.isArray(g.relations)||!Array.isArray(g.roots)||!Array.isArray(g.unreachablePropositionIds)||!Array.isArray(g.isolatedPropositionIds)||!Array.isArray(g.cycles)||
   !Array.isArray(entities.propositionEntityLinks)||!Array.isArray(frames.propositions)||!Array.isArray(events.links)||!Array.isArray(concordance.concordances))
@@ -139,9 +140,9 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   const hasFrame=!!frame.frame,hasEntity=entityMentions.length>0,hasEvent=eventLinks.length>0;
   const annotationState=hasFrame&&hasEntity&&hasEvent?"integrated-annotations-present":hasFrame&&!hasEntity&&!hasEvent?"frame-only":hasEntity&&!hasFrame?"entity-only":hasEvent&&!hasFrame?"event-only":"integrated-annotations-present";
   return Object.freeze({propositionId:id,evidence:Object.freeze({...frame.propositionEvidence}),frame,
-   entityMentions,eventParticipants:eventLinks,clauseRelations:Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId))),
+   entityMentions,eventParticipants:eventLinks,clauseRelations:Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>compareOrdinal(a.relationId,b.relationId))),
    participantConcordances:links,annotationState});
- }).sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId));
+ }).sort((a,b)=>a.evidence.start-b.evidence.start||compareOrdinal(a.propositionId,b.propositionId));
  const operatorPairs=frames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0);
  const sameRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length;
  const differentRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length;

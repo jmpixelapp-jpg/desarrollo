@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.6
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.7
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -541,3 +541,10 @@ La evidencia estadística n-grama sigue siendo opcional y separada del flujo obl
 Se añadieron regresiones con getters, proxies y accesores anidados que lanzan excepciones en cada frontera. Las pruebas verifican el rechazo tipado y que los mensajes privados de las excepciones no se filtren.
 
 **Versión de motor:** `0.6.6` · **Esquema:** `1.0.0`. Esta versión no declara completada la detección automática ni la aceptación lingüística gold de los 30 idiomas.
+
+
+## Runtime público 0.6.7 — contrato explícito para CJK/Thai — 2026-12-03
+
+Se corrige la declaración pública `capabilities.wordSegmentation`: ahora identifica la ruta como `project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th`. El motor nunca utiliza ICU/CLDR ni `Intl.Segmenter` como fallback de segmentación léxica. En chino, japonés y tailandés, la ausencia de un léxico propio aprobado produce `partial`, preserva las secuencias no clasificadas como `other` y no inventa fronteras de palabra; con un léxico aprobado para la variante exacta aplica la coincidencia máxima del motor propio.
+
+El cambio alinea el contrato observable con el comportamiento ya implementado, incrementa la versión pública a **0.6.7** y añade aserciones para los tres idiomas que comprueban explícitamente que la capacidad declarada no promete fallback del host. No introduce nuevas afirmaciones de precisión lingüística ni cambia el requisito de revisión nativa del léxico.

@@ -141,7 +141,7 @@ for (const sample of samples) {
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
-    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-host-fallback-for-zh-ja-th");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
@@ -771,8 +771,11 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial sin depender del ICU 
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.6", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.7", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
+      assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th",
+        sample.tag + ": declared no-host-fallback capability");
+      assert.doesNotMatch(result.capabilities.wordSegmentation, /host|ICU|CLDR/iu);
       assert.equal(result.source.reconstructionExact, true, sample.tag + ": exact source");
       assert.equal(result.document.text, sample.text, sample.tag + ": source retained");
       assert.equal(result.segmentation.grapheme.status, "complete", sample.tag + ": own graphemes complete");
@@ -788,7 +791,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial sin depender del ICU 
       assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), sample.text,
         sample.tag + ": no text loss");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
-        sample.tag + ": missing review/host dependency reported");
+        sample.tag + ": missing reviewed lexicon reported");
     }
   } finally {
     Object.defineProperty(Intl, "Segmenter", descriptor);

@@ -52,13 +52,14 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
 });
 
-test("el minero integra DATA-103 y suma sus tres escritos CJK sin duplicar documentos",async()=>{
+test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
- assert.equal(report.sourceDocumentCount,399);
+ assert.equal(report.sourceDocumentCount,412);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"),true);
- assert.equal(report.languages.find(item=>item.language==="zh").documents,273);
- assert.equal(report.languages.find(item=>item.language==="ja").documents,63);
- assert.equal(report.languages.find(item=>item.language==="th").documents,63);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"),true);
+ assert.equal(report.languages.find(item=>item.language==="zh").documents,282);
+ assert.equal(report.languages.find(item=>item.language==="ja").documents,65);
+ assert.equal(report.languages.find(item=>item.language==="th").documents,65);
  assert.equal(report.policy.automaticLexiconInsertion,false);
 });
